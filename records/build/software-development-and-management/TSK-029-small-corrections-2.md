@@ -99,3 +99,11 @@ Show that each strengthened test fails on the old code (mutation probe, one cons
 - 2026-10-11: Leader: scope extended (within the task's goal; no overlap with TSK-028) to
   `crates/core/src/library/flattened.rs`, `crates/core/src/rendering/error.rs` and the core library/rendering unit
   tests, so the criterion "one escaping function in the workspace" stands as written. Back to the worker, round 2/3.
+- 2026-10-11: round 2 submission e0cab04 (all three findings fixed; worker notes `copy/fragments.rs:76` formats a
+  file name with `{file:?}`, not template-supplied, left alone). Worker's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — Output rule: template-supplied text is always escaped; the page's escaping bullet is the one I corrected.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — append, prepend and append-unique drop the fragment's BOM; a BOM-only file is now treated as empty for append and append-unique.
+  Wiki: must-read wiki/pages/testing/probes/bom-probes.md — the BOM is stripped on both sides; the matrix covers the BOM-only file.
+  Wiki: updated wiki/pages/cli/output-and-exit-codes.md
+  Wiki: saved ~2 min (output-and-exit-codes.md) | cost ~0 min
+- 2026-10-11: dispatched to reviewer, review round 2.
