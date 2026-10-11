@@ -1,7 +1,7 @@
 ---
 id: TSK-027
 title: CLI foundation — library location and init, templates and show, output style and exit codes
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/testing/e2e.md   # e2e tests run the real binary on throwaway libraries
   - wiki/pages/development/scripts.md   # keeping `--help` and docs/ in agreement; which script to run
   - wiki/pages/testing/git-adapter-probes.md   # building throwaway libraries with git2
-rounds: { review: 2/3, defect: 0/3 }
+rounds: { review: 3/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-014)
 ---
@@ -135,3 +135,11 @@ Check `--help` and `docs/` agree; run with `NO_COLOR=1` and through a pipe.
   Wiki: saved ~3 min (wiki/pages/cli/library-and-config.md: the earlier rollback design) | cost ~0 min
   Dependency: none
 - 2026-10-11: dispatched to reviewer, review round 3 (last).
+- 2026-10-11: review round 3: PASS (symlinks never removed by the rollback, probed at the location, as parents and as targets; files in the way named; `--help`/`--version` to a full device exit 1; escape description matches real output. Nit: the message for a dangling-symlink parent does not name the symlink). Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/README.md — the CLI only wires adapters; the rollback fix stays in `crates/library-git`
+  Wiki: must-read wiki/pages/cli/library-and-config.md — `library init` refuses a location that is not an empty folder and removes only what it created; the new lstat line matches what I probed
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — exit codes are fixed at 0-3; a failed `--help` write now gives 1
+  Wiki: must-read wiki/pages/core/library/flattening.md — not needed this round (`show` and its escaping are unchanged)
+  Wiki: read agents/reviewer/cli-binary-probes.md (my own probe list, reused for this round)
+  Wiki: saved ~5 min (cli-binary-probes.md: the symlink and /dev/full probes were ready to rerun) | cost ~0 min
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.
