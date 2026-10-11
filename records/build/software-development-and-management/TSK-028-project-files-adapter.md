@@ -1,7 +1,7 @@
 ---
 id: TSK-028
 title: Project files adapter — all-or-nothing writes on disk that never leave the project
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/security/README.md   # project folder boundary (ADR-008)
   - wiki/pages/development/rust-workspace.md   # adding a crate to the workspace
   - wiki/pages/development/working-in-worktrees.md   # probe crates and temporary projects
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008; split out of TSK-013)
 ---
@@ -118,3 +118,12 @@ Probe crash-like failures between renames (e.g. a failing rename on the second f
   Wiki: saved ~5 min (project-write-probes.md, the mutation recipe) | cost ~5 min (word limit on the contract page)
   Dependency: none
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (non-blocking: the `Remove` path has the same naming bug after two failures in a
+  row → proposed `project-fs-remove-rollback-naming`, filed by the Leader; two long wiki lines; the stray-backup test
+  hard-codes serial 2). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/history/project-files.md — `RollbackFailed` names a file left changed; I checked the fixed test asserts `a.md` and an unchanged `sub/b.md`
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — no temporary file or write survives a failure; I checked `back_up_or_discard` removes the staged file
+  Wiki: must-read wiki/pages/testing/probes/mutation-and-mode-probes.md — on a resubmission, diff against the previous round, not only the base; I reviewed 6e272a2..024d5f5
+  Wiki: must-read wiki/pages/testing/probes/history-lock-probes.md — "what the error says when the rollback itself fails"; I applied the same question to the `Remove` path (suggestion 1)
+  Wiki: read architecture/project-fs-adapter.md
+  Wiki: saved ~5 min (mutation-and-mode-probes.md, resubmission diffing) | cost ~0 min

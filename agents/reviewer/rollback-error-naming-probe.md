@@ -10,3 +10,6 @@
   starts at a file named `.ctxm` reaches `remove_dir(root)` (it removed an empty project folder in a probe).
 - Running a probe from a `git archive` copy inside the worktree: `nix develop` refuses the copy's untracked
   `flake.nix`; run `nix develop -c bash -c "cd <copy> && cargo test ..."` from the worktree root instead.
+- Round 2 (024d5f5) fixed the write path by dropping the `Restore` step when the rename into place fails and the
+  target still exists. The `Remove` path keeps its step when `remove_file` fails; that is the same class of bug, but it
+  only shows when the rollback's rename fails too. On a resubmission, check both paths.
