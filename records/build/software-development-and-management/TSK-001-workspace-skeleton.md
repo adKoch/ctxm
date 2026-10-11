@@ -74,3 +74,14 @@ Rust workspace with the `ctxm` CLI stub and the golden-vector test harness.
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 1).
 - 2026-10-11: librarian references batch f1fa611 set `wiki:` and Must read.
 - 2026-10-11: dispatched to worker (worktree), branch task/TSK-001-workspace-skeleton from main @ f1fa611.
+- 2026-10-11: submission dd6f9ad on task/TSK-001-workspace-skeleton. Worker's lines:
+  Wiki: must-read wiki/pages/development/rust-workspace.md — workspace has core/cli crates and a new dependency needs task confirmation
+  Wiki: must-read wiki/pages/architecture/workspace.md — clap and tempfile (dev) are approved; core knows no adapters; cli depends on core
+  Wiki: must-read wiki/pages/development/golden-vectors.md — vector layout is tests/vectors/<format>/, and the first task records the file naming and runner
+  Wiki: must-read wiki/pages/development/scripts.md — scripts/test.sh runs the vectors, and scripts/check.sh runs build, lint, test and check-wiki
+  Wiki: read wiki/pages/testing/golden-vectors.md, wiki/pages/testing/tiers.md
+  Wiki: also used wiki/pages/architecture/ports-and-adapters.md (skimmed via the workspace page rule)
+  Wiki: updated wiki/pages/development/golden-vectors.md (case file naming, runner, placeholders), wiki/pages/development/rust-workspace.md (members, workspace.package, rustfmt/clippy config), wiki/pages/development/scripts.md (stale "build skipped" line), wiki/pages/development/README.md, docs/scripts.md
+  Wiki: saved ~10 min (development/golden-vectors.md told me the layout was mine to decide and record) | cost ~3 min (looking up why rustfmt wrapped the chains narrowly; that is the default small-heuristics setting)
+- 2026-10-11: open with the owner: license (worker assumed MIT in Cargo.toml).
+- 2026-10-11: dispatched to reviewer, review round 1.

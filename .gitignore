@@ -15,3 +15,6 @@
 
 # Agents' temporary folders
 /agents/*/tmp-task/
+
+# Agent worktrees (created by Claude Code for task branches)
+/.claude/worktrees/
