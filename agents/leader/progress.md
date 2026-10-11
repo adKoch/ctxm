@@ -25,3 +25,6 @@ shared registration lines in both items; the second to merge brings main in.
 - Check a task's scope against the code merged before it starts.
 - Test files near the 200-line limit block parallel tasks: split them first (TSK-008 did this for Markdown).
 - Reviewers' probe crates find what vectors miss; keep asking for edge-case probes on data-safety code.
+- Commit agents' uncommitted notes in the main checkout before any `git merge` there: `git merge --abort` reset the
+  reviewer's tracked note update (TSK-006 round 2, 2026-10-11). And check `git merge-tree` for conflicts before
+  merging a task branch; a conflict goes back to the worker.
