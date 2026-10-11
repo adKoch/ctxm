@@ -1,7 +1,7 @@
 ---
 id: TSK-029
 title: Small corrections — one escaping function, BOM-only text appends, two stronger tests
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/formats/handler-pitfalls.md   # byte cases in handlers
   - wiki/pages/development/golden-vectors.md   # adding the BOM-only append vector
   - wiki/pages/testing/probes/README.md   # index of probe pages
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-027 reviewer, TSK-026 reviewer, TSK-025 reviewer, TSK-022 reviewer]
 approved_by: adam koc (standing approval for corrections; the BOM-only append under the owner's "fix the blank lines" / ADR-014 decision 6)
 ---
@@ -107,3 +107,12 @@ Show that each strengthened test fails on the old code (mutation probe, one cons
   Wiki: updated wiki/pages/cli/output-and-exit-codes.md
   Wiki: saved ~2 min (output-and-exit-codes.md) | cost ~0 min
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (non-blocking: library-git error messages and `copy/fragments.rs:76` still escape
+  library names with `{:?}`, which differs from `escaped` only for non-UTF-8 paths → proposed; a long wiki line).
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — Rule (ADR-014): template-supplied text is always printed escaped; its escaping bullet now names the preview's variable values and `RenderError` as callers of `escaped`.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — a file holding only a BOM is empty in substance for append and append-unique; nothing in round 2 changed the text handler.
+  Wiki: must-read wiki/pages/testing/probes/mutation-and-mode-probes.md — prove that each strengthened test fails on the old code; I checked the new escaping test against the round-1 code by its output.
+  Wiki: also used /home/adam/projects/context-manager/agents/reviewer/escaping-debug-equivalence.md (my round-1 note: `{:?}` on str equals `escaped`)
+  Wiki: saved ~5 min (escaping-debug-equivalence.md note) | cost ~0 min
+  Proposed: records/build/software-development-and-management/proposed/library-git-debug-escaping.md
