@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-015-update-plan
 depends_on: [TSK-014, TSK-033]
-scope: [crates/core/src/update/** (new), crates/core/src/lib.rs (one line `pub mod update;`), crates/core/src/history/model.rs, crates/core/src/history/lock.rs, crates/core/src/history/validate.rs, crates/core/src/history/save.rs, crates/core/src/history/tests/**, crates/core/src/apply/** (only to share code with the update, behaviour unchanged), wiki/pages/core/history/**]
+scope: [crates/core/src/update/** (new), crates/core/src/lib.rs (one line `pub mod update;`), crates/core/src/history/model.rs, crates/core/src/history/lock.rs, crates/core/src/history/validate.rs, crates/core/src/history/save.rs, crates/core/src/history/tests/**, crates/core/src/apply/** (only to share code with the update, behaviour unchanged), crates/core/src/status/tests.rs and tests/e2e/src/managed_project.rs (the added field in their struct literals only; managed_project.rs shared with TSK-037), wiki/pages/core/history/**]
 wiki:
   - wiki/pages/core/formats/markdown/update.md   # how the handlers' 3-way merge behaves (TSK-038 fixes the fragment BOM case there)
   - wiki/pages/core/formats/handler-pitfalls.md   # 3-way merge edge cases the update relies on
@@ -90,3 +90,6 @@ planning writes nothing.
   TSK-036). Folds in proposed `update-merge-fragment-bom`. Wave 5, in parallel with TSK-037.
 - 2026-10-11: Leader split on the librarian's flag (5 areas): the fragment BOM case in the handlers' 3-way merge moves to TSK-038 (wave 5, in parallel); TSK-015 keeps the update plan and the lock's conflicted state. Librarian batch 1cda854 set `wiki:` and Must read.
 - 2026-10-11: librarian 70cb3f7 set references after the split. Dispatched to worker (worktree), wave 5.
+- 2026-10-11: worker Exception (input-required): a conflicted flag in `ManagedFile`/`History` breaks struct literals
+  in `status/tests.rs` and `tests/e2e/src/managed_project.rs`, outside scope. Leader: option 1 — scope adds those two
+  files for the added field only (managed_project.rs shared with TSK-037; the second to merge brings main in).

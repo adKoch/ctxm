@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-037-small-corrections-5
 depends_on: [TSK-031, TSK-033]
-scope: [tests/e2e/src/**, tests/e2e/tests/cli*.rs, crates/cli/src/commands/apply/review.rs, crates/cli/src/commands/apply/review/tests.rs, crates/cli/src/porcelain.rs, crates/cli/src/porcelain/tests.rs, crates/cli/src/commands/diff.rs (one comment), crates/library-git/src/create.rs, crates/library-git/src/tests/**, docs/cli.md, wiki/pages/cli/**, wiki/pages/testing/**]
+scope: [tests/e2e/src/** (managed_project.rs shared with TSK-015: one added field in its struct literals), tests/e2e/tests/cli*.rs, crates/cli/src/commands/apply/review.rs, crates/cli/src/commands/apply/review/tests.rs, crates/cli/src/porcelain.rs, crates/cli/src/porcelain/tests.rs, crates/cli/src/commands/diff.rs (one comment), crates/library-git/src/create.rs, crates/library-git/src/tests/**, docs/cli.md, wiki/pages/cli/**, wiki/pages/testing/**]
 wiki:
   - wiki/pages/core/history/apply-plan.md   # where "nothing will be managed" comes from (history, Skip entries)
   - wiki/pages/cli/README.md   # crate layout and the e2e test files
@@ -70,3 +70,4 @@ Mutation probes for the porcelain word, the nothing-managed source and `not_open
 - 2026-10-11: created by the Leader from proposed `e2e-cli-sandbox-path-include` (TSK-033 worker) and
   `cli-apply-review-followups` (TSK-031 and TSK-033 reviewers). Milestone 3, wave 5, in parallel with TSK-015.
 - 2026-10-11: librarian batch 1cda854 set `wiki:` and Must read. Dispatched to worker (worktree), wave 5.
+- 2026-10-11: Leader: tests/e2e/src/managed_project.rs is shared with TSK-015 (one added `conflicted` field line).
