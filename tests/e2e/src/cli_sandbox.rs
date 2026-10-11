@@ -1,6 +1,5 @@
-//! Shared by the `cli_*.rs` tests (included with `#[path]`): runs the real `ctxm` binary with
-//! HOME and the XDG directories inside a temporary folder, never the owner's.
-#![allow(dead_code)] // each including test file uses a part
+//! The sandbox of the `cli*.rs` tests: runs the real `ctxm` binary with HOME and the XDG
+//! directories inside a temporary folder, never the owner's.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};

@@ -101,7 +101,7 @@ line (notes, prompts) goes to stderr.
 | `plan` | `plan`, template name, source, commit, plan identifier, number of changes that can run code | `apply`, first after `library` |
 | `change` | `change`, path, change (`create`, `modify`, `unchanged` or `skip`), merge type (`none` for a skipped file), `executable` or `plain` | `apply`, one per target file, in template order |
 | `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, after a created or modified file's `change`, one per reason it can run code |
-| `warning` | `warning`, path, message | `apply`, after the file's `change` (and `mark`s), one per skipped fragment |
+| `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-not-utf8`, `fragment-invalid-toml` or `fragment-not-utf8`: that input could not be read) | `apply`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 
 `diff` prints the same unified diff with and without `--porcelain`; so does `apply` when the answer is `d`. The
 `apply` question goes to stderr with `--porcelain` too.

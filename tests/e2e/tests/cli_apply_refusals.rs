@@ -1,10 +1,8 @@
 //! `ctxm apply` (TSK-031): dry runs, `--yes <identifier>`, and applies that are refused. Nothing
 //! is written on any of these paths.
 
-#[path = "cli_apply_support.rs"]
-mod apply_support;
-
-use apply_support::{exit_code, identifier_of, stderr_of, stdout_of, ApplySandbox};
+use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
 
 const TEMPLATE: &str = r#"[variables]
 team = "core"

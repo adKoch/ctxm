@@ -1,5 +1,6 @@
 use ctxm_core::apply::CodeRisk;
 use ctxm_core::handler::{Warning, WarningKind};
+use ctxm_core::history::ManagedFile;
 use ctxm_core::MergeType;
 
 use super::*;
@@ -91,4 +92,34 @@ fn the_mark_is_painted_on_a_terminal() {
     };
     let painted = Style::for_stream(true, false, false);
     assert!(file_lines(&file, painted)[1].starts_with('\u{1b}'));
+}
+
+fn applied(name: &str) -> AppliedTemplate {
+    AppliedTemplate {
+        name: name.to_string(),
+        source: "local".to_string(),
+        commit: "c0ffee1".to_string(),
+    }
+}
+
+fn history_with_file_of(template: &str) -> History {
+    let file = ManagedFile {
+        path: "CLAUDE.md".to_string(),
+        template: template.to_string(),
+        merge_type: MergeType::MarkdownMerge,
+        executable: false,
+        has_base: false,
+    };
+    History {
+        files: vec![file],
+        ..History::default()
+    }
+}
+
+#[test]
+fn nothing_is_managed_when_the_history_holds_no_file_of_the_template() {
+    let rust = applied("rust");
+    assert!(nothing_managed(&History::default(), &rust));
+    assert!(nothing_managed(&history_with_file_of("other"), &rust));
+    assert!(!nothing_managed(&history_with_file_of("rust"), &rust));
 }

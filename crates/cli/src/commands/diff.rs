@@ -61,8 +61,8 @@ fn selected<'a>(
     }
 }
 
-/// A file that cannot be read (a symlink, which is never followed, or a folder) has no diff to
-/// show; the command says so and fails instead of looking clean.
+/// A file that cannot be read (a symlink, which is never followed, a folder, or a file the user
+/// may not read) has no diff to show; the command says so and fails instead of looking clean.
 fn check_all_readable(comparisons: &[Comparison]) -> Result<(), CliError> {
     let problems: Vec<String> = comparisons
         .iter()

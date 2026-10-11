@@ -1,9 +1,7 @@
 //! `ctxm apply` (TSK-031): the review, the question, and the write of files and history.
 
-#[path = "cli_apply_support.rs"]
-mod apply_support;
-
-use apply_support::{exit_code, stderr_of, stdout_of, ApplySandbox};
+use ctxm_e2e::apply_sandbox::ApplySandbox;
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
 
 const THREE_FRAGMENTS: &str = r#"[[entry]]
 fragment = "claude/rules.md"

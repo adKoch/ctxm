@@ -4,7 +4,7 @@
 //! Every name from the template is escaped.
 
 use ctxm_core::apply::{ApplyPlan, ChangeKind, PlannedFile};
-use ctxm_core::history::AppliedTemplate;
+use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::escaped;
 
 use crate::porcelain::{change_name, marks};
@@ -18,7 +18,7 @@ pub fn lines(plan: &ApplyPlan, applied: &AppliedTemplate, style: Style) -> Vec<S
     for file in plan.files() {
         lines.extend(file_lines(file, style));
     }
-    if nothing_managed(plan) {
+    if nothing_managed(plan.history(), applied) {
         lines.push(
             "No file will be managed; the template is still recorded in .ctxm/ctxm.lock."
                 .to_string(),
@@ -64,10 +64,13 @@ fn summary(file: &PlannedFile) -> String {
     format!("{change:<10} {path} ({details})")
 }
 
-fn nothing_managed(plan: &ApplyPlan) -> bool {
-    plan.files()
+/// Whether the history the apply saves holds no file of the template: the core decides what is
+/// managed (a skipped target is left out), so the review asks the history, not the changes.
+fn nothing_managed(history: &History, applied: &AppliedTemplate) -> bool {
+    !history
+        .files
         .iter()
-        .all(|file| file.change == ChangeKind::Skip)
+        .any(|file| file.template == applied.name)
 }
 
 fn code_running_count(plan: &ApplyPlan, style: Style) -> String {

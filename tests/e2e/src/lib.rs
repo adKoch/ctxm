@@ -1,6 +1,8 @@
 //! Helpers shared by the end-to-end tests. Everything goes through the public API of `ctxm-core`.
 
+pub mod apply_sandbox;
 pub mod claude_library;
+pub mod cli_sandbox;
 pub mod copy_support;
 pub mod library_repo;
 pub mod managed_project;
