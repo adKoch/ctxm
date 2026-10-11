@@ -1,13 +1,19 @@
-//! Why a template cannot be flattened. Every variant names the template it is about.
+//! Why a template cannot be flattened. Every variant names the template it is about. Names that
+//! come from a template are printed escaped, so they cannot forge lines in a message (ADR-008).
 
 use std::fmt;
 
-use super::paths::PathProblem;
+use super::paths::{escaped, PathProblem};
 use super::store::StoreError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LibraryError {
     Store(StoreError),
+    /// The name asked for is not a canonical template name.
+    InvalidName {
+        name: String,
+        problem: PathProblem,
+    },
     /// The template, or one it links, is not in the library.
     UnknownTemplate {
         template: String,
@@ -31,8 +37,10 @@ pub enum LibraryError {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EntryProblem {
-    /// Neither a `link` nor a `fragment` with its `target`, or both kinds mixed.
+    /// Neither a `link` nor a `fragment` with its `target`.
     Incomplete,
+    /// A `link` entry with another key beside it.
+    LinkWithSettings,
     MissingFragment(String),
     UnknownMergeType(String),
     UnsafePath {
@@ -52,52 +60,76 @@ impl From<StoreError> for LibraryError {
 
 impl fmt::Display for LibraryError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Store(error) => error.fmt(formatter),
+        let message = match self {
+            Self::Store(error) => error.to_string(),
+            Self::InvalidName { name, problem } => refused_name(name, *problem),
             Self::UnknownTemplate {
                 template,
-                linked_from: Some(from),
-            } => write!(
-                formatter,
-                "template `{from}` links `{template}`, which does not exist"
-            ),
-            Self::UnknownTemplate { template, .. } => {
-                write!(formatter, "template `{template}` does not exist")
-            }
-            Self::Unreadable { template, message } => {
-                write!(
-                    formatter,
-                    "template `{template}`: template.toml is invalid: {message}"
-                )
-            }
-            Self::Cycle { path } => write!(
-                formatter,
-                "templates link in a cycle: {}",
-                path.join(" -> ")
-            ),
+                linked_from,
+            } => unknown_template(template, linked_from.as_deref()),
+            Self::Unreadable { template, message } => unreadable(template, message),
+            Self::Cycle { path } => cycle(path),
             Self::InvalidEntry {
                 template,
                 entry,
                 problem,
-            } => write!(formatter, "template `{template}`, {entry}: {problem}"),
-        }
+            } => format!("template {}, {entry}: {problem}", quoted(template)),
+        };
+        formatter.write_str(&message)
     }
 }
 
+/// A name between backticks, escaped.
+fn quoted(text: &str) -> String {
+    format!("`{}`", escaped(text))
+}
+
+fn refused_name(name: &str, problem: PathProblem) -> String {
+    format!("template name {} is refused: {problem}", quoted(name))
+}
+
+fn unknown_template(template: &str, linked_from: Option<&str>) -> String {
+    match linked_from {
+        Some(from) => format!(
+            "template {} links {}, which does not exist",
+            quoted(from),
+            quoted(template)
+        ),
+        None => format!("template {} does not exist", quoted(template)),
+    }
+}
+
+fn unreadable(template: &str, message: &str) -> String {
+    format!(
+        "template {}: template.toml is invalid: {message}",
+        quoted(template)
+    )
+}
+
+fn cycle(path: &[String]) -> String {
+    let names: Vec<_> = path.iter().map(|name| escaped(name)).collect();
+    format!("templates link in a cycle: {}", names.join(" -> "))
+}
+
 impl fmt::Display for EntryProblem {
+    // One match over every variant reads better than splitting it (clean-code, Exceptions).
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Incomplete => formatter
-                .write_str("an entry is either a `link`, or a `fragment` with its `target`"),
-            Self::MissingFragment(path) => {
-                write!(formatter, "the library has no fragment `{path}`")
+            Self::Incomplete => {
+                formatter.write_str("an entry is a `link`, or a `fragment` with a `target`")
             }
-            Self::UnknownMergeType(name) => write!(formatter, "unknown merge type `{name}`"),
+            Self::LinkWithSettings => formatter.write_str("a `link` entry takes no other key"),
+            Self::MissingFragment(path) => {
+                write!(formatter, "the library has no fragment {}", quoted(path))
+            }
+            Self::UnknownMergeType(name) => {
+                write!(formatter, "unknown merge type {}", quoted(name))
+            }
             Self::UnsafePath {
                 field,
                 path,
                 problem,
-            } => write!(formatter, "{field} `{path}` is refused: {problem}"),
+            } => write!(formatter, "{field} {} is refused: {problem}", quoted(path)),
             Self::Duplicate => formatter.write_str("the same fragment and target are listed twice"),
         }
     }

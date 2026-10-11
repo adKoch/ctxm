@@ -2,6 +2,7 @@
 
 mod format;
 mod memory_store;
+mod paths;
 mod refusals;
 
 use memory_store::MemoryStore;
@@ -122,6 +123,48 @@ fn the_preview_lists_every_entry_with_its_source() {
     assert!(preview
         .contains("claude/CLAUDE.md -> CLAUDE.md (markdown-merge, rendered) from claude-base"));
     assert!(preview.contains("variable test-command = \"cargo test\""));
+}
+
+fn linking(names: &[&str]) -> String {
+    let link = |name: &&str| format!("[[entry]]\nlink = \"{name}\"\n");
+    names.iter().map(link).collect()
+}
+
+#[test]
+fn a_template_reached_through_two_linked_templates_is_included_once() {
+    let own = "[[entry]]\nfragment = \"a.md\"\ntarget = \"a.md\"\n";
+    let store = MemoryStore::default()
+        .with_fragment("a.md")
+        .with_template("a", own)
+        .with_template("b", &linking(&["a"]))
+        .with_template("c", &linking(&["a"]))
+        .with_template("d", &linking(&["b", "c"]));
+
+    let flattened = flatten(&store, "d").unwrap();
+
+    assert_eq!(flattened.entries, vec![entry("a", "a.md", "a.md", None)]);
+}
+
+#[test]
+fn the_override_of_a_linked_entry_survives_a_diamond() {
+    let store = MemoryStore::from_fixtures();
+
+    let flattened = flatten(&store, "game").unwrap();
+
+    let workflow = &flattened.entries[1];
+    assert_eq!(workflow.source, "rust");
+    assert_eq!(workflow.merge_type, Some(MergeType::MarkdownReplace));
+}
+
+#[test]
+fn the_preview_cannot_be_forged_through_a_variable_name() {
+    let text = "[variables]\n\"x\\ny = z\" = \"v\"\n";
+    let store = MemoryStore::default().with_template("t", text);
+
+    let preview = flatten(&store, "t").unwrap().preview();
+
+    assert_eq!(preview.lines().count(), 2);
+    assert!(preview.contains("x\\ny = z"));
 }
 
 #[test]

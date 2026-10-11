@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write;
 
+use super::paths::escaped;
 use crate::merge_type::MergeType;
 
 /// One fragment going to one target path. `merge_type` is `None` when no template set one: the
@@ -35,7 +36,7 @@ impl Flattened {
             let _ = writeln!(text, "{}", entry.preview_line());
         }
         for (name, value) in &self.variables {
-            let _ = writeln!(text, "variable {name} = {value:?}");
+            let _ = writeln!(text, "variable {} = {value:?}", escaped(name));
         }
         text
     }
@@ -49,7 +50,9 @@ impl FlatEntry {
         let render = if self.render { ", rendered" } else { "" };
         format!(
             "{} -> {} ({merge_type}{render}) from {}",
-            self.fragment, self.target, self.source
+            escaped(&self.fragment),
+            escaped(&self.target),
+            escaped(&self.source)
         )
     }
 }

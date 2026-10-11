@@ -4,13 +4,22 @@ reviewed: 2026-10-12
 ---
 # The template.toml format
 
-Built in TSK-010 within ADR-003, ADR-007 and ADR-011. Code: `crates/core/src/library/` (`Manifest` reads the
-file, `flatten` resolves it). Fixture library with real-shaped templates: `tests/fixtures/library/`.
+Built in TSK-010 (ADR-003, ADR-007, ADR-011). Code: `crates/core/src/library/` (`Manifest` reads, `flatten`
+resolves). Fixtures: `tests/fixtures/library/`.
 
 ## Library layout the core expects
 The `LibraryStore` port (`store.rs`) answers two questions: the text of a template's `template.toml` by name, and
-whether a fragment exists at a path. Names and paths are relative, with `/`. The fixture library lays them out as
-`templates/<name>/template.toml` and `fragments/<path>`; the git adapter (TSK-012) decides its own storage.
+whether a fragment exists at a path. `link` names and `fragment` paths resolve relative to the referring template's
+own library section (`local/` now, `sub/<name>/` later), so a subscribed template's `link = "base"` means its own
+section's `base`. The fixture library lays them out as `templates/<name>/template.toml` and `fragments/<path>`; the
+git adapter (TSK-012) decides its own storage.
+
+## Canonical paths
+Targets, fragment paths, link names and the template name given to `flatten` share one form, checked by
+`check_relative` and refused, never normalised, so a path has one spelling: `/`-separated; not empty, absolute (`/x`,
+`C:`) or containing `..`; no `\`, no empty or `.` segment, no trailing `/`; no control character; no segment ending
+in a dot or a space. Symlink escapes are for the adapters. Errors and the preview print names escaped, so a name
+cannot forge a line.
 
 ## Complete example
 ```toml
@@ -38,11 +47,12 @@ merge-type = "toml-merge"
 Unknown keys are refused, so a typo is an error and not a silent no-op.
 
 ## Entries
-- `[[entry]]` tables are the template's order. An entry is either `link`, or `fragment` plus `target`; anything
-  else is refused.
-- `fragment` is a library path; `target` is a project path. Both must be relative and free of `..`; `link` names a
-  template. The merge type must be one of ADR-011's names. Whether the target's format handler supports that merge
-  type is checked when the entry is applied, as the handler is chosen then.
+- `[[entry]]` tables are the template's order. An entry is either `link` alone, or `fragment` plus `target`; a
+  `link` with any other key (`render = false` included) is refused.
+- `fragment` is a library path; `target` is a project path; `link` names a template; all use the canonical form. The
+  merge type must be one of ADR-011's names. Whether the target's format handler supports it is checked only in
+  `combine`, as the handler is chosen then, so the apply (TSK-013) must run `combine` for every entry before the
+  first write to keep ADR-011's "an error before anything is written".
 - Errors name the template, the entry (number and what it names) and the reason.
 
 ## Flattening
@@ -54,10 +64,11 @@ merged variables, or one error and nothing.
   template is refused.
 - Variables: linked templates first, the linking template on top (ADR-007 precedence, up to the library level).
 - A link back into a template being flattened is a cycle; the error lists the path (`a -> b -> a`).
-- `Flattened::preview` prints the result for the web UI and CLI preview.
+- `Flattened::preview` prints the result for the previews.
 
 ## Room left
-- Join by copy (TSK-012) writes the copied entries and `forked-from`; flattening ignores `forked-from`.
+- Join by copy (TSK-012) writes the copied entries and `forked-from`; flattening ignores `forked-from`. Its final
+  shape (one source or several) is TSK-012's decision; treat the key as reserved.
 - Rendering (TSK-011) reads `render` and the variables from the flattened result.
 
 See `joining.md`, `templates.md`, `../rendering/README.md`.

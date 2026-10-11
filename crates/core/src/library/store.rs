@@ -2,9 +2,11 @@
 
 use std::fmt;
 
-/// Read access to the library's templates and fragments. The git adapter (TSK-012) implements it;
-/// paths and names are library-relative with `/` separators and are checked by the core before
-/// they reach the store, so an adapter never sees `..` or an absolute path from a template.
+/// Read access to the library's templates and fragments. The git adapter (TSK-012) implements it.
+/// Paths and names are in the canonical form of `check_relative`, checked by the core before they
+/// reach the store, and are relative to the section of the template that refers to them
+/// (`local/` now, `sub/<name>/` later); the store sees no `..`, `\`, absolute path or control
+/// character.
 pub trait LibraryStore {
     /// The text of the template's `template.toml`, or `None` when the library has no such template.
     fn read_template(&self, name: &str) -> Result<Option<String>, StoreError>;

@@ -7,14 +7,19 @@ use super::entry::EntryChecker;
 use super::error::LibraryError;
 use super::flattened::{FlatEntry, Flattened};
 use super::manifest::{FragmentItem, Item, Manifest};
+use super::paths::check_relative;
 use super::store::LibraryStore;
 
 /// Resolves `template` and everything it links into one ordered list. Nothing is returned when
 /// any template reached is broken, in a cycle or unsafe (ADR-008).
 ///
-/// An entry that a template shares (same fragment and target) with a template it links stays
-/// where the linked one put it and takes the outer template's settings.
+/// Two entries with the same fragment and target are one entry: it keeps the position of its
+/// first appearance, and the outer template's settings win over a linked template's.
 pub fn flatten(store: &dyn LibraryStore, template: &str) -> Result<Flattened, LibraryError> {
+    check_relative(template).map_err(|problem| LibraryError::InvalidName {
+        name: template.to_string(),
+        problem,
+    })?;
     let mut walk = Walk {
         store,
         stack: Vec::new(),

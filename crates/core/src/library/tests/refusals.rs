@@ -133,6 +133,23 @@ fn a_broken_linked_template_refuses_the_whole_flatten() {
 }
 
 #[test]
+fn a_link_with_any_other_key_is_refused_as_such() {
+    for extra in ["render = true", "render = false", "target = \"x.md\""] {
+        let problem = problem_of(refusal(&format!("link = \"other\"\n{extra}")));
+
+        assert_eq!(problem, EntryProblem::LinkWithSettings, "{extra}");
+    }
+}
+
+#[test]
+fn a_path_with_a_newline_is_refused_and_printed_escaped() {
+    let error = refusal("fragment = \"a.md\"\ntarget = \"x\\ny\"");
+
+    assert!(error.to_string().contains("x\\ny"));
+    assert_eq!(error.to_string().lines().count(), 1);
+}
+
+#[test]
 fn a_link_to_a_missing_template_names_who_linked_it() {
     let store = MemoryStore::default().with_template("outer", &one_entry("link = \"nowhere\""));
 

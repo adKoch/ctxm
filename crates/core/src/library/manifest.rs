@@ -6,12 +6,14 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 
 use super::error::{EntryProblem, LibraryError};
+use super::paths::escaped;
 
 /// A parsed `template.toml`. Nothing here is checked against the library yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manifest {
     pub description: Option<String>,
     /// `<template>@<commit>`, set by join by copy (TSK-012); recorded, never followed (ADR-003).
+    /// Reserved: TSK-012 decides its final shape (one source or several).
     pub forked_from: Option<String>,
     pub variables: BTreeMap<String, String>,
     pub items: Vec<Item>,
@@ -46,8 +48,7 @@ struct RawEntry {
     fragment: Option<String>,
     target: Option<String>,
     merge_type: Option<String>,
-    #[serde(default)]
-    render: bool,
+    render: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -86,14 +87,24 @@ impl Manifest {
 
 impl RawEntry {
     fn into_item(self, template: &str, number: usize) -> Result<Item, LibraryError> {
+        self.classify()
+            .map_err(|problem| LibraryError::InvalidEntry {
+                template: template.to_string(),
+                entry: format!("entry {number}"),
+                problem,
+            })
+    }
+
+    fn classify(self) -> Result<Item, EntryProblem> {
         match self {
             RawEntry {
                 link: Some(link),
                 fragment: None,
                 target: None,
                 merge_type: None,
-                render: false,
+                render: None,
             } => Ok(Item::Link(link)),
+            RawEntry { link: Some(_), .. } => Err(EntryProblem::LinkWithSettings),
             RawEntry {
                 link: None,
                 fragment: Some(fragment),
@@ -104,13 +115,9 @@ impl RawEntry {
                 fragment,
                 target,
                 merge_type,
-                render,
+                render: render.unwrap_or(false),
             })),
-            _ => Err(LibraryError::InvalidEntry {
-                template: template.to_string(),
-                entry: format!("entry {number}"),
-                problem: EntryProblem::Incomplete,
-            }),
+            _ => Err(EntryProblem::Incomplete),
         }
     }
 }
@@ -119,8 +126,10 @@ impl Item {
     /// How errors point at the entry: its number and what it names.
     pub fn label(&self, number: usize) -> String {
         match self {
-            Item::Link(name) => format!("entry {number} (link `{name}`)"),
-            Item::Fragment(item) => format!("entry {number} (fragment `{}`)", item.fragment),
+            Item::Link(name) => format!("entry {number} (link `{}`)", escaped(name)),
+            Item::Fragment(item) => {
+                format!("entry {number} (fragment `{}`)", escaped(&item.fragment))
+            }
         }
     }
 }
