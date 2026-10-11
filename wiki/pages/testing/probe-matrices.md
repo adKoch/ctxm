@@ -40,6 +40,7 @@ With `Options::ENABLE_YAML_STYLE_METADATA_BLOCKS`, look at the first event:
 - Recognised: trailing spaces on opener or closer, a `...` closer, CRLF, and blank lines before the opener (so "at the
   very start" is not exact).
 - Not recognised (first event is `Rule`): `---` followed by a blank line, an unclosed `---`, an indented opener, a
-  `----` closer (a setext heading), a tab after the closer, an empty or blank-only block, lone-`\r` line endings; text before the opener makes a paragraph. `--- trailing` is no closer: the block
+  `----` closer (a setext heading), a tab after the closer, an empty or blank-only block, lone-`\r` line endings;
+  text before the opener makes a paragraph. `--- trailing` is no closer: the block
   runs on to the next real closer and swallows the lines between.
 - A BOM is not skipped by the parser; callers strip it first.
