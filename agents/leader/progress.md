@@ -1,19 +1,20 @@
 # Leader progress (resume point)
 
 ## Now
-- 2026-10-11: workflow set up (ADR-001). REQ-001 and ADR-001..008 approved ("approved, go ahead").
-- 2026-10-11: librarian seed batch running (sources: REQ-001, ADR-001..008, docs/, rules).
-- 2026-10-11: v0.1 plan + TSK-001..004 (milestone 1) drafted, waiting for the owner's approval of the plan and its
-  dependency list.
+- 2026-10-11: REQ-001, ADR-001..009, v0.1 plan and TSK-001..004 approved. Wiki seeded (17494b8), references set for
+  TSK-001..004 (f1fa611).
+- 2026-10-11: TSK-001 dispatched to a worker in its own worktree (branch task/TSK-001-workspace-skeleton).
 
 ## Dispatching note
 `.claude/agents/*.md` load only in a session started after they were created. Until then, dispatch a
-`general-purpose` agent (librarian/tester: model sonnet; reviewer: opus) told to read and follow its role file.
+`general-purpose` agent (librarian/tester: model sonnet; reviewer: opus; worker: inherit, worktree) told to read and
+follow its role file.
 
 ## Next
-1. Librarian seed batch report → relay rule proposals and flags to the owner.
-2. Owner approves v0.1 plan → set `approved_by` on the plan and TSK-001..004.
-3. Librarian references batch for TSK-001..004; then dispatch TSK-001 (wave 1).
+1. TSK-001 submission → reviewer (task item without Log + commit + submission) → merge into main on PASS.
+2. Wave 2: TSK-002. Wave 3: TSK-003 and TSK-004 in parallel (shared lines: Cargo.toml, Cargo.lock, formats/mod.rs).
+3. Milestone 1 merged → tester milestone test; librarian maintenance batch.
+4. TSK-007 needs a C toolchain in the flake for vendored libgit2 (ADR-009): put it in TSK-007's scope (flake.nix).
 
 ## Open with the owner
-- Approval of the v0.1 plan and its dependency list.
+- (none)
