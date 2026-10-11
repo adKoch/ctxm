@@ -7,7 +7,7 @@ release: 0.1
 milestone: 1
 branch: task/TSK-004-toml-handler
 depends_on: [TSK-002]
-scope: [Cargo.toml, Cargo.lock, crates/core/src/formats/mod.rs, crates/core/src/formats/toml/**, tests/vectors/toml/**, wiki/pages/**]
+scope: [Cargo.toml, Cargo.lock, crates/core/src/lib.rs, crates/core/src/strategy.rs, crates/core/src/toml/**, crates/core/tests/vectors/operations.rs, tests/vectors/toml/**, tests/vectors/README.md, wiki/pages/**]
 wiki:
   - wiki/pages/core/formats/text-and-whole-file.md   # closest model: the handler TSK-002 finished
   - wiki/pages/core/history/update-and-unapply.md   # per-key then line-based 3-way on update
@@ -59,8 +59,13 @@ Scenario: the same key changed on both sides is a conflict
 
 ## Constraints
 - Uses the handler interface from TSK-002; approved dependency: `toml_edit`. Its scope does not overlap TSK-003's
-  except `Cargo.toml`, `Cargo.lock` and `crates/core/src/formats/mod.rs` (registration lines: a merge keeps both).
+  only in its registration lines (see the shared-files constraint).
 - Every scenario is covered by golden vectors under `tests/vectors/toml/`.
+
+- Shared with the other wave-3 task (TSK-003/TSK-004), registration lines only: `Cargo.toml`, `Cargo.lock`,
+  `crates/core/src/lib.rs`, `crates/core/src/strategy.rs` (one new variant each: `section-merge` / `key-merge`),
+  `crates/core/tests/vectors/operations.rs`, `tests/vectors/README.md`. The task merged second brings `main` into its
+  branch before review and keeps both sides.
 
 ## Out of scope
 - Arrays of tables merged by element (they are replaced as a whole; say so in the wiki); INI and properties.
@@ -74,3 +79,4 @@ TOML files combine and update by key, keeping comments.
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 3).
 - 2026-10-11: dispatched to worker (worktree), branch task/TSK-004-toml-handler from main @ b0d35e0, in parallel with the other wave-3 task.
+- 2026-10-11: Leader: scope corrected to the layout TSK-002 built (`crates/core/src/<format>/`, not `formats/`); shared registration lines declared.

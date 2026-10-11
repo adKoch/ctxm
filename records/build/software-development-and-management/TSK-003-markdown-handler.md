@@ -7,7 +7,7 @@ release: 0.1
 milestone: 1
 branch: task/TSK-003-markdown-handler
 depends_on: [TSK-002]
-scope: [Cargo.toml, Cargo.lock, crates/core/src/formats/markdown/**, crates/core/src/formats/mod.rs, tests/vectors/markdown/**, wiki/pages/**]
+scope: [Cargo.toml, Cargo.lock, crates/core/src/lib.rs, crates/core/src/strategy.rs, crates/core/src/markdown/**, crates/core/tests/vectors/operations.rs, tests/vectors/markdown/**, tests/vectors/README.md, wiki/pages/**]
 wiki:
   - wiki/pages/core/formats/text-and-whole-file.md   # closest model: the handler TSK-002 finished
   - wiki/pages/core/history/update-and-unapply.md   # per-section then line-based 3-way on update
@@ -63,6 +63,11 @@ Scenario: a 3-way update merges per section
 - Unchanged parts of a file stay byte-identical (formatting and blank lines kept).
 - Every scenario is covered by golden vectors under `tests/vectors/markdown/`.
 
+- Shared with the other wave-3 task (TSK-003/TSK-004), registration lines only: `Cargo.toml`, `Cargo.lock`,
+  `crates/core/src/lib.rs`, `crates/core/src/strategy.rs` (one new variant each: `section-merge` / `key-merge`),
+  `crates/core/tests/vectors/operations.rs`, `tests/vectors/README.md`. The task merged second brings `main` into its
+  branch before review and keeps both sides.
+
 ## Out of scope
 - Front matter merging; Markdown inside other formats; rendering (TSK-006).
 
@@ -75,3 +80,4 @@ Markdown files combine and update by heading section.
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 3).
 - 2026-10-11: dispatched to worker (worktree), branch task/TSK-003-markdown-handler from main @ b0d35e0, in parallel with the other wave-3 task.
+- 2026-10-11: Leader: scope corrected to the layout TSK-002 built (`crates/core/src/<format>/`, not `formats/`); shared registration lines declared.
