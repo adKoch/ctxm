@@ -1,7 +1,7 @@
 ---
 id: TSK-005
 title: Named, format-specific merge types (markdown-merge, markdown-replace, toml-merge, toml-override, …)
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -93,3 +93,5 @@ append-unique and more.
 
 ## Log
 - 2026-10-11: created by the Leader from ADR-011 (owner decision 2026-10-11). Milestone 2, wave 1.
+- 2026-10-11: librarian references batch (with ADR-011/012 wiki update) set `wiki:` and Must read; flag: spans 3 areas, accepted (a rename plus new merge types).
+- 2026-10-11: dispatched to worker (worktree), branch task/TSK-005-merge-types from main.
