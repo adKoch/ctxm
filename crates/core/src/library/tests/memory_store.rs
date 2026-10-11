@@ -1,6 +1,6 @@
 //! Test support: an in-memory `LibraryStore`, built by hand or from the fixture library.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
@@ -11,6 +11,7 @@ pub struct MemoryStore {
     templates: HashMap<String, String>,
     /// File fragments hold their bytes; a directory holds `None`.
     fragments: HashMap<String, Option<Vec<u8>>>,
+    executables: HashSet<String>,
 }
 
 impl MemoryStore {
@@ -32,6 +33,12 @@ impl MemoryStore {
     pub fn with_fragment_bytes(mut self, path: &str, bytes: &[u8]) -> Self {
         self.fragments
             .insert(path.to_string(), Some(bytes.to_vec()));
+        self
+    }
+
+    /// Marks a file fragment executable.
+    pub fn with_executable(mut self, path: &str) -> Self {
+        self.executables.insert(path.to_string());
         self
     }
 
@@ -84,6 +91,10 @@ impl LibraryStore for MemoryStore {
 
     fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
         Ok(self.fragments.get(path).cloned().flatten())
+    }
+
+    fn is_executable(&self, path: &str) -> Result<bool, StoreError> {
+        Ok(self.executables.contains(path))
     }
 
     fn list_fragment_files(&self, directory: &str) -> Result<Vec<String>, StoreError> {

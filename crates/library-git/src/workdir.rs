@@ -94,8 +94,31 @@ fn place_one(root: &Path, file: &Placement<'_>, placed: &mut Placed) -> std::io:
         .write(true)
         .create_new(true)
         .open(&target)?;
-    placed.files.push(target);
-    created.write_all(file.bytes)
+    placed.files.push(target.clone());
+    created.write_all(file.bytes)?;
+    if file.executable {
+        make_executable(&target)?;
+    }
+    Ok(())
+}
+
+/// Adds an execute bit wherever the file already has the read bit, so the umask is respected as
+/// git does when it checks out an executable. Where the platform has no executable permission
+/// (Windows) the file is written as usual: the commit and the index still carry the mode, and the
+/// checkout is a plain file.
+#[cfg(unix)]
+fn make_executable(target: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let mode = fs::metadata(target)?.permissions().mode();
+    fs::set_permissions(
+        target,
+        fs::Permissions::from_mode(mode | (mode & 0o444) >> 2),
+    )
+}
+
+#[cfg(not(unix))]
+fn make_executable(_target: &Path) -> std::io::Result<()> {
+    Ok(())
 }
 
 fn make_folders(root: &Path, folder: &Path, placed: &mut Placed) -> std::io::Result<()> {

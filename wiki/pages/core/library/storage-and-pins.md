@@ -26,6 +26,8 @@ Approved design (ADR-005). The local library and its git adapter are built; subs
   `fragment_exists` answers from the tree entry without loading the object.
 - Symlinks are never followed. A symlink as a template file or fragment is a `StoreError`; one in the middle of a path
   leads nowhere (the path is missing); a symlinked `template.toml` is not listed.
+- The executable bit is read from the tree entry (mode 100755; `LibraryStore::is_executable`, TSK-025); every
+  other blob mode counts as not executable. Symlinks and submodules inside a directory fragment still refuse the copy.
 - `git2` uses `vendored-libgit2` with default features off (no HTTPS/SSH); `libz-sys` has its `static` feature on,
   so zlib is always linked statically. Tests build repositories with `git2` in temp dirs and pass with `git` absent
   from `PATH` (`docs/setup.md`).

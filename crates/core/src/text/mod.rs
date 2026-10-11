@@ -5,6 +5,7 @@ mod tests;
 
 use std::collections::HashSet;
 
+use crate::byte_order_mark;
 use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
 use crate::line_ending::LineEnding;
 use crate::merge_type::MergeType;
@@ -40,19 +41,30 @@ impl FormatHandler for TextHandler {
     }
 }
 
+/// The fragment's own byte-order mark is dropped by the three merges below (ADR-014).
 fn append(existing: &[u8], fragment: &[u8]) -> Vec<u8> {
+    let (_, fragment) = byte_order_mark::split_bytes(fragment);
     let ending = LineEnding::of_file_or_fragment(existing, fragment);
     join(existing, &ending.apply_to_bytes(fragment), ending)
 }
 
+/// The file's own mark stays first, so the fragment goes in after it.
 fn prepend(existing: &[u8], fragment: &[u8]) -> Vec<u8> {
+    let (_, fragment) = byte_order_mark::split_bytes(fragment);
+    let (mark, content) = byte_order_mark::split_bytes(existing);
     let ending = LineEnding::of_file_or_fragment(existing, fragment);
-    join(&ending.apply_to_bytes(fragment), existing, ending)
+    [
+        mark,
+        &join(&ending.apply_to_bytes(fragment), content, ending),
+    ]
+    .concat()
 }
 
 fn append_unique(existing: &[u8], fragment: &[u8]) -> Vec<u8> {
+    let (_, fragment) = byte_order_mark::split_bytes(fragment);
+    let (_, known_content) = byte_order_mark::split_bytes(existing);
     let ending = LineEnding::of_file_or_fragment(existing, fragment);
-    let lacking = lines_the_file_lacks(existing, &ending.apply_to_bytes(fragment));
+    let lacking = lines_the_file_lacks(known_content, &ending.apply_to_bytes(fragment));
     join(existing, &lacking, ending)
 }
 

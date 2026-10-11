@@ -27,6 +27,8 @@ The new template owns copies of its sources' fragments and never follows the sou
   so names cannot collide with the originals and two copies never share a file. A directory fragment (a skill) is
   copied file by file (`LibraryStore::list_fragment_files`). Composing refuses a destination that the pinned library
   already uses or that has a file on the way. A file reached twice (directory and file in it) is copied once.
+- **Mode:** a copied file keeps its executable bit (`NewFragment::executable`, read with
+  `LibraryStore::is_executable`); other permission bits are not carried.
 - **Result:** a `CopyPlan` (name, `template.toml` text, `NewFragment`s, commit message). The core writes nothing;
   `LibraryWriter::store_copy(&plan)` does; how the git library writes it: `writing-copies.md`.
 

@@ -7,6 +7,8 @@ reviewed: 2026-10-12
 Approved design (ADR-006); built in `crates/core/src/toml/` as `TomlHandler`. Unit of merge: table, then key. Parsing
 and writing use `toml_edit`, so everything the fragment does not touch keeps its comments, spacing and order.
 
+- **Byte-order mark:** not stripped (TSK-026 left it out): the parser rejects a BOM, as before. Markdown and text strip
+  a fragment's.
 - **Rule (ADR-011):** the TOML merge types are `toml-merge` (the default; adds missing keys, the file's values win)
   and `toml-override` (the fragment's values win).
 

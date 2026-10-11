@@ -51,6 +51,10 @@ impl LibraryStore for LinkingStore<'_> {
         self.inner.read_fragment(path)
     }
 
+    fn is_executable(&self, path: &str) -> Result<bool, StoreError> {
+        self.inner.is_executable(path)
+    }
+
     fn list_fragment_files(&self, directory: &str) -> Result<Vec<String>, StoreError> {
         self.inner.list_fragment_files(directory)
     }

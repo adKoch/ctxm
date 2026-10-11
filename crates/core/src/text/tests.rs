@@ -122,6 +122,46 @@ fn a_trailing_lone_cr_is_completed_not_doubled_by_the_crlf_separator() {
 }
 
 #[test]
+fn append_drops_the_fragment_bom() {
+    let combined = combine_with(Some(MergeType::Append), "a\n", "\u{feff}b\n");
+    assert_eq!(text(&combined), "a\nb\n");
+}
+
+#[test]
+fn append_unique_drops_the_fragment_bom() {
+    let combined = combine_with(Some(MergeType::AppendUnique), "a\n", "\u{feff}a\nb\n");
+    assert_eq!(text(&combined), "a\nb\n");
+}
+
+#[test]
+fn prepend_drops_the_fragment_bom_and_keeps_the_file_bom_first() {
+    let plain = combine_with(Some(MergeType::Prepend), "a\n", "\u{feff}b\n");
+    assert_eq!(text(&plain), "b\na\n");
+    let marked = combine_with(Some(MergeType::Prepend), "\u{feff}a\n", "\u{feff}b\n");
+    assert_eq!(text(&marked), "\u{feff}b\na\n");
+}
+
+#[test]
+fn append_unique_matches_the_first_line_of_a_file_with_a_bom() {
+    for file in ["\u{feff}a\n", "\u{feff}a"] {
+        let combined = combine_with(Some(MergeType::AppendUnique), file, "\u{feff}a\n");
+        assert_eq!(text(&combined), file);
+    }
+    let crlf = combine_with(
+        Some(MergeType::AppendUnique),
+        "\u{feff}a\r\nb\r\n",
+        "\u{feff}a\nc\n",
+    );
+    assert_eq!(text(&crlf), "\u{feff}a\r\nb\r\nc\r\n");
+}
+
+#[test]
+fn replace_with_a_bom_keeps_the_fragment_bytes() {
+    let combined = combine_with(Some(MergeType::Replace), "a\n", "\u{feff}b\n");
+    assert_eq!(text(&combined), "\u{feff}b\n");
+}
+
+#[test]
 fn replace_keeps_the_fragment_bytes() {
     let combined = combine_with(Some(MergeType::Replace), "a\r\n", "b\nc\n");
     assert_eq!(text(&combined), "b\nc\n");

@@ -4,8 +4,8 @@
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
-- Milestone 3 started: TSK-025 (file modes) with a worker. Next: TSK-013..016 items after the owner answers the CLI question.
-- Inbox: markdown-fragment-bom-copied-into-file (behaviour → owner),
+- Milestone 3 (ADR-014): TSK-025 in review; TSK-026, TSK-013, TSK-027 with workers (wave 1); TSK-028 (fs adapter) after TSK-013; then TSK-014..016.
+- Inbox:
   staged-path-copy-test-isolate-index (correction), rendering-resource-limits (before
   subscriptions).
 
@@ -16,7 +16,7 @@ follow its role file. Relay submissions verbatim. Pair concurrent tasks only whe
 shared registration lines in both items; the second to merge brings main in.
 
 ## Open with the owner
-- Strip a fragment's own BOM (recommend yes)? Collapse blank lines between fragment sections (recommend keep collapsing)? CLI wishes before TSK-013..016?
+- (none)
 
 ## Lessons
 - Relay submissions to the reviewer verbatim, `Wiki:` lines included.
