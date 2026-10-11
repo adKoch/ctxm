@@ -9,5 +9,11 @@
 - "Each new test fails on the base commit" when the base does not compile the tests: run mutation probes instead.
   `git archive <commit> | tar -x -C agents/reviewer/tmp-task/mut`, `sed -i` one undo per case, own `CARGO_TARGET_DIR`,
   `cargo test -p <crates> --offline`, grep `FAILED`. Five mutations of TSK-025 took about 3 minutes in total.
+- Pitfall (round 2): `git archive` gives every file the commit's mtime, so with one shared `CARGO_TARGET_DIR` a
+  file restored by the next `fresh` copy is *older* than the last build and cargo keeps the previous mutant of an
+  untouched crate (an M4 core mutant leaked into M6). Use one target dir per mutation, or `touch` the tree after
+  extracting.
+- "x bits equal r bits >> 2" alone does not catch a forced `0o755` (it is self-consistent at any umask). Comparing an
+  executable with a plain sibling written in the same copy (`exec == plain | (plain & 0o444) >> 2`) does, at any umask.
 - A conflict branch keyed on a path the core derives injectively from the source path (`owned_path`) cannot be
   reached with a consistent store at one pin: no test can catch a mutation there, and none is needed.
