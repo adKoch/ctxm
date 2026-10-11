@@ -1,7 +1,7 @@
 ---
 id: TSK-026
 title: A fragment's own byte-order mark never reaches the file
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/core/formats/markdown/README.md   # sections, front matter and the matching the BOM change must not disturb
   - wiki/pages/development/golden-vectors.md   # vector layout for the new cases
   - wiki/pages/testing/golden-vectors.md   # how vectors are checked
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-024 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "all sound good", ADR-014 decision 6; proposed markdown-fragment-bom-copied-into-file)
 ---
@@ -92,3 +92,12 @@ A fragment saved with a byte-order mark no longer breaks headings in your files.
   Wiki: updated wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/testing/probe-matrices.md
   Wiki: saved ~3 min (handler-pitfalls.md) | cost ~2 min (searching for the other BOM-strip sites for item 3)
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (432-case probe: both fixes confirmed, helper refactor behaviour-neutral, e2e assertion guards the same property. Nits: a flag-like helper argument; one long wiki line. Note: text append onto a BOM-only file gives an empty first line → proposed). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown/merge-and-replace.md — a fragment's BOM is stripped and the file's own BOM stays first; the probe confirms this, with all Markdown rows unchanged from round 1.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — a file's BOM is not part of the first line's text; append-unique now follows this.
+  Wiki: must-read wiki/pages/testing/probe-matrices.md — diff two builds to split intended changes from the rest; diffing round 1 against round 2 isolated the two fixes from the refactor.
+  Wiki: read wiki/pages/core/formats/text-and-whole-file.md, tests/e2e/tests/line_endings.rs, TSK-026 Log (Leader decisions)
+  Wiki: missing — probe-matrices.md does not say to diff the previous review round against the resubmission to confirm that a refactor is behaviour-neutral (noted in agents/reviewer/bom-stripping-probes.md)
+  Wiki: saved ~5 min (probe-matrices.md, reusing the round-1 probe crate) | cost ~0 min
+  Proposed: records/build/software-development-and-management/proposed/text-append-onto-bom-only-file.md
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.
