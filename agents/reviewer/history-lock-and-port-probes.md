@@ -15,3 +15,12 @@
   `.ctxm/`, or `.ctxm/` or `.ctxm/rendered` itself a symlink to elsewhere in the project) are not "escapes" but still
   redirect writes; what the error says when the rollback itself fails; whether a missing stored copy can be told
   apart from an absent one.
+
+## Round 2
+- Collision checks written as "for each path, scan all paths" (`starts_with(key + "/")`) are quadratic: a 100 000-file
+  lock (10 MB) took 30 s against 1 s before. Time the probe at two sizes (20k and 100k) whenever a check is added
+  over all files; a sorted set with `range(key + "/"..)` keeps it O(n log n).
+- `to_lowercase()` is not what a file system folds: `aσ`/`aς` (NTFS upper-cases both to Σ) and NFC `é` versus NFD
+  `é` (one file on APFS) pass. The adapter, which sees the real file system, is the place to catch the rest.
+- "Passes through a symlink" leaves open the last component: say whether a managed file that is itself a link
+  (`CLAUDE.md -> AGENTS.md`, common) is refused, followed or replaced by the rename.

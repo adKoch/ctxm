@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/testing/probing-refusals.md   # probing one refused construct per case
   - wiki/pages/development/rust-workspace.md   # adding a crate
   - wiki/pages/development/working-in-worktrees.md   # Cargo.lock merges with parallel tasks
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014)
 ---
@@ -109,3 +109,11 @@ Use temporary project folders; inject failures (a read-only file, a folder where
   Wiki: saved ~8 min (project-files.md, ctxm-folder.md and writing-copies.md already carried the contract wording) | cost ~3 min (found the `FlatEntry` assumption was wrong after merging main)
   Dependency: none
 - 2026-10-11: Leader: one more `pub(crate) use` re-export (`escaped_keeping_lines`) accepted. Dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: CHANGES REQUESTED (1 blocking: the new file-is-folder check is quadratic — a 100k-file hostile lock takes 30 s on every command. Non-blocking: whether a managed file that is itself a symlink is refused; case folding is Unicode lowercase only; test placement and a long wiki line). All round-1 fixes hold; the port contract is enough for TSK-028 and TSK-014..016 without core changes. Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — "nothing is written through a symlink", and target paths are refused when a "file, folder or symlink, even dangling" is there. That is the basis for finding 2.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — `base = false` means the apply created the file. I checked `read_base` returns `None` only then, and `MissingCopy` otherwise.
+  Wiki: must-read wiki/pages/core/history/project-files.md — the adapter refuses any path through a symlink, plus `NotAFile`, `RollbackFailed` and `Remove` cleanup inside `.ctxm/` only. I checked the trait doc says the same.
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the port lives in the core and the adapter in its own crate. The recorded contract now matches port.rs.
+  Wiki: read records ADR-004, ADR-007 (Clarifications), ADR-008, ADR-014; testing/library-path-probes.md, testing/probing-refusals.md, development/working-in-worktrees.md
+  Wiki: saved ~10 min (working-in-worktrees.md probe crate: the round 1 probe was reused unchanged) | cost ~5 min (timing the lock at several sizes to confirm the quadratic growth)
+- 2026-10-11: Leader decisions: (2) a path whose last component is a symlink (e.g. `CLAUDE.md -> AGENTS.md`) is refused with `ThroughSymlink` for both reading and writing — ctxm never reads through or replaces a user's link; state it in the trait doc and project-files.md; (3) document that lock-time folding is Unicode lowercase only and the adapter refuses changes that resolve to one file; (4) do. Findings sent to the worker, review round 2/3 (next review is the last).
