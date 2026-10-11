@@ -34,8 +34,8 @@ of merge: the heading section (a heading and its text up to the next heading).
   takes the fragment's); inserted blocks end with a line break. A lone `\r` is no line break: a CRLF break after one
   adds only `\n`. A leading BOM stays first. `replace` keeps the fragment's bytes.
 - **Other merge types.** `replace` and `skip-if-exists` act on the whole text like the text handler. Any other
-  (`append`, `prepend`, `toml-merge` ...) returns `HandlerError::UnsupportedMergeType`. Text that is not UTF-8 is
-  appended unread by both Markdown merge types.
+  (`append`, `prepend`, `toml-merge` ...) returns `HandlerError::UnsupportedMergeType`. Non-UTF-8
+  content leaves the file unchanged with an `Unreadable` warning (`toml.md`), never an append.
 - **To append to some sections and replace others,** a template applies two fragments to the same target in order
   (a `markdown-merge` one, then a `markdown-replace` one).
 - **Update (`merge`).** When base, ours and theirs have the same headings in the same places (path of levels and

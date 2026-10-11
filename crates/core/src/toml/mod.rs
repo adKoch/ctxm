@@ -12,7 +12,9 @@ mod tests;
 
 use toml_edit::DocumentMut;
 
-use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
+use crate::handler::{
+    Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, WarningKind,
+};
 use crate::merge::{merge_lines, MergeOutcome};
 use crate::merge_type::MergeType;
 use combine::{add_missing, Clash};
@@ -30,23 +32,23 @@ impl TomlHandler {
     /// value where both have a key (ADR-011).
     fn merge_keys(&self, combination: &Combination, clash: Clash) -> Combined {
         match merged_content(combination, clash) {
-            Some(content) => Combined::changed(content),
-            None => Combined::unchanged(combination, WarningKind::SkippedExisting),
+            Ok(content) => Combined::changed(content),
+            Err(source) => Combined::unreadable(combination, source, ContentProblem::InvalidToml),
         }
     }
 }
 
-/// `None` when the file or the fragment is not valid TOML: the file is then left as it is.
-fn merged_content(combination: &Combination, clash: Clash) -> Option<Vec<u8>> {
-    let mut existing = parse(combination.existing)?;
-    let fragment = parse(combination.fragment)?;
+/// `Err` names the input that is not valid TOML: the file is then left as it is.
+fn merged_content(combination: &Combination, clash: Clash) -> Result<Vec<u8>, ContentSource> {
+    let (original, mut existing) = parse(combination.existing).ok_or(ContentSource::Existing)?;
+    let (_, fragment) = parse(combination.fragment).ok_or(ContentSource::Fragment)?;
     add_missing(existing.as_table_mut(), fragment.as_table(), clash);
-    let original = std::str::from_utf8(combination.existing).ok()?;
-    Some(restore(original, existing.to_string()).into_bytes())
+    Ok(restore(original, existing.to_string()).into_bytes())
 }
 
-fn parse(bytes: &[u8]) -> Option<DocumentMut> {
-    std::str::from_utf8(bytes).ok()?.parse().ok()
+fn parse(bytes: &[u8]) -> Option<(&str, DocumentMut)> {
+    let text = std::str::from_utf8(bytes).ok()?;
+    Some((text, text.parse().ok()?))
 }
 
 impl FormatHandler for TomlHandler {

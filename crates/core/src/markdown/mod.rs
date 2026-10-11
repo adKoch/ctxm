@@ -10,10 +10,11 @@ mod section_merge;
 mod tests;
 mod update;
 
-use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
+use crate::handler::{
+    Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, WarningKind,
+};
 use crate::merge::MergeOutcome;
 use crate::merge_type::MergeType;
-use crate::text::TextHandler;
 use section_merge::Mode;
 
 #[derive(Debug, Default)]
@@ -42,27 +43,20 @@ impl FormatHandler for MarkdownHandler {
         update::merge_by_section(base, ours, theirs)
     }
 }
-
-/// Text that is not UTF-8 has no headings to read; the fragment is appended unread.
 fn combine_sections(combination: &Combination, mode: Mode) -> Combined {
-    let texts = (
-        std::str::from_utf8(combination.existing),
-        std::str::from_utf8(combination.fragment),
-    );
-    match texts {
-        (Ok(existing), Ok(fragment)) => {
+    match read_texts(combination) {
+        Ok((existing, fragment)) => {
             Combined::changed(section_merge::combine(existing, fragment, mode).into_bytes())
         }
-        _ => append_unread(combination),
+        Err(source) => Combined::unreadable(combination, source, ContentProblem::NotUtf8Text),
     }
 }
 
-fn append_unread(combination: &Combination) -> Combined {
-    let appended = Combination {
-        merge_type: Some(MergeType::Append),
-        ..*combination
-    };
-    TextHandler::new()
-        .combine(&appended)
-        .expect("text supports append")
+/// Text that is not UTF-8 has no headings to read; a section merge is never swapped for an append.
+fn read_texts<'a>(combination: &Combination<'a>) -> Result<(&'a str, &'a str), ContentSource> {
+    let existing =
+        std::str::from_utf8(combination.existing).map_err(|_| ContentSource::Existing)?;
+    let fragment =
+        std::str::from_utf8(combination.fragment).map_err(|_| ContentSource::Fragment)?;
+    Ok((existing, fragment))
 }
