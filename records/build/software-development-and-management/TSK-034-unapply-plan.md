@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-034-unapply-plan
 depends_on: [TSK-015]
-scope: [crates/core/src/unapply/** (new), crates/core/src/lib.rs (one line `pub mod unapply;`, shared with TSK-035), crates/core/src/history/** (only what unapply needs to save; TSK-035 changes nothing there), crates/core/src/update/** and crates/core/src/apply/** (only to share code, behaviour unchanged), wiki/pages/core/history/**]
+scope: [crates/core/src/unapply/** (new), crates/core/src/lib.rs (one line `pub mod unapply;`, shared with TSK-039), crates/core/src/history/** (only what unapply needs to save; TSK-039 changes nothing there), crates/core/src/update/** and crates/core/src/apply/** (only to share code, behaviour unchanged), wiki/pages/core/history/**]
 wiki:
   - wiki/pages/core/history/apply-plan.md   # the review content, code-running marks and identifier the unapply plan repeats
   - wiki/pages/core/history/write-refusals.md   # what a write refuses, rollback, release of stored copies
