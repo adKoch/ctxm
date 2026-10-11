@@ -84,3 +84,12 @@ Templates can be composed by copy: a new, independent template that remembers wh
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 2; split out of TSK-012).
 - 2026-10-11: librarian batch 7c1d94b set `wiki:` and Must read. Dispatched to worker (worktree).
+- 2026-10-11: submission 174a2a1 on task/TSK-022-join-by-copy. Worker's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `forked-from` was reserved as a string, flattening ignores it, and canonical paths come from `check_relative`.
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the core knows no adapters, the git adapter uses git2 only, and `LibraryStore` was read-only.
+  Wiki: must-read wiki/pages/core/library/storage-and-pins.md — layout is `local/templates/<name>/template.toml` and `local/fragments/<path>`, symlinks are never followed, tests build repositories with git2 and pass without `git`.
+  Wiki: read wiki/pages/core/library/joining.md, wiki/pages/testing/git-adapter-probes.md, wiki/pages/testing/library-path-probes.md, wiki/pages/development/working-in-worktrees.md, wiki/pages/glossary/library-terms.md
+  Wiki: updated wiki/pages/core/library/joining.md, wiki/pages/core/library/storage-and-pins.md, wiki/pages/core/library/template-toml.md, wiki/pages/core/library/README.md, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/glossary/library-terms.md, wiki/pages/testing/git-adapter-probes.md, wiki/pages/testing/library-path-probes.md
+  Wiki: saved ~5 min (working-in-worktrees.md) | cost ~8 min (finding how to run commands under the worktree's shell and git-name filter; the no-git PATH run needed a script file that sources `scripts/lib/common.sh`)
+  Dependency: none
+- 2026-10-11: dispatched to reviewer, review round 1.
