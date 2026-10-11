@@ -24,3 +24,8 @@
   `é` (one file on APFS) pass. The adapter, which sees the real file system, is the place to catch the rest.
 - "Passes through a symlink" leaves open the last component: say whether a managed file that is itself a link
   (`CLAUDE.md -> AGENTS.md`, common) is refused, followed or replaced by the rename.
+
+## Round 3
+- After the sorted-set fix: lock 20k/100k/200k files in 0.19/1.0/2.1 s (release; the version pre-read parses the
+  text twice), `WritePlan::new` 20k/100k/200k in 0.01/0.09/0.21 s. Probe the sibling that sorts between `k` and `k/`
+  (`k-x`, since `-` < `/`): the `range(k + "/"..)` lookup still finds `k/x`.
