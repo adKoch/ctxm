@@ -98,7 +98,7 @@ reword criteria, findings, or defects. Don't suggest solutions.
 | Task approved and referenced | `worker` (worktree) | Whole task item except Log, and its branch name |
 | Worker submission | `reviewer` | Task item (no Log) + commit ref + submission |
 | Review has `(blocking)` items | `worker` | Task item + findings verbatim + "review round N/3" |
-| Review PASS | (merge) | Merge into `main`; add its decisions to the release plan; remove the worktree |
+| Review PASS | (merge) | Merge into `main`, run `scripts/check.sh`, push to `origin` (ADR-010); add its decisions to the release plan; remove the worktree |
 | Milestone merged | `tester`, milestone test | **Only** the milestone's tasks' requirement, Goal, Acceptance criteria, Testing notes, `wiki:` and Must read, and the `main` commit |
 | Defect | `worker`, as a fix task | Task item + defect verbatim + "defect round N/3"; merged after review, retested at the next milestone or the final test |
 | Milestone merged, no task in flight | `librarian`, maintenance batch | The merged tasks' paths, the last batch's commit |

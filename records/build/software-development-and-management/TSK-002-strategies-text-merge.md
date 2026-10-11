@@ -1,7 +1,7 @@
 ---
 id: TSK-002
 title: Strategies, plain text and whole-file handlers, 3-way text merge
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 1
@@ -84,3 +84,5 @@ Combine strategies for text and whole files, and 3-way updates that keep local e
 
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 2).
+- 2026-10-11: owner: license Apache-2.0 (ADR-010) added to scope and constraints.
+- 2026-10-11: dispatched to worker (worktree), branch task/TSK-002-strategies-text-merge from main.
