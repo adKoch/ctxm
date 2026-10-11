@@ -2,7 +2,7 @@
 
 Status: superseded by records once approved — REQ-001 (`records/discover/business-analysis/`) and ADR-001..008
 (`records/design/architecture-management/`). Kept as the discussion log.
-**[confirmed]** (stated by the user) or **[guess]** (mine, needs confirmation).
+Each assumption is marked **[confirmed]** (stated by the user) or **[guess]** (mine, needs confirmation).
 
 ## Problem
 
