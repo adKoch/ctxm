@@ -11,6 +11,7 @@ reviewed: 2026-10-11
 | `e2e.md` | End-to-end tests of the CLI, server and web UI |
 | `library-path-probes.md` | Path inputs to probe in library path checks |
 | `probe-matrices.md` | Line-ending, unreadable-content and front-matter inputs to probe in handlers |
+| `probing-refusals.md` | How to probe a refused construct: one per case, named error, registered globals |
 | `git-adapter-probes.md` | Revspec, tree, symlink and test-environment checks for the git adapter |
 | `git-writer-probes.md` | Copy-in-place checks for the git adapter: refused copies, index races, bare repositories |
 

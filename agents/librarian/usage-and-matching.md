@@ -40,3 +40,7 @@
   `testing/` probe topic that outgrows 600 words gets a sibling page (git-writer-probes.md), not a split folder.
 - Pages at 570+ words: core/library/joining.md (599), template-toml.md (598), rendering/README.md (582),
   handler-pitfalls.md (571). Split before the next task edits them.
+
+# References batch for TSK-025 (2026-10-11)
+- Closest models: writing-copies.md (TSK-022 write side), storage-and-pins.md (TSK-012 read side). Reviewer note on
+  probing one construct per case now lives in testing/probing-refusals.md; rendering/README.md `debug()` line checked true.

@@ -9,11 +9,22 @@ branch: task/TSK-025-carry-file-modes
 depends_on: [TSK-022]
 scope: [crates/core/src/library/** (store and writer ports, copy plan, test store), crates/library-git/**, tests/fixtures/library/**, wiki/pages/core/library/**, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/testing/git-adapter-probes.md, wiki/pages/testing/git-writer-probes.md]
 wiki:
+  - wiki/pages/core/library/joining.md   # join by copy as decided; the copy plan the mode must travel through
+  - wiki/pages/testing/git-adapter-probes.md   # trees with symlink and submodule entries, git-less runs: build 100755 trees with the treebuilder
+  - wiki/pages/testing/library-path-probes.md   # fragment paths the copy plan still checks
+  - wiki/pages/development/working-in-worktrees.md   # probe crates and Cargo.lock merges with parallel tasks
+  - wiki/pages/testing/e2e.md   # the e2e test that documents the old mode limitation
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-022 reviewer]
 approved_by: adam koc (release plan 0.1; REQ-001 P1; Leader: required before apply)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/writing-copies.md   # closest model for the write side (TSK-022): store_copy, working tree and index; holds the 100644 limitation to remove
+- wiki/pages/architecture/ports-and-adapters.md   # ADR-002: the port carries a format-neutral notion, not git modes
+- wiki/pages/core/library/storage-and-pins.md   # closest model for the read side (TSK-012): tree-only reads, refused entry kinds
+[reviewer, tester]
+- wiki/pages/testing/git-writer-probes.md   # copy-in-place probes the new mode must not break
 
 ## Goal
 A fragment's executable bit is part of the fragment: reading the library reports it, and join by copy keeps it, so a
