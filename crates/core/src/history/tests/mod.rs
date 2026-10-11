@@ -3,7 +3,8 @@
 mod collisions;
 mod copies;
 mod lock;
-mod memory_files;
+pub(crate) mod memory_files;
+mod messages;
 mod plan;
 mod refusals;
 mod save;

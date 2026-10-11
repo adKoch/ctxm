@@ -13,8 +13,9 @@ mod store;
 mod variables;
 mod writer;
 
+// Its test doubles are shared test support for every core test module.
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 pub use copy::{compose_copy, CopyError, CopyPlan, CopyRequest, NewFragment};
 pub use error::{EntryProblem, LibraryError};

@@ -69,7 +69,10 @@ First match wins, and the command says which one it used (a note on stderr, or t
 - File content in a `diff` is untrusted too: on each line every control character (tab and `\r` included) and every
   invisible character above is written `\u{X}`; quotes and backslashes stay as they are, and only a line break
   starts a new line, so an edit cannot hide characters or forge lines.
-- Errors go to stderr as `error: <message>`.
+- Errors go to stderr as `error: <message>`. Paths and names in a message are escaped the same way, and so are
+  the reasons git and the operating system give in library and project errors. A path that is not UTF-8 is shown
+  lossily: each invalid byte sequence becomes U+FFFD, then the text is escaped (`lib\xff` prints as `"lib�"`), never
+  as `\xFF`.
 - A reader that closes the pipe (`ctxm templates | head`) ends the command quietly with exit code 1; any other
   failure to write stdout prints `error: cannot write the output: ...` and exits 1.
 

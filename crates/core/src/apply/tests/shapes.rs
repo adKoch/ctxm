@@ -1,11 +1,11 @@
 //! Shapes beyond the scenarios: directory fragments, skipped targets, a user's executable file.
 
-use super::memory_files::MemoryProject;
-use super::memory_store::MemoryStore;
 use super::{file, plan_template, text, values};
 use crate::apply::{ChangeKind, CodeRisk};
 use crate::handler::WarningKind;
+use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{FileChange, ProjectFiles, WritePlan};
+use crate::library::tests::memory_store::MemoryStore;
 use crate::MergeType;
 
 fn one_entry_library(target: &str, merge_type: Option<&str>) -> MemoryStore {

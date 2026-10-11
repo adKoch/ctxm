@@ -27,9 +27,10 @@ lines to stderr.
   change would not reach `{:?}`). The git library's errors call `quoted`/`quoted_path` (`library-git/src/error.rs`:
   double quotes around `escaped`); the CLI's `shown` (`cli/src/error.rs`) does the same. A **path that is not UTF-8**
   is shown lossily: each invalid byte sequence becomes U+FFFD, then the text is escaped (`lib\xff` prints as
-  `"lib�"`), never as Debug's `\xFF`.
+  `"lib�"`), never as Debug's `\xFF`. `docs/cli.md` (Output) says the same in the same words.
 - Escape once. `StoreError`, `OpenError` and `CreateError` are printed as they are, so the name is escaped where the
-  message is made. `WriteError::Failed` and the `ProjectError` variants escape what they hold when printed, so an
+  message is made; so is a git or io reason, which can quote a library path (`tree::failure`, `create::failed`;
+  TSK-033). An `OpenError` that becomes a `CreateError` reason is already escaped and goes in as it is. `WriteError::Failed` and the `ProjectError` variants escape what they hold when printed, so an
   adapter puts names into them raw, in backticks; a name escaped first comes out escaped twice (`\\\"`).
 - Writing goes through `Output::line`, which returns a result: a closed pipe (`| head`) ends the command quietly with
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never

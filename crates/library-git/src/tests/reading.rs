@@ -118,3 +118,13 @@ fn a_template_file_that_is_not_utf8_is_named_as_the_preview_prints_it() {
         .0
         .contains(&format!("\"{}\" is not valid UTF-8", escaped(&file))));
 }
+
+#[test]
+fn a_git_reason_in_a_read_failure_is_escaped_once() {
+    let reason = git2::Error::from_str("failed to read '/lib\u{1b}[31m/x' \u{202e}");
+
+    let error = crate::tree::failure("local/a.md", reason);
+
+    let expected = "\"local/a.md\": failed to read '/lib\\u{1b}[31m/x' \\u{202e}";
+    assert_eq!(error.0, expected);
+}

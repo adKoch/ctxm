@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ctxm_core::library::{check_relative, StoreError};
+use ctxm_core::library::{check_relative, escaped, StoreError};
 use git2::{ErrorCode, ObjectType, Oid, Repository, Tree, TreeEntry};
 
 use crate::error::quoted;
@@ -139,7 +139,8 @@ fn member_path(entry: &TreeEntry<'_>, prefix: &str) -> Result<String, StoreError
         })
 }
 
-/// A git failure while reading `path`, in the port's error type.
+/// A git failure while reading `path`, in the port's error type. Git's message may quote a path
+/// of the library, so it is escaped too.
 pub(crate) fn failure(path: &str, error: git2::Error) -> StoreError {
-    StoreError(format!("{}: {}", quoted(path), error.message()))
+    StoreError(format!("{}: {}", quoted(path), escaped(error.message())))
 }

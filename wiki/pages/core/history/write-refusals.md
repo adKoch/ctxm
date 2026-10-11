@@ -19,7 +19,9 @@ Detail of `write_all` (the port: `project-files.md`; the adapter as built: `../.
   links: a dangling symlink looks missing, and removing what "we created" deletes the user's link. A rollback never
   removes a symlink (found in `library init`, TSK-027; probe: `../../testing/probes/cli-binary-probes.md`).
 - If a step fails and the restore fails too, the error is `RollbackFailed { path, message }` and names a file left
-  changed; otherwise `Failed`. A step that failed with its file still unchanged (a rename into place, or a `Remove`
+  changed ("could not write, and could not restore `p`, which is left changed: ..."); otherwise `Failed` ("could not
+  write `p`, nothing was changed: ..."). A failed **read** is `ReadFailed` ("could not read `p`: ...") and never
+  mentions writing: `status` and `diff` print it (TSK-033). A step that failed with its file still unchanged (a rename into place, or a `Remove`
   whose deletion failed after the backup was taken) drops its backup step, so the rollback never names it (TSK-032).
 - `Remove` deletes the file, then the folders it empties inside `.ctxm/` only; folders of the project stay.
 

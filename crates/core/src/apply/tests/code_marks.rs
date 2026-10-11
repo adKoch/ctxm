@@ -1,9 +1,9 @@
 //! The plan says which changes can run code (ADR-008).
 
-use super::memory_files::MemoryProject;
-use super::memory_store::MemoryStore;
 use super::{file, plan_template, values};
 use crate::apply::CodeRisk;
+use crate::history::tests::memory_files::MemoryProject;
+use crate::library::tests::memory_store::MemoryStore;
 
 const RISKY_TEMPLATE: &str = r#"
 [[entry]]
