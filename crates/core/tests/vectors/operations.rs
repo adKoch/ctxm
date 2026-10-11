@@ -1,40 +1,49 @@
-//! Maps a case's `operation:` to code. The two placeholder operations only prove the harness; the
-//! first format task (TSK-002) replaces them with calls into the core.
+//! Maps a case's `operation:` to calls into the core. Warnings are not part of a case's output;
+//! unit tests of the handlers cover them.
+
+use ctxm_core::{
+    Combination, FormatHandler, MergeOutcome, Strategy, TextHandler, WholeFileHandler,
+};
 
 use crate::case::{Case, Outcome};
 
 pub fn run(case: &Case) -> Result<Outcome, String> {
     match case.operation.as_str() {
-        "placeholder-append" => placeholder_append(case),
-        "placeholder-three-way" => placeholder_three_way(case),
+        "combine-text" => combine(case, &TextHandler::new()),
+        "combine-text-skip-duplicates" => combine(case, &TextHandler::skipping_duplicate_lines()),
+        "combine-whole-file" => combine(case, &WholeFileHandler),
+        "three-way-merge" => three_way_merge(case, &TextHandler::new()),
         other => Err(format!("unknown operation `{other}`")),
     }
 }
 
-fn placeholder_append(case: &Case) -> Result<Outcome, String> {
-    let existing = input(case, "existing")?;
-    let fragment = input(case, "fragment")?;
-    Ok(Outcome::Merged(format!("{existing}{fragment}")))
+fn combine(case: &Case, handler: &dyn FormatHandler) -> Result<Outcome, String> {
+    let combination = Combination {
+        target: "target",
+        existing: input(case, "existing")?,
+        fragment: input(case, "fragment")?,
+        strategy: strategy(case)?,
+    };
+    let combined = handler
+        .combine(&combination)
+        .map_err(|error| error.to_string())?;
+    Ok(Outcome::Merged(combined.content))
 }
 
-fn placeholder_three_way(case: &Case) -> Result<Outcome, String> {
+fn three_way_merge(case: &Case, handler: &dyn FormatHandler) -> Result<Outcome, String> {
     let (base, ours, theirs) = (
         input(case, "base")?,
         input(case, "ours")?,
         input(case, "theirs")?,
     );
-    if ours == theirs || theirs == base {
-        return Ok(Outcome::Merged(ours.to_string()));
-    }
-    if ours == base {
-        return Ok(Outcome::Merged(theirs.to_string()));
-    }
-    if case.strategy.as_deref() == Some("prefer-theirs") {
-        return Ok(Outcome::Merged(theirs.to_string()));
-    }
-    Ok(Outcome::Conflicted(format!(
-        "<<<<<<< ours\n{ours}=======\n{theirs}>>>>>>> theirs\n"
-    )))
+    Ok(match handler.merge(base, ours, theirs) {
+        MergeOutcome::Clean(merged) => Outcome::Merged(merged),
+        MergeOutcome::Conflicted(marked) => Outcome::Conflicted(marked),
+    })
+}
+
+fn strategy(case: &Case) -> Result<Option<Strategy>, String> {
+    case.strategy.as_deref().map(str::parse).transpose()
 }
 
 fn input<'a>(case: &'a Case, name: &str) -> Result<&'a str, String> {

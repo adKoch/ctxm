@@ -24,7 +24,7 @@ The web UI (`web/`, Svelte + CodeMirror) talks to the server only through its AP
   that machine).
 
 ## Crates
-Approved by the v0.1 plan, each added by the task named there: `clap`, `diffy` (3-way text merge),
+Approved by the v0.1 plan, each added by the task named there: `clap`, `diffy` (3-way text merge, added by TSK-002),
 `pulldown-cmark`, `toml_edit`, `serde` and `toml`, `minijinja`, `git2` (feature `vendored-libgit2`, git adapter),
 `tempfile` (dev only); `axum` with the server tasks.
 

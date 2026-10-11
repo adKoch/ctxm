@@ -1,0 +1,13 @@
+one
+two
+<<<<<<< ours
+three local
+||||||| original
+three
+=======
+three new
+>>>>>>> theirs
+four
+five
+six
+seven
