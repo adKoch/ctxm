@@ -1,7 +1,7 @@
 ---
 id: TSK-010
 title: Library model — template.toml, flattening with join by link, preview of the result
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -82,3 +82,5 @@ Templates are defined in template.toml, can link other templates, and flatten to
 
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 2, wave 2).
+- 2026-10-11: librarian references batch 60d2848 set `wiki:` and Must read.
+- 2026-10-11: dispatched to worker (worktree), in parallel with the other wave-2 task (no shared files).

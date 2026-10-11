@@ -1,7 +1,7 @@
 ---
 id: TSK-009
 title: Golden vectors hold binary and CRLF cases byte for byte
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -67,3 +67,5 @@ Golden vectors cover binary and CRLF files byte for byte.
 ## Log
 - 2026-10-11: created by the Leader from proposed/vector-harness-binary-cases.md (correction, standing approval).
   Milestone 2, wave 2.
+- 2026-10-11: librarian references batch 60d2848 set `wiki:` and Must read.
+- 2026-10-11: dispatched to worker (worktree), in parallel with the other wave-2 task (no shared files).
