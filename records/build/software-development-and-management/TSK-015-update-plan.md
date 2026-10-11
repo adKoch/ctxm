@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-015-update-plan
 depends_on: [TSK-014, TSK-033]
-scope: [crates/core/src/update/** (new), crates/core/src/lib.rs (one line `pub mod update;`), crates/core/src/history/model.rs, crates/core/src/history/lock.rs, crates/core/src/history/validate.rs, crates/core/src/history/save.rs, crates/core/src/history/tests/**, crates/core/src/apply/** (only to share code with the update, behaviour unchanged), crates/core/src/markdown/update.rs, crates/core/src/merge/**, crates/core/src/byte_order_mark.rs, tests/vectors/** (update cases), wiki/pages/core/history/**, wiki/pages/core/formats/**]
+scope: [crates/core/src/update/** (new), crates/core/src/lib.rs (one line `pub mod update;`), crates/core/src/history/model.rs, crates/core/src/history/lock.rs, crates/core/src/history/validate.rs, crates/core/src/history/save.rs, crates/core/src/history/tests/**, crates/core/src/apply/** (only to share code with the update, behaviour unchanged), wiki/pages/core/history/**]
 wiki:
   - wiki/pages/core/formats/markdown/update.md   # the fragment BOM case from TSK-026 and how markdown updates merge
   - wiki/pages/core/formats/text-and-whole-file.md   # BOM rules per merge type, shared byte_order_mark.rs
@@ -22,7 +22,7 @@ wiki:
   - wiki/pages/testing/probe-matrices.md   # line-ending and unreadable-content inputs for handlers
   - wiki/pages/security/README.md   # code-running marks the update must carry as an apply does
 rounds: { review: 0/3, defect: 0/3 }
-found_by: [TSK-026 reviewer (update-merge-fragment-bom)]
+found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-007, ADR-008, ADR-014; re-cut by the Leader)
 ---
 ## Must read
@@ -64,11 +64,6 @@ Scenario: the template adds, drops or keeps files unchanged
   Then the new target is planned as in an apply, the unedited dropped file is removed, the edited dropped file is kept
     and reported, and files with nothing new are left unchanged
 
-Scenario: a fragment's byte-order mark never conflicts
-  Given a base and a new fragment starting with a BOM, and the file the base was merged into
-  When the update is planned
-  Then the result is the same as for the fragments without a BOM
-
 Scenario: an update has a review and an identity
   Given any update plan
   When it is made twice from the same inputs
@@ -78,8 +73,8 @@ Scenario: an update has a review and an identity
 
 ## Constraints
 - Pure core (ADR-002); reads through the ports, output is a write plan built with the history (as `compose_save`).
-- Merging uses the existing handlers' 3-way `merge` (per section, per key, line fallback); a merge behaviour change
-  comes with golden vectors.
+- Merging uses the handlers' 3-way `merge` as they are (per section, per key, line fallback); a handler change is
+  out of scope (TSK-038 fixes the fragment BOM case in parallel).
 - The lock gains what is needed to record a conflicted file, with a format version that old locks still read.
 - Variables: the history's project values, overridden by values given to the update (ADR-007).
 - Dependencies per ADR-012.
@@ -89,7 +84,7 @@ Scenario: an update has a review and an identity
 
 ## Testing notes
 Plan against in-memory libraries with two commits and projects with local edits; check plans byte for byte and that
-planning writes nothing. Golden vectors for any 3-way case the handlers did not cover.
+planning writes nothing.
 
 ## Release notes
 (internal) ctxm can work out an update that keeps your edits and marks conflicts.
@@ -97,3 +92,4 @@ planning writes nothing. Golden vectors for any 3-way case the handlers did not 
 ## Log
 - 2026-10-11: created by the Leader (milestone 3 re-cut: TSK-015 core update plan; CLI in TSK-035; unapply TSK-034,
   TSK-036). Folds in proposed `update-merge-fragment-bom`. Wave 5, in parallel with TSK-037.
+- 2026-10-11: Leader split on the librarian's flag (5 areas): the fragment BOM case in the handlers' 3-way merge moves to TSK-038 (wave 5, in parallel); TSK-015 keeps the update plan and the lock's conflicted state. Librarian batch 1cda854 set `wiki:` and Must read.
