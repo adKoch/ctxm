@@ -22,4 +22,5 @@ reviewed: 2026-10-11
 - **section (Markdown)** — a heading and its content; the unit of the Markdown handler (ADR-006).
 - **subscription** — a read-only remote source mounted under `sub/<name>/`; later release (ADR-005).
 - **pin** — `(source, commit)`: the exact library commit a project uses (ADR-005).
-- **library** — a git repository of plain files holding fragments and templates (ADR-005).
+- **library** — a git repository of plain files holding fragments and templates (ADR-005); read through `git2`
+  (ADR-009).

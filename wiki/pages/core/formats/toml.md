@@ -6,7 +6,8 @@ reviewed: 2026-10-11
 
 Approved design (ADR-006); planned. Unit of merge: table, then key.
 
-- Adds missing keys, overrides per key, keeps comments (`toml_edit` is the candidate, ADR-006).
+- Adds missing keys, overrides per key, keeps comments (`toml_edit`, approved in the v0.1 plan; ADR-006).
+- Arrays of tables are not merged by element in 0.1: they are replaced as a whole.
 - `key-merge` is the default strategy for existing TOML targets (ADR-003).
 - On update, merges go per key first, then line-based 3-way (ADR-004).
 

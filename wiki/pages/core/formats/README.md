@@ -6,7 +6,7 @@ reviewed: 2026-10-11
 
 A format handler defines a file type's unit of merge and its smart operations (ADR-006). The type comes from the
 extension and can be overridden per fragment. The handler interface is the core's main extension point; handlers stay
-pluggable. Planned; not built.
+pluggable. Planned; not built. The line-based 3-way merge used on update is `diffy`, in the core (ADR-009).
 
 - **Rule (ADR-006):** handlers preserve formatting and comments; an apply changes only what it must.
 - **Rule (ADR-006):** every handler change comes with golden vectors (`../../testing/golden-vectors.md`).

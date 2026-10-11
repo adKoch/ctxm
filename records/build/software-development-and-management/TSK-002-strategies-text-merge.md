@@ -9,11 +9,22 @@ branch: task/TSK-002-strategies-text-merge
 depends_on: [TSK-001]
 scope: [Cargo.toml, Cargo.lock, crates/core/**, tests/vectors/text/**, tests/vectors/whole-file/**, tests/vectors/README.md, wiki/pages/**]
 wiki:
+  - wiki/pages/development/golden-vectors.md   # vector layout and runner from TSK-001
+  - wiki/pages/testing/golden-vectors.md   # what vectors must show, including conflicts
+  - wiki/pages/architecture/workspace.md   # diffy approved, no git merge-file (ADR-009), core without IO
+  - wiki/pages/development/rust-workspace.md   # code and dependency rules
+  - wiki/pages/glossary/project-terms.md   # 3-way merge, base, rendered, current
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/formats/text-and-whole-file.md   # the handlers this task builds
+- wiki/pages/core/formats/README.md   # handler interface and rules (ADR-006); this task sets the interface
+- wiki/pages/core/library/templates.md   # strategies, defaults and the never-overwrite-silently rules
+- wiki/pages/core/history/update-and-unapply.md   # the 3-way merge (diffy) and conflict rules
 
 ## Goal
 The core can combine a fragment with an existing file by strategy (`append`, `prepend`, `replace`,

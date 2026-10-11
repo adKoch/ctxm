@@ -12,7 +12,7 @@ Planned layout (ADR-002): a Rust workspace with three kinds of crate.
 | `cli` | The `ctxm` command, built with clap |
 | `server` | REST API with axum, serves the web UI, owns a git-backed library |
 
-Adapters of the ports (a local git library, later a remote HTTP library) are separate from the core; their crate
+Adapters of the ports (a local git library built on `git2`, later a remote HTTP library) are separate from the core; their crate
 placement is decided by the task that builds them.
 
 ## Dependency direction
@@ -23,9 +23,14 @@ The web UI (`web/`, Svelte + CodeMirror) talks to the server only through its AP
 - **Rule (ADR-002):** apply, update and status always run where the project lives (the CLI, or a server running on
   that machine).
 
-## Candidate crates
-`minijinja`, `toml_edit`, `pulldown-cmark` or `comrak`, `gix` or `git2`, `diffy` or `git merge-file`, `axum`,
-`clap`. Each is confirmed by the task that adds it (ADR-002); do not add one outside a task.
+## Crates
+Approved by the v0.1 plan, each added by the task named there: `clap`, `diffy` (3-way text merge),
+`pulldown-cmark`, `toml_edit`, `serde` and `toml`, `minijinja`, `git2` (feature `vendored-libgit2`, git adapter),
+`tempfile` (dev only); `axum` with the server tasks.
+
+- **Rule (ADR-002):** a dependency is added only by the task that confirms it; do not add one outside a task.
+- **Rule (ADR-009):** `ctxm` is one binary that needs no `git` or libgit2 installed at run time; no code calls the
+  `git` binary (including `git merge-file`).
 
 ## Toolchains
 Rust from the first task; Node arrives with the first web UI task. Both come from the flake (ADR-002).

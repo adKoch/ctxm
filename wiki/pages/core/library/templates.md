@@ -21,5 +21,7 @@ Approved design (ADR-003); planned.
 - **Rule (ADR-003):** nothing is overwritten silently.
 - **Rule (ADR-008):** a target path never leaves the project folder.
 
-Order matters: content is added in the template's order (REQ-001 section 1). How each format applies a strategy:
+- **Rule (REQ-001 §1):** fragments apply in template order.
+
+How each format applies a strategy:
 `../formats/README.md`. Variables: `../rendering/README.md`.

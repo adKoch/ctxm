@@ -9,11 +9,21 @@ branch: task/TSK-001-workspace-skeleton
 depends_on: []
 scope: [Cargo.toml, Cargo.lock, rustfmt.toml, clippy.toml, crates/core/**, crates/cli/**, tests/vectors/README.md, docs/scripts.md, docs/setup.md, wiki/pages/development/**, wiki/pages/testing/**]
 wiki:
+  - wiki/pages/testing/golden-vectors.md   # why vectors exist and what they should cover
+  - wiki/pages/testing/tiers.md   # what scripts/check.sh and scripts/test.sh must run
+  - wiki/pages/architecture/ports-and-adapters.md   # the core stays free of adapters
+  - wiki/pages/development/README.md   # index of pages this task updates
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/development/rust-workspace.md   # workspace structure, dependency and branch rules
+- wiki/pages/architecture/workspace.md   # crates, dependency direction, approved crates, single-binary rule
+- wiki/pages/development/golden-vectors.md   # vector layout the harness must implement; record the final naming here
+- wiki/pages/development/scripts.md   # which script runs build, lint, test and check-wiki
 
 ## Goal
 Every later task has a place to put its code and a way to prove merge behaviour with data: a Rust workspace with the

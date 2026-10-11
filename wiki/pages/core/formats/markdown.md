@@ -11,7 +11,7 @@ Approved design (ADR-006, ADR-003, ADR-004); planned. Unit of merge: the heading
   (ADR-003).
 - On update, merges go per section first, then line-based 3-way (ADR-004).
 
-Parser candidates: `pulldown-cmark` or `comrak`, confirmed by the task (ADR-002).
+Parser: `pulldown-cmark`, approved in the v0.1 plan; it gives heading offsets, and code fences are not headings.
 
 - **Rule (ADR-006):** formatting is preserved; only what must change changes.
 - **Rule (ADR-006):** golden vectors in `tests/vectors/markdown/`.

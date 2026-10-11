@@ -13,7 +13,9 @@ reviewed: 2026-10-11
 - **ctxm.lock** — applied templates with pins, variable values and managed files (ADR-004).
 - **managed file** — a project file written by an applied template (ADR-004).
 - **update** — re-render from the new pin, then 3-way merge (ADR-004).
-- **3-way merge** — rendered as base, current as ours, new render as theirs (ADR-004).
+- **3-way merge** — rendered as base, current as ours, new render as theirs; line-based text merge is `diffy` in
+  the core, not `git merge-file` (ADR-004, ADR-009).
+- **single binary** — `ctxm` runs with no `git`, libgit2 or other tool installed; libgit2 is compiled in (ADR-009).
 - **resolve** — marks conflicts as done (ADR-004).
 - **unapply** — restores base, keeping cleanly merging local edits (ADR-004).
 - **registry** — the library's list of project paths per template, for `update --all` (ADR-004).

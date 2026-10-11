@@ -7,6 +7,7 @@ reviewed: 2026-10-11
 Approved design (ADR-005); planned. Release 0.1 needs only the local library.
 
 - The library on each machine is a git repository of plain files; history, diff and backup come from git.
+  The adapter reads it with `git2` (vendored libgit2), so no `git` install is needed (ADR-009).
 - Sections: `local/` (editable) and, later, `sub/<name>/` (subscriptions).
 - A **pin** is `(source, commit)`; projects record pins in `.ctxm/ctxm.lock`.
 - **Rule (ADR-005):** every operation works offline against the local library.

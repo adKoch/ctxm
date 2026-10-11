@@ -9,11 +9,21 @@ branch: task/TSK-004-toml-handler
 depends_on: [TSK-002]
 scope: [Cargo.toml, Cargo.lock, crates/core/src/formats/mod.rs, crates/core/src/formats/toml/**, tests/vectors/toml/**, wiki/pages/**]
 wiki:
+  - wiki/pages/core/formats/text-and-whole-file.md   # closest model: the handler TSK-002 finished
+  - wiki/pages/core/history/update-and-unapply.md   # per-key then line-based 3-way on update
+  - wiki/pages/testing/golden-vectors.md   # what vectors must show (comments kept)
+  - wiki/pages/glossary/library-terms.md   # strategy
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/formats/toml.md   # the handler this task builds
+- wiki/pages/core/formats/README.md   # handler interface from TSK-002 and handler rules
+- wiki/pages/core/library/templates.md   # key-merge strategy and its default for TOML
+- wiki/pages/development/golden-vectors.md   # where and how vectors are laid out
 
 ## Goal
 TOML configuration files combine by table and key, so a fragment can add or override settings in a project's config

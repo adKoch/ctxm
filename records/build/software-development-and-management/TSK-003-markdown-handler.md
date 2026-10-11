@@ -9,11 +9,21 @@ branch: task/TSK-003-markdown-handler
 depends_on: [TSK-002]
 scope: [Cargo.toml, Cargo.lock, crates/core/src/formats/markdown/**, crates/core/src/formats/mod.rs, tests/vectors/markdown/**, wiki/pages/**]
 wiki:
+  - wiki/pages/core/formats/text-and-whole-file.md   # closest model: the handler TSK-002 finished
+  - wiki/pages/core/history/update-and-unapply.md   # per-section then line-based 3-way on update
+  - wiki/pages/testing/golden-vectors.md   # what vectors must show (what stays untouched)
+  - wiki/pages/glossary/library-terms.md   # section (Markdown), strategy
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/formats/markdown.md   # the handler this task builds
+- wiki/pages/core/formats/README.md   # handler interface from TSK-002 and handler rules
+- wiki/pages/core/library/templates.md   # section-merge strategy and its default for Markdown
+- wiki/pages/development/golden-vectors.md   # where and how vectors are laid out
 
 ## Goal
 Markdown files — most of what `ctxm` manages, e.g. `CLAUDE.md` — combine by heading section, so a fragment can add

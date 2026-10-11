@@ -12,7 +12,8 @@ The core talks to the outside world through two ports (ADR-002).
 | `ProjectFiles` | A project's files and its `.ctxm/` folder |
 
 ## Adapters
-- Local git library: a git repository of plain files on this machine (ADR-005). Release 0.1 needs only this one.
+- Local git library: a git repository of plain files on this machine (ADR-005), read and written through `git2`
+  with vendored libgit2 (ADR-009). Release 0.1 needs only this one.
 - Remote HTTP library (later): the same `LibraryStore` behind a hosted server.
 
 Local and hosted modes differ only in the adapter behind the same core (ADR-002).
@@ -22,6 +23,8 @@ Local and hosted modes differ only in the adapter behind the same core (ADR-002)
 - Core logic (strategies, handlers, rendering, merges, history) is tested with in-memory or temporary-directory
   implementations of the ports, not with git or a network.
 - **Rule (ADR-002):** the core knows no adapters.
+- **Rule (ADR-009):** the git adapter uses the `git2` library, never the `git` binary; 3-way merging stays in the
+  core.
 - **Rule (ADR-004):** a failed apply or update leaves the project as it was (write to temporary files, then move
   into place); the `ProjectFiles` adapter must make this possible.
 
