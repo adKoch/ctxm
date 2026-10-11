@@ -1,7 +1,7 @@
 ---
 id: TSK-035
 title: "`ctxm update` and `ctxm diff --incoming`"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -90,3 +90,4 @@ between steps; check that nothing is written on every path that does not answer 
 - 2026-10-11: created by the Leader from the milestone 3 re-cut. Wave 6, in parallel with TSK-034.
 - 2026-10-11: librarian batch b2f4d20 set `wiki:` and Must read (flag: wide, 3 areas, three commands). Leader split:
   `resolve` and conflicts in `status` move to TSK-039 (wave 6, in parallel).
+- 2026-10-11: references final (librarian 685e9f8). Dispatched to worker (worktree), wave 6.

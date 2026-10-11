@@ -1,7 +1,7 @@
 ---
 id: TSK-039
 title: "`ctxm resolve`; `ctxm status` shows conflicted files"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -80,3 +80,4 @@ hand; check that nothing is written on every refusal.
 ## Log
 - 2026-10-11: created by the Leader, split out of TSK-035 (librarian flag: wide). Wave 6, in parallel with TSK-034 and
   TSK-035.
+- 2026-10-11: references final (librarian 685e9f8). Dispatched to worker (worktree), wave 6.
