@@ -1,7 +1,7 @@
 ---
 id: TSK-024
 title: Markdown merges set inserted text apart by exactly one blank line, also at the file's edges
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/testing/golden-vectors.md   # vectors are compared as bytes
   - wiki/pages/core/formats/text-and-whole-file.md   # the text handler's separator rules, for comparison
   - wiki/pages/development/rust-workspace.md   # clean-code rules for the edit planner
-rounds: { review: 2/3, defect: 0/3 }
+rounds: { review: 3/3, defect: 0/3 }
 found_by: [TSK-006 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes, fix the blank lines"; proposed markdown-merge-blank-lines-at-file-edges)
 ---
@@ -126,3 +126,12 @@ Markdown merges no longer add or drop a blank line at the start or end of a file
   Wiki: updated wiki/pages/core/formats/markdown/README.md, wiki/pages/core/formats/markdown/merge-and-replace.md
   Wiki: saved ~3 min (golden-vectors.md) | cost ~2 min (the shell refuses compound commands, so I edited files with Edit and generated the vectors with a script in agents/worker/tmp-task/)
 - 2026-10-11: dispatched to reviewer, review round 3 (last).
+- 2026-10-11: review round 3: PASS (3816-case probe vs main: only the edge shapes, the preamble rule and files empty in substance differ; the no-op return cannot hide a real change. Nit: a reused variable name). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — the edit plan must skip edits that start inside a replaced range; `apply` is unchanged this round and keeps the guard.
+  Wiki: must-read wiki/pages/core/formats/markdown/README.md — Rule (ADR-006), only what must change changes; the no-op return now upholds it for files empty in substance.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — vectors are compared byte for byte; I checked the 4 new vectors with `od -c`, including the empty fragment files.
+  Wiki: must-read wiki/pages/testing/probe-matrices.md — the base-vs-branch probe diff, also compared with the previous round's output to isolate this round's change.
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crates)
+  Wiki: saved ~10 min (probe-matrices.md, base-vs-branch recipe) | cost ~0 min
+  Proposed: records/build/software-development-and-management/proposed/markdown-fragment-bom-copied-into-file.md (updated with the BOM-only fragment shape)
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.
