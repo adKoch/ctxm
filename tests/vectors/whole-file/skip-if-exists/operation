@@ -1,0 +1,2 @@
+operation: combine-whole-file
+strategy: skip-if-exists

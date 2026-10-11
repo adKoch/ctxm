@@ -30,15 +30,14 @@ impl VectorsRoot {
 
 fn append_case(expected: &str) -> Vec<(&str, &str)> {
     vec![
-        ("operation", "operation: placeholder-append\n"),
+        ("operation", "operation: combine-text\nstrategy: append\n"),
         ("existing", "a\n"),
         ("fragment", "b\n"),
         ("expected", expected),
     ]
 }
 
-const MERGE: &str = "operation: placeholder-three-way\nstrategy: merge\n";
-const PREFER_THEIRS: &str = "operation: placeholder-three-way\nstrategy: prefer-theirs\n";
+const MERGE: &str = "operation: three-way-merge\n";
 
 fn three_way_case<'a>(
     operation: &'a str,
@@ -69,7 +68,7 @@ fn a_case_with_a_wrong_expected_output_fails_by_its_folder_name() {
 
 #[test]
 fn a_case_expects_a_conflict_with_the_conflict_file() {
-    let marked = "<<<<<<< ours\ny\n=======\nz\n>>>>>>> theirs\n";
+    let marked = "<<<<<<< ours\ny\n||||||| original\nx\n=======\nz\n>>>>>>> theirs\n";
     let files = three_way_case(MERGE, ("expected-conflict", marked));
     let root = VectorsRoot::new().with_case("text/conflict", &files);
     assert!(root.failures().is_empty());
@@ -83,15 +82,20 @@ fn a_conflict_fails_a_case_that_expects_a_clean_merge() {
 }
 
 #[test]
-fn the_strategy_of_a_case_decides_a_conflict() {
-    let files = three_way_case(PREFER_THEIRS, ("expected", "z\n"));
-    let root = VectorsRoot::new().with_case("text/strategy", &files);
+fn the_strategy_of_a_case_reaches_the_operation() {
+    let files = [
+        ("operation", "operation: combine-text\nstrategy: prepend\n"),
+        ("existing", "a\n"),
+        ("fragment", "b\n"),
+        ("expected", "b\na\n"),
+    ];
+    let root = VectorsRoot::new().with_case("text/prepend", &files);
     assert!(root.failures().is_empty());
 }
 
 #[test]
 fn a_misspelt_setting_key_fails_instead_of_being_ignored() {
-    let operation = "operation: placeholder-three-way\nstratgy: prefer-theirs\n";
+    let operation = "operation: three-way-merge\nstratgy: merge\n";
     let files = three_way_case(operation, ("expected", "z\n"));
     let failures = VectorsRoot::new().with_case("text/typo", &files).failures();
     assert!(failures[0].reason.contains("unknown key `stratgy`"));
@@ -99,7 +103,7 @@ fn a_misspelt_setting_key_fails_instead_of_being_ignored() {
 
 #[test]
 fn a_case_without_an_expectation_fails_with_a_reason() {
-    let files = [("operation", "operation: placeholder-append\n")];
+    let files = [("operation", "operation: combine-text\nstrategy: append\n")];
     let failures = VectorsRoot::new().with_case("text/bare", &files).failures();
     assert!(failures[0].reason.contains("missing `expected`"));
 }
