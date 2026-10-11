@@ -1,7 +1,7 @@
 ---
 id: TSK-009
 title: Golden vectors hold binary and CRLF cases byte for byte
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/library/templates.md   # merge types and defaults: with none set, an existing binary file is skipped
   - wiki/pages/development/rust-workspace.md   # clean-code rules apply to the harness code
   - wiki/pages/development/working-in-worktrees.md   # shell limits, temporary files
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-002 reviewer, TSK-002 worker]
 approved_by: adam koc (standing approval for corrections, CLAUDE.md; proposed vector-harness-binary-cases)
 ---
@@ -90,3 +90,10 @@ Golden vectors cover binary and CRLF files byte for byte.
   Wiki: also used wiki/pages/development/golden-vectors.md and tests/vectors/README.md (no change needed this round)
   Wiki: saved ~2 min (development/golden-vectors.md) | cost ~1 min (a chained `git add && git commit` call was refused by the shell, so I ran the commands separately)
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (1 nitpick, no change needed). Reviewer's lines:
+  Wiki: must-read wiki/pages/development/golden-vectors.md — the single `vectors` test target lists each failing case by folder name; I ran only that target on the broken clone.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — whole-file with no merge type or `skip-if-exists` returns the existing bytes, which is why the kind-only case reports identical bytes.
+  Wiki: read wiki/pages/development/working-in-worktrees.md, .claude/rules/clean-code.md, .claude/rules/verification.md
+  Wiki: missing — after cloning with `git -c core.autocrlf=true clone`, set `core.autocrlf true` in the clone too. Otherwise `git status` shows every non-vector file as modified. Noted in agents/reviewer/golden-vector-failure-wording.md (unchanged; the command there should get `git config core.autocrlf true` after the clone).
+  Wiki: saved ~5 min (my own round 1 note, agents/reviewer/golden-vector-failure-wording.md) | cost ~1 min (the git status noise after the clone, explained above)
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.
