@@ -1,7 +1,7 @@
 ---
 id: TSK-008
 title: Only real front matter is dropped from a Markdown fragment
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -64,3 +64,5 @@ A Markdown fragment that starts with a horizontal rule keeps its text.
 
 ## Log
 - 2026-10-11: created by the Leader from proposed/markdown-fragment-front-matter-drops-text.md (owner: "yes to all three"). Milestone 2, wave 3 (alone: it splits markdown/tests.rs).
+- 2026-10-11: librarian references batch 309ceb8 set `wiki:` and Must read.
+- 2026-10-11: dispatched to worker (worktree), branch task/TSK-008-markdown-front-matter (wave 3, alone).
