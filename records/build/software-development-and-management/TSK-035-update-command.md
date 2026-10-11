@@ -9,11 +9,30 @@ branch: task/TSK-035-update-command
 depends_on: [TSK-015, TSK-031, TSK-037]
 scope: [crates/core/src/resolve/** (new), crates/core/src/lib.rs (one line `pub mod resolve;`, shared with TSK-034), crates/core/src/status/**, crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `update`, `resolve` and `diff` lines only), crates/cli/src/commands/update.rs, crates/cli/src/commands/update/**, crates/cli/src/commands/resolve.rs, crates/cli/src/commands/diff.rs, crates/cli/src/commands/status.rs, crates/cli/src/commands/apply.rs and crates/cli/src/commands/apply/** (only to share the review and the question, behaviour unchanged), crates/cli/src/porcelain.rs (new record kinds or values only), tests/e2e/src/** (new fixtures only), tests/e2e/tests/cli_update*.rs, tests/e2e/tests/cli_resolve.rs, tests/e2e/tests/cli_status.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md, wiki/pages/cli/**, wiki/pages/core/history/status-and-diff.md, wiki/pages/core/history/update-plan.md]
 wiki:
+  - wiki/pages/core/history/status-and-diff.md   # file states, local diff; the conflicted state and `--incoming` are added here
+  - wiki/pages/core/history/ctxm-folder.md   # lock version 2, `conflicted`, what `resolve` changes
+  - wiki/pages/core/history/update-and-unapply.md   # the review step and exit code 2 for conflicts
+  - wiki/pages/core/history/project-files.md   # the write plan and the save functions `resolve` uses
+  - wiki/pages/cli/library-and-config.md   # where the library and history live, `-C`
+  - wiki/pages/testing/probes/update-probes.md   # files an update drops, their base copies (reviewer)
+  - wiki/pages/testing/probes/history-lock-probes.md   # hand-written locks
+  - wiki/pages/testing/probing-refusals.md   # probing each refusal on its own
+  - wiki/pages/development/working-in-worktrees.md   # running the binary from a task worktree
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014; re-cut by the Leader)
 ---
 ## Must read
+`[worker, reviewer, tester]`
+- wiki/pages/cli/apply-command.md   # closest model: the review, question, --dry-run/--yes that `update` shares
+- wiki/pages/cli/output-and-exit-codes.md   # colours, --porcelain, escaping, exit codes 0/1/2/3
+- wiki/pages/core/history/update-plan.md   # what plan_update gives: conflicts, kept files, identifier
+
+`[worker]`
+- wiki/pages/testing/e2e.md   # the ctxm_e2e sandbox and managed_project fixtures to extend
+
+`[reviewer]`
+- wiki/pages/testing/probes/cli-binary-probes.md   # running the binary: stdin for questions, hand-written locks
 
 ## Goal
 The user brings a template's newer version into a project with `ctxm update`, reviewing it exactly as an apply; sees

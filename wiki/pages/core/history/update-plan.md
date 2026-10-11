@@ -5,8 +5,8 @@ reviewed: 2026-10-11
 # Planning an update
 
 Built in TSK-015 (ADR-004, ADR-007, ADR-008, ADR-014). `plan_update(library, project, &UpdateRequest)` works out
-everything an update to a newer pin does and writes nothing; the caller runs `ProjectFiles::write_all(plan.write_plan())`
-after the review, as for an apply (`apply-plan.md`). The commands are TSK-035.
+everything an update to a newer pin does and writes nothing; the caller runs
+`ProjectFiles::write_all(plan.write_plan())` after the review, as for an apply (`apply-plan.md`). Commands: TSK-035.
 
 ## Input
 `UpdateRequest { template, source, commit, values, project }`, the fields of `ApplyRequest`. The library port is

@@ -30,8 +30,9 @@ reviewed: 2026-10-11
   the functions into a small `main.rs`, loop over `0..=0x10FFFF` (seconds).
 
 - **Managed project by hand:** to probe a command that reads history without `apply`, write `.ctxm/ctxm.lock`
-  (`version = 1`, `[values]`, `[[templates]]` name/source/commit, `[[files]]` path/template/merge_type/executable/
-  base=false) and `.ctxm/rendered/<path>` copies; then edit, delete, `chmod 000` or symlink files and run with `-C`.
+  (`version = 2`, `[values]`, `[[templates]]` name/source/commit, `[[files]]` path/template/merge_type/executable/
+  base=false, and `conflicted = true` for a file an update left conflicted; version 1 has no `conflicted`)
+  and `.ctxm/rendered/<path>` copies; then edit, delete, `chmod 000` or symlink files and run with `-C`.
 
 - **Commands that ask (`ctxm apply`):** the agent's Bash leaves stdin open, so without a redirect the question
   waits until the 120 s timeout and the run moves to the background. Give it input: `printf 'd\nn\n' | ctxm ...`, or

@@ -79,3 +79,9 @@
 - Reviewer notes cleared into mutation-and-mode-probes.md and cli-binary-probes.md. testing/ is at 10 items: new
   probe pages go in testing/probes/. e2e.md still says cli_support is loaded by `#[path]`: TSK-037 changes it.
 - Long-line fix recipe: perl wrap at 118 columns per list item; front-matter `covers:` lines may exceed 120.
+
+# References for TSK-034/035 and maintenance after wave 5 (2026-10-11)
+- TSK-034 (unapply plan) closest model update-plan.md; TSK-035 (commands) apply-command.md. TSK-034 adds a page to
+  core/history/ (now 9 items; 10 is the limit: a further page needs a merge or subfolder).
+- update-plan.md is 581 words and TSK-035 edits it: trim before adding. TSK-015 Log: its 8 assigned pages were read.
+- Reviewer notes cleared: base copies of dropped files -> testing/probes/update-probes.md, `od -c` -> development/golden-vectors.md.

@@ -48,3 +48,4 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
   `git -c core.autocrlf=true clone --no-local -b <branch> <worktree> clone` (in `agents/<role>/tmp-task/`), run
   `git config core.autocrlf true` in the clone to avoid status noise, then `git ls-files --eol tests/vectors`.
   Break expected files there and run the `vectors` test as in `working-in-worktrees.md`.
+- The host has no `python3`: `od -c <file> | head` shows a BOM (`357 273 277`) or `\r` in a vector file.

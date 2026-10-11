@@ -9,11 +9,28 @@ branch: task/TSK-034-unapply-plan
 depends_on: [TSK-015]
 scope: [crates/core/src/unapply/** (new), crates/core/src/lib.rs (one line `pub mod unapply;`, shared with TSK-035), crates/core/src/history/** (only what unapply needs to save; TSK-035 changes nothing there), crates/core/src/update/** and crates/core/src/apply/** (only to share code, behaviour unchanged), wiki/pages/core/history/**]
 wiki:
+  - wiki/pages/core/history/apply-plan.md   # the review content, code-running marks and identifier the unapply plan repeats
+  - wiki/pages/core/history/write-refusals.md   # what a write refuses, rollback, release of stored copies
+  - wiki/pages/core/formats/handler-pitfalls.md   # 3-way merge edge cases (CRLF, BOM, conflict shapes) of the restore merge
+  - wiki/pages/core/formats/markdown/update.md   # how Markdown merges per section in a 3-way merge
+  - wiki/pages/core/history/status-and-diff.md   # file states; a conflicted file is refused
+  - wiki/pages/testing/probes/history-lock-probes.md   # hostile and old locks
+  - wiki/pages/security/README.md   # code-running marks
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014; re-cut by the Leader)
 ---
 ## Must read
+`[worker, reviewer, tester]`
+- wiki/pages/core/history/update-plan.md   # closest model: the plan of the other direction, per-file merge, Keep/Drop, identifier
+- wiki/pages/core/history/update-and-unapply.md   # the unapply rule (ADR-004) and the review step (ADR-014)
+- wiki/pages/core/history/ctxm-folder.md   # base, rendered, `base = false`, `conflicted` in the lock
+
+`[worker]`
+- wiki/pages/core/history/project-files.md   # the write plan and how stored copies are released
+
+`[reviewer]`
+- wiki/pages/testing/probes/update-probes.md   # check every branch for the user's original in `.ctxm/base`
 
 ## Goal
 The core can say exactly what removing a template from a project will do: every file ctxm changed goes back to what
