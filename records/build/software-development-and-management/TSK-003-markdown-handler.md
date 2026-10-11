@@ -81,3 +81,14 @@ Markdown files combine and update by heading section.
 - 2026-10-11: dispatched to worker (worktree), branch task/TSK-003-markdown-handler from main @ b0d35e0, in parallel with the other wave-3 task.
 - 2026-10-11: Leader: scope corrected to the layout TSK-002 built (`crates/core/src/<format>/`, not `formats/`); shared registration lines declared.
 - 2026-10-11: Leader: scope extended by the exhaustive-match arms its new `Strategy` variant forces in `crates/core/src/text/mod.rs` and `crates/core/src/whole_file/mod.rs` (one `UnsupportedStrategy` arm each; planning gap, shared with the other wave-3 task).
+- 2026-10-11: submission 6d2b25d on task/TSK-003-markdown-handler. Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown.md — design said section-merge is default for existing Markdown, per-section then line-based update, pulldown-cmark for heading offsets
+  Wiki: must-read wiki/pages/core/formats/README.md — FormatHandler has `combine` and an overridable `merge`; handlers preserve formatting and need golden vectors
+  Wiki: must-read wiki/pages/core/library/templates.md — with no strategy and an existing Markdown target the default is section-merge; section-merge is a Strategy name
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case layout (`operation`, inputs, `expected` or `expected-conflict`) and that operations.rs maps operation names
+  Wiki: also used wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/history/update-and-unapply.md, wiki/pages/testing/golden-vectors.md, wiki/pages/glossary/library-terms.md
+  Wiki: updated wiki/pages/core/formats/markdown.md (full behaviour and marker syntax), wiki/pages/core/formats/README.md, wiki/pages/development/golden-vectors.md (new operations), wiki/pages/core/library/templates.md (status)
+  Wiki: missing the replace-marker syntax for fragments was not in any page or the task; I defined it in markdown.md
+  Wiki: saved ~5 min (markdown.md) | cost ~5 min (pulldown-cmark offset behaviour, found by reading the code and testing)
+- 2026-10-11: open with the owner: the replace-marker syntax `<!-- ctxm:replace -->` (first line after a fragment heading).
+- 2026-10-11: dispatched to reviewer, review round 1.
