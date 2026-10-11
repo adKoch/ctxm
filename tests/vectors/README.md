@@ -14,7 +14,9 @@ case by its folder, such as `text/append-skips-duplicates` (`scripts/test.sh -- 
 
 A case has exactly one of `expected` and `expected-conflict`. A conflict is expected by giving the case an
 `expected-conflict` file instead of `expected`; the case fails when the operation merges cleanly, or when the
-marked output differs. Files are compared byte for byte.
+marked output differs. Files are compared byte for byte, so a case may hold binary files (name its folder
+`binary-<what>`; `.gitattributes` then shows it as binary) or CRLF text (git never converts case files). A failing
+binary case reports the first differing byte offset and a hex window. Inputs of `three-way-merge*` must be UTF-8.
 
 ## Adding a case
 Create the folder, add `operation`, the inputs and the expectation. The harness is

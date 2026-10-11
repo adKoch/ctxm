@@ -22,4 +22,8 @@ front matter, a fragment subsection before its parent, a former replace-marker l
 dotted TOML keys, and a conflict that no single unit shows. Markdown shapes already handled: setext, trailing `#`s,
 headings in quotes, HTML comments and indented code, duplicate headings, no final newline.
 
+Binary files and CRLF files are covered by vectors too: case files are compared as bytes, so "a binary file is never
+overwritten without a merge type" and "line endings stay as they were" are proved by data (`whole-file/binary-*`,
+`text/append-crlf-keeps-line-endings`).
+
 Layout and runner: `../development/golden-vectors.md`. They run in the minimal tier (`scripts/test.sh`).

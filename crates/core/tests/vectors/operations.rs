@@ -24,26 +24,26 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
 fn combine(case: &Case, handler: &dyn FormatHandler) -> Result<Outcome, String> {
     let combination = Combination {
         target: "target",
-        existing: input(case, "existing")?.as_bytes(),
-        fragment: input(case, "fragment")?.as_bytes(),
+        existing: input(case, "existing")?,
+        fragment: input(case, "fragment")?,
         merge_type: merge_type(case)?,
     };
     let combined = handler
         .combine(&combination)
         .map_err(|error| error.to_string())?;
-    let content = String::from_utf8(combined.content).map_err(|error| error.to_string())?;
-    Ok(Outcome::Merged(content))
+    Ok(Outcome::Merged(combined.content))
 }
 
+/// Merging works on text, so the three inputs must be UTF-8.
 fn three_way_merge(case: &Case, handler: &dyn FormatHandler) -> Result<Outcome, String> {
     let (base, ours, theirs) = (
-        input(case, "base")?,
-        input(case, "ours")?,
-        input(case, "theirs")?,
+        text_input(case, "base")?,
+        text_input(case, "ours")?,
+        text_input(case, "theirs")?,
     );
     Ok(match handler.merge(base, ours, theirs) {
-        MergeOutcome::Clean(merged) => Outcome::Merged(merged),
-        MergeOutcome::Conflicted(marked) => Outcome::Conflicted(marked),
+        MergeOutcome::Clean(merged) => Outcome::Merged(merged.into_bytes()),
+        MergeOutcome::Conflicted(marked) => Outcome::Conflicted(marked.into_bytes()),
     })
 }
 
@@ -51,8 +51,13 @@ fn merge_type(case: &Case) -> Result<Option<MergeType>, String> {
     case.merge_type.as_deref().map(str::parse).transpose()
 }
 
-fn input<'a>(case: &'a Case, name: &str) -> Result<&'a str, String> {
-    case.inputs.get(name).map(String::as_str).ok_or_else(|| {
+fn text_input<'a>(case: &'a Case, name: &str) -> Result<&'a str, String> {
+    std::str::from_utf8(input(case, name)?)
+        .map_err(|_| format!("input file `{name}` is not UTF-8 text"))
+}
+
+fn input<'a>(case: &'a Case, name: &str) -> Result<&'a [u8], String> {
+    case.inputs.get(name).map(Vec::as_slice).ok_or_else(|| {
         format!(
             "operation `{}` needs the input file `{name}`",
             case.operation

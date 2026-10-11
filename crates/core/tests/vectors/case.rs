@@ -9,23 +9,32 @@ const EXPECTED_FILE: &str = "expected";
 const EXPECTED_CONFLICT_FILE: &str = "expected-conflict";
 const SETTING_KEYS: [&str; 2] = ["operation", "merge-type"];
 
-/// What an operation produced, or what a case expects it to produce.
+/// What an operation produced, or what a case expects it to produce. Bytes, so binary files are
+/// compared exactly as stored.
 #[derive(Debug, PartialEq)]
 pub enum Outcome {
-    Merged(String),
-    Conflicted(String),
+    Merged(Vec<u8>),
+    Conflicted(Vec<u8>),
+}
+
+impl Outcome {
+    pub fn bytes(&self) -> &[u8] {
+        match self {
+            Outcome::Merged(bytes) | Outcome::Conflicted(bytes) => bytes,
+        }
+    }
 }
 
 pub struct Case {
     pub operation: String,
     pub merge_type: Option<String>,
-    pub inputs: BTreeMap<String, String>,
+    pub inputs: BTreeMap<String, Vec<u8>>,
     pub expected: Outcome,
 }
 
 pub fn load_case(folder: &Path) -> Result<Case, String> {
     let mut files = read_files(folder)?;
-    let settings = parse_settings(&take_file(&mut files, OPERATION_FILE)?)?;
+    let settings = parse_settings(&take_settings_file(&mut files)?)?;
     let operation = settings
         .get("operation")
         .cloned()
@@ -39,7 +48,7 @@ pub fn load_case(folder: &Path) -> Result<Case, String> {
     })
 }
 
-fn read_files(folder: &Path) -> Result<BTreeMap<String, String>, String> {
+fn read_files(folder: &Path) -> Result<BTreeMap<String, Vec<u8>>, String> {
     let entries = fs::read_dir(folder).map_err(|error| format!("cannot read folder: {error}"))?;
     let mut files = BTreeMap::new();
     for entry in entries {
@@ -49,20 +58,20 @@ fn read_files(folder: &Path) -> Result<BTreeMap<String, String>, String> {
             .unwrap_or_default()
             .to_string_lossy()
             .into_owned();
-        let text =
-            fs::read_to_string(&path).map_err(|error| format!("cannot read {name}: {error}"))?;
-        files.insert(name, text);
+        let bytes = fs::read(&path).map_err(|error| format!("cannot read {name}: {error}"))?;
+        files.insert(name, bytes);
     }
     Ok(files)
 }
 
-fn take_file(files: &mut BTreeMap<String, String>, name: &str) -> Result<String, String> {
-    files
-        .remove(name)
-        .ok_or_else(|| format!("missing file `{name}`"))
+fn take_settings_file(files: &mut BTreeMap<String, Vec<u8>>) -> Result<String, String> {
+    let bytes = files
+        .remove(OPERATION_FILE)
+        .ok_or_else(|| format!("missing file `{OPERATION_FILE}`"))?;
+    String::from_utf8(bytes).map_err(|_| format!("`{OPERATION_FILE}` is not UTF-8 text"))
 }
 
-fn take_expected(files: &mut BTreeMap<String, String>) -> Result<Outcome, String> {
+fn take_expected(files: &mut BTreeMap<String, Vec<u8>>) -> Result<Outcome, String> {
     match (
         files.remove(EXPECTED_FILE),
         files.remove(EXPECTED_CONFLICT_FILE),
