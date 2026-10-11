@@ -101,3 +101,11 @@ Markdown merges no longer add or drop a blank line at the start or end of a file
   Wiki: saved ~10 min (probe-matrices.md, the base-vs-branch diff recipe) | cost ~3 min (escaping `\n` in grep -F patterns over the probe output)
   Proposed: records/build/software-development-and-management/proposed/markdown-merge-into-blank-or-bom-only-file.md
 - 2026-10-11: Leader decisions (within the owner's "fix the blank lines"): (1) a fragment's preamble (text before its first heading) is always set apart by exactly one blank line and never joins a list — section-body appends keep main's list-joining rule; both directions get a vector; (2) the proposed blank/BOM-only-file item is folded into this task (same "file edges" spacing; scope unchanged). Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission 6b7ae15 (4 blocking fixed; files empty in substance done; markdown.md split into markdown/{README,merge-and-replace,update}.md; toml.md link fixed). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — an edit plan skips edits that start inside a replaced range; `apply` keeps that guard
+  Wiki: must-read wiki/pages/core/formats/markdown/README.md (was markdown.md) — the preamble goes to the end of the file, and the page is now split into a folder
+  Wiki: must-read wiki/pages/development/golden-vectors.md — vector files are bytes compared byte for byte, so BOM, lone `\r` and empty files work as written
+  Wiki: updated wiki/pages/core/formats/markdown/README.md, wiki/pages/core/formats/markdown/merge-and-replace.md, wiki/pages/core/formats/markdown/update.md, wiki/pages/core/formats/README.md, wiki/pages/core/formats/toml.md (link only)
+  Wiki: updated wiki/pages/testing/probe-matrices.md (round 0, unchanged this round)
+  Wiki: saved ~5 min (golden-vectors.md) | cost ~4 min (the shell refuses chained commands; I generated the vectors with a script in agents/worker/tmp-task/)
+- 2026-10-11: Leader: toml.md link fix accepted (scope: keep links true). Dispatched to reviewer, review round 2.
