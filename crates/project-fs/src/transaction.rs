@@ -106,7 +106,10 @@ impl<'a> Transaction<'a> {
         }
         self.back_up(path, &target)?;
         match fs::remove_file(&target) {
-            Err(error) if error.kind() != ErrorKind::NotFound => return Err(failed(path, &error)),
+            Err(error) if error.kind() != ErrorKind::NotFound => {
+                self.drop_unneeded_backup(&target);
+                return Err(failed(path, &error));
+            }
             _ => self.removed.push(path),
         }
         Ok(())
@@ -167,9 +170,9 @@ impl<'a> Transaction<'a> {
         })
     }
 
-    /// The rename into place failed. If the target is still the original (the backup is its hard
-    /// link), nothing changed, so there is nothing to restore and a failed rollback must not
-    /// name this file; a target that moved aside keeps its step.
+    /// The rename into place or the removal failed. If the target is still the original (the
+    /// backup is its hard link), nothing changed, so there is nothing to restore and a failed
+    /// rollback must not name this file; a target that moved aside keeps its step.
     fn drop_unneeded_backup(&mut self, target: &Path) {
         if fs::symlink_metadata(target).is_err() {
             return;

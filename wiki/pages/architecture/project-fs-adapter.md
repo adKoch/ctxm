@@ -16,7 +16,9 @@ TSK-028, `crates/project-fs` (package `ctxm-project-fs`), `ProjectDir::new(root)
   `.ctxm` itself).
 - **Read-only files are refused**, not replaced: a rename would get past the user's protection silently.
 - **Rollback:** renaming a backup onto its own hard link does nothing and leaves both names, so the restore removes
-  the backup afterwards. Only a regular file the transaction placed is deleted; a link is never removed.
+  the backup afterwards. Only a regular file the transaction placed is deleted; a link is never removed. When the
+  rename into place or a removal fails and the target is still there (the backup is its hard link), the step's backup
+  is dropped (`drop_unneeded_backup`): nothing changed, so `RollbackFailed` must not name that file.
 - **Modes:** a replaced file keeps the old file's permission bits; `executable` adds x wherever r is set (umask kept);
   `executable: false` never strips an existing x (a change of content is not a chmod). Not unix: no executable bit.
 - **Second names:** the upfront check sees existing files (hard links too, which are refused as duplicates); the
@@ -24,3 +26,7 @@ TSK-028, `crates/project-fs` (package `ctxm-project-fs`), `ProjectDir::new(root)
   an injected rename that hard-links the first file.
 - The rename is a field of `ProjectDir` so that tests can inject a failing step (`with_rename`, test-only).
   Probes: `../testing/probes/project-write-probes.md`.
+- Tests that need a name the transaction takes build it with `stage::sibling` and put a file at **every** serial a
+  plan can use, never one hard-coded serial: the order of `next_sibling` calls may change. Linux cannot make
+  `remove_file` fail after the hard link succeeded in the same folder; `rollback.rs` gets there with an injected
+  rename that, in a read-only folder, hard-links instead of moving (the fallback backup), so the removal then fails.
