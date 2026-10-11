@@ -1,13 +1,13 @@
 ---
 id: TSK-033
 title: Small corrections — read errors say read, raw library reasons escaped, shared test doubles and e2e fixture
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
 branch: task/TSK-033-small-corrections-4
 depends_on: [TSK-014, TSK-030, TSK-032]
-scope: [crates/core/src/history/port.rs, crates/project-fs/src/error.rs, crates/project-fs/src/lib.rs, crates/project-fs/src/tests/**, crates/library-git/src/tree.rs, crates/library-git/src/create.rs, crates/library-git/src/error.rs, crates/library-git/src/tests/**, crates/core/src/history/tests/**, crates/core/src/library/tests/**, crates/core/src/apply/tests/**, crates/core/src/status/**/tests.rs, crates/core/src/lib.rs and crates/core/src/*/mod.rs (test-support module lines only), tests/e2e/src/**, tests/e2e/tests/cli_status.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md (text shared with TSK-031), wiki/pages/core/history/write-refusals.md, wiki/pages/architecture/project-fs-adapter.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/testing/**]
+scope: [crates/core/src/history/port.rs, crates/project-fs/src/error.rs, crates/project-fs/src/lib.rs, crates/project-fs/src/tests/**, crates/library-git/src/tree.rs, crates/library-git/src/create.rs, crates/library-git/src/error.rs, crates/library-git/src/tests/**, crates/core/src/history/tests/**, crates/core/src/library/tests/**, crates/core/src/apply/tests/**, crates/core/src/status/**/tests.rs, crates/core/src/lib.rs and crates/core/src/*/mod.rs (test-support module lines only), tests/e2e/src/**, tests/e2e/tests/cli_status.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md (text shared with TSK-031), wiki/pages/core/history/write-refusals.md, wiki/pages/core/history/apply-plan.md and wiki/pages/core/history/status-and-diff.md (test-support lines; text shared with TSK-031), wiki/pages/architecture/project-fs-adapter.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/testing/**]
 wiki:
   - wiki/pages/core/history/apply-plan.md   # worker: its tests load the doubles by `#[path]`; page not in scope, report
   - wiki/pages/testing/e2e.md   # the e2e fixture and temporary projects
@@ -81,3 +81,5 @@ assertions are unchanged.
   `library-error-reasons-unescaped` (TSK-032 reviewer), `docs-cli-non-utf8-paths` (TSK-032 worker),
   `shared-test-doubles` (TSK-014 worker) and `e2e-managed-project-fixture` (TSK-030 worker). Milestone 3, wave 4, in
   parallel with TSK-031.
+- 2026-10-11: librarian batch 06eb527 set `wiki:` and Must read. Dispatched to worker (worktree), wave 4 in parallel.
+- 2026-10-11: Leader: scope adds the test-support lines of core/history/apply-plan.md and status-and-diff.md (librarian flag).

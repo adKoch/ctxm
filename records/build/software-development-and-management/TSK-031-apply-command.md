@@ -1,7 +1,7 @@
 ---
 id: TSK-031
 title: "`ctxm apply` with the review step"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -94,3 +94,4 @@ on every path that does not answer y.
 ## Log
 - 2026-10-11: created by the Leader from the TSK-014 re-cut (outline). Milestone 3, wave 4.
 - 2026-10-11: written in full by the Leader after TSK-014 and TSK-030 merged. Wave 4, in parallel with TSK-033.
+- 2026-10-11: librarian batch 06eb527 set `wiki:` and Must read. Dispatched to worker (worktree), wave 4 in parallel.
