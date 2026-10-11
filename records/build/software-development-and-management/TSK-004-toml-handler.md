@@ -1,7 +1,7 @@
 ---
 id: TSK-004
 title: TOML handler — key-merge with comments kept, 3-way per key
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 1
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/history/update-and-unapply.md   # per-key then line-based 3-way on update
   - wiki/pages/testing/golden-vectors.md   # what vectors must show (comments kept)
   - wiki/pages/glossary/library-terms.md   # strategy
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
@@ -108,3 +108,11 @@ TOML files combine and update by key, keeping comments.
   Wiki: updated wiki/pages/core/formats/toml.md
   Wiki: saved ~5 min (the `text/tests.rs` builder pattern) | cost ~10 min (borrow-checker restructuring of the conflict path, and finding how `toml_edit` marks dotted tables)
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (non-blocking: one table conflict sends the whole file through the line merge — safe, documented; small nits; cosmetic `a= 5` and the invalid-TOML warning remain, the latter in proposed/). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — arrays of tables are replaced whole and the update merges per key first. The page now also covers CRLF, dotted-key conflicts and the line-based fallback, which match the code.
+  Wiki: must-read wiki/pages/core/formats/README.md — rule (ADR-006): handlers preserve formatting; I checked the CRLF fix against it.
+  Wiki: must-read wiki/pages/core/library/templates.md — with no strategy set, an existing TOML target uses `key-merge` (ADR-003); this is unchanged and still covered by its vector.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — a conflict case uses `expected-conflict`; the three new update cases follow that layout.
+  Wiki: also used wiki/pages/core/history/update-and-unapply.md (ADR-004: conflicts are marked, never resolved silently; the line-based fallback still meets this)
+  Wiki: missing toml_edit pitfalls; still noted in agents/reviewer/toml-edit-line-endings-and-dotted-keys.md for the librarian
+  Wiki: saved ~5 min (round 1 probe reused) | cost ~0 min
