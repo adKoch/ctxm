@@ -23,5 +23,9 @@ What showed up, worth re-probing on any change to `crates/library-git`:
   `target/debug/build/libz-sys-*/output` and `readelf -d <test binary> | grep NEEDED`. An older commit can be built
   from `git archive <ref> | tar -x -C tmp-task/<dir>` without touching the worktree. Since TSK-012 round 2 the
   adapter turns on `libz-sys`'s `static` feature, and the output is `static=z` only.
+- Reviewing a worker's `git merge main`: replay it read-only with `git merge-tree --write-tree <branch-parent>
+  <main-parent>` and `git diff <that tree> <merge commit>`. The diff shows exactly the conflict resolutions and the
+  follow-up edits. Then check `git merge-tree --write-tree --name-only main <merge>` for a clean merge into today's
+  main.
 - Git-less run: inside `nix develop`, rebuild PATH without every dir holding an executable `git`, then
   `cargo test -p ctxm-library-git --offline`.
