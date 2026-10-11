@@ -1,13 +1,13 @@
 ---
 id: TSK-011
 title: Rendering — MiniJinja for opt-in fragments, variable precedence, built-ins
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
 branch: task/TSK-011-rendering
 depends_on: [TSK-010]
-scope: [Cargo.toml, Cargo.lock, crates/core/Cargo.toml, crates/core/src/lib.rs (registration line), crates/core/src/rendering/**, tests/vectors/rendering/**, crates/core/tests/vectors/operations.rs (rendering operations only), tests/vectors/README.md, wiki/pages/core/rendering/**, wiki/pages/glossary/**, crates/core/src/library/manifest.rs, crates/core/src/library/error.rs, crates/core/src/library/tests/**, tests/fixtures/library/**, wiki/pages/core/library/template-toml.md]
+scope: [Cargo.toml, Cargo.lock, crates/core/Cargo.toml, crates/core/src/lib.rs (registration line), crates/core/src/rendering/**, tests/vectors/rendering/**, crates/core/tests/vectors/operations.rs (rendering operations only), tests/vectors/README.md, wiki/pages/core/rendering/**, wiki/pages/glossary/**, crates/core/src/library/manifest.rs, crates/core/src/library/error.rs, crates/core/src/library/variables.rs, crates/core/src/library/mod.rs, crates/core/src/library/tests.rs, crates/core/src/library/tests/**, tests/fixtures/library/**, wiki/pages/core/library/template-toml.md]
 wiki:
   - wiki/pages/development/golden-vectors.md   # vector layout and operations.rs: adding the rendering operations
   - wiki/pages/testing/golden-vectors.md   # when vectors are required; not-opted-in case as a vector
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/development/rust-workspace.md   # workspace dependency for minijinja (ADR-012)
   - wiki/pages/glossary/library-terms.md   # variables, flattened
   - wiki/pages/glossary/project-terms.md   # rendered, lock
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
@@ -117,3 +117,11 @@ Fragments can opt into variables ({{ project.name }} and template variables), re
   Wiki: saved ~3 min (core/rendering/README.md) | cost ~4 min (checking which wiki word limit the template-toml page had; trimmed it to 600)
   Dependency: minijinja 2.24.0 — accepted by the review; unchanged this round.
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (non-blocking: Jinja literal names `true/false/none/True/False/None` and `not` are identifiers a template cannot reach → proposed; project values must follow the identifier rule → TSK-013 criterion; scope line widened to the files the decision needed). Reviewer's lines:
+  Dependency: minijinja 2.24.0 — accepted (unchanged from round 1). It is ADR-007's engine, with default features off and only `builtins` and `serde` on. The only new transitive crate is memo-map; licence Apache-2.0; no native build; below ADR-012's owner bar.
+  Wiki: must-read wiki/pages/core/library/template-toml.md — names are now `[A-Za-z_][A-Za-z0-9_]*` and not `project`, refused at parse with `InvalidVariable`; errors name the template with names escaped
+  Wiki: must-read wiki/pages/core/rendering/README.md — ADR-007 rules (opt-in, render then merge, precedence with project values last, per-fragment errors); now also states that auto-escaping is off
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe), wiki/guidelines.md (600-word page limit), agents/reviewer/minijinja-rendering-probes.md (my round-1 probes, updated with the reserved-literal finding)
+  Wiki: missing Jinja literal and keyword names that shadow variables (`true`, `none`, `not` …); added to agents/reviewer/minijinja-rendering-probes.md
+  Wiki: saved ~10 min (my round-1 probe notes and crate, reused) | cost ~1 min (checking the template-toml trim against the word limit)
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.
