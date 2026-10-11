@@ -9,11 +9,24 @@ branch: task/TSK-027-cli-foundation
 depends_on: [TSK-012, TSK-022]
 scope: [Cargo.toml (dependency lines), Cargo.lock, crates/cli/**, tests/e2e/tests/cli*.rs (new CLI tests only), docs/**, wiki/pages/cli/**, wiki/pages/development/scripts.md]
 wiki:
+  - wiki/pages/core/library/storage-and-pins.md   # the git library the CLI opens; layout and pins
+  - wiki/pages/core/library/joining.md   # the flattened preview that `show` prints
+  - wiki/pages/core/library/templates.md   # targets, merge types, sources shown by `show`
+  - wiki/pages/architecture/ports-and-adapters.md   # LibraryStore and GitLibrary the CLI wires to the core
+  - wiki/pages/architecture/workspace.md   # CLI crate dependencies; no logic in the CLI (ADR-002); dependency rule ADR-012
+  - wiki/pages/testing/e2e.md   # e2e tests run the real binary on throwaway libraries
+  - wiki/pages/development/scripts.md   # keeping `--help` and docs/ in agreement; which script to run
+  - wiki/pages/testing/git-adapter-probes.md   # building throwaway libraries with git2
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-014)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/cli/README.md   # the commands and rules of ADR-014; no closer model exists (first command)
+- wiki/pages/cli/library-and-config.md   # resolution order, `library init`, config file
+- wiki/pages/cli/output-and-exit-codes.md   # colours, `--porcelain`, escaping, exit codes 0-3
+- wiki/pages/core/library/flattening.md   # what `show` prints: ordered entries with targets, merge types, sources
 
 ## Goal
 The `ctxm` binary finds (or creates) the user's library, lists and previews templates, and has the output conventions

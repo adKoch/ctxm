@@ -42,8 +42,8 @@ implements both ports; composing the plan is pure core work (`compose_copy`). De
 `../core/library/writing-copies.md`.
 
 The git adapter is `GitLibrary` in `crates/library-git` (package `ctxm-library-git`, TSK-012): see
-`../core/library/storage-and-pins.md` for its layout, pinning and symlink rule. `ProjectFiles` is not built yet; the
-task that builds it
-records its signatures here.
+`../core/library/storage-and-pins.md` for its layout, pinning and symlink rule.
+`ProjectFiles` is not built yet (TSK-013 builds it: `../core/history/project-files.md`); the task records its
+signatures here.
 
 See `workspace.md`, `../core/library/README.md`, `../core/history/README.md`.

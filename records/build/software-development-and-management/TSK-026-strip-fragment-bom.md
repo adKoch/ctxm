@@ -9,11 +9,20 @@ branch: task/TSK-026-strip-fragment-bom
 depends_on: [TSK-024]
 scope: [crates/core/src/markdown/**, crates/core/src/text/**, tests/vectors/markdown/**, tests/vectors/text/**, wiki/pages/core/formats/**, wiki/pages/testing/probe-matrices.md]
 wiki:
+  - wiki/pages/core/formats/text-and-whole-file.md   # the text handler's append, prepend and append-unique, which must drop the BOM too
+  - wiki/pages/core/formats/toml.md   # a BOM in TOML is rejected by the parser; keep that and say so
+  - wiki/pages/core/formats/markdown/README.md   # sections, front matter and the matching the BOM change must not disturb
+  - wiki/pages/development/golden-vectors.md   # vector layout for the new cases
+  - wiki/pages/testing/golden-vectors.md   # how vectors are checked
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-024 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "all sound good", ADR-014 decision 6; proposed markdown-fragment-bom-copied-into-file)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/formats/markdown/merge-and-replace.md   # closest model (TSK-024): spacing and BOM of inserted text; ADR-014 rule lines
+- wiki/pages/core/formats/handler-pitfalls.md   # line endings and BOM, edge shapes every handler must survive
+- wiki/pages/testing/probe-matrices.md   # the BOM shapes to probe
 
 ## Goal
 A leading byte-order mark in a fragment is an encoding marker, not content: it is stripped before merging, so it can

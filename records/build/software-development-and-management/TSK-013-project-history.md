@@ -9,11 +9,25 @@ branch: task/TSK-013-project-history
 depends_on: [TSK-010, TSK-011]
 scope: [Cargo.toml (members, dependency lines), Cargo.lock, crates/core/src/lib.rs (registration line), crates/core/src/history/**, crates/project-fs/**, wiki/pages/core/history/**, wiki/pages/architecture/**, wiki/pages/security/**, wiki/pages/core/rendering/README.md (`.j2` decision only)]
 wiki:
+  - wiki/pages/security/README.md   # the path rule (ADR-008) as the whole security view
+  - wiki/pages/core/rendering/README.md   # the ADR-007 `.j2` decision to record (page is near the word limit: put long text elsewhere)
+  - wiki/pages/core/history/update-and-unapply.md   # how the history is used later (TSK-015); ADR-014 review step
+  - wiki/pages/architecture/workspace.md   # a new adapter crate and dependency rules (ADR-012)
+  - wiki/pages/core/library/templates.md   # canonical paths, merge types, executable flag in the model
+  - wiki/pages/testing/library-path-probes.md   # path shapes to probe: absolute, `..`, symlink escapes
+  - wiki/pages/testing/probing-refusals.md   # probing one refused construct per case
+  - wiki/pages/development/rust-workspace.md   # adding a crate
+  - wiki/pages/development/working-in-worktrees.md   # Cargo.lock merges with parallel tasks
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/writing-copies.md   # closest model for an adapter that writes with rollback (TSK-022): order, checks, cleanup
+- wiki/pages/core/history/ctxm-folder.md   # the history model and the lock this task builds (ADR-004, ADR-014)
+- wiki/pages/core/history/project-files.md   # the ProjectFiles port: all-or-nothing writes, paths inside the project
+- wiki/pages/architecture/ports-and-adapters.md   # port in the core, adapter in its own crate; record the port's signatures here
 
 ## Goal
 Each project records what ctxm put into it — the applied templates with their pins and project values, and per managed

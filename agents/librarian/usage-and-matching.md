@@ -44,3 +44,9 @@
 # References batch for TSK-025 (2026-10-11)
 - Closest models: writing-copies.md (TSK-022 write side), storage-and-pins.md (TSK-012 read side). Reviewer note on
   probing one construct per case now lives in testing/probing-refusals.md; rendering/README.md `debug()` line checked true.
+
+# References batch for TSK-026/013/027 (2026-10-11)
+- History pages are now real (ctxm-folder.md, project-files.md); cli/ has library-and-config.md and
+  output-and-exit-codes.md. TSK-025 owns core/library/ edits until merged; recheck ports-and-adapters.md after it.
+- Word limits: handler-pitfalls.md 573, rendering/README.md 597 (TSK-013 edits its `.j2` line: split first),
+  merge-and-replace.md 480. Run `awk 'length>120'` on touched pages.

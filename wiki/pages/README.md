@@ -13,7 +13,7 @@ ADR-001..008) until a task builds them; a page says so where it describes unbuil
 | `development/` | Rust workspace conventions, scripts, golden vector layout, writing wiki pages |
 | `testing/` | Verification tiers, golden vectors, end-to-end tests on temporary projects |
 | `core/` | The core crate: library model, format handlers, rendering, project history |
-| `cli/` | The `ctxm` command line (planned) |
+| `cli/` | The `ctxm` command line: commands, library location, output and exit codes (planned) |
 | `server/` | The axum server (planned) |
 | `web-ui/` | The Svelte + CodeMirror web UI (planned) |
 | `security/` | Review before code runs, path safety, uploads, credentials |

@@ -33,3 +33,11 @@ How `combine` changes a file; sections and matching: `README.md`.
 - **Empty in substance** (a BOM and line breaks only: `"\u{feff}"`, `"\n"`, `"\r\n"`, `"\r"`): the file is treated as
   empty. The BOM stays first, the fragment follows with no blank line before or after it, in the file's line
   ending where it has one, else the fragment's. A fragment that adds nothing leaves the file byte-identical.
+
+## Fragment BOM and gaps (ADR-014)
+- **Rule (ADR-014):** a leading byte-order mark in a fragment is stripped before merging; the file's own BOM stays.
+- **Rule (ADR-014):** gaps between a fragment's sections collapse to exactly one blank line; blank lines inside a
+  section are kept.
+
+Collapsing is today's behaviour (TSK-024); stripping is TSK-026 (also in the text handler's appends). `replace` keeps
+the fragment's bytes. TOML rejects a BOM in the parser, and stays so.
