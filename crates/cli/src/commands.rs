@@ -1,0 +1,43 @@
+//! The commands. Each is a thin wiring of an adapter to the core (ADR-002): no merge or
+//! library logic lives here.
+
+mod config;
+mod library;
+mod templates;
+
+use ctxm_library_git::GitLibrary;
+
+use crate::cli::Command;
+use crate::environment::Environment;
+use crate::error::CliError;
+use crate::exit::ExitStatus;
+use crate::location::{self, LibraryLocation};
+use crate::output::Output;
+
+pub fn run(
+    command: &Command,
+    environment: &Environment,
+    output: &Output,
+) -> Result<ExitStatus, CliError> {
+    match command {
+        Command::Templates => templates::list(environment, output),
+        Command::Show { template } => templates::show(template, environment, output),
+        Command::Library(command) => library::run(command, environment, output),
+        Command::Config(command) => config::run(command, environment, output),
+    }
+}
+
+/// Finds the library, says which one, and opens it at its current commit.
+fn open_library(environment: &Environment, output: &Output) -> Result<GitLibrary, CliError> {
+    let location = location::resolve(environment)?;
+    output.announce_library(&location)?;
+    ensure_exists(&location)?;
+    Ok(GitLibrary::open(&location.path)?)
+}
+
+fn ensure_exists(location: &LibraryLocation) -> Result<(), CliError> {
+    if location.path.exists() {
+        return Ok(());
+    }
+    Err(CliError::no_library(&location.path))
+}

@@ -1,0 +1,57 @@
+//! The `--porcelain` line format (ADR-014), documented in `docs/cli.md`. One record per line,
+//! fields separated by one tab, the first field naming the kind of record. Every field is
+//! escaped (`escape.rs`), so a tab or line break never occurs inside one. Later commands add
+//! kinds of record; existing kinds keep their fields.
+
+use ctxm_core::library::{FlatEntry, Flattened};
+
+use crate::escape::escaped;
+use crate::location::LibraryLocation;
+
+/// `library <origin> <path>`: which library was used and where its location came from.
+pub fn library(location: &LibraryLocation) -> String {
+    let path = location.path.to_string_lossy();
+    record("library", &[location.origin.label(), &path])
+}
+
+/// `template <name>`: one template of the library, or the template `show` prints.
+pub fn template(name: &str) -> String {
+    record("template", &[name])
+}
+
+/// The records of `show`: its `template` line, then an `entry` per flattened entry in apply
+/// order, then a `variable` per variable sorted by name.
+pub fn flattened(flattened: &Flattened) -> Vec<String> {
+    let mut lines = vec![template(&flattened.template)];
+    lines.extend(flattened.entries.iter().map(entry));
+    for (name, value) in &flattened.variables {
+        lines.push(record("variable", &[name, value]));
+    }
+    lines
+}
+
+/// `entry <fragment> <target> <merge-type|default> <plain|rendered> <source>`
+fn entry(entry: &FlatEntry) -> String {
+    let merge_type = entry.merge_type.map_or("default", |kind| kind.name());
+    let rendering = if entry.render { "rendered" } else { "plain" };
+    let fields = [
+        &entry.fragment,
+        &entry.target,
+        merge_type,
+        rendering,
+        &entry.source,
+    ];
+    record("entry", &fields)
+}
+
+fn record(kind: &str, fields: &[&str]) -> String {
+    let mut line = kind.to_string();
+    for field in fields {
+        line.push('\t');
+        line.push_str(&escaped(field));
+    }
+    line
+}
+
+#[cfg(test)]
+mod tests;

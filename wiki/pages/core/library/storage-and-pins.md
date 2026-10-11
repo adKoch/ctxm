@@ -43,6 +43,8 @@ Approved design (ADR-005). The local library and its git adapter are built; subs
   section
   joins template identity then.
 
+- `GitLibrary::create(path)` (TSK-027) makes a new library: details in `../../cli/library-and-config.md`.
+
 ## Later
 - Hosted server: git remote plus UI and API; two conflicting offline machines get a rejected push, then pull and
   merge in the merge UI (ADR-005).

@@ -9,13 +9,10 @@ use std::path::Path;
 use ctxm_core::library::{CopyPlan, LibraryWriter, WriteError};
 use git2::{Commit, Index, Oid, Repository, Signature};
 
+use crate::identity::committer;
 use crate::library::GitLibrary;
 use crate::placement::{occupied_in, placements, Placement};
 use crate::workdir::Workdir;
-
-/// The committer when the repository has no `user.name` and `user.email`.
-const FALLBACK_NAME: &str = "ctxm";
-const FALLBACK_EMAIL: &str = "ctxm@localhost";
 
 impl LibraryWriter for GitLibrary {
     /// Commits on the branch `HEAD` points to, which may be ahead of the pinned commit; the pin
@@ -147,10 +144,7 @@ fn head_commit(repository: &Repository) -> Result<Commit<'_>, WriteError> {
 }
 
 fn signature(repository: &Repository) -> Result<Signature<'static>, WriteError> {
-    repository
-        .signature()
-        .or_else(|_| Signature::now(FALLBACK_NAME, FALLBACK_EMAIL))
-        .map_err(failed)
+    committer(repository).map_err(failed)
 }
 
 fn failed(error: git2::Error) -> WriteError {

@@ -4,24 +4,38 @@ reviewed: 2026-10-11
 ---
 # Library location and configuration
 
-Approved design (ADR-014); planned (TSK-027).
+Approved design (ADR-014); built in TSK-027 (`crates/cli/src/location.rs`, `config.rs`, `library_init.rs`).
 
 ## Where the library is
-The library is a git repository (`../core/library/storage-and-pins.md`). The CLI finds it in this order, and says
-which one it used:
-1. `ctxm config library <path>`, stored in `~/.config/ctxm/config.toml`;
-2. otherwise the `CTXM_LIBRARY` environment variable;
-3. otherwise the default, `~/.local/share/ctxm/library`.
+The library is a git repository (`../core/library/storage-and-pins.md`). The CLI finds it in this order, first match
+wins, and says which one it used (a note on stderr; with `--porcelain` a `library` record on stdout):
+1. the `CTXM_LIBRARY` environment variable (origin `environment`);
+2. otherwise the path stored by `ctxm config library <path>` in `~/.config/ctxm/config.toml` (`config`);
+3. otherwise the default, `~/.local/share/ctxm/library` (`default`).
 
-- **Rule (ADR-014):** the library is a git repository, default `~/.local/share/ctxm/library`, overridden by
-  `CTXM_LIBRARY`, then by `ctxm config library <path>`.
+- **Rule (ADR-014):** the library is a git repository, default `~/.local/share/ctxm/library`, overridden by the config
+  file's path (`ctxm config library <path>`), and both overridden by `CTXM_LIBRARY` (environment > config > default).
 - **Rule (ADR-014):** `ctxm library init` creates the library with the `local/` layout and a first commit.
 
-`library init` makes `local/templates/` and `local/fragments/` and one commit; on an existing library it refuses and
-changes nothing. The home and XDG directories come from the environment, so tests point them at temporary folders.
+- `XDG_DATA_HOME` / `XDG_CONFIG_HOME` replace `~/.local/share` / `~/.config` when set to an absolute path; HOME and
+  the XDG variables are read once into `Environment`, so tests point them at temporary folders. Empty variables count
+  as unset. With no HOME and no XDG directory the default is an error naming what to set.
+- `ctxm config library <path>` stores the path made absolute and keeps other keys and comments of the file (it edits
+  with `toml_edit`); without a path it prints the stored one. A broken config file is an error and is never
+  overwritten.
+- `library init` calls `GitLibrary::create` (`crates/library-git/src/create.rs`; the CLI has no `git2` of its own): it
+  makes the folder if needed, `git init`, a `.gitkeep` in `local/templates/` and `local/fragments/` (git keeps no
+  empty folders) and one commit, with the user's git identity or `ctxm <ctxm@localhost>`. It refuses when the
+  location exists and is not an empty folder (so a second run refuses), before changing anything; an unreadable folder
+  reports the I/O error itself, and a file in the way (the location or a parent) is named. If a later step fails it
+  removes what this call created and nothing else; "existed before" is decided with `lstat`, so a symlink (even a
+  dangling one, which is refused at the location) is never removed.
+- A relative `CTXM_LIBRARY` is made absolute when the environment is read, before `-C` moves the directory; the config
+  file holds absolute paths only (empty counts as unset, relative is an error naming the file).
+- `-C <dir>` changes the process's directory first (as `git -C`), so relative paths after it are relative to `<dir>`.
 
 ## Where a project's history is
 `<project>/.ctxm/` (`../core/history/ctxm-folder.md`).
 - **Rule (ADR-014):** ctxm never edits `.gitignore`; committing `.ctxm/` is the user's choice (ADR-004).
 
-Tests: `../testing/e2e.md`.
+Tests: `../testing/e2e.md` (`tests/e2e/tests/cli_library.rs`). User-facing description: `docs/cli.md`.
