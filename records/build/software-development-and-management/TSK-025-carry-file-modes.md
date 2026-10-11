@@ -74,3 +74,12 @@ Executable fragments (hook scripts, skill helpers) stay executable when template
 - 2026-10-11: created by the Leader from proposed/library-file-mode-not-carried.md (required before apply; P1).
   Milestone 3, wave 1.
 - 2026-10-11: librarian batch ffbfadb set `wiki:` and Must read. Dispatched to worker (worktree).
+- 2026-10-11: submission 408f41d on task/TSK-025-carry-file-modes. Worker's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — store_copy builds the tree from the plan's fragments, then writes the working-tree files, the index and the commit. The index is read fresh each time, and its 100644 limitation is now removed.
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — ADR-002: the core knows no adapters, so the port carries a bool, not git modes.
+  Wiki: must-read wiki/pages/core/library/storage-and-pins.md — reads come from the pinned commit's tree only. A symlink or submodule is a `StoreError` or is missing, and the executable bit now comes from the tree entry.
+  Wiki: also used wiki/pages/core/library/joining.md, wiki/pages/testing/git-adapter-probes.md (treebuilder for git-less trees), wiki/pages/testing/git-writer-probes.md, wiki/pages/development/working-in-worktrees.md (shell limits: one command per call, no heredoc plus another command)
+  Wiki: updated core/library/writing-copies.md, joining.md, storage-and-pins.md, architecture/ports-and-adapters.md, testing/git-writer-probes.md, testing/git-adapter-probes.md
+  Wiki: saved ~10 min (git-adapter-probes: treebuilder approach) | cost ~3 min (worktree shell refused chained commands and heredocs)
+  Dependency: none
+- 2026-10-11: dispatched to reviewer, review round 1.
