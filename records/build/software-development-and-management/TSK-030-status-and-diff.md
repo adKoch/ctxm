@@ -1,7 +1,7 @@
 ---
 id: TSK-030
 title: "`ctxm status` and `ctxm diff` — what changed in a project since ctxm wrote it"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/testing/probes/cli-binary-probes.md   # reviewer, tester: closed pipes, hostile names, terminal output
   - wiki/pages/testing/probes/history-lock-probes.md   # reviewer: corrupt locks and missing copies
   - wiki/pages/testing/probes/bom-probes.md   # only if the diff touches BOM bytes
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-014; re-cut of TSK-014 by the Leader)
 ---
@@ -96,3 +96,13 @@ by hand and observe both commands, with and without `--porcelain`.
   Wiki: saved ~15 min (cli/output-and-exit-codes.md, core/history/ctxm-folder.md) | cost ~5 min (whether a multi-line escaping helper exists: found `escaped_keeping_lines` in library/paths.rs, not described in the wiki before; now in status-and-diff.md)
   Proposed: records/build/software-development-and-management/proposed/e2e-managed-project-fixture.md
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: PASS (non-blocking: read failures print "could not write …" through
+  `ProjectError::Failed` → proposed; a `reviewed:` date one day ahead). Reviewer accepted the worker's exit codes
+  (status 0 with an unreadable file, diff 1) and content-only comparison. Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — writes go through `Output::line`: closed pipe → quiet exit 1, other write errors → `error: cannot write the output`; probed both for status and diff
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — a missing `rendered` copy is `HistoryError::MissingCopy`, never a state; local edits are diff(rendered, current)
+  Wiki: must-read wiki/pages/core/history/project-files.md — **Rule (ADR-002):** the core knows no adapters; status/ uses only the `ProjectFiles` port and `MemoryProject` in tests
+  Wiki: read wiki/pages/testing/probes/cli-binary-probes.md, wiki/pages/testing/probes/history-lock-probes.md
+  Wiki: missing how to build a managed project by hand for probing before `apply` exists (noted in agents/reviewer/status-diff-probes.md)
+  Wiki: saved ~10 min (cli-binary-probes.md) | cost ~5 min (lock file layout to hand-write a probe project; found in ctxm-folder.md and lock.rs)
+  Proposed: records/build/software-development-and-management/proposed/project-read-error-says-write.md
