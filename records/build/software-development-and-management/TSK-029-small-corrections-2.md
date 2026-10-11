@@ -77,3 +77,12 @@ Show that each strengthened test fails on the old code (mutation probe, one cons
 - 2026-10-11: created by the Leader from four proposed items (export-core-escaping, text-append-onto-bom-only-file,
   staged-path-copy-test-isolate-index, executable-mode-test-compares-siblings). Milestone 3, wave 2 with TSK-028.
 - 2026-10-11: librarian batch 8a6d850 set `wiki:` and Must read. Dispatched to worker (worktree), wave 2 in parallel.
+- 2026-10-11: work interrupted by the owner's quota stop; worker resumed. Submission ea9d3db on
+  task/TSK-029-small-corrections-2. Worker's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — the CLI kept a private copy of the escaping because the core's was private; ADR-014 requires template text to be printed escaped, in preview and porcelain alike.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — append, prepend and append-unique drop the fragment's BOM; the file's own BOM is kept first and is not counted as content when matching lines.
+  Wiki: must-read wiki/pages/testing/probes/bom-probes.md — a BOM is stripped on both sides, and the matrix of files and fragments includes the BOM-only file.
+  Wiki: also used wiki/pages/testing/git-writer-probes.md (staged-path case needs the file removed from disk; umask 022/002/077 for mode tests), wiki/pages/development/working-in-worktrees.md (one command per call; tmp-task).
+  Wiki: updated wiki/pages/cli/output-and-exit-codes.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/testing/git-writer-probes.md, docs/cli.md
+  Wiki: saved ~5 min (git-writer-probes.md: it already said to remove the staged file from disk) | cost ~8 min (finding out that the dev shell resets the umask, then a nix-develop wrapper script)
+- 2026-10-11: dispatched to reviewer, review round 1.
