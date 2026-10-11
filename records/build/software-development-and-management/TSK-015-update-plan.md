@@ -94,3 +94,16 @@ planning writes nothing.
   in `status/tests.rs` and `tests/e2e/src/managed_project.rs`, outside scope. Leader: option 1 — scope adds those two
   files for the added field only (managed_project.rs shared with TSK-037; the second to merge brings main in).
 - 2026-10-11: Leader: scope adds crates/cli/src/commands/apply/review/tests.rs for the added field only (TSK-037 adds a `ManagedFile` literal there).
+- 2026-10-11: submission b5d4993 on task/TSK-015-update-plan (main merged in at 7a9a9c7; worktree
+  .claude/worktrees/tsk-015-update-plan, the first one was removed while the worker waited). Lock version 2 with
+  `conflicted`. Leader: a dropped, unedited target that existed before the first apply gets its base restored rather
+  than removed — accepted (REQ-001 P1; the scenario's "removed" holds for files the apply created). Worker's lines:
+  Wiki: must-read wiki/pages/core/history/apply-plan.md — the apply's rendered copy equals what goes on disk, so it is the update's merge base; plan identity is a length-prefixed SHA-256 with a version tag
+  Wiki: must-read wiki/pages/core/history/update-and-unapply.md — rendered is base, current is ours, new render is theirs; conflicts are marked, never resolved silently; exit 2 needs a conflict count
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — the lock reads its version first and refuses unknown keys, so the conflicted state needed version 2 with version 1 still read
+  Wiki: must-read wiki/pages/core/history/project-files.md — `BaseCopy::Keep` for updates; a removed file that is already gone is no error, so released copies can always be removed
+  Wiki: also used wiki/pages/core/formats/markdown/update.md, wiki/pages/core/rendering/README.md, wiki/pages/core/history/status-and-diff.md, wiki/pages/testing/probes/history-lock-probes.md
+  Wiki: created wiki/pages/core/history/update-plan.md
+  Wiki: updated wiki/pages/core/history/README.md, ctxm-folder.md, project-files.md, update-and-unapply.md, apply-plan.md, status-and-diff.md (`--incoming` now points to TSK-035; conflicted flag not shown yet)
+  Wiki: saved ~15 min (apply-plan.md) | cost ~5 min (whether diffy's default conflict style is diff3: read diffy 0.4.2 source; now stated in update-plan.md)
+- 2026-10-11: dispatched to reviewer, review round 1.
