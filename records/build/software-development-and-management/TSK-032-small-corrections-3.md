@@ -1,0 +1,58 @@
+---
+id: TSK-032
+title: Small corrections — library error messages use the one escaping function; failed removals name the right file
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-032-small-corrections-3
+depends_on: [TSK-028, TSK-029]
+scope: [crates/library-git/src/error.rs, crates/library-git/src/create.rs, crates/library-git/src/tree.rs, crates/library-git/src/library.rs, crates/library-git/src/placement.rs, crates/library-git/src/workdir.rs, crates/library-git/src/tests/**, crates/core/src/library/copy/fragments.rs, crates/core/src/library/tests/**, crates/project-fs/src/transaction.rs, crates/project-fs/src/tests/**, wiki/pages/architecture/project-fs-adapter.md, wiki/pages/core/history/project-files.md, wiki/pages/cli/output-and-exit-codes.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-029 reviewer, TSK-028 reviewer]
+approved_by: adam koc (standing approval for corrections)
+---
+## Must read
+
+## Goal
+Two corrections from reviews: every error message that prints a library-supplied name or path uses the core's one
+escaping function (ADR-014 §4, TSK-029), and a failed write that cannot be rolled back always names a file that was
+left changed, on the removal path as on the write path (ADR-004).
+
+## Acceptance criteria
+```gherkin
+Scenario: library error messages escape like the preview
+  Given a library name or path holding a quote, an apostrophe, a control or an invisible character, or a path that is
+    not UTF-8
+  When an error message of the git library or of join by copy names it
+  Then it is printed with the core's escaping grammar, as `ctxm show` would print it
+
+Scenario: a failed removal followed by a failed rollback names a changed file
+  Given a plan that changes one file and removes another, where the removal fails and the rollback's restore fails too
+  When the plan is written
+  Then `RollbackFailed` names the file that was left changed, never the file whose removal failed and is unchanged
+
+Scenario: the stray-backup test proves what it says
+  Given the test that a stray file at a backup name is never replaced
+  When the order in which backup names are taken changes
+  Then the test still puts the stray file at the name the backup would take
+```
+
+## Constraints
+- Correction: no other behaviour change; every existing test and vector passes unchanged (a test that pins a wrong
+  name is corrected, and the Submission says which).
+- Non-UTF-8 paths: the Submission says how they are shown and the docs say the same.
+
+## Out of scope
+- New error kinds; rendering limits.
+
+## Testing notes
+Mutation probes: each new or corrected test fails on the old code (one construct per case).
+
+## Release notes
+(internal) Library errors print names the same way as the preview; failed writes name the right file.
+
+## Log
+- 2026-10-11: created by the Leader from proposed `library-git-debug-escaping` (TSK-029 reviewer) and
+  `project-fs-remove-rollback-naming` (TSK-028 reviewer). Milestone 3, wave 3.

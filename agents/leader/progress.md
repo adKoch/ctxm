@@ -4,7 +4,7 @@
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
-- Milestone 3 (ADR-014): wave 1 merged (TSK-025, 026, 013, 027). Wave 2 with workers: TSK-028 (fs adapter), TSK-029 (corrections bundle). Then TSK-014 apply/status/diff, TSK-015, TSK-016.
+- Milestone 3 (ADR-014): waves 1-2 merged (TSK-025, 026, 013, 027, 028, 029). Wave 3: TSK-014 (core apply plan), TSK-030 (status, diff), TSK-032 (corrections) — librarian references batch first. Then TSK-031 apply command (wave 4), TSK-015 (5), TSK-016 (6).
 - Inbox: update-merge-fragment-bom (fold into TSK-015), rendering-resource-limits (before
   subscriptions).
 

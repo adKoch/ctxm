@@ -1,0 +1,71 @@
+---
+id: TSK-030
+title: "`ctxm status` and `ctxm diff` — what changed in a project since ctxm wrote it"
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-030-status-and-diff
+depends_on: [TSK-013, TSK-027, TSK-028]
+scope: [crates/core/src/status/** (new), crates/core/src/lib.rs (one line `pub mod status;`, shared with TSK-014), crates/cli/Cargo.toml (the `ctxm-project-fs` dependency line), Cargo.lock, crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `status` and `diff` lines only), crates/cli/src/commands/status.rs, crates/cli/src/commands/diff.rs, crates/cli/src/porcelain.rs (new record kinds only), tests/e2e/tests/cli_status.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md, wiki/pages/cli/**, wiki/pages/core/history/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (release plan 0.1; ADR-004, ADR-014; re-cut of TSK-014 by the Leader)
+---
+## Must read
+
+## Goal
+In a project ctxm manages, `ctxm status` tells the user which managed files they changed, which are missing and which
+are as ctxm wrote them, and `ctxm diff` shows those local changes, so they know what an update would have to keep
+(ADR-004, ADR-014 §2).
+
+## Acceptance criteria
+```gherkin
+Scenario: status lists every managed file with its state
+  Given a project with a history of three managed files, one edited locally and one deleted
+  When `ctxm status` runs
+  Then it names the applied template and its commit, and lists each file as unchanged, modified or missing; with
+    `--porcelain` each is one stable tab-separated record
+
+Scenario: diff shows local changes
+  Given a managed file edited locally
+  When `ctxm diff` (or `ctxm diff --local`, or `ctxm diff <file>`) runs
+  Then it prints a unified diff from what ctxm wrote to what is on disk, for that file or every changed file, and
+    nothing for unchanged files
+
+Scenario: a project without a history
+  Given a folder with no `.ctxm/`
+  When `ctxm status` or `ctxm diff` runs
+  Then a short message says the project is not managed by ctxm, and the exit code is 1
+
+Scenario: a broken history is reported, never guessed
+  Given a `.ctxm/ctxm.lock` that cannot be read, or a stored rendered copy that is missing
+  When `ctxm status` runs
+  Then a named error says which, and no file is changed
+
+Scenario: invisible characters cannot hide in output
+  Given a managed file whose local edit adds a right-to-left override and a zero-width space
+  When `ctxm diff` prints it
+  Then those characters are shown escaped and the lines keep their structure (ADR-014 §4)
+```
+
+## Constraints
+- Reading only: neither command writes anything, `.ctxm/` included.
+- The comparison logic lives in the core (pure, ADR-002); the CLI reads files through `crates/project-fs`.
+- Output style, exit codes, colours and `-C` as built in TSK-027 (ADR-014 §4–5); one escaping grammar (TSK-029).
+- `diff --incoming` (what an update would bring) is TSK-015's; here it is refused with a message that says so.
+- Dependencies per ADR-012.
+
+## Out of scope
+- Conflicts and `resolve` (TSK-015); the `apply` command (TSK-031).
+
+## Testing notes
+Build histories in temporary projects through the core (no `apply` command yet); edit, delete and corrupt files
+by hand and observe both commands, with and without `--porcelain`.
+
+## Release notes
+`ctxm status` and `ctxm diff` show what you changed in managed files.
+
+## Log
+- 2026-10-11: created by the Leader from the TSK-014 re-cut. Milestone 3, wave 3, in parallel with TSK-014 and TSK-032.
