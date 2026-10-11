@@ -107,3 +107,14 @@ Templates are defined in template.toml, can link other templates, and flatten to
   Wiki: missing — a canonical form for library and target paths (separator, `.` and empty segments, control characters); ADR-008 lists only `..`, absolute paths and symlinks
   Wiki: saved ~10 min (working-in-worktrees.md, probe crate)
 - 2026-10-11: Leader decisions (within ADR-003/005/008): paths have one canonical form — `/`-separated, no empty, `.` or `..` segments, no trailing `/`, no `\`, no control characters, no segment ending in a dot or space; anything else is refused, not normalised. Fragment paths and link names resolve relative to the template's own library section (`local/`, later `sub/<name>/`); document it. `forked-from` stays reserved; its shape (one or several sources) is decided by TSK-012. Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission 31344ff (4 blocking fixed; 5–12 done). Worker's lines:
+  Wiki: must-read wiki/pages/core/library/joining.md — cycles refused, diamond included once, own entries override, flattened preview
+  Wiki: must-read wiki/pages/core/library/templates.md — a target path never leaves the project folder (ADR-008); merge type unknown to a handler is an error before anything is written (ADR-011)
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the core knows no adapters; the library is read through the `LibraryStore` port
+  Wiki: must-read wiki/pages/development/rust-workspace.md — clean-code limits apply to product and test code; clippy argument limit 4
+  Wiki: read wiki/pages/development/working-in-worktrees.md
+  Wiki: updated wiki/pages/core/library/template-toml.md (canonical paths, resolution base, link-only keys, `combine` note, `forked-from` reserved), wiki/pages/core/library/templates.md (line wrap)
+  Wiki: saved ~5 min (working-in-worktrees.md) — shell limits: chained commands and heredoc appends are refused, so I used Edit/Write
+  Dependency: serde (1, derive) — unchanged from my first Submission; the correct lock delta is 5 new crates (serde, serde_core, serde_derive, serde_spanned, toml)
+  Dependency: toml (0.8) — unchanged from my first Submission
+- 2026-10-11: dispatched to reviewer, review round 2.
