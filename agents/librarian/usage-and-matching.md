@@ -26,3 +26,4 @@
 # References batch for TSK-023 (2026-10-11)
 - Reviewer probe notes (minijinja, line endings, unreadable content) now live in core/rendering/README.md and
   testing/probe-matrices.md; assign probe-matrices.md to handler and rendering review tasks.
+- References for TSK-024 (2026-10-11): closest model is handler-pitfalls.md (TSK-006 edit plan); markdown.md is at the word limit, so TSK-024 may split it.

@@ -34,9 +34,12 @@ in under a minute. Path inputs: `library-path-probes.md`, `git-adapter-probes.md
 With `Options::ENABLE_YAML_STYLE_METADATA_BLOCKS`, look at the first event:
 - `Start(MetadataBlock)` ends just after the closing `---` or `...` and its trailing spaces, before the line break
   (LF or CRLF), so skipping "the rest of that line" removes exactly the closer line.
+- The block's end is never at a line start, so "skip to the next line" from it has no "already at a line start" case.
+  A closer at end of input (with or without a final break) leaves an empty body; with a BOM stripped first, LF and
+  CRLF files give the same body.
 - Recognised: trailing spaces on opener or closer, a `...` closer, CRLF, and blank lines before the opener (so "at the
   very start" is not exact).
 - Not recognised (first event is `Rule`): `---` followed by a blank line, an unclosed `---`, an indented opener, a
-  `----` closer (a setext heading); text before the opener makes a paragraph. `--- trailing` is no closer: the block
+  `----` closer (a setext heading), a tab after the closer, an empty or blank-only block, lone-`\r` line endings; text before the opener makes a paragraph. `--- trailing` is no closer: the block
   runs on to the next real closer and swallows the lines between.
 - A BOM is not skipped by the parser; callers strip it first.

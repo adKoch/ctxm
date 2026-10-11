@@ -9,11 +9,22 @@ branch: task/TSK-024-markdown-blank-lines-at-edges
 depends_on: [TSK-006, TSK-023]
 scope: [crates/core/src/markdown/edits.rs, crates/core/src/markdown/section_merge.rs, crates/core/src/markdown/lines.rs, crates/core/src/markdown/tests/**, tests/vectors/markdown/**, wiki/pages/core/formats/markdown.md, wiki/pages/core/formats/markdown/** (if the page is split), wiki/pages/core/formats/README.md]
 wiki:
+  - wiki/pages/testing/golden-vectors.md   # vectors are compared as bytes
+  - wiki/pages/core/formats/text-and-whole-file.md   # the text handler's separator rules, for comparison
+  - wiki/pages/development/rust-workspace.md   # clean-code rules for the edit planner
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-006 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes, fix the blank lines"; proposed markdown-merge-blank-lines-at-file-edges)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/formats/handler-pitfalls.md   # line endings and the offset-based edit plan TSK-006 fixed (closest model)
+- wiki/pages/core/formats/markdown.md   # how sections and blank-line separators are inserted
+- wiki/pages/development/golden-vectors.md   # byte-exact vectors, one per row
+
+[reviewer, tester]
+- wiki/pages/testing/probe-matrices.md   # the file-edge shapes (no final break, one line, empty, lone \r) to probe
 
 ## Goal
 `markdown-merge` and `markdown-replace` set inserted text apart from what precedes it by exactly one blank line —
