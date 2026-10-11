@@ -94,3 +94,12 @@ Text and Markdown files keep their own line endings when fragments are added.
   Wiki: saved ~10 min (working-in-worktrees.md probe recipe; rust-workspace.md pointed straight at the 4-argument blind spot)
   Proposed: records/build/software-development-and-management/proposed/markdown-merge-blank-lines-at-file-edges.md
 - 2026-10-11: Leader decision: joining never produces `\r\r\n` — no CR is added after a trailing lone `\r` (text join and Markdown compose); document it. Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission f4eba72 (blocking fixed; 2–4 done). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — TOML restores the file's CRLF on output (`toml/line_ending.rs`); the shared module follows that idea.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — CRLF is one line ending in every handler, and an unrelated line must keep its ending.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — `append`, `prepend` and `append-unique` add a separator only when something follows; `replace` is the fragment's bytes.
+  Wiki: must-read wiki/pages/core/formats/markdown.md — `markdown-merge` and `markdown-replace` plan edits against the untouched text and insert blocks at section ends.
+  Wiki: also used wiki/pages/development/rust-workspace.md (the 3-argument rule is not caught by clippy, per the review)
+  Wiki: updated wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/markdown.md (lone `\r` is not a line break)
+  Wiki: saved ~3 min (wiki/pages/development/working-in-worktrees.md — I already knew the shell refuses chained commands); cost ~2 min (markdown.md hit the 600-word limit, so I had to trim wording)
+- 2026-10-11: dispatched to reviewer, review round 2.
