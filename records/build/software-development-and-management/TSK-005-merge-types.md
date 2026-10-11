@@ -1,7 +1,7 @@
 ---
 id: TSK-005
 title: Named, format-specific merge types (markdown-merge, markdown-replace, toml-merge, toml-override, …)
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/core/history/update-and-unapply.md   # 3-way update must stay unchanged
   - wiki/pages/testing/golden-vectors.md   # what each merge type's vectors must show
   - wiki/pages/glossary/library-terms.md   # merge type; retired names
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (ADR-011, 2026-10-11)
 ---
@@ -104,3 +104,12 @@ append-unique and more.
   Wiki: missing — the worktree shell refuses compound commands (`a && b`, heredoc plus another command) and also `sed`/`xargs` with a glob or a computed argument; `find ... -exec sed -i ... {} +` works. `working-in-worktrees.md` covers chaining but not these cases.
   Wiki: saved ~10 min (golden-vectors.md development page: operation and key names), cost ~8 min (retrying compound shell commands the worktree refuses)
 - 2026-10-11: Leader: Markdown refusing append/prepend follows ADR-011's catalogue literally (they are listed for plain text only); accepted. CLAUDE.md's `strategy` line fixed by the Leader (process file). Dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: PASS (non-blocking: private module still named `section_merge`; `merge_keys` needs no `self`; non-UTF-8 Markdown under markdown-replace silently appends → added to proposed handler-error-for-invalid-content; LF fragment in CRLF Markdown → joined proposed crlf item; long lines in testing/golden-vectors.md). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/templates.md — I used the ADR-011 catalogue and "a merge type the handler lacks is an error before anything is written" to check each handler's supported set and its refusals.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — I used "a replaced range drops the edits planned inside it" to check that markdown-replace still relies on the `EditPlan::apply` guard and that a vector exercises it, plus its CRLF, BOM and no-final-newline edge shapes for the probe.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — I used the `operation` file keys and that `operations.rs` maps `operation:` to core calls to check the `merge-type:` key rename and the two removed operations.
+  Wiki: read wiki/pages/development/working-in-worktrees.md (probe-crate recipe), wiki/pages/core/formats/markdown.md, toml.md, text-and-whole-file.md, testing/golden-vectors.md, glossary/library-terms.md (diffs)
+  Wiki: missing — working-in-worktrees.md does not give the probe-crate command line: `nix develop <worktree> --command env CARGO_TARGET_DIR=$PWD/target cargo run --offline -q`, with a path dependency on `crates/core`. Noted in agents/reviewer/probe-crate-from-reviewer-shell.md.
+  Wiki: saved ~5 min (working-in-worktrees.md, probe-crate recipe) | cost ~2 min (exact nix/cargo invocation for the probe)
+  Proposed: crlf-append-mixed-line-endings.md (joined)
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.
