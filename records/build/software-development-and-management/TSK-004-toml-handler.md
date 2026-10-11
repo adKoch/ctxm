@@ -7,7 +7,7 @@ release: 0.1
 milestone: 1
 branch: task/TSK-004-toml-handler
 depends_on: [TSK-002]
-scope: [Cargo.toml, Cargo.lock, crates/core/src/lib.rs, crates/core/src/strategy.rs, crates/core/src/toml/**, crates/core/tests/vectors/operations.rs, tests/vectors/toml/**, tests/vectors/README.md, wiki/pages/**]
+scope: [Cargo.toml, Cargo.lock, crates/core/src/lib.rs, crates/core/src/strategy.rs, crates/core/src/text/mod.rs (match arm), crates/core/src/whole_file/mod.rs (match arm), crates/core/src/toml/**, crates/core/tests/vectors/operations.rs, tests/vectors/toml/**, tests/vectors/README.md, wiki/pages/**]
 wiki:
   - wiki/pages/core/formats/text-and-whole-file.md   # closest model: the handler TSK-002 finished
   - wiki/pages/core/history/update-and-unapply.md   # per-key then line-based 3-way on update
@@ -79,3 +79,14 @@ TOML files combine and update by key, keeping comments.
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 3).
 - 2026-10-11: dispatched to worker (worktree), branch task/TSK-004-toml-handler from main @ b0d35e0, in parallel with the other wave-3 task.
 - 2026-10-11: Leader: scope corrected to the layout TSK-002 built (`crates/core/src/<format>/`, not `formats/`); shared registration lines declared.
+- 2026-10-11: Leader: scope extended by the exhaustive-match arms its new `Strategy` variant forces in `crates/core/src/text/mod.rs` and `crates/core/src/whole_file/mod.rs` (one `UnsupportedStrategy` arm each; planning gap, shared with the other wave-3 task).
+- 2026-10-11: submission 9eff1c4 on task/TSK-004-toml-handler. Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — design said unit is table then key, arrays of tables replaced whole, key-merge default for existing TOML (ADR-003/006)
+  Wiki: must-read wiki/pages/core/formats/README.md — the `FormatHandler` interface (`combine` plus overridable `merge`) and the rule that handlers preserve formatting and comments
+  Wiki: must-read wiki/pages/core/library/templates.md — key-merge is the TOML strategy and the default when a TOML target exists with no strategy set
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case layout (`operation`, inputs by name, `expected` or `expected-conflict`) and that `operations.rs` maps operation names
+  Wiki: also used wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/history/update-and-unapply.md, wiki/pages/testing/golden-vectors.md
+  Wiki: updated wiki/pages/core/formats/toml.md (full handler description), wiki/pages/core/formats/README.md (TOML built), wiki/pages/core/formats/text-and-whole-file.md (text rejects key-merge), wiki/pages/development/golden-vectors.md and tests/vectors/README.md (new operations, toml vectors)
+  Wiki: saved ~10 min (toml.md and the formats README gave the design and interface straight away) | cost ~10 min (finding the `toml_edit` 0.22 position and decor API, and why a new table landed without a blank line)
+  Proposed: records/build/software-development-and-management/proposed/handler-error-for-invalid-content.md
+- 2026-10-11: dispatched to reviewer, review round 1.
