@@ -29,7 +29,16 @@ fn context(defaults: &[(&str, &str)], project_values: &[(&str, &str)]) -> Render
 }
 
 fn render(text: &[u8], render: bool, context: &RenderContext) -> Result<Vec<u8>, RenderError> {
-    let entry = entry("frag.md", render);
+    render_named("frag.md", text, render, context)
+}
+
+fn render_named(
+    fragment: &str,
+    text: &[u8],
+    render: bool,
+    context: &RenderContext,
+) -> Result<Vec<u8>, RenderError> {
+    let entry = entry(fragment, render);
     Renderer::new().render_entry(
         FragmentText {
             entry: &entry,
@@ -42,6 +51,15 @@ fn render(text: &[u8], render: bool, context: &RenderContext) -> Result<Vec<u8>,
 fn error_of(text: &str) -> String {
     let error = render(text.as_bytes(), true, &context(&[], &[])).unwrap_err();
     error.to_string()
+}
+
+#[test]
+fn values_are_never_escaped_whatever_the_fragment_file_extension() {
+    let context = context(&[("v", "a & <b> \"q\" 'x'")], &[]);
+    for name in ["a.html", "a.htm", "a.xml", "a.html.j2", "a.jinja2"] {
+        let rendered = render_named(name, b"{{ v }}", true, &context).unwrap();
+        assert_eq!(rendered, b"a & <b> \"q\" 'x'", "{name}");
+    }
 }
 
 #[test]

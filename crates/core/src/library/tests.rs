@@ -109,7 +109,7 @@ fn variables_come_from_the_outer_template_last() {
 
     let flattened = flatten(&store, "game").unwrap();
 
-    assert_eq!(flattened.variables["test-command"], "cargo test");
+    assert_eq!(flattened.variables["test_command"], "cargo test");
     assert_eq!(flattened.variables["engine"], "bevy");
 }
 
@@ -122,7 +122,7 @@ fn the_preview_lists_every_entry_with_its_source() {
     assert!(preview.contains("claude/workflow.md -> docs/workflow.md (markdown-replace) from rust"));
     assert!(preview
         .contains("claude/CLAUDE.md -> CLAUDE.md (markdown-merge, rendered) from claude-base"));
-    assert!(preview.contains("variable test-command = \"cargo test\""));
+    assert!(preview.contains("variable test_command = \"cargo test\""));
 }
 
 fn linking(names: &[&str]) -> String {
@@ -157,14 +157,14 @@ fn the_override_of_a_linked_entry_survives_a_diamond() {
 }
 
 #[test]
-fn the_preview_cannot_be_forged_through_a_variable_name() {
+fn an_error_cannot_be_forged_through_a_variable_name() {
     let text = "[variables]\n\"x\\ny = z\" = \"v\"\n";
     let store = MemoryStore::default().with_template("t", text);
 
-    let preview = flatten(&store, "t").unwrap().preview();
+    let message = flatten(&store, "t").unwrap_err().to_string();
 
-    assert_eq!(preview.lines().count(), 2);
-    assert!(preview.contains("x\\ny = z"));
+    assert_eq!(message.lines().count(), 1);
+    assert!(message.contains("x\\ny = z"));
 }
 
 #[test]

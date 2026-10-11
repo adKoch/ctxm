@@ -1,6 +1,6 @@
 //! Renders fragments with MiniJinja, configured so a template can reach nothing but its inputs.
 
-use minijinja::{Environment, UndefinedBehavior};
+use minijinja::{AutoEscape, Environment, UndefinedBehavior};
 
 use super::context::RenderContext;
 use super::error::RenderError;
@@ -9,10 +9,13 @@ use crate::library::FlatEntry;
 /// One fragment of a flattened template with its bytes, as read by the caller.
 #[derive(Debug, Clone, Copy)]
 pub struct FragmentText<'a> {
+    /// Names the fragment in errors and says whether it is opted in.
     pub entry: &'a FlatEntry,
+    /// The fragment as stored; text when the entry is opted in.
     pub bytes: &'a [u8],
 }
 
+/// Renders fragments; build it once and reuse it.
 pub struct Renderer {
     engine: Environment<'static>,
 }
@@ -31,6 +34,9 @@ impl Renderer {
         let mut engine = Environment::new();
         engine.set_undefined_behavior(UndefinedBehavior::Strict);
         engine.set_keep_trailing_newline(true);
+        // The default callback escapes by the fragment's file extension (.html, .xml ...); a
+        // value must not change with the file name. `{% autoescape true %}` stays the author's choice.
+        engine.set_auto_escape_callback(|_| AutoEscape::None);
         Self { engine }
     }
 

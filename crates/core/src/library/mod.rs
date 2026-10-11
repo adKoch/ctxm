@@ -9,6 +9,7 @@ mod flattened;
 mod manifest;
 mod paths;
 mod store;
+mod variables;
 
 #[cfg(test)]
 mod tests;
@@ -19,3 +20,4 @@ pub use flattened::{FlatEntry, Flattened};
 pub use manifest::{FragmentItem, Item, Manifest};
 pub use paths::{check_relative, PathProblem};
 pub use store::{LibraryStore, StoreError};
+pub use variables::VariableProblem;

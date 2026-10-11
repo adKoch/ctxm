@@ -4,6 +4,7 @@ use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RenderError {
+    /// The fragment's path in the library.
     pub fragment: String,
     pub problem: RenderProblem,
 }
@@ -15,6 +16,7 @@ pub enum RenderProblem {
     /// The template engine refused the text; `line` counts from 1 when the engine knows it.
     Template {
         line: Option<usize>,
+        /// The engine's error kind and detail, for example `undefined value`.
         message: String,
     },
 }
