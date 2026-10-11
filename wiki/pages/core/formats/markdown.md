@@ -1,11 +1,16 @@
 ---
 covers: [crates/core/**, tests/vectors/markdown/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Markdown handler
 
 Approved design (ADR-006, ADR-003, ADR-004); built in `crates/core/src/markdown/` (`MarkdownHandler`). Unit of merge:
 the heading section (a heading and its text up to the next heading).
+
+> TSK-005 replaces this with merge types (ADR-011); the description below is the milestone-1 code.
+- **Rule (ADR-011):** the Markdown merge types are `markdown-merge` (today's `section-merge`, the default) and
+  `markdown-replace` (each fragment section replaces the matching file section with its subsections; new sections
+  are added). The `<!-- ctxm:replace -->` marker is removed; its line is ordinary text.
 
 - **Sections.** `pulldown-cmark` (no default features) finds top-level headings: a `#` line in a code fence, quote or
   list is text. ATX and setext headings count. YAML front matter is skipped, not merged: in the file it is not a

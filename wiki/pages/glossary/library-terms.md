@@ -6,7 +6,7 @@ reviewed: 2026-10-11
 
 - **fragment** — one stored unit: a file, a Markdown section or a directory such as a skill (REQ-001, ADR-003).
 - **template** — an ordered composition of fragments and other templates, defined in `template.toml`, with a
-  strategy and target path per fragment and variable defaults (ADR-003).
+  merge type and target path per fragment and variable defaults (ADR-003).
   Retired: "template" as the name of the templating engine's input (ADR-003: the word was overloaded).
 - **target path** — where a fragment lands in a project; set by the template, not the fragment (ADR-003).
 - **join** — making a new template from others, by link or by copy (REQ-001, ADR-003).
@@ -14,8 +14,10 @@ reviewed: 2026-10-11
 - **join by copy** — fragments are copied; the template records `forked-from: <template>@<commit>` (ADR-003).
 - **diamond** — a source reached twice through links; included once (ADR-003).
 - **flattened** — a template with everything resolved, in order; can be previewed (ADR-003).
-- **strategy** — what happens when the target exists: `append`, `prepend`, `replace`, `skip-if-exists`,
-  `section-merge` (Markdown), `key-merge` (TOML) (ADR-003).
+- **merge type** — the named, format-specific way a fragment is combined with an existing target: `replace`,
+  `skip-if-exists`, `append`, `prepend`, `append-unique`, `markdown-merge`, `markdown-replace`, `toml-merge`,
+  `toml-override` (ADR-011). Retired: *strategy*, `section-merge`, `key-merge` and the `<!-- ctxm:replace -->`
+  marker (ADR-011; the milestone-1 code keeps them until TSK-005).
 - **variables** — values rendered into opt-in fragments by MiniJinja (ADR-007, ADR-003); built-ins `project.name`,
   `project.path`.
 - **section (library)** — a part of the library: `local/` (own content) and later `sub/<name>/` (ADR-005).

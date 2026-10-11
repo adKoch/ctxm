@@ -9,11 +9,21 @@ branch: task/TSK-005-merge-types
 depends_on: [TSK-002, TSK-003, TSK-004]
 scope: [crates/core/**, crates/cli/**, tests/vectors/**, tests/e2e/** (only to follow renamed API and the `merge-type:` key; never change what a test checks), wiki/pages/**]
 wiki:
+  - wiki/pages/core/formats/markdown.md   # markdown-merge and markdown-replace come from section-merge and the marker
+  - wiki/pages/core/formats/toml.md   # toml-merge and toml-override come from key-merge and overriding()
+  - wiki/pages/core/formats/text-and-whole-file.md   # append-unique comes from skipping_duplicate_lines(); unsupported merge types
+  - wiki/pages/core/history/update-and-unapply.md   # 3-way update must stay unchanged
+  - wiki/pages/testing/golden-vectors.md   # what each merge type's vectors must show
+  - wiki/pages/glossary/library-terms.md   # merge type; retired names
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (ADR-011, 2026-10-11)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/templates.md   # the ADR-011 catalogue, defaults and rules
+- wiki/pages/core/formats/handler-pitfalls.md   # touches every handler: line endings, BOM, edit plans, edge shapes
+- wiki/pages/development/golden-vectors.md   # vector layout and the `strategy:` key to rename to `merge-type:`
 
 ## Goal
 A template chooses, per fragment, one named merge type that says exactly how the fragment lands in an existing file,

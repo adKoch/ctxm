@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/**, rustfmt.toml, clippy.toml, .claude/rules/clean-code.md]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Rust workspace conventions
 
@@ -14,7 +14,8 @@ Only what the records decided; further conventions come from tasks.
   `[workspace.dependencies]`, which crates reference with `.workspace = true`.
 - `ctxm --version` prints the workspace version (clap `version` attribute).
 - **Rule (ADR-002):** `core` knows no adapters.
-- **Rule (ADR-002):** a new crate dependency is confirmed by the task that adds it.
+- **Rule (ADR-012):** a new dependency is proposed by the task that needs it and decided by the reviewer, or the
+  owner if impactful; see `../architecture/workspace.md`.
 
 ## Code style
 Clean code rules apply to product and test code alike: `.claude/rules/clean-code.md`. Read it before writing; this

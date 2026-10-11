@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/core/**, crates/cli/**, crates/server/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # The hexagonal workspace
 
@@ -8,7 +8,7 @@ Planned layout (ADR-002): a Rust workspace with three kinds of crate.
 
 | Crate | Owns |
 |---|---|
-| `core` | The model (fragments, templates, strategies), format handlers, rendering, merging, history |
+| `core` | The model (fragments, templates, merge types), format handlers, rendering, merging, history |
 | `cli` | The `ctxm` command, built with clap |
 | `server` | REST API with axum, serves the web UI, owns a git-backed library |
 
@@ -24,13 +24,20 @@ The web UI (`web/`, Svelte + CodeMirror) talks to the server only through its AP
   that machine).
 
 ## Crates
-Approved by the v0.1 plan, each added by the task named there: `clap`, `diffy` (3-way text merge),
-`pulldown-cmark`, `toml_edit`, `serde` and `toml`, `minijinja`, `git2` (feature `vendored-libgit2`, git adapter),
-`tempfile` (dev only); `axum` with the server tasks. Transitive dependencies of an approved crate are accepted
-(`diffy` pulls in `nu-ansi-term`, a terminal-styling crate it cannot turn off; the core never calls it). This is how
-the Leader decided ADR-002 for TSK-002, not a general policy. The core's own code calls no terminal, IO or process API.
+Accepted so far: `clap`, `diffy` (3-way text merge), `pulldown-cmark`, `toml_edit`, `serde` and `toml`,
+`minijinja`, `git2` (feature `vendored-libgit2`, git adapter), `tempfile` (dev only); `axum` with the server tasks.
+`diffy` pulls in `nu-ansi-term`, a terminal-styling crate it cannot turn off; the core never calls it. That is an
+example of a transitive dependency accepted as part of a trade-off (ADR-012). The core's own code calls no terminal,
+IO or process API.
 
-- **Rule (ADR-002):** a dependency is added only by the task that confirms it; do not add one outside a task.
+- **Rule (ADR-012):** any agent may propose a dependency; the worker justifies it in the Submission (purpose,
+  alternatives, transitive dependencies, license, maintenance, build impact), and the reviewer weighs the trade-off
+  and decides. Rejected is a blocking finding.
+- **Rule (ADR-012):** impactful trade-offs go to the owner before merging: a C/native build or new toolchain, a
+  non-permissive license, network, process or filesystem access pulled into the core, a large tree (about 30+ new
+  crates) or big binary-size jump, an unmaintained or single-maintainer critical crate, or contradicting an accepted
+  ADR.
+- **Rule (ADR-002):** the core's own code uses no IO, terminal or network crate.
 - **Rule (ADR-009):** `ctxm` is one binary that needs no `git` or libgit2 installed at run time; no code calls the
   `git` binary (including `git merge-file`).
 

@@ -1,11 +1,15 @@
 ---
 covers: [crates/core/**, tests/vectors/toml/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # TOML handler
 
 Approved design (ADR-006); built in `crates/core/src/toml/` as `TomlHandler`. Unit of merge: table, then key. Parsing
 and writing use `toml_edit`, so everything the fragment does not touch keeps its comments, spacing and order.
+
+> TSK-005 replaces this with merge types (ADR-011); the description below is the milestone-1 code.
+- **Rule (ADR-011):** the TOML merge types are `toml-merge` (the default; adds missing keys, the file's values win)
+  and `toml-override` (the fragment's values win); `TomlHandler::overriding()` becomes `toml-override`.
 
 ## Combine (`key-merge`)
 - Missing keys and tables of the fragment are added; a key already in the file keeps its value.

@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/text/**, crates/core/src/markdown/**, crates/core/src/toml/**, tests/vectors/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Handler pitfalls
 
@@ -18,7 +18,8 @@ an apply changes only what it must.
 ## Offset-based edit plans
 A handler that plans edits (insert at, replace a range) against the untouched text and applies them in one pass, sorted
 by start, must reject or skip an edit that lands inside a replaced range. Otherwise the cursor moves back and text the
-replace removed is written again. Markdown's replace marker drops the edits it covers for this reason.
+replace removed is written again. Markdown's replace marker (retired by ADR-011; `markdown-replace` has the same
+need) drops the edits it covers for this reason.
 
 ## Edge shapes every handler must survive
 - CRLF files, a BOM, no final line break, empty file or fragment.

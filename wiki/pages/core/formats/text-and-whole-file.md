@@ -1,12 +1,17 @@
 ---
 covers: [crates/core/**, tests/vectors/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Plain text and whole-file handlers
 
 Approved design (ADR-006); built in `crates/core` (`text/`, `whole_file/`).
 
 ## Contract
+
+> TSK-005 replaces this with merge types (ADR-011); the description below is the milestone-1 code.
+- **Rule (ADR-011):** plain text supports `append`, `prepend` and `append-unique` (adds only lines the file lacks;
+  today `skipping_duplicate_lines()`); every file supports `replace` and `skip-if-exists`.
+
 `FormatHandler::combine` takes a `Combination` (target name, `existing`, `fragment`, optional `Strategy`) and returns
 `Combined` (new content plus `Warning`s). Content is bytes (`&[u8]`, `Vec<u8>`), so a binary file is never converted
 to text. A `Combination` always has an existing file: when the target does not exist the caller writes the fragment

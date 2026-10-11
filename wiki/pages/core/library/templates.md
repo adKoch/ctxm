@@ -2,26 +2,38 @@
 covers: [crates/core/**]
 reviewed: 2026-10-11
 ---
-# Fragments, templates and strategies
+# Fragments, templates and merge types
 
-Approved design (ADR-003); `section-merge` is built (Markdown handler).
+Design: ADR-003, with ADR-011 for merge types. Milestone 1 built *strategies*; TSK-005 replaces them with the merge
+types below (ADR-011), so until it merges the code still says `Strategy`, `section-merge` and `key-merge`.
 
 - A **fragment** is one stored file, Markdown section or directory (for example a skill).
 - A **template** is a folder with a `template.toml`: its fragments in order, each with a target path and a
-  strategy; its joined templates (`link` or `copy`); its variable defaults.
+  merge type; its joined templates (`link` or `copy`); its variable defaults.
 - A fragment may suggest a default path. One fragment can land in `CLAUDE.md` in one template and in
   `docs/testing.md` in another.
 
-## Strategies
-`append`, `prepend`, `replace`, `skip-if-exists`, `section-merge` (Markdown), `key-merge` (TOML).
+## Merge types
+A merge type is chosen per fragment and names one way to combine it with an existing file. The catalogue is
+format-specific (ADR-011):
 
+| Format | Merge types |
+|---|---|
+| any | `replace`, `skip-if-exists` |
+| plain text | `append`, `prepend`, `append-unique` |
+| Markdown | `markdown-merge`, `markdown-replace` |
+| TOML | `toml-merge`, `toml-override` |
+
+- **Rule (ADR-011):** a handler declares the merge types it supports; any other is an error before anything is
+  written.
+- **Rule (ADR-011):** when the target exists and none is set: Markdown uses `markdown-merge`, TOML uses `toml-merge`,
+  anything else is skipped with a warning.
+- **Rule (ADR-011):** no marker inside content selects behaviour (`<!-- ctxm:replace -->` is ordinary text). To
+  append to some sections and replace others, apply two fragments to the same target, in order.
+- **Rule (ADR-011):** a new problem gets a new merge type with golden vectors, not a flag or a marker.
 - **Rule (ADR-003):** the template sets the target path, not the fragment.
-- **Rule (ADR-003):** when the target exists and no strategy is set: Markdown uses `section-merge`, TOML uses
-  `key-merge`, anything else is skipped with a warning.
 - **Rule (ADR-003):** nothing is overwritten silently.
 - **Rule (ADR-008):** a target path never leaves the project folder.
-
 - **Rule (REQ-001 §1):** fragments apply in template order.
 
-How each format applies a strategy:
-`../formats/README.md`. Variables: `../rendering/README.md`.
+How each format applies a merge type: `../formats/README.md`. Variables: `../rendering/README.md`.

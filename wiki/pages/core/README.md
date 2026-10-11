@@ -9,7 +9,7 @@ approved design until a task builds it.
 
 | Item | What it covers |
 |---|---|
-| `library/` | Fragments, templates, strategies, joining, git-backed storage and pins |
+| `library/` | Fragments, templates, merge types, joining, git-backed storage and pins |
 | `formats/` | Format handlers: Markdown, TOML, plain text, whole file |
 | `rendering/` | MiniJinja variables, opt-in rendering |
 | `history/` | `.ctxm/`, 3-way update, unapply, registry |
