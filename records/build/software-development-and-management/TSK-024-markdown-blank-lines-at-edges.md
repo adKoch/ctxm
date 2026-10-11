@@ -83,3 +83,11 @@ Markdown merges no longer add or drop a blank line at the start or end of a file
 - 2026-10-11: created by the Leader from proposed/markdown-merge-blank-lines-at-file-edges.md (owner: "yes, fix the
   blank lines"). Milestone 2; runs in parallel with TSK-022 (no shared files).
 - 2026-10-11: librarian batch e5eede9/215562d set `wiki:` and Must read. Scope adds probe-matrices.md (remove its "Known" blank-line line). Dispatched to worker (worktree), in parallel with TSK-022.
+- 2026-10-11: submission 30fe5a1 on task/TSK-024-markdown-blank-lines-at-edges. Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — an offset-based edit plan must skip edits that start inside a replaced range, and the plan is the model for the apply loop (kept in `apply`)
+  Wiki: must-read wiki/pages/core/formats/markdown.md — sections insert at the end of their parent's text, with one blank line between blocks (updated with the compose-against-output rule)
+  Wiki: must-read wiki/pages/development/golden-vectors.md — a case is `operation` + `existing`/`fragment` + `expected`, compared byte for byte, so vectors with no final line break and an empty file work as written
+  Wiki: must-read wiki/pages/testing/probe-matrices.md — the edge shapes (no final break, one line, empty, lone `\r`) to probe; replaced its "Known" blank-line item
+  Wiki: updated wiki/pages/core/formats/markdown.md, wiki/pages/testing/probe-matrices.md
+  Wiki: saved ~10 min (probe-matrices.md Known line pointed straight at the cause) | cost ~3 min (the 600-word limit)
+- 2026-10-11: dispatched to reviewer, review round 1.
