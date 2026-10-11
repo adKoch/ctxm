@@ -16,11 +16,13 @@ current directory, or `-C <dir>`) holding:
 **current** is the file on disk. Local edits are `diff(rendered, current)`.
 
 ## The lock (TSK-013, `crates/core/src/history/`)
-- `version = 1`, then `[values]`, `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `template`,
-  `merge_type`, `executable`, `base`). Templates sort by name, files by path, values by name; `render_lock` and
-  `parse_lock` convert, and reading back what was saved gives the same history. Unknown keys and other versions are
-  refused: the version is read first, so a newer lock with extra keys is `UnsupportedVersion`, which names no line;
-  other parse errors name the line and are printed escaped (a cloned lock is untrusted).
+- `version = 2`, then `[values]`, `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `template`,
+  `merge_type`, `executable`, `base`, and `conflicted = true` only for a file an update left conflicted; TSK-015).
+  Version 1 locks (no `conflicted`) are still read; a version 1 lock with `conflicted` is refused as unreadable.
+  Templates sort by name, files by path, values by name; `render_lock` and `parse_lock` convert, and reading back
+  what was saved gives the same history. Unknown keys and other versions are refused: the version is read first, so
+  a newer lock with extra keys is `UnsupportedVersion`, which names no line; other parse errors name the line and are
+  printed escaped (a cloned lock is untrusted).
 - `base = false` records that the apply created the file: no base copy is stored and unapply removes it. Copies
   live at `.ctxm/base/<path>` and `.ctxm/rendered/<path>` (`copy_path`).
 - A committed lock is outside input, so reading checks it as `template.toml` is checked: canonical paths

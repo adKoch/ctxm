@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use crate::handler::{Combination, Warning};
-use crate::history::{ProjectFile, ProjectFiles};
+use crate::history::ProjectFile;
 use crate::merge_type::MergeType;
 
 use super::error::ApplyError;
@@ -13,7 +13,7 @@ use super::fragments::RenderedFragment;
 
 /// One target file after the apply.
 #[derive(Debug)]
-pub(super) struct Target {
+pub(crate) struct Target {
     pub path: String,
     /// The file before the apply; `None` when the apply creates it.
     pub before: Option<ProjectFile>,
@@ -27,14 +27,19 @@ pub(super) struct Target {
     pub warnings: Vec<Warning>,
 }
 
-/// The targets of `fragments` in the order they first appear.
-pub(super) fn combine(
-    project: &dyn ProjectFiles,
+/// Gives the file a target's fragments are combined onto: for an apply the file on disk, for an
+/// update the stored base of a managed file.
+pub(crate) type ReadBefore<'a> = dyn Fn(&str) -> Result<Option<ProjectFile>, ApplyError> + 'a;
+
+/// The targets of `fragments` in the order they first appear, each combined onto the file
+/// `read_before` gives.
+pub(crate) fn combine(
+    read_before: &ReadBefore,
     fragments: &[RenderedFragment],
 ) -> Result<Vec<Target>, ApplyError> {
     group_by_target(fragments)
         .into_iter()
-        .map(|group| combine_target(project, group))
+        .map(|group| combine_target(read_before, group))
         .collect()
 }
 
@@ -61,8 +66,8 @@ fn group_by_target(fragments: &[RenderedFragment]) -> Vec<Group<'_>> {
     groups
 }
 
-fn combine_target(project: &dyn ProjectFiles, group: Group) -> Result<Target, ApplyError> {
-    let mut target = Target::new(group.path, project.read(group.path)?);
+fn combine_target(read_before: &ReadBefore, group: Group) -> Result<Target, ApplyError> {
+    let mut target = Target::new(group.path, read_before(group.path)?);
     for fragment in group.fragments {
         target.add(fragment)?;
     }

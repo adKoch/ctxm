@@ -15,6 +15,7 @@ fn managed(path: &str) -> ManagedFile {
         merge_type: MergeType::Replace,
         executable: false,
         has_base: false,
+        conflicted: false,
     }
 }
 

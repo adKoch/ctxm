@@ -4,7 +4,8 @@ reviewed: 2026-10-11
 ---
 # Update, resolve, unapply
 
-Approved design (ADR-004, ADR-008, ADR-014); planned.
+Approved design (ADR-004, ADR-008, ADR-014); the update plan is built (TSK-015, `update-plan.md`), the commands
+and unapply are planned.
 
 ## Update
 Re-render from the new pin, then 3-way merge: `rendered` is base, `current` is ours, the new render is theirs. Text
@@ -28,7 +29,7 @@ uses a line-based 3-way merge (`diffy`, in the core; ADR-009); Markdown and TOML
 
 For an apply, the core gives the summary's content (per file: path, merge type, change, executable flag, code-running
 marks, warnings), the count of changes that can run code, and the plan identifier, a SHA-256 hash:
-`apply-plan.md` (TSK-014). An update plan will need the same.
+`apply-plan.md` (TSK-014); an update plan gives the same and its conflict count (`update-plan.md`).
 
 ## Unapply
 - **Rule (ADR-004):** unapply restores `base`, keeping local edits where they merge cleanly, and reports the rest.

@@ -37,6 +37,7 @@ fn history(paths: &[&str]) -> History {
         merge_type: MergeType::Replace,
         executable: false,
         has_base: false,
+        conflicted: false,
     };
     History {
         templates: vec![template],

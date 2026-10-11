@@ -15,7 +15,7 @@ enum Format {
 }
 
 /// The handler that combines `fragment` onto `existing` at `target`.
-pub(super) fn handler_for(
+pub(crate) fn handler_for(
     target: &str,
     existing: &[u8],
     fragment: &[u8],

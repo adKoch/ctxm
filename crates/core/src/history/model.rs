@@ -24,6 +24,9 @@ pub struct ManagedFile {
     /// Set from the library model's executable flag (TSK-025); the file is written with it.
     pub executable: bool,
     pub has_base: bool,
+    /// An update left conflict markers in the file, or changed a file the user had deleted;
+    /// `resolve` clears it (ADR-004: conflicts are reported, never resolved silently).
+    pub conflicted: bool,
 }
 
 /// Everything the lock holds. The saved form lists templates and files in sorted order.

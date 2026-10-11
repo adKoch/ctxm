@@ -139,33 +139,36 @@ fn history_of(
     .sorted()
 }
 
-fn managed_file(template: &str, target: &Target) -> Option<ManagedFile> {
+pub(crate) fn managed_file(template: &str, target: &Target) -> Option<ManagedFile> {
     Some(ManagedFile {
         path: target.path.clone(),
         template: template.to_string(),
         merge_type: target.merge_type?,
         executable: target.executable,
         has_base: target.before.is_some(),
+        conflicted: false,
     })
 }
 
-/// An apply's output has no local edits yet, so what goes on disk is the rendered copy too.
 fn applied_files(targets: &[Target]) -> Vec<AppliedFile> {
     let managed = targets.iter().filter(|target| target.merge_type.is_some());
-    managed
-        .map(|target| AppliedFile {
-            path: target.path.clone(),
-            merged: target.content.clone(),
-            base: match &target.before {
-                Some(file) => BaseCopy::Store(file.bytes.clone()),
-                None => BaseCopy::None,
-            },
-            rendered: target.content.clone(),
-        })
-        .collect()
+    managed.map(applied_file).collect()
 }
 
-fn planned_file(target: Target) -> PlannedFile {
+/// An apply's output has no local edits yet, so what goes on disk is the rendered copy too.
+pub(crate) fn applied_file(target: &Target) -> AppliedFile {
+    AppliedFile {
+        path: target.path.clone(),
+        merged: target.content.clone(),
+        base: match &target.before {
+            Some(file) => BaseCopy::Store(file.bytes.clone()),
+            None => BaseCopy::None,
+        },
+        rendered: target.content.clone(),
+    }
+}
+
+pub(crate) fn planned_file(target: Target) -> PlannedFile {
     PlannedFile {
         change: change_of(&target),
         risks: risks_of(&target.path, &target.content, target.executable),

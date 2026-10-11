@@ -3,13 +3,13 @@
 //! project are read through their ports, and the caller writes `ApplyPlan::write_plan` with
 //! `ProjectFiles::write_all` once the user agrees.
 
-mod code;
+pub(crate) mod code;
 mod error;
-mod format;
-mod fragments;
-mod identity;
+pub(crate) mod format;
+pub(crate) mod fragments;
+pub(crate) mod identity;
 mod plan;
-mod targets;
+pub(crate) mod targets;
 
 #[cfg(test)]
 mod tests;
@@ -18,6 +18,7 @@ use std::collections::BTreeMap;
 
 pub use code::CodeRisk;
 pub use error::ApplyError;
+pub(crate) use plan::{applied_file, managed_file, planned_file};
 pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 
 use crate::history::{load_history, AppliedTemplate, HistoryError, ProjectFiles};
@@ -48,7 +49,7 @@ pub fn plan_apply(
     let fragments = fragments::read(library, &flattened.entries)?;
     let context = RenderContext::new(&flattened.variables, &values, request.project);
     let rendered = fragments::render(fragments, &context)?;
-    let targets = targets::combine(project, &rendered)?;
+    let targets = targets::combine(&|path| Ok(project.read(path)?), &rendered)?;
     plan::compose(request, values, &rendered, targets)
 }
 
@@ -84,7 +85,7 @@ fn refuse_applied(applied: &[AppliedTemplate], requested: &str) -> Result<(), Ap
     })
 }
 
-fn check_value_names(values: &BTreeMap<String, String>) -> Result<(), ApplyError> {
+pub(crate) fn check_value_names(values: &BTreeMap<String, String>) -> Result<(), ApplyError> {
     for name in values.keys() {
         if let Some(problem) = problem_with(name) {
             let name = name.clone();

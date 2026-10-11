@@ -10,7 +10,7 @@ use super::error::ApplyError;
 /// One fragment file going to one target file. A directory fragment (a skill) yields one per
 /// file below it, its target the entry's target plus the file's path inside the directory.
 #[derive(Debug, Clone)]
-pub(super) struct Fragment {
+pub(crate) struct Fragment {
     pub entry: FlatEntry,
     /// The fragment as stored in the library.
     pub bytes: Vec<u8>,
@@ -20,13 +20,13 @@ pub(super) struct Fragment {
 
 /// A fragment with the bytes that are merged into its target.
 #[derive(Debug, Clone)]
-pub(super) struct RenderedFragment {
+pub(crate) struct RenderedFragment {
     pub fragment: Fragment,
     pub rendered: Vec<u8>,
 }
 
 /// Every fragment file of `entries`, in template order.
-pub(super) fn read(
+pub(crate) fn read(
     library: &dyn LibraryStore,
     entries: &[FlatEntry],
 ) -> Result<Vec<Fragment>, ApplyError> {
@@ -102,7 +102,7 @@ fn outside_directory(path: &str) -> StoreError {
 }
 
 /// Renders every opted-in fragment; when any fails, every failure and no output (ADR-007).
-pub(super) fn render(
+pub(crate) fn render(
     fragments: Vec<Fragment>,
     context: &RenderContext,
 ) -> Result<Vec<RenderedFragment>, ApplyError> {

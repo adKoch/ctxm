@@ -26,7 +26,7 @@ pub(super) struct PlanInputs<'a> {
 }
 
 pub(super) fn identify(inputs: &PlanInputs) -> String {
-    let mut hash = Fingerprint::new();
+    let mut hash = Fingerprint::new(IDENTITY_VERSION);
     hash.request(inputs.request);
     hash.values(inputs.values);
     hash.count(inputs.fragments.len());
@@ -38,23 +38,25 @@ pub(super) fn identify(inputs: &PlanInputs) -> String {
 }
 
 /// Every field goes in with its length first, so no two different inputs hash the same bytes.
-struct Fingerprint(Sha256);
+/// The update hashes its plan with it too.
+pub(crate) struct Fingerprint(Sha256);
 
 impl Fingerprint {
-    fn new() -> Self {
+    /// Starts with `version`, the tag of what is hashed and how.
+    pub(crate) fn new(version: &[u8]) -> Self {
         let mut fingerprint = Self(Sha256::new());
-        fingerprint.bytes(IDENTITY_VERSION);
+        fingerprint.bytes(version);
         fingerprint
     }
 
-    fn request(&mut self, request: &ApplyRequest) {
+    pub(crate) fn request(&mut self, request: &ApplyRequest) {
         let texts = [request.template, request.source, request.commit];
         texts.into_iter().for_each(|text| self.text(text));
         self.text(&request.project.name);
         self.text(&request.project.path);
     }
 
-    fn values(&mut self, values: &BTreeMap<String, String>) {
+    pub(crate) fn values(&mut self, values: &BTreeMap<String, String>) {
         self.count(values.len());
         for (name, value) in values {
             self.text(name);
@@ -62,7 +64,7 @@ impl Fingerprint {
         }
     }
 
-    fn fragment(&mut self, part: &RenderedFragment) {
+    pub(crate) fn fragment(&mut self, part: &RenderedFragment) {
         self.entry(&part.fragment.entry);
         self.flag(part.fragment.executable);
         self.bytes(&part.fragment.bytes);
@@ -86,7 +88,7 @@ impl Fingerprint {
         }
     }
 
-    fn write_plan(&mut self, plan: &WritePlan) {
+    pub(crate) fn write_plan(&mut self, plan: &WritePlan) {
         self.count(plan.changes().len());
         for change in plan.changes() {
             self.text(&change.path);
@@ -100,24 +102,24 @@ impl Fingerprint {
         }
     }
 
-    fn text(&mut self, text: &str) {
+    pub(crate) fn text(&mut self, text: &str) {
         self.bytes(text.as_bytes());
     }
 
-    fn flag(&mut self, flag: bool) {
+    pub(crate) fn flag(&mut self, flag: bool) {
         self.0.update([u8::from(flag)]);
     }
 
-    fn count(&mut self, count: usize) {
+    pub(crate) fn count(&mut self, count: usize) {
         self.0.update((count as u64).to_le_bytes());
     }
 
-    fn bytes(&mut self, bytes: &[u8]) {
+    pub(crate) fn bytes(&mut self, bytes: &[u8]) {
         self.count(bytes.len());
         self.0.update(bytes);
     }
 
-    fn finish(self) -> String {
+    pub(crate) fn finish(self) -> String {
         let digest = self.0.finalize();
         digest.iter().map(|byte| format!("{byte:02x}")).collect()
     }
