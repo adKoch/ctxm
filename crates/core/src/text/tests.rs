@@ -114,6 +114,14 @@ fn a_mixed_file_keeps_the_style_of_its_first_line_break() {
 }
 
 #[test]
+fn a_trailing_lone_cr_is_completed_not_doubled_by_the_crlf_separator() {
+    let appended = combine_with(Some(MergeType::Append), "a\r", "b\r\n");
+    assert_eq!(text(&appended), "a\r\nb\r\n");
+    let prepended = combine_with(Some(MergeType::Prepend), "a\r\n", "c\r");
+    assert_eq!(text(&prepended), "c\r\na\r\n");
+}
+
+#[test]
 fn replace_keeps_the_fragment_bytes() {
     let combined = combine_with(Some(MergeType::Replace), "a\r\n", "b\nc\n");
     assert_eq!(text(&combined), "b\nc\n");

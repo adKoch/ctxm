@@ -105,14 +105,14 @@ impl<'a> EditPlan<'a> {
         let line_break = self.ending.as_str();
         let mut composed = String::new();
         if !prefix.is_empty() && !prefix.ends_with('\n') {
-            composed.push_str(line_break);
+            composed.push_str(self.ending.break_after(prefix.as_bytes()));
         }
         if *gap == Gap::Blank && !prefix.is_empty() {
             composed.push_str(line_break);
         }
         composed.push_str(block);
         if !block.ends_with('\n') {
-            composed.push_str(line_break);
+            composed.push_str(self.ending.break_after(block.as_bytes()));
         }
         composed
     }

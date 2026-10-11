@@ -37,6 +37,12 @@ fn a_mixed_file_keeps_the_style_of_its_first_line_break() {
 }
 
 #[test]
+fn a_trailing_lone_cr_is_completed_not_doubled_by_the_crlf_break() {
+    let merged = markdown_merge("# A\r\n", "## B\r\nz\r");
+    assert_eq!(merged, "# A\r\n\r\n## B\r\nz\r\n");
+}
+
+#[test]
 fn replace_keeps_the_fragment_bytes() {
     let merged = combine_with(Some(MergeType::Replace), b"# A\r\n", b"# B\ntext\n");
     assert_eq!(merged, "# B\ntext\n");

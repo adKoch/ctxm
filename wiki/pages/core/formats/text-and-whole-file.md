@@ -24,7 +24,8 @@ missing final line break in the first block is added when something follows it.
   write the fragment's line breaks in the file's style and use it for the separator too. The file's style is that of
   its first line break, so a mixed file keeps its first one and its other lines stay as they are. A file with no
   line break yet (empty, or one line) takes the fragment's style, `\n` if neither has one. `replace` writes the
-  fragment's bytes unchanged. TOML has its own restore (`toml/line_ending.rs`).
+  fragment's bytes unchanged. A lone `\r` is not a line break; when a block ends in one, a CRLF separator adds only
+  the `\n`, never `\r\r\n`. TOML has its own restore (`toml/line_ending.rs`).
 - A merge type the handler lacks (for example `markdown-merge`) returns `HandlerError::UnsupportedMergeType`, which
   names the target and the merge type.
 - With no merge type set and an existing target, the file is unchanged and a warning names it (ADR-003: skip with a

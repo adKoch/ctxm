@@ -21,7 +21,7 @@ pub(super) enum Mode {
 pub(super) fn combine(existing: &str, fragment: &str, mode: Mode) -> String {
     let ending = LineEnding::of_file_or_fragment(existing.as_bytes(), fragment.as_bytes());
     let in_file_style = ending.apply_to_str(fragment);
-    let mut merger = Merger::new(existing, &in_file_style, ending, mode);
+    let mut merger = Merger::new(existing, &in_file_style, mode);
     merger.merge_children(None, None);
     merger.add_preamble();
     merger.plan.apply()
@@ -37,7 +37,8 @@ struct Merger<'a> {
 }
 
 impl<'a> Merger<'a> {
-    fn new(existing: &'a str, fragment: &'a str, ending: LineEnding, mode: Mode) -> Self {
+    fn new(existing: &'a str, fragment: &'a str, mode: Mode) -> Self {
+        let ending = LineEnding::of_file_or_fragment(existing.as_bytes(), fragment.as_bytes());
         let file = Outline::parse(existing);
         Self {
             mode,

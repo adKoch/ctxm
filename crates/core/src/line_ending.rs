@@ -34,10 +34,19 @@ impl LineEnding {
         }
     }
 
+    /// The break to put after `text`: a lone `\r` at its end is not a line break, but it is
+    /// completed to one instead of getting a second `\r`.
+    pub fn break_after(self, text: &[u8]) -> &'static str {
+        match self {
+            Self::CrLf if text.ends_with(b"\r") => "\n",
+            _ => self.as_str(),
+        }
+    }
+
     /// Every line break of `text` written in this style.
     pub fn apply_to_str(self, text: &str) -> String {
-        let unified = text.replace(CRLF, "\n");
-        unified.replace('\n', self.as_str())
+        let written = self.apply_to_bytes(text.as_bytes());
+        String::from_utf8(written).expect("only ASCII bytes change, so UTF-8 stays valid")
     }
 
     /// Every line break of `bytes` written in this style; other bytes are kept as they are.
