@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-029-small-corrections-2
 depends_on: [TSK-013, TSK-027]
-scope: [crates/core/src/lib.rs (one export line), crates/core/src/library/mod.rs, crates/core/src/library/paths.rs, crates/core/src/text/**, crates/cli/src/escape.rs (removed), crates/cli/src/**/*.rs (callers only), crates/library-git/src/tests/**, tests/vectors/text/**, tests/e2e/tests/cli_*.rs (only to follow the escape grammar), docs/cli.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/testing/git-writer-probes.md]
+scope: [crates/core/src/lib.rs (one export line), crates/core/src/library/mod.rs, crates/core/src/library/paths.rs, crates/core/src/library/flattened.rs, crates/core/src/rendering/error.rs, crates/core/src/library/tests/**, crates/core/src/rendering/tests/**, crates/core/src/text/**, crates/cli/src/escape.rs (removed), crates/cli/src/**/*.rs (callers only), crates/library-git/src/tests/**, tests/vectors/text/**, tests/e2e/tests/cli_*.rs (only to follow the escape grammar), docs/cli.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/testing/git-writer-probes.md]
 wiki:
   - wiki/pages/testing/probes/cli-binary-probes.md   # probing preview against porcelain with the same value
   - wiki/pages/core/library/template-toml.md   # canonical forms of names and paths
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/formats/handler-pitfalls.md   # byte cases in handlers
   - wiki/pages/development/golden-vectors.md   # adding the BOM-only append vector
   - wiki/pages/testing/probes/README.md   # index of probe pages
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-027 reviewer, TSK-026 reviewer, TSK-025 reviewer, TSK-022 reviewer]
 approved_by: adam koc (standing approval for corrections; the BOM-only append under the owner's "fix the blank lines" / ADR-014 decision 6)
 ---
@@ -86,3 +86,16 @@ Show that each strengthened test fails on the old code (mutation probe, one cons
   Wiki: updated wiki/pages/cli/output-and-exit-codes.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/testing/git-writer-probes.md, docs/cli.md
   Wiki: saved ~5 min (git-writer-probes.md: it already said to remove the staged file from disk) | cost ~8 min (finding out that the dev shell resets the umask, then a nix-develop wrapper script)
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (blocking: variable values in the `show` preview (`flattened.rs`) and
+  fragment names in render errors (`rendering/error.rs`) are still escaped outside `escaped`, both outside scope;
+  non-blocking: the "invisible characters now escaped" claim is false on rustc 1.95 — `{:?}` already escaped them,
+  so no security tightening and none in the release notes; import grouping and a long doc line). Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — Rule (ADR-014): template-supplied text is always printed escaped; the page now claims the core's `escaped` is the only escaping function, which finding 1 contradicts.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — append, prepend and append-unique drop the fragment's BOM, and prepend keeps the file's BOM first; I used this to check that the `join` change cannot affect prepend.
+  Wiki: must-read wiki/pages/testing/probes/mutation-and-mode-probes.md — compare an executable with a plain sibling (`exec == plain | (plain & 0o444) >> 2`); git-archive mutants with one target dir per mutation.
+  Wiki: also used wiki/pages/testing/git-writer-probes.md (umask 022/002/077)
+  Wiki: missing — that `{:?}` on str, `char::escape_debug` and `str::escape_debug` differ only in `'` and in grapheme-extended handling (note saved in /home/adam/projects/context-manager/agents/reviewer/escaping-debug-equivalence.md)
+  Wiki: saved ~5 min (mutation-and-mode-probes.md) | cost ~5 min (whether `{:?}` lets invisible characters through)
+- 2026-10-11: Leader: scope extended (within the task's goal; no overlap with TSK-028) to
+  `crates/core/src/library/flattened.rs`, `crates/core/src/rendering/error.rs` and the core library/rendering unit
+  tests, so the criterion "one escaping function in the workspace" stands as written. Back to the worker, round 2/3.
