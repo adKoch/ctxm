@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/testing/e2e.md   # e2e tests run the real binary on throwaway libraries
   - wiki/pages/development/scripts.md   # keeping `--help` and docs/ in agreement; which script to run
   - wiki/pages/testing/git-adapter-probes.md   # building throwaway libraries with git2
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-014)
 ---
@@ -118,3 +118,11 @@ Check `--help` and `docs/` agree; run with `NO_COLOR=1` and through a pipe.
   Wiki: saved ~5 min (wiki/pages/core/library/storage-and-pins.md: where the adapter layout constants live) | cost ~3 min (finding the adapter's committer fallback in write.rs before moving it)
   Dependency: none new (git2 removed from crates/cli).
 - 2026-10-11: Leader: a closed pipe ends quietly with exit 1 (not 0: the output was cut short). Dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: CHANGES REQUESTED (1 blocking: init's rollback deletes the user's dangling symlink — `exists()` follows links. Non-blocking: escape-table wording; `--help` to a full device exits 0; a misleading message when a parent path is a file; storage-and-pins.md one-line pointer accepted). All round-1 fixes confirmed on the real binary. Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/README.md — the CLI only wires adapters (checked: library creation now lives in `ctxm-library-git` and the CLI only calls `GitLibrary::create`)
+  Wiki: must-read wiki/pages/cli/library-and-config.md — environment > config > default; the new lines (absolute CTXM_LIBRARY before -C, empty means unset, relative refused, rollback) match what I probed except the symlink case
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — exit codes 0-3 are fixed; the closed pipe and /dev/full now exit 1 instead of 101
+  Wiki: must-read wiki/pages/core/library/flattening.md — `Flattened::preview` is already escaped; the docs claim that the preview leaves `'` as `'` matches the core's `{:?}`
+  Wiki: read wiki/pages/development/working-in-worktrees.md (the merge-tree replay of a merge), wiki/pages/core/library/storage-and-pins.md, records/design/architecture-management/ADR-014-cli-design.md
+  Wiki: saved ~5 min (working-in-worktrees.md: replaying the merge read-only with merge-tree) | cost ~5 min (whether `remove_dir_all` follows a symlink; no page covers symlink-safe rollback)
+- 2026-10-11: Leader decisions: (1) a symlink (dangling or not) at the location or on its path is never removed — "existed before" uses lstat, and a dangling symlink at the location is refused as Occupied; (2)–(4) do them; (5) accepted. Findings sent to the worker, review round 2/3 (next review is the last).

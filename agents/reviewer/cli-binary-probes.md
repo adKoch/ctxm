@@ -12,3 +12,8 @@
   disagree (`'` vs `\'`).
 - Library location edge cases worth one run each: relative `CTXM_LIBRARY` with `-C`, `library = ""` and a relative
   path hand-written in config.toml, a dangling symlink, an unreadable folder, a file instead of a folder.
+- Rollback of a create: `Path::exists()` follows symlinks, so a dangling symlink at (or above) the location looks
+  "missing"; a rollback that then runs `remove_dir_all` on it deletes the user's symlink (TSK-027 round 2). Probe
+  `ln -s nowhere lib; CTXM_LIBRARY=lib ctxm library init; ls -la lib`. Use `symlink_metadata` for "did it exist".
+- Escape tables in docs: check them against real output with NBSP, U+3000, a combining mark, private-use and
+  unassigned code points; `char::escape_debug` escapes all of these as `\u{X}`.
