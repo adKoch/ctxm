@@ -1,7 +1,7 @@
 ---
 id: TSK-033
 title: Small corrections — read errors say read, raw library reasons escaped, shared test doubles and e2e fixture
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/git-adapter-probes.md   # reviewer, tester: library errors with odd paths
   - wiki/pages/testing/probes/mutation-and-mode-probes.md   # reviewer: mutation probes, `{:?}` against `escaped`
   - wiki/pages/core/library/storage-and-pins.md   # the library read side the errors come from
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-030 reviewer, TSK-030 worker, TSK-032 reviewer, TSK-032 worker, TSK-014 worker]
 approved_by: adam koc (standing approval for corrections)
 ---
@@ -100,3 +100,10 @@ assertions are unchanged.
   Wiki: saved ~10 min (output-and-exit-codes.md: the escape-once convention showed that the CreateError reason must not escape the OpenError text again)
   Proposed: records/build/software-development-and-management/proposed/e2e-cli-sandbox-path-include.md
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: PASS (non-blocking: `not_opened` untested; a stale comment in cli diff.rs (out of
+  scope); long wiki lines; note that TSK-031 must use the shared double paths after this merge). Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — StoreError/OpenError/CreateError are printed as they are, so names are escaped where the message is made, while WriteError::Failed and ProjectError escape when printed; I used this to check that each git/io reason is escaped exactly once (CreateError at construction, not_opened passes OpenError through)
+  Wiki: must-read wiki/pages/core/history/write-refusals.md — `Failed` ("could not write `p`, nothing was changed") vs `RollbackFailed` wording; checked it is unchanged and now pinned by history/tests/messages.rs
+  Wiki: must-read wiki/pages/testing/probing-refusals.md — one construct per case; every mutation probe above changed exactly one construct and was matched to the one test that failed
+  Wiki: read wiki/pages/testing/probes/mutation-and-mode-probes.md, wiki/pages/development/working-in-worktrees.md, wiki/guidelines.md
+  Wiki: saved ~10 min (mutation-and-mode-probes.md: archive copy plus a target dir per mutation; the warning that `{:?}` vs `escaped` only differs with quotes or double escaping shaped the `display_read` probe)
