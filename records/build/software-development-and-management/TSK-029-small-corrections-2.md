@@ -1,0 +1,64 @@
+---
+id: TSK-029
+title: Small corrections — one escaping function, BOM-only text appends, two stronger tests
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-029-small-corrections-2
+depends_on: [TSK-013, TSK-027]
+scope: [crates/core/src/lib.rs (one export line), crates/core/src/library/mod.rs, crates/core/src/library/paths.rs, crates/core/src/text/**, crates/cli/src/escape.rs (removed), crates/cli/src/**/*.rs (callers only), crates/library-git/src/tests/**, tests/vectors/text/**, tests/e2e/tests/cli_*.rs (only to follow the escape grammar), docs/cli.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/testing/git-writer-probes.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-027 reviewer, TSK-026 reviewer, TSK-025 reviewer, TSK-022 reviewer]
+approved_by: adam koc (standing approval for corrections; the BOM-only append under the owner's "fix the blank lines" / ADR-014 decision 6)
+---
+## Must read
+
+## Goal
+Four small corrections from reviews: template-supplied text is escaped by one function in the core, used by every
+caller, so the `show` preview and `--porcelain` output never disagree (ADR-014 §4); a text file holding only a BOM
+is empty in substance for `append` and `append-unique`, as it already is for `prepend` and Markdown; and two tests are
+made strong enough to catch the bugs they guard.
+
+## Acceptance criteria
+```gherkin
+Scenario: the preview and the porcelain output escape the same text the same way
+  Given a template variable whose value holds a quote, an apostrophe, a backslash, a control and an invisible character
+  When `ctxm show` and `ctxm --porcelain show` print it
+  Then both print the same escaped text, there is one escaping function in the workspace, and docs/cli.md describes
+    its grammar exactly
+
+Scenario: appending to a file that holds only a BOM
+  Given the text file "\u{feff}" and the fragment "b\n"
+  When they are combined with append or append-unique
+  Then the result is "\u{feff}b\n"
+
+Scenario: the staged-path refusal test proves the index check
+  Given the test for a path staged elsewhere after the index was loaded
+  When it runs against code without the fresh-index occupancy check
+  Then it fails (the staged file is removed from disk after staging, so only the index can refuse the copy)
+
+Scenario: the executable-mode test catches a forced 0o755
+  Given the on-disk mode test of a copy
+  When the code forces 0o755 instead of following the umask
+  Then it fails at umask 077 (each executable is compared with a plain sibling: mode(exe) == mode(plain) | (mode(plain) & 0o444) >> 2)
+```
+
+## Constraints
+- Correction: no other behaviour change. The escape grammar becomes the core's; if it differs from today's porcelain
+  (e.g. `'`), the porcelain docs and tests follow the core, and the Submission lists every difference.
+- Every existing vector passes unchanged; new vector for the BOM-only append.
+
+## Out of scope
+- Rendering limits; the 3-way update's BOM handling (TSK-015).
+
+## Testing notes
+Show that each strengthened test fails on the old code (mutation probe, one construct per case).
+
+## Release notes
+(internal) One escaping function; a BOM-only text file no longer gains an empty first line.
+
+## Log
+- 2026-10-11: created by the Leader from four proposed items (export-core-escaping, text-append-onto-bom-only-file,
+  staged-path-copy-test-isolate-index, executable-mode-test-compares-siblings). Milestone 3, wave 2 with TSK-028.
