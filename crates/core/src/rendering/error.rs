@@ -1,0 +1,62 @@
+//! Why a fragment could not be rendered. Every error names the fragment (ADR-007).
+
+use std::fmt;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RenderError {
+    pub fragment: String,
+    pub problem: RenderProblem,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RenderProblem {
+    /// A fragment marked for rendering must be text.
+    NotUtf8,
+    /// The template engine refused the text; `line` counts from 1 when the engine knows it.
+    Template {
+        line: Option<usize>,
+        message: String,
+    },
+}
+
+impl RenderError {
+    pub(crate) fn not_utf8(fragment: &str) -> Self {
+        Self {
+            fragment: fragment.to_string(),
+            problem: RenderProblem::NotUtf8,
+        }
+    }
+
+    pub(crate) fn from_engine(fragment: &str, error: &minijinja::Error) -> Self {
+        let detail = error.detail().map(|detail| format!(": {detail}"));
+        Self {
+            fragment: fragment.to_string(),
+            problem: RenderProblem::Template {
+                line: error.line(),
+                message: format!("{}{}", error.kind(), detail.unwrap_or_default()),
+            },
+        }
+    }
+}
+
+impl fmt::Display for RenderError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let fragment = self.fragment.escape_debug();
+        match &self.problem {
+            RenderProblem::NotUtf8 => write!(
+                formatter,
+                "fragment `{fragment}` is marked for rendering but is not UTF-8 text"
+            ),
+            RenderProblem::Template {
+                line: Some(line),
+                message,
+            } => write!(formatter, "fragment `{fragment}`, line {line}: {message}"),
+            RenderProblem::Template {
+                line: None,
+                message,
+            } => write!(formatter, "fragment `{fragment}`: {message}"),
+        }
+    }
+}
+
+impl std::error::Error for RenderError {}

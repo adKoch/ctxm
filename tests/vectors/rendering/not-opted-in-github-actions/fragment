@@ -1,0 +1,7 @@
+name: ci
+on: push
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: echo "${{ github.sha }}" {% raw %} {{ undefined_thing }} {% if %}
