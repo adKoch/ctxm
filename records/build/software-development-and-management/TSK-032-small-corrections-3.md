@@ -1,13 +1,13 @@
 ---
 id: TSK-032
 title: Small corrections — library error messages use the one escaping function; failed removals name the right file
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
 branch: task/TSK-032-small-corrections-3
 depends_on: [TSK-028, TSK-029]
-scope: [crates/library-git/src/error.rs, crates/library-git/src/create.rs, crates/library-git/src/tree.rs, crates/library-git/src/library.rs, crates/library-git/src/placement.rs, crates/library-git/src/workdir.rs, crates/library-git/src/tests/**, crates/core/src/library/copy/fragments.rs, crates/core/src/library/tests/**, crates/project-fs/src/transaction.rs, crates/project-fs/src/tests/**, wiki/pages/architecture/project-fs-adapter.md, wiki/pages/core/history/project-files.md, wiki/pages/cli/output-and-exit-codes.md]
+scope: [crates/library-git/src/error.rs, crates/library-git/src/create.rs, crates/library-git/src/tree.rs, crates/library-git/src/library.rs, crates/library-git/src/placement.rs, crates/library-git/src/workdir.rs, crates/library-git/src/tests/**, crates/core/src/library/copy/fragments.rs, crates/core/src/library/tests/**, crates/project-fs/src/transaction.rs, crates/project-fs/src/tests/**, wiki/pages/architecture/project-fs-adapter.md, wiki/pages/core/history/project-files.md, wiki/pages/core/history/write-refusals.md, wiki/pages/cli/output-and-exit-codes.md]
 wiki:
   - wiki/pages/architecture/ports-and-adapters.md   # the ports the corrected code sits behind
   - wiki/pages/core/library/writing-copies.md   # the fragments copy code and its error names
@@ -67,3 +67,5 @@ Mutation probes: each new or corrected test fails on the old code (one construct
 ## Log
 - 2026-10-11: created by the Leader from proposed `library-git-debug-escaping` (TSK-029 reviewer) and
   `project-fs-remove-rollback-naming` (TSK-028 reviewer). Milestone 3, wave 3.
+- 2026-10-11: librarian batch 3a68df1 set `wiki:` and Must read. Dispatched to worker (worktree), wave 3 in parallel.
+- 2026-10-11: Leader: scope adds `wiki/pages/core/history/write-refusals.md` (librarian flag: the rollback text moved there).

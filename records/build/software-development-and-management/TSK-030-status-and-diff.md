@@ -1,7 +1,7 @@
 ---
 id: TSK-030
 title: "`ctxm status` and `ctxm diff` — what changed in a project since ctxm wrote it"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -83,3 +83,4 @@ by hand and observe both commands, with and without `--porcelain`.
 
 ## Log
 - 2026-10-11: created by the Leader from the TSK-014 re-cut. Milestone 3, wave 3, in parallel with TSK-014 and TSK-032.
+- 2026-10-11: librarian batch 3a68df1 set `wiki:` and Must read. Dispatched to worker (worktree), wave 3 in parallel.

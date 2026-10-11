@@ -1,7 +1,7 @@
 ---
 id: TSK-014
 title: Plan an apply — what a template does to a project, before anything is written
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -89,3 +89,4 @@ nothing is written by planning.
 ## Log
 - 2026-10-11: re-cut by the Leader: the milestone 3 item "TSK-014 apply/status/diff" is split into TSK-014 (core apply
   plan), TSK-030 (status and diff) and TSK-031 (the `apply` command with the review step). Milestone 3, wave 3.
+- 2026-10-11: librarian batch 3a68df1 set `wiki:` and Must read. Dispatched to worker (worktree), wave 3 in parallel.
