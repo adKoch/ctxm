@@ -1,7 +1,7 @@
 ---
 id: TSK-011
 title: Rendering — MiniJinja for opt-in fragments, variable precedence, built-ins
-status: completed
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/development/rust-workspace.md   # workspace dependency for minijinja (ADR-012)
   - wiki/pages/glossary/library-terms.md   # variables, flattened
   - wiki/pages/glossary/project-terms.md   # rendered, lock
-rounds: { review: 2/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 1/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
@@ -125,3 +125,4 @@ Fragments can opt into variables ({{ project.name }} and template variables), re
   Wiki: missing Jinja literal and keyword names that shadow variables (`true`, `none`, `not` …); added to agents/reviewer/minijinja-rendering-probes.md
   Wiki: saved ~10 min (my round-1 probe notes and crate, reused) | cost ~1 min (checking the template-toml trim against the word limit)
 - 2026-10-11: merged into main; scripts/check.sh on main: all ok.
+- 2026-10-11: milestone 2 test: DEF-001 (`debug()` renders a dump of the context). Sent to a worker as a fix task, defect round 1/3.
