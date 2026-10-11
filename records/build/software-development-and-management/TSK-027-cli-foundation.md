@@ -126,3 +126,12 @@ Check `--help` and `docs/` agree; run with `NO_COLOR=1` and through a pipe.
   Wiki: read wiki/pages/development/working-in-worktrees.md (the merge-tree replay of a merge), wiki/pages/core/library/storage-and-pins.md, records/design/architecture-management/ADR-014-cli-design.md
   Wiki: saved ~5 min (working-in-worktrees.md: replaying the merge read-only with merge-tree) | cost ~5 min (whether `remove_dir_all` follows a symlink; no page covers symlink-safe rollback)
 - 2026-10-11: Leader decisions: (1) a symlink (dangling or not) at the location or on its path is never removed — "existed before" uses lstat, and a dangling symlink at the location is refused as Occupied; (2)–(4) do them; (5) accepted. Findings sent to the worker, review round 2/3 (next review is the last).
+- 2026-10-11: resubmission 76b0199 (blocking fixed: lstat for "existed before", dangling symlink refused as Occupied, undo never removes a symlink; 2–4 done). Worker's lines:
+  Wiki: must-read wiki/pages/cli/README.md — the CLI only wires adapters to the core, so the rollback fix stays in the adapter (`crates/library-git`)
+  Wiki: must-read wiki/pages/cli/library-and-config.md — `library init` refuses a location that is not an empty folder, before changing anything
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — exit codes are fixed at 0-3, so a failed write of `--help` must be 1, not 0
+  Wiki: must-read wiki/pages/core/library/flattening.md — nothing from it was needed this round (`show` is unchanged)
+  Wiki: updated wiki/pages/cli/library-and-config.md
+  Wiki: saved ~3 min (wiki/pages/cli/library-and-config.md: the earlier rollback design) | cost ~0 min
+  Dependency: none
+- 2026-10-11: dispatched to reviewer, review round 3 (last).
