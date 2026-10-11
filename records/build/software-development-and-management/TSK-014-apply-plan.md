@@ -1,7 +1,7 @@
 ---
 id: TSK-014
 title: Plan an apply — what a template does to a project, before anything is written
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/testing/golden-vectors.md   # only if an apply vector is added
   - wiki/pages/testing/probe-matrices.md   # reviewer: probe shapes for handlers and rendering
   - wiki/pages/testing/probes/history-lock-probes.md   # reviewer: lock and history probes
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-007, ADR-008, ADR-014; re-cut of TSK-014 by the Leader)
 ---
@@ -132,3 +132,12 @@ nothing is written by planning.
   Wiki: saved ~5 min (template-toml.md: the reviewer's citation located the rule immediately) | cost ~0 min
   Dependency: sha2 0.10 — accepted by the reviewer in round 2 (no change)
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (regression probe over every supported merge type on new targets; nitpick: the
+  apply-plan page lost its tests line). Reviewer's lines:
+  Dependency: sha2 0.10 (default-features off) — accepted (round 1; unchanged) — a cryptographic plan identifier for ADR-014's `--yes` rule. It adds 8 pure-Rust MIT/Apache-2.0 RustCrypto crates with no native build and no IO, well under the ADR-012 decision 3 limits. Once merged, it should be added to the accepted list in wiki/pages/architecture/workspace.md.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — the lock records one merge_type per file; it must be one the file's handler can merge, which the new check ensures for created files
+  Wiki: must-read wiki/pages/core/history/project-files.md — `compose_save` builds the write plan from the history; unchanged by the fix
+  Wiki: must-read wiki/pages/core/library/flattening.md — entries come in apply order; only the first fragment of a new target skipped `combine`
+  Wiki: must-read wiki/pages/security/README.md — code-running marks; unchanged in this round
+  Wiki: also used wiki/pages/core/library/template-toml.md (apply must run `combine` for every entry), agents/reviewer/apply-plan-probes.md (probe recipe from round 1)
+  Wiki: saved ~10 min (agents/reviewer/apply-plan-probes.md: probe set-up reused as is)
