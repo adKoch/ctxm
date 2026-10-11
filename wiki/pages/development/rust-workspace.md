@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/**, rustfmt.toml, clippy.toml, .claude/rules/clean-code.md]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Rust workspace conventions
 
@@ -20,7 +20,9 @@ Only what the records decided; further conventions come from tasks.
 Clean code rules apply to product and test code alike: `.claude/rules/clean-code.md`. Read it before writing; this
 page does not copy it. Format with `scripts/format.sh` (`rustfmt.toml`); lint (clippy with warnings as errors) with
 `scripts/lint.sh`. Clippy counts `self` as an argument, so `clippy.toml` sets the limit to 4: methods with `self`
-and 3 arguments pass (rule 4). The lint therefore does not catch a free function with 4 arguments; review does.
+and 3 arguments pass (rule 4). The lint therefore does not catch a free function with 4 arguments; review does
+(threshold 3 would reject compliant methods). Merging parallel tasks that both touch `Cargo.lock`:
+`working-in-worktrees.md`.
 
 ## Branches and tasks
 - **Rule (ADR-001):** work happens on `task/TSK-nnn-<slug>`; releases have no branches until there is a usable one.

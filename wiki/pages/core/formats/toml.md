@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, tests/vectors/toml/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # TOML handler
 
@@ -12,8 +12,8 @@ and writing use `toml_edit`, so everything the fragment does not touch keeps its
   `TomlHandler::overriding()` is the same with the fragment's value winning per key; the old value's trailing comment
   stays. The fragment is "marked to override" by choosing that constructor (the caller maps the template's setting).
 - A new key goes after the last key of its table; a new top-level table is written after the tables already there (a
-  new sub-table lands right after its parent), with a blank
-  line above it. Comments above a fragment key or table come with it.
+  new sub-table lands right after its parent), with a blank line above it. Comments above a fragment key or table
+  come with it.
 - A file written with `\r\n` line endings keeps them (`toml_edit` writes `\n`, so they are restored on output).
 - Arrays of tables (`[[bin]]`), inline tables and arrays are not merged by element: they are taken or left as a
   whole (replaced only when overriding).
@@ -36,3 +36,5 @@ instead.
 - **Rule (ADR-006):** comments and formatting are preserved.
 - **Rule (ADR-006):** golden vectors in `tests/vectors/toml/` (include Cargo.toml- and pyproject.toml-shaped files).
 - `key-merge` is the default strategy for existing TOML targets (ADR-003).
+
+`toml_edit` pitfalls (line endings, dotted keys, how an `Item` renders): `handler-pitfalls.md`.

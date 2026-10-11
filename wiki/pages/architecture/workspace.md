@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/core/**, crates/cli/**, crates/server/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # The hexagonal workspace
 
@@ -27,7 +27,8 @@ The web UI (`web/`, Svelte + CodeMirror) talks to the server only through its AP
 Approved by the v0.1 plan, each added by the task named there: `clap`, `diffy` (3-way text merge),
 `pulldown-cmark`, `toml_edit`, `serde` and `toml`, `minijinja`, `git2` (feature `vendored-libgit2`, git adapter),
 `tempfile` (dev only); `axum` with the server tasks. Transitive dependencies of an approved crate are accepted
-(`diffy` pulls in `nu-ansi-term`); the core's own code calls no terminal, IO or process API.
+(`diffy` pulls in `nu-ansi-term`, a terminal-styling crate it cannot turn off; the core never calls it). This is how
+the Leader decided ADR-002 for TSK-002, not a general policy. The core's own code calls no terminal, IO or process API.
 
 - **Rule (ADR-002):** a dependency is added only by the task that confirms it; do not add one outside a task.
 - **Rule (ADR-009):** `ctxm` is one binary that needs no `git` or libgit2 installed at run time; no code calls the
