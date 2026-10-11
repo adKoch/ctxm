@@ -1,0 +1,59 @@
+---
+id: TSK-026
+title: A fragment's own byte-order mark never reaches the file
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-026-strip-fragment-bom
+depends_on: [TSK-024]
+scope: [crates/core/src/markdown/**, crates/core/src/text/**, tests/vectors/markdown/**, tests/vectors/text/**, wiki/pages/core/formats/**, wiki/pages/testing/probe-matrices.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-024 reviewer]
+approved_by: adam koc (chat, 2026-10-11 — "all sound good", ADR-014 decision 6; proposed markdown-fragment-bom-copied-into-file)
+---
+## Must read
+
+## Goal
+A leading byte-order mark in a fragment is an encoding marker, not content: it is stripped before merging, so it can
+never land in the middle of a file and break the heading after it (ADR-014). The file's own BOM stays first.
+
+## Acceptance criteria
+```gherkin
+Scenario: a fragment's BOM does not reach the middle of a Markdown file
+  Given the file "# T\n" and the fragment "\u{feff}## A\ny\n"
+  When they are combined with markdown-merge
+  Then the result is "# T\n\n## A\ny\n" and "## A" is a heading on the next parse
+
+Scenario: a fragment that is only a BOM adds nothing
+  Given the file "# T\n" and the fragment "\u{feff}"
+  When they are combined with markdown-merge or markdown-replace
+  Then the file is unchanged
+
+Scenario: the file's own BOM stays first
+  Given a file starting with a BOM and a fragment starting with a BOM
+  When they are combined
+  Then the result starts with exactly one BOM
+
+Scenario: plain-text appends drop the fragment's BOM too
+  Given a text file and a fragment starting with a BOM
+  When they are combined with append, prepend or append-unique
+  Then no BOM appears after the start of the result
+```
+
+## Constraints
+- `replace` keeps the fragment's bytes exactly (a BOM included), as today; whole-file handling is unchanged.
+- Golden vectors for every scenario; every existing vector passes unchanged.
+
+## Out of scope
+- TOML (a BOM in TOML is rejected by the parser today — keep that and say so in the wiki); other encodings.
+
+## Testing notes
+The probe matrix lists BOM shapes; check with `od -c`.
+
+## Release notes
+A fragment saved with a byte-order mark no longer breaks headings in your files.
+
+## Log
+- 2026-10-11: created by the Leader from proposed/markdown-fragment-bom-copied-into-file.md (owner: ADR-014). Milestone 3.

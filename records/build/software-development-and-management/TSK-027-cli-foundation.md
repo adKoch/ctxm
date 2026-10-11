@@ -1,0 +1,70 @@
+---
+id: TSK-027
+title: CLI foundation — library location and init, templates and show, output style and exit codes
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-027-cli-foundation
+depends_on: [TSK-012, TSK-022]
+scope: [Cargo.toml (dependency lines), Cargo.lock, crates/cli/**, tests/e2e/tests/cli*.rs (new CLI tests only), docs/**, wiki/pages/cli/**, wiki/pages/development/scripts.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (release plan 0.1; ADR-014)
+---
+## Must read
+
+## Goal
+The `ctxm` binary finds (or creates) the user's library, lists and previews templates, and has the output conventions
+every later command uses — colours only on a terminal, `--porcelain` for scripts, escaped template text, fixed exit
+codes (ADR-014).
+
+## Acceptance criteria
+```gherkin
+Scenario: the library location is resolved in a fixed order
+  Given no configuration, then CTXM_LIBRARY set, then `ctxm config library <path>` run
+  When `ctxm templates` runs in each case
+  Then it uses ~/.local/share/ctxm/library, then the CTXM_LIBRARY path, then the configured path, and says which
+
+Scenario: a library is initialised
+  Given no library at the chosen location
+  When `ctxm library init` runs
+  Then a git repository with `local/templates/` and `local/fragments/` and one commit exists there, and running it
+    again refuses without changing anything
+
+Scenario: templates are listed and previewed
+  Given a library with templates "claude-base", "rust" and "game"
+  When `ctxm templates` and `ctxm show game` run
+  Then the names are listed sorted, and `show` prints the flattened entries in order with targets, merge types and
+    sources, every template-supplied name escaped
+
+Scenario: output suits terminals and scripts
+  When any command runs with output to a pipe, with NO_COLOR set, or with --porcelain
+  Then no colour codes are printed, and --porcelain prints stable, documented, line-based output
+
+Scenario: exit codes are fixed
+  When a command succeeds, fails, leaves conflicts, or is aborted by the user
+  Then it exits with 0, 1, 2 or 3 respectively (documented in --help and docs/)
+```
+
+## Constraints
+- The CLI wires adapters to the core (it may depend on `ctxm-core`, `ctxm-library-git`); no merge or library logic
+  in the CLI crate (ADR-002).
+- `-C <dir>` sets the project directory for all commands (used from TSK-014 on).
+- e2e tests run the real binary against throwaway libraries built with `git2`, with HOME and XDG dirs pointed at temp
+  folders (never the owner's real ones).
+- Dependencies per ADR-012 (e.g. a small terminal-colour crate, if any).
+
+## Out of scope
+- apply/status/diff/update/resolve/unapply/registry (TSK-014..016).
+
+## Testing notes
+Check `--help` and `docs/` agree; run with `NO_COLOR=1` and through a pipe.
+
+## Release notes
+`ctxm` finds or creates your library, lists templates and previews what a template would apply.
+
+## Log
+- 2026-10-11: created by the Leader (release plan 0.1, milestone 3; ADR-014). Wave 1, parallel with TSK-025, TSK-026,
+  TSK-013.
