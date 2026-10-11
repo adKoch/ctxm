@@ -69,3 +69,10 @@ Golden vectors cover binary and CRLF files byte for byte.
   Milestone 2, wave 2.
 - 2026-10-11: librarian references batch 60d2848 set `wiki:` and Must read.
 - 2026-10-11: dispatched to worker (worktree), in parallel with the other wave-2 task (no shared files).
+- 2026-10-11: submission b940d62 on task/TSK-009-binary-golden-vectors. Worker's lines:
+  Wiki: must-read wiki/pages/development/golden-vectors.md — layout is one folder per case, `expected` or `expected-conflict`, and the runner is the single `vectors` test target.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — whole-file `skip-if-exists` and no merge type both return the existing bytes, and content is `&[u8]` so binary is never converted to text.
+  Wiki: read wiki/pages/core/formats/handler-pitfalls.md, wiki/pages/core/library/templates.md (no merge type means an existing file is skipped), wiki/pages/development/rust-workspace.md, wiki/pages/development/working-in-worktrees.md (one command per call; `agents/worker/tmp-task/` has to be created first)
+  Wiki: updated wiki/pages/development/golden-vectors.md, wiki/pages/testing/golden-vectors.md, tests/vectors/README.md
+  Wiki: saved ~5 min (development/golden-vectors.md) | cost ~3 min (a shell refused a compound sed/heredoc command, so I used Edit and Write; `agents/worker/tmp-task/` did not exist in the fresh worktree)
+- 2026-10-11: dispatched to reviewer, review round 1.
