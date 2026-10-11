@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/cli", "tests/e2e"]
+members = ["crates/core", "crates/cli", "crates/library-git", "tests/e2e"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,6 +11,7 @@ publish = false
 [workspace.dependencies]
 clap = { version = "4", features = ["derive"] }
 diffy = "0.4"
+git2 = { version = "0.20", default-features = false, features = ["vendored-libgit2"] }
 pulldown-cmark = { version = "0.13", default-features = false }
 serde = { version = "1", features = ["derive"] }
 tempfile = "3"

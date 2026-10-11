@@ -2,17 +2,23 @@
 
 use std::fmt;
 
-/// Read access to the library's templates and fragments. The git adapter (TSK-012) implements it.
-/// Paths and names are in the canonical form of `check_relative`, checked by the core before they
-/// reach the store, and are relative to the section of the template that refers to them
-/// (`local/` now, `sub/<name>/` later); the store sees no `..`, `\`, absolute path or control
-/// character.
+/// Read access to the library's templates and fragments. The git adapter (`ctxm-library-git`)
+/// implements it. Paths and names are in the canonical form of `check_relative`, checked by the
+/// core before they reach the store, and are relative to the section of the template that refers
+/// to them (`local/` now, `sub/<name>/` later); the store sees no `..`, `\`, absolute path or
+/// control character.
 pub trait LibraryStore {
     /// The text of the template's `template.toml`, or `None` when the library has no such template.
     fn read_template(&self, name: &str) -> Result<Option<String>, StoreError>;
 
     /// Whether the library holds a fragment (file or directory) at this path.
     fn fragment_exists(&self, path: &str) -> Result<bool, StoreError>;
+
+    /// The bytes of the fragment file at this path, or `None` when there is no such file.
+    fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError>;
+
+    /// The names of all templates of the section, sorted.
+    fn list_templates(&self) -> Result<Vec<String>, StoreError>;
 }
 
 /// The store could not answer (an unreadable repository, for example); not a problem of a template.

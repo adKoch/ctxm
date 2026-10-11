@@ -1,0 +1,14 @@
+[package]
+name = "ctxm-library-git"
+description = "The local git library: reads templates and fragments at a pinned commit through git2, no git binary (ADR-005, ADR-009)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ctxm-core = { path = "../core" }
+git2.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

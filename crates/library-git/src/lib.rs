@@ -1,0 +1,24 @@
+//! The local git library adapter (ADR-002, ADR-005, ADR-009): implements the core's
+//! `LibraryStore` over a git repository with `git2` (vendored libgit2), reading committed content
+//! at a pinned commit. It never calls the `git` binary.
+//!
+//! Layout inside the repository, for the `local/` section (a `sub/<name>/` section follows the
+//! same shape when subscriptions arrive):
+//!
+//! ```text
+//! local/templates/<name>/template.toml
+//! local/fragments/<path>
+//! ```
+//!
+//! Symlinks are never followed: a symlink as the template file or fragment is an error, and one
+//! in the middle of a path leads nowhere (the path is missing).
+
+mod error;
+mod library;
+mod tree;
+
+#[cfg(test)]
+mod tests;
+
+pub use error::OpenError;
+pub use library::GitLibrary;

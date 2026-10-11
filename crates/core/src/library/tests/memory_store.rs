@@ -1,6 +1,6 @@
 //! Test support: an in-memory `LibraryStore`, built by hand or from the fixture library.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
@@ -9,7 +9,8 @@ use crate::library::{LibraryStore, StoreError};
 #[derive(Default)]
 pub struct MemoryStore {
     templates: HashMap<String, String>,
-    fragments: HashSet<String>,
+    /// File fragments hold their bytes; a directory holds `None`.
+    fragments: HashMap<String, Option<Vec<u8>>>,
 }
 
 impl MemoryStore {
@@ -19,7 +20,7 @@ impl MemoryStore {
     }
 
     pub fn with_fragment(mut self, path: &str) -> Self {
-        self.fragments.insert(path.to_string());
+        self.fragments.insert(path.to_string(), Some(Vec::new()));
         self
     }
 
@@ -52,8 +53,11 @@ impl MemoryStore {
             let name = format!("{prefix}{}", path.file_name().unwrap().to_string_lossy());
             if path.is_dir() {
                 self.load_fragments(&path, &format!("{name}/"));
+                self.fragments.insert(name, None);
+            } else {
+                self.fragments
+                    .insert(name, Some(fs::read(&path).expect("fixture fragment")));
             }
-            self.fragments.insert(name);
         }
     }
 }
@@ -64,6 +68,16 @@ impl LibraryStore for MemoryStore {
     }
 
     fn fragment_exists(&self, path: &str) -> Result<bool, StoreError> {
-        Ok(self.fragments.contains(path))
+        Ok(self.fragments.contains_key(path))
+    }
+
+    fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
+        Ok(self.fragments.get(path).cloned().flatten())
+    }
+
+    fn list_templates(&self) -> Result<Vec<String>, StoreError> {
+        let mut names: Vec<String> = self.templates.keys().cloned().collect();
+        names.sort();
+        Ok(names)
     }
 }

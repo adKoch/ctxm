@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/**]
+covers: [crates/core/**, crates/library-git/**]
 reviewed: 2026-10-11
 ---
 # Storage, sections, pins
@@ -13,6 +13,18 @@ Approved design (ADR-005); planned. Release 0.1 needs only the local library.
 - **Rule (ADR-005):** every operation works offline against the local library.
 - **Rule (ADR-005):** a project changes only through explicit operations such as `update`.
 - **Rule (REQ-001, P3):** edits stay local; nothing flows back to the library automatically.
+
+## The git adapter (TSK-012, `crates/library-git`)
+- `GitLibrary::open(path)` pins `HEAD`; `open_at(path, commit)` pins a full or abbreviated commit id. Both fail with
+  `OpenError` naming the path or the commit, and read nothing. `commit()` returns the pinned id for a lock file.
+- It reads committed content only (the commit's tree): uncommitted and untracked files never show.
+- Layout: `local/templates/<name>/template.toml` and `local/fragments/<path>`. A template name may be nested
+  (`group/inner`); `list_templates` returns every folder under `local/templates` holding a `template.toml`, sorted.
+- Symlinks are never followed. A symlink as a template file or fragment is a `StoreError`; one in the middle of a path
+  leads nowhere (the path is missing); a symlinked `template.toml` is not listed.
+- `git2` uses `vendored-libgit2` with default features off (no HTTPS/SSH). Tests build repositories with `git2` in
+  temp dirs and pass with `git` absent from `PATH` (`docs/setup.md`).
+- Join by copy and writes (TSK-022), remotes and `sub/<name>/` come later: the section joins template identity then.
 
 ## Later
 - Hosted server: git remote plus UI and API; two conflicting offline machines get a rejected push, then pull and
