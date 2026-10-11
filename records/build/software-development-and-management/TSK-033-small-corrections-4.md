@@ -1,0 +1,66 @@
+---
+id: TSK-033
+title: Small corrections — read errors say read, raw library reasons escaped, shared test doubles and e2e fixture
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-033-small-corrections-4
+depends_on: [TSK-014, TSK-030, TSK-032]
+scope: [crates/core/src/history/port.rs, crates/project-fs/src/error.rs, crates/project-fs/src/lib.rs, crates/project-fs/src/tests/**, crates/library-git/src/tree.rs, crates/library-git/src/create.rs, crates/library-git/src/error.rs, crates/library-git/src/tests/**, crates/core/src/history/tests/**, crates/core/src/library/tests/**, crates/core/src/apply/tests/**, crates/core/src/status/**/tests.rs, crates/core/src/lib.rs and crates/core/src/*/mod.rs (test-support module lines only), tests/e2e/src/**, tests/e2e/tests/cli_status.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md (text shared with TSK-031), wiki/pages/core/history/write-refusals.md, wiki/pages/architecture/project-fs-adapter.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/testing/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-030 reviewer, TSK-030 worker, TSK-032 reviewer, TSK-032 worker, TSK-014 worker]
+approved_by: adam koc (standing approval for corrections)
+---
+## Must read
+
+## Goal
+Five corrections from wave 3: a failed read of a project file says it could not be read, not written; git and
+operating-system reasons in library errors reach the terminal escaped once (ADR-014 §4); `docs/cli.md` says how a path
+that is not UTF-8 is shown; and the test doubles of the ports and the e2e managed-project builder are shared instead of
+loaded or copied twice.
+
+## Acceptance criteria
+```gherkin
+Scenario: a read failure says read
+  Given a managed file, a rendered copy or the lock that the user cannot read
+  When `ctxm status` or `ctxm diff` runs
+  Then the message says the file could not be read and names it, and does not mention writing; write failures and
+    rollback messages keep their wording
+
+Scenario: reasons from git and the operating system are escaped
+  Given a library location whose path holds a control or an invisible character, and a git or io failure that quotes it
+  When the error is printed
+  Then the whole message is escaped exactly once with the core's grammar
+
+Scenario: the docs say how a path that is not UTF-8 is shown
+  Given docs/cli.md, section Output
+  When a reader looks up how an error names a path that is not UTF-8
+  Then it says each invalid byte sequence is shown as U+FFFD before escaping, in the same words as the wiki
+
+Scenario: test support is shared
+  Given the core test modules of history, library, apply and status, and the e2e tests of status and diff
+  When they need the port doubles or a project with a ctxm history
+  Then they use one shared copy each, with no `#[path]` include and no lint allowance, test support stays out of
+    product code, and every test asserts what it asserted before
+```
+
+## Constraints
+- Correction: no other behaviour change; every existing test and vector passes unchanged in what it asserts.
+
+## Out of scope
+- Other error texts; targets inside `.git/` (owner decision pending).
+
+## Testing notes
+Mutation probes for the two message changes (one construct per case); for the shared support, the test count and
+assertions are unchanged.
+
+## Release notes
+(internal) Read errors say read; library errors are always escaped.
+
+## Log
+- 2026-10-11: created by the Leader from proposed `project-read-error-says-write` (TSK-030 reviewer),
+  `library-error-reasons-unescaped` (TSK-032 reviewer), `docs-cli-non-utf8-paths` (TSK-032 worker),
+  `shared-test-doubles` (TSK-014 worker) and `e2e-managed-project-fixture` (TSK-030 worker). Milestone 3, wave 4, in
+  parallel with TSK-031.
