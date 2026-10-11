@@ -1,0 +1,17 @@
+# History lock and ProjectFiles port: probes (TSK-013 review, round 1)
+
+- A probe crate calling `parse_lock` with ~30 hand-written locks covers the hostile-lock matrix in one run (under a
+  minute in release). Shapes worth keeping: `.CTXM/…`, `.ctxm` bare, `a/.ctxm/x` (accepted: only the top folder is
+  history), `CLAUDE.md` + `claude.md` (accepted: duplicates are compared case-sensitively), `a` + `a/b` (accepted by
+  the lock, refused later by `WritePlan`), `.ctxm::$INDEX_ALLOCATION/x` (accepted: `check_relative` allows `:`; on
+  NTFS it names the `.ctxm` folder), a quoted key `"\u001b[2J"` (serde's "unknown field" message echoes it raw).
+- `#[serde(deny_unknown_fields)]` plus a version check after deserializing means a newer-format lock that adds a key
+  is reported as "invalid: unknown field", never as "newer version": read `version` first with a lenient struct.
+- Byte-exact round trip: `render(parse(render(h))) == render(h)` held for values with newlines, quotes and
+  backslashes (the toml crate picks `'''` / `"""` forms); an empty history renders `templates = []` / `files = []`
+  before `[values]`.
+- A 19 MB lock (200 000 files) parses and validates in ~1.1 s release: size is not a practical attack today.
+- Port contract questions to ask of any write port: in-project symlinks (a managed path through a symlink into
+  `.ctxm/`, or `.ctxm/` or `.ctxm/rendered` itself a symlink to elsewhere in the project) are not "escapes" but still
+  redirect writes; what the error says when the rollback itself fails; whether a missing stored copy can be told
+  apart from an absent one.

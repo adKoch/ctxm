@@ -10,3 +10,7 @@
 - Text `prepend` onto a BOM file puts the file's BOM mid-result (old behaviour); `tests/e2e/tests/line_endings.rs`
   asserts the file's bytes stay the suffix, so keeping the BOM first needs that test changed too.
 - `FormatHandler::merge` (3-way update) does not strip a fragment BOM; not wired to a caller yet (2026-10).
+- Round 2 (f678360): diff round-1 output against round-2 output too, not only base against branch. The only
+  changed rows should be the fixed ones, which shows that a helper refactor changed nothing else.
+- Text `append` or `append-unique` onto a BOM-only file gives `"\u{feff}\nb\n"`, an empty first line. Old behaviour,
+  filed as proposed `text-append-onto-bom-only-file.md`.
