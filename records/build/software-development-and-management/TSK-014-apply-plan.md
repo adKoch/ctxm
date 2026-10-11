@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/testing/golden-vectors.md   # only if an apply vector is added
   - wiki/pages/testing/probe-matrices.md   # reviewer: probe shapes for handlers and rendering
   - wiki/pages/testing/probes/history-lock-probes.md   # reviewer: lock and history probes
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-007, ADR-008, ADR-014; re-cut of TSK-014 by the Leader)
 ---
@@ -107,3 +107,17 @@ nothing is written by planning.
   Proposed: records/build/software-development-and-management/proposed/shared-test-doubles.md
   Proposed: records/build/software-development-and-management/proposed/targets-inside-git-folder.md
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (blocking: a new target's first fragment skips `combine`, so a merge
+  type its handler lacks is accepted for a new file and refused for an existing one; non-blocking: an all-skipped
+  apply still writes a lock naming the template → TSK-031 must say "nothing will be managed"). Reviewer's lines:
+  Dependency: sha2 0.10 (default-features off) — accepted — a cryptographic plan identifier is needed for ADR-014's `--yes`-only-the-dry-run-plan rule against a library that changes in between. The standard library's `DefaultHasher` is neither collision-resistant nor stable across builds, and a hand-written SHA-256 would be code we maintain. 8 new crates (sha2, digest, block-buffer, crypto-common, generic-array, typenum, cpufeatures, version_check), checked in the Cargo.lock diff. All are MIT/Apache-2.0 and RustCrypto-maintained, pure Rust, with no native build and no IO, network or process access. Well below the ADR-012 decision 3 thresholds. The worker left it out of wiki/pages/architecture/workspace.md's accepted list on purpose; the librarian should add it once merged.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — `base = false` records that the apply created the file; the executable flag comes from `LibraryStore::is_executable` into `ManagedFile.executable`
+  Wiki: must-read wiki/pages/core/history/project-files.md — `compose_save` refuses a file the history does not list or whose base disagrees with `has_base`, and refuses managed files inside `.ctxm/`
+  Wiki: must-read wiki/pages/core/library/flattening.md — entries come in apply order with merged variables, the linking template on top (ADR-007 precedence)
+  Wiki: must-read wiki/pages/security/README.md — changes that can run code (hooks, permissions, MCP servers, executables, `.envrc`, scripts) are marked in every diff
+  Wiki: also used wiki/pages/core/library/template-toml.md (the rule behind finding 1), wiki/pages/core/library/templates.md, wiki/pages/core/formats/text-and-whole-file.md, records/design/architecture-management/ADR-012-dependency-decisions.md, wiki/pages/architecture/workspace.md, wiki/pages/development/working-in-worktrees.md (probe crates), agents/reviewer/mutation-probe-copy-nix.md
+  Wiki: read wiki/pages/testing/probe-matrices.md
+  Wiki: missing — wiki/pages/testing/probes/history-lock-probes.md was not read (the lock format is unchanged in this task)
+  Wiki: saved ~10 min (template-toml.md named exactly the check the apply must run; mutation-probe-copy-nix.md gave the probe command)
+- 2026-10-11: back to the worker, review round 2/3; main has TSK-030 and TSK-032 (lib.rs shared line) — the worker
+  brings main in.
