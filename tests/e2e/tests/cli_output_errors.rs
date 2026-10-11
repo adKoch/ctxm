@@ -1,12 +1,9 @@
 //! What `ctxm` does when its output cannot be written (TSK-027): exit code 1, never a panic.
 
-#[path = "cli_support.rs"]
-mod support;
-
 use std::process::{Command, Stdio};
 
+use ctxm_e2e::cli_sandbox::{binary, exit_code, stderr_of};
 use ctxm_e2e::library_repo::LibraryRepo;
-use support::{binary, exit_code, stderr_of};
 
 /// A library whose `templates` listing is far larger than a pipe buffer (64 KiB).
 fn large_library() -> LibraryRepo {

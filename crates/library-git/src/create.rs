@@ -108,7 +108,7 @@ fn failed(path: &Path, reason: impl fmt::Display) -> CreateError {
 
 /// An `OpenError` escaped its names where its message was made; escaping it again would double
 /// every backslash.
-fn not_opened(path: &Path, error: &OpenError) -> CreateError {
+pub(crate) fn not_opened(path: &Path, error: &OpenError) -> CreateError {
     CreateError::Failed {
         path: path.to_path_buf(),
         reason: error.to_string(),

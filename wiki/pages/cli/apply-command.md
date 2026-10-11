@@ -24,7 +24,12 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 - Marks follow `ApplyPlan::code_running_changes`: only created or modified files get `!! CAN RUN CODE`, so the
   marks and the count agree. An unchanged file with a risk is not marked (nothing about it changes).
 - Words for the change kinds and risk reasons live in `porcelain.rs` (`change_name`, `risk_name`); the review
-  reuses `change_name` and `marks`, so both outputs say the same.
+  reuses `change_name` and `marks`, so both outputs say the same. A `warning` record carries a fixed word per
+  `WarningKind` (`warning_name`: `exists`, `no-merge-type`, `<existing|fragment>-<invalid-toml|not-utf8>`); the
+  core's sentence (`Display`) is only in the review. A new kind fails to compile until it has a word and `docs/cli.md`
+  lists it (TSK-037).
+- "No file will be managed" asks the plan's history (`plan.history()`, no file of this template), not the
+  `Skip` changes: what is managed is the core's decision (TSK-037). Unit tests build a `History` for it.
 - The question and `Aborted: nothing was written.` go to stderr with `--porcelain` too; stdout stays records (or
   diff lines after `d`). When stdin is not a terminal, a line break is written after each answer, as a terminal
   would echo one.
@@ -37,6 +42,6 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 ## Tests
 Unit: `commands/apply/review/tests.rs`, `question/tests.rs` (on `PlannedFile` values: an `ApplyPlan` can only come
 from `plan_apply`), `porcelain/tests.rs`, `environment/tests.rs`. E2e: `cli_apply.rs` and `cli_apply_refusals.rs`
-include `cli_apply_support.rs`, which wraps `cli_support.rs` with a temporary library (`LibraryRepo`) and runs
+use `ctxm_e2e::apply_sandbox`, which wraps `ctxm_e2e::cli_sandbox` with a temporary library (`LibraryRepo`) and runs
 `ctxm -C <project>` with piped stdin; `Sandbox::run`'s `output()` gives the binary a null stdin, so the question
 always reads end of input there.
