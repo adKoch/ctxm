@@ -41,16 +41,19 @@ impl FormatHandler for TextHandler {
 }
 
 fn append(existing: &[u8], fragment: &[u8]) -> Vec<u8> {
+    let fragment = without_byte_order_mark(fragment);
     let ending = LineEnding::of_file_or_fragment(existing, fragment);
     join(existing, &ending.apply_to_bytes(fragment), ending)
 }
 
 fn prepend(existing: &[u8], fragment: &[u8]) -> Vec<u8> {
+    let fragment = without_byte_order_mark(fragment);
     let ending = LineEnding::of_file_or_fragment(existing, fragment);
     join(&ending.apply_to_bytes(fragment), existing, ending)
 }
 
 fn append_unique(existing: &[u8], fragment: &[u8]) -> Vec<u8> {
+    let fragment = without_byte_order_mark(fragment);
     let ending = LineEnding::of_file_or_fragment(existing, fragment);
     let lacking = lines_the_file_lacks(existing, &ending.apply_to_bytes(fragment));
     join(existing, &lacking, ending)
@@ -91,4 +94,12 @@ fn join(first: &[u8], second: &[u8], ending: LineEnding) -> Vec<u8> {
         b""
     };
     [first, separator, second].concat()
+}
+
+const BYTE_ORDER_MARK: &[u8] = "\u{feff}".as_bytes();
+
+/// A fragment's leading byte-order mark marks its encoding, not its content: kept, it would land
+/// in the middle of the file (ADR-014).
+fn without_byte_order_mark(fragment: &[u8]) -> &[u8] {
+    fragment.strip_prefix(BYTE_ORDER_MARK).unwrap_or(fragment)
 }

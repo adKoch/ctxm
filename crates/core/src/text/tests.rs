@@ -122,6 +122,30 @@ fn a_trailing_lone_cr_is_completed_not_doubled_by_the_crlf_separator() {
 }
 
 #[test]
+fn append_drops_the_fragment_bom() {
+    let combined = combine_with(Some(MergeType::Append), "a\n", "\u{feff}b\n");
+    assert_eq!(text(&combined), "a\nb\n");
+}
+
+#[test]
+fn append_unique_drops_the_fragment_bom() {
+    let combined = combine_with(Some(MergeType::AppendUnique), "a\n", "\u{feff}a\nb\n");
+    assert_eq!(text(&combined), "a\nb\n");
+}
+
+#[test]
+fn prepend_drops_the_fragment_bom() {
+    let combined = combine_with(Some(MergeType::Prepend), "a\n", "\u{feff}b\n");
+    assert_eq!(text(&combined), "b\na\n");
+}
+
+#[test]
+fn replace_with_a_bom_keeps_the_fragment_bytes() {
+    let combined = combine_with(Some(MergeType::Replace), "a\n", "\u{feff}b\n");
+    assert_eq!(text(&combined), "\u{feff}b\n");
+}
+
+#[test]
 fn replace_keeps_the_fragment_bytes() {
     let combined = combine_with(Some(MergeType::Replace), "a\r\n", "b\nc\n");
     assert_eq!(text(&combined), "b\nc\n");

@@ -26,6 +26,9 @@ missing final line break in the first block is added when something follows it.
   line break yet (empty, or one line) takes the fragment's style, `\n` if neither has one. `replace` writes the
   fragment's bytes unchanged. A lone `\r` is not a line break; when a block ends in one, a CRLF separator adds only
   the `\n`, never `\r\r\n`. TOML has its own restore (`toml/line_ending.rs`).
+- **Byte-order mark (ADR-014, TSK-026):** `append`, `prepend` and `append-unique` drop a leading BOM from the
+  fragment, so it never lands inside the file; `replace` keeps the fragment's bytes. A `prepend` onto a file that has
+  its own BOM still puts the fragment before it (the file's bytes stay the suffix, as `tests/e2e` expects).
 - A merge type the handler lacks (for example `markdown-merge`) returns `HandlerError::UnsupportedMergeType`, which
   names the target and the merge type.
 - With no merge type set and an existing target, the file is unchanged and a warning names it (ADR-003: skip with a
