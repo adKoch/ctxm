@@ -94,3 +94,7 @@ Rust workspace with the `ctxm` CLI stub and the golden-vector test harness.
   Wiki: missing — how clippy's too-many-arguments threshold relates to clean-code rule 4 (receiver counted). Note saved in agents/reviewer/clippy-too-many-arguments.md for the librarian
   Wiki: cost ~5 min (checking whether clippy counts `self` in too-many-arguments)
 - 2026-10-11: findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission 3becc65 (all 4 findings addressed). Worker's lines:
+  Wiki: updated wiki/pages/development/rust-workspace.md (what clippy enforces and what review covers), wiki/pages/development/golden-vectors.md (output visibility, unknown keys)
+  Wiki: saved ~0 min | cost ~2 min (the worktree shell rejected multi-command bash lines, so I used Edit)
+- 2026-10-11: dispatched to reviewer, review round 2.
