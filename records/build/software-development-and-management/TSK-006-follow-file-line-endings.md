@@ -1,7 +1,7 @@
 ---
 id: TSK-006
 title: Text and Markdown handlers follow the file's line endings
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/golden-vectors.md   # byte-exact CRLF vectors (text/append-crlf-keeps-line-endings is the model)
   - wiki/pages/testing/golden-vectors.md   # vectors are compared as bytes
   - wiki/pages/development/rust-workspace.md   # clean-code rules for a shared line_ending module
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-002 reviewer, milestone-1 tester, TSK-005 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes to all three"; proposed crlf-append-mixed-line-endings)
 ---
@@ -103,3 +103,12 @@ Text and Markdown files keep their own line endings when fragments are added.
   Wiki: updated wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/markdown.md (lone `\r` is not a line break)
   Wiki: saved ~3 min (wiki/pages/development/working-in-worktrees.md — I already knew the shell refuses chained commands); cost ~2 min (markdown.md hit the 600-word limit, so I had to trim wording)
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (non-blocking: two edits at one offset after a trailing lone `\r` still give one bare `\n` — no worse than main, joined to proposed markdown-merge-blank-lines-at-file-edges; markdown.md should say outright that a mixed file keeps its first break's style → librarian). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — TOML restores the file's CRLF after `toml_edit` writes `\n`; the shared `line_ending.rs` follows the same idea.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — a handler that writes new lines uses the file's ending, and an unrelated line keeps its own (probe: prefix and suffix unchanged).
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — a separator is added only when something follows, and `replace` is the fragment's bytes (probe: byte-exact).
+  Wiki: must-read wiki/pages/core/formats/markdown.md — edits are planned against the untouched text, which is the root of item 1.
+  Wiki: also used wiki/pages/development/rust-workspace.md (rule 4 and clippy's limit of 4), wiki/pages/development/working-in-worktrees.md (probe crate)
+  Wiki: saved ~5 min (working-in-worktrees.md probe recipe; I reused the round-1 probe and diffed the outputs)
+  Proposed: records/build/software-development-and-management/proposed/markdown-merge-blank-lines-at-file-edges.md (joined: added the lone-`\r` bare-`\n` symptom)
+- 2026-10-11: main brought in by the worker (0af2249: lib.rs, both module lines kept); merged into main; scripts/check.sh on main: all ok.
