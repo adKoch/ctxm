@@ -83,3 +83,20 @@ assertions are unchanged.
   parallel with TSK-031.
 - 2026-10-11: librarian batch 06eb527 set `wiki:` and Must read. Dispatched to worker (worktree), wave 4 in parallel.
 - 2026-10-11: Leader: scope adds the test-support lines of core/history/apply-plan.md and status-and-diff.md (librarian flag).
+- 2026-10-11: submission cb38449 on task/TSK-033-small-corrections-4 (new `ProjectError::ReadFailed`; CreateError
+  reasons escaped when built). Leader: the one module line in `crates/core/src/library/tests.rs` (the library's
+  test-module root) is accepted as a "test-support module line" within scope. Worker's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — StoreError/OpenError/CreateError are printed as they are, so escaping belongs where the message is made (why the CreateError reason is escaped at construction and the OpenError text is not escaped again)
+  Wiki: must-read wiki/pages/core/history/write-refusals.md — `Failed` vs `RollbackFailed` and their meaning, kept word for word; read failures added alongside
+  Wiki: must-read wiki/pages/architecture/project-fs-adapter.md — validate's walk (`lstat` per component) is shared by read and write, hence `as_read` at the read call site
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — status/diff tests reused memory_files by `#[path]`; e2e built histories with `compose_save`
+  Wiki: updated wiki/pages/cli/output-and-exit-codes.md (git/io reasons escaped once; docs/cli.md matches)
+  Wiki: updated wiki/pages/core/history/write-refusals.md (ReadFailed wording next to Failed/RollbackFailed)
+  Wiki: updated wiki/pages/architecture/project-fs-adapter.md (errors of `read`)
+  Wiki: updated wiki/pages/core/history/apply-plan.md and wiki/pages/core/history/status-and-diff.md (test-support lines)
+  Wiki: updated wiki/pages/testing/e2e.md (shared support section, write_managed_project; removed the stale "Nothing exists yet.")
+  Wiki: updated wiki/pages/testing/tiers.md (shared unit-test doubles: import path, never `#[path]`; the testing folder is at its 10-item limit, so no new page)
+  Wiki: updated wiki/pages/testing/probes/apply-plan-probes.md (where the doubles are reachable from)
+  Wiki: saved ~10 min (output-and-exit-codes.md: the escape-once convention showed that the CreateError reason must not escape the OpenError text again)
+  Proposed: records/build/software-development-and-management/proposed/e2e-cli-sandbox-path-include.md
+- 2026-10-11: dispatched to reviewer, review round 1.
