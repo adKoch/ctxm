@@ -1,7 +1,7 @@
 ---
 id: TSK-011
 title: Rendering — MiniJinja for opt-in fragments, variable precedence, built-ins
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -139,3 +139,8 @@ Fragments can opt into variables ({{ project.name }} and template variables), re
   Wiki: caused wiki/pages/core/rendering/README.md "`debug()` … unknown" (from my round-1 probe note; lesson in agents/reviewer/probe-one-construct-per-case.md)
   Wiki: missing "probe one construct per case; check the error names it" for reviewers and testers (in agents/reviewer/probe-one-construct-per-case.md for the librarian)
   Wiki: saved ~5 min (working-in-worktrees.md probe recipe) | cost ~5 min (tracing why `debug` existed with the `debug` feature off: it is registered by `builtins`)
+- 2026-10-11: fix addendum 632f86c (const after uses; wiki rewrap — the reviewer's nits, checked by the Leader as style-only) with the worker's must-read lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — flatten returns entries with the `render` flag and the merged variables; its errors name the fragment or entry.
+  Wiki: must-read wiki/pages/core/rendering/README.md — the ADR-007 rules (opt-in, render then merge, precedence, per-fragment errors) and the "Safety" section, which says an unknown function is an error.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — rendering vectors use the operations `render-opted-in` and `render-not-opted-in`, under `tests/vectors/rendering/`; this fix needed no vector, since errors have no vector outcome.
+- 2026-10-11: DEF-001 fix merged into main; scripts/check.sh on main: all ok. Retest at the next milestone test.
