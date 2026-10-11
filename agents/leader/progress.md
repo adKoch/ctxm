@@ -9,10 +9,10 @@
   subscriptions).
 
 ## Dispatching note
-`.claude/agents/*.md` load only in a session started after they were created. Until then, dispatch a
-`general-purpose` agent (librarian/tester: model sonnet; reviewer: opus; worker: inherit, worktree) told to read and
-follow its role file. Relay submissions verbatim. Pair concurrent tasks only when their files don't overlap; name
-shared registration lines in both items; the second to merge brings main in.
+Since 2026-10-12 the project agent types (`worker`, `reviewer`, `tester`, `librarian`) load directly. Relay
+submissions verbatim. Pair concurrent tasks only when their files don't overlap; name shared registration lines in
+both items; the second to merge brings main in. After a quota stop, resume interrupted agents with SendMessage
+(transcripts survive) after checking their worktrees.
 
 ## Open with the owner
 - (none)
