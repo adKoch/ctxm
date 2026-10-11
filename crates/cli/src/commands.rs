@@ -2,7 +2,9 @@
 //! library logic lives here.
 
 mod config;
+mod diff;
 mod library;
+mod status;
 mod templates;
 
 use ctxm_library_git::GitLibrary;
@@ -22,6 +24,8 @@ pub fn run(
     match command {
         Command::Templates => templates::list(environment, output),
         Command::Show { template } => templates::show(template, environment, output),
+        Command::Status => status::show(output),
+        Command::Diff(arguments) => diff::show(arguments, output),
         Command::Library(command) => library::run(command, environment, output),
         Command::Config(command) => config::run(command, environment, output),
     }

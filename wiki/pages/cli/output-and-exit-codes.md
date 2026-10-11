@@ -27,7 +27,8 @@ lines to stderr.
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never
   `println!`, which panics (exit 101) on a closed stdout. Probes: `../../testing/probes/cli-binary-probes.md`.
 - Porcelain (`porcelain.rs`, described in `docs/cli.md`): tab-separated records whose first field is the kind
-  (`library`, `template`, `entry`, `variable`). Later commands add kinds; existing kinds keep their fields.
+  (`library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`). Later commands add kinds; existing
+  kinds keep their fields.
 
 ## Exit codes
 - **Rule (ADR-014):** 0 ok, 1 error, 2 conflicts left, 3 aborted by the user.

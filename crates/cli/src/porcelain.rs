@@ -3,7 +3,9 @@
 //! escaped (`ctxm_core::library::escaped`), so a tab or line break never occurs inside one. Later
 //! commands add kinds of record; existing kinds keep their fields.
 
+use ctxm_core::history::AppliedTemplate;
 use ctxm_core::library::{escaped, FlatEntry, Flattened};
+use ctxm_core::status::FileStatus;
 
 use crate::location::LibraryLocation;
 
@@ -41,6 +43,20 @@ fn entry(entry: &FlatEntry) -> String {
         &entry.source,
     ];
     record("entry", &fields)
+}
+
+/// `applied <name> <source> <commit>`: a template applied to the project, with its pin
+/// (`status`).
+pub fn applied(template: &AppliedTemplate) -> String {
+    let fields = [&template.name, &template.source, &template.commit];
+    record("applied", &fields.map(String::as_str))
+}
+
+/// `file <path> <state> <template>`: a managed file and how it compares with what ctxm wrote
+/// (`status`); the state is `unchanged`, `modified`, `missing` or `unreadable`.
+pub fn managed_file(status: &FileStatus) -> String {
+    let file = &status.file;
+    record("file", &[&file.path, status.state.name(), &file.template])
 }
 
 fn record(kind: &str, fields: &[&str]) -> String {
