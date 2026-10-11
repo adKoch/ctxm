@@ -4,7 +4,7 @@ reviewed: 2026-10-12
 ---
 # Markdown handler
 
-Approved design (ADR-006, ADR-003, ADR-004, ADR-011); built in `crates/core/src/markdown/` (`MarkdownHandler`). Unit
+Design: ADR-006, ADR-003, ADR-004, ADR-011; built in `crates/core/src/markdown/` (`MarkdownHandler`). Unit
 of merge: the heading section (a heading and its text up to the next heading).
 
 - **Rule (ADR-011):** the Markdown merge types are `markdown-merge` (the default) and `markdown-replace` (each
@@ -31,20 +31,22 @@ of merge: the heading section (a heading and its text up to the next heading).
   planned inside it (`handler-pitfalls.md`).
 - **Both.** Text before the fragment's first heading goes to the end of the file. Everything outside the edits stays
   byte-identical. The fragment is first written in the file's line ending (a mixed file keeps its first line
-  break's style; a file with none takes the fragment's); inserted blocks end with a line break. A lone `\r` is no
-  line break: a CRLF break after one adds only `\n`. A leading BOM stays first. `replace` keeps the fragment's bytes.
+  break's style; a file with none takes the fragment's); inserted blocks end with a line break. Each block is
+  composed against the output before it: one blank line between edits at one offset. A lone
+  `\r` is no line break: a CRLF break after one adds only `\n`. A leading BOM stays first. `replace` keeps the
+  fragment's bytes.
 - **Other merge types.** `replace` and `skip-if-exists` act on the whole text like the text handler. Any other
   (`append`, `prepend`, `toml-merge` ...) returns `HandlerError::UnsupportedMergeType`. Non-UTF-8
   content leaves the file unchanged with an `Unreadable` warning (`toml.md`), never an append.
-- **To append to some sections and replace others,** a template applies two fragments to the same target in order
-  (a `markdown-merge` one, then a `markdown-replace` one).
+- **To append to some sections and replace others,** a template applies a `markdown-merge` fragment, then a
+  `markdown-replace` one.
 - **Update (`merge`).** When base, ours and theirs have the same headings in the same places (path of levels and
   titles), each section merges on its own with the line-based 3-way merge, so edits in neighbouring sections never
-  touch and a conflict stays in its section. Otherwise (a heading was added, removed, renamed or moved) the whole text
+  touch. Otherwise (a heading was added, removed, renamed or moved) the whole text
   merges line by line.
 
 - **Rule (ADR-006):** formatting is preserved; only what must change changes.
 - **Rule (ADR-006):** golden vectors in `tests/vectors/markdown/` (operations `combine-markdown`,
   `three-way-merge-markdown`).
 
-Edge shapes and the edit-plan guard: `handler-pitfalls.md`.
+Edge shapes, edit-plan guard: `handler-pitfalls.md`.

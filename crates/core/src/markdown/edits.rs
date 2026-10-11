@@ -17,13 +17,29 @@ struct Edit {
     rank: Rank,
     start: usize,
     end: usize,
-    text: String,
+    block: String,
+    gap: Gap,
 }
 
-#[derive(PartialEq)]
+impl Edit {
+    fn insert(at: usize, rank: Rank, block: &str, gap: Gap) -> Self {
+        Self {
+            rank,
+            start: at,
+            end: at,
+            block: block.to_string(),
+            gap,
+        }
+    }
+}
+
+/// How a block is set apart from the text that precedes it once placed.
+#[derive(Clone, Copy)]
 enum Gap {
     Blank,
     Direct,
+    /// A blank line, unless both the preceding line and the block's first line are list items.
+    JoinLists,
 }
 
 pub(super) struct EditPlan<'a> {
@@ -43,33 +59,24 @@ impl<'a> EditPlan<'a> {
 
     /// Inserts the block at `at`, a blank line after what precedes it.
     pub fn insert_set_apart(&mut self, at: usize, rank: Rank, block: &str) {
-        self.push_insert(at, rank, self.compose(at, block, &Gap::Blank));
+        self.edits.push(Edit::insert(at, rank, block, Gap::Blank));
     }
 
     /// Like `insert_set_apart`, but a list item joins the list it follows.
     pub fn insert_joining_lists(&mut self, at: usize, rank: Rank, block: &str) {
-        let both_list_items =
-            is_list_item(last_line(&self.text[..at])) && is_list_item(first_line(block));
-        let gap = if both_list_items {
-            Gap::Direct
-        } else {
-            Gap::Blank
-        };
-        self.push_insert(at, rank, self.compose(at, block, &gap));
+        let edit = Edit::insert(at, rank, block, Gap::JoinLists);
+        self.edits.push(edit);
     }
 
     /// Replaces `text[start..end]` with the block, which follows the text before `start` directly.
     pub fn replace(&mut self, start: usize, end: usize, block: &str) {
-        let text = self.compose(start, block, &Gap::Direct);
-        self.edits.push(Edit {
-            rank: Rank::Matched,
-            start,
-            end,
-            text,
-        });
+        let mut edit = Edit::insert(start, Rank::Matched, block, Gap::Direct);
+        edit.end = end;
+        self.edits.push(edit);
     }
 
     /// Edits that start inside a replaced range are dropped: the replacement is all it holds.
+    /// Each block is composed against the output so far, so edits at one offset see each other.
     pub fn apply(mut self) -> String {
         self.edits.sort_by_key(|edit| (edit.start, edit.rank));
         let mut applied = String::with_capacity(self.text.len());
@@ -79,41 +86,40 @@ impl<'a> EditPlan<'a> {
                 continue;
             }
             applied.push_str(&self.text[cursor..edit.start]);
-            applied.push_str(&edit.text);
+            let composed = self.compose(&applied, edit);
+            applied.push_str(&composed);
             cursor = edit.end;
         }
         applied.push_str(&self.text[cursor..]);
         applied
     }
 
-    fn push_insert(&mut self, at: usize, rank: Rank, text: String) {
-        self.edits.push(Edit {
-            rank,
-            start: at,
-            end: at,
-            text,
-        });
-    }
-
-    /// The text to put at `at`: the block on lines of its own, set apart as `gap` says, with the
-    /// file's line ending.
-    fn compose(&self, at: usize, block: &str, gap: &Gap) -> String {
+    /// The text to put after `preceding`: the block on lines of its own, set apart as the edit's
+    /// gap says, with the file's line ending.
+    fn compose(&self, preceding: &str, edit: &Edit) -> String {
+        let block = edit.block.as_str();
         if block.is_empty() {
             return String::new();
         }
-        let prefix = &self.text[..at];
-        let line_break = self.ending.as_str();
         let mut composed = String::new();
-        if !prefix.is_empty() && !prefix.ends_with('\n') {
-            composed.push_str(self.ending.break_after(prefix.as_bytes()));
+        if !preceding.is_empty() && !preceding.ends_with('\n') {
+            composed.push_str(self.ending.break_after(preceding.as_bytes()));
         }
-        if *gap == Gap::Blank && !prefix.is_empty() {
-            composed.push_str(line_break);
+        if !preceding.is_empty() && !joins_directly(edit.gap, preceding, block) {
+            composed.push_str(self.ending.as_str());
         }
         composed.push_str(block);
         if !block.ends_with('\n') {
             composed.push_str(self.ending.break_after(block.as_bytes()));
         }
         composed
+    }
+}
+
+fn joins_directly(gap: Gap, preceding: &str, block: &str) -> bool {
+    match gap {
+        Gap::Blank => false,
+        Gap::Direct => true,
+        Gap::JoinLists => is_list_item(last_line(preceding)) && is_list_item(first_line(block)),
     }
 }
