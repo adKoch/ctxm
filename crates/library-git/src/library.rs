@@ -59,7 +59,7 @@ impl GitLibrary {
 
     fn file_bytes(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
         match find(&self.root()?, path)? {
-            Some(Node::File(id)) => self.read_blob(path, id).map(Some),
+            Some(Node::File { id, .. }) => self.read_blob(path, id).map(Some),
             _ => Ok(None),
         }
     }
@@ -107,6 +107,17 @@ impl LibraryStore for GitLibrary {
 
     fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
         self.file_bytes(&format!("{FRAGMENTS}/{path}"))
+    }
+
+    fn is_executable(&self, path: &str) -> Result<bool, StoreError> {
+        let found = find(&self.root()?, &format!("{FRAGMENTS}/{path}"))?;
+        Ok(matches!(
+            found,
+            Some(Node::File {
+                executable: true,
+                ..
+            })
+        ))
     }
 
     fn list_fragment_files(&self, directory: &str) -> Result<Vec<String>, StoreError> {

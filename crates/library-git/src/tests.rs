@@ -6,6 +6,7 @@ mod copy_index;
 mod copy_refusals;
 mod inspect;
 mod listing;
+mod modes;
 mod opening;
 mod pins;
 mod reading;

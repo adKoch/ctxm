@@ -1,5 +1,6 @@
 //! Flattening scenarios of TSK-010; refusals and the file format have their own modules.
 
+mod copy_modes;
 mod copy_refusals;
 mod copying;
 mod format;

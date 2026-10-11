@@ -110,6 +110,7 @@ fn a_plan_with_an_unsafe_path_is_refused_before_anything_happens() {
     plan.fragments.push(NewFragment {
         path: "../../escape".to_string(),
         bytes: b"x".to_vec(),
+        executable: false,
     });
 
     let error = refused(&repository, &plan);

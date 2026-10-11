@@ -51,6 +51,7 @@ fn a_plan_that_was_not_composed_by_the_core_cannot_escape_the_library() {
             fragments: vec![NewFragment {
                 path: path.to_string(),
                 bytes: b"x".to_vec(),
+                executable: false,
             }],
             message: "evil".to_string(),
         };

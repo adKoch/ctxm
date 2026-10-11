@@ -10,15 +10,27 @@ use crate::library::{FRAGMENTS, TEMPLATES};
 
 /// The git file mode of a regular, non-executable file.
 const REGULAR_FILE: u32 = 0o100644;
+/// The git file mode of an executable regular file.
+pub(crate) const EXECUTABLE_FILE: u32 = 0o100755;
 
-/// One new file of the library: its path from the repository root and its content.
+/// One new file of the library: its path from the repository root, its content and whether it
+/// is executable.
 pub(crate) struct Placement<'a> {
     pub path: String,
     pub bytes: &'a [u8],
     pub id: Oid,
+    pub executable: bool,
 }
 
 impl Placement<'_> {
+    fn mode(&self) -> u32 {
+        if self.executable {
+            EXECUTABLE_FILE
+        } else {
+            REGULAR_FILE
+        }
+    }
+
     /// The index entry that records this file as committed (no stat data: git re-checks content).
     pub fn index_entry(&self) -> IndexEntry {
         IndexEntry {
@@ -26,7 +38,7 @@ impl Placement<'_> {
             mtime: IndexTime::new(0, 0),
             dev: 0,
             ino: 0,
-            mode: REGULAR_FILE,
+            mode: self.mode(),
             uid: 0,
             gid: 0,
             file_size: u32::try_from(self.bytes.len()).unwrap_or(u32::MAX),
@@ -41,26 +53,30 @@ impl Placement<'_> {
 /// The plan's files: `template.toml` first, then the fragments. The names are checked again here
 /// because the port can be handed a plan the core did not compose.
 pub(crate) fn placements(plan: &CopyPlan) -> Result<Vec<Placement<'_>>, WriteError> {
-    let manifest = (
+    let manifest = placement(
         format!("{TEMPLATES}/{}/template.toml", plan.template),
         plan.manifest.as_bytes(),
+        false,
     );
     let fragments = plan.fragments.iter().map(|fragment| {
-        (
+        placement(
             format!("{FRAGMENTS}/{}", fragment.path),
-            fragment.bytes.as_slice(),
+            &fragment.bytes,
+            fragment.executable,
         )
     });
     plan_names(plan)?;
-    Ok(std::iter::once(manifest)
-        .chain(fragments)
-        .map(|(path, bytes)| placement(path, bytes))
-        .collect())
+    Ok(std::iter::once(manifest).chain(fragments).collect())
 }
 
-fn placement(path: String, bytes: &[u8]) -> Placement<'_> {
+fn placement(path: String, bytes: &[u8], executable: bool) -> Placement<'_> {
     let id = Oid::hash_object(ObjectType::Blob, bytes).expect("hashing a buffer cannot fail");
-    Placement { path, bytes, id }
+    Placement {
+        path,
+        bytes,
+        id,
+        executable,
+    }
 }
 
 fn plan_names(plan: &CopyPlan) -> Result<(), WriteError> {
