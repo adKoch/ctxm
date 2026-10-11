@@ -12,7 +12,13 @@ run under `timeout 20` so a hang shows as exit 124.
   deep `(((` / `[[[`; `range` refuses > 100 000 items; `'a' * huge` is refused.
 - **Not bounded:** nested `range` loops (CPU), `namespace()` + `~` doubling in a loop (memory), `indent(2e9)`
   (2 GB in one call). Needs `fuel` plus an output/size budget.
-- **Variable names:** `{{ test-command }}` parses as subtraction; non-identifier names are unreachable.
+- **Variable names:** `{{ test-command }}` parses as subtraction; non-identifier names are unreachable. Even
+  identifiers are not all reachable: `true`, `false`, `none`, `True`, `False`, `None` parse as literals and `not` is a
+  syntax error. `in`, `is`, `and`, `if`, `range`, `loop`, `self`, `namespace` do reach the variable (a context
+  variable shadows a global function). Fix of TSK-011 round 1 (`library/variables.rs`) refuses non-identifiers and
+  `project` only.
+- Re-probe after the round-1 fix: `set_auto_escape_callback(|_| AutoEscape::None)` leaves `.html`/`.xml`/`.html.j2`
+  values unescaped; `{% autoescape true %}` still escapes on request.
 - Preserved: BOM, CRLF, trailing blank lines (`keep_trailing_newline`), a value containing `{{ }}` is not re-rendered,
   `{%- -%}` trims as the author asked.
 - Error messages: the fragment name is `escape_debug`ed; engine messages do not echo template string content.
