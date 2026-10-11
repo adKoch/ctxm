@@ -121,7 +121,7 @@ Add every `Wiki:`, `Proposed:` and `Dependency:` line of an agent's message to t
   meaning.
 - Waves follow real dependencies: start every task that doesn't need another's result.
 - A merge or format handler change comes with golden vectors in `tests/vectors/<format>/`
-  (`base / ours / theirs / strategy → expected`).
+  (inputs + operation + `merge-type` → `expected` or `expected-conflict`).
 - Prefer the smallest version that can be demoed. Reference records by ID (REQ-, TSK-, DEF-, CHG-, ADR-).
 
 ### When to go to the owner

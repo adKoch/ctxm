@@ -95,3 +95,12 @@ append-unique and more.
 - 2026-10-11: created by the Leader from ADR-011 (owner decision 2026-10-11). Milestone 2, wave 1.
 - 2026-10-11: librarian references batch (with ADR-011/012 wiki update) set `wiki:` and Must read; flag: spans 3 areas, accepted (a rename plus new merge types).
 - 2026-10-11: dispatched to worker (worktree), branch task/TSK-005-merge-types from main.
+- 2026-10-11: submission e1a1c07 on task/TSK-005-merge-types. Worker's lines:
+  Wiki: must-read wiki/pages/core/library/templates.md — ADR-011 catalogue, the defaults, and "unsupported merge type is an error before anything is written"
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — the edit plan must drop edits inside a replaced range, which `markdown-replace` also needs; the CRLF, BOM and no-final-newline edge shapes
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case layout, the `operation` file keys, and that `operations.rs` maps `operation:` to core calls (the `strategy:` key becomes `merge-type:`)
+  Wiki: read wiki/pages/core/formats/markdown.md, wiki/pages/core/formats/toml.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/glossary/library-terms.md, wiki/pages/testing/golden-vectors.md, wiki/pages/development/working-in-worktrees.md
+  Wiki: updated wiki/pages/core/formats/{README,markdown,text-and-whole-file,toml,handler-pitfalls}.md, wiki/pages/core/library/templates.md, wiki/pages/glossary/library-terms.md, wiki/pages/development/golden-vectors.md, wiki/pages/testing/golden-vectors.md, wiki/pages/architecture/ports-and-adapters.md (descriptions only; I changed no rule lines, and removed the "TSK-005 replaces this" notes)
+  Wiki: missing — the worktree shell refuses compound commands (`a && b`, heredoc plus another command) and also `sed`/`xargs` with a glob or a computed argument; `find ... -exec sed -i ... {} +` works. `working-in-worktrees.md` covers chaining but not these cases.
+  Wiki: saved ~10 min (golden-vectors.md development page: operation and key names), cost ~8 min (retrying compound shell commands the worktree refuses)
+- 2026-10-11: Leader: Markdown refusing append/prepend follows ADR-011's catalogue literally (they are listed for plain text only); accepted. CLAUDE.md's `strategy` line fixed by the Leader (process file). Dispatched to reviewer, review round 1.
