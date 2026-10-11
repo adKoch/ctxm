@@ -48,6 +48,47 @@ pub(super) fn is_list_item(line: &str) -> bool {
     marker.is_some_and(|after| after.starts_with([' ', '\t']))
 }
 
+/// The file as the merge plans against it. A file empty in substance (a BOM and line breaks only)
+/// is planned as empty, so the fragment goes in with no blank line around it; any other file is
+/// planned as it is.
+pub(super) struct PlannedFile<'a> {
+    pub original: &'a str,
+    pub text: &'a str,
+    bom: &'a str,
+}
+
+impl<'a> PlannedFile<'a> {
+    pub fn of(original: &'a str) -> Self {
+        let bom_len = if original.starts_with('\u{feff}') {
+            '\u{feff}'.len_utf8()
+        } else {
+            0
+        };
+        let (bom, rest) = original.split_at(bom_len);
+        let only_breaks = rest
+            .chars()
+            .all(|character| matches!(character, '\r' | '\n'));
+        let (bom, text) = if only_breaks {
+            (bom, "")
+        } else {
+            ("", original)
+        };
+        Self {
+            original,
+            text,
+            bom,
+        }
+    }
+
+    /// The merged file; a plan that changed nothing leaves the file byte-identical (ADR-006).
+    pub fn with_edits_applied(&self, applied: String) -> String {
+        if applied == self.text {
+            return self.original.to_string();
+        }
+        format!("{}{}", self.bom, applied)
+    }
+}
+
 /// The text after a leading YAML front matter block; the text itself when there is none. The
 /// parser decides what a block is, the same way as when the outline reads the headings.
 pub(super) fn strip_front_matter(text: &str) -> &str {

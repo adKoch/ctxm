@@ -16,7 +16,7 @@ in the core (ADR-009).
 
 | Item | What it covers |
 |---|---|
-| `markdown.md` | Heading sections, `markdown-merge`, `markdown-replace` |
+| `markdown/` | Heading sections, `markdown-merge`, `markdown-replace`, spacing, update |
 | `toml.md` | Tables and keys, `toml-merge`, `toml-override` |
 | `text-and-whole-file.md` | Plain text and whole-file handlers |
 | `handler-pitfalls.md` | Line endings, BOM, overlapping edits, edge shapes, `toml_edit` traps |

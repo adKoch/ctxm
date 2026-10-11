@@ -17,10 +17,9 @@ in under a minute. Path inputs: `library-path-probes.md`, `git-adapter-probes.md
   Cargo.lock | tar -x`) into a second probe and diff both outputs.
 - A lone `\r` at the end of a block is no line break for `LineEnding`: joining it with a CRLF separator writes
   `\r\r\n` (text prepend and append, Markdown compose).
-- The Markdown edit plan composes each edit's leading break against the untouched text, so several edits at one
-  offset (end of a file without a final break) each add it. Probe a lone-`\r` file with a two-section fragment.
-- Known, not line endings: Markdown merge adds an extra blank line after a file without a final break and drops the
-  blank line between sections in an empty file (proposed: markdown-merge-blank-lines-at-file-edges).
+- The Markdown edit plan composes each edit's leading break and blank line against the output before it (TSK-024),
+  so several edits at one offset do not repeat them. Still probe a lone-`\r` file, a file without a final break, a
+  one-line file and an empty file with a two-section fragment (vectors `merge-into-*`).
 
 ## Unreadable content
 - Loop `[None, each format merge type, replace, skip-if-exists, one unsupported type]` x `[bad existing, bad
