@@ -1,5 +1,6 @@
 //! Markdown handler unit tests by topic; the helpers below are shared by the topic files.
 
+mod byte_order_mark;
 mod edges;
 mod front_matter;
 mod headings;

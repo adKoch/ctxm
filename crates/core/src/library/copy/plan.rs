@@ -7,6 +7,8 @@ use super::CopyRequest;
 pub struct NewFragment {
     pub path: String,
     pub bytes: Vec<u8>,
+    /// Kept from the source file: a copied hook script stays runnable.
+    pub executable: bool,
 }
 
 /// A new template and the fragments it owns, to be stored as one library commit.

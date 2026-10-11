@@ -5,6 +5,7 @@
 //! ways (ADR-006, ADR-004). The library model reads `template.toml` through the `LibraryStore`
 //! port and flattens links (ADR-003). Rendering fills a fragment's variables (ADR-007).
 
+mod byte_order_mark;
 pub mod handler;
 pub mod history;
 pub mod library;

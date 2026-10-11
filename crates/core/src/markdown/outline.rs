@@ -6,6 +6,7 @@ use std::ops::Range;
 use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 
 use super::lines::next_line_start;
+use crate::byte_order_mark;
 
 /// A heading and its content. Offsets are bytes into the document text.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -102,10 +103,9 @@ fn close(headings: &[Heading], index: usize, text_len: usize) -> Section {
 fn find_headings(text: &str) -> Vec<Heading> {
     let options = Options::ENABLE_YAML_STYLE_METADATA_BLOCKS;
     let mut collector = Collector::default();
-    let skipped = text
-        .strip_prefix('\u{feff}')
-        .map_or(0, |_| '\u{feff}'.len_utf8());
-    for (event, range) in Parser::new_ext(&text[skipped..], options).into_offset_iter() {
+    let (mark, body) = byte_order_mark::split_str(text);
+    let skipped = mark.len();
+    for (event, range) in Parser::new_ext(body, options).into_offset_iter() {
         collector.accept(text, event, range.start + skipped..range.end + skipped);
     }
     collector.headings

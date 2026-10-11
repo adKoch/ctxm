@@ -2,6 +2,8 @@
 
 use pulldown_cmark::{Event, Options, Parser, Tag};
 
+use crate::byte_order_mark;
+
 /// Offset just after the last non-blank line of `text[from..to]`; `from` when all are blank.
 pub(super) fn content_end(text: &str, from: usize, to: usize) -> usize {
     let mut offset = from;
@@ -59,12 +61,7 @@ pub(super) struct PlannedFile<'a> {
 
 impl<'a> PlannedFile<'a> {
     pub fn of(original: &'a str) -> Self {
-        let bom_len = if original.starts_with('\u{feff}') {
-            '\u{feff}'.len_utf8()
-        } else {
-            0
-        };
-        let (bom, rest) = original.split_at(bom_len);
+        let (bom, rest) = byte_order_mark::split_str(original);
         let only_breaks = rest
             .chars()
             .all(|character| matches!(character, '\r' | '\n'));
@@ -92,7 +89,7 @@ impl<'a> PlannedFile<'a> {
 /// The text after a leading YAML front matter block; the text itself when there is none. The
 /// parser decides what a block is, the same way as when the outline reads the headings.
 pub(super) fn strip_front_matter(text: &str) -> &str {
-    let body = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let (_, body) = byte_order_mark::split_str(text);
     let options = Options::ENABLE_YAML_STYLE_METADATA_BLOCKS;
     match Parser::new_ext(body, options).into_offset_iter().next() {
         Some((Event::Start(Tag::MetadataBlock(_)), block)) => {

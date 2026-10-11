@@ -24,3 +24,8 @@ The owner asked for "a dedicated templating engine" and a proposal that makes se
 
 ## Owner's words
 - "Maybe we should use a dedicated templating engine. Propose something which makes sense" (2026-10-11)
+
+## Clarifications
+- 2026-10-11 (Leader, TSK-013): of the two opt-in spellings in decision 2, only the `render = true` flag in
+  `template.toml` is used; the `.j2` suffix is dropped (one spelling per fragment, no second opt-in that could disagree
+  with the flag, no accidental rendering of a plain `.j2` file). See `wiki/pages/core/rendering/j2-suffix.md`.

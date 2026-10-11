@@ -120,8 +120,14 @@ fn append_keeps_the_files_bytes_as_a_prefix_and_prepend_as_a_suffix() {
                 appended.starts_with(file.as_bytes()),
                 "append {file:?}+{fragment:?}"
             );
+            let mark = if file.starts_with('\u{feff}') {
+                "\u{feff}"
+            } else {
+                ""
+            };
+            let after_mark = &file.as_bytes()[mark.len()..];
             assert!(
-                prepended.ends_with(file.as_bytes()),
+                prepended.starts_with(mark.as_bytes()) && prepended.ends_with(after_mark),
                 "prepend {file:?}+{fragment:?}"
             );
         }

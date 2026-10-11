@@ -5,13 +5,15 @@ use std::path::Path;
 use ctxm_core::library::{check_relative, StoreError};
 use git2::{ErrorCode, ObjectType, Oid, Repository, Tree, TreeEntry};
 
+use crate::placement::EXECUTABLE_FILE;
+
 /// The git file mode of a symlink.
 const SYMLINK_MODE: i32 = 0o120000;
 const TEMPLATE_FILE: &str = "template.toml";
 
 /// What a path names in a tree, known from the tree entry alone: no object is loaded.
 pub(crate) enum Node {
-    File(Oid),
+    File { id: Oid, executable: bool },
     Directory(Oid),
 }
 
@@ -32,7 +34,10 @@ fn node_of(entry: &TreeEntry<'_>, path: &str) -> Result<Option<Node>, StoreError
         )));
     }
     Ok(match entry.kind() {
-        Some(ObjectType::Blob) => Some(Node::File(entry.id())),
+        Some(ObjectType::Blob) => Some(Node::File {
+            id: entry.id(),
+            executable: entry.filemode_raw() == EXECUTABLE_FILE as i32,
+        }),
         Some(ObjectType::Tree) => Some(Node::Directory(entry.id())),
         _ => None,
     })
