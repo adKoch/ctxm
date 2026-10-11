@@ -1,0 +1,38 @@
+---
+covers: [crates/core/src/status/**, crates/cli/src/commands/status.rs, crates/cli/src/commands/diff.rs]
+reviewed: 2026-10-12
+---
+# Status and local diff
+
+Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(rendered, current)` (`ctxm-folder.md`).
+
+## Core (`crates/core/src/status/`, pure)
+- `compare(files, managed)` reads the stored `rendered` copy first, then the file on disk, both through the
+  `ProjectFiles` port (`project-files.md`). A `rendered` copy that is missing or unreadable is a `HistoryError`
+  (`MissingCopy`, or `Project(...)` for a symlink in `.ctxm/`): a broken history is an error, never a state.
+- The file on disk is `Current::Bytes`, `Missing`, or `Unreadable(ProjectError)`: a managed file that is a symlink
+  (or a folder) is reported with the adapter's reason, never read through (`write-refusals.md`).
+- `FileState` (`unchanged`, `modified`, `missing`, `unreadable`) compares bytes only. The executable bit is left out
+  on purpose: an apply never strips an existing `x`, so a file that had one before the apply would look modified
+  right after it, and a non-unix adapter reports none.
+- `project_status(files)` is `None` without `.ctxm/ctxm.lock` (not managed), else the templates and one state per
+  file in the lock's order. It reads every file before returning, so a broken history prints nothing else.
+- `local_diff(comparison)` gives unified diff lines (`--- a/p`, `+++ b/p` or `/dev/null`, `@@` hunks from `diffy`,
+  `\ No newline at end of file`); empty for unchanged or unreadable files; one `Binary files ... differ` line when
+  either side is not UTF-8. Content goes through `library::escaped_keeping_lines`: lines split only at `\n`, every
+  control (tab, `\r`) and invisible character becomes `\u{X}`, quotes and backslashes stay. Paths go through
+  `escaped`. So a literal `\u{202e}` typed by the user prints the same as an escaped RLO.
+
+## CLI (`commands/status.rs`, `commands/diff.rs`)
+- The project is `ProjectDir::new(".")` after `-C` (`../../architecture/project-fs-adapter.md`). Neither command
+  writes; history errors become `CliError::Failed` with the core's escaped message (exit 1).
+- `status` prints `template <name> (commit <c>, source <s>)` (bold on a terminal) then `<state padded> <path>`, with
+  `: <reason>` for unreadable files; it exits 0 even then. Porcelain: `applied` and `file` records
+  (`docs/cli.md`).
+- `diff` reads all comparisons before printing; `<file>` must be a path the lock lists, exactly. It prints the
+  readable files' diffs, then fails naming every unreadable one. `--incoming` is refused until `update` (TSK-015);
+  `--local` and `--incoming` conflict in clap. Porcelain prints the same diff.
+
+Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (reusing `history/tests/memory_files.rs` by
+`#[path]`); e2e `tests/e2e/tests/cli_status.rs` and `cli_diff.rs` build histories with `compose_save` and plain
+`fs::write`, as there is no `apply` command yet.
