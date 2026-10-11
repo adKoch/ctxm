@@ -118,6 +118,31 @@ fn text_that_is_not_utf8_is_appended_unread() {
 }
 
 #[test]
+fn a_marker_line_that_is_not_first_is_text() {
+    let fragment = "## Doc\n\n```md\n<!-- ctxm:replace -->\n```\n";
+    let merged = section_merge("## A\n", fragment);
+    assert_eq!(merged, format!("## A\n\n{fragment}"));
+}
+
+#[test]
+fn a_byte_order_mark_does_not_hide_the_first_heading() {
+    let merged = section_merge("\u{feff}# A\n\ntext\n", "# A\n\nmore\n");
+    assert_eq!(merged, "\u{feff}# A\n\ntext\n\nmore\n");
+}
+
+#[test]
+fn front_matter_of_a_fragment_is_dropped() {
+    let merged = section_merge("## A\n", "---\ntitle: x\n---\n\n## B\ntext\n");
+    assert_eq!(merged, "## A\n\n## B\ntext\n");
+}
+
+#[test]
+fn inserted_line_breaks_follow_the_file() {
+    let merged = section_merge("## A\r\ntext\r\n", "## B\r\nmore\r\n");
+    assert_eq!(merged, "## A\r\ntext\r\n\r\n## B\r\nmore\r\n");
+}
+
+#[test]
 fn an_update_with_the_same_headings_merges_each_section_alone() {
     let outcome = MarkdownHandler.merge(
         "## A\nx\n## B\ny\n",

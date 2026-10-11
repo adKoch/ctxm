@@ -46,6 +46,22 @@ pub(super) fn is_list_item(line: &str) -> bool {
     marker.is_some_and(|after| after.starts_with([' ', '\t']))
 }
 
+/// The text after a leading YAML front matter block; the text itself when there is none.
+pub(super) fn strip_front_matter(text: &str) -> &str {
+    let mut lines = text.split_inclusive('\n');
+    if lines.next().map(str::trim_end) != Some("---") {
+        return text;
+    }
+    let mut offset = text.find('\n').map_or(text.len(), |newline| newline + 1);
+    for line in lines {
+        offset += line.len();
+        if matches!(line.trim_end(), "---" | "...") {
+            return &text[offset..];
+        }
+    }
+    text
+}
+
 fn is_blank(line: &str) -> bool {
     line.trim().is_empty()
 }

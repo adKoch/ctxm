@@ -66,12 +66,16 @@ impl<'a> EditPlan<'a> {
         });
     }
 
+    /// Edits that start inside a replaced range are dropped: the replacement is all it holds.
     pub fn apply(mut self) -> String {
         self.edits.sort_by_key(|edit| (edit.start, edit.rank));
         let mut applied = String::with_capacity(self.text.len());
         let mut cursor = 0;
         for edit in &self.edits {
-            applied.push_str(&self.text[cursor.min(edit.start)..edit.start]);
+            if edit.start < cursor {
+                continue;
+            }
+            applied.push_str(&self.text[cursor..edit.start]);
             applied.push_str(&edit.text);
             cursor = edit.end;
         }
@@ -94,16 +98,21 @@ fn compose(prefix: &str, block: &str, gap: &Gap) -> String {
     if block.is_empty() {
         return String::new();
     }
+    let line_break = if prefix.contains("\r\n") {
+        "\r\n"
+    } else {
+        "\n"
+    };
     let mut composed = String::new();
     if !prefix.is_empty() && !prefix.ends_with('\n') {
-        composed.push('\n');
+        composed.push_str(line_break);
     }
     if *gap == Gap::Blank && !prefix.is_empty() {
-        composed.push('\n');
+        composed.push_str(line_break);
     }
     composed.push_str(block);
     if !block.ends_with('\n') {
-        composed.push('\n');
+        composed.push_str(line_break);
     }
     composed
 }

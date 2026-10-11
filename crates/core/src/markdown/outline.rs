@@ -100,8 +100,11 @@ fn close(headings: &[Heading], index: usize, text_len: usize) -> Section {
 fn find_headings(text: &str) -> Vec<Heading> {
     let options = Options::ENABLE_YAML_STYLE_METADATA_BLOCKS;
     let mut collector = Collector::default();
-    for (event, range) in Parser::new_ext(text, options).into_offset_iter() {
-        collector.accept(text, event, range);
+    let skipped = text
+        .strip_prefix('\u{feff}')
+        .map_or(0, |_| '\u{feff}'.len_utf8());
+    for (event, range) in Parser::new_ext(&text[skipped..], options).into_offset_iter() {
+        collector.accept(text, event, range.start + skipped..range.end + skipped);
     }
     collector.headings
 }

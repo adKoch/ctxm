@@ -8,7 +8,7 @@ Approved design (ADR-006, ADR-003, ADR-004); built in `crates/core/src/markdown/
 the heading section (a heading and its text up to the next heading).
 
 - **Sections.** `pulldown-cmark` (no default features) finds top-level headings: a `#` line in a code fence, quote or
-  list is text. ATX and setext headings count; YAML front matter is skipped, not merged. A section's subsections are
+  list is text. ATX and setext headings count; YAML front matter is skipped, not merged: in the file it is not a heading, and a fragment's is dropped. A section's subsections are
   inside it. Titles compare with inner whitespace collapsed, case-sensitive, and also by heading level.
 - **`section-merge`** (the default for an existing Markdown target, ADR-003). For each fragment section, from the top:
   - A file section with the same level and title (searched below the matched parent) gets the fragment's own text
@@ -16,8 +16,8 @@ the heading section (a heading and its text up to the next heading).
     text is set apart by one blank line. Subsections merge the same way, recursively.
   - No match: the whole fragment section (with its subsections) is added at the end of its parent's text, or at the
     end of the file for a top-level one.
-  - A fragment section whose first line after the heading is `<!-- ctxm:replace -->` replaces the file section's text
-    and subsections; the file's heading line stays and the marker is not written (`REPLACE_MARKER`).
+  - A fragment section whose first non-blank line after the heading is `<!-- ctxm:replace -->` replaces the file section's text
+    and subsections; the file's heading line stays and the marker is not written (`REPLACE_MARKER`; only that one line is removed, the same marker line in a code block or a nested section is text). A replaced section swallows edits planned inside it.
   - Text before the fragment's first heading goes to the end of the file. A file section takes part once per combine,
     so a repeated fragment section is added as a new one.
   - Everything outside the edits stays byte-identical. Inserted blocks use `\n` and end with a line break.

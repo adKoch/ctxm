@@ -5,7 +5,7 @@
 //! everything it does not touch stays byte-identical.
 
 use super::edits::{EditPlan, Rank};
-use super::lines::{content_end, trim_blank_lines};
+use super::lines::{content_end, strip_front_matter, trim_blank_lines};
 use super::outline::{Outline, Section};
 
 /// A fragment section whose first line after the heading is this comment replaces the file's
@@ -99,7 +99,7 @@ impl<'a> Merger<'a> {
     }
 
     fn add_preamble(&mut self) {
-        let block = trim_blank_lines(self.fragment.preamble());
+        let block = trim_blank_lines(strip_front_matter(self.fragment.preamble()));
         let at = self.scope_content_end(None);
         self.plan.insert_joining_lists(at, Rank::Preamble, block);
     }
@@ -109,8 +109,9 @@ impl<'a> Merger<'a> {
         let text = self.fragment.text();
         let block = &text[section.start..content_end(text, section.start, section.end)];
         let at = self.scope_content_end(scope);
-        self.plan
-            .insert_set_apart(at, Rank::Added, &without_markers(block));
+        let (heading, body) = block.split_at(section.body_start - section.start);
+        let written = format!("{heading}{}", without_leading_marker(body));
+        self.plan.insert_set_apart(at, Rank::Added, &written);
     }
 
     fn scope_content_end(&self, scope: Option<usize>) -> usize {
@@ -132,7 +133,7 @@ impl<'a> Merger<'a> {
         let end = content_end(self.file.text(), ours.start, ours.end);
         self.mark_used(&ours);
         self.plan
-            .replace(ours.body_start, end, &without_markers(body));
+            .replace(ours.body_start, end, &without_leading_marker(body));
     }
 
     fn mark_used(&mut self, replaced: &Section) {
@@ -145,9 +146,13 @@ impl<'a> Merger<'a> {
     }
 }
 
-fn without_markers(block: &str) -> String {
-    block
-        .split_inclusive('\n')
-        .filter(|line| line.trim() != REPLACE_MARKER)
-        .collect()
+/// The body without its replace marker: the first non-blank line, when it is the marker.
+fn without_leading_marker(body: &str) -> String {
+    let mut seen_content = false;
+    let kept = body.split_inclusive('\n').filter(|line| {
+        let is_marker = !seen_content && line.trim() == REPLACE_MARKER;
+        seen_content |= !line.trim().is_empty();
+        !is_marker
+    });
+    kept.collect()
 }
