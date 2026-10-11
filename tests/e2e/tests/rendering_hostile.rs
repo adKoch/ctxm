@@ -29,7 +29,6 @@ fn include_import_extends_and_unknown_functions_are_refused_naming_the_fragment(
 }
 
 #[test]
-#[ignore = "DEFECT TSK-011: debug() is callable and dumps engine state into the output; remove this ignore when fixed"]
 fn the_debug_function_is_unknown_as_the_rendering_page_says() {
     let error = refusal("{{ debug() }}");
     assert!(matches!(error.problem, RenderProblem::Template { .. }));

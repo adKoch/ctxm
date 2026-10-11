@@ -143,6 +143,40 @@ fn an_unknown_function_is_refused() {
 }
 
 #[test]
+fn the_debug_function_is_refused() {
+    assert!(error_of("{{ debug() }}").starts_with("fragment `frag.md`"));
+}
+
+#[test]
+fn only_the_listed_global_functions_exist() {
+    let mut names: Vec<_> = Renderer::new()
+        .engine
+        .globals()
+        .map(|(name, _)| name.to_string())
+        .collect();
+    names.sort();
+    assert_eq!(names, ["dict", "namespace", "range"]);
+}
+
+#[test]
+fn the_listed_global_functions_still_work() {
+    let text = b"{{ range(3)|list }}{{ dict(a=1).a }}{{ namespace(b=2).b }}";
+    let rendered = render(text, true, &context(&[], &[])).unwrap();
+    assert_eq!(rendered, b"[0, 1, 2]12");
+}
+
+#[test]
+fn engine_functions_that_reach_outside_the_inputs_are_refused() {
+    for call in ["lipsum()", "cycler(1)", "joiner()", "system('id')"] {
+        let source = format!("{{{{ {call} }}}}");
+        assert!(
+            error_of(&source).starts_with("fragment `frag.md`"),
+            "{call}"
+        );
+    }
+}
+
+#[test]
 fn a_non_utf8_opted_in_fragment_has_its_own_error() {
     let error = render(b"\xff{{ lang }}", true, &context(&[], &[])).unwrap_err();
     assert_eq!(error.problem, RenderProblem::NotUtf8);
