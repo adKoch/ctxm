@@ -1,7 +1,7 @@
 ---
 id: TSK-034
 title: Plan an unapply — give the user back their original files, keeping local edits that merge
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -87,3 +87,4 @@ planning writes nothing, and that every original is either restored or still sto
 
 ## Log
 - 2026-10-11: created by the Leader from the milestone 3 re-cut. Wave 6, in parallel with TSK-035.
+- 2026-10-11: librarian batch b2f4d20 set `wiki:` and Must read. Dispatched to worker (worktree), wave 6.
