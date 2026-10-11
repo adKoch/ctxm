@@ -99,3 +99,12 @@ TOML files combine and update by key, keeping comments.
   Wiki: missing toml_edit pitfalls (CRLF dropped, dotted-key names, how `Item` renders); noted in agents/reviewer/toml-edit-line-endings-and-dotted-keys.md
   Wiki: saved ~5 min (formats/README.md gave the interface and the ADR-006 rule) | cost ~10 min (probing toml_edit's behaviour on line endings and dotted keys)
 - 2026-10-11: Leader: scope extended by `crates/core/Cargo.toml` (dependency line; planning gap, also for TSK-003). Proposed item committed on the branch is accepted (it lands in proposed/ with the merge). Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission 00f4399 (3 blocking fixed; 4, 6 fixed; 5, 7 skipped). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — design: unit is table then key, arrays of tables replaced whole, key-merge default; now also documents CRLF, dotted-key conflicts and the line fallback
+  Wiki: must-read wiki/pages/core/formats/README.md — handlers preserve formatting and comments (ADR-006), which is the rule the CRLF fix serves
+  Wiki: must-read wiki/pages/core/library/templates.md — key-merge is the TOML strategy and the default for an existing TOML target
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case layout; a conflict case uses `expected-conflict`; the vectors are the three new cases
+  Wiki: also used wiki/pages/core/formats/text-and-whole-file.md (the `combination` test-builder pattern)
+  Wiki: updated wiki/pages/core/formats/toml.md
+  Wiki: saved ~5 min (the `text/tests.rs` builder pattern) | cost ~10 min (borrow-checker restructuring of the conflict path, and finding how `toml_edit` marks dotted tables)
+- 2026-10-11: dispatched to reviewer, review round 2.
