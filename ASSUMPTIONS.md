@@ -1,6 +1,6 @@
 # context-manager — assumptions & open design questions
 
-Status: superseded by records once approved — REQ-001 (`records/discover/business-analysis/`) and ADR-001..008
+Status: superseded (approved 2026-10-11) by — REQ-001 (`records/discover/business-analysis/`) and ADR-001..008
 (`records/design/architecture-management/`). Kept as the discussion log.
 Each assumption is marked **[confirmed]** (stated by the user) or **[guess]** (mine, needs confirmation).
 

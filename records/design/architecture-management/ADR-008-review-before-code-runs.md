@@ -1,7 +1,7 @@
 ---
 id: ADR-008
 title: Nothing reaches a project without local review; changes that can run code are marked; servers only propose
-status: proposed
+status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
 ---

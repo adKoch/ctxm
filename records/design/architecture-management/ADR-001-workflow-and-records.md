@@ -1,7 +1,7 @@
 ---
 id: ADR-001
 title: The Leader workflow, ITIL 5 records, a librarian-kept wiki and scripts, adopted from gamedev playground
-status: proposed
+status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
 ---

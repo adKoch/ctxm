@@ -1,7 +1,7 @@
 ---
 id: ADR-003
 title: Library model — fragments, templates in template.toml, join by link or copy, strategy and target per fragment
-status: proposed
+status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
 ---

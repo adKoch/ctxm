@@ -1,7 +1,7 @@
 ---
 id: ADR-005
 title: The library is a git repository; offline first; pins are commits; remotes and subscriptions sync through git
-status: proposed
+status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
 ---

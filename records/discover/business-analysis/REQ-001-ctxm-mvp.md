@@ -1,9 +1,9 @@
 ---
 id: REQ-001
 title: ctxm MVP — a local library of combinable project files, applied with format-aware merging
-status: proposed          # → approved by the owner
+status: approved
 owner: adam koc
-approved_by:
+approved_by: adam koc (chat, 2026-10-11 — "approved, go ahead")
 release: 0.1
 ---
 

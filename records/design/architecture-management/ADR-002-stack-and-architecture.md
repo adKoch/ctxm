@@ -1,7 +1,7 @@
 ---
 id: ADR-002
 title: Rust workspace with a hexagonal core, a CLI and an axum server; Svelte + CodeMirror web UI
-status: proposed
+status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
 ---

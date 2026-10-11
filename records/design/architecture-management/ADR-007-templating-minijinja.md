@@ -1,7 +1,7 @@
 ---
 id: ADR-007
 title: MiniJinja for variables, opt-in per fragment, render first then merge
-status: proposed
+status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
 ---

@@ -1,7 +1,7 @@
 ---
 id: ADR-004
 title: Per-project history in .ctxm/ (base, rendered, current) and 3-way updates
-status: proposed
+status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
 ---

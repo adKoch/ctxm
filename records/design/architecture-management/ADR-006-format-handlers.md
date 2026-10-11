@@ -1,7 +1,7 @@
 ---
 id: ADR-006
 title: Format handlers understand common file types; 0.1 has Markdown, TOML, plain text and whole file
-status: proposed
+status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
 ---
