@@ -131,3 +131,14 @@ ctxm reads its library from a git repository at a pinned commit, with no git ins
   Wiki: saved ~10 min (agents/reviewer/git-adapter-probe-matrix.md: probe crate and revspec cases ready to re-run)
   Wiki: cost ~5 min (making pkg-config and a system zlib visible inside nix develop to test the zlib link mode)
 - 2026-10-11: sent to the worker: the ADR-013 `idna_adapter` pin plus round-2 suggestions 1–3; a short review round 3 of that change follows before merge.
+- 2026-10-11: follow-up c0e8270 (merge of main; `idna_adapter ~1.1` pinned — crates added vs main 39 → 23, ICU4X gone, non-ASCII hostnames still supported; libgit2 reason kept; libz-sys in the workspace table). Worker's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `check_relative` and the canonical name form; I merged the port paragraph with main's version
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the adapter implements the core's port and the core stays free of git
+  Wiki: must-read wiki/pages/core/library/storage-and-pins.md — the adapter facts live in this page, to which I added the idna pin, the before/after crate counts and the non-ASCII hostname behaviour
+  Wiki: updated wiki/pages/core/library/storage-and-pins.md, wiki/pages/core/library/template-toml.md
+  Wiki: saved ~3 min (storage-and-pins.md)
+  Wiki: cost ~4 min (a shell guard refused `sed` scripts with `r` or ranges, so I fell back to Edit)
+  Dependency: idna_adapter ~1.1 (resolved 1.1.0) — pinned only to keep the ICU4X crate chain out of the tree (ADR-013); net 39 → 23 `+name` lines against main; MIT/Apache-2.0; no new native build.
+  Dependency: libz-sys 1 (static feature) — now in `[workspace.dependencies]`.
+  Dependency: git2 0.20 (vendored-libgit2, default features off) — kept per ADR-013.
+- 2026-10-11: dispatched to reviewer, review round 3 (the ADR-013 follow-up and the merge).
