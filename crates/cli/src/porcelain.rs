@@ -3,6 +3,7 @@
 //! escaped (`ctxm_core::library::escaped`), so a tab or line break never occurs inside one. Later
 //! commands add kinds of record; existing kinds keep their fields.
 
+use ctxm_core::apply::{ApplyPlan, ChangeKind, CodeRisk, PlannedFile};
 use ctxm_core::history::AppliedTemplate;
 use ctxm_core::library::{escaped, FlatEntry, Flattened};
 use ctxm_core::status::FileStatus;
@@ -57,6 +58,77 @@ pub fn applied(template: &AppliedTemplate) -> String {
 pub fn managed_file(status: &FileStatus) -> String {
     let file = &status.file;
     record("file", &[&file.path, status.state.name(), &file.template])
+}
+
+/// The records of an apply's review, in order: `plan <template> <source> <commit> <identifier>
+/// <changes that can run code>`, then per file `change <path> <change> <merge-type|none>
+/// <executable|plain>`, a `mark <path> <reason>` per reason a created or modified file can run
+/// code, and a `warning <path> <message>` per handler warning.
+pub fn apply_plan(plan: &ApplyPlan, template: &AppliedTemplate) -> Vec<String> {
+    let count = plan.code_running_changes().to_string();
+    let fields = [
+        template.name.as_str(),
+        &template.source,
+        &template.commit,
+        plan.id(),
+        &count,
+    ];
+    let mut lines = vec![record("plan", &fields)];
+    lines.extend(plan.files().iter().flat_map(file_records));
+    lines
+}
+
+fn file_records(file: &PlannedFile) -> Vec<String> {
+    let path = file.path.as_str();
+    let mut lines = vec![planned_change(file)];
+    let marked = marks(file).iter();
+    lines.extend(marked.map(|risk| record("mark", &[path, risk_name(*risk)])));
+    let warned = file.warnings.iter();
+    lines.extend(warned.map(|warning| record("warning", &[path, &warning.kind.to_string()])));
+    lines
+}
+
+fn planned_change(file: &PlannedFile) -> String {
+    let merge_type = file.merge_type.map_or("none", |kind| kind.name());
+    let mode = if file.executable {
+        "executable"
+    } else {
+        "plain"
+    };
+    record(
+        "change",
+        &[&file.path, change_name(file.change), merge_type, mode],
+    )
+}
+
+/// The reasons a file can run code that the review marks: only a file the apply creates or
+/// modifies is marked, as `ApplyPlan::code_running_changes` counts.
+pub fn marks(file: &PlannedFile) -> &[CodeRisk] {
+    match file.change {
+        ChangeKind::Create | ChangeKind::Modify => &file.risks,
+        ChangeKind::Unchanged | ChangeKind::Skip => &[],
+    }
+}
+
+/// `create`, `modify`, `unchanged` or `skip`: the same word in the review and in porcelain.
+pub fn change_name(change: ChangeKind) -> &'static str {
+    match change {
+        ChangeKind::Create => "create",
+        ChangeKind::Modify => "modify",
+        ChangeKind::Unchanged => "unchanged",
+        ChangeKind::Skip => "skip",
+    }
+}
+
+fn risk_name(risk: CodeRisk) -> &'static str {
+    match risk {
+        CodeRisk::Executable => "executable",
+        CodeRisk::Envrc => "envrc",
+        CodeRisk::McpServers => "mcp-servers",
+        CodeRisk::ClaudeSettings => "claude-settings",
+        CodeRisk::Script => "script",
+        CodeRisk::GitFolder => "git-folder",
+    }
 }
 
 fn record(kind: &str, fields: &[&str]) -> String {

@@ -35,4 +35,4 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
 
 Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (reusing `history/tests/memory_files.rs` by
 `#[path]`); e2e `tests/e2e/tests/cli_status.rs` and `cli_diff.rs` build histories with `compose_save` and plain
-`fs::write`, as there is no `apply` command yet.
+`fs::write` (written before `apply` existed; `apply` then `status`: `cli_apply.rs`).

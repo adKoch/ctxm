@@ -46,3 +46,38 @@ fn show_lists_the_template_then_entries_then_variables() {
     assert!(lines[1].starts_with("entry\t"));
     assert_eq!(lines[2], "variable\tlang\trust");
 }
+
+fn planned(change: ChangeKind) -> PlannedFile {
+    PlannedFile {
+        path: "tools/run\t.sh".to_string(),
+        change,
+        merge_type: Some(MergeType::Replace),
+        before: None,
+        content: b"#!/bin/sh\n".to_vec(),
+        executable: true,
+        risks: vec![CodeRisk::Executable, CodeRisk::Script],
+        warnings: Vec::new(),
+    }
+}
+
+#[test]
+fn a_change_record_has_path_change_merge_type_and_mode() {
+    let line = planned_change(&planned(ChangeKind::Create));
+    assert_eq!(line, "change\ttools/run\\t.sh\tcreate\treplace\texecutable");
+}
+
+#[test]
+fn a_skipped_file_has_no_merge_type() {
+    let file = PlannedFile {
+        merge_type: None,
+        executable: false,
+        ..planned(ChangeKind::Skip)
+    };
+    assert!(planned_change(&file).ends_with("\tskip\tnone\tplain"));
+}
+
+#[test]
+fn only_created_and_modified_files_are_marked() {
+    assert_eq!(marks(&planned(ChangeKind::Modify)).len(), 2);
+    assert!(marks(&planned(ChangeKind::Unchanged)).is_empty());
+}

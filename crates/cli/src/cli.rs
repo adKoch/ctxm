@@ -24,6 +24,8 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
+    /// Apply a template to the project: shows what changes, marks what can run code, asks first.
+    Apply(ApplyArguments),
     /// List the templates of the library.
     Templates,
     /// Show what a template would apply: its flattened entries, in order.
@@ -41,6 +43,29 @@ pub enum Command {
     /// Show or change the user's settings.
     #[command(subcommand)]
     Config(ConfigCommand),
+}
+
+#[derive(clap::Args)]
+pub struct ApplyArguments {
+    /// The template's name.
+    pub template: String,
+    /// A value for one of the template's variables; repeat for more (a later one wins).
+    #[arg(long = "var", value_name = "NAME=VALUE", value_parser = variable_value)]
+    pub values: Vec<(String, String)>,
+    /// Show the plan and its identifier; write nothing.
+    #[arg(long, conflicts_with = "yes")]
+    pub dry_run: bool,
+    /// Write without asking, only if the plan is still the one a `--dry-run` printed.
+    #[arg(long, value_name = "IDENTIFIER")]
+    pub yes: Option<String>,
+}
+
+/// `--var name=value`, split at the first `=`; the core checks the name.
+fn variable_value(text: &str) -> Result<(String, String), String> {
+    match text.split_once('=') {
+        Some((name, value)) => Ok((name.to_string(), value.to_string())),
+        None => Err("expected NAME=VALUE".to_string()),
+    }
 }
 
 #[derive(clap::Args)]

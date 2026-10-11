@@ -1,7 +1,9 @@
 //! What the process environment says: home and XDG directories, `CTXM_LIBRARY`, `NO_COLOR`.
 //! Read once at start, so everything below it is a plain function of this value (and testable).
+//! Also the answers the user types: `read_answer` reads them from any input, stdin in the binary.
 
 use std::ffi::OsString;
+use std::io::BufRead;
 use std::path::PathBuf;
 
 use crate::error::CliError;
@@ -57,6 +59,20 @@ fn variable(name: &str) -> Option<PathBuf> {
     std::env::var_os(name)
         .filter(|value: &OsString| !value.is_empty())
         .map(PathBuf::from)
+}
+
+/// One answer the user typed (on stdin): the line without its line break, invalid UTF-8
+/// replaced; `None` at the end of the input. Nothing is trimmed: the caller decides what counts.
+pub fn read_answer(input: &mut dyn BufRead) -> Result<Option<String>, CliError> {
+    let mut line = Vec::new();
+    let read = input
+        .read_until(b'\n', &mut line)
+        .map_err(|error| CliError::Failed(format!("cannot read the answer: {error}")))?;
+    if read == 0 {
+        return Ok(None);
+    }
+    let line = line.strip_suffix(b"\n").unwrap_or(&line);
+    Ok(Some(String::from_utf8_lossy(line).into_owned()))
 }
 
 #[cfg(test)]
