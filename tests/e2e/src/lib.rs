@@ -1,23 +1,23 @@
 //! Helpers shared by the end-to-end tests. Everything goes through the public API of `ctxm-core`.
 
-use ctxm_core::{Combination, Combined, FormatHandler, MergeOutcome, Strategy};
+use ctxm_core::{Combination, Combined, FormatHandler, MergeOutcome, MergeType};
 
-/// Combines `fragment` into `existing` with `strategy`.
+/// Combines `fragment` into `existing` with `merge_type`.
 pub fn combine_bytes(
     handler: &dyn FormatHandler,
     existing: &[u8],
     fragment: &[u8],
-    strategy: Option<Strategy>,
+    merge_type: Option<MergeType>,
 ) -> Combined {
     let combination = Combination {
         target: "target",
         existing,
         fragment,
-        strategy,
+        merge_type,
     };
     handler
         .combine(&combination)
-        .expect("strategy is supported")
+        .expect("merge_type is supported")
 }
 
 /// Combines text and returns the resulting text; warnings are dropped.
@@ -25,9 +25,14 @@ pub fn combine_text(
     handler: &dyn FormatHandler,
     existing: &str,
     fragment: &str,
-    strategy: Option<Strategy>,
+    merge_type: Option<MergeType>,
 ) -> String {
-    let combined = combine_bytes(handler, existing.as_bytes(), fragment.as_bytes(), strategy);
+    let combined = combine_bytes(
+        handler,
+        existing.as_bytes(),
+        fragment.as_bytes(),
+        merge_type,
+    );
     content_of(&combined)
 }
 

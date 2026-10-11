@@ -1,0 +1,21 @@
+# acme-api
+
+Service for acme orders.
+
+## Commands
+
+- build: `just build`
+- test: `just test`
+
+## Conventions
+
+- Use small functions.
+- Write tests first.
+
+### Errors
+
+Return `Result`, never panic.
+
+## Notes
+
+Ask before adding dependencies.

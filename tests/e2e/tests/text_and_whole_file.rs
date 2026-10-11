@@ -1,6 +1,6 @@
 //! Plain text and whole-file handlers and the line-based 3-way merge (TSK-002).
 
-use ctxm_core::{FormatHandler, Strategy, TextHandler, WarningKind, WholeFileHandler};
+use ctxm_core::{FormatHandler, MergeType, TextHandler, WarningKind, WholeFileHandler};
 use ctxm_e2e::{clean, combine_bytes, combine_text, conflicted, content_of};
 
 const GITIGNORE: &str = "target/\n*.log\n.env\n";
@@ -11,14 +11,14 @@ fn append_puts_the_fragment_after_the_file() {
         &TextHandler::new(),
         GITIGNORE,
         "dist/\n",
-        Some(Strategy::Append),
+        Some(MergeType::Append),
     );
     assert_eq!(result, "target/\n*.log\n.env\ndist/\n");
 }
 
 #[test]
 fn append_after_a_file_without_final_newline_does_not_glue_lines() {
-    let result = combine_text(&TextHandler::new(), "a\nb", "c\n", Some(Strategy::Append));
+    let result = combine_text(&TextHandler::new(), "a\nb", "c\n", Some(MergeType::Append));
     assert_eq!(result, "a\nb\nc\n");
 }
 
@@ -28,7 +28,7 @@ fn prepend_puts_the_fragment_before_the_file() {
         &TextHandler::new(),
         GITIGNORE,
         "dist/\n",
-        Some(Strategy::Prepend),
+        Some(MergeType::Prepend),
     );
     assert_eq!(result, "dist/\ntarget/\n*.log\n.env\n");
 }
@@ -39,7 +39,7 @@ fn replace_is_exactly_the_fragment() {
         &TextHandler::new(),
         GITIGNORE,
         "dist/\n",
-        Some(Strategy::Replace),
+        Some(MergeType::Replace),
     );
     assert_eq!(result, "dist/\n");
 }
@@ -50,7 +50,7 @@ fn skip_if_exists_keeps_the_file_and_warns_with_its_name() {
         &TextHandler::new(),
         GITIGNORE.as_bytes(),
         b"dist/\n",
-        Some(Strategy::SkipIfExists),
+        Some(MergeType::SkipIfExists),
     );
     assert_eq!(content_of(&combined), GITIGNORE);
     assert_eq!(combined.warnings.len(), 1);
@@ -59,7 +59,7 @@ fn skip_if_exists_keeps_the_file_and_warns_with_its_name() {
 }
 
 #[test]
-fn text_without_a_strategy_is_never_overwritten() {
+fn text_without_a_merge_type_is_never_overwritten() {
     let combined = combine_bytes(&TextHandler::new(), GITIGNORE.as_bytes(), b"x\n", None);
     assert_eq!(content_of(&combined), GITIGNORE);
     assert_eq!(combined.warnings.len(), 1);
@@ -68,8 +68,8 @@ fn text_without_a_strategy_is_never_overwritten() {
 #[test]
 fn duplicate_skipping_adds_only_missing_lines_in_fragment_order() {
     let fragment = "dist/\n*.log\nnode_modules/\ntarget/\n.cache/\n";
-    let handler = TextHandler::skipping_duplicate_lines();
-    let result = combine_text(&handler, GITIGNORE, fragment, Some(Strategy::Append));
+    let handler = TextHandler::new();
+    let result = combine_text(&handler, GITIGNORE, fragment, Some(MergeType::AppendUnique));
     assert_eq!(
         result,
         "target/\n*.log\n.env\ndist/\nnode_modules/\n.cache/\n"
@@ -78,21 +78,26 @@ fn duplicate_skipping_adds_only_missing_lines_in_fragment_order() {
 
 #[test]
 fn duplicate_skipping_matches_across_crlf_and_lf_and_keeps_crlf_files_crlf() {
-    let handler = TextHandler::skipping_duplicate_lines();
-    let result = combine_text(&handler, "a\r\nb\r\n", "b\nc\n", Some(Strategy::Append));
+    let handler = TextHandler::new();
+    let result = combine_text(
+        &handler,
+        "a\r\nb\r\n",
+        "b\nc\n",
+        Some(MergeType::AppendUnique),
+    );
     assert!(result.starts_with("a\r\nb\r\n"));
     assert_eq!(result.matches('b').count(), 1);
     assert!(result.contains('c'));
 }
 
 #[test]
-fn unknown_binary_file_without_strategy_is_unchanged_and_warned() {
+fn unknown_binary_file_without_a_merge_type_is_unchanged_and_warned() {
     let binary: &[u8] = &[0x89, b'P', b'N', b'G', 0, 0xff, 0xfe, 0x00, 0x80];
     let combined = combine_bytes(&WholeFileHandler, binary, b"new", None);
     assert_eq!(combined.content, binary);
     assert_eq!(
         combined.warnings[0].kind,
-        WarningKind::SkippedWithoutStrategy
+        WarningKind::SkippedWithoutMergeType
     );
     assert!(combined.warnings[0].to_string().contains("target"));
 }
@@ -104,7 +109,7 @@ fn whole_file_replace_writes_binary_bytes_exactly() {
         &WholeFileHandler,
         b"old",
         replacement,
-        Some(Strategy::Replace),
+        Some(MergeType::Replace),
     );
     assert_eq!(combined.content, replacement);
 }
@@ -112,8 +117,8 @@ fn whole_file_replace_writes_binary_bytes_exactly() {
 #[test]
 fn whole_file_skip_if_exists_keeps_binary_bytes() {
     let binary: &[u8] = &[0xde, 0xad, 0, 0xbe, 0xef];
-    let strategy = Some(Strategy::SkipIfExists);
-    let combined = combine_bytes(&WholeFileHandler, binary, b"x", strategy);
+    let merge_type = Some(MergeType::SkipIfExists);
+    let combined = combine_bytes(&WholeFileHandler, binary, b"x", merge_type);
     assert_eq!(combined.content, binary);
     assert_eq!(combined.warnings.len(), 1);
 }
@@ -124,7 +129,7 @@ fn whole_file_refuses_append_instead_of_corrupting() {
         target: "logo.png",
         existing: &[0, 1],
         fragment: &[2],
-        strategy: Some(Strategy::Append),
+        merge_type: Some(MergeType::Append),
     };
     assert!(WholeFileHandler.combine(&combination).is_err());
 }

@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Library terms
 
@@ -17,7 +17,7 @@ reviewed: 2026-10-11
 - **merge type** — the named, format-specific way a fragment is combined with an existing target: `replace`,
   `skip-if-exists`, `append`, `prepend`, `append-unique`, `markdown-merge`, `markdown-replace`, `toml-merge`,
   `toml-override` (ADR-011). Retired: *strategy*, `section-merge`, `key-merge` and the `<!-- ctxm:replace -->`
-  marker (ADR-011; the milestone-1 code keeps them until TSK-005).
+  marker (ADR-011); the code and the vectors use only merge types.
 - **variables** — values rendered into opt-in fragments by MiniJinja (ADR-007, ADR-003); built-ins `project.name`,
   `project.path`.
 - **section (library)** — a part of the library: `local/` (own content) and later `sub/<name>/` (ADR-005).

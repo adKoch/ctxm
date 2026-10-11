@@ -1,2 +1,2 @@
 operation: combine-whole-file
-strategy: replace
+merge-type: replace

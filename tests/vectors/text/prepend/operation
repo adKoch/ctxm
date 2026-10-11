@@ -1,2 +1,2 @@
 operation: combine-text
-strategy: prepend
+merge-type: prepend

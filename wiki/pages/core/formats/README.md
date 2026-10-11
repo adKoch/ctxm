@@ -6,7 +6,7 @@ reviewed: 2026-10-12
 
 A format handler defines a file type's unit of merge and its smart operations (ADR-006). The type comes from the
 extension and can be overridden per fragment. The handler interface is the core's main extension point; handlers stay
-pluggable. The interface is `FormatHandler` in `crates/core/src/handler.rs`: `combine` by strategy (content is bytes)
+pluggable. The interface is `FormatHandler` in `crates/core/src/handler.rs`: `combine` by merge type (content is bytes)
 and `merge` for a 3-way update, line-based by default; a format overrides `merge` to merge sections or keys. Plain
 text, whole-file, Markdown and TOML are built. The line-based 3-way merge used on update is `diffy`,
 in the core (ADR-009).
@@ -16,8 +16,8 @@ in the core (ADR-009).
 
 | Item | What it covers |
 |---|---|
-| `markdown.md` | Heading sections, `section-merge` (to `markdown-merge`, ADR-011) |
-| `toml.md` | Tables and keys |
+| `markdown.md` | Heading sections, `markdown-merge`, `markdown-replace` |
+| `toml.md` | Tables and keys, `toml-merge`, `toml-override` |
 | `text-and-whole-file.md` | Plain text and whole-file handlers |
 | `handler-pitfalls.md` | Line endings, BOM, overlapping edits, edge shapes, `toml_edit` traps |
 

@@ -10,7 +10,7 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
 ## Layout
 - One folder per format: `tests/vectors/<format>/` (ADR-001, ADR-006), for example `markdown`, `toml`, `text`.
 - One folder per case inside it: `tests/vectors/<format>/<case>/`, reported as `<format>/<case>`.
-- Case files: `operation` (`key: value` lines: `operation:`, optional `strategy:`), the input files read by name
+- Case files: `operation` (`key: value` lines: `operation:`, optional `merge-type:`), the input files read by name
   (`base`, `ours`, `theirs`, or `existing`, `fragment`), and exactly one of `expected` (clean output) or
   `expected-conflict` (output with conflict markers). Comparison is byte for byte.
 
@@ -19,9 +19,9 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
   test that runs every case and lists each failing case by folder name with expected and actual output. A normal
   run shows only failing cases by name; `scripts/test.sh -- --nocapture` also prints `vector <format>/<case> ... ok`
   for every case. Unknown keys in `operation` fail the case.
-- `operations.rs` maps `operation:` to calls into the core: `combine-text`, `combine-text-skip-duplicates`,
-  `combine-whole-file`, `combine-markdown`, `combine-toml`, `combine-toml-override` (inputs `existing`, `fragment`;
-  optional `strategy:`) and `three-way-merge`, `three-way-merge-markdown`, `three-way-merge-toml` (inputs `base`,
+- `operations.rs` maps `operation:` to calls into the core: `combine-text`,
+  `combine-whole-file`, `combine-markdown`, `combine-toml` (inputs `existing`, `fragment`;
+  optional `merge-type:`) and `three-way-merge`, `three-way-merge-markdown`, `three-way-merge-toml` (inputs `base`,
   `ours`, `theirs`). A new format adds its operations there. Warnings are not part of a case output; handler unit
   tests cover them. Case files are read as UTF-8 text, so binary content is covered by unit tests.
 - `self_check.rs` tests the harness with cases built in a temporary folder. Real cases live in

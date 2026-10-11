@@ -1,2 +1,2 @@
-operation: combine-toml-override
-strategy: key-merge
+operation: combine-toml
+merge-type: toml-override

@@ -1,4 +1,4 @@
-//! Plain text handler: line or block append and prepend, optionally skipping duplicate lines.
+//! Plain text handler: line or block append, prepend and append-unique (ADR-011).
 
 #[cfg(test)]
 mod tests;
@@ -6,43 +6,14 @@ mod tests;
 use std::collections::HashSet;
 
 use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
-use crate::strategy::Strategy;
+use crate::merge_type::MergeType;
 
 #[derive(Debug, Default)]
-pub struct TextHandler {
-    skip_duplicate_lines: bool,
-}
+pub struct TextHandler;
 
 impl TextHandler {
     pub fn new() -> Self {
-        Self::default()
-    }
-
-    /// Fragment lines already in the file are not added again. Blank lines are always kept, as
-    /// they separate blocks. Repeats inside the fragment itself are kept too: only the file
-    /// decides what is a duplicate. Line endings (`\n` or `\r\n`) do not matter for the match.
-    pub fn skipping_duplicate_lines() -> Self {
-        Self {
-            skip_duplicate_lines: true,
-        }
-    }
-
-    fn fragment_to_add(&self, combination: &Combination) -> Vec<u8> {
-        if !self.skip_duplicate_lines {
-            return combination.fragment.to_vec();
-        }
-        let known: HashSet<&[u8]> = combination
-            .existing
-            .split(|&b| b == b'\n')
-            .map(content)
-            .collect();
-        combination
-            .fragment
-            .split_inclusive(|&b| b == b'\n')
-            .filter(|line| is_blank(line) || !known.contains(content(line)))
-            .flatten()
-            .copied()
-            .collect()
+        Self
     }
 }
 
@@ -53,26 +24,34 @@ impl FormatHandler for TextHandler {
 
     fn combine(&self, combination: &Combination) -> Result<Combined, HandlerError> {
         let existing = combination.existing;
-        Ok(match combination.strategy {
-            Some(Strategy::Append) => {
-                Combined::changed(join(existing, &self.fragment_to_add(combination)))
+        let fragment = combination.fragment;
+        Ok(match combination.merge_type {
+            Some(MergeType::Append) => Combined::changed(join(existing, fragment)),
+            Some(MergeType::Prepend) => Combined::changed(join(fragment, existing)),
+            Some(MergeType::AppendUnique) => {
+                Combined::changed(join(existing, &lines_the_file_lacks(existing, fragment)))
             }
-            Some(Strategy::Prepend) => {
-                Combined::changed(join(&self.fragment_to_add(combination), existing))
-            }
-            Some(Strategy::Replace) => Combined::changed(combination.fragment.to_vec()),
-            Some(Strategy::SkipIfExists) => {
+            Some(MergeType::Replace) => Combined::changed(fragment.to_vec()),
+            Some(MergeType::SkipIfExists) => {
                 Combined::unchanged(combination, WarningKind::SkippedExisting)
             }
-            Some(strategy) => {
-                return Err(HandlerError::UnsupportedStrategy {
-                    handler: self.name(),
-                    strategy,
-                })
-            }
-            None => Combined::unchanged(combination, WarningKind::SkippedWithoutStrategy),
+            Some(other) => return Err(HandlerError::unsupported(self.name(), combination, other)),
+            None => Combined::unchanged(combination, WarningKind::SkippedWithoutMergeType),
         })
     }
+}
+
+/// The fragment's lines the file does not have yet. Blank lines are always kept, as they separate
+/// blocks. Repeats inside the fragment itself are kept too: only the file decides what is a
+/// duplicate. Line endings (`\n` or `\r\n`) do not matter for the match.
+fn lines_the_file_lacks(existing: &[u8], fragment: &[u8]) -> Vec<u8> {
+    let known: HashSet<&[u8]> = existing.split(|&b| b == b'\n').map(content).collect();
+    fragment
+        .split_inclusive(|&b| b == b'\n')
+        .filter(|line| is_blank(line) || !known.contains(content(line)))
+        .flatten()
+        .copied()
+        .collect()
 }
 
 /// The line without its line ending.

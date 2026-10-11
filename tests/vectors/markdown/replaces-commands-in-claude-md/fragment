@@ -1,0 +1,4 @@
+## Commands
+
+- build: `just build`
+- test: `just test`

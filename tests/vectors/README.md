@@ -7,7 +7,7 @@ case by its folder, such as `text/append-skips-duplicates` (`scripts/test.sh -- 
 ## Files of a case
 | File | Meaning |
 |---|---|
-| `operation` | Required. Lines of `key: value`: `operation:` names what to run, `strategy:` (optional) the merge strategy; other keys are an error |
+| `operation` | Required. Lines of `key: value`: `operation:` names what to run, `merge-type:` (optional) the merge type (ADR-011); other keys are an error |
 | input files | Every other file except the expected one. The operation reads them by name: `base`, `ours`, `theirs`, or `existing` and `fragment` |
 | `expected` | The exact output of a clean result |
 | `expected-conflict` | The exact output of a result with conflicts, markers included |
@@ -18,4 +18,4 @@ marked output differs. Files are compared byte for byte.
 
 ## Adding a case
 Create the folder, add `operation`, the inputs and the expectation. The harness is
-`crates/core/tests/vectors/`; the operation names it knows are in its `operations.rs` (`combine-text`, `combine-text-skip-duplicates`, `combine-whole-file`, `combine-markdown`, `three-way-merge`, `three-way-merge-markdown`, `combine-toml`, `combine-toml-override`, `three-way-merge-toml`). A conflict is diff3-style: `<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`.
+`crates/core/tests/vectors/`; the operation names it knows are in its `operations.rs` (`combine-text`, `combine-whole-file`, `combine-markdown`, `three-way-merge`, `three-way-merge-markdown`, `combine-toml`, `three-way-merge-toml`). A conflict is diff3-style: `<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`.

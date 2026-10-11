@@ -2,7 +2,7 @@
 //! unit tests of the handlers cover them.
 
 use ctxm_core::{
-    Combination, FormatHandler, MarkdownHandler, MergeOutcome, Strategy, TextHandler, TomlHandler,
+    Combination, FormatHandler, MarkdownHandler, MergeOutcome, MergeType, TextHandler, TomlHandler,
     WholeFileHandler,
 };
 
@@ -11,13 +11,11 @@ use crate::case::{Case, Outcome};
 pub fn run(case: &Case) -> Result<Outcome, String> {
     match case.operation.as_str() {
         "combine-text" => combine(case, &TextHandler::new()),
-        "combine-text-skip-duplicates" => combine(case, &TextHandler::skipping_duplicate_lines()),
         "combine-whole-file" => combine(case, &WholeFileHandler),
         "combine-markdown" => combine(case, &MarkdownHandler),
         "three-way-merge" => three_way_merge(case, &TextHandler::new()),
         "three-way-merge-markdown" => three_way_merge(case, &MarkdownHandler),
         "combine-toml" => combine(case, &TomlHandler::new()),
-        "combine-toml-override" => combine(case, &TomlHandler::overriding()),
         "three-way-merge-toml" => three_way_merge(case, &TomlHandler::new()),
         other => Err(format!("unknown operation `{other}`")),
     }
@@ -28,7 +26,7 @@ fn combine(case: &Case, handler: &dyn FormatHandler) -> Result<Outcome, String> 
         target: "target",
         existing: input(case, "existing")?.as_bytes(),
         fragment: input(case, "fragment")?.as_bytes(),
-        strategy: strategy(case)?,
+        merge_type: merge_type(case)?,
     };
     let combined = handler
         .combine(&combination)
@@ -49,8 +47,8 @@ fn three_way_merge(case: &Case, handler: &dyn FormatHandler) -> Result<Outcome, 
     })
 }
 
-fn strategy(case: &Case) -> Result<Option<Strategy>, String> {
-    case.strategy.as_deref().map(str::parse).transpose()
+fn merge_type(case: &Case) -> Result<Option<MergeType>, String> {
+    case.merge_type.as_deref().map(str::parse).transpose()
 }
 
 fn input<'a>(case: &'a Case, name: &str) -> Result<&'a str, String> {

@@ -1,9 +1,3 @@
-## Commands
-<!-- ctxm:replace -->
-
-- build: `just build`
-- test: `just test`
-
 ## Conventions
 
 - Name things for why they exist.

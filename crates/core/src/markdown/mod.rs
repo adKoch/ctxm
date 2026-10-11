@@ -1,5 +1,6 @@
-//! Markdown handler: the unit of merge is the heading section (ADR-006). `section-merge` adds a
-//! fragment's sections into the matching headings, and an update merges section by section.
+//! Markdown handler: the unit of merge is the heading section (ADR-006). `markdown-merge` adds a
+//! fragment's sections into the matching headings, `markdown-replace` replaces them (ADR-011),
+//! and an update merges section by section.
 
 mod edits;
 mod lines;
@@ -9,12 +10,11 @@ mod section_merge;
 mod tests;
 mod update;
 
-use crate::handler::{Combination, Combined, FormatHandler, HandlerError};
+use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
 use crate::merge::MergeOutcome;
-use crate::strategy::Strategy;
+use crate::merge_type::MergeType;
 use crate::text::TextHandler;
-
-pub use section_merge::REPLACE_MARKER;
+use section_merge::Mode;
 
 #[derive(Debug, Default)]
 pub struct MarkdownHandler;
@@ -24,12 +24,17 @@ impl FormatHandler for MarkdownHandler {
         "markdown"
     }
 
-    /// `section-merge` is the default for an existing Markdown target (ADR-003); the other
-    /// strategies act on the whole text as plain text does.
+    /// `markdown-merge` is the default for an existing Markdown target (ADR-003, ADR-011).
     fn combine(&self, combination: &Combination) -> Result<Combined, HandlerError> {
-        match combination.strategy {
-            None | Some(Strategy::SectionMerge) => Ok(merge_sections(combination)),
-            Some(_) => TextHandler::new().combine(combination),
+        match combination.merge_type {
+            None | Some(MergeType::MarkdownMerge) => Ok(combine_sections(combination, Mode::Merge)),
+            Some(MergeType::MarkdownReplace) => Ok(combine_sections(combination, Mode::Replace)),
+            Some(MergeType::Replace) => Ok(Combined::changed(combination.fragment.to_vec())),
+            Some(MergeType::SkipIfExists) => Ok(Combined::unchanged(
+                combination,
+                WarningKind::SkippedExisting,
+            )),
+            Some(other) => Err(HandlerError::unsupported(self.name(), combination, other)),
         }
     }
 
@@ -39,14 +44,14 @@ impl FormatHandler for MarkdownHandler {
 }
 
 /// Text that is not UTF-8 has no headings to read; the fragment is appended unread.
-fn merge_sections(combination: &Combination) -> Combined {
+fn combine_sections(combination: &Combination, mode: Mode) -> Combined {
     let texts = (
         std::str::from_utf8(combination.existing),
         std::str::from_utf8(combination.fragment),
     );
     match texts {
         (Ok(existing), Ok(fragment)) => {
-            Combined::changed(section_merge::section_merge(existing, fragment).into_bytes())
+            Combined::changed(section_merge::combine(existing, fragment, mode).into_bytes())
         }
         _ => append_unread(combination),
     }
@@ -54,7 +59,7 @@ fn merge_sections(combination: &Combination) -> Combined {
 
 fn append_unread(combination: &Combination) -> Combined {
     let appended = Combination {
-        strategy: Some(Strategy::Append),
+        merge_type: Some(MergeType::Append),
         ..*combination
     };
     TextHandler::new()

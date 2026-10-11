@@ -1,12 +1,12 @@
 use super::TomlHandler;
 use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
 use crate::merge::MergeOutcome;
-use crate::strategy::Strategy;
+use crate::merge_type::MergeType;
 
-const KEY_MERGE: Option<Strategy> = Some(Strategy::KeyMerge);
+const TOML_MERGE: Option<MergeType> = Some(MergeType::TomlMerge);
 
 fn combination<'a>(
-    strategy: Option<Strategy>,
+    merge_type: Option<MergeType>,
     existing: &'a str,
     fragment: &'a str,
 ) -> Combination<'a> {
@@ -14,7 +14,7 @@ fn combination<'a>(
         target: "config.toml",
         existing: existing.as_bytes(),
         fragment: fragment.as_bytes(),
-        strategy,
+        merge_type,
     }
 }
 
@@ -26,24 +26,24 @@ fn text(combined: &Combined) -> &str {
     std::str::from_utf8(&combined.content).expect("toml result")
 }
 
-fn key_merged(existing: &str, fragment: &str) -> Combined {
+fn merged(existing: &str, fragment: &str) -> Combined {
     combine(
         &TomlHandler::new(),
-        combination(KEY_MERGE, existing, fragment),
+        combination(TOML_MERGE, existing, fragment),
     )
-    .expect("key-merge is supported")
+    .expect("toml-merge is supported")
 }
 
 fn overridden(existing: &str, fragment: &str) -> Combined {
     combine(
-        &TomlHandler::overriding(),
-        combination(KEY_MERGE, existing, fragment),
+        &TomlHandler::new(),
+        combination(Some(MergeType::TomlOverride), existing, fragment),
     )
-    .expect("key-merge is supported")
+    .expect("toml-override is supported")
 }
 
 #[test]
-fn a_target_without_strategy_is_key_merged() {
+fn a_target_without_a_merge_type_is_merged() {
     let combined = combine(
         &TomlHandler::new(),
         combination(None, "[a]\nx = 1\n", "[a]\ny = 2\n"),
@@ -69,14 +69,14 @@ fn an_array_of_tables_is_replaced_as_a_whole_when_overriding() {
 #[test]
 fn an_array_of_tables_of_the_file_is_kept_when_not_overriding() {
     let existing = "[[bin]]\nname = \"a\"\n";
-    let combined = key_merged(existing, "[[bin]]\nname = \"c\"\n");
+    let combined = merged(existing, "[[bin]]\nname = \"c\"\n");
     assert_eq!(text(&combined), existing);
 }
 
 #[test]
 fn invalid_toml_leaves_the_file_unchanged_with_a_warning() {
     let existing = "[a\nx = 1\n";
-    let combined = key_merged(existing, "[a]\ny = 2\n");
+    let combined = merged(existing, "[a]\ny = 2\n");
     assert_eq!(text(&combined), existing);
     assert_eq!(combined.warnings[0].kind, WarningKind::SkippedExisting);
 }
@@ -84,27 +84,28 @@ fn invalid_toml_leaves_the_file_unchanged_with_a_warning() {
 #[test]
 fn replace_writes_the_fragment_and_skip_if_exists_keeps_the_file() {
     let handler = TomlHandler::new();
-    let replace = combination(Some(Strategy::Replace), "a = 1\n", "b = 2\n");
+    let replace = combination(Some(MergeType::Replace), "a = 1\n", "b = 2\n");
     assert_eq!(text(&combine(&handler, replace).unwrap()), "b = 2\n");
-    let skip = combination(Some(Strategy::SkipIfExists), "a = 1\n", "b = 2\n");
+    let skip = combination(Some(MergeType::SkipIfExists), "a = 1\n", "b = 2\n");
     assert_eq!(text(&combine(&handler, skip).unwrap()), "a = 1\n");
 }
 
 #[test]
-fn append_is_not_a_toml_strategy() {
-    let append = combination(Some(Strategy::Append), "a = 1\n", "b = 2\n");
+fn markdown_merge_is_refused_and_no_content_is_produced() {
+    let given = combination(Some(MergeType::MarkdownMerge), "a = 1\n", "b = 2\n");
     assert_eq!(
-        combine(&TomlHandler::new(), append).unwrap_err(),
-        HandlerError::UnsupportedStrategy {
+        combine(&TomlHandler::new(), given).unwrap_err(),
+        HandlerError::UnsupportedMergeType {
+            target: "config.toml".to_string(),
             handler: "toml",
-            strategy: Strategy::Append
+            merge_type: MergeType::MarkdownMerge
         }
     );
 }
 
 #[test]
 fn a_file_with_windows_line_endings_keeps_them_when_a_key_is_added() {
-    let combined = key_merged("[a]\r\nx = 1\r\n\r\n[b]\r\nz = 3\r\n", "[a]\ny = 2\n");
+    let combined = merged("[a]\r\nx = 1\r\n\r\n[b]\r\nz = 3\r\n", "[a]\ny = 2\n");
     assert_eq!(
         text(&combined),
         "[a]\r\nx = 1\r\ny = 2\r\n\r\n[b]\r\nz = 3\r\n"
