@@ -1,0 +1,21 @@
+[template]
+description = "Workflow every Claude Code project starts from"
+
+[variables]
+test-command = "make test"
+
+[[entry]]
+fragment = "claude/CLAUDE.md"
+target = "CLAUDE.md"
+merge-type = "markdown-merge"
+render = true
+
+[[entry]]
+fragment = "claude/workflow.md"
+target = "docs/workflow.md"
+merge-type = "replace"
+
+[[entry]]
+fragment = "claude/gitignore"
+target = ".gitignore"
+merge-type = "append-unique"

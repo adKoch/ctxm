@@ -1,0 +1,23 @@
+[template]
+description = "Rust project: the base workflow plus Rust conventions"
+
+[variables]
+test-command = "cargo test"
+
+[[entry]]
+link = "claude-base"
+
+[[entry]]
+fragment = "rust/CLAUDE.md"
+target = "CLAUDE.md"
+merge-type = "markdown-merge"
+
+[[entry]]
+fragment = "rust/rustfmt.toml"
+target = "rustfmt.toml"
+merge-type = "toml-merge"
+
+[[entry]]
+fragment = "claude/workflow.md"
+target = "docs/workflow.md"
+merge-type = "markdown-replace"

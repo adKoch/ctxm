@@ -1,0 +1,135 @@
+//! Flattening scenarios of TSK-010; refusals and the file format have their own modules.
+
+mod format;
+mod memory_store;
+mod refusals;
+
+use memory_store::MemoryStore;
+
+use crate::library::{flatten, FlatEntry};
+use crate::MergeType;
+
+fn entry(source: &str, fragment: &str, target: &str, merge_type: Option<MergeType>) -> FlatEntry {
+    FlatEntry {
+        fragment: fragment.to_string(),
+        target: target.to_string(),
+        merge_type,
+        render: false,
+        source: source.to_string(),
+    }
+}
+
+#[test]
+fn a_template_flattens_to_its_fragments_in_order() {
+    let store = MemoryStore::from_fixtures();
+
+    let flattened = flatten(&store, "claude-base").unwrap();
+
+    let mut base = entry(
+        "claude-base",
+        "claude/CLAUDE.md",
+        "CLAUDE.md",
+        Some(MergeType::MarkdownMerge),
+    );
+    base.render = true;
+    assert_eq!(
+        flattened.entries,
+        vec![
+            base,
+            entry(
+                "claude-base",
+                "claude/workflow.md",
+                "docs/workflow.md",
+                Some(MergeType::Replace)
+            ),
+            entry(
+                "claude-base",
+                "claude/gitignore",
+                ".gitignore",
+                Some(MergeType::AppendUnique)
+            ),
+        ]
+    );
+}
+
+#[test]
+fn a_linked_template_is_included_in_place_and_own_entries_override_it() {
+    let store = MemoryStore::from_fixtures();
+
+    let flattened = flatten(&store, "rust").unwrap();
+
+    let fragments: Vec<_> = flattened
+        .entries
+        .iter()
+        .map(|e| e.fragment.as_str())
+        .collect();
+    assert_eq!(
+        fragments,
+        [
+            "claude/CLAUDE.md",
+            "claude/workflow.md",
+            "claude/gitignore",
+            "rust/CLAUDE.md",
+            "rust/rustfmt.toml"
+        ]
+    );
+    let shared = &flattened.entries[1];
+    assert_eq!(shared.source, "rust");
+    assert_eq!(shared.merge_type, Some(MergeType::MarkdownReplace));
+}
+
+#[test]
+fn a_template_reached_twice_is_included_once_at_the_first_place() {
+    let store = MemoryStore::from_fixtures();
+
+    let flattened = flatten(&store, "game").unwrap();
+
+    let fragments: Vec<_> = flattened
+        .entries
+        .iter()
+        .map(|e| e.fragment.as_str())
+        .collect();
+    assert_eq!(
+        fragments,
+        [
+            "claude/CLAUDE.md",
+            "claude/workflow.md",
+            "claude/gitignore",
+            "rust/CLAUDE.md",
+            "rust/rustfmt.toml",
+            "game/design.md"
+        ]
+    );
+}
+
+#[test]
+fn variables_come_from_the_outer_template_last() {
+    let store = MemoryStore::from_fixtures();
+
+    let flattened = flatten(&store, "game").unwrap();
+
+    assert_eq!(flattened.variables["test-command"], "cargo test");
+    assert_eq!(flattened.variables["engine"], "bevy");
+}
+
+#[test]
+fn the_preview_lists_every_entry_with_its_source() {
+    let store = MemoryStore::from_fixtures();
+
+    let preview = flatten(&store, "rust").unwrap().preview();
+
+    assert!(preview.contains("claude/workflow.md -> docs/workflow.md (markdown-replace) from rust"));
+    assert!(preview
+        .contains("claude/CLAUDE.md -> CLAUDE.md (markdown-merge, rendered) from claude-base"));
+    assert!(preview.contains("variable test-command = \"cargo test\""));
+}
+
+#[test]
+fn an_entry_without_a_merge_type_keeps_none_for_the_handler_default() {
+    let store = MemoryStore::from_fixtures();
+
+    let flattened = flatten(&store, "game").unwrap();
+
+    let design = flattened.entries.last().unwrap();
+    assert_eq!(design.merge_type, None);
+}

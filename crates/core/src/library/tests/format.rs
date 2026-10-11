@@ -1,0 +1,68 @@
+//! The `template.toml` format: what is read, what is reserved, what is refused.
+
+use std::collections::BTreeMap;
+
+use crate::library::{FragmentItem, Item, LibraryError, Manifest};
+
+const FULL: &str = r#"
+[template]
+description = "A forked template"
+forked-from = "base@0123abc"
+
+[variables]
+language = "rust"
+
+[[entry]]
+link = "base"
+
+[[entry]]
+fragment = "a.md"
+target = "docs/a.md"
+merge-type = "append"
+render = true
+"#;
+
+#[test]
+fn a_full_template_toml_is_read() {
+    let manifest = Manifest::parse("forked", FULL).unwrap();
+
+    assert_eq!(manifest.description.as_deref(), Some("A forked template"));
+    assert_eq!(manifest.forked_from.as_deref(), Some("base@0123abc"));
+    assert_eq!(
+        manifest.variables,
+        BTreeMap::from([("language".into(), "rust".into())])
+    );
+    assert_eq!(manifest.items[0], Item::Link("base".into()));
+    assert_eq!(
+        manifest.items[1],
+        Item::Fragment(FragmentItem {
+            fragment: "a.md".into(),
+            target: "docs/a.md".into(),
+            merge_type: Some("append".into()),
+            render: true,
+        })
+    );
+}
+
+#[test]
+fn an_empty_template_toml_is_an_empty_template() {
+    let manifest = Manifest::parse("empty", "").unwrap();
+
+    assert!(manifest.items.is_empty());
+}
+
+#[test]
+fn an_unknown_key_is_refused_so_typos_do_not_pass() {
+    let error = Manifest::parse("typo", "[[entry]]\nfragmnt = \"a.md\"\n").unwrap_err();
+
+    assert!(matches!(error, LibraryError::Unreadable { ref template, .. } if template == "typo"));
+}
+
+#[test]
+fn invalid_toml_is_refused_with_the_template_named() {
+    let error = Manifest::parse("bad", "[[entry\n").unwrap_err();
+
+    assert!(error
+        .to_string()
+        .starts_with("template `bad`: template.toml is invalid"));
+}
