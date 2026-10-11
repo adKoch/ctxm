@@ -56,3 +56,10 @@
   Must read for write-adapter tasks: project-files.md + writing-copies.md; reviewers also the probes pages.
 - Word limits: core/history/project-files.md 581 (TSK-028 edits it: split or trim first), probe-matrices.md ~585.
 - No python in the environment: use sed/awk for edits.
+
+# References batch for TSK-014/030/031/032 and notes (2026-10-12)
+- Split core/history/project-files.md (593 -> 377 words): symlink, executable-bit, rollback and `Remove` detail now in
+  write-refusals.md. A task whose scope names project-files.md for rollback text must also list write-refusals.md.
+- Reviewer notes cleared (escaping equivalence -> cli-binary-probes.md, rollback naming -> project-write-probes.md,
+  `git archive` probe -> working-in-worktrees.md). Pages near the limit: probe-matrices.md ~585, handler-pitfalls.md.
+- No python or sed multi-line tricks needed: perl is available for editing task items.

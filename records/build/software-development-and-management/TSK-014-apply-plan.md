@@ -9,11 +9,25 @@ branch: task/TSK-014-apply-plan
 depends_on: [TSK-013, TSK-025, TSK-028]
 scope: [crates/core/src/apply/** (new), crates/core/src/lib.rs (one line `pub mod apply;`, shared with TSK-030), crates/core/Cargo.toml (dependency lines, ADR-012), Cargo.toml (workspace dependency lines), Cargo.lock, tests/vectors/** (new apply cases only, if the harness needs none of its code changed), wiki/pages/core/history/**, wiki/pages/security/README.md, wiki/pages/core/library/templates.md]
 wiki:
+  - wiki/pages/core/history/update-and-unapply.md   # the review step the plan feeds; what update will later need from the history
+  - wiki/pages/core/formats/handler-pitfalls.md   # byte cases when fragments are combined onto an existing file
+  - wiki/pages/core/formats/markdown/merge-and-replace.md   # CLAUDE.md merge by section, fragment order
+  - wiki/pages/core/formats/toml.md   # toml-merge targets and handler warnings
+  - wiki/pages/core/rendering/README.md   # variables, defaults, project built-ins, named errors
+  - wiki/pages/architecture/ports-and-adapters.md   # LibraryStore and ProjectFiles signatures, MemoryProject
+  - wiki/pages/testing/golden-vectors.md   # only if an apply vector is added
+  - wiki/pages/testing/probe-matrices.md   # reviewer: probe shapes for handlers and rendering
+  - wiki/pages/testing/probes/history-lock-probes.md   # reviewer: lock and history probes
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-007, ADR-008, ADR-014; re-cut of TSK-014 by the Leader)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/history/ctxm-folder.md   # closest model: the history the plan records (lock, base, rendered, executable flag)
+- wiki/pages/core/history/project-files.md   # `compose_save` and the write plan the caller runs; what planning must not break
+- wiki/pages/core/library/flattening.md   # the ordered entries and merged variables a template yields
+- wiki/pages/security/README.md   # which changes can run code and must be marked
 
 ## Goal
 The core can say exactly what applying a template to a project will do — every target file's new content, its merge

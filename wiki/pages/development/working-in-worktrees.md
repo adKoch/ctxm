@@ -28,3 +28,5 @@ Practical limits that cost earlier tasks minutes.
   merges cleanly into today's main.
 - **Crate registry cache:** it may lack newer crates, so a new dependency can need network to fetch (`--offline`
   fails until the crate has been fetched once).
+- **Probe from a `git archive` copy inside a worktree:** `nix develop` refuses the copy's untracked `flake.nix`; run
+  `nix develop -c bash -c "cd <copy> && cargo test ..."` from the worktree root instead.

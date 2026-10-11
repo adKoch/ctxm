@@ -9,11 +9,25 @@ branch: task/TSK-030-status-and-diff
 depends_on: [TSK-013, TSK-027, TSK-028]
 scope: [crates/core/src/status/** (new), crates/core/src/lib.rs (one line `pub mod status;`, shared with TSK-014), crates/cli/Cargo.toml (the `ctxm-project-fs` dependency line), Cargo.lock, crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `status` and `diff` lines only), crates/cli/src/commands/status.rs, crates/cli/src/commands/diff.rs, crates/cli/src/porcelain.rs (new record kinds only), tests/e2e/tests/cli_status.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md, wiki/pages/cli/**, wiki/pages/core/history/**]
 wiki:
+  - wiki/pages/core/history/project-files.md   # reading managed files and copies through the port
+  - wiki/pages/core/history/write-refusals.md   # symlinked managed files must be reported, never read through
+  - wiki/pages/cli/library-and-config.md   # where the project is found, `-C`, the history location
+  - wiki/pages/architecture/project-fs-adapter.md   # the adapter the CLI builds (`ProjectDir`)
+  - wiki/pages/testing/e2e.md   # tester: temporary projects, running the binary
+  - wiki/pages/testing/probes/cli-binary-probes.md   # reviewer, tester: closed pipes, hostile names, terminal output
+  - wiki/pages/testing/probes/history-lock-probes.md   # reviewer: corrupt locks and missing copies
+  - wiki/pages/testing/probes/bom-probes.md   # only if the diff touches BOM bytes
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-014; re-cut of TSK-014 by the Leader)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/cli/output-and-exit-codes.md   # closest model: porcelain, the one escaping function, exit codes, `Output::line`
+- wiki/pages/core/history/ctxm-folder.md   # the lock, base and rendered copies the comparison reads; `MissingCopy`
+
+[worker, reviewer]
+- wiki/pages/core/history/project-files.md   # the read side of the port; the core stays pure
 
 ## Goal
 In a project ctxm manages, `ctxm status` tells the user which managed files they changed, which are missing and which

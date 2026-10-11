@@ -9,11 +9,22 @@ branch: task/TSK-032-small-corrections-3
 depends_on: [TSK-028, TSK-029]
 scope: [crates/library-git/src/error.rs, crates/library-git/src/create.rs, crates/library-git/src/tree.rs, crates/library-git/src/library.rs, crates/library-git/src/placement.rs, crates/library-git/src/workdir.rs, crates/library-git/src/tests/**, crates/core/src/library/copy/fragments.rs, crates/core/src/library/tests/**, crates/project-fs/src/transaction.rs, crates/project-fs/src/tests/**, wiki/pages/architecture/project-fs-adapter.md, wiki/pages/core/history/project-files.md, wiki/pages/cli/output-and-exit-codes.md]
 wiki:
+  - wiki/pages/architecture/ports-and-adapters.md   # the ports the corrected code sits behind
+  - wiki/pages/core/library/writing-copies.md   # the fragments copy code and its error names
+  - wiki/pages/core/history/ctxm-folder.md   # history side of the rollback naming
+  - wiki/pages/testing/probes/project-write-probes.md   # reviewer: rollback naming and stray-backup probes
+  - wiki/pages/testing/git-adapter-probes.md   # reviewer: git library error probes
+  - wiki/pages/testing/probing-refusals.md   # reviewer: one construct per case
+  - wiki/pages/testing/probes/mutation-and-mode-probes.md   # reviewer: mutation probes in a copy
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-029 reviewer, TSK-028 reviewer]
 approved_by: adam koc (standing approval for corrections)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/cli/output-and-exit-codes.md   # closest model: the one escaping function and its grammar (to be edited here)
+- wiki/pages/core/history/write-refusals.md   # rollback, `RollbackFailed`, `Remove` (to be edited here)
+- wiki/pages/architecture/project-fs-adapter.md   # order of steps, backup names (to be edited here)
 
 ## Goal
 Two corrections from reviews: every error message that prints a library-supplied name or path uses the core's one
