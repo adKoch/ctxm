@@ -12,9 +12,9 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
   (`MissingCopy`, or `Project(...)` for a symlink in `.ctxm/`): a broken history is an error, never a state.
 - The file on disk is `Current::Bytes`, `Missing`, or `Unreadable(ProjectError)`: a managed file that is a symlink
   (or a folder) is reported with the adapter's reason, never read through (`write-refusals.md`).
-- `FileState` (`unchanged`, `modified`, `missing`, `unreadable`) compares bytes only. The lock's `conflicted` flag is not shown yet (TSK-035). The executable bit is left out
+- `FileState` (`unchanged`, `modified`, `missing`, `unreadable`) compares bytes only. The executable bit is left out
   on purpose: an apply never strips an existing `x`, so a file that had one before the apply would look modified
-  right after it, and a non-unix adapter reports none.
+  right after it, and a non-unix adapter reports none. The lock's `conflicted` flag is not shown yet (TSK-035).
 - `project_status(files)` is `None` without `.ctxm/ctxm.lock` (not managed), else the templates and one state per
   file in the lock's order. It reads every file before returning, so a broken history prints nothing else.
 - `local_diff(comparison)` gives unified diff lines (`--- a/p`, `+++ b/p` or `/dev/null`, `@@` hunks from `diffy`,
