@@ -126,3 +126,8 @@ Fragments can opt into variables ({{ project.name }} and template variables), re
   Wiki: saved ~10 min (my round-1 probe notes and crate, reused) | cost ~1 min (checking the template-toml trim against the word limit)
 - 2026-10-11: merged into main; scripts/check.sh on main: all ok.
 - 2026-10-11: milestone 2 test: DEF-001 (`debug()` renders a dump of the context). Sent to a worker as a fix task, defect round 1/3.
+- 2026-10-11: DEF-001 fix 45820f7 on task/TSK-011-fix-debug (allow-list of engine globals: range, dict, namespace; `debug` and anything unlisted refused; the ignored e2e test now runs). Worker's lines:
+  Wiki: must-read — the task item is not in my dispatch, so I used the rendering README instead (its "Safety" section: unknown function is an error)
+  Wiki: updated wiki/pages/core/rendering/README.md (allow-list described; `debug()` marked as removed by it, so the page is now correct)
+  Wiki: saved ~0 min | cost ~0 min
+- 2026-10-11: dispatched to reviewer (fix review).
