@@ -8,3 +8,6 @@
   unmanaged, so the pre-apply original was gone from ctxm (only git could bring it back).
 - A dropped file that was `conflicted` leaves the history with its markers still on disk: check it is still reported.
 - Where to look: `crates/core/src/history/save.rs` `release_changes`, `crates/core/src/update/released.rs`.
+- Resolved in TSK-015 round 2 (14beb2b): an edited/deleted dropped file with a base stays in the history unchanged
+  (`Record::Held`), copies included; a `Keep` file still carries `conflicted` into the count. Later updates hold it
+  again; once the user reverts it (disk equals `rendered`) it becomes `Drop` and goes back to its base.

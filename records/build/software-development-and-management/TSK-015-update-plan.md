@@ -1,7 +1,7 @@
 ---
 id: TSK-015
 title: Plan an update — bring a template's changes into a project, keeping local edits, reporting conflicts
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/core/rendering/README.md   # re-rendering with project values overridden by update values
   - wiki/pages/testing/probes/history-lock-probes.md   # hostile and old locks, timing of checks over all files
   - wiki/pages/security/README.md   # code-running marks the update must carry as an apply does
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-007, ADR-008, ADR-014; re-cut by the Leader)
 ---
@@ -128,3 +128,10 @@ planning writes nothing.
   Wiki: updated wiki/pages/core/history/update-plan.md (dropped files: a `Keep` file with a base stays managed with its copies; a conflicted `Keep` file is still counted)
   Wiki: saved ~5 min (update-plan.md, my own page from round 1)
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (no new findings). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/history/apply-plan.md — the apply's rendered copy equals what went on disk, so it is the merge base; plan identity is a tagged SHA-256 (the round 2 refactor keeps the hashed order)
+  Wiki: must-read wiki/pages/core/history/update-and-unapply.md — unapply restores `base`, so a held file must stay in the history with its copies
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — `base` is the file before the first apply, stored only at `.ctxm/base/<path>`
+  Wiki: must-read wiki/pages/testing/probing-refusals.md — one construct per case; the two new tests each probe one case
+  Wiki: read wiki/pages/core/history/update-plan.md (round 2 edit)
+  Wiki: saved ~5 min (update-plan.md) | cost ~0 min
