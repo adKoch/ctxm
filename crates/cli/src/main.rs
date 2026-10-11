@@ -7,7 +7,6 @@ mod environment;
 mod error;
 mod escape;
 mod exit;
-mod library_init;
 mod location;
 mod output;
 mod porcelain;

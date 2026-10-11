@@ -23,10 +23,13 @@ wins, and says which one it used (a note on stderr; with `--porcelain` a `librar
 - `ctxm config library <path>` stores the path made absolute and keeps other keys and comments of the file (it edits
   with `toml_edit`); without a path it prints the stored one. A broken config file is an error and is never
   overwritten.
-- `library init` creates the folder if needed, runs `git2` `init`, writes a `.gitkeep` in `local/templates/` and
-  `local/fragments/` (git keeps no empty folders) and makes one commit, using the user's git identity or `ctxm
-  <ctxm@localhost>`. It refuses when the location exists and is not an empty folder (so a second run refuses), before
-  changing anything. The `GitLibrary` adapter lists no template for the placeholders.
+- `library init` calls `GitLibrary::create` (`crates/library-git/src/create.rs`; the CLI has no `git2` of its own): it
+  makes the folder if needed, `git init`, a `.gitkeep` in `local/templates/` and `local/fragments/` (git keeps no
+  empty folders) and one commit, with the user's git identity or `ctxm <ctxm@localhost>`. It refuses when the
+  location exists and is not an empty folder (so a second run refuses), before changing anything; an unreadable folder
+  reports the I/O error itself. If a later step fails it removes what this call created and nothing else.
+- A relative `CTXM_LIBRARY` is made absolute when the environment is read, before `-C` moves the directory; the config
+  file holds absolute paths only (empty counts as unset, relative is an error naming the file).
 - `-C <dir>` changes the process's directory first (as `git -C`), so relative paths after it are relative to `<dir>`.
 
 ## Where a project's history is

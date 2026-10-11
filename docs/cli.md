@@ -17,17 +17,24 @@ Global options: `-C <dir>` (act as if started in `<dir>`, like `git -C`), `--por
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with
 `--porcelain`):
-1. the `CTXM_LIBRARY` environment variable (`environment`);
-2. the path stored by `ctxm config library <path>` (`config`);
+1. the `CTXM_LIBRARY` environment variable (`environment`); a relative path is made absolute against the directory
+   `ctxm` was started in, before `-C` applies, and the note shows the absolute path;
+2. the path stored by `ctxm config library <path>` (`config`); an empty value counts as unset and a relative path in
+   the file is an error naming the file;
 3. `~/.local/share/ctxm/library` (`default`).
 
 `XDG_DATA_HOME` replaces `~/.local/share` and `XDG_CONFIG_HOME` replaces `~/.config` when set to an absolute path.
 
 ## Output
 - Colours appear only when the stream is a terminal. `NO_COLOR` (set, not empty) and `--porcelain` switch them off.
-- Text that comes from a template (names, paths, variable values) is always escaped: control characters, tabs, line
-  breaks, quotes, backslashes and invisible Unicode characters print as `\n`, `\u{1b}` and the like.
+- Text that comes from a template (names, paths, variable values) is always escaped. Porcelain fields use exactly
+  these sequences: `\t` (tab), `\r`, `\n`, `\0` (NUL), `\\` (backslash), `\"` (double quote), `\'` (single quote) and
+  `\u{X}` (X in hexadecimal, no leading zeros) for every other control character and for invisible Unicode characters
+  (zero-width and direction-changing characters, line and paragraph separators, the byte-order mark). Everything else
+  is printed as it is. The human `show` preview uses the same escapes except that `'` stays `'`.
 - Errors go to stderr as `error: <message>`.
+- A reader that closes the pipe (`ctxm templates | head`) ends the command quietly with exit code 1; any other
+  failure to write stdout prints `error: cannot write the output: ...` and exits 1.
 
 ## Exit codes
 ```
@@ -45,7 +52,7 @@ line (notes, prompts) goes to stderr.
 
 | Record | Fields | Printed by |
 |---|---|---|
-| `library` | `library`, origin (`environment`, `config` or `default`), path | every command that opens the library, first |
+| `library` | `library`, origin (`environment`, `config` or `default`), path | every command that opens the library, first; also `config library` without a path (origin `config`, the stored path) |
 | `template` | `template`, name | `templates` (one per template, sorted); `show` (its first record) |
 | `entry` | `entry`, fragment, target, merge type (`default` when the template names none), `rendered` or `plain`, source template | `show`, one per flattened entry, in apply order |
 | `variable` | `variable`, name, value | `show`, one per variable, sorted by name |

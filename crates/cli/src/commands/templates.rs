@@ -13,7 +13,7 @@ use crate::porcelain;
 pub fn list(environment: &Environment, output: &Output) -> Result<ExitStatus, CliError> {
     let library = open_library(environment, output)?;
     for name in library.list_templates()? {
-        output.line(&listed(&name, output));
+        output.line(&listed(&name, output))?;
     }
     Ok(ExitStatus::Ok)
 }
@@ -28,9 +28,9 @@ pub fn show(
     if output.is_porcelain() {
         porcelain::flattened(&flattened)
             .iter()
-            .for_each(|line| output.line(line));
+            .try_for_each(|line| output.line(line))?;
     } else {
-        print_preview(&flattened.preview(), output);
+        print_preview(&flattened.preview(), output)?;
     }
     Ok(ExitStatus::Ok)
 }
@@ -44,10 +44,11 @@ fn listed(name: &str, output: &Output) -> String {
 }
 
 /// The preview already escapes every name; only its first line, the heading, is painted.
-fn print_preview(preview: &str, output: &Output) {
+fn print_preview(preview: &str, output: &Output) -> Result<(), CliError> {
     let (heading, entries) = preview.split_once('\n').unwrap_or((preview, ""));
-    output.line(&output.stdout_style().bold(heading));
-    if !entries.is_empty() {
-        output.line(entries.trim_end());
+    output.line(&output.stdout_style().bold(heading))?;
+    if entries.is_empty() {
+        return Ok(());
     }
+    output.line(entries.trim_end())
 }

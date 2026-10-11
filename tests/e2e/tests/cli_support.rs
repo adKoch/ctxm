@@ -13,7 +13,7 @@ fn workspace_root() -> PathBuf {
 }
 
 /// Builds `ctxm` once and returns its path; the binary belongs to another package.
-fn binary() -> &'static PathBuf {
+pub fn binary() -> &'static PathBuf {
     static BINARY: OnceLock<PathBuf> = OnceLock::new();
     BINARY.get_or_init(|| {
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());

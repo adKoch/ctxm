@@ -21,6 +21,9 @@ lines to stderr.
 - Escaping is `escape.rs`: control characters, tab, line breaks, quotes, backslash and invisible Unicode (Cf, line and
   paragraph separators) become escapes. The core's own escaping is private to it, so the CLI keeps this small copy for
   the porcelain fields; `Flattened::preview` is already escaped and is printed as is.
+- Writing goes through `Output::line`, which returns a result: a closed pipe (`| head`) ends the command quietly with
+  exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never
+  `println!`, which panics (exit 101) on a closed stdout.
 - Porcelain (`porcelain.rs`, described in `docs/cli.md`): tab-separated records whose first field is the kind
   (`library`, `template`, `entry`, `variable`). Later commands add kinds; existing kinds keep their fields.
 

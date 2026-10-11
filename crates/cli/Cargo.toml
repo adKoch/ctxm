@@ -14,7 +14,6 @@ path = "src/main.rs"
 ctxm-core = { path = "../core" }
 ctxm-library-git = { path = "../library-git" }
 clap.workspace = true
-git2.workspace = true
 toml_edit.workspace = true
 
 [dev-dependencies]

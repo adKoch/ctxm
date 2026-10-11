@@ -6,9 +6,10 @@ use crate::cli::ConfigCommand;
 use crate::config;
 use crate::environment::Environment;
 use crate::error::{shown, CliError};
-use crate::escape::escaped;
 use crate::exit::ExitStatus;
+use crate::location::{LibraryLocation, Origin};
 use crate::output::Output;
+use crate::porcelain;
 
 pub fn run(
     command: &ConfigCommand,
@@ -30,17 +31,20 @@ fn set_library(path: &Path, environment: &Environment) -> Result<ExitStatus, Cli
 /// Prints the configured path, or nothing when none is set; the environment is not consulted.
 fn show_library(environment: &Environment, output: &Output) -> Result<ExitStatus, CliError> {
     if let Some(path) = config::read_library(&environment.config_file()?)? {
-        output.line(&printed(&path, output));
+        output.line(&printed(path, output))?;
     }
     Ok(ExitStatus::Ok)
 }
 
-fn printed(path: &Path, output: &Output) -> String {
+/// The `library` record (origin `config`) for scripts, the quoted path for people.
+fn printed(path: PathBuf, output: &Output) -> String {
     if output.is_porcelain() {
-        escaped(&path.to_string_lossy())
-    } else {
-        shown(path)
+        return porcelain::library(&LibraryLocation {
+            path,
+            origin: Origin::Config,
+        });
     }
+    shown(&path)
 }
 
 /// A relative path would mean something else from another directory, so the file stores it

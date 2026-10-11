@@ -1,7 +1,7 @@
 //! What a command prints and to which stream: results to stdout, notes and errors to stderr,
 //! colours only where the stream is a terminal (ADR-014).
 
-use std::io::IsTerminal;
+use std::io::{IsTerminal, Write};
 
 use crate::environment::Environment;
 use crate::error::{shown, CliError};
@@ -33,22 +33,39 @@ impl Output {
         self.stdout
     }
 
-    pub fn line(&self, text: &str) {
-        println!("{text}");
+    /// Writes one line to stdout. A closed pipe (`| head`) ends the command quietly; any other
+    /// write error is reported.
+    pub fn line(&self, text: &str) -> Result<(), CliError> {
+        let mut stdout = std::io::stdout().lock();
+        writeln!(stdout, "{text}").map_err(write_failure)
     }
 
     /// Says which library is used: a `library` record on stdout for scripts, a note on stderr
     /// for people.
-    pub fn announce_library(&self, location: &LibraryLocation) {
+    pub fn announce_library(&self, location: &LibraryLocation) -> Result<(), CliError> {
         if self.porcelain {
-            self.line(&porcelain::library(location));
-        } else {
-            let origin = location.origin.label();
-            eprintln!("library: {} ({origin})", shown(&location.path));
+            return self.line(&porcelain::library(location));
         }
+        let origin = location.origin.label();
+        self.note(&format!("library: {} ({origin})", shown(&location.path)));
+        Ok(())
+    }
+
+    /// A note for people on stderr; nobody can act on a failure to print it.
+    fn note(&self, text: &str) {
+        let _ = writeln!(std::io::stderr(), "{text}");
     }
 
     pub fn report_error(&self, error: &CliError) {
-        eprintln!("{} {error}", self.stderr.red("error:"));
+        if *error != CliError::OutputClosed {
+            self.note(&format!("{} {error}", self.stderr.red("error:")));
+        }
     }
+}
+
+fn write_failure(error: std::io::Error) -> CliError {
+    if error.kind() == std::io::ErrorKind::BrokenPipe {
+        return CliError::OutputClosed;
+    }
+    CliError::Failed(format!("cannot write the output: {error}"))
 }

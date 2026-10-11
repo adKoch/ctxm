@@ -14,6 +14,8 @@ pub enum CliError {
     NoLibrary { path: String },
     /// `library init` found something at the location.
     LibraryExists { path: String },
+    /// Stdout was closed by the reader (`ctxm templates | head`): exit 1 without a message.
+    OutputClosed,
     /// A failure with its own message: the library, the config file, the file system.
     Failed(String),
 }
@@ -53,7 +55,17 @@ impl fmt::Display for CliError {
                 formatter,
                 "there is already something at {path}; nothing was changed"
             ),
+            Self::OutputClosed => write!(formatter, "the output was closed"),
             Self::Failed(message) => formatter.write_str(message),
+        }
+    }
+}
+
+impl From<ctxm_library_git::CreateError> for CliError {
+    fn from(error: ctxm_library_git::CreateError) -> Self {
+        match error {
+            ctxm_library_git::CreateError::Occupied { path } => Self::library_exists(&path),
+            failed => Self::Failed(failed.to_string()),
         }
     }
 }

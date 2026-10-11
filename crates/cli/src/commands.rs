@@ -30,7 +30,7 @@ pub fn run(
 /// Finds the library, says which one, and opens it at its current commit.
 fn open_library(environment: &Environment, output: &Output) -> Result<GitLibrary, CliError> {
     let location = location::resolve(environment)?;
-    output.announce_library(&location);
+    output.announce_library(&location)?;
     ensure_exists(&location)?;
     Ok(GitLibrary::open(&location.path)?)
 }

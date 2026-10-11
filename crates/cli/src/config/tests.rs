@@ -34,6 +34,30 @@ fn other_keys_and_comments_survive_a_write() {
     assert_eq!(read_library(&file), Ok(Some(PathBuf::from("/b"))));
 }
 
+fn write_raw(text: &str) -> (tempfile::TempDir, PathBuf) {
+    let directory = tempfile::tempdir().unwrap();
+    let file = config_in(&directory);
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    fs::write(&file, text).unwrap();
+    (directory, file)
+}
+
+#[test]
+fn an_empty_library_value_counts_as_unset() {
+    let (_directory, file) = write_raw("library = \"\"\n");
+    assert_eq!(read_library(&file), Ok(None));
+}
+
+#[test]
+fn a_relative_library_path_is_refused_naming_the_file() {
+    let (_directory, file) = write_raw("library = \"lib\"\n");
+    let error = read_library(&file).unwrap_err().to_string();
+    assert!(
+        error.contains("config.toml") && error.contains("absolute"),
+        "{error}"
+    );
+}
+
 #[test]
 fn a_broken_file_is_an_error_and_is_not_overwritten() {
     let directory = tempfile::tempdir().unwrap();

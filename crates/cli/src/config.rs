@@ -18,9 +18,23 @@ pub fn read_library(file: &Path) -> Result<Option<PathBuf>, CliError> {
         return Ok(None);
     };
     match item.as_str() {
-        Some(path) => Ok(Some(PathBuf::from(path))),
+        Some("") => Ok(None),
+        Some(path) => absolute_path(file, path).map(Some),
         None => Err(not_a_path(file)),
     }
+}
+
+/// A relative path would mean something else from every directory, so the file may not hold one.
+fn absolute_path(file: &Path, text: &str) -> Result<PathBuf, CliError> {
+    let path = PathBuf::from(text);
+    if path.is_absolute() {
+        return Ok(path);
+    }
+    Err(CliError::io(
+        "use",
+        file,
+        &"`library` must be an absolute path",
+    ))
 }
 
 /// Stores the library path, keeping every other key and comment of the file.

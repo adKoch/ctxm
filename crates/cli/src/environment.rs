@@ -21,7 +21,7 @@ impl Environment {
             home: variable("HOME"),
             xdg_data_home: variable("XDG_DATA_HOME"),
             xdg_config_home: variable("XDG_CONFIG_HOME"),
-            library: variable("CTXM_LIBRARY"),
+            library: variable("CTXM_LIBRARY").map(made_absolute),
             no_color: variable("NO_COLOR").is_some(),
         }
     }
@@ -45,6 +45,11 @@ impl Environment {
         let home = self.home.as_ref().ok_or(CliError::NoHomeDirectory)?;
         Ok(home.join(under_home))
     }
+}
+
+/// Resolved against the current directory now, before `-C` moves it.
+fn made_absolute(path: PathBuf) -> PathBuf {
+    std::path::absolute(&path).unwrap_or(path)
 }
 
 /// A variable's value; unset and empty both count as absent.

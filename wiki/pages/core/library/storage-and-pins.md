@@ -43,6 +43,11 @@ Approved design (ADR-005). The local library and its git adapter are built; subs
   section
   joins template identity then.
 
+- Creating a library (TSK-027) is `GitLibrary::create(path)`: the location must be missing or an empty folder
+  (otherwise `CreateError::Occupied`, nothing changed); it makes the `local/templates` and `local/fragments` folders
+  with a `.gitkeep` each and one commit, and opens the result. A failure removes what the call created.
+  `identity.rs` holds the committer fallback shared with `store_copy`.
+
 ## Later
 - Hosted server: git remote plus UI and API; two conflicting offline machines get a rejected push, then pull and
   merge in the merge UI (ADR-005).
