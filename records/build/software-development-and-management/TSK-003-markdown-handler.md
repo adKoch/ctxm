@@ -1,7 +1,7 @@
 ---
 id: TSK-003
 title: Markdown handler — sections, section-merge, smart append, 3-way per section
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 1
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/history/update-and-unapply.md   # per-section then line-based 3-way on update
   - wiki/pages/testing/golden-vectors.md   # what vectors must show (what stays untouched)
   - wiki/pages/glossary/library-terms.md   # section (Markdown), strategy
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
@@ -110,3 +110,10 @@ Markdown files combine and update by heading section.
   Wiki: saved ~3 min (markdown.md) | cost ~0 min
 - 2026-10-11: TSK-004 merged first (5d9e489): worker brings main into the branch (shared registration lines) before review round 2.
 - 2026-10-11: main brought in (merge 35ad254; shared lines resolved, one catch-all arm kept, Cargo.lock hand-merged and accepted by the build). Dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2 (fixes 190bedd + merge 35ad254): PASS (non-blocking: fragment starting with `---` + blank line loses its preamble → proposed; markdown.md stale CRLF line, marker wording, long lines → librarian). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown.md — the replace marker, front matter and CRLF rules; I checked each against the code (items 1–4)
+  Wiki: must-read wiki/pages/core/formats/README.md — "text, whole-file, Markdown and TOML are built", with both table rows kept after the merge
+  Wiki: must-read wiki/pages/core/library/templates.md — `None` on an existing Markdown target defaults to section-merge (unchanged by the merge)
+  Wiki: must-read wiki/pages/development/golden-vectors.md — `operations.rs` maps operation names; I checked that all nine merged operations are listed there and in `tests/vectors/README.md`
+  Wiki: missing — how to check a hand-merged Cargo.lock (`--locked --offline` in the dev shell, same sha1 before and after); I added it to my notes
+  Wiki: saved ~5 min (the round-1 probe crate and cases were reused) | cost ~0 min

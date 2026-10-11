@@ -14,3 +14,10 @@ before its parent, a replace marker inside a code fence, a UTF-8 BOM before the 
 front matter. Shapes that were handled: setext, trailing `#`s, headings in quotes/HTML comments/indented code,
 duplicate headings, files without a final newline.
 Candidate home: wiki/pages/testing/golden-vectors.md (cases worth having for Markdown).
+
+# Checking a hand-merged Cargo.lock
+
+Found in TSK-003 review round 2 (2026-10-11). Inside `nix develop`: `cargo metadata --locked --offline` and
+`cargo build --locked --offline` fail if the lock would need rewriting; compare `sha1sum Cargo.lock` before and after
+and compare the new entries' versions and checksums with the branch's own lock (`git show <ref>:Cargo.lock`).
+Candidate home: wiki/pages/development/rust-workspace.md (merging parallel tasks).
