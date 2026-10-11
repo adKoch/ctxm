@@ -1,7 +1,7 @@
 ---
 id: TSK-012
 title: Git library adapter — read templates and fragments at a pinned commit, list templates
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -86,3 +86,5 @@ ctxm reads its library from a git repository at a pinned commit, with no git ins
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 2). Join by copy split out to TSK-022. Can run in
   parallel with TSK-011.
+- 2026-10-11: librarian references batch 9009bb0 set `wiki:` and Must read.
+- 2026-10-11: dispatched to worker (worktree), in parallel with the other task of this pair.

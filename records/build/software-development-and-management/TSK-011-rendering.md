@@ -1,7 +1,7 @@
 ---
 id: TSK-011
 title: Rendering — MiniJinja for opt-in fragments, variable precedence, built-ins
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -83,3 +83,5 @@ Fragments can opt into variables ({{ project.name }} and template variables), re
 
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 2). Can run in parallel with TSK-012.
+- 2026-10-11: librarian references batch 9009bb0 set `wiki:` and Must read.
+- 2026-10-11: dispatched to worker (worktree), in parallel with the other task of this pair.

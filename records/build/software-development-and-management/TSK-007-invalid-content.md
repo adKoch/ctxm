@@ -7,13 +7,13 @@ release: 0.1
 milestone: 2
 branch: task/TSK-007-invalid-content
 depends_on: [TSK-008]
-scope: [crates/core/src/handler.rs, crates/core/src/lib.rs (exports), crates/core/src/toml/mod.rs, crates/core/src/toml/tests.rs, crates/core/src/markdown/mod.rs, crates/core/src/markdown/tests/** (new topic file + its registration line), crates/core/tests/vectors/** (only if a new outcome kind needs it), tests/vectors/toml/**, tests/vectors/markdown/**, tests/e2e/** (only to follow a renamed warning or error; never weaken a check), wiki/pages/core/formats/**]
+scope: [crates/core/src/handler.rs, crates/core/src/lib.rs (exports), crates/core/src/toml/mod.rs, crates/core/src/toml/tests.rs, crates/core/src/toml/tests/**, crates/core/src/markdown/mod.rs, crates/core/src/markdown/tests/** (new topic file + its registration line), crates/core/tests/vectors/** (only if a new outcome kind needs it), tests/vectors/toml/**, tests/vectors/markdown/**, tests/e2e/** (only to follow a renamed warning or error; never weaken a check), wiki/pages/core/formats/**]
 wiki:
   - wiki/pages/core/history/update-and-unapply.md   # 3-way update keeps its safe fallback on invalid content
   - wiki/pages/development/golden-vectors.md   # a new outcome kind may need a runner change
   - wiki/pages/testing/e2e.md   # e2e checks that follow a renamed warning or error
   - wiki/pages/core/library/templates.md   # merge types and warnings
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-004 worker, TSK-005 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes to all three"; proposed handler-error-for-invalid-content)
 ---
@@ -83,3 +83,10 @@ Unreadable TOML or Markdown is reported with the real reason and never merged by
   Wiki: updated wiki/pages/core/formats/toml.md (invalid-content warning and why it is a warning, fallback of update) and wiki/pages/core/formats/markdown.md (non-UTF-8 behaviour; trimmed to stay under the 600-word limit)
   Wiki: saved ~5 min (golden-vectors.md) | cost ~3 min (a stray stdin-waiting `cat` and a refused heredoc-plus-command call; see working-in-worktrees.md)
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (1 blocking: `toml/tests.rs` 222 lines over the 200 limit. Non-blocking: lossy UTF-8 conversion relies on an unstated invariant; vague wiki line; missing doc comment. Full probe matrix confirms behaviour). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — invalid TOML used to return `SkippedExisting`; the 3-way update falls back to the line merge when base, ours or theirs is invalid TOML (probe confirmed a conflict).
+  Wiki: must-read wiki/pages/core/formats/markdown.md — non-UTF-8 text used to be appended unread; replace and skip-if-exists act on whole bytes (probe confirmed both are unchanged).
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — the BOM stays first and CRLF is kept; the BOM+CRLF+non-UTF-8 probe confirmed the file is byte-identical.
+  Wiki: read wiki/pages/development/working-in-worktrees.md (probe crate recipe), wiki/pages/core/history/update-and-unapply.md
+  Wiki: saved ~10 min (working-in-worktrees.md, probe crate recipe worked first try) | cost ~0 min
+- 2026-10-11: Leader decision: option (b) — scope extended to `crates/core/src/toml/tests/**`; split the TOML tests by topic (pure move) with the invalid-content tests in their own file. Findings sent to the worker, review round 1/3.
