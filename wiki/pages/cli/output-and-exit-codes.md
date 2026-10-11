@@ -21,8 +21,9 @@ lines to stderr.
 - Escaping is the core's `ctxm_core::library::escaped` (`library/paths.rs`), the only escaping function in the
   workspace: control characters, tab, line breaks, double quote, backslash, invisible Unicode (Cf, line and paragraph
   separators) and non-printing characters become escapes; the apostrophe stays. The CLI calls it for porcelain fields,
-  template names and error paths; `Flattened::preview` (names and variable values) and `RenderError`'s message call it too and are printed as is, so `show` and
-  `--porcelain show` never disagree. To change the grammar, change it there and in `docs/cli.md`.
+  template names and error paths; `Flattened::preview` (names and variable values) and `RenderError`'s message
+  call it too and are printed as is, so `show` and `--porcelain show` never disagree. To change the grammar, change it
+  there and in `docs/cli.md`.
 - Error messages use it too, never Rust's `{:?}` (TSK-032; for `&str` the output is the same today, but a grammar
   change would not reach `{:?}`). The git library's errors call `quoted`/`quoted_path` (`library-git/src/error.rs`:
   double quotes around `escaped`); the CLI's `shown` (`cli/src/error.rs`) does the same. A **path that is not UTF-8**
@@ -30,7 +31,8 @@ lines to stderr.
   `"lib�"`), never as Debug's `\xFF`. `docs/cli.md` (Output) says the same in the same words.
 - Escape once. `StoreError`, `OpenError` and `CreateError` are printed as they are, so the name is escaped where the
   message is made; so is a git or io reason, which can quote a library path (`tree::failure`, `create::failed`;
-  TSK-033). An `OpenError` that becomes a `CreateError` reason is already escaped and goes in as it is. `WriteError::Failed` and the `ProjectError` variants escape what they hold when printed, so an
+  TSK-033). An `OpenError` that becomes a `CreateError` reason is already escaped and goes in as it is.
+  `WriteError::Failed` and the `ProjectError` variants escape what they hold when printed, so an
   adapter puts names into them raw, in backticks; a name escaped first comes out escaped twice (`\\\"`).
 - Writing goes through `Output::line`, which returns a result: a closed pipe (`| head`) ends the command quietly with
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never

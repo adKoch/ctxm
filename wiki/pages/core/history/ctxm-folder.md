@@ -4,8 +4,9 @@ reviewed: 2026-10-11
 ---
 # The .ctxm/ folder
 
-Approved design (ADR-004, ADR-014); model and lock built (TSK-013). Each project has `.ctxm/` at its root (the project is the current
-directory, or `-C <dir>`) holding:
+Approved design (ADR-004, ADR-014); model and lock built (TSK-013). Each project has `.ctxm/` at its root (the project
+is the
+current directory, or `-C <dir>`) holding:
 
 - `ctxm.lock`: the applied templates with their pinned `(source, commit)`, the project's variable values, and the
   managed files.

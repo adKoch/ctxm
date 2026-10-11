@@ -21,8 +21,9 @@ Detail of `write_all` (the port: `project-files.md`; the adapter as built: `../.
 - If a step fails and the restore fails too, the error is `RollbackFailed { path, message }` and names a file left
   changed ("could not write, and could not restore `p`, which is left changed: ..."); otherwise `Failed` ("could not
   write `p`, nothing was changed: ..."). A failed **read** is `ReadFailed` ("could not read `p`: ...") and never
-  mentions writing: `status` and `diff` print it (TSK-033). A step that failed with its file still unchanged (a rename into place, or a `Remove`
-  whose deletion failed after the backup was taken) drops its backup step, so the rollback never names it (TSK-032).
+  mentions writing: `status` and `diff` print it (TSK-033). A step that failed with its file still unchanged
+  (a rename into place, or a `Remove` whose deletion failed after the backup was taken) drops its backup step, so the
+  rollback never names it (TSK-032).
 - `Remove` deletes the file, then the folders it empties inside `.ctxm/` only; folders of the project stay.
 
 Probe shapes: `../../testing/probes/project-write-probes.md`, `../../testing/library-path-probes.md`,

@@ -32,3 +32,10 @@ reviewed: 2026-10-11
 - **Managed project by hand:** to probe a command that reads history without `apply`, write `.ctxm/ctxm.lock`
   (`version = 1`, `[values]`, `[[templates]]` name/source/commit, `[[files]]` path/template/merge_type/executable/
   base=false) and `.ctxm/rendered/<path>` copies; then edit, delete, `chmod 000` or symlink files and run with `-C`.
+
+- **Commands that ask (`ctxm apply`):** the agent's Bash leaves stdin open, so without a redirect the question
+  waits until the 120 s timeout and the run moves to the background. Give it input: `printf 'd\nn\n' | ctxm ...`, or
+  `</dev/null` for end of input. Stop a stuck run by its PID (`pgrep -af "target/debug/ctxm -C"`, then `kill <pid>`).
+- "The project changed while the question waited": `( sleep 0.5; echo edited > proj/f; echo y ) | ctxm apply t`.
+- An injected write failure that is easy to undo: `chmod 555` on a folder a target goes into (`.git/hooks`).
+- Fragments are rendered only when the entry says so; `{{ x }}` in a plain fragment is copied as is.

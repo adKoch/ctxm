@@ -32,3 +32,11 @@ that change should be the fixed ones, which shows that a refactor changed nothin
   "old code with new tests" probe; the host has no `python3`, so edit with `sed`. A test that swaps `{:?}` for
   `escaped` cannot fail on old code for a `&str` (same text); only paths (`OsStr` Debug prints `\xFF`) and double
   escaping differ.
+
+- **Script with a guard (TSK-033):** one function per case: `git archive <commit> crates Cargo.toml Cargo.lock tests |
+  tar -x` into its own folder, one `sed -i`, then `git diff --no-index --quiet` of the mutated file against the
+  worktree's. Equal means the `sed` matched nothing: report "not applied", not "no test caught it". Own
+  `CARGO_TARGET_DIR` per case, `cargo test -q --offline -p <crate>`, grep the failed test names. Seven cases over
+  three crates took about 4 minutes inside `nix develop <worktree> --command bash <script>`.
+- An error whose `Display` escapes can be probed by swapping to `{:?}` when the test input holds a quote: Debug adds
+  outer quotes, so the test fails even for a `&str`.

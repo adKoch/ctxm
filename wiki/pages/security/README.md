@@ -16,6 +16,8 @@ so a compromised server or subscribed source must not get code running unreviewe
 - The apply plan marks a file (`CodeRisk`, `crates/core/src/apply/code.rs`, TSK-014) when it is written
   executable, is named `.envrc` or `.mcp.json`, is `.claude/settings.json` or `.claude/settings.local.json` (hooks,
   permissions), starts with `#!` (a leading BOM looked past), or has a `.git` segment in its path (hooks, config).
+  Templates may target `.git/` (ADR-015): such a target is allowed and carries this mark. Reserved paths (a template
+  keeping a folder untouched) are later research.
   Names compare ignoring ASCII case, as a case-insensitive file system would open them. The plan counts the created
   or modified files with a mark (`../core/history/apply-plan.md`).
 

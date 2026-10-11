@@ -11,8 +11,8 @@ merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`,
 Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
 `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs`, `exit.rs`. User-facing page: `docs/cli.md`. End-to-end
 tests: `tests/e2e/tests/cli_library.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs` and `cli_apply*.rs`;
-all include `cli_support.rs`, which builds the binary once and runs it with an empty environment holding only a temporary HOME (and
-the variables a test sets), so the owner's real directories are never touched.
+all include `cli_support.rs`, which builds the binary once and runs it with an empty environment holding only a
+temporary HOME (and the variables a test sets), so the owner's real directories are never touched.
 
 | Item | What it covers |
 |---|---|

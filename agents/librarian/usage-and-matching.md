@@ -70,3 +70,12 @@
 - Page dates: never write a `reviewed:` after today's date (a batch had 2026-10-12 by mistake; fixed).
 - apply-plan.md is 572 words (TSK-031 may edit it); status-and-diff.md and apply-plan.md still say the doubles are
   loaded by `#[path]` — TSK-033 removes that; its scope lacks core/history pages, so check them next batch.
+
+# References for TSK-015/037 and maintenance after wave 4 (2026-10-11)
+- TSK-015 spans history, apply, formats, merge and vectors: flagged as wide. Closest model apply-plan.md.
+  TSK-037 (CLI e2e/porcelain): apply-command.md first.
+- Usage (TSK-031/033 Logs): read and useful: output-and-exit-codes.md, apply-plan.md, update-and-unapply.md,
+  status-and-diff.md, write-refusals.md, cli-binary-probes.md, probing-refusals.md. Not read: tiers.md, e2e.md lately.
+- Reviewer notes cleared into mutation-and-mode-probes.md and cli-binary-probes.md. testing/ is at 10 items: new
+  probe pages go in testing/probes/. e2e.md still says cli_support is loaded by `#[path]`: TSK-037 changes it.
+- Long-line fix recipe: perl wrap at 118 columns per list item; front-matter `covers:` lines may exceed 120.

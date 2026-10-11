@@ -9,12 +9,24 @@ branch: task/TSK-037-small-corrections-5
 depends_on: [TSK-031, TSK-033]
 scope: [tests/e2e/src/**, tests/e2e/tests/cli*.rs, crates/cli/src/commands/apply/review.rs, crates/cli/src/commands/apply/review/tests.rs, crates/cli/src/porcelain.rs, crates/cli/src/porcelain/tests.rs, crates/cli/src/commands/diff.rs (one comment), crates/library-git/src/create.rs, crates/library-git/src/tests/**, docs/cli.md, wiki/pages/cli/**, wiki/pages/testing/**]
 wiki:
+  - wiki/pages/core/history/apply-plan.md   # where "nothing will be managed" comes from (history, Skip entries)
+  - wiki/pages/cli/README.md   # crate layout and the e2e test files
+  - wiki/pages/testing/tiers.md   # shared test support, no #[path] loading
+  - wiki/pages/testing/probes/cli-binary-probes.md   # isolated runs, piped stdin
+  - wiki/pages/testing/probes/mutation-and-mode-probes.md   # mutation script with a no-op guard
+  - wiki/pages/testing/git-writer-probes.md   # library creation checks (create.rs)
+  - wiki/pages/testing/probing-refusals.md   # one construct per probe case
+  - wiki/pages/development/working-in-worktrees.md   # shell limits, temp files
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-033 worker, TSK-031 reviewer, TSK-033 reviewer]
 approved_by: adam koc (standing approval for corrections)
 ---
 ## Must read
 
+[worker, reviewer, tester]
+- wiki/pages/cli/apply-command.md   # closest model: the review, the porcelain records and the e2e support it uses
+- wiki/pages/cli/output-and-exit-codes.md   # porcelain kinds, escape-once convention, stable words
+- wiki/pages/testing/e2e.md   # the shared sandbox and fixtures the CLI tests move onto
 ## Goal
 Corrections from wave 4: the CLI e2e tests share one sandbox like the other fixtures; porcelain `warning` records
 carry a stable word per warning kind, as `mark` records do; the apply review takes "nothing will be managed" from the

@@ -9,11 +9,34 @@ branch: task/TSK-015-update-plan
 depends_on: [TSK-014, TSK-033]
 scope: [crates/core/src/update/** (new), crates/core/src/lib.rs (one line `pub mod update;`), crates/core/src/history/model.rs, crates/core/src/history/lock.rs, crates/core/src/history/validate.rs, crates/core/src/history/save.rs, crates/core/src/history/tests/**, crates/core/src/apply/** (only to share code with the update, behaviour unchanged), crates/core/src/markdown/update.rs, crates/core/src/merge/**, crates/core/src/byte_order_mark.rs, tests/vectors/** (update cases), wiki/pages/core/history/**, wiki/pages/core/formats/**]
 wiki:
+  - wiki/pages/core/formats/markdown/update.md   # the fragment BOM case from TSK-026 and how markdown updates merge
+  - wiki/pages/core/formats/text-and-whole-file.md   # BOM rules per merge type, shared byte_order_mark.rs
+  - wiki/pages/core/history/project-files.md   # reads and writes through the port, the write plan
+  - wiki/pages/core/history/status-and-diff.md   # file states and how a conflicted file would show
+  - wiki/pages/core/library/storage-and-pins.md   # reading a template at two commits
+  - wiki/pages/core/rendering/README.md   # re-rendering with project values overridden by update values
+  - wiki/pages/development/golden-vectors.md   # layout and harness of the update vectors
+  - wiki/pages/testing/golden-vectors.md   # when vectors are required
+  - wiki/pages/testing/probes/bom-probes.md   # BOM matrix for the text merge types
+  - wiki/pages/testing/probes/history-lock-probes.md   # hostile and old locks, timing of checks over all files
+  - wiki/pages/testing/probe-matrices.md   # line-ending and unreadable-content inputs for handlers
+  - wiki/pages/security/README.md   # code-running marks the update must carry as an apply does
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-026 reviewer (update-merge-fragment-bom)]
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-007, ADR-008, ADR-014; re-cut by the Leader)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/history/apply-plan.md   # closest model: review content, plan identity, write plan, code-running marks
+- wiki/pages/core/history/update-and-unapply.md   # the 3-way update rules and the review step an update must match
+- wiki/pages/core/history/ctxm-folder.md   # what the lock holds and its format version, which gains a conflicted state
+
+[worker]
+- wiki/pages/core/formats/handler-pitfalls.md   # 3-way merge edge cases of the handlers
+
+[reviewer, tester]
+- wiki/pages/testing/probing-refusals.md   # probe one construct per case
 
 ## Goal
 The core can say exactly what updating a project to a newer library commit will do: every managed file re-rendered
