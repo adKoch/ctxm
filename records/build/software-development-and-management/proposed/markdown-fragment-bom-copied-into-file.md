@@ -22,6 +22,8 @@ the text, and the line it starts is no longer a heading (`"\u{feff}## A"` is a p
 on `main` @ d9001ad and on TSK-024's branch @ 6b7ae15, same result:
 - `"# T\n"` + `"\u{feff}## A\ny\n"` gives `"# T\n\n\u{feff}## A\ny\n"`.
 - `"## A\nx\n"` + `"\u{feff}intro\n\n## A\ny\n"` gives `"## A\nx\n\ny\n\n\u{feff}intro\n"` (preamble).
+- A fragment that is only a BOM (`"\u{feff}"` or `"\u{feff}\r\n"`) counts as a preamble: `"# T\n"` gives
+  `"# T\n\n\u{feff}\n"`, a change for a fragment with no content.
 - With TSK-024, a BOM-only file `"\u{feff}"` + `"\u{feff}## A\ny\n"` gives `"\u{feff}\u{feff}## A\ny\n"`.
 
 A fragment matched by heading loses the BOM correctly (`"\u{feff}## A\r\nx\r\n"` + `"\u{feff}## A\ny\n"` is fine),

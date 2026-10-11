@@ -1,7 +1,7 @@
 ---
 id: TSK-022
 title: Join by copy — compose a new template from copies of others, recorded with forked-from, in one library commit
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/development/working-in-worktrees.md   # Cargo.lock merges with parallel tasks; shell limits; probe crates
   - wiki/pages/testing/tiers.md   # what the tester runs, including PATH stripped of git
   - wiki/pages/glossary/library-terms.md   # template, fragment, link, forked-from
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
@@ -110,3 +110,10 @@ Templates can be composed by copy: a new, independent template that remembers wh
   Wiki: saved ~5 min (working-in-worktrees.md; the no-git script from round 0 was reused) | cost ~4 min (trimming `joining.md` under the 600-word limit)
   Dependency: none
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (new tests for items 1–2 fail on 174a2a1, so they reproduce the bugs; all probe scenarios fixed. Non-blocking: `a_path_staged_elsewhere…` passes on the old code too — its staged file must also be removed from disk to isolate the index check → proposed). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — flattening ignores `forked-from` (an array now); canonical paths come from `check_relative`, which the writer checks again
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the core knows no adapters; `LibraryWriter` sits beside `LibraryStore`; git2 only (ADR-009)
+  Wiki: read wiki/pages/core/library/joining.md, wiki/pages/testing/git-adapter-probes.md, wiki/pages/development/working-in-worktrees.md
+  Wiki: also used agents/reviewer/libgit2-cached-index-probe.md (round-1 note; I appended how to check that a new test fails on the old commit, and the staged-path test trap)
+  Wiki: saved ~10 min (working-in-worktrees.md: probe crate and `git archive` into tmp-task for an old commit) | cost ~0 min
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.
