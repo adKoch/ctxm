@@ -98,3 +98,14 @@ Use temporary project folders; inject failures (a read-only file, a folder where
   Wiki: read records ADR-004, ADR-007 (with Clarifications), ADR-008, ADR-014; .claude/rules/clean-code.md, verification.md; development/working-in-worktrees.md; testing/probing-refusals.md, testing/library-path-probes.md; core/history/update-and-unapply.md; core/rendering/j2-suffix.md
   Wiki: saved ~10 min (working-in-worktrees.md probe-crate recipe; library-path-probes.md listed the ESC-in-toml-error case) | cost ~5 min (whether the port's symlink rule covers in-project links: nowhere said)
 - 2026-10-11: Leader decisions: (2) the port contract: the adapter refuses any path that passes through a symlink, in the project or in `.ctxm/` (as writing-copies.md); (4) read the version first; (5) add `RollbackFailed`; (6) refuse paths that collide case-insensitively and file/folder overlaps at read time and in `WritePlan`; (7) add a "keep the stored base" option for updates; `Remove` cleans up emptied folders inside `.ctxm/` only — project folders are left; (8)–(9) do; (10) no change (Windows is not a target). Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission b73af5b after `git merge main` (3 blocking fixed; 4–9 done). Worker's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — "nothing is written through a symlink" is the model for the stricter any-symlink port contract.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — the lock holds templates, values and per-file merge type and executable flag, and base is absent when the apply created the file; updated for MissingCopy, version order and collisions.
+  Wiki: must-read wiki/pages/core/history/project-files.md — all-or-nothing writes and refused unsafe paths; updated with ThroughSymlink, RollbackFailed, Remove cleanup and BaseCopy::Keep.
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the port lives in the core and the adapter in its own crate; updated with the symlink and rollback contract.
+  Wiki: also used wiki/pages/security/README.md (the path rule), wiki/pages/testing/library-path-probes.md and wiki/pages/testing/probing-refusals.md (one construct per case)
+  Wiki: updated core/history/{ctxm-folder,project-files}.md, architecture/ports-and-adapters.md, core/rendering/{README,j2-suffix}.md
+  Wiki: missing core/library/template-toml.md still says "apply (TSK-013)" and "Project values (TSK-013) too" (lines 54 and 60); it is outside scope.
+  Wiki: saved ~8 min (project-files.md, ctxm-folder.md and writing-copies.md already carried the contract wording) | cost ~3 min (found the `FlatEntry` assumption was wrong after merging main)
+  Dependency: none
+- 2026-10-11: Leader: one more `pub(crate) use` re-export (`escaped_keeping_lines`) accepted. Dispatched to reviewer, review round 2.
