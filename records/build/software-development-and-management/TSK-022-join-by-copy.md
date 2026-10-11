@@ -9,11 +9,23 @@ branch: task/TSK-022-join-by-copy
 depends_on: [TSK-012]
 scope: [crates/core/src/library/** (new copy module, a write port next to `store.rs`; not `variables.rs`, `markdown`), crates/library-git/**, tests/fixtures/library/**, Cargo.toml (dependency lines), Cargo.lock, wiki/pages/core/library/**, wiki/pages/architecture/ports-and-adapters.md]
 wiki:
+  - wiki/pages/core/library/joining.md   # join by copy as decided (forked-from, never followed); update it with the final shape
+  - wiki/pages/core/library/storage-and-pins.md   # git layout, pinning at a commit, read-only adapter, git2 only
+  - wiki/pages/testing/git-adapter-probes.md   # trees, symlinks and git-less runs to try on the adapter's new write path
+  - wiki/pages/testing/library-path-probes.md   # path inputs for the new template name and copied fragment paths
+  - wiki/pages/development/working-in-worktrees.md   # Cargo.lock merges with parallel tasks; shell limits; probe crates
+  - wiki/pages/testing/tiers.md   # what the tester runs, including PATH stripped of git
+  - wiki/pages/glossary/library-terms.md   # template, fragment, link, forked-from
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/template-toml.md   # closest model for the core side (TSK-010): template.toml, flattening, canonical paths, the `forked-from` line to finalise
+- wiki/pages/architecture/ports-and-adapters.md   # ADR-002/009: the read-only LibraryStore the new write port sits next to; git2 only
+[worker]
+- wiki/pages/core/library/storage-and-pins.md   # closest model for the adapter side (TSK-012): GitLibrary, layout under local/, tree-only reads
 
 ## Goal
 The owner can "quickly compose a new one" (ADR-003): a new template made by copying one or more existing templates at

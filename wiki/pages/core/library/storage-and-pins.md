@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, crates/library-git/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Storage, sections, pins
 
@@ -33,6 +33,9 @@ Approved design (ADR-005); planned. Release 0.1 needs only the local library.
   pin takes effect. It drops the ICU4X chain: the adapter adds 23 `+name` lines to `Cargo.lock` against main, not 39.
   1.1 keeps full non-ASCII hostname (UTS 46) handling through smaller unicode-rs crates; `=1.0.0` would be
   ASCII-only. No hostname is processed offline anyway. Lift the pin when `url` needs 1.2.
+- Licenses: `libgit2-sys` says "MIT OR Apache-2.0" in Cargo metadata, but the vendored C is GPLv2 with a linking
+  exception, plus xdiff (LGPL-2.1+), PCRE2 (BSD), zlib, sha1dc and llhttp (MIT). Cargo license tools do not see this.
+- Probes for the adapter: `../../testing/git-adapter-probes.md`.
 - Join by copy and writes (TSK-022), remotes and `sub/<name>/` come later: the section joins template identity then.
 
 ## Later

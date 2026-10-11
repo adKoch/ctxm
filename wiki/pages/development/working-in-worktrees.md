@@ -22,5 +22,9 @@ Practical limits that cost earlier tasks minutes.
 - **Checking a hand-merged `Cargo.lock`:** inside `nix develop`, `cargo metadata --locked --offline` and
   `cargo build --locked --offline` fail if the lock would need rewriting. Compare `sha1sum Cargo.lock` before and
   after, and compare the new entries' versions and checksums with the branch's own lock (`git show <ref>:Cargo.lock`).
+- **Replaying a merge read-only:** to review a worker's `git merge main`, run `git merge-tree --write-tree
+  <branch-parent> <main-parent>` and `git diff <that tree> <merge commit>`: the diff is exactly the conflict
+  resolutions and follow-up edits. Then `git merge-tree --write-tree --name-only main <merge>` shows whether it
+  merges cleanly into today's main.
 - **Crate registry cache:** it may lack newer crates, so a new dependency can need network to fetch (`--offline`
   fails until the crate has been fetched once).
