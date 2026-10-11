@@ -88,3 +88,14 @@ ctxm reads its library from a git repository at a pinned commit, with no git ins
   parallel with TSK-011.
 - 2026-10-11: librarian references batch 9009bb0 set `wiki:` and Must read.
 - 2026-10-11: dispatched to worker (worktree), in parallel with the other task of this pair.
+- 2026-10-11: submission 29ceb07 on task/TSK-012-git-library-adapter. Worker's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — the port sits in store.rs, and link and fragment paths are canonical and relative to the section; the fixture shape (templates/<name>/template.toml, fragments/<path>) is what the adapter's tests copy under local/
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — core knows no adapters, ADR-009 forbids the git binary, and the in-memory store lives with the tests, so the adapter needs its own repositories
+  Wiki: must-read wiki/pages/core/library/storage-and-pins.md — the local/ section, git2 with vendored libgit2, no git install needed, and every operation works offline
+  Wiki: read wiki/pages/architecture/workspace.md, wiki/pages/development/rust-workspace.md, wiki/pages/development/working-in-worktrees.md, wiki/pages/testing/library-path-probes.md, wiki/pages/core/library/templates.md
+  Wiki: updated wiki/pages/architecture/ports-and-adapters.md (widened port, adapter location, covers), wiki/pages/architecture/workspace.md (adapter crate placement, covers), wiki/pages/core/library/storage-and-pins.md (new section "The git adapter", covers), wiki/pages/core/library/template-toml.md (port methods)
+  Wiki: saved ~10 min (working-in-worktrees.md) — it told me about the one-command-per-call shell limit and where to put logs; ports-and-adapters.md saved ~5 min
+  Wiki: cost ~3 min (finding where to run a git-less PATH test; worked out with nix develop and a small script)
+  Dependency: git2 0.20 (default-features = false, features = ["vendored-libgit2"]) — read the library repository without the git binary (ADR-009; owner-approved there) — alternatives: gitoxide/gix (pure Rust, but ADR-009 chose git2), shelling out to git (forbidden by ADR-009) — adds 38 lock entries including ctxm-library-git itself: libgit2-sys 0.18.8 (libgit2 1.9.7 built from source), libz-sys, cc, pkg-config, vcpkg, shlex, jobserver, find-msvc-tools, url, idna and the ICU/zerovec chain (about 20 crates), log, smallvec, percent-encoding; MIT/Apache-2.0, with libgit2 itself GPLv2 plus linking exception; build impact: C compilation of libgit2 (about 20 s first build) with the existing nix C toolchain, no OpenSSL and no SSH; documented in docs/setup.md. Per ADR-012 this is a C/native build; the owner already approved it in ADR-009.
+  Dependency: tempfile (already in the workspace) — dev-dependency of ctxm-library-git for throwaway repositories — no new transitive crates.
+- 2026-10-11: dispatched to reviewer, review round 1.
