@@ -118,3 +118,22 @@ fn dropped_files_are_no_longer_managed_and_unchanged_ones_are_left_alone() {
         .map(|change| &change.path)
         .all(|path| path != "CLAUDE.md"));
 }
+
+#[test]
+fn an_edited_dropped_file_that_existed_before_keeps_its_original_and_stays_managed() {
+    let before = MemoryProject::default().with_file("README.md", README_BEFORE);
+    let mut project = applied(&fragments().with_template("go", ENTRIES_C1), before);
+    edit(&mut project, "README.md", "# Readme\n\nMine, edited.\n");
+    let plan = plan(&fragments().with_template("go", ENTRIES_C2), &project);
+
+    assert_eq!(file(&plan, "README.md").change, UpdateChange::Keep);
+    project.write_all(plan.write_plan()).unwrap();
+
+    assert_eq!(project.text(".ctxm/base/README.md").unwrap(), README_BEFORE);
+    let history = load_history(&project).unwrap().unwrap();
+    assert!(history.file("README.md").unwrap().has_base);
+    assert_eq!(
+        project.text("README.md").unwrap(),
+        "# Readme\n\nMine, edited.\n"
+    );
+}

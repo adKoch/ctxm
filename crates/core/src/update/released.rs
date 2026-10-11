@@ -1,7 +1,8 @@
 //! A managed file the template no longer has. The template's part goes when the user never
 //! edited the file: a file the apply created is removed, one that existed before is restored to
-//! its base. An edited (or deleted) file stays as it is and is reported. Either way it is no
-//! longer managed.
+//! its base; it is no longer managed. An edited (or deleted) file stays as it is and is reported.
+//! It stays managed, with its stored copies, when it existed before the first apply: the base is
+//! the only copy of the user's original (ADR-004: the original is recoverable, by unapply).
 
 use crate::apply::code::risks_of;
 use crate::handler::Warning;
@@ -10,7 +11,7 @@ use crate::history::{
 };
 
 use super::error::UpdateError;
-use super::files::{FileInputs, FileUpdate, Record};
+use super::files::{FileInputs, FileUpdate, Record, Review};
 use super::plan::{UpdateChange, UpdatedFile};
 
 pub(super) fn release(
@@ -27,14 +28,21 @@ pub(super) fn release(
     let release = release_of(project, managed, &inputs)?;
     let mut file = updated_file(managed, &inputs, &release);
     file.warnings = warnings;
-    let record = Record::Released(ReleasedFile {
+    let record = record_of(managed, release);
+    Ok(FileUpdate {
+        record,
+        review: Review { file, inputs },
+    })
+}
+
+/// An edited file with a base is held in the history as it was, so its base copy stays.
+fn record_of(managed: &ManagedFile, release: Release) -> Record {
+    if release == Release::Keep && managed.has_base {
+        return Record::Held(managed.clone());
+    }
+    Record::Released(ReleasedFile {
         path: managed.path.clone(),
         file: release,
-    });
-    Ok(FileUpdate {
-        file,
-        record,
-        inputs,
     })
 }
 
@@ -76,7 +84,7 @@ fn updated_file(managed: &ManagedFile, inputs: &FileInputs, release: &Release) -
         before: current.map(|file| file.bytes.clone()),
         content: after.content,
         executable: after.executable,
-        conflicted: false,
+        conflicted: managed.conflicted && after.change == UpdateChange::Keep,
         risks,
         warnings: Vec::new(),
     }

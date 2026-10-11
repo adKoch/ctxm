@@ -3,7 +3,7 @@
 use crate::apply::targets::Target;
 use crate::apply::{applied_file, managed_file, planned_file, ChangeKind, PlannedFile};
 
-use super::files::{FileInputs, FileUpdate, Record, Save};
+use super::files::{FileInputs, FileUpdate, Record, Review, Save};
 use super::plan::{UpdateChange, UpdatedFile};
 
 pub(super) fn plan(template: &str, target: Target) -> FileUpdate {
@@ -16,9 +16,8 @@ pub(super) fn plan(template: &str, target: Target) -> FileUpdate {
     };
     let file = updated_file(planned_file(target));
     FileUpdate {
-        file,
         record,
-        inputs,
+        review: Review { file, inputs },
     }
 }
 

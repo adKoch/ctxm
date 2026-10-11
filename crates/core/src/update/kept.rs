@@ -7,7 +7,7 @@ use crate::history::{
 };
 
 use super::error::UpdateError;
-use super::files::{FileInputs, FileUpdate, Record, Save};
+use super::files::{FileInputs, FileUpdate, Record, Review, Save};
 use super::merge::{merge_file, Sides};
 use super::plan::{UpdateChange, UpdatedFile};
 
@@ -26,9 +26,8 @@ pub(super) fn update(
     let record = record_of(managed, &theirs, &after);
     let file = updated_file(managed, theirs, after);
     Ok(FileUpdate {
-        file,
         record,
-        inputs,
+        review: Review { file, inputs },
     })
 }
 

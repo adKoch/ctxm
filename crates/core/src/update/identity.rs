@@ -7,7 +7,7 @@ use crate::apply::fragments::RenderedFragment;
 use crate::apply::identity::Fingerprint;
 use crate::history::{ProjectFile, WritePlan};
 
-use super::files::FileInputs;
+use super::files::{FileInputs, Review};
 use super::UpdateRequest;
 
 /// Bumped whenever what is hashed changes, so an old identifier never matches a new plan.
@@ -19,7 +19,7 @@ pub(super) struct UpdateInputs<'a> {
     pub lock_before: &'a str,
     pub values: &'a BTreeMap<String, String>,
     pub fragments: &'a [RenderedFragment],
-    pub files: &'a [FileInputs],
+    pub files: &'a [Review],
     pub write_plan: &'a WritePlan,
 }
 
@@ -34,7 +34,7 @@ pub(super) fn identify(inputs: &UpdateInputs) -> String {
     inputs
         .files
         .iter()
-        .for_each(|file| hash_file(&mut hash, file));
+        .for_each(|review| hash_file(&mut hash, &review.inputs));
     hash.write_plan(inputs.write_plan);
     hash.finish()
 }

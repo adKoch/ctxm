@@ -12,17 +12,24 @@ use super::error::UpdateError;
 use super::plan::UpdatedFile;
 use super::{kept, new_target, released};
 
-/// One file of the update: what the review shows, what the history and the save get, and what it
-/// was worked out from (for the plan's identifier).
+/// One file of the update: what the history and the save get, and its review.
 pub(super) struct FileUpdate {
-    pub file: UpdatedFile,
     pub record: Record,
+    pub review: Review,
+}
+
+/// What the review shows of one file, and what it was worked out from (for the plan's
+/// identifier).
+pub(super) struct Review {
+    pub file: UpdatedFile,
     pub inputs: FileInputs,
 }
 
 pub(super) enum Record {
     /// Managed after the update.
     Managed { managed: ManagedFile, save: Save },
+    /// Managed before and after, recorded as it was: nothing is saved.
+    Held(ManagedFile),
     /// Managed before, not after.
     Released(ReleasedFile),
     /// A new target where no fragment took effect: left alone, as an apply leaves it.

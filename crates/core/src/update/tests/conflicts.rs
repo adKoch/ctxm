@@ -105,3 +105,23 @@ fn binary_files_changed_on_both_sides_keep_the_users_bytes_and_are_conflicted() 
     assert_eq!(logo.content.as_deref(), Some(&b"\xff\x02"[..]));
     assert!(logo.conflicted);
 }
+
+#[test]
+fn a_conflicted_file_the_template_then_drops_is_still_counted_as_conflicted() {
+    let mut project = applied_c1();
+    edit(&mut project, "CLAUDE.md", TOOLS_EDITED);
+    project
+        .write_all(plan(&library_c2(), &project).write_plan())
+        .unwrap();
+    let dropped = library_c2().with_template(
+        "go",
+        "[[entry]]\nfragment = \"language.md\"\ntarget = \"docs/language.md\"\nrender = true\n",
+    );
+
+    let plan = plan(&dropped, &project);
+
+    let claude = file(&plan, "CLAUDE.md");
+    assert_eq!(claude.change, UpdateChange::Keep);
+    assert!(claude.conflicted);
+    assert_eq!(plan.conflicted_files(), 1);
+}

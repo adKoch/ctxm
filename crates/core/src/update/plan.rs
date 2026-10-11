@@ -29,8 +29,9 @@ pub enum UpdateChange {
     /// The template dropped the file and the user never edited it: a file the apply created is
     /// removed, one that existed before goes back to how it was. No longer managed.
     Drop,
-    /// The template dropped the file but the user edited or deleted it: left as it is, no longer
-    /// managed, and reported.
+    /// The template dropped the file but the user edited or deleted it: left as it is and reported.
+    /// A file that existed before the first apply stays managed with its stored original, so
+    /// unapply can still restore it; one the apply created is no longer managed.
     Keep,
 }
 
@@ -108,7 +109,7 @@ impl UpdatePlan {
         self.files.iter().filter(|file| file.conflicted).count()
     }
 
-    /// The dropped files kept because the user edited them.
+    /// The dropped files kept because the user edited or deleted them.
     pub fn kept_files(&self) -> impl Iterator<Item = &UpdatedFile> {
         self.files
             .iter()
@@ -127,11 +128,10 @@ pub(super) struct Parts<'a> {
 pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePlan, UpdateError> {
     let mut history = parts.history;
     let mut saved = UpdatedFiles::default();
-    let (mut files, mut inputs) = (Vec::new(), Vec::new());
+    let mut reviews = Vec::new();
     for update in updates {
         record(update.record, &mut history, &mut saved);
-        files.push(update.file);
-        inputs.push(update.inputs);
+        reviews.push(update.review);
     }
     let history = history.sorted();
     let write_plan = compose_update(&history, &saved)?;
@@ -140,12 +140,12 @@ pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePl
         lock_before: &render_lock(&parts.before)?,
         values: &history.values,
         fragments: parts.fragments,
-        files: &inputs,
+        files: &reviews,
         write_plan: &write_plan,
     });
     Ok(UpdatePlan {
         id,
-        files,
+        files: reviews.into_iter().map(|review| review.file).collect(),
         history,
         write_plan,
     })
@@ -160,14 +160,14 @@ fn record(record: Record, history: &mut History, saved: &mut UpdatedFiles) {
                 Save::Untouched(copy) => saved.untouched.push(copy),
             }
         }
+        Record::Held(managed) => history.files.push(managed),
         Record::Released(file) => saved.released.push(file),
         Record::NotManaged => {}
     }
 }
 
-/// `history` with `template` pinned to the request's commit, the request's values, and none of
-/// its files: they are
-/// recorded file by file.
+/// `history` with `template` pinned to the request's commit and the request's values. The
+/// template's files are left out, as each is recorded on its own.
 pub(super) fn history_after(before: &History, request: &UpdateRequest) -> History {
     let pinned = AppliedTemplate {
         name: request.template.to_string(),
