@@ -4,8 +4,8 @@
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
-- Milestone 3 (ADR-014): waves 1-3 merged (TSK-025, 026, 013, 027, 028, 029, 014, 030, 032). Wave 4: TSK-031 apply command, TSK-033 corrections — librarian batch first. Then TSK-015 (5), TSK-016 (6), milestone 3 test (retest DEF-001).
-- Inbox: update-merge-fragment-bom (fold into TSK-015), rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
+- Milestone 3 (ADR-014): waves 1-4 merged (TSK-025, 026, 013, 027, 028, 029, 014, 030, 032, 031, 033). Wave 5: TSK-015 (core update plan), TSK-037 (corrections) — librarian batch first. Then TSK-034 + TSK-035 (6), TSK-036 (7), TSK-016 (8), milestone 3 test (retest DEF-001).
+- Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
 Since 2026-10-12 the project agent types (`worker`, `reviewer`, `tester`, `librarian`) load directly. Relay

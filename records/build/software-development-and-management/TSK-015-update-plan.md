@@ -1,0 +1,76 @@
+---
+id: TSK-015
+title: Plan an update — bring a template's changes into a project, keeping local edits, reporting conflicts
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-015-update-plan
+depends_on: [TSK-014, TSK-033]
+scope: [crates/core/src/update/** (new), crates/core/src/lib.rs (one line `pub mod update;`), crates/core/src/history/model.rs, crates/core/src/history/lock.rs, crates/core/src/history/validate.rs, crates/core/src/history/save.rs, crates/core/src/history/tests/**, crates/core/src/apply/** (only to share code with the update, behaviour unchanged), crates/core/src/markdown/update.rs, crates/core/src/merge/**, crates/core/src/byte_order_mark.rs, tests/vectors/** (update cases), wiki/pages/core/history/**, wiki/pages/core/formats/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-026 reviewer (update-merge-fragment-bom)]
+approved_by: adam koc (release plan 0.1; ADR-004, ADR-007, ADR-008, ADR-014; re-cut by the Leader)
+---
+## Must read
+
+## Goal
+The core can say exactly what updating a project to a newer library commit will do: every managed file re-rendered
+and merged three ways (stored `rendered` as base, the file on disk as ours, the new render as theirs), local edits kept,
+conflicts marked and recorded, files the template added or dropped handled — with the same review content and plan
+identity as an apply (ADR-004, ADR-008, ADR-014).
+
+## Acceptance criteria
+```gherkin
+Scenario: a local edit and a template change in different places both survive
+  Given a project applied at commit C1 whose CLAUDE.md the user edited in one section
+  And the template changed another section at commit C2
+  When the update to C2 is planned
+  Then the planned CLAUDE.md has both changes, the new history records C2 and the new rendered copy, and no conflict
+
+Scenario: a change to the same place is a conflict, never resolved silently
+  Given a local edit and a template change to the same lines
+  When the update is planned
+  Then the planned file holds both sides marked as a conflict (diff3 style), the history records the file as
+    conflicted, and the plan says how many files are conflicted
+
+Scenario: the template adds, drops or keeps files unchanged
+  Given the template at C2 adds a target, drops a target the user never edited, and drops one the user edited
+  When the update is planned
+  Then the new target is planned as in an apply, the unedited dropped file is removed, the edited dropped file is kept
+    and reported, and files with nothing new are left unchanged
+
+Scenario: a fragment's byte-order mark never conflicts
+  Given a base and a new fragment starting with a BOM, and the file the base was merged into
+  When the update is planned
+  Then the result is the same as for the fragments without a BOM
+
+Scenario: an update has a review and an identity
+  Given any update plan
+  When it is made twice from the same inputs
+  Then it has the same identifier (and a different one if any input changes), the same per-file review content and
+    code-running marks as an apply, and planning writes nothing
+```
+
+## Constraints
+- Pure core (ADR-002); reads through the ports, output is a write plan built with the history (as `compose_save`).
+- Merging uses the existing handlers' 3-way `merge` (per section, per key, line fallback); a merge behaviour change
+  comes with golden vectors.
+- The lock gains what is needed to record a conflicted file, with a format version that old locks still read.
+- Variables: the history's project values, overridden by values given to the update (ADR-007).
+- Dependencies per ADR-012.
+
+## Out of scope
+- The `update`, `resolve` and `diff --incoming` commands (TSK-035); unapply (TSK-034); `update --all` (TSK-016).
+
+## Testing notes
+Plan against in-memory libraries with two commits and projects with local edits; check plans byte for byte and that
+planning writes nothing. Golden vectors for any 3-way case the handlers did not cover.
+
+## Release notes
+(internal) ctxm can work out an update that keeps your edits and marks conflicts.
+
+## Log
+- 2026-10-11: created by the Leader (milestone 3 re-cut: TSK-015 core update plan; CLI in TSK-035; unapply TSK-034,
+  TSK-036). Folds in proposed `update-merge-fragment-bom`. Wave 5, in parallel with TSK-037.
