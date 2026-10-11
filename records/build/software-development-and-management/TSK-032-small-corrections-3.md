@@ -1,7 +1,7 @@
 ---
 id: TSK-032
 title: Small corrections — library error messages use the one escaping function; failed removals name the right file
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/git-adapter-probes.md   # reviewer: git library error probes
   - wiki/pages/testing/probing-refusals.md   # reviewer: one construct per case
   - wiki/pages/testing/probes/mutation-and-mode-probes.md   # reviewer: mutation probes in a copy
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-029 reviewer, TSK-028 reviewer]
 approved_by: adam koc (standing approval for corrections)
 ---
@@ -81,3 +81,13 @@ Mutation probes: each new or corrected test fails on the old code (one construct
   Wiki: saved ~5 min (project-fs-adapter.md) | cost ~10 min (how to make remove_file fail after a successful hard link on Linux: no page covers it; it is now in project-fs-adapter.md)
   Proposed: records/build/software-development-and-management/proposed/docs-cli-non-utf8-paths.md
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: PASS (non-blocking: git2/io reasons still unescaped → proposed
+  `library-error-reasons-unescaped`, filed by the Leader; transaction.rs grew to 206 lines; output-and-exit-codes.md
+  `covers:` lacks library-git/src/error.rs (librarian); docs/cli.md non-UTF-8 note → proposed `docs-cli-non-utf8-paths`;
+  three tests can only catch a grammar change — accepted). Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — `ctxm_core::library::escaped` is the only escaping function and the apostrophe stays unescaped; used to check that `quoted`/`quoted_path` match the CLI's `shown`
+  Wiki: must-read wiki/pages/core/history/write-refusals.md — `RollbackFailed` must name a file left changed; used to judge that dropping the step of a removal that failed with its file unchanged is right
+  Wiki: must-read wiki/pages/architecture/project-fs-adapter.md — the backup is a hard link, or a rename where hard links fail; used to check both outcomes of `remove_file` after `back_up`
+  Wiki: read wiki/pages/testing/probes/project-write-probes.md (size only), .claude/rules/clean-code.md
+  Wiki: missing — how to run a mutation probe in a `git archive` copy under Nix (the flake in an untracked path is refused); written to agents/reviewer/mutation-probe-copy-nix.md
+  Wiki: saved ~5 min (output-and-exit-codes.md) | cost ~5 min (running cargo in a probe copy through the worktree's dev shell)
