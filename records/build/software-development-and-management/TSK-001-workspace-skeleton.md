@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/testing/tiers.md   # what scripts/check.sh and scripts/test.sh must run
   - wiki/pages/architecture/ports-and-adapters.md   # the core stays free of adapters
   - wiki/pages/development/README.md   # index of pages this task updates
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
@@ -85,3 +85,12 @@ Rust workspace with the `ctxm` CLI stub and the golden-vector test harness.
   Wiki: saved ~10 min (development/golden-vectors.md told me the layout was mine to decide and record) | cost ~3 min (looking up why rustfmt wrapped the chains narrowly; that is the default small-heuristics setting)
 - 2026-10-11: open with the owner: license (worker assumed MIT in Cargo.toml).
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (1 blocking: clippy too-many-arguments threshold counts `self`, stricter than clean-code rule 4; 3 non-blocking). Reviewer's lines:
+  Wiki: must-read wiki/pages/development/rust-workspace.md — a new crate dependency is confirmed by the task that adds it (clap and tempfile match TSK-001's approved list)
+  Wiki: must-read wiki/pages/architecture/workspace.md — core depends on nothing of cli, server or adapters; tempfile is dev only
+  Wiki: must-read wiki/pages/development/golden-vectors.md — the first task that adds vectors records the case file naming and the runner here (done)
+  Wiki: must-read wiki/pages/development/scripts.md — scripts/check.sh runs the minimal tier; Rust steps are skipped without Cargo.toml (now no step skips)
+  Wiki: also used wiki/pages/testing/golden-vectors.md, wiki/pages/testing/tiers.md, .claude/rules/clean-code.md, .claude/rules/verification.md
+  Wiki: missing — how clippy's too-many-arguments threshold relates to clean-code rule 4 (receiver counted). Note saved in agents/reviewer/clippy-too-many-arguments.md for the librarian
+  Wiki: cost ~5 min (checking whether clippy counts `self` in too-many-arguments)
+- 2026-10-11: findings sent to the worker, review round 1/3.
