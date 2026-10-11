@@ -73,9 +73,10 @@ pub fn escaped(text: &str) -> String {
     result
 }
 
-/// `escape_debug` covers controls, quotes, backslashes, combining and non-printing characters; it
-/// prints the invisible format characters as they are, so those get `\u{..}` here. An apostrophe
-/// stays as it is: no field is delimited by it.
+/// `escape_debug` covers controls, quotes, backslashes, combining and non-printing characters,
+/// and today writes the invisible format characters as `\u{..}` too; the explicit branch keeps
+/// that true if a later Unicode table prints one. An apostrophe stays as it is: no field is
+/// delimited by it.
 fn push_escaped(result: &mut String, character: char) {
     if character == '\'' {
         result.push(character);

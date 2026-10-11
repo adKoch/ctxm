@@ -2,6 +2,8 @@
 
 use std::fmt;
 
+use crate::library::escaped;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RenderError {
     /// The fragment's path in the library.
@@ -43,7 +45,7 @@ impl RenderError {
 
 impl fmt::Display for RenderError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let fragment = self.fragment.escape_debug();
+        let fragment = escaped(&self.fragment);
         match &self.problem {
             RenderProblem::NotUtf8 => write!(
                 formatter,

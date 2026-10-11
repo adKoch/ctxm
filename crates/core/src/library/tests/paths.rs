@@ -101,6 +101,26 @@ fn escaping_writes_out_controls_line_breaks_quotes_and_backslashes() {
 }
 
 #[test]
+fn the_preview_and_render_errors_escape_with_the_same_function() {
+    use crate::library::Flattened;
+    use crate::rendering::{RenderError, RenderProblem};
+    let hostile = "it's \"q\" \\ \u{1b} \u{200b}";
+    let flattened = Flattened {
+        template: "t".to_string(),
+        entries: vec![],
+        variables: [("lang".to_string(), hostile.to_string())].into(),
+    };
+    let error = RenderError {
+        fragment: hostile.to_string(),
+        problem: RenderProblem::NotUtf8,
+    };
+
+    let line = format!("variable lang = \"{}\"\n", escaped(hostile));
+    assert!(flattened.preview().ends_with(&line));
+    assert!(error.to_string().contains(&escaped(hostile)));
+}
+
+#[test]
 fn escaping_writes_out_invisible_characters() {
     for hidden in ['\u{202e}', '\u{200b}', '\u{feff}', '\u{2028}'] {
         let expected = format!("a\\u{{{:x}}}b", u32::from(hidden));

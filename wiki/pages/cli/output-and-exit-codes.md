@@ -21,7 +21,7 @@ lines to stderr.
 - Escaping is the core's `ctxm_core::library::escaped` (`library/paths.rs`), the only escaping function in the
   workspace: control characters, tab, line breaks, double quote, backslash, invisible Unicode (Cf, line and paragraph
   separators) and non-printing characters become escapes; the apostrophe stays. The CLI calls it for porcelain fields,
-  template names and error paths; `Flattened::preview` calls it too and is printed as is, so `show` and
+  template names and error paths; `Flattened::preview` (names and variable values) and `RenderError`'s message call it too and are printed as is, so `show` and
   `--porcelain show` never disagree. To change the grammar, change it there and in `docs/cli.md`.
 - Writing goes through `Output::line`, which returns a result: a closed pipe (`| head`) ends the command quietly with
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never
