@@ -15,14 +15,18 @@ Approved design (ADR-005); planned. Release 0.1 needs only the local library.
 - **Rule (REQ-001, P3):** edits stay local; nothing flows back to the library automatically.
 
 ## The git adapter (TSK-012, `crates/library-git`)
-- `GitLibrary::open(path)` pins `HEAD`; `open_at(path, commit)` pins a full or abbreviated commit id. Both fail with
-  `OpenError` naming the path or the commit, and read nothing. `commit()` returns the pinned id for a lock file.
+- `GitLibrary::open(path)` pins `HEAD`; `open_at(path, commit)` pins a commit id of 4 to 40 hex digits and nothing
+  else: a branch, tag or `HEAD~1` is refused (`NotACommitId`), so a pin cannot move or be shadowed by a branch named
+  like a short id. An ambiguous prefix is `AmbiguousCommit`, an absent one `UnknownCommit`. Errors print the path
+  and commit escaped, read nothing, and name them. `commit()` returns the pinned id for a lock file.
 - It reads committed content only (the commit's tree): uncommitted and untracked files never show.
 - Layout: `local/templates/<name>/template.toml` and `local/fragments/<path>`. A template name may be nested
-  (`group/inner`); `list_templates` returns every folder under `local/templates` holding a `template.toml`, sorted.
+  (`group/inner`); `list_templates` returns every folder under `local/templates` holding a `template.toml`, sorted,
+  skipping names `check_relative` refuses (they could not be flattened and could forge terminal output).
+  `fragment_exists` answers from the tree entry without loading the object.
 - Symlinks are never followed. A symlink as a template file or fragment is a `StoreError`; one in the middle of a path
   leads nowhere (the path is missing); a symlinked `template.toml` is not listed.
-- `git2` uses `vendored-libgit2` with default features off (no HTTPS/SSH). Tests build repositories with `git2` in
+- `git2` uses `vendored-libgit2` with default features off (no HTTPS/SSH); `libz-sys` has its `static` feature on, so zlib is always linked statically. Tests build repositories with `git2` in
   temp dirs and pass with `git` absent from `PATH` (`docs/setup.md`).
 - Join by copy and writes (TSK-022), remotes and `sub/<name>/` come later: the section joins template identity then.
 

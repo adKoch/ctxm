@@ -84,6 +84,34 @@ impl TestRepository {
         self.repository.head().ok()?.peel_to_commit().ok()
     }
 
+    /// Makes a branch with this name point at `commit`.
+    pub fn branch(&self, name: &str, commit: &str) {
+        let commit = self
+            .repository
+            .find_commit(commit.parse().expect("id"))
+            .expect("commit");
+        self.repository.branch(name, &commit, true).expect("branch");
+    }
+
+    /// Stores loose blobs until two share their first four hexadecimal digits; returns those.
+    pub fn ambiguous_prefix(&self) -> String {
+        let mut seen = std::collections::HashMap::new();
+        for number in 0..100_000 {
+            let id = self
+                .repository
+                .blob(format!("blob {number}").as_bytes())
+                .expect("blob");
+            let prefix = id.to_string()[..4].to_string();
+            if seen
+                .insert(prefix.clone(), id)
+                .is_some_and(|earlier| earlier != id)
+            {
+                return prefix;
+            }
+        }
+        panic!("no two blobs share a prefix");
+    }
+
     pub fn library_at(&self, commit: &str) -> GitLibrary {
         GitLibrary::open_at(self.path(), commit).expect("open library")
     }

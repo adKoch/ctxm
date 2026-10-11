@@ -156,6 +156,7 @@ version = "0.1.0"
 dependencies = [
  "ctxm-core",
  "git2",
+ "libz-sys",
  "tempfile",
 ]
 

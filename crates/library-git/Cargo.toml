@@ -9,6 +9,9 @@ publish.workspace = true
 [dependencies]
 ctxm-core = { path = "../core" }
 git2.workspace = true
+# Only to switch on its `static` feature: zlib is linked statically wherever it is built, so the binary
+# never needs a system libz.so (ADR-009 decision 1). Adds no crates.
+libz-sys = { version = "1", default-features = false, features = ["static"] }
 
 [dev-dependencies]
 tempfile.workspace = true

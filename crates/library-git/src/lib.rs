@@ -15,6 +15,7 @@
 
 mod error;
 mod library;
+mod pin;
 mod tree;
 
 #[cfg(test)]

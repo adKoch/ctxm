@@ -2,85 +2,86 @@
 
 use std::path::Path;
 
-use ctxm_core::library::StoreError;
-use git2::{Blob, ErrorCode, ObjectType, Repository, Tree, TreeEntry};
+use ctxm_core::library::{check_relative, StoreError};
+use git2::{ErrorCode, ObjectType, Oid, Repository, Tree, TreeEntry};
 
 /// The git file mode of a symlink.
 const SYMLINK_MODE: i32 = 0o120000;
 const TEMPLATE_FILE: &str = "template.toml";
 
-/// What a path names in a tree.
-pub(crate) enum Node<'repo> {
-    File(Blob<'repo>),
-    Directory(Tree<'repo>),
+/// What a path names in a tree, known from the tree entry alone: no object is loaded.
+pub(crate) enum Node {
+    File(Oid),
+    Directory(Oid),
 }
 
 /// The node at `path` below `root`, or `None` when there is none. A symlink at the path is an
 /// error; a symlink on the way leads nowhere, because only trees are descended into.
-pub(crate) fn find<'repo>(
-    repository: &'repo Repository,
-    root: &Tree<'repo>,
-    path: &str,
-) -> Result<Option<Node<'repo>>, StoreError> {
+pub(crate) fn find(root: &Tree<'_>, path: &str) -> Result<Option<Node>, StoreError> {
     match root.get_path(Path::new(path)) {
-        Ok(entry) => node_of(repository, &entry, path),
+        Ok(entry) => node_of(&entry, path),
         Err(error) if error.code() == ErrorCode::NotFound => Ok(None),
         Err(error) => Err(failure(path, error)),
     }
 }
 
-fn node_of<'repo>(
-    repository: &'repo Repository,
-    entry: &TreeEntry<'_>,
-    path: &str,
-) -> Result<Option<Node<'repo>>, StoreError> {
+fn node_of(entry: &TreeEntry<'_>, path: &str) -> Result<Option<Node>, StoreError> {
     if entry.filemode_raw() == SYMLINK_MODE {
         return Err(StoreError(format!(
-            "{path} is a symlink; the library does not follow symlinks"
+            "{path:?} is a symlink; the library does not follow symlinks"
         )));
     }
-    let node = match entry.kind() {
-        Some(ObjectType::Blob) => repository.find_blob(entry.id()).map(Node::File),
-        Some(ObjectType::Tree) => repository.find_tree(entry.id()).map(Node::Directory),
-        _ => return Ok(None),
-    };
-    node.map(Some).map_err(|error| failure(path, error))
+    Ok(match entry.kind() {
+        Some(ObjectType::Blob) => Some(Node::File(entry.id())),
+        Some(ObjectType::Tree) => Some(Node::Directory(entry.id())),
+        _ => None,
+    })
 }
 
 /// The names of the directories below `templates` that hold a regular `template.toml`, nested
-/// ones joined with `/`, in no particular order.
+/// ones joined with `/`, in no particular order. A name that is not a canonical relative path
+/// (control characters, a trailing dot, not UTF-8) cannot be flattened, so it is not listed.
 pub(crate) fn template_names(
     repository: &Repository,
     templates: &Tree<'_>,
 ) -> Result<Vec<String>, StoreError> {
-    let mut names = Vec::new();
-    collect_templates(repository, templates, "", &mut names)?;
-    Ok(names)
+    let mut walk = TemplateWalk {
+        repository,
+        names: Vec::new(),
+    };
+    walk.collect(templates, "")?;
+    Ok(walk.names)
 }
 
-fn collect_templates(
-    repository: &Repository,
-    folder: &Tree<'_>,
-    prefix: &str,
-    names: &mut Vec<String>,
-) -> Result<(), StoreError> {
-    for entry in folder
-        .iter()
-        .filter(|entry| entry.kind() == Some(ObjectType::Tree))
-    {
-        // A name that is not UTF-8 cannot be a canonical template name.
-        let Some(name) = entry.name().map(|name| format!("{prefix}{name}")) else {
-            continue;
-        };
-        let child = repository
-            .find_tree(entry.id())
-            .map_err(|error| failure(&name, error))?;
-        if holds_template_file(&child) {
-            names.push(name.clone());
+struct TemplateWalk<'repo> {
+    repository: &'repo Repository,
+    names: Vec<String>,
+}
+
+impl TemplateWalk<'_> {
+    fn collect(&mut self, folder: &Tree<'_>, prefix: &str) -> Result<(), StoreError> {
+        for entry in folder
+            .iter()
+            .filter(|entry| entry.kind() == Some(ObjectType::Tree))
+        {
+            let Some(name) = entry.name().map(|name| format!("{prefix}{name}")) else {
+                continue;
+            };
+            let child = self
+                .repository
+                .find_tree(entry.id())
+                .map_err(|error| failure(&name, error))?;
+            self.add_if_template(&child, &name);
+            self.collect(&child, &format!("{name}/"))?;
         }
-        collect_templates(repository, &child, &format!("{name}/"), names)?;
+        Ok(())
     }
-    Ok(())
+
+    fn add_if_template(&mut self, folder: &Tree<'_>, name: &str) {
+        if holds_template_file(folder) && check_relative(name).is_ok() {
+            self.names.push(name.to_string());
+        }
+    }
 }
 
 fn holds_template_file(folder: &Tree<'_>) -> bool {
@@ -91,5 +92,5 @@ fn holds_template_file(folder: &Tree<'_>) -> bool {
 
 /// A git failure while reading `path`, in the port's error type.
 pub(crate) fn failure(path: &str, error: git2::Error) -> StoreError {
-    StoreError(format!("{path}: {}", error.message()))
+    StoreError(format!("{path:?}: {}", error.message()))
 }

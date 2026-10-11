@@ -3,5 +3,6 @@
 mod builder;
 mod listing;
 mod opening;
+mod pins;
 mod reading;
 mod symlinks;

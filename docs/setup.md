@@ -7,6 +7,8 @@
 ## Native build requirements
 The git library adapter builds libgit2 from source (`git2` with `vendored-libgit2`, no HTTPS/SSH, so no OpenSSL;
 ADR-009). That needs a C compiler, which the dev shell already provides (`mkShell` brings the standard C toolchain),
-so nothing extra is installed. Outside the dev shell install a C compiler and `make`. The first build compiles libgit2
+so nothing extra is installed. Outside the dev shell install a C compiler. The first build compiles libgit2
 (about 20 s); the `ctxm` binary needs no `git` or libgit2 at run time, and the adapter's tests pass without `git` on
 `PATH`.
+zlib is built and linked statically too (`libz-sys` with its `static` feature), whether or not the host has
+`pkg-config` or a system zlib.

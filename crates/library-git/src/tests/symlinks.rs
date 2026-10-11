@@ -26,7 +26,7 @@ fn a_symlink_as_a_fragment_is_refused_with_its_path() {
 
     let error = library.read_fragment("leak.md").unwrap_err();
 
-    assert!(error.0.contains("local/fragments/leak.md is a symlink"));
+    assert!(error.0.contains("\"local/fragments/leak.md\" is a symlink"));
     assert!(library.fragment_exists("leak.md").is_err());
 }
 

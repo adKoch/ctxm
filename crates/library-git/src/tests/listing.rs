@@ -43,6 +43,18 @@ fn a_nested_template_is_listed_with_its_path_and_a_folder_without_template_toml_
 }
 
 #[test]
+fn names_the_core_refuses_are_not_listed() {
+    let repository = TestRepository::empty();
+    repository.write("local/templates/fine/template.toml", "");
+    repository.write("local/templates/trail./template.toml", "");
+    repository.write("local/templates/new\nline/template.toml", "");
+    repository.write("local/templates/esc\x1b[31mred/template.toml", "");
+    repository.commit_all("hostile names");
+
+    assert_eq!(repository.library().list_templates().unwrap(), vec!["fine"]);
+}
+
+#[test]
 fn a_library_without_templates_lists_none() {
     let repository = TestRepository::empty();
     repository.write("local/fragments/a.md", "x");

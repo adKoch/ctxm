@@ -3,9 +3,10 @@
 use std::path::Path;
 
 use ctxm_core::library::{LibraryStore, StoreError};
-use git2::{Commit, Oid, Repository, Tree};
+use git2::{Oid, Repository, Tree};
 
 use crate::error::OpenError;
+use crate::pin::{self, PinProblem};
 use crate::tree::{failure, find, template_names, Node};
 
 /// Where the `local/` section keeps its templates and fragments, as repository paths.
@@ -22,23 +23,22 @@ pub struct GitLibrary {
 impl GitLibrary {
     /// Opens the repository at `path`, pinned to its current commit (`HEAD`).
     pub fn open(path: &Path) -> Result<Self, OpenError> {
-        Self::open_at(path, "HEAD")
+        let repository = open_repository(path)?;
+        let commit = pin::current(&repository).ok_or_else(|| OpenError::UnknownCommit {
+            path: path.to_path_buf(),
+            commit: "HEAD".to_string(),
+        })?;
+        Ok(Self { repository, commit })
     }
 
-    /// Opens the repository at `path`, pinned to `commit` (a full or abbreviated id).
+    /// Opens the repository at `path`, pinned to `commit`: a full or abbreviated (4 to 40
+    /// digits) commit id. Branch names, tags and revision expressions are refused, because a
+    /// pin must not move.
     pub fn open_at(path: &Path, commit: &str) -> Result<Self, OpenError> {
-        let repository = Repository::open(path).map_err(|error| OpenError::NotARepository {
-            path: path.to_path_buf(),
-            reason: error.message().to_string(),
-        })?;
-        let pinned = resolve(&repository, commit).ok_or_else(|| OpenError::UnknownCommit {
-            path: path.to_path_buf(),
-            commit: commit.to_string(),
-        })?;
-        Ok(Self {
-            commit: pinned,
-            repository,
-        })
+        let repository = open_repository(path)?;
+        let found = pin::by_id(&repository, commit);
+        let commit = found.map_err(|problem| pin_error(problem, path, commit))?;
+        Ok(Self { repository, commit })
     }
 
     /// The commit this library is pinned to, for recording a pin.
@@ -57,19 +57,34 @@ impl GitLibrary {
     }
 
     fn file_bytes(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
-        match find(&self.repository, &self.root()?, path)? {
-            Some(Node::File(blob)) => Ok(Some(blob.content().to_vec())),
+        match find(&self.root()?, path)? {
+            Some(Node::File(id)) => self.read_blob(path, id).map(Some),
             _ => Ok(None),
         }
     }
+
+    fn read_blob(&self, path: &str, id: Oid) -> Result<Vec<u8>, StoreError> {
+        let blob = self
+            .repository
+            .find_blob(id)
+            .map_err(|error| failure(path, error))?;
+        Ok(blob.content().to_vec())
+    }
 }
 
-fn resolve(repository: &Repository, commit: &str) -> Option<Oid> {
-    let object = repository.revparse_single(commit).ok()?;
-    object
-        .peel_to_commit()
-        .ok()
-        .map(|found: Commit<'_>| found.id())
+fn open_repository(path: &Path) -> Result<Repository, OpenError> {
+    Repository::open(path).map_err(|_| OpenError::NotARepository {
+        path: path.to_path_buf(),
+    })
+}
+
+fn pin_error(problem: PinProblem, path: &Path, commit: &str) -> OpenError {
+    let (path, commit) = (path.to_path_buf(), commit.to_string());
+    match problem {
+        PinProblem::NotAnId => OpenError::NotACommitId { path, commit },
+        PinProblem::Unknown => OpenError::UnknownCommit { path, commit },
+        PinProblem::Ambiguous => OpenError::AmbiguousCommit { path, commit },
+    }
 }
 
 impl LibraryStore for GitLibrary {
@@ -80,15 +95,11 @@ impl LibraryStore for GitLibrary {
         };
         String::from_utf8(bytes)
             .map(Some)
-            .map_err(|_| StoreError(format!("{path} is not valid UTF-8")))
+            .map_err(|_| StoreError(format!("{path:?} is not valid UTF-8")))
     }
 
     fn fragment_exists(&self, path: &str) -> Result<bool, StoreError> {
-        let found = find(
-            &self.repository,
-            &self.root()?,
-            &format!("{FRAGMENTS}/{path}"),
-        )?;
+        let found = find(&self.root()?, &format!("{FRAGMENTS}/{path}"))?;
         Ok(found.is_some())
     }
 
@@ -97,10 +108,13 @@ impl LibraryStore for GitLibrary {
     }
 
     fn list_templates(&self) -> Result<Vec<String>, StoreError> {
-        let root = self.root()?;
-        let Some(Node::Directory(templates)) = find(&self.repository, &root, TEMPLATES)? else {
+        let Some(Node::Directory(id)) = find(&self.root()?, TEMPLATES)? else {
             return Ok(Vec::new());
         };
+        let templates = self
+            .repository
+            .find_tree(id)
+            .map_err(|error| failure(TEMPLATES, error))?;
         let mut names = template_names(&self.repository, &templates)?;
         names.sort();
         Ok(names)
