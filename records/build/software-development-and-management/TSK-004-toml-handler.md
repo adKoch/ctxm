@@ -58,10 +58,9 @@ Scenario: the same key changed on both sides is a conflict
 ```
 
 ## Constraints
-- Uses the handler interface from TSK-002; approved dependency: `toml_edit`. Its scope does not overlap TSK-003's
+- Uses the handler interface from TSK-002; approved dependency: `toml_edit`. Its scope overlaps TSK-003's
   only in its registration lines (see the shared-files constraint).
 - Every scenario is covered by golden vectors under `tests/vectors/toml/`.
-
 - Shared with the other wave-3 task (TSK-003/TSK-004), registration lines only: `Cargo.toml`, `Cargo.lock`,
   `crates/core/src/lib.rs`, `crates/core/src/strategy.rs` (one new variant each: `section-merge` / `key-merge`),
   `crates/core/tests/vectors/operations.rs`, `tests/vectors/README.md`. The task merged second brings `main` into its

@@ -62,7 +62,6 @@ Scenario: a 3-way update merges per section
 - Uses the handler interface from TSK-002; approved dependency: `pulldown-cmark`.
 - Unchanged parts of a file stay byte-identical (formatting and blank lines kept).
 - Every scenario is covered by golden vectors under `tests/vectors/markdown/`.
-
 - Shared with the other wave-3 task (TSK-003/TSK-004), registration lines only: `Cargo.toml`, `Cargo.lock`,
   `crates/core/src/lib.rs`, `crates/core/src/strategy.rs` (one new variant each: `section-merge` / `key-merge`),
   `crates/core/tests/vectors/operations.rs`, `tests/vectors/README.md`. The task merged second brings `main` into its
