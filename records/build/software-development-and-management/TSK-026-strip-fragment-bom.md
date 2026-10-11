@@ -7,14 +7,14 @@ release: 0.1
 milestone: 3
 branch: task/TSK-026-strip-fragment-bom
 depends_on: [TSK-024]
-scope: [crates/core/src/markdown/**, crates/core/src/text/**, tests/vectors/markdown/**, tests/vectors/text/**, wiki/pages/core/formats/**, wiki/pages/testing/probe-matrices.md]
+scope: [crates/core/src/markdown/**, crates/core/src/text/**, tests/vectors/markdown/**, tests/vectors/text/**, wiki/pages/core/formats/**, wiki/pages/testing/probe-matrices.md, crates/core/src/line_ending.rs or a sibling core helper module (one shared BOM helper), tests/e2e/tests/line_endings.rs (only the prepend-with-BOM assertion)]
 wiki:
   - wiki/pages/core/formats/text-and-whole-file.md   # the text handler's append, prepend and append-unique, which must drop the BOM too
   - wiki/pages/core/formats/toml.md   # a BOM in TOML is rejected by the parser; keep that and say so
   - wiki/pages/core/formats/markdown/README.md   # sections, front matter and the matching the BOM change must not disturb
   - wiki/pages/development/golden-vectors.md   # vector layout for the new cases
   - wiki/pages/testing/golden-vectors.md   # how vectors are checked
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-024 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "all sound good", ADR-014 decision 6; proposed markdown-fragment-bom-copied-into-file)
 ---
@@ -75,3 +75,12 @@ A fragment saved with a byte-order mark no longer breaks headings in your files.
   Wiki: updated wiki/pages/core/formats/markdown/merge-and-replace.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/toml.md, wiki/pages/testing/probe-matrices.md
   Wiki: saved ~5 min (merge-and-replace.md) | cost ~3 min (finding that the e2e test pins the `prepend` BOM behaviour)
 - 2026-10-11: dispatched to reviewer, review round 1. Leader note to the reviewer: text `prepend` onto a BOM file leaves the file's BOM mid-result — check against scenario 3 ("the result starts with exactly one BOM").
+- 2026-10-11: review round 1: CHANGES REQUESTED (2 blocking: append-unique regression — the file's first line keeps its BOM while the fragment's is stripped, so a BOM file duplicates its first line; text prepend onto a BOM file leaves the file's BOM mid-result (scenario 3). Non-blocking: BOM stripping duplicated in five places; the 3-way merge does not strip a fragment's BOM → proposed). 432-case base-vs-branch probe: Markdown changes all intended. Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown/merge-and-replace.md — a fragment that is empty in substance leaves the file byte-identical and the file's BOM stays first; confirmed for a BOM-only fragment on every Markdown shape.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — a file's BOM stays first and is not part of the first line's text; findings 1 and 2 break this.
+  Wiki: must-read wiki/pages/testing/probe-matrices.md — build base from `git archive` into a second probe and diff both outputs; that is how finding 1 showed up as a regression.
+  Wiki: read .claude/rules/clean-code.md, .claude/rules/verification.md, wiki/pages/development/working-in-worktrees.md, wiki/pages/testing/probing-refusals.md, ADR-014 decision 6, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/toml.md, wiki/pages/core/formats/markdown/update.md
+  Wiki: missing — probe-matrices.md lists BOM fragments but not "a fragment repeating the file's first line with append-unique", nor "a BOM file with prepend" (noted in agents/reviewer/bom-stripping-probes.md)
+  Wiki: saved ~10 min (working-in-worktrees.md probe-crate recipe plus probe-matrices.md base/branch diff) | cost ~3 min (finding whether `FormatHandler::merge` has a caller)
+  Proposed: records/build/software-development-and-management/proposed/update-merge-fragment-bom.md
+- 2026-10-11: Leader decisions: item 2 → option (a): scope widened to the one e2e assertion in tests/e2e/tests/line_endings.rs; prepend keeps the file's BOM first, the assertion becomes "starts with the file's BOM and ends with the file's bytes after it" (same property, not weakened). Item 3 → do it (one shared helper; scope widened). Item 4 stays proposed, to be folded into TSK-015 (update). Findings sent to the worker, review round 1/3.
