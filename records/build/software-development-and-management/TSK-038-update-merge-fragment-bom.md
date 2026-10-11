@@ -21,6 +21,17 @@ approved_by: adam koc (ADR-014 decision 6, "strip a fragment's BOM"; correction 
 ---
 ## Must read
 
+[worker, reviewer, tester]
+- wiki/pages/core/formats/markdown/update.md   # closest model: the Markdown 3-way merge and its vectors
+- wiki/pages/core/formats/text-and-whole-file.md   # BOM rules per merge type, shared byte_order_mark.rs
+- wiki/pages/development/golden-vectors.md   # layout and harness for the new vectors
+
+[worker]
+- wiki/pages/core/formats/handler-pitfalls.md   # 3-way merge edge cases of the handlers
+
+[reviewer, tester]
+- wiki/pages/testing/probes/bom-probes.md   # BOM matrix of files and fragments
+
 ## Goal
 TSK-026 strips a fragment's leading BOM in `combine` (ADR-014 decision 6), but `FormatHandler::merge` (the 3-way
 update, `markdown/update.rs`, `merge/mod.rs`) gets base and theirs with the BOM still in them. Probed on 375c699:
