@@ -18,5 +18,10 @@ What showed up, worth re-probing on any change to `crates/library-git`:
 - Licenses: `libgit2-sys` says "MIT OR Apache-2.0" in Cargo metadata, but the vendored C is GPLv2 + linking
   exception, with bundled xdiff (LGPL-2.1+, compiled unconditionally), PCRE2 (BSD), zlib, sha1dc and llhttp (MIT).
   Cargo-level license tools will not see this.
+- zlib with pkg-config visible: inside `nix develop`, put a `pkg-config-wrapper` from `/nix/store` first on PATH and
+  `PKG_CONFIG_PATH` at a `zlib-*-dev/lib/pkgconfig`, build into a separate `CARGO_TARGET_DIR`, then read
+  `target/debug/build/libz-sys-*/output` and `readelf -d <test binary> | grep NEEDED`. An older commit can be built
+  from `git archive <ref> | tar -x -C tmp-task/<dir>` without touching the worktree. Since TSK-012 round 2 the
+  adapter turns on `libz-sys`'s `static` feature, and the output is `static=z` only.
 - Git-less run: inside `nix develop`, rebuild PATH without every dir holding an executable `git`, then
   `cargo test -p ctxm-library-git --offline`.

@@ -1,7 +1,7 @@
 ---
 id: TSK-007
 title: Content a handler cannot read is reported as such, never silently changed into another merge
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/development/golden-vectors.md   # a new outcome kind may need a runner change
   - wiki/pages/testing/e2e.md   # e2e checks that follow a renamed warning or error
   - wiki/pages/core/library/templates.md   # merge types and warnings
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-004 worker, TSK-005 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes to all three"; proposed handler-error-for-invalid-content)
 ---
@@ -91,3 +91,10 @@ Unreadable TOML or Markdown is reported with the real reason and never merged by
   Wiki: saved ~10 min (working-in-worktrees.md, probe crate recipe worked first try) | cost ~0 min
 - 2026-10-11: Leader decision: option (b) — scope extended to `crates/core/src/toml/tests/**`; split the TOML tests by topic (pure move) with the invalid-content tests in their own file. Findings sent to the worker, review round 1/3.
 - 2026-10-11: round-1 fixes 26a75f2 (TOML tests split into toml/tests/{mod,combine,update,invalid_content}.rs; Markdown texts read once), main merged in 517fa26 (conflict in markdown/tests/mod.rs), wiki trim 17edee4. The worker's Submission text never reached the Leader (twice); dispatched to reviewer, review round 2, with the commits instead.
+- 2026-10-11: review round 2: PASS (TOML test split verified function by function; merge lost nothing; probes identical on the merged code. Nitpick: one blank line removed in markdown/mod.rs). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — invalid content gives an `Unreadable` warning, not a `HandlerError`, so a batch carries on with its other targets; the update falls back to a line merge (probe: conflict).
+  Wiki: must-read wiki/pages/core/formats/markdown.md — non-UTF-8 content leaves the file unchanged, never an append; checked against the merged TSK-006 text.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — the BOM stays first and the line ending is kept; the BOM+CRLF+non-UTF-8 probe left the file byte-identical after the TSK-006 merge.
+  Wiki: read wiki/pages/development/working-in-worktrees.md (probe crate recipe; I refreshed the probe's Cargo.lock after the merge)
+  Wiki: saved ~10 min (working-in-worktrees.md, reused the round-1 probe) | cost ~2 min (python3 is not on the host; used awk to split the test functions)
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.

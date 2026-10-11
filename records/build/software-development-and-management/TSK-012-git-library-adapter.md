@@ -121,3 +121,13 @@ ctxm reads its library from a git repository at a pinned commit, with no git ins
   Dependency: git2 0.20 (vendored-libgit2, default features off) — unchanged since round 0, awaiting the owner's decision on `idna_adapter` and the rest.
 - 2026-10-11: dispatched to reviewer, review round 2 (merge waits for the owner's git2 decision).
 - 2026-10-11: owner decision on git2 ("lets go with b", ADR-013): keep git2; pin `idna_adapter` (prefer ~1.1, else =1.0.0) in this task; notices go to TSK-021. Sent to the worker after review round 2.
+- 2026-10-11: review round 2: PASS (merge waits for the owner's git2 change). Non-blocking: libgit2's reason dropped from `NotARepository`; long wiki line; libz-sys version not in the workspace table. Reviewer's lines:
+  Dependency: libz-sys 1 (default-features = false, features = ["static"]) — accepted — already in the tree via libgit2-sys (no new crate, one lock edge); MIT/Apache-2.0 (zlib: Zlib); makes the static zlib link deterministic (checked with pkg-config visible: `static=z` only; `readelf -d` shows only libgcc_s, libc, ld-linux).
+  Dependency: git2 0.20 (vendored-libgit2, default features off) — owner — unchanged since round 1 (owner decided option b on 2026-10-11, ADR-013).
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `check_relative` is the canonical form and names print escaped; I probed the listing filter and the escaped error paths against it
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the core knows no adapters; this round changes no core files, and the adapter still runs with no `git` binary
+  Wiki: read wiki/pages/core/library/storage-and-pins.md (the edited adapter section), wiki/pages/development/working-in-worktrees.md, wiki/pages/development/rust-workspace.md; task Log (Leader's round-1 decisions)
+  Wiki: also used agents/reviewer/git-adapter-probe-matrix.md (my round-1 notes; added the pkg-config/zlib recipe)
+  Wiki: saved ~10 min (agents/reviewer/git-adapter-probe-matrix.md: probe crate and revspec cases ready to re-run)
+  Wiki: cost ~5 min (making pkg-config and a system zlib visible inside nix develop to test the zlib link mode)
+- 2026-10-11: sent to the worker: the ADR-013 `idna_adapter` pin plus round-2 suggestions 1–3; a short review round 3 of that change follows before merge.
