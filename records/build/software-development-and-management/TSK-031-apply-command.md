@@ -95,3 +95,15 @@ on every path that does not answer y.
 - 2026-10-11: created by the Leader from the TSK-014 re-cut (outline). Milestone 3, wave 4.
 - 2026-10-11: written in full by the Leader after TSK-014 and TSK-030 merged. Wave 4, in parallel with TSK-033.
 - 2026-10-11: librarian batch 06eb527 set `wiki:` and Must read. Dispatched to worker (worktree), wave 4 in parallel.
+- 2026-10-11: submission 2b1cd2d on task/TSK-031-apply-command. Leader: the re-plan after `y` (a file edited while
+  the question waits is never overwritten unseen; exit 1) is accepted — it serves REQ-001 P1. Worker's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — write through `Output::line` (never println!), escape template text once with `escaped`; exit 3 = aborted by the user
+  Wiki: must-read wiki/pages/core/history/apply-plan.md — `ChangeKind::Skip` files are not managed; when none is managed the lock still names the template, and the command should say so
+  Wiki: must-read wiki/pages/core/history/update-and-unapply.md — the review prints path, merge type, change, EXECUTABLE/code-running marks and the count, then asks `Apply? [y/N/d=show diff]`, always, default No
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — `local_diff(Comparison)` gives the `ctxm diff` format (a/ b/, /dev/null, escaped content), reused for the `d` answer
+  Wiki: also used wiki/pages/cli/library-and-config.md, wiki/pages/security/README.md, wiki/pages/core/library/storage-and-pins.md (source `local`, `GitLibrary::commit`)
+  Wiki: created wiki/pages/cli/apply-command.md
+  Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/core/history/apply-plan.md, wiki/pages/core/history/status-and-diff.md
+  Wiki: saved ~15 min (apply-plan.md: the PlannedFile fields and Skip semantics, without reading the core code first)
+  Wiki: cost ~5 min (what the pin's `source` value should be for the local library: only an example in lock.rs and the sections line in storage-and-pins.md)
+- 2026-10-11: dispatched to reviewer, review round 1.
