@@ -58,6 +58,37 @@ fn a_merge_type_the_handler_lacks_is_refused() {
 }
 
 #[test]
+fn a_merge_type_the_handler_lacks_is_refused_for_a_new_target_too() {
+    let cases = [
+        (".claude/settings.json", "toml-merge", "text"),
+        ("notes.txt", "markdown-merge", "text"),
+        ("Cargo.toml", "append", "toml"),
+        ("A.md", "toml-merge", "markdown"),
+    ];
+    for (target, merge_type, handler) in cases {
+        let refused = plan_new_target(target, merge_type);
+
+        let expected = HandlerError::UnsupportedMergeType {
+            target: target.to_string(),
+            handler,
+            merge_type: merge_type.parse().unwrap(),
+        };
+        assert_eq!(refused, ApplyError::Handler(expected), "{target}");
+    }
+}
+
+fn plan_new_target(target: &str, merge_type: &str) -> ApplyError {
+    let template = format!(
+        "[[entry]]\nfragment = \"a\"\ntarget = \"{target}\"\nmerge-type = \"{merge_type}\"\n"
+    );
+    let library = MemoryStore::default()
+        .with_template("t", &template)
+        .with_fragment_bytes("a", b"x = 1\n");
+    let no_values = values(&[]);
+    plan_template(&library, &MemoryProject::default(), ("t", &no_values)).unwrap_err()
+}
+
+#[test]
 fn a_target_inside_the_history_folder_is_refused() {
     let template = "[[entry]]\nfragment = \"a\"\ntarget = \".ctxm/ctxm.lock\"\n";
     let library = MemoryStore::default()

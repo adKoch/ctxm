@@ -86,11 +86,27 @@ impl Target {
 
     fn add(&mut self, fragment: &RenderedFragment) -> Result<(), ApplyError> {
         if self.before.is_none() && self.merge_type.is_none() {
+            self.check_supported(fragment)?;
             self.content = fragment.rendered.clone();
             self.take_effect(fragment);
             return Ok(());
         }
         self.combine_onto_content(fragment)
+    }
+
+    /// A new file takes the fragment as it is, but its merge type must still be one the target's
+    /// handler offers (ADR-011), or the same template would be refused only where the file exists,
+    /// and the lock would record a merge type no handler can merge. Only the handler knows, so it
+    /// combines the fragment with an empty file and the result is dropped.
+    fn check_supported(&self, fragment: &RenderedFragment) -> Result<(), ApplyError> {
+        let combination = Combination {
+            target: &self.path,
+            existing: &[],
+            fragment: &fragment.rendered,
+            merge_type: fragment.fragment.entry.merge_type,
+        };
+        handler_for(&self.path, &[], &fragment.rendered).combine(&combination)?;
+        Ok(())
     }
 
     /// A handler warns only when it left the content as it was (skipped or unreadable input), so
