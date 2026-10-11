@@ -1,7 +1,7 @@
 ---
 id: TSK-038
 title: A fragment's byte-order mark never causes a conflict in a 3-way update merge
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/development/golden-vectors.md   # layout and harness of merge vectors
   - wiki/pages/testing/golden-vectors.md   # when vectors are required
   - wiki/pages/testing/probes/bom-probes.md   # BOM matrix of files and fragments
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-026 reviewer]
 approved_by: adam koc (ADR-014 decision 6, "strip a fragment's BOM"; correction under standing approval)
 ---
@@ -71,3 +71,22 @@ The BOM matrix (file with and without a BOM × base and theirs with and without)
   `update-merge-fragment-bom` (TSK-026 reviewer). Milestone 3, wave 5, in parallel with TSK-015 and TSK-037.
   `wiki:` taken from TSK-015's references by the Leader; Must read set by the librarian below.
 - 2026-10-11: librarian 70cb3f7 set references after the split. Dispatched to worker (worktree), wave 5.
+- 2026-10-11: submission 0c23f52 on task/TSK-038-update-merge-fragment-bom (`merge_unmarked` wraps every handler's
+  merge; BOM-only behaviour changes listed for the reviewer). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown/update.md — when all three have the same headings, the update merges section by section, otherwise line by line. The BOM is now removed before that choice is made, so the headings line up.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — `byte_order_mark.rs` is the shared helper; `append`/`prepend` strip the fragment's BOM and keep the file's first. I applied the same rule to `merge`.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — `three-way-merge*` operations take `base`/`ours`/`theirs` and `expected`, compared byte for byte.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — a fragment starting with a BOM must never reach the middle of the file; a merge must also cover CRLF and conflict shapes.
+  Wiki: also used wiki/pages/testing/probes/bom-probes.md — strip the BOM on both sides of a comparison (here: from all three inputs).
+  Wiki: updated wiki/pages/core/formats/markdown/update.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/toml.md, wiki/pages/core/formats/handler-pitfalls.md, wiki/pages/testing/probes/bom-probes.md
+  Wiki: saved ~10 min (wiki/pages/development/golden-vectors.md)
+- 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: PASS (non-blocking: repeated Clean/Conflicted re-wrapping; the BOM matrix test lives in
+  merge/tests.rs; TOML vectors not run against old code, covered by the matrix). Reviewer's lines:
+  Wiki: must-read wiki/pages/testing/probes/bom-probes.md — strip the BOM on both sides of a comparison and include a conflicting shape; the matrix test does both (file × base × theirs, with clean and conflicting shapes).
+  Wiki: must-read wiki/pages/core/formats/markdown/update.md — a section-by-section merge only when all three have the same headings, so a BOM on the first heading used to push the Markdown merge into the line merge; stripping it first fixes the probe case.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — `byte_order_mark.rs` is the shared BOM helper and the default `merge` is the line merge (`diffy`) for text and whole-file; the new wrapper sits there.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — `three-way-merge*` cases take `base`/`ours`/`theirs` plus exactly one `expected` or `expected-conflict`, compared byte for byte; the new vectors comply.
+  Wiki: also used .claude/rules/clean-code.md (rules 10, 11, 17)
+  Wiki: saved ~5 min (wiki/pages/testing/probes/bom-probes.md)
+  Wiki: cost ~1 min (no python3 on the host to show vector bytes; noted in agents/reviewer/vector-bytes-inspection.md)

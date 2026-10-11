@@ -8,4 +8,8 @@ reviewed: 2026-10-11
   titles), each section merges on its own with the line-based 3-way merge, so edits in neighbouring sections never
   touch and a conflict stays in its section. Otherwise (a heading was added, removed, renamed or moved) the whole text
   merges line by line.
+- **Byte-order mark (ADR-014, TSK-038).** A leading BOM of base, ours or theirs never takes part in the merge: the
+  three merge without it and the file's own BOM (ours) goes back in front, also of a conflict. A fragment's BOM in
+  the base or the new render therefore never conflicts or reaches the middle of the file. Shared by every handler
+  (`byte_order_mark::merge_unmarked`, see `../text-and-whole-file.md`).
 - Vectors: `tests/vectors/markdown/update-*`, `three-way-merge-markdown`.

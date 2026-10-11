@@ -1,15 +1,12 @@
 //! `ctxm diff` (TSK-030): local changes of managed files as a unified diff. The history is built
 //! through the core, as no `apply` command exists yet.
 
-#[path = "cli_support.rs"]
-mod support;
-
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
 use ctxm_e2e::managed_project::write_managed_project;
-use support::{exit_code, stderr_of, stdout_of, Sandbox};
 
 /// A sandbox whose `project/` holds `CLAUDE.md` and `notes.md` as ctxm wrote them: "one\ntwo\n".
 fn managed_project() -> (Sandbox, PathBuf) {

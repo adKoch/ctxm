@@ -5,6 +5,7 @@
 
 use std::fmt;
 
+use crate::byte_order_mark;
 use crate::merge::{merge_lines, MergeOutcome};
 use crate::merge_type::MergeType;
 
@@ -176,8 +177,9 @@ pub trait FormatHandler {
     fn combine(&self, combination: &Combination) -> Result<Combined, HandlerError>;
 
     /// 3-way merge of an update: `base` is the previous render, `ours` the current file, `theirs`
-    /// the new render. The default merges lines; a format overrides it to merge its own unit.
+    /// the new render. The default merges lines; a format overrides it to merge its own unit. No
+    /// leading byte-order mark takes part in the merge; the file's own one stays first (ADR-014).
     fn merge(&self, base: &str, ours: &str, theirs: &str) -> MergeOutcome {
-        merge_lines(base, ours, theirs)
+        byte_order_mark::merge_unmarked(base, ours, theirs, merge_lines)
     }
 }

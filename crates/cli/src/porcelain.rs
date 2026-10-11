@@ -4,6 +4,7 @@
 //! commands add kinds of record; existing kinds keep their fields.
 
 use ctxm_core::apply::{ApplyPlan, ChangeKind, CodeRisk, PlannedFile};
+use ctxm_core::handler::{ContentProblem, ContentSource, WarningKind};
 use ctxm_core::history::AppliedTemplate;
 use ctxm_core::library::{escaped, FlatEntry, Flattened};
 use ctxm_core::status::FileStatus;
@@ -63,7 +64,7 @@ pub fn managed_file(status: &FileStatus) -> String {
 /// The records of an apply's review, in order: `plan <template> <source> <commit> <identifier>
 /// <changes that can run code>`, then per file `change <path> <change> <merge-type|none>
 /// <executable|plain>`, a `mark <path> <reason>` per reason a created or modified file can run
-/// code, and a `warning <path> <message>` per handler warning.
+/// code, and a `warning <path> <kind>` per handler warning.
 pub fn apply_plan(plan: &ApplyPlan, template: &AppliedTemplate) -> Vec<String> {
     let count = plan.code_running_changes().to_string();
     let fields = [
@@ -84,7 +85,7 @@ fn file_records(file: &PlannedFile) -> Vec<String> {
     let marked = marks(file).iter();
     lines.extend(marked.map(|risk| record("mark", &[path, risk_name(*risk)])));
     let warned = file.warnings.iter();
-    lines.extend(warned.map(|warning| record("warning", &[path, &warning.kind.to_string()])));
+    lines.extend(warned.map(|warning| record("warning", &[path, warning_name(&warning.kind)])));
     lines
 }
 
@@ -128,6 +129,20 @@ fn risk_name(risk: CodeRisk) -> &'static str {
         CodeRisk::ClaudeSettings => "claude-settings",
         CodeRisk::Script => "script",
         CodeRisk::GitFolder => "git-folder",
+    }
+}
+
+/// The fixed word of a warning in porcelain; the review prints the human sentence instead.
+fn warning_name(kind: &WarningKind) -> &'static str {
+    match kind {
+        WarningKind::SkippedExisting => "exists",
+        WarningKind::SkippedWithoutMergeType => "no-merge-type",
+        WarningKind::Unreadable { source, problem } => match (source, problem) {
+            (ContentSource::Existing, ContentProblem::InvalidToml) => "existing-invalid-toml",
+            (ContentSource::Existing, ContentProblem::NotUtf8Text) => "existing-not-utf8",
+            (ContentSource::Fragment, ContentProblem::InvalidToml) => "fragment-invalid-toml",
+            (ContentSource::Fragment, ContentProblem::NotUtf8Text) => "fragment-not-utf8",
+        },
     }
 }
 

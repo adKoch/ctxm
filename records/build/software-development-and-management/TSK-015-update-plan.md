@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-015-update-plan
 depends_on: [TSK-014, TSK-033]
-scope: [crates/core/src/update/** (new), crates/core/src/lib.rs (one line `pub mod update;`), crates/core/src/history/model.rs, crates/core/src/history/lock.rs, crates/core/src/history/validate.rs, crates/core/src/history/save.rs, crates/core/src/history/tests/**, crates/core/src/apply/** (only to share code with the update, behaviour unchanged), crates/core/src/status/tests.rs and tests/e2e/src/managed_project.rs (the added field in their struct literals only; managed_project.rs shared with TSK-037), wiki/pages/core/history/**]
+scope: [crates/core/src/update/** (new), crates/core/src/lib.rs (one line `pub mod update;`), crates/core/src/history/model.rs, crates/core/src/history/lock.rs, crates/core/src/history/validate.rs, crates/core/src/history/save.rs, crates/core/src/history/tests/**, crates/core/src/apply/** (only to share code with the update, behaviour unchanged), crates/core/src/status/tests.rs, tests/e2e/src/managed_project.rs and crates/cli/src/commands/apply/review/tests.rs (the added field in their struct literals only; managed_project.rs and review/tests.rs shared with TSK-037), wiki/pages/core/history/**]
 wiki:
   - wiki/pages/core/formats/markdown/update.md   # how the handlers' 3-way merge behaves (TSK-038 fixes the fragment BOM case there)
   - wiki/pages/core/formats/handler-pitfalls.md   # 3-way merge edge cases the update relies on
@@ -93,3 +93,4 @@ planning writes nothing.
 - 2026-10-11: worker Exception (input-required): a conflicted flag in `ManagedFile`/`History` breaks struct literals
   in `status/tests.rs` and `tests/e2e/src/managed_project.rs`, outside scope. Leader: option 1 — scope adds those two
   files for the added field only (managed_project.rs shared with TSK-037; the second to merge brings main in).
+- 2026-10-11: Leader: scope adds crates/cli/src/commands/apply/review/tests.rs for the added field only (TSK-037 adds a `ManagedFile` literal there).

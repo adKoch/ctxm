@@ -1,39 +1,14 @@
 //! The `ctxm` binary: `--version` and `--help` (TSK-001).
 
-use std::path::PathBuf;
 use std::process::{Command, Output};
-use std::sync::OnceLock;
 
-fn workspace_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
-
-/// Builds `ctxm` once and returns its path; the binary belongs to another package.
-fn binary() -> &'static PathBuf {
-    static BINARY: OnceLock<PathBuf> = OnceLock::new();
-    BINARY.get_or_init(|| {
-        let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
-        let built = Command::new(cargo)
-            .args(["build", "--quiet", "-p", "ctxm-cli"])
-            .current_dir(workspace_root())
-            .status()
-            .expect("cargo runs");
-        assert!(built.success(), "ctxm-cli builds");
-        let target = std::env::var_os("CARGO_TARGET_DIR")
-            .map_or_else(|| workspace_root().join("target"), PathBuf::from);
-        target.join("debug/ctxm")
-    })
-}
+use ctxm_e2e::cli_sandbox::{binary, stdout_of};
 
 fn run(argument: &str) -> Output {
     Command::new(binary())
         .arg(argument)
         .output()
         .expect("ctxm runs")
-}
-
-fn stdout_of(output: &Output) -> String {
-    String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
 #[test]

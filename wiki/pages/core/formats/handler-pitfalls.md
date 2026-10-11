@@ -30,7 +30,8 @@ is written again. `markdown-replace` (ADR-011) needs the same guard.
 ## Edge shapes every handler must survive
 - CRLF files, a BOM, no final line break, empty file or fragment. A merge that adds nothing returns the file byte for
   byte, also for files empty in substance (`"\n"`, `"\r\n"`). A fragment starting with a BOM: check it never reaches
-  the middle of the file (stripped before merging, ADR-014; `markdown/merge-and-replace.md`).
+  the middle of the file (stripped before merging, ADR-014; `markdown/merge-and-replace.md`). The 3-way update
+  needs the same: a handler overriding `merge` wraps it in `byte_order_mark::merge_unmarked` (TSK-038).
 - A fragment with front matter, or a subsection that comes before its parent. A fragment that starts with a `---`
   horizontal rule is not front matter: ask the parser (`Options::ENABLE_YAML_STYLE_METADATA_BLOCKS`, first event is
   `Tag::MetadataBlock`) instead of scanning for the closing `---`, which dropped the text between two rules.

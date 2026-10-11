@@ -1,11 +1,8 @@
 //! `ctxm templates`, `ctxm show`, colours, `--porcelain` and exit codes (TSK-027).
 
-#[path = "cli_support.rs"]
-mod support;
-
 use ctxm_e2e::claude_library::claude_workflow_library;
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
 use ctxm_e2e::library_repo::LibraryRepo;
-use support::{exit_code, stderr_of, stdout_of, Sandbox};
 
 /// A sandbox whose environment points at the Claude-workflow library.
 fn with_library() -> (Sandbox, LibraryRepo) {

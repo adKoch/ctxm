@@ -98,6 +98,24 @@ fn an_abbreviated_commit_id_pins_the_commit() {
     assert_eq!(library.commit(), full);
 }
 
+/// An `OpenError` that becomes the reason of a failed `create` escaped its names already: it goes
+/// in as it is, so a backslash or a quote is never escaped a second time.
+#[test]
+fn an_open_error_becomes_a_create_reason_escaped_only_once() {
+    let path = PathBuf::from("lib\u{1b}[31m\"x\\y");
+    let error = OpenError::NotARepository {
+        path: path.clone(),
+        reason: "could not find \"lib\"".to_string(),
+    };
+
+    let created = crate::create::not_opened(&path, &error).to_string();
+
+    let reason = error.to_string();
+    assert!(reason.contains("\\\""), "the premise: {reason}");
+    assert!(created.ends_with(&format!(": {reason}")), "{created}");
+    assert!(!created.contains("\\\\\\\""), "{created}");
+}
+
 /// Git's reason for a failed `create` quotes the location: it is escaped once, like the path.
 #[cfg(unix)]
 #[test]

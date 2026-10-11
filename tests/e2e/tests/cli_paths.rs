@@ -1,11 +1,8 @@
 //! Library paths from the environment and the config file (TSK-027, review round 1).
 
-#[path = "cli_support.rs"]
-mod support;
-
 use std::path::Path;
 
-use support::{exit_code, stderr_of, stdout_of, Sandbox};
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
 
 #[test]
 fn a_relative_ctxm_library_is_resolved_before_dash_c() {

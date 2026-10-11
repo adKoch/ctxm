@@ -1,7 +1,7 @@
 ---
 id: TSK-037
 title: Small corrections — one shared CLI e2e sandbox, stable porcelain warnings, review follow-ups
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/testing/git-writer-probes.md   # library creation checks (create.rs)
   - wiki/pages/testing/probing-refusals.md   # one construct per probe case
   - wiki/pages/development/working-in-worktrees.md   # shell limits, temp files
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-033 worker, TSK-031 reviewer, TSK-033 reviewer]
 approved_by: adam koc (standing approval for corrections)
 ---
@@ -71,3 +71,18 @@ Mutation probes for the porcelain word, the nothing-managed source and `not_open
   `cli-apply-review-followups` (TSK-031 and TSK-033 reviewers). Milestone 3, wave 5, in parallel with TSK-015.
 - 2026-10-11: librarian batch 1cda854 set `wiki:` and Must read. Dispatched to worker (worktree), wave 5.
 - 2026-10-11: Leader: tests/e2e/src/managed_project.rs is shared with TSK-015 (one added `conflicted` field line).
+- 2026-10-11: submission 2e8183e on task/TSK-037-small-corrections-5 (new `ManagedFile` literal in
+  crates/cli/src/commands/apply/review/tests.rs — shared with TSK-015's added field). Worker's lines:
+  Wiki: must-read wiki/pages/cli/apply-command.md — the review reuses porcelain's `change_name`/`marks` so both outputs agree; I added the warning word to the same place and recorded the history-based "nothing managed" decision.
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — existing porcelain kinds keep their fields and escape once; this guided both the warning field (same position, fixed word) and the `not_opened` escape-once test.
+  Wiki: must-read wiki/pages/testing/e2e.md — fixtures live in the `ctxm-e2e` library as `ctxm_e2e::<module>`; the CLI sandbox now follows that.
+  Wiki: also used wiki/pages/testing/tiers.md (no `#[path]` loading), wiki/pages/core/history/apply-plan.md (Skip targets are left out of the history)
+  Wiki: updated wiki/pages/testing/e2e.md, wiki/pages/cli/README.md, wiki/pages/cli/apply-command.md, wiki/pages/cli/output-and-exit-codes.md
+  Wiki: saved ~10 min (wiki/pages/core/history/apply-plan.md)
+- 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: PASS (note: `history_with_file_of` literal shared with TSK-015, as decided). Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/apply-command.md — the review reuses porcelain's `change_name`/`marks` so both outputs agree; I checked that the warning word follows the same pattern in `porcelain.rs`.
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — existing porcelain kinds keep their fields and escape once; I checked that the warning record keeps its field count and that the `not_opened` reason is escaped once.
+  Wiki: must-read wiki/pages/testing/e2e.md — fixtures live in the `ctxm-e2e` library, used as `ctxm_e2e::<module>`, and a test file never copies one; I checked that the CLI sandbox moved there and that `cli.rs`'s duplicate helpers were removed.
+  Wiki: also used wiki/pages/core/history/apply-plan.md (skipped targets are not in the history; one template per project), wiki/pages/testing/tiers.md (no `#[path]` loading)
+  Wiki: saved ~10 min (wiki/pages/core/history/apply-plan.md)

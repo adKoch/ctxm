@@ -1,16 +1,13 @@
 //! `ctxm status` (TSK-030): each managed file's state against what ctxm wrote. The history is
 //! built through the core, as no `apply` command exists yet.
 
-#[path = "cli_support.rs"]
-mod support;
-
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
 use ctxm_e2e::managed_project::write_managed_project;
-use support::{exit_code, stderr_of, stdout_of, Sandbox};
 
 /// A sandbox whose `project/` holds what ctxm wrote for template `rust` at commit `c0ffee1`:
 /// `CLAUDE.md`, `docs/notes.md` and `rustfmt.toml`, each holding "one\ntwo\n".

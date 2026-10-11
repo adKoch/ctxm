@@ -1,9 +1,5 @@
-//! Shared by the `cli_apply*.rs` tests (included with `#[path]`): a temporary home, a temporary
+//! The sandbox of the `cli_apply*.rs` tests: a temporary home (`cli_sandbox`), a temporary
 //! library and a project folder, and runs of `ctxm -C <project>` with the user's answers on stdin.
-#![allow(dead_code)] // each including test file uses a part
-
-#[path = "cli_support.rs"]
-pub mod support;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -11,10 +7,8 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
-use ctxm_e2e::library_repo::LibraryRepo;
-use support::{binary, Sandbox};
-
-pub use support::{exit_code, stderr_of, stdout_of};
+use crate::cli_sandbox::{binary, stdout_of, Sandbox};
+use crate::library_repo::LibraryRepo;
 
 pub struct ApplySandbox {
     sandbox: Sandbox,

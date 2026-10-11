@@ -1,11 +1,8 @@
 //! `ctxm` finds and creates the library: location order, `library init`, `config library` (TSK-027).
 
-#[path = "cli_support.rs"]
-mod support;
-
 use ctxm_e2e::claude_library::claude_workflow_library;
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
 use git2::Repository;
-use support::{exit_code, stderr_of, stdout_of, Sandbox};
 
 fn commit_count(path: &std::path::Path) -> usize {
     let repository = Repository::open(path).expect("a repository");

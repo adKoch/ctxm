@@ -12,8 +12,10 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
 
 ## Shared support
 - Fixtures and builders live in the `ctxm-e2e` library (`tests/e2e/src/`), used as `ctxm_e2e::<module>`; a test
-  file never copies one. The CLI sandbox (`tests/e2e/tests/cli_support.rs`) is still loaded
-  by each CLI test file with `#[path]`.
+  file never copies one, nor loads one with `#[path]` (`tiers.md`).
+- The CLI sandbox: `cli_sandbox` builds `ctxm` once (`binary()`) and runs it in a throwaway home with an empty
+  environment (`Sandbox`); `apply_sandbox::ApplySandbox` adds a temporary library and a project folder and runs
+  `ctxm -C <project>` with piped stdin (TSK-037). Every `cli*.rs` test file imports them.
 - A project with a ctxm history: `managed_project::write_managed_project(project, paths, content)` writes what an
   apply of template `rust` (commit `c0ffee1`, `replace`, no base) leaves: the files, `.ctxm/rendered/` copies and
   the lock, made by the core's `compose_save`. The status and diff tests use it; a test that needs another history

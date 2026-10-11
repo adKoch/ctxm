@@ -12,6 +12,7 @@ mod tests;
 
 use toml_edit::DocumentMut;
 
+use crate::byte_order_mark;
 use crate::handler::{
     Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, WarningKind,
 };
@@ -73,6 +74,11 @@ impl FormatHandler for TomlHandler {
     }
 
     fn merge(&self, base: &str, ours: &str, theirs: &str) -> MergeOutcome {
-        three_way::merge(base, ours, theirs).unwrap_or_else(|| merge_lines(base, ours, theirs))
+        byte_order_mark::merge_unmarked(base, ours, theirs, merge_keys_or_lines)
     }
+}
+
+/// Key by key when all three are valid TOML, otherwise line by line.
+fn merge_keys_or_lines(base: &str, ours: &str, theirs: &str) -> MergeOutcome {
+    three_way::merge(base, ours, theirs).unwrap_or_else(|| merge_lines(base, ours, theirs))
 }

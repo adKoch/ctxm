@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use ctxm_core::handler::Warning;
 use ctxm_core::MergeType;
 
 use super::*;
@@ -80,4 +81,54 @@ fn a_skipped_file_has_no_merge_type() {
 fn only_created_and_modified_files_are_marked() {
     assert_eq!(marks(&planned(ChangeKind::Modify)).len(), 2);
     assert!(marks(&planned(ChangeKind::Unchanged)).is_empty());
+}
+
+fn warned(kind: WarningKind) -> Vec<String> {
+    let warning = Warning {
+        target: "tools/run\t.sh".to_string(),
+        kind,
+    };
+    let file = PlannedFile {
+        warnings: vec![warning],
+        ..planned(ChangeKind::Skip)
+    };
+    file_records(&file)
+}
+
+#[test]
+fn a_warning_record_names_its_kind_with_a_fixed_word() {
+    let records = warned(WarningKind::SkippedExisting);
+    assert_eq!(records[1], "warning\ttools/run\\t.sh\texists");
+    let records = warned(WarningKind::SkippedWithoutMergeType);
+    assert_eq!(records[1], "warning\ttools/run\\t.sh\tno-merge-type");
+}
+
+#[test]
+fn an_unreadable_input_names_the_input_and_the_problem() {
+    let words = [
+        (
+            ContentSource::Existing,
+            ContentProblem::InvalidToml,
+            "existing-invalid-toml",
+        ),
+        (
+            ContentSource::Existing,
+            ContentProblem::NotUtf8Text,
+            "existing-not-utf8",
+        ),
+        (
+            ContentSource::Fragment,
+            ContentProblem::InvalidToml,
+            "fragment-invalid-toml",
+        ),
+        (
+            ContentSource::Fragment,
+            ContentProblem::NotUtf8Text,
+            "fragment-not-utf8",
+        ),
+    ];
+    for (source, problem, word) in words {
+        let records = warned(WarningKind::Unreadable { source, problem });
+        assert!(records[1].ends_with(&format!("\t{word}")), "{records:?}");
+    }
 }

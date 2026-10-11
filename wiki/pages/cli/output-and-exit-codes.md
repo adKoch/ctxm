@@ -39,7 +39,9 @@ lines to stderr.
   `println!`, which panics (exit 101) on a closed stdout. Probes: `../../testing/probes/cli-binary-probes.md`.
 - Porcelain (`porcelain.rs`, described in `docs/cli.md`): tab-separated records whose first field is the kind
   (`library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`; `apply` adds `plan`, `change`,
-  `mark`, `warning`). Later commands add kinds; existing kinds keep their fields.
+  `mark`, `warning`). Later commands add kinds; existing kinds keep their fields. A field that classifies holds a
+  fixed word from a `match` in `porcelain.rs`, never a `Display` sentence (which may be reworded): change kinds,
+  `mark` reasons and `warning` kinds (TSK-037).
 
 ## Exit codes
 - **Rule (ADR-014):** 0 ok, 1 error, 2 conflicts left, 3 aborted by the user.
