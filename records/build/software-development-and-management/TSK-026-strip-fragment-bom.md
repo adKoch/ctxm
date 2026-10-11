@@ -67,3 +67,11 @@ A fragment saved with a byte-order mark no longer breaks headings in your files.
 ## Log
 - 2026-10-11: created by the Leader from proposed/markdown-fragment-bom-copied-into-file.md (owner: ADR-014). Milestone 3.
 - 2026-10-11: librarian batch 1dc7dbd set `wiki:` and Must read. Dispatched to worker (worktree), wave 1 in parallel.
+- 2026-10-11: submission 375c699 on task/TSK-026-strip-fragment-bom. Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown/merge-and-replace.md — the ADR-014 rule lines say a fragment's leading BOM is stripped and the file's own BOM stays first, and that a fragment empty in substance leaves the file byte-identical.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — a fragment starting with a BOM must never reach the middle of the file, and a merge that adds nothing returns the file byte for byte.
+  Wiki: must-read wiki/pages/testing/probe-matrices.md — the line-ending and BOM file/fragment matrix gave the BOM shapes I used for the vectors.
+  Wiki: also used wiki/pages/development/golden-vectors.md (case layout), wiki/pages/development/working-in-worktrees.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/toml.md
+  Wiki: updated wiki/pages/core/formats/markdown/merge-and-replace.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/toml.md, wiki/pages/testing/probe-matrices.md
+  Wiki: saved ~5 min (merge-and-replace.md) | cost ~3 min (finding that the e2e test pins the `prepend` BOM behaviour)
+- 2026-10-11: dispatched to reviewer, review round 1. Leader note to the reviewer: text `prepend` onto a BOM file leaves the file's BOM mid-result — check against scenario 3 ("the result starts with exactly one BOM").
