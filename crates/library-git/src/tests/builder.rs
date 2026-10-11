@@ -10,8 +10,8 @@ use tempfile::TempDir;
 use crate::GitLibrary;
 
 pub struct TestRepository {
-    directory: TempDir,
-    repository: Repository,
+    pub(super) directory: TempDir,
+    pub(super) repository: Repository,
 }
 
 impl TestRepository {
@@ -80,7 +80,7 @@ impl TestRepository {
         id.to_string()
     }
 
-    fn head_commit(&self) -> Option<git2::Commit<'_>> {
+    pub(super) fn head_commit(&self) -> Option<git2::Commit<'_>> {
         self.repository.head().ok()?.peel_to_commit().ok()
     }
 

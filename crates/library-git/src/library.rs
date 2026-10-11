@@ -7,16 +7,16 @@ use git2::{Oid, Repository, Tree};
 
 use crate::error::OpenError;
 use crate::pin::{self, PinProblem};
-use crate::tree::{failure, find, template_names, Node};
+use crate::tree::{collect_files, failure, find, template_names, Node};
 
 /// Where the `local/` section keeps its templates and fragments, as repository paths.
-const TEMPLATES: &str = "local/templates";
-const FRAGMENTS: &str = "local/fragments";
+pub(crate) const TEMPLATES: &str = "local/templates";
+pub(crate) const FRAGMENTS: &str = "local/fragments";
 
 /// A library repository pinned to one commit. Everything it answers is committed content at that
 /// commit: the working tree and the index are never read, and no `git` binary is used (ADR-009).
 pub struct GitLibrary {
-    repository: Repository,
+    pub(crate) repository: Repository,
     commit: Oid,
 }
 
@@ -106,6 +106,26 @@ impl LibraryStore for GitLibrary {
 
     fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
         self.file_bytes(&format!("{FRAGMENTS}/{path}"))
+    }
+
+    fn list_fragment_files(&self, directory: &str) -> Result<Vec<String>, StoreError> {
+        let path = format!("{FRAGMENTS}/{directory}");
+        let Some(Node::Directory(id)) = find(&self.root()?, &path)? else {
+            return Ok(Vec::new());
+        };
+        let folder = self
+            .repository
+            .find_tree(id)
+            .map_err(|error| failure(&path, error))?;
+        let mut files = Vec::new();
+        collect_files(
+            &self.repository,
+            &folder,
+            &format!("{directory}/"),
+            &mut files,
+        )?;
+        files.sort();
+        Ok(files)
     }
 
     fn list_templates(&self) -> Result<Vec<String>, StoreError> {

@@ -90,6 +90,45 @@ fn holds_template_file(folder: &Tree<'_>) -> bool {
     })
 }
 
+/// Appends the path (`prefix` plus the names on the way) of every regular file below `folder`.
+/// A symlink, a submodule or a name that is not a canonical path is an error: a copy of the
+/// directory could not be faithful, so it is refused rather than made partly.
+pub(crate) fn collect_files(
+    repository: &Repository,
+    folder: &Tree<'_>,
+    prefix: &str,
+    files: &mut Vec<String>,
+) -> Result<(), StoreError> {
+    for entry in folder.iter() {
+        let path = member_path(&entry, prefix)?;
+        match entry.kind() {
+            Some(ObjectType::Blob) if entry.filemode_raw() != SYMLINK_MODE => files.push(path),
+            Some(ObjectType::Tree) => {
+                let child = repository
+                    .find_tree(entry.id())
+                    .map_err(|error| failure(&path, error))?;
+                collect_files(repository, &child, &format!("{path}/"), files)?;
+            }
+            _ => {
+                return Err(StoreError(format!(
+                    "{path:?} is not a regular file or folder"
+                )))
+            }
+        }
+    }
+    Ok(())
+}
+
+fn member_path(entry: &TreeEntry<'_>, prefix: &str) -> Result<String, StoreError> {
+    let path = entry.name().map(|name| format!("{prefix}{name}"));
+    path.filter(|path| check_relative(path).is_ok())
+        .ok_or_else(|| {
+            StoreError(format!(
+                "{prefix:?} holds a name that is not a canonical path"
+            ))
+        })
+}
+
 /// A git failure while reading `path`, in the port's error type.
 pub(crate) fn failure(path: &str, error: git2::Error) -> StoreError {
     StoreError(format!("{path:?}: {}", error.message()))

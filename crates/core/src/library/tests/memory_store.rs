@@ -24,6 +24,17 @@ impl MemoryStore {
         self
     }
 
+    pub fn with_directory(mut self, path: &str) -> Self {
+        self.fragments.insert(path.to_string(), None);
+        self
+    }
+
+    pub fn with_fragment_bytes(mut self, path: &str, bytes: &[u8]) -> Self {
+        self.fragments
+            .insert(path.to_string(), Some(bytes.to_vec()));
+        self
+    }
+
     /// The fixture library under `tests/fixtures/library/` (`templates/<name>/template.toml`,
     /// `fragments/<path>`).
     pub fn from_fixtures() -> Self {
@@ -73,6 +84,18 @@ impl LibraryStore for MemoryStore {
 
     fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
         Ok(self.fragments.get(path).cloned().flatten())
+    }
+
+    fn list_fragment_files(&self, directory: &str) -> Result<Vec<String>, StoreError> {
+        let prefix = format!("{directory}/");
+        let mut files: Vec<String> = self
+            .fragments
+            .iter()
+            .filter(|(path, bytes)| path.starts_with(&prefix) && bytes.is_some())
+            .map(|(path, _)| path.clone())
+            .collect();
+        files.sort();
+        Ok(files)
     }
 
     fn list_templates(&self) -> Result<Vec<String>, StoreError> {

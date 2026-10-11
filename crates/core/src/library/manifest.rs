@@ -13,9 +13,9 @@ use super::variables::check_names;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manifest {
     pub description: Option<String>,
-    /// `<template>@<commit>`, set by join by copy (TSK-012); recorded, never followed (ADR-003).
-    /// Reserved: TSK-012 decides its final shape (one source or several).
-    pub forked_from: Option<String>,
+    /// `<template>@<commit>` for each source of a join by copy, in copy order (TSK-022); recorded,
+    /// never followed (ADR-003). Empty for a template that was not made by copy.
+    pub forked_from: Vec<String>,
     pub variables: BTreeMap<String, String>,
     pub items: Vec<Item>,
 }
@@ -39,7 +39,7 @@ pub struct FragmentItem {
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 struct RawHeader {
     description: Option<String>,
-    forked_from: Option<String>,
+    forked_from: Option<Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -80,7 +80,7 @@ impl Manifest {
         check_names(template, &raw.variables)?;
         Ok(Self {
             description: raw.template.description,
-            forked_from: raw.template.forked_from,
+            forked_from: raw.template.forked_from.unwrap_or_default(),
             variables: raw.variables,
             items,
         })

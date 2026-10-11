@@ -1,6 +1,7 @@
 //! The local git library adapter (ADR-002, ADR-005, ADR-009): implements the core's
 //! `LibraryStore` over a git repository with `git2` (vendored libgit2), reading committed content
-//! at a pinned commit. It never calls the `git` binary.
+//! at a pinned commit, and the core's `LibraryWriter`, storing a copy as one commit on the
+//! checked-out branch (`write.rs`). It never calls the `git` binary.
 //!
 //! Layout inside the repository, for the `local/` section (a `sub/<name>/` section follows the
 //! same shape when subscriptions arrive):
@@ -16,7 +17,10 @@
 mod error;
 mod library;
 mod pin;
+mod placement;
 mod tree;
+mod workdir;
+mod write;
 
 #[cfg(test)]
 mod tests;

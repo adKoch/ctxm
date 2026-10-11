@@ -1,0 +1,93 @@
+//! The fragments a copy owns: read from the sources, placed under the new template's name.
+
+use std::collections::BTreeSet;
+
+use super::error::CopyError;
+use super::plan::NewFragment;
+use crate::library::{FlatEntry, LibraryStore, StoreError};
+
+/// Where the copy keeps a fragment of a source: below the new template's name, so two copies (or
+/// a copy and an original) never share a path unless the library already holds that path.
+pub(super) fn owned_path(template: &str, fragment: &str) -> String {
+    format!("{template}/{fragment}")
+}
+
+/// Every file of every fragment the entries use, once each, in path order.
+pub(super) fn copy_all(
+    store: &dyn LibraryStore,
+    template: &str,
+    entries: &[FlatEntry],
+) -> Result<Vec<NewFragment>, CopyError> {
+    let used: BTreeSet<&str> = entries
+        .iter()
+        .map(|entry| entry.fragment.as_str())
+        .collect();
+    let mut copies = Vec::new();
+    for fragment in used {
+        copies.extend(copy_fragment(store, template, fragment)?);
+    }
+    copies.sort_by(|first, second| first.path.cmp(&second.path));
+    Ok(copies)
+}
+
+fn copy_fragment(
+    store: &dyn LibraryStore,
+    template: &str,
+    fragment: &str,
+) -> Result<Vec<NewFragment>, CopyError> {
+    if let Some(bytes) = store.read_fragment(fragment)? {
+        return Ok(vec![new_fragment(template, fragment, bytes)]);
+    }
+    let files = store.list_fragment_files(fragment)?;
+    if files.is_empty() {
+        return Err(CopyError::NothingToCopy(fragment.to_string()));
+    }
+    files
+        .iter()
+        .map(|file| read_file(store, template, file))
+        .collect()
+}
+
+fn read_file(
+    store: &dyn LibraryStore,
+    template: &str,
+    file: &str,
+) -> Result<NewFragment, CopyError> {
+    let Some(bytes) = store.read_fragment(file)? else {
+        let listed_but_gone = format!("the fragment file {file:?} was listed but cannot be read");
+        return Err(StoreError(listed_but_gone).into());
+    };
+    Ok(new_fragment(template, file, bytes))
+}
+
+fn new_fragment(template: &str, source_path: &str, bytes: Vec<u8>) -> NewFragment {
+    NewFragment {
+        path: owned_path(template, source_path),
+        bytes,
+    }
+}
+
+/// Refuses a copy that would land on something the library already holds.
+pub(super) fn check_free(
+    store: &dyn LibraryStore,
+    fragments: &[NewFragment],
+) -> Result<(), CopyError> {
+    for fragment in fragments {
+        if store.fragment_exists(&fragment.path)? {
+            return Err(CopyError::FragmentExists(fragment.path.clone()));
+        }
+        check_no_file_on_the_way(store, &fragment.path)?;
+    }
+    Ok(())
+}
+
+/// A file where a folder is needed blocks the path just as well.
+fn check_no_file_on_the_way(store: &dyn LibraryStore, path: &str) -> Result<(), CopyError> {
+    for (index, _) in path.match_indices('/') {
+        let folder = &path[..index];
+        if store.read_fragment(folder)?.is_some() {
+            return Err(CopyError::FragmentExists(folder.to_string()));
+        }
+    }
+    Ok(())
+}

@@ -30,3 +30,16 @@ with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: 
   `pkg-config-wrapper` from `/nix/store` first on `PATH`, set `PKG_CONFIG_PATH` to a `zlib-*-dev/lib/pkgconfig`, and
   build into a separate `CARGO_TARGET_DIR`. An older commit builds from `git archive <ref> | tar -x -C
   tmp-task/<dir>` without touching the worktree.
+
+## Write path (`LibraryWriter`, TSK-022)
+Behaviour: `../core/library/joining.md`. Build the states with `git2` and a temp dir, then compare `HEAD`, `statuses`
+(untracked included) and a listing of the working tree before and after a refused copy.
+- Paths already used: untracked file, staged file, file where a folder is needed, symlink (also dangling, also
+  pointing outside) at a folder on the way, a template committed after the pin was taken.
+- The user's own changes at other paths: edited tracked file, untracked folder, staged new file; all must survive
+  with the same status lines.
+- A plan the core did not compose: `../..`, an empty or absolute path, backslashes.
+- A bare repository (`RepoBuilder::new().bare(true).clone(local_path, dir)` works without `git`): commit only.
+- No `user.name` in any config: the committer falls back to `ctxm <ctxm@localhost>`.
+- Not probed: autocrlf or other filters (the blob in the commit is the raw bytes; the file on disk is raw too),
+  executable bits (all copies are mode 100644), case-insensitive filesystems, a concurrent writer.

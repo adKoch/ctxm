@@ -5,8 +5,8 @@ reviewed: 2026-10-12
 # Library model
 
 The library is a git repository of plain files holding fragments and templates (ADR-005). The core reads it through
-the `LibraryStore` port; templates, `template.toml` and flattening are built (TSK-010). The git adapter is planned
-(TSK-012).
+the `LibraryStore` port and writes it through `LibraryWriter`; templates, `template.toml`, flattening (TSK-010), the git
+adapter (TSK-012) and join by copy (TSK-022) are built.
 
 | Item | What it covers |
 |---|---|
