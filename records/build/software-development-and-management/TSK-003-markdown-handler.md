@@ -7,7 +7,7 @@ release: 0.1
 milestone: 1
 branch: task/TSK-003-markdown-handler
 depends_on: [TSK-002]
-scope: [Cargo.toml, Cargo.lock, crates/core/src/lib.rs, crates/core/src/strategy.rs, crates/core/src/text/mod.rs (match arm), crates/core/src/whole_file/mod.rs (match arm), crates/core/src/markdown/**, crates/core/tests/vectors/operations.rs, tests/vectors/markdown/**, tests/vectors/README.md, wiki/pages/**]
+scope: [Cargo.toml, Cargo.lock, crates/core/Cargo.toml, crates/core/src/lib.rs, crates/core/src/strategy.rs, crates/core/src/text/mod.rs (match arm), crates/core/src/whole_file/mod.rs (match arm), crates/core/src/markdown/**, crates/core/tests/vectors/operations.rs, tests/vectors/markdown/**, tests/vectors/README.md, wiki/pages/**]
 wiki:
   - wiki/pages/core/formats/text-and-whole-file.md   # closest model: the handler TSK-002 finished
   - wiki/pages/core/history/update-and-unapply.md   # per-section then line-based 3-way on update

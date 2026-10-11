@@ -7,13 +7,13 @@ release: 0.1
 milestone: 1
 branch: task/TSK-004-toml-handler
 depends_on: [TSK-002]
-scope: [Cargo.toml, Cargo.lock, crates/core/src/lib.rs, crates/core/src/strategy.rs, crates/core/src/text/mod.rs (match arm), crates/core/src/whole_file/mod.rs (match arm), crates/core/src/toml/**, crates/core/tests/vectors/operations.rs, tests/vectors/toml/**, tests/vectors/README.md, wiki/pages/**]
+scope: [Cargo.toml, Cargo.lock, crates/core/Cargo.toml, crates/core/src/lib.rs, crates/core/src/strategy.rs, crates/core/src/text/mod.rs (match arm), crates/core/src/whole_file/mod.rs (match arm), crates/core/src/toml/**, crates/core/tests/vectors/operations.rs, tests/vectors/toml/**, tests/vectors/README.md, wiki/pages/**]
 wiki:
   - wiki/pages/core/formats/text-and-whole-file.md   # closest model: the handler TSK-002 finished
   - wiki/pages/core/history/update-and-unapply.md   # per-key then line-based 3-way on update
   - wiki/pages/testing/golden-vectors.md   # what vectors must show (comments kept)
   - wiki/pages/glossary/library-terms.md   # strategy
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
@@ -90,3 +90,12 @@ TOML files combine and update by key, keeping comments.
   Wiki: saved ~10 min (toml.md and the formats README gave the design and interface straight away) | cost ~10 min (finding the `toml_edit` 0.22 position and decor API, and why a new table landed without a blank line)
   Proposed: records/build/software-development-and-management/proposed/handler-error-for-invalid-content.md
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (3 blocking: CRLF files rewritten to LF; conflict blocks name the wrong key / invalid TOML for dotted keys, table-vs-value, arrays of tables; 4-argument test helper. 5 non-blocking). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — arrays of tables are replaced whole in 0.1, and the update merges per key first (ADR-004/006)
+  Wiki: must-read wiki/pages/core/formats/README.md — rule (ADR-006): handlers preserve formatting and comments; an apply changes only what it must (basis of item 1)
+  Wiki: must-read wiki/pages/core/library/templates.md — with no strategy set, an existing TOML target uses `key-merge` (ADR-003); checked by the `no-strategy-defaults-to-key-merge` vector
+  Wiki: must-read wiki/pages/development/golden-vectors.md — `operations.rs` maps operation names; a new format adds its operations there (checked against `combine-toml`, `combine-toml-override`, `three-way-merge-toml`)
+  Wiki: also used wiki/pages/core/history/update-and-unapply.md (ADR-004: conflicts never resolved silently), wiki/pages/core/formats/text-and-whole-file.md
+  Wiki: missing toml_edit pitfalls (CRLF dropped, dotted-key names, how `Item` renders); noted in agents/reviewer/toml-edit-line-endings-and-dotted-keys.md
+  Wiki: saved ~5 min (formats/README.md gave the interface and the ADR-006 rule) | cost ~10 min (probing toml_edit's behaviour on line endings and dotted keys)
+- 2026-10-11: Leader: scope extended by `crates/core/Cargo.toml` (dependency line; planning gap, also for TSK-003). Proposed item committed on the branch is accepted (it lands in proposed/ with the merge). Findings sent to the worker, review round 1/3.
