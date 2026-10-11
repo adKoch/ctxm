@@ -108,3 +108,13 @@ Check `--help` and `docs/` agree; run with `NO_COLOR=1` and through a pipe.
   Proposed: records/build/software-development-and-management/proposed/export-core-escaping.md
   Proposed: records/build/software-development-and-management/proposed/library-init-in-git-adapter.md
 - 2026-10-11: Leader decisions: (3) make a relative CTXM_LIBRARY absolute before -C, and show the resolved path; (4) an empty config value counts as unset; a relative path in config.toml is refused with a clear message; (5) report the I/O error itself; (6) init cleans up what its own run created on failure; (7) list the exact escape sequences; (9) done here — library creation moves into `ctxm-library-git` (scope widened), the CLI calls it; the proposed item is retired; (8) stays proposed (core is being changed by TSK-013) — after TSK-013 merges. Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission 7f22506 (merge of main 17e440a; f4d12f6 fixes: quiet broken pipe exit 1, porcelain config record, absolute library paths, empty/relative config values, real I/O errors, init rollback, exact escapes; `GitLibrary::create` in the adapter, git2 left the CLI). Worker's lines:
+  Wiki: must-read wiki/pages/cli/README.md — the command list and the rule that the CLI only wires adapters to the core (so library creation belongs in the adapter, not in the CLI)
+  Wiki: must-read wiki/pages/cli/library-and-config.md — resolution order environment > config > default, and `library init` makes the `local/` layout with one commit and refuses an existing library
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — exit codes 0-3 are fixed, so a panic with exit 101 on a closed stdout breaks the contract
+  Wiki: must-read wiki/pages/core/library/flattening.md — `Flattened::preview` is already escaped and is printed as is by `show`
+  Wiki: read wiki/pages/core/library/storage-and-pins.md, wiki/pages/development/working-in-worktrees.md
+  Wiki: updated wiki/pages/cli/library-and-config.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/core/library/storage-and-pins.md (one line)
+  Wiki: saved ~5 min (wiki/pages/core/library/storage-and-pins.md: where the adapter layout constants live) | cost ~3 min (finding the adapter's committer fallback in write.rs before moving it)
+  Dependency: none new (git2 removed from crates/cli).
+- 2026-10-11: Leader: a closed pipe ends quietly with exit 1 (not 0: the output was cut short). Dispatched to reviewer, review round 2.
