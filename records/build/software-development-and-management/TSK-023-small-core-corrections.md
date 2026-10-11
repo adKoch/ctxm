@@ -1,7 +1,7 @@
 ---
 id: TSK-023
 title: Small core corrections — reserved literal variable names, one next-line helper, current crate docs
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/development/golden-vectors.md   # run vectors unchanged before and after the helper change
   - wiki/pages/development/rust-workspace.md   # crate doc comments, clean code, scripts
   - wiki/pages/testing/probe-matrices.md   # line-ending shapes if the helper change is probed
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-011 reviewer, TSK-008 reviewer, TSK-011 worker]
 approved_by: adam koc (standing approval for corrections, CLAUDE.md; proposed reserved-jinja-literal-variable-names, markdown-after-line-twice, golden-vectors-wiki-rendering-operations)
 ---
@@ -70,3 +70,11 @@ Unit tests for each reserved name; compare test and vector results before and af
   Wiki: also used crates/core/src/rendering/mod.rs (header doc), for the crate-docs wording only
   Wiki: saved ~5 min (rendering/README.md gave the exact list of unreachable names) | cost ~0 min
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: PASS (front-matter stripping byte-identical on 28 probe shapes; no test or vector changed. Non-blocking: scope line should say `library/tests/**`; two long wiki lines; "reserved for a built-in" wording loose for literals). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — Variable names: a name must be an identifier and not reserved, otherwise `InvalidVariable` names it, escaped. The page is now 599 words.
+  Wiki: must-read wiki/pages/core/formats/markdown.md — front matter is skipped and the parser decides what it is (`strip_front_matter` in `lines.rs`). Still true after the change.
+  Wiki: must-read wiki/pages/core/rendering/README.md — `true`, `false`, `none`, `True`, `False`, `None` parse as literals and `not` is a syntax error, so such variables are unreachable. This matches the new `RESERVED_NAMES`.
+  Wiki: read wiki/pages/testing/probe-matrices.md, wiki/pages/development/working-in-worktrees.md, .claude/rules/clean-code.md, .claude/rules/verification.md
+  Wiki: missing — how pulldown-cmark places metadata-block offsets (written to agents/reviewer/pulldown-cmark-metadata-block-offsets.md for the librarian)
+  Wiki: saved ~5 min (working-in-worktrees.md probe-crate recipe) | cost ~0 min
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.

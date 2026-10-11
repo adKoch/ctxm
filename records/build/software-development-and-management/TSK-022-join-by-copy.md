@@ -1,7 +1,7 @@
 ---
 id: TSK-022
 title: Join by copy — compose a new template from copies of others, recorded with forked-from, in one library commit
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -83,3 +83,4 @@ Templates can be composed by copy: a new, independent template that remembers wh
 
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 2; split out of TSK-012).
+- 2026-10-11: librarian batch 7c1d94b set `wiki:` and Must read. Dispatched to worker (worktree).
