@@ -19,8 +19,12 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
   test that runs every case and lists each failing case by folder name with expected and actual output. A normal
   run shows only failing cases by name; `scripts/test.sh -- --nocapture` also prints `vector <format>/<case> ... ok`
   for every case. Unknown keys in `operation` fail the case.
-- `operations.rs` maps `operation:` to calls into the core: `combine-text`, `combine-text-skip-duplicates`, `combine-whole-file` (inputs `existing`, `fragment`; optional `strategy:`) and `three-way-merge` (inputs `base`, `ours`, `theirs`). A new format adds its operations there. Warnings are not part of a case output; handler unit tests cover them.
-- `self_check.rs` tests the harness with cases built in a temporary folder. Real cases live in `tests/vectors/text/` and `tests/vectors/whole-file/`.
+- `operations.rs` maps `operation:` to calls into the core: `combine-text`, `combine-text-skip-duplicates`,
+  `combine-whole-file` (inputs `existing`, `fragment`; optional `strategy:`) and `three-way-merge` (inputs `base`,
+  `ours`, `theirs`). A new format adds its operations there. Warnings are not part of a case output; handler unit
+  tests cover them. Case files are read as UTF-8 text, so binary content is covered by unit tests.
+- `self_check.rs` tests the harness with cases built in a temporary folder. Real cases live in
+  `tests/vectors/text/` and `tests/vectors/whole-file/`.
 
 - **Rule (ADR-006):** every handler change comes with golden vectors in `tests/vectors/<format>/`.
 - **Rule (ADR-001):** every merge change comes with golden vectors.

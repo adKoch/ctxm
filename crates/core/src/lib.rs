@@ -1,4 +1,5 @@
-//! The ctxm core. It depends on no adapter, filesystem, git, terminal or network crate (ADR-002).
+//! The ctxm core. Its own code uses no adapter, filesystem, git, terminal or network crate
+//! (ADR-002); transitive dependencies of an approved crate (`diffy`) are accepted.
 //!
 //! Format handlers combine a fragment with an existing file by strategy and merge updates three
 //! ways (ADR-006, ADR-004). Rendering and history arrive with later tasks of release 0.1.

@@ -8,18 +8,20 @@ use std::fmt;
 use crate::merge::{merge_lines, MergeOutcome};
 use crate::strategy::Strategy;
 
-/// One fragment going into one target file. `strategy` is `None` when the template sets none.
+/// One fragment going into one target file. Content is bytes so a binary file survives untouched.
+/// `strategy` is `None` when the template sets none. `existing` is the file already there: the
+/// caller writes the fragment itself when the target does not exist, as no strategy applies.
 pub struct Combination<'a> {
     pub target: &'a str,
-    pub existing: &'a str,
-    pub fragment: &'a str,
+    pub existing: &'a [u8],
+    pub fragment: &'a [u8],
     pub strategy: Option<Strategy>,
 }
 
 /// The new file content and what the user must be told about it.
 #[derive(Debug, PartialEq)]
 pub struct Combined {
-    pub content: String,
+    pub content: Vec<u8>,
     pub warnings: Vec<Warning>,
 }
 
@@ -69,7 +71,7 @@ impl fmt::Display for HandlerError {
 impl std::error::Error for HandlerError {}
 
 impl Combined {
-    pub(crate) fn changed(content: String) -> Self {
+    pub(crate) fn changed(content: Vec<u8>) -> Self {
         Self {
             content,
             warnings: Vec::new(),
@@ -83,7 +85,7 @@ impl Combined {
             kind,
         };
         Self {
-            content: combination.existing.to_string(),
+            content: combination.existing.to_vec(),
             warnings: vec![warning],
         }
     }

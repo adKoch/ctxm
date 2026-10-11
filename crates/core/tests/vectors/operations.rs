@@ -20,14 +20,15 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
 fn combine(case: &Case, handler: &dyn FormatHandler) -> Result<Outcome, String> {
     let combination = Combination {
         target: "target",
-        existing: input(case, "existing")?,
-        fragment: input(case, "fragment")?,
+        existing: input(case, "existing")?.as_bytes(),
+        fragment: input(case, "fragment")?.as_bytes(),
         strategy: strategy(case)?,
     };
     let combined = handler
         .combine(&combination)
         .map_err(|error| error.to_string())?;
-    Ok(Outcome::Merged(combined.content))
+    let content = String::from_utf8(combined.content).map_err(|error| error.to_string())?;
+    Ok(Outcome::Merged(content))
 }
 
 fn three_way_merge(case: &Case, handler: &dyn FormatHandler) -> Result<Outcome, String> {

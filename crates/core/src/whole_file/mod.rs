@@ -1,4 +1,5 @@
 //! Whole-file handler for binary or unknown types: only `replace` or `skip-if-exists` (ADR-006).
+//! Content is bytes, so a binary file is never converted.
 
 #[cfg(test)]
 mod tests;
@@ -16,7 +17,7 @@ impl FormatHandler for WholeFileHandler {
 
     fn combine(&self, combination: &Combination) -> Result<Combined, HandlerError> {
         match combination.strategy {
-            Some(Strategy::Replace) => Ok(Combined::changed(combination.fragment.to_string())),
+            Some(Strategy::Replace) => Ok(Combined::changed(combination.fragment.to_vec())),
             Some(Strategy::SkipIfExists) => Ok(Combined::unchanged(
                 combination,
                 WarningKind::SkippedExisting,
