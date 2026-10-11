@@ -84,3 +84,16 @@ Templates are defined in template.toml, can link other templates, and flatten to
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 2, wave 2).
 - 2026-10-11: librarian references batch 60d2848 set `wiki:` and Must read.
 - 2026-10-11: dispatched to worker (worktree), in parallel with the other wave-2 task (no shared files).
+- 2026-10-11: submission 7928576 on task/TSK-010-library-model. Worker's lines:
+  Wiki: must-read wiki/pages/core/library/joining.md — link rules: cycles refused, diamond included once, own entries override; flattened preview
+  Wiki: must-read wiki/pages/core/library/templates.md — template.toml holds ordered fragments with target path and merge type; target never leaves the project; no merge type means handler default
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — library read through the `LibraryStore` port; in-memory test implementation, not product code
+  Wiki: must-read wiki/pages/development/rust-workspace.md — clean-code rules apply, `clippy.toml` argument limit 4 (it flagged a 5-argument method, which I regrouped), and a dependency is proposed by the task that needs it
+  Wiki: read wiki/pages/development/working-in-worktrees.md, wiki/pages/core/formats/README.md, wiki/pages/core/rendering/README.md, wiki/pages/core/library/storage-and-pins.md, wiki/pages/architecture/workspace.md, wiki/pages/development/wiki-pages.md, wiki/pages/glossary/library-terms.md
+  Wiki: created wiki/pages/core/library/template-toml.md
+  Wiki: updated wiki/pages/core/library/README.md, wiki/pages/core/library/joining.md, wiki/pages/core/library/templates.md, wiki/pages/architecture/ports-and-adapters.md
+  Wiki: saved ~10 min (working-in-worktrees.md) — shell limits: chained commands and heredocs are refused, so I used Write/Edit and one command per call
+  Wiki: missing — nothing in the wiki says the registry crate cache is offline except `toml` 0.5 (`toml` 0.8 and `serde_spanned` had to be fetched; network was available). cost ~3 min.
+  Dependency: serde (1, feature `derive`) — deserialize template.toml into typed structs — alternatives: hand-walking `toml_edit` documents (more code, weaker unknown-key errors) — already in the tree transitively (serde_core/serde_derive in the lock); MIT/Apache-2.0; small build impact; planned in the v0.1 plan.
+  Dependency: toml (0.8, default features) — parse template.toml via serde — alternatives: `toml_edit` with its serde feature (already a dependency, but it brings in the same serde_spanned/toml_datetime pieces); `toml` is the standard serde front end — new transitive crates in Cargo.lock: `toml`, `serde_spanned` (`toml_datetime` and `toml_edit` were already present); MIT/Apache-2.0; pure Rust, no native build; planned in the v0.1 plan.
+- 2026-10-11: dispatched to reviewer, review round 1.
