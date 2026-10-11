@@ -1,7 +1,7 @@
 ---
 id: TSK-023
 title: Small core corrections — reserved literal variable names, one next-line helper, current crate docs
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -61,3 +61,4 @@ Unit tests for each reserved name; compare test and vector results before and af
 
 ## Log
 - 2026-10-11: created by the Leader from three proposed corrections (standing approval). Milestone 2.
+- 2026-10-11: librarian batch 86da468 set `wiki:` and Must read and did the wiki parts of the inbox items (golden-vectors rendering operations, rust-workspace members). Dispatched to worker (worktree).
