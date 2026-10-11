@@ -31,6 +31,59 @@ pub enum WarningKind {
     SkippedExisting,
     /// No merge type was set and the type has no default (ADR-003).
     SkippedWithoutMergeType,
+    /// The handler could not read one input, so the file is left as it was: a merge type is never
+    /// quietly replaced by another (ADR-011).
+    Unreadable {
+        source: ContentSource,
+        problem: ContentProblem,
+    },
+}
+
+/// Which input of a combination could not be read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ContentSource {
+    Existing,
+    Fragment,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ContentProblem {
+    /// The content does not parse as TOML.
+    InvalidToml,
+    /// The content is not valid UTF-8, so it has no text to merge.
+    NotUtf8Text,
+}
+
+impl fmt::Display for WarningKind {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::SkippedExisting => formatter.write_str("already exists, left unchanged"),
+            Self::SkippedWithoutMergeType => {
+                formatter.write_str("exists and no merge type is set, left unchanged")
+            }
+            Self::Unreadable { source, problem } => {
+                write!(formatter, "{source} {problem}, left unchanged")
+            }
+        }
+    }
+}
+
+impl fmt::Display for ContentSource {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::Existing => "the existing file",
+            Self::Fragment => "the fragment",
+        })
+    }
+}
+
+impl fmt::Display for ContentProblem {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::InvalidToml => "is invalid TOML",
+            Self::NotUtf8Text => "cannot be read as text (it is not valid UTF-8)",
+        })
+    }
 }
 
 /// A warning names the target it is about.
@@ -42,13 +95,7 @@ pub struct Warning {
 
 impl fmt::Display for Warning {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let reason = match self.kind {
-            WarningKind::SkippedExisting => "already exists, left unchanged",
-            WarningKind::SkippedWithoutMergeType => {
-                "exists and no merge type is set, left unchanged"
-            }
-        };
-        write!(formatter, "{}: {reason}", self.target)
+        write!(formatter, "{}: {}", self.target, self.kind)
     }
 }
 
@@ -98,6 +145,15 @@ impl Combined {
             content,
             warnings: Vec::new(),
         }
+    }
+
+    /// Leaves the existing file as it is and says which input could not be read.
+    pub(crate) fn unreadable(
+        combination: &Combination,
+        source: ContentSource,
+        problem: ContentProblem,
+    ) -> Self {
+        Self::unchanged(combination, WarningKind::Unreadable { source, problem })
     }
 
     /// Leaves the existing file as it is and says so; nothing is overwritten silently (ADR-003).

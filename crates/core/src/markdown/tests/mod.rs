@@ -2,6 +2,7 @@
 
 mod front_matter;
 mod headings;
+mod invalid_content;
 mod merge;
 mod merge_types;
 mod replace;

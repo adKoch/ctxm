@@ -10,10 +10,11 @@ mod section_merge;
 mod tests;
 mod update;
 
-use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
+use crate::handler::{
+    Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, WarningKind,
+};
 use crate::merge::MergeOutcome;
 use crate::merge_type::MergeType;
-use crate::text::TextHandler;
 use section_merge::Mode;
 
 #[derive(Debug, Default)]
@@ -43,26 +44,25 @@ impl FormatHandler for MarkdownHandler {
     }
 }
 
-/// Text that is not UTF-8 has no headings to read; the fragment is appended unread.
 fn combine_sections(combination: &Combination, mode: Mode) -> Combined {
-    let texts = (
-        std::str::from_utf8(combination.existing),
-        std::str::from_utf8(combination.fragment),
-    );
-    match texts {
-        (Ok(existing), Ok(fragment)) => {
-            Combined::changed(section_merge::combine(existing, fragment, mode).into_bytes())
-        }
-        _ => append_unread(combination),
+    match unreadable_source(combination) {
+        Some(source) => Combined::unreadable(combination, source, ContentProblem::NotUtf8Text),
+        None => merge_sections(combination, mode),
     }
 }
 
-fn append_unread(combination: &Combination) -> Combined {
-    let appended = Combination {
-        merge_type: Some(MergeType::Append),
-        ..*combination
-    };
-    TextHandler::new()
-        .combine(&appended)
-        .expect("text supports append")
+/// Text that is not UTF-8 has no headings to read; a section merge is never swapped for an append.
+fn unreadable_source(combination: &Combination) -> Option<ContentSource> {
+    if std::str::from_utf8(combination.existing).is_err() {
+        return Some(ContentSource::Existing);
+    }
+    std::str::from_utf8(combination.fragment)
+        .is_err()
+        .then_some(ContentSource::Fragment)
+}
+
+fn merge_sections(combination: &Combination, mode: Mode) -> Combined {
+    let existing = String::from_utf8_lossy(combination.existing);
+    let fragment = String::from_utf8_lossy(combination.fragment);
+    Combined::changed(section_merge::combine(&existing, &fragment, mode).into_bytes())
 }

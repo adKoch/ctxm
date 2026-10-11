@@ -1,5 +1,7 @@
 use super::TomlHandler;
-use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
+use crate::handler::{
+    Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, WarningKind,
+};
 use crate::merge::MergeOutcome;
 use crate::merge_type::MergeType;
 
@@ -73,12 +75,62 @@ fn an_array_of_tables_of_the_file_is_kept_when_not_overriding() {
     assert_eq!(text(&combined), existing);
 }
 
+fn unreadable(source: ContentSource) -> WarningKind {
+    WarningKind::Unreadable {
+        source,
+        problem: ContentProblem::InvalidToml,
+    }
+}
+
 #[test]
-fn invalid_toml_leaves_the_file_unchanged_with_a_warning() {
+fn an_invalid_file_is_left_unchanged_and_reported_as_invalid_toml() {
     let existing = "[a\nx = 1\n";
-    let combined = merged(existing, "[a]\ny = 2\n");
-    assert_eq!(text(&combined), existing);
-    assert_eq!(combined.warnings[0].kind, WarningKind::SkippedExisting);
+    for merge_type in [MergeType::TomlMerge, MergeType::TomlOverride] {
+        let given = combination(Some(merge_type), existing, "[a]\ny = 2\n");
+        let combined = combine(&TomlHandler::new(), given).unwrap();
+        assert_eq!(text(&combined), existing);
+        assert_eq!(
+            combined.warnings[0].kind,
+            unreadable(ContentSource::Existing)
+        );
+        assert_eq!(combined.warnings[0].target, "config.toml");
+    }
+}
+
+#[test]
+fn an_invalid_fragment_is_left_out_and_reported_as_invalid_toml() {
+    let existing = "[a]\nx = 1\n";
+    for merge_type in [MergeType::TomlMerge, MergeType::TomlOverride] {
+        let given = combination(Some(merge_type), existing, "[a\ny = 2\n");
+        let combined = combine(&TomlHandler::new(), given).unwrap();
+        assert_eq!(text(&combined), existing);
+        assert_eq!(
+            combined.warnings[0].kind,
+            unreadable(ContentSource::Fragment)
+        );
+    }
+}
+
+#[test]
+fn a_file_that_is_not_utf8_counts_as_invalid_toml() {
+    let given = Combination {
+        existing: b"a = \"caf\xe9\"\n",
+        ..combination(TOML_MERGE, "", "b = 1\n")
+    };
+    let combined = TomlHandler::new().combine(&given).unwrap();
+    assert_eq!(combined.content, b"a = \"caf\xe9\"\n");
+    assert_eq!(
+        combined.warnings[0].kind,
+        unreadable(ContentSource::Existing)
+    );
+}
+
+#[test]
+fn the_report_says_invalid_toml_and_never_that_the_file_exists() {
+    let combined = merged("[a\n", "[a]\ny = 2\n");
+    let message = combined.warnings[0].to_string();
+    assert!(message.contains("config.toml") && message.contains("invalid TOML"));
+    assert!(!message.contains("already exists"));
 }
 
 #[test]

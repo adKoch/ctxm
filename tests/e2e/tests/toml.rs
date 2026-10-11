@@ -1,6 +1,8 @@
 //! TOML handler: toml-merge with comments kept and the per-key 3-way update (TSK-004).
 
-use ctxm_core::{FormatHandler, MergeType, TomlHandler, WarningKind};
+use ctxm_core::{
+    ContentProblem, ContentSource, FormatHandler, MergeType, TomlHandler, WarningKind,
+};
 use ctxm_e2e::{clean, combine_bytes, combine_text, conflicted, content_of};
 
 const CARGO_TOML: &str = "# Workspace manifest\n[package]\nname = \"acme\" # the crate\nversion = \"0.1.0\"\n\n# Dependencies, keep sorted\n[dependencies]\nserde = { version = \"1\", features = [\"derive\"] }\nclap.workspace = true\n\n[[bin]]\nname = \"acme\"\npath = \"src/main.rs\"\n\n[[bin]]\nname = \"acme-admin\"\npath = \"src/admin.rs\"\n";
@@ -96,7 +98,11 @@ fn invalid_existing_toml_is_left_unchanged_with_a_warning() {
         Some(MergeType::TomlMerge),
     );
     assert_eq!(content_of(&combined), broken);
-    assert_eq!(combined.warnings[0].kind, WarningKind::SkippedExisting);
+    let invalid_toml = WarningKind::Unreadable {
+        source: ContentSource::Existing,
+        problem: ContentProblem::InvalidToml,
+    };
+    assert_eq!(combined.warnings[0].kind, invalid_toml);
 }
 
 #[test]
