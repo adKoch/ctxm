@@ -66,3 +66,10 @@ A Markdown fragment that starts with a horizontal rule keeps its text.
 - 2026-10-11: created by the Leader from proposed/markdown-fragment-front-matter-drops-text.md (owner: "yes to all three"). Milestone 2, wave 3 (alone: it splits markdown/tests.rs).
 - 2026-10-11: librarian references batch 309ceb8 set `wiki:` and Must read.
 - 2026-10-11: dispatched to worker (worktree), branch task/TSK-008-markdown-front-matter (wave 3, alone).
+- 2026-10-11: submission c8b51ac on task/TSK-008-markdown-front-matter. Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown.md — fragment front matter was dropped by a hand-written `---` scan (now replaced by the parser) and the outline already used `ENABLE_YAML_STYLE_METADATA_BLOCKS`
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — "a fragment with front matter" is a listed edge shape every handler must survive
+  Wiki: also used wiki/pages/development/golden-vectors.md (case layout: operation, existing, fragment, expected), wiki/pages/development/rust-workspace.md, wiki/pages/development/working-in-worktrees.md
+  Wiki: updated wiki/pages/core/formats/markdown.md (what counts as front matter, leading rule kept), wiki/pages/core/formats/handler-pitfalls.md (ask the parser, not a scan)
+  Wiki: saved ~5 min (golden-vectors.md) | cost ~2 min (finding that the whole `scripts/*.sh` run needs one command per call)
+- 2026-10-11: dispatched to reviewer, review round 1.
