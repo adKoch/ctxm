@@ -7,13 +7,13 @@ release: 0.1
 milestone: 1
 branch: task/TSK-003-markdown-handler
 depends_on: [TSK-002]
-scope: [Cargo.toml, Cargo.lock, crates/core/src/lib.rs, crates/core/src/strategy.rs, crates/core/src/markdown/**, crates/core/tests/vectors/operations.rs, tests/vectors/markdown/**, tests/vectors/README.md, wiki/pages/**]
+scope: [Cargo.toml, Cargo.lock, crates/core/Cargo.toml, crates/core/src/lib.rs, crates/core/src/strategy.rs, crates/core/src/text/mod.rs (match arm), crates/core/src/whole_file/mod.rs (match arm), crates/core/src/markdown/**, crates/core/tests/vectors/operations.rs, tests/vectors/markdown/**, tests/vectors/README.md, wiki/pages/**]
 wiki:
   - wiki/pages/core/formats/text-and-whole-file.md   # closest model: the handler TSK-002 finished
   - wiki/pages/core/history/update-and-unapply.md   # per-section then line-based 3-way on update
   - wiki/pages/testing/golden-vectors.md   # what vectors must show (what stays untouched)
   - wiki/pages/glossary/library-terms.md   # section (Markdown), strategy
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
@@ -80,3 +80,32 @@ Markdown files combine and update by heading section.
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 3).
 - 2026-10-11: dispatched to worker (worktree), branch task/TSK-003-markdown-handler from main @ b0d35e0, in parallel with the other wave-3 task.
 - 2026-10-11: Leader: scope corrected to the layout TSK-002 built (`crates/core/src/<format>/`, not `formats/`); shared registration lines declared.
+- 2026-10-11: Leader: scope extended by the exhaustive-match arms its new `Strategy` variant forces in `crates/core/src/text/mod.rs` and `crates/core/src/whole_file/mod.rs` (one `UnsupportedStrategy` arm each; planning gap, shared with the other wave-3 task).
+- 2026-10-11: submission 6d2b25d on task/TSK-003-markdown-handler. Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown.md — design said section-merge is default for existing Markdown, per-section then line-based update, pulldown-cmark for heading offsets
+  Wiki: must-read wiki/pages/core/formats/README.md — FormatHandler has `combine` and an overridable `merge`; handlers preserve formatting and need golden vectors
+  Wiki: must-read wiki/pages/core/library/templates.md — with no strategy and an existing Markdown target the default is section-merge; section-merge is a Strategy name
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case layout (`operation`, inputs, `expected` or `expected-conflict`) and that operations.rs maps operation names
+  Wiki: also used wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/history/update-and-unapply.md, wiki/pages/testing/golden-vectors.md, wiki/pages/glossary/library-terms.md
+  Wiki: updated wiki/pages/core/formats/markdown.md (full behaviour and marker syntax), wiki/pages/core/formats/README.md, wiki/pages/development/golden-vectors.md (new operations), wiki/pages/core/library/templates.md (status)
+  Wiki: missing the replace-marker syntax for fragments was not in any page or the task; I defined it in markdown.md
+  Wiki: saved ~5 min (markdown.md) | cost ~5 min (pulldown-cmark offset behaviour, found by reading the code and testing)
+- 2026-10-11: open with the owner: the replace-marker syntax `<!-- ctxm:replace -->` (first line after a fragment heading).
+- 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (2 blocking: overlapping edits make replaced text reappear; replace marker stripped from every line incl. code blocks. Non-blocking: BOM, fragment front matter, CRLF gaps, nits). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown.md — section-merge is the default for an existing Markdown target, and the update merges per section and then by lines; I checked the new marker and placement text against the code (items 4 and 6)
+  Wiki: must-read wiki/pages/core/formats/README.md — Rule (ADR-006): handlers preserve formatting, and an apply changes only what it must (broken by item 1)
+  Wiki: must-read wiki/pages/core/library/templates.md — section-merge is a strategy name, and `None` on an existing Markdown target defaults to it (`markdown/mod.rs:31` does this)
+  Wiki: must-read wiki/pages/development/golden-vectors.md — `operations.rs` maps operation names, so I checked that `combine-markdown` and `three-way-merge-markdown` are registered and documented in both places
+  Wiki: also used wiki/pages/core/formats/text-and-whole-file.md, tests/vectors/README.md
+  Wiki: missing — no page says that offset-based edit plans must not overlap, or which Markdown edge shapes (BOM, CRLF, fragment front matter) a handler must handle
+  Wiki: saved ~5 min (markdown.md: the expected behaviour in one place) | cost ~10 min (setting up a probe crate outside the workspace for the Nix shell)
+- 2026-10-11: findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission 190bedd (2 blocking fixed; 3–6, 8 fixed; 7 kept on purpose). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown.md — design said section-merge is default for existing Markdown, per-section then line-based update, pulldown-cmark for heading offsets
+  Wiki: must-read wiki/pages/core/formats/README.md — FormatHandler has `combine` and an overridable `merge`; handlers preserve formatting and need golden vectors
+  Wiki: must-read wiki/pages/core/library/templates.md — with no strategy and an existing Markdown target the default is section-merge; section-merge is a Strategy name
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case layout (`operation`, inputs, `expected` or `expected-conflict`) and that operations.rs maps operation names
+  Wiki: updated wiki/pages/core/formats/markdown.md (marker rule, replace swallowing, front matter, CRLF), wiki/pages/development/golden-vectors.md (wrap)
+  Wiki: saved ~3 min (markdown.md) | cost ~0 min
+- 2026-10-11: TSK-004 merged first (5d9e489): worker brings main into the branch (shared registration lines) before review round 2.

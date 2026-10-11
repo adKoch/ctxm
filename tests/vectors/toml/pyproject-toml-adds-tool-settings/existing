@@ -1,0 +1,11 @@
+[project]
+name = "demo"
+requires-python = ">=3.10"
+dependencies = ["requests>=2"]
+
+[tool.ruff]
+# Matches the editor setting.
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

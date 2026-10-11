@@ -2,7 +2,7 @@
 //! unit tests of the handlers cover them.
 
 use ctxm_core::{
-    Combination, FormatHandler, MarkdownHandler, MergeOutcome, Strategy, TextHandler,
+    Combination, FormatHandler, MarkdownHandler, MergeOutcome, Strategy, TextHandler, TomlHandler,
     WholeFileHandler,
 };
 
@@ -16,6 +16,9 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
         "combine-markdown" => combine(case, &MarkdownHandler),
         "three-way-merge" => three_way_merge(case, &TextHandler::new()),
         "three-way-merge-markdown" => three_way_merge(case, &MarkdownHandler),
+        "combine-toml" => combine(case, &TomlHandler::new()),
+        "combine-toml-override" => combine(case, &TomlHandler::overriding()),
+        "three-way-merge-toml" => three_way_merge(case, &TomlHandler::new()),
         other => Err(format!("unknown operation `{other}`")),
     }
 }

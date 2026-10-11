@@ -11,14 +11,16 @@ pub enum Strategy {
     Replace,
     SkipIfExists,
     SectionMerge,
+    KeyMerge,
 }
 
-const ALL: [Strategy; 5] = [
+const ALL: [Strategy; 6] = [
     Strategy::Append,
     Strategy::Prepend,
     Strategy::Replace,
     Strategy::SkipIfExists,
     Strategy::SectionMerge,
+    Strategy::KeyMerge,
 ];
 
 impl Strategy {
@@ -29,6 +31,7 @@ impl Strategy {
             Strategy::Replace => "replace",
             Strategy::SkipIfExists => "skip-if-exists",
             Strategy::SectionMerge => "section-merge",
+            Strategy::KeyMerge => "key-merge",
         }
     }
 }

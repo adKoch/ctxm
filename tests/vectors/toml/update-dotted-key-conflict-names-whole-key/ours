@@ -1,0 +1,3 @@
+[dependencies]
+serde.version = "2"
+anyhow = "1"
