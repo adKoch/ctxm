@@ -174,3 +174,11 @@ fn a_markdown_merge_type_is_refused_and_the_error_names_target_and_type() {
     let message = error.to_string();
     assert!(message.contains("notes.txt") && message.contains("markdown-merge"));
 }
+
+#[test]
+fn a_file_holding_only_a_bom_is_empty_in_substance_for_append_and_append_unique() {
+    for merge_type in [MergeType::Append, MergeType::AppendUnique] {
+        let combined = combine_with(Some(merge_type), "\u{feff}", "b\n");
+        assert_eq!(text(&combined), "\u{feff}b\n", "{merge_type:?}");
+    }
+}

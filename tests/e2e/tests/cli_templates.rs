@@ -86,6 +86,27 @@ fn text_from_a_template_cannot_put_escape_sequences_on_the_terminal() {
 }
 
 #[test]
+fn the_preview_and_the_porcelain_output_escape_the_same_text_the_same_way() {
+    let (sandbox, library) = with_library();
+    let manifest = "[variables]\nlang = \"it's \\\"q\\\" \\\\ \\u001b \\u200b\"\n\n[[entry]]\nlink = \"rust\"\n";
+    library.write("local/templates/quoted/template.toml", manifest.as_bytes());
+    library.commit_all("add quoted");
+    let escaped = "it's \\\"q\\\" \\\\ \\u{1b} \\u{200b}";
+    for arguments in [
+        &["show", "quoted"][..],
+        &["--porcelain", "show", "quoted"][..],
+    ] {
+        let output = run_in(&sandbox, &library, arguments);
+        assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
+        assert!(
+            stdout_of(&output).contains(escaped),
+            "{}",
+            stdout_of(&output)
+        );
+    }
+}
+
+#[test]
 fn piped_output_and_no_color_carry_no_colour_codes() {
     let (sandbox, library) = with_library();
     let plain = run_in(&sandbox, &library, &["show", "game"]);

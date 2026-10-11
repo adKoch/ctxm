@@ -18,7 +18,10 @@ listing of the working tree before and after a refused copy.
   turns a list of path, mode, content into nested trees) and check the new commit's modes with `tree.get_path`, the
   disk by execute bits only (`mode & 0o111`: none on plain files, one per read bit on executables). The other bits
   come from the umask, so an exact `0o644` or `0o755` fails at umask 002 or 077: run the tests under `umask 022`,
-  `002` and `077`. Also check `status` clean.
+  `002` and `077`. Also check `status` clean. The on-disk test compares each executable with a plain sibling
+  (`mode(exe) == mode(plain) | (mode(plain) & 0o444) >> 2`), so a forced `0o755` fails at umask 077 (TSK-029 proved it
+  by mutation). The `scripts/*.sh` re-enter the dev shell, whose profile resets the umask: set it inside, with
+  `nix develop <worktree> --command <script that runs umask 077 and cargo test>`.
 - A plan the core did not compose: `../..`, an empty or absolute path, backslashes.
 - A bare repository (`RepoBuilder::new().bare(true).clone(local_path, dir)` works without `git`): commit only.
 - No `user.name` in any config: the committer falls back to `ctxm <ctxm@localhost>`.

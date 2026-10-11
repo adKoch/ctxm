@@ -36,7 +36,7 @@ impl Flattened {
             let _ = writeln!(text, "{}", entry.preview_line());
         }
         for (name, value) in &self.variables {
-            let _ = writeln!(text, "variable {} = {value:?}", escaped(name));
+            let _ = writeln!(text, "variable {} = \"{}\"", escaped(name), escaped(value));
         }
         text
     }

@@ -151,20 +151,23 @@ fn a_copy_is_executable_on_disk_and_status_is_clean() {
 
     library.store_copy(&copy_of(&library)).expect("store");
 
-    // The umask decides which read bits a file has; only the execute bits are the copy's doing.
+    // The umask decides the plain files' modes; an executable must be exactly its plain sibling's
+    // mode plus an execute bit wherever that has a read bit, so a forced 0o755 fails at umask 077.
     let permissions = |path: &str| {
         let metadata = std::fs::metadata(test.path().join(path)).expect("file");
         metadata.permissions().mode()
     };
-    let is_executable_where_readable = |path: &str| {
-        let mode = permissions(path);
-        mode & 0o100 != 0 && mode & 0o111 == (mode & 0o444) >> 2
+    let follows_the_umask = |executable: &str, plain: &str| {
+        let plain_mode = permissions(plain);
+        permissions(executable) == plain_mode | (plain_mode & 0o444) >> 2
     };
-    assert!(is_executable_where_readable(
-        "local/fragments/mine/hooks/check.sh"
+    assert!(follows_the_umask(
+        "local/fragments/mine/hooks/check.sh",
+        "local/fragments/mine/notes.md"
     ));
-    assert!(is_executable_where_readable(
-        "local/fragments/mine/skills/s/run.sh"
+    assert!(follows_the_umask(
+        "local/fragments/mine/skills/s/run.sh",
+        "local/fragments/mine/skills/s/SKILL.md"
     ));
     assert_eq!(permissions("local/fragments/mine/notes.md") & 0o111, 0);
     assert!(test.status().is_empty(), "{:?}", test.status());

@@ -63,10 +63,28 @@ fn check_segment(segment: &str) -> Result<(), PathProblem> {
 }
 
 /// The text with control characters and quotes escaped, for errors and previews: a name from a
-/// template must not be able to forge a line there (ADR-008).
-pub(crate) fn escaped(text: &str) -> String {
-    let quoted = format!("{text:?}");
-    quoted[1..quoted.len() - 1].to_string()
+/// template must not be able to forge a line there (ADR-008). The one escaping function of the
+/// workspace: the CLI's preview and porcelain output both use it (ADR-014 §4).
+pub fn escaped(text: &str) -> String {
+    let mut result = String::with_capacity(text.len());
+    for character in text.chars() {
+        push_escaped(&mut result, character);
+    }
+    result
+}
+
+/// `escape_debug` covers controls, quotes, backslashes, combining and non-printing characters,
+/// and today writes the invisible format characters as `\u{..}` too; the explicit branch keeps
+/// that true if a later Unicode table prints one. An apostrophe stays as it is: no field is
+/// delimited by it.
+fn push_escaped(result: &mut String, character: char) {
+    if character == '\'' {
+        result.push(character);
+    } else if is_hidden(character) && !character.is_control() {
+        result.extend(character.escape_unicode());
+    } else {
+        result.extend(character.escape_debug());
+    }
 }
 
 /// Like `escaped`, but keeps line breaks: for a message that has lines of its own, such as a

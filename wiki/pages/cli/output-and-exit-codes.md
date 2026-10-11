@@ -18,9 +18,11 @@ lines to stderr.
 
 - Colour is decided per stream in `style.rs` (terminal, not `NO_COLOR`, not `--porcelain`); only the `error:` prefix
   and `show`'s heading are painted. No colour crate: two ANSI codes.
-- Escaping is `escape.rs`: control characters, tab, line breaks, quotes, backslash and invisible Unicode (Cf, line and
-  paragraph separators) become escapes. The core's own escaping is private to it, so the CLI keeps this small copy for
-  the porcelain fields; `Flattened::preview` is already escaped and is printed as is.
+- Escaping is the core's `ctxm_core::library::escaped` (`library/paths.rs`), the only escaping function in the
+  workspace: control characters, tab, line breaks, double quote, backslash, invisible Unicode (Cf, line and paragraph
+  separators) and non-printing characters become escapes; the apostrophe stays. The CLI calls it for porcelain fields,
+  template names and error paths; `Flattened::preview` (names and variable values) and `RenderError`'s message call it too and are printed as is, so `show` and
+  `--porcelain show` never disagree. To change the grammar, change it there and in `docs/cli.md`.
 - Writing goes through `Output::line`, which returns a result: a closed pipe (`| head`) ends the command quietly with
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never
   `println!`, which panics (exit 101) on a closed stdout. Probes: `../../testing/probes/cli-binary-probes.md`.

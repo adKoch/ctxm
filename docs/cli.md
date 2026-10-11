@@ -27,13 +27,13 @@ First match wins, and the command says which one it used (a note on stderr, or t
 
 ## Output
 - Colours appear only when the stream is a terminal. `NO_COLOR` (set, not empty) and `--porcelain` switch them off.
-- Text that comes from a template (names, paths, variable values) is always escaped. Porcelain fields use exactly
-  these sequences: `\t` (tab), `\r`, `\n`, `\0` (NUL), `\\` (backslash), `\"` (double quote), `\'` (single quote) and
-  `\u{X}` (X in hexadecimal, no leading zeros) for every character Rust's `char::escape_debug` does not print as it
-  is (non-printing characters, spaces other than the plain space U+0020 such as U+00A0 and U+3000, combining marks,
-  private-use and unassigned characters) and for the invisible characters it would print (zero-width and
-  direction-changing characters, line and paragraph separators, the byte-order mark). Everything else is printed as
-  it is. The human `show` preview uses the same escapes except that `'` stays `'`.
+- Text that comes from a template (names, paths, variable values) is always escaped, in the `show` preview and in
+  `--porcelain` output alike, by one function. The sequences are exactly: `\t` (tab), `\r`, `\n`, `\0` (NUL), `\\`
+  (backslash), `\"` (double quote) and `\u{X}` (X in hexadecimal, no leading zeros) for every character Rust's
+  `char::escape_debug` does not print as it is (non-printing characters, spaces other than the plain space U+0020
+  such as U+00A0 and U+3000, combining marks, private-use and unassigned characters) and for the invisible
+  characters it would print (zero-width and direction-changing characters, line and paragraph separators, the
+  byte-order mark). The single quote `'` is not escaped. Everything else is printed as it is.
 - Errors go to stderr as `error: <message>`.
 - A reader that closes the pipe (`ctxm templates | head`) ends the command quietly with exit code 1; any other
   failure to write stdout prints `error: cannot write the output: ...` and exits 1.

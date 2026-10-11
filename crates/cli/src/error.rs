@@ -4,7 +4,7 @@
 use std::fmt;
 use std::path::Path;
 
-use crate::escape::escaped;
+use ctxm_core::library::escaped;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CliError {

@@ -1,11 +1,10 @@
 //! `ctxm templates` and `ctxm show <template>`.
 
-use ctxm_core::library::{flatten, LibraryStore};
+use ctxm_core::library::{escaped, flatten, LibraryStore};
 
 use super::open_library;
 use crate::environment::Environment;
 use crate::error::CliError;
-use crate::escape::escaped;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
