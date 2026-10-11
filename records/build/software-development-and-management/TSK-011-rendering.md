@@ -131,3 +131,11 @@ Fragments can opt into variables ({{ project.name }} and template variables), re
   Wiki: updated wiki/pages/core/rendering/README.md (allow-list described; `debug()` marked as removed by it, so the page is now correct)
   Wiki: saved ~0 min | cost ~0 min
 - 2026-10-11: dispatched to reviewer (fix review).
+- 2026-10-11: DEF-001 fix review: code passes (88-case probe: only range, dict, namespace reachable; filters/tests cannot read the context); CHANGES REQUESTED for the missing `Wiki: must-read` lines (the dispatch did point to the task item; the worker missed it). Nits: a const between `use` groups; two long wiki lines. Reviewer explained the earlier miss: its probe case combined `debug()` with `{{ env }}`, whose error hid that `debug()` rendered. Reviewer's lines:
+  Dependency: none new (minijinja 2.24.0 unchanged, accepted in round 1).
+  Wiki: must-read wiki/pages/core/library/template-toml.md — flatten gives `render` and merged variables; variable names are identifiers, not `project` (the probe context follows this)
+  Wiki: must-read wiki/pages/core/rendering/README.md — the safety section now names the allow-list (`range`, `dict`, `namespace`); its earlier "`debug()` is unknown" line came from my round-1 note
+  Wiki: read records/build/service-validation-and-testing/DEF-001-rendering-debug-function-dumps-context.md, wiki/pages/development/working-in-worktrees.md (probe crate recipe)
+  Wiki: caused wiki/pages/core/rendering/README.md "`debug()` … unknown" (from my round-1 probe note; lesson in agents/reviewer/probe-one-construct-per-case.md)
+  Wiki: missing "probe one construct per case; check the error names it" for reviewers and testers (in agents/reviewer/probe-one-construct-per-case.md for the librarian)
+  Wiki: saved ~5 min (working-in-worktrees.md probe recipe) | cost ~5 min (tracing why `debug` existed with the `debug` feature off: it is registered by `builtins`)
