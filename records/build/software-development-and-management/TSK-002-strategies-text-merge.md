@@ -7,7 +7,7 @@ release: 0.1
 milestone: 1
 branch: task/TSK-002-strategies-text-merge
 depends_on: [TSK-001]
-scope: [Cargo.toml, Cargo.lock, crates/core/**, tests/vectors/text/**, tests/vectors/whole-file/**, tests/vectors/README.md, wiki/pages/**]
+scope: [LICENSE, Cargo.toml, Cargo.lock, crates/core/**, tests/vectors/text/**, tests/vectors/whole-file/**, tests/vectors/README.md, wiki/pages/**]
 wiki:
   - wiki/pages/development/golden-vectors.md   # vector layout and runner from TSK-001
   - wiki/pages/testing/golden-vectors.md   # what vectors must show, including conflicts
@@ -68,6 +68,8 @@ Scenario: overlapping changes are a conflict
 
 ## Constraints
 - Pure core: no filesystem or process calls (ADR-002). Approved dependency: `diffy`.
+- License (ADR-010, owner 2026-10-11): `[workspace.package] license = "Apache-2.0"` and a `LICENSE` file with the
+  unmodified Apache License 2.0 text (copy it from a vendored crate's `LICENSE-APACHE`, not from memory).
 - Every scenario is covered by golden vectors under `tests/vectors/text/` and `tests/vectors/whole-file/`.
 - The handler interface must let a format define its own unit of merge (sections, keys) for TSK-003 and TSK-004.
 

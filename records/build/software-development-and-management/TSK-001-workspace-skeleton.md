@@ -1,7 +1,7 @@
 ---
 id: TSK-001
 title: Workspace skeleton, CLI stub and golden-vector harness
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 1
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/testing/tiers.md   # what scripts/check.sh and scripts/test.sh must run
   - wiki/pages/architecture/ports-and-adapters.md   # the core stays free of adapters
   - wiki/pages/development/README.md   # index of pages this task updates
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
@@ -98,3 +98,11 @@ Rust workspace with the `ctxm` CLI stub and the golden-vector test harness.
   Wiki: updated wiki/pages/development/rust-workspace.md (what clippy enforces and what review covers), wiki/pages/development/golden-vectors.md (output visibility, unknown keys)
   Wiki: saved ~0 min | cost ~2 min (the worktree shell rejected multi-command bash lines, so I used Edit)
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (1 nitpick: wrap the long intro line of tests/vectors/README.md when next touched). Reviewer's lines:
+  Wiki: must-read wiki/pages/development/rust-workspace.md — a new crate dependency is confirmed by the task that adds it; the edited Code style line now describes the clippy limit correctly
+  Wiki: must-read wiki/pages/architecture/workspace.md — core depends on nothing of cli, server or adapters (unchanged in this round)
+  Wiki: must-read wiki/pages/development/golden-vectors.md — this task records the case naming and the runner there; it now also records output visibility and the unknown-key rule
+  Wiki: must-read wiki/pages/development/scripts.md — scripts/check.sh runs the minimal tier and scripts/test.sh passes its arguments to cargo test, so `-- --nocapture` works as documented
+  Wiki: also used .claude/rules/clean-code.md (rules 4, 14, 17)
+  Wiki: saved ~5 min (round 1 note agents/reviewer/clippy-too-many-arguments.md, so no need to re-probe clippy)
+- 2026-10-11: merged into main (309db45); scripts/check.sh on main: all ok. Tested at the milestone 1 test.
