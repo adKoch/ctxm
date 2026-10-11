@@ -25,6 +25,11 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
   flag), `rendered` copies, `base` copies only where the history says `has_base`, and the lock. It refuses a file the
   history does not list or whose base disagrees with `has_base`; a managed file inside `.ctxm/` is refused too, since
   it could overwrite the history.
+- `compose_update(history, &UpdatedFiles { written, untouched, released })` (TSK-015; `compose_save` is it with only
+  `written`): `untouched` files get only a new `rendered` copy (the file on disk is not written, so a file the user
+  deleted is not brought back); `released` files leave the history, both copies are removed, and the file goes as
+  its `Release` says (`Remove`, `Restore { bytes, executable }` to its base, `Keep`). A released file the history
+  still lists, or an untouched one it does not, is `Inconsistent`.
 - Tests use `MemoryProject` (`history/tests/memory_files.rs`: snapshot, rollback, read-only and symlink injection);
   the adapter uses temporary project folders and injected failures (`../../architecture/project-fs-adapter.md`).
 

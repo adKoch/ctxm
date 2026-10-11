@@ -12,7 +12,7 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
   (`MissingCopy`, or `Project(...)` for a symlink in `.ctxm/`): a broken history is an error, never a state.
 - The file on disk is `Current::Bytes`, `Missing`, or `Unreadable(ProjectError)`: a managed file that is a symlink
   (or a folder) is reported with the adapter's reason, never read through (`write-refusals.md`).
-- `FileState` (`unchanged`, `modified`, `missing`, `unreadable`) compares bytes only. The executable bit is left out
+- `FileState` (`unchanged`, `modified`, `missing`, `unreadable`) compares bytes only. The lock's `conflicted` flag is not shown yet (TSK-035). The executable bit is left out
   on purpose: an apply never strips an existing `x`, so a file that had one before the apply would look modified
   right after it, and a non-unix adapter reports none.
 - `project_status(files)` is `None` without `.ctxm/ctxm.lock` (not managed), else the templates and one state per
@@ -30,7 +30,7 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
   `: <reason>` for unreadable files; it exits 0 even then. Porcelain: `applied` and `file` records
   (`docs/cli.md`).
 - `diff` reads all comparisons before printing; `<file>` must be a path the lock lists, exactly. It prints the
-  readable files' diffs, then fails naming every unreadable one. `--incoming` is refused until `update` (TSK-015);
+  readable files' diffs, then fails naming every unreadable one. `--incoming` is refused until `update` (TSK-035);
   `--local` and `--incoming` conflict in clap. Porcelain prints the same diff.
 
 Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (over the shared `MemoryProject`,

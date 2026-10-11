@@ -53,5 +53,6 @@ holds against a library that changes between the dry run and the run.
 ## Tests and update
 Tests: `crates/core/src/apply/tests/` (a module per topic), over the shared in-memory doubles
 `crate::history::tests::memory_files::MemoryProject` and
-`crate::library::tests::memory_store::MemoryStore`. For update (TSK-015): the rendered copy equals what goes on disk;
-the lock keeps one merge type per file.
+`crate::library::tests::memory_store::MemoryStore`. The update (TSK-015, `update-plan.md`) reuses the
+fragments, targets, identity and code-mark modules; an apply's rendered copy equals what went on disk, so it is the
+update's merge base.
