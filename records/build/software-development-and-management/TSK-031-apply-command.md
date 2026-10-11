@@ -1,7 +1,7 @@
 ---
 id: TSK-031
 title: "`ctxm apply` with the review step"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -119,3 +119,4 @@ on every path that does not answer y.
   Wiki: cost ~3 min (a probe run without a stdin redirect waited until the timeout)
 - 2026-10-11: merge into main conflicts in wiki/pages/core/history/status-and-diff.md (TSK-033 rewrote the same test
   line). Back to the worker to bring main in.
+- 2026-10-11: the worker merged main (d069978), resolving status-and-diff.md by keeping main's text plus the accepted sentence; minimal tier ok. Merged.
