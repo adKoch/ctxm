@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/testing/library-path-probes.md   # fragment paths the copy plan still checks
   - wiki/pages/development/working-in-worktrees.md   # probe crates and Cargo.lock merges with parallel tasks
   - wiki/pages/testing/e2e.md   # the e2e test that documents the old mode limitation
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-022 reviewer]
 approved_by: adam koc (release plan 0.1; REQ-001 P1; Leader: required before apply)
 ---
@@ -83,3 +83,12 @@ Executable fragments (hook scripts, skill helpers) stay executable when template
   Wiki: saved ~10 min (git-adapter-probes: treebuilder approach) | cost ~3 min (worktree shell refused chained commands and heredocs)
   Dependency: none
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (2 blocking: a test asserts exact 0o644 so it depends on the umask — fails at 002 and 077; `new_fragment` takes 4 arguments. Non-blocking: chmod 755 overrides a restrictive umask; mode constant defined twice; port doc; long wiki line. Mutation probes M1–M4 each fail a new test). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — store_copy writes working-tree files, index entries (read fresh) and the commit from the same placements; the 100644 limit line is the one this task removes.
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — ADR-002: core ports carry format-neutral notions, so `is_executable` returns a bool, never a git mode.
+  Wiki: must-read wiki/pages/core/library/storage-and-pins.md — reads come only from the pinned tree; symlinks are a StoreError and never followed.
+  Wiki: must-read wiki/pages/testing/git-writer-probes.md — probes compare HEAD, statuses and the working tree, and re-check the cached-index case after a copy.
+  Wiki: read wiki/pages/development/working-in-worktrees.md, wiki/pages/testing/probing-refusals.md, wiki/pages/testing/git-adapter-probes.md (git-less test run)
+  Wiki: missing umask dependence of on-disk mode assertions, and mutation probes when the base commit cannot compile the new tests (note left in agents/reviewer/file-modes-umask-and-mutation-probes.md)
+  Wiki: saved ~5 min (git-adapter-probes: git-less PATH recipe) | cost ~3 min (how to show "fails on base" when the tests do not compile there)
+- 2026-10-11: Leader decision: item 3 adopted — executables get x bits only where r is set (as git does), so the umask is respected; tests assert x-bit presence/absence only. Findings sent to the worker, review round 1/3.
