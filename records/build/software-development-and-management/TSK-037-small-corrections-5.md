@@ -1,7 +1,7 @@
 ---
 id: TSK-037
 title: Small corrections — one shared CLI e2e sandbox, stable porcelain warnings, review follow-ups
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -69,3 +69,4 @@ Mutation probes for the porcelain word, the nothing-managed source and `not_open
 ## Log
 - 2026-10-11: created by the Leader from proposed `e2e-cli-sandbox-path-include` (TSK-033 worker) and
   `cli-apply-review-followups` (TSK-031 and TSK-033 reviewers). Milestone 3, wave 5, in parallel with TSK-015.
+- 2026-10-11: librarian batch 1cda854 set `wiki:` and Must read. Dispatched to worker (worktree), wave 5.
