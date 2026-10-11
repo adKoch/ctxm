@@ -1,0 +1,117 @@
+//! The one canonical form of the paths and names a template uses: targets, fragment paths, link
+//! names and template names (ADR-008, decision 5). Anything else is refused, never normalised, so
+//! two spellings can never name the same thing and slip past the override and diamond checks.
+
+use std::fmt;
+
+/// Why a path is refused. Symlink escapes need the filesystem and are checked by the adapters.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PathProblem {
+    Empty,
+    Absolute,
+    LeavesProject,
+    /// A `\`: the separator is `/` only, so one path has one spelling on every platform.
+    Backslash,
+    /// An empty or `.` segment: `a//b`, `a/./b`, `a/`, `.`.
+    NotCanonical,
+    /// A control character (NUL and newline included) or an invisible one (bidi overrides,
+    /// zero-width characters, U+2028/U+2029): it could forge lines or names in a preview.
+    ControlCharacter,
+    /// A segment ending in a dot or a space, which Windows trims (so `.. ` would become `..`).
+    TrailingDotOrSpace,
+}
+
+impl fmt::Display for PathProblem {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            PathProblem::Empty => "the path is empty",
+            PathProblem::Absolute => "the path is absolute",
+            PathProblem::LeavesProject => "the path leaves its folder through `..`",
+            PathProblem::Backslash => "the path uses `\\`; the separator is `/`",
+            PathProblem::NotCanonical => "the path has an empty or `.` segment",
+            PathProblem::ControlCharacter => "the path contains a control or invisible character",
+            PathProblem::TrailingDotOrSpace => "a path segment ends in a dot or a space",
+        })
+    }
+}
+
+/// Accepts only a relative, `/`-separated path in canonical form that stays inside the folder it
+/// is relative to.
+pub fn check_relative(path: &str) -> Result<(), PathProblem> {
+    if path.is_empty() {
+        return Err(PathProblem::Empty);
+    }
+    if path.chars().any(is_hidden) {
+        return Err(PathProblem::ControlCharacter);
+    }
+    if path.contains('\\') {
+        return Err(PathProblem::Backslash);
+    }
+    if path.starts_with('/') || has_drive_letter(path) {
+        return Err(PathProblem::Absolute);
+    }
+    path.split('/').try_for_each(check_segment)
+}
+
+fn check_segment(segment: &str) -> Result<(), PathProblem> {
+    match segment {
+        "" | "." => Err(PathProblem::NotCanonical),
+        ".." => Err(PathProblem::LeavesProject),
+        _ if segment.ends_with(['.', ' ']) => Err(PathProblem::TrailingDotOrSpace),
+        _ => Ok(()),
+    }
+}
+
+/// The text with control characters and quotes escaped, for errors and previews: a name from a
+/// template must not be able to forge a line there (ADR-008).
+pub(crate) fn escaped(text: &str) -> String {
+    let quoted = format!("{text:?}");
+    quoted[1..quoted.len() - 1].to_string()
+}
+
+/// Like `escaped`, but keeps line breaks: for a message that has lines of its own, such as a
+/// TOML parse error that quotes the offending source line.
+pub(crate) fn escaped_keeping_lines(text: &str) -> String {
+    let escape = |character: char| match character {
+        '\n' => "\n".to_string(),
+        hidden if is_hidden(hidden) => hidden.escape_unicode().to_string(),
+        shown => shown.to_string(),
+    };
+    text.chars().map(escape).collect()
+}
+
+/// Control characters (Cc) and the invisible or separating Unicode characters (Cf, Zl, Zp), such
+/// as a right-to-left override that makes `a<RLO>dm.exe` read as another name. The standard
+/// library has no category lookup, so the Cf ranges are listed (Unicode 16).
+fn is_hidden(character: char) -> bool {
+    character.is_control()
+        || matches!(
+            character,
+            '\u{AD}'
+                | '\u{600}'..='\u{605}'
+                | '\u{61C}'
+                | '\u{6DD}'
+                | '\u{70F}'
+                | '\u{890}'..='\u{891}'
+                | '\u{8E2}'
+                | '\u{180E}'
+                | '\u{200B}'..='\u{200F}'
+                | '\u{2028}'..='\u{202E}'
+                | '\u{2060}'..='\u{2064}'
+                | '\u{2066}'..='\u{206F}'
+                | '\u{FEFF}'
+                | '\u{FFF9}'..='\u{FFFB}'
+                | '\u{110BD}'
+                | '\u{110CD}'
+                | '\u{13430}'..='\u{1343F}'
+                | '\u{1BCA0}'..='\u{1BCA3}'
+                | '\u{1D173}'..='\u{1D17A}'
+                | '\u{E0001}'
+                | '\u{E0020}'..='\u{E007F}'
+        )
+}
+
+fn has_drive_letter(path: &str) -> bool {
+    let bytes = path.as_bytes();
+    bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':'
+}
