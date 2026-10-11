@@ -84,3 +84,13 @@ Check `--help` and `docs/` agree; run with `NO_COLOR=1` and through a pipe.
   TSK-013.
 - 2026-10-11: Leader: library precedence clarified in ADR-014 (environment > config > default); `wiki/pages/cli/library-and-config.md` states the opposite order and must be corrected in this task.
 - 2026-10-11: librarian batch 1dc7dbd set `wiki:` and Must read. Dispatched to worker (worktree), wave 1 in parallel.
+- 2026-10-11: submission 7ec1bac on task/TSK-027-cli-foundation. Worker's lines:
+  Wiki: must-read wiki/pages/cli/README.md — the commands list and rules of ADR-014 (-C, templates/show/library init/config); there is no closer model yet
+  Wiki: must-read wiki/pages/cli/library-and-config.md — the order was stated wrongly (config > env); corrected to environment > config > default; library init makes `local/templates` and `local/fragments` plus one commit and refuses on an existing library
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — colours only on a terminal with NO_COLOR respected, `--porcelain` is stable line output, template text is escaped, exit codes 0-3 appear in --help and docs
+  Wiki: must-read wiki/pages/core/library/flattening.md — `flatten` returns ordered entries (fragment, target, merge_type, render, source) plus merged variables, and `Flattened::preview` prints them already escaped
+  Wiki: read wiki/pages/core/library/storage-and-pins.md, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/architecture/workspace.md, wiki/pages/development/scripts.md, wiki/pages/development/working-in-worktrees.md, wiki/pages/testing/git-adapter-probes.md (not reopened for tests; the e2e helpers `library_repo.rs` and `claude_library.rs` serve), wiki/pages/core/library/template-toml.md
+  Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/library-and-config.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/development/scripts.md
+  Wiki: saved ~10 min (wiki/pages/core/library/flattening.md and the library-git doc comments told me the adapter API directly) | cost ~5 min (finding that `escaped` is `pub(crate)` in core, and which e2e helpers could be reused)
+  Dependency: none new to the lock (CLI names existing workspace crates git2, toml_edit, ctxm-library-git; no colour crate).
+- 2026-10-11: dispatched to reviewer, review round 1.
