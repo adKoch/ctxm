@@ -13,7 +13,9 @@ of merge: the heading section (a heading and its text up to the next heading).
 
 - **Sections.** `pulldown-cmark` (no default features) finds top-level headings: a `#` line in a code fence, quote or
   list is text. ATX and setext headings count. YAML front matter is skipped, not merged: in the file it is not a
-  heading, and a fragment's is dropped. A section's subsections are inside it. Titles compare with inner whitespace
+  heading, and a fragment's is dropped. The parser decides what front matter is (`strip_front_matter` in `lines.rs`
+  reads its first event): a closed `---` ... `---` (or `...`) block at the very start. A leading `---` rule without
+  such a block is ordinary text and is kept. A section's subsections are inside it. Titles compare with inner whitespace
   collapsed, case-sensitive, and also by heading level.
 - **Matching.** Both merge types look for a file section with the same level and title (searched below the matched
   parent). A file section takes part once per combine, so a repeated fragment section is added as a new one.

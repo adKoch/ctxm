@@ -1,4 +1,6 @@
-//! Line helpers for Markdown text: blank-line trimming and list-item detection.
+//! Line helpers for Markdown text: blank-line trimming, list-item detection, front matter.
+
+use pulldown_cmark::{Event, Options, Parser, Tag};
 
 /// Offset just after the last non-blank line of `text[from..to]`; `from` when all are blank.
 pub(super) fn content_end(text: &str, from: usize, to: usize) -> usize {
@@ -46,20 +48,21 @@ pub(super) fn is_list_item(line: &str) -> bool {
     marker.is_some_and(|after| after.starts_with([' ', '\t']))
 }
 
-/// The text after a leading YAML front matter block; the text itself when there is none.
+/// The text after a leading YAML front matter block; the text itself when there is none. The
+/// parser decides what a block is, the same way as when the outline reads the headings.
 pub(super) fn strip_front_matter(text: &str) -> &str {
-    let mut lines = text.split_inclusive('\n');
-    if lines.next().map(str::trim_end) != Some("---") {
-        return text;
+    let body = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let options = Options::ENABLE_YAML_STYLE_METADATA_BLOCKS;
+    match Parser::new_ext(body, options).into_offset_iter().next() {
+        Some((Event::Start(Tag::MetadataBlock(_)), block)) => after_line(body, block.end),
+        _ => text,
     }
-    let mut offset = text.find('\n').map_or(text.len(), |newline| newline + 1);
-    for line in lines {
-        offset += line.len();
-        if matches!(line.trim_end(), "---" | "...") {
-            return &text[offset..];
-        }
-    }
-    text
+}
+
+/// The text after the line that `offset` is on; empty when that line is the last.
+fn after_line(text: &str, offset: usize) -> &str {
+    let rest = &text[offset..];
+    rest.split_once('\n').map_or("", |(_, after)| after)
 }
 
 fn is_blank(line: &str) -> bool {
