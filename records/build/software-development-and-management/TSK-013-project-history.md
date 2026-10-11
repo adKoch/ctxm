@@ -79,3 +79,14 @@ Use temporary project folders; inject failures (a read-only file, a folder where
   TSK-025, TSK-026, TSK-027.
 - 2026-10-11: Leader: split after the librarian flagged the size — the file-system adapter (all-or-nothing writes, path safety on disk) moved to TSK-028; this task keeps the core side.
 - 2026-10-11: librarian batch 1dc7dbd set `wiki:` and Must read. Dispatched to worker (worktree), wave 1 in parallel.
+- 2026-10-11: submission f01d828 on task/TSK-013-project-history. Worker's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — checks first, then temp writes and index, and remove everything placed on failure; I used that order for the adapter rollback description.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — the lock holds templates with source and commit, values, and per file path, merge type and executable flag, with a stored base absent when the apply created the file.
+  Wiki: must-read wiki/pages/core/history/project-files.md — all-or-nothing writes, with unsafe paths refused before any write (absolute, `..`, symlink escapes).
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the port trait lives in the core and the adapter is its own crate; the page needed the port's signatures recorded.
+  Wiki: read records ADR-004, ADR-007, ADR-008, ADR-014; wiki/pages/security/README.md, core/history/update-and-unapply.md, core/rendering/README.md, core/library/template-toml.md
+  Wiki: updated core/history/{README,ctxm-folder,project-files}.md, architecture/ports-and-adapters.md, core/rendering/README.md
+  Wiki: created core/rendering/j2-suffix.md
+  Wiki: saved ~10 min (project-files.md and ctxm-folder.md already spelled out the lock fields and the port behaviour) | cost ~5 min (finding that `problem_with` and `escaped` were not visible outside `library/`)
+  Dependency: none
+- 2026-10-11: Leader: the out-of-scope edit (two `pub(crate) use` re-exports in library/mod.rs, one visibility change in variables.rs, no behaviour change) is accepted — it is what "reuse, don't copy" needs. `.j2` suffix dropped (recorded as an ADR-007 clarification). Stale "TSK-013" mentions in template-toml.md go to the librarian. Merges cleanly with main after TSK-025. Dispatched to reviewer, review round 1.
