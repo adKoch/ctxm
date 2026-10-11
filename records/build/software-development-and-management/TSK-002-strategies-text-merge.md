@@ -1,0 +1,73 @@
+---
+id: TSK-002
+title: Strategies, plain text and whole-file handlers, 3-way text merge
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 1
+branch: task/TSK-002-strategies-text-merge
+depends_on: [TSK-001]
+scope: [Cargo.toml, Cargo.lock, crates/core/**, tests/vectors/text/**, tests/vectors/whole-file/**, tests/vectors/README.md, wiki/pages/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by:        # with the 0.1 plan
+---
+## Must read
+
+## Goal
+The core can combine a fragment with an existing file by strategy (`append`, `prepend`, `replace`,
+`skip-if-exists`) for plain text and for whole files, and can update a file with a 3-way merge that keeps local edits
+and reports conflicts. This sets the format-handler interface that Markdown and TOML (TSK-003, TSK-004) implement
+(ADR-003, ADR-004, ADR-006).
+
+## Acceptance criteria
+```gherkin
+Scenario Outline: a fragment is combined with an existing text file
+  Given an existing text file and a fragment
+  When they are combined with <strategy>
+  Then the result is <result>
+  Examples:
+    | strategy       | result                                   |
+    | append         | the file, then the fragment              |
+    | prepend        | the fragment, then the file              |
+    | replace        | the fragment                             |
+    | skip-if-exists | the file unchanged, with a warning       |
+
+Scenario: duplicate lines are skipped when asked
+  Given a text fragment whose lines partly exist in the file
+  When it is appended with duplicate skipping on
+  Then only the missing lines are added, in the fragment's order
+
+Scenario: a file with no strategy and an unknown type is never overwritten
+  Given an existing binary or unknown file and a fragment for it, with no strategy set
+  When they are combined
+  Then the file is unchanged and a warning names it
+
+Scenario: a 3-way update keeps local edits
+  Given a base, a locally edited current and a new render that changed other lines
+  When the update merges them
+  Then the result has both the local edits and the new lines, and no conflict
+
+Scenario: overlapping changes are a conflict
+  Given a local edit and a new render that changed the same lines differently
+  When the update merges them
+  Then a conflict is reported with both sides, and nothing is chosen silently
+```
+
+## Constraints
+- Pure core: no filesystem or process calls (ADR-002). Approved dependency: `diffy`.
+- Every scenario is covered by golden vectors under `tests/vectors/text/` and `tests/vectors/whole-file/`.
+- The handler interface must let a format define its own unit of merge (sections, keys) for TSK-003 and TSK-004.
+
+## Out of scope
+- Markdown and TOML (TSK-003, TSK-004); reading or writing files; `.ctxm/` (TSK-008).
+
+## Testing notes
+Golden vectors run with `scripts/test.sh`; each scenario row maps to a named case.
+
+## Release notes
+Combine strategies for text and whole files, and 3-way updates that keep local edits.
+
+## Log
+- 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 2).

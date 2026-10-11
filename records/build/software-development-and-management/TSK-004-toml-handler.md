@@ -1,0 +1,65 @@
+---
+id: TSK-004
+title: TOML handler — key-merge with comments kept, 3-way per key
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 1
+branch: task/TSK-004-toml-handler
+depends_on: [TSK-002]
+scope: [Cargo.toml, Cargo.lock, crates/core/src/formats/mod.rs, crates/core/src/formats/toml/**, tests/vectors/toml/**, wiki/pages/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by:        # with the 0.1 plan
+---
+## Must read
+
+## Goal
+TOML configuration files combine by table and key, so a fragment can add or override settings in a project's config
+without losing its comments or layout, and updates merge key by key (ADR-006).
+
+## Acceptance criteria
+```gherkin
+Scenario: missing keys are added
+  Given a file with table [a] holding key x, and a fragment with [a] holding keys x and y
+  When they are combined with key-merge
+  Then [a] keeps its x and gains y
+
+Scenario: a key is overridden when asked
+  Given the same file and fragment, with the fragment marked to override
+  When they are combined
+  Then x has the fragment's value and every other key is unchanged
+
+Scenario: comments and layout are kept
+  Given a file with comments and blank lines between keys
+  When a fragment adds a key
+  Then every comment and blank line of the file is still in place
+
+Scenario: a 3-way update merges per key
+  Given a local change to key x and a new render that changed key y
+  When the update merges them
+  Then both changes are kept without a conflict
+
+Scenario: the same key changed on both sides is a conflict
+  Given a local change and a new render that set key x to different values
+  When the update merges them
+  Then a conflict names the key with both values
+```
+
+## Constraints
+- Uses the handler interface from TSK-002; approved dependency: `toml_edit`. Its scope does not overlap TSK-003's
+  except `Cargo.toml`, `Cargo.lock` and `crates/core/src/formats/mod.rs` (registration lines: a merge keeps both).
+- Every scenario is covered by golden vectors under `tests/vectors/toml/`.
+
+## Out of scope
+- Arrays of tables merged by element (they are replaced as a whole; say so in the wiki); INI and properties.
+
+## Testing notes
+Include a real `Cargo.toml`-shaped and a `pyproject.toml`-shaped file among the vectors.
+
+## Release notes
+TOML files combine and update by key, keeping comments.
+
+## Log
+- 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 3).
