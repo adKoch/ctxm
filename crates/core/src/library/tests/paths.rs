@@ -52,6 +52,27 @@ fn control_characters_are_refused() {
 }
 
 #[test]
+fn invisible_and_separating_characters_are_refused() {
+    let rlo = "a\u{202E}dm.exe";
+    let zero_width_space = "CLAUDE\u{200B}.md";
+    let line_separator = "a\u{2028}b";
+    for path in [
+        rlo,
+        zero_width_space,
+        line_separator,
+        "a\u{2029}b",
+        "a\u{FEFF}",
+    ] {
+        assert_eq!(refused(path), PathProblem::ControlCharacter, "{path:?}");
+    }
+}
+
+#[test]
+fn ordinary_non_ascii_names_are_accepted() {
+    assert_eq!(check_relative("docs/übersicht/日本語.md"), Ok(()));
+}
+
+#[test]
 fn segments_ending_in_a_dot_or_a_space_are_refused() {
     for path in ["a.", "... ", ".. ", "a/b /c", "..."] {
         assert_eq!(refused(path), PathProblem::TrailingDotOrSpace, "{path}");

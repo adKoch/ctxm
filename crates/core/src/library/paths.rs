@@ -14,7 +14,8 @@ pub enum PathProblem {
     Backslash,
     /// An empty or `.` segment: `a//b`, `a/./b`, `a/`, `.`.
     NotCanonical,
-    /// A control character, NUL and newline included: it could forge lines in a preview.
+    /// A control character (NUL and newline included) or an invisible one (bidi overrides,
+    /// zero-width characters, U+2028/U+2029): it could forge lines or names in a preview.
     ControlCharacter,
     /// A segment ending in a dot or a space, which Windows trims (so `.. ` would become `..`).
     TrailingDotOrSpace,
@@ -28,7 +29,7 @@ impl fmt::Display for PathProblem {
             PathProblem::LeavesProject => "the path leaves its folder through `..`",
             PathProblem::Backslash => "the path uses `\\`; the separator is `/`",
             PathProblem::NotCanonical => "the path has an empty or `.` segment",
-            PathProblem::ControlCharacter => "the path contains a control character",
+            PathProblem::ControlCharacter => "the path contains a control or invisible character",
             PathProblem::TrailingDotOrSpace => "a path segment ends in a dot or a space",
         })
     }
@@ -40,7 +41,7 @@ pub fn check_relative(path: &str) -> Result<(), PathProblem> {
     if path.is_empty() {
         return Err(PathProblem::Empty);
     }
-    if path.chars().any(char::is_control) {
+    if path.chars().any(is_hidden) {
         return Err(PathProblem::ControlCharacter);
     }
     if path.contains('\\') {
@@ -66,6 +67,48 @@ fn check_segment(segment: &str) -> Result<(), PathProblem> {
 pub(crate) fn escaped(text: &str) -> String {
     let quoted = format!("{text:?}");
     quoted[1..quoted.len() - 1].to_string()
+}
+
+/// Like `escaped`, but keeps line breaks: for a message that has lines of its own, such as a
+/// TOML parse error that quotes the offending source line.
+pub(crate) fn escaped_keeping_lines(text: &str) -> String {
+    let escape = |character: char| match character {
+        '\n' => "\n".to_string(),
+        hidden if is_hidden(hidden) => hidden.escape_unicode().to_string(),
+        shown => shown.to_string(),
+    };
+    text.chars().map(escape).collect()
+}
+
+/// Control characters (Cc) and the invisible or separating Unicode characters (Cf, Zl, Zp), such
+/// as a right-to-left override that makes `a<RLO>dm.exe` read as another name. The standard
+/// library has no category lookup, so the Cf ranges are listed (Unicode 16).
+fn is_hidden(character: char) -> bool {
+    character.is_control()
+        || matches!(
+            character,
+            '\u{AD}'
+                | '\u{600}'..='\u{605}'
+                | '\u{61C}'
+                | '\u{6DD}'
+                | '\u{70F}'
+                | '\u{890}'..='\u{891}'
+                | '\u{8E2}'
+                | '\u{180E}'
+                | '\u{200B}'..='\u{200F}'
+                | '\u{2028}'..='\u{202E}'
+                | '\u{2060}'..='\u{2064}'
+                | '\u{2066}'..='\u{206F}'
+                | '\u{FEFF}'
+                | '\u{FFF9}'..='\u{FFFB}'
+                | '\u{110BD}'
+                | '\u{110CD}'
+                | '\u{13430}'..='\u{1343F}'
+                | '\u{1BCA0}'..='\u{1BCA3}'
+                | '\u{1D173}'..='\u{1D17A}'
+                | '\u{E0001}'
+                | '\u{E0020}'..='\u{E007F}'
+        )
 }
 
 fn has_drive_letter(path: &str) -> bool {

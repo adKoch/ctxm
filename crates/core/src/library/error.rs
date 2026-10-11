@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-use super::paths::{escaped, PathProblem};
+use super::paths::{escaped, escaped_keeping_lines, PathProblem};
 use super::store::StoreError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -101,8 +101,9 @@ fn unknown_template(template: &str, linked_from: Option<&str>) -> String {
 
 fn unreadable(template: &str, message: &str) -> String {
     format!(
-        "template {}: template.toml is invalid: {message}",
-        quoted(template)
+        "template {}: template.toml is invalid: {}",
+        quoted(template),
+        escaped_keeping_lines(message)
     )
 }
 

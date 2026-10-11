@@ -96,6 +96,16 @@ impl RawEntry {
     }
 
     fn classify(self) -> Result<Item, EntryProblem> {
+        if self.link.is_some() {
+            return self.into_link();
+        }
+        if self.fragment.is_some() && self.target.is_some() {
+            return Ok(Item::Fragment(self.into_fragment()));
+        }
+        Err(EntryProblem::Incomplete)
+    }
+
+    fn into_link(self) -> Result<Item, EntryProblem> {
         match self {
             RawEntry {
                 link: Some(link),
@@ -104,20 +114,17 @@ impl RawEntry {
                 merge_type: None,
                 render: None,
             } => Ok(Item::Link(link)),
-            RawEntry { link: Some(_), .. } => Err(EntryProblem::LinkWithSettings),
-            RawEntry {
-                link: None,
-                fragment: Some(fragment),
-                target: Some(target),
-                merge_type,
-                render,
-            } => Ok(Item::Fragment(FragmentItem {
-                fragment,
-                target,
-                merge_type,
-                render: render.unwrap_or(false),
-            })),
-            _ => Err(EntryProblem::Incomplete),
+            _ => Err(EntryProblem::LinkWithSettings),
+        }
+    }
+
+    /// Only called once `classify` has seen both `fragment` and `target`.
+    fn into_fragment(self) -> FragmentItem {
+        FragmentItem {
+            fragment: self.fragment.expect("fragment checked by classify"),
+            target: self.target.expect("target checked by classify"),
+            merge_type: self.merge_type,
+            render: self.render.unwrap_or(false),
         }
     }
 }

@@ -59,6 +59,19 @@ fn an_unknown_key_is_refused_so_typos_do_not_pass() {
 }
 
 #[test]
+fn a_parse_error_is_shown_without_live_terminal_escapes() {
+    let error = Manifest::parse("bad", "[[entry \u{1b}[31mRED\n").unwrap_err();
+
+    let message = error.to_string();
+    assert!(!message.contains('\u{1b}'));
+    assert!(message.contains("\\u{1b}"));
+    assert!(
+        message.lines().count() > 1,
+        "the parse error keeps its lines"
+    );
+}
+
+#[test]
 fn invalid_toml_is_refused_with_the_template_named() {
     let error = Manifest::parse("bad", "[[entry\n").unwrap_err();
 
