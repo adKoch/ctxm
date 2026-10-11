@@ -107,3 +107,13 @@ Fragments can opt into variables ({{ project.name }} and template variables), re
   Proposed: records/build/software-development-and-management/proposed/rendering-resource-limits.md
   Proposed: records/build/software-development-and-management/proposed/template-variable-names-unreachable-in-rendering.md
 - 2026-10-11: Leader decisions: item 3 handled here — variable names in `template.toml` must be identifiers (`[A-Za-z_][A-Za-z0-9_]*`), refused at flatten with a named error; scope extended to the library manifest/error/tests, fixtures and template-toml.md (fix the `test-command` example). Item 2 stays proposed and is a blocker for the subscriptions task. Item 4: `.j2` carried into TSK-013. Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission 228866d (blocking fixed; 3, 5 done; 2, 4 per Leader). Worker's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — flatten returns entries with `render` and merged variables, and errors name the template with escaped names; I added the variable-name rule there.
+  Wiki: must-read wiki/pages/core/rendering/README.md — ADR-007 rules (opt-in, render then merge, precedence, per-fragment errors); updated with the escaping and variable-name rules.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — vectors live in `tests/vectors/<format>/<case>/`; unchanged this round.
+  Wiki: updated wiki/pages/core/rendering/README.md
+  Wiki: updated wiki/pages/core/library/template-toml.md
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (one command per shell call)
+  Wiki: saved ~3 min (core/rendering/README.md) | cost ~4 min (checking which wiki word limit the template-toml page had; trimmed it to 600)
+  Dependency: minijinja 2.24.0 — accepted by the review; unchanged this round.
+- 2026-10-11: dispatched to reviewer, review round 2.
