@@ -19,3 +19,6 @@ follow its role file.
 
 ## Open with the owner
 - (none)
+
+## Lessons
+- Relay submissions to the reviewer verbatim, `Wiki:` lines included (TSK-002 round 1: a shortened relay produced a false finding).

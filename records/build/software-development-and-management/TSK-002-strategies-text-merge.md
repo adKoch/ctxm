@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/architecture/workspace.md   # diffy approved, no git merge-file (ADR-009), core without IO
   - wiki/pages/development/rust-workspace.md   # code and dependency rules
   - wiki/pages/glossary/project-terms.md   # 3-way merge, base, rendered, current
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
@@ -96,3 +96,12 @@ Combine strategies for text and whole files, and 3-way updates that keep local e
   Wiki: missing a note that `agents/worker/*.log` is not git-ignored, and how to build vector case files without multi-command shell lines
   Wiki: saved ~10 min (development/golden-vectors.md) | cost ~5 min (shell commands that git-style worktree isolation refused; had to split commands and use Write/Edit)
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (3 blocking: whole-file content is text not bytes; CRLF breaks duplicate skipping; 4-argument test helper. 5 non-blocking). Item 8 (missing must-read facts) was the Leader's relay, which shortened the worker's lines; the worker's submission had all four (see above). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — whole file is "for binary or unknown types", only `replace` or `skip-if-exists` (basis of item 1)
+  Wiki: must-read wiki/pages/core/formats/README.md — the handler defines a file type's unit of merge; the update's line merge is `diffy` in the core (ADR-009)
+  Wiki: must-read wiki/pages/core/library/templates.md — ADR-003: target exists and no strategy → anything else is skipped with a warning; nothing is overwritten silently
+  Wiki: must-read wiki/pages/core/history/update-and-unapply.md — rendered = base, current = ours, new render = theirs; conflicts are marked and reported, never resolved silently
+  Wiki: read wiki/pages/development/rust-workspace.md, wiki/pages/architecture/workspace.md, wiki/pages/testing/golden-vectors.md, wiki/guidelines.md, records ADR-003/ADR-006
+  Wiki: missing how line endings (CRLF) are handled by line-based handlers; whether transitive dependencies of approved crates are accepted in the core
+  Wiki: saved ~5 min (rust-workspace.md, the clippy limit note pointed straight at the 4-argument check)
+- 2026-10-11: Leader decision (within ADR-002): transitive dependencies of an approved crate are accepted; the core's own code still uses no IO/terminal crate. Findings sent to the worker, review round 1/3.
