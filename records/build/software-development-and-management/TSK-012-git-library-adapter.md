@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/testing/library-path-probes.md   # path and symlink inputs worth trying on the adapter
   - wiki/pages/testing/tiers.md   # what the tester runs, including PATH stripped of git
   - wiki/pages/glossary/library-terms.md   # section, pin, subscription
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2; git2 with vendored libgit2 approved in ADR-009)
 ---
@@ -99,3 +99,14 @@ ctxm reads its library from a git repository at a pinned commit, with no git ins
   Dependency: git2 0.20 (default-features = false, features = ["vendored-libgit2"]) — read the library repository without the git binary (ADR-009; owner-approved there) — alternatives: gitoxide/gix (pure Rust, but ADR-009 chose git2), shelling out to git (forbidden by ADR-009) — adds 38 lock entries including ctxm-library-git itself: libgit2-sys 0.18.8 (libgit2 1.9.7 built from source), libz-sys, cc, pkg-config, vcpkg, shlex, jobserver, find-msvc-tools, url, idna and the ICU/zerovec chain (about 20 crates), log, smallvec, percent-encoding; MIT/Apache-2.0, with libgit2 itself GPLv2 plus linking exception; build impact: C compilation of libgit2 (about 20 s first build) with the existing nix C toolchain, no OpenSSL and no SSH; documented in docs/setup.md. Per ADR-012 this is a C/native build; the owner already approved it in ADR-009.
   Dependency: tempfile (already in the workspace) — dev-dependency of ctxm-library-git for throwaway repositories — no new transitive crates.
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (2 blocking: `open_at` accepts any revspec, so a branch named like a short id silently pins the wrong commit; 4-argument free function. Non-blocking: listed names unchecked; existence check inflates whole blobs; zlib static only by accident; unescaped paths in errors; setup doc. Probe matrix: index/untracked/working tree never show, symlinks and submodules refused/missing, core has no git dependency). Reviewer's lines:
+  Dependency: git2 0.20 (vendored-libgit2, default features off) — owner — 39 new lock entries (≈21 ICU4X via url/idna, no feature to drop url); C build of libgit2 1.9.7 + zlib; license: libgit2 is GPLv2 with linking exception, bundled xdiff LGPL-2.1+ always compiled, PCRE2 BSD (notice), zlib/sha1dc/llhttp/wildmatch permissive; a single binary needs a THIRD-PARTY-NOTICES file; static LGPL code may bring relinking/source obligations while the repo is private. Options: (a) accept + a notices task before the first binary release; (b) also pin `idna_adapter` (=1.0.0 ASCII-only or ~1.1 smaller backend) to drop ≈20 ICU crates; (c) revisit gix (changes ADR-009).
+  Dependency: tempfile (dev-dependency of ctxm-library-git) — accepted — already accepted (ADR-012 decision 5); no new crates.
+  Wiki: must-read wiki/pages/core/library/template-toml.md — paths reaching the store are canonical, and errors and the preview print names escaped (used for findings 3 and 6)
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the core knows no adapters and the git adapter uses git2, never the git binary (checked with `cargo tree -p ctxm-core` and the git-less run)
+  Wiki: read wiki/pages/development/working-in-worktrees.md, wiki/pages/testing/library-path-probes.md, wiki/guidelines.md, wiki/pages/development/rust-workspace.md; records ADR-002, ADR-005, ADR-009, ADR-010, ADR-012
+  Wiki: missing — how libgit2 resolves revspecs (refs shadow short ids), and the license of vendored C code behind a "MIT OR Apache-2.0" -sys crate; notes in agents/reviewer/git-adapter-probe-matrix.md
+  Wiki: saved ~10 min (working-in-worktrees.md: probe crate recipe and log location)
+  Wiki: cost ~10 min (checking libgit2-sys's bundled C licenses and how zlib gets linked)
+  Proposed: records/build/software-development-and-management/proposed/rust-workspace-members-stale.md
+- 2026-10-11: Leader: dependency `git2` marked owner → asked the owner before merge. Meanwhile the worker fixes findings 1–7 (all cheap and adapter-specific); the dependency stays as it is until the owner decides.
