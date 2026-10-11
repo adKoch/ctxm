@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/development/wiki-pages.md   # writing the template.toml format page with its example
   - wiki/pages/development/working-in-worktrees.md   # shell limits; merging Cargo.lock with parallel tasks
   - wiki/pages/glossary/library-terms.md   # template, fragment, link, flattened result
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
@@ -118,3 +118,13 @@ Templates are defined in template.toml, can link other templates, and flatten to
   Dependency: serde (1, derive) — unchanged from my first Submission; the correct lock delta is 5 new crates (serde, serde_core, serde_derive, serde_spanned, toml)
   Dependency: toml (0.8) — unchanged from my first Submission
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: CHANGES REQUESTED (1 blocking: `RawEntry::classify` 25 lines without an Exceptions comment. Non-blocking: TOML parse error printed unescaped (ESC reaches the terminal); bidi/format characters accepted in names; section must become part of template identity in TSK-012). Reviewer's lines:
+  Dependency: serde (1, derive) — accepted — unchanged from round 1. The lock adds 5 crates (serde, serde_core, serde_derive, serde_spanned, toml); `syn`, `quote` and `proc-macro2` were already present. MIT/Apache-2.0, pure Rust, no IO.
+  Dependency: toml (0.8) — accepted — unchanged from round 1. It reuses the `toml_edit` 0.22 and `toml_datetime` already in the lock; only ctxm-core uses it.
+  Wiki: must-read wiki/pages/core/library/joining.md — cycles rejected, a diamond included once, own entries override (I re-checked the literal D→B,C→A test and the override surviving the diamond)
+  Wiki: must-read wiki/pages/core/library/templates.md — a target path never leaves the project folder (ADR-008); the canonical form is now in template-toml.md
+  Wiki: read wiki/pages/core/library/template-toml.md, the TSK-010 Log (Leader decisions), .claude/rules/clean-code.md
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate, rebuilt on 31344ff)
+  Wiki: missing — rules for Unicode format characters (bidi overrides) in names shown to users; the canonical form names only control characters
+  Wiki: saved ~10 min (working-in-worktrees.md, probe crate)
+- 2026-10-11: Leader decisions: the canonical form also refuses Unicode format and separator characters (Cf, Zl, Zp — bidi overrides, zero-width, line/paragraph separators); every template-supplied text in errors is printed escaped; add the "section becomes part of identity" line for TSK-012. Findings sent to the worker, review round 2/3 (last round before the limit).

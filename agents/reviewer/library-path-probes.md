@@ -11,4 +11,9 @@ store and the preview. Inputs worth trying on any path check in `template.toml`:
 - `．．/x` (U+FF0E) — a look-alike; harmless on POSIX, a plain name.
 - The root template name passed to `flatten` — not only the links inside templates.
 
+- U+202E (right-to-left override) and U+2028 (line separator) — not `char::is_control`; Rust `{:?}` escapes them,
+  but raw string fields (web UI) do not.
+- A raw ESC (0x1b) in an unparseable `template.toml`: the `toml` crate's error echoes the source line, so the
+  terminal escape reaches the message unless that message is escaped too.
+
 Also: compare the submission's "already in the lock" claims with `git diff <base>..<commit> -- Cargo.lock`.
