@@ -86,3 +86,13 @@ Combine strategies for text and whole files, and 3-way updates that keep local e
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 2).
 - 2026-10-11: owner: license Apache-2.0 (ADR-010) added to scope and constraints.
 - 2026-10-11: dispatched to worker (worktree), branch task/TSK-002-strategies-text-merge from main.
+- 2026-10-11: submission e28c9ee on task/TSK-002-strategies-text-merge. Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — whole file offers only replace or skip-if-exists, and no strategy on an unknown type means skip with a warning
+  Wiki: must-read wiki/pages/core/formats/README.md — handler interface is the extension point, handlers preserve formatting, and diffy does the line-based 3-way merge in the core
+  Wiki: must-read wiki/pages/core/library/templates.md — with no strategy anything other than Markdown or TOML is skipped with a warning, and nothing is overwritten silently
+  Wiki: must-read wiki/pages/core/history/update-and-unapply.md — rendered is base, current is ours, the new render is theirs, and conflicts are marked and never resolved silently
+  Wiki: read wiki/pages/development/golden-vectors.md, wiki/pages/testing/golden-vectors.md, wiki/pages/architecture/workspace.md, wiki/pages/development/rust-workspace.md
+  Wiki: updated core/formats/text-and-whole-file.md, core/formats/README.md, development/golden-vectors.md, architecture/workspace.md, and tests/vectors/README.md
+  Wiki: missing a note that `agents/worker/*.log` is not git-ignored, and how to build vector case files without multi-command shell lines
+  Wiki: saved ~10 min (development/golden-vectors.md) | cost ~5 min (shell commands that git-style worktree isolation refused; had to split commands and use Write/Edit)
+- 2026-10-11: dispatched to reviewer, review round 1.
