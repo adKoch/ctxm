@@ -128,3 +128,13 @@ Templates are defined in template.toml, can link other templates, and flatten to
   Wiki: missing — rules for Unicode format characters (bidi overrides) in names shown to users; the canonical form names only control characters
   Wiki: saved ~10 min (working-in-worktrees.md, probe crate)
 - 2026-10-11: Leader decisions: the canonical form also refuses Unicode format and separator characters (Cf, Zl, Zp — bidi overrides, zero-width, line/paragraph separators); every template-supplied text in errors is printed escaped; add the "section becomes part of identity" line for TSK-012. Findings sent to the worker, review round 2/3 (last round before the limit).
+- 2026-10-11: resubmission eef1b4b (blocking fixed; 2–4 done). Worker's lines:
+  Wiki: must-read wiki/pages/core/library/joining.md — cycles refused, diamond included once, own entries override, flattened preview
+  Wiki: must-read wiki/pages/core/library/templates.md — a target path never leaves the project folder (ADR-008); an unsupported merge type is an error before anything is written (ADR-011)
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the core knows no adapters; the library is read through `LibraryStore`
+  Wiki: must-read wiki/pages/development/rust-workspace.md — clean-code limits apply to product and test code; clippy argument limit 4
+  Wiki: updated wiki/pages/core/library/template-toml.md (invisible characters in the canonical form, section-identity line under "Room left", trimmed to 600 words)
+  Wiki: saved ~3 min (template-toml.md, written earlier) — had the format and canonical-form sections to extend
+  Dependency: serde (1, derive) — unchanged since the first Submission and accepted in review; the lock delta is serde, serde_core, serde_derive, serde_spanned and toml
+  Dependency: toml (0.8) — unchanged since the first Submission and accepted in review
+- 2026-10-11: dispatched to reviewer, review round 3 (last before the limit).
