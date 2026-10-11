@@ -151,13 +151,22 @@ fn a_copy_is_executable_on_disk_and_status_is_clean() {
 
     library.store_copy(&copy_of(&library)).expect("store");
 
+    // The umask decides which read bits a file has; only the execute bits are the copy's doing.
     let permissions = |path: &str| {
         let metadata = std::fs::metadata(test.path().join(path)).expect("file");
-        metadata.permissions().mode() & 0o777
+        metadata.permissions().mode()
     };
-    assert_eq!(permissions("local/fragments/mine/hooks/check.sh"), 0o755);
-    assert_eq!(permissions("local/fragments/mine/skills/s/run.sh"), 0o755);
-    assert_eq!(permissions("local/fragments/mine/notes.md"), 0o644);
+    let is_executable_where_readable = |path: &str| {
+        let mode = permissions(path);
+        mode & 0o100 != 0 && mode & 0o111 == (mode & 0o444) >> 2
+    };
+    assert!(is_executable_where_readable(
+        "local/fragments/mine/hooks/check.sh"
+    ));
+    assert!(is_executable_where_readable(
+        "local/fragments/mine/skills/s/run.sh"
+    ));
+    assert_eq!(permissions("local/fragments/mine/notes.md") & 0o111, 0);
     assert!(test.status().is_empty(), "{:?}", test.status());
 }
 

@@ -102,13 +102,18 @@ fn place_one(root: &Path, file: &Placement<'_>, placed: &mut Placed) -> std::io:
     Ok(())
 }
 
-/// Sets the permission bits 755 regardless of the umask. Where the platform has no executable
-/// permission (Windows) the file is written as usual: the commit and the index still carry the
-/// mode, and the checkout is a plain file.
+/// Adds an execute bit wherever the file already has the read bit, so the umask is respected as
+/// git does when it checks out an executable. Where the platform has no executable permission
+/// (Windows) the file is written as usual: the commit and the index still carry the mode, and the
+/// checkout is a plain file.
 #[cfg(unix)]
 fn make_executable(target: &Path) -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(target, fs::Permissions::from_mode(0o755))
+    let mode = fs::metadata(target)?.permissions().mode();
+    fs::set_permissions(
+        target,
+        fs::Permissions::from_mode(mode | (mode & 0o444) >> 2),
+    )
 }
 
 #[cfg(not(unix))]

@@ -18,7 +18,8 @@ pub trait LibraryStore {
     fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError>;
 
     /// Whether the fragment file at this path is executable (a hook script, a skill helper); `false`
-    /// for a plain file and when there is no such file. Join by copy keeps it (REQ-001 P1).
+    /// for a plain file, a directory and when there is no such file. It fails where `read_fragment`
+    /// fails for the path (the git adapter: a symlink). Join by copy keeps it (REQ-001 P1).
     fn is_executable(&self, path: &str) -> Result<bool, StoreError>;
 
     /// The paths (each a full fragment path, sorted) of every file below the directory fragment

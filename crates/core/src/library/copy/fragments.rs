@@ -54,7 +54,8 @@ fn copy_fragment(
     fragment: &str,
 ) -> Result<Vec<NewFragment>, CopyError> {
     if let Some(bytes) = store.read_fragment(fragment)? {
-        return Ok(vec![new_fragment(store, template, fragment, bytes)?]);
+        let source = source_file(store, fragment, bytes)?;
+        return Ok(vec![new_fragment(template, source)]);
     }
     let files = store.list_fragment_files(fragment)?;
     if files.is_empty() {
@@ -75,20 +76,35 @@ fn read_file(
         let listed_but_gone = format!("the fragment file {file:?} was listed but cannot be read");
         return Err(StoreError(listed_but_gone).into());
     };
-    new_fragment(store, template, file, bytes)
+    Ok(new_fragment(template, source_file(store, file, bytes)?))
 }
 
-fn new_fragment(
-    store: &dyn LibraryStore,
-    template: &str,
-    source_path: &str,
+/// A file of a source template as the store holds it.
+struct SourceFile<'a> {
+    path: &'a str,
     bytes: Vec<u8>,
-) -> Result<NewFragment, CopyError> {
-    Ok(NewFragment {
-        path: owned_path(template, source_path),
+    executable: bool,
+}
+
+fn source_file<'a>(
+    store: &dyn LibraryStore,
+    path: &'a str,
+    bytes: Vec<u8>,
+) -> Result<SourceFile<'a>, CopyError> {
+    let executable = store.is_executable(path)?;
+    Ok(SourceFile {
+        path,
         bytes,
-        executable: store.is_executable(source_path)?,
+        executable,
     })
+}
+
+fn new_fragment(template: &str, source: SourceFile<'_>) -> NewFragment {
+    NewFragment {
+        path: owned_path(template, source.path),
+        bytes: source.bytes,
+        executable: source.executable,
+    }
 }
 
 /// Refuses a copy that would land on something the library already holds.

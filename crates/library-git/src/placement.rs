@@ -11,7 +11,7 @@ use crate::library::{FRAGMENTS, TEMPLATES};
 /// The git file mode of a regular, non-executable file.
 const REGULAR_FILE: u32 = 0o100644;
 /// The git file mode of an executable regular file.
-const EXECUTABLE_FILE: u32 = 0o100755;
+pub(crate) const EXECUTABLE_FILE: u32 = 0o100755;
 
 /// One new file of the library: its path from the repository root, its content and whether it
 /// is executable.

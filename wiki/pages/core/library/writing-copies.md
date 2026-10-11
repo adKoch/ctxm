@@ -21,8 +21,9 @@ How `LibraryWriter::store_copy` works on `GitLibrary` (join by copy: `joining.md
   `repo.signature()`, or `ctxm <ctxm@localhost>`.
 - **Modes (TSK-025):** each `NewFragment` carries `executable`, read from the source with
   `LibraryStore::is_executable` (git: mode 100755 in the pinned tree). The commit and the index get 100755 for
-  executable files and 100644 for the rest, `template.toml` included. On disk an executable file is set to 755
-  regardless of the umask, others follow the umask. Where the platform has no executable permission (not unix) the
+  executable files and 100644 for the rest, `template.toml` included. On disk every file follows the umask; an
+  executable file also gets an execute bit wherever it has the read bit (as git's checkout does), so it is 755 at
+  umask 022 and 700 at umask 077. Where the platform has no executable permission (not unix) the
   file is a plain file on disk; commit and index still carry 100755. Other permission bits are not carried. Two
   reads of one path with different bytes or mode are `ConflictingFragment`.
 - A symlink, submodule or other non-file entry inside a fragment is refused when read or composed (`StoreError`),

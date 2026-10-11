@@ -16,7 +16,9 @@ listing of the working tree before and after a refused copy.
   with the same status lines.
 - Modes (TSK-025): build the source tree with the tree builder (100755 entries; `tests/modes.rs` has a helper that
   turns a list of path, mode, content into nested trees) and check the new commit's modes with `tree.get_path`, the
-  disk with `metadata().permissions().mode() & 0o777` (755 for executables whatever the umask), and `status` clean.
+  disk by execute bits only (`mode & 0o111`: none on plain files, one per read bit on executables). The other bits
+  come from the umask, so an exact `0o644` or `0o755` fails at umask 002 or 077: run the tests under `umask 022`,
+  `002` and `077`. Also check `status` clean.
 - A plan the core did not compose: `../..`, an empty or absolute path, backslashes.
 - A bare repository (`RepoBuilder::new().bare(true).clone(local_path, dir)` works without `git`): commit only.
 - No `user.name` in any config: the committer falls back to `ctxm <ctxm@localhost>`.
