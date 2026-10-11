@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 
+use super::collision::{find_collision, Collision};
 use super::error::HistoryError;
 use super::layout::is_in_history_folder;
 use super::model::{AppliedTemplate, History, ManagedFile};
@@ -44,15 +45,14 @@ fn check_templates(templates: &[AppliedTemplate]) -> Result<(), HistoryError> {
 }
 
 fn check_files(history: &History) -> Result<(), HistoryError> {
-    let mut seen = BTreeSet::new();
     for file in &history.files {
         check_file(history, file)?;
-        if !seen.insert(file.path.as_str()) {
-            let name = file.path.clone();
-            return Err(HistoryError::Duplicate { kind: "file", name });
-        }
     }
-    Ok(())
+    match find_collision(history.files.iter().map(|file| file.path.as_str())) {
+        None => Ok(()),
+        Some(Collision::SameFile(name)) => Err(HistoryError::Duplicate { kind: "file", name }),
+        Some(Collision::FileIsFolder(path)) => Err(HistoryError::FileIsFolder(path)),
+    }
 }
 
 fn check_file(history: &History, file: &ManagedFile) -> Result<(), HistoryError> {

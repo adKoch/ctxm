@@ -20,4 +20,5 @@ decided (2026-10-12): **adopt only the flag** (`render = true` on the fragment e
 ## What it means
 - A fragment named `x.j2` is copied verbatim unless its entry says `render = true`; the name is never stripped.
 - Revisit only if a template author asks for it; the change would touch `library/manifest.rs` and the apply task.
-- ADR-007 names the suffix as an option; this is the choice it left open, so the ADR needs no change.
+- ADR-007 names the suffix as an option; this is the choice it left open, recorded in the ADR's Clarifications
+  (2026-10-11, Leader).

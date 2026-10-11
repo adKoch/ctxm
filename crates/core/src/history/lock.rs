@@ -26,6 +26,7 @@ use serde::{Deserialize, Serialize};
 
 use super::error::HistoryError;
 use super::model::{AppliedTemplate, History, ManagedFile};
+use crate::library::escaped_keeping_lines;
 use crate::MergeType;
 
 const FORMAT_VERSION: u32 = 1;
@@ -70,15 +71,29 @@ pub fn render_lock(history: &History) -> Result<String, HistoryError> {
 
 /// The history in a lock text, checked and in sorted order.
 pub fn parse_lock(text: &str) -> Result<History, HistoryError> {
+    check_version(text)?;
     let lock: LockFile = toml::from_str(text).map_err(|error| unreadable(text, &error))?;
-    if lock.version != FORMAT_VERSION {
-        return Err(HistoryError::UnsupportedVersion(lock.version));
-    }
     let history = History::try_from(lock)?;
     history.validate()?;
     Ok(history.sorted())
 }
 
+/// Read first and leniently, so a lock of a newer format that adds keys is reported as a newer
+/// version, not as an invalid file.
+fn check_version(text: &str) -> Result<(), HistoryError> {
+    #[derive(Deserialize)]
+    struct VersionOnly {
+        version: u32,
+    }
+    let found: VersionOnly = toml::from_str(text).map_err(|error| unreadable(text, &error))?;
+    match found.version {
+        FORMAT_VERSION => Ok(()),
+        other => Err(HistoryError::UnsupportedVersion(other)),
+    }
+}
+
+/// The lock is untrusted text (a cloned repository), and the parser quotes what it finds, so the
+/// message is escaped like every name from outside (ADR-008, ADR-014).
 fn unreadable(text: &str, error: &toml::de::Error) -> HistoryError {
     let line = error
         .span()
@@ -87,7 +102,7 @@ fn unreadable(text: &str, error: &toml::de::Error) -> HistoryError {
         Some(line) => format!("line {line}: {}", error.message()),
         None => error.message().to_string(),
     };
-    HistoryError::Unreadable(message)
+    HistoryError::Unreadable(escaped_keeping_lines(&message))
 }
 
 impl From<History> for LockFile {

@@ -37,8 +37,7 @@ files (applying it to files is the apply command's job).
 - Auto-escaping is off for every fragment name (MiniJinja would otherwise HTML-escape `.html`, `.htm`, `.xml`
   fragments); `{% autoescape true %}` stays the author's choice. Variable names must be identifiers and not
   `project` or the literals above, refused when `template.toml` is read (`../library/template-toml.md`); project values
-  follow
-  the same rule.
+  follow the same rule.
 - The trailing newline is kept (MiniJinja drops one by default), and line endings pass through, so a rendered
   fragment differs from the source only where a variable stood.
 - Errors (`RenderError`) name the fragment and, for template problems, the line: `fragment `a.md`, line 2: ...`.

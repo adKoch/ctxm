@@ -59,19 +59,19 @@ fn the_port_refuses_to_read_a_path_with_dot_dot() {
 
 #[test]
 fn the_port_refuses_a_write_through_a_symlink_that_leaves_the_project() {
-    let mut project = MemoryProject::default().with_escaping_link("link");
+    let mut project = MemoryProject::default().with_symlink("link");
 
     let error = project
         .write_all(&plan_of("link/file").unwrap())
         .unwrap_err();
 
-    assert_eq!(error, ProjectError::SymlinkEscape("link/file".to_string()));
+    assert_eq!(error, ProjectError::ThroughSymlink("link/file".to_string()));
     assert!(project.paths().is_empty());
 }
 
 #[test]
 fn a_refused_path_late_in_a_plan_writes_nothing() {
-    let mut project = MemoryProject::default().with_escaping_link("link");
+    let mut project = MemoryProject::default().with_symlink("link");
     let changes = vec![
         FileChange::write("fine", b"x".to_vec(), false),
         FileChange::write("link/file", b"x".to_vec(), false),

@@ -1,7 +1,6 @@
 //! A plan of file changes that the port writes all or nothing (ADR-004).
 
-use std::collections::BTreeSet;
-
+use super::collision::{find_collision, Collision};
 use super::port::ProjectError;
 use crate::library::check_relative;
 
@@ -9,7 +8,8 @@ use crate::library::check_relative;
 pub enum FileAction {
     /// Create the file or replace its bytes; `executable` sets its executable bit.
     Write { bytes: Vec<u8>, executable: bool },
-    /// Remove the file; one that is already gone is not an error.
+    /// Remove the file; one that is already gone is not an error. Folders it empties inside
+    /// `.ctxm/` are removed too; folders of the project itself stay as they are.
     Remove,
 }
 
@@ -37,8 +37,9 @@ impl FileChange {
     }
 }
 
-/// Changes whose paths are canonical, unique and do not need one path to be both a file and a
-/// folder, so an adapter has nothing left to decide about the shape of the plan.
+/// Changes whose paths are canonical, name distinct files (case ignored) and do not need one
+/// path to be both a file and a folder, so an adapter has nothing left to decide about the
+/// shape of the plan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WritePlan {
     changes: Vec<FileChange>,
@@ -47,8 +48,7 @@ pub struct WritePlan {
 impl WritePlan {
     pub fn new(changes: Vec<FileChange>) -> Result<Self, ProjectError> {
         check_paths(&changes)?;
-        check_unique(&changes)?;
-        check_no_file_is_a_folder(&changes)?;
+        check_no_collision(&changes)?;
         Ok(Self { changes })
     }
 
@@ -67,23 +67,11 @@ fn check_paths(changes: &[FileChange]) -> Result<(), ProjectError> {
     Ok(())
 }
 
-fn check_unique(changes: &[FileChange]) -> Result<(), ProjectError> {
-    let mut seen = BTreeSet::new();
-    for change in changes {
-        if !seen.insert(change.path.as_str()) {
-            return Err(ProjectError::DuplicatePath(change.path.clone()));
-        }
+fn check_no_collision(changes: &[FileChange]) -> Result<(), ProjectError> {
+    let paths = changes.iter().map(|change| change.path.as_str());
+    match find_collision(paths) {
+        None => Ok(()),
+        Some(Collision::SameFile(path)) => Err(ProjectError::DuplicatePath(path)),
+        Some(Collision::FileIsFolder(path)) => Err(ProjectError::Overlap(path)),
     }
-    Ok(())
-}
-
-fn check_no_file_is_a_folder(changes: &[FileChange]) -> Result<(), ProjectError> {
-    let paths: Vec<&str> = changes.iter().map(|change| change.path.as_str()).collect();
-    for path in &paths {
-        let folder = format!("{path}/");
-        if paths.iter().any(|other| other.starts_with(&folder)) {
-            return Err(ProjectError::Overlap((*path).to_string()));
-        }
-    }
-    Ok(())
 }

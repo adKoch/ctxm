@@ -18,9 +18,16 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
   `../library/writing-copies.md`). A removed file that is already gone is not an error.
 - `WritePlan::new` already refuses what needs no file system: a path that is not canonical (`check_relative`:
   absolute, `..`, `\`), a path listed twice, and a path that is both a file and a folder of another change.
-- The adapter must also refuse, before its first write, a path that passes through a symlink leading outside the
-  project (`ProjectError::SymlinkEscape`), and a folder where a file goes (`NotAFile`). It sets the executable bit
-  from `executable`.
+- The adapter must also refuse, before its first write, **any path that passes through a symlink**, in the project or
+  in `.ctxm/`, whether it leads outside or stays inside (`ProjectError::ThroughSymlink`; as `writing-copies.md`:
+  nothing is written through a symlink). A link like `.ctxm -> .` or `docs -> .ctxm/base` would hide history writes
+  among project files or overwrite a stored base. It also refuses a folder where a file goes (`NotAFile`) and two
+  changes that resolve to one file (case-folding file systems). It sets the executable bit from `executable`.
+- If a step fails and the restore fails too, the error is `RollbackFailed { path, message }` and names a file left
+  changed; otherwise `Failed`.
+- `Remove` deletes the file, then the folders it empties inside `.ctxm/` only; folders of the project stay.
+- An update keeps the stored base with `BaseCopy::Keep` (no read-back, no rewrite); `Store(bytes)` writes it and
+  `None` means the apply created the file. `WritePlan::new` also refuses paths that collide ignoring case.
 - `compose_save(history, applied files)` builds the plan for an apply: managed files (with the history's executable
   flag), `rendered` copies, `base` copies only where the history says `has_base`, and the lock. It refuses a file the
   history does not list or whose base disagrees with `has_base`; a managed file inside `.ctxm/` is refused too, since

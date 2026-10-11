@@ -14,8 +14,14 @@ pub struct ProjectFile {
 
 /// Read and write access to one project's files, `.ctxm/` included. The file-system adapter
 /// implements it (TSK-028). Paths are relative to the project and in the canonical form of
-/// `check_relative`; an implementation refuses any other with `ProjectError::UnsafePath`, and
-/// also refuses a path that leaves the project through a symlink, which only it can see.
+/// `check_relative`; an implementation refuses any other with `ProjectError::UnsafePath`.
+///
+/// It also refuses, for every read and write, a path that passes through a symlink at any
+/// point, whether the link leads outside the project or stays inside it
+/// (`ProjectError::ThroughSymlink`). A link such as `.ctxm -> .` or `docs -> .ctxm/base` would
+/// send history files into project files, or managed files over stored copies, unseen by the
+/// review (ADR-008). Only an adapter can see links. It likewise refuses two changes that
+/// resolve to one file on its file system.
 pub trait ProjectFiles {
     /// The file at this path, or `None` when nothing is there. A folder, or a path that passes
     /// through a file, is an error.
@@ -23,6 +29,7 @@ pub trait ProjectFiles {
 
     /// Applies every change of the plan, or none: when any step fails, every file the call
     /// touched is back as it was (ADR-004). The adapter checks all paths before the first write.
+    /// If restoring itself fails, the error is `RollbackFailed` and names a file left changed.
     fn write_all(&mut self, plan: &WritePlan) -> Result<(), ProjectError>;
 }
 
@@ -32,8 +39,8 @@ pub enum ProjectError {
         path: String,
         problem: PathProblem,
     },
-    /// The path leaves the project through a symlink.
-    SymlinkEscape(String),
+    /// The path passes through a symlink (in the project or in `.ctxm/`), where it leads.
+    ThroughSymlink(String),
     /// Two changes of one plan name the same file.
     DuplicatePath(String),
     /// One change needs a folder where another puts a file.
@@ -42,6 +49,11 @@ pub enum ProjectError {
     NotAFile(String),
     /// The file system refused a step; the plan was rolled back.
     Failed {
+        path: String,
+        message: String,
+    },
+    /// A step failed and restoring failed too: `path` was left changed.
+    RollbackFailed {
         path: String,
         message: String,
     },
@@ -54,9 +66,9 @@ impl fmt::Display for ProjectError {
             Self::UnsafePath { path, problem } => {
                 write!(formatter, "path `{}` is refused: {problem}", escaped(path))
             }
-            Self::SymlinkEscape(path) => write!(
+            Self::ThroughSymlink(path) => write!(
                 formatter,
-                "path `{}` leaves the project through a symlink",
+                "path `{}` passes through a symlink, which ctxm never follows",
                 escaped(path)
             ),
             Self::DuplicatePath(path) => {
@@ -71,6 +83,12 @@ impl fmt::Display for ProjectError {
             Self::Failed { path, message } => write!(
                 formatter,
                 "could not write `{}`, nothing was changed: {}",
+                escaped(path),
+                escaped(message)
+            ),
+            Self::RollbackFailed { path, message } => write!(
+                formatter,
+                "could not write, and could not restore `{}`, which is left changed: {}",
                 escaped(path),
                 escaped(message)
             ),

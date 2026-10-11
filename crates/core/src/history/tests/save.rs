@@ -3,8 +3,8 @@
 use super::applied_history;
 use super::memory_files::MemoryProject;
 use crate::history::{
-    compose_save, load_history, read_copy, AppliedFile, CopyKind, HistoryError, ProjectError,
-    ProjectFiles,
+    compose_save, load_history, read_base, read_rendered, AppliedFile, BaseCopy, HistoryError,
+    ProjectError, ProjectFiles,
 };
 
 fn applied_files() -> Vec<AppliedFile> {
@@ -12,13 +12,13 @@ fn applied_files() -> Vec<AppliedFile> {
         AppliedFile {
             path: "CLAUDE.md".to_string(),
             merged: b"# Mine\n# Go\n".to_vec(),
-            base: Some(b"# Mine\n".to_vec()),
+            base: BaseCopy::Store(b"# Mine\n".to_vec()),
             rendered: b"# Mine\n# Go\n".to_vec(),
         },
         AppliedFile {
             path: ".claude/settings.json".to_string(),
             merged: b"{}\n".to_vec(),
-            base: None,
+            base: BaseCopy::None,
             rendered: b"{}\n".to_vec(),
         },
     ]
@@ -45,12 +45,14 @@ fn base_is_kept_only_for_a_file_that_existed_and_rendered_for_both() {
 
     project.write_all(&plan).unwrap();
 
-    let base = |path| read_copy(&project, CopyKind::Base, path).unwrap();
-    let rendered = |path| read_copy(&project, CopyKind::Rendered, path).unwrap();
-    assert_eq!(base("CLAUDE.md"), Some(b"# Mine\n".to_vec()));
-    assert_eq!(base(".claude/settings.json"), None);
-    assert_eq!(rendered("CLAUDE.md"), Some(b"# Mine\n# Go\n".to_vec()));
-    assert_eq!(rendered(".claude/settings.json"), Some(b"{}\n".to_vec()));
+    let history = applied_history();
+    let (settings, claude) = (&history.files[0], &history.files[1]);
+    let base = |file| read_base(&project, file).unwrap();
+    let rendered = |file| read_rendered(&project, file).unwrap();
+    assert_eq!(base(claude), Some(b"# Mine\n".to_vec()));
+    assert_eq!(base(settings), None);
+    assert_eq!(rendered(claude), b"# Mine\n# Go\n".to_vec());
+    assert_eq!(rendered(settings), b"{}\n".to_vec());
 }
 
 #[test]
@@ -109,7 +111,7 @@ fn an_applied_file_the_history_does_not_list_is_refused() {
 #[test]
 fn a_base_copy_that_disagrees_with_the_history_is_refused() {
     let mut applied = applied_files();
-    applied[1].base = Some(b"was here".to_vec());
+    applied[1].base = BaseCopy::Store(b"was here".to_vec());
 
     let error = compose_save(&applied_history(), &applied).unwrap_err();
 

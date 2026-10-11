@@ -12,16 +12,7 @@ fn a_saved_lock_reads_back_as_the_same_history() {
     assert_eq!(parse_lock(&text).unwrap(), history);
 }
 
-#[test]
-fn the_lock_holds_template_pin_values_and_files_with_merge_type_and_executable_flag() {
-    let mut history = applied_history();
-    history.files[0].executable = true;
-
-    let text = render_lock(&history).unwrap();
-
-    assert_eq!(
-        text,
-        r#"version = 1
+const EXPECTED_LOCK: &str = r#"version = 1
 
 [values]
 lang = "go"
@@ -44,8 +35,36 @@ template = "go"
 merge_type = "markdown-merge"
 executable = false
 base = true
-"#
+"#;
+
+#[test]
+fn the_lock_holds_template_pin_values_and_files_with_merge_type_and_executable_flag() {
+    let mut history = applied_history();
+    history.files[0].executable = true;
+
+    let text = render_lock(&history).unwrap();
+
+    assert_eq!(text, EXPECTED_LOCK);
+}
+
+#[test]
+fn a_newer_lock_that_adds_keys_is_reported_as_a_newer_version() {
+    let text = "version = 2\nnewthing = true\n";
+
+    assert_eq!(
+        parse_lock(text).unwrap_err(),
+        HistoryError::UnsupportedVersion(2)
     );
+}
+
+#[test]
+fn a_hostile_key_with_an_escape_sequence_is_printed_escaped() {
+    let text = "version = 1\n\"\\u001b[2J\\u001b[31mFAKE\" = 1\n";
+
+    let message = parse_lock(text).unwrap_err().to_string();
+
+    assert!(!message.contains('\u{1b}'), "raw ESC in: {message:?}");
+    assert!(message.contains("FAKE"));
 }
 
 #[test]

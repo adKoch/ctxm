@@ -18,14 +18,18 @@ directory, or `-C <dir>`) holding:
 - `version = 1`, then `[values]`, `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `template`,
   `merge_type`, `executable`, `base`). Templates sort by name, files by path, values by name; `render_lock` and
   `parse_lock` convert, and reading back what was saved gives the same history. Unknown keys and other versions are
-  refused (the error names the line).
+  refused: the version is read first, so a newer lock with extra keys is `UnsupportedVersion`, which names no line;
+  other parse errors name the line and are printed escaped (a cloned lock is untrusted).
 - `base = false` records that the apply created the file: no base copy is stored and unapply removes it. Copies
   live at `.ctxm/base/<path>` and `.ctxm/rendered/<path>` (`copy_path`).
 - A committed lock is outside input, so reading checks it as `template.toml` is checked: canonical paths
   (`../library/templates.md`), none inside `.ctxm/` (any letter case), known merge types, no duplicates, a listed
   template per file, source and commit printable ASCII.
 - The executable flag is `ManagedFile.executable`, written to the file. The apply fills it from the library
-  model's flag (TSK-025: `FlatEntry`, once merged; `../library/README.md`).
+  model's flag, `LibraryStore::is_executable(fragment)` (TSK-025; `../library/README.md`); `FlatEntry` has none.
+- `read_base` returns `None` only when `has_base` is false; a base the lock promises but `.ctxm/` lacks, or a
+  missing `rendered` copy, is `HistoryError::MissingCopy` (so a lost copy never reads as "ctxm created the file").
+- Files that differ only in letter case, or one that is the folder of another, are refused in the lock.
 - Project value names follow the template variable-name rule by the same check (`problem_with`): identifiers, none
   reserved (`project`, `true` ...). Others give `HistoryError::InvalidValue` on save and read, with the same
   `VariableProblem` text as template variables (`../rendering/README.md`).

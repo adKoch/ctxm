@@ -30,9 +30,16 @@ pub enum HistoryError {
         kind: &'static str,
         name: String,
     },
+    /// A managed file that is also the folder of another one.
+    FileIsFolder(String),
     UnknownTemplate {
         file: String,
         template: String,
+    },
+    /// The lock promises a stored copy that is not there (`copy` is `base` or `rendered`).
+    MissingCopy {
+        copy: &'static str,
+        path: String,
     },
     /// A source or commit that is empty or has characters a pin never has.
     InvalidField {
@@ -81,6 +88,16 @@ impl fmt::Display for HistoryError {
             Self::Duplicate { kind, name } => {
                 write!(formatter, "{kind} `{}` is listed twice", escaped(name))
             }
+            Self::FileIsFolder(path) => write!(
+                formatter,
+                "file `{}` is also the folder of another managed file",
+                escaped(path)
+            ),
+            Self::MissingCopy { copy, path } => write!(
+                formatter,
+                "the {copy} copy of `{}` is listed in ctxm.lock but missing from .ctxm/",
+                escaped(path)
+            ),
             Self::UnknownTemplate { file, template } => write!(
                 formatter,
                 "file `{}` names template `{}`, which is not applied",

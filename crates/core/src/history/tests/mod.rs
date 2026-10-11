@@ -1,5 +1,7 @@
 //! Scenarios of TSK-013: the lock, the stored copies and the project files port.
 
+mod collisions;
+mod copies;
 mod lock;
 mod memory_files;
 mod plan;

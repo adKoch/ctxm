@@ -13,10 +13,26 @@ pub struct AppliedFile {
     pub path: String,
     /// The bytes that go on disk.
     pub merged: Vec<u8>,
-    /// The file as it was before the first apply; `None` when the apply created it.
-    pub base: Option<Vec<u8>>,
+    pub base: BaseCopy,
     /// The output of this apply, before any local edit.
     pub rendered: Vec<u8>,
+}
+
+/// What happens to the stored `base` copy of a file in a save.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BaseCopy {
+    /// The apply created the file: there is no base (`has_base` is false).
+    None,
+    /// An update: the stored base stays as it is, and need not be read back.
+    Keep,
+    /// The file as it was before the first apply, stored now.
+    Store(Vec<u8>),
+}
+
+impl BaseCopy {
+    fn exists(&self) -> bool {
+        !matches!(self, Self::None)
+    }
 }
 
 /// The plan that writes `applied` and the whole `history`. Every applied file must be one the
@@ -37,8 +53,9 @@ fn changes_for(history: &History, applied: &AppliedFile) -> Result<Vec<FileChang
         FileChange::write(path, applied.merged.clone(), executable),
         copy_change(CopyKind::Rendered, path, &applied.rendered),
     ];
-    let base = applied.base.iter();
-    changes.extend(base.map(|bytes| copy_change(CopyKind::Base, path, bytes)));
+    if let BaseCopy::Store(bytes) = &applied.base {
+        changes.push(copy_change(CopyKind::Base, path, bytes));
+    }
     Ok(changes)
 }
 
@@ -48,7 +65,7 @@ fn check_listed(history: &History, applied: &AppliedFile) -> Result<bool, Histor
     let managed = history
         .file(path)
         .ok_or_else(|| inconsistent(path, "is not in the history"))?;
-    if managed.has_base != applied.base.is_some() {
+    if managed.has_base != applied.base.exists() {
         return Err(inconsistent(path, "base copy and has_base disagree"));
     }
     Ok(managed.executable)
