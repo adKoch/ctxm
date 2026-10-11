@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/development/wiki-pages.md   # writing the template.toml format page with its example
   - wiki/pages/development/working-in-worktrees.md   # shell limits; merging Cargo.lock with parallel tasks
   - wiki/pages/glossary/library-terms.md   # template, fragment, link, flattened result
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
@@ -97,3 +97,13 @@ Templates are defined in template.toml, can link other templates, and flatten to
   Dependency: serde (1, feature `derive`) — deserialize template.toml into typed structs — alternatives: hand-walking `toml_edit` documents (more code, weaker unknown-key errors) — already in the tree transitively (serde_core/serde_derive in the lock); MIT/Apache-2.0; small build impact; planned in the v0.1 plan.
   Dependency: toml (0.8, default features) — parse template.toml via serde — alternatives: `toml_edit` with its serde feature (already a dependency, but it brings in the same serde_spanned/toml_datetime pieces); `toml` is the standard serde front end — new transitive crates in Cargo.lock: `toml`, `serde_spanned` (`toml_datetime` and `toml_edit` were already present); MIT/Apache-2.0; pure Rust, no native build; planned in the v0.1 plan.
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (4 blocking: no canonical path form — `./x`, `a//b`, `a\b`, `.` accepted, breaking override/diamond identity; control characters forge preview lines (ADR-008); root template name unchecked; two functions over the size limits). Reviewer's lines:
+  Dependency: serde (1, derive) — accepted — the standard serde front end; it adds serde, serde_core and serde_derive, and `syn`, `quote` and `proc-macro2` were already in the lock. MIT/Apache-2.0, pure Rust, very well maintained, no IO.
+  Dependency: toml (0.8) — accepted — it reuses the `toml_edit` 0.22 and `toml_datetime` already in the lock and adds only `serde_spanned`. MIT/Apache-2.0, pure Rust, no IO. `cargo tree -i toml` shows only ctxm-core using it.
+  Wiki: must-read wiki/pages/core/library/joining.md — cycles rejected, a diamond included once, own entries override linked ones (I checked the override and diamond semantics against these)
+  Wiki: must-read wiki/pages/core/library/templates.md — a target path never leaves the project folder (ADR-008), and an unsupported merge type is an error before anything is written
+  Wiki: read wiki/pages/development/working-in-worktrees.md, wiki/pages/core/library/storage-and-pins.md, wiki/pages/core/library/template-toml.md, wiki/pages/architecture/ports-and-adapters.md, .claude/rules/clean-code.md, .claude/rules/verification.md, ADR-003, ADR-008, ADR-011, ADR-012
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (the probe-crate recipe ran first time)
+  Wiki: missing — a canonical form for library and target paths (separator, `.` and empty segments, control characters); ADR-008 lists only `..`, absolute paths and symlinks
+  Wiki: saved ~10 min (working-in-worktrees.md, probe crate)
+- 2026-10-11: Leader decisions (within ADR-003/005/008): paths have one canonical form — `/`-separated, no empty, `.` or `..` segments, no trailing `/`, no `\`, no control characters, no segment ending in a dot or space; anything else is refused, not normalised. Fragment paths and link names resolve relative to the template's own library section (`local/`, later `sub/<name>/`); document it. `forked-from` stays reserved; its shape (one or several sources) is decided by TSK-012. Findings sent to the worker, review round 1/3.
