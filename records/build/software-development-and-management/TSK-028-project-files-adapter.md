@@ -110,3 +110,11 @@ Probe crash-like failures between renames (e.g. a failing rename on the second f
   local edit (REQ-001 P1, P3) and AC 4 asks the bit to be kept. The contract page must say so (finding 3). A library
   change from executable to plain reaching the project is left to TSK-015's 3-way update. Back to the worker,
   round 2/3.
+- 2026-10-11: round 2 submission 024d5f5 (all five findings fixed; a staged temp file left when `back_up` failed was
+  found and fixed too). Worker's lines:
+  Wiki: must-read wiki/pages/core/history/project-files.md — RollbackFailed must name a file left changed; fixed to match
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — a rollback never removes a symlink and only deletes what it placed
+  Wiki: updated wiki/pages/core/history/project-files.md
+  Wiki: saved ~5 min (project-write-probes.md, the mutation recipe) | cost ~5 min (word limit on the contract page)
+  Dependency: none
+- 2026-10-11: dispatched to reviewer, review round 2.
