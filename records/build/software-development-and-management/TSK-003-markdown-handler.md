@@ -101,3 +101,11 @@ Markdown files combine and update by heading section.
   Wiki: missing — no page says that offset-based edit plans must not overlap, or which Markdown edge shapes (BOM, CRLF, fragment front matter) a handler must handle
   Wiki: saved ~5 min (markdown.md: the expected behaviour in one place) | cost ~10 min (setting up a probe crate outside the workspace for the Nix shell)
 - 2026-10-11: findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission 190bedd (2 blocking fixed; 3–6, 8 fixed; 7 kept on purpose). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown.md — design said section-merge is default for existing Markdown, per-section then line-based update, pulldown-cmark for heading offsets
+  Wiki: must-read wiki/pages/core/formats/README.md — FormatHandler has `combine` and an overridable `merge`; handlers preserve formatting and need golden vectors
+  Wiki: must-read wiki/pages/core/library/templates.md — with no strategy and an existing Markdown target the default is section-merge; section-merge is a Strategy name
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case layout (`operation`, inputs, `expected` or `expected-conflict`) and that operations.rs maps operation names
+  Wiki: updated wiki/pages/core/formats/markdown.md (marker rule, replace swallowing, front matter, CRLF), wiki/pages/development/golden-vectors.md (wrap)
+  Wiki: saved ~3 min (markdown.md) | cost ~0 min
+- 2026-10-11: TSK-004 merged first (5d9e489): worker brings main into the branch (shared registration lines) before review round 2.
