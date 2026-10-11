@@ -119,3 +119,10 @@ Markdown merges no longer add or drop a blank line at the start or end of a file
   Wiki: saved ~10 min (probe-matrices.md, base-vs-branch recipe) | cost ~5 min (no python3 on the host for editing the probe source; I used the Edit tool)
   Proposed: records/build/software-development-and-management/proposed/markdown-fragment-bom-copied-into-file.md
 - 2026-10-11: Leader decisions: item 1 is blocking — a fragment that adds nothing leaves any file byte-identical (vector `"\r\n"` + `""`). Items 2–3: do them. Item 4 (fragment BOM copied into the file) stays proposed, outside this task. Findings sent to the worker, review round 2/3 (next review is the last).
+- 2026-10-11: resubmission 9ecdcf7 (blocking fixed; 2–3 done). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — an edit plan skips edits that start inside a replaced range; `apply` is unchanged and keeps that guard
+  Wiki: must-read wiki/pages/core/formats/markdown/README.md — the rule that formatting is preserved and only what must change changes (the basis for finding 1); also updated for the `../toml.md` link
+  Wiki: must-read wiki/pages/development/golden-vectors.md — vector files are bytes compared byte for byte, so an empty fragment file and a BOM-plus-CRLF file work as written
+  Wiki: updated wiki/pages/core/formats/markdown/README.md, wiki/pages/core/formats/markdown/merge-and-replace.md
+  Wiki: saved ~3 min (golden-vectors.md) | cost ~2 min (the shell refuses compound commands, so I edited files with Edit and generated the vectors with a script in agents/worker/tmp-task/)
+- 2026-10-11: dispatched to reviewer, review round 3 (last).
