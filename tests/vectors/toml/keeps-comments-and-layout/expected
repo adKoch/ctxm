@@ -1,0 +1,13 @@
+# Project settings
+
+[a]
+# the first key
+x = 1   # inline note
+
+
+# the second key
+z = 3
+y = 2
+
+[b]
+name   =   "kept"

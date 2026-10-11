@@ -1,0 +1,15 @@
+[project]
+name = "demo"
+requires-python = ">=3.11"
+dependencies = ["requests>=2"]
+
+[tool.ruff]
+# Matches the editor setting.
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

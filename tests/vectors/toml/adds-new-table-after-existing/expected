@@ -1,0 +1,12 @@
+[a]
+x = 1
+
+[a.deep]
+v = 5
+
+[b]
+z = 3
+
+[c]
+# from the fragment
+w = 4

@@ -20,11 +20,12 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
   run shows only failing cases by name; `scripts/test.sh -- --nocapture` also prints `vector <format>/<case> ... ok`
   for every case. Unknown keys in `operation` fail the case.
 - `operations.rs` maps `operation:` to calls into the core: `combine-text`, `combine-text-skip-duplicates`,
-  `combine-whole-file` (inputs `existing`, `fragment`; optional `strategy:`) and `three-way-merge` (inputs `base`,
+  `combine-whole-file`, `combine-toml`, `combine-toml-override` (inputs `existing`, `fragment`; optional `strategy:`) and
+  `three-way-merge`, `three-way-merge-toml` (inputs `base`,
   `ours`, `theirs`). A new format adds its operations there. Warnings are not part of a case output; handler unit
   tests cover them. Case files are read as UTF-8 text, so binary content is covered by unit tests.
 - `self_check.rs` tests the harness with cases built in a temporary folder. Real cases live in
-  `tests/vectors/text/` and `tests/vectors/whole-file/`.
+  `tests/vectors/text/`, `whole-file/` and `toml/`.
 
 - **Rule (ADR-006):** every handler change comes with golden vectors in `tests/vectors/<format>/`.
 - **Rule (ADR-001):** every merge change comes with golden vectors.

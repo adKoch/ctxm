@@ -65,6 +65,12 @@ impl FormatHandler for TextHandler {
                 Combined::unchanged(combination, WarningKind::SkippedExisting)
             }
             None => Combined::unchanged(combination, WarningKind::SkippedWithoutStrategy),
+            Some(strategy) => {
+                return Err(HandlerError::UnsupportedStrategy {
+                    handler: self.name(),
+                    strategy,
+                })
+            }
         })
     }
 }
