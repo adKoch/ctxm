@@ -1,7 +1,7 @@
 ---
 id: TSK-027
 title: CLI foundation — library location and init, templates and show, output style and exit codes
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -36,9 +36,10 @@ codes (ADR-014).
 ## Acceptance criteria
 ```gherkin
 Scenario: the library location is resolved in a fixed order
-  Given no configuration, then CTXM_LIBRARY set, then `ctxm config library <path>` run
+  Given no configuration, then `ctxm config library <path>` run, then also CTXM_LIBRARY set
   When `ctxm templates` runs in each case
-  Then it uses ~/.local/share/ctxm/library, then the CTXM_LIBRARY path, then the configured path, and says which
+  Then it uses ~/.local/share/ctxm/library, then the configured path, then the CTXM_LIBRARY path (environment >
+    config > default, ADR-014), and says which
 
 Scenario: a library is initialised
   Given no library at the chosen location
@@ -81,3 +82,5 @@ Check `--help` and `docs/` agree; run with `NO_COLOR=1` and through a pipe.
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 3; ADR-014). Wave 1, parallel with TSK-025, TSK-026,
   TSK-013.
+- 2026-10-11: Leader: library precedence clarified in ADR-014 (environment > config > default); `wiki/pages/cli/library-and-config.md` states the opposite order and must be corrected in this task.
+- 2026-10-11: librarian batch 1dc7dbd set `wiki:` and Must read. Dispatched to worker (worktree), wave 1 in parallel.

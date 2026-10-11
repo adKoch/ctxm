@@ -1,13 +1,13 @@
 ---
 id: TSK-013
-title: Project history — .ctxm/ lock and stored copies, a project files port with all-or-nothing writes
-status: submitted
+title: Project history — the .ctxm/ lock and stored copies, and the project files port (core side)
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
 branch: task/TSK-013-project-history
 depends_on: [TSK-010, TSK-011]
-scope: [Cargo.toml (members, dependency lines), Cargo.lock, crates/core/src/lib.rs (registration line), crates/core/src/history/**, crates/project-fs/**, wiki/pages/core/history/**, wiki/pages/architecture/**, wiki/pages/security/**, wiki/pages/core/rendering/README.md (`.j2` decision only)]
+scope: [crates/core/src/lib.rs (registration line), crates/core/src/history/**, Cargo.toml (dependency lines), Cargo.lock, wiki/pages/core/history/**, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/core/rendering/** (`.j2` decision on a new sibling page; README.md is at the word limit)]
 wiki:
   - wiki/pages/security/README.md   # the path rule (ADR-008) as the whole security view
   - wiki/pages/core/rendering/README.md   # the ADR-007 `.j2` decision to record (page is near the word limit: put long text elsewhere)
@@ -48,16 +48,6 @@ Scenario: base and rendered copies are kept per managed file
   Then `.ctxm/` holds CLAUDE.md's base (its bytes before the apply) and both files' rendered output, and records that
     settings.json had no base
 
-Scenario: a plan's files are written all or nothing
-  Given a plan that writes three files and the third write fails
-  When the plan is written
-  Then the project's files and `.ctxm/` are exactly as before
-
-Scenario: nothing is written outside the project
-  Given a plan whose target path is absolute, contains "..", or passes through a symlink that leads outside the project
-  When it is written
-  Then it is refused with a named error and nothing is written
-
 Scenario: project values follow the variable-name rule
   Given project values whose names are not identifiers or are reserved (`project`, `true`, ...)
   When the lock is saved or read
@@ -65,9 +55,9 @@ Scenario: project values follow the variable-name rule
 ```
 
 ## Constraints
-- The core holds the history model and the lock format (pure); a new adapter crate (e.g. `crates/project-fs`) implements
-  the `ProjectFiles` port on the real file system (ADR-002). Writes go through temporary files and renames, with a
-  rollback that restores every touched file if any step fails.
+- The core holds the history model, the lock format and the `ProjectFiles` port (pure, ADR-002), with an in-memory
+  implementation for tests. The port lets an adapter write a plan of files all or nothing and refuse paths that leave
+  the project; the file-system adapter itself is TSK-028.
 - Executable flag per file comes from TSK-025's library model (if TSK-025 is not merged yet, carry the flag in the
   model and wire it when it lands — say which).
 - Lock format: TOML, human-readable, stable ordering; canonical paths (TSK-010); a format version number.
@@ -76,7 +66,7 @@ Scenario: project values follow the variable-name rule
 - Dependencies per ADR-012.
 
 ## Out of scope
-- The commands (`apply`, `status`, ... TSK-014..016); 3-way update logic (handlers have it; TSK-015 wires it).
+- The file-system adapter (TSK-028); the commands (TSK-014..016); 3-way update logic (TSK-015 wires it).
 
 ## Testing notes
 Use temporary project folders; inject failures (a read-only file, a folder where a file goes) to prove rollback.
@@ -87,3 +77,5 @@ Use temporary project folders; inject failures (a read-only file, a folder where
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 3; ADR-014 settled the CLI). Wave 1, parallel with
   TSK-025, TSK-026, TSK-027.
+- 2026-10-11: Leader: split after the librarian flagged the size — the file-system adapter (all-or-nothing writes, path safety on disk) moved to TSK-028; this task keeps the core side.
+- 2026-10-11: librarian batch 1dc7dbd set `wiki:` and Must read. Dispatched to worker (worktree), wave 1 in parallel.

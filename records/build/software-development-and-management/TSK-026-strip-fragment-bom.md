@@ -1,7 +1,7 @@
 ---
 id: TSK-026
 title: A fragment's own byte-order mark never reaches the file
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -66,3 +66,4 @@ A fragment saved with a byte-order mark no longer breaks headings in your files.
 
 ## Log
 - 2026-10-11: created by the Leader from proposed/markdown-fragment-bom-copied-into-file.md (owner: ADR-014). Milestone 3.
+- 2026-10-11: librarian batch 1dc7dbd set `wiki:` and Must read. Dispatched to worker (worktree), wave 1 in parallel.

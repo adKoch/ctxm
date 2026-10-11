@@ -11,8 +11,9 @@ it as a whole ("all sound good"), together with two Markdown decisions from the 
 
 ## Decision
 1. **Where things live.**
-   - Library: a git repository, default `~/.local/share/ctxm/library`; overridden by `CTXM_LIBRARY`, then by
-     `ctxm config library <path>` (stored in `~/.config/ctxm/config.toml`). `ctxm library init` creates it with the
+   - Library: a git repository, default `~/.local/share/ctxm/library`; a configured path
+     (`ctxm config library <path>`, stored in `~/.config/ctxm/config.toml`) overrides the default, and `CTXM_LIBRARY`
+     overrides both (precedence: environment > config > default). `ctxm library init` creates it with the
      `local/` layout and a first commit.
    - Project history: `<project>/.ctxm/`. ctxm never edits `.gitignore`; committing `.ctxm/` is the user's choice
      (ADR-004).
@@ -38,3 +39,7 @@ it as a whole ("all sound good"), together with two Markdown decisions from the 
 ## Owner's words
 - "all sound good" (2026-10-11), on: strip a fragment's BOM (recommended), keep collapsing blank lines between
   sections (recommended), and the CLI design as proposed.
+
+## Clarifications
+- 2026-10-11 (Leader): the proposal named both overrides without an order; the conventional precedence is
+  environment > config file > default, so `CTXM_LIBRARY` can override the library for one shell or one run.
