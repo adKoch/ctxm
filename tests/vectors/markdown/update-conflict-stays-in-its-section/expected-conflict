@@ -1,0 +1,13 @@
+## Build
+
+<<<<<<< ours
+Run make -j4.
+||||||| original
+Run make.
+=======
+Run ninja.
+>>>>>>> theirs
+
+## Testing
+
+Run tests, then lint.

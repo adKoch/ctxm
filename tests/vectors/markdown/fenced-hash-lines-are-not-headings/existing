@@ -1,0 +1,12 @@
+# Project
+
+## Setup
+
+```sh
+# install dependencies
+make deps
+```
+
+## Testing
+
+Run it.

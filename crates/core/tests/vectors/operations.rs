@@ -2,7 +2,8 @@
 //! unit tests of the handlers cover them.
 
 use ctxm_core::{
-    Combination, FormatHandler, MergeOutcome, Strategy, TextHandler, WholeFileHandler,
+    Combination, FormatHandler, MarkdownHandler, MergeOutcome, Strategy, TextHandler,
+    WholeFileHandler,
 };
 
 use crate::case::{Case, Outcome};
@@ -12,7 +13,9 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
         "combine-text" => combine(case, &TextHandler::new()),
         "combine-text-skip-duplicates" => combine(case, &TextHandler::skipping_duplicate_lines()),
         "combine-whole-file" => combine(case, &WholeFileHandler),
+        "combine-markdown" => combine(case, &MarkdownHandler),
         "three-way-merge" => three_way_merge(case, &TextHandler::new()),
+        "three-way-merge-markdown" => three_way_merge(case, &MarkdownHandler),
         other => Err(format!("unknown operation `{other}`")),
     }
 }

@@ -20,7 +20,7 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
   run shows only failing cases by name; `scripts/test.sh -- --nocapture` also prints `vector <format>/<case> ... ok`
   for every case. Unknown keys in `operation` fail the case.
 - `operations.rs` maps `operation:` to calls into the core: `combine-text`, `combine-text-skip-duplicates`,
-  `combine-whole-file` (inputs `existing`, `fragment`; optional `strategy:`) and `three-way-merge` (inputs `base`,
+  `combine-whole-file`, `combine-markdown` (inputs `existing`, `fragment`; optional `strategy:`) and `three-way-merge`, `three-way-merge-markdown` (inputs `base`,
   `ours`, `theirs`). A new format adds its operations there. Warnings are not part of a case output; handler unit
   tests cover them. Case files are read as UTF-8 text, so binary content is covered by unit tests.
 - `self_check.rs` tests the harness with cases built in a temporary folder. Real cases live in

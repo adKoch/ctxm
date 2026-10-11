@@ -1,0 +1,10 @@
+## Setup
+
+Then run `make build`.
+
+## Notes
+
+```sh
+# comment, not a heading
+echo hi
+```

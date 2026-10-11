@@ -1,0 +1,9 @@
+## Build
+
+### Lint
+
+Run `make lint`.
+
+## Deploy
+
+Ship it.

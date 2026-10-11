@@ -1,0 +1,11 @@
+## Build
+
+Run make -j4.
+
+## Testing
+
+Run tests.
+
+## Release
+
+Tag it.

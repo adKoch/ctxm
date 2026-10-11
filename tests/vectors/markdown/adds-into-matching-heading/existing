@@ -1,0 +1,9 @@
+# Project
+
+## Testing
+
+Run `make test`.
+
+## Release
+
+Tag it.

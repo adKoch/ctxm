@@ -1,0 +1,11 @@
+# Project
+
+## Testing
+
+Run `make test`.
+
+## Release
+
+Tag it.
+
+Publish the notes.
