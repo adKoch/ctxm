@@ -7,7 +7,7 @@ release: 0.1
 milestone: 2
 branch: task/TSK-022-join-by-copy
 depends_on: [TSK-012]
-scope: [crates/core/src/library/** (new copy module, a write port next to `store.rs`; not `variables.rs`, `markdown`), crates/library-git/**, tests/fixtures/library/**, Cargo.toml (dependency lines), Cargo.lock, wiki/pages/core/library/**, wiki/pages/architecture/ports-and-adapters.md]
+scope: [crates/core/src/library/** (new copy module, a write port next to `store.rs`; not `variables.rs`, `markdown`), crates/library-git/**, tests/fixtures/library/**, Cargo.toml (dependency lines), Cargo.lock, wiki/pages/core/library/**, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/glossary/library-terms.md, wiki/pages/testing/git-adapter-probes.md, wiki/pages/testing/library-path-probes.md]
 wiki:
   - wiki/pages/core/library/joining.md   # join by copy as decided (forked-from, never followed); update it with the final shape
   - wiki/pages/core/library/storage-and-pins.md   # git layout, pinning at a commit, read-only adapter, git2 only
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/development/working-in-worktrees.md   # Cargo.lock merges with parallel tasks; shell limits; probe crates
   - wiki/pages/testing/tiers.md   # what the tester runs, including PATH stripped of git
   - wiki/pages/glossary/library-terms.md   # template, fragment, link, forked-from
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
@@ -93,3 +93,11 @@ Templates can be composed by copy: a new, independent template that remembers wh
   Wiki: saved ~5 min (working-in-worktrees.md) | cost ~8 min (finding how to run commands under the worktree's shell and git-name filter; the no-git PATH run needed a script file that sources `scripts/lib/common.sh`)
   Dependency: none
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (3 blocking: libgit2's cached index is stale — a change the user staged meanwhile gets unstaged; a failed `index.write()` leaves entries in the cached index that the next copy commits; a directory fragment plus a file in it yields a duplicate path and a misleading IO error. Non-blocking: detached HEAD moves without a branch; copies lose the executable bit → proposed; size-limit markers; stale doc). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `forked-from` was reserved and flattening ignores it; canonical paths come from `check_relative` (used to check the array shape and the old string refusal, and that the writer re-checks names)
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the core knows no adapters and the git adapter uses git2 only (ADR-002/009); `LibraryWriter` sits beside the read port
+  Wiki: read wiki/pages/development/working-in-worktrees.md, wiki/pages/testing/git-adapter-probes.md, wiki/pages/core/library/joining.md, ADR-003, ADR-005, ADR-008, ADR-009
+  Wiki: missing libgit2's cached repository index (stale after another tool writes it; keeps entries after a failed `write()`). Note left in agents/reviewer/libgit2-cached-index-probe.md
+  Wiki: saved ~10 min (working-in-worktrees.md: probe crate layout and own CARGO_TARGET_DIR) | cost ~3 min (no python3 in the shell; appended to the probe with a heredoc)
+  Proposed: records/build/software-development-and-management/proposed/library-file-mode-not-carried.md
+- 2026-10-11: Leader decisions: item 4 — refuse a detached HEAD with a clear error (nothing written); item 5 — stays proposed, scheduled before TSK-013 (apply) because P1/ADR-008 apply to linked fragments too; joining.md states the limitation now; item 6 — the extra wiki pages are accepted (scope widened); items 7–8 — do them. Findings sent to the worker, review round 1/3.
