@@ -13,7 +13,7 @@ in under a minute. Path inputs: `library-path-probes.md`, `git-adapter-probes.md
   end. Fragments: LF, CRLF, mixed, no break, empty, lone `\r` at the end. Run every merge type over the matrix.
 - BOM shapes (ADR-014): fragments `"\u{feff}## A\ny\n"`, `"\u{feff}"` alone, and a BOM file with a BOM fragment; check
   with `od -c` that one BOM at most sits at offset 0 and none after it. Whole-file/text `replace` keeps the
-  fragment's BOM; a `prepend` onto a BOM file puts the file's own BOM mid-result (old behaviour, e2e relies on it).
+  fragment's BOM; a `prepend` onto a BOM file keeps the file's BOM first, and `append-unique` of a BOM line onto a BOM file adds nothing.
 - Flag: a mixed result from a non-mixed file, `\r\r`, the file's prefix (append) or suffix (prepend) changed,
   `replace` or `skip-if-exists` not byte-exact.
 - To split regressions from old behaviour, build the base commit's sources (`git archive <base> crates Cargo.toml

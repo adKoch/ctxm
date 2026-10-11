@@ -134,9 +134,25 @@ fn append_unique_drops_the_fragment_bom() {
 }
 
 #[test]
-fn prepend_drops_the_fragment_bom() {
-    let combined = combine_with(Some(MergeType::Prepend), "a\n", "\u{feff}b\n");
-    assert_eq!(text(&combined), "b\na\n");
+fn prepend_drops_the_fragment_bom_and_keeps_the_file_bom_first() {
+    let plain = combine_with(Some(MergeType::Prepend), "a\n", "\u{feff}b\n");
+    assert_eq!(text(&plain), "b\na\n");
+    let marked = combine_with(Some(MergeType::Prepend), "\u{feff}a\n", "\u{feff}b\n");
+    assert_eq!(text(&marked), "\u{feff}b\na\n");
+}
+
+#[test]
+fn append_unique_matches_the_first_line_of_a_file_with_a_bom() {
+    for file in ["\u{feff}a\n", "\u{feff}a"] {
+        let combined = combine_with(Some(MergeType::AppendUnique), file, "\u{feff}a\n");
+        assert_eq!(text(&combined), file);
+    }
+    let crlf = combine_with(
+        Some(MergeType::AppendUnique),
+        "\u{feff}a\r\nb\r\n",
+        "\u{feff}a\nc\n",
+    );
+    assert_eq!(text(&crlf), "\u{feff}a\r\nb\r\nc\r\n");
 }
 
 #[test]

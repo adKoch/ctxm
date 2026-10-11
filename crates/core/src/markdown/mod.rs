@@ -10,6 +10,7 @@ mod section_merge;
 mod tests;
 mod update;
 
+use crate::byte_order_mark;
 use crate::handler::{
     Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, WarningKind,
 };
@@ -58,11 +59,7 @@ fn read_texts<'a>(combination: &Combination<'a>) -> Result<(&'a str, &'a str), C
         std::str::from_utf8(combination.existing).map_err(|_| ContentSource::Existing)?;
     let fragment =
         std::str::from_utf8(combination.fragment).map_err(|_| ContentSource::Fragment)?;
-    Ok((existing, without_byte_order_mark(fragment)))
-}
-
-/// A fragment's leading byte-order mark marks its encoding, not its content: kept, it would land
-/// in the middle of the file and hide the heading after it (ADR-014).
-fn without_byte_order_mark(fragment: &str) -> &str {
-    fragment.strip_prefix('\u{feff}').unwrap_or(fragment)
+    // Kept, the fragment's mark would land mid-file and hide the heading after it (ADR-014).
+    let (_, fragment) = byte_order_mark::split_str(fragment);
+    Ok((existing, fragment))
 }
