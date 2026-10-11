@@ -17,6 +17,7 @@ libz-sys = { version = "1", default-features = false, features = ["static"] }
 minijinja = { version = "2", default-features = false, features = ["builtins", "serde"] }
 pulldown-cmark = { version = "0.13", default-features = false }
 serde = { version = "1", features = ["derive"] }
+sha2 = { version = "0.10", default-features = false }
 tempfile = "3"
 toml = "0.8"
 toml_edit = "0.22"

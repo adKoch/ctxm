@@ -1,0 +1,125 @@
+//! The fragments of a flattened template, one per target file, read and rendered (ADR-007:
+//! render first, then merge).
+
+use crate::history::ProjectError;
+use crate::library::{check_relative, escaped, FlatEntry, LibraryStore, StoreError};
+use crate::rendering::{FragmentText, RenderContext, Renderer};
+
+use super::error::ApplyError;
+
+/// One fragment file going to one target file. A directory fragment (a skill) yields one per
+/// file below it, its target the entry's target plus the file's path inside the directory.
+#[derive(Debug, Clone)]
+pub(super) struct Fragment {
+    pub entry: FlatEntry,
+    /// The fragment as stored in the library.
+    pub bytes: Vec<u8>,
+    /// From the library (TSK-025); the written file gets it.
+    pub executable: bool,
+}
+
+/// A fragment with the bytes that are merged into its target.
+#[derive(Debug, Clone)]
+pub(super) struct RenderedFragment {
+    pub fragment: Fragment,
+    pub rendered: Vec<u8>,
+}
+
+/// Every fragment file of `entries`, in template order.
+pub(super) fn read(
+    library: &dyn LibraryStore,
+    entries: &[FlatEntry],
+) -> Result<Vec<Fragment>, ApplyError> {
+    let mut fragments = Vec::new();
+    for entry in entries {
+        fragments.extend(read_entry(library, entry)?);
+    }
+    Ok(fragments)
+}
+
+fn read_entry(library: &dyn LibraryStore, entry: &FlatEntry) -> Result<Vec<Fragment>, ApplyError> {
+    if let Some(bytes) = library.read_fragment(&entry.fragment)? {
+        return Ok(vec![fragment_of(library, entry.clone(), bytes)?]);
+    }
+    library
+        .list_fragment_files(&entry.fragment)?
+        .iter()
+        .map(|file| read_file(library, entry_for_file(entry, file)?))
+        .collect()
+}
+
+fn read_file(library: &dyn LibraryStore, entry: FlatEntry) -> Result<Fragment, ApplyError> {
+    match library.read_fragment(&entry.fragment)? {
+        Some(bytes) => fragment_of(library, entry, bytes),
+        None => Err(missing_file(&entry.fragment).into()),
+    }
+}
+
+fn fragment_of(
+    library: &dyn LibraryStore,
+    entry: FlatEntry,
+    bytes: Vec<u8>,
+) -> Result<Fragment, ApplyError> {
+    let executable = library.is_executable(&entry.fragment)?;
+    Ok(Fragment {
+        entry,
+        bytes,
+        executable,
+    })
+}
+
+/// The entry of one file below a directory fragment. The store names the file; the target is
+/// checked here, as `flatten` checked only the directory's.
+fn entry_for_file(directory: &FlatEntry, file: &str) -> Result<FlatEntry, ApplyError> {
+    let inside = file
+        .strip_prefix(&directory.fragment)
+        .and_then(|rest| rest.strip_prefix('/'))
+        .ok_or_else(|| outside_directory(file))?;
+    let target = format!("{}/{inside}", directory.target);
+    check_relative(&target).map_err(|problem| ProjectError::UnsafePath {
+        path: target.clone(),
+        problem,
+    })?;
+    Ok(FlatEntry {
+        fragment: file.to_string(),
+        target,
+        ..directory.clone()
+    })
+}
+
+fn missing_file(path: &str) -> StoreError {
+    let path = escaped(path);
+    StoreError(format!(
+        "fragment file `{path}` is listed but cannot be read"
+    ))
+}
+
+fn outside_directory(path: &str) -> StoreError {
+    let path = escaped(path);
+    StoreError(format!(
+        "fragment file `{path}` is listed outside its directory"
+    ))
+}
+
+/// Renders every opted-in fragment; when any fails, every failure and no output (ADR-007).
+pub(super) fn render(
+    fragments: Vec<Fragment>,
+    context: &RenderContext,
+) -> Result<Vec<RenderedFragment>, ApplyError> {
+    let texts: Vec<FragmentText> = fragments.iter().map(text_of).collect();
+    let outputs = Renderer::new()
+        .render_all(&texts, context)
+        .map_err(ApplyError::Render)?;
+    Ok(fragments
+        .into_iter()
+        .zip(outputs)
+        .map(|(fragment, rendered)| RenderedFragment { fragment, rendered })
+        .collect())
+}
+
+fn text_of(fragment: &Fragment) -> FragmentText<'_> {
+    FragmentText {
+        entry: &fragment.entry,
+        bytes: &fragment.bytes,
+    }
+}

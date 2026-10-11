@@ -1,6 +1,6 @@
 ---
 covers: [crates/**, web/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Security
 
@@ -13,6 +13,11 @@ so a compromised server or subscribed source must not get code running unreviewe
 - **Rule (ADR-008):** changes that can run code are marked prominently in every diff: hooks, permissions, MCP
   servers, executable files, `.envrc`, scripts. An optional policy may refuse auto-accepting them from
   subscriptions.
+- The apply plan marks a file (`CodeRisk`, `crates/core/src/apply/code.rs`, TSK-014) when it is written
+  executable, is named `.envrc` or `.mcp.json`, is `.claude/settings.json` or `.claude/settings.local.json` (hooks,
+  permissions), starts with `#!` (a leading BOM looked past), or has a `.git` segment in its path (hooks, config).
+  Names compare ignoring ASCII case, as a case-insensitive file system would open them. The plan counts the created
+  or modified files with a mark (`../core/history/apply-plan.md`).
 
 ## Paths and uploads
 - **Rule (ADR-008):** a target path never leaves the project folder (no `..`, no absolute paths, no symlink
