@@ -1,0 +1,13 @@
+[package]
+name = "ctxm-project-fs"
+description = "The project file-system adapter: writes a project's files and .ctxm/ all or nothing and never through a symlink (ADR-002, ADR-004, ADR-008)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ctxm-core = { path = "../core" }
+
+[dev-dependencies]
+tempfile.workspace = true

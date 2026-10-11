@@ -168,6 +168,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ctxm-project-fs"
+version = "0.1.0"
+dependencies = [
+ "ctxm-core",
+ "tempfile",
+]
+
+[[package]]
 name = "diffy"
 version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

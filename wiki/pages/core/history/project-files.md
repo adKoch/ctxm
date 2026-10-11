@@ -39,7 +39,7 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
   it could overwrite the history.
 - Tests use `MemoryProject` (`history/tests/memory_files.rs`: snapshot, rollback, read-only and symlink injection);
   the adapter is tested with temporary project folders and injected failures (a read-only file, a folder where a
-  file goes).
+  file goes). How the adapter works: `../../architecture/project-fs-adapter.md`.
 
 ## Rules
 - **Rule (ADR-004):** a failed apply or update leaves the project as it was (temporary files, then move into place).

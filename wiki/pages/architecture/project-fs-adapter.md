@@ -1,0 +1,26 @@
+---
+covers: [crates/project-fs/**]
+reviewed: 2026-10-12
+---
+# The project files adapter as built
+
+TSK-028, `crates/project-fs` (package `ctxm-project-fs`), `ProjectDir::new(root)`. It implements the core's
+`ProjectFiles` (contract: `../core/history/project-files.md`) with std only.
+
+- **Order:** `validate` first (walk every path with one `lstat` per component: a symlink anywhere or at the end gives
+  `ThroughSymlink`, a folder or file in the wrong place `NotAFile`; a read-only existing file gives `Failed`; two
+  names with one `(device, inode)` give `DuplicatePath`), then change by change: stage `.<name>.ctxm-tmp-<pid>-<n>`
+  beside the target (`create_new`, `sync_all`), keep the old content as a hard link `.<name>.ctxm-bak-...` (a rename
+  where hard links fail), `rename` the staged file over the target. A failure rolls back newest first and removes
+  the folders it made; success deletes the backups, then the folders a `Remove` emptied inside `.ctxm/` (never
+  `.ctxm` itself).
+- **Read-only files are refused**, not replaced: a rename would get past the user's protection silently.
+- **Rollback:** renaming a backup onto its own hard link does nothing and leaves both names, so the restore removes
+  the backup afterwards. Only a regular file the transaction placed is deleted; a link is never removed.
+- **Modes:** a replaced file keeps the old file's permission bits; `executable` adds x wherever r is set (umask kept);
+  `executable: false` never strips an existing x (a change of content is not a chmod). Not unix: no executable bit.
+- **Second names:** the upfront check sees existing files (hard links too, which are refused as duplicates); the
+  in-flight check sees a new file that appeared under a second name (NFC/NFD on APFS). Linux tests simulate it with
+  an injected rename that hard-links the first file.
+- The rename is a field of `ProjectDir` so that tests can inject a failing step (`with_rename`, test-only).
+  Probes: `../testing/probes/project-write-probes.md`.
