@@ -1,0 +1,13 @@
+[package]
+name = "ctxm-e2e"
+description = "Black-box end-to-end tests of the ctxm binary and the ctxm-core public API"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ctxm-core = { path = "../../crates/core" }
+
+[dev-dependencies]
+tempfile.workspace = true
