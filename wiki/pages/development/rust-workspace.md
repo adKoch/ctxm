@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/**, rustfmt.toml, clippy.toml, .claude/rules/clean-code.md]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Rust workspace conventions
 

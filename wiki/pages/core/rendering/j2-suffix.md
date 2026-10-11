@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/rendering/**, crates/core/src/library/manifest.rs]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # The `.j2` suffix: dropped
 

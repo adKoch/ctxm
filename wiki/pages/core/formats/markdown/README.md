@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, tests/vectors/markdown/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Markdown handler
 

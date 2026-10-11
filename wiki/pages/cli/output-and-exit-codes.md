@@ -1,5 +1,5 @@
 ---
-covers: [crates/cli/**, docs/**]
+covers: [crates/cli/**, crates/library-git/src/error.rs, docs/**]
 reviewed: 2026-10-11
 ---
 # Output and exit codes

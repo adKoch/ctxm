@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, tests/e2e/tests/cli_*.rs]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Probing the `ctxm` binary
 
@@ -28,3 +28,7 @@ reviewed: 2026-10-12
   except `'` (Debug leaves it, `escape_debug` writes `\'`); both already write the core's hidden list (Cf,
   U+2028/2029, BOM) as `\u{..}`. `str::escape_debug` escapes grapheme-extending chars only at the start. Probe: copy
   the functions into a small `main.rs`, loop over `0..=0x10FFFF` (seconds).
+
+- **Managed project by hand:** to probe a command that reads history without `apply`, write `.ctxm/ctxm.lock`
+  (`version = 1`, `[values]`, `[[templates]]` name/source/commit, `[[files]]` path/template/merge_type/executable/
+  base=false) and `.ctxm/rendered/<path>` copies; then edit, delete, `chmod 000` or symlink files and run with `-C`.

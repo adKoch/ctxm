@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/**, crates/project-fs/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # What a write refuses and how it rolls back
 

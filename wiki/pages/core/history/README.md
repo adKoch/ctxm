@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, crates/project-fs/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Project history and updates
 

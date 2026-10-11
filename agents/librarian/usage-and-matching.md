@@ -63,3 +63,10 @@
 - Reviewer notes cleared (escaping equivalence -> cli-binary-probes.md, rollback naming -> project-write-probes.md,
   `git archive` probe -> working-in-worktrees.md). Pages near the limit: probe-matrices.md ~585, handler-pitfalls.md.
 - No python or sed multi-line tricks needed: perl is available for editing task items.
+
+# References batch for TSK-031/033 and maintenance after wave 3 (2026-10-11)
+- Closest model for command tasks: cli/output-and-exit-codes.md, then history/status-and-diff.md. Apply-related tasks:
+  core/history/apply-plan.md first. Reviewer notes cleared into testing/probes/ (apply-plan-probes.md is new).
+- Page dates: never write a `reviewed:` after today's date (a batch had 2026-10-12 by mistake; fixed).
+- apply-plan.md is 572 words (TSK-031 may edit it); status-and-diff.md and apply-plan.md still say the doubles are
+  loaded by `#[path]` — TSK-033 removes that; its scope lacks core/history pages, so check them next batch.

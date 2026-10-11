@@ -1,17 +1,16 @@
 ---
 covers: [crates/core/src/apply/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Planning an apply
 
-Built in TSK-014 (`crates/core/src/apply/`; ADR-008, ADR-014 §3). `plan_apply(library, project, &ApplyRequest)`
+Built in TSK-014 (ADR-008, ADR-014 §3). `plan_apply(library, project, &ApplyRequest)`
 works out everything an apply does and writes nothing: the project port is only read (`&dyn ProjectFiles`). The
 caller shows the plan, then runs `ProjectFiles::write_all(plan.write_plan())`.
 
 ## Input
 `ApplyRequest { template, source, commit, values, project }`. `source` and `commit` are the pin the caller opened the
-library at (the port has no commit); they go into the history as given. `values` are the project values; a lock
-without templates (values only) contributes its values under them.
+library at (the port has no commit); they go into the history as given. `values` are the project values.
 
 ## Steps, in order
 1. **Refusals first.** A lock listing this template gives `ApplyError::AlreadyApplied` (its text points to
@@ -25,7 +24,7 @@ without templates (values only) contributes its values under them.
    default and no value is the strict "undefined value" error.
 4. **Combine per target**, targets in order of first appearance, fragments in template order. A target that does
    not exist gets its first fragment's bytes as they are, after `combine` onto an empty file checked its merge type
-   (so a template is refused the same whether the file exists or not); later fragments are combined onto the result.
+  .
    The handler comes from the extension, case ignored: `.md`/`.markdown` Markdown, `.toml` TOML, else plain text
    when both sides are UTF-8, whole-file otherwise. `HandlerError` (a merge type the handler lacks) refuses the plan.
 5. **History and write plan** via `compose_save` (`project-files.md`): its refusals (a target inside `.ctxm/`, two
@@ -46,11 +45,12 @@ without templates (values only) contributes its values under them.
   `ApplyPlan::code_running_changes` counts created or modified files with a risk.
 
 ## The identifier
-`ApplyPlan::id` is hex SHA-256 (`sha2`) over a version tag, the request, the values, every fragment, every target's
+`ApplyPlan::id` is hex SHA-256 (`sha2`) over a version tag, the request, every fragment, every target's
 bytes before, and the write plan, each field length prefixed. The same inputs give the same id on any build; any
-changed byte, value or merge type gives another. Cryptographic, so the `--yes` rule (`update-and-unapply.md`)
+change gives another. Cryptographic, so the `--yes` rule (`update-and-unapply.md`)
 holds against a library that changes between the dry run and the run.
 
-## For update (TSK-015)
-An apply's rendered copy equals what goes on disk. The lock keeps one merge type per file; per-fragment types are in
-the template.
+## Tests and update
+Tests: `crates/core/src/apply/tests/` (a module per topic), over in-memory doubles loaded by `#[path]` from
+`history/tests/memory_files.rs` and `library/tests/memory_store.rs`. For update (TSK-015): the rendered copy equals
+what goes on disk; the lock keeps one merge type per file.

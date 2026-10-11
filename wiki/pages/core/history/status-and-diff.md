@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/status/**, crates/cli/src/commands/status.rs, crates/cli/src/commands/diff.rs]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Status and local diff
 

@@ -26,7 +26,8 @@ The web UI (`web/`, Svelte + CodeMirror) talks to the server only through its AP
 
 ## Crates
 Accepted so far: `clap`, `diffy` (3-way text merge), `pulldown-cmark`, `toml_edit`, `serde` and `toml`,
-`minijinja`, `git2` (feature `vendored-libgit2`, git adapter), `tempfile` (dev only); `axum` with the server tasks.
+`minijinja`, `sha2` (plan identifier), `git2` (feature `vendored-libgit2`, git adapter), `tempfile` (dev only);
+`axum` with the server tasks.
 `diffy` pulls in `nu-ansi-term`, a terminal-styling crate it cannot turn off; the core never calls it. That is an
 example of a transitive dependency accepted as part of a trade-off (ADR-012). The core's own code calls no terminal,
 IO or process API.

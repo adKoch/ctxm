@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Probing the history lock and a write port
 

@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/markdown/update.rs, tests/vectors/markdown/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Markdown update (3-way merge)
 

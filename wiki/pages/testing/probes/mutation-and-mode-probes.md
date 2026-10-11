@@ -1,6 +1,6 @@
 ---
 covers: [crates/library-git/src/**, tests/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Mutation probes and file-mode probes
 
@@ -27,3 +27,8 @@ reviewed: 2026-10-12
 ## Resubmissions
 Diff the previous round's probe output against the resubmission's, not only the base against the branch: the only rows
 that change should be the fixed ones, which shows that a refactor changed nothing else.
+
+- **Mutations in a copy:** reverting whole files to the base (`git show <base>:<file> > <copy>/<file>`) is the quickest
+  "old code with new tests" probe; the host has no `python3`, so edit with `sed`. A test that swaps `{:?}` for
+  `escaped` cannot fail on old code for a `&str` (same text); only paths (`OsStr` Debug prints `\xFF`) and double
+  escaping differ.

@@ -9,11 +9,28 @@ branch: task/TSK-033-small-corrections-4
 depends_on: [TSK-014, TSK-030, TSK-032]
 scope: [crates/core/src/history/port.rs, crates/project-fs/src/error.rs, crates/project-fs/src/lib.rs, crates/project-fs/src/tests/**, crates/library-git/src/tree.rs, crates/library-git/src/create.rs, crates/library-git/src/error.rs, crates/library-git/src/tests/**, crates/core/src/history/tests/**, crates/core/src/library/tests/**, crates/core/src/apply/tests/**, crates/core/src/status/**/tests.rs, crates/core/src/lib.rs and crates/core/src/*/mod.rs (test-support module lines only), tests/e2e/src/**, tests/e2e/tests/cli_status.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md (text shared with TSK-031), wiki/pages/core/history/write-refusals.md, wiki/pages/architecture/project-fs-adapter.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/testing/**]
 wiki:
+  - wiki/pages/core/history/apply-plan.md   # worker: its tests load the doubles by `#[path]`; page not in scope, report
+  - wiki/pages/testing/e2e.md   # the e2e fixture and temporary projects
+  - wiki/pages/testing/probes/cli-binary-probes.md   # reviewer, tester: binary probes; the managed project by hand
+  - wiki/pages/testing/probes/project-write-probes.md   # reviewer, tester: write and read failures of the adapter
+  - wiki/pages/testing/git-adapter-probes.md   # reviewer, tester: library errors with odd paths
+  - wiki/pages/testing/probes/mutation-and-mode-probes.md   # reviewer: mutation probes, `{:?}` against `escaped`
+  - wiki/pages/core/library/storage-and-pins.md   # the library read side the errors come from
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-030 reviewer, TSK-030 worker, TSK-032 reviewer, TSK-032 worker, TSK-014 worker]
 approved_by: adam koc (standing approval for corrections)
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/output-and-exit-codes.md   # escaping once, the git library errors, non-UTF-8 paths
+- wiki/pages/core/history/write-refusals.md   # write and rollback wording that must stay
+
+[worker]
+- wiki/pages/architecture/project-fs-adapter.md   # `ProjectError` and the read paths
+- wiki/pages/core/history/status-and-diff.md   # the read side of status and diff, shared doubles
+
+[reviewer]
+- wiki/pages/testing/probing-refusals.md   # one construct per mutation case
 
 ## Goal
 Five corrections from wave 3: a failed read of a project file says it could not be read, not written; git and
