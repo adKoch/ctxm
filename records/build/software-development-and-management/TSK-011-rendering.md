@@ -85,3 +85,15 @@ Fragments can opt into variables ({{ project.name }} and template variables), re
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 2). Can run in parallel with TSK-012.
 - 2026-10-11: librarian references batch 9009bb0 set `wiki:` and Must read.
 - 2026-10-11: dispatched to worker (worktree), in parallel with the other task of this pair.
+- 2026-10-11: submission b1021a4 on task/TSK-011-rendering. Worker's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — flatten returns entries with the `render` flag and the merged variables (outer template wins); the error style is one named, escaped message per problem.
+  Wiki: must-read wiki/pages/core/rendering/README.md — the ADR-007 rules: opt-in, render then merge, precedence, per-fragment errors.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — vectors live in `tests/vectors/<format>/<case>/`, and `operations.rs` maps `operation:` to calls; binary cases are named `binary-*`.
+  Wiki: updated wiki/pages/core/rendering/README.md (design, safety settings, `.j2` left to TSK-013)
+  Wiki: updated tests/vectors/README.md (rendering operation names)
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (single-command shell rule)
+  Wiki: missing the golden-vectors page's rendering operations, filed as Proposed
+  Wiki: saved ~5 min (core/rendering/README.md, ADR rules) | cost ~3 min (minijinja `Environment::new` needing the `serde` feature to avoid the deprecation lint error; not documented anywhere before, now in the rendering page)
+  Dependency: minijinja 2.24.0 — templating engine required by ADR-007 — alternatives are the ones ADR-007 rejected (Askama, Tera, Handlebars) — `default-features = false, features = ["builtins", "serde"]`. Transitive: memo-map 0.3.4 (new) and serde (already in the workspace). No other new crates; license Apache-2.0; small build impact (about 17s full build). `serde` is required: without it `Environment::new` is deprecated and clippy `-D warnings` fails. `multi_template` and `loader` are deliberately off.
+  Proposed: records/build/software-development-and-management/proposed/golden-vectors-wiki-rendering-operations.md
+- 2026-10-11: dispatched to reviewer, review round 1.
