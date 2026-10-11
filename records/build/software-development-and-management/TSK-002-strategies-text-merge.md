@@ -11,7 +11,7 @@ scope: [Cargo.toml, Cargo.lock, crates/core/**, tests/vectors/text/**, tests/vec
 wiki:
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
-approved_by:        # with the 0.1 plan
+approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
 ## Must read
 
