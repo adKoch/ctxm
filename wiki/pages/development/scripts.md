@@ -8,7 +8,7 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 
 - Every script re-enters `nix develop` by itself, so it works from a plain shell (`docs/setup.md`).
 - Logs and scratch files go to `.cache/` (ignored by git).
-- `scripts/build.sh` is skipped until `Cargo.toml` exists.
+- Rust steps are skipped only in a checkout without `Cargo.toml`; with the workspace present none is skipped.
 
 | When | Run |
 |---|---|

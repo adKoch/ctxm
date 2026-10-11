@@ -1,0 +1,114 @@
+//! Proves the harness itself: passing, failing and conflicting cases built in a temporary root.
+
+use std::fs;
+
+use tempfile::TempDir;
+
+use crate::runner::{run_all, Failure};
+
+/// A temporary vectors root that cases are added to, one file list per case.
+struct VectorsRoot(TempDir);
+
+impl VectorsRoot {
+    fn new() -> Self {
+        Self(TempDir::new().expect("temporary directory"))
+    }
+
+    fn with_case(self, name: &str, files: &[(&str, &str)]) -> Self {
+        let folder = self.0.path().join(name);
+        fs::create_dir_all(&folder).expect("case folder");
+        for (file, text) in files {
+            fs::write(folder.join(file), text).expect("case file");
+        }
+        self
+    }
+
+    fn failures(&self) -> Vec<Failure> {
+        run_all(self.0.path())
+    }
+}
+
+fn append_case(expected: &str) -> Vec<(&str, &str)> {
+    vec![
+        ("operation", "operation: placeholder-append\n"),
+        ("existing", "a\n"),
+        ("fragment", "b\n"),
+        ("expected", expected),
+    ]
+}
+
+const MERGE: &str = "operation: placeholder-three-way\nstrategy: merge\n";
+const PREFER_THEIRS: &str = "operation: placeholder-three-way\nstrategy: prefer-theirs\n";
+
+fn three_way_case<'a>(
+    operation: &'a str,
+    expectation: (&'a str, &'a str),
+) -> Vec<(&'a str, &'a str)> {
+    vec![
+        ("operation", operation),
+        ("base", "x\n"),
+        ("ours", "y\n"),
+        ("theirs", "z\n"),
+        expectation,
+    ]
+}
+
+#[test]
+fn a_case_with_the_expected_output_passes() {
+    let root = VectorsRoot::new().with_case("text/append", &append_case("a\nb\n"));
+    assert!(root.failures().is_empty());
+}
+
+#[test]
+fn a_case_with_a_wrong_expected_output_fails_by_its_folder_name() {
+    let root = VectorsRoot::new().with_case("text/append-wrong", &append_case("a\nWRONG\n"));
+    let failures = root.failures();
+    assert_eq!(failures.len(), 1);
+    assert_eq!(failures[0].case_name, "text/append-wrong");
+}
+
+#[test]
+fn a_case_expects_a_conflict_with_the_conflict_file() {
+    let marked = "<<<<<<< ours\ny\n=======\nz\n>>>>>>> theirs\n";
+    let files = three_way_case(MERGE, ("expected-conflict", marked));
+    let root = VectorsRoot::new().with_case("text/conflict", &files);
+    assert!(root.failures().is_empty());
+}
+
+#[test]
+fn a_conflict_fails_a_case_that_expects_a_clean_merge() {
+    let files = three_way_case(MERGE, ("expected", "y\n"));
+    let root = VectorsRoot::new().with_case("text/surprise", &files);
+    assert_eq!(root.failures().len(), 1);
+}
+
+#[test]
+fn the_strategy_of_a_case_decides_a_conflict() {
+    let files = three_way_case(PREFER_THEIRS, ("expected", "z\n"));
+    let root = VectorsRoot::new().with_case("text/strategy", &files);
+    assert!(root.failures().is_empty());
+}
+
+#[test]
+fn a_misspelt_setting_key_fails_instead_of_being_ignored() {
+    let operation = "operation: placeholder-three-way\nstratgy: prefer-theirs\n";
+    let files = three_way_case(operation, ("expected", "z\n"));
+    let failures = VectorsRoot::new().with_case("text/typo", &files).failures();
+    assert!(failures[0].reason.contains("unknown key `stratgy`"));
+}
+
+#[test]
+fn a_case_without_an_expectation_fails_with_a_reason() {
+    let files = [("operation", "operation: placeholder-append\n")];
+    let failures = VectorsRoot::new().with_case("text/bare", &files).failures();
+    assert!(failures[0].reason.contains("missing `expected`"));
+}
+
+#[test]
+fn an_unknown_operation_fails_with_its_name() {
+    let files = [("operation", "operation: nothing\n"), ("expected", "")];
+    let failures = VectorsRoot::new()
+        .with_case("text/unknown", &files)
+        .failures();
+    assert!(failures[0].reason.contains("unknown operation `nothing`"));
+}

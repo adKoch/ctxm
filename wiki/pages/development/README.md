@@ -10,5 +10,5 @@ How to work on `ctxm`. Commands are in `docs/scripts.md` and `docs/setup.md`; th
 |---|---|
 | `rust-workspace.md` | Workspace and code conventions as decided |
 | `scripts.md` | Which script to run and when |
-| `golden-vectors.md` | Layout of `tests/vectors/<format>/` |
+| `golden-vectors.md` | Layout of `tests/vectors/<format>/` and the harness that runs it |
 | `wiki-pages.md` | Writing and changing wiki pages |
