@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/testing/golden-vectors.md   # vectors are compared as bytes
   - wiki/pages/core/formats/text-and-whole-file.md   # the text handler's separator rules, for comparison
   - wiki/pages/development/rust-workspace.md   # clean-code rules for the edit planner
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-006 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes, fix the blank lines"; proposed markdown-merge-blank-lines-at-file-edges)
 ---
@@ -109,3 +109,13 @@ Markdown merges no longer add or drop a blank line at the start or end of a file
   Wiki: updated wiki/pages/testing/probe-matrices.md (round 0, unchanged this round)
   Wiki: saved ~5 min (golden-vectors.md) | cost ~4 min (the shell refuses chained commands; I generated the vectors with a script in agents/worker/tmp-task/)
 - 2026-10-11: Leader: toml.md link fix accepted (scope: keep links true). Dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: CHANGES REQUESTED (1 blocking: a fragment that adds nothing now erases a blank-only file — `"\r\n"` + `""` gives `""`. 2968-case probe vs main: otherwise only the intended changes; section-body list joining identical to main). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — an offset-based plan must skip edits that start inside a replaced range; `apply` keeps that guard with `Range` (`edit.range.start < cursor`).
+  Wiki: must-read wiki/pages/core/formats/markdown/README.md (was markdown.md) — Rule (ADR-006), only what must change changes; item 1 breaks it.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — vectors are compared byte for byte; I checked the BOM, lone-`\r` and empty vectors with `od -c`.
+  Wiki: must-read wiki/pages/testing/probe-matrices.md — the base-vs-branch probe diff; this round I also grouped it by file and compared it with the round-1 output.
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crates), wiki/guidelines.md (folder README, 600 words)
+  Wiki: missing — no page says a fragment that adds nothing must leave the file byte-identical, or that a fragment's BOM must not reach the file
+  Wiki: saved ~10 min (probe-matrices.md, base-vs-branch recipe) | cost ~5 min (no python3 on the host for editing the probe source; I used the Edit tool)
+  Proposed: records/build/software-development-and-management/proposed/markdown-fragment-bom-copied-into-file.md
+- 2026-10-11: Leader decisions: item 1 is blocking — a fragment that adds nothing leaves any file byte-identical (vector `"\r\n"` + `""`). Items 2–3: do them. Item 4 (fragment BOM copied into the file) stays proposed, outside this task. Findings sent to the worker, review round 2/3 (next review is the last).

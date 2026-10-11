@@ -12,3 +12,7 @@ Learned reviewing TSK-024 (2026-10-11).
 - Quick global check for doubled blank lines: count results matching `\n\n\n` or `\r\n\r\n\r\n` in each output.
 - Include a list-item preamble, a list body for a matched section and a list-ending file in the fragment set;
   plain-text fragments never exercise `JoinLists`.
+- Always include an empty fragment (and one that adds nothing) in the set: a merge that adds nothing must return the
+  file byte for byte. TSK-024 round 2 special-cased files empty in substance (`"\n"`, `"\r\n"`) and an empty
+  fragment then erased their line breaks.
+- Include a fragment that starts with a BOM: its BOM is copied into the middle of the file (main too).
