@@ -46,7 +46,8 @@ pub(crate) fn remove_emptied(root: &Path, path: &str) {
         return;
     }
     for folder in Path::new(path).ancestors().skip(1) {
-        if folder == history || fs::remove_dir(root.join(folder)).is_err() {
+        let outside_history = folder == history || folder.as_os_str().is_empty();
+        if outside_history || fs::remove_dir(root.join(folder)).is_err() {
             return;
         }
     }

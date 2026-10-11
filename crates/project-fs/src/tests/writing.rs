@@ -128,6 +128,21 @@ fn removing_cleans_emptied_folders_in_the_history_only() {
 }
 
 #[test]
+fn removing_a_history_path_that_is_a_file_keeps_the_project_folder() {
+    let project = TestProject::new();
+    project.put(".ctxm", "not a folder");
+
+    let changes = vec![FileChange::remove(".ctxm")];
+    project
+        .adapter()
+        .write_all(&plan(changes))
+        .expect("removed");
+
+    assert!(project.path("").exists());
+    assert!(!project.exists(".ctxm"));
+}
+
+#[test]
 fn removing_the_last_history_file_keeps_the_history_folder() {
     let project = TestProject::new();
     project.put(".ctxm/ctxm.lock", "lock");

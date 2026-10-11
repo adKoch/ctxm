@@ -96,8 +96,26 @@ fn a_rollback_that_fails_names_the_file_left_changed() {
     let changes = vec![write("a.md", "A"), write("sub/b.md", "B")];
     let error = adapter.write_all(&plan(changes)).unwrap_err();
 
-    assert!(matches!(error, ProjectError::RollbackFailed { ref path, .. } if path == "sub/b.md"));
+    assert!(matches!(error, ProjectError::RollbackFailed { ref path, .. } if path == "a.md"));
     assert_eq!(project.text("a.md"), "A");
+    assert_eq!(project.text("sub/b.md"), "b");
+    assert!(!project
+        .snapshot()
+        .keys()
+        .any(|name| name.starts_with("sub/.")));
+}
+
+#[test]
+fn a_stray_file_at_the_backup_name_is_never_replaced() {
+    let project = project_with_two_files();
+    let stray = format!(".a.md.ctxm-bak-{}-2", std::process::id());
+    project.put(&stray, "stray");
+    let before = project.snapshot();
+
+    let error = project.adapter().write_all(&plan(vec![write("a.md", "A")]));
+
+    assert!(matches!(error, Err(ProjectError::Failed { ref path, .. }) if path == "a.md"));
+    assert_eq!(project.snapshot(), before);
 }
 
 #[test]

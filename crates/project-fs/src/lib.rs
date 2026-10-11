@@ -13,7 +13,7 @@ mod undo;
 mod validate;
 mod walk;
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests;
 
 use std::fs;
@@ -45,7 +45,7 @@ impl ProjectDir {
     }
 
     /// Replaces the rename, so that a test can make a step fail.
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     fn with_rename(mut self, rename: Rename) -> Self {
         self.rename = rename;
         self

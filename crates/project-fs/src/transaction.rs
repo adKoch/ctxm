@@ -83,9 +83,13 @@ impl<'a> Transaction<'a> {
         let id = stage(&staged, content, existing.as_ref()).map_err(|e| failed(path, &e))?;
         self.note_placed(id);
         if existing.is_some() {
-            self.back_up(path, &target)?;
+            self.back_up_or_discard(path, &target, &staged)?;
         }
-        self.move_into_place(path, &staged, &target)?;
+        let placed = self.move_into_place(path, &staged, &target);
+        if placed.is_err() && existing.is_some() {
+            self.drop_unneeded_backup(&target);
+        }
+        placed?;
         if existing.is_none() {
             self.steps.push(Undo::Delete {
                 path: path.to_string(),
@@ -135,8 +139,13 @@ impl<'a> Transaction<'a> {
     /// the file system has none, the file moves aside instead.
     fn back_up(&mut self, path: &str, target: &Path) -> Result<(), ProjectError> {
         let backup = self.next_sibling(target, "bak");
-        if fs::hard_link(target, &backup).is_err() {
-            (self.rename)(target, &backup).map_err(|error| failed(path, &error))?;
+        match fs::hard_link(target, &backup) {
+            Ok(()) => {}
+            // A stray file at the backup name must never be replaced by the fallback rename.
+            Err(error) if error.kind() == ErrorKind::AlreadyExists => {
+                return Err(failed(path, &error))
+            }
+            Err(_) => (self.rename)(target, &backup).map_err(|error| failed(path, &error))?,
         }
         self.steps.push(Undo::Restore {
             path: path.to_string(),
@@ -144,6 +153,30 @@ impl<'a> Transaction<'a> {
             backup,
         });
         Ok(())
+    }
+
+    /// Without a backup the staged file is never used, and no temporary file may survive.
+    fn back_up_or_discard(
+        &mut self,
+        path: &str,
+        target: &Path,
+        staged: &Path,
+    ) -> Result<(), ProjectError> {
+        self.back_up(path, target).inspect_err(|_| {
+            let _ = fs::remove_file(staged);
+        })
+    }
+
+    /// The rename into place failed. If the target is still the original (the backup is its hard
+    /// link), nothing changed, so there is nothing to restore and a failed rollback must not
+    /// name this file; a target that moved aside keeps its step.
+    fn drop_unneeded_backup(&mut self, target: &Path) {
+        if fs::symlink_metadata(target).is_err() {
+            return;
+        }
+        if let Some(Undo::Restore { backup, .. }) = self.steps.pop() {
+            let _ = fs::remove_file(backup);
+        }
     }
 
     fn move_into_place(
