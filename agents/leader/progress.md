@@ -3,9 +3,9 @@
 ## Now (2026-10-11)
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
-- Merged in milestone 2: TSK-005..012 and TSK-023 (corrections). In flight: TSK-022 (join by copy, worker).
+- Merged in milestone 2: TSK-005..012 and TSK-023 (corrections). In flight: TSK-022 (join by copy) and TSK-024 (Markdown blank lines, owner-approved), both workers.
 - Next: TSK-022 review → merge; then milestone 2 test (tester) and librarian maintenance; then milestone 3 items (TSK-013..016).
-- Inbox: proposed/markdown-merge-blank-lines-at-file-edges.md (owner), proposed/rendering-resource-limits.md (before
+- Inbox: proposed/rendering-resource-limits.md (before
   subscriptions).
 
 ## Dispatching note
@@ -15,7 +15,7 @@ follow its role file. Relay submissions verbatim. Pair concurrent tasks only whe
 shared registration lines in both items; the second to merge brings main in.
 
 ## Open with the owner
-- Fix Markdown blank lines at file edges? (proposed markdown-merge-blank-lines-at-file-edges; changes output; Leader recommends yes).
+- (none)
 
 ## Lessons
 - Relay submissions to the reviewer verbatim, `Wiki:` lines included.
