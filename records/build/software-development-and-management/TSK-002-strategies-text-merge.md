@@ -105,3 +105,12 @@ Combine strategies for text and whole files, and 3-way updates that keep local e
   Wiki: missing how line endings (CRLF) are handled by line-based handlers; whether transitive dependencies of approved crates are accepted in the core
   Wiki: saved ~5 min (rust-workspace.md, the clippy limit note pointed straight at the 4-argument check)
 - 2026-10-11: Leader decision (within ADR-002): transitive dependencies of an approved crate are accepted; the core's own code still uses no IO/terminal crate. Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission c34567a (3 blocking fixed; suggestions 4–7 done). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — whole file offers only replace or skip-if-exists, and no strategy on an unknown type means skip with a warning
+  Wiki: must-read wiki/pages/core/formats/README.md — handler interface is the extension point, handlers preserve formatting, and diffy does the line-based 3-way merge in the core
+  Wiki: must-read wiki/pages/core/library/templates.md — with no strategy anything other than Markdown or TOML is skipped with a warning, and nothing is overwritten silently
+  Wiki: must-read wiki/pages/core/history/update-and-unapply.md — rendered is base, current is ours, the new render is theirs, and conflicts are marked and never resolved silently
+  Wiki: also used wiki/pages/development/rust-workspace.md — the 4-argument free-function limit is caught by review, not by clippy
+  Wiki: updated core/formats/text-and-whole-file.md (bytes contract, missing target, CRLF, fragment repeats), core/formats/README.md, development/golden-vectors.md, architecture/workspace.md (transitive dependencies)
+  Wiki: saved ~5 min (core/formats/text-and-whole-file.md) | cost ~3 min (re-finding which wiki lines went over 120 characters)
+- 2026-10-11: dispatched to reviewer, review round 2.
