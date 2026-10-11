@@ -7,7 +7,7 @@ release: 0.1
 milestone: 2
 branch: task/TSK-011-rendering
 depends_on: [TSK-010]
-scope: [Cargo.toml, Cargo.lock, crates/core/Cargo.toml, crates/core/src/lib.rs (registration line), crates/core/src/rendering/**, tests/vectors/rendering/**, crates/core/tests/vectors/operations.rs (rendering operations only), tests/vectors/README.md, wiki/pages/core/rendering/**, wiki/pages/glossary/**]
+scope: [Cargo.toml, Cargo.lock, crates/core/Cargo.toml, crates/core/src/lib.rs (registration line), crates/core/src/rendering/**, tests/vectors/rendering/**, crates/core/tests/vectors/operations.rs (rendering operations only), tests/vectors/README.md, wiki/pages/core/rendering/**, wiki/pages/glossary/**, crates/core/src/library/manifest.rs, crates/core/src/library/error.rs, crates/core/src/library/tests/**, tests/fixtures/library/**, wiki/pages/core/library/template-toml.md]
 wiki:
   - wiki/pages/development/golden-vectors.md   # vector layout and operations.rs: adding the rendering operations
   - wiki/pages/testing/golden-vectors.md   # when vectors are required; not-opted-in case as a vector
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/development/rust-workspace.md   # workspace dependency for minijinja (ADR-012)
   - wiki/pages/glossary/library-terms.md   # variables, flattened
   - wiki/pages/glossary/project-terms.md   # rendered, lock
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
@@ -97,3 +97,13 @@ Fragments can opt into variables ({{ project.name }} and template variables), re
   Dependency: minijinja 2.24.0 — templating engine required by ADR-007 — alternatives are the ones ADR-007 rejected (Askama, Tera, Handlebars) — `default-features = false, features = ["builtins", "serde"]`. Transitive: memo-map 0.3.4 (new) and serde (already in the workspace). No other new crates; license Apache-2.0; small build impact (about 17s full build). `serde` is required: without it `Environment::new` is deprecated and clippy `-D warnings` fails. `multi_template` and `loader` are deliberately off.
   Proposed: records/build/software-development-and-management/proposed/golden-vectors-wiki-rendering-operations.md
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (1 blocking: MiniJinja auto-escapes by fragment name, so `.html`/`.xml` fragments get HTML-escaped values. Non-blocking: no time/memory bound → proposed rendering-resource-limits (must land before subscriptions); non-identifier variable names unreachable → proposed; `.j2` must be carried into TSK-013; missing doc comments). Reviewer's lines:
+  Dependency: minijinja 2.24.0 — accepted (ADR-007's engine; default-features off with `builtins` + `serde`; `multi_template`, `loader`, `macros`, `debug`, `json` off; only memo-map added; Apache-2.0; no native build; below ADR-012's owner bar; optional `fuel` later).
+  Wiki: must-read wiki/pages/core/library/template-toml.md — flatten gives `render` and merged variables (outer wins); variable names are unrestricted, with `test-command` as the example (led to item 3)
+  Wiki: must-read wiki/pages/core/rendering/README.md — ADR-007 rules: opt-in, render then merge, precedence with project values last, per-fragment errors
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe, one command per call), ADR-007, ADR-008, ADR-012, .claude/rules/clean-code.md, .claude/rules/verification.md
+  Wiki: missing MiniJinja auto-escape by template name and resource bounds (written to agents/reviewer/minijinja-rendering-probes.md)
+  Wiki: saved ~5 min (working-in-worktrees.md probe recipe) | cost ~3 min (finding where MiniJinja picks auto-escape: `defaults.rs` `default_auto_escape_callback`)
+  Proposed: records/build/software-development-and-management/proposed/rendering-resource-limits.md
+  Proposed: records/build/software-development-and-management/proposed/template-variable-names-unreachable-in-rendering.md
+- 2026-10-11: Leader decisions: item 3 handled here — variable names in `template.toml` must be identifiers (`[A-Za-z_][A-Za-z0-9_]*`), refused at flatten with a named error; scope extended to the library manifest/error/tests, fixtures and template-toml.md (fix the `test-command` example). Item 2 stays proposed and is a blocker for the subscriptions task. Item 4: `.j2` carried into TSK-013. Findings sent to the worker, review round 1/3.
