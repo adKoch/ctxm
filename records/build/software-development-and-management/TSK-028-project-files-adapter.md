@@ -1,13 +1,13 @@
 ---
 id: TSK-028
 title: Project files adapter — all-or-nothing writes on disk that never leave the project
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
 branch: task/TSK-028-project-files-adapter
 depends_on: [TSK-013]
-scope: [Cargo.toml (members, dependency lines), Cargo.lock, crates/project-fs/**, wiki/pages/core/history/project-files.md, wiki/pages/architecture/**, wiki/pages/security/**, wiki/pages/testing/** (a new probe page for project writes)]
+scope: [Cargo.toml (members, dependency lines), Cargo.lock, crates/project-fs/**, wiki/pages/core/history/project-files.md, wiki/pages/architecture/**, wiki/pages/security/**, wiki/pages/testing/probes/** (a new probe page for project writes), wiki/pages/testing/README.md]
 wiki:
   - wiki/pages/architecture/ports-and-adapters.md   # the ProjectFiles signatures and the dependency rule for adapter crates
   - wiki/pages/core/history/ctxm-folder.md   # what the lock and the stored copies are: the files the adapter carries
@@ -80,3 +80,4 @@ Probe crash-like failures between renames (e.g. a failing rename on the second f
 
 ## Log
 - 2026-10-11: created by the Leader (split out of TSK-013 after the librarian flagged its size). Milestone 3, wave 2.
+- 2026-10-11: librarian batch 8a6d850 set `wiki:` and Must read. Dispatched to worker (worktree), wave 2 in parallel.

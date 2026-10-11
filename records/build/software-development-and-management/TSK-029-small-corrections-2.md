@@ -1,7 +1,7 @@
 ---
 id: TSK-029
 title: Small corrections — one escaping function, BOM-only text appends, two stronger tests
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -76,3 +76,4 @@ Show that each strengthened test fails on the old code (mutation probe, one cons
 ## Log
 - 2026-10-11: created by the Leader from four proposed items (export-core-escaping, text-append-onto-bom-only-file,
   staged-path-copy-test-isolate-index, executable-mode-test-compares-siblings). Milestone 3, wave 2 with TSK-028.
+- 2026-10-11: librarian batch 8a6d850 set `wiki:` and Must read. Dispatched to worker (worktree), wave 2 in parallel.
