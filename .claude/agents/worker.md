@@ -44,7 +44,8 @@ the worktree). Never use a shared name in the session scratchpad: other agents r
   task item says so). Write in `agents/worker/`.
 - ❌ Change anything outside scope → return an Exception instead.
 - ❌ Edit acceptance criteria, requirements, records, or process files (`CLAUDE.md`, `.claude/`).
-- ❌ Add dependencies (crates, npm packages, flake inputs) → needs owner approval → Exception.
+- ✅ Propose a dependency (crate, npm package, flake input) when the task needs one: add it and justify it in the
+  Submission (`Dependency:` line). The reviewer decides; very impactful ones go to the owner (ADR-012).
 - ❌ Disable, skip, or weaken tests.
 - ❌ Stop processes by name (`pkill`, `killall`, `pkill -f` …). Other agents run in parallel on the same host; stop
   only processes you started, by their PID or handle, and clean them up before you finish.
@@ -65,6 +66,7 @@ Notes for reviewer: <risky areas, trade-offs>
 Wiki: must-read <path> — <one fact from it you used> (one per Must read page of your role)
 Wiki: <read | also used | created | updated | missing> <paths or topic> (one per line)
 Wiki: saved ~N min (<page>) | cost ~N min (<what you searched for>)
+Dependency: <name> — <what for> — <alternatives considered> — <transitive deps, license, build impact> (one per new dependency; omit if none)
 Proposed: <file in proposed/> (one per item filed or joined; omit if none)
 ```
 **Exception**

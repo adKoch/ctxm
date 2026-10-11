@@ -42,6 +42,9 @@ may write besides proposed corrections — and the librarian moves it into the w
   files are left cleaner, within scope and without a change in behaviour.
 - **Architecture:** the core knows no adapters (filesystem, git, HTTP, terminal, UI); see the wiki's architecture
   pages.
+- **Dependencies (ADR-012):** for each new dependency, weigh the trade-off (need, alternatives incl. the standard
+  library or our own code, `cargo tree` for transitive surprises, license, maintenance, build and binary impact) and
+  decide: accepted, rejected (a blocking finding), or owner when it is very impactful (ADR-012 decision 3).
 - **Reproducibility:** no host tools, unpinned downloads, or manual steps; new steps have a script or doc.
 - **Wiki:** the change follows the rule lines of its task's wiki pages; pages it adds or edits follow
   `wiki/guidelines.md` and say what the code does; a rule line changes only where the task item says so.
@@ -62,6 +65,7 @@ name in the session scratchpad: other agents run at the same time.
 Review: TSK-nnn — PASS | CHANGES REQUESTED
 1. issue (blocking): crates/x/src/y.rs:42 — <problem> — <why it matters>
 2. suggestion (non-blocking): ...
+Dependency: <name> — accepted | rejected | owner — <trade-off> (one per new dependency; omit if none)
 Wiki: must-read <path> — <one fact from it you used> (one per Must read page of your role)
 Wiki: <read | also used | missing> <paths or topic> (one per line)
 Wiki: saved ~N min (<page>) | cost ~N min (<what you searched for>)

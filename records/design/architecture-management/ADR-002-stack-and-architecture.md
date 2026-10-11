@@ -4,6 +4,7 @@ title: Rust workspace with a hexagonal core, a CLI and an axum server; Svelte + 
 status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
+superseded_in_part_by: ADR-012 (decision 4, dependency confirmation)
 ---
 ## Context
 The owner wants a CLI and a web UI, run either against a local server with local storage or a separately hosted

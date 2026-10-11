@@ -4,6 +4,7 @@ title: Format handlers understand common file types; 0.1 has Markdown, TOML, pla
 status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
+superseded_in_part_by: ADR-011 (Markdown section-merge naming; no replace marker)
 ---
 ## Context
 The owner wants "to understand common filetypes and have smart operations for e.g. appending", mostly on Markdown but

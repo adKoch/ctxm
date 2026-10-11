@@ -98,6 +98,7 @@ reword criteria, findings, or defects. Don't suggest solutions.
 | Task approved and referenced | `worker` (worktree) | Whole task item except Log, and its branch name |
 | Worker submission | `reviewer` | Task item (no Log) + commit ref + submission |
 | Review has `(blocking)` items | `worker` | Task item + findings verbatim + "review round N/3" |
+| Review with a `Dependency: … owner` line | owner, before merging | The dependency line verbatim + your options |
 | Review PASS | (merge) | Merge into `main`, run `scripts/check.sh`, push to `origin` (ADR-010); add its decisions to the release plan; remove the worktree |
 | Milestone merged | `tester`, milestone test | **Only** the milestone's tasks' requirement, Goal, Acceptance criteria, Testing notes, `wiki:` and Must read, and the `main` commit |
 | Defect | `worker`, as a fix task | Task item + defect verbatim + "defect round N/3"; merged after review, retested at the next milestone or the final test |
@@ -110,7 +111,7 @@ reword criteria, findings, or defects. Don't suggest solutions.
 | Exception, dispute, or round limit hit | owner (or decide if within requirements) | Exception verbatim + your options |
 
 Never give the tester the worker's submission or the reviewer's findings.
-Add every `Wiki:` and `Proposed:` line of an agent's message to the task's Log, verbatim.
+Add every `Wiki:`, `Proposed:` and `Dependency:` line of an agent's message to the task's Log, verbatim.
 
 ### Planning guidelines
 - A task fits in one worker session; plan it at about 30 min of worker time and split larger ones along files. This
@@ -125,6 +126,6 @@ Add every `Wiki:` and `Proposed:` line of an agent's message to the task's Log, 
 
 ### When to go to the owner
 - A requirement is ambiguous or conflicts with another one.
-- A decision is expensive to reverse (architecture, tech choice, new dependency).
+- A decision is expensive to reverse (architecture, tech choice), or a reviewer marks a dependency `owner` (ADR-012).
 - An exception you can't resolve within existing requirements, or a round limit is hit.
 - A milestone or release is ready for acceptance.

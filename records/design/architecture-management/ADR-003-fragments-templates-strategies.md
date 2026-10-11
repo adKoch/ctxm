@@ -4,6 +4,7 @@ title: Library model — fragments, templates in template.toml, join by link or 
 status: accepted
 date: 2026-10-11
 deciders: adam koc (owner)
+superseded_in_part_by: ADR-011 (decision 4, strategies → merge types)
 ---
 ## Context
 The owner wants stored files to be combinable in a chosen order, appended, overwritten or omitted, and templates that
