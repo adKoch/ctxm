@@ -117,3 +117,14 @@ Use temporary project folders; inject failures (a read-only file, a folder where
   Wiki: read records ADR-004, ADR-007 (Clarifications), ADR-008, ADR-014; testing/library-path-probes.md, testing/probing-refusals.md, development/working-in-worktrees.md
   Wiki: saved ~10 min (working-in-worktrees.md probe crate: the round 1 probe was reused unchanged) | cost ~5 min (timing the lock at several sizes to confirm the quadratic growth)
 - 2026-10-11: Leader decisions: (2) a path whose last component is a symlink (e.g. `CLAUDE.md -> AGENTS.md`) is refused with `ThroughSymlink` for both reading and writing — ctxm never reads through or replaces a user's link; state it in the trait doc and project-files.md; (3) document that lock-time folding is Unicode lowercase only and the adapter refuses changes that resolve to one file; (4) do. Findings sent to the worker, review round 2/3 (next review is the last).
+- 2026-10-11: resubmission 42da2bb (blocking fixed: O(n log n) collision check with 100k-entry tests; symlinked last component refused for read and write; folding documented; nits done). Worker's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — nothing is written through a symlink, and a failure removes what was placed; the symlinked-file rule follows it.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — the lock fields and the base copy absent when the apply created the file; updated with the Unicode-lowercase folding note.
+  Wiki: must-read wiki/pages/core/history/project-files.md — all-or-nothing writes and refused unsafe paths; updated so the last component of a path counts as a symlink.
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the port is in the core and the adapter is its own crate; the TSK-028 line is re-wrapped and mentions symlinked files.
+  Wiki: also used wiki/pages/testing/library-path-probes.md and wiki/pages/testing/probing-refusals.md (one construct per case)
+  Wiki: updated core/history/{ctxm-folder,project-files}.md, architecture/ports-and-adapters.md
+  Wiki: missing core/library/template-toml.md still has the old "(TSK-013)" references (lines 54 and 60), which are outside scope.
+  Wiki: saved ~5 min (the pages already held the contract text to extend) | cost ~3 min (the first `range::<str,_>` form did not compile for a `BTreeSet<&str>`)
+  Dependency: none
+- 2026-10-11: dispatched to reviewer, review round 3 (last).
