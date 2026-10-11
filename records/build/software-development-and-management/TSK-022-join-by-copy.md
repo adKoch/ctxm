@@ -101,3 +101,12 @@ Templates can be composed by copy: a new, independent template that remembers wh
   Wiki: saved ~10 min (working-in-worktrees.md: probe crate layout and own CARGO_TARGET_DIR) | cost ~3 min (no python3 in the shell; appended to the probe with a heredoc)
   Proposed: records/build/software-development-and-management/proposed/library-file-mode-not-carried.md
 - 2026-10-11: Leader decisions: item 4 — refuse a detached HEAD with a clear error (nothing written); item 5 — stays proposed, scheduled before TSK-013 (apply) because P1/ADR-008 apply to linked fragments too; joining.md states the limitation now; item 6 — the extra wiki pages are accepted (scope widened); items 7–8 — do them. Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission 3f7a18b (3 blocking fixed; 4, 5 (doc), 7, 8 done). Worker's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `forked-from` is ignored by flattening and paths use the canonical form from `check_relative`.
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — `LibraryWriter` sits next to `LibraryStore`, and the adapter uses git2 only.
+  Wiki: must-read wiki/pages/core/library/storage-and-pins.md — layout is `local/templates` and `local/fragments`, symlinks are never followed, and tests pass without `git`.
+  Wiki: updated wiki/pages/core/library/joining.md (fresh index, detached `HEAD`, mode 100644 limit, files copied once), wiki/pages/testing/git-adapter-probes.md (stale-index, lock and detached-`HEAD` probes)
+  Wiki: read wiki/pages/development/working-in-worktrees.md
+  Wiki: saved ~5 min (working-in-worktrees.md; the no-git script from round 0 was reused) | cost ~4 min (trimming `joining.md` under the 600-word limit)
+  Dependency: none
+- 2026-10-11: dispatched to reviewer, review round 2.
