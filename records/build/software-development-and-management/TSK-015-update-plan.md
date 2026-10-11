@@ -1,7 +1,7 @@
 ---
 id: TSK-015
 title: Plan an update — bring a template's changes into a project, keeping local edits, reporting conflicts
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -89,3 +89,4 @@ planning writes nothing.
 - 2026-10-11: created by the Leader (milestone 3 re-cut: TSK-015 core update plan; CLI in TSK-035; unapply TSK-034,
   TSK-036). Folds in proposed `update-merge-fragment-bom`. Wave 5, in parallel with TSK-037.
 - 2026-10-11: Leader split on the librarian's flag (5 areas): the fragment BOM case in the handlers' 3-way merge moves to TSK-038 (wave 5, in parallel); TSK-015 keeps the update plan and the lock's conflicted state. Librarian batch 1cda854 set `wiki:` and Must read.
+- 2026-10-11: librarian 70cb3f7 set references after the split. Dispatched to worker (worktree), wave 5.

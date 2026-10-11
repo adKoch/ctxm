@@ -1,7 +1,7 @@
 ---
 id: TSK-038
 title: A fragment's byte-order mark never causes a conflict in a 3-way update merge
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -70,3 +70,4 @@ The BOM matrix (file with and without a BOM × base and theirs with and without)
 - 2026-10-11: created by the Leader, split out of TSK-015 (librarian flag: 5 areas), from proposed
   `update-merge-fragment-bom` (TSK-026 reviewer). Milestone 3, wave 5, in parallel with TSK-015 and TSK-037.
   `wiki:` taken from TSK-015's references by the Leader; Must read set by the librarian below.
+- 2026-10-11: librarian 70cb3f7 set references after the split. Dispatched to worker (worktree), wave 5.
