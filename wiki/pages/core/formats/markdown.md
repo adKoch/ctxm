@@ -36,7 +36,7 @@ of merge: the heading section (a heading and its text up to the next heading).
   (`append`, `prepend`, `toml-merge` ...) returns `HandlerError::UnsupportedMergeType`. An existing file or fragment
   that is not UTF-8 leaves the file unchanged under both Markdown merge types and returns a
   `WarningKind::Unreadable { source, problem: NotUtf8Text }` warning, never an `append` (ADR-011); why a warning:
-  `toml.md`. An update keeps its line-based fallback.
+  `toml.md`.
 - **To append to some sections and replace others,** a template applies two fragments to the same target in order
   (a `markdown-merge` one, then a `markdown-replace` one).
 - **Update (`merge`).** When base, ours and theirs have the same headings in the same places (path of levels and

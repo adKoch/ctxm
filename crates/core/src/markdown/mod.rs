@@ -43,26 +43,20 @@ impl FormatHandler for MarkdownHandler {
         update::merge_by_section(base, ours, theirs)
     }
 }
-
 fn combine_sections(combination: &Combination, mode: Mode) -> Combined {
-    match unreadable_source(combination) {
-        Some(source) => Combined::unreadable(combination, source, ContentProblem::NotUtf8Text),
-        None => merge_sections(combination, mode),
+    match read_texts(combination) {
+        Ok((existing, fragment)) => {
+            Combined::changed(section_merge::combine(existing, fragment, mode).into_bytes())
+        }
+        Err(source) => Combined::unreadable(combination, source, ContentProblem::NotUtf8Text),
     }
 }
 
 /// Text that is not UTF-8 has no headings to read; a section merge is never swapped for an append.
-fn unreadable_source(combination: &Combination) -> Option<ContentSource> {
-    if std::str::from_utf8(combination.existing).is_err() {
-        return Some(ContentSource::Existing);
-    }
-    std::str::from_utf8(combination.fragment)
-        .is_err()
-        .then_some(ContentSource::Fragment)
-}
-
-fn merge_sections(combination: &Combination, mode: Mode) -> Combined {
-    let existing = String::from_utf8_lossy(combination.existing);
-    let fragment = String::from_utf8_lossy(combination.fragment);
-    Combined::changed(section_merge::combine(&existing, &fragment, mode).into_bytes())
+fn read_texts<'a>(combination: &Combination<'a>) -> Result<(&'a str, &'a str), ContentSource> {
+    let existing =
+        std::str::from_utf8(combination.existing).map_err(|_| ContentSource::Existing)?;
+    let fragment =
+        std::str::from_utf8(combination.fragment).map_err(|_| ContentSource::Fragment)?;
+    Ok((existing, fragment))
 }

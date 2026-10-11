@@ -46,6 +46,7 @@ pub enum ContentSource {
     Fragment,
 }
 
+/// Why an input could not be read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ContentProblem {
     /// The content does not parse as TOML.
