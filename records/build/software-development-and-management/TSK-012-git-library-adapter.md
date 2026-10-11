@@ -110,3 +110,13 @@ ctxm reads its library from a git repository at a pinned commit, with no git ins
   Wiki: cost ~10 min (checking libgit2-sys's bundled C licenses and how zlib gets linked)
   Proposed: records/build/software-development-and-management/proposed/rust-workspace-members-stale.md
 - 2026-10-11: Leader: dependency `git2` marked owner → asked the owner before merge. Meanwhile the worker fixes findings 1–7 (all cheap and adapter-specific); the dependency stays as it is until the owner decides.
+- 2026-10-11: resubmission 9823efc (2 blocking fixed; 3–7 done; git2 unchanged pending the owner). Worker's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `check_relative` defines the canonical name form, which is why listing now filters with it
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the adapter implements the core's port and the core stays free of git
+  Wiki: must-read wiki/pages/core/library/storage-and-pins.md — a pin is a (source, commit) pair, which is why `open_at` takes commit ids only
+  Wiki: updated wiki/pages/core/library/storage-and-pins.md (commit-id-only pins and the new error variants, the filtered listing, existence without loading, static zlib)
+  Wiki: read wiki/pages/testing/library-path-probes.md
+  Wiki: saved ~5 min (storage-and-pins.md, which keeps the adapter facts in one place)
+  Dependency: libz-sys 1 (default-features = false, features = ["static"]) — only to link zlib statically at all times, so no system libz.so is needed (finding 5, ADR-009 decision 1) — alternative: `LIBZ_SYS_STATIC=1` in the shell or `.cargo/config.toml` — transitive deps: none new, it was already in the tree via `libgit2-sys` — license MIT/Apache-2.0 — build impact: none beyond the existing static zlib build.
+  Dependency: git2 0.20 (vendored-libgit2, default features off) — unchanged since round 0, awaiting the owner's decision on `idna_adapter` and the rest.
+- 2026-10-11: dispatched to reviewer, review round 2 (merge waits for the owner's git2 decision).
