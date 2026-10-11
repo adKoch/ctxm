@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/cli", "crates/library-git", "tests/e2e"]
+members = ["crates/core", "crates/cli", "crates/library-git", "crates/project-fs", "tests/e2e"]
 
 [workspace.package]
 version = "0.1.0"

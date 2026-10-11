@@ -11,4 +11,5 @@ they fit together. Nothing is built yet: these pages describe the approved desig
 |---|---|
 | `workspace.md` | The crates, what each owns, what depends on what |
 | `ports-and-adapters.md` | The two ports and their adapters |
+| `project-fs-adapter.md` | The project files adapter: order of steps, rollback, modes, second names |
 | `modes.md` | Local and hosted operation, where apply runs |

@@ -23,8 +23,10 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
   nothing is written through a symlink). The last component counts too: a managed file that is itself a symlink
   (`CLAUDE.md -> AGENTS.md`) is never read through or replaced, so the user's link survives. A link like
   `.ctxm -> .` or `docs -> .ctxm/base` would hide history writes among project files or overwrite a stored base.
-  among project files or overwrite a stored base. It also refuses a folder where a file goes (`NotAFile`) and two
-  changes that resolve to one file (case-folding file systems). It sets the executable bit from `executable`.
+  It also refuses a folder where a file goes (`NotAFile`) and two
+  changes that resolve to one file (case-folding file systems). `executable: true` sets the executable bit; `executable: false` never removes an
+  existing one (a local `chmod +x` is a local edit), so `read` still reports `executable: true` after a library
+  change to plain.
 - A rollback decides "did this path exist before" with `symlink_metadata` (lstat), never `exists()`, which follows
   links: a dangling symlink looks missing, and removing what "we created" deletes the user's link. A rollback never
   removes a symlink (found in `library init`, TSK-027; probe: `../../testing/probes/cli-binary-probes.md`).
@@ -38,8 +40,7 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
   history does not list or whose base disagrees with `has_base`; a managed file inside `.ctxm/` is refused too, since
   it could overwrite the history.
 - Tests use `MemoryProject` (`history/tests/memory_files.rs`: snapshot, rollback, read-only and symlink injection);
-  the adapter is tested with temporary project folders and injected failures (a read-only file, a folder where a
-  file goes).
+  the adapter uses temporary project folders and injected failures. How the adapter works: `../../architecture/project-fs-adapter.md`.
 
 ## Rules
 - **Rule (ADR-004):** a failed apply or update leaves the project as it was (temporary files, then move into place).

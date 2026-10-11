@@ -1,5 +1,5 @@
 ---
-covers: [Cargo.toml, crates/core/**, crates/cli/**, crates/library-git/**, crates/server/**]
+covers: [Cargo.toml, crates/core/**, crates/cli/**, crates/library-git/**, crates/project-fs/**, crates/server/**]
 reviewed: 2026-10-11
 ---
 # The hexagonal workspace
@@ -13,7 +13,8 @@ Planned layout (ADR-002): a Rust workspace with three kinds of crate.
 | `server` | REST API with axum, serves the web UI, owns a git-backed library |
 
 Adapters of the ports are separate crates under `crates/`: the local git library is `crates/library-git` (package
-`ctxm-library-git`, on `git2`); a remote HTTP library would get its own.
+`ctxm-library-git`, on `git2`); a remote HTTP library would get its own. The project files on disk are
+`crates/project-fs` (package `ctxm-project-fs`, `ProjectDir`, std only; TSK-028).
 
 ## Dependency direction
 `cli` and `server` depend on `core`; adapters depend on `core`'s port traits; `core` depends on nothing of them.
