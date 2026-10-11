@@ -84,3 +84,11 @@ A fragment saved with a byte-order mark no longer breaks headings in your files.
   Wiki: saved ~10 min (working-in-worktrees.md probe-crate recipe plus probe-matrices.md base/branch diff) | cost ~3 min (finding whether `FormatHandler::merge` has a caller)
   Proposed: records/build/software-development-and-management/proposed/update-merge-fragment-bom.md
 - 2026-10-11: Leader decisions: item 2 → option (a): scope widened to the one e2e assertion in tests/e2e/tests/line_endings.rs; prepend keeps the file's BOM first, the assertion becomes "starts with the file's BOM and ends with the file's bytes after it" (same property, not weakened). Item 3 → do it (one shared helper; scope widened). Item 4 stays proposed, to be folded into TSK-015 (update). Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission f678360 (2 blocking fixed; shared BOM helper `byte_order_mark.rs`; e2e assertion changed to "starts with the file's BOM and ends with the file's bytes after it"). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown/merge-and-replace.md — ADR-014 rule lines: the fragment's leading BOM is stripped before merging and the file's own BOM stays first.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — a BOM at the start of a file is not part of the first line's text, which is exactly the append-unique first-line match bug.
+  Wiki: must-read wiki/pages/testing/probe-matrices.md — the BOM shapes to probe (file and fragment combinations, checked with `od -c`).
+  Wiki: also used wiki/pages/development/golden-vectors.md, wiki/pages/development/working-in-worktrees.md (one shell command per call; no heredoc plus a second command)
+  Wiki: updated wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/testing/probe-matrices.md
+  Wiki: saved ~3 min (handler-pitfalls.md) | cost ~2 min (searching for the other BOM-strip sites for item 3)
+- 2026-10-11: dispatched to reviewer, review round 2.
