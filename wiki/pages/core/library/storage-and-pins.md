@@ -36,7 +36,9 @@ Approved design (ADR-005); planned. Release 0.1 needs only the local library.
 - Licenses: `libgit2-sys` says "MIT OR Apache-2.0" in Cargo metadata, but the vendored C is GPLv2 with a linking
   exception, plus xdiff (LGPL-2.1+), PCRE2 (BSD), zlib, sha1dc and llhttp (MIT). Cargo license tools do not see this.
 - Probes for the adapter: `../../testing/git-adapter-probes.md`.
-- Join by copy and writes (TSK-022), remotes and `sub/<name>/` come later: the section joins template identity then.
+- Writing a copy (TSK-022) is `LibraryWriter` on `GitLibrary`: one commit on the checked-out branch, new files also in
+  the working tree and index, nothing else touched (`joining.md`). Remotes and `sub/<name>/` come later: the section
+  joins template identity then.
 
 ## Later
 - Hosted server: git remote plus UI and API; two conflicting offline machines get a rejected push, then pull and

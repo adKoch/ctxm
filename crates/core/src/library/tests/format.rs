@@ -7,7 +7,7 @@ use crate::library::{FragmentItem, Item, LibraryError, Manifest, VariableProblem
 const FULL: &str = r#"
 [template]
 description = "A forked template"
-forked-from = "base@0123abc"
+forked-from = ["base@0123abc", "extra@4567def"]
 
 [variables]
 language = "rust"
@@ -27,7 +27,7 @@ fn a_full_template_toml_is_read() {
     let manifest = Manifest::parse("forked", FULL).unwrap();
 
     assert_eq!(manifest.description.as_deref(), Some("A forked template"));
-    assert_eq!(manifest.forked_from.as_deref(), Some("base@0123abc"));
+    assert_eq!(manifest.forked_from, ["base@0123abc", "extra@4567def"]);
     assert_eq!(
         manifest.variables,
         BTreeMap::from([("language".into(), "rust".into())])

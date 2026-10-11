@@ -29,3 +29,9 @@ templates.
 
 ## Lockfile claims
 Compare a submission's "already in the lock" claims with `git diff <base>..<commit> -- Cargo.lock`.
+
+## Join by copy
+The new template's name becomes the first segment of every copied fragment path (`<name>/<fragment>`). Try a name
+that is an existing fragment file (`rust/CLAUDE.md`), one equal to an existing fragment folder (allowed when no copied
+path collides), a nested name `group/inner`, and the non-canonical spellings above. A source name goes into a
+generated `template.toml` as a TOML string, so quotes, newlines and `]` in a source name must stay one link.

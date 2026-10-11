@@ -17,6 +17,11 @@ pub trait LibraryStore {
     /// The bytes of the fragment file at this path, or `None` when there is no such file.
     fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError>;
 
+    /// The paths (each a full fragment path, sorted) of every file below the directory fragment
+    /// at this path, at any depth; empty when the path is a file or does not exist. Join by copy
+    /// needs it to copy a directory fragment such as a skill.
+    fn list_fragment_files(&self, directory: &str) -> Result<Vec<String>, StoreError>;
+
     /// The names of all templates of the section, sorted.
     fn list_templates(&self) -> Result<Vec<String>, StoreError>;
 }

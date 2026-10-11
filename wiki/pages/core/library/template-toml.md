@@ -9,7 +9,7 @@ resolves). Fixtures: `tests/fixtures/library/`.
 
 ## Library layout the core expects
 The `LibraryStore` port (`store.rs`) answers: the text of a template's `template.toml` by name, whether a fragment
-exists at a path, a fragment's bytes, and the template names. `link` names and `fragment` paths resolve relative to
+exists at a path, a fragment's bytes, a directory fragment's files, and the template names. `link` names and `fragment` paths resolve relative to
 the referring template's own library section (`local/` now, `sub/<name>/` later). The fixture library uses
 `templates/<name>/template.toml` and `fragments/<path>`; the git adapter's layout: `storage-and-pins.md`.
 
@@ -25,7 +25,7 @@ forge a line. Probes: `../../testing/library-path-probes.md`.
 ```toml
 [template]
 description = "Rust project: the base workflow plus Rust conventions"
-forked-from = "claude-base@0123abc"   # set by join by copy (TSK-022); recorded, never followed
+forked-from = ["claude-base@0123abc"]   # set by join by copy (TSK-022); recorded, never followed
 
 [variables]                           # defaults, strings only
 test_command = "cargo test"
@@ -72,8 +72,7 @@ merged variables, or one error and nothing.
 ## Room left
 - Template identity and the override key are bare strings, right while only `local/` exists. With `sub/<name>/` they
   must carry the section, or `base` in two sections collides.
-- Join by copy (TSK-022) writes the copied entries and `forked-from`, which flattening ignores; TSK-022 decides its
-  final shape.
+- Join by copy (TSK-022) writes `forked-from` (an array), which flattening ignores: `joining.md`.
 - Rendering reads `render` and the variables.
 
 See `joining.md`, `templates.md`, `../rendering/README.md`.
