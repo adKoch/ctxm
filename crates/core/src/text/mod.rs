@@ -64,13 +64,13 @@ impl FormatHandler for TextHandler {
             Some(Strategy::SkipIfExists) => {
                 Combined::unchanged(combination, WarningKind::SkippedExisting)
             }
-            None => Combined::unchanged(combination, WarningKind::SkippedWithoutStrategy),
             Some(strategy) => {
                 return Err(HandlerError::UnsupportedStrategy {
                     handler: self.name(),
                     strategy,
                 })
             }
+            None => Combined::unchanged(combination, WarningKind::SkippedWithoutStrategy),
         })
     }
 }

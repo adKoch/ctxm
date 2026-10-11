@@ -5,6 +5,7 @@
 //! ways (ADR-006, ADR-004). Rendering and history arrive with later tasks of release 0.1.
 
 pub mod handler;
+pub mod markdown;
 pub mod merge;
 pub mod strategy;
 pub mod text;
@@ -12,6 +13,7 @@ pub mod toml;
 pub mod whole_file;
 
 pub use handler::{Combination, Combined, FormatHandler, HandlerError, Warning, WarningKind};
+pub use markdown::MarkdownHandler;
 pub use merge::MergeOutcome;
 pub use strategy::Strategy;
 pub use text::TextHandler;

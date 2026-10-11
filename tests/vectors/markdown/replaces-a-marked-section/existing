@@ -1,0 +1,13 @@
+# Project
+
+## Testing
+
+Run `make test`.
+
+### Unit
+
+Fast ones.
+
+## Release
+
+Tag it.

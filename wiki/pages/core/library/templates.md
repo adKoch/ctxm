@@ -4,7 +4,7 @@ reviewed: 2026-10-11
 ---
 # Fragments, templates and strategies
 
-Approved design (ADR-003); planned.
+Approved design (ADR-003); `section-merge` is built (Markdown handler).
 
 - A **fragment** is one stored file, Markdown section or directory (for example a skill).
 - A **template** is a folder with a `template.toml`: its fragments in order, each with a target path and a

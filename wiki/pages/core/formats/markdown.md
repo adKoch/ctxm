@@ -4,14 +4,30 @@ reviewed: 2026-10-11
 ---
 # Markdown handler
 
-Approved design (ADR-006, ADR-003, ADR-004); planned. Unit of merge: the heading section.
+Approved design (ADR-006, ADR-003, ADR-004); built in `crates/core/src/markdown/` (`MarkdownHandler`). Unit of merge:
+the heading section (a heading and its text up to the next heading).
 
-- A smart append adds into a matching heading instead of duplicating it.
-- `section-merge` appends or replaces per section; it is the default strategy for existing Markdown targets
-  (ADR-003).
-- On update, merges go per section first, then line-based 3-way (ADR-004).
-
-Parser: `pulldown-cmark`, approved in the v0.1 plan; it gives heading offsets, and code fences are not headings.
+- **Sections.** `pulldown-cmark` (no default features) finds top-level headings: a `#` line in a code fence, quote or
+  list is text. ATX and setext headings count; YAML front matter is skipped, not merged: in the file it is not a heading, and a fragment's is dropped. A section's subsections are
+  inside it. Titles compare with inner whitespace collapsed, case-sensitive, and also by heading level.
+- **`section-merge`** (the default for an existing Markdown target, ADR-003). For each fragment section, from the top:
+  - A file section with the same level and title (searched below the matched parent) gets the fragment's own text
+    appended after its own text, before its first subsection. A list item joins a list that ends the section; other
+    text is set apart by one blank line. Subsections merge the same way, recursively.
+  - No match: the whole fragment section (with its subsections) is added at the end of its parent's text, or at the
+    end of the file for a top-level one.
+  - A fragment section whose first non-blank line after the heading is `<!-- ctxm:replace -->` replaces the file section's text
+    and subsections; the file's heading line stays and the marker is not written (`REPLACE_MARKER`; only that one line is removed, the same marker line in a code block or a nested section is text). A replaced section swallows edits planned inside it.
+  - Text before the fragment's first heading goes to the end of the file. A file section takes part once per combine,
+    so a repeated fragment section is added as a new one.
+  - Everything outside the edits stays byte-identical. Inserted blocks use `\n` and end with a line break.
+- **Other strategies** (`append`, `prepend`, `replace`, `skip-if-exists`) act on the whole text like the text handler.
+  Text that is not UTF-8 is appended unread.
+- **Update (`merge`).** When base, ours and theirs have the same headings in the same places (path of levels and
+  titles), each section merges on its own with the line-based 3-way merge, so edits in neighbouring sections never
+  touch and a conflict stays in its section. Otherwise (a heading was added, removed, renamed or moved) the whole text
+  merges line by line.
 
 - **Rule (ADR-006):** formatting is preserved; only what must change changes.
-- **Rule (ADR-006):** golden vectors in `tests/vectors/markdown/`.
+- **Rule (ADR-006):** golden vectors in `tests/vectors/markdown/` (operations `combine-markdown`,
+  `three-way-merge-markdown`).

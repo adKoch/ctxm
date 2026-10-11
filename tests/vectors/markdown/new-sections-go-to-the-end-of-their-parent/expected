@@ -1,0 +1,17 @@
+# Project
+
+## Build
+
+Run `make`.
+
+### Lint
+
+Run `make lint`.
+
+## Release
+
+Tag it.
+
+## Deploy
+
+Ship it.

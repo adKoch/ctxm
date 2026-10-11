@@ -1,0 +1,32 @@
+# acme-api
+
+Service for acme orders.
+
+## Commands
+
+- build: `just build`
+- test: `just test`
+
+## Conventions
+
+- Use small functions.
+- Write tests first.
+- Name things for why they exist.
+
+### Errors
+
+Return `Result`, never panic.
+
+Add context when you wrap an error.
+
+### Naming
+
+No abbreviations.
+
+## Notes
+
+Ask before adding dependencies.
+
+## Security
+
+Never log secrets.

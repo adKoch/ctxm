@@ -1,0 +1,11 @@
+# Project
+
+## Testing
+
+Run `make test`.
+
+Also run `make lint`.
+
+## Release
+
+Tag it.

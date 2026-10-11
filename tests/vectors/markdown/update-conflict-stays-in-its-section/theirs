@@ -1,0 +1,7 @@
+## Build
+
+Run ninja.
+
+## Testing
+
+Run tests, then lint.

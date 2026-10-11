@@ -1,0 +1,21 @@
+# Project
+
+## Setup
+
+```sh
+# install dependencies
+make deps
+```
+
+Then run `make build`.
+
+## Testing
+
+Run it.
+
+## Notes
+
+```sh
+# comment, not a heading
+echo hi
+```

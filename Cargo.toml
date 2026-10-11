@@ -11,5 +11,6 @@ publish = false
 [workspace.dependencies]
 clap = { version = "4", features = ["derive"] }
 diffy = "0.4"
+pulldown-cmark = { version = "0.13", default-features = false }
 tempfile = "3"
 toml_edit = "0.22"
