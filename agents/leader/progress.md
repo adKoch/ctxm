@@ -5,9 +5,8 @@
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 merged so far: TSK-005 (merge types), TSK-009 (binary vectors), TSK-008 (front matter + markdown test
   split), TSK-010 (library model, 3 review rounds).
-- In flight: TSK-006 (line endings, review round 1 → worker fixing), TSK-007 (invalid content, review round 1 →
-  worker fixing, scope extended to toml/tests/**), TSK-011 (rendering, worker), TSK-012 (git adapter, worker).
-- Next to write: TSK-022 (join by copy, after TSK-012). Then milestone 2 test + librarian maintenance batch.
+- Merged in milestone 2: TSK-005..012 and TSK-023 (corrections). In flight: TSK-022 (join by copy, worker).
+- Next: TSK-022 review → merge; then milestone 2 test (tester) and librarian maintenance; then milestone 3 items (TSK-013..016).
 - Inbox: proposed/markdown-after-line-twice.md (correction), proposed/markdown-merge-blank-lines-at-file-edges.md
   (check whether behaviour changes → owner).
 
@@ -18,7 +17,7 @@ follow its role file. Relay submissions verbatim. Pair concurrent tasks only whe
 shared registration lines in both items; the second to merge brings main in.
 
 ## Open with the owner
-- (none)
+- Fix Markdown blank lines at file edges? (proposed markdown-merge-blank-lines-at-file-edges; changes output; Leader recommends yes).
 
 ## Lessons
 - Relay submissions to the reviewer verbatim, `Wiki:` lines included.
