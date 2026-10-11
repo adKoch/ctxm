@@ -120,3 +120,4 @@ ctxm reads its library from a git repository at a pinned commit, with no git ins
   Dependency: libz-sys 1 (default-features = false, features = ["static"]) — only to link zlib statically at all times, so no system libz.so is needed (finding 5, ADR-009 decision 1) — alternative: `LIBZ_SYS_STATIC=1` in the shell or `.cargo/config.toml` — transitive deps: none new, it was already in the tree via `libgit2-sys` — license MIT/Apache-2.0 — build impact: none beyond the existing static zlib build.
   Dependency: git2 0.20 (vendored-libgit2, default features off) — unchanged since round 0, awaiting the owner's decision on `idna_adapter` and the rest.
 - 2026-10-11: dispatched to reviewer, review round 2 (merge waits for the owner's git2 decision).
+- 2026-10-11: owner decision on git2 ("lets go with b", ADR-013): keep git2; pin `idna_adapter` (prefer ~1.1, else =1.0.0) in this task; notices go to TSK-021. Sent to the worker after review round 2.
