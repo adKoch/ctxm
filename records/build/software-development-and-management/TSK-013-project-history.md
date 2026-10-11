@@ -1,7 +1,7 @@
 ---
 id: TSK-013
 title: Project history — the .ctxm/ lock and stored copies, and the project files port (core side)
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/testing/probing-refusals.md   # probing one refused construct per case
   - wiki/pages/development/rust-workspace.md   # adding a crate
   - wiki/pages/development/working-in-worktrees.md   # Cargo.lock merges with parallel tasks
-rounds: { review: 2/3, defect: 0/3 }
+rounds: { review: 3/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014)
 ---
@@ -128,3 +128,11 @@ Use temporary project folders; inject failures (a read-only file, a folder where
   Wiki: saved ~5 min (the pages already held the contract text to extend) | cost ~3 min (the first `range::<str,_>` form did not compile for a `BTreeSet<&str>`)
   Dependency: none
 - 2026-10-11: dispatched to reviewer, review round 3 (last).
+- 2026-10-11: review round 3: PASS (collision check 0.19 s / 1.0 s / 2.1 s at 20k / 100k / 200k entries; last-component symlink rule specified and tested; the port contract is enough for TSK-028 and TSK-014..016 without core changes. Nits: two long lines; wall-clock asserts in two tests). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — "nothing is written through a symlink", including when the target itself is a symlink. The new last-component rule now matches it.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — `base = false` means the apply created the file. The page now also records Unicode-lowercase folding and the O(n log n) check, which match collision.rs.
+  Wiki: must-read wiki/pages/core/history/project-files.md — the adapter refuses any path through a symlink, now including a symlinked file. I checked that it agrees with the trait doc.
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the port is in the core and the adapter is its own crate. The TSK-028 line now names symlinked files and `RollbackFailed`.
+  Wiki: read testing/library-path-probes.md, testing/probing-refusals.md, development/working-in-worktrees.md; records ADR-004, ADR-007, ADR-008, ADR-014
+  Wiki: saved ~10 min (the probe crate from round 1 was reused, and only the timing and plan cases were added) | cost ~0 min
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.
