@@ -1,0 +1,67 @@
+//! Why an update cannot be planned. Nothing is planned after an error.
+
+use std::fmt;
+
+use crate::apply::ApplyError;
+use crate::handler::HandlerError;
+use crate::history::{HistoryError, ProjectError};
+use crate::library::{escaped, LibraryError, StoreError};
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum UpdateError {
+    /// The project has no history of the template: it is applied first.
+    NotApplied(String),
+    /// Reading the library, rendering, combining or saving failed as it can in an apply.
+    Plan(ApplyError),
+}
+
+impl fmt::Display for UpdateError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NotApplied(template) => write!(
+                formatter,
+                "template `{}` is not applied to this project; use `ctxm apply` first",
+                escaped(template)
+            ),
+            Self::Plan(error) => error.fmt(formatter),
+        }
+    }
+}
+
+impl std::error::Error for UpdateError {}
+
+impl From<ApplyError> for UpdateError {
+    fn from(error: ApplyError) -> Self {
+        Self::Plan(error)
+    }
+}
+
+impl From<LibraryError> for UpdateError {
+    fn from(error: LibraryError) -> Self {
+        Self::Plan(error.into())
+    }
+}
+
+impl From<StoreError> for UpdateError {
+    fn from(error: StoreError) -> Self {
+        Self::Plan(error.into())
+    }
+}
+
+impl From<HandlerError> for UpdateError {
+    fn from(error: HandlerError) -> Self {
+        Self::Plan(error.into())
+    }
+}
+
+impl From<ProjectError> for UpdateError {
+    fn from(error: ProjectError) -> Self {
+        Self::Plan(error.into())
+    }
+}
+
+impl From<HistoryError> for UpdateError {
+    fn from(error: HistoryError) -> Self {
+        Self::Plan(error.into())
+    }
+}

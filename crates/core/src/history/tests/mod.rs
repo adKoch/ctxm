@@ -8,6 +8,7 @@ mod messages;
 mod plan;
 mod refusals;
 mod save;
+mod update_save;
 
 use crate::history::{AppliedTemplate, History, ManagedFile};
 use crate::MergeType;
@@ -27,6 +28,7 @@ fn file(path: &str, merge_type: MergeType, has_base: bool) -> ManagedFile {
         merge_type,
         executable: false,
         has_base,
+        conflicted: false,
     }
 }
 

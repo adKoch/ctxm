@@ -35,7 +35,7 @@ impl fmt::Display for CodeRisk {
 }
 
 /// Every reason the file at `path`, written with `content` and `executable`, can run code.
-pub(super) fn risks_of(path: &str, content: &[u8], executable: bool) -> Vec<CodeRisk> {
+pub(crate) fn risks_of(path: &str, content: &[u8], executable: bool) -> Vec<CodeRisk> {
     let checks = [
         (executable, CodeRisk::Executable),
         (named(path, ".envrc"), CodeRisk::Envrc),

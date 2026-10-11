@@ -12,7 +12,7 @@ fn a_saved_lock_reads_back_as_the_same_history() {
     assert_eq!(parse_lock(&text).unwrap(), history);
 }
 
-const EXPECTED_LOCK: &str = r#"version = 1
+const EXPECTED_LOCK: &str = r#"version = 2
 
 [values]
 lang = "go"
@@ -49,11 +49,11 @@ fn the_lock_holds_template_pin_values_and_files_with_merge_type_and_executable_f
 
 #[test]
 fn a_newer_lock_that_adds_keys_is_reported_as_a_newer_version() {
-    let text = "version = 2\nnewthing = true\n";
+    let text = "version = 3\nnewthing = true\n";
 
     assert_eq!(
         parse_lock(text).unwrap_err(),
-        HistoryError::UnsupportedVersion(2)
+        HistoryError::UnsupportedVersion(3)
     );
 }
 
@@ -81,9 +81,9 @@ fn files_and_templates_are_saved_in_sorted_order() {
 fn a_lock_of_a_newer_format_version_is_refused() {
     let text = render_lock(&applied_history()).unwrap();
 
-    let error = parse_lock(&text.replace("version = 1", "version = 2")).unwrap_err();
+    let error = parse_lock(&text.replace("version = 2", "version = 3")).unwrap_err();
 
-    assert_eq!(error, HistoryError::UnsupportedVersion(2));
+    assert_eq!(error, HistoryError::UnsupportedVersion(3));
 }
 
 #[test]
@@ -98,4 +98,38 @@ fn an_empty_history_round_trips() {
     let text = render_lock(&Default::default()).unwrap();
 
     assert_eq!(parse_lock(&text).unwrap(), Default::default());
+}
+
+#[test]
+fn a_conflicted_file_is_saved_as_such_and_reads_back() {
+    let mut history = applied_history();
+    history.files[1].conflicted = true;
+
+    let text = render_lock(&history).unwrap();
+
+    assert!(text.ends_with("base = true\nconflicted = true\n"), "{text}");
+    assert_eq!(parse_lock(&text).unwrap(), history);
+}
+
+#[test]
+fn a_lock_of_format_version_1_is_still_read() {
+    let text = EXPECTED_LOCK.replace("version = 2", "version = 1");
+
+    let history = parse_lock(&text).unwrap();
+
+    assert_eq!(history.files.len(), 2);
+    assert!(history.files.iter().all(|file| !file.conflicted));
+}
+
+#[test]
+fn a_version_1_lock_that_records_a_conflict_is_refused() {
+    let mut history = applied_history();
+    history.files[1].conflicted = true;
+    let text = render_lock(&history)
+        .unwrap()
+        .replace("version = 2", "version = 1");
+
+    let error = parse_lock(&text).unwrap_err();
+
+    assert!(matches!(&error, HistoryError::Unreadable(m) if m.contains("version 2")));
 }
