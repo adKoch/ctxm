@@ -3,9 +3,10 @@
 ## Now (2026-10-11)
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
-- Merged in milestone 2: TSK-005..012 and TSK-023 (corrections). In flight: TSK-022 (join by copy) and TSK-024 (Markdown blank lines, owner-approved), both workers.
-- Next: TSK-022 review → merge; then milestone 2 test (tester) and librarian maintenance; then milestone 3 items (TSK-013..016).
-- Inbox: proposed/rendering-resource-limits.md (before
+- Milestone 2: all tasks merged (TSK-005..012, 022, 023, 024). Running: milestone 2 test (tester, test/milestone-2) and librarian maintenance batch.
+- Next: on test pass merge test/milestone-2, demo summary to the owner, triage inbox, write milestone 3 items (file modes first, then TSK-013..016).
+- Inbox: library-file-mode-not-carried (milestone 3, first), markdown-fragment-bom-copied-into-file (behaviour → owner),
+  staged-path-copy-test-isolate-index (correction), rendering-resource-limits (before
   subscriptions).
 
 ## Dispatching note
