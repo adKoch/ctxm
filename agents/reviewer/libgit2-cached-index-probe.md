@@ -18,3 +18,7 @@
 - Also probed fine: `repository.commit(Some("HEAD"), ..)` with a parent that is no longer the tip fails with
   "current tip is not the first parent"; unborn branch → `Failed`, nothing written; `core.autocrlf=true` → status
   clean after a CRLF fragment copy. Detached `HEAD`: the commit moves the detached `HEAD`, no branch.
+- Round 2 (3f7a18b): fixed with `index.read(true)` before each check, stage and unstage, and after a failed
+  `write()`. To prove a test reproduces the bug, `git archive <old> | tar -x` into `tmp-task/old`, drop in the new
+  test file, run with its own `CARGO_TARGET_DIR`. A test of "staged path refuses the copy" must remove the file from
+  disk after staging, or the working-tree check refuses it and the test passes on the buggy commit too.
