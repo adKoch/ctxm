@@ -75,3 +75,11 @@ Unreadable TOML or Markdown is reported with the real reason and never merged by
 - 2026-10-11: created by the Leader from proposed/handler-error-for-invalid-content.md (owner: "yes to all three"). Milestone 2, wave 4 (with TSK-006).
 - 2026-10-11: librarian references batch 309ceb8 set `wiki:` and Must read.
 - 2026-10-11: dispatched to worker (worktree) after TSK-008 merged, in parallel with the other wave-4 task.
+- 2026-10-11: submission 7635e26 on task/TSK-007-invalid-content. Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — invalid TOML was returned as `SkippedExisting`, the wrong reason; the 3-way update falls back to a line merge on invalid TOML.
+  Wiki: must-read wiki/pages/core/formats/markdown.md — non-UTF-8 text was appended unread by both Markdown merge types.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — a handler changes only what must change; the BOM and line-ending rules stayed intact.
+  Wiki: read wiki/pages/development/golden-vectors.md (the runner compares warnings in no vector, so unit tests cover them; I added two vectors with unchanged output)
+  Wiki: updated wiki/pages/core/formats/toml.md (invalid-content warning and why it is a warning, fallback of update) and wiki/pages/core/formats/markdown.md (non-UTF-8 behaviour; trimmed to stay under the 600-word limit)
+  Wiki: saved ~5 min (golden-vectors.md) | cost ~3 min (a stray stdin-waiting `cat` and a refused heredoc-plus-command call; see working-in-worktrees.md)
+- 2026-10-11: dispatched to reviewer, review round 1.
