@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-015-update-plan
 depends_on: [TSK-014, TSK-033]
-scope: [crates/core/src/update/** (new), crates/core/src/lib.rs (one line `pub mod update;`), crates/core/src/history/model.rs, crates/core/src/history/lock.rs, crates/core/src/history/validate.rs, crates/core/src/history/save.rs, crates/core/src/history/tests/**, crates/core/src/apply/** (only to share code with the update, behaviour unchanged), crates/core/src/status/tests.rs, tests/e2e/src/managed_project.rs and crates/cli/src/commands/apply/review/tests.rs (the added field in their struct literals only; managed_project.rs and review/tests.rs shared with TSK-037), wiki/pages/core/history/**]
+scope: [crates/core/src/update/** (new), crates/core/src/lib.rs (one line `pub mod update;`), crates/core/src/history/model.rs, crates/core/src/history/lock.rs, crates/core/src/history/validate.rs, crates/core/src/history/save.rs, crates/core/src/history/mod.rs (re-exports only), crates/core/src/history/tests/**, crates/core/src/apply/** (only to share code with the update, behaviour unchanged), crates/core/src/status/tests.rs, tests/e2e/src/managed_project.rs and crates/cli/src/commands/apply/review/tests.rs (the added field in their struct literals only; managed_project.rs and review/tests.rs shared with TSK-037), wiki/pages/core/history/**]
 wiki:
   - wiki/pages/core/formats/markdown/update.md   # how the handlers' 3-way merge behaves (TSK-038 fixes the fragment BOM case there)
   - wiki/pages/core/formats/handler-pitfalls.md   # 3-way merge edge cases the update relies on
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/core/rendering/README.md   # re-rendering with project values overridden by update values
   - wiki/pages/testing/probes/history-lock-probes.md   # hostile and old locks, timing of checks over all files
   - wiki/pages/security/README.md   # code-running marks the update must carry as an apply does
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-007, ADR-008, ADR-014; re-cut by the Leader)
 ---
@@ -107,3 +107,15 @@ planning writes nothing.
   Wiki: updated wiki/pages/core/history/README.md, ctxm-folder.md, project-files.md, update-and-unapply.md, apply-plan.md, status-and-diff.md (`--incoming` now points to TSK-035; conflicted flag not shown yet)
   Wiki: saved ~15 min (apply-plan.md) | cost ~5 min (whether diffy's default conflict style is diff3: read diffy 0.4.2 source; now stated in update-plan.md)
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (blocking: a dropped target the user edited or deleted that existed
+  before the first apply loses its stored base when it is kept and unmanaged — the original becomes unrecoverable;
+  non-blocking: a released file drops its `conflicted` state from the count; history/mod.rs outside scope (Leader:
+  scope extended for its re-exports); a broken doc comment; cli-binary-probes.md still writes version 1 (librarian)).
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/core/history/apply-plan.md — the apply's rendered copy equals what went on disk, so it is the update's merge base; plan identity is a tagged, length-prefixed SHA-256
+  Wiki: must-read wiki/pages/core/history/update-and-unapply.md — conflicts are marked and reported, never resolved silently; unapply restores `base`, which is why dropping a base copy matters
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — `base` is the file before the first apply; the lock reads its version first and refuses unknown keys
+  Wiki: must-read wiki/pages/testing/probing-refusals.md — one construct per refusal case; refusals.rs and the lock tests probe one construct each and check the error names it
+  Wiki: read wiki/pages/core/history/update-plan.md (new), project-files.md, status-and-diff.md; also used records/discover/business-analysis/REQ-001-ctxm-mvp.md (P1), .claude/rules/clean-code.md
+  Wiki: saved ~10 min (update-and-unapply.md) | cost ~5 min (whether a released file's base copy may be dropped: no wiki rule on releasing managed files)
+- 2026-10-11: back to the worker, review round 2/3.
