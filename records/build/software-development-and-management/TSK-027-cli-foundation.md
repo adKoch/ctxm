@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-027-cli-foundation
 depends_on: [TSK-012, TSK-022]
-scope: [Cargo.toml (dependency lines), Cargo.lock, crates/cli/**, tests/e2e/tests/cli*.rs (new CLI tests only), docs/**, wiki/pages/cli/**, wiki/pages/development/scripts.md]
+scope: [Cargo.toml (dependency lines), Cargo.lock, crates/cli/**, tests/e2e/tests/cli*.rs (new CLI tests only), docs/**, wiki/pages/cli/**, wiki/pages/development/scripts.md, crates/library-git/** (library creation moves into the adapter)]
 wiki:
   - wiki/pages/core/library/storage-and-pins.md   # the git library the CLI opens; layout and pins
   - wiki/pages/core/library/joining.md   # the flattened preview that `show` prints
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/testing/e2e.md   # e2e tests run the real binary on throwaway libraries
   - wiki/pages/development/scripts.md   # keeping `--help` and docs/ in agreement; which script to run
   - wiki/pages/testing/git-adapter-probes.md   # building throwaway libraries with git2
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-014)
 ---
@@ -94,3 +94,17 @@ Check `--help` and `docs/` agree; run with `NO_COLOR=1` and through a pipe.
   Wiki: saved ~10 min (wiki/pages/core/library/flattening.md and the library-git doc comments told me the adapter API directly) | cost ~5 min (finding that `escaped` is `pub(crate)` in core, and which e2e helpers could be reused)
   Dependency: none new to the lock (CLI names existing workspace crates git2, toml_edit, ctxm-library-git; no colour crate).
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (2 blocking: a broken pipe or full disk makes the binary panic with exit 101; `--porcelain config library` prints a bare path, not a record. Non-blocking: relative CTXM_LIBRARY resolved after -C; empty/relative config values; init's error on permission denied and half-made repos; porcelain escaping not specified exactly; escaping copied from the core → proposed; library init repeats the adapter's layout → proposed). Probes otherwise held (precedence, config preservation, init cases, hostile names, colours, exit codes). Reviewer's lines:
+  Dependency: git2 (new to the CLI crate, already in the workspace) — accepted; should move into the adapter (item 9).
+  Dependency: toml_edit (new to the CLI crate, already in the workspace) — accepted.
+  Dependency: no colour crate — accepted.
+  Wiki: must-read wiki/pages/cli/README.md — the CLI only wires adapters, with no library logic (items 8 and 9 come from this rule); commands built so far are templates/show/library init/config plus -C and --porcelain
+  Wiki: must-read wiki/pages/cli/library-and-config.md — the order is now environment > config > default, matching ADR-014 Clarifications; the rule-line change is the one the Leader's log entry required
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — exit codes 0-3 are fixed (the basis of item 1); colour only on a terminal with NO_COLOR respected (probed with `script`)
+  Wiki: must-read wiki/pages/core/library/flattening.md — `Flattened::preview` is already escaped and the CLI prints it as is; I checked that escaping against the porcelain records (item 8)
+  Wiki: read .claude/rules/clean-code.md, .claude/rules/verification.md, wiki/pages/development/working-in-worktrees.md, wiki/pages/testing/probing-refusals.md, ADR-014 with Clarifications, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/architecture/workspace.md
+  Wiki: missing — how a command must handle a broken pipe or failed stdout write (no page says it; I added a note for the librarian)
+  Wiki: saved ~5 min (probing-refusals.md: I checked that each refusal names the construct, one construct per case) | cost ~10 min (building hostile-name libraries: the adapter silently drops bad template names, which no CLI page mentions)
+  Proposed: records/build/software-development-and-management/proposed/export-core-escaping.md
+  Proposed: records/build/software-development-and-management/proposed/library-init-in-git-adapter.md
+- 2026-10-11: Leader decisions: (3) make a relative CTXM_LIBRARY absolute before -C, and show the resolved path; (4) an empty config value counts as unset; a relative path in config.toml is refused with a clear message; (5) report the I/O error itself; (6) init cleans up what its own run created on failure; (7) list the exact escape sequences; (9) done here — library creation moves into `ctxm-library-git` (scope widened), the CLI calls it; the proposed item is retired; (8) stays proposed (core is being changed by TSK-013) — after TSK-013 merges. Findings sent to the worker, review round 1/3.
