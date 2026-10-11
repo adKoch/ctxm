@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/testing/golden-vectors.md   # only if an apply vector is added
   - wiki/pages/testing/probe-matrices.md   # reviewer: probe shapes for handlers and rendering
   - wiki/pages/testing/probes/history-lock-probes.md   # reviewer: lock and history probes
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-007, ADR-008, ADR-014; re-cut of TSK-014 by the Leader)
 ---
@@ -90,3 +90,34 @@ nothing is written by planning.
 - 2026-10-11: re-cut by the Leader: the milestone 3 item "TSK-014 apply/status/diff" is split into TSK-014 (core apply
   plan), TSK-030 (status and diff) and TSK-031 (the `apply` command with the review step). Milestone 3, wave 3.
 - 2026-10-11: librarian batch 3a68df1 set `wiki:` and Must read. Dispatched to worker (worktree), wave 3 in parallel.
+- 2026-10-11: submission ff467cf on task/TSK-014-apply-plan (worker's decisions (a)–(g) in the submission: handler by
+  extension; untouched targets not managed; lock merge type = first effective fragment's; executable = existing OR
+  fragment; extra code marks for `.git` segments; directory fragments expanded). Worker's lines:
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — `base = false` records that the apply created the file and `ManagedFile.executable` is filled from `LibraryStore::is_executable`; the plan sets has_base from whether the target existed
+  Wiki: must-read wiki/pages/core/history/project-files.md — `compose_save` refuses files the history doesn't list or whose base disagrees with has_base; the plan builds both from the same targets and returns compose_save's refusals as ApplyError::History
+  Wiki: must-read wiki/pages/core/library/flattening.md — entries come in apply order with merged variables (outer wins); targets are combined in first-appearance order
+  Wiki: must-read wiki/pages/security/README.md — hooks, MCP servers, executables, .envrc and scripts must be marked in every diff; implemented as CodeRisk
+  Wiki: also used wiki/pages/core/rendering/README.md, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/core/formats/text-and-whole-file.md (caller writes the fragment itself when the target does not exist), wiki/pages/core/library/templates.md (ADR-011 defaults)
+  Wiki: read wiki/pages/core/history/update-and-unapply.md, wiki/pages/core/formats/handler-pitfalls.md, wiki/pages/core/formats/markdown/merge-and-replace.md, wiki/pages/core/formats/toml.md
+  Wiki: created wiki/pages/core/history/apply-plan.md
+  Wiki: updated wiki/pages/core/history/README.md, wiki/pages/core/history/update-and-unapply.md (description only, no rule changed), wiki/pages/security/README.md (description of marks), wiki/pages/core/library/templates.md (link)
+  Wiki: missing — how a target's format handler is chosen was undocumented (no code did it before); now in apply-plan.md
+  Wiki: saved ~15 min (ports-and-adapters.md, project-files.md: port signatures and compose_save contract) | cost ~5 min (searching for handler selection by extension, which did not exist)
+  Dependency: sha2 0.10 (default-features off) — plan identifier for ADR-014's `--yes` only-for-the-dry-run-plan rule; needs collision resistance because a library could switch content between the dry run and the run — alternatives: std DefaultHasher (no dependency, but 64-bit SipHash with known keys, so an attacker can find collisions; only stable within one build), a hand-written SHA-256 (more code to maintain) — 8 new crates (sha2, digest, block-buffer, crypto-common, generic-array, typenum, cpufeatures, version_check), all MIT/Apache-2.0, RustCrypto-maintained, pure Rust, no native build, no IO
+  Proposed: records/build/software-development-and-management/proposed/shared-test-doubles.md
+  Proposed: records/build/software-development-and-management/proposed/targets-inside-git-folder.md
+- 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (blocking: a new target's first fragment skips `combine`, so a merge
+  type its handler lacks is accepted for a new file and refused for an existing one; non-blocking: an all-skipped
+  apply still writes a lock naming the template → TSK-031 must say "nothing will be managed"). Reviewer's lines:
+  Dependency: sha2 0.10 (default-features off) — accepted — a cryptographic plan identifier is needed for ADR-014's `--yes`-only-the-dry-run-plan rule against a library that changes in between. The standard library's `DefaultHasher` is neither collision-resistant nor stable across builds, and a hand-written SHA-256 would be code we maintain. 8 new crates (sha2, digest, block-buffer, crypto-common, generic-array, typenum, cpufeatures, version_check), checked in the Cargo.lock diff. All are MIT/Apache-2.0 and RustCrypto-maintained, pure Rust, with no native build and no IO, network or process access. Well below the ADR-012 decision 3 thresholds. The worker left it out of wiki/pages/architecture/workspace.md's accepted list on purpose; the librarian should add it once merged.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — `base = false` records that the apply created the file; the executable flag comes from `LibraryStore::is_executable` into `ManagedFile.executable`
+  Wiki: must-read wiki/pages/core/history/project-files.md — `compose_save` refuses a file the history does not list or whose base disagrees with `has_base`, and refuses managed files inside `.ctxm/`
+  Wiki: must-read wiki/pages/core/library/flattening.md — entries come in apply order with merged variables, the linking template on top (ADR-007 precedence)
+  Wiki: must-read wiki/pages/security/README.md — changes that can run code (hooks, permissions, MCP servers, executables, `.envrc`, scripts) are marked in every diff
+  Wiki: also used wiki/pages/core/library/template-toml.md (the rule behind finding 1), wiki/pages/core/library/templates.md, wiki/pages/core/formats/text-and-whole-file.md, records/design/architecture-management/ADR-012-dependency-decisions.md, wiki/pages/architecture/workspace.md, wiki/pages/development/working-in-worktrees.md (probe crates), agents/reviewer/mutation-probe-copy-nix.md
+  Wiki: read wiki/pages/testing/probe-matrices.md
+  Wiki: missing — wiki/pages/testing/probes/history-lock-probes.md was not read (the lock format is unchanged in this task)
+  Wiki: saved ~10 min (template-toml.md named exactly the check the apply must run; mutation-probe-copy-nix.md gave the probe command)
+- 2026-10-11: back to the worker, review round 2/3; main has TSK-030 and TSK-032 (lib.rs shared line) — the worker
+  brings main in.

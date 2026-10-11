@@ -3,11 +3,13 @@
 use std::cell::Cell;
 use std::fs;
 use std::io;
-use std::path::Path;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
 
 use ctxm_core::history::{FileChange, ProjectError, ProjectFiles};
 
 use super::project::{plan, write, TestProject};
+use crate::stage::sibling;
 use crate::undo::Rename;
 
 /// A rename that fails from its `first_failure`-th call on (1 is the first call).
@@ -105,11 +107,17 @@ fn a_rollback_that_fails_names_the_file_left_changed() {
         .any(|name| name.starts_with("sub/.")));
 }
 
+/// Every serial a one-change plan can take, so the stray sits at the backup's name whichever
+/// order the transaction takes its names in.
+const SERIALS_OF_ONE_CHANGE: std::ops::RangeInclusive<usize> = 1..=4;
+
 #[test]
 fn a_stray_file_at_the_backup_name_is_never_replaced() {
     let project = project_with_two_files();
-    let stray = format!(".a.md.ctxm-bak-{}-2", std::process::id());
-    project.put(&stray, "stray");
+    for serial in SERIALS_OF_ONE_CHANGE {
+        let stray = sibling(&project.path("a.md"), "bak", serial);
+        fs::write(stray, "stray").unwrap();
+    }
     let before = project.snapshot();
 
     let error = project.adapter().write_all(&plan(vec![write("a.md", "A")]));
@@ -129,4 +137,42 @@ fn a_failed_removal_restores_the_removed_file() {
 
     assert!(matches!(error, ProjectError::Failed { .. }));
     assert_eq!(project.snapshot(), before);
+}
+
+/// A rename that, at its `call`-th call, keeps the file and gives the backup as a second name of
+/// it, the folder writable for that moment only; every later call fails. Linux offers no other
+/// way to make a removal fail after its backup was taken.
+fn backup_keeping_the_file_then_failing(call: usize, folder: PathBuf) -> Rename {
+    let calls = Cell::new(0);
+    Box::new(move |from: &Path, to: &Path| {
+        calls.set(calls.get() + 1);
+        match calls.get() {
+            number if number < call => fs::rename(from, to),
+            number if number == call => link_in_read_only_folder(&folder, from, to),
+            _ => Err(io::Error::other("injected rename failure")),
+        }
+    })
+}
+
+fn link_in_read_only_folder(folder: &Path, from: &Path, to: &Path) -> io::Result<()> {
+    fs::set_permissions(folder, fs::Permissions::from_mode(0o755))?;
+    let linked = fs::hard_link(from, to);
+    fs::set_permissions(folder, fs::Permissions::from_mode(0o555))?;
+    linked
+}
+
+#[test]
+fn a_failed_removal_and_rollback_names_the_changed_file_not_the_unremoved_one() {
+    let project = project_with_two_files();
+    project.set_mode("sub", 0o555);
+    let rename = backup_keeping_the_file_then_failing(2, project.path("sub"));
+    let mut adapter = project.adapter().with_rename(rename);
+
+    let changes = vec![write("a.md", "A"), FileChange::remove("sub/b.md")];
+    let error = adapter.write_all(&plan(changes)).unwrap_err();
+    project.set_mode("sub", 0o755);
+
+    assert!(matches!(error, ProjectError::RollbackFailed { ref path, .. } if path == "a.md"));
+    assert_eq!(project.text("a.md"), "A");
+    assert_eq!(project.text("sub/b.md"), "b");
 }

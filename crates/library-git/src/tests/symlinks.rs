@@ -2,7 +2,7 @@
 
 #![cfg(unix)]
 
-use ctxm_core::library::LibraryStore;
+use ctxm_core::library::{escaped, LibraryStore};
 
 use super::builder::TestRepository;
 
@@ -28,6 +28,23 @@ fn a_symlink_as_a_fragment_is_refused_with_its_path() {
 
     assert!(error.0.contains("\"local/fragments/leak.md\" is a symlink"));
     assert!(library.fragment_exists("leak.md").is_err());
+}
+
+#[test]
+fn a_symlinked_fragment_with_a_hostile_name_is_named_as_the_preview_prints_it() {
+    let hostile = "it's \"a\"\x1b[31m\u{202E}.md";
+    let repository = TestRepository::from_fixtures();
+    repository.symlink(&format!("local/fragments/{hostile}"), "rust");
+    repository.commit_all("hostile symlink");
+
+    let error = repository.library().read_fragment(hostile).unwrap_err();
+
+    let shown = escaped(&format!("local/fragments/{hostile}"));
+    assert!(
+        error.0.contains(&format!("\"{shown}\" is a symlink")),
+        "{}",
+        error.0
+    );
 }
 
 #[test]

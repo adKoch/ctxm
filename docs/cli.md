@@ -9,10 +9,18 @@ exit codes).
 |---|---|
 | `ctxm templates` | lists the library's templates, sorted |
 | `ctxm show <template>` | prints the template's flattened entries in apply order, with target, merge type and source |
+| `ctxm status` | names the applied templates with their commits and lists each managed file as `unchanged`, `modified`, `missing` (deleted locally) or `unreadable` (a symlink, which ctxm never follows, or a folder; the reason follows) |
+| `ctxm diff [--local] [<file>]` | prints a unified diff from what ctxm wrote (`a/<path>`) to what is on disk (`b/<path>`, or `/dev/null` for a deleted file), for every changed managed file or only `<file>` (a path relative to the project); nothing for unchanged files. `--local` is the default; `--incoming` (what an update would bring) comes with `ctxm update` and is refused until then |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
 | `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`; without a path prints the stored one |
 
 Global options: `-C <dir>` (act as if started in `<dir>`, like `git -C`), `--porcelain`.
+
+`status` and `diff` act on the project in the current directory (or `-C <dir>`) and only read: they write nothing,
+`.ctxm/` included. A folder without `.ctxm/ctxm.lock` is not managed by ctxm: both say so and exit 1. A lock that
+cannot be read or a `rendered` copy missing from `.ctxm/` is an error that names it; nothing is guessed. Only the content
+counts as a change, not the executable bit. `diff` exits 1 after printing the other files' diffs when a managed file
+cannot be read, and prints `Binary files ... differ` for content that is not UTF-8.
 
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with
@@ -34,6 +42,9 @@ First match wins, and the command says which one it used (a note on stderr, or t
   such as U+00A0 and U+3000, combining marks, private-use and unassigned characters) and for the invisible
   characters it would print (zero-width and direction-changing characters, line and paragraph separators, the
   byte-order mark). The single quote `'` is not escaped. Everything else is printed as it is.
+- File content in a `diff` is untrusted too: on each line every control character (tab and `\r` included) and every
+  invisible character above is written `\u{X}`; quotes and backslashes stay as they are, and only a line break
+  starts a new line, so an edit cannot hide characters or forge lines.
 - Errors go to stderr as `error: <message>`.
 - A reader that closes the pipe (`ctxm templates | head`) ends the command quietly with exit code 1; any other
   failure to write stdout prints `error: cannot write the output: ...` and exits 1.
@@ -58,6 +69,10 @@ line (notes, prompts) goes to stderr.
 | `template` | `template`, name | `templates` (one per template, sorted); `show` (its first record) |
 | `entry` | `entry`, fragment, target, merge type (`default` when the template names none), `rendered` or `plain`, source template | `show`, one per flattened entry, in apply order |
 | `variable` | `variable`, name, value | `show`, one per variable, sorted by name |
+| `applied` | `applied`, template name, source, commit | `status`, one per applied template, sorted by name, first |
+| `file` | `file`, path, state (`unchanged`, `modified`, `missing` or `unreadable`), template | `status`, one per managed file, sorted by path |
+
+`diff` prints the same unified diff with and without `--porcelain`.
 
 Example (`ctxm --porcelain show rust`):
 ```

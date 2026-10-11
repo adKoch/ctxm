@@ -23,11 +23,20 @@ lines to stderr.
   separators) and non-printing characters become escapes; the apostrophe stays. The CLI calls it for porcelain fields,
   template names and error paths; `Flattened::preview` (names and variable values) and `RenderError`'s message call it too and are printed as is, so `show` and
   `--porcelain show` never disagree. To change the grammar, change it there and in `docs/cli.md`.
+- Error messages use it too, never Rust's `{:?}` (TSK-032; for `&str` the output is the same today, but a grammar
+  change would not reach `{:?}`). The git library's errors call `quoted`/`quoted_path` (`library-git/src/error.rs`:
+  double quotes around `escaped`); the CLI's `shown` (`cli/src/error.rs`) does the same. A **path that is not UTF-8**
+  is shown lossily: each invalid byte sequence becomes U+FFFD, then the text is escaped (`lib\xff` prints as
+  `"lib�"`), never as Debug's `\xFF`.
+- Escape once. `StoreError`, `OpenError` and `CreateError` are printed as they are, so the name is escaped where the
+  message is made. `WriteError::Failed` and the `ProjectError` variants escape what they hold when printed, so an
+  adapter puts names into them raw, in backticks; a name escaped first comes out escaped twice (`\\\"`).
 - Writing goes through `Output::line`, which returns a result: a closed pipe (`| head`) ends the command quietly with
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never
   `println!`, which panics (exit 101) on a closed stdout. Probes: `../../testing/probes/cli-binary-probes.md`.
 - Porcelain (`porcelain.rs`, described in `docs/cli.md`): tab-separated records whose first field is the kind
-  (`library`, `template`, `entry`, `variable`). Later commands add kinds; existing kinds keep their fields.
+  (`library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`). Later commands add kinds; existing
+  kinds keep their fields.
 
 ## Exit codes
 - **Rule (ADR-014):** 0 ok, 1 error, 2 conflicts left, 3 aborted by the user.

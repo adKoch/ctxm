@@ -1,3 +1,6 @@
+use std::path::{Path, PathBuf};
+
+use ctxm_core::library::escaped;
 use tempfile::TempDir;
 
 use crate::{GitLibrary, OpenError};
@@ -14,6 +17,44 @@ fn a_path_that_is_not_a_repository_is_named_in_the_error() {
     assert!(error
         .to_string()
         .contains(&directory.path().display().to_string()));
+}
+
+/// A library location whose name is not UTF-8 and holds an escape character.
+#[cfg(unix)]
+fn not_utf8_path(directory: &TempDir) -> PathBuf {
+    use std::os::unix::ffi::OsStrExt;
+    directory
+        .path()
+        .join(std::ffi::OsStr::from_bytes(b"lib\xff\x1b[31m"))
+}
+
+/// The path as the CLI and the preview print it: invalid bytes as U+FFFD, then escaped.
+#[cfg(unix)]
+fn shown(path: &Path) -> String {
+    format!("\"{}\"", escaped(&path.to_string_lossy()))
+}
+
+#[cfg(unix)]
+#[test]
+fn a_path_that_is_not_utf8_is_named_as_the_cli_prints_paths() {
+    let directory = TempDir::new().unwrap();
+    let path = not_utf8_path(&directory);
+
+    let message = GitLibrary::open(&path).err().unwrap().to_string();
+
+    assert!(message.contains(&shown(&path)), "{message}");
+}
+
+#[cfg(unix)]
+#[test]
+fn an_occupied_path_that_is_not_utf8_is_named_as_the_cli_prints_paths() {
+    let directory = TempDir::new().unwrap();
+    let path = not_utf8_path(&directory);
+    std::fs::write(&path, "a file").unwrap();
+
+    let message = GitLibrary::create(&path).err().unwrap().to_string();
+
+    assert!(message.contains(&shown(&path)), "{message}");
 }
 
 #[test]

@@ -157,6 +157,7 @@ dependencies = [
  "clap",
  "ctxm-core",
  "ctxm-library-git",
+ "ctxm-project-fs",
  "tempfile",
  "toml_edit",
 ]
