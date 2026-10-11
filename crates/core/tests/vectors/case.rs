@@ -1,0 +1,85 @@
+//! Loading one golden vector case from its folder (layout: `tests/vectors/README.md`).
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+
+const OPERATION_FILE: &str = "operation";
+const EXPECTED_FILE: &str = "expected";
+const EXPECTED_CONFLICT_FILE: &str = "expected-conflict";
+
+/// What an operation produced, or what a case expects it to produce.
+#[derive(Debug, PartialEq)]
+pub enum Outcome {
+    Merged(String),
+    Conflicted(String),
+}
+
+pub struct Case {
+    pub operation: String,
+    pub strategy: Option<String>,
+    pub inputs: BTreeMap<String, String>,
+    pub expected: Outcome,
+}
+
+pub fn load_case(folder: &Path) -> Result<Case, String> {
+    let mut files = read_files(folder)?;
+    let settings = parse_settings(&take_file(&mut files, OPERATION_FILE)?);
+    let operation = settings
+        .get("operation")
+        .cloned()
+        .ok_or("the `operation` file has no `operation:` line")?;
+    let expected = take_expected(&mut files)?;
+    Ok(Case {
+        operation,
+        strategy: settings.get("strategy").cloned(),
+        inputs: files,
+        expected,
+    })
+}
+
+fn read_files(folder: &Path) -> Result<BTreeMap<String, String>, String> {
+    let entries = fs::read_dir(folder).map_err(|error| format!("cannot read folder: {error}"))?;
+    let mut files = BTreeMap::new();
+    for entry in entries {
+        let path = entry.map_err(|error| error.to_string())?.path();
+        let name = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        let text =
+            fs::read_to_string(&path).map_err(|error| format!("cannot read {name}: {error}"))?;
+        files.insert(name, text);
+    }
+    Ok(files)
+}
+
+fn take_file(files: &mut BTreeMap<String, String>, name: &str) -> Result<String, String> {
+    files
+        .remove(name)
+        .ok_or_else(|| format!("missing file `{name}`"))
+}
+
+fn take_expected(files: &mut BTreeMap<String, String>) -> Result<Outcome, String> {
+    match (
+        files.remove(EXPECTED_FILE),
+        files.remove(EXPECTED_CONFLICT_FILE),
+    ) {
+        (Some(output), None) => Ok(Outcome::Merged(output)),
+        (None, Some(marked)) => Ok(Outcome::Conflicted(marked)),
+        (None, None) => Err(format!(
+            "missing `{EXPECTED_FILE}` or `{EXPECTED_CONFLICT_FILE}`"
+        )),
+        (Some(_), Some(_)) => Err(format!(
+            "`{EXPECTED_FILE}` and `{EXPECTED_CONFLICT_FILE}` are both present"
+        )),
+    }
+}
+
+fn parse_settings(text: &str) -> BTreeMap<String, String> {
+    text.lines()
+        .filter_map(|line| line.split_once(':'))
+        .map(|(key, value)| (key.trim().to_string(), value.trim().to_string()))
+        .collect()
+}
