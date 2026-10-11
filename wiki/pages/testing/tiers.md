@@ -8,9 +8,10 @@ Source: `.claude/rules/verification.md` (read it; it is the authority).
 
 | Tier | Contents | Who, when |
 |---|---|---|
-| minimal | build, lint, format check, unit tests, golden vectors, wiki check when a page changed | worker on every change; reviewer once per review: `scripts/check.sh` |
+| minimal | build, lint, format, unit tests, golden vectors, wiki check | worker each change; reviewer once |
 | full | minimal plus end-to-end tests of CLI, server and web UI | tester at each milestone and the release end |
 
+- The minimal tier is `scripts/check.sh`.
 - A task merges after review PASS and is tested at the next milestone.
 - A worker runs only the minimal tier; one e2e test to understand a failure is fine.
 - A check run should stay under 5 minutes: shared fixtures, temporary projects, no repeated runs.

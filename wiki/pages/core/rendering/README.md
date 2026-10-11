@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/rendering/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Rendering
 
@@ -28,12 +28,14 @@ files (applying it to files is the apply task's job, TSK-013).
   refuses over 100 000 items and `'a' * huge` is refused. Not bounded yet: nested `range` loops (CPU), a `namespace()`
   doubling loop (memory) and `indent(2e9)`; limits need MiniJinja `fuel` and an output budget (before subscriptions).
 - Names that shadow: `true`, `false`, `none`, `True`, `False`, `None` parse as literals and `not` is a syntax error,
-  so a variable with such a name is unreachable (refused when `template.toml` is read). `in`, `is`, `and`, `if`, `range`, `loop`, `self`
+  so a variable with such a name is unreachable (refused when `template.toml` is read). `in`, `is`, `and`, `if`,
+  `range`, `loop`, `self`
   and `namespace` do reach the variable, as a context variable shadows a global function. `{{ test-command }}` is a
   subtraction, so only identifiers work as names.
 - Auto-escaping is off for every fragment name (MiniJinja would otherwise HTML-escape `.html`, `.htm`, `.xml`
   fragments); `{% autoescape true %}` stays the author's choice. Variable names must be identifiers and not
-  `project` or the literals above, refused when `template.toml` is read (`../library/template-toml.md`); project values (TSK-013) follow
+  `project` or the literals above, refused when `template.toml` is read (`../library/template-toml.md`); project values
+  (TSK-013) follow
   the same rule.
 - The trailing newline is kept (MiniJinja drops one by default), and line endings pass through, so a rendered
   fragment differs from the source only where a variable stood.

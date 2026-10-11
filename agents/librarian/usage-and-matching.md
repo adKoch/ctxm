@@ -27,3 +27,16 @@
 - Reviewer probe notes (minijinja, line endings, unreadable content) now live in core/rendering/README.md and
   testing/probe-matrices.md; assign probe-matrices.md to handler and rendering review tasks.
 - References for TSK-024 (2026-10-11): closest model is handler-pitfalls.md (TSK-006 edit plan); markdown.md is at the word limit, so TSK-024 may split it.
+
+# Maintenance batch after milestone 2 (2026-10-11)
+- Most read (TSK-005..024 Logs): development/working-in-worktrees.md, core/library/template-toml.md,
+  development/golden-vectors.md, core/formats/handler-pitfalls.md, markdown pages, ports-and-adapters.md.
+  Assigned and read: probe-matrices.md, git-adapter-probes.md, library-path-probes.md, rendering/README.md.
+- Never in a Log: testing/e2e.md, tiers.md, architecture/modes.md, development/scripts.md, history/* (ctxm-folder,
+  registry), glossary process/project terms. History pages become must-read from milestone 3.
+- Logs of finished tasks still name `core/formats/markdown.md` (now `markdown/`): history, do not edit.
+- Task numbers in prose pages drift: grep `wiki/` for `TSK-` each batch; keep them only where a page says who built it.
+- Reviewers' `Wiki: missing` lines named notes in `agents/reviewer/`; clear them each batch. A page with a
+  `testing/` probe topic that outgrows 600 words gets a sibling page (git-writer-probes.md), not a split folder.
+- Pages at 570+ words: core/library/joining.md (599), template-toml.md (598), rendering/README.md (582),
+  handler-pitfalls.md (571). Split before the next task edits them.

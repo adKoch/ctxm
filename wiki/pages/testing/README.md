@@ -1,6 +1,6 @@
 ---
 covers: [tests/**, scripts/test.sh, scripts/check.sh]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Testing
 
@@ -12,5 +12,6 @@ reviewed: 2026-10-12
 | `library-path-probes.md` | Path inputs to probe in library path checks |
 | `probe-matrices.md` | Line-ending, unreadable-content and front-matter inputs to probe in handlers |
 | `git-adapter-probes.md` | Revspec, tree, symlink and test-environment checks for the git adapter |
+| `git-writer-probes.md` | Copy-in-place checks for the git adapter: refused copies, index races, bare repositories |
 
 The rules are in `.claude/rules/verification.md`; the pages here summarize and point to it.

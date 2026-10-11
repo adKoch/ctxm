@@ -1,10 +1,10 @@
 ---
 covers: [crates/core/**, crates/library-git/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Storage, sections, pins
 
-Approved design (ADR-005); planned. Release 0.1 needs only the local library.
+Approved design (ADR-005). The local library and its git adapter are built; subscriptions are planned.
 
 - The library on each machine is a git repository of plain files; history, diff and backup come from git.
   The adapter reads it with `git2` (vendored libgit2), so no `git` install is needed (ADR-009).
@@ -37,7 +37,8 @@ Approved design (ADR-005); planned. Release 0.1 needs only the local library.
   exception, plus xdiff (LGPL-2.1+), PCRE2 (BSD), zlib, sha1dc and llhttp (MIT). Cargo license tools do not see this.
 - Probes for the adapter: `../../testing/git-adapter-probes.md`.
 - Writing a copy (TSK-022) is `LibraryWriter` on `GitLibrary`: one commit on the checked-out branch, new files also in
-  the working tree and index, nothing else touched (`joining.md`). Remotes and `sub/<name>/` come later: the section
+  the working tree and index, nothing else touched (`writing-copies.md`). Remotes and `sub/<name>/` come later: the
+  section
   joins template identity then.
 
 ## Later

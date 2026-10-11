@@ -19,12 +19,19 @@ an apply changes only what it must.
 
 ## Offset-based edit plans
 A handler that plans edits (insert at, replace a range) against the untouched text and applies them in one pass, sorted
-by start, must reject or skip an edit that lands inside a replaced range. Otherwise the cursor moves back and text the
-replace removed is written again. `markdown-replace` (it replaced the retired marker, ADR-011) has the same
-need: it drops the edits it covers for this reason.
+by start, must skip an edit that lands inside a replaced range, or the cursor moves back and text the replace removed
+is written again. `markdown-replace` (ADR-011) needs the same guard.
+- The Markdown plan composes each edit against the output before it (TSK-024): several edits at one offset leave one
+  blank line between them, and a fragment preamble is always set apart by one blank line. Moving any decision from the
+  untouched text to the output changes results for other multi-edit shapes: list joining stays decided on the
+  untouched text. Diff base and branch over a file-by-fragment matrix (`../../testing/probe-matrices.md`) and group
+  the changed lines by file: a file that changes on one or two fragments is the unintended change.
 
 ## Edge shapes every handler must survive
-- CRLF files, a BOM, no final line break, empty file or fragment.
+- CRLF files, a BOM, no final line break, empty file or fragment. A merge that adds nothing returns the file byte for
+  byte, also for files empty in substance (`"\n"`, `"\r\n"`). A fragment starting with a BOM: check it never reaches
+  the middle of the file (open:
+  `records/build/software-development-and-management/proposed/markdown-fragment-bom-copied-into-file.md`).
 - A fragment with front matter, or a subsection that comes before its parent. A fragment that starts with a `---`
   horizontal rule is not front matter: ask the parser (`Options::ENABLE_YAML_STYLE_METADATA_BLOCKS`, first event is
   `Tag::MetadataBlock`) instead of scanning for the closing `---`, which dropped the text between two rules.

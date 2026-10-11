@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/**, tests/fixtures/library/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # The template.toml format
 
@@ -9,7 +9,8 @@ resolves). Fixtures: `tests/fixtures/library/`.
 
 ## Library layout the core expects
 The `LibraryStore` port (`store.rs`) answers: the text of a template's `template.toml` by name, whether a fragment
-exists at a path, a fragment's bytes, a directory fragment's files, and the template names. `link` names and `fragment` paths resolve relative to
+exists at a path, a fragment's bytes, a directory fragment's files, and the template names. `link` names and `fragment`
+paths resolve relative to
 the referring template's own library section (`local/` now, `sub/<name>/` later). The fixture library uses
 `templates/<name>/template.toml` and `fragments/<path>`; the git adapter's layout: `storage-and-pins.md`.
 
@@ -59,15 +60,7 @@ A name must match `[A-Za-z_][A-Za-z0-9_]*` and not be `project` or a Jinja liter
 `False`, `None`, `not`). Otherwise `InvalidVariable` names it, escaped. Project values (TSK-013) too.
 
 ## Flattening
-`flatten(store, name)` returns the ordered entries (`fragment`, `target`, `merge_type`, `render`, `source`) and the
-merged variables, or one error and nothing.
-- A link is expanded in place. A template reached again (a diamond) adds nothing.
-- Two entries are the same when fragment and target match. The first place wins the position; an own entry beats a
-  linked one, otherwise the later one wins. `source` is the template whose settings won. The same pair twice in one
-  template is refused.
-- Variables: linked templates first, the linking template on top (ADR-007 precedence, up to the library level).
-- A link back into a template being flattened is a cycle; the error lists the path (`a -> b -> a`).
-- `Flattened::preview` prints the result.
+Entries, overriding, variables and cycles: `flattening.md`.
 
 ## Room left
 - Template identity and the override key are bare strings, right while only `local/` exists. With `sub/<name>/` they

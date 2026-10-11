@@ -1,6 +1,6 @@
 ---
 covers: [crates/library-git/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-11
 ---
 # Git adapter probes
 
@@ -22,7 +22,8 @@ with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: 
 - Symlinks and submodules (mode 160000) as template files, fragments and path middles.
 
 ## Test environment
-- **Without `git`:** inside `nix develop`, rebuild `PATH` without every directory holding an executable `git`, then
+- **Without `git`** (neither the adapter nor `ctxm` needs it at run time: `docs/setup.md`): inside
+  `nix develop`, rebuild `PATH` without every directory holding an executable `git`, then
   `cargo test -p ctxm-library-git --offline`.
 - **Static zlib:** `libz-sys` links statically only if the dev shell has no `pkg-config`, or its `static` feature is on
   (it is, since TSK-012 round 2). Check `target/debug/build/libz-sys-*/output` for `static=z` only, and
@@ -31,16 +32,4 @@ with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: 
   build into a separate `CARGO_TARGET_DIR`. An older commit builds from `git archive <ref> | tar -x -C
   tmp-task/<dir>` without touching the worktree.
 
-## Write path (`LibraryWriter`, TSK-022)
-Behaviour: `../core/library/joining.md`. Build the states with `git2` and a temp dir, then compare `HEAD`, `statuses`
-(untracked included) and a listing of the working tree before and after a refused copy.
-- Paths already used: untracked file, staged file, file where a folder is needed, symlink (also dangling, also
-  pointing outside) at a folder on the way, a template committed after the pin was taken.
-- The user's own changes at other paths: edited tracked file, untracked folder, staged new file; all must survive
-  with the same status lines.
-- A plan the core did not compose: `../..`, an empty or absolute path, backslashes.
-- A bare repository (`RepoBuilder::new().bare(true).clone(local_path, dir)` works without `git`): commit only.
-- No `user.name` in any config: the committer falls back to `ctxm <ctxm@localhost>`.
-- Also probed: index staged by another handle after the first load, `.git/index.lock` held, detached `HEAD`.
-- Not probed: autocrlf or other filters (the blob in the commit is the raw bytes; the file on disk is raw too),
-  executable bits (all copies are mode 100644), case-insensitive filesystems, a concurrent writer.
+The write path: `git-writer-probes.md`.

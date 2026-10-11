@@ -1,0 +1,31 @@
+---
+covers: [crates/library-git/src/write.rs, crates/library-git/src/workdir.rs, crates/library-git/src/placement.rs]
+reviewed: 2026-10-11
+---
+# Git writer probes
+
+Worth re-probing on any change to `LibraryWriter` on `GitLibrary` (behaviour: `../core/library/writing-copies.md`).
+Setup and
+probe crate: `git-adapter-probes.md`.
+
+Build the states with `git2` and a temp dir, then compare `HEAD`, `statuses` (untracked included) and a
+listing of the working tree before and after a refused copy.
+- Paths already used: untracked file, staged file, file where a folder is needed, symlink (also dangling, also
+  pointing outside) at a folder on the way, a template committed after the pin was taken.
+- The user's own changes at other paths: edited tracked file, untracked folder, staged new file; all must survive
+  with the same status lines.
+- A plan the core did not compose: `../..`, an empty or absolute path, backslashes.
+- A bare repository (`RepoBuilder::new().bare(true).clone(local_path, dir)` works without `git`): commit only.
+- No `user.name` in any config: the committer falls back to `ctxm <ctxm@localhost>`.
+- **Cached index** (`Repository::index()` is loaded once and never re-read by itself; TSK-022 rounds 1-2, fixed with
+  `index.read(true)` before each check, stage and unstage, and after a failed `write()`): probe that a path another
+  handle staged since the first load stays staged after a copy, and that entries of a copy whose `write()` failed
+  (`.git/index.lock` held; `fs::write` the lock, store, remove it, store another plan) do not appear in the next one
+  (no false `Occupied`). Sleep about 1 s before the other handle writes, so the racy-clean check is not what saves
+  you. Test the "staged path refuses" case with the file removed from disk, or the working-tree check refuses it first
+  and the test passes on the buggy commit.
+- Also probed: a parent that is no longer the tip fails ("current tip is not the first parent"); an unborn branch is
+  `Failed` with nothing written; `core.autocrlf=true` leaves status clean after a CRLF fragment copy. Detached `HEAD`
+  is refused (`DetachedHead`).
+- Not probed: filters other than autocrlf (the blob in the commit is the raw bytes; the file on disk is raw too),
+  executable bits (all copies are mode 100644), case-insensitive filesystems, a concurrent writer.

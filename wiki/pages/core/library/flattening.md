@@ -1,0 +1,19 @@
+---
+covers: [crates/core/src/library/flatten.rs, crates/core/src/library/flattened.rs, tests/fixtures/library/**]
+reviewed: 2026-10-11
+---
+# Flattening a template
+
+`flatten` resolves a template and its links (format: `template-toml.md`; joining: `joining.md`).
+
+`flatten(store, name)` returns the ordered entries (`fragment`, `target`, `merge_type`, `render`, `source`) and the
+merged variables, or one error and nothing.
+- A link is expanded in place. A template reached again (a diamond) adds nothing.
+- Two entries are the same when fragment and target match. The first place wins the position; an own entry beats a
+  linked one, otherwise the later one wins. `source` is the template whose settings won. The same pair twice in one
+  template is refused.
+- Variables: linked templates first, the linking template on top (ADR-007 precedence, up to the library level).
+- A link back into a template being flattened is a cycle; the error lists the path (`a -> b -> a`).
+- `Flattened::preview` prints the result.
+
+Rendering reads `render` and the variables: `../rendering/README.md`.
