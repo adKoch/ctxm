@@ -1,0 +1,68 @@
+---
+id: TSK-006
+title: Text and Markdown handlers follow the file's line endings
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 2
+branch: task/TSK-006-follow-file-line-endings
+depends_on: [TSK-008]
+scope: [crates/core/src/text/**, crates/core/src/markdown/edits.rs, crates/core/src/markdown/section_merge.rs, crates/core/src/markdown/tests/** (new topic file + its registration line), crates/core/src/line_ending.rs (new, if shared), crates/core/src/lib.rs (registration line), tests/vectors/text/**, tests/vectors/markdown/**, wiki/pages/core/formats/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-002 reviewer, milestone-1 tester, TSK-005 reviewer]
+approved_by: adam koc (chat, 2026-10-11 — "yes to all three"; proposed crlf-append-mixed-line-endings)
+---
+## Must read
+
+## Goal
+After any merge type, a text or Markdown file keeps one line-ending style — its own — whatever the fragment uses
+(ADR-006: an apply changes only what it must). TOML already does this.
+
+## Acceptance criteria
+```gherkin
+Scenario Outline: inserted text takes the file's line ending
+  Given a <file style> <format> file and an <fragment style> fragment
+  When they are combined with <merge type>
+  Then every line of the result ends with the file's line ending
+  Examples:
+    | format     | file style | fragment style | merge type       |
+    | plain text | CRLF       | LF             | append           |
+    | plain text | CRLF       | LF             | append-unique    |
+    | plain text | LF         | CRLF           | prepend          |
+    | Markdown   | CRLF       | LF             | markdown-merge   |
+    | Markdown   | CRLF       | LF             | markdown-replace |
+
+Scenario: a CRLF file without a final line break gets a CRLF separator
+  Given a CRLF text file whose last line has no line break
+  When a fragment is appended
+  Then the separator is CRLF
+
+Scenario: replace keeps the fragment as it is
+  Given a CRLF file and an LF fragment
+  When they are combined with replace
+  Then the result is the fragment's bytes, unchanged
+
+Scenario: a file with no line break yet takes the fragment's style
+  Given an existing file of one line without a line break, and a CRLF fragment
+  When they are combined with append
+  Then the result uses CRLF
+```
+
+## Constraints
+- Golden vectors for every row (they compare bytes since TSK-009).
+- Unit tests in a new topic file under `crates/core/src/markdown/tests/` (TSK-008 splits them); shared lines with
+  TSK-007: the `mod` registration lines in `markdown/tests/` and `lib.rs` — the task merged second brings main in.
+- A mixed file (both styles already) keeps the style of its first line break; say so in the wiki.
+
+## Out of scope
+- TOML (already done); 3-way update line endings; invalid content (TSK-007).
+
+## Testing notes
+Check bytes, not text; `cat -A` on a vector's expected file shows `^M$` for CRLF.
+
+## Release notes
+Text and Markdown files keep their own line endings when fragments are added.
+
+## Log
+- 2026-10-11: created by the Leader from proposed/crlf-append-mixed-line-endings.md (owner: "yes to all three"). Milestone 2, wave 4 (with TSK-007).

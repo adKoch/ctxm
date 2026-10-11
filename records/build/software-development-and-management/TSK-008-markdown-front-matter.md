@@ -1,0 +1,60 @@
+---
+id: TSK-008
+title: Only real front matter is dropped from a Markdown fragment
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 2
+branch: task/TSK-008-markdown-front-matter
+depends_on: [TSK-005]
+scope: [crates/core/src/markdown/lines.rs, crates/core/src/markdown/mod.rs (the `mod tests` line only), crates/core/src/markdown/tests.rs, crates/core/src/markdown/tests/**, tests/vectors/markdown/**, wiki/pages/core/formats/markdown.md, wiki/pages/core/formats/handler-pitfalls.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-003 reviewer]
+approved_by: adam koc (chat, 2026-10-11 — "yes to all three"; proposed markdown-fragment-front-matter-drops-text)
+---
+## Must read
+
+## Goal
+A Markdown fragment loses nothing but real YAML front matter: text after a leading horizontal rule is kept
+(REQ-001 P1). The Markdown unit tests are split by topic so the next tasks can add tests without crossing the
+file-size limit.
+
+## Acceptance criteria
+```gherkin
+Scenario: real front matter in a fragment is dropped
+  Given a fragment starting with "---", "title: x", "---" and then "## B"
+  When it is combined with markdown-merge
+  Then the front matter is not written and "## B" is merged
+
+Scenario: a leading horizontal rule is not front matter
+  Given a fragment "---", blank line, "preamble text", blank line, "---", blank line, "## B"
+  When it is combined with markdown-merge
+  Then "preamble text" is written to the file and nothing is dropped
+
+Scenario: front matter detection matches the Markdown parser
+  Given any fragment
+  When ctxm decides whether it starts with front matter
+  Then it decides exactly as the Markdown parser in use recognises a front-matter block
+
+Scenario: the Markdown unit tests are split by topic
+  When a worker adds a Markdown unit test
+  Then it goes into a topic file under crates/core/src/markdown/tests/, each file within the 200-line limit, and no existing test is lost or weakened
+```
+
+## Constraints
+- Use the parser's own front-matter recognition instead of a hand-written scan (clean-code rule 17).
+- Golden vectors for both front-matter scenarios.
+- The test split is a pure move: same tests, same assertions.
+
+## Out of scope
+- Merging front matter; line endings (TSK-006); invalid content (TSK-007).
+
+## Testing notes
+Compare the test count before and after the split; the reviewer's reproduction is the second scenario.
+
+## Release notes
+A Markdown fragment that starts with a horizontal rule keeps its text.
+
+## Log
+- 2026-10-11: created by the Leader from proposed/markdown-fragment-front-matter-drops-text.md (owner: "yes to all three"). Milestone 2, wave 3 (alone: it splits markdown/tests.rs).
