@@ -3,12 +3,10 @@
 ## Now (2026-10-11)
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
-- Milestone 2 merged so far: TSK-005 (merge types), TSK-009 (binary vectors), TSK-008 (front matter + markdown test
-  split), TSK-010 (library model, 3 review rounds).
 - Merged in milestone 2: TSK-005..012 and TSK-023 (corrections). In flight: TSK-022 (join by copy, worker).
 - Next: TSK-022 review → merge; then milestone 2 test (tester) and librarian maintenance; then milestone 3 items (TSK-013..016).
-- Inbox: proposed/markdown-after-line-twice.md (correction), proposed/markdown-merge-blank-lines-at-file-edges.md
-  (check whether behaviour changes → owner).
+- Inbox: proposed/markdown-merge-blank-lines-at-file-edges.md (owner), proposed/rendering-resource-limits.md (before
+  subscriptions).
 
 ## Dispatching note
 `.claude/agents/*.md` load only in a session started after they were created. Until then, dispatch a
