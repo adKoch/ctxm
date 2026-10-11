@@ -1,0 +1,24 @@
+---
+covers: [wiki/**, scripts/check-wiki.sh]
+reviewed: 2026-10-11
+---
+# Writing wiki pages
+
+The rules are `../../guidelines.md`; the librarian keeps the wiki. Summary for anyone proposing a change.
+
+## Form
+- Front matter: `covers:` (paths or globs, planned paths allowed, may be empty) and `reviewed: YYYY-MM-DD`.
+- At most 600 words per page and 10 items per folder; a longer page becomes a folder of the same name.
+- Every folder has a `README.md` listing its items. Names: lowercase, hyphens, `.md`.
+- Link to records, `docs/` and `.claude/rules/`; never copy them.
+
+## Rules in pages
+- A requirement is a rule line: `- **Rule (ADR-003):** ...`, with its source.
+- **Rule (wiki guidelines):** a rule is added, changed or removed only with the owner's approval.
+- To suggest a rule, report it as a proposal; do not write it.
+- **Rule (wiki guidelines):** the reviewer changes no page; the wiki is never evidence that a change works.
+
+## Gaps
+Workers and reviewers note a missing page as a `Wiki: missing` line in the task Log; the librarian fills it.
+
+Check with `scripts/check-wiki.sh`.

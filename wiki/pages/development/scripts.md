@@ -1,0 +1,26 @@
+---
+covers: [scripts/**, docs/scripts.md]
+reviewed: 2026-10-11
+---
+# Scripts
+
+The table of scripts is in `docs/scripts.md`; this page says when to run which.
+
+- Every script re-enters `nix develop` by itself, so it works from a plain shell (`docs/setup.md`).
+- Logs and scratch files go to `.cache/` (ignored by git).
+- `scripts/build.sh` is skipped until `Cargo.toml` exists.
+
+| When | Run |
+|---|---|
+| After any change (worker) | `scripts/check.sh`, the minimal tier |
+| Only formatting wrong | `scripts/format.sh` |
+| A wiki page changed | `scripts/check-wiki.sh` |
+| Tests only | `scripts/test.sh` (unit tests and golden vectors) |
+
+`scripts/check.sh` writes one log per step in `.cache/check/`. The full tier (end-to-end tests) is run by the
+tester; see `../testing/tiers.md`.
+
+- **Rule (ADR-001):** commands are `scripts/*.sh` inside the Nix flake dev shell; `scripts/check.sh` runs the
+  minimal tier.
+
+See `.claude/rules/verification.md`.

@@ -1,0 +1,25 @@
+---
+covers: []
+reviewed: 2026-10-11
+---
+# Library terms
+
+- **fragment** — one stored unit: a file, a Markdown section or a directory such as a skill (REQ-001, ADR-003).
+- **template** — an ordered composition of fragments and other templates, defined in `template.toml`, with a
+  strategy and target path per fragment and variable defaults (ADR-003).
+  Retired: "template" as the name of the templating engine's input (ADR-003: the word was overloaded).
+- **target path** — where a fragment lands in a project; set by the template, not the fragment (ADR-003).
+- **join** — making a new template from others, by link or by copy (REQ-001, ADR-003).
+- **join by link** — the new template references its sources and follows their updates (ADR-003).
+- **join by copy** — fragments are copied; the template records `forked-from: <template>@<commit>` (ADR-003).
+- **diamond** — a source reached twice through links; included once (ADR-003).
+- **flattened** — a template with everything resolved, in order; can be previewed (ADR-003).
+- **strategy** — what happens when the target exists: `append`, `prepend`, `replace`, `skip-if-exists`,
+  `section-merge` (Markdown), `key-merge` (TOML) (ADR-003).
+- **variables** — values rendered into opt-in fragments by MiniJinja (ADR-007, ADR-003); built-ins `project.name`,
+  `project.path`.
+- **section (library)** — a part of the library: `local/` (own content) and later `sub/<name>/` (ADR-005).
+- **section (Markdown)** — a heading and its content; the unit of the Markdown handler (ADR-006).
+- **subscription** — a read-only remote source mounted under `sub/<name>/`; later release (ADR-005).
+- **pin** — `(source, commit)`: the exact library commit a project uses (ADR-005).
+- **library** — a git repository of plain files holding fragments and templates (ADR-005).

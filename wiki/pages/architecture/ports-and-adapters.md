@@ -1,0 +1,30 @@
+---
+covers: [crates/core/**]
+reviewed: 2026-10-11
+---
+# Ports and adapters
+
+The core talks to the outside world through two ports (ADR-002).
+
+| Port | Gives the core |
+|---|---|
+| `LibraryStore` | The library: fragments, templates, their commits, the registry |
+| `ProjectFiles` | A project's files and its `.ctxm/` folder |
+
+## Adapters
+- Local git library: a git repository of plain files on this machine (ADR-005). Release 0.1 needs only this one.
+- Remote HTTP library (later): the same `LibraryStore` behind a hosted server.
+
+Local and hosted modes differ only in the adapter behind the same core (ADR-002).
+
+## What this means for code
+- The port traits live with the core; adapters implement them.
+- Core logic (strategies, handlers, rendering, merges, history) is tested with in-memory or temporary-directory
+  implementations of the ports, not with git or a network.
+- **Rule (ADR-002):** the core knows no adapters.
+- **Rule (ADR-004):** a failed apply or update leaves the project as it was (write to temporary files, then move
+  into place); the `ProjectFiles` adapter must make this possible.
+
+The exact trait signatures are not decided; the task that builds them records them here.
+
+See `workspace.md`, `../core/library/README.md`, `../core/history/README.md`.

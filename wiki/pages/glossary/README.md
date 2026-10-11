@@ -4,5 +4,10 @@ reviewed: 2026-10-11
 ---
 # Glossary
 
-Every term of the project, one line each: `- **term** — meaning (defined in REQ-/ADR-). Retired: <old names>.`
-The librarian's seed batch fills it.
+Every term of the project, one line each: meaning, where defined, retired names.
+
+| Item | Terms |
+|---|---|
+| `library-terms.md` | fragment, template, join, strategy, variables, section, subscription, pin, flattened |
+| `project-terms.md` | history, base, rendered, current, `.ctxm/`, lock, registry, managed file, unapply, resolve |
+| `process-terms.md` | format handler, golden vector, port, adapter, tiers, Leader and roles, hosted and local |

@@ -1,0 +1,20 @@
+---
+covers: [tests/vectors/**]
+reviewed: 2026-10-11
+---
+# Golden vectors
+
+A golden vector pins the behaviour of a merge or a format handler: given an input (target file, fragment, strategy),
+the expected result is a stored file. A change in output shows up as a diff of files.
+
+## When required
+- **Rule (ADR-001):** golden vectors accompany every merge and format handler change.
+- **Rule (ADR-006):** every handler change comes with golden vectors in `tests/vectors/<format>/`.
+
+## What they should cover
+Per ADR-006 handlers preserve formatting and comments, so vectors should show what stays untouched as well as what
+changes. Examples of the approved behaviour: Markdown append into a matching heading instead of duplicating it; TOML
+adds missing keys and keeps comments; plain text append skipping duplicate lines; whole file only replaces or skips.
+Conflict marking in 3-way merges (ADR-004) also needs vectors.
+
+Layout and runner: `../development/golden-vectors.md`. They run in the minimal tier (`scripts/test.sh`).

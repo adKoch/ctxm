@@ -1,0 +1,21 @@
+---
+covers: [crates/core/**, tests/vectors/**]
+reviewed: 2026-10-11
+---
+# Format handlers
+
+A format handler defines a file type's unit of merge and its smart operations (ADR-006). The type comes from the
+extension and can be overridden per fragment. The handler interface is the core's main extension point; handlers stay
+pluggable. Planned; not built.
+
+- **Rule (ADR-006):** handlers preserve formatting and comments; an apply changes only what it must.
+- **Rule (ADR-006):** every handler change comes with golden vectors (`../../testing/golden-vectors.md`).
+
+| Item | What it covers |
+|---|---|
+| `markdown.md` | Heading sections |
+| `toml.md` | Tables and keys |
+| `text-and-whole-file.md` | Plain text and whole-file handlers |
+
+Later (not 0.1): INI and properties (section/key), JSON and YAML (deep merge; arrays by union, append or replace).
+Rust has no solid comment-preserving YAML parser, so those handlers will be custom (ADR-002).

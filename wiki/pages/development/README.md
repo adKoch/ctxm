@@ -1,0 +1,14 @@
+---
+covers: [scripts/**, docs/**, wiki/**]
+reviewed: 2026-10-11
+---
+# Development
+
+How to work on `ctxm`. Commands are in `docs/scripts.md` and `docs/setup.md`; the wiki links to them.
+
+| Item | What it covers |
+|---|---|
+| `rust-workspace.md` | Workspace and code conventions as decided |
+| `scripts.md` | Which script to run and when |
+| `golden-vectors.md` | Layout of `tests/vectors/<format>/` |
+| `wiki-pages.md` | Writing and changing wiki pages |
