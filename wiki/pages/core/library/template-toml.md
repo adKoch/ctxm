@@ -16,17 +16,17 @@ git adapter (TSK-012) decides its own storage.
 
 ## Canonical paths
 Targets, fragment paths, link names and the template name given to `flatten` share one form, checked by
-`check_relative` and refused, never normalised, so a path has one spelling: `/`-separated; not empty, absolute (`/x`,
-`C:`) or containing `..`; no `\`, no empty or `.` segment, no trailing `/`; no control character and no invisible
-or separating one (Unicode Cf, Zl, Zp: bidi overrides, zero-width characters, U+2028/U+2029; an explicit list in
-`paths.rs`); no segment ending in a dot or a space. Symlink escapes are for the adapters. Errors and the preview print names escaped, so a name
-cannot forge a line.
+`check_relative` and refused, never normalised, so a path has one spelling: `/`-separated; not empty, absolute
+(`/x`, `C:`) or containing `..`; no `\`, no empty or `.` segment, no trailing `/`; no control character and no
+invisible or separating one (Unicode Cf, Zl, Zp, from an explicit list in `paths.rs`); no segment ending in a dot
+or a space. Symlink escapes are for the adapters. Errors and the preview print names escaped, so a name cannot
+forge a line. Probes: `../../testing/library-path-probes.md`.
 
 ## Complete example
 ```toml
 [template]
 description = "Rust project: the base workflow plus Rust conventions"
-forked-from = "claude-base@0123abc"   # set by join by copy (TSK-012); recorded, never followed
+forked-from = "claude-base@0123abc"   # set by join by copy (TSK-022); recorded, never followed
 
 [variables]                           # defaults, strings only
 test-command = "cargo test"
@@ -68,8 +68,8 @@ merged variables, or one error and nothing.
 
 ## Room left
 - Template identity (the cycle stack, the included set) and the override key are bare strings, right while only
-  `local/` exists. With `sub/<name>/` (TSK-012) they must carry the section, or `base` in two sections collides.
-- Join by copy (TSK-012) writes the copied entries and `forked-from`, which flattening ignores. Reserved: TSK-012
+  `local/` exists. With `sub/<name>/` they must carry the section, or `base` in two sections collides.
+- Join by copy (TSK-022) writes the copied entries and `forked-from`, which flattening ignores. Reserved: TSK-022
   decides its final shape (one source or several).
 - Rendering (TSK-011) reads `render` and the variables from the result.
 

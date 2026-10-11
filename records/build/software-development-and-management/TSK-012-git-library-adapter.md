@@ -9,11 +9,24 @@ branch: task/TSK-012-git-library-adapter
 depends_on: [TSK-010]
 scope: [Cargo.toml (members, dependency lines), Cargo.lock, flake.nix, flake.lock, crates/library-git/**, crates/core/src/library/store.rs, crates/core/src/library/tests/memory_store.rs, tests/fixtures/library/**, docs/setup.md, wiki/pages/architecture/**, wiki/pages/core/library/**]
 wiki:
+  - wiki/pages/core/library/storage-and-pins.md   # sections local/ and sub/, pins, offline rule
+  - wiki/pages/core/library/templates.md   # fragment and target path rules the adapter hands to the core
+  - wiki/pages/architecture/workspace.md   # where an adapter crate sits; dependency direction
+  - wiki/pages/development/rust-workspace.md   # adding a member crate, workspace dependencies (ADR-012)
+  - wiki/pages/development/working-in-worktrees.md   # Cargo.lock merges with parallel tasks; shell limits
+  - wiki/pages/testing/library-path-probes.md   # path and symlink inputs worth trying on the adapter
+  - wiki/pages/testing/tiers.md   # what the tester runs, including PATH stripped of git
+  - wiki/pages/glossary/library-terms.md   # section, pin, subscription
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2; git2 with vendored libgit2 approved in ADR-009)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/template-toml.md   # closest model: the LibraryStore port as built in TSK-010, layout the core expects, canonical paths
+- wiki/pages/architecture/ports-and-adapters.md   # ADR-002/009 rules, current LibraryStore methods, in-memory test store
+[worker]
+- wiki/pages/core/library/storage-and-pins.md   # local/ section, git2 with vendored libgit2, no git binary
 
 ## Goal
 The library lives in a git repository on disk, and ctxm reads a template — its `template.toml`, its linked templates

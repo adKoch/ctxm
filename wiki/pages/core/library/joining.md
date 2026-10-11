@@ -5,7 +5,7 @@ reviewed: 2026-10-12
 # Joining templates
 
 Approved design (ADR-003). Join by link and the flattened preview are built (TSK-010; details and the position of
-overridden entries in `template-toml.md`); join by copy is planned (TSK-012). Joining makes a new template from
+overridden entries in `template-toml.md`); join by copy is planned (TSK-022). Joining makes a new template from
 others.
 
 ## By link

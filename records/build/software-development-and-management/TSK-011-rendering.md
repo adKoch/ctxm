@@ -9,11 +9,24 @@ branch: task/TSK-011-rendering
 depends_on: [TSK-010]
 scope: [Cargo.toml, Cargo.lock, crates/core/Cargo.toml, crates/core/src/lib.rs (registration line), crates/core/src/rendering/**, tests/vectors/rendering/**, crates/core/tests/vectors/operations.rs (rendering operations only), tests/vectors/README.md, wiki/pages/core/rendering/**, wiki/pages/glossary/**]
 wiki:
+  - wiki/pages/development/golden-vectors.md   # vector layout and operations.rs: adding the rendering operations
+  - wiki/pages/testing/golden-vectors.md   # when vectors are required; not-opted-in case as a vector
+  - wiki/pages/core/formats/handler-pitfalls.md   # non-UTF-8 and byte-for-byte cases
+  - wiki/pages/core/library/templates.md   # fragments, target paths, merge types around the render step
+  - wiki/pages/core/history/update-and-unapply.md   # render first, then 3-way merge on rendered text
+  - wiki/pages/development/rust-workspace.md   # workspace dependency for minijinja (ADR-012)
+  - wiki/pages/glossary/library-terms.md   # variables, flattened
+  - wiki/pages/glossary/project-terms.md   # rendered, lock
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/template-toml.md   # closest model: flatten returns entries with `render` and the merged variables; error style
+- wiki/pages/core/rendering/README.md   # ADR-007 rules: opt-in, render then merge, precedence, per-fragment errors
+[worker]
+- wiki/pages/development/golden-vectors.md   # rendering vectors under tests/vectors/rendering/
 
 ## Goal
 A fragment marked for rendering has its variables filled in before it is merged, with values taken in a fixed
