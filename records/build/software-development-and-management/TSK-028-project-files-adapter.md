@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/security/README.md   # project folder boundary (ADR-008)
   - wiki/pages/development/rust-workspace.md   # adding a crate to the workspace
   - wiki/pages/development/working-in-worktrees.md   # probe crates and temporary projects
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008; split out of TSK-013)
 ---
@@ -93,3 +93,20 @@ Probe crash-like failures between renames (e.g. a failing rename on the second f
   Wiki: saved ~15 min (mutation-and-mode-probes.md, the umask/x-bit rule) | cost ~10 min (a quota stop mid-task; the "one command per call" shell limit)
   Dependency: none (std and ctxm-core only; tempfile is a workspace dev-dependency that already exists)
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (blocking: when the rollback fails, `RollbackFailed` can name an
+  untouched file and hide the changed one — a `Restore` step is pushed before the rename into place, and a test pins
+  the wrong path; non-blocking: `Remove ".ctxm"` on a `.ctxm` file climbs to the project folder and removes it;
+  contract page still says the bit is set from `executable`; `back_up` falls back to rename on `AlreadyExists`;
+  tests use `std::os::unix` without a cfg gate). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/history/project-files.md — `RollbackFailed` must name a file left changed (finding 1); emptied folders are removed inside `.ctxm/` only (finding 2)
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — x wherever r is set, so the umask is kept; I checked this against mode.rs:33-36
+  Wiki: must-read wiki/pages/testing/probes/mutation-and-mode-probes.md — compare the executable with a plain sibling written in the same run to catch a forced 0o755; tests/modes.rs:18 does this
+  Wiki: must-read wiki/pages/testing/probes/history-lock-probes.md — question for a write port: "what the error says when the rollback itself fails"; probing it found finding 1
+  Wiki: read architecture/project-fs-adapter.md (new), testing/probes/project-write-probes.md (new), architecture/ports-and-adapters.md, architecture/workspace.md, .claude/rules/clean-code.md
+  Wiki: missing — how to run a probe from a `git archive` copy inside a worktree (`nix develop` refuses the copy's untracked flake.nix); noted in agents/reviewer/
+  Wiki: saved ~10 min (history-lock-probes.md, the question list for write ports) | cost ~3 min (nix develop refusing the archived copy)
+- 2026-10-11: Leader decisions on the worker's two questions: (a) a read-only file refused up front — accepted (AC 1).
+  (b) `executable: false` never removes an existing x bit — accepted for this adapter: a user's local `chmod +x` is a
+  local edit (REQ-001 P1, P3) and AC 4 asks the bit to be kept. The contract page must say so (finding 3). A library
+  change from executable to plain reaching the project is left to TSK-015's 3-way update. Back to the worker,
+  round 2/3.
