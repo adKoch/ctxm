@@ -35,4 +35,5 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
 
 Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (over the shared `MemoryProject`,
 `crate::history::tests::memory_files`); e2e `tests/e2e/tests/cli_status.rs` and `cli_diff.rs` build their project
-with the shared `ctxm_e2e::managed_project::write_managed_project` (`../../testing/e2e.md`).
+with the shared `ctxm_e2e::managed_project::write_managed_project` (`../../testing/e2e.md`), written before `apply`
+existed; `apply` then `status`: `cli_apply.rs`.

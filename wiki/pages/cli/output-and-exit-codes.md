@@ -36,12 +36,13 @@ lines to stderr.
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never
   `println!`, which panics (exit 101) on a closed stdout. Probes: `../../testing/probes/cli-binary-probes.md`.
 - Porcelain (`porcelain.rs`, described in `docs/cli.md`): tab-separated records whose first field is the kind
-  (`library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`). Later commands add kinds; existing
-  kinds keep their fields.
+  (`library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`; `apply` adds `plan`, `change`,
+  `mark`, `warning`). Later commands add kinds; existing kinds keep their fields.
 
 ## Exit codes
 - **Rule (ADR-014):** 0 ok, 1 error, 2 conflicts left, 3 aborted by the user.
 
 `exit.rs` holds one table that feeds `--help` ("Exit codes:") and `docs/cli.md` repeats the same four lines; an e2e
 test (`cli_templates.rs`) compares them. A command line clap cannot parse exits 1 (clap's own 2 would clash with
-conflicts); `--help` and `--version` exit 0. Codes 2 and 3 are used from the apply and resolve commands on.
+conflicts); `--help` and `--version` exit 0. `apply` exits 3 when the answer is not yes (`apply-command.md`); 2
+comes with `update` and `resolve`.

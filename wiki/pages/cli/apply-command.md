@@ -1,0 +1,42 @@
+---
+covers: [crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, crates/cli/src/environment.rs, tests/e2e/tests/cli_apply*.rs]
+reviewed: 2026-10-11
+---
+# `ctxm apply`
+
+Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`. The review step's rules:
+`../core/history/update-and-unapply.md`; what the plan holds: `../core/history/apply-plan.md`.
+
+## Flow (`commands/apply.rs`)
+1. Open the library at `HEAD` (`open_library`); the pin is `(local, library.commit())`.
+2. `Planner::plan` calls `plan_apply` with the `--var` values (a later one wins), the project
+   `ProjectDir::new(".")` after `-C`, and `ProjectBuiltins` from the current directory (name: its last segment;
+   both lossy for a non-UTF-8 path). Every `ApplyError` becomes exit 1 with the core's escaped message.
+3. `--yes <id>` is compared with `plan.id()` before anything is printed; a mismatch is exit 1.
+4. The review: `review.rs` for people, `porcelain::apply_plan` for scripts (`plan`, `change`, `mark`, `warning`).
+5. `--dry-run` stops here (exit 0). Otherwise the question (`question.rs`), unless `--yes` matched.
+6. After a `y`, the plan is made again and its identifier compared: a file edited while the question waited is
+   never overwritten unseen (exit 1). `--yes` skips this, as it just compared.
+7. `ProjectFiles::write_all(plan.write_plan())`; a `ProjectError` is printed as it is (it says whether anything was
+   left changed, `../core/history/write-refusals.md`).
+
+## Decisions
+- Marks follow `ApplyPlan::code_running_changes`: only created or modified files get `!! CAN RUN CODE`, so the
+  marks and the count agree. An unchanged file with a risk is not marked (nothing about it changes).
+- Words for the change kinds and risk reasons live in `porcelain.rs` (`change_name`, `risk_name`); the review
+  reuses `change_name` and `marks`, so both outputs say the same.
+- The question and `Aborted: nothing was written.` go to stderr with `--porcelain` too; stdout stays records (or
+  diff lines after `d`). When stdin is not a terminal, a line break is written after each answer, as a terminal
+  would echo one.
+- Answers are read by `environment::read_answer` from any `BufRead` (tests use `&[u8]`): one line, `\n` removed,
+  invalid UTF-8 replaced. `y`/`yes` and `d` compare trimmed and lowercased; everything else is No.
+- The `d` diff reuses the core's `local_diff` with `rendered` = the file before (empty when created) and the planned
+  content as current; for a created file the old name becomes `/dev/null`, as `ctxm diff` prints a deleted one.
+  An executable-bit-only change has an empty diff; the review's `EXECUTABLE` shows it.
+
+## Tests
+Unit: `commands/apply/review/tests.rs`, `question/tests.rs` (on `PlannedFile` values: an `ApplyPlan` can only come
+from `plan_apply`), `porcelain/tests.rs`, `environment/tests.rs`. E2e: `cli_apply.rs` and `cli_apply_refusals.rs`
+include `cli_apply_support.rs`, which wraps `cli_support.rs` with a temporary library (`LibraryRepo`) and runs
+`ctxm -C <project>` with piped stdin; `Sandbox::run`'s `output()` gives the binary a null stdin, so the question
+always reads end of input there.

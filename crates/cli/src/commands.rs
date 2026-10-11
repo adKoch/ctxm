@@ -1,6 +1,7 @@
 //! The commands. Each is a thin wiring of an adapter to the core (ADR-002): no merge or
 //! library logic lives here.
 
+mod apply;
 mod config;
 mod diff;
 mod library;
@@ -22,6 +23,7 @@ pub fn run(
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
     match command {
+        Command::Apply(arguments) => apply::run(arguments, environment, output),
         Command::Templates => templates::list(environment, output),
         Command::Show { template } => templates::show(template, environment, output),
         Command::Status => status::show(output),

@@ -43,3 +43,17 @@ fn without_a_home_directory_the_default_is_an_error() {
         Err(CliError::NoHomeDirectory)
     );
 }
+
+#[test]
+fn an_answer_is_one_line_without_its_line_break() {
+    let mut input: &[u8] = b"d\ny\r\n";
+    assert_eq!(read_answer(&mut input), Ok(Some("d".to_string())));
+    assert_eq!(read_answer(&mut input), Ok(Some("y\r".to_string())));
+    assert_eq!(read_answer(&mut input), Ok(None));
+}
+
+#[test]
+fn an_answer_without_a_line_break_or_in_invalid_utf8_is_still_read() {
+    let mut input: &[u8] = b"\xffy";
+    assert_eq!(read_answer(&mut input), Ok(Some("\u{fffd}y".to_string())));
+}
