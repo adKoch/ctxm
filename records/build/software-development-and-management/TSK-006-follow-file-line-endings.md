@@ -76,3 +76,12 @@ Text and Markdown files keep their own line endings when fragments are added.
 - 2026-10-11: created by the Leader from proposed/crlf-append-mixed-line-endings.md (owner: "yes to all three"). Milestone 2, wave 4 (with TSK-007).
 - 2026-10-11: librarian references batch 309ceb8 set `wiki:` and Must read.
 - 2026-10-11: dispatched to worker (worktree) after TSK-008 merged, in parallel with the other wave-4 task.
+- 2026-10-11: submission 6227ecb on task/TSK-006-follow-file-line-endings. Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — TOML restores the file's CRLF after `toml_edit` writes `\n` (`toml/line_ending.rs`); I followed the same idea in a shared module.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — normalize CRLF/LF the same way before comparing lines.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — append, prepend and append-unique join blocks with a separator only when something follows; `replace` is the fragment's bytes.
+  Wiki: must-read wiki/pages/core/formats/markdown.md — merge and replace work by planning edits against the untouched text, inserting blocks at section ends.
+  Wiki: also used wiki/pages/development/golden-vectors.md, wiki/pages/testing/golden-vectors.md, wiki/pages/development/working-in-worktrees.md (the shell refuses chained commands, so I built the vectors with a script in tmp-task)
+  Wiki: updated wiki/pages/core/formats/text-and-whole-file.md, markdown.md, handler-pitfalls.md (line-ending rule, mixed files, no-break files)
+  Wiki: saved ~5 min (toml.md / handler-pitfalls.md — the TOML model and CRLF pitfalls pointed straight at the design)
+- 2026-10-11: dispatched to reviewer, review round 1.
