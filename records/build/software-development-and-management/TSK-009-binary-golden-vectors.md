@@ -83,3 +83,10 @@ Golden vectors cover binary and CRLF files byte for byte.
   Wiki: missing — nothing warns that moving a test type from `String` to `Vec<u8>` changes its derived Debug output. Noted for the librarian in agents/reviewer/golden-vector-failure-wording.md.
   Wiki: saved ~3 min (development/golden-vectors.md, test target name) | cost ~2 min (how to run only the vectors target on a clone)
 - 2026-10-11: findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission 75f35b0 (blocking fixed; suggestion done). Worker's lines:
+  Wiki: must-read wiki/pages/development/golden-vectors.md — the runner is one `vectors` test target that lists each failing case by folder name, with the expected and actual output.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — whole-file with no merge type returns the existing bytes unchanged (`SkippedWithoutMergeType`).
+  Wiki: read wiki/pages/core/formats/handler-pitfalls.md, wiki/pages/core/library/templates.md, wiki/pages/development/rust-workspace.md, wiki/pages/development/working-in-worktrees.md (one command per call; git commands cannot be chained)
+  Wiki: also used wiki/pages/development/golden-vectors.md and tests/vectors/README.md (no change needed this round)
+  Wiki: saved ~2 min (development/golden-vectors.md) | cost ~1 min (a chained `git add && git commit` call was refused by the shell, so I ran the commands separately)
+- 2026-10-11: dispatched to reviewer, review round 2.
