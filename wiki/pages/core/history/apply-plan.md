@@ -51,6 +51,6 @@ change gives another. Cryptographic, so the `--yes` rule (`update-and-unapply.md
 holds against a library that changes between the dry run and the run.
 
 ## Tests and update
-Tests: `crates/core/src/apply/tests/` (a module per topic), over in-memory doubles loaded by `#[path]` from
-`history/tests/memory_files.rs` and `library/tests/memory_store.rs`. For update (TSK-015): the rendered copy equals
+Tests: `crates/core/src/apply/tests/` (a module per topic), over the shared in-memory doubles
+`crate::history::tests::memory_files::MemoryProject` and `crate::library::tests::memory_store::MemoryStore`. For update (TSK-015): the rendered copy equals
 what goes on disk; the lock keeps one merge type per file.

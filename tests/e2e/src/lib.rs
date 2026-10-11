@@ -3,6 +3,7 @@
 pub mod claude_library;
 pub mod copy_support;
 pub mod library_repo;
+pub mod managed_project;
 pub mod merge_support;
 pub mod rendering_support;
 

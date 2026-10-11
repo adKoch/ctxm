@@ -22,7 +22,7 @@ use std::path::PathBuf;
 use ctxm_core::history::{ProjectError, ProjectFile, ProjectFiles, WritePlan};
 use ctxm_core::library::check_relative;
 
-use crate::error::failed;
+use crate::error::{as_read, unreadable};
 use crate::mode::is_executable;
 use crate::transaction::{rename_file, Transaction};
 use crate::undo::Rename;
@@ -58,10 +58,10 @@ impl ProjectFiles for ProjectDir {
             path: path.to_string(),
             problem,
         })?;
-        match inspect(&self.root, path)? {
+        match inspect(&self.root, path).map_err(as_read)? {
             Found::Missing => Ok(None),
             Found::File(metadata) => {
-                let bytes = fs::read(self.root.join(path)).map_err(|e| failed(path, &e))?;
+                let bytes = fs::read(self.root.join(path)).map_err(|e| unreadable(path, &e))?;
                 let executable = is_executable(&metadata);
                 Ok(Some(ProjectFile { bytes, executable }))
             }

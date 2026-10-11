@@ -4,7 +4,7 @@ mod copy_modes;
 mod copy_refusals;
 mod copying;
 mod format;
-mod memory_store;
+pub(crate) mod memory_store;
 mod paths;
 mod refusals;
 

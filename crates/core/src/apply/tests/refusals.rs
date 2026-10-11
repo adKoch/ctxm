@@ -1,11 +1,11 @@
 //! Nothing is planned that cannot be written; each refusal is a named error.
 
-use super::memory_files::MemoryProject;
-use super::memory_store::MemoryStore;
 use super::{go_library, plan_go, plan_template, project_with_claude_md, values};
 use crate::apply::ApplyError;
 use crate::handler::HandlerError;
+use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{HistoryError, ProjectError, ProjectFiles};
+use crate::library::tests::memory_store::MemoryStore;
 use crate::MergeType;
 
 fn applied_project() -> MemoryProject {

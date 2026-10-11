@@ -1,8 +1,8 @@
 //! The plan has a stable identity: same inputs, same identifier; any other byte, another.
 
-use super::memory_files::MemoryProject;
-use super::memory_store::MemoryStore;
 use super::{go_library, plan_go, plan_template, project_with_claude_md, values, GO_TEMPLATE};
+use crate::history::tests::memory_files::MemoryProject;
+use crate::library::tests::memory_store::MemoryStore;
 
 fn go_id(library: &MemoryStore, project: &MemoryProject) -> String {
     plan_go(library, project).unwrap().id().to_string()

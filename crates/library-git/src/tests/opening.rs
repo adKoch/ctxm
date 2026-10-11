@@ -97,3 +97,24 @@ fn an_abbreviated_commit_id_pins_the_commit() {
 
     assert_eq!(library.commit(), full);
 }
+
+/// Git's reason for a failed `create` quotes the location: it is escaped once, like the path.
+#[cfg(unix)]
+#[test]
+fn a_reason_that_quotes_the_location_of_a_new_library_is_escaped_once() {
+    use std::fs;
+    use std::os::unix::fs::PermissionsExt;
+
+    let root = TempDir::new().unwrap();
+    let location = root.path().join("lib\u{1b}[31m");
+    fs::create_dir(&location).unwrap();
+    fs::set_permissions(&location, fs::Permissions::from_mode(0o555)).unwrap();
+
+    let error = GitLibrary::create(&location).err().unwrap();
+    fs::set_permissions(&location, fs::Permissions::from_mode(0o755)).unwrap();
+
+    let message = error.to_string();
+    let shown = escaped(&location.to_string_lossy());
+    assert!(!message.contains('\u{1b}'), "{message}");
+    assert_eq!(message.matches(&shown).count(), 2, "{message}");
+}

@@ -15,6 +15,10 @@ TSK-028, `crates/project-fs` (package `ctxm-project-fs`), `ProjectDir::new(root)
   the folders it made; success deletes the backups, then the folders a `Remove` emptied inside `.ctxm/` (never
   `.ctxm` itself).
 - **Read-only files are refused**, not replaced: a rename would get past the user's protection silently.
+- **Errors of `read`** say read: a failed `fs::read` is `ReadFailed` (`error::unreadable`), and a failed `lstat` in
+  the path walk, which writing shares and reports as `Failed`, is turned into `ReadFailed` by `error::as_read`.
+  Refusals (a symlink, a folder) stay what they are. An unreadable file or a folder without search permission
+  (`chmod 000`) shows it.
 - **Rollback:** renaming a backup onto its own hard link does nothing and leaves both names, so the restore removes
   the backup afterwards. Only a regular file the transaction placed is deleted; a link is never removed. When the
   rename into place or a removal fails and the target is still there (the backup is its hard link), the step's backup

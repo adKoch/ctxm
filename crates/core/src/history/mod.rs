@@ -13,8 +13,9 @@ mod save;
 mod store;
 mod validate;
 
+// Its test doubles are shared test support for every core test module.
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 pub use error::HistoryError;
 pub use layout::{copy_path, CopyKind, LOCK_PATH};

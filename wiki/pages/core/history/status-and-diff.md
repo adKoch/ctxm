@@ -33,6 +33,6 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
   readable files' diffs, then fails naming every unreadable one. `--incoming` is refused until `update` (TSK-015);
   `--local` and `--incoming` conflict in clap. Porcelain prints the same diff.
 
-Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (reusing `history/tests/memory_files.rs` by
-`#[path]`); e2e `tests/e2e/tests/cli_status.rs` and `cli_diff.rs` build histories with `compose_save` and plain
-`fs::write`, as there is no `apply` command yet.
+Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (over the shared `MemoryProject`,
+`crate::history::tests::memory_files`); e2e `tests/e2e/tests/cli_status.rs` and `cli_diff.rs` build their project
+with the shared `ctxm_e2e::managed_project::write_managed_project` (`../../testing/e2e.md`).

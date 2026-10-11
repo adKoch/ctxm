@@ -9,62 +9,17 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
-use ctxm_core::history::{
-    compose_save, AppliedFile, AppliedTemplate, BaseCopy, FileAction, History, ManagedFile,
-};
-use ctxm_core::MergeType;
+use ctxm_e2e::managed_project::write_managed_project;
 use support::{exit_code, stderr_of, stdout_of, Sandbox};
 
-const WRITTEN: &str = "one\ntwo\n";
-
 /// A sandbox whose `project/` holds what ctxm wrote for template `rust` at commit `c0ffee1`:
-/// `CLAUDE.md`, `docs/notes.md` and `rustfmt.toml`, each holding `WRITTEN`.
+/// `CLAUDE.md`, `docs/notes.md` and `rustfmt.toml`, each holding "one\ntwo\n".
 fn managed_project() -> (Sandbox, PathBuf) {
     let sandbox = Sandbox::with_empty_home();
     let project = sandbox.home().join("project");
     let paths = ["CLAUDE.md", "docs/notes.md", "rustfmt.toml"];
-    let plan = compose_save(&history(&paths), &applied(&paths)).expect("a valid history");
-    for change in plan.changes() {
-        if let FileAction::Write { bytes, .. } = &change.action {
-            write(&project.join(&change.path), bytes);
-        }
-    }
+    write_managed_project(&project, &paths, b"one\ntwo\n");
     (sandbox, project)
-}
-
-fn history(paths: &[&str]) -> History {
-    let template = AppliedTemplate {
-        name: "rust".to_string(),
-        source: "local".to_string(),
-        commit: "c0ffee1".to_string(),
-    };
-    let managed = |path: &&str| ManagedFile {
-        path: path.to_string(),
-        template: "rust".to_string(),
-        merge_type: MergeType::Replace,
-        executable: false,
-        has_base: false,
-    };
-    History {
-        templates: vec![template],
-        values: BTreeMap::new(),
-        files: paths.iter().map(managed).collect(),
-    }
-}
-
-fn applied(paths: &[&str]) -> Vec<AppliedFile> {
-    let file = |path: &&str| AppliedFile {
-        path: path.to_string(),
-        merged: WRITTEN.as_bytes().to_vec(),
-        base: BaseCopy::None,
-        rendered: WRITTEN.as_bytes().to_vec(),
-    };
-    paths.iter().map(file).collect()
-}
-
-fn write(path: &Path, bytes: &[u8]) {
-    fs::create_dir_all(path.parent().expect("a parent")).expect("folders");
-    fs::write(path, bytes).expect("written");
 }
 
 /// Runs `ctxm -C <project> <arguments>`.

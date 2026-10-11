@@ -1,10 +1,10 @@
 //! Variables come from template defaults and project values (ADR-007).
 
-use super::memory_files::MemoryProject;
-use super::memory_store::MemoryStore;
 use super::{file, go_library, plan_go, plan_template, project_with_claude_md, text, values};
 use crate::apply::ApplyError;
+use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{HistoryError, ProjectFiles};
+use crate::library::tests::memory_store::MemoryStore;
 use crate::rendering::RenderProblem;
 
 #[test]
