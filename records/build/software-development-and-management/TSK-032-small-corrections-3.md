@@ -69,3 +69,15 @@ Mutation probes: each new or corrected test fails on the old code (one construct
   `project-fs-remove-rollback-naming` (TSK-028 reviewer). Milestone 3, wave 3.
 - 2026-10-11: librarian batch 3a68df1 set `wiki:` and Must read. Dispatched to worker (worktree), wave 3 in parallel.
 - 2026-10-11: Leader: scope adds `wiki/pages/core/history/write-refusals.md` (librarian flag: the rollback text moved there).
+- 2026-10-11: submission 0cd684b (+ d4727e5, a proposed item) on task/TSK-032-small-corrections-3 (non-UTF-8 paths
+  shown lossily, U+FFFD then escaped; double-escaped `WriteError::Failed` reasons now carry the raw name in
+  backticks). Worker's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — `ctxm_core::library::escaped` is the only escaping function, and the apostrophe stays unescaped
+  Wiki: must-read wiki/pages/core/history/write-refusals.md — RollbackFailed must name a file left changed; the rollback is decided with lstat
+  Wiki: must-read wiki/pages/architecture/project-fs-adapter.md — backups are hard links `.<name>.ctxm-bak-<pid>-<n>`; tests inject a failing step via `with_rename`
+  Wiki: updated wiki/pages/cli/output-and-exit-codes.md (errors use the escaping function; non-UTF-8 paths shown lossily; escape once: which error types escape when printed)
+  Wiki: updated wiki/pages/core/history/write-refusals.md (a failed Remove with the file unchanged drops its step)
+  Wiki: updated wiki/pages/architecture/project-fs-adapter.md (drop_unneeded_backup on removal; test patterns for sibling names and for a failing removal)
+  Wiki: saved ~5 min (project-fs-adapter.md) | cost ~10 min (how to make remove_file fail after a successful hard link on Linux: no page covers it; it is now in project-fs-adapter.md)
+  Proposed: records/build/software-development-and-management/proposed/docs-cli-non-utf8-paths.md
+- 2026-10-11: dispatched to reviewer, review round 1.
