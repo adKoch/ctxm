@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/library/templates.md   # merge types and defaults: with none set, an existing binary file is skipped
   - wiki/pages/development/rust-workspace.md   # clean-code rules apply to the harness code
   - wiki/pages/development/working-in-worktrees.md   # shell limits, temporary files
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-002 reviewer, TSK-002 worker]
 approved_by: adam koc (standing approval for corrections, CLAUDE.md; proposed vector-harness-binary-cases)
 ---
@@ -76,3 +76,10 @@ Golden vectors cover binary and CRLF files byte for byte.
   Wiki: updated wiki/pages/development/golden-vectors.md, wiki/pages/testing/golden-vectors.md, tests/vectors/README.md
   Wiki: saved ~5 min (development/golden-vectors.md) | cost ~3 min (a shell refused a compound sed/heredoc command, so I used Edit and Write; `agents/worker/tmp-task/` did not exist in the fresh worktree)
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (1 blocking: text-case failures now print decimal byte lists; docs claim otherwise. .gitattributes verified with a fresh autocrlf clone). Reviewer's lines:
+  Wiki: must-read wiki/pages/development/golden-vectors.md — one folder per case with `expected` or `expected-conflict`, run by the single `vectors` test target. I used this to run only that target on a broken clone.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — whole-file `skip-if-exists` and no merge type return the existing content, and content is `&[u8]`. This confirms the expected files of the binary skip and no-merge-type cases.
+  Wiki: read wiki/pages/development/working-in-worktrees.md, wiki/pages/core/formats/handler-pitfalls.md, .claude/rules/clean-code.md, .claude/rules/verification.md
+  Wiki: missing — nothing warns that moving a test type from `String` to `Vec<u8>` changes its derived Debug output. Noted for the librarian in agents/reviewer/golden-vector-failure-wording.md.
+  Wiki: saved ~3 min (development/golden-vectors.md, test target name) | cost ~2 min (how to run only the vectors target on a clone)
+- 2026-10-11: findings sent to the worker, review round 1/3.
