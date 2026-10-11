@@ -22,8 +22,12 @@ and writing use `toml_edit`, so everything the fragment does not touch keeps its
 - With no merge type set, an existing TOML target is `toml-merge`d (ADR-003, ADR-011). `replace` and `skip-if-exists`
   work as for other types; any other merge type (`append`, `markdown-merge` ...) returns
   `HandlerError::UnsupportedMergeType`, naming the target and the merge type.
-- A file or fragment that is not valid TOML leaves the file unchanged with a `SkippedExisting` warning. That names
-  the wrong reason; a proper error is proposed (`records/.../proposed/handler-error-for-invalid-content.md`).
+- **Invalid content (TSK-007).** A file or fragment that is not valid TOML (a file that is not UTF-8 counts as invalid)
+  leaves the file unchanged and returns a `WarningKind::Unreadable { source, problem: InvalidToml }` warning;
+  `source` is `Existing` or `Fragment`, the text says `<target>: the existing file is invalid TOML, left unchanged` (or
+  `the fragment`). It is a warning, not a `HandlerError`: `HandlerError` means the merge type does not exist for the
+  handler, and a batch of fragments goes on to the other targets while the report names this one. Never
+  `SkippedExisting`. The same variant, with `NotUtf8Text`, serves Markdown (`markdown.md`).
 
 ## Update (`merge`)
 Per key first (ADR-004): each key of base, ours and theirs is compared by value. A key changed on one side only takes
@@ -34,7 +38,7 @@ comments win: comment-only changes in the new render are not carried over, and a
 the diff3-style markers of the line-based merge, with `key = value` for ours, original and theirs, so the key is
 named with its full dotted path (`serde.version`) and its values. If base, ours or theirs is not valid TOML, or a
 conflict involves a table or an array of tables (no single key line shows it), the line-based 3-way merge runs
-instead.
+instead. That fallback stays on invalid content: an update is never refused, it merges lines or shows a conflict.
 
 - **Rule (ADR-006):** comments and formatting are preserved.
 - **Rule (ADR-006):** golden vectors in `tests/vectors/toml/` (include Cargo.toml- and pyproject.toml-shaped files).

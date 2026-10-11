@@ -10,3 +10,6 @@
   `\r\r\n` (text prepend/append, Markdown compose).
 - Pre-existing (not line-ending): Markdown merge adds an extra blank line after a file without a final break and
   drops the blank line between sections when the file is empty (proposed: markdown-merge-blank-lines-at-file-edges).
+- Markdown `EditPlan` composes every edit's leading break against the untouched text, so several edits at one offset
+  (end of a file without a final break) each add it: an extra blank line, or with a trailing lone `\r` in a CRLF
+  file (after TSK-006 round 2) a bare `\n` line. Probe a lone-`\r` file with a two-section fragment.

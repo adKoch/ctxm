@@ -2,7 +2,7 @@
 description = "Workflow every Claude Code project starts from"
 
 [variables]
-test-command = "make test"
+test_command = "make test"
 
 [[entry]]
 fragment = "claude/CLAUDE.md"

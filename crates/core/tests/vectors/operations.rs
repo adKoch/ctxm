@@ -1,6 +1,10 @@
 //! Maps a case's `operation:` to calls into the core. Warnings are not part of a case's output;
 //! unit tests of the handlers cover them.
 
+use std::collections::BTreeMap;
+
+use ctxm_core::library::FlatEntry;
+use ctxm_core::rendering::{FragmentText, ProjectBuiltins, RenderContext, Renderer};
 use ctxm_core::{
     Combination, FormatHandler, MarkdownHandler, MergeOutcome, MergeType, TextHandler, TomlHandler,
     WholeFileHandler,
@@ -17,6 +21,8 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
         "three-way-merge-markdown" => three_way_merge(case, &MarkdownHandler),
         "combine-toml" => combine(case, &TomlHandler::new()),
         "three-way-merge-toml" => three_way_merge(case, &TomlHandler::new()),
+        "render-opted-in" => render_opted_in(case),
+        "render-not-opted-in" => render_entry(case, vector_entry()),
         other => Err(format!("unknown operation `{other}`")),
     }
 }
@@ -63,4 +69,58 @@ fn input<'a>(case: &'a Case, name: &str) -> Result<&'a [u8], String> {
             case.operation
         )
     })
+}
+
+/// Renders `fragment` with the optional `variables` (template defaults) and `project-values`
+/// files, each a list of `name=value` lines. The project is always `ctxm` at `/work/ctxm`.
+fn render_opted_in(case: &Case) -> Result<Outcome, String> {
+    let entry = FlatEntry {
+        render: true,
+        ..vector_entry()
+    };
+    render_entry(case, entry)
+}
+
+fn vector_entry() -> FlatEntry {
+    FlatEntry {
+        fragment: "fragment".to_string(),
+        target: "target".to_string(),
+        merge_type: None,
+        render: false,
+        source: "vector".to_string(),
+    }
+}
+
+fn render_entry(case: &Case, entry: FlatEntry) -> Result<Outcome, String> {
+    let project = ProjectBuiltins {
+        name: "ctxm".to_string(),
+        path: "/work/ctxm".to_string(),
+    };
+    let context = RenderContext::new(
+        &variables(case, "variables")?,
+        &variables(case, "project-values")?,
+        &project,
+    );
+    let fragment = FragmentText {
+        entry: &entry,
+        bytes: input(case, "fragment")?,
+    };
+    let rendered = Renderer::new()
+        .render_entry(fragment, &context)
+        .map_err(|error| error.to_string())?;
+    Ok(Outcome::Merged(rendered))
+}
+
+fn variables(case: &Case, name: &str) -> Result<BTreeMap<String, String>, String> {
+    let Some(bytes) = case.inputs.get(name) else {
+        return Ok(BTreeMap::new());
+    };
+    let text = String::from_utf8(bytes.clone()).map_err(|_| format!("`{name}` is not UTF-8"))?;
+    text.lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| match line.split_once('=') {
+            Some((key, value)) => Ok((key.to_string(), value.to_string())),
+            None => Err(format!("`{name}` line without `name=value`: `{line}`")),
+        })
+        .collect()
 }

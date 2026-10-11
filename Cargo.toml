@@ -12,6 +12,9 @@ publish = false
 clap = { version = "4", features = ["derive"] }
 diffy = "0.4"
 git2 = { version = "0.20", default-features = false, features = ["vendored-libgit2"] }
+idna_adapter = "~1.1"
+libz-sys = { version = "1", default-features = false, features = ["static"] }
+minijinja = { version = "2", default-features = false, features = ["builtins", "serde"] }
 pulldown-cmark = { version = "0.13", default-features = false }
 serde = { version = "1", features = ["derive"] }
 tempfile = "3"

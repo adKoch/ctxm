@@ -1,0 +1,1 @@
+{{ project.name }} uses {% raw %}${{ github.sha }}{% endraw %}

@@ -26,6 +26,10 @@ same result), fragment `## A\ny\n\n## B\nz\n`:
 - existing `# T` (one line, no break): `# T\n\n## A\ny\n\n\n## B\nz\n` — two blank lines before `## B`.
 - existing empty file: `## A\ny\n## B\nz\n` — the blank line between the fragment's sections is lost, so the
   result differs from the fragment itself. Same with a preamble: `intro\n\n## A\ny\n` gives `intro\n## A\ny\n`.
+- Same cause, another symptom (TSK-006 f4eba72): with a CRLF file ending in a lone `\r` (`## A\r\nx\r`), two
+  blocks inserted at the end each complete the `\r` with `\n`, so the second one writes a bare `\n` line into the
+  CRLF file: `…x\r\n\r\ny\r\n\n\r\n## B\r\nz\r\n`. Each edit at the same offset composes its leading break
+  against the untouched text, not against the edit placed there before it.
 
 It matters because the result is the user's file: stray or missing blank lines are unrequested changes (ADR-006) and
 show up as noise in diffs and in the history.

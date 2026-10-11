@@ -6,6 +6,7 @@ mod tests;
 use std::collections::HashSet;
 
 use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
+use crate::line_ending::LineEnding;
 use crate::merge_type::MergeType;
 
 #[derive(Debug, Default)]
@@ -26,11 +27,9 @@ impl FormatHandler for TextHandler {
         let existing = combination.existing;
         let fragment = combination.fragment;
         Ok(match combination.merge_type {
-            Some(MergeType::Append) => Combined::changed(join(existing, fragment)),
-            Some(MergeType::Prepend) => Combined::changed(join(fragment, existing)),
-            Some(MergeType::AppendUnique) => {
-                Combined::changed(join(existing, &lines_the_file_lacks(existing, fragment)))
-            }
+            Some(MergeType::Append) => Combined::changed(append(existing, fragment)),
+            Some(MergeType::Prepend) => Combined::changed(prepend(existing, fragment)),
+            Some(MergeType::AppendUnique) => Combined::changed(append_unique(existing, fragment)),
             Some(MergeType::Replace) => Combined::changed(fragment.to_vec()),
             Some(MergeType::SkipIfExists) => {
                 Combined::unchanged(combination, WarningKind::SkippedExisting)
@@ -39,6 +38,22 @@ impl FormatHandler for TextHandler {
             None => Combined::unchanged(combination, WarningKind::SkippedWithoutMergeType),
         })
     }
+}
+
+fn append(existing: &[u8], fragment: &[u8]) -> Vec<u8> {
+    let ending = LineEnding::of_file_or_fragment(existing, fragment);
+    join(existing, &ending.apply_to_bytes(fragment), ending)
+}
+
+fn prepend(existing: &[u8], fragment: &[u8]) -> Vec<u8> {
+    let ending = LineEnding::of_file_or_fragment(existing, fragment);
+    join(&ending.apply_to_bytes(fragment), existing, ending)
+}
+
+fn append_unique(existing: &[u8], fragment: &[u8]) -> Vec<u8> {
+    let ending = LineEnding::of_file_or_fragment(existing, fragment);
+    let lacking = lines_the_file_lacks(existing, &ending.apply_to_bytes(fragment));
+    join(existing, &lacking, ending)
 }
 
 /// The fragment's lines the file does not have yet. Blank lines are always kept, as they separate
@@ -68,8 +83,12 @@ fn is_blank(line: &[u8]) -> bool {
 }
 
 /// Joins two blocks, ending the first with a line break only when something follows it.
-fn join(first: &[u8], second: &[u8]) -> Vec<u8> {
+fn join(first: &[u8], second: &[u8], ending: LineEnding) -> Vec<u8> {
     let needs_break = !first.is_empty() && !second.is_empty() && !first.ends_with(b"\n");
-    let separator: &[u8] = if needs_break { b"\n" } else { b"" };
+    let separator: &[u8] = if needs_break {
+        ending.break_after(first).as_bytes()
+    } else {
+        b""
+    };
     [first, separator, second].concat()
 }

@@ -7,14 +7,19 @@
 
 pub mod handler;
 pub mod library;
+mod line_ending;
 pub mod markdown;
 pub mod merge;
 pub mod merge_type;
+pub mod rendering;
 pub mod text;
 pub mod toml;
 pub mod whole_file;
 
-pub use handler::{Combination, Combined, FormatHandler, HandlerError, Warning, WarningKind};
+pub use handler::{
+    Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, Warning,
+    WarningKind,
+};
 pub use markdown::MarkdownHandler;
 pub use merge::MergeOutcome;
 pub use merge_type::MergeType;

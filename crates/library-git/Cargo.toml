@@ -9,9 +9,12 @@ publish.workspace = true
 [dependencies]
 ctxm-core = { path = "../core" }
 git2.workspace = true
-# Only to switch on its `static` feature: zlib is linked statically wherever it is built, so the binary
-# never needs a system libz.so (ADR-009 decision 1). Adds no crates.
-libz-sys = { version = "1", default-features = false, features = ["static"] }
+# libz-sys is here only to switch on its `static` feature: zlib is linked statically wherever it is
+# built, so the binary never needs a system libz.so (ADR-009 decision 1). Adds no crates.
+libz-sys.workspace = true
+# idna_adapter is here only to pin it (ADR-013): the newer 1.2 pulls in the ICU4X crate chain for
+# hostname handling that git2 never uses offline.
+idna_adapter.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

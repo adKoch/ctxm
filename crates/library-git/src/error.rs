@@ -8,7 +8,7 @@ use std::path::PathBuf;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OpenError {
     /// The path is not a git repository, or it could not be opened.
-    NotARepository { path: PathBuf },
+    NotARepository { path: PathBuf, reason: String },
     /// The repository has no commit with this id (or no commit at all for the current one).
     UnknownCommit { path: PathBuf, commit: String },
     /// The text is not a commit id: a pin is 4 to 40 hexadecimal digits, never a branch or a revision.
@@ -20,8 +20,8 @@ pub enum OpenError {
 impl fmt::Display for OpenError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NotARepository { path } => {
-                write!(formatter, "{path:?} is not a git repository")
+            Self::NotARepository { path, reason } => {
+                write!(formatter, "{path:?} is not a git repository: {reason:?}")
             }
             Self::UnknownCommit { path, commit } => {
                 write!(formatter, "the library {path:?} has no commit {commit:?}")

@@ -73,8 +73,9 @@ impl GitLibrary {
 }
 
 fn open_repository(path: &Path) -> Result<Repository, OpenError> {
-    Repository::open(path).map_err(|_| OpenError::NotARepository {
+    Repository::open(path).map_err(|error| OpenError::NotARepository {
         path: path.to_path_buf(),
+        reason: error.message().to_string(),
     })
 }
 
