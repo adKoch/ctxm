@@ -2,13 +2,13 @@
 
 use minijinja::{AutoEscape, Environment, UndefinedBehavior};
 
-/// The only global functions a fragment may call; everything else the engine registers (such as
-/// `debug()`, which dumps the whole context) is removed.
-const ALLOWED_GLOBALS: [&str; 3] = ["range", "dict", "namespace"];
-
 use super::context::RenderContext;
 use super::error::RenderError;
 use crate::library::FlatEntry;
+
+/// The only global functions a fragment may call; everything else the engine registers (such as
+/// `debug()`, which dumps the whole context) is removed.
+const ALLOWED_GLOBALS: [&str; 3] = ["range", "dict", "namespace"];
 
 /// One fragment of a flattened template with its bytes, as read by the caller.
 #[derive(Debug, Clone, Copy)]
