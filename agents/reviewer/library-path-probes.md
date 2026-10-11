@@ -15,5 +15,7 @@ store and the preview. Inputs worth trying on any path check in `template.toml`:
   but raw string fields (web UI) do not.
 - A raw ESC (0x1b) in an unparseable `template.toml`: the `toml` crate's error echoes the source line, so the
   terminal escape reaches the message unless that message is escaped too.
+- Beyond Cf/Zl/Zp: U+00A0 and U+3000 (Zs), U+FE0F (Mn, variation selector) and U+3164 (Lo, Hangul filler) pass a
+  Cf/Zl/Zp check; `{:?}` escapes the first three but prints U+3164 as a blank-looking letter.
 
 Also: compare the submission's "already in the lock" claims with `git diff <base>..<commit> -- Cargo.lock`.

@@ -1,7 +1,7 @@
 ---
 id: TSK-010
 title: Library model — template.toml, flattening with join by link, preview of the result
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/development/wiki-pages.md   # writing the template.toml format page with its example
   - wiki/pages/development/working-in-worktrees.md   # shell limits; merging Cargo.lock with parallel tasks
   - wiki/pages/glossary/library-terms.md   # template, fragment, link, flattened result
-rounds: { review: 2/3, defect: 0/3 }
+rounds: { review: 3/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
@@ -138,3 +138,12 @@ Templates are defined in template.toml, can link other templates, and flatten to
   Dependency: serde (1, derive) — unchanged since the first Submission and accepted in review; the lock delta is serde, serde_core, serde_derive, serde_spanned and toml
   Dependency: toml (0.8) — unchanged since the first Submission and accepted in review
 - 2026-10-11: dispatched to reviewer, review round 3 (last before the limit).
+- 2026-10-11: review round 3: PASS (nits: one long wiki line; `expect` in `into_fragment` relies on `classify`. Notes: Zs spaces, variation selectors and the Hangul filler are still accepted → the web UI must show paths with visible whitespace; the hand-written Cf list drifts with Unicode, escaping is the second defence). Reviewer's lines:
+  Dependency: serde (1, derive) — accepted — unchanged since round 1. The lock adds 5 crates (serde, serde_core, serde_derive, serde_spanned, toml); `syn`, `quote` and `proc-macro2` were already present. MIT/Apache-2.0, pure Rust, no IO.
+  Dependency: toml (0.8) — accepted — unchanged since round 1. It reuses the `toml_edit` 0.22 and `toml_datetime` already in the lock; only ctxm-core uses it.
+  Wiki: must-read wiki/pages/core/library/joining.md — cycles rejected, a diamond included once, own entries override (the cycle and override probes still behave this way)
+  Wiki: must-read wiki/pages/core/library/templates.md — a target path never leaves the project folder (ADR-008); the canonical form in template-toml.md now spells this out
+  Wiki: read wiki/pages/core/library/template-toml.md, the TSK-010 Log (round-2 Leader decisions)
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate, rebuilt on eef1b4b)
+  Wiki: saved ~10 min (working-in-worktrees.md, probe crate)
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.
