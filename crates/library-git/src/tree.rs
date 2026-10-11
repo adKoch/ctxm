@@ -93,6 +93,7 @@ fn holds_template_file(folder: &Tree<'_>) -> bool {
 /// Appends the path (`prefix` plus the names on the way) of every regular file below `folder`.
 /// A symlink, a submodule or a name that is not a canonical path is an error: a copy of the
 /// directory could not be faithful, so it is refused rather than made partly.
+// One `match` over the kinds of entry reads better unsplit (clean-code, Exceptions): 25 lines.
 pub(crate) fn collect_files(
     repository: &Repository,
     folder: &Tree<'_>,

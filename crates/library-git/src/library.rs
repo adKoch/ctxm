@@ -14,7 +14,8 @@ pub(crate) const TEMPLATES: &str = "local/templates";
 pub(crate) const FRAGMENTS: &str = "local/fragments";
 
 /// A library repository pinned to one commit. Everything it answers is committed content at that
-/// commit: the working tree and the index are never read, and no `git` binary is used (ADR-009).
+/// commit: reads never look at the working tree or the index. Only `store_copy` touches them, and
+/// it reads the index fresh from disk each time. No `git` binary is used (ADR-009).
 pub struct GitLibrary {
     pub(crate) repository: Repository,
     commit: Oid,

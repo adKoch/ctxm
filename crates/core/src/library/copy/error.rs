@@ -17,6 +17,8 @@ pub enum CopyError {
     /// A copied fragment would land on a path the library already uses (a file or a folder, or a
     /// file standing where a folder is needed).
     FragmentExists(String),
+    /// Two different contents for one copied path.
+    ConflictingFragment(String),
     /// A directory fragment without a single file: there is nothing to copy.
     NothingToCopy(String),
 }
@@ -34,8 +36,14 @@ impl From<StoreError> for CopyError {
 }
 
 impl fmt::Display for CopyError {
+    // One match over every variant reads better than splitting it (clean-code, Exceptions).
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::ConflictingFragment(path) => write!(
+                formatter,
+                "the copied path `{}` would get two different contents",
+                escaped(path)
+            ),
             Self::Library(error) => error.fmt(formatter),
             Self::NoSources => formatter.write_str("a copy needs at least one source template"),
             Self::DuplicateSource(name) => {

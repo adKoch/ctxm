@@ -1,6 +1,6 @@
 //! The fragments a copy owns: read from the sources, placed under the new template's name.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::error::CopyError;
 use super::plan::NewFragment;
@@ -22,12 +22,29 @@ pub(super) fn copy_all(
         .iter()
         .map(|entry| entry.fragment.as_str())
         .collect();
-    let mut copies = Vec::new();
+    let mut copies: BTreeMap<String, Vec<u8>> = BTreeMap::new();
     for fragment in used {
-        copies.extend(copy_fragment(store, template, fragment)?);
+        for copy in copy_fragment(store, template, fragment)? {
+            keep_once(&mut copies, copy)?;
+        }
     }
-    copies.sort_by(|first, second| first.path.cmp(&second.path));
-    Ok(copies)
+    let unique = copies.into_iter();
+    Ok(unique
+        .map(|(path, bytes)| NewFragment { path, bytes })
+        .collect())
+}
+
+/// A file reached twice (a directory fragment and a file inside it are both used) is one file.
+/// The same destination with other bytes cannot be copied faithfully and is refused.
+fn keep_once(copies: &mut BTreeMap<String, Vec<u8>>, copy: NewFragment) -> Result<(), CopyError> {
+    match copies.get(&copy.path) {
+        Some(held) if *held != copy.bytes => Err(CopyError::ConflictingFragment(copy.path)),
+        Some(_) => Ok(()),
+        None => {
+            copies.insert(copy.path, copy.bytes);
+            Ok(())
+        }
+    }
 }
 
 fn copy_fragment(

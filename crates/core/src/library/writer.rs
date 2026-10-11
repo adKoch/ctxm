@@ -20,6 +20,8 @@ pub enum WriteError {
     /// A path of the plan is already in use in the library as it is now, which may be newer than
     /// the library the plan was composed from, or in the user's working tree or staging area.
     Occupied(String),
+    /// The library has no branch checked out; a commit there would belong to no branch.
+    DetachedHead,
     /// The library could not be written (an unreadable repository, a full disk).
     Failed(String),
 }
@@ -31,6 +33,9 @@ impl fmt::Display for WriteError {
                 formatter,
                 "the library already uses the path `{}`; nothing was written",
                 escaped(path)
+            ),
+            Self::DetachedHead => formatter.write_str(
+                "the library has a detached HEAD; check out a branch first, nothing was written",
             ),
             Self::Failed(reason) => write!(
                 formatter,

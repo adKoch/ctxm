@@ -112,6 +112,29 @@ fn a_directory_fragment_is_copied_file_by_file() {
 }
 
 #[test]
+fn a_directory_fragment_and_a_file_inside_it_are_copied_once() {
+    let uses = |fragment: &str| {
+        format!("[[entry]]\nfragment = \"{fragment}\"\ntarget = \"t/{fragment}\"\n")
+    };
+    let store = MemoryStore::default()
+        .with_template("a", &uses("skills/s"))
+        .with_template("b", &uses("skills/s/SKILL.md"))
+        .with_directory("skills")
+        .with_directory("skills/s")
+        .with_fragment_bytes("skills/s/SKILL.md", b"one");
+
+    let plan = compose_copy(&store, &request("new", &["a", "b"])).unwrap();
+
+    let paths: Vec<_> = plan.fragments.iter().map(|f| f.path.as_str()).collect();
+    assert_eq!(paths, ["new/skills/s/SKILL.md"]);
+    assert!(flatten(
+        &with_plan(store.with_directory("new/skills/s"), &plan),
+        "new"
+    )
+    .is_ok());
+}
+
+#[test]
 fn the_commit_message_names_the_sources() {
     let store = MemoryStore::from_fixtures();
 

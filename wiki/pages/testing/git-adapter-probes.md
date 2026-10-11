@@ -41,5 +41,6 @@ Behaviour: `../core/library/joining.md`. Build the states with `git2` and a temp
 - A plan the core did not compose: `../..`, an empty or absolute path, backslashes.
 - A bare repository (`RepoBuilder::new().bare(true).clone(local_path, dir)` works without `git`): commit only.
 - No `user.name` in any config: the committer falls back to `ctxm <ctxm@localhost>`.
+- Also probed: index staged by another handle after the first load, `.git/index.lock` held, detached `HEAD`.
 - Not probed: autocrlf or other filters (the blob in the commit is the raw bytes; the file on disk is raw too),
   executable bits (all copies are mode 100644), case-insensitive filesystems, a concurrent writer.

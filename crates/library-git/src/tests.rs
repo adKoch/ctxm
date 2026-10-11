@@ -2,6 +2,7 @@
 
 mod builder;
 mod copy_commit;
+mod copy_index;
 mod copy_refusals;
 mod inspect;
 mod listing;

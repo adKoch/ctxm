@@ -58,8 +58,7 @@ impl Copying<'_> {
             .map_err(failed)?;
         self.refuse_if_occupied(&base)?;
         if !self.repository.is_bare() {
-            let staged = self.repository.index().map_err(failed)?;
-            self.refuse_if_occupied(&staged)?;
+            self.refuse_if_occupied(&self.fresh_index()?)?;
         }
         for file in &self.files {
             self.repository.blob(file.bytes).map_err(failed)?;
@@ -85,22 +84,33 @@ impl Copying<'_> {
         if self.repository.is_bare() {
             return Ok(());
         }
-        let mut index = self.repository.index().map_err(failed)?;
+        let mut index = self.fresh_index()?;
         for file in &self.files {
             index.add(&file.index_entry()).map_err(failed)?;
         }
-        index.write().map_err(failed)
+        index
+            .write()
+            .map_err(failed)
+            .inspect_err(|_| forget(&mut index))
     }
 
     /// Best effort: the commit failed, so the entries it would have matched must not stay staged.
     fn unstage(&self) {
-        let Ok(mut index) = self.repository.index() else {
+        let Ok(mut index) = self.fresh_index() else {
             return;
         };
         for file in &self.files {
             let _ = index.remove_path(Path::new(&file.path));
         }
         let _ = index.write();
+    }
+
+    /// The index as it is on disk now. `Repository::index` hands out one cached copy that is never
+    /// reloaded, so a change staged by another process or handle would be lost on write.
+    fn fresh_index(&self) -> Result<Index, WriteError> {
+        let mut index = self.repository.index().map_err(failed)?;
+        index.read(true).map_err(failed)?;
+        Ok(index)
     }
 
     fn commit(&self, tree: Oid) -> Result<Oid, WriteError> {
@@ -121,7 +131,17 @@ impl Copying<'_> {
     }
 }
 
+/// Drops unsaved changes of the cached index, so a failed write leaves no entries behind.
+fn forget(index: &mut Index) {
+    let _ = index.read(true);
+}
+
+/// The tip of the checked-out branch. A detached `HEAD` is refused: a commit made there would
+/// belong to no branch and be easy to lose.
 fn head_commit(repository: &Repository) -> Result<Commit<'_>, WriteError> {
+    if repository.head_detached().map_err(failed)? {
+        return Err(WriteError::DetachedHead);
+    }
     let head = repository.head().map_err(failed)?;
     head.peel_to_commit().map_err(failed)
 }
