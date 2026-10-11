@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/**]
+covers: [crates/core/**, crates/library-git/**]
 reviewed: 2026-10-11
 ---
 # Ports and adapters
@@ -28,10 +28,14 @@ Local and hosted modes differ only in the adapter behind the same core (ADR-002)
 - **Rule (ADR-004):** a failed apply or update leaves the project as it was (write to temporary files, then move
   into place); the `ProjectFiles` adapter must make this possible.
 
-`LibraryStore` so far (TSK-010, `crates/core/src/library/store.rs`) is read-only: `read_template(name)` returns the
-text of `template.toml` or `None`, and `fragment_exists(path)` answers whether a fragment is there. TSK-012 widens it
-for fragment content, commits and the registry. Its in-memory test implementation lives with the tests
-(`library/tests/memory_store.rs`), never in product code. `ProjectFiles` is not built yet; the task that builds it
+`LibraryStore` so far (`crates/core/src/library/store.rs`) is read-only: `read_template(name)` returns the text of
+`template.toml` or `None`, `fragment_exists(path)` answers whether a fragment (file or directory) is there,
+`read_fragment(path)` returns a file's bytes or `None`, and `list_templates()` returns the sorted template names.
+Commits and the registry are not on the port yet: the commit is chosen when the adapter is opened. Its in-memory test
+implementation lives with the tests (`library/tests/memory_store.rs`), never in product code.
+
+The git adapter is `GitLibrary` in `crates/library-git` (package `ctxm-library-git`, TSK-012): see
+`../core/library/storage-and-pins.md` for its layout, pinning and symlink rule. `ProjectFiles` is not built yet; the task that builds it
 records its signatures here.
 
 See `workspace.md`, `../core/library/README.md`, `../core/history/README.md`.

@@ -8,10 +8,10 @@ Built in TSK-010 (ADR-003, ADR-007, ADR-011). Code: `crates/core/src/library/` (
 resolves). Fixtures: `tests/fixtures/library/`.
 
 ## Library layout the core expects
-The `LibraryStore` port (`store.rs`) answers two questions: the text of a template's `template.toml` by name, and
-whether a fragment exists at a path. `link` names and `fragment` paths resolve relative to the referring template's
-own library section (`local/` now, `sub/<name>/` later). The fixture library uses `templates/<name>/template.toml`
-and `fragments/<path>`; the git adapter (TSK-012) decides its own storage.
+The `LibraryStore` port (`store.rs`) answers: the text of a template's `template.toml` by name, whether a fragment
+exists at a path, a fragment's bytes, and the template names. `link` names and `fragment` paths resolve relative to
+the referring template's own library section (`local/` now, `sub/<name>/` later). The fixture library uses
+`templates/<name>/template.toml` and `fragments/<path>`; the git adapter's layout: `storage-and-pins.md`.
 
 ## Canonical paths
 Targets, fragment paths, link names and the template name given to `flatten` share one form, checked by

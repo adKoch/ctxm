@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/**]
+covers: [crates/core/**, crates/library-git/**]
 reviewed: 2026-10-11
 ---
 # Storage, sections, pins
@@ -13,6 +13,27 @@ Approved design (ADR-005); planned. Release 0.1 needs only the local library.
 - **Rule (ADR-005):** every operation works offline against the local library.
 - **Rule (ADR-005):** a project changes only through explicit operations such as `update`.
 - **Rule (REQ-001, P3):** edits stay local; nothing flows back to the library automatically.
+
+## The git adapter (TSK-012, `crates/library-git`)
+- `GitLibrary::open(path)` pins `HEAD`; `open_at(path, commit)` pins a commit id of 4 to 40 hex digits and nothing
+  else: a branch, tag or `HEAD~1` is refused (`NotACommitId`), so a pin cannot move or be shadowed by a branch named
+  like a short id. An ambiguous prefix is `AmbiguousCommit`, an absent one `UnknownCommit`. Errors print the path
+  and commit escaped, read nothing, and name them. `commit()` returns the pinned id for a lock file.
+- It reads committed content only (the commit's tree): uncommitted and untracked files never show.
+- Layout: `local/templates/<name>/template.toml` and `local/fragments/<path>`. A template name may be nested
+  (`group/inner`); `list_templates` returns every folder under `local/templates` holding a `template.toml`, sorted,
+  skipping names `check_relative` refuses (they could not be flattened and could forge terminal output).
+  `fragment_exists` answers from the tree entry without loading the object.
+- Symlinks are never followed. A symlink as a template file or fragment is a `StoreError`; one in the middle of a path
+  leads nowhere (the path is missing); a symlinked `template.toml` is not listed.
+- `git2` uses `vendored-libgit2` with default features off (no HTTPS/SSH); `libz-sys` has its `static` feature on,
+  so zlib is always linked statically. Tests build repositories with `git2` in temp dirs and pass with `git` absent
+  from `PATH` (`docs/setup.md`).
+- `idna_adapter` is pinned to `~1.1` in `[workspace.dependencies]` (ADR-013) and named by `ctxm-library-git` so the
+  pin takes effect. It drops the ICU4X chain: the adapter adds 23 `+name` lines to `Cargo.lock` against main, not 39.
+  1.1 keeps full non-ASCII hostname (UTS 46) handling through smaller unicode-rs crates; `=1.0.0` would be
+  ASCII-only. No hostname is processed offline anyway. Lift the pin when `url` needs 1.2.
+- Join by copy and writes (TSK-022), remotes and `sub/<name>/` come later: the section joins template identity then.
 
 ## Later
 - Hosted server: git remote plus UI and API; two conflicting offline machines get a rejected push, then pull and
