@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/testing/probing-refusals.md   # probing one refused construct per case
   - wiki/pages/development/rust-workspace.md   # adding a crate
   - wiki/pages/development/working-in-worktrees.md   # Cargo.lock merges with parallel tasks
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014)
 ---
@@ -90,3 +90,11 @@ Use temporary project folders; inject failures (a read-only file, a folder where
   Wiki: saved ~10 min (project-files.md and ctxm-folder.md already spelled out the lock fields and the port behaviour) | cost ~5 min (finding that `problem_with` and `escaped` were not visible outside `library/`)
   Dependency: none
 - 2026-10-11: Leader: the out-of-scope edit (two `pub(crate) use` re-exports in library/mod.rs, one visibility change in variables.rs, no behaviour change) is accepted — it is what "reuse, don't copy" needs. `.j2` suffix dropped (recorded as an ADR-007 clarification). Stale "TSK-013" mentions in template-toml.md go to the librarian. Merges cleanly with main after TSK-025. Dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (3 blocking: lock parse errors printed raw (ESC reaches the terminal); the port refuses only symlinks leaving the project — in-project links like `.ctxm -> .` redirect history writes; `read_copy` cannot tell a lost stored copy from "no base", so unapply could delete a user's original. ~30 hostile locks otherwise refused correctly; round trip byte-exact). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — "nothing is written through a symlink" and the order checks, files, index, with cleanup on failure. I used it as the bar for finding 2.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — `base = false` means the apply created the file and unapply removes it. That is why a lost base copy (finding 3) must not look the same as an absent one.
+  Wiki: must-read wiki/pages/core/history/project-files.md — the adapter must refuse symlink escapes and `NotAFile` before its first write. Its wording ("leading outside the project") is the gap in finding 2.
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the port lives in the core and the adapter in its own crate. I checked that the recorded signatures match port.rs.
+  Wiki: read records ADR-004, ADR-007 (with Clarifications), ADR-008, ADR-014; .claude/rules/clean-code.md, verification.md; development/working-in-worktrees.md; testing/probing-refusals.md, testing/library-path-probes.md; core/history/update-and-unapply.md; core/rendering/j2-suffix.md
+  Wiki: saved ~10 min (working-in-worktrees.md probe-crate recipe; library-path-probes.md listed the ESC-in-toml-error case) | cost ~5 min (whether the port's symlink rule covers in-project links: nowhere said)
+- 2026-10-11: Leader decisions: (2) the port contract: the adapter refuses any path that passes through a symlink, in the project or in `.ctxm/` (as writing-copies.md); (4) read the version first; (5) add `RollbackFailed`; (6) refuse paths that collide case-insensitively and file/folder overlaps at read time and in `WritePlan`; (7) add a "keep the stored base" option for updates; `Remove` cleans up emptied folders inside `.ctxm/` only — project folders are left; (8)–(9) do; (10) no change (Windows is not a target). Findings sent to the worker, review round 1/3.
