@@ -1,7 +1,7 @@
 ---
 id: TSK-012
 title: Git library adapter — read templates and fragments at a pinned commit, list templates
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/testing/library-path-probes.md   # path and symlink inputs worth trying on the adapter
   - wiki/pages/testing/tiers.md   # what the tester runs, including PATH stripped of git
   - wiki/pages/glossary/library-terms.md   # section, pin, subscription
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 3/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2; git2 with vendored libgit2 approved in ADR-009)
 ---
@@ -142,3 +142,14 @@ ctxm reads its library from a git repository at a pinned commit, with no git ins
   Dependency: libz-sys 1 (static feature) — now in `[workspace.dependencies]`.
   Dependency: git2 0.20 (vendored-libgit2, default features off) — kept per ADR-013.
 - 2026-10-11: dispatched to reviewer, review round 3 (the ADR-013 follow-up and the merge).
+- 2026-10-11: review round 3: PASS, no findings (merge replayed read-only: nothing lost; idna_adapter 1.1.0, no ICU4X, 23 new lock entries vs main; zlib static). Reviewer's lines:
+  Dependency: idna_adapter ~1.1 (resolved 1.1.0) — accepted — carries out ADR-013 decision 2; 39 → 23 new lock entries; new crates idna_mapping, unicode-bidi, unicode-normalization, tinyvec, unicode-joining-type, all permissive; keeps UTS 46 for non-ASCII hostnames; no native build.
+  Dependency: libz-sys 1 (static feature) — accepted — unchanged apart from moving to `[workspace.dependencies]`.
+  Dependency: git2 0.20 (vendored-libgit2, default features off) — accepted per ADR-013 (owner decision, option b); notices and LGPL xdiff obligations go to TSK-021 before any binary is distributed.
+  Wiki: must-read wiki/pages/core/library/template-toml.md — the port paragraph after the merge keeps main's wording and lists the widened port; canonical names still filter the listing
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — the core knows no adapters; `cargo tree -p ctxm-core` still has no git or idna crate
+  Wiki: read wiki/pages/core/library/storage-and-pins.md (the idna pin and crate counts match the lock), records ADR-013, task Log
+  Wiki: also used agents/reviewer/git-adapter-probe-matrix.md (added how to replay a worker's merge read-only with `git merge-tree`)
+  Wiki: saved ~10 min (agents/reviewer/git-adapter-probe-matrix.md: nogit script and lock checks ready to re-run)
+  Wiki: cost ~3 min (working out how to check a merge commit's conflict resolutions without touching the worktree)
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.

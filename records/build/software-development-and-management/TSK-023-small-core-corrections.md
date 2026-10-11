@@ -62,3 +62,11 @@ Unit tests for each reserved name; compare test and vector results before and af
 ## Log
 - 2026-10-11: created by the Leader from three proposed corrections (standing approval). Milestone 2.
 - 2026-10-11: librarian batch 86da468 set `wiki:` and Must read and did the wiki parts of the inbox items (golden-vectors rendering operations, rust-workspace members). Dispatched to worker (worktree).
+- 2026-10-11: submission 278827d on task/TSK-023-small-core-corrections. Worker's lines:
+  Wiki: must-read wiki/pages/core/library/template-toml.md — Variable names section: `InvalidVariable` names the variable, escaped
+  Wiki: must-read wiki/pages/core/formats/markdown.md — front matter is skipped and the parser decides what it is (`strip_front_matter` in `lines.rs`)
+  Wiki: must-read wiki/pages/core/rendering/README.md — `true`, `false`, `none`, `True`, `False`, `None` parse as literals and `not` is a syntax error, so such variables are unreachable
+  Wiki: updated wiki/pages/core/library/template-toml.md, wiki/pages/core/rendering/README.md
+  Wiki: also used crates/core/src/rendering/mod.rs (header doc), for the crate-docs wording only
+  Wiki: saved ~5 min (rendering/README.md gave the exact list of unreachable names) | cost ~0 min
+- 2026-10-11: dispatched to reviewer, review round 1.
