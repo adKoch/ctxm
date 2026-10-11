@@ -1,0 +1,54 @@
+---
+id: TSK-023
+title: Small core corrections — reserved literal variable names, one next-line helper, current crate docs
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 2
+branch: task/TSK-023-small-core-corrections
+depends_on: [TSK-011, TSK-008]
+scope: [crates/core/src/library/variables.rs, crates/core/src/library/tests.rs, crates/core/src/library/mod.rs (doc comment), crates/core/src/lib.rs (doc comment), crates/core/src/markdown/outline.rs, crates/core/src/markdown/lines.rs, crates/core/src/markdown/tests/**, wiki/pages/core/library/template-toml.md, wiki/pages/core/rendering/README.md, wiki/pages/core/formats/markdown.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-011 reviewer, TSK-008 reviewer, TSK-011 worker]
+approved_by: adam koc (standing approval for corrections, CLAUDE.md; proposed reserved-jinja-literal-variable-names, markdown-after-line-twice, golden-vectors-wiki-rendering-operations)
+---
+## Must read
+
+## Goal
+Three small corrections found in review: every variable name `template.toml` accepts is usable in a fragment (the
+rule TSK-011 set); the Markdown handler finds "the start of the next line" in one place; the crate docs describe what
+the core does today.
+
+## Acceptance criteria
+```gherkin
+Scenario: names a template cannot reach are refused
+  Given a template whose [variables] names one of true, false, none, True, False, None or not
+  When it is flattened
+  Then it is refused with the same named, escaped error as the name "project"
+
+Scenario: one helper for the start of the next line
+  When a reader looks for the function that finds the start of the next line in crates/core/src/markdown/
+  Then there is one such function, used by both the outline and front-matter stripping
+  And all Markdown unit tests and golden vectors pass unchanged
+
+Scenario: the crate docs are current
+  When a reader opens the doc comments of crates/core/src/lib.rs and crates/core/src/library/mod.rs
+  Then they describe merge types, the library model and rendering as built, and call nothing built "future work"
+```
+
+## Constraints
+- Correction under the standing approval: no other behaviour changes; every existing test and vector passes unchanged.
+
+## Out of scope
+- Wiki pages outside the scope (the librarian updates `development/golden-vectors.md` and `rust-workspace.md`).
+- Markdown blank lines at file edges (separate, needs the owner); rendering limits (before subscriptions).
+
+## Testing notes
+Unit tests for each reserved name; compare test and vector results before and after the helper change.
+
+## Release notes
+(internal) Variable names that Jinja reads as literals are refused; small tidy-ups.
+
+## Log
+- 2026-10-11: created by the Leader from three proposed corrections (standing approval). Milestone 2.
