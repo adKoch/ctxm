@@ -1,6 +1,7 @@
 //! Golden vector harness: runs every case in `tests/vectors/<format>/<case>/` (layout and rules:
 //! `tests/vectors/README.md`). Part of `scripts/test.sh`.
 
+mod byte_diff;
 mod case;
 mod operations;
 mod runner;

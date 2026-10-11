@@ -3,6 +3,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::byte_diff::describe_difference;
 use crate::case::load_case;
 use crate::operations;
 
@@ -45,10 +46,7 @@ fn check_case(folder: &Path) -> Result<(), String> {
     if actual == case.expected {
         return Ok(());
     }
-    Err(format!(
-        "expected {:?}\n     actual {actual:?}",
-        case.expected
-    ))
+    Err(describe_difference(&case.expected, &actual))
 }
 
 fn case_name(root: &Path, folder: &Path) -> String {

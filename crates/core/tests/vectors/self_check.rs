@@ -14,11 +14,11 @@ impl VectorsRoot {
         Self(TempDir::new().expect("temporary directory"))
     }
 
-    fn with_case(self, name: &str, files: &[(&str, &str)]) -> Self {
+    fn with_case<Content: AsRef<[u8]>>(self, name: &str, files: &[(&str, Content)]) -> Self {
         let folder = self.0.path().join(name);
         fs::create_dir_all(&folder).expect("case folder");
-        for (file, text) in files {
-            fs::write(folder.join(file), text).expect("case file");
+        for (file, content) in files {
+            fs::write(folder.join(file), content).expect("case file");
         }
         self
     }
@@ -50,6 +50,72 @@ fn three_way_case<'a>(
         ("theirs", "z\n"),
         expectation,
     ]
+}
+
+const BINARY_EXISTING: &[u8] = &[0x89, b'P', b'N', b'G', 0x00, 0xff, 0x01];
+const BINARY_FRAGMENT: &[u8] = &[0x89, b'P', b'N', b'G', 0x00, 0xfe, 0x02];
+
+fn binary_case(expected: &[u8]) -> Vec<(&str, Vec<u8>)> {
+    vec![
+        ("operation", b"operation: combine-whole-file\n".to_vec()),
+        ("existing", BINARY_EXISTING.to_vec()),
+        ("fragment", BINARY_FRAGMENT.to_vec()),
+        ("expected", expected.to_vec()),
+    ]
+}
+
+#[test]
+fn a_binary_case_passes_only_when_every_byte_matches() {
+    let root = VectorsRoot::new().with_case("whole-file/same", &binary_case(BINARY_EXISTING));
+    assert!(root.failures().is_empty());
+}
+
+#[test]
+fn a_failing_binary_case_names_the_first_differing_byte_without_raw_binary() {
+    let mut wrong = BINARY_EXISTING.to_vec();
+    wrong[5] = 0x00;
+    let root = VectorsRoot::new().with_case("whole-file/off-by-one", &binary_case(&wrong));
+    let failures = root.failures();
+    assert_eq!(failures[0].case_name, "whole-file/off-by-one");
+    assert!(failures[0].reason.contains("differs at byte 5"));
+    assert!(failures[0].reason.is_ascii());
+}
+
+#[test]
+fn a_failing_text_case_shows_both_outputs_as_readable_text() {
+    let root = VectorsRoot::new().with_case("text/readable", &append_case("a\nWRONG\r\n"));
+    let reason = &root.failures()[0].reason;
+    assert!(reason.contains(r#"Merged("a\nWRONG\r\n")"#));
+    assert!(reason.contains(r#"Merged("a\nb\n")"#));
+}
+
+#[test]
+fn identical_bytes_with_a_different_kind_are_reported_as_such() {
+    let files = [
+        ("operation", b"operation: combine-whole-file\n".to_vec()),
+        ("existing", BINARY_EXISTING.to_vec()),
+        ("fragment", BINARY_FRAGMENT.to_vec()),
+        ("expected-conflict", BINARY_EXISTING.to_vec()),
+    ];
+    let root = VectorsRoot::new().with_case("whole-file/kind", &files);
+    assert!(root.failures()[0]
+        .reason
+        .contains("the bytes are identical"));
+}
+
+#[test]
+fn crlf_bytes_are_kept_and_compared_exactly() {
+    let files = [
+        (
+            "operation",
+            b"operation: combine-text\nmerge-type: append\n".as_slice(),
+        ),
+        ("existing", b"a\r\n"),
+        ("fragment", b"b\r\n"),
+        ("expected", b"a\r\nb\r\n"),
+    ];
+    let root = VectorsRoot::new().with_case("text/crlf", &files);
+    assert!(root.failures().is_empty());
 }
 
 #[test]

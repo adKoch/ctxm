@@ -1,0 +1,5 @@
+# Golden vector case files are compared byte for byte: git must never convert their line endings
+# (REQ-001, TSK-009). Text diffs stay readable; binary cases are named binary-* and shown as binary.
+tests/vectors/** -text
+tests/vectors/*/binary-*/* binary
+tests/vectors/*/binary-*/operation diff merge
