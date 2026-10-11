@@ -90,3 +90,4 @@ Unreadable TOML or Markdown is reported with the real reason and never merged by
   Wiki: read wiki/pages/development/working-in-worktrees.md (probe crate recipe), wiki/pages/core/history/update-and-unapply.md
   Wiki: saved ~10 min (working-in-worktrees.md, probe crate recipe worked first try) | cost ~0 min
 - 2026-10-11: Leader decision: option (b) — scope extended to `crates/core/src/toml/tests/**`; split the TOML tests by topic (pure move) with the invalid-content tests in their own file. Findings sent to the worker, review round 1/3.
+- 2026-10-11: round-1 fixes 26a75f2 (TOML tests split into toml/tests/{mod,combine,update,invalid_content}.rs; Markdown texts read once), main merged in 517fa26 (conflict in markdown/tests/mod.rs), wiki trim 17edee4. The worker's Submission text never reached the Leader (twice); dispatched to reviewer, review round 2, with the commits instead.
