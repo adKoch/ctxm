@@ -119,3 +119,12 @@ planning writes nothing.
   Wiki: read wiki/pages/core/history/update-plan.md (new), project-files.md, status-and-diff.md; also used records/discover/business-analysis/REQ-001-ctxm-mvp.md (P1), .claude/rules/clean-code.md
   Wiki: saved ~10 min (update-and-unapply.md) | cost ~5 min (whether a released file's base copy may be dropped: no wiki rule on releasing managed files)
 - 2026-10-11: back to the worker, review round 2/3.
+- 2026-10-11: round 2 submission 14beb2b: an edited or deleted dropped file with a base stays managed (`Record::Held`)
+  with its copies; a kept conflicted file is still counted. Worker's lines:
+  Wiki: must-read wiki/pages/core/history/apply-plan.md — the apply's rendered copy equals what went on disk, so it is the update's merge base
+  Wiki: must-read wiki/pages/core/history/update-and-unapply.md — unapply restores base, keeping local edits, so a kept file with a base must stay managed for unapply to reach it
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — base copies live only at .ctxm/base/<path>; nothing else keeps the original
+  Wiki: must-read wiki/pages/core/history/project-files.md — `Release` removes both copies, so a file whose base must survive cannot be released
+  Wiki: updated wiki/pages/core/history/update-plan.md (dropped files: a `Keep` file with a base stays managed with its copies; a conflicted `Keep` file is still counted)
+  Wiki: saved ~5 min (update-plan.md, my own page from round 1)
+- 2026-10-11: dispatched to reviewer, review round 2.
