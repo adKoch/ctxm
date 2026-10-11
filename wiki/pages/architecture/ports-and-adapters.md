@@ -28,6 +28,10 @@ Local and hosted modes differ only in the adapter behind the same core (ADR-002)
 - **Rule (ADR-004):** a failed apply or update leaves the project as it was (write to temporary files, then move
   into place); the `ProjectFiles` adapter must make this possible.
 
-The exact trait signatures are not decided; the task that builds them records them here.
+`LibraryStore` so far (TSK-010, `crates/core/src/library/store.rs`) is read-only: `read_template(name)` returns the
+text of `template.toml` or `None`, and `fragment_exists(path)` answers whether a fragment is there. TSK-012 widens it
+for fragment content, commits and the registry. Its in-memory test implementation lives with the tests
+(`library/tests/memory_store.rs`), never in product code. `ProjectFiles` is not built yet; the task that builds it
+records its signatures here.
 
 See `workspace.md`, `../core/library/README.md`, `../core/history/README.md`.

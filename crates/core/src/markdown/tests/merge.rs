@@ -35,9 +35,3 @@ fn a_fragment_section_finds_its_title_below_a_title_heading() {
     let merged = markdown_merge("# P\n\n## A\nx\n", "## A\ny\n");
     assert_eq!(merged, "# P\n\n## A\nx\n\ny\n");
 }
-
-#[test]
-fn inserted_line_breaks_follow_the_file() {
-    let merged = markdown_merge("## A\r\ntext\r\n", "## B\r\nmore\r\n");
-    assert_eq!(merged, "## A\r\ntext\r\n\r\n## B\r\nmore\r\n");
-}

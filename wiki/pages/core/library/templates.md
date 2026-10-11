@@ -36,4 +36,5 @@ format-specific (ADR-011):
 - **Rule (ADR-008):** a target path never leaves the project folder.
 - **Rule (REQ-001 §1):** fragments apply in template order.
 
-How each format applies a merge type: `../formats/README.md`. Variables: `../rendering/README.md`.
+The file format with an example: `template-toml.md`. How each format applies a merge type:
+`../formats/README.md`. Variables: `../rendering/README.md`.
