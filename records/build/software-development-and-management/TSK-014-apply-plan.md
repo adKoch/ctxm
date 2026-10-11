@@ -121,3 +121,14 @@ nothing is written by planning.
   Wiki: saved ~10 min (template-toml.md named exactly the check the apply must run; mutation-probe-copy-nix.md gave the probe command)
 - 2026-10-11: back to the worker, review round 2/3; main has TSK-030 and TSK-032 (lib.rs shared line) — the worker
   brings main in.
+- 2026-10-11: round 2 submission d90e723 (after merging main, e3a8381): a new target's first fragment goes through
+  `combine` against an empty file to check its merge type; finding 2 documented. Worker's lines:
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — the lock's merge_type per file must be one a handler can merge for update; the new check keeps a new file from recording an unsupported one
+  Wiki: must-read wiki/pages/core/history/project-files.md — compose_save builds the write plan from the same history, unchanged by this fix
+  Wiki: must-read wiki/pages/core/library/flattening.md — entries are applied in order; only the first fragment of a new target needed the extra check
+  Wiki: must-read wiki/pages/security/README.md — code-running marks unchanged
+  Wiki: also used wiki/pages/core/library/template-toml.md (merge-type support is checked only in `combine`, so every entry must go through it)
+  Wiki: updated wiki/pages/core/history/apply-plan.md
+  Wiki: saved ~5 min (template-toml.md: the reviewer's citation located the rule immediately) | cost ~0 min
+  Dependency: sha2 0.10 — accepted by the reviewer in round 2 (no change)
+- 2026-10-11: dispatched to reviewer, review round 2.
