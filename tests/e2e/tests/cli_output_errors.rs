@@ -43,6 +43,21 @@ fn a_reader_that_closes_the_pipe_ends_the_command_quietly_with_one() {
 }
 
 #[test]
+fn help_that_cannot_be_written_is_not_a_success() {
+    let full = std::fs::OpenOptions::new()
+        .write(true)
+        .open("/dev/full")
+        .expect("/dev/full");
+    let output = Command::new(binary())
+        .arg("--help")
+        .env_clear()
+        .stdout(full)
+        .output()
+        .expect("ctxm runs");
+    assert_eq!(exit_code(&output), 1);
+}
+
+#[test]
 fn an_unwritable_stdout_is_an_error_with_exit_one() {
     let library = large_library();
     let full = std::fs::OpenOptions::new()

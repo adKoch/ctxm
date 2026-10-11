@@ -27,7 +27,9 @@ wins, and says which one it used (a note on stderr; with `--porcelain` a `librar
   makes the folder if needed, `git init`, a `.gitkeep` in `local/templates/` and `local/fragments/` (git keeps no
   empty folders) and one commit, with the user's git identity or `ctxm <ctxm@localhost>`. It refuses when the
   location exists and is not an empty folder (so a second run refuses), before changing anything; an unreadable folder
-  reports the I/O error itself. If a later step fails it removes what this call created and nothing else.
+  reports the I/O error itself, and a file in the way (the location or a parent) is named. If a later step fails it
+  removes what this call created and nothing else; "existed before" is decided with `lstat`, so a symlink (even a
+  dangling one, which is refused at the location) is never removed.
 - A relative `CTXM_LIBRARY` is made absolute when the environment is read, before `-C` moves the directory; the config
   file holds absolute paths only (empty counts as unset, relative is an error naming the file).
 - `-C <dir>` changes the process's directory first (as `git -C`), so relative paths after it are relative to `<dir>`.

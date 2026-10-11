@@ -65,6 +65,46 @@ fn undoing_a_creation_in_new_folders_removes_only_the_new_folders() {
 }
 
 #[test]
+fn a_dangling_symlink_at_the_location_is_refused_and_survives() {
+    let root = TempDir::new().unwrap();
+    let link = root.path().join("dangling");
+    std::os::unix::fs::symlink("nowhere", &link).unwrap();
+    assert!(matches!(
+        GitLibrary::create(&link),
+        Err(CreateError::Occupied { .. })
+    ));
+    assert!(fs::symlink_metadata(&link).is_ok());
+}
+
+#[test]
+fn a_dangling_symlink_as_a_parent_survives_a_failed_creation() {
+    let root = TempDir::new().unwrap();
+    let link = root.path().join("dangling");
+    std::os::unix::fs::symlink("nowhere", &link).unwrap();
+    assert!(GitLibrary::create(&link.join("library")).is_err());
+    assert!(fs::symlink_metadata(&link).is_ok());
+}
+
+#[test]
+fn undoing_never_removes_a_symlink_found_on_the_way() {
+    let root = TempDir::new().unwrap();
+    let link = root.path().join("dangling");
+    std::os::unix::fs::symlink("nowhere", &link).unwrap();
+    let path = link.join("library");
+    Created::before(&path).undo(&path);
+    assert!(fs::symlink_metadata(&link).is_ok());
+}
+
+#[test]
+fn a_file_in_the_way_is_named_not_the_location_below_it() {
+    let root = TempDir::new().unwrap();
+    let file = root.path().join("file");
+    fs::write(&file, "mine").unwrap();
+    let error = GitLibrary::create(&file.join("sub")).err().unwrap();
+    assert_eq!(error, CreateError::Occupied { path: file });
+}
+
+#[test]
 fn undoing_a_creation_in_an_empty_folder_keeps_the_folder() {
     let root = TempDir::new().unwrap();
     let created = Created::before(root.path());

@@ -51,11 +51,28 @@ impl GitLibrary {
 
 fn ensure_free(path: &Path) -> Result<(), CreateError> {
     match fs::read_dir(path) {
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotADirectory => occupied(path),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => ensure_not_dangling(path),
+        Err(error) if error.kind() == std::io::ErrorKind::NotADirectory => occupied_by_file(path),
         Err(error) => Err(failed(path, error)),
         Ok(entries) => ensure_empty(entries, path),
     }
+}
+
+/// `read_dir` says "not found" for a dangling symlink too, which is not ours to replace.
+fn ensure_not_dangling(path: &Path) -> Result<(), CreateError> {
+    if fs::symlink_metadata(path).is_ok() {
+        return occupied(path);
+    }
+    Ok(())
+}
+
+/// The location or one of its parents is a file: name the one that is in the way.
+fn occupied_by_file(path: &Path) -> Result<(), CreateError> {
+    let blocking = path
+        .ancestors()
+        .find(|ancestor| fs::symlink_metadata(ancestor).is_ok_and(|found| !found.is_dir()))
+        .unwrap_or(path);
+    occupied(blocking)
 }
 
 fn ensure_empty(mut entries: fs::ReadDir, path: &Path) -> Result<(), CreateError> {
@@ -78,6 +95,11 @@ fn failed(path: &Path, reason: impl fmt::Display) -> CreateError {
     }
 }
 
+/// Whether anything is there, a dangling symlink included: it must never count as ours.
+fn exists(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok()
+}
+
 /// What a failed call must remove again.
 enum Created {
     /// The location was an empty folder: only what was put into it.
@@ -88,11 +110,11 @@ enum Created {
 
 impl Created {
     fn before(path: &Path) -> Self {
-        if path.exists() {
+        if exists(path) {
             return Self::Contents;
         }
         let mut missing = path;
-        while let Some(parent) = missing.parent().filter(|parent| !parent.exists()) {
+        while let Some(parent) = missing.parent().filter(|parent| !exists(parent)) {
             missing = parent;
         }
         Self::Folder(missing.to_path_buf())

@@ -58,9 +58,9 @@ fn enter(directory: &std::path::Path) -> Result<(), CliError> {
 /// `--help` and `--version` succeed; a command line that cannot be understood is an error, exit
 /// code 1, because clap's own 2 is the code for conflicts (ADR-014).
 fn report_usage(error: &clap::Error) -> ExitStatus {
-    let _ = error.print();
+    let printed = error.print().is_ok();
     match error.kind() {
-        ErrorKind::DisplayHelp | ErrorKind::DisplayVersion => ExitStatus::Ok,
+        ErrorKind::DisplayHelp | ErrorKind::DisplayVersion if printed => ExitStatus::Ok,
         _ => ExitStatus::Error,
     }
 }
