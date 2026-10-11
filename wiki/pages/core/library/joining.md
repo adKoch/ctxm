@@ -1,10 +1,12 @@
 ---
 covers: [crates/core/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Joining templates
 
-Approved design (ADR-003); planned. Joining makes a new template from others.
+Approved design (ADR-003). Join by link and the flattened preview are built (TSK-010; details and the position of
+overridden entries in `template-toml.md`); join by copy is planned (TSK-022). Joining makes a new template from
+others.
 
 ## By link
 The new template references its sources and follows their updates.

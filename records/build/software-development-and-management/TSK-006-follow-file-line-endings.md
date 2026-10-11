@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/golden-vectors.md   # byte-exact CRLF vectors (text/append-crlf-keeps-line-endings is the model)
   - wiki/pages/testing/golden-vectors.md   # vectors are compared as bytes
   - wiki/pages/development/rust-workspace.md   # clean-code rules for a shared line_ending module
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-002 reviewer, milestone-1 tester, TSK-005 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes to all three"; proposed crlf-append-mixed-line-endings)
 ---
@@ -76,3 +76,30 @@ Text and Markdown files keep their own line endings when fragments are added.
 - 2026-10-11: created by the Leader from proposed/crlf-append-mixed-line-endings.md (owner: "yes to all three"). Milestone 2, wave 4 (with TSK-007).
 - 2026-10-11: librarian references batch 309ceb8 set `wiki:` and Must read.
 - 2026-10-11: dispatched to worker (worktree) after TSK-008 merged, in parallel with the other wave-4 task.
+- 2026-10-11: submission 6227ecb on task/TSK-006-follow-file-line-endings. Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — TOML restores the file's CRLF after `toml_edit` writes `\n` (`toml/line_ending.rs`); I followed the same idea in a shared module.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — normalize CRLF/LF the same way before comparing lines.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — append, prepend and append-unique join blocks with a separator only when something follows; `replace` is the fragment's bytes.
+  Wiki: must-read wiki/pages/core/formats/markdown.md — merge and replace work by planning edits against the untouched text, inserting blocks at section ends.
+  Wiki: also used wiki/pages/development/golden-vectors.md, wiki/pages/testing/golden-vectors.md, wiki/pages/development/working-in-worktrees.md (the shell refuses chained commands, so I built the vectors with a script in tmp-task)
+  Wiki: updated wiki/pages/core/formats/text-and-whole-file.md, markdown.md, handler-pitfalls.md (line-ending rule, mixed files, no-break files)
+  Wiki: saved ~5 min (toml.md / handler-pitfalls.md — the TOML model and CRLF pitfalls pointed straight at the design)
+- 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (1 blocking: `Merger::new` takes 4 arguments without `self`. Non-blocking: a trailing lone `\r` joined with CRLF gives `\r\r\n`; two copies of the conversion; ending computed for merge types that don't use it. Behaviour verified with a full probe matrix against main). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — TOML restores the file's CRLF after `toml_edit` writes `\n`; the new shared module follows the same idea for text and Markdown.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — normalize CRLF and LF the same way before comparing lines; append-unique still matches across styles.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — append, prepend and append-unique add a separator only when something follows, and `replace` is the fragment's bytes (probe confirmed).
+  Wiki: must-read wiki/pages/core/formats/markdown.md — everything outside the edits stays byte-identical and a leading BOM stays first (probe confirmed).
+  Wiki: also used wiki/pages/development/rust-workspace.md (rule 4 and clippy's limit of 4), wiki/pages/development/working-in-worktrees.md (probe crate recipe)
+  Wiki: saved ~10 min (working-in-worktrees.md probe recipe; rust-workspace.md pointed straight at the 4-argument blind spot)
+  Proposed: records/build/software-development-and-management/proposed/markdown-merge-blank-lines-at-file-edges.md
+- 2026-10-11: Leader decision: joining never produces `\r\r\n` — no CR is added after a trailing lone `\r` (text join and Markdown compose); document it. Findings sent to the worker, review round 1/3.
+- 2026-10-11: resubmission f4eba72 (blocking fixed; 2–4 done). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — TOML restores the file's CRLF on output (`toml/line_ending.rs`); the shared module follows that idea.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — CRLF is one line ending in every handler, and an unrelated line must keep its ending.
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — `append`, `prepend` and `append-unique` add a separator only when something follows; `replace` is the fragment's bytes.
+  Wiki: must-read wiki/pages/core/formats/markdown.md — `markdown-merge` and `markdown-replace` plan edits against the untouched text and insert blocks at section ends.
+  Wiki: also used wiki/pages/development/rust-workspace.md (the 3-argument rule is not caught by clippy, per the review)
+  Wiki: updated wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/markdown.md (lone `\r` is not a line break)
+  Wiki: saved ~3 min (wiki/pages/development/working-in-worktrees.md — I already knew the shell refuses chained commands); cost ~2 min (markdown.md hit the 600-word limit, so I had to trim wording)
+- 2026-10-11: dispatched to reviewer, review round 2.

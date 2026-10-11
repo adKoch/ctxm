@@ -1,0 +1,15 @@
+[template]
+description = "Game project: the base workflow and the Rust template (a diamond)"
+
+[variables]
+engine = "bevy"
+
+[[entry]]
+link = "claude-base"
+
+[[entry]]
+link = "rust"
+
+[[entry]]
+fragment = "game/design.md"
+target = "docs/design.md"

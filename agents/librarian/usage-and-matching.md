@@ -15,3 +15,10 @@
 - Task scopes that include `wiki/pages/**` write new pages: put the nearest existing page (joining.md, templates.md)
   first in Must read. Vector-harness tasks: development/golden-vectors.md first, handler-pitfalls.md for byte cases.
 - `Wiki: missing` lines stay in the finished task's Log (records are not mine to edit); the note is the thing removed.
+
+# References batch for TSK-011/012 (2026-10-11)
+- Closest model for adapter and render tasks is core/library/template-toml.md (port as built, flatten result with
+  `render`/variables); ports-and-adapters.md for adapter tasks.
+- Reviewer notes on path probes now live in testing/library-path-probes.md; assign it to tasks reading paths.
+- Tasks renamed by the Leader (join by copy: TSK-012 -> TSK-022): grep `wiki/` for stale task numbers each batch.
+- Do not `git add agents` blindly: other agents leave untracked notes there.
