@@ -50,3 +50,9 @@
   output-and-exit-codes.md. TSK-025 owns core/library/ edits until merged; recheck ports-and-adapters.md after it.
 - Word limits: handler-pitfalls.md 573, rendering/README.md 597 (TSK-013 edits its `.j2` line: split first),
   merge-and-replace.md 480. Run `awk 'length>120'` on touched pages.
+
+# References batch for TSK-028/029 and notes after wave 1 (2026-10-12)
+- Reviewer notes moved into `testing/probes/` (testing/ root was at 9 of 10 items; new probe pages go there).
+  Must read for write-adapter tasks: project-files.md + writing-copies.md; reviewers also the probes pages.
+- Word limits: core/history/project-files.md 581 (TSK-028 edits it: split or trim first), probe-matrices.md ~585.
+- No python in the environment: use sed/awk for edits.

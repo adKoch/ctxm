@@ -21,9 +21,13 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
 - The adapter must also refuse, before its first write, **any path that passes through a symlink**, in the project or
   in `.ctxm/`, whether it leads outside or stays inside (`ProjectError::ThroughSymlink`; as `writing-copies.md`:
   nothing is written through a symlink). The last component counts too: a managed file that is itself a symlink
-  (`CLAUDE.md -> AGENTS.md`) is never read through or replaced, so the user's link survives. A link like `.ctxm -> .` or `docs -> .ctxm/base` would hide history writes
+  (`CLAUDE.md -> AGENTS.md`) is never read through or replaced, so the user's link survives. A link like
+  `.ctxm -> .` or `docs -> .ctxm/base` would hide history writes among project files or overwrite a stored base.
   among project files or overwrite a stored base. It also refuses a folder where a file goes (`NotAFile`) and two
   changes that resolve to one file (case-folding file systems). It sets the executable bit from `executable`.
+- A rollback decides "did this path exist before" with `symlink_metadata` (lstat), never `exists()`, which follows
+  links: a dangling symlink looks missing, and removing what "we created" deletes the user's link. A rollback never
+  removes a symlink (found in `library init`, TSK-027; probe: `../../testing/probes/cli-binary-probes.md`).
 - If a step fails and the restore fails too, the error is `RollbackFailed { path, message }` and names a file left
   changed; otherwise `Failed`.
 - `Remove` deletes the file, then the folders it empties inside `.ctxm/` only; folders of the project stay.

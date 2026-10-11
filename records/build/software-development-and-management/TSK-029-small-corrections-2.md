@@ -9,11 +9,25 @@ branch: task/TSK-029-small-corrections-2
 depends_on: [TSK-013, TSK-027]
 scope: [crates/core/src/lib.rs (one export line), crates/core/src/library/mod.rs, crates/core/src/library/paths.rs, crates/core/src/text/**, crates/cli/src/escape.rs (removed), crates/cli/src/**/*.rs (callers only), crates/library-git/src/tests/**, tests/vectors/text/**, tests/e2e/tests/cli_*.rs (only to follow the escape grammar), docs/cli.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/testing/git-writer-probes.md]
 wiki:
+  - wiki/pages/testing/probes/cli-binary-probes.md   # probing preview against porcelain with the same value
+  - wiki/pages/core/library/template-toml.md   # canonical forms of names and paths
+  - wiki/pages/testing/git-writer-probes.md   # the writer tests TSK-029 strengthens (staged path, index race)
+  - wiki/pages/testing/probe-matrices.md   # BOM and line-ending matrices for the text handler
+  - wiki/pages/core/formats/handler-pitfalls.md   # byte cases in handlers
+  - wiki/pages/development/golden-vectors.md   # adding the BOM-only append vector
+  - wiki/pages/testing/probes/README.md   # index of probe pages
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-027 reviewer, TSK-026 reviewer, TSK-025 reviewer, TSK-022 reviewer]
 approved_by: adam koc (standing approval for corrections; the BOM-only append under the owner's "fix the blank lines" / ADR-014 decision 6)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/cli/output-and-exit-codes.md   # how template text is escaped and printed today (the copy being removed)
+- wiki/pages/core/formats/text-and-whole-file.md   # text merge types: append, append-unique, BOM handling
+[worker]
+- wiki/pages/testing/probes/bom-probes.md   # strip the BOM on both sides; matrix of files and fragments
+[reviewer, tester]
+- wiki/pages/testing/probes/mutation-and-mode-probes.md   # prove each strengthened test fails on the old code
 
 ## Goal
 Four small corrections from reviews: template-supplied text is escaped by one function in the core, used by every

@@ -9,11 +9,25 @@ branch: task/TSK-028-project-files-adapter
 depends_on: [TSK-013]
 scope: [Cargo.toml (members, dependency lines), Cargo.lock, crates/project-fs/**, wiki/pages/core/history/project-files.md, wiki/pages/architecture/**, wiki/pages/security/**, wiki/pages/testing/** (a new probe page for project writes)]
 wiki:
+  - wiki/pages/architecture/ports-and-adapters.md   # the ProjectFiles signatures and the dependency rule for adapter crates
+  - wiki/pages/core/history/ctxm-folder.md   # what the lock and the stored copies are: the files the adapter carries
+  - wiki/pages/testing/git-writer-probes.md   # modes under umasks, index races: probing a write adapter
+  - wiki/pages/testing/probing-refusals.md   # probe one refused construct per case, named error
+  - wiki/pages/testing/library-path-probes.md   # path shapes to feed the adapter beside the symlink cases
+  - wiki/pages/security/README.md   # project folder boundary (ADR-008)
+  - wiki/pages/development/rust-workspace.md   # adding a crate to the workspace
+  - wiki/pages/development/working-in-worktrees.md   # probe crates and temporary projects
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008; split out of TSK-013)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/history/project-files.md   # the port contract as built (TSK-013): what the adapter must do and refuse
+- wiki/pages/core/library/writing-copies.md   # closest model: the git writer (TSK-022/025), order, rollback, symlinks, modes
+[reviewer, tester]
+- wiki/pages/testing/probes/mutation-and-mode-probes.md   # modes under umask 022/002/077, mutation probes, stale-crate pitfall
+- wiki/pages/testing/probes/history-lock-probes.md   # questions to ask of any write port; symlink cases
 
 ## Goal
 ctxm writes a project's files through the `ProjectFiles` port (TSK-013) on the real file system so that a plan of

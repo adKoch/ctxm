@@ -1,0 +1,29 @@
+---
+covers: [crates/library-git/src/**, tests/**]
+reviewed: 2026-10-12
+---
+# Mutation probes and file-mode probes
+
+## On-disk modes
+- A test asserting an exact mode (`0o644`) of a file made with `OpenOptions::create_new` depends on the umask: it
+  passes at 022 and fails at 002 (`0o664`) and 077 (`0o600`). Run the tests under `umask 022`, `002` and `077` (a
+  script that sets the umask, then `cargo test`, inside `nix develop`). Assert only the bits the code sets: x bits
+  (`mode & 0o111`), or compute the expectation from the umask.
+- Git checks out an executable as `0o777 & !umask`. Forcing `0o755` makes a file group/world-readable under umask 077
+  while its siblings are `0o600`. Adding x wherever r is set (`mode | (mode & 0o444) >> 2`) keeps the umask, no libc.
+- "x bits equal r bits >> 2" alone does not catch a forced `0o755` (self-consistent at any umask). Compare the
+  executable with a plain sibling written in the same run: `exec == plain | (plain & 0o444) >> 2`.
+
+## Mutation probes
+- When the base commit cannot compile the new tests ("each new test fails on the base" cannot be run), mutate
+  instead: `git archive <commit> | tar -x -C agents/reviewer/tmp-task/mut`, one `sed -i` undo per case, its own
+  `CARGO_TARGET_DIR`, `cargo test -p <crates> --offline`, grep `FAILED`. Five mutations took about 3 minutes.
+- **Stale crate:** `git archive` gives every file the commit's mtime, so with one shared target dir a file restored
+  by the next fresh copy is older than the last build and cargo keeps the previous mutant (a core mutant leaked into
+  the next case). Use one target dir per mutation, or `touch` the tree after extracting.
+- A branch keyed on a value the core derives injectively from another (`owned_path` from the source path) cannot be
+  reached with a consistent store: no test can catch a mutation there, and none is needed.
+
+## Resubmissions
+Diff the previous round's probe output against the resubmission's, not only the base against the branch: the only rows
+that change should be the fixed ones, which shows that a refactor changed nothing else.

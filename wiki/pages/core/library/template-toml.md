@@ -51,13 +51,14 @@ Unknown keys are refused, so a typo is an error.
 - `[[entry]]` tables are the template's order: `link` alone, or `fragment` plus `target`. A `link` with any other key
   is refused.
 - `fragment`, `target` and `link` use the canonical form. The merge type must be one of ADR-011's names. Whether the
-  target's handler supports it is checked only in `combine`, so the apply (TSK-013) must run `combine` for every
+  target's handler supports it is checked only in `combine`, so the apply (TSK-014) must run `combine` for every
   entry before the first write (ADR-011: an error before anything is written).
 - Errors name the template, the entry and the reason.
 
 ## Variable names
 A name must match `[A-Za-z_][A-Za-z0-9_]*` and not be `project` or a Jinja literal (`true`, `false`, `none`, `True`,
-`False`, `None`, `not`). Otherwise `InvalidVariable` names it, escaped. Project values (TSK-013) too.
+`False`, `None`, `not`). Otherwise `InvalidVariable` names it, escaped. Project values, which the lock holds since
+TSK-013, too.
 
 ## Flattening
 Entries, overriding, variables and cycles: `flattening.md`.
