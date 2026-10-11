@@ -1,7 +1,7 @@
 ---
 id: TSK-001
 title: Workspace skeleton, CLI stub and golden-vector harness
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 1
@@ -72,3 +72,5 @@ Rust workspace with the `ctxm` CLI stub and the golden-vector test harness.
 
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 1).
+- 2026-10-11: librarian references batch f1fa611 set `wiki:` and Must read.
+- 2026-10-11: dispatched to worker (worktree), branch task/TSK-001-workspace-skeleton from main @ f1fa611.
