@@ -70,6 +70,49 @@ fn the_port_refuses_a_write_through_a_symlink_that_leaves_the_project() {
 }
 
 #[test]
+fn a_symlink_inside_the_history_folder_refuses_the_write() {
+    let mut project = MemoryProject::default().with_symlink(".ctxm");
+    let plan = WritePlan::new(vec![FileChange::remove(".ctxm/ctxm.lock")]).unwrap();
+
+    let error = project.write_all(&plan).unwrap_err();
+
+    assert!(matches!(error, ProjectError::ThroughSymlink(_)));
+}
+
+#[test]
+fn a_symlink_that_stays_inside_the_project_refuses_the_read() {
+    let project = MemoryProject::default().with_symlink("docs");
+
+    let error = project.read("docs/.ctxm/base/x").unwrap_err();
+
+    assert_eq!(
+        error,
+        ProjectError::ThroughSymlink("docs/.ctxm/base/x".to_string())
+    );
+}
+
+#[test]
+fn a_file_that_is_itself_a_symlink_is_not_read() {
+    let project = MemoryProject::default().with_symlink("CLAUDE.md");
+
+    let error = project.read("CLAUDE.md").unwrap_err();
+
+    assert_eq!(error, ProjectError::ThroughSymlink("CLAUDE.md".to_string()));
+}
+
+#[test]
+fn a_file_that_is_itself_a_symlink_is_not_replaced() {
+    let mut project = MemoryProject::default().with_symlink("CLAUDE.md");
+
+    let error = project
+        .write_all(&plan_of("CLAUDE.md").unwrap())
+        .unwrap_err();
+
+    assert_eq!(error, ProjectError::ThroughSymlink("CLAUDE.md".to_string()));
+    assert!(project.paths().is_empty());
+}
+
+#[test]
 fn a_refused_path_late_in_a_plan_writes_nothing() {
     let mut project = MemoryProject::default().with_symlink("link");
     let changes = vec![

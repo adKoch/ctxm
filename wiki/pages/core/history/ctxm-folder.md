@@ -29,7 +29,9 @@ directory, or `-C <dir>`) holding:
   model's flag, `LibraryStore::is_executable(fragment)` (TSK-025; `../library/README.md`); `FlatEntry` has none.
 - `read_base` returns `None` only when `has_base` is false; a base the lock promises but `.ctxm/` lacks, or a
   missing `rendered` copy, is `HistoryError::MissingCopy` (so a lost copy never reads as "ctxm created the file").
-- Files that differ only in letter case, or one that is the folder of another, are refused in the lock.
+- Files that differ only in letter case, or one that is the folder of another, are refused in the lock. The case
+  folding is Unicode lowercase only, so `aσ`/`aς` or NFC/NFD `é` pass the lock; the adapter refuses changes that
+  resolve to one file. The check is O(n log n), as a hostile lock may list 100k files.
 - Project value names follow the template variable-name rule by the same check (`problem_with`): identifiers, none
   reserved (`project`, `true` ...). Others give `HistoryError::InvalidValue` on save and read, with the same
   `VariableProblem` text as template variables (`../rendering/README.md`).

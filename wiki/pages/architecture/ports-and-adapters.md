@@ -49,7 +49,7 @@ The git adapter is `GitLibrary` in `crates/library-git` (package `ctxm-library-g
 `write_all(&mut self, &WritePlan) -> Result<(), ProjectError>`, all or nothing. A `WritePlan` is a list of
 `FileChange { path, action: Write { bytes, executable } | Remove }`, already checked for canonical paths, duplicates
 and file/folder overlap. Paths are project-relative; the lock and stored copies are plain files under `.ctxm/`. The
-file system adapter (TSK-028) refuses any path through a symlink and does the rollback (`RollbackFailed` if that fails). Its in-memory test implementation
-is `history/tests/memory_files.rs`.
+file system adapter (TSK-028) refuses any path through a symlink, a symlinked file included, and does the
+rollback (`RollbackFailed` if that fails). Its in-memory test implementation is `history/tests/memory_files.rs`.
 
 See `workspace.md`, `../core/library/README.md`, `../core/history/README.md`.

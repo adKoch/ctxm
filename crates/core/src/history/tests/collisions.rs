@@ -1,10 +1,11 @@
 //! Paths that name one file on a case-folding file system, or a file that is also a folder.
 
+use std::time::{Duration, Instant};
+
 use super::applied_history;
-use super::memory_files::MemoryProject;
-use crate::history::{
-    render_lock, FileChange, HistoryError, ProjectError, ProjectFiles, WritePlan,
-};
+use crate::history::{render_lock, FileChange, HistoryError, ProjectError, WritePlan};
+use crate::history::{History, ManagedFile};
+use crate::MergeType;
 
 #[test]
 fn a_lock_with_two_spellings_of_one_file_is_refused() {
@@ -51,24 +52,41 @@ fn a_plan_refuses_a_file_that_is_a_folder_in_another_letter_case() {
     assert_eq!(error, ProjectError::Overlap("Docs".to_string()));
 }
 
+/// Quadratic checking took half a minute at this size; a hostile lock is untrusted input.
+const MANY: usize = 100_000;
+const GENEROUS_LIMIT: Duration = Duration::from_secs(5);
+
 #[test]
-fn a_symlink_inside_the_history_folder_refuses_the_write() {
-    let mut project = MemoryProject::default().with_symlink(".ctxm");
-    let plan = WritePlan::new(vec![FileChange::remove(".ctxm/ctxm.lock")]).unwrap();
+fn a_lock_with_a_hundred_thousand_files_is_checked_quickly() {
+    let history = History {
+        files: (0..MANY).map(|n| managed(&format!("d{n}/f"))).collect(),
+        ..applied_history()
+    };
+    let started = Instant::now();
 
-    let error = project.write_all(&plan).unwrap_err();
+    history.validate().unwrap();
 
-    assert!(matches!(error, ProjectError::ThroughSymlink(_)));
+    assert!(started.elapsed() < GENEROUS_LIMIT);
 }
 
 #[test]
-fn a_symlink_that_stays_inside_the_project_refuses_the_read() {
-    let project = MemoryProject::default().with_symlink("docs");
+fn a_plan_with_a_hundred_thousand_files_is_checked_quickly() {
+    let changes: Vec<_> = (0..MANY)
+        .map(|n| FileChange::remove(&format!("d{n}/f")))
+        .collect();
+    let started = Instant::now();
 
-    let error = project.read("docs/.ctxm/base/x").unwrap_err();
+    WritePlan::new(changes).unwrap();
 
-    assert_eq!(
-        error,
-        ProjectError::ThroughSymlink("docs/.ctxm/base/x".to_string())
-    );
+    assert!(started.elapsed() < GENEROUS_LIMIT);
+}
+
+fn managed(path: &str) -> ManagedFile {
+    ManagedFile {
+        path: path.to_string(),
+        template: "go".to_string(),
+        merge_type: MergeType::Replace,
+        executable: false,
+        has_base: false,
+    }
 }

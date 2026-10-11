@@ -24,9 +24,16 @@ fn same_file(keys: &[(String, &str)]) -> Option<Collision> {
 }
 
 fn file_is_folder(keys: &[(String, &str)]) -> Option<Collision> {
-    keys.iter().find_map(|(key, path)| {
-        let folder = format!("{key}/");
-        let is_folder = keys.iter().any(|(other, _)| other.starts_with(&folder));
-        is_folder.then(|| Collision::FileIsFolder((*path).to_string()))
-    })
+    let sorted: BTreeSet<&str> = keys.iter().map(|(key, _)| key.as_str()).collect();
+    keys.iter()
+        .find(|(key, _)| has_path_below(&sorted, key))
+        .map(|(_, path)| Collision::FileIsFolder((*path).to_string()))
+}
+
+/// Whether some key starts with `key/`: in sorted order such a key follows `key/` directly, so
+/// one lookup per key keeps the check O(n log n) on a hostile lock with many entries.
+fn has_path_below(sorted: &BTreeSet<&str>, key: &str) -> bool {
+    let folder = format!("{key}/");
+    let first_from_folder = sorted.range(folder.as_str()..).next();
+    first_from_folder.is_some_and(|next| next.starts_with(&folder))
 }

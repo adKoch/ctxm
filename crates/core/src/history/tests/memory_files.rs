@@ -12,7 +12,7 @@ pub struct MemoryProject {
     files: BTreeMap<String, ProjectFile>,
     /// Paths a write fails on, like a read-only file.
     read_only: BTreeSet<String>,
-    /// Folders that are symlinks, whether they lead outside the project or stay inside.
+    /// Symlinks (a folder or a file), whether they lead outside the project or stay inside.
     symlinks: BTreeSet<String>,
 }
 
@@ -27,8 +27,8 @@ impl MemoryProject {
         self
     }
 
-    pub fn with_symlink(mut self, folder: &str) -> Self {
-        self.symlinks.insert(folder.to_string());
+    pub fn with_symlink(mut self, link: &str) -> Self {
+        self.symlinks.insert(link.to_string());
         self
     }
 
@@ -55,11 +55,11 @@ impl MemoryProject {
             path: path.to_string(),
             problem,
         })?;
-        let escapes = self
+        let is_link_or_below = self
             .symlinks
             .iter()
-            .any(|link| path.starts_with(&format!("{link}/")));
-        if escapes {
+            .any(|link| path == link || path.starts_with(&format!("{link}/")));
+        if is_link_or_below {
             return Err(ProjectError::ThroughSymlink(path.to_string()));
         }
         Ok(())

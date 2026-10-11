@@ -18,7 +18,9 @@ pub struct ProjectFile {
 ///
 /// It also refuses, for every read and write, a path that passes through a symlink at any
 /// point, whether the link leads outside the project or stays inside it
-/// (`ProjectError::ThroughSymlink`). A link such as `.ctxm -> .` or `docs -> .ctxm/base` would
+/// (`ProjectError::ThroughSymlink`). The last component counts: a managed file that is itself a
+/// symlink (`CLAUDE.md -> AGENTS.md`) is neither read through, which could pull in a file from
+/// outside the project, nor replaced, which would turn the user's link into a plain file. A link such as `.ctxm -> .` or `docs -> .ctxm/base` would
 /// send history files into project files, or managed files over stored copies, unseen by the
 /// review (ADR-008). Only an adapter can see links. It likewise refuses two changes that
 /// resolve to one file on its file system.
