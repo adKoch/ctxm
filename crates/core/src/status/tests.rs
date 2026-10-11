@@ -1,14 +1,7 @@
 //! Scenarios of TSK-030: each managed file's state, and a broken history as an error.
 
-#[path = "../history/tests/memory_files.rs"]
-// The history tests' in-memory port, loaded again rather than copied (test support stays out of
-// product code, and that module is private to `history`); this file uses a part of it.
-#[allow(dead_code, clippy::duplicate_mod)]
-mod memory_files;
-
-use memory_files::MemoryProject;
-
 use super::{compare, project_status, Current, FileState};
+use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{
     compose_save, AppliedFile, AppliedTemplate, BaseCopy, FileChange, History, HistoryError,
     ManagedFile, ProjectError, ProjectFiles, WritePlan,

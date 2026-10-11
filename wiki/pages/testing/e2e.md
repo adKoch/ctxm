@@ -4,11 +4,20 @@ reviewed: 2026-10-11
 ---
 # End-to-end tests
 
-Part of the full tier (`tiers.md`), run by the tester at milestones and release end. Nothing exists yet.
+Part of the full tier (`tiers.md`), run by the tester at milestones and release end (`tests/e2e/`).
 
 ## Approach
 Each test builds a temporary project (a throwaway directory with a temporary library), runs the real `ctxm`
 binary or server against it, and checks files on disk. Shared fixtures keep runs fast (`.claude/rules/verification.md`).
+
+## Shared support
+- Fixtures and builders live in the `ctxm-e2e` library (`tests/e2e/src/`), used as `ctxm_e2e::<module>`; a test
+  file never copies one. The CLI sandbox (`tests/e2e/tests/cli_support.rs`) is still loaded
+  by each CLI test file with `#[path]`.
+- A project with a ctxm history: `managed_project::write_managed_project(project, paths, content)` writes what an
+  apply of template `rust` (commit `c0ffee1`, `replace`, no base) leaves: the files, `.ctxm/rendered/` copies and
+  the lock, made by the core's `compose_save`. The status and diff tests use it; a test that needs another history
+  extends it there.
 
 ## Release 0.1 scenarios (REQ-001 section 6, outline)
 - Apply a template of 3 fragments to a project with an existing `CLAUDE.md`: merged by section, history recorded.

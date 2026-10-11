@@ -55,3 +55,30 @@ fn a_path_that_is_not_canonical_is_unsafe() {
 
     assert!(matches!(error, ProjectError::UnsafePath { .. }));
 }
+
+#[test]
+fn a_file_that_cannot_be_read_says_read_and_names_it() {
+    let project = TestProject::new();
+    project.put("b.md", "b");
+    project.set_mode("b.md", 0o000);
+
+    let error = project.adapter().read("b.md").unwrap_err();
+
+    assert!(matches!(error, ProjectError::ReadFailed { ref path, .. } if path == "b.md"));
+    let message = error.to_string();
+    assert!(message.starts_with("could not read `b.md`: "), "{message}");
+    assert!(!message.contains("write"), "{message}");
+}
+
+#[test]
+fn a_folder_that_cannot_be_searched_says_read() {
+    let project = TestProject::new();
+    project.put(".ctxm/ctxm.lock", "version = 1\n");
+    project.set_mode(".ctxm", 0o000);
+
+    let error = project.adapter().read(".ctxm/ctxm.lock").unwrap_err();
+    project.set_mode(".ctxm", 0o755);
+
+    let lock = ".ctxm/ctxm.lock";
+    assert!(matches!(error, ProjectError::ReadFailed { ref path, .. } if path == lock));
+}

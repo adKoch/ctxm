@@ -8,56 +8,15 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
-use ctxm_core::history::{
-    compose_save, AppliedFile, AppliedTemplate, BaseCopy, FileAction, History, ManagedFile,
-};
-use ctxm_core::MergeType;
+use ctxm_e2e::managed_project::write_managed_project;
 use support::{exit_code, stderr_of, stdout_of, Sandbox};
-
-const PATHS: [&str; 2] = ["CLAUDE.md", "notes.md"];
 
 /// A sandbox whose `project/` holds `CLAUDE.md` and `notes.md` as ctxm wrote them: "one\ntwo\n".
 fn managed_project() -> (Sandbox, PathBuf) {
     let sandbox = Sandbox::with_empty_home();
     let project = sandbox.home().join("project");
-    let plan = compose_save(&history(), &applied()).expect("a valid history");
-    for change in plan.changes() {
-        if let FileAction::Write { bytes, .. } = &change.action {
-            let path = project.join(&change.path);
-            fs::create_dir_all(path.parent().unwrap()).unwrap();
-            fs::write(path, bytes).unwrap();
-        }
-    }
+    write_managed_project(&project, &["CLAUDE.md", "notes.md"], b"one\ntwo\n");
     (sandbox, project)
-}
-
-fn history() -> History {
-    let managed = |path: &&str| ManagedFile {
-        path: path.to_string(),
-        template: "rust".to_string(),
-        merge_type: MergeType::Replace,
-        executable: false,
-        has_base: false,
-    };
-    History {
-        templates: vec![AppliedTemplate {
-            name: "rust".to_string(),
-            source: "local".to_string(),
-            commit: "c0ffee1".to_string(),
-        }],
-        values: Default::default(),
-        files: PATHS.iter().map(managed).collect(),
-    }
-}
-
-fn applied() -> Vec<AppliedFile> {
-    let file = |path: &&str| AppliedFile {
-        path: path.to_string(),
-        merged: b"one\ntwo\n".to_vec(),
-        base: BaseCopy::None,
-        rendered: b"one\ntwo\n".to_vec(),
-    };
-    PATHS.iter().map(file).collect()
 }
 
 /// Runs `ctxm -C <project> <arguments>`.

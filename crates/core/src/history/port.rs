@@ -49,6 +49,11 @@ pub enum ProjectError {
     Overlap(String),
     /// A folder is where a file is read or written, or a file is where a folder is needed.
     NotAFile(String),
+    /// The file system refused to read the file; a read changes nothing.
+    ReadFailed {
+        path: String,
+        message: String,
+    },
     /// The file system refused a step; the plan was rolled back.
     Failed {
         path: String,
@@ -82,6 +87,12 @@ impl fmt::Display for ProjectError {
                 escaped(path)
             ),
             Self::NotAFile(path) => write!(formatter, "`{}` is not a file", escaped(path)),
+            Self::ReadFailed { path, message } => write!(
+                formatter,
+                "could not read `{}`: {}",
+                escaped(path),
+                escaped(message)
+            ),
             Self::Failed { path, message } => write!(
                 formatter,
                 "could not write `{}`, nothing was changed: {}",

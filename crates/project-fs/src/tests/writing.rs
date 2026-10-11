@@ -60,6 +60,19 @@ fn a_read_only_file_in_the_plan_refuses_everything_and_changes_nothing() {
 }
 
 #[test]
+fn a_failed_write_still_says_write() {
+    let project = TestProject::new();
+    project.put("c.md", "c");
+    project.set_mode("c.md", 0o444);
+
+    let error = project.adapter().write_all(&plan(vec![write("c.md", "C")]));
+
+    let message = error.unwrap_err().to_string();
+    let expected = "could not write `c.md`, nothing was changed: ";
+    assert!(message.starts_with(expected), "{message}");
+}
+
+#[test]
 fn a_folder_where_a_file_goes_changes_nothing() {
     let project = TestProject::new();
     project.put("a.md", "a");

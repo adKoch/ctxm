@@ -4,9 +4,10 @@ use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use ctxm_core::library::escaped;
 use git2::Repository;
 
-use crate::error::quoted_path;
+use crate::error::{quoted_path, OpenError};
 use crate::identity::committer;
 use crate::library::{GitLibrary, FRAGMENTS, TEMPLATES};
 
@@ -19,7 +20,8 @@ const FIRST_COMMIT: &str = "Create the ctxm library";
 pub enum CreateError {
     /// The location holds something already (or is a file); nothing was changed.
     Occupied { path: PathBuf },
-    /// A file system or git failure; whatever this call created was removed again.
+    /// A file system or git failure; whatever this call created was removed again. `reason` is
+    /// escaped already and printed as it is.
     Failed { path: PathBuf, reason: String },
 }
 
@@ -51,7 +53,7 @@ impl GitLibrary {
         ensure_free(path)?;
         let created = Created::before(path);
         build(path)
-            .and_then(|()| GitLibrary::open(path).map_err(|error| failed(path, error)))
+            .and_then(|()| GitLibrary::open(path).map_err(|error| not_opened(path, &error)))
             .inspect_err(|_| created.undo(path))
     }
 }
@@ -95,10 +97,21 @@ fn occupied(path: &Path) -> Result<(), CreateError> {
     })
 }
 
+/// A git or operating-system reason may quote the location, so it is escaped here, where the
+/// message is made (ADR-014 §4).
 fn failed(path: &Path, reason: impl fmt::Display) -> CreateError {
     CreateError::Failed {
         path: path.to_path_buf(),
-        reason: reason.to_string(),
+        reason: escaped(&reason.to_string()),
+    }
+}
+
+/// An `OpenError` escaped its names where its message was made; escaping it again would double
+/// every backslash.
+fn not_opened(path: &Path, error: &OpenError) -> CreateError {
+    CreateError::Failed {
+        path: path.to_path_buf(),
+        reason: error.to_string(),
     }
 }
 

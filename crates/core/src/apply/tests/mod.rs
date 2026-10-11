@@ -1,14 +1,5 @@
 //! Scenarios of TSK-014: planning an apply against an in-memory library and project.
 
-// The test doubles of the history and library tests, loaded again rather than copied: their
-// modules are private to `history` and `library`. Not every helper they offer is used here.
-#[allow(dead_code, clippy::duplicate_mod)]
-#[path = "../../history/tests/memory_files.rs"]
-mod memory_files;
-#[allow(dead_code, clippy::duplicate_mod)]
-#[path = "../../library/tests/memory_store.rs"]
-mod memory_store;
-
 mod applying;
 mod code_marks;
 mod identity;
@@ -18,8 +9,8 @@ mod variables;
 
 use std::collections::BTreeMap;
 
-use memory_files::MemoryProject;
-use memory_store::MemoryStore;
+use crate::history::tests::memory_files::MemoryProject;
+use crate::library::tests::memory_store::MemoryStore;
 
 use crate::apply::{plan_apply, ApplyError, ApplyPlan, ApplyRequest, PlannedFile};
 use crate::history::ProjectFiles;
