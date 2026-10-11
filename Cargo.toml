@@ -11,6 +11,7 @@ publish = false
 [workspace.dependencies]
 clap = { version = "4", features = ["derive"] }
 diffy = "0.4"
+minijinja = { version = "2", default-features = false, features = ["builtins", "serde"] }
 pulldown-cmark = { version = "0.13", default-features = false }
 serde = { version = "1", features = ["derive"] }
 tempfile = "3"

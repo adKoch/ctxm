@@ -7,6 +7,7 @@ use serde::Deserialize;
 
 use super::error::{EntryProblem, LibraryError};
 use super::paths::escaped;
+use super::variables::check_names;
 
 /// A parsed `template.toml`. Nothing here is checked against the library yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -76,6 +77,7 @@ impl Manifest {
             .enumerate()
             .map(|(index, entry)| entry.into_item(template, index + 1))
             .collect::<Result<_, _>>()?;
+        check_names(template, &raw.variables)?;
         Ok(Self {
             description: raw.template.description,
             forked_from: raw.template.forked_from,

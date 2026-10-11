@@ -79,3 +79,25 @@ fn invalid_toml_is_refused_with_the_template_named() {
         .to_string()
         .starts_with("template `bad`: template.toml is invalid"));
 }
+
+#[test]
+fn variable_names_that_are_not_identifiers_or_are_reserved_are_refused_by_name() {
+    for name in ["test-command", "1st", "a b", "", "project", "naïve"] {
+        let text = format!("[variables]\n\"{name}\" = \"x\"\n");
+
+        let error = Manifest::parse("vars", &text).unwrap_err();
+
+        let LibraryError::InvalidVariable { name: refused, .. } = &error else {
+            panic!("`{name}` was not refused: {error:?}");
+        };
+        assert_eq!(refused, name);
+        assert!(error.to_string().starts_with("template `vars`: variable"));
+    }
+}
+
+#[test]
+fn identifier_variable_names_are_accepted() {
+    let manifest = Manifest::parse("vars", "[variables]\n_a1 = \"x\"\nTestCommand = \"y\"\n");
+
+    assert_eq!(manifest.unwrap().variables.len(), 2);
+}

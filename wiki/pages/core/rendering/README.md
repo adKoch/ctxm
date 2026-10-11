@@ -1,14 +1,40 @@
 ---
-covers: [crates/core/**]
-reviewed: 2026-10-11
+covers: [crates/core/src/rendering/**]
+reviewed: 2026-10-12
 ---
 # Rendering
 
-Variables are filled in by MiniJinja (ADR-007); planned.
+Variables are filled in by MiniJinja (ADR-007). Code: `crates/core/src/rendering/`; it is pure and never touches
+files (applying it to files is the apply task's job, TSK-013).
 
 - Jinja syntax; templates loaded at runtime. Rejected: Askama, Tera, Handlebars (ADR-007).
 - Fragments often contain literal `{{ }}` (for example GitHub Actions), so rendering is opt-in.
-- Built-in variables: `project.name`, `project.path`.
+- Built-in variables: `project.name`, `project.path`, given by the caller as `ProjectBuiltins`.
+
+## How it works
+- `Renderer::render_entry(FragmentText { entry, bytes }, &RenderContext)` returns the bytes to merge: for an entry
+  with `render = false` the fragment's own bytes (`{{ }}`, `{% raw %}` and invalid UTF-8 included), otherwise the
+  rendered text. `Renderer::render_all` renders a list and returns either all outputs or the errors of every
+  failing fragment and no output.
+- `RenderContext::new(template_variables, project_values, project)`: the flattened template's variables (defaults,
+  outer template already winning), then project values, then the built-ins; later wins. A variable named `project`
+  cannot shadow the built-in. All values are strings.
+- Safety, set in `Renderer::new`: undefined variables are errors (`UndefinedBehavior::Strict`); no loader and the
+  MiniJinja `multi_template` feature is off, so `include`, `import` and `extends` are syntax errors; an unknown
+  function is an error. Features on: `builtins` (filters, tests), `serde` (required by `Environment::new` without a
+  deprecation warning).
+- Auto-escaping is off for every fragment name (MiniJinja would otherwise HTML-escape `.html`, `.htm`, `.xml`
+  fragments); `{% autoescape true %}` stays the author's choice. Variable names must be identifiers and not
+  `project`, refused when `template.toml` is read (`../library/template-toml.md`); project values (TSK-013) follow
+  the same rule.
+- The trailing newline is kept (MiniJinja drops one by default), and line endings pass through, so a rendered
+  fragment differs from the source only where a variable stood.
+- Errors (`RenderError`) name the fragment and, for template problems, the line: `fragment `a.md`, line 2: ...`.
+  A non-UTF-8 fragment marked for rendering gives `RenderProblem::NotUtf8` and nothing is produced.
+- Whether a `.j2` suffix also opts in, and stripping it from the target, is left to the apply task; today only the
+  `render = true` flag of `template.toml` opts in.
+- Golden vectors: `tests/vectors/rendering/`, operations `render-opted-in` and `render-not-opted-in`
+  (`../../development/golden-vectors.md`). Errors are covered by unit tests, since a vector has no error outcome.
 
 - **Rule (ADR-007):** rendering is opt-in per fragment (a flag in `template.toml` or a `.j2` suffix); other
   fragments are copied verbatim.

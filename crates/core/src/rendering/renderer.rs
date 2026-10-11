@@ -1,0 +1,84 @@
+//! Renders fragments with MiniJinja, configured so a template can reach nothing but its inputs.
+
+use minijinja::{AutoEscape, Environment, UndefinedBehavior};
+
+use super::context::RenderContext;
+use super::error::RenderError;
+use crate::library::FlatEntry;
+
+/// One fragment of a flattened template with its bytes, as read by the caller.
+#[derive(Debug, Clone, Copy)]
+pub struct FragmentText<'a> {
+    /// Names the fragment in errors and says whether it is opted in.
+    pub entry: &'a FlatEntry,
+    /// The fragment as stored; text when the entry is opted in.
+    pub bytes: &'a [u8],
+}
+
+/// Renders fragments; build it once and reuse it.
+pub struct Renderer {
+    engine: Environment<'static>,
+}
+
+impl Default for Renderer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Renderer {
+    /// No loader is set and the `multi_template` feature is off, so `include`, `import` and
+    /// `extends` are refused. Undefined variables are errors. The trailing newline is kept so
+    /// the rendered text differs from the fragment only where a variable stood.
+    pub fn new() -> Self {
+        let mut engine = Environment::new();
+        engine.set_undefined_behavior(UndefinedBehavior::Strict);
+        engine.set_keep_trailing_newline(true);
+        // The default callback escapes by the fragment's file extension (.html, .xml ...); a
+        // value must not change with the file name. `{% autoescape true %}` stays the author's choice.
+        engine.set_auto_escape_callback(|_| AutoEscape::None);
+        Self { engine }
+    }
+
+    /// The text to merge: rendered when the entry is opted in, otherwise the fragment's own
+    /// bytes, `{{ }}` included.
+    pub fn render_entry(
+        &self,
+        fragment: FragmentText<'_>,
+        context: &RenderContext,
+    ) -> Result<Vec<u8>, RenderError> {
+        if !fragment.entry.render {
+            return Ok(fragment.bytes.to_vec());
+        }
+        self.render_text(fragment, context).map(String::into_bytes)
+    }
+
+    /// Renders every fragment; when any fails, returns the errors of all of them and no output,
+    /// so the caller can report them before writing anything (ADR-007).
+    pub fn render_all(
+        &self,
+        fragments: &[FragmentText<'_>],
+        context: &RenderContext,
+    ) -> Result<Vec<Vec<u8>>, Vec<RenderError>> {
+        let results: Vec<_> = fragments
+            .iter()
+            .map(|fragment| self.render_entry(*fragment, context))
+            .collect();
+        if results.iter().all(Result::is_ok) {
+            return Ok(results.into_iter().flatten().collect());
+        }
+        Err(results.into_iter().filter_map(Result::err).collect())
+    }
+
+    fn render_text(
+        &self,
+        fragment: FragmentText<'_>,
+        context: &RenderContext,
+    ) -> Result<String, RenderError> {
+        let name = &fragment.entry.fragment;
+        let text = std::str::from_utf8(fragment.bytes).map_err(|_| RenderError::not_utf8(name))?;
+        self.engine
+            .render_named_str(name, text, context.as_value())
+            .map_err(|error| RenderError::from_engine(name, &error))
+    }
+}

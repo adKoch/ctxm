@@ -10,9 +10,8 @@ resolves). Fixtures: `tests/fixtures/library/`.
 ## Library layout the core expects
 The `LibraryStore` port (`store.rs`) answers two questions: the text of a template's `template.toml` by name, and
 whether a fragment exists at a path. `link` names and `fragment` paths resolve relative to the referring template's
-own library section (`local/` now, `sub/<name>/` later), so a subscribed template's `link = "base"` means its own
-section's `base`. The fixture library lays them out as `templates/<name>/template.toml` and `fragments/<path>`; the
-git adapter (TSK-012) decides its own storage.
+own library section (`local/` now, `sub/<name>/` later). The fixture library uses `templates/<name>/template.toml`
+and `fragments/<path>`; the git adapter (TSK-012) decides its own storage.
 
 ## Canonical paths
 Targets, fragment paths, link names and the template name given to `flatten` share one form, checked by
@@ -29,7 +28,7 @@ description = "Rust project: the base workflow plus Rust conventions"
 forked-from = "claude-base@0123abc"   # set by join by copy (TSK-022); recorded, never followed
 
 [variables]                           # defaults, strings only
-test-command = "cargo test"
+test_command = "cargo test"
 
 [[entry]]                             # a link: the linked template's entries land here
 link = "claude-base"
@@ -55,6 +54,10 @@ Unknown keys are refused, so a typo is an error.
   entry before the first write (ADR-011: an error before anything is written).
 - Errors name the template, the entry and the reason.
 
+## Variable names
+A name must match `[A-Za-z_][A-Za-z0-9_]*` and not be `project`,
+the built-in's. Otherwise `InvalidVariable` names it, escaped. Project values (TSK-013) follow the same rule.
+
 ## Flattening
 `flatten(store, name)` returns the ordered entries (`fragment`, `target`, `merge_type`, `render`, `source`) and the
 merged variables, or one error and nothing.
@@ -67,10 +70,10 @@ merged variables, or one error and nothing.
 - `Flattened::preview` prints the result.
 
 ## Room left
-- Template identity (the cycle stack, the included set) and the override key are bare strings, right while only
-  `local/` exists. With `sub/<name>/` they must carry the section, or `base` in two sections collides.
-- Join by copy (TSK-022) writes the copied entries and `forked-from`, which flattening ignores. Reserved: TSK-022
-  decides its final shape (one source or several).
-- Rendering (TSK-011) reads `render` and the variables from the result.
+- Template identity and the override key are bare strings, right while only `local/` exists. With `sub/<name>/` they
+  must carry the section, or `base` in two sections collides.
+- Join by copy (TSK-022) writes the copied entries and `forked-from`, which flattening ignores; TSK-022 decides its
+  final shape.
+- Rendering reads `render` and the variables.
 
 See `joining.md`, `templates.md`, `../rendering/README.md`.

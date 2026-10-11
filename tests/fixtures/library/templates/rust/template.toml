@@ -2,7 +2,7 @@
 description = "Rust project: the base workflow plus Rust conventions"
 
 [variables]
-test-command = "cargo test"
+test_command = "cargo test"
 
 [[entry]]
 link = "claude-base"

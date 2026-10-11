@@ -11,6 +11,7 @@ mod line_ending;
 pub mod markdown;
 pub mod merge;
 pub mod merge_type;
+pub mod rendering;
 pub mod text;
 pub mod toml;
 pub mod whole_file;

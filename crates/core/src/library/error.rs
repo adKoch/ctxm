@@ -5,6 +5,7 @@ use std::fmt;
 
 use super::paths::{escaped, escaped_keeping_lines, PathProblem};
 use super::store::StoreError;
+use super::variables::VariableProblem;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LibraryError {
@@ -32,6 +33,12 @@ pub enum LibraryError {
         template: String,
         entry: String,
         problem: EntryProblem,
+    },
+    /// A `[variables]` name a fragment could not reach, or a reserved one.
+    InvalidVariable {
+        template: String,
+        name: String,
+        problem: VariableProblem,
     },
 }
 
@@ -74,6 +81,15 @@ impl fmt::Display for LibraryError {
                 entry,
                 problem,
             } => format!("template {}, {entry}: {problem}", quoted(template)),
+            Self::InvalidVariable {
+                template,
+                name,
+                problem,
+            } => format!(
+                "template {}: variable {} is refused: {problem}",
+                quoted(template),
+                quoted(name)
+            ),
         };
         formatter.write_str(&message)
     }
