@@ -36,6 +36,13 @@ fn a_path_staged_elsewhere_after_the_index_was_loaded_refuses_the_copy() {
     library.store_copy(&first).unwrap();
     repository.write("local/templates/my-game/template.toml", "staged");
     repository.stage("local/templates/my-game/template.toml");
+    // Gone from disk, so only the index can still refuse the copy.
+    std::fs::remove_file(
+        repository
+            .path()
+            .join("local/templates/my-game/template.toml"),
+    )
+    .unwrap();
 
     let error = library.store_copy(&plan).unwrap_err();
 

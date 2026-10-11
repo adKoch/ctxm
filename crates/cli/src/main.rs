@@ -5,7 +5,6 @@ mod commands;
 mod config;
 mod environment;
 mod error;
-mod escape;
 mod exit;
 mod location;
 mod output;

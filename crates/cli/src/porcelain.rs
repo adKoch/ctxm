@@ -1,12 +1,12 @@
 //! The `--porcelain` line format (ADR-014), documented in `docs/cli.md`. One record per line,
 //! fields separated by one tab, the first field naming the kind of record. Every field is
-//! escaped (`escape.rs`), so a tab or line break never occurs inside one. Later commands add
+//! escaped (`ctxm_core::library::escaped`), so a tab or line break never occurs inside one. Later commands add
 //! kinds of record; existing kinds keep their fields.
 
 use ctxm_core::library::{FlatEntry, Flattened};
 
-use crate::escape::escaped;
 use crate::location::LibraryLocation;
+use ctxm_core::library::escaped;
 
 /// `library <origin> <path>`: which library was used and where its location came from.
 pub fn library(location: &LibraryLocation) -> String {

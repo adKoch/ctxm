@@ -29,7 +29,8 @@ missing final line break in the first block is added when something follows it.
 - **Byte-order mark (ADR-014, TSK-026):** `append`, `prepend` and `append-unique` drop a leading BOM from the
   fragment, so it never lands inside the file; `replace` keeps the fragment's bytes. A `prepend` onto a file that has
   its own BOM puts the fragment after it, so the file's BOM stays first. `append-unique` compares the file's lines
-  without its BOM, so re-applying a BOM template adds nothing. Shared helper: `crates/core/src/byte_order_mark.rs`.
+  without its BOM, so re-applying a BOM template adds nothing. A file holding only a BOM is empty in substance: the
+  fragment follows it with no separator line break (`"\u{feff}"` + `"b\n"` gives `"\u{feff}b\n"`). Shared helper: `crates/core/src/byte_order_mark.rs`.
 - A merge type the handler lacks (for example `markdown-merge`) returns `HandlerError::UnsupportedMergeType`, which
   names the target and the merge type.
 - With no merge type set and an existing target, the file is unchanged and a warning names it (ADR-003: skip with a

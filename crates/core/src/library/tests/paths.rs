@@ -1,7 +1,7 @@
 //! The canonical path form: one spelling per path, refused rather than normalised.
 
 use super::MemoryStore;
-use crate::library::{check_relative, flatten, LibraryError, PathProblem};
+use crate::library::{check_relative, escaped, flatten, LibraryError, PathProblem};
 
 fn refused(path: &str) -> PathProblem {
     check_relative(path).expect_err(path)
@@ -86,5 +86,24 @@ fn the_root_template_name_is_checked_before_the_store_is_asked() {
     for name in ["../evil", "/etc/x"] {
         let error = flatten(&store, name).unwrap_err();
         assert!(matches!(error, LibraryError::InvalidName { .. }), "{name}");
+    }
+}
+
+#[test]
+fn escaping_leaves_plain_text_and_apostrophes_alone() {
+    assert_eq!(escaped("claude-base/ünï it's"), "claude-base/ünï it's");
+}
+
+#[test]
+fn escaping_writes_out_controls_line_breaks_quotes_and_backslashes() {
+    assert_eq!(escaped("a\u{1b}[31m\nb\tc"), "a\\u{1b}[31m\\nb\\tc");
+    assert_eq!(escaped("a\"b\\c"), "a\\\"b\\\\c");
+}
+
+#[test]
+fn escaping_writes_out_invisible_characters() {
+    for hidden in ['\u{202e}', '\u{200b}', '\u{feff}', '\u{2028}'] {
+        let expected = format!("a\\u{{{:x}}}b", u32::from(hidden));
+        assert_eq!(escaped(&format!("a{hidden}b")), expected);
     }
 }

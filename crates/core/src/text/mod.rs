@@ -94,9 +94,11 @@ fn is_blank(line: &[u8]) -> bool {
     line.iter().all(u8::is_ascii_whitespace)
 }
 
-/// Joins two blocks, ending the first with a line break only when something follows it.
+/// Joins two blocks, ending the first with a line break only when something follows it. A block
+/// holding only a byte-order mark is empty in substance (ADR-014).
 fn join(first: &[u8], second: &[u8], ending: LineEnding) -> Vec<u8> {
-    let needs_break = !first.is_empty() && !second.is_empty() && !first.ends_with(b"\n");
+    let has_content = |block: &[u8]| !byte_order_mark::split_bytes(block).1.is_empty();
+    let needs_break = has_content(first) && !second.is_empty() && !first.ends_with(b"\n");
     let separator: &[u8] = if needs_break {
         ending.break_after(first).as_bytes()
     } else {
