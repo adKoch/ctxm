@@ -23,7 +23,9 @@ need: it drops the edits it covers for this reason.
 
 ## Edge shapes every handler must survive
 - CRLF files, a BOM, no final line break, empty file or fragment.
-- A fragment with front matter, or a subsection that comes before its parent.
+- A fragment with front matter, or a subsection that comes before its parent. A fragment that starts with a `---`
+  horizontal rule is not front matter: ask the parser (`Options::ENABLE_YAML_STYLE_METADATA_BLOCKS`, first event is
+  `Tag::MetadataBlock`) instead of scanning for the closing `---`, which dropped the text between two rules.
 - A former replace-marker line anywhere (ordinary text since ADR-011).
 - Duplicate headings, setext headings, trailing `#`s, headings inside quotes, HTML comments and indented code.
 - Dotted keys, arrays of tables and inline tables in TOML.
