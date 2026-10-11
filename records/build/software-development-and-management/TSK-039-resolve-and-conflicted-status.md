@@ -9,11 +9,28 @@ branch: task/TSK-039-resolve
 depends_on: [TSK-015, TSK-030]
 scope: [crates/core/src/resolve/** (new), crates/core/src/lib.rs (one line `pub mod resolve;`, shared with TSK-034), crates/core/src/status/**, crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `resolve` lines only; shared with TSK-035), crates/cli/src/commands/resolve.rs, crates/cli/src/commands/status.rs, crates/cli/src/porcelain.rs (new record kinds or values only; shared with TSK-035), tests/e2e/src/** (new fixtures only; shared with TSK-035), tests/e2e/tests/cli_resolve.rs, tests/e2e/tests/cli_status.rs, docs/cli.md (text shared with TSK-035), wiki/pages/cli/** (text shared with TSK-035), wiki/pages/core/history/status-and-diff.md]
 wiki:
+  - wiki/pages/core/history/ctxm-folder.md   # lock version 2, `conflicted`, how the lock is saved
+  - wiki/pages/core/history/project-files.md   # the write plan and the port `resolve` writes through
+  - wiki/pages/core/history/update-and-unapply.md   # exit code 2 for conflicts, "only resolve clears it"
+  - wiki/pages/cli/library-and-config.md   # where the history lives, `-C`
+  - wiki/pages/testing/probes/history-lock-probes.md   # hand-written locks
+  - wiki/pages/testing/probes/update-probes.md   # conflicted files an update keeps or drops (reviewer)
+  - wiki/pages/testing/probing-refusals.md   # probing each refusal on its own
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-014; split out of TSK-035 by the Leader)
 ---
 ## Must read
+`[worker, reviewer, tester]`
+- wiki/pages/core/history/status-and-diff.md   # closest model: file states and the status command this task extends
+- wiki/pages/core/history/update-plan.md   # how a file becomes conflicted (diff3 markers ctxm writes) and that only resolve clears it
+- wiki/pages/cli/output-and-exit-codes.md   # --porcelain records, escaping, exit codes 0/1/2
+
+`[worker]`
+- wiki/pages/testing/e2e.md   # managed_project fixtures to extend for a conflicted history
+
+`[reviewer]`
+- wiki/pages/testing/probes/cli-binary-probes.md   # running the binary, hand-written locks
 
 ## Goal
 After an update leaves a conflict, the user sees which files are conflicted in `ctxm status`, fixes them, and marks
