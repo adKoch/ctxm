@@ -1,0 +1,64 @@
+---
+id: TSK-025
+title: Carry the executable bit of library files through reading and join by copy
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-025-carry-file-modes
+depends_on: [TSK-022]
+scope: [crates/core/src/library/** (store and writer ports, copy plan, test store), crates/library-git/**, tests/fixtures/library/**, wiki/pages/core/library/**, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/testing/git-adapter-probes.md, wiki/pages/testing/git-writer-probes.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-022 reviewer]
+approved_by: adam koc (release plan 0.1; REQ-001 P1; Leader: required before apply)
+---
+## Must read
+
+## Goal
+A fragment's executable bit is part of the fragment: reading the library reports it, and join by copy keeps it, so a
+hook script or a skill's helper stays executable (REQ-001 P1). The apply task (TSK-013) then has the mode to write
+into projects and to mark as code-running in the review step (ADR-008).
+
+## Acceptance criteria
+```gherkin
+Scenario: reading reports the executable bit
+  Given a library commit where fragment "hooks/check.sh" is mode 100755 and "notes.md" is 100644
+  When the fragments are read through the git adapter
+  Then "hooks/check.sh" is reported executable and "notes.md" is not
+
+Scenario: a copy keeps the executable bit
+  Given a template whose fragments include an executable script and a skill directory with an executable helper
+  When it is composed by copy and stored in the library
+  Then the copies of both are mode 100755 in the new commit and on disk in the working tree, and other files 100644
+
+Scenario: a mode the library cannot hold is refused, never changed
+  Given a library entry that is a symlink, a submodule or another non-file mode inside a fragment directory
+  When it is read or copied
+  Then it is refused with a named error, as today, and nothing is written
+
+Scenario: existing behaviour is unchanged otherwise
+  When the existing library, copy and adapter tests run
+  Then they pass, with only the expectations about mode 100644 for executable sources updated
+```
+
+## Constraints
+- The core stays free of git: the port carries a format-neutral notion (e.g. "executable or not"), not git mode
+  numbers (ADR-002). The in-memory test store follows.
+- Working-tree files of a copy get the executable permission where the platform has one; document what happens
+  where it has none.
+- Update `core/library/writing-copies.md` and remove the "always mode 100644" limitation.
+
+## Out of scope
+- Writing files into projects (TSK-013 uses this); other permission bits, ownership, timestamps.
+
+## Testing notes
+Build repositories with `git2` that hold 100755 entries; check modes with `git2` and the file system; the e2e test in
+`tests/e2e` that documents the old limitation may need its expectation changed — say which.
+
+## Release notes
+Executable fragments (hook scripts, skill helpers) stay executable when templates are copied.
+
+## Log
+- 2026-10-11: created by the Leader from proposed/library-file-mode-not-carried.md (required before apply; P1).
+  Milestone 3, wave 1.
