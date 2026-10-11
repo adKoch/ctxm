@@ -1,0 +1,119 @@
+//! Why a history cannot be saved or read. Names that may come from a hand-edited or cloned lock
+//! are printed escaped, so they cannot forge lines in a message (ADR-008).
+
+use std::fmt;
+
+use super::port::ProjectError;
+use crate::library::{escaped, PathProblem, VariableProblem};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HistoryError {
+    Project(ProjectError),
+    /// The lock is not valid TOML or does not follow the format.
+    Unreadable(String),
+    UnsupportedVersion(u32),
+    /// A project value name a template could not reach, or a reserved one: the rule and the
+    /// problem are those of template variables (`library::variables`).
+    InvalidValue {
+        name: String,
+        problem: VariableProblem,
+    },
+    UnsafePath {
+        path: String,
+        problem: PathProblem,
+    },
+    /// A managed file inside `.ctxm/` could overwrite the history.
+    InsideHistoryFolder(String),
+    UnknownMergeType(String),
+    /// A template or file listed twice; `kind` says which.
+    Duplicate {
+        kind: &'static str,
+        name: String,
+    },
+    /// A managed file that is also the folder of another one.
+    FileIsFolder(String),
+    UnknownTemplate {
+        file: String,
+        template: String,
+    },
+    /// The lock promises a stored copy that is not there (`copy` is `base` or `rendered`).
+    MissingCopy {
+        copy: &'static str,
+        path: String,
+    },
+    /// A source or commit that is empty or has characters a pin never has.
+    InvalidField {
+        field: &'static str,
+        value: String,
+    },
+    /// A save that disagrees with the history it belongs to.
+    Inconsistent {
+        path: String,
+        reason: &'static str,
+    },
+}
+
+impl From<ProjectError> for HistoryError {
+    fn from(error: ProjectError) -> Self {
+        Self::Project(error)
+    }
+}
+
+impl fmt::Display for HistoryError {
+    // One match over every variant reads better than splitting it (clean-code, Exceptions).
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Project(error) => error.fmt(formatter),
+            Self::Unreadable(message) => write!(formatter, "ctxm.lock is invalid: {message}"),
+            Self::UnsupportedVersion(found) => write!(
+                formatter,
+                "ctxm.lock has format version {found}, which this ctxm cannot read"
+            ),
+            Self::InvalidValue { name, problem } => write!(
+                formatter,
+                "project value `{}` is refused: {problem}",
+                escaped(name)
+            ),
+            Self::UnsafePath { path, problem } => {
+                write!(formatter, "path `{}` is refused: {problem}", escaped(path))
+            }
+            Self::InsideHistoryFolder(path) => write!(
+                formatter,
+                "path `{}` is inside .ctxm/, which only ctxm writes",
+                escaped(path)
+            ),
+            Self::UnknownMergeType(name) => {
+                write!(formatter, "unknown merge type `{}`", escaped(name))
+            }
+            Self::Duplicate { kind, name } => {
+                write!(formatter, "{kind} `{}` is listed twice", escaped(name))
+            }
+            Self::FileIsFolder(path) => write!(
+                formatter,
+                "file `{}` is also the folder of another managed file",
+                escaped(path)
+            ),
+            Self::MissingCopy { copy, path } => write!(
+                formatter,
+                "the {copy} copy of `{}` is listed in ctxm.lock but missing from .ctxm/",
+                escaped(path)
+            ),
+            Self::UnknownTemplate { file, template } => write!(
+                formatter,
+                "file `{}` names template `{}`, which is not applied",
+                escaped(file),
+                escaped(template)
+            ),
+            Self::InvalidField { field, value } => write!(
+                formatter,
+                "{field} `{}` is empty or has unusable characters",
+                escaped(value)
+            ),
+            Self::Inconsistent { path, reason } => {
+                write!(formatter, "file `{}`: {reason}", escaped(path))
+            }
+        }
+    }
+}
+
+impl std::error::Error for HistoryError {}

@@ -44,7 +44,12 @@ implements both ports; composing the plan is pure core work (`compose_copy`). De
 
 The git adapter is `GitLibrary` in `crates/library-git` (package `ctxm-library-git`, TSK-012): see
 `../core/library/storage-and-pins.md` for its layout, pinning and symlink rule.
-`ProjectFiles` is not built yet (TSK-013 builds it: `../core/history/project-files.md`); the task records its
-signatures here.
+`ProjectFiles` (`crates/core/src/history/port.rs`, TSK-013; `../core/history/project-files.md`) has two methods:
+`read(&self, path) -> Result<Option<ProjectFile>, ProjectError>` (`ProjectFile { bytes, executable }`) and
+`write_all(&mut self, &WritePlan) -> Result<(), ProjectError>`, all or nothing. A `WritePlan` is a list of
+`FileChange { path, action: Write { bytes, executable } | Remove }`, already checked for canonical paths, duplicates
+and file/folder overlap. Paths are project-relative; the lock and stored copies are plain files under `.ctxm/`. The
+file system adapter (TSK-028) refuses any path through a symlink, a symlinked file included, and does the
+rollback (`RollbackFailed` if that fails). Its in-memory test implementation is `history/tests/memory_files.rs`.
 
 See `workspace.md`, `../core/library/README.md`, `../core/history/README.md`.

@@ -1,22 +1,41 @@
 ---
-covers: [crates/core/**, crates/project-fs/**]
-reviewed: 2026-10-11
+covers: [crates/core/src/history/**, crates/project-fs/**]
+reviewed: 2026-10-12
 ---
 # Project files port
 
-Approved design (ADR-002, ADR-004, ADR-008); planned (TSK-013). `ProjectFiles` is the port that gives the core a
-project's files and its `.ctxm/` folder (`../../architecture/ports-and-adapters.md`). The port trait lives with the
-core; the real file system adapter is its own crate (`crates/project-fs`, package name chosen by the task).
+Approved design (ADR-002, ADR-004, ADR-008); the core side is built (TSK-013, `crates/core/src/history/`), the file
+system adapter is TSK-028 (its own crate, `crates/project-fs`). `ProjectFiles` gives the core a project's files and
+its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatures).
 
 ## What it does
-- Reads a managed file's bytes (or reports it absent) and reads and writes the history (`ctxm-folder.md`).
-- Writes a plan's files, the history's copies and the lock **together**: every file changes, or none does. The
-  adapter writes temporary files next to their targets, moves them into place, and if any step fails restores every
-  file it touched, `.ctxm/` included.
-- Refuses an unsafe target path with a named error before writing anything: absolute, containing `..`, or passing
-  through a symlink that leads outside the project.
-- The core is tested with an in-memory implementation; the adapter with temporary project folders and injected
-  failures (a read-only file, a folder where a file goes).
+- `read(path)` returns a `ProjectFile { bytes, executable }` or `None`. The history is not a special call: the lock
+  and the copies are files at `.ctxm/ctxm.lock`, `.ctxm/base/<path>` and `.ctxm/rendered/<path>`, read by
+  `load_history` and `read_copy` (`ctxm-folder.md`), so the adapter knows no TOML.
+- `write_all(&WritePlan)` applies a plan of `FileChange`s (`Write { bytes, executable }` or `Remove`) **together**:
+  every file changes, or none does. The adapter writes temporary files next to their targets, moves them into place,
+  and if any step fails restores every file it touched, `.ctxm/` included (order and cleanup: model
+  `../library/writing-copies.md`). A removed file that is already gone is not an error.
+- `WritePlan::new` already refuses what needs no file system: a path that is not canonical (`check_relative`:
+  absolute, `..`, `\`), a path listed twice, and a path that is both a file and a folder of another change.
+- The adapter must also refuse, before its first write, **any path that passes through a symlink**, in the project or
+  in `.ctxm/`, whether it leads outside or stays inside (`ProjectError::ThroughSymlink`; as `writing-copies.md`:
+  nothing is written through a symlink). The last component counts too: a managed file that is itself a symlink
+  (`CLAUDE.md -> AGENTS.md`) is never read through or replaced, so the user's link survives. A link like `.ctxm -> .` or `docs -> .ctxm/base` would hide history writes
+  among project files or overwrite a stored base. It also refuses a folder where a file goes (`NotAFile`) and two
+  changes that resolve to one file (case-folding file systems). It sets the executable bit from `executable`.
+- If a step fails and the restore fails too, the error is `RollbackFailed { path, message }` and names a file left
+  changed; otherwise `Failed`.
+- `Remove` deletes the file, then the folders it empties inside `.ctxm/` only; folders of the project stay.
+- An update keeps the stored base with `BaseCopy::Keep` (no read-back, no rewrite); `Store(bytes)` writes it and
+  `None` means the apply created the file. `WritePlan::new` also refuses paths that collide ignoring case.
+- `compose_save(history, applied files)` builds the plan for an apply: managed files (with the history's executable
+  flag), `rendered` copies, `base` copies only where the history says `has_base`, and the lock. It refuses a file the
+  history does not list or whose base disagrees with `has_base`; a managed file inside `.ctxm/` is refused too, since
+  it could overwrite the history.
+- Tests use `MemoryProject` (`history/tests/memory_files.rs`: snapshot, rollback, read-only and symlink injection);
+  the adapter is tested with temporary project folders and injected failures (a read-only file, a folder where a
+  file goes).
 
 ## Rules
 - **Rule (ADR-004):** a failed apply or update leaves the project as it was (temporary files, then move into place).

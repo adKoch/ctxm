@@ -1,0 +1,49 @@
+//! The history of a project: what was applied and which files are managed (ADR-004).
+
+use std::collections::BTreeMap;
+
+use crate::MergeType;
+
+/// A template applied to the project, pinned to the library commit it was applied at.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AppliedTemplate {
+    pub name: String,
+    pub source: String,
+    pub commit: String,
+}
+
+/// A file ctxm manages. Its `base` and `rendered` copies are stored beside the lock; `has_base`
+/// is false when the apply created the file, so unapply removes it instead of restoring it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ManagedFile {
+    /// Canonical path relative to the project (`check_relative`), never inside `.ctxm/`.
+    pub path: String,
+    /// The template whose entry produced the file.
+    pub template: String,
+    pub merge_type: MergeType,
+    /// Set from the library model's executable flag (TSK-025); the file is written with it.
+    pub executable: bool,
+    pub has_base: bool,
+}
+
+/// Everything the lock holds. The saved form lists templates and files in sorted order.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct History {
+    pub templates: Vec<AppliedTemplate>,
+    /// The project's variable values (ADR-007: they win over template defaults).
+    pub values: BTreeMap<String, String>,
+    pub files: Vec<ManagedFile>,
+}
+
+impl History {
+    /// The same history with templates and files in the order the lock keeps them.
+    pub fn sorted(mut self) -> Self {
+        self.templates.sort_by(|a, b| a.name.cmp(&b.name));
+        self.files.sort_by(|a, b| a.path.cmp(&b.path));
+        self
+    }
+
+    pub fn file(&self, path: &str) -> Option<&ManagedFile> {
+        self.files.iter().find(|file| file.path == path)
+    }
+}

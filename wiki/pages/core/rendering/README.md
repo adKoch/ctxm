@@ -5,7 +5,7 @@ reviewed: 2026-10-11
 # Rendering
 
 Variables are filled in by MiniJinja (ADR-007). Code: `crates/core/src/rendering/`; it is pure and never touches
-files (applying it to files is the apply task's job, TSK-013).
+files (applying it to files is the apply command's job).
 
 - Jinja syntax; templates loaded at runtime. Rejected: Askama, Tera, Handlebars (ADR-007).
 - Fragments often contain literal `{{ }}` (for example GitHub Actions), so rendering is opt-in.
@@ -37,14 +37,12 @@ files (applying it to files is the apply task's job, TSK-013).
 - Auto-escaping is off for every fragment name (MiniJinja would otherwise HTML-escape `.html`, `.htm`, `.xml`
   fragments); `{% autoescape true %}` stays the author's choice. Variable names must be identifiers and not
   `project` or the literals above, refused when `template.toml` is read (`../library/template-toml.md`); project values
-  (TSK-013) follow
-  the same rule.
+  follow the same rule.
 - The trailing newline is kept (MiniJinja drops one by default), and line endings pass through, so a rendered
   fragment differs from the source only where a variable stood.
 - Errors (`RenderError`) name the fragment and, for template problems, the line: `fragment `a.md`, line 2: ...`.
   A non-UTF-8 fragment marked for rendering gives `RenderProblem::NotUtf8` and nothing is produced.
-- Whether a `.j2` suffix also opts in, and stripping it from the target, is left to the apply task; today only the
-  `render = true` flag of `template.toml` opts in.
+- No `.j2` suffix: only the `render = true` flag opts in (`j2-suffix.md`).
 - Golden vectors: `tests/vectors/rendering/`, operations `render-opted-in` and `render-not-opted-in`
   (`../../development/golden-vectors.md`). Errors are covered by unit tests, since a vector has no error outcome.
 

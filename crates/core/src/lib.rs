@@ -7,6 +7,7 @@
 
 mod byte_order_mark;
 pub mod handler;
+pub mod history;
 pub mod library;
 mod line_ending;
 pub mod markdown;
