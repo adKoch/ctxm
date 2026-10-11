@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/testing/golden-vectors.md   # vectors are compared as bytes
   - wiki/pages/core/formats/text-and-whole-file.md   # the text handler's separator rules, for comparison
   - wiki/pages/development/rust-workspace.md   # clean-code rules for the edit planner
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-006 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes, fix the blank lines"; proposed markdown-merge-blank-lines-at-file-edges)
 ---
@@ -91,3 +91,13 @@ Markdown merges no longer add or drop a blank line at the start or end of a file
   Wiki: updated wiki/pages/core/formats/markdown.md, wiki/pages/testing/probe-matrices.md
   Wiki: saved ~10 min (probe-matrices.md Known line pointed straight at the cause) | cost ~3 min (the 600-word limit)
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: CHANGES REQUESTED (4 blocking: list-joining moved to the output and changed results for ordinary files with a list-item preamble — 21 merge + 21 replace cases; `Edit::insert` takes 4 arguments; missing golden vectors (lone-`\r` CRLF, replace on each file, row 3); wiki trim dropped a fact. 2200-case probe vs main: no double blank lines left). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — an offset-based plan sorted by start must skip edits inside a replaced range; `apply` still does this (the guard is unchanged).
+  Wiki: must-read wiki/pages/core/formats/markdown.md — sections insert at the end of their parent with one blank line; a list item joins a list that ends the section (the rule behind item 1).
+  Wiki: must-read wiki/pages/development/golden-vectors.md — vectors are compared byte for byte; `-text` in `.gitattributes` lets a vector hold a lone `\r` (item 3).
+  Wiki: must-read wiki/pages/testing/probe-matrices.md — build the base commit's sources into a second probe and diff both outputs; that is how I found item 1.
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate setup), wiki/pages/development/rust-workspace.md (argument limit), wiki/guidelines.md (600-word split)
+  Wiki: missing — no page warns that moving a decision from the untouched text to the output changes results for multi-edit shapes beyond the edge case being fixed
+  Wiki: saved ~10 min (probe-matrices.md, the base-vs-branch diff recipe) | cost ~3 min (escaping `\n` in grep -F patterns over the probe output)
+  Proposed: records/build/software-development-and-management/proposed/markdown-merge-into-blank-or-bom-only-file.md
+- 2026-10-11: Leader decisions (within the owner's "fix the blank lines"): (1) a fragment's preamble (text before its first heading) is always set apart by exactly one blank line and never joins a list — section-body appends keep main's list-joining rule; both directions get a vector; (2) the proposed blank/BOM-only-file item is folded into this task (same "file edges" spacing; scope unchanged). Findings sent to the worker, review round 1/3.
