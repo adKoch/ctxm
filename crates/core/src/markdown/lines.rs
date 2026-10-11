@@ -54,15 +54,22 @@ pub(super) fn strip_front_matter(text: &str) -> &str {
     let body = text.strip_prefix('\u{feff}').unwrap_or(text);
     let options = Options::ENABLE_YAML_STYLE_METADATA_BLOCKS;
     match Parser::new_ext(body, options).into_offset_iter().next() {
-        Some((Event::Start(Tag::MetadataBlock(_)), block)) => after_line(body, block.end),
+        Some((Event::Start(Tag::MetadataBlock(_)), block)) => {
+            &body[next_line_start(body, block.end)..]
+        }
         _ => text,
     }
 }
 
-/// The text after the line that `offset` is on; empty when that line is the last.
-fn after_line(text: &str, offset: usize) -> &str {
-    let rest = &text[offset..];
-    rest.split_once('\n').map_or("", |(_, after)| after)
+/// Offset of the start of the line after the one `offset` is on; `offset` itself when it already
+/// starts a line, and the text length when that line is the last.
+pub(super) fn next_line_start(text: &str, offset: usize) -> usize {
+    if offset >= text.len() || text[..offset].ends_with('\n') {
+        return offset;
+    }
+    text[offset..]
+        .find('\n')
+        .map_or(text.len(), |newline| offset + newline + 1)
 }
 
 fn is_blank(line: &str) -> bool {

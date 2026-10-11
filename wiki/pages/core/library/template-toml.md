@@ -55,8 +55,8 @@ Unknown keys are refused, so a typo is an error.
 - Errors name the template, the entry and the reason.
 
 ## Variable names
-A name must match `[A-Za-z_][A-Za-z0-9_]*` and not be `project`,
-the built-in's. Otherwise `InvalidVariable` names it, escaped. Project values (TSK-013) follow the same rule.
+A name must match `[A-Za-z_][A-Za-z0-9_]*` and not be `project` or a Jinja literal (`true`, `false`, `none`, `True`,
+`False`, `None`, `not`). Otherwise `InvalidVariable` names it, escaped. Project values (TSK-013) too.
 
 ## Flattening
 `flatten(store, name)` returns the ordered entries (`fragment`, `target`, `merge_type`, `render`, `source`) and the

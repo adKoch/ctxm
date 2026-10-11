@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::library::{FragmentItem, Item, LibraryError, Manifest};
+use crate::library::{FragmentItem, Item, LibraryError, Manifest, VariableProblem};
 
 const FULL: &str = r#"
 [template]
@@ -92,6 +92,26 @@ fn variable_names_that_are_not_identifiers_or_are_reserved_are_refused_by_name()
         };
         assert_eq!(refused, name);
         assert!(error.to_string().starts_with("template `vars`: variable"));
+    }
+}
+
+#[test]
+fn names_jinja_reads_as_literals_are_refused_like_project() {
+    for name in ["true", "false", "none", "True", "False", "None", "not"] {
+        let text = format!("[variables]\n{name} = \"x\"\n");
+
+        let error = Manifest::parse("vars", &text).unwrap_err();
+
+        let LibraryError::InvalidVariable {
+            name: refused,
+            problem,
+            ..
+        } = &error
+        else {
+            panic!("`{name}` was not refused: {error:?}");
+        };
+        assert_eq!(refused, name);
+        assert_eq!(*problem, VariableProblem::Reserved);
     }
 }
 

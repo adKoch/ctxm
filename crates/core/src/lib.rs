@@ -3,7 +3,7 @@
 //!
 //! Format handlers combine a fragment with an existing file by merge type and merge updates three
 //! ways (ADR-006, ADR-004). The library model reads `template.toml` through the `LibraryStore`
-//! port and flattens links (ADR-003). Rendering and history arrive with later tasks of release 0.1.
+//! port and flattens links (ADR-003). Rendering fills a fragment's variables (ADR-007).
 
 pub mod handler;
 pub mod library;

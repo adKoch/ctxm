@@ -5,6 +5,8 @@ use std::ops::Range;
 
 use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 
+use super::lines::next_line_start;
+
 /// A heading and its content. Offsets are bytes into the document text.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Section {
@@ -145,7 +147,7 @@ fn begin(text: &str, level: HeadingLevel, range: &Range<usize>) -> Heading {
         level: level as usize,
         title: String::new(),
         start: line_start(text, range.start),
-        body_start: after_line(text, range.end),
+        body_start: next_line_start(text, range.end),
     }
 }
 
@@ -165,13 +167,4 @@ fn is_container_end(tag: &TagEnd) -> bool {
 
 fn line_start(text: &str, offset: usize) -> usize {
     text[..offset].rfind('\n').map_or(0, |newline| newline + 1)
-}
-
-fn after_line(text: &str, offset: usize) -> usize {
-    if offset >= text.len() || text[..offset].ends_with('\n') {
-        return offset;
-    }
-    text[offset..]
-        .find('\n')
-        .map_or(text.len(), |newline| offset + newline + 1)
 }
