@@ -1,7 +1,7 @@
 ---
 id: TSK-025
 title: Carry the executable bit of library files through reading and join by copy
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/testing/library-path-probes.md   # fragment paths the copy plan still checks
   - wiki/pages/development/working-in-worktrees.md   # probe crates and Cargo.lock merges with parallel tasks
   - wiki/pages/testing/e2e.md   # the e2e test that documents the old mode limitation
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-022 reviewer]
 approved_by: adam koc (release plan 0.1; REQ-001 P1; Leader: required before apply)
 ---
@@ -100,3 +100,12 @@ Executable fragments (hook scripts, skill helpers) stay executable when template
   Wiki: updated core/library/writing-copies.md, architecture/ports-and-adapters.md, testing/git-writer-probes.md
   Wiki: saved ~5 min (git-writer-probes: umask caveat now recorded for the next tester) | cost ~4 min (a umask loop and a crate name in a command line were refused by the worktree guard)
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (tests pass under umask 022/002/077; mutations M1–M4 each caught. Non-blocking: the disk test cannot tell a forced 0o755 from the umask formula → proposed; read side imports the write side's mode constant). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — on disk every file follows the umask, and an executable also gets x wherever r is set; commit and index carry 100755/100644, `template.toml` 100644.
+  Wiki: must-read wiki/pages/architecture/ports-and-adapters.md — ADR-002: the port's `is_executable` is a bool; git mode numbers stay in the adapter.
+  Wiki: must-read wiki/pages/core/library/storage-and-pins.md — the executable bit comes from the pinned tree entry (100755 only); a symlink is a StoreError.
+  Wiki: must-read wiki/pages/testing/git-writer-probes.md — on-disk modes are checked by execute bits under umask 022, 002 and 077, with `status` clean.
+  Wiki: read wiki/pages/testing/git-adapter-probes.md (git-less run), wiki/pages/development/working-in-worktrees.md
+  Wiki: missing mutation probes that share a target dir with `git archive` copies reuse stale crates (mtimes); added to agents/reviewer/file-modes-umask-and-mutation-probes.md
+  Wiki: saved ~5 min (git-adapter-probes: git-less PATH recipe) | cost ~3 min (a stale crate from the shared target dir in the mutation run)
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.
