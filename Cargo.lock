@@ -148,6 +148,8 @@ name = "ctxm-e2e"
 version = "0.1.0"
 dependencies = [
  "ctxm-core",
+ "ctxm-library-git",
+ "git2",
  "tempfile",
 ]
 
