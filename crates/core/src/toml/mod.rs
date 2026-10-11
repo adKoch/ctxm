@@ -4,6 +4,7 @@
 mod combine;
 mod conflict;
 mod items;
+mod line_ending;
 mod three_way;
 
 #[cfg(test)]
@@ -15,6 +16,7 @@ use crate::handler::{Combination, Combined, FormatHandler, HandlerError, Warning
 use crate::merge::{merge_lines, MergeOutcome};
 use crate::strategy::Strategy;
 use combine::{add_missing, Clash};
+use line_ending::restore;
 
 #[derive(Debug)]
 pub struct TomlHandler {
@@ -54,7 +56,8 @@ impl TomlHandler {
         let mut existing = parse(combination.existing)?;
         let fragment = parse(combination.fragment)?;
         add_missing(existing.as_table_mut(), fragment.as_table(), self.clash);
-        Some(existing.to_string().into_bytes())
+        let original = std::str::from_utf8(combination.existing).ok()?;
+        Some(restore(original, existing.to_string()).into_bytes())
     }
 
     fn unsupported(&self, strategy: Strategy) -> HandlerError {

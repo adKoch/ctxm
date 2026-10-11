@@ -1,0 +1,9 @@
+[dependencies]
+<<<<<<< ours
+serde.version = "2"
+||||||| original
+serde.version = "1"
+=======
+serde.version = "3"
+>>>>>>> theirs
+anyhow = "1"

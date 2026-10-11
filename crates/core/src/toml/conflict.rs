@@ -6,8 +6,6 @@ use toml_edit::{Item, Key, Table};
 
 use super::items::fingerprint;
 
-const PLACEHOLDER: &str = "ctxm-conflict";
-
 /// The three versions of a key. `None` means the key is absent there.
 pub(super) struct Versions<'a> {
     pub base: Option<&'a Item>,
@@ -15,17 +13,51 @@ pub(super) struct Versions<'a> {
     pub theirs: Option<&'a Item>,
 }
 
-#[derive(Default)]
+impl Versions<'_> {
+    /// Only plain values fit on one `key = value` line; a table or an array of tables does not.
+    pub fn are_plain_values(&self) -> bool {
+        [self.base, self.ours, self.theirs]
+            .into_iter()
+            .flatten()
+            .all(Item::is_value)
+    }
+}
+
 pub(super) struct Conflicts {
+    token: String,
     blocks: Vec<String>,
+    unmarkable: bool,
 }
 
 impl Conflicts {
+    /// `inputs` is the text of the three files: the placeholder is chosen so it appears in none of
+    /// them, and a line of the user's can never be mistaken for it.
+    pub fn avoiding(inputs: &str) -> Self {
+        let mut token = String::from("ctxm-conflict");
+        while inputs.contains(&token) {
+            token.push('x');
+        }
+        Self {
+            token,
+            blocks: Vec::new(),
+            unmarkable: false,
+        }
+    }
+
     /// Replaces the key's value in `table` with a placeholder and remembers the markers for it.
     pub fn record(&mut self, table: &mut Table, name: &str, block: String) {
         self.blocks.push(block);
-        let placeholder = format!("{PLACEHOLDER}-{}", self.blocks.len() - 1);
+        let placeholder = format!("{}-{}", self.token, self.blocks.len() - 1);
         table.insert(name, toml_edit::value(placeholder));
+    }
+
+    /// A conflict that cannot be written as key lines: the caller merges lines instead.
+    pub fn give_up(&mut self) {
+        self.unmarkable = true;
+    }
+
+    pub fn gave_up(&self) -> bool {
+        self.unmarkable
     }
 
     pub fn is_empty(&self) -> bool {
@@ -41,24 +73,30 @@ impl Conflicts {
     }
 
     fn block_for(&self, line: &str) -> Option<&str> {
-        let at = line.find(PLACEHOLDER)? + PLACEHOLDER.len() + 1;
-        let number: usize = line[at..].split('"').next()?.parse().ok()?;
-        self.blocks.get(number).map(String::as_str)
+        let (_, after_token) = line.split_once(&self.token)?;
+        let number = after_token.strip_prefix('-')?.split('"').next()?;
+        let index: usize = number.parse().ok()?;
+        self.blocks.get(index).map(String::as_str)
     }
 }
 
-pub(super) fn marked_block(name: &str, versions: &Versions) -> String {
-    let key = Key::new(name);
+/// `path` is the key as written in the file: dotted keys keep the table names before them.
+pub(super) fn marked_block(path: &str, versions: &Versions) -> String {
     format!(
         "<<<<<<< ours\n{}||||||| original\n{}=======\n{}>>>>>>> theirs\n",
-        entry_line(&key, versions.ours),
-        entry_line(&key, versions.base),
-        entry_line(&key, versions.theirs),
+        entry_line(path, versions.ours),
+        entry_line(path, versions.base),
+        entry_line(path, versions.theirs),
     )
 }
 
-fn entry_line(key: &Key, item: Option<&Item>) -> String {
+fn entry_line(path: &str, item: Option<&Item>) -> String {
     item.map_or_else(String::new, |item| {
-        format!("{} = {}\n", key.display_repr(), fingerprint(item).trim())
+        format!("{path} = {}\n", fingerprint(item).trim())
     })
+}
+
+/// The key as the file would write it, quoted when it needs to be.
+pub(super) fn written(name: &str) -> String {
+    Key::new(name).display_repr().into_owned()
 }

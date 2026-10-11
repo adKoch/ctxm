@@ -5,28 +5,36 @@ use std::collections::HashSet;
 
 use toml_edit::{DocumentMut, Item, Table};
 
-use super::conflict::{marked_block, Conflicts, Versions};
+use super::conflict::{marked_block, written, Conflicts, Versions};
 use super::items::{fingerprint, place};
+use super::line_ending::restore;
 use crate::merge::MergeOutcome;
 
 /// `None` when one of the three is not valid TOML: the caller then merges lines.
-pub(super) fn merge(base: &str, ours: &str, theirs: &str) -> Option<MergeOutcome> {
-    let base: DocumentMut = base.parse().ok()?;
+pub(super) fn merge(base_text: &str, ours: &str, theirs_text: &str) -> Option<MergeOutcome> {
+    let base: DocumentMut = base_text.parse().ok()?;
     let mut merged: DocumentMut = ours.parse().ok()?;
-    let theirs: DocumentMut = theirs.parse().ok()?;
-    let mut conflicts = Conflicts::default();
+    let theirs: DocumentMut = theirs_text.parse().ok()?;
+    let mut conflicts = Conflicts::avoiding(&[base_text, ours, theirs_text].concat());
     let mut root = Level {
         base: base.as_table(),
         theirs: theirs.as_table(),
+        key_prefix: String::new(),
         conflicts: &mut conflicts,
     };
     root.merge_into(merged.as_table_mut());
-    let text = merged.to_string();
-    Some(if conflicts.is_empty() {
-        MergeOutcome::Clean(text)
+    if conflicts.gave_up() {
+        return None;
+    }
+    Some(outcome(&conflicts, merged.to_string(), ours))
+}
+
+fn outcome(conflicts: &Conflicts, text: String, ours: &str) -> MergeOutcome {
+    if conflicts.is_empty() {
+        MergeOutcome::Clean(restore(ours, text))
     } else {
-        MergeOutcome::Conflicted(conflicts.mark(&text))
-    })
+        MergeOutcome::Conflicted(restore(ours, conflicts.mark(&text)))
+    }
 }
 
 enum Decision {
@@ -37,10 +45,12 @@ enum Decision {
 }
 
 /// One table of the base and of the new render, and the conflicts found so far. The file's own
-/// table (`ours`) is the one that changes.
+/// table (`ours`) is the one that changes. `key_prefix` is what a dotted key (`a.b = 1`) adds in
+/// front of the key's own name, so a conflict names the key as the file writes it.
 struct Level<'a> {
     base: &'a Table,
     theirs: &'a Table,
+    key_prefix: String,
     conflicts: &'a mut Conflicts,
 }
 
@@ -56,12 +66,20 @@ impl Level<'_> {
                 Decision::Keep => {}
                 Decision::TakeTheirs => take_theirs(ours, self.theirs, &name),
                 Decision::MergeTables => self.merge_child(ours, &name),
-                Decision::Conflict => {
-                    let block = marked_block(&name, &versions);
-                    self.conflicts.record(ours, &name, block);
-                }
+                Decision::Conflict => match self.conflict_block(&name, &versions) {
+                    Some(block) => self.conflicts.record(ours, &name, block),
+                    None => self.conflicts.give_up(),
+                },
             }
         }
+    }
+
+    /// `None` when a version is not a plain value: no key line can show it.
+    fn conflict_block(&self, name: &str, versions: &Versions) -> Option<String> {
+        let path = format!("{}{}", self.key_prefix, written(name));
+        versions
+            .are_plain_values()
+            .then(|| marked_block(&path, versions))
     }
 
     fn merge_child(&mut self, ours: &mut Table, name: &str) {
@@ -74,13 +92,26 @@ impl Level<'_> {
         let theirs = self.theirs.get(name).and_then(Item::as_table);
         let ours_child = ours.get_mut(name).and_then(Item::as_table_mut);
         if let (Some(ours_child), Some(theirs)) = (ours_child, theirs) {
+            let key_prefix = self.child_prefix(ours_child, name);
             let conflicts = &mut *self.conflicts;
             let mut child = Level {
                 base,
                 theirs,
+                key_prefix,
                 conflicts,
             };
             child.merge_into(ours_child);
+        }
+    }
+}
+
+impl Level<'_> {
+    /// A dotted table's keys sit on the lines of its parent, so its name stays in front of them.
+    fn child_prefix(&self, child: &Table, name: &str) -> String {
+        if child.is_dotted() {
+            format!("{}{}.", self.key_prefix, written(name))
+        } else {
+            String::new()
         }
     }
 }
