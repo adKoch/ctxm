@@ -1,13 +1,13 @@
 # Golden vectors
 
 Recorded inputs with their expected output, one folder per case: `tests/vectors/<format>/<case>/`
-(`<format>` is for example `markdown`, `toml`, `text`). `scripts/test.sh` runs every case and reports it by
-its folder name, such as `text/append-skips-duplicates`. Why vectors exist: `wiki/pages/testing/golden-vectors.md`.
+(`<format>` is for example `markdown`, `toml`, `text`). `scripts/test.sh` runs every case and names a failing
+case by its folder, such as `text/append-skips-duplicates` (`scripts/test.sh -- --nocapture` lists passing ones too). Why vectors exist: `wiki/pages/testing/golden-vectors.md`.
 
 ## Files of a case
 | File | Meaning |
 |---|---|
-| `operation` | Required. Lines of `key: value`: `operation:` names what to run, `strategy:` (optional) the merge strategy |
+| `operation` | Required. Lines of `key: value`: `operation:` names what to run, `strategy:` (optional) the merge strategy; other keys are an error |
 | input files | Every other file except the expected one. The operation reads them by name: `base`, `ours`, `theirs`, or `existing` and `fragment` |
 | `expected` | The exact output of a clean result |
 | `expected-conflict` | The exact output of a result with conflicts, markers included |

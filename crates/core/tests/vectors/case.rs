@@ -7,6 +7,7 @@ use std::path::Path;
 const OPERATION_FILE: &str = "operation";
 const EXPECTED_FILE: &str = "expected";
 const EXPECTED_CONFLICT_FILE: &str = "expected-conflict";
+const SETTING_KEYS: [&str; 2] = ["operation", "strategy"];
 
 /// What an operation produced, or what a case expects it to produce.
 #[derive(Debug, PartialEq)]
@@ -24,7 +25,7 @@ pub struct Case {
 
 pub fn load_case(folder: &Path) -> Result<Case, String> {
     let mut files = read_files(folder)?;
-    let settings = parse_settings(&take_file(&mut files, OPERATION_FILE)?);
+    let settings = parse_settings(&take_file(&mut files, OPERATION_FILE)?)?;
     let operation = settings
         .get("operation")
         .cloned()
@@ -77,9 +78,18 @@ fn take_expected(files: &mut BTreeMap<String, String>) -> Result<Outcome, String
     }
 }
 
-fn parse_settings(text: &str) -> BTreeMap<String, String> {
-    text.lines()
-        .filter_map(|line| line.split_once(':'))
-        .map(|(key, value)| (key.trim().to_string(), value.trim().to_string()))
-        .collect()
+/// Unknown keys are rejected so a misspelt `strategy:` cannot silently run the default.
+fn parse_settings(text: &str) -> Result<BTreeMap<String, String>, String> {
+    let mut settings = BTreeMap::new();
+    for line in text.lines().filter(|line| !line.trim().is_empty()) {
+        let (key, value) = line
+            .split_once(':')
+            .ok_or_else(|| format!("`{OPERATION_FILE}` line without `key: value`: `{line}`"))?;
+        let key = key.trim();
+        if !SETTING_KEYS.contains(&key) {
+            return Err(format!("unknown key `{key}` in `{OPERATION_FILE}`"));
+        }
+        settings.insert(key.to_string(), value.trim().to_string());
+    }
+    Ok(settings)
 }
