@@ -1,13 +1,13 @@
 ---
 id: TSK-024
 title: Markdown merges set inserted text apart by exactly one blank line, also at the file's edges
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
 branch: task/TSK-024-markdown-blank-lines-at-edges
 depends_on: [TSK-006, TSK-023]
-scope: [crates/core/src/markdown/edits.rs, crates/core/src/markdown/section_merge.rs, crates/core/src/markdown/lines.rs, crates/core/src/markdown/tests/**, tests/vectors/markdown/**, wiki/pages/core/formats/markdown.md, wiki/pages/core/formats/markdown/** (if the page is split), wiki/pages/core/formats/README.md]
+scope: [crates/core/src/markdown/edits.rs, crates/core/src/markdown/section_merge.rs, crates/core/src/markdown/lines.rs, crates/core/src/markdown/tests/**, tests/vectors/markdown/**, wiki/pages/core/formats/markdown.md, wiki/pages/core/formats/markdown/** (if the page is split), wiki/pages/core/formats/README.md, wiki/pages/testing/probe-matrices.md (the "Known" blank-line line)]
 wiki:
   - wiki/pages/testing/golden-vectors.md   # vectors are compared as bytes
   - wiki/pages/core/formats/text-and-whole-file.md   # the text handler's separator rules, for comparison
@@ -82,3 +82,4 @@ Markdown merges no longer add or drop a blank line at the start or end of a file
 ## Log
 - 2026-10-11: created by the Leader from proposed/markdown-merge-blank-lines-at-file-edges.md (owner: "yes, fix the
   blank lines"). Milestone 2; runs in parallel with TSK-022 (no shared files).
+- 2026-10-11: librarian batch e5eede9/215562d set `wiki:` and Must read. Scope adds probe-matrices.md (remove its "Known" blank-line line). Dispatched to worker (worktree), in parallel with TSK-022.
