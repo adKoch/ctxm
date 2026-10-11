@@ -21,10 +21,11 @@ files (applying it to files is the apply task's job, TSK-013).
   cannot shadow the built-in. All values are strings.
 - Safety, set in `Renderer::new`: undefined variables are errors (`UndefinedBehavior::Strict`); no loader and the
   MiniJinja `multi_template` feature is off, so `include`, `import` and `extends` are syntax errors; an unknown
-  function is an error. Features on: `builtins` (filters, tests), `serde` (required by `Environment::new` without a
+  function is an error. `Renderer::new` removes every global not on an allow-list
+  (`range`, `dict`, `namespace`). Features on: `builtins` (filters, tests), `serde` (required by `Environment::new` without a
   deprecation warning).
 - Off by design (checked by probing minijinja 2.24): `include`, `import`, `extends`, `block`, `macro` and `break` are
-  unknown statements; `debug()`, `lipsum()`, `tojson` and `urlencode` are unknown. The parser depth is capped, `range`
+  unknown statements; `debug()` (removed by the allow-list), `lipsum()`, `tojson` and `urlencode` are unknown. The parser depth is capped, `range`
   refuses over 100 000 items and `'a' * huge` is refused. Not bounded yet: nested `range` loops (CPU), a `namespace()`
   doubling loop (memory) and `indent(2e9)`; limits need MiniJinja `fuel` and an output budget (before subscriptions).
 - Names that shadow: `true`, `false`, `none`, `True`, `False`, `None` parse as literals and `not` is a syntax error,

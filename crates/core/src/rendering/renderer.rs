@@ -2,6 +2,10 @@
 
 use minijinja::{AutoEscape, Environment, UndefinedBehavior};
 
+/// The only global functions a fragment may call; everything else the engine registers (such as
+/// `debug()`, which dumps the whole context) is removed.
+const ALLOWED_GLOBALS: [&str; 3] = ["range", "dict", "namespace"];
+
 use super::context::RenderContext;
 use super::error::RenderError;
 use crate::library::FlatEntry;
@@ -17,7 +21,7 @@ pub struct FragmentText<'a> {
 
 /// Renders fragments; build it once and reuse it.
 pub struct Renderer {
-    engine: Environment<'static>,
+    pub(super) engine: Environment<'static>,
 }
 
 impl Default for Renderer {
@@ -37,6 +41,7 @@ impl Renderer {
         // The default callback escapes by the fragment's file extension (.html, .xml ...); a
         // value must not change with the file name. `{% autoescape true %}` stays the author's choice.
         engine.set_auto_escape_callback(|_| AutoEscape::None);
+        remove_unlisted_globals(&mut engine);
         Self { engine }
     }
 
@@ -80,5 +85,17 @@ impl Renderer {
         self.engine
             .render_named_str(name, text, context.as_value())
             .map_err(|error| RenderError::from_engine(name, &error))
+    }
+}
+
+/// An allow-list, so a global added by a later MiniJinja version is refused until chosen here.
+fn remove_unlisted_globals(engine: &mut Environment<'static>) {
+    let unlisted: Vec<String> = engine
+        .globals()
+        .map(|(name, _)| name.to_string())
+        .filter(|name| !ALLOWED_GLOBALS.contains(&name.as_str()))
+        .collect();
+    for name in unlisted {
+        engine.remove_global(&name);
     }
 }
