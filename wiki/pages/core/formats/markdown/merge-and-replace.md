@@ -32,4 +32,4 @@ How `combine` changes a file; sections and matching: `README.md`.
 - **Nothing before.** The first block of an empty file has no blank line before it.
 - **Empty in substance** (a BOM and line breaks only: `"\u{feff}"`, `"\n"`, `"\r\n"`, `"\r"`): the file is treated as
   empty. The BOM stays first, the fragment follows with no blank line before or after it, in the file's line
-  ending where it has one, else the fragment's.
+  ending where it has one, else the fragment's. A fragment that adds nothing leaves the file byte-identical.

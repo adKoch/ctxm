@@ -5,7 +5,7 @@
 //! everything it does not touch stays byte-identical.
 
 use super::edits::{EditPlan, Rank};
-use super::lines::{content_end, split_empty_file, strip_front_matter, trim_blank_lines};
+use super::lines::{content_end, strip_front_matter, trim_blank_lines, PlannedFile};
 use super::outline::{Outline, Section};
 use crate::line_ending::LineEnding;
 
@@ -21,10 +21,11 @@ pub(super) enum Mode {
 pub(super) fn combine(existing: &str, fragment: &str, mode: Mode) -> String {
     let ending = LineEnding::of_file_or_fragment(existing.as_bytes(), fragment.as_bytes());
     let in_file_style = ending.apply_to_str(fragment);
-    let mut merger = Merger::new(existing, &in_file_style, mode);
+    let file = PlannedFile::of(existing);
+    let mut merger = Merger::new(&file, &in_file_style, mode);
     merger.merge_children(None, None);
     merger.add_preamble();
-    format!("{}{}", split_empty_file(existing).0, merger.plan.apply())
+    file.with_edits_applied(merger.plan.apply())
 }
 
 struct Merger<'a> {
@@ -37,9 +38,10 @@ struct Merger<'a> {
 }
 
 impl<'a> Merger<'a> {
-    fn new(existing: &'a str, fragment: &'a str, mode: Mode) -> Self {
-        let ending = LineEnding::of_file_or_fragment(existing.as_bytes(), fragment.as_bytes());
-        let planned = split_empty_file(existing).1;
+    fn new(planned: &PlannedFile<'a>, fragment: &'a str, mode: Mode) -> Self {
+        let original = planned.original.as_bytes();
+        let ending = LineEnding::of_file_or_fragment(original, fragment.as_bytes());
+        let planned = planned.text;
         let file = Outline::parse(planned);
         Self {
             mode,

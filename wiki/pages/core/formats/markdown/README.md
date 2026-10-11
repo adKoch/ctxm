@@ -26,7 +26,7 @@ of merge: the heading section (a heading and its text up to the next heading).
   parent). A file section takes part once per combine, so a repeated fragment section is added as a new one.
 - **Other merge types.** `replace` and `skip-if-exists` act on the whole text like the text handler. Any other
   (`append`, `prepend`, `toml-merge` ...) returns `HandlerError::UnsupportedMergeType`. Non-UTF-8
-  content leaves the file unchanged with an `Unreadable` warning (`toml.md`), never an append.
+  content leaves the file unchanged with an `Unreadable` warning (`../toml.md`), never an append.
 - **To append to some sections and replace others,** a template applies two fragments to the same target in order
   (a `markdown-merge` one, then a `markdown-replace` one).
 
