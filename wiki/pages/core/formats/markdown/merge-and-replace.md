@@ -39,5 +39,6 @@ How `combine` changes a file; sections and matching: `README.md`.
 - **Rule (ADR-014):** gaps between a fragment's sections collapse to exactly one blank line; blank lines inside a
   section are kept.
 
-Collapsing is today's behaviour (TSK-024); stripping is TSK-026 (also in the text handler's appends). `replace` keeps
-the fragment's bytes. TOML rejects a BOM in the parser, and stays so.
+Collapsing is TSK-024; stripping is TSK-026 (done in `markdown/mod.rs` before the merge reads the fragment, so a
+BOM-only fragment is empty in substance; the text handler's appends do the same, `../text-and-whole-file.md`).
+Whole-file `replace` keeps the fragment's bytes. TOML rejects a BOM in the parser, and stays so (`../toml.md`).
