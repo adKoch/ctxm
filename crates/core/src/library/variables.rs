@@ -6,8 +6,11 @@ use std::fmt;
 
 use super::error::LibraryError;
 
-/// The built-in that owns this name (`project.name`, `project.path`).
-const RESERVED_NAME: &str = "project";
+/// The built-in `project` (`project.name`, `project.path`) and the words Jinja reads as literals or
+/// operators, which `{{ name }}` would never resolve to a variable.
+const RESERVED_NAMES: [&str; 8] = [
+    "project", "true", "false", "none", "True", "False", "None", "not",
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VariableProblem {
@@ -49,7 +52,9 @@ fn problem_with(name: &str) -> Option<VariableProblem> {
     if !is_identifier(name) {
         return Some(VariableProblem::NotIdentifier);
     }
-    (name == RESERVED_NAME).then_some(VariableProblem::Reserved)
+    RESERVED_NAMES
+        .contains(&name)
+        .then_some(VariableProblem::Reserved)
 }
 
 fn is_identifier(name: &str) -> bool {

@@ -1,6 +1,6 @@
 //! The library model: `template.toml`, flattening with join by link, and the port that reads the
 //! library (ADR-003, ADR-008, ADR-011). The core reads templates only through `LibraryStore`;
-//! the git adapter (TSK-012) implements it. Rendering the variables is TSK-011.
+//! the git adapter implements it. The `rendering` module fills the variables this one declares.
 
 mod entry;
 mod error;
