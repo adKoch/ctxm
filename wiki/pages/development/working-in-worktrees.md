@@ -10,7 +10,8 @@ Practical limits that cost earlier tasks minutes.
   redirects, a heredoc plus another command). Run one command per call; build files with Write or Edit rather than
   shell lines. It also refuses `sed` and `xargs` given a glob or a computed argument; `find ... -exec sed -i ... {} +`
   works.
-- **Temporary files:** an agent puts them in `agents/<role>/tmp-task/` only (git ignores it). Other places are not
+- **Temporary files:** an agent puts them in `agents/<role>/tmp-task/` only (git ignores it); create the
+  folder yourself in a fresh worktree (`mkdir -p`). Other places are not
   ignored: `agents/worker/*.log` is not, so keep logs out of `agents/<role>/`.
 - **Probe crates:** to try a library or a handler quickly, make a crate in `agents/<role>/tmp-task/probe/` with its own
   `[workspace]` table, a copy of `Cargo.lock` and `ctxm-core = { path = "../../../../crates/core" }`. From inside the
@@ -21,3 +22,5 @@ Practical limits that cost earlier tasks minutes.
 - **Checking a hand-merged `Cargo.lock`:** inside `nix develop`, `cargo metadata --locked --offline` and
   `cargo build --locked --offline` fail if the lock would need rewriting. Compare `sha1sum Cargo.lock` before and
   after, and compare the new entries' versions and checksums with the branch's own lock (`git show <ref>:Cargo.lock`).
+- **Crate registry cache:** it may lack newer crates, so a new dependency can need network to fetch (`--offline`
+  fails until the crate has been fetched once).

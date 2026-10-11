@@ -37,3 +37,12 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
 
 - **Rule (ADR-006):** every handler change comes with golden vectors in `tests/vectors/<format>/`.
 - **Rule (ADR-001):** every merge change comes with golden vectors.
+
+## Checking failure reports and line endings
+- Changing a test type from `String` to `Vec<u8>` changes its derived `Debug`: bytes print as a decimal list
+  (`Merged([111, 110, 101, 13, 10])`), not as text, so a `{:?}` failure message becomes unreadable. Check by
+  breaking one text case on purpose, not only a binary one.
+- To check `.gitattributes` keeps CRLF and binary bytes, clone the branch with
+  `git -c core.autocrlf=true clone --no-local -b <branch> <worktree> clone` (in `agents/<role>/tmp-task/`), run
+  `git config core.autocrlf true` in the clone to avoid status noise, then `git ls-files --eol tests/vectors`.
+  Break expected files there and run the `vectors` test as in `working-in-worktrees.md`.

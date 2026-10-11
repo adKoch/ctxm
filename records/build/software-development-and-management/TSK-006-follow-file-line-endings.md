@@ -9,11 +9,19 @@ branch: task/TSK-006-follow-file-line-endings
 depends_on: [TSK-008]
 scope: [crates/core/src/text/**, crates/core/src/markdown/edits.rs, crates/core/src/markdown/section_merge.rs, crates/core/src/markdown/tests/** (new topic file + its registration line), crates/core/src/line_ending.rs (new, if shared), crates/core/src/lib.rs (registration line), tests/vectors/text/**, tests/vectors/markdown/**, wiki/pages/core/formats/**]
 wiki:
+  - wiki/pages/development/golden-vectors.md   # byte-exact CRLF vectors (text/append-crlf-keeps-line-endings is the model)
+  - wiki/pages/testing/golden-vectors.md   # vectors are compared as bytes
+  - wiki/pages/development/rust-workspace.md   # clean-code rules for a shared line_ending module
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-002 reviewer, milestone-1 tester, TSK-005 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes to all three"; proposed crlf-append-mixed-line-endings)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/formats/toml.md   # closest model: TOML already restores the file's line ending
+- wiki/pages/core/formats/handler-pitfalls.md   # CRLF counting, normalizing before comparing, BOM
+- wiki/pages/core/formats/text-and-whole-file.md   # append, append-unique, prepend and replace behaviour
+- wiki/pages/core/formats/markdown.md   # where markdown-merge and markdown-replace insert text
 
 ## Goal
 After any merge type, a text or Markdown file keeps one line-ending style — its own — whatever the fragment uses

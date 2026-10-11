@@ -9,11 +9,17 @@ branch: task/TSK-008-markdown-front-matter
 depends_on: [TSK-005]
 scope: [crates/core/src/markdown/lines.rs, crates/core/src/markdown/mod.rs (the `mod tests` line only), crates/core/src/markdown/tests.rs, crates/core/src/markdown/tests/**, tests/vectors/markdown/**, wiki/pages/core/formats/markdown.md, wiki/pages/core/formats/handler-pitfalls.md]
 wiki:
+  - wiki/pages/development/golden-vectors.md   # layout of the two new vectors
+  - wiki/pages/development/rust-workspace.md   # clean-code rule 17 and the file-size limit behind the test split
+  - wiki/pages/core/library/templates.md   # what a fragment is and how markdown-merge is chosen
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-003 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes to all three"; proposed markdown-fragment-front-matter-drops-text)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/formats/markdown.md   # how front matter is skipped today; the page this task edits
+- wiki/pages/core/formats/handler-pitfalls.md   # fragment front matter is an edge shape every handler must survive
 
 ## Goal
 A Markdown fragment loses nothing but real YAML front matter: text after a leading horizontal rule is kept

@@ -9,11 +9,19 @@ branch: task/TSK-007-invalid-content
 depends_on: [TSK-008]
 scope: [crates/core/src/handler.rs, crates/core/src/lib.rs (exports), crates/core/src/toml/mod.rs, crates/core/src/toml/tests.rs, crates/core/src/markdown/mod.rs, crates/core/src/markdown/tests/** (new topic file + its registration line), crates/core/tests/vectors/** (only if a new outcome kind needs it), tests/vectors/toml/**, tests/vectors/markdown/**, tests/e2e/** (only to follow a renamed warning or error; never weaken a check), wiki/pages/core/formats/**]
 wiki:
+  - wiki/pages/core/history/update-and-unapply.md   # 3-way update keeps its safe fallback on invalid content
+  - wiki/pages/development/golden-vectors.md   # a new outcome kind may need a runner change
+  - wiki/pages/testing/e2e.md   # e2e checks that follow a renamed warning or error
+  - wiki/pages/core/library/templates.md   # merge types and warnings
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-004 worker, TSK-005 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes to all three"; proposed handler-error-for-invalid-content)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/formats/toml.md   # current wrong-reason behaviour for invalid TOML
+- wiki/pages/core/formats/markdown.md   # non-UTF-8 content today; the page this task updates
+- wiki/pages/core/formats/handler-pitfalls.md   # fallbacks and what must stay unchanged
 
 ## Goal
 When a handler cannot read the existing file or the fragment (invalid TOML, Markdown that is not UTF-8), the user is
