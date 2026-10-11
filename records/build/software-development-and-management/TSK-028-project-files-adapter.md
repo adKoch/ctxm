@@ -81,3 +81,15 @@ Probe crash-like failures between renames (e.g. a failing rename on the second f
 ## Log
 - 2026-10-11: created by the Leader (split out of TSK-013 after the librarian flagged its size). Milestone 3, wave 2.
 - 2026-10-11: librarian batch 8a6d850 set `wiki:` and Must read. Dispatched to worker (worktree), wave 2 in parallel.
+- 2026-10-11: work interrupted by the owner's quota stop; worker resumed. Submission 6e272a2 on
+  task/TSK-028-project-files-adapter (decisions for the reviewer: read-only file refused up front; `executable: false`
+  never strips an existing x bit; `wiki/pages/development/rust-workspace.md` needs a `crates/project-fs` line — out of
+  scope, for the librarian's maintenance batch). Worker's lines:
+  Wiki: must-read wiki/pages/core/history/project-files.md — the adapter must refuse any path through a symlink including the last component, return NotAFile for a folder where a file goes, RollbackFailed when the restore fails, and clean emptied folders inside `.ctxm/` only
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — executable files get x wherever r is set (umask respected, as in TSK-025), and nothing is written through a symlink
+  Wiki: read architecture/ports-and-adapters.md, development/working-in-worktrees.md, testing/probes/mutation-and-mode-probes.md, testing/probes/history-lock-probes.md, security/README.md
+  Wiki: created wiki/pages/architecture/project-fs-adapter.md, wiki/pages/testing/probes/project-write-probes.md
+  Wiki: updated architecture/{README,workspace,ports-and-adapters}.md, core/history/project-files.md, testing/probes/README.md
+  Wiki: saved ~15 min (mutation-and-mode-probes.md, the umask/x-bit rule) | cost ~10 min (a quota stop mid-task; the "one command per call" shell limit)
+  Dependency: none (std and ctxm-core only; tempfile is a workspace dev-dependency that already exists)
+- 2026-10-11: dispatched to reviewer, review round 1.
