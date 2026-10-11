@@ -6,16 +6,16 @@
 use std::fmt;
 
 use crate::merge::{merge_lines, MergeOutcome};
-use crate::strategy::Strategy;
+use crate::merge_type::MergeType;
 
 /// One fragment going into one target file. Content is bytes so a binary file survives untouched.
-/// `strategy` is `None` when the template sets none. `existing` is the file already there: the
-/// caller writes the fragment itself when the target does not exist, as no strategy applies.
+/// `merge_type` is `None` when the template sets none. `existing` is the file already there: the
+/// caller writes the fragment itself when the target does not exist, as no merge type applies.
 pub struct Combination<'a> {
     pub target: &'a str,
     pub existing: &'a [u8],
     pub fragment: &'a [u8],
-    pub strategy: Option<Strategy>,
+    pub merge_type: Option<MergeType>,
 }
 
 /// The new file content and what the user must be told about it.
@@ -29,8 +29,8 @@ pub struct Combined {
 pub enum WarningKind {
     /// `skip-if-exists` met an existing file.
     SkippedExisting,
-    /// No strategy was set and the type has no default (ADR-003).
-    SkippedWithoutStrategy,
+    /// No merge type was set and the type has no default (ADR-003).
+    SkippedWithoutMergeType,
 }
 
 /// A warning names the target it is about.
@@ -44,7 +44,9 @@ impl fmt::Display for Warning {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let reason = match self.kind {
             WarningKind::SkippedExisting => "already exists, left unchanged",
-            WarningKind::SkippedWithoutStrategy => "exists and no strategy is set, left unchanged",
+            WarningKind::SkippedWithoutMergeType => {
+                "exists and no merge type is set, left unchanged"
+            }
         };
         write!(formatter, "{}: {reason}", self.target)
     }
@@ -52,18 +54,38 @@ impl fmt::Display for Warning {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum HandlerError {
-    UnsupportedStrategy {
+    /// The handler does not offer the merge type (ADR-011); nothing was produced.
+    UnsupportedMergeType {
+        target: String,
         handler: &'static str,
-        strategy: Strategy,
+        merge_type: MergeType,
     },
+}
+
+impl HandlerError {
+    pub(crate) fn unsupported(
+        handler: &'static str,
+        combination: &Combination,
+        merge_type: MergeType,
+    ) -> Self {
+        Self::UnsupportedMergeType {
+            target: combination.target.to_string(),
+            handler,
+            merge_type,
+        }
+    }
 }
 
 impl fmt::Display for HandlerError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let Self::UnsupportedStrategy { handler, strategy } = self;
+        let Self::UnsupportedMergeType {
+            target,
+            handler,
+            merge_type,
+        } = self;
         write!(
             formatter,
-            "the {handler} handler does not support `{strategy}`"
+            "{target}: the {handler} handler does not support the merge type `{merge_type}`"
         )
     }
 }

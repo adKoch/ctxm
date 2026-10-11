@@ -1,0 +1,7 @@
+## Testing
+
+Only `make check`.
+
+## Release
+
+Tag it.

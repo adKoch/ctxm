@@ -1,2 +1,2 @@
 operation: combine-toml
-strategy: key-merge
+merge-type: toml-merge

@@ -1,2 +1,2 @@
 operation: combine-markdown
-strategy: section-merge
+merge-type: markdown-merge

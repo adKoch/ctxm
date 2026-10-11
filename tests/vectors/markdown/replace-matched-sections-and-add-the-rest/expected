@@ -1,0 +1,13 @@
+# Project
+
+## Testing
+
+Only `make check`.
+
+## Deploy
+
+Push.
+
+## Release
+
+Tag it.

@@ -1,33 +1,33 @@
-//! TOML handler: key-merge with comments kept and the per-key 3-way update (TSK-004).
+//! TOML handler: toml-merge with comments kept and the per-key 3-way update (TSK-004).
 
-use ctxm_core::{FormatHandler, Strategy, TomlHandler, WarningKind};
+use ctxm_core::{FormatHandler, MergeType, TomlHandler, WarningKind};
 use ctxm_e2e::{clean, combine_bytes, combine_text, conflicted, content_of};
 
 const CARGO_TOML: &str = "# Workspace manifest\n[package]\nname = \"acme\" # the crate\nversion = \"0.1.0\"\n\n# Dependencies, keep sorted\n[dependencies]\nserde = { version = \"1\", features = [\"derive\"] }\nclap.workspace = true\n\n[[bin]]\nname = \"acme\"\npath = \"src/main.rs\"\n\n[[bin]]\nname = \"acme-admin\"\npath = \"src/admin.rs\"\n";
 
-fn key_merge(existing: &str, fragment: &str) -> String {
+fn toml_merge(existing: &str, fragment: &str) -> String {
     combine_text(
         &TomlHandler::new(),
         existing,
         fragment,
-        Some(Strategy::KeyMerge),
+        Some(MergeType::TomlMerge),
     )
 }
 
-fn overriding(existing: &str, fragment: &str) -> String {
-    let handler = TomlHandler::overriding();
-    combine_text(&handler, existing, fragment, Some(Strategy::KeyMerge))
+fn toml_override(existing: &str, fragment: &str) -> String {
+    let handler = TomlHandler::new();
+    combine_text(&handler, existing, fragment, Some(MergeType::TomlOverride))
 }
 
 #[test]
 fn missing_keys_are_added_and_existing_values_kept() {
-    let result = key_merge("[a]\nx = 1\n", "[a]\nx = 2\ny = 3\n");
+    let result = toml_merge("[a]\nx = 1\n", "[a]\nx = 2\ny = 3\n");
     assert_eq!(result, "[a]\nx = 1\ny = 3\n");
 }
 
 #[test]
 fn override_changes_only_the_marked_key() {
-    let result = overriding("[a]\nx = 1\nz = 9\n", "[a]\nx = 2\ny = 3\n");
+    let result = toml_override("[a]\nx = 1\nz = 9\n", "[a]\nx = 2\ny = 3\n");
     assert!(result.contains("x = 2") && result.contains("z = 9") && result.contains("y = 3"));
     assert!(!result.contains("x = 1"));
 }
@@ -35,7 +35,7 @@ fn override_changes_only_the_marked_key() {
 #[test]
 fn a_real_cargo_toml_keeps_every_comment_and_blank_line() {
     let fragment = "[dependencies]\nanyhow = \"1\"\n\n[lints.clippy]\nunwrap_used = \"deny\"\n";
-    let result = key_merge(CARGO_TOML, fragment);
+    let result = toml_merge(CARGO_TOML, fragment);
     for kept in [
         "# Workspace manifest",
         "# the crate",
@@ -53,7 +53,7 @@ fn a_real_cargo_toml_keeps_every_comment_and_blank_line() {
 
 #[test]
 fn dotted_keys_and_inline_tables_survive_untouched() {
-    let result = key_merge(CARGO_TOML, "[dependencies]\nanyhow = \"1\"\n");
+    let result = toml_merge(CARGO_TOML, "[dependencies]\nanyhow = \"1\"\n");
     assert!(result.contains("clap.workspace = true"));
     assert!(result.contains("serde = { version = \"1\", features = [\"derive\"] }"));
 }
@@ -61,7 +61,7 @@ fn dotted_keys_and_inline_tables_survive_untouched() {
 #[test]
 fn a_fragment_array_of_tables_never_deletes_the_files_entries() {
     let fragment = "[[bin]]\nname = \"other\"\npath = \"src/other.rs\"\n";
-    let result = key_merge(CARGO_TOML, fragment);
+    let result = toml_merge(CARGO_TOML, fragment);
     assert!(result.contains("acme-admin") && result.contains("src/main.rs"));
 }
 
@@ -69,7 +69,7 @@ fn a_fragment_array_of_tables_never_deletes_the_files_entries() {
 fn a_pyproject_gains_tool_settings_without_touching_its_comments() {
     let existing = "[project]\nname = \"acme\" # distribution name\ndependencies = [\n  \"requests\", # http\n  \"rich\",\n]\n\n[tool.ruff]\nline-length = 100\n";
     let fragment = "[tool.ruff]\nline-length = 88\ntarget-version = \"py312\"\n\n[tool.pytest.ini_options]\naddopts = \"-q\"\n";
-    let result = key_merge(existing, fragment);
+    let result = toml_merge(existing, fragment);
     assert!(result.contains("# distribution name") && result.contains("\"requests\", # http"));
     assert!(result.contains("line-length = 100") && !result.contains("line-length = 88"));
     assert!(result.contains("target-version = \"py312\"") && result.contains("addopts"));
@@ -78,7 +78,7 @@ fn a_pyproject_gains_tool_settings_without_touching_its_comments() {
 #[test]
 fn crlf_toml_keeps_crlf_after_a_merge() {
     let existing = "# c\r\n[a]\r\nx = 1\r\n";
-    let result = key_merge(existing, "[a]\ny = 2\n");
+    let result = toml_merge(existing, "[a]\ny = 2\n");
     assert!(
         !result.replace("\r\n", "").contains('\n'),
         "bare LF:\n{result:?}"
@@ -93,7 +93,7 @@ fn invalid_existing_toml_is_left_unchanged_with_a_warning() {
         &TomlHandler::new(),
         broken.as_bytes(),
         b"[a]\ny = 1\n",
-        Some(Strategy::KeyMerge),
+        Some(MergeType::TomlMerge),
     );
     assert_eq!(content_of(&combined), broken);
     assert_eq!(combined.warnings[0].kind, WarningKind::SkippedExisting);

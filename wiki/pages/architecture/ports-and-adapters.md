@@ -20,7 +20,7 @@ Local and hosted modes differ only in the adapter behind the same core (ADR-002)
 
 ## What this means for code
 - The port traits live with the core; adapters implement them.
-- Core logic (strategies, handlers, rendering, merges, history) is tested with in-memory or temporary-directory
+- Core logic (merge types, handlers, rendering, merges, history) is tested with in-memory or temporary-directory
   implementations of the ports, not with git or a network.
 - **Rule (ADR-002):** the core knows no adapters.
 - **Rule (ADR-009):** the git adapter uses the `git2` library, never the `git` binary; 3-way merging stays in the

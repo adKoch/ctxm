@@ -1,2 +1,2 @@
 operation: combine-whole-file
-strategy: skip-if-exists
+merge-type: skip-if-exists

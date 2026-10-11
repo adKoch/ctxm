@@ -18,13 +18,13 @@ an apply changes only what it must.
 ## Offset-based edit plans
 A handler that plans edits (insert at, replace a range) against the untouched text and applies them in one pass, sorted
 by start, must reject or skip an edit that lands inside a replaced range. Otherwise the cursor moves back and text the
-replace removed is written again. Markdown's replace marker (retired by ADR-011; `markdown-replace` has the same
-need) drops the edits it covers for this reason.
+replace removed is written again. `markdown-replace` (it replaced the retired marker, ADR-011) has the same
+need: it drops the edits it covers for this reason.
 
 ## Edge shapes every handler must survive
 - CRLF files, a BOM, no final line break, empty file or fragment.
 - A fragment with front matter, or a subsection that comes before its parent.
-- A replace marker inside a code fence (text, not a marker).
+- A former replace-marker line anywhere (ordinary text since ADR-011).
 - Duplicate headings, setext headings, trailing `#`s, headings inside quotes, HTML comments and indented code.
 - Dotted keys, arrays of tables and inline tables in TOML.
 - A conflict that cannot be shown per unit (a table or an array of tables): fall back to the line-based merge.

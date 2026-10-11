@@ -7,7 +7,7 @@ use std::path::Path;
 const OPERATION_FILE: &str = "operation";
 const EXPECTED_FILE: &str = "expected";
 const EXPECTED_CONFLICT_FILE: &str = "expected-conflict";
-const SETTING_KEYS: [&str; 2] = ["operation", "strategy"];
+const SETTING_KEYS: [&str; 2] = ["operation", "merge-type"];
 
 /// What an operation produced, or what a case expects it to produce.
 #[derive(Debug, PartialEq)]
@@ -18,7 +18,7 @@ pub enum Outcome {
 
 pub struct Case {
     pub operation: String,
-    pub strategy: Option<String>,
+    pub merge_type: Option<String>,
     pub inputs: BTreeMap<String, String>,
     pub expected: Outcome,
 }
@@ -33,7 +33,7 @@ pub fn load_case(folder: &Path) -> Result<Case, String> {
     let expected = take_expected(&mut files)?;
     Ok(Case {
         operation,
-        strategy: settings.get("strategy").cloned(),
+        merge_type: settings.get("merge-type").cloned(),
         inputs: files,
         expected,
     })
@@ -78,7 +78,7 @@ fn take_expected(files: &mut BTreeMap<String, String>) -> Result<Outcome, String
     }
 }
 
-/// Unknown keys are rejected so a misspelt `strategy:` cannot silently run the default.
+/// Unknown keys are rejected so a misspelt `merge-type:` cannot silently run the default.
 fn parse_settings(text: &str) -> Result<BTreeMap<String, String>, String> {
     let mut settings = BTreeMap::new();
     for line in text.lines().filter(|line| !line.trim().is_empty()) {

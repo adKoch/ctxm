@@ -1,11 +1,11 @@
-//! Whole-file handler for binary or unknown types: only `replace` or `skip-if-exists` (ADR-006).
+//! Whole-file handler for binary or unknown types: only `replace` or `skip-if-exists` (ADR-011).
 //! Content is bytes, so a binary file is never converted.
 
 #[cfg(test)]
 mod tests;
 
 use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
-use crate::strategy::Strategy;
+use crate::merge_type::MergeType;
 
 #[derive(Debug, Default)]
 pub struct WholeFileHandler;
@@ -16,26 +16,17 @@ impl FormatHandler for WholeFileHandler {
     }
 
     fn combine(&self, combination: &Combination) -> Result<Combined, HandlerError> {
-        match combination.strategy {
-            Some(Strategy::Replace) => Ok(Combined::changed(combination.fragment.to_vec())),
-            Some(Strategy::SkipIfExists) => Ok(Combined::unchanged(
+        match combination.merge_type {
+            Some(MergeType::Replace) => Ok(Combined::changed(combination.fragment.to_vec())),
+            Some(MergeType::SkipIfExists) => Ok(Combined::unchanged(
                 combination,
                 WarningKind::SkippedExisting,
             )),
             None => Ok(Combined::unchanged(
                 combination,
-                WarningKind::SkippedWithoutStrategy,
+                WarningKind::SkippedWithoutMergeType,
             )),
-            Some(strategy) => Err(self.unsupported(strategy)),
-        }
-    }
-}
-
-impl WholeFileHandler {
-    fn unsupported(&self, strategy: Strategy) -> HandlerError {
-        HandlerError::UnsupportedStrategy {
-            handler: self.name(),
-            strategy,
+            Some(other) => Err(HandlerError::unsupported(self.name(), combination, other)),
         }
     }
 }

@@ -1,0 +1,26 @@
+# acme-api
+
+Service for acme orders.
+
+## Commands
+
+- build: `make build`
+- test: `make test`
+
+```sh
+# run everything
+make all
+```
+
+## Conventions
+
+- Use small functions.
+- Write tests first.
+
+### Errors
+
+Return `Result`, never panic.
+
+## Notes
+
+Ask before adding dependencies.

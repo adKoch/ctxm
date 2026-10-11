@@ -1,5 +1,5 @@
-//! The `section-merge` strategy (ADR-003, ADR-006): a fragment's sections go into the matching
-//! heading of the file instead of duplicating it.
+//! The `markdown-merge` and `markdown-replace` merge types (ADR-011): a fragment's sections go
+//! into the matching heading of the file instead of duplicating it, or replace it.
 //!
 //! The merge only plans edits (insert here, replace there) against the untouched file text, so
 //! everything it does not touch stays byte-identical.
@@ -8,18 +8,24 @@ use super::edits::{EditPlan, Rank};
 use super::lines::{content_end, strip_front_matter, trim_blank_lines};
 use super::outline::{Outline, Section};
 
-/// A fragment section whose first line after the heading is this comment replaces the file's
-/// section (heading kept) instead of adding to it. The comment itself is not written.
-pub const REPLACE_MARKER: &str = "<!-- ctxm:replace -->";
+/// What a fragment section does to the file section it matches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Mode {
+    /// `markdown-merge`: the fragment's text joins the file section.
+    Merge,
+    /// `markdown-replace`: the file section, subsections included, becomes the fragment's.
+    Replace,
+}
 
-pub(super) fn section_merge(existing: &str, fragment: &str) -> String {
-    let mut merger = Merger::new(existing, fragment);
+pub(super) fn combine(existing: &str, fragment: &str, mode: Mode) -> String {
+    let mut merger = Merger::new(existing, fragment, mode);
     merger.merge_children(None, None);
     merger.add_preamble();
     merger.plan.apply()
 }
 
 struct Merger<'a> {
+    mode: Mode,
     file: Outline<'a>,
     fragment: Outline<'a>,
     /// File sections already matched or replaced; a section takes part once.
@@ -28,9 +34,10 @@ struct Merger<'a> {
 }
 
 impl<'a> Merger<'a> {
-    fn new(existing: &'a str, fragment: &'a str) -> Self {
+    fn new(existing: &'a str, fragment: &'a str, mode: Mode) -> Self {
         let file = Outline::parse(existing);
         Self {
+            mode,
             used: vec![false; file.sections().len()],
             file,
             fragment: Outline::parse(fragment),
@@ -72,18 +79,16 @@ impl<'a> Merger<'a> {
     }
 
     fn merge_matched(&mut self, matched: usize, child: usize) {
-        if self.is_replace(child) {
-            self.replace(matched, child);
-            return;
+        match self.mode {
+            Mode::Replace => self.replace(matched, child),
+            Mode::Merge => self.join(matched, child),
         }
+    }
+
+    fn join(&mut self, matched: usize, child: usize) {
         self.used[matched] = true;
         self.append_body(matched, child);
         self.merge_children(Some(matched), Some(child));
-    }
-
-    fn is_replace(&self, child: usize) -> bool {
-        let first = trim_blank_lines(self.body_of(child)).lines().next();
-        first.map(str::trim) == Some(REPLACE_MARKER)
     }
 
     fn body_of(&self, child: usize) -> &'a str {
@@ -109,9 +114,7 @@ impl<'a> Merger<'a> {
         let text = self.fragment.text();
         let block = &text[section.start..content_end(text, section.start, section.end)];
         let at = self.scope_content_end(scope);
-        let (heading, body) = block.split_at(section.body_start - section.start);
-        let written = format!("{heading}{}", without_leading_marker(body));
-        self.plan.insert_set_apart(at, Rank::Added, &written);
+        self.plan.insert_set_apart(at, Rank::Added, block);
     }
 
     fn scope_content_end(&self, scope: Option<usize>) -> usize {
@@ -132,8 +135,7 @@ impl<'a> Merger<'a> {
         let body = &text[theirs.body_start..content_end(text, theirs.start, theirs.end)];
         let end = content_end(self.file.text(), ours.start, ours.end);
         self.mark_used(&ours);
-        self.plan
-            .replace(ours.body_start, end, &without_leading_marker(body));
+        self.plan.replace(ours.body_start, end, body);
     }
 
     fn mark_used(&mut self, replaced: &Section) {
@@ -144,15 +146,4 @@ impl<'a> Merger<'a> {
             }
         }
     }
-}
-
-/// The body without its replace marker: the first non-blank line, when it is the marker.
-fn without_leading_marker(body: &str) -> String {
-    let mut seen_content = false;
-    let kept = body.split_inclusive('\n').filter(|line| {
-        let is_marker = !seen_content && line.trim() == REPLACE_MARKER;
-        seen_content |= !line.trim().is_empty();
-        !is_marker
-    });
-    kept.collect()
 }

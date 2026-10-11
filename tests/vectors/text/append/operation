@@ -1,2 +1,2 @@
 operation: combine-text
-strategy: append
+merge-type: append

@@ -1,11 +1,11 @@
 ---
 covers: [crates/core/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Fragments, templates and merge types
 
-Design: ADR-003, with ADR-011 for merge types. Milestone 1 built *strategies*; TSK-005 replaces them with the merge
-types below (ADR-011), so until it merges the code still says `Strategy`, `section-merge` and `key-merge`.
+Design: ADR-003, with ADR-011 for merge types (the code: `crates/core/src/merge_type.rs`, `MergeType`). Milestone 1
+built *strategies*; TSK-005 replaced them with the merge types below.
 
 - A **fragment** is one stored file, Markdown section or directory (for example a skill).
 - A **template** is a folder with a `template.toml`: its fragments in order, each with a target path and a

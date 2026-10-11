@@ -1,7 +1,6 @@
-//! Markdown handler: section-merge and the per-section 3-way update (TSK-003).
+//! Markdown handler: markdown-merge, markdown-replace and the per-section 3-way update (TSK-003).
 
-use ctxm_core::markdown::REPLACE_MARKER;
-use ctxm_core::{FormatHandler, MarkdownHandler, Strategy};
+use ctxm_core::{FormatHandler, MarkdownHandler, MergeType};
 use ctxm_e2e::{clean, combine_text, conflicted, count};
 
 const CLAUDE_MD: &str = "---\ntitle: acme\n---\n# acme\n\nIntro.\n\n## Testing\n\n- unit\n\n```sh\n# run all\nmake test\n```\n\n### Slow\n\nNightly.\n\n## Release\n\nTag it.\n";
@@ -11,7 +10,7 @@ fn merge_sections(existing: &str, fragment: &str) -> String {
         &MarkdownHandler,
         existing,
         fragment,
-        Some(Strategy::SectionMerge),
+        Some(MergeType::MarkdownMerge),
     )
 }
 
@@ -26,10 +25,14 @@ fn fragment_lines_join_the_one_matching_section() {
 
 #[test]
 fn replacing_a_section_changes_only_that_section() {
-    let fragment = format!("## Release\n{REPLACE_MARKER}\n\nShip it.\n");
-    let result = merge_sections(CLAUDE_MD, &fragment);
+    let fragment = "## Release\n\nShip it.\n";
+    let result = combine_text(
+        &MarkdownHandler,
+        CLAUDE_MD,
+        fragment,
+        Some(MergeType::MarkdownReplace),
+    );
     assert!(result.contains("Ship it.") && !result.contains("Tag it."));
-    assert!(!result.contains(REPLACE_MARKER));
     assert!(result.starts_with(&CLAUDE_MD[..CLAUDE_MD.find("## Release").expect("heading")]));
 }
 
@@ -84,7 +87,7 @@ fn an_empty_file_and_a_front_matter_fragment_lose_nothing() {
 }
 
 #[test]
-fn no_strategy_on_an_existing_markdown_file_merges_sections() {
+fn no_merge_type_on_an_existing_markdown_file_merges_sections() {
     let result = combine_text(&MarkdownHandler, CLAUDE_MD, "## Security\n\nx\n", None);
     assert!(result.starts_with(CLAUDE_MD));
 }

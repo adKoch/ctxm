@@ -4,8 +4,13 @@ Service for acme orders.
 
 ## Commands
 
-- build: `just build`
-- test: `just test`
+- build: `make build`
+- test: `make test`
+
+```sh
+# run everything
+make all
+```
 
 ## Conventions
 

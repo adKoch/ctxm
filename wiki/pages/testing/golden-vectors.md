@@ -4,7 +4,7 @@ reviewed: 2026-10-12
 ---
 # Golden vectors
 
-A golden vector pins the behaviour of a merge or a format handler: given an input (target file, fragment, strategy),
+A golden vector pins the behaviour of a merge or a format handler: given an input (target file, fragment, merge type),
 the expected result is a stored file. A change in output shows up as a diff of files.
 
 ## When required
@@ -14,11 +14,11 @@ the expected result is a stored file. A change in output shows up as a diff of f
 ## What they should cover
 Per ADR-006 handlers preserve formatting and comments, so vectors should show what stays untouched as well as what
 changes. Examples of the approved behaviour: Markdown append into a matching heading instead of duplicating it; TOML
-adds missing keys and keeps comments; plain text append skipping duplicate lines; whole file only replaces or skips.
+adds missing keys and keeps comments; plain text `append-unique` skipping duplicate lines; whole file only replaces or skips.
 Conflict marking in 3-way merges (ADR-004) also needs vectors.
 
 Edge shapes worth a vector for any handler (list in `../core/formats/handler-pitfalls.md`): CRLF, a BOM, fragment
-front matter, a fragment subsection before its parent, a marker in a code fence, dotted TOML keys, and a conflict
+front matter, a fragment subsection before its parent, a former replace-marker line (plain text since ADR-011), dotted TOML keys, and a conflict
 that no single unit shows. Markdown shapes already handled: setext, trailing `#`s, headings in quotes, HTML comments
 and indented code, duplicate headings, no final newline.
 

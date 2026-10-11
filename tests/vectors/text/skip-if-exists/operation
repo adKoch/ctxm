@@ -1,2 +1,2 @@
 operation: combine-text
-strategy: skip-if-exists
+merge-type: skip-if-exists

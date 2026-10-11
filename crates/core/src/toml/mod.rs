@@ -14,58 +14,35 @@ use toml_edit::DocumentMut;
 
 use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
 use crate::merge::{merge_lines, MergeOutcome};
-use crate::strategy::Strategy;
+use crate::merge_type::MergeType;
 use combine::{add_missing, Clash};
 use line_ending::restore;
 
-#[derive(Debug)]
-pub struct TomlHandler {
-    clash: Clash,
-}
-
-impl Default for TomlHandler {
-    fn default() -> Self {
-        Self::new()
-    }
-}
+#[derive(Debug, Default)]
+pub struct TomlHandler;
 
 impl TomlHandler {
-    /// `key-merge` adds the fragment's missing keys and leaves the file's own values alone.
     pub fn new() -> Self {
-        Self {
-            clash: Clash::KeepExisting,
-        }
+        Self
     }
 
-    /// `key-merge` where a key in both takes the fragment's value (a fragment marked to override).
-    pub fn overriding() -> Self {
-        Self {
-            clash: Clash::UseFragment,
-        }
-    }
-
-    fn key_merge(&self, combination: &Combination) -> Combined {
-        match self.merged_content(combination) {
+    /// `toml-merge` adds the fragment's missing keys; `toml-override` also takes the fragment's
+    /// value where both have a key (ADR-011).
+    fn merge_keys(&self, combination: &Combination, clash: Clash) -> Combined {
+        match merged_content(combination, clash) {
             Some(content) => Combined::changed(content),
             None => Combined::unchanged(combination, WarningKind::SkippedExisting),
         }
     }
+}
 
-    /// `None` when the file or the fragment is not valid TOML: the file is then left as it is.
-    fn merged_content(&self, combination: &Combination) -> Option<Vec<u8>> {
-        let mut existing = parse(combination.existing)?;
-        let fragment = parse(combination.fragment)?;
-        add_missing(existing.as_table_mut(), fragment.as_table(), self.clash);
-        let original = std::str::from_utf8(combination.existing).ok()?;
-        Some(restore(original, existing.to_string()).into_bytes())
-    }
-
-    fn unsupported(&self, strategy: Strategy) -> HandlerError {
-        HandlerError::UnsupportedStrategy {
-            handler: self.name(),
-            strategy,
-        }
-    }
+/// `None` when the file or the fragment is not valid TOML: the file is then left as it is.
+fn merged_content(combination: &Combination, clash: Clash) -> Option<Vec<u8>> {
+    let mut existing = parse(combination.existing)?;
+    let fragment = parse(combination.fragment)?;
+    add_missing(existing.as_table_mut(), fragment.as_table(), clash);
+    let original = std::str::from_utf8(combination.existing).ok()?;
+    Some(restore(original, existing.to_string()).into_bytes())
 }
 
 fn parse(bytes: &[u8]) -> Option<DocumentMut> {
@@ -77,16 +54,19 @@ impl FormatHandler for TomlHandler {
         "toml"
     }
 
-    /// With no strategy set, an existing TOML target is key-merged (ADR-003).
+    /// With no merge type set, an existing TOML target is toml-merged (ADR-003, ADR-011).
     fn combine(&self, combination: &Combination) -> Result<Combined, HandlerError> {
-        match combination.strategy {
-            None | Some(Strategy::KeyMerge) => Ok(self.key_merge(combination)),
-            Some(Strategy::Replace) => Ok(Combined::changed(combination.fragment.to_vec())),
-            Some(Strategy::SkipIfExists) => Ok(Combined::unchanged(
+        match combination.merge_type {
+            None | Some(MergeType::TomlMerge) => {
+                Ok(self.merge_keys(combination, Clash::KeepExisting))
+            }
+            Some(MergeType::TomlOverride) => Ok(self.merge_keys(combination, Clash::UseFragment)),
+            Some(MergeType::Replace) => Ok(Combined::changed(combination.fragment.to_vec())),
+            Some(MergeType::SkipIfExists) => Ok(Combined::unchanged(
                 combination,
                 WarningKind::SkippedExisting,
             )),
-            Some(strategy) => Err(self.unsupported(strategy)),
+            Some(other) => Err(HandlerError::unsupported(self.name(), combination, other)),
         }
     }
 
