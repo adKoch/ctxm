@@ -1,7 +1,7 @@
 ---
 id: TSK-025
 title: Carry the executable bit of library files through reading and join by copy
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -73,3 +73,4 @@ Executable fragments (hook scripts, skill helpers) stay executable when template
 ## Log
 - 2026-10-11: created by the Leader from proposed/library-file-mode-not-carried.md (required before apply; P1).
   Milestone 3, wave 1.
+- 2026-10-11: librarian batch ffbfadb set `wiki:` and Must read. Dispatched to worker (worktree).
