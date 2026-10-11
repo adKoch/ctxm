@@ -1,0 +1,73 @@
+---
+id: TSK-022
+title: Join by copy — compose a new template from copies of others, recorded with forked-from, in one library commit
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 2
+branch: task/TSK-022-join-by-copy
+depends_on: [TSK-012]
+scope: [crates/core/src/library/** (new copy module, a write port next to `store.rs`; not `variables.rs`, `markdown`), crates/library-git/**, tests/fixtures/library/**, Cargo.toml (dependency lines), Cargo.lock, wiki/pages/core/library/**, wiki/pages/architecture/ports-and-adapters.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (release plan 0.1, milestone 2)
+---
+## Must read
+
+## Goal
+The owner can "quickly compose a new one" (ADR-003): a new template made by copying one or more existing templates at
+their pinned commits. The copy owns its fragments (later edits to the sources do not reach it), records where it came
+from in `forked-from`, and lands in the library as one commit — or not at all.
+
+## Acceptance criteria
+```gherkin
+Scenario: a template is composed by copying two others
+  Given templates "rust" and "game" in the library at commit C
+  When a new template "my-game" is composed by copying them in that order
+  Then "my-game" flattens to the same entries, in the same order, as a template linking "rust" then "game" did at C
+  And its template.toml has no links and records forked-from for both sources with commit C
+
+Scenario: the copy owns its fragments
+  Given "my-game" was composed by copying "rust"
+  When a fragment of "rust" is changed and committed
+  Then "my-game" still flattens to the original fragment bytes
+
+Scenario: the copy is one library commit
+  When the copy is written to the git library
+  Then exactly one new commit holds the new template and its fragments, with a message naming the sources
+  And the user's uncommitted changes elsewhere in the library's working tree are untouched
+
+Scenario: nothing is written when the copy cannot be made
+  Given a new template name that already exists, or is not a canonical name, or a source that does not exist
+  When the copy is requested
+  Then an error names the reason and the library has no new commit and no new files
+
+Scenario: variables come along
+  Given sources with variable defaults, the later source overriding a shared name
+  When they are copied
+  Then the new template's [variables] hold the merged defaults, as flattening would give them
+```
+
+## Constraints
+- Composing is pure core work (a plan: template.toml text plus fragment bytes and paths); writing is the adapter's,
+  through a new write port (ADR-002). The git adapter writes with `git2` only (ADR-009).
+- Decide `forked-from`'s final shape (TSK-010 reserved it; e.g. an array of `"<template>@<commit>"`) and where copied
+  fragments live (e.g. under the new template's own path, so names cannot collide); document both.
+- Names and paths in the canonical form (TSK-010); the copy's entries keep their targets, merge types and `render`.
+- Library working tree: decide and document how the new commit relates to the checked-out branch, index and working
+  tree (e.g. commit to the current branch and write the new files to the working tree too, refusing if any path
+  already exists there); never touch unrelated paths.
+
+## Out of scope
+- Join by link (exists); the CLI or web UI for composing (later); remotes.
+
+## Testing notes
+Use the fixture library in a throwaway repository built with `git2`; check `git status`-equivalent cleanliness with
+`git2` after the copy.
+
+## Release notes
+Templates can be composed by copy: a new, independent template that remembers where it came from.
+
+## Log
+- 2026-10-11: created by the Leader (release plan 0.1, milestone 2; split out of TSK-012).
