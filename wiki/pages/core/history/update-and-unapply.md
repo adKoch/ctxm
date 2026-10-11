@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Update, resolve, unapply
 
@@ -25,6 +25,10 @@ uses a line-based 3-way merge (`diffy`, in the core; ADR-009); Markdown and TOML
 - **Rule (ADR-014):** `--dry-run` never writes; `--yes` skips the question only for the same plan a `--dry-run`
   showed (the dry run prints an identifier of the plan, for example a hash).
 - **Rule (ADR-014):** the exit code is 2 when conflicts are left (`../../cli/output-and-exit-codes.md`).
+
+For an apply, the core gives the summary's content (per file: path, merge type, change, executable flag, code-running
+marks, warnings), the count of changes that can run code, and the plan identifier, a SHA-256 hash:
+`apply-plan.md` (TSK-014). An update plan will need the same.
 
 ## Unapply
 - **Rule (ADR-004):** unapply restores `base`, keeping local edits where they merge cleanly, and reports the rest.

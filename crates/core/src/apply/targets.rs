@@ -1,0 +1,131 @@
+//! Each target file with its fragments combined onto it, in template order (REQ-001 §1,
+//! ADR-011). A target that does not exist yet gets its first fragment as it is.
+
+use std::collections::HashMap;
+
+use crate::handler::{Combination, Warning};
+use crate::history::{ProjectFile, ProjectFiles};
+use crate::merge_type::MergeType;
+
+use super::error::ApplyError;
+use super::format::{default_merge_type, handler_for};
+use super::fragments::RenderedFragment;
+
+/// One target file after the apply.
+#[derive(Debug)]
+pub(super) struct Target {
+    pub path: String,
+    /// The file before the apply; `None` when the apply creates it.
+    pub before: Option<ProjectFile>,
+    pub content: Vec<u8>,
+    /// The merge type of the first fragment that took effect. `None` when every fragment was
+    /// skipped: ctxm then leaves the file alone and does not manage it.
+    pub merge_type: Option<MergeType>,
+    /// The file's own flag, or any fragment that took effect being executable: an apply never
+    /// clears the bit of a user's script.
+    pub executable: bool,
+    pub warnings: Vec<Warning>,
+}
+
+/// The targets of `fragments` in the order they first appear.
+pub(super) fn combine(
+    project: &dyn ProjectFiles,
+    fragments: &[RenderedFragment],
+) -> Result<Vec<Target>, ApplyError> {
+    group_by_target(fragments)
+        .into_iter()
+        .map(|group| combine_target(project, group))
+        .collect()
+}
+
+/// A target path and its fragments in template order.
+struct Group<'a> {
+    path: &'a str,
+    fragments: Vec<&'a RenderedFragment>,
+}
+
+fn group_by_target(fragments: &[RenderedFragment]) -> Vec<Group<'_>> {
+    let mut groups: Vec<Group> = Vec::new();
+    let mut index_of: HashMap<&str, usize> = HashMap::new();
+    for fragment in fragments {
+        let path = fragment.fragment.entry.target.as_str();
+        let index = *index_of.entry(path).or_insert_with(|| {
+            groups.push(Group {
+                path,
+                fragments: Vec::new(),
+            });
+            groups.len() - 1
+        });
+        groups[index].fragments.push(fragment);
+    }
+    groups
+}
+
+fn combine_target(project: &dyn ProjectFiles, group: Group) -> Result<Target, ApplyError> {
+    let mut target = Target::new(group.path, project.read(group.path)?);
+    for fragment in group.fragments {
+        target.add(fragment)?;
+    }
+    Ok(target)
+}
+
+impl Target {
+    fn new(path: &str, before: Option<ProjectFile>) -> Self {
+        Self {
+            path: path.to_string(),
+            content: before
+                .as_ref()
+                .map(|file| file.bytes.clone())
+                .unwrap_or_default(),
+            executable: before.as_ref().is_some_and(|file| file.executable),
+            before,
+            merge_type: None,
+            warnings: Vec::new(),
+        }
+    }
+
+    fn add(&mut self, fragment: &RenderedFragment) -> Result<(), ApplyError> {
+        if self.before.is_none() && self.merge_type.is_none() {
+            self.content = fragment.rendered.clone();
+            self.take_effect(fragment);
+            return Ok(());
+        }
+        self.combine_onto_content(fragment)
+    }
+
+    /// A handler warns only when it left the content as it was (skipped or unreadable input), so
+    /// a fragment without a warning took effect.
+    fn combine_onto_content(&mut self, fragment: &RenderedFragment) -> Result<(), ApplyError> {
+        let combination = Combination {
+            target: &self.path,
+            existing: &self.content,
+            fragment: &fragment.rendered,
+            merge_type: fragment.fragment.entry.merge_type,
+        };
+        let handler = handler_for(&self.path, &self.content, &fragment.rendered);
+        let combined = handler.combine(&combination)?;
+        self.content = combined.content;
+        if combined.warnings.is_empty() {
+            self.take_effect(fragment);
+        }
+        self.warnings.extend(combined.warnings);
+        Ok(())
+    }
+
+    fn take_effect(&mut self, fragment: &RenderedFragment) {
+        self.executable |= fragment.fragment.executable;
+        let merge_type = self.merge_type_of(fragment);
+        self.merge_type.get_or_insert(merge_type);
+    }
+
+    /// The template's merge type, else the format's default, else `replace` for a file the
+    /// fragment created (it became the whole file).
+    fn merge_type_of(&self, fragment: &RenderedFragment) -> MergeType {
+        fragment
+            .fragment
+            .entry
+            .merge_type
+            .or_else(|| default_merge_type(&self.path))
+            .unwrap_or(MergeType::Replace)
+    }
+}
