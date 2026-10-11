@@ -109,3 +109,4 @@ Markdown files combine and update by heading section.
   Wiki: updated wiki/pages/core/formats/markdown.md (marker rule, replace swallowing, front matter, CRLF), wiki/pages/development/golden-vectors.md (wrap)
   Wiki: saved ~3 min (markdown.md) | cost ~0 min
 - 2026-10-11: TSK-004 merged first (5d9e489): worker brings main into the branch (shared registration lines) before review round 2.
+- 2026-10-11: main brought in (merge 35ad254; shared lines resolved, one catch-all arm kept, Cargo.lock hand-merged and accepted by the build). Dispatched to reviewer, review round 2.
