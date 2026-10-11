@@ -48,7 +48,7 @@ pub(crate) fn check_names(
     Ok(())
 }
 
-fn problem_with(name: &str) -> Option<VariableProblem> {
+pub(crate) fn problem_with(name: &str) -> Option<VariableProblem> {
     if !is_identifier(name) {
         return Some(VariableProblem::NotIdentifier);
     }

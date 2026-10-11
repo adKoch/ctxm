@@ -1,0 +1,88 @@
+//! Checks a history before it is saved and after it is read: a committed `.ctxm/ctxm.lock` is
+//! input from outside the program, so it gets the checks a template does (ADR-008).
+
+use std::collections::BTreeSet;
+
+use super::error::HistoryError;
+use super::layout::is_in_history_folder;
+use super::model::{AppliedTemplate, History, ManagedFile};
+use crate::library::{check_relative, problem_with};
+
+impl History {
+    pub fn validate(&self) -> Result<(), HistoryError> {
+        check_values(self)?;
+        check_templates(&self.templates)?;
+        check_files(self)
+    }
+}
+
+fn check_values(history: &History) -> Result<(), HistoryError> {
+    for name in history.values.keys() {
+        if let Some(problem) = problem_with(name) {
+            let name = name.clone();
+            return Err(HistoryError::InvalidValue { name, problem });
+        }
+    }
+    Ok(())
+}
+
+fn check_templates(templates: &[AppliedTemplate]) -> Result<(), HistoryError> {
+    let mut seen = BTreeSet::new();
+    for template in templates {
+        check_path(&template.name)?;
+        check_field("source", &template.source)?;
+        check_field("commit", &template.commit)?;
+        if !seen.insert(template.name.as_str()) {
+            let name = template.name.clone();
+            return Err(HistoryError::Duplicate {
+                kind: "template",
+                name,
+            });
+        }
+    }
+    Ok(())
+}
+
+fn check_files(history: &History) -> Result<(), HistoryError> {
+    let mut seen = BTreeSet::new();
+    for file in &history.files {
+        check_file(history, file)?;
+        if !seen.insert(file.path.as_str()) {
+            let name = file.path.clone();
+            return Err(HistoryError::Duplicate { kind: "file", name });
+        }
+    }
+    Ok(())
+}
+
+fn check_file(history: &History, file: &ManagedFile) -> Result<(), HistoryError> {
+    check_path(&file.path)?;
+    if is_in_history_folder(&file.path) {
+        return Err(HistoryError::InsideHistoryFolder(file.path.clone()));
+    }
+    let known = history.templates.iter().any(|t| t.name == file.template);
+    if known {
+        return Ok(());
+    }
+    Err(HistoryError::UnknownTemplate {
+        file: file.path.clone(),
+        template: file.template.clone(),
+    })
+}
+
+fn check_path(path: &str) -> Result<(), HistoryError> {
+    check_relative(path).map_err(|problem| HistoryError::UnsafePath {
+        path: path.to_string(),
+        problem,
+    })
+}
+
+/// A source name or commit id: printable ASCII without spaces, so it fits one TOML string and
+/// one line of a preview.
+fn check_field(field: &'static str, value: &str) -> Result<(), HistoryError> {
+    if !value.is_empty() && value.chars().all(|c| c.is_ascii_graphic()) {
+        return Ok(());
+    }
+    let value = value.to_string();
+    Err(HistoryError::InvalidField { field, value })
+}

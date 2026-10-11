@@ -4,8 +4,8 @@ reviewed: 2026-10-11
 ---
 # Project history and updates
 
-Approved design (ADR-004, ADR-008, ADR-014); planned (TSK-013 builds the history model, the lock and the project
-files port; the commands that use it follow).
+Approved design (ADR-004, ADR-008, ADR-014); model, lock and project files port built in `crates/core/src/history/`
+(TSK-013); the commands that use them follow.
 
 | Item | What it covers |
 |---|---|

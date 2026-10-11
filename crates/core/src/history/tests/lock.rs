@@ -1,0 +1,82 @@
+//! The lock format: what it holds, that it reads back, and that it is readable by hand.
+
+use super::applied_history;
+use crate::history::{parse_lock, render_lock, HistoryError};
+
+#[test]
+fn a_saved_lock_reads_back_as_the_same_history() {
+    let history = applied_history();
+
+    let text = render_lock(&history).unwrap();
+
+    assert_eq!(parse_lock(&text).unwrap(), history);
+}
+
+#[test]
+fn the_lock_holds_template_pin_values_and_files_with_merge_type_and_executable_flag() {
+    let mut history = applied_history();
+    history.files[0].executable = true;
+
+    let text = render_lock(&history).unwrap();
+
+    assert_eq!(
+        text,
+        r#"version = 1
+
+[values]
+lang = "go"
+
+[[templates]]
+name = "go"
+source = "local"
+commit = "c0ffee1"
+
+[[files]]
+path = ".claude/settings.json"
+template = "go"
+merge_type = "toml-merge"
+executable = true
+base = false
+
+[[files]]
+path = "CLAUDE.md"
+template = "go"
+merge_type = "markdown-merge"
+executable = false
+base = true
+"#
+    );
+}
+
+#[test]
+fn files_and_templates_are_saved_in_sorted_order() {
+    let mut history = applied_history();
+    history.files.reverse();
+
+    let text = render_lock(&history).unwrap();
+
+    assert_eq!(parse_lock(&text).unwrap(), applied_history());
+}
+
+#[test]
+fn a_lock_of_a_newer_format_version_is_refused() {
+    let text = render_lock(&applied_history()).unwrap();
+
+    let error = parse_lock(&text.replace("version = 1", "version = 2")).unwrap_err();
+
+    assert_eq!(error, HistoryError::UnsupportedVersion(2));
+}
+
+#[test]
+fn a_lock_with_an_unknown_key_is_refused_with_its_line() {
+    let error = parse_lock("version = 1\nsurprise = true\n").unwrap_err();
+
+    assert!(matches!(&error, HistoryError::Unreadable(m) if m.starts_with("line 2:")));
+}
+
+#[test]
+fn an_empty_history_round_trips() {
+    let text = render_lock(&Default::default()).unwrap();
+
+    assert_eq!(parse_lock(&text).unwrap(), Default::default());
+}

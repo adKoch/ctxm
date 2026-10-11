@@ -6,6 +6,7 @@
 //! port and flattens links (ADR-003). Rendering fills a fragment's variables (ADR-007).
 
 pub mod handler;
+pub mod history;
 pub mod library;
 mod line_ending;
 pub mod markdown;

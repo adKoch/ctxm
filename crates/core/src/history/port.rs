@@ -1,0 +1,81 @@
+//! The port through which the core reads and writes a project's files (ADR-002, ADR-004, ADR-008).
+
+use std::fmt;
+
+use super::plan::WritePlan;
+use crate::library::{escaped, PathProblem};
+
+/// A file of the project as the port reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProjectFile {
+    pub bytes: Vec<u8>,
+    pub executable: bool,
+}
+
+/// Read and write access to one project's files, `.ctxm/` included. The file-system adapter
+/// implements it (TSK-028). Paths are relative to the project and in the canonical form of
+/// `check_relative`; an implementation refuses any other with `ProjectError::UnsafePath`, and
+/// also refuses a path that leaves the project through a symlink, which only it can see.
+pub trait ProjectFiles {
+    /// The file at this path, or `None` when nothing is there. A folder, or a path that passes
+    /// through a file, is an error.
+    fn read(&self, path: &str) -> Result<Option<ProjectFile>, ProjectError>;
+
+    /// Applies every change of the plan, or none: when any step fails, every file the call
+    /// touched is back as it was (ADR-004). The adapter checks all paths before the first write.
+    fn write_all(&mut self, plan: &WritePlan) -> Result<(), ProjectError>;
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProjectError {
+    UnsafePath {
+        path: String,
+        problem: PathProblem,
+    },
+    /// The path leaves the project through a symlink.
+    SymlinkEscape(String),
+    /// Two changes of one plan name the same file.
+    DuplicatePath(String),
+    /// One change needs a folder where another puts a file.
+    Overlap(String),
+    /// A folder is where a file is read or written, or a file is where a folder is needed.
+    NotAFile(String),
+    /// The file system refused a step; the plan was rolled back.
+    Failed {
+        path: String,
+        message: String,
+    },
+}
+
+impl fmt::Display for ProjectError {
+    // One match over every variant reads better than splitting it (clean-code, Exceptions).
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnsafePath { path, problem } => {
+                write!(formatter, "path `{}` is refused: {problem}", escaped(path))
+            }
+            Self::SymlinkEscape(path) => write!(
+                formatter,
+                "path `{}` leaves the project through a symlink",
+                escaped(path)
+            ),
+            Self::DuplicatePath(path) => {
+                write!(formatter, "the plan changes `{}` twice", escaped(path))
+            }
+            Self::Overlap(path) => write!(
+                formatter,
+                "the plan needs `{}` to be both a file and a folder",
+                escaped(path)
+            ),
+            Self::NotAFile(path) => write!(formatter, "`{}` is not a file", escaped(path)),
+            Self::Failed { path, message } => write!(
+                formatter,
+                "could not write `{}`, nothing was changed: {}",
+                escaped(path),
+                escaped(message)
+            ),
+        }
+    }
+}
+
+impl std::error::Error for ProjectError {}
