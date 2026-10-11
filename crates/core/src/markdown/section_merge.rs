@@ -5,7 +5,7 @@
 //! everything it does not touch stays byte-identical.
 
 use super::edits::{EditPlan, Rank};
-use super::lines::{content_end, strip_front_matter, trim_blank_lines};
+use super::lines::{content_end, split_empty_file, strip_front_matter, trim_blank_lines};
 use super::outline::{Outline, Section};
 use crate::line_ending::LineEnding;
 
@@ -24,7 +24,7 @@ pub(super) fn combine(existing: &str, fragment: &str, mode: Mode) -> String {
     let mut merger = Merger::new(existing, &in_file_style, mode);
     merger.merge_children(None, None);
     merger.add_preamble();
-    merger.plan.apply()
+    format!("{}{}", split_empty_file(existing).0, merger.plan.apply())
 }
 
 struct Merger<'a> {
@@ -39,13 +39,14 @@ struct Merger<'a> {
 impl<'a> Merger<'a> {
     fn new(existing: &'a str, fragment: &'a str, mode: Mode) -> Self {
         let ending = LineEnding::of_file_or_fragment(existing.as_bytes(), fragment.as_bytes());
-        let file = Outline::parse(existing);
+        let planned = split_empty_file(existing).1;
+        let file = Outline::parse(planned);
         Self {
             mode,
             used: vec![false; file.sections().len()],
             file,
             fragment: Outline::parse(fragment),
-            plan: EditPlan::new(existing, ending),
+            plan: EditPlan::new(planned, ending),
         }
     }
 
@@ -110,7 +111,7 @@ impl<'a> Merger<'a> {
     fn add_preamble(&mut self) {
         let block = trim_blank_lines(strip_front_matter(self.fragment.preamble()));
         let at = self.scope_content_end(None);
-        self.plan.insert_joining_lists(at, Rank::Preamble, block);
+        self.plan.insert_set_apart(at, Rank::Preamble, block);
     }
 
     fn add_new(&mut self, scope: Option<usize>, child: usize) {

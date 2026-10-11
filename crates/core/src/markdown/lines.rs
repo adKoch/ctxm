@@ -48,6 +48,26 @@ pub(super) fn is_list_item(line: &str) -> bool {
     marker.is_some_and(|after| after.starts_with([' ', '\t']))
 }
 
+/// A file empty in substance (a BOM and line breaks only) as its BOM and the text to plan
+/// against, which is empty: the fragment then goes in with no blank line around it. Any other
+/// text has no BOM part and is planned as it is.
+pub(super) fn split_empty_file(text: &str) -> (&str, &str) {
+    let bom_len = if text.starts_with('\u{feff}') {
+        '\u{feff}'.len_utf8()
+    } else {
+        0
+    };
+    let (bom, rest) = text.split_at(bom_len);
+    if rest
+        .chars()
+        .all(|character| matches!(character, '\r' | '\n'))
+    {
+        (bom, "")
+    } else {
+        ("", text)
+    }
+}
+
 /// The text after a leading YAML front matter block; the text itself when there is none. The
 /// parser decides what a block is, the same way as when the outline reads the headings.
 pub(super) fn strip_front_matter(text: &str) -> &str {

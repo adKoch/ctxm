@@ -27,7 +27,7 @@ and writing use `toml_edit`, so everything the fragment does not touch keeps its
   `source` is `Existing` or `Fragment`, the text says `<target>: the existing file is invalid TOML, left unchanged` (or
   `the fragment`). It is a warning, not a `HandlerError`: `HandlerError` means the merge type does not exist for the
   handler, and a batch of fragments goes on to the other targets while the report names this one. Never
-  `SkippedExisting`. The same variant, with `NotUtf8Text`, serves Markdown (`markdown.md`).
+  `SkippedExisting`. The same variant, with `NotUtf8Text`, serves Markdown (`markdown/README.md`).
 
 ## Update (`merge`)
 Per key first (ADR-004): each key of base, ours and theirs is compared by value. A key changed on one side only takes
