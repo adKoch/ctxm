@@ -4,8 +4,13 @@ reviewed: 2026-10-11
 ---
 # CLI
 
-The `ctxm` command, built with clap; planned (ADR-002, ADR-014, REQ-001 section 4). The CLI only wires adapters to
-the core: no merge or library logic lives in it.
+The `ctxm` command, built with clap (ADR-002, ADR-014, REQ-001 section 4). The CLI only wires adapters to the core: no
+merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`, `library init`, `config library`,
+`-C`, `--porcelain`; the rest are planned. Crate layout: `cli.rs` (clap definitions), `commands/` (one file per
+command), `environment.rs`, `location.rs`, `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs`, `exit.rs`.
+User-facing page: `docs/cli.md`. End-to-end tests: `tests/e2e/tests/cli_library.rs` and `cli_templates.rs`; both include
+`cli_support.rs`, which builds the binary once and runs it with an empty environment holding only a temporary HOME (and
+the variables a test sets), so the owner's real directories are never touched.
 
 | Item | What it covers |
 |---|---|

@@ -1,0 +1,79 @@
+//! Everything that makes a command fail with exit code 1. Messages hold their text already
+//! escaped where it came from a template or a path, so printing them is always safe.
+
+use std::fmt;
+use std::path::Path;
+
+use crate::escape::escaped;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CliError {
+    /// Neither `HOME` nor an absolute XDG directory is set.
+    NoHomeDirectory,
+    /// The library location does not exist; `init` creates it.
+    NoLibrary { path: String },
+    /// `library init` found something at the location.
+    LibraryExists { path: String },
+    /// A failure with its own message: the library, the config file, the file system.
+    Failed(String),
+}
+
+impl CliError {
+    pub fn no_library(path: &Path) -> Self {
+        Self::NoLibrary { path: shown(path) }
+    }
+
+    pub fn library_exists(path: &Path) -> Self {
+        Self::LibraryExists { path: shown(path) }
+    }
+
+    /// A failure while doing `action` to `path`.
+    pub fn io(action: &str, path: &Path, error: &dyn fmt::Display) -> Self {
+        Self::Failed(format!("cannot {action} {}: {error}", shown(path)))
+    }
+}
+
+/// A path for a message: escaped and quoted.
+pub fn shown(path: &Path) -> String {
+    format!("\"{}\"", escaped(&path.to_string_lossy()))
+}
+
+impl fmt::Display for CliError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NoHomeDirectory => write!(
+                formatter,
+                "cannot find the home directory: set HOME, or CTXM_LIBRARY and XDG_CONFIG_HOME"
+            ),
+            Self::NoLibrary { path } => write!(
+                formatter,
+                "there is no library at {path}; create one with `ctxm library init`"
+            ),
+            Self::LibraryExists { path } => write!(
+                formatter,
+                "there is already something at {path}; nothing was changed"
+            ),
+            Self::Failed(message) => formatter.write_str(message),
+        }
+    }
+}
+
+impl std::error::Error for CliError {}
+
+impl From<ctxm_library_git::OpenError> for CliError {
+    fn from(error: ctxm_library_git::OpenError) -> Self {
+        Self::Failed(error.to_string())
+    }
+}
+
+impl From<ctxm_core::library::LibraryError> for CliError {
+    fn from(error: ctxm_core::library::LibraryError) -> Self {
+        Self::Failed(error.to_string())
+    }
+}
+
+impl From<ctxm_core::library::StoreError> for CliError {
+    fn from(error: ctxm_core::library::StoreError) -> Self {
+        Self::Failed(error.to_string())
+    }
+}

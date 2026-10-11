@@ -20,6 +20,9 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 `scripts/check.sh` writes one log per step in `.cache/check/`. The full tier (end-to-end tests) is run by the
 tester; see `../testing/tiers.md`.
 
+- `--help` and `docs/cli.md` must agree: the exit-code lines come from one table in `crates/cli/src/exit.rs`, and
+  `tests/e2e/tests/cli_templates.rs` fails when `docs/cli.md` lacks one of them. Change both together.
+
 - **Rule (ADR-001):** commands are `scripts/*.sh` inside the Nix flake dev shell; `scripts/check.sh` runs the
   minimal tier.
 

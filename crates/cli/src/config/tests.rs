@@ -1,0 +1,45 @@
+use super::*;
+
+fn config_in(directory: &tempfile::TempDir) -> PathBuf {
+    directory.path().join("ctxm").join("config.toml")
+}
+
+#[test]
+fn a_missing_file_names_no_library() {
+    let directory = tempfile::tempdir().unwrap();
+    assert_eq!(read_library(&config_in(&directory)), Ok(None));
+}
+
+#[test]
+fn a_written_library_is_read_back() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = config_in(&directory);
+    write_library(&file, Path::new("/srv/library")).unwrap();
+    assert_eq!(read_library(&file), Ok(Some(PathBuf::from("/srv/library"))));
+}
+
+#[test]
+fn other_keys_and_comments_survive_a_write() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = config_in(&directory);
+    write_library(&file, Path::new("/a")).unwrap();
+    let kept = format!("# mine\nother = 1\n{}", fs::read_to_string(&file).unwrap());
+    fs::write(&file, kept).unwrap();
+    write_library(&file, Path::new("/b")).unwrap();
+    let text = fs::read_to_string(&file).unwrap();
+    assert!(
+        text.contains("# mine") && text.contains("other = 1"),
+        "{text}"
+    );
+    assert_eq!(read_library(&file), Ok(Some(PathBuf::from("/b"))));
+}
+
+#[test]
+fn a_broken_file_is_an_error_and_is_not_overwritten() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = config_in(&directory);
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    fs::write(&file, "library = [").unwrap();
+    assert!(write_library(&file, Path::new("/a")).is_err());
+    assert_eq!(fs::read_to_string(&file).unwrap(), "library = [");
+}

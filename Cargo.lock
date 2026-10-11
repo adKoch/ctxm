@@ -128,6 +128,10 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "ctxm-core",
+ "ctxm-library-git",
+ "git2",
+ "tempfile",
+ "toml_edit",
 ]
 
 [[package]]

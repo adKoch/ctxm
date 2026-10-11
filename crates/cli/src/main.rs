@@ -1,13 +1,67 @@
-//! The `ctxm` command. Subcommands arrive with later tasks; for now it answers `--version` and
-//! `--help`.
+//! The `ctxm` command (ADR-014). `main` only parses, runs and turns the result into an exit code.
 
+mod cli;
+mod commands;
+mod config;
+mod environment;
+mod error;
+mod escape;
+mod exit;
+mod library_init;
+mod location;
+mod output;
+mod porcelain;
+mod style;
+
+use std::process::ExitCode;
+
+use clap::error::ErrorKind;
 use clap::Parser;
 
-/// A library of combinable project files applied with format-aware merging.
-#[derive(Parser)]
-#[command(name = "ctxm", version)]
-struct Cli {}
+use cli::Cli;
+use environment::Environment;
+use error::CliError;
+use exit::ExitStatus;
+use output::Output;
 
-fn main() {
-    Cli::parse();
+fn main() -> ExitCode {
+    match Cli::try_parse() {
+        Ok(cli) => run(&cli).into(),
+        Err(error) => report_usage(&error).into(),
+    }
+}
+
+fn run(cli: &Cli) -> ExitStatus {
+    let environment = Environment::from_process();
+    let output = Output::new(cli.porcelain, &environment);
+    match execute(cli, &environment, &output) {
+        Ok(status) => status,
+        Err(error) => {
+            output.report_error(&error);
+            ExitStatus::Error
+        }
+    }
+}
+
+fn execute(cli: &Cli, environment: &Environment, output: &Output) -> Result<ExitStatus, CliError> {
+    if let Some(directory) = &cli.project_directory {
+        enter(directory)?;
+    }
+    commands::run(&cli.command, environment, output)
+}
+
+/// `-C <dir>` works as in git: every later path is relative to that directory.
+fn enter(directory: &std::path::Path) -> Result<(), CliError> {
+    std::env::set_current_dir(directory)
+        .map_err(|error| CliError::io("change to", directory, &error))
+}
+
+/// `--help` and `--version` succeed; a command line that cannot be understood is an error, exit
+/// code 1, because clap's own 2 is the code for conflicts (ADR-014).
+fn report_usage(error: &clap::Error) -> ExitStatus {
+    let _ = error.print();
+    match error.kind() {
+        ErrorKind::DisplayHelp | ErrorKind::DisplayVersion => ExitStatus::Ok,
+        _ => ExitStatus::Error,
+    }
 }
