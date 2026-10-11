@@ -84,3 +84,15 @@ by hand and observe both commands, with and without `--porcelain`.
 ## Log
 - 2026-10-11: created by the Leader from the TSK-014 re-cut. Milestone 3, wave 3, in parallel with TSK-014 and TSK-032.
 - 2026-10-11: librarian batch 3a68df1 set `wiki:` and Must read. Dispatched to worker (worktree), wave 3 in parallel.
+- 2026-10-11: submission 5503bb9 on task/TSK-030-status-and-diff (worker's choices for the reviewer: a symlinked
+  managed file is `unreadable` in status (exit 0) and fails diff (exit 1); state compares content only, not the x
+  bit; diff content escaped with `escaped_keeping_lines`, tab as `\u{9}`). Worker's lines:
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — writes go through `Output::line` (closed pipe → quiet exit 1), and porcelain adds kinds without changing existing ones, so I added `applied` and `file`
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — local edits are diff(rendered, current), and a missing rendered copy is `HistoryError::MissingCopy`, never a state
+  Wiki: must-read wiki/pages/core/history/project-files.md — `load_history` and `read_rendered` go through the port, and the core stays pure; `MemoryProject` is the test double
+  Wiki: also used wiki/pages/core/history/write-refusals.md, wiki/pages/architecture/project-fs-adapter.md, wiki/pages/cli/library-and-config.md, wiki/pages/testing/probes/cli-binary-probes.md, wiki/pages/testing/probes/history-lock-probes.md
+  Wiki: created wiki/pages/core/history/status-and-diff.md
+  Wiki: updated wiki/pages/core/history/README.md, wiki/pages/cli/README.md, wiki/pages/cli/output-and-exit-codes.md (description only, no rule lines)
+  Wiki: saved ~15 min (cli/output-and-exit-codes.md, core/history/ctxm-folder.md) | cost ~5 min (whether a multi-line escaping helper exists: found `escaped_keeping_lines` in library/paths.rs, not described in the wiki before; now in status-and-diff.md)
+  Proposed: records/build/software-development-and-management/proposed/e2e-managed-project-fixture.md
+- 2026-10-11: dispatched to reviewer, review round 1.
