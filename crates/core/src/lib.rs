@@ -7,6 +7,7 @@
 
 pub mod handler;
 pub mod library;
+mod line_ending;
 pub mod markdown;
 pub mod merge;
 pub mod merge_type;

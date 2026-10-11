@@ -9,7 +9,9 @@ an apply changes only what it must.
 
 ## Line endings and BOM
 - Count `\r\n` as a line ending in every handler. A handler that writes new lines uses the file's ending, and an
-  unrelated line must not change its ending.
+  unrelated line must not change its ending. Text and Markdown share `crates/core/src/line_ending.rs`: detect the
+  file's style (first line break) and write the fragment in it before inserting; a separator is not enough, since a
+  fragment's own lines carry its style.
 - Comparing lines from two sources: `str::lines()` strips `\r\n`, but `split_inclusive('\n')` followed by
   `trim_end_matches('\n')` leaves the `\r`, so the same line of a CRLF file and an LF fragment differs. Normalize both
   the same way before comparing.

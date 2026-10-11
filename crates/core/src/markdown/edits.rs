@@ -2,6 +2,7 @@
 //! so everything no edit covers stays byte-identical.
 
 use super::lines::{first_line, is_list_item, last_line};
+use crate::line_ending::LineEnding;
 
 /// Edits at one offset apply in this order: what belongs to a matched section comes before the
 /// text placed at the end of the document, and added sections come last.
@@ -27,20 +28,22 @@ enum Gap {
 
 pub(super) struct EditPlan<'a> {
     text: &'a str,
+    ending: LineEnding,
     edits: Vec<Edit>,
 }
 
 impl<'a> EditPlan<'a> {
-    pub fn new(text: &'a str) -> Self {
+    pub fn new(text: &'a str, ending: LineEnding) -> Self {
         Self {
             text,
+            ending,
             edits: Vec::new(),
         }
     }
 
     /// Inserts the block at `at`, a blank line after what precedes it.
     pub fn insert_set_apart(&mut self, at: usize, rank: Rank, block: &str) {
-        self.push_insert(at, rank, compose(&self.text[..at], block, &Gap::Blank));
+        self.push_insert(at, rank, self.compose(at, block, &Gap::Blank));
     }
 
     /// Like `insert_set_apart`, but a list item joins the list it follows.
@@ -52,12 +55,12 @@ impl<'a> EditPlan<'a> {
         } else {
             Gap::Blank
         };
-        self.push_insert(at, rank, compose(&self.text[..at], block, &gap));
+        self.push_insert(at, rank, self.compose(at, block, &gap));
     }
 
     /// Replaces `text[start..end]` with the block, which follows the text before `start` directly.
     pub fn replace(&mut self, start: usize, end: usize, block: &str) {
-        let text = compose(&self.text[..start], block, &Gap::Direct);
+        let text = self.compose(start, block, &Gap::Direct);
         self.edits.push(Edit {
             rank: Rank::Matched,
             start,
@@ -91,28 +94,26 @@ impl<'a> EditPlan<'a> {
             text,
         });
     }
-}
 
-/// The text to put after `prefix`: the block on lines of its own, set apart as `gap` says.
-fn compose(prefix: &str, block: &str, gap: &Gap) -> String {
-    if block.is_empty() {
-        return String::new();
+    /// The text to put at `at`: the block on lines of its own, set apart as `gap` says, with the
+    /// file's line ending.
+    fn compose(&self, at: usize, block: &str, gap: &Gap) -> String {
+        if block.is_empty() {
+            return String::new();
+        }
+        let prefix = &self.text[..at];
+        let line_break = self.ending.as_str();
+        let mut composed = String::new();
+        if !prefix.is_empty() && !prefix.ends_with('\n') {
+            composed.push_str(self.ending.break_after(prefix.as_bytes()));
+        }
+        if *gap == Gap::Blank && !prefix.is_empty() {
+            composed.push_str(line_break);
+        }
+        composed.push_str(block);
+        if !block.ends_with('\n') {
+            composed.push_str(self.ending.break_after(block.as_bytes()));
+        }
+        composed
     }
-    let line_break = if prefix.contains("\r\n") {
-        "\r\n"
-    } else {
-        "\n"
-    };
-    let mut composed = String::new();
-    if !prefix.is_empty() && !prefix.ends_with('\n') {
-        composed.push_str(line_break);
-    }
-    if *gap == Gap::Blank && !prefix.is_empty() {
-        composed.push_str(line_break);
-    }
-    composed.push_str(block);
-    if !block.ends_with('\n') {
-        composed.push_str(line_break);
-    }
-    composed
 }
