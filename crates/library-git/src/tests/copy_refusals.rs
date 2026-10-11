@@ -1,6 +1,6 @@
 //! A copy that cannot be made leaves the library, index and working tree exactly as they were.
 
-use ctxm_core::library::{CopyPlan, LibraryWriter, NewFragment, WriteError};
+use ctxm_core::library::{escaped, CopyPlan, LibraryWriter, NewFragment, WriteError};
 
 use super::builder::TestRepository;
 use super::copy_commit::{copy, plan_for};
@@ -116,6 +116,22 @@ fn a_plan_with_an_unsafe_path_is_refused_before_anything_happens() {
     let error = refused(&repository, &plan);
 
     assert!(matches!(error, WriteError::Failed(_)));
+}
+
+#[test]
+fn an_unsafe_path_with_a_hostile_name_is_named_as_the_preview_prints_it() {
+    let hostile = "it's \"a\"\x1b[31m\u{202E}.md";
+    let repository = TestRepository::from_fixtures();
+    let mut plan = plan(&repository);
+    plan.fragments.push(NewFragment {
+        path: hostile.to_string(),
+        bytes: b"x".to_vec(),
+        executable: false,
+    });
+
+    let message = refused(&repository, &plan).to_string();
+
+    assert!(message.contains(&format!("the path `{}`", escaped(hostile))));
 }
 
 #[test]

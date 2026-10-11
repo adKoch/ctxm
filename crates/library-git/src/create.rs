@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use git2::Repository;
 
+use crate::error::quoted_path;
 use crate::identity::committer;
 use crate::library::{GitLibrary, FRAGMENTS, TEMPLATES};
 
@@ -13,7 +14,7 @@ use crate::library::{GitLibrary, FRAGMENTS, TEMPLATES};
 const PLACEHOLDER: &str = ".gitkeep";
 const FIRST_COMMIT: &str = "Create the ctxm library";
 
-/// Why a library could not be created. Paths print escaped (`{:?}`).
+/// Why a library could not be created. Paths print `quoted`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CreateError {
     /// The location holds something already (or is a file); nothing was changed.
@@ -26,11 +27,17 @@ impl fmt::Display for CreateError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Occupied { path } => {
-                write!(formatter, "there is already something at {path:?}")
+                write!(
+                    formatter,
+                    "there is already something at {}",
+                    quoted_path(path)
+                )
             }
-            Self::Failed { path, reason } => {
-                write!(formatter, "cannot create the library at {path:?}: {reason}")
-            }
+            Self::Failed { path, reason } => write!(
+                formatter,
+                "cannot create the library at {}: {reason}",
+                quoted_path(path)
+            ),
         }
     }
 }

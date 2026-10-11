@@ -2,7 +2,7 @@
 
 use super::copying::request;
 use super::memory_store::MemoryStore;
-use crate::library::{compose_copy, CopyError, LibraryError};
+use crate::library::{compose_copy, escaped, CopyError, LibraryError};
 
 fn refusal(store: &MemoryStore, name: &str, sources: &[&str]) -> String {
     compose_copy(store, &request(name, sources))
@@ -52,4 +52,18 @@ fn copied_fragments_never_land_on_a_path_the_library_uses() {
 
     assert!(refusal(&store, "taken", &["rust"]).contains("already uses the fragment path `taken`"));
     assert!(refusal(&store, "mine", &["rust"]).contains("mine/rust/rustfmt.toml"));
+}
+
+#[test]
+fn a_listed_file_that_cannot_be_read_is_named_as_the_preview_prints_it() {
+    let hostile = "dir/it's \"a\"\x1b[31m\u{202E}.md";
+    let store = MemoryStore::default()
+        .with_template("a", "[[entry]]\nfragment = \"dir\"\ntarget = \"dir\"\n")
+        .with_directory("dir")
+        .with_fragment_bytes(hostile, b"x")
+        .with_unreadable(hostile);
+
+    let message = refusal(&store, "new", &["a"]);
+
+    assert!(message.contains(&format!("\"{}\" was listed", escaped(hostile))));
 }

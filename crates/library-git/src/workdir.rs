@@ -38,7 +38,8 @@ impl<'a> Workdir<'a> {
         for file in files {
             if let Err(error) = place_one(root, file, &mut placed) {
                 placed.undo();
-                return Err(WriteError::Failed(format!("{:?}: {error}", file.path)));
+                // Raw: `WriteError` escapes the reason when it is printed.
+                return Err(WriteError::Failed(format!("`{}`: {error}", file.path)));
             }
         }
         Ok(placed)

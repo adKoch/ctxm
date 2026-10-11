@@ -12,6 +12,8 @@ pub struct MemoryStore {
     /// File fragments hold their bytes; a directory holds `None`.
     fragments: HashMap<String, Option<Vec<u8>>>,
     executables: HashSet<String>,
+    /// Files that are listed in their directory but cannot be read.
+    unreadable: HashSet<String>,
 }
 
 impl MemoryStore {
@@ -33,6 +35,12 @@ impl MemoryStore {
     pub fn with_fragment_bytes(mut self, path: &str, bytes: &[u8]) -> Self {
         self.fragments
             .insert(path.to_string(), Some(bytes.to_vec()));
+        self
+    }
+
+    /// Keeps a file fragment in its directory's listing but makes reading it find nothing.
+    pub fn with_unreadable(mut self, path: &str) -> Self {
+        self.unreadable.insert(path.to_string());
         self
     }
 
@@ -90,6 +98,9 @@ impl LibraryStore for MemoryStore {
     }
 
     fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
+        if self.unreadable.contains(path) {
+            return Ok(None);
+        }
         Ok(self.fragments.get(path).cloned().flatten())
     }
 

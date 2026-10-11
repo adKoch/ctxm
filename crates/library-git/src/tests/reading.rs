@@ -1,4 +1,4 @@
-use ctxm_core::library::{flatten, LibraryStore};
+use ctxm_core::library::{escaped, flatten, LibraryStore};
 
 use super::builder::TestRepository;
 
@@ -101,4 +101,20 @@ fn a_fragment_path_through_a_file_is_missing() {
     let library = repository.library();
 
     assert!(!library.fragment_exists("rust/CLAUDE.md/deeper").unwrap());
+}
+
+#[test]
+fn a_template_file_that_is_not_utf8_is_named_as_the_preview_prints_it() {
+    let hostile = "it's \"a\"\x1b[31m\u{202E}";
+    let repository = TestRepository::from_fixtures();
+    let file = format!("local/templates/{hostile}/template.toml");
+    repository.write(&file, "");
+    std::fs::write(repository.path().join(&file), b"\xff").unwrap();
+    repository.commit_all("not UTF-8");
+
+    let error = repository.library().read_template(hostile).unwrap_err();
+
+    assert!(error
+        .0
+        .contains(&format!("\"{}\" is not valid UTF-8", escaped(&file))));
 }

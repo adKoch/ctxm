@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::error::CopyError;
 use super::plan::NewFragment;
-use crate::library::{FlatEntry, LibraryStore, StoreError};
+use crate::library::{escaped, FlatEntry, LibraryStore, StoreError};
 
 /// Where the copy keeps a fragment of a source: below the new template's name, so two copies (or
 /// a copy and an original) never share a path unless the library already holds that path.
@@ -73,7 +73,10 @@ fn read_file(
     file: &str,
 ) -> Result<NewFragment, CopyError> {
     let Some(bytes) = store.read_fragment(file)? else {
-        let listed_but_gone = format!("the fragment file {file:?} was listed but cannot be read");
+        let listed_but_gone = format!(
+            "the fragment file \"{}\" was listed but cannot be read",
+            escaped(file)
+        );
         return Err(StoreError(listed_but_gone).into());
     };
     Ok(new_fragment(template, source_file(store, file, bytes)?))

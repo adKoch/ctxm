@@ -5,7 +5,7 @@ use std::path::Path;
 use ctxm_core::library::{LibraryStore, StoreError};
 use git2::{Oid, Repository, Tree};
 
-use crate::error::OpenError;
+use crate::error::{quoted, OpenError};
 use crate::pin::{self, PinProblem};
 use crate::tree::{collect_files, failure, find, template_names, Node};
 
@@ -97,7 +97,7 @@ impl LibraryStore for GitLibrary {
         };
         String::from_utf8(bytes)
             .map(Some)
-            .map_err(|_| StoreError(format!("{path:?} is not valid UTF-8")))
+            .map_err(|_| StoreError(format!("{} is not valid UTF-8", quoted(&path))))
     }
 
     fn fragment_exists(&self, path: &str) -> Result<bool, StoreError> {

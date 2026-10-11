@@ -1,10 +1,12 @@
 //! Why a library could not be opened.
 
 use std::fmt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-/// The adapter could not be opened; nothing was read. Paths and commits are printed escaped
-/// (`{:?}`), so a hostile name cannot forge terminal lines or escape sequences.
+use ctxm_core::library::escaped;
+
+/// The adapter could not be opened; nothing was read. Paths and commits are printed `quoted`, so
+/// a hostile name cannot forge terminal lines or escape sequences.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OpenError {
     /// The path is not a git repository, or it could not be opened.
@@ -20,22 +22,44 @@ pub enum OpenError {
 impl fmt::Display for OpenError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NotARepository { path, reason } => {
-                write!(formatter, "{path:?} is not a git repository: {reason:?}")
-            }
-            Self::UnknownCommit { path, commit } => {
-                write!(formatter, "the library {path:?} has no commit {commit:?}")
-            }
+            Self::NotARepository { path, reason } => write!(
+                formatter,
+                "{} is not a git repository: {}",
+                quoted_path(path),
+                quoted(reason)
+            ),
+            Self::UnknownCommit { path, commit } => write!(
+                formatter,
+                "the library {} has no commit {}",
+                quoted_path(path),
+                quoted(commit)
+            ),
             Self::NotACommitId { path, commit } => write!(
                 formatter,
-                "{commit:?} is not a commit id (4 to 40 hexadecimal digits) for the library {path:?}"
+                "{} is not a commit id (4 to 40 hexadecimal digits) for the library {}",
+                quoted(commit),
+                quoted_path(path)
             ),
             Self::AmbiguousCommit { path, commit } => write!(
                 formatter,
-                "the commit id {commit:?} is ambiguous in the library {path:?}; use more digits"
+                "the commit id {} is ambiguous in the library {}; use more digits",
+                quoted(commit),
+                quoted_path(path)
             ),
         }
     }
 }
 
 impl std::error::Error for OpenError {}
+
+/// Text from the library or the user, for a message: in double quotes and escaped by the core's
+/// one escaping function (ADR-014 §4), so it reads as `ctxm show` prints it.
+pub(crate) fn quoted(text: &str) -> String {
+    format!("\"{}\"", escaped(text))
+}
+
+/// A file system path for a message, like `quoted`. In a path that is not UTF-8, each invalid
+/// byte sequence shows as U+FFFD, as in the CLI's own path messages.
+pub(crate) fn quoted_path(path: &Path) -> String {
+    quoted(&path.to_string_lossy())
+}

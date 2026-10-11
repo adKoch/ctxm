@@ -5,6 +5,7 @@ use std::path::Path;
 use ctxm_core::library::{check_relative, StoreError};
 use git2::{ErrorCode, ObjectType, Oid, Repository, Tree, TreeEntry};
 
+use crate::error::quoted;
 use crate::placement::EXECUTABLE_FILE;
 
 /// The git file mode of a symlink.
@@ -30,7 +31,8 @@ pub(crate) fn find(root: &Tree<'_>, path: &str) -> Result<Option<Node>, StoreErr
 fn node_of(entry: &TreeEntry<'_>, path: &str) -> Result<Option<Node>, StoreError> {
     if entry.filemode_raw() == SYMLINK_MODE {
         return Err(StoreError(format!(
-            "{path:?} is a symlink; the library does not follow symlinks"
+            "{} is a symlink; the library does not follow symlinks",
+            quoted(path)
         )));
     }
     Ok(match entry.kind() {
@@ -117,7 +119,8 @@ pub(crate) fn collect_files(
             }
             _ => {
                 return Err(StoreError(format!(
-                    "{path:?} is not a regular file or folder"
+                    "{} is not a regular file or folder",
+                    quoted(&path)
                 )))
             }
         }
@@ -130,12 +133,13 @@ fn member_path(entry: &TreeEntry<'_>, prefix: &str) -> Result<String, StoreError
     path.filter(|path| check_relative(path).is_ok())
         .ok_or_else(|| {
             StoreError(format!(
-                "{prefix:?} holds a name that is not a canonical path"
+                "{} holds a name that is not a canonical path",
+                quoted(prefix)
             ))
         })
 }
 
 /// A git failure while reading `path`, in the port's error type.
 pub(crate) fn failure(path: &str, error: git2::Error) -> StoreError {
-    StoreError(format!("{path:?}: {}", error.message()))
+    StoreError(format!("{}: {}", quoted(path), error.message()))
 }

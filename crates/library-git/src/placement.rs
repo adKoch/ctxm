@@ -79,11 +79,12 @@ fn placement(path: String, bytes: &[u8], executable: bool) -> Placement<'_> {
     }
 }
 
+/// The name goes into the reason raw: `WriteError` escapes the whole reason when it is printed.
 fn plan_names(plan: &CopyPlan) -> Result<(), WriteError> {
     let names = std::iter::once(&plan.template).chain(plan.fragments.iter().map(|f| &f.path));
     for name in names {
         check_relative(name)
-            .map_err(|problem| WriteError::Failed(format!("the path {name:?}: {problem}")))?;
+            .map_err(|problem| WriteError::Failed(format!("the path `{name}`: {problem}")))?;
     }
     Ok(())
 }
