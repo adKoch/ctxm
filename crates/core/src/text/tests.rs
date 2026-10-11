@@ -80,7 +80,43 @@ fn append_unique_ignores_the_line_ending_style() {
         "b\r\nd\r\n",
         "a\nb\nc\r\nd\r\n",
     );
-    assert_eq!(text(&combined), "b\r\nd\r\na\nc\r\n");
+    assert_eq!(text(&combined), "b\r\nd\r\na\r\nc\r\n");
+}
+
+#[test]
+fn append_writes_an_lf_fragment_with_the_crlf_of_the_file() {
+    let combined = combine_with(Some(MergeType::Append), "a\r\n", "b\nc\n");
+    assert_eq!(text(&combined), "a\r\nb\r\nc\r\n");
+}
+
+#[test]
+fn append_separates_a_crlf_file_without_a_final_line_break_with_crlf() {
+    let combined = combine_with(Some(MergeType::Append), "a\r\nb", "c\n");
+    assert_eq!(text(&combined), "a\r\nb\r\nc\r\n");
+}
+
+#[test]
+fn prepend_writes_a_crlf_fragment_with_the_lf_of_the_file() {
+    let combined = combine_with(Some(MergeType::Prepend), "a\n", "b\r\nc\r\n");
+    assert_eq!(text(&combined), "b\nc\na\n");
+}
+
+#[test]
+fn a_file_without_a_line_break_takes_the_style_of_the_fragment() {
+    let combined = combine_with(Some(MergeType::Append), "a", "b\r\n");
+    assert_eq!(text(&combined), "a\r\nb\r\n");
+}
+
+#[test]
+fn a_mixed_file_keeps_the_style_of_its_first_line_break() {
+    let combined = combine_with(Some(MergeType::Append), "a\r\nb\n", "c\n");
+    assert_eq!(text(&combined), "a\r\nb\nc\r\n");
+}
+
+#[test]
+fn replace_keeps_the_fragment_bytes() {
+    let combined = combine_with(Some(MergeType::Replace), "a\r\n", "b\nc\n");
+    assert_eq!(text(&combined), "b\nc\n");
 }
 
 #[test]

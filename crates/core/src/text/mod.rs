@@ -6,6 +6,7 @@ mod tests;
 use std::collections::HashSet;
 
 use crate::handler::{Combination, Combined, FormatHandler, HandlerError, WarningKind};
+use crate::line_ending::LineEnding;
 use crate::merge_type::MergeType;
 
 #[derive(Debug, Default)]
@@ -25,11 +26,14 @@ impl FormatHandler for TextHandler {
     fn combine(&self, combination: &Combination) -> Result<Combined, HandlerError> {
         let existing = combination.existing;
         let fragment = combination.fragment;
+        let ending = LineEnding::of_file_or_fragment(existing, fragment);
+        let in_file_style = ending.apply_to_bytes(fragment);
         Ok(match combination.merge_type {
-            Some(MergeType::Append) => Combined::changed(join(existing, fragment)),
-            Some(MergeType::Prepend) => Combined::changed(join(fragment, existing)),
+            Some(MergeType::Append) => Combined::changed(join(existing, &in_file_style, ending)),
+            Some(MergeType::Prepend) => Combined::changed(join(&in_file_style, existing, ending)),
             Some(MergeType::AppendUnique) => {
-                Combined::changed(join(existing, &lines_the_file_lacks(existing, fragment)))
+                let lacking = lines_the_file_lacks(existing, &in_file_style);
+                Combined::changed(join(existing, &lacking, ending))
             }
             Some(MergeType::Replace) => Combined::changed(fragment.to_vec()),
             Some(MergeType::SkipIfExists) => {
@@ -68,8 +72,8 @@ fn is_blank(line: &[u8]) -> bool {
 }
 
 /// Joins two blocks, ending the first with a line break only when something follows it.
-fn join(first: &[u8], second: &[u8]) -> Vec<u8> {
+fn join(first: &[u8], second: &[u8], ending: LineEnding) -> Vec<u8> {
     let needs_break = !first.is_empty() && !second.is_empty() && !first.ends_with(b"\n");
-    let separator: &[u8] = if needs_break { b"\n" } else { b"" };
+    let separator: &[u8] = if needs_break { ending.as_bytes() } else { b"" };
     [first, separator, second].concat()
 }

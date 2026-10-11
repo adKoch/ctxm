@@ -5,6 +5,7 @@
 //! ways (ADR-006, ADR-004). Rendering and history arrive with later tasks of release 0.1.
 
 pub mod handler;
+mod line_ending;
 pub mod markdown;
 pub mod merge;
 pub mod merge_type;

@@ -7,6 +7,7 @@
 use super::edits::{EditPlan, Rank};
 use super::lines::{content_end, strip_front_matter, trim_blank_lines};
 use super::outline::{Outline, Section};
+use crate::line_ending::LineEnding;
 
 /// What a fragment section does to the file section it matches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,7 +19,9 @@ pub(super) enum Mode {
 }
 
 pub(super) fn combine(existing: &str, fragment: &str, mode: Mode) -> String {
-    let mut merger = Merger::new(existing, fragment, mode);
+    let ending = LineEnding::of_file_or_fragment(existing.as_bytes(), fragment.as_bytes());
+    let in_file_style = ending.apply_to_str(fragment);
+    let mut merger = Merger::new(existing, &in_file_style, ending, mode);
     merger.merge_children(None, None);
     merger.add_preamble();
     merger.plan.apply()
@@ -34,14 +37,14 @@ struct Merger<'a> {
 }
 
 impl<'a> Merger<'a> {
-    fn new(existing: &'a str, fragment: &'a str, mode: Mode) -> Self {
+    fn new(existing: &'a str, fragment: &'a str, ending: LineEnding, mode: Mode) -> Self {
         let file = Outline::parse(existing);
         Self {
             mode,
             used: vec![false; file.sections().len()],
             file,
             fragment: Outline::parse(fragment),
-            plan: EditPlan::new(existing),
+            plan: EditPlan::new(existing, ending),
         }
     }
 
