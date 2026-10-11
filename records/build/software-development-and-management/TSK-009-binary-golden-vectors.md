@@ -9,11 +9,18 @@ branch: task/TSK-009-binary-golden-vectors
 depends_on: [TSK-005]
 scope: [crates/core/tests/vectors/**, tests/vectors/whole-file/**, tests/vectors/text/**, tests/vectors/README.md, .gitattributes, wiki/pages/development/golden-vectors.md, wiki/pages/testing/golden-vectors.md]
 wiki:
+  - wiki/pages/core/formats/handler-pitfalls.md   # CRLF and BOM shapes the CRLF case must keep byte for byte
+  - wiki/pages/core/library/templates.md   # merge types and defaults: with none set, an existing binary file is skipped
+  - wiki/pages/development/rust-workspace.md   # clean-code rules apply to the harness code
+  - wiki/pages/development/working-in-worktrees.md   # shell limits, temporary files
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-002 reviewer, TSK-002 worker]
 approved_by: adam koc (standing approval for corrections, CLAUDE.md; proposed vector-harness-binary-cases)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/development/golden-vectors.md   # the layout and runner this task extends (UTF-8 reading today)
+- wiki/pages/core/formats/text-and-whole-file.md   # whole-file and text behaviour the binary and CRLF cases prove
 
 ## Goal
 Golden vectors can prove "never overwritten silently" and "byte-exact" for binary files and CRLF files too, so these

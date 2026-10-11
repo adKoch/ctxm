@@ -7,11 +7,17 @@ reviewed: 2026-10-12
 Practical limits that cost earlier tasks minutes.
 
 - **Shell:** the shell in an agent worktree refuses chained multi-command lines (`a && b`, `a; b`, pipes into
-  redirects). Run one command per call; build files with Write or Edit rather than shell lines.
+  redirects, a heredoc plus another command). Run one command per call; build files with Write or Edit rather than
+  shell lines. It also refuses `sed` and `xargs` given a glob or a computed argument; `find ... -exec sed -i ... {} +`
+  works.
 - **Temporary files:** an agent puts them in `agents/<role>/tmp-task/` only (git ignores it). Other places are not
   ignored: `agents/worker/*.log` is not, so keep logs out of `agents/<role>/`.
 - **Probe crates:** to try a library or a handler quickly, make a crate in `agents/<role>/tmp-task/probe/` with its own
-  `[workspace]` table and a copy of `Cargo.lock`, and run `cargo run --offline` inside `nix develop`.
+  `[workspace]` table, a copy of `Cargo.lock` and `ctxm-core = { path = "../../../../crates/core" }`. From inside the
+  probe run `nix develop <worktree> --command env CARGO_TARGET_DIR=$PWD/target cargo run --offline -q`; its own target
+  dir leaves the worktree's build cache untouched (under a minute). Worth probing on a Markdown handler change: a CRLF
+  file with an LF fragment, a BOM before the first heading, a last section without a final line break, a fragment's
+  level-1 section.
 - **Checking a hand-merged `Cargo.lock`:** inside `nix develop`, `cargo metadata --locked --offline` and
   `cargo build --locked --offline` fail if the lock would need rewriting. Compare `sha1sum Cargo.lock` before and
   after, and compare the new entries' versions and checksums with the branch's own lock (`git show <ref>:Cargo.lock`).

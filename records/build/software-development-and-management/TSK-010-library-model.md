@@ -9,11 +9,24 @@ branch: task/TSK-010-library-model
 depends_on: [TSK-005]
 scope: [Cargo.toml, Cargo.lock, crates/core/Cargo.toml, crates/core/src/lib.rs, crates/core/src/library/**, tests/fixtures/library/**, wiki/pages/**]
 wiki:
+  - wiki/pages/core/formats/README.md   # merge type names each handler supports (ADR-011 validation)
+  - wiki/pages/core/rendering/README.md   # variable precedence; the result carries variables, TSK-011 renders
+  - wiki/pages/core/library/storage-and-pins.md   # what the git adapter (TSK-012) reads; the format must fit it
+  - wiki/pages/architecture/workspace.md   # new dependencies serde and toml (ADR-012)
+  - wiki/pages/development/wiki-pages.md   # writing the template.toml format page with its example
+  - wiki/pages/development/working-in-worktrees.md   # shell limits; merging Cargo.lock with parallel tasks
+  - wiki/pages/glossary/library-terms.md   # template, fragment, link, flattened result
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 2)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/joining.md   # link rules: cycles refused, diamond once, own entries override; flattened preview
+- wiki/pages/core/library/templates.md   # what template.toml holds, merge types, target-path rules
+[worker]
+- wiki/pages/architecture/ports-and-adapters.md   # the library is read through a port; in-memory test implementation
+- wiki/pages/development/rust-workspace.md   # crate layout, workspace dependencies, clean-code rules
 
 ## Goal
 A template is defined in a `template.toml` and can link other templates; the core turns it into one ordered list of

@@ -10,3 +10,8 @@
   core/formats/handler-pitfalls.md as a must-read.
 - Wiki lines in pages run past 120 characters when edited by hand: run `awk 'length>120'` on touched pages.
 - Pages edited by many tasks (markdown.md, toml.md) stay near 440 words; plan a split before 570.
+
+# References batch for TSK-009/010 (2026-10-11)
+- Task scopes that include `wiki/pages/**` write new pages: put the nearest existing page (joining.md, templates.md)
+  first in Must read. Vector-harness tasks: development/golden-vectors.md first, handler-pitfalls.md for byte cases.
+- `Wiki: missing` lines stay in the finished task's Log (records are not mine to edit); the note is the thing removed.
