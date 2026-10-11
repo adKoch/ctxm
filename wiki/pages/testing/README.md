@@ -10,5 +10,6 @@ reviewed: 2026-10-11
 | `golden-vectors.md` | What golden vectors are and when they are required |
 | `e2e.md` | End-to-end tests of the CLI, server and web UI |
 | `library-path-probes.md` | Path inputs to probe in library path checks |
+| `probe-matrices.md` | Line-ending and unreadable-content inputs to probe in handlers |
 
 The rules are in `.claude/rules/verification.md`; the pages here summarize and point to it.

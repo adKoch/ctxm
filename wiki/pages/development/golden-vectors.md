@@ -22,7 +22,9 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
 - `operations.rs` maps `operation:` to calls into the core: `combine-text`,
   `combine-whole-file`, `combine-markdown`, `combine-toml` (inputs `existing`, `fragment`;
   optional `merge-type:`) and `three-way-merge`, `three-way-merge-markdown`, `three-way-merge-toml` (inputs `base`,
-  `ours`, `theirs`). A new format adds its operations there. Warnings are not part of a case output; handler unit
+  `ours`, `theirs`). Rendering: `render-opted-in` and `render-not-opted-in` (input `fragment`; optional `variables`
+  and `project-values`, each `name=value` lines; cases in `tests/vectors/rendering/`). A new format adds its
+  operations there. Warnings are not part of a case output; handler unit
   tests cover them.
 - Case files are read as bytes and compared byte for byte, so binary and CRLF cases work. `combine-*` operations
   pass the bytes to the handler untouched; `three-way-merge*` inputs must be UTF-8 (the merge works on text).

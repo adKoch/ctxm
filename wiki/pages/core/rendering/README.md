@@ -23,6 +23,14 @@ files (applying it to files is the apply task's job, TSK-013).
   MiniJinja `multi_template` feature is off, so `include`, `import` and `extends` are syntax errors; an unknown
   function is an error. Features on: `builtins` (filters, tests), `serde` (required by `Environment::new` without a
   deprecation warning).
+- Off by design (checked by probing minijinja 2.24): `include`, `import`, `extends`, `block`, `macro` and `break` are
+  unknown statements; `debug()`, `lipsum()`, `tojson` and `urlencode` are unknown. The parser depth is capped, `range`
+  refuses over 100 000 items and `'a' * huge` is refused. Not bounded yet: nested `range` loops (CPU), a `namespace()`
+  doubling loop (memory) and `indent(2e9)`; limits need MiniJinja `fuel` and an output budget (before subscriptions).
+- Names that shadow: `true`, `false`, `none`, `True`, `False`, `None` parse as literals and `not` is a syntax error,
+  so a variable with such a name is unreachable (TSK-023 refuses them). `in`, `is`, `and`, `if`, `range`, `loop`, `self`
+  and `namespace` do reach the variable, as a context variable shadows a global function. `{{ test-command }}` is a
+  subtraction, so only identifiers work as names.
 - Auto-escaping is off for every fragment name (MiniJinja would otherwise HTML-escape `.html`, `.htm`, `.xml`
   fragments); `{% autoescape true %}` stays the author's choice. Variable names must be identifiers and not
   `project`, refused when `template.toml` is read (`../library/template-toml.md`); project values (TSK-013) follow

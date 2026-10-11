@@ -30,9 +30,9 @@ of merge: the heading section (a heading and its text up to the next heading).
   their own. A fragment section with no match is added as in `markdown-merge`. A replaced section swallows edits
   planned inside it (`handler-pitfalls.md`).
 - **Both.** Text before the fragment's first heading goes to the end of the file. Everything outside the edits stays
-  byte-identical. The fragment is first written in the file's line ending (its first line break's; a file with none
-  takes the fragment's); inserted blocks end with a line break. A lone `\r` is no line break: a CRLF break after one
-  adds only `\n`. A leading BOM stays first. `replace` keeps the fragment's bytes.
+  byte-identical. The fragment is first written in the file's line ending (a mixed file keeps its first line
+  break's style; a file with none takes the fragment's); inserted blocks end with a line break. A lone `\r` is no
+  line break: a CRLF break after one adds only `\n`. A leading BOM stays first. `replace` keeps the fragment's bytes.
 - **Other merge types.** `replace` and `skip-if-exists` act on the whole text like the text handler. Any other
   (`append`, `prepend`, `toml-merge` ...) returns `HandlerError::UnsupportedMergeType`. Non-UTF-8
   content leaves the file unchanged with an `Unreadable` warning (`toml.md`), never an append.

@@ -22,3 +22,7 @@
 - Reviewer notes on path probes now live in testing/library-path-probes.md; assign it to tasks reading paths.
 - Tasks renamed by the Leader (join by copy: TSK-012 -> TSK-022): grep `wiki/` for stale task numbers each batch.
 - Do not `git add agents` blindly: other agents leave untracked notes there.
+
+# References batch for TSK-023 (2026-10-11)
+- Reviewer probe notes (minijinja, line endings, unreadable content) now live in core/rendering/README.md and
+  testing/probe-matrices.md; assign probe-matrices.md to handler and rendering review tasks.

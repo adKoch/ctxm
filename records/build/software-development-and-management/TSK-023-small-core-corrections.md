@@ -9,11 +9,20 @@ branch: task/TSK-023-small-core-corrections
 depends_on: [TSK-011, TSK-008]
 scope: [crates/core/src/library/variables.rs, crates/core/src/library/tests.rs, crates/core/src/library/mod.rs (doc comment), crates/core/src/lib.rs (doc comment), crates/core/src/markdown/outline.rs, crates/core/src/markdown/lines.rs, crates/core/src/markdown/tests/**, wiki/pages/core/library/template-toml.md, wiki/pages/core/rendering/README.md, wiki/pages/core/formats/markdown.md]
 wiki:
+  - wiki/pages/core/formats/handler-pitfalls.md   # edge shapes and the edit-plan guard for the next-line helper
+  - wiki/pages/development/golden-vectors.md   # run vectors unchanged before and after the helper change
+  - wiki/pages/development/rust-workspace.md   # crate doc comments, clean code, scripts
+  - wiki/pages/testing/probe-matrices.md   # line-ending shapes if the helper change is probed
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-011 reviewer, TSK-008 reviewer, TSK-011 worker]
 approved_by: adam koc (standing approval for corrections, CLAUDE.md; proposed reserved-jinja-literal-variable-names, markdown-after-line-twice, golden-vectors-wiki-rendering-operations)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/library/template-toml.md   # variable-name rules and the flatten error to extend
+- wiki/pages/core/formats/markdown.md   # sections, front matter and line handling the helper serves
+- wiki/pages/core/rendering/README.md   # why these names are unreachable in a fragment
 
 ## Goal
 Three small corrections found in review: every variable name `template.toml` accepts is usable in a fragment (the

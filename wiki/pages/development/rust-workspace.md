@@ -7,9 +7,10 @@ reviewed: 2026-10-11
 Only what the records decided; further conventions come from tasks.
 
 ## Structure
-- A Cargo workspace with `core`, `cli` and `server` crates; see `../architecture/workspace.md`. Today the members
-  are `crates/core` (package `ctxm-core`) and `crates/cli` (package `ctxm-cli`, binary `ctxm`). The server arrives
-  with its tasks.
+- A Cargo workspace; adapter placement is in `../architecture/workspace.md`. The members, as in the root
+  `Cargo.toml`, are `crates/core` (package `ctxm-core`), `crates/cli` (package `ctxm-cli`, binary `ctxm`) and
+  `tests/e2e`; `crates/library-git` (the git library adapter) arrives with TSK-012. The server arrives with its
+  tasks.
 - Version, edition and license are set once in `[workspace.package]`; shared dependency versions in
   `[workspace.dependencies]`, which crates reference with `.workspace = true`.
 - `ctxm --version` prints the workspace version (clap `version` attribute).
