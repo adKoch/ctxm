@@ -20,6 +20,7 @@ with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: 
 - Staged changes and later commits on the branch never show. `<repo>/.git` and bare repos open; a subdirectory of a
   repo does not (no parent search).
 - Symlinks and submodules (mode 160000) as template files, fragments and path middles.
+- Mode 100755 entries (`is_executable`), and a symlink or submodule inside a directory fragment (a copy is refused).
 
 ## Test environment
 - **Without `git`** (neither the adapter nor `ctxm` needs it at run time: `docs/setup.md`): inside

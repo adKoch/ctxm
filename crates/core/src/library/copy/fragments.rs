@@ -22,26 +22,27 @@ pub(super) fn copy_all(
         .iter()
         .map(|entry| entry.fragment.as_str())
         .collect();
-    let mut copies: BTreeMap<String, Vec<u8>> = BTreeMap::new();
+    let mut copies: BTreeMap<String, NewFragment> = BTreeMap::new();
     for fragment in used {
         for copy in copy_fragment(store, template, fragment)? {
             keep_once(&mut copies, copy)?;
         }
     }
-    let unique = copies.into_iter();
-    Ok(unique
-        .map(|(path, bytes)| NewFragment { path, bytes })
-        .collect())
+    Ok(copies.into_values().collect())
 }
 
 /// A file reached twice (a directory fragment and a file inside it are both used) is one file.
-/// The same destination with other bytes cannot be copied faithfully and is refused.
-fn keep_once(copies: &mut BTreeMap<String, Vec<u8>>, copy: NewFragment) -> Result<(), CopyError> {
+/// The same destination with other bytes or another mode cannot be copied faithfully and is
+/// refused.
+fn keep_once(
+    copies: &mut BTreeMap<String, NewFragment>,
+    copy: NewFragment,
+) -> Result<(), CopyError> {
     match copies.get(&copy.path) {
-        Some(held) if *held != copy.bytes => Err(CopyError::ConflictingFragment(copy.path)),
+        Some(held) if *held != copy => Err(CopyError::ConflictingFragment(copy.path)),
         Some(_) => Ok(()),
         None => {
-            copies.insert(copy.path, copy.bytes);
+            copies.insert(copy.path.clone(), copy);
             Ok(())
         }
     }
@@ -53,7 +54,7 @@ fn copy_fragment(
     fragment: &str,
 ) -> Result<Vec<NewFragment>, CopyError> {
     if let Some(bytes) = store.read_fragment(fragment)? {
-        return Ok(vec![new_fragment(template, fragment, bytes)]);
+        return Ok(vec![new_fragment(store, template, fragment, bytes)?]);
     }
     let files = store.list_fragment_files(fragment)?;
     if files.is_empty() {
@@ -74,14 +75,20 @@ fn read_file(
         let listed_but_gone = format!("the fragment file {file:?} was listed but cannot be read");
         return Err(StoreError(listed_but_gone).into());
     };
-    Ok(new_fragment(template, file, bytes))
+    new_fragment(store, template, file, bytes)
 }
 
-fn new_fragment(template: &str, source_path: &str, bytes: Vec<u8>) -> NewFragment {
-    NewFragment {
+fn new_fragment(
+    store: &dyn LibraryStore,
+    template: &str,
+    source_path: &str,
+    bytes: Vec<u8>,
+) -> Result<NewFragment, CopyError> {
+    Ok(NewFragment {
         path: owned_path(template, source_path),
         bytes,
-    }
+        executable: store.is_executable(source_path)?,
+    })
 }
 
 /// Refuses a copy that would land on something the library already holds.

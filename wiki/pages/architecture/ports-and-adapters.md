@@ -30,7 +30,8 @@ Local and hosted modes differ only in the adapter behind the same core (ADR-002)
 
 `LibraryStore` so far (`crates/core/src/library/store.rs`) is read-only: `read_template(name)` returns the text of
 `template.toml` or `None`, `fragment_exists(path)` answers whether a fragment (file or directory) is there,
-`read_fragment(path)` returns a file's bytes or `None`, `list_fragment_files(dir)` the files below a directory fragment,
+`read_fragment(path)` returns a file's bytes or `None`, `is_executable(path)` whether that file is executable (the
+only mode the port knows, as a `bool`, never git mode numbers: ADR-002; TSK-025), `list_fragment_files(dir)` the files below a directory fragment,
 and `list_templates()` returns the sorted template names.
 Commits and the registry are not on the port yet: the commit is chosen when the adapter is opened. Its in-memory test
 implementation lives with the tests (`library/tests/memory_store.rs`), never in product code.

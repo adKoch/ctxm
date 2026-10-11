@@ -14,6 +14,9 @@ listing of the working tree before and after a refused copy.
   pointing outside) at a folder on the way, a template committed after the pin was taken.
 - The user's own changes at other paths: edited tracked file, untracked folder, staged new file; all must survive
   with the same status lines.
+- Modes (TSK-025): build the source tree with the tree builder (100755 entries; `tests/modes.rs` has a helper that
+  turns a list of path, mode, content into nested trees) and check the new commit's modes with `tree.get_path`, the
+  disk with `metadata().permissions().mode() & 0o777` (755 for executables whatever the umask), and `status` clean.
 - A plan the core did not compose: `../..`, an empty or absolute path, backslashes.
 - A bare repository (`RepoBuilder::new().bare(true).clone(local_path, dir)` works without `git`): commit only.
 - No `user.name` in any config: the committer falls back to `ctxm <ctxm@localhost>`.
@@ -28,4 +31,4 @@ listing of the working tree before and after a refused copy.
   `Failed` with nothing written; `core.autocrlf=true` leaves status clean after a CRLF fragment copy. Detached `HEAD`
   is refused (`DetachedHead`).
 - Not probed: filters other than autocrlf (the blob in the commit is the raw bytes; the file on disk is raw too),
-  executable bits (all copies are mode 100644), case-insensitive filesystems, a concurrent writer.
+  case-insensitive filesystems, a concurrent writer.

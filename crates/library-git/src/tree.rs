@@ -7,11 +7,13 @@ use git2::{ErrorCode, ObjectType, Oid, Repository, Tree, TreeEntry};
 
 /// The git file mode of a symlink.
 const SYMLINK_MODE: i32 = 0o120000;
+/// The git file mode of an executable regular file.
+pub(crate) const EXECUTABLE_MODE: i32 = 0o100755;
 const TEMPLATE_FILE: &str = "template.toml";
 
 /// What a path names in a tree, known from the tree entry alone: no object is loaded.
 pub(crate) enum Node {
-    File(Oid),
+    File { id: Oid, executable: bool },
     Directory(Oid),
 }
 
@@ -32,7 +34,10 @@ fn node_of(entry: &TreeEntry<'_>, path: &str) -> Result<Option<Node>, StoreError
         )));
     }
     Ok(match entry.kind() {
-        Some(ObjectType::Blob) => Some(Node::File(entry.id())),
+        Some(ObjectType::Blob) => Some(Node::File {
+            id: entry.id(),
+            executable: entry.filemode_raw() == EXECUTABLE_MODE,
+        }),
         Some(ObjectType::Tree) => Some(Node::Directory(entry.id())),
         _ => None,
     })
