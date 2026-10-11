@@ -1,0 +1,8 @@
+# mine
+[a]
+x = 1   # tuned
+local = true
+
+[b]
+z = 2
+new = "yes"

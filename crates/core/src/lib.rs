@@ -8,10 +8,12 @@ pub mod handler;
 pub mod merge;
 pub mod strategy;
 pub mod text;
+pub mod toml;
 pub mod whole_file;
 
 pub use handler::{Combination, Combined, FormatHandler, HandlerError, Warning, WarningKind};
 pub use merge::MergeOutcome;
 pub use strategy::Strategy;
 pub use text::TextHandler;
+pub use toml::TomlHandler;
 pub use whole_file::WholeFileHandler;

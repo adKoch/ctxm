@@ -18,4 +18,4 @@ marked output differs. Files are compared byte for byte.
 
 ## Adding a case
 Create the folder, add `operation`, the inputs and the expectation. The harness is
-`crates/core/tests/vectors/`; the operation names it knows are in its `operations.rs` (`combine-text`, `combine-text-skip-duplicates`, `combine-whole-file`, `three-way-merge`). A conflict is diff3-style: `<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`.
+`crates/core/tests/vectors/`; the operation names it knows are in its `operations.rs` (`combine-text`, `combine-text-skip-duplicates`, `combine-whole-file`, `three-way-merge`, `combine-toml`, `combine-toml-override`, `three-way-merge-toml`). A conflict is diff3-style: `<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`.

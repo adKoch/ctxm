@@ -17,6 +17,7 @@ Block append and prepend, `replace`, `skip-if-exists`. `TextHandler::skipping_du
 that already exist in the file; the rest keep the fragment's order. Blank lines are always kept, repeats inside the
 fragment are kept (only the file decides what is a duplicate), and `\n` or `\r\n` endings do not affect the match. A
 missing final line break in the first block is added when something follows it.
+- `key-merge` (and any other strategy the handler lacks) returns `HandlerError::UnsupportedStrategy`.
 - With no strategy set and an existing target, the file is unchanged and a warning names it (ADR-003: skip with a
   warning; the file name comes from the TSK-002 acceptance criteria).
 

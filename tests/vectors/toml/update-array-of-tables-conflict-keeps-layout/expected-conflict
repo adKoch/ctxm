@@ -1,0 +1,8 @@
+[[bin]]
+<<<<<<< ours
+name = "b"
+||||||| original
+name = "a"
+=======
+name = "c"
+>>>>>>> theirs

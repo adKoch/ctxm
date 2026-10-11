@@ -1,0 +1,6 @@
+[c]
+# from the fragment
+w = 4
+
+[a.deep]
+v = 5
