@@ -14,7 +14,10 @@ Line-ending and BOM basics: `../probe-matrices.md`. What a change to BOM handlin
   grep the branch output for a BOM not at offset 0 (`grep -P '=> "(.+)\\u\{feff\}'` on `{:?}` output).
 - `tests/e2e/tests/line_endings.rs` asserts that the file's bytes stay the suffix of a `prepend` result: moving a BOM
   to the front of a result may need that test changed too.
-- `FormatHandler::merge` (3-way update) does not strip a fragment BOM; not wired to a caller yet (TSK-015).
+- `FormatHandler::merge` (3-way update) merges without any leading BOM and puts the file's (ours) back first
+  (TSK-038). Matrix: file × base × theirs, each with and without a BOM, for every handler, compared with the same
+  merge without marks (`crates/core/src/merge/tests.rs`). Include a conflicting shape: the file's BOM must lead the
+  conflict text too.
 - After a helper refactor, diff the previous round's output against the resubmission's as well: only the rows the
   fix targets may change (`mutation-and-mode-probes.md`).
 - Text `append` or `append-unique` onto a BOM-only file gave `"\u{feff}\nb\n"`, an empty first line (fixed in TSK-029).

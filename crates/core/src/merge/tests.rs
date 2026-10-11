@@ -13,3 +13,67 @@ fn different_edits_of_one_line_are_a_conflict_with_both_sides() {
     };
     assert!(marked.contains("mine\n") && marked.contains("theirs\n"));
 }
+
+/// The BOM matrix of an update (ADR-014): every handler, a clean and a conflicting shape each.
+mod byte_order_mark {
+    use crate::handler::FormatHandler;
+    use crate::{MarkdownHandler, MergeOutcome, TextHandler, TomlHandler, WholeFileHandler};
+
+    const BOM: &str = "\u{feff}";
+
+    /// Base, ours and theirs of an update, none with a byte-order mark.
+    type Update = [&'static str; 3];
+
+    fn updates() -> Vec<(&'static dyn FormatHandler, Update)> {
+        vec![
+            (&TextHandler, ["a\nb\nc\n", "a\nb\nC\n", "A\nb\nc\n"]),
+            (&TextHandler, ["a\n", "mine\n", "theirs\n"]),
+            (&WholeFileHandler, ["a\nb\nc\n", "a\nb\nC\n", "A\nb\nc\n"]),
+            (
+                &MarkdownHandler,
+                ["## A\nx\n", "# T\n\n## A\nx\n", "## A\ny\n"],
+            ),
+            (&MarkdownHandler, ["## A\nx\n", "## A\nmine\n", "## A\ny\n"]),
+            (&TomlHandler, ["a = 1\n", "a = 1\nb = 2\n", "a = 3\n"]),
+            (&TomlHandler, ["a = 1\n", "a = 2\n", "a = 3\n"]),
+        ]
+    }
+
+    fn after_mark(mark: &str, outcome: MergeOutcome) -> MergeOutcome {
+        match outcome {
+            MergeOutcome::Clean(text) => MergeOutcome::Clean(format!("{mark}{text}")),
+            MergeOutcome::Conflicted(text) => MergeOutcome::Conflicted(format!("{mark}{text}")),
+        }
+    }
+
+    #[test]
+    fn a_fragment_bom_merges_as_if_absent_and_the_file_bom_stays_first() {
+        for (handler, [base, ours, theirs]) in updates() {
+            for [file_mark, base_mark, theirs_mark] in marks() {
+                let outcome = handler.merge(
+                    &format!("{base_mark}{base}"),
+                    &format!("{file_mark}{ours}"),
+                    &format!("{theirs_mark}{theirs}"),
+                );
+                let expected = after_mark(file_mark, handler.merge(base, ours, theirs));
+                let row = [file_mark, base_mark, theirs_mark].map(|mark| !mark.is_empty());
+                assert_eq!(
+                    outcome,
+                    expected,
+                    "{} {ours:?} marks {row:?}",
+                    handler.name()
+                );
+            }
+        }
+    }
+
+    /// Every combination of a mark on the file, the base and the new render.
+    fn marks() -> impl Iterator<Item = [&'static str; 3]> {
+        let either = ["", BOM];
+        either.into_iter().flat_map(move |file| {
+            either
+                .into_iter()
+                .flat_map(move |base| either.into_iter().map(move |theirs| [file, base, theirs]))
+        })
+    }
+}

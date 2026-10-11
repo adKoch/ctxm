@@ -41,7 +41,7 @@ impl FormatHandler for MarkdownHandler {
     }
 
     fn merge(&self, base: &str, ours: &str, theirs: &str) -> MergeOutcome {
-        update::merge_by_section(base, ours, theirs)
+        byte_order_mark::merge_unmarked(base, ours, theirs, update::merge_by_section)
     }
 }
 fn combine_sections(combination: &Combination, mode: Mode) -> Combined {
