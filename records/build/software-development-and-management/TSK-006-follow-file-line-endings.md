@@ -1,7 +1,7 @@
 ---
 id: TSK-006
 title: Text and Markdown handlers follow the file's line endings
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -74,3 +74,5 @@ Text and Markdown files keep their own line endings when fragments are added.
 
 ## Log
 - 2026-10-11: created by the Leader from proposed/crlf-append-mixed-line-endings.md (owner: "yes to all three"). Milestone 2, wave 4 (with TSK-007).
+- 2026-10-11: librarian references batch 309ceb8 set `wiki:` and Must read.
+- 2026-10-11: dispatched to worker (worktree) after TSK-008 merged, in parallel with the other wave-4 task.

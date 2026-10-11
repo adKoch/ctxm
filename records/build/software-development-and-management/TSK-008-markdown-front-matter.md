@@ -1,7 +1,7 @@
 ---
 id: TSK-008
 title: Only real front matter is dropped from a Markdown fragment
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/golden-vectors.md   # layout of the two new vectors
   - wiki/pages/development/rust-workspace.md   # clean-code rule 17 and the file-size limit behind the test split
   - wiki/pages/core/library/templates.md   # what a fragment is and how markdown-merge is chosen
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-003 reviewer]
 approved_by: adam koc (chat, 2026-10-11 — "yes to all three"; proposed markdown-fragment-front-matter-drops-text)
 ---
@@ -73,3 +73,10 @@ A Markdown fragment that starts with a horizontal rule keeps its text.
   Wiki: updated wiki/pages/core/formats/markdown.md (what counts as front matter, leading rule kept), wiki/pages/core/formats/handler-pitfalls.md (ask the parser, not a scan)
   Wiki: saved ~5 min (golden-vectors.md) | cost ~2 min (finding that the whole `scripts/*.sh` run needs one command per call)
 - 2026-10-11: dispatched to reviewer, review round 1.
+- 2026-10-11: review round 1: PASS (test split verified byte-identical; detection probed on 11 shapes. Non-blocking: wiki wording "at the start (blank lines before it allowed)"; duplicate `after_line` helper → proposed markdown-after-line-twice). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/markdown.md — front matter is skipped, not merged, and the outline already parses with ENABLE_YAML_STYLE_METADATA_BLOCKS after skipping a BOM. strip_front_matter now does the same.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — "a fragment with front matter", a BOM and CRLF are edge shapes every handler must survive. I probed all three.
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe and the shapes worth probing), wiki/pages/development/golden-vectors.md (vector layout)
+  Wiki: saved ~5 min (working-in-worktrees.md probe crate recipe) | cost ~2 min (no python3 on the host; compared the test bodies with awk instead)
+  Proposed: records/build/software-development-and-management/proposed/markdown-after-line-twice.md
+- 2026-10-11: merged into main; scripts/check.sh on main: all ok.

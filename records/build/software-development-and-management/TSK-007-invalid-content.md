@@ -1,7 +1,7 @@
 ---
 id: TSK-007
 title: Content a handler cannot read is reported as such, never silently changed into another merge
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 2
@@ -73,3 +73,5 @@ Unreadable TOML or Markdown is reported with the real reason and never merged by
 
 ## Log
 - 2026-10-11: created by the Leader from proposed/handler-error-for-invalid-content.md (owner: "yes to all three"). Milestone 2, wave 4 (with TSK-006).
+- 2026-10-11: librarian references batch 309ceb8 set `wiki:` and Must read.
+- 2026-10-11: dispatched to worker (worktree) after TSK-008 merged, in parallel with the other wave-4 task.
