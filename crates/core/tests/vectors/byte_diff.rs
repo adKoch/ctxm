@@ -9,31 +9,50 @@ pub fn describe_difference(expected: &Outcome, actual: &Outcome) -> String {
         std::str::from_utf8(expected.bytes()),
         std::str::from_utf8(actual.bytes()),
     ) {
-        (Ok(_), Ok(_)) => format!("expected {expected:?}\n     actual {actual:?}"),
+        (Ok(expected_text), Ok(actual_text)) => format!(
+            "expected {}({expected_text:?})\n     actual {}({actual_text:?})",
+            variant_name(expected),
+            variant_name(actual)
+        ),
         _ => describe_bytes(expected, actual),
     }
 }
 
 fn describe_bytes(expected: &Outcome, actual: &Outcome) -> String {
     let (expected_bytes, actual_bytes) = (expected.bytes(), actual.bytes());
-    let kind = if std::mem::discriminant(expected) == std::mem::discriminant(actual) {
-        String::new()
-    } else {
-        format!(
-            "expected {} but got {}; ",
-            kind_name(expected),
-            kind_name(actual)
-        )
-    };
+    let kind = describe_kind_difference(expected, actual);
     let offset = first_difference(expected_bytes, actual_bytes);
+    let position = if expected_bytes == actual_bytes {
+        "the bytes are identical".to_string()
+    } else {
+        format!("binary output differs at byte {offset}")
+    };
     format!(
-        "{kind}binary output differs at byte {offset} (expected {} bytes, actual {} bytes)\n     \
+        "{kind}{position} (expected {} bytes, actual {} bytes)\n     \
          expected near it: {}\n     actual near it:   {}",
         expected_bytes.len(),
         actual_bytes.len(),
         hex_window(expected_bytes, offset),
         hex_window(actual_bytes, offset),
     )
+}
+
+fn describe_kind_difference(expected: &Outcome, actual: &Outcome) -> String {
+    if std::mem::discriminant(expected) == std::mem::discriminant(actual) {
+        return String::new();
+    }
+    format!(
+        "expected {} but got {}; ",
+        kind_name(expected),
+        kind_name(actual)
+    )
+}
+
+fn variant_name(outcome: &Outcome) -> &'static str {
+    match outcome {
+        Outcome::Merged(_) => "Merged",
+        Outcome::Conflicted(_) => "Conflicted",
+    }
 }
 
 fn kind_name(outcome: &Outcome) -> &'static str {

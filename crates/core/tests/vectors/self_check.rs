@@ -82,6 +82,28 @@ fn a_failing_binary_case_names_the_first_differing_byte_without_raw_binary() {
 }
 
 #[test]
+fn a_failing_text_case_shows_both_outputs_as_readable_text() {
+    let root = VectorsRoot::new().with_case("text/readable", &append_case("a\nWRONG\r\n"));
+    let reason = &root.failures()[0].reason;
+    assert!(reason.contains(r#"Merged("a\nWRONG\r\n")"#));
+    assert!(reason.contains(r#"Merged("a\nb\n")"#));
+}
+
+#[test]
+fn identical_bytes_with_a_different_kind_are_reported_as_such() {
+    let files = [
+        ("operation", b"operation: combine-whole-file\n".to_vec()),
+        ("existing", BINARY_EXISTING.to_vec()),
+        ("fragment", BINARY_FRAGMENT.to_vec()),
+        ("expected-conflict", BINARY_EXISTING.to_vec()),
+    ];
+    let root = VectorsRoot::new().with_case("whole-file/kind", &files);
+    assert!(root.failures()[0]
+        .reason
+        .contains("the bytes are identical"));
+}
+
+#[test]
 fn crlf_bytes_are_kept_and_compared_exactly() {
     let files = [
         (
