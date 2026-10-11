@@ -1,7 +1,7 @@
 ---
 id: TSK-002
 title: Strategies, plain text and whole-file handlers, 3-way text merge
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 1
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/architecture/workspace.md   # diffy approved, no git merge-file (ADR-009), core without IO
   - wiki/pages/development/rust-workspace.md   # code and dependency rules
   - wiki/pages/glossary/project-terms.md   # 3-way merge, base, rendered, current
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, 2026-10-11)
 ---
@@ -114,3 +114,11 @@ Combine strategies for text and whole files, and 3-way updates that keep local e
   Wiki: updated core/formats/text-and-whole-file.md (bytes contract, missing target, CRLF, fragment repeats), core/formats/README.md, development/golden-vectors.md, architecture/workspace.md (transitive dependencies)
   Wiki: saved ~5 min (core/formats/text-and-whole-file.md) | cost ~3 min (re-finding which wiki lines went over 120 characters)
 - 2026-10-11: dispatched to reviewer, review round 2.
+- 2026-10-11: review round 2: PASS (non-blocking: 1 general "transitive dependencies accepted" policy has no owner source → owner; 2 `content` helper should be a verb; 3 CRLF append without final line break mixes endings → proposed; 4 harness compares text only → proposed). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — whole file is for binary or unknown types with only `replace` or `skip-if-exists`; checked that the bytes contract now lets binary through unconverted
+  Wiki: must-read wiki/pages/core/formats/README.md — the handler defines its unit of merge; checked that `merge` stays overridable for sections or keys
+  Wiki: must-read wiki/pages/core/library/templates.md — ADR-003 rules (target exists, no strategy, anything else: skip with a warning; nothing overwritten silently) apply only to an existing target, matching the new missing-target doc
+  Wiki: must-read wiki/pages/core/history/update-and-unapply.md — conflicts are marked and reported, never resolved silently; unchanged since round 1
+  Wiki: also used wiki/guidelines.md (rules need an owner source; item 1), wiki/pages/development/rust-workspace.md (review catches 4-argument free functions)
+  Wiki: saved ~3 min (rust-workspace.md, the argument-limit check)
+- 2026-10-11: merged into main (b0d35e0); scripts/check.sh on main: all ok. Tested at the milestone 1 test.

@@ -1,7 +1,7 @@
 ---
 id: TSK-004
 title: TOML handler — key-merge with comments kept, 3-way per key
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 1
@@ -73,3 +73,4 @@ TOML files combine and update by key, keeping comments.
 
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 3).
+- 2026-10-11: dispatched to worker (worktree), branch task/TSK-004-toml-handler from main @ b0d35e0, in parallel with the other wave-3 task.

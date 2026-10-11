@@ -1,7 +1,7 @@
 ---
 id: TSK-003
 title: Markdown handler — sections, section-merge, smart append, 3-way per section
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 1
@@ -74,3 +74,4 @@ Markdown files combine and update by heading section.
 
 ## Log
 - 2026-10-11: created by the Leader (release plan 0.1, milestone 1, wave 3).
+- 2026-10-11: dispatched to worker (worktree), branch task/TSK-003-markdown-handler from main @ b0d35e0, in parallel with the other wave-3 task.
