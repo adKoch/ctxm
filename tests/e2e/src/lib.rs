@@ -1,5 +1,11 @@
 //! Helpers shared by the end-to-end tests. Everything goes through the public API of `ctxm-core`.
 
+pub mod claude_library;
+pub mod copy_support;
+pub mod library_repo;
+pub mod merge_support;
+pub mod rendering_support;
+
 use ctxm_core::{Combination, Combined, FormatHandler, MergeOutcome, MergeType};
 
 /// Combines `fragment` into `existing` with `merge_type`.

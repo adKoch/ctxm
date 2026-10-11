@@ -8,6 +8,6 @@ publish.workspace = true
 
 [dependencies]
 ctxm-core = { path = "../../crates/core" }
-
-[dev-dependencies]
+ctxm-library-git = { path = "../../crates/library-git" }
+git2.workspace = true
 tempfile.workspace = true
