@@ -5,7 +5,7 @@
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
-- Milestone 4 (server, web UI): wave 1 TSK-017 API contract — librarian batch first; TSK-018..020 outlines.
+- Milestone 4 (server, web UI): TSK-017 contract merged. Wave 2: TSK-046 (core additions) and TSK-019 (web UI library) — librarian batch first. Wave 3 TSK-018 serve, wave 4 TSK-020.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note

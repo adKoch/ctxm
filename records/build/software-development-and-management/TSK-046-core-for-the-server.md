@@ -1,0 +1,69 @@
+---
+id: TSK-046
+title: Core additions the local server needs — every project, compose by link, resolve with content, code marks
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 4
+branch: task/TSK-046-core-for-the-server
+depends_on: [TSK-017]
+scope: [crates/core/src/registry/**, crates/core/src/library/** (compose by link only), crates/core/src/resolve/**, crates/core/src/apply/code.rs and crates/core/src/apply/mod.rs (making the code marks public only), crates/core/src/lib.rs (export lines only), crates/library-git/** (storing a linked template through the `LibraryWriter` port only), tests/vectors/** (none expected), wiki/pages/core/**, docs/api/README.md (the "What the core does not have yet" section only)]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-017 worker, TSK-017 reviewer]
+approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-003, ADR-004, ADR-008)
+---
+## Must read
+
+## Goal
+The core has the four pieces the API contract names under "What the core does not have yet" (docs/api/README.md), so
+the server (TSK-018) only wires them up: every registered project with its template, composing a template by link,
+resolving a conflict with content the user wrote, and the code-running marks of that content (ADR-003, ADR-004,
+ADR-008).
+
+## Acceptance criteria
+```gherkin
+Scenario: every registered project with its template
+  Given a registry with two templates and three projects
+  When every registered project is listed
+  Then each project's path comes once with its template, in a stable order, and an empty registry lists nothing
+
+Scenario: compose a template by link
+  Given two templates in the library
+  When a new template is composed from them by link
+  Then the library gains one commit whose `template.toml` links both sources in the given order, the new template
+    flattens like the sources joined, and a taken or non-canonical name, no source, a source twice, a missing or
+    broken source or a cycle is refused before anything is stored, as `compose_copy` refuses them
+
+Scenario: resolve with content the user wrote
+  Given a conflicted managed file and content without conflict markers
+  When the resolution with that content is planned and written
+  Then the file holds the content and the lock no longer records the file as conflicted, written all or nothing;
+    content that still holds a conflict marker is refused naming the line, as `ctxm resolve` refuses it; a missing
+    file is created with the flag the lock records; the plan has an identifier that changes when the lock, the file
+    on disk or the content changes
+
+Scenario: code marks of resolved content
+  Given resolved content for a script, an executable file, `.envrc` or a Claude settings file
+  When its review is planned
+  Then it carries the same code-running marks an apply gives that path, flag and content
+```
+
+## Constraints
+- Pure core (ADR-002); the git adapter only stores what the core composed, through the existing port.
+- The CLI's behaviour does not change (`ctxm resolve` without content keeps its checks and output).
+- Dependencies per ADR-012.
+
+## Out of scope
+- The server and its HTTP layer (TSK-018); the web UI (TSK-019, TSK-020).
+
+## Testing notes
+In-memory libraries and projects for the core; a temporary git library for the commit; mutation probes on the
+refusals and the plan identifier.
+
+## Release notes
+(internal) The core can list all projects, compose by link and resolve with given content.
+
+## Log
+- 2026-10-12: created by the Leader from the contract's "What the core does not have yet" (TSK-017) and the TSK-017
+  reviewer's note 7 (TSK-018 had no core scope). Milestone 4, wave 2, in parallel with TSK-019; TSK-018 follows.

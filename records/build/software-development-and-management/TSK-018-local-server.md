@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 milestone: 4
 branch: task/TSK-018-local-server
-depends_on: [TSK-017]
+depends_on: [TSK-017, TSK-046, TSK-019]
 scope: [crates/server/** (new), Cargo.toml, Cargo.lock, crates/cli/** (the `serve` command only), tests/e2e/**, docs/**, wiki/pages/server/**]
 wiki:
   - wiki/pages/server/README.md   # the server page TSK-017 rewrites from the contract
@@ -40,3 +40,4 @@ CLI.
 
 ## Log
 - 2026-10-12: created by the Leader (outline). Milestone 4, wave 2, in parallel with TSK-019.
+- 2026-10-12: re-cut: the core additions move to TSK-046 (wave 2, with TSK-019); TSK-018 follows in wave 3 and serves TSK-019's built files.
