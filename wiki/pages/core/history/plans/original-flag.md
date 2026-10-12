@@ -13,7 +13,7 @@ with the executable flag it had then.
 - **Apply** (`apply::plan::managed_file`): the flag of the file before the apply, for every target that existed.
 - **Update:** a managed file keeps the first apply's value (`..managed.clone()` in `update/kept.rs`), as it keeps the
   base copy; a new target records it as an apply does. An update's `Drop` restore keeps the file's own flag
-  (`original_flag: false`): only an unapply gives the original's back.
+  (`exact_flag: false`): only an unapply gives the original's back.
 - **Older locks** (versions 1, 2) read with `None`: unknown.
 
 ## The unapply (`unapply/file.rs`)
@@ -21,14 +21,16 @@ with the executable flag it had then.
   on disk but a different flag still make a `Restore`. Files not restored keep their own flag.
 - **Three ways (TSK-042, REQ-001 P3):** a flag the user changed after the apply is a local edit and stays
   (`restored_flag`). What the apply left is the lock's `executable` **or** the recorded flag, as a write never clears
-  a bit; only a file still at that flag gets the recorded one. After an update that wrote the file plain where an
-  earlier apply made it executable, the bit counts as the user's and stays (no lock field records the flag on disk).
+  a bit; only a file still at that flag gets the recorded one.
+- **Known limit (accepted by the Leader, TSK-042):** an apply makes a file executable and a later update writes it
+  plain; the bit stays on disk, so the unapply takes it for the user's and keeps it. No lock field records the flag
+  on disk, so this case cannot be told apart.
 - The review: `UnappliedFile.executable_before` → `executable`, and `original_flag` (`OriginalFlag::Recorded(bool)`,
   `Unknown`, `NoOriginal`; `Display` for the report).
 
 ## How the port carries it
-- `Release::Restore { bytes, executable, original_flag }`: `original_flag: true` with `executable: false` becomes
-  `FileChange::restore_plain`, whose `clears_executable()` is true. It is the only change that clears an existing
+- `Release::Restore { bytes, executable, exact_flag }` (named apart from the review's `original_flag`, TSK-042):
+  `exact_flag: true` with `executable: false` becomes `FileChange::restore_plain`, whose `clears_executable()` is true. It is the only change that clears an existing
   bit; `FileChange::write` never does (`../write-refusals.md`).
 - The field is private to `FileChange`, so `FileAction` and the file-system adapter are unchanged. `MemoryProject`
   models the adapter (a write keeps an existing bit unless the change clears it). The adapter does not clear the bit

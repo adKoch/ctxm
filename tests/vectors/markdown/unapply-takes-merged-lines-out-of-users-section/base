@@ -1,0 +1,15 @@
+# Project
+
+A CLI tool.
+
+## Commands
+
+- build: `make`
+- lint: `make lint`
+- test: `make test`
+
+## Notes
+
+Keep answers short.
+
+Use British spelling.

@@ -30,9 +30,9 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
 - `compose_update(history, &UpdatedFiles { written, untouched, released })` (TSK-015; `compose_save` is it with only
   `written`): `untouched` files get only a new `rendered` copy (the file on disk is not written, so a file the user
   deleted is not brought back); `released` files leave the history, both copies are removed, and the file goes as
-  its `Release` says (`Remove`, `Restore { bytes, executable, original_flag }` to its base, `Keep`). Only
-  `original_flag: true` with `executable: false` (an unapply, TSK-040) becomes `FileChange::restore_plain`, which
-  clears an existing bit; an update's restore sets `original_flag: false` and keeps the bit. A released file the history
+  its `Release` says (`Remove`, `Restore { bytes, executable, exact_flag }` to its base, `Keep`). Only
+  `exact_flag: true` with `executable: false` (an unapply, TSK-040) becomes `FileChange::restore_plain`, which
+  clears an existing bit; an update's restore sets `exact_flag: false` and keeps the bit. A released file the history
   still lists, or an untouched one it does not, is `Inconsistent`.
 - `compose_unapply(after, released)` (TSK-034): the lock written as `after`, or removed when `after` is `None`, and
   the released files as in an update (`plans/unapply-plan.md`).

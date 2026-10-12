@@ -165,7 +165,7 @@ fn record_of(inputs: &FileInputs, after: &After) -> Record {
         (UnapplyChange::Restore, Some(bytes)) => Release::Restore {
             bytes: bytes.clone(),
             executable: after.executable,
-            original_flag: inputs.base_executable.is_some(),
+            exact_flag: inputs.base_executable.is_some(),
         },
         (UnapplyChange::Remove, _) => Release::Remove,
         // Unchanged, or a file the apply created and the user edited: left as it is.

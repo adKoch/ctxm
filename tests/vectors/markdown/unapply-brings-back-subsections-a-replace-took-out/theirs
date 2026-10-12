@@ -1,0 +1,15 @@
+# Project
+
+A CLI tool.
+
+## Commands
+
+- build: `make`
+
+### Release
+
+- `make release`
+
+## Notes
+
+Keep answers short.

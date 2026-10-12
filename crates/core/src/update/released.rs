@@ -63,7 +63,7 @@ fn release_of(
             bytes,
             executable: current.executable,
             // An update keeps the bit; only an unapply restores the original flag (TSK-040).
-            original_flag: false,
+            exact_flag: false,
         },
         None => Release::Remove,
     })
