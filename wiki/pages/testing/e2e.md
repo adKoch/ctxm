@@ -30,6 +30,9 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
   applies `rust` to `<home>/<name>` each (registering them); `ApplySandbox::answering_in(folder, ..)` runs `ctxm -C
   <folder>` and `apply_sandbox::snapshot_of(folder)` snapshots any folder.
 
+- `cli_journey.rs` (milestone 3): one user's `CLAUDE.md` through apply, edit, update, conflict, resolve, `update --all`
+  and unapply, checked against the original files; built from the sandboxes above.
+
 ## Release 0.1 scenarios (REQ-001 section 6, outline)
 - Apply a template of 3 fragments to a project with an existing `CLAUDE.md`: merged by section, history recorded.
 - Local edit plus a template change, then `update`: the edit is kept and the change arrives, or a conflict is reported.

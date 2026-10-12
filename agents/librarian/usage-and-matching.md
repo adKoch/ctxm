@@ -131,3 +131,10 @@
 - Word limits: storage-and-pins.md 593, update-plan.md 588, handler-pitfalls.md 588, probe-matrices.md 586,
   apply-plan.md 586, apply-command.md 585, text-and-whole-file.md 583, toml.md 582, restore.md 576, unapply-plan.md 567.
 - `crates/core/src/formats` no longer exists (covers fixed: text, markdown, toml, whole_file).
+
+# References batch for TSK-017..020 and maintenance after milestone 3 (2026-10-12)
+- server/ and web-ui/ hold one planned README each; TSK-017 (contract) rewrites both, so TSK-018..020 Must read
+  starts with them. Provisional Must read on outlines: revise when the Leader writes them in full.
+- Contract tasks: closest model is cli/porcelain.md (fixed words), then status-and-diff.md and output-and-exit-codes.md.
+- Reviewer probe note (NixOS harness) now in testing/probes/unapply-probes.md (probes/ is at 10 items).
+- Never use `cat > file` without a heredoc in a command chain: it waits on stdin. Export vars used by perl.

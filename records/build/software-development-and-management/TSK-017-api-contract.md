@@ -9,11 +9,36 @@ branch: task/TSK-017-api-contract
 depends_on: [TSK-036, TSK-045]
 scope: [docs/api/** (new), scripts/check-api.sh (new) and its line in scripts/check.sh, flake.nix and flake.lock (a validator only, ADR-012), docs/scripts.md, wiki/pages/server/**, wiki/pages/web-ui/**, wiki/pages/security/README.md]
 wiki:
+  - wiki/pages/architecture/modes.md   # local vs hosted: which rules bind the local server (ADR-002, ADR-008)
+  - wiki/pages/core/history/resolve.md   # the resolve operation: what blocks it, what it writes, exit codes
+  - wiki/pages/core/history/plans/apply-plan.md   # plan, change kinds, marks, warnings an apply returns
+  - wiki/pages/core/history/plans/update-plan.md   # update and incoming-change plans, conflicts, identifiers
+  - wiki/pages/core/history/plans/unapply-plan.md   # unapply plan and kept reasons (for the CLI-only decision)
+  - wiki/pages/core/library/joining.md   # join by link or copy: what a compose request holds
+  - wiki/pages/core/library/flattening.md   # the flattened template a preview returns
+  - wiki/pages/core/library/templates.md   # template and fragment shapes the browse operations list
+  - wiki/pages/core/history/registry.md   # registered projects the project operations list
+  - wiki/pages/cli/apply-command.md   # review, question and --yes: the flow the web UI must not skip
+  - wiki/pages/cli/update-command.md   # update and diff --incoming: the review shared with apply
+  - wiki/pages/cli/update-all-command.md   # update --all, for the CLI-only decision
+  - wiki/pages/architecture/ports-and-adapters.md   # the core functions each operation maps to
+  - wiki/pages/development/scripts.md   # where a new check script is listed
+  - wiki/pages/core/formats/conflict-markers.md   # the markers a conflict shows in the merge view
+  - wiki/pages/server/README.md   # planned server page this task rewrites
+  - wiki/pages/web-ui/README.md   # planned UI page this task rewrites
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4: "TSK-017 API contract (OpenAPI) … reviewed before the server and UI tasks start"; ADR-002, ADR-008)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/cli/porcelain.md   # closest model: the CLI's records and fixed words the schemas reuse
+- wiki/pages/core/history/status-and-diff.md   # file states, the diff, and which content is escaped (ADR-014 section 4)
+
+[worker, reviewer]
+- wiki/pages/cli/output-and-exit-codes.md   # exit-code meanings and the escaping rule the contract states per field
+- wiki/pages/security/README.md   # review and code-risk rules the security section builds on (page in scope)
 
 ## Goal
 One written contract says exactly what the local server offers the web UI — browse the library, compose templates
