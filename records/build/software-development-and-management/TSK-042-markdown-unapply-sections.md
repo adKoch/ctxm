@@ -120,3 +120,15 @@ Unapply keeps your edits next to a template's Markdown sections, and a flag you 
   Wiki: saved ~10 min (core/formats/markdown/update.md: its heading fallback pointed straight at the heading-edit probe)
   Wiki: cost ~10 min (diffy 0.4.2 HunkRange numbering and hunk grouping with context 0, read from the crate source)
 - 2026-10-12: back to the worker, review round 2/3.
+- 2026-10-12: round 2 submission b7c256f (any render section the user's side lacks sends the whole text to the
+  overlap-only line merge; heading probe 273 clean, 63 conflicted, 0 wrong). Worker's lines:
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — the restore is a 3-way merge with base `rendered`, ours the disk, theirs the stored base; Markdown fell back to lines because the heading sets differ
+  Wiki: must-read wiki/pages/core/formats/markdown/update.md — the update falls back to the whole-text merge when a heading was added, removed, renamed or moved; the restore now does the same for any section the user's side lacks
+  Wiki: must-read wiki/pages/core/history/plans/original-flag.md — `base_executable` is recorded at the first apply and kept by updates; `Release::Restore` with a recorded false clears the bit
+  Wiki: must-read wiki/pages/core/formats/markdown/README.md — sections are the heading and its own text; titles compare by level and collapsed whitespace
+  Wiki: also used /home/adam/projects/context-manager/agents/reviewer/merge-probe-heading-paths.md (the reviewer's note on heading-edit probes; I used its edit kinds for my probe)
+  Wiki: updated wiki/pages/core/formats/markdown/restore.md (the missing-section rule, the move known limit, the heading probe; trimmed to 576 words)
+  Wiki: missing — a testing probe page for section-aligned merges. The reviewer's note covers it but sits in agents/reviewer/; the librarian may want it under wiki/pages/testing/probes/
+  Wiki: saved ~10 min (agents/reviewer/merge-probe-heading-paths.md: it listed the heading edits to probe)
+  Wiki: cost ~5 min (why a narrower drop rule failed: spacing carried by ours-only parts; now recorded in restore.md)
+- 2026-10-12: dispatched to reviewer, review round 2.
