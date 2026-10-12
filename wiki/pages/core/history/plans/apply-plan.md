@@ -16,7 +16,7 @@ library at (the port has no commit); they go into the history as given. `values`
 1. **Refusals first.** A lock listing this template gives `ApplyError::AlreadyApplied` (its text points to
    `ctxm update`); any other applied template gives `OtherTemplateApplied` (one template per project in 0.1, Leader
    decision 2026-10-11). A value name a fragment could not reach is `History(InvalidValue)`.
-2. **Flatten** (`../library/flattening.md`). A directory fragment becomes one fragment per file below it, the target
+2. **Flatten** (`../../library/flattening.md`). A directory fragment becomes one fragment per file below it, the target
    being the entry's target plus the file's path inside the directory, checked with `check_relative`. Each file's
    executable flag comes from `LibraryStore::is_executable`.
 3. **Render** all fragments with `RenderContext::new(defaults, values, built-ins)`; any failure is
@@ -27,7 +27,7 @@ library at (the port has no commit); they go into the history as given. `values`
   .
    The handler comes from the extension, case ignored: `.md`/`.markdown` Markdown, `.toml` TOML, else plain text
    when both sides are UTF-8, whole-file otherwise. `HandlerError` (a merge type the handler lacks) refuses the plan.
-5. **History and write plan** via `compose_save` (`project-files.md`): its refusals (a target inside `.ctxm/`, two
+5. **History and write plan** via `compose_save` (`../project-files.md`): its refusals (a target inside `.ctxm/`, two
    targets that are one file ignoring case) are `ApplyError::History`; a target the port cannot read (symlink,
    folder) is `ApplyError::Project`.
 
@@ -37,7 +37,7 @@ library at (the port has no commit); they go into the history as given. `values`
 - **Skip:** a handler warns only when it left the content as it was, so a fragment without a warning took effect. A
   target where no fragment took effect (all `skip-if-exists`, no merge type on an unknown type, unreadable input)
   is left alone and **not managed**: not in the history, not written. When no target is managed, the lock still
-  names the template (a second apply is `AlreadyApplied`); `ctxm apply` says so (`../../cli/apply-command.md`).
+  names the template (a second apply is `AlreadyApplied`); `ctxm apply` says so (`../../../cli/apply-command.md`).
 - `merge_type` (also the lock's) is that of the first fragment that took effect: the template's, else the format
   default (`markdown-merge`, `toml-merge`), else `replace` for a file the fragment created.
 - `executable`: the existing file's flag or any effective fragment's (a user's script keeps its bit).
@@ -47,7 +47,7 @@ library at (the port has no commit); they go into the history as given. `values`
 ## The identifier
 `ApplyPlan::id` is hex SHA-256 (`sha2`) over a version tag, the request, every fragment, every target's
 bytes before, and the write plan, each field length prefixed. The same inputs give the same id on any build; any
-change gives another. Cryptographic, so the `--yes` rule (`update-and-unapply.md`)
+change gives another. Cryptographic, so the `--yes` rule (`../update-and-unapply.md`)
 holds against a library that changes between the dry run and the run.
 
 ## Tests and update

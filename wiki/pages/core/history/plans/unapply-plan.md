@@ -32,12 +32,12 @@ hunks as one).
 | Created by the apply, edited | `Keep(CreatedAndEdited)` | as it is | released |
 | Created by the apply, deleted | `Unchanged` | stays deleted | released |
 
-Released files leave the lock and both copies go (`Release` in `project-files.md`). A **held** file stays in the
+Released files leave the lock and both copies go (`Release` in `../project-files.md`). A **held** file stays in the
 history unchanged, copies included: its base is the only copy of the user's original (REQ-001 P1), and a later
 unapply restores it once the user settles the file. `KeptReason` has a `Display` for the report.
 
 The executable flag after a restore is the file's own: the original's flag is not stored, and a write never
-clears a bit (`write-refusals.md`).
+clears a bit (`../write-refusals.md`).
 
 ## History after (`unapply/remaining.rs`)
 Released files leave the history. A `Template` request also drops the template unless a held file still names it.
