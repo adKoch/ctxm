@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use crate::apply::fragments::RenderedFragment;
 use crate::apply::identity::Fingerprint;
-use crate::history::{ProjectFile, WritePlan};
+use crate::history::WritePlan;
 
 use super::files::{FileInputs, Review};
 use super::UpdateRequest;
@@ -41,18 +41,7 @@ pub(super) fn identify(inputs: &UpdateInputs) -> String {
 
 fn hash_file(hash: &mut Fingerprint, file: &FileInputs) {
     hash.text(&file.path);
-    hash_project_file(hash, file.current.as_ref());
-    hash.flag(file.stored_rendered.is_some());
-    if let Some(rendered) = &file.stored_rendered {
-        hash.bytes(rendered);
-    }
-    hash_project_file(hash, file.combined_onto.as_ref());
-}
-
-fn hash_project_file(hash: &mut Fingerprint, file: Option<&ProjectFile>) {
-    hash.flag(file.is_some());
-    if let Some(file) = file {
-        hash.flag(file.executable);
-        hash.bytes(&file.bytes);
-    }
+    hash.project_file(file.current.as_ref());
+    hash.optional_bytes(file.stored_rendered.as_deref());
+    hash.project_file(file.combined_onto.as_ref());
 }

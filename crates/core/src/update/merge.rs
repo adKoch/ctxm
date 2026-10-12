@@ -1,19 +1,20 @@
 //! The 3-way merge of one managed file: the stored `rendered` copy is the base, the file on disk
-//! is ours, the new render is theirs (ADR-004). Text goes to the format handler's `merge`;
-//! conflicts are kept and marked, never resolved (ADR-004).
+//! is ours, the new render is theirs (ADR-004); an unapply has the stored base as theirs
+//! (`crate::unapply`). Text goes to the format handler's `merge`; conflicts are kept and marked,
+//! never resolved (ADR-004).
 
 use crate::apply::format::handler_for;
 use crate::merge::MergeOutcome;
 
 /// The file after the merge; `content` is `None` when it stays absent.
 #[derive(Debug, PartialEq, Eq)]
-pub(super) struct Merged {
+pub(crate) struct Merged {
     pub content: Option<Vec<u8>>,
     pub conflicted: bool,
 }
 
 /// The three sides of one managed file.
-pub(super) struct Sides<'a> {
+pub(crate) struct Sides<'a> {
     pub path: &'a str,
     pub base: &'a [u8],
     /// `None`: the user deleted the file.
@@ -21,7 +22,7 @@ pub(super) struct Sides<'a> {
     pub theirs: &'a [u8],
 }
 
-pub(super) fn merge_file(sides: &Sides) -> Merged {
+pub(crate) fn merge_file(sides: &Sides) -> Merged {
     let Some(ours) = sides.ours else {
         return deleted_by_user(sides);
     };

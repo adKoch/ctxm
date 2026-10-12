@@ -86,8 +86,7 @@ pub fn compose_save(history: &History, applied: &[AppliedFile]) -> Result<WriteP
 /// `compose_save` for an update: untouched files must be listed in the history, released ones
 /// must not.
 pub fn compose_update(history: &History, files: &UpdatedFiles) -> Result<WritePlan, HistoryError> {
-    let lock = render_lock(history)?;
-    let mut changes = vec![FileChange::write(LOCK_PATH, lock.into_bytes(), false)];
+    let mut changes = vec![lock_change(Some(history))?];
     for file in &files.written {
         changes.extend(changes_for(history, file)?);
     }
@@ -98,6 +97,29 @@ pub fn compose_update(history: &History, files: &UpdatedFiles) -> Result<WritePl
         changes.extend(release_changes(history, file)?);
     }
     Ok(WritePlan::new(changes)?)
+}
+
+/// The plan of an unapply: `released` files leave the history as in an update, and `after` is
+/// the history that is left. `None` removes the lock too, so nothing of the history stays.
+pub fn compose_unapply(
+    after: Option<&History>,
+    released: &[ReleasedFile],
+) -> Result<WritePlan, HistoryError> {
+    let removed = History::default();
+    let mut changes = vec![lock_change(after)?];
+    for file in released {
+        changes.extend(release_changes(after.unwrap_or(&removed), file)?);
+    }
+    Ok(WritePlan::new(changes)?)
+}
+
+/// The lock written as `history`, or removed when there is none.
+fn lock_change(history: Option<&History>) -> Result<FileChange, HistoryError> {
+    let Some(history) = history else {
+        return Ok(FileChange::remove(LOCK_PATH));
+    };
+    let lock = render_lock(history)?;
+    Ok(FileChange::write(LOCK_PATH, lock.into_bytes(), false))
 }
 
 fn changes_for(history: &History, applied: &AppliedFile) -> Result<Vec<FileChange>, HistoryError> {
