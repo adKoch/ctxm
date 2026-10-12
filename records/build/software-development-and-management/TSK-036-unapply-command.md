@@ -129,3 +129,12 @@ and no registry entry is left after a full unapply.
   last managed file, the template leaves the history and the project leaves the registry, whatever the request kind
   (this changes TSK-034's "a File request never drops the template" for that case only). Scope extended to
   crates/core/src/unapply/** for it. Back to the worker, review round 2/3.
+- 2026-10-12: round 2 submission 28100dd (a template with no file left after a release leaves the history; `run`
+  ~15 lines; long lines wrapped; single-file `diff --original` message). Worker's lines:
+  Wiki: must-read wiki/pages/cli/apply-command.md — the registry is saved after the write and the summary is printed first; unapply keeps this when a single-file request now unregisters
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — a held file keeps its template listed; the new rule drops a template only when no file of it is left, so held originals stay recoverable
+  Wiki: must-read wiki/pages/core/history/plans/original-flag.md — take-original keeps exact_flag; unchanged in this round
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — `check_all_readable`'s wording is for many files, so `--original` now has its own single-file message
+  Wiki: updated wiki/pages/core/history/plans/unapply-plan.md (History after: the Leader's TSK-036 round-2 decision), wiki/pages/core/history/update-and-unapply.md, wiki/pages/cli/unapply-command.md, wiki/pages/cli/registry-file.md
+  Wiki: saved ~5 min (wiki/pages/core/history/plans/unapply-plan.md: it pointed straight at unapply/remaining.rs)
+- 2026-10-12: dispatched to reviewer, review round 2.
