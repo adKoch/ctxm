@@ -1,7 +1,7 @@
 ---
 id: TSK-044
 title: The file-system adapter clears the executable bit on a plain restore and leaves no empty `.ctxm/`
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/core/history/project-files.md   # the ProjectFiles contract
   - wiki/pages/core/history/ctxm-folder.md   # what .ctxm/ holds
   - wiki/pages/testing/probing-refusals.md   # one construct per case
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-040 worker, TSK-034 worker]
 approved_by: adam koc (ADR-016; standing approval for corrections)
 ---
@@ -84,3 +84,11 @@ Temporary projects, umask 022/002/077; injected failures for the rollback; mutat
   Wiki: updated wiki/pages/architecture/project-fs-adapter.md, wiki/pages/core/history/write-refusals.md, wiki/pages/core/history/plans/original-flag.md, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/testing/probes/project-write-probes.md
   Wiki: saved ~10 min (project-write-probes.md: the read-only-folder failure injection and the snapshot compare used for both rollback tests)
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: PASS (non-blocking: transaction.rs 207 lines without an exception comment; the doc
+  comment in core history/plan.rs does not say `.ctxm` itself goes). Reviewer's lines:
+  Wiki: must-read wiki/pages/architecture/project-fs-adapter.md — success deletes the backups, then climbs the emptied folders; I used this to confirm that `.ctxm` removal happens only after success.
+  Wiki: must-read wiki/pages/core/history/write-refusals.md — `executable: false` never strips an existing x; only `restore_plain` (`clears_executable()` true) may.
+  Wiki: must-read wiki/pages/testing/probes/project-write-probes.md — the read-only-folder failure injection plus a snapshot compare is the rollback test shape; both new rollback tests use it.
+  Wiki: must-read wiki/pages/testing/probes/mutation-and-mode-probes.md — assert only the bits the code sets, or use fixed starting modes with `set_mode`, so tests pass under umask 022/002/077. The clearing tests set the mode explicitly, so they do not depend on the umask.
+  Wiki: read wiki/pages/core/history/plans/original-flag.md, wiki/pages/core/history/plans/unapply-plan.md, .claude/rules/clean-code.md
+  Wiki: saved ~5 min (project-write-probes.md: the snapshot-compare rollback pattern)
