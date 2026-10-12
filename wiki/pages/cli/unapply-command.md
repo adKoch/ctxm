@@ -17,8 +17,9 @@ holds: `../core/history/plans/unapply-plan.md`. The steps after planning are the
 4. `--yes` checked, review (`unapply/review.rs`, or `porcelain::unapply_plan`), dry-run hint, question, re-plan after
    `y`, write: the shared `apply/session.rs` (below).
 5. The registry is read before the question only when the plan's history no longer lists the template
-   (`template_left`; also for `<file>` and `--take-original` when they release the template's last file); after the write `Registration::remove` takes the project out. As for an apply, the summary is
-   printed before a registry error (exit 1; `registry-file.md`).
+   (`template_left`; also for `<file>` and `--take-original` when they release the template's last file); after
+   the write `Registration::remove` takes the project out. As for an apply, the summary is printed before a
+   registry error (exit 1; `registry-file.md`).
 6. Exit 0 after a write, kept files or not; 3 unless the answer is `y`.
 
 ## The shared session (`apply/session.rs`)
@@ -46,6 +47,6 @@ command's name.
 Unit: `unapply/review/tests.rs` (on `UnappliedFile` values), `porcelain/plan/tests.rs`, `porcelain/tests.rs`. E2e:
 `cli_unapply.rs` (full unapply, one file, the last file, `--take-original`, porcelain), `cli_unapply_review.rs`
 (dry run, marks, kept file finished with `--take-original`, `--yes`, `d`, end of input), `cli_unapply_refusals.rs`
-(each refusal, a registry that cannot be saved). They share `ctxm_e2e::unapply_sandbox::applied_team`: the user's `CLAUDE.md` and executable
-`run.sh`, then template `team` (a Markdown section, `run.sh` replaced, `notes.md` created) applied through the
-binary; the conflicted case uses `update_sandbox`.
+(each refusal, a registry that cannot be saved). They share `ctxm_e2e::unapply_sandbox::applied_team`: the user's
+`CLAUDE.md` and executable `run.sh`, then template `team` (a Markdown section, `run.sh` replaced, `notes.md` created)
+applied through the binary; the conflicted case uses `update_sandbox`.

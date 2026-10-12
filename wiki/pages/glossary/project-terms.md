@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Project terms
 
@@ -17,7 +17,8 @@ reviewed: 2026-10-11
   the core, not `git merge-file` (ADR-004, ADR-009).
 - **single binary** — `ctxm` runs with no `git`, libgit2 or other tool installed; libgit2 is compiled in (ADR-009).
 - **resolve** — marks conflicts as done (ADR-004).
-- **unapply** — restores base, keeping cleanly merging local edits (ADR-004).
+- **unapply** — restores base, keeping cleanly merging local edits (ADR-004); a file it cannot restore cleanly is
+  **held**, with its stored copies, until settled; `--take-original` gives back the base and drops the edits (REQ-001 §6, TSK-036).
 - **registry** — the library's list of project paths per template, for `update --all` (ADR-004).
 - **dry run** — `--dry-run`: show what update would do without writing (ADR-004).
 - **proposal** — a conflict resolution made in the hosted web UI, applied only by the CLI after review (ADR-008).

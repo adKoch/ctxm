@@ -16,7 +16,7 @@ recorded flag, edits discarded, `Restore` or `Unchanged`, released; a file witho
 an unlisted template is `UnapplyError::NotApplied`; an unlisted path `NotManaged`. A
 selected file marked `conflicted` is `Conflicted(path)`, pointing to `ctxm resolve <path>`; other files can still be
 unapplied one by one. A missing stored copy is `History(MissingCopy)`, so a lost base is never taken for "the apply
-created it". An unreadable file (symlink, folder) is `Project`.
+created it".
 
 ## Per file (`unapply/file.rs`)
 The restore (`unapply/restore.rs`) is a 3-way merge: base the stored `rendered`, ours the file on disk, theirs the
@@ -36,7 +36,7 @@ other files use the update's `merge_file`, where such an edit conflicts (diff3 t
 
 Released files leave the lock and both copies go (`Release` in `../project-files.md`). A **held** file stays in the
 history unchanged, copies included: its base is the only copy of the user's original (REQ-001 P1), and a later
-unapply restores it once the user settles the file. `KeptReason` has a `Display` for the report.
+unapply restores it once the user settles the file.
 
 A restored file gets the original's recorded flag, even when only the flag differs, unless the user changed the flag
 after the apply (`original-flag.md`).
@@ -48,14 +48,12 @@ history is `None`: `compose_unapply(None, released)` removes the lock and values
 emptied `.ctxm/` (TSK-044).
 
 ## What the plan says
-`UnappliedFile { path, change, merge_type, before, executable_before, content, executable, original_flag, risks }`:
-an apply's `PlannedFile` without warnings. `code_running_changes` counts `Restore` files with a risk; `kept_files`
-lists `Keep` files. Files come in path order.
+`UnappliedFile` is an apply's `PlannedFile` without warnings (plus `original_flag`).
+`code_running_changes` counts `Restore` files with a risk; `kept_files` lists `Keep` files. Files come in path order.
 
 ## Identifier
 Hex SHA-256 with the apply's `Fingerprint` under its own tag (`ctxm unapply plan 2`): the request kind and name, the
 lock text before, per file its path, the file on disk, the stored `rendered` and base and the base's flag, then the
 write plan. `take-original` is a new kind, so older requests hash as before (same tag).
 
-Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_apply` from a `MemoryStore`, then
-edited through `write_all`).
+Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_apply`, then edited).

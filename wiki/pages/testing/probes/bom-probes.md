@@ -1,6 +1,6 @@
 ---
-covers: [crates/core/src/text/**, crates/core/src/formats/**]
-reviewed: 2026-10-11
+covers: [crates/core/src/text/**, crates/core/src/toml/**, crates/core/src/whole_file/**]
+reviewed: 2026-10-12
 ---
 # Probing a byte-order-mark change
 

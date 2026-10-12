@@ -119,3 +119,15 @@
 - Recheck after TSK-042 merges: markdown/restore.md (new) should be in wiki: of Markdown-touching tasks; unapply-plan.md line 50
   is over 120 columns (left to TSK-042); unapply-plan.md 566 words, original-flag.md 317.
 - TSK-043/044 workers updated their pages correctly; long lines fixed in cli/apply-command.md and update-all-command.md.
+
+# Maintenance batch after milestone 3 (2026-10-12)
+- Usage (TSK-042/044/036 Logs): read and useful: unapply-plan.md, original-flag.md, markdown/update.md, markdown/README.md,
+  cli/apply-command.md (the shared session), status-and-diff.md, project-fs-adapter.md, write-refusals.md,
+  cli-binary-probes.md, project-write-probes.md, mutation-and-mode-probes.md, update-probes.md. Assigned but not read: none.
+  Never in a Log this milestone: tiers.md, modes.md, security, glossary, storage-and-pins.md, library pages.
+- Reviewer notes cleared: heading-edit probes -> testing/probes/section-merge-probes.md; unapply probes -> unapply-probes.md
+  (testing/probes/ is now at 10 items: new probe pages need a subfolder or a merge).
+- Assign section-merge-probes.md to Markdown merge/restore review tasks, unapply-probes.md to unapply tasks.
+- Word limits: storage-and-pins.md 593, update-plan.md 588, handler-pitfalls.md 588, probe-matrices.md 586,
+  apply-plan.md 586, apply-command.md 585, text-and-whole-file.md 583, toml.md 582, restore.md 576, unapply-plan.md 567.
+- `crates/core/src/formats` no longer exists (covers fixed: text, markdown, toml, whole_file).

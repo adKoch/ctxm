@@ -1,6 +1,6 @@
 ---
 covers: [tests/**, scripts/test.sh, scripts/check.sh, wiki/pages/testing/probes/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Testing
 
@@ -14,6 +14,6 @@ reviewed: 2026-10-11
 | `probing-refusals.md` | How to probe a refused construct: one per case, named error, registered globals |
 | `git-adapter-probes.md` | Revspec, tree, symlink and test-environment checks for the git adapter |
 | `git-writer-probes.md` | Copy-in-place checks for the git adapter: refused copies, index races, bare repositories |
-| `probes/` | Probe topics from milestone 3: CLI binary, BOM, history lock, mutations and file modes |
+| `probes/` | Probe topics from milestone 3: CLI binary, BOM, history lock, mutations, section merges, unapply |
 
 The rules are in `.claude/rules/verification.md`; the pages here summarize and point to it.
