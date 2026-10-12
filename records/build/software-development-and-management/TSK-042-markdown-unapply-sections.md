@@ -1,7 +1,7 @@
 ---
 id: TSK-042
 title: Markdown unapply takes the template's sections out, keeping the user's edits around them
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -88,3 +88,4 @@ Unapply keeps your edits next to a template's Markdown sections, and a flag you 
 - 2026-10-12: created by the Leader from ADR-016 decision 1 (outline). Milestone 3, wave 8.
 - 2026-10-12: written in full by the Leader after TSK-040 merged; adds the three-way flag rule (Leader decision on the
   TSK-040 review) and the `original_flag` naming. Starts now in parallel with TSK-016 (no shared files).
+- 2026-10-12: librarian recheck c8dfe07 set the final references. Dispatched to worker (worktree), wave 7.
