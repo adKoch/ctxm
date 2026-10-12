@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/testing/probes/history-lock-probes.md   # hand-written locks
   - wiki/pages/testing/probing-refusals.md   # probing each refusal on its own
   - wiki/pages/development/working-in-worktrees.md   # running the binary from a task worktree
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014; re-cut by the Leader)
 ---
@@ -105,3 +105,15 @@ between steps; check that nothing is written on every path that does not answer 
   Wiki: saved ~15 min (wiki/pages/cli/apply-command.md)
   Proposed: records/build/software-development-and-management/proposed/porcelain-module-size.md
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: PASS (non-blocking: three wiki pages edited outside scope — Leader: accepted, needed
+  factual updates; porcelain.rs over 200 lines without the exception comment; up-to-date porcelain names no
+  conflict records; "them" for one file). Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/apply-command.md — after `y` the plan is made again and its identifier compared, and `--yes` skips that; update.rs does the same (`check_unchanged_while_asked`), which I probed by hand
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — a field that classifies holds a fixed word from a `match` in porcelain.rs; `update_change_name` adds `drop`/`keep` this way, and the existing record kinds keep their fields
+  Wiki: must-read wiki/pages/core/history/update-plan.md — `code_running_changes` counts Create, Modify and Drop; `update_marks` matches it, so the marks and the count agree
+  Wiki: must-read wiki/pages/testing/probes/cli-binary-probes.md — give stdin to commands that ask; the "changed while the question waited" probe `( sleep …; edit; echo y ) | ctxm …`
+  Wiki: read wiki/guidelines.md (600-word limit), .claude/rules/clean-code.md
+  Wiki: missing — how to set up a hand-made git library for probing update (saved to agents/reviewer/update-command-probes.md)
+  Wiki: saved ~10 min (wiki/pages/testing/probes/cli-binary-probes.md)
+- 2026-10-12: merge into main conflicts (cli.rs, commands.rs, porcelain/tests.rs, docs/cli.md, wiki cli/README.md;
+  TSK-039 and the wiki plans/ move merged first). Back to the worker to bring main in.
