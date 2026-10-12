@@ -9,11 +9,23 @@ branch: task/TSK-044-adapter-unapply-support
 depends_on: [TSK-040, TSK-034]
 scope: [crates/project-fs/**, wiki/pages/architecture/project-fs-adapter.md, wiki/pages/core/history/write-refusals.md, wiki/pages/core/history/plans/original-flag.md (the adapter-gap lines only; shared with TSK-042), wiki/pages/testing/probes/project-write-probes.md]
 wiki:
+  - wiki/pages/core/history/plans/original-flag.md   # the adapter-gap lines to correct; what the core plans
+  - wiki/pages/core/history/plans/unapply-plan.md   # the plan that removes the lock and copies
+  - wiki/pages/core/history/project-files.md   # the ProjectFiles contract
+  - wiki/pages/core/history/ctxm-folder.md   # what .ctxm/ holds
+  - wiki/pages/testing/probing-refusals.md   # one construct per case
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-040 worker, TSK-034 worker]
 approved_by: adam koc (ADR-016; standing approval for corrections)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/architecture/project-fs-adapter.md   # closest model: the adapter as built, its modes, rollback and tests
+- wiki/pages/core/history/write-refusals.md   # clears_executable and restore_plain, the executable rules to keep
+
+[reviewer, tester]
+- wiki/pages/testing/probes/project-write-probes.md   # probing the adapter, injected failures, one construct per case
+- wiki/pages/testing/probes/mutation-and-mode-probes.md   # umask and mode probes
 
 ## Goal
 On a real project, an unapply gives everything back as the core plans it: a plain original made executable by a

@@ -1,0 +1,18 @@
+---
+covers: [crates/cli/src/registry.rs, crates/cli/src/registry/**]
+reviewed: 2026-10-12
+---
+# The registry file (CLI side)
+
+Built in TSK-016. The model: `../core/history/registry.md`; its use by `update --all`: `update-all-command.md`.
+
+## File and apply registration (`crates/cli/src/registry.rs`)
+`RegistryFile::locate` uses `Environment::registry_file` (`$XDG_DATA_HOME` or `~/.local/share`, then
+`ctxm/registry.toml`). `save` writes `registry.toml.<pid>.new` with `create_new`, `sync_all`, then renames it over the
+file; on failure it removes the staged file and reports the registry unchanged. No lock between two `ctxm`
+processes: two applies at the same moment can lose one entry (the later rename wins).
+`registry/registration.rs`: `apply` calls `Registration::prepare` after the review, before the question (an
+unreadable registry refuses the apply, nothing written), and `record` after the write. A failure there is exit 1 and
+says the template was applied but the project not registered, after the written summary (`apply-command.md`). No
+home directory: `NoDataHome` (`library-and-config.md`). A project path that is not UTF-8 is not registered (a
+note on stderr): the registry is TOML text.

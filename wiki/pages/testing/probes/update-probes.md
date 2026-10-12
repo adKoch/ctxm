@@ -31,3 +31,6 @@ From the TSK-015 review. How the update plan treats files it stops managing: `..
 - `update --all` by hand: apply the template to a few folders (`echo y | ctxm -C <p> apply <t>`), then delete one,
   remove another's `.ctxm/`, `git init` and commit a third and edit a file; `printf 'y\ny\n' | ctxm update --all <t>`.
   The registry is `$HOME/.local/share/ctxm/registry.toml`.
+- git2 `statuses` with `disable_pathspec_match(true)` and a folder pathspec still takes in every file under that
+  folder, also when its name holds `*`, `?` or `[`; a sibling `ab` is not matched by `a*` (TSK-043). Probe: `git
+  archive HEAD | tar -x -C <scratch>`, add tests, `cargo test -p ctxm-cli <filter>` there.

@@ -107,3 +107,7 @@
   Pages near the limit: update-plan.md 588, apply-plan.md 586, text-and-whole-file.md 583, toml.md 582, ctxm-folder.md 562.
 - Open: project-fs-adapter.md and write-refusals.md say the adapter ignores clears_executable (proposed correction
   adapter-clears-executable-on-restore.md); recheck when that is built.
+
+# TSK-044 references, TSK-043 note (2026-10-12)
+- git2 pathspec note moved to update-probes.md; update-all-command.md split (590 -> 478 words): new cli/registry-file.md (cli holds 9 items).
+- TSK-044 closest model project-fs-adapter.md; its scope shares original-flag.md with TSK-042.

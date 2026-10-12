@@ -37,16 +37,8 @@ Built in TSK-016 (ADR-004 decisions 7-8). User-facing description: `docs/cli.md`
   A git error is `unknown`, a warning, never a refusal.
 - `--var` applies to every project of the run.
 
-## Registry file (`crates/cli/src/registry.rs`)
-`RegistryFile::locate` uses `Environment::registry_file` (`$XDG_DATA_HOME` or `~/.local/share`, then
-`ctxm/registry.toml`). `save` writes `registry.toml.<pid>.new` with `create_new`, `sync_all`, then renames it over the
-file; on failure it removes the staged file and reports the registry unchanged. No lock between two `ctxm`
-processes: two applies at the same moment can lose one entry (the later rename wins).
-`registry/registration.rs`: `apply` calls `Registration::prepare` after the review, before the question (an
-unreadable registry refuses the apply, nothing written), and `record` after the write. A failure there is exit 1 and
-says the template was applied but the project not registered, after the written summary (`apply-command.md`). No
-home directory: `NoDataHome` (`library-and-config.md`). A project path that is not UTF-8 is not registered (a
-note on stderr): the registry is TOML text.
+## Registry file
+The file adapter, its atomic save and `apply`'s registration: `registry-file.md`.
 
 ## Tests
 Unit: `all/summary/tests.rs`, `outcome/tests.rs`, `working_tree/tests.rs` (a temporary git repository),

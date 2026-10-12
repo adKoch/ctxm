@@ -25,6 +25,7 @@ never touched.
 | `apply-command.md` | `ctxm apply`: review, question, `--dry-run`/`--yes`, write |
 | `update-command.md` | `ctxm update` and `diff --incoming`: up to date, conflicts, the review shared with apply |
 | `update-all-command.md` | `ctxm update --all`: the registry file, flags, git warning, stop at conflicts, summary |
+| `registry-file.md` | The registry file: location, atomic save, apply's registration |
 | `porcelain.md` | The porcelain records: modules, kinds, fixed words |
 
 ## Commands in release 0.1 (ADR-014)
