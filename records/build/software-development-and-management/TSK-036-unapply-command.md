@@ -103,3 +103,15 @@ and no registry entry is left after a full unapply.
   after TSK-042.
 - 2026-10-12: librarian fcce9a9 set `wiki:` and Must read (flag: scope gaps). Leader: scope adds crates/core/src/registry/** (removing a project) and the wiki pages the command makes stale (core/history/registry.md, update-and-unapply.md, plans/original-flag.md, status-and-diff.md, testing/e2e.md). Starts after TSK-042 merges.
 - 2026-10-12: TSK-042 merged; dispatched to worker (worktree), wave 9.
+- 2026-10-12: submission 9e09923 on task/TSK-036-unapply-command (`ctxm diff --original <file>`;
+  `UnapplyRequest::TakeOriginal`; apply/update/unapply share apply/session.rs; exit 0 with kept files; porcelain
+  `kept`, `unapplied`). Worker's lines:
+  Wiki: must-read wiki/pages/cli/apply-command.md — the steps after planning (--yes before printing, question, re-plan after y, write_all, registry saved after the write with the summary printed first) are what unapply shares; I moved them into apply/session.rs
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — held files (Keep Conflict/Deleted) stay in the history with their copies, and the template is dropped only for a Template request with no held file; this drives template_left, the registry removal and the summary
+  Wiki: must-read wiki/pages/core/history/plans/original-flag.md — Release::Restore { exact_flag } is the only change that clears a bit; take-original sets exact_flag whenever the flag is recorded, so a user-changed flag goes back
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — local_diff's format and `compare` (rendered as the old side); diff --original reuses compare and swaps in the base
+  Wiki: also used wiki/pages/cli/update-command.md, wiki/pages/cli/registry-file.md, wiki/pages/cli/porcelain.md, wiki/pages/testing/e2e.md, .claude/rules/clean-code.md (200-line and 3-argument limits)
+  Wiki: created wiki/pages/cli/unapply-command.md
+  Wiki: updated wiki/pages/cli/{README.md, apply-command.md, update-command.md, output-and-exit-codes.md, porcelain.md, registry-file.md}, wiki/pages/core/history/{registry.md, status-and-diff.md, update-and-unapply.md}, wiki/pages/core/history/plans/{unapply-plan.md, original-flag.md}, wiki/pages/testing/e2e.md
+  Wiki: saved ~15 min (wiki/pages/cli/apply-command.md and update-command.md: the shared review and question layout told me where the session belonged)
+- 2026-10-12: dispatched to reviewer, review round 1.
