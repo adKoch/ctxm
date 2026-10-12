@@ -82,3 +82,17 @@ Unapply removes the folders a template created; the review shows when an executa
 - 2026-10-12: created by the Leader as the fix task for DEF-002 (milestone 3 test), defect round 1/3, with the
   tester's observation on TSK-040 scenario 1 (Leader decision: the review names a cleared bit, ADR-008).
 - 2026-10-12: librarian set `wiki:` and Must read. Dispatched to worker (worktree), defect round 1/3.
+- 2026-10-12: work interrupted by a usage-limit stop; worker resumed. Submission 56007d9 on
+  task/TSK-045-unapply-leaves-no-folders (lock version 4 with `folders`; `ProjectFiles::is_folder`; the adapter removes
+  freed empty folders deepest first after success; review `EXECUTABLE BIT REMOVED`, porcelain mode `cleared`). Leader:
+  the one struct-literal line each in core resolve/tests.rs and status/tests.rs (outside scope, needed to compile) is
+  accepted. Worker's lines:
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — with no template left the history is `None`, `compose_unapply` removes the lock, and the adapter removes the emptied `.ctxm/`; the folder removal follows the same after-success model.
+  Wiki: must-read wiki/pages/architecture/project-fs-adapter.md — `.ctxm` cleanup runs only after success so a rollback finds folders as they were; `make_missing` records created folders as `Undo::RemoveFolder`; I placed `empty_folders` removal after the backups are discarded (backups sit beside their files).
+  Wiki: must-read wiki/pages/core/history/project-files.md — `has_base == false` / `BaseCopy::None` means the apply created the file; I used the same "missing before the write" logic for folders, via a new `is_folder` port method.
+  Wiki: also used wiki/pages/core/history/ctxm-folder.md (lock versioning: a key only from its version, the version read first)
+  Wiki: also used wiki/pages/cli/porcelain.md (classifying fields are fixed words from a `match`: `cleared`)
+  Wiki: created wiki/pages/core/history/created-folders.md (record, removal, older histories, tests)
+  Wiki: updated wiki/pages/core/history/plans/unapply-plan.md (trimmed to 563 words; folder pointer, clears_executable), wiki/pages/architecture/project-fs-adapter.md (trimmed to 547 words), wiki/pages/core/history/{README.md, ctxm-folder.md, project-files.md}, wiki/pages/cli/unapply-command.md, wiki/pages/testing/probes/{cli-binary-probes.md (lock version 4), unapply-probes.md (folder probes)}
+  Wiki: saved ~15 min (project-fs-adapter.md: transaction order and the after-success `.ctxm` cleanup told me where folder removal belongs) | cost ~5 min (whether the review should list removed folders; nothing in the wiki says)
+- 2026-10-12: dispatched to reviewer, review round 1.
