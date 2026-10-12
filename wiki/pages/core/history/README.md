@@ -19,3 +19,4 @@ Approved design (ADR-004, ADR-008, ADR-014); model, lock and project files port 
 | `update-and-unapply.md` | The 3-way update, resolve, unapply, dry runs, the review step |
 | `registry.md` | Which projects use which template |
 | `status-and-diff.md` | `ctxm status` and `ctxm diff`: file states, the local diff, how content is escaped |
+| `resolve.md` | `ctxm resolve`: which conflict markers block it, what it writes, exit codes |

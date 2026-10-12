@@ -55,10 +55,15 @@ pub fn applied(template: &AppliedTemplate) -> String {
 }
 
 /// `file <path> <state> <template>`: a managed file and how it compares with what ctxm wrote
-/// (`status`); the state is `unchanged`, `modified`, `missing` or `unreadable`.
+/// (`status`); the state is `conflicted`, `unchanged`, `modified`, `missing` or `unreadable`.
 pub fn managed_file(status: &FileStatus) -> String {
     let file = &status.file;
     record("file", &[&file.path, status.state.name(), &file.template])
+}
+
+/// `resolved <path> <conflicted files left>`: a conflict marked done (`resolve`).
+pub fn resolved(path: &str, conflicts_left: usize) -> String {
+    record("resolved", &[path, &conflicts_left.to_string()])
 }
 
 /// The records of an apply's review, in order: `plan <template> <source> <commit> <identifier>

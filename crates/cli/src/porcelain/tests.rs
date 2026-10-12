@@ -132,3 +132,8 @@ fn an_unreadable_input_names_the_input_and_the_problem() {
         assert!(records[1].ends_with(&format!("\t{word}")), "{records:?}");
     }
 }
+
+#[test]
+fn a_resolved_record_escapes_the_path_and_counts_what_is_left() {
+    assert_eq!(resolved("a\tb.md", 2), "resolved\ta\\tb.md\t2");
+}

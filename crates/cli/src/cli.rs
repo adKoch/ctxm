@@ -33,10 +33,16 @@ pub enum Command {
         /// The template's name.
         template: String,
     },
-    /// List the project's managed files: unchanged, modified or missing since ctxm wrote them.
+    /// List the project's managed files: conflicted, or unchanged, modified or missing since ctxm
+    /// wrote them.
     Status,
     /// Show local changes to managed files as a unified diff, from what ctxm wrote to the disk.
     Diff(DiffArguments),
+    /// Mark a conflicted file done, once you removed the conflict markers ctxm wrote.
+    Resolve {
+        /// The conflicted file, as a path relative to the project.
+        file: String,
+    },
     /// Create or inspect the library.
     #[command(subcommand)]
     Library(LibraryCommand),

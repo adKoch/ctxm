@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Output;
 
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
-use ctxm_e2e::managed_project::write_managed_project;
+use ctxm_e2e::managed_project::{write_conflicted_project, write_managed_project, ConflictedFiles};
 
 /// A sandbox whose `project/` holds what ctxm wrote for template `rust` at commit `c0ffee1`:
 /// `CLAUDE.md`, `docs/notes.md` and `rustfmt.toml`, each holding "one\ntwo\n".
@@ -71,6 +71,49 @@ fn porcelain_status_is_one_tab_separated_record_per_template_and_file() {
                     file\tdocs/notes.md\tmissing\trust\n\
                     file\trustfmt.toml\tunchanged\trust\n";
     assert_eq!(stdout_of(&output), expected);
+}
+
+/// `managed_project`, with `CLAUDE.md` recorded as conflicted and holding the markers.
+fn conflicted_project() -> (Sandbox, PathBuf) {
+    let sandbox = Sandbox::with_empty_home();
+    let project = sandbox.home().join("project");
+    let files = ConflictedFiles {
+        paths: &["CLAUDE.md", "docs/notes.md", "rustfmt.toml"],
+        conflicted: &["CLAUDE.md"],
+        content: b"one\ntwo\n",
+    };
+    write_conflicted_project(&project, &files);
+    let marked =
+        "one\n<<<<<<< ours\nmine\n||||||| original\ntwo\n=======\ntheirs\n>>>>>>> theirs\n";
+    fs::write(project.join("CLAUDE.md"), marked).unwrap();
+    (sandbox, project)
+}
+
+#[test]
+fn a_conflicted_file_is_listed_as_conflicted_and_status_exits_2() {
+    let (sandbox, project) = conflicted_project();
+    let before = snapshot(&project);
+
+    let output = run_in(&sandbox, &project, &["status"]);
+
+    assert_eq!(exit_code(&output), 2, "{}", stderr_of(&output));
+    let expected = "template rust (commit c0ffee1, source local)\n\
+                    conflicted CLAUDE.md\n\
+                    unchanged  docs/notes.md\n\
+                    unchanged  rustfmt.toml\n";
+    assert_eq!(stdout_of(&output), expected);
+    assert_eq!(snapshot(&project), before);
+}
+
+#[test]
+fn porcelain_status_gives_the_conflicted_state_and_exits_2() {
+    let (sandbox, project) = conflicted_project();
+
+    let output = run_in(&sandbox, &project, &["--porcelain", "status"]);
+
+    assert_eq!(exit_code(&output), 2, "{}", stderr_of(&output));
+    let first_file = stdout_of(&output).lines().nth(1).unwrap().to_string();
+    assert_eq!(first_file, "file\tCLAUDE.md\tconflicted\trust");
 }
 
 #[test]
