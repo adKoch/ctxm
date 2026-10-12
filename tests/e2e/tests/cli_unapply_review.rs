@@ -63,19 +63,22 @@ fn yes_writes_the_dry_runs_plan_and_says_how_to_finish_the_kept_file() {
 }
 
 #[test]
-fn a_kept_file_is_finished_later_and_then_nothing_of_ctxm_is_left() {
+fn following_the_hint_for_the_kept_file_leaves_nothing_of_ctxm() {
     let sandbox = with_a_conflicting_edit();
     let first = sandbox.answering("y\n", &["unapply"]);
     assert_eq!(exit_code(&first), 0, "{}", stderr_of(&first));
 
     let taken = sandbox.answering("y\n", &["unapply", "--take-original", "CLAUDE.md"]);
-    let last = sandbox.answering("y\n", &["unapply"]);
 
     assert_eq!(exit_code(&taken), 0, "{}", stderr_of(&taken));
-    assert_eq!(exit_code(&last), 0, "{}", stderr_of(&last));
     assert_eq!(sandbox.read("CLAUDE.md"), ORIGINAL_CLAUDE_MD);
     assert!(!sandbox.project().join(".ctxm").exists());
     assert!(!registry(&sandbox).contains("team"));
+    let stdout = stdout_of(&taken);
+    assert!(
+        stdout.contains("Unapplied template team: nothing of ctxm is left in the project."),
+        "{stdout}"
+    );
 }
 
 #[test]

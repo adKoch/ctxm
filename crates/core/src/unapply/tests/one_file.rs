@@ -1,8 +1,40 @@
-//! One file at a time: only that file is given back and leaves the history.
+//! One file at a time: only that file is given back and leaves the history; the template leaves
+//! with its last file.
 
-use super::{applied, CLAUDE_MD};
+use super::{applied, history_paths, CLAUDE_MD};
+use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, ProjectFiles};
 use crate::unapply::{plan_unapply, UnapplyChange, UnapplyRequest};
+
+fn unapply_file(project: &mut MemoryProject, request: UnapplyRequest) {
+    let plan = plan_unapply(project, request).unwrap();
+    project.write_all(plan.write_plan()).unwrap();
+}
+
+#[test]
+fn releasing_the_last_file_one_by_one_takes_the_template_out() {
+    let mut project = applied();
+    unapply_file(&mut project, UnapplyRequest::File("CLAUDE.md"));
+    unapply_file(&mut project, UnapplyRequest::File("docs/notes.md"));
+    assert!(load_history(&project).unwrap().is_some());
+
+    let plan = plan_unapply(&project, UnapplyRequest::File(".claude/settings.json")).unwrap();
+    project.write_all(plan.write_plan()).unwrap();
+
+    assert_eq!(plan.history(), None);
+    assert!(history_paths(&project).is_empty());
+}
+
+#[test]
+fn taking_the_last_files_original_takes_the_template_out() {
+    let mut project = applied();
+    unapply_file(&mut project, UnapplyRequest::File("docs/notes.md"));
+    unapply_file(&mut project, UnapplyRequest::File(".claude/settings.json"));
+
+    let plan = plan_unapply(&project, UnapplyRequest::TakeOriginal("CLAUDE.md")).unwrap();
+
+    assert_eq!(plan.history(), None);
+}
 
 #[test]
 fn only_the_named_file_is_planned() {

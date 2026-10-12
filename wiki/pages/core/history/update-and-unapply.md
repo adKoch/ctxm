@@ -43,4 +43,5 @@ See `ctxm-folder.md`, `project-files.md`, `../rendering/README.md`.
 Unapply restore, to probe when the Markdown handler or unapply changes (TSK-042, ADR-016): its theirs is the stored
 base, which lacks the template's headings, so a Markdown file the template added a section to falls back to the
 line merge (an edit on the line before the template's part conflicts; nothing is lost, the original is held). A held
-file keeps its template listed in the lock, so unapplying every file one by one can leave a template with no files.
+file keeps its template listed in the lock; once the last file of a template is released, by any request, the
+template leaves the lock too (TSK-036), so no template is left with no files.

@@ -3,7 +3,7 @@
 //! `ctxm update` would change on disk; with `--original <file>`, the file's stored original
 //! against the disk. Reads only.
 
-use ctxm_core::history::{read_base, History, ManagedFile};
+use ctxm_core::history::{read_base, History, ManagedFile, ProjectError};
 use ctxm_core::library::escaped;
 use ctxm_core::status::{compare, local_diff, Comparison, Current};
 use ctxm_core::unapply::UnapplyError;
@@ -73,8 +73,16 @@ fn show_original(file: &str, output: &Output) -> Result<ExitStatus, CliError> {
     local_diff(&comparison)
         .iter()
         .try_for_each(|line| output.line(line))?;
-    check_all_readable(std::slice::from_ref(&comparison))?;
-    Ok(ExitStatus::Ok)
+    match &comparison.current {
+        Current::Unreadable(problem) => Err(original_unreadable(problem)),
+        _ => Ok(ExitStatus::Ok),
+    }
+}
+
+fn original_unreadable(problem: &ProjectError) -> CliError {
+    CliError::Failed(format!(
+        "cannot show the file against its original: {problem}"
+    ))
 }
 
 /// The comparison of what ctxm wrote with the disk, with the original in place of what ctxm

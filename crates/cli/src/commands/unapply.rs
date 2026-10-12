@@ -4,7 +4,7 @@
 //! ADR-014, ADR-016; REQ-001 §6). The plan, its kept files and its identifier come from
 //! `plan_unapply`; the review, the question and the write are the apply's (`apply/session.rs`).
 //! No library is opened: everything comes from `.ctxm/`. A project whose template leaves its
-//! history leaves the registry too.
+//! history (whole, or with its last file, whatever the request) leaves the registry too.
 
 mod review;
 
@@ -41,15 +41,7 @@ pub fn run(
     if arguments.dry_run {
         return unapply.print_dry_run(&plan);
     }
-    let registration = unapply.registration(&plan, environment)?;
-    if !unapply
-        .confirmation()
-        .agreed(&plan, || unapply.plan(), output)?
-    {
-        question::say_aborted();
-        return Ok(ExitStatus::Aborted);
-    }
-    unapply.write(&plan, registration)
+    unapply.ask_and_write(&plan, environment)
 }
 
 /// What the user asked to unapply.
@@ -124,6 +116,23 @@ impl Unapply<'_> {
             self.output.line(&dry_run_hint(plan.id()))?;
         }
         Ok(ExitStatus::Ok)
+    }
+
+    /// The question (unless `--yes` matched), then the write and the registry.
+    fn ask_and_write(
+        &self,
+        plan: &UnapplyPlan,
+        environment: &Environment,
+    ) -> Result<ExitStatus, CliError> {
+        let registration = self.registration(plan, environment)?;
+        if !self
+            .confirmation()
+            .agreed(plan, || self.plan(), self.output)?
+        {
+            question::say_aborted();
+            return Ok(ExitStatus::Aborted);
+        }
+        self.write(plan, registration)
     }
 
     /// The registry, read before the question, when the plan takes the template out of the

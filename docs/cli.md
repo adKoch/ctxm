@@ -87,7 +87,8 @@ Takes the template applied to the project in the current directory (or `-C <dir>
 no library is opened. Each managed file is merged three ways to give the original back: what ctxm wrote last is the
 base, the file on disk is yours, the stored original is the target. Your edits where the template did not write stay;
 a Markdown file has the template's sections taken out one by one. `ctxm unapply <file>` does this for one managed
-file only: the others stay managed and the project stays registered.
+file only: the others stay managed and the project stays registered, until the template's last managed file is
+given back (by any request): then the template leaves the project as with `ctxm unapply`.
 1. **Review**, on stdout, as an apply's: `unapply template <name> (commit <c>, source local)` (or `unapply <file>
    (template <name>, ...)`), then one line per file: `restore` (written back to the original, with your edits; it
    gets the original's executable flag unless you changed the flag after the apply), `remove` (ctxm created it and
@@ -98,16 +99,18 @@ file only: the others stay managed and the project stays registered.
    file and you edited it` (no longer managed). Then how many changes can run code, and `plan <identifier>`.
 2. **Question**, the apply's, with the same answers, diff (`d`) and exit code 3; `--dry-run` and `--yes
    <identifier>` work as for `apply` (a changed project file refuses the identifier).
-3. **Write**, all or nothing. When the template leaves the history, `Unapplied template <name>: nothing of ctxm is
-   left in the project.`: the lock, the stored copies and the `.ctxm/` folder are gone, and the project is taken out
+3. **Write**, all or nothing. When the template leaves the history (no file of it is left managed),
+   `Unapplied template <name>: nothing of ctxm is left in the project.`: the lock, the stored copies and the `.ctxm/` folder are gone, and the project is taken out
    of the registry. Otherwise `Unapplied <n> files; template <name> still manages <m> files.` A file kept with its
    original is named (`<n> file kept with the original in .ctxm/: <files>.`) with how to finish it: `ctxm diff
    --original <file>` shows the original; `ctxm unapply --take-original <file>` takes it back as it was, or settle
-   the file and run `ctxm unapply <file>`. Kept files do not change the exit code (0).
+   the file and run `ctxm unapply <file>`. Either finishes the template when it was its last file. Kept files do not
+   change the exit code (0).
 
 `ctxm unapply --take-original <file>` gives one file back exactly as its original was before the first apply,
 content and executable flag (unknown for a history written before ctxm recorded the flag: the file keeps its own),
-discarding your edits to it; reviewed and asked as above, then the file leaves the history.
+discarding your edits to it; reviewed and asked as above, then the file leaves the history (and the template with
+it when it was the last managed file).
 
 Refused with exit 1, nothing written: a folder without `.ctxm/ctxm.lock`, a history that names no template (or
 several), a file the history does not list, a file an update left conflicted (resolve it first: the error names
@@ -140,11 +143,11 @@ identifier names one project's plan), and a registry that cannot be read.
 The **registry** is `~/.local/share/ctxm/registry.toml` (`XDG_DATA_HOME` replaces `~/.local/share`): the user's data
 on this machine, outside the library, so it is never committed, shared or synced. It holds only absolute project
 paths per template name, no history; `ctxm apply` adds to it, `ctxm unapply` takes a project out once its template
-leaves the project's history. It is replaced whole on each change (written beside it,
-then renamed), so it is never left half written. A registry ctxm cannot read (another format version, an unknown
-key, a relative path, not TOML) is an error naming the file; fix or remove it. Without `HOME` and an absolute
-`XDG_DATA_HOME`, `apply`, `unapply` (of a whole template) and `update --all` cannot find it and say to set one of the two (`CTXM_LIBRARY` does not
-help here).
+leaves the project's history. It is replaced whole on each change (written beside it, then renamed), so it is never
+left half written. A registry ctxm cannot read (another format version, an unknown key, a relative path, not TOML)
+is an error naming the file; fix or remove it. Without `HOME` and an absolute `XDG_DATA_HOME`, `apply`, `unapply`
+(when the template leaves the project) and `update --all` cannot find it and say to set one of the two
+(`CTXM_LIBRARY` does not help here).
 
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with

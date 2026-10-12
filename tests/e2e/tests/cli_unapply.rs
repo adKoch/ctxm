@@ -61,6 +61,22 @@ fn one_file_is_given_back_and_the_others_stay_managed() {
 }
 
 #[test]
+fn the_last_file_given_back_takes_the_template_out_of_the_project_and_registry() {
+    let sandbox = applied_team();
+    for file in ["CLAUDE.md", "notes.md"] {
+        let output = sandbox.answering("y\n", &["unapply", file]);
+        assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
+    }
+
+    let last = sandbox.answering("y\n", &["unapply", "run.sh"]);
+
+    assert_eq!(exit_code(&last), 0, "{}", stderr_of(&last));
+    assert!(!sandbox.project().join(".ctxm").exists());
+    assert!(!registry(&sandbox).contains("team"));
+    assert!(stdout_of(&last).contains("nothing of ctxm is left"));
+}
+
+#[test]
 fn take_original_gives_the_file_back_as_it_was_and_it_leaves_the_history() {
     let sandbox = applied_team();
     edit_own_part(&sandbox);
