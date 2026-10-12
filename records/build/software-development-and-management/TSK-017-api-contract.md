@@ -1,7 +1,7 @@
 ---
 id: TSK-017
 title: API contract (OpenAPI) for the local server and the web UI
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -26,7 +26,7 @@ wiki:
   - wiki/pages/core/formats/conflict-markers.md   # the markers a conflict shows in the merge view
   - wiki/pages/server/README.md   # planned server page this task rewrites
   - wiki/pages/web-ui/README.md   # planned UI page this task rewrites
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4: "TSK-017 API contract (OpenAPI) … reviewed before the server and UI tasks start"; ADR-002, ADR-008)
 ---
@@ -137,3 +137,10 @@ the document with the new check.
   Wiki: updated wiki/pages/server/api-contract.md, wiki/pages/server/local-security.md, wiki/pages/web-ui/README.md
   Wiki: saved ~5 min (core/history/registry.md listed `projects(template)` as the only listing)
 - 2026-10-12: dispatched to reviewer, review round 2.
+- 2026-10-12: review round 2: PASS (nitpick: a broken sentence in `Fragment.content`'s description). Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/porcelain.md — change words come from a closed `match`; `create` is an existing apply word, so it is right to reuse it for a re-created file
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — a missing side diffs as `/dev/null`, which the new create diff follows
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — `diff` exits 0 except for unreadable files, so `Incoming` carrying no `cli` is consistent
+  Wiki: must-read wiki/pages/security/README.md — uploads carry only managed files and the denylist blocks them; I checked that it is now stated for each operation
+  Wiki: also used wiki/pages/core/history/resolve.md (a missing conflicted file can be resolved)
+  Wiki: saved ~5 min (my round 1 note agents/reviewer/api-contract-checks.md listed what to recheck)
