@@ -83,3 +83,18 @@ A local web UI to browse, preview and compose templates.
 - 2026-10-12: created by the Leader (outline), written in full after TSK-017 merged. Milestone 4, wave 2, in parallel
   with TSK-046.
 - 2026-10-12: librarian batch set `wiki:` and Must read. Dispatched to worker (worktree), milestone 4 wave 2.
+- 2026-10-12: submission c2f691d on task/TSK-019-web-ui-library (Svelte 5 + CodeMirror 6 + Vite 8; node_modules
+  from the npm lock through Nix `importNpmLock`; Biome for lint/format; stub server from the contract's examples;
+  built index.html carries a `__CTXM_CSP_NONCE__` placeholder for TSK-018). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/README.md — show only Label.shown and send raw back; token from #token= into sessionStorage and the Bearer header; nonce from meta ctxm-csp-nonce into EditorView.cspNonce; withheld content is announced and points to ctxm diff
+  Wiki: must-read wiki/pages/server/api-contract.md — Label/Content/DiffLine text rule; error messages are already escaped and shown as they are; compose by link via compose_link (TSK-046/TSK-018)
+  Wiki: must-read wiki/pages/development/scripts.md — scripts re-enter nix develop, logs go to .cache/, check.sh is the minimal tier (web steps added to build/lint/test/format)
+  Wiki: read wiki/pages/server/local-security.md, wiki/pages/development/working-in-worktrees.md, wiki/pages/development/wiki-pages.md, wiki/guidelines.md, docs/api/README.md, docs/api/openapi.yaml
+  Wiki: created wiki/pages/development/web-toolchain.md (Node and npm through the flake, npm conventions, gotchas), wiki/pages/web-ui/structure.md (web/ layout, screens, stub, testing)
+  Wiki: updated wiki/pages/web-ui/README.md, wiki/pages/development/README.md, wiki/pages/development/scripts.md, wiki/pages/development/working-in-worktrees.md
+  Wiki: missing testing/tiers.md does not mention the web checks in the minimal tier (outside my scope; the web steps are described in development/scripts.md and docs/web-ui.md)
+  Wiki: cost ~15 min (no page on the Node toolchain in a Nix flake: importNpmLock, Vite's read-only node_modules, import.meta.url rewriting, Svelte's browser condition in Vitest; all now in development/web-toolchain.md)
+  Dependency: npm runtime — svelte ^5.57.2, @codemirror/state ^6.7.6, @codemirror/view ^6.43.14 — the UI framework and editor ADR-002 names; only these ship in the bundle (25 runtime packages in the lock, all MIT/ISC/BSD/Apache) — alternatives: the codemirror meta-package and basic-setup (more packages, not needed for read-only views) — no native code, bundle 269 KB minified JS
+  Dependency: npm dev tools — vite ^8.3.4, @sveltejs/vite-plugin-svelte ^7.3.1, typescript ^6.0.3, svelte-check ^4.7.6, vitest ^5.0.4, happy-dom ^21.0.1, yaml ^2.9.1, @types/node ^24.19.2 — build, type check, tests (happy-dom chosen over jsdom, which has about 40 more packages; yaml lets the stub read the contract's examples instead of copies) — lock total 102 packages (77 dev, 27 of them optional per-platform binaries); licenses MIT 81, MPL-2.0 12 (lightningcss and its platform binaries, a build-time CSS tool pulled in by Vite 8, not shipped), Apache-2.0 5, ISC 2, BSD 2; prebuilt native binaries (rolldown, lightningcss) are installed through Nix; a large tree per ADR-012 decision 3 (reviewer may mark owner)
+  Dependency: flake — pkgs.nodejs (24.21) and pkgs.biome (2.4.15) from the pinned nixpkgs — Node toolchain (ADR-002) and lint/format without an npm ESLint/Prettier tree — alternatives: ESLint plus eslint-plugin-svelte, typescript-eslint and Prettier (well over 100 more npm packages) — no new flake input
+- 2026-10-12: dispatched to reviewer, review round 1.
