@@ -16,7 +16,7 @@ mod tests;
 
 use std::collections::BTreeMap;
 
-pub use code::CodeRisk;
+pub use code::{risks_of, CodeRisk};
 pub use error::ApplyError;
 pub(crate) use plan::{applied_file, managed_file, planned_file};
 pub use plan::{ApplyPlan, ChangeKind, PlannedFile};

@@ -62,6 +62,29 @@ impl Registry {
         let projects = self.templates.get(template).into_iter().flatten();
         projects.map(String::as_str).collect()
     }
+
+    /// Every registered project, each path once with the templates it is registered for, in
+    /// path order (templates in name order); none for an empty registry.
+    pub fn every_project(&self) -> Vec<RegisteredProject<'_>> {
+        let mut projects: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for (template, paths) in &self.templates {
+            for path in paths {
+                projects.entry(path).or_default().push(template);
+            }
+        }
+        projects
+            .into_iter()
+            .map(|(path, templates)| RegisteredProject { path, templates })
+            .collect()
+    }
+}
+
+/// One project of the registry: its absolute path and the templates registered for it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegisteredProject<'a> {
+    pub path: &'a str,
+    /// In name order; never empty.
+    pub templates: Vec<&'a str>,
 }
 
 #[derive(Serialize, Deserialize)]

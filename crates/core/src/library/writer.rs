@@ -8,7 +8,8 @@ use super::paths::escaped;
 
 /// Stores new templates in the library.
 pub trait LibraryWriter {
-    /// Stores the plan's template and fragments as one change of the library, and returns its
+    /// Stores the plan's template and fragments (none for a template composed by link,
+    /// `compose_link`) as one change of the library, and returns its
     /// identifier (the git adapter: the new commit id). Either everything is stored or nothing:
     /// on an error the library, and whatever the user keeps beside it, is as it was.
     fn store_copy(&self, plan: &CopyPlan) -> Result<String, WriteError>;

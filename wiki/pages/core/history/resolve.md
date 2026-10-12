@@ -25,10 +25,25 @@ fixed it. The markers' shape: `../formats/conflict-markers.md`.
   `UpdatedFiles`: no managed file or stored copy is written, so the file then shows as `modified` (or `unchanged`
   if the user kept the new render). `conflicts_left()` gives the exit code.
 
+## With content (TSK-046, the local server's editor)
+- `plan_resolve_with_content(files, path, content)`: the same refusals in the same order, the file on disk still
+  read first (a symlink is `Unreadable` even with content), the markers looked for in `content` instead.
+- `change()` uses the apply's `ChangeKind`: `Modify` (content differs from the disk) writes the file with its own
+  flag; `Create` (file missing) writes it with the lock's `ManagedFile::executable`; `Unchanged` (same bytes, or
+  `plan_resolve`) writes only the lock. The file and the lock are one `WritePlan`, so `write_all` is all or nothing;
+  the rendered copy is untouched. `before()` and `content()` give the two sides of the review's diff (`None` before
+  is `/dev/null`; build it with `status::local_diff` as `ctxm apply`'s review does).
+- `risks()` is `apply::risks_of(path, content, flag after)` whenever content is given, `Unchanged` included, as an
+  apply marks every planned file; empty for `plan_resolve`. `code_running_changes()` is 1 only for a written file
+  (`Create`, `Modify`) with a mark.
+- `id()`: hex SHA-256 (`apply::identity::Fingerprint`, tag `ctxm resolve plan 1`) over the path, the lock before
+  (rendered), the file on disk (bytes and flag), the content and the write plan. Without content the plan has an id
+  too; the CLI ignores it.
+
 ## CLI (`commands/resolve.rs`)
 - Writes the plan through `ProjectDir` (`project-fs`), then prints `resolved <path>` and, while others are left,
   how many; porcelain prints one `resolved <path> <left>` record. Exit 2 while conflicts are left, else 0; every
   refusal is exit 1 with nothing written.
 
-Tests: `crates/core/src/resolve/tests.rs`; e2e `tests/e2e/tests/cli_resolve.rs`, whose conflicted history comes from
+Tests: `crates/core/src/resolve/tests.rs` (content: `tests/with_content.rs`, `tests/content_review.rs`); e2e `tests/e2e/tests/cli_resolve.rs`, whose conflicted history comes from
 `ctxm_e2e::managed_project::write_conflicted_project` (no `update` needed).

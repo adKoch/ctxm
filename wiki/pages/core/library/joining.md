@@ -1,18 +1,23 @@
 ---
 covers: [crates/core/src/library/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Joining templates
 
 Approved design (ADR-003). Join by link and the flattened preview are built (TSK-010; details and the position of
-overridden entries in `flattening.md`); join by copy is built (TSK-022). Joining makes a new template from
-others.
+overridden entries in `flattening.md`); join by copy is built (TSK-022); composing a new template by link is built
+(TSK-046). Joining makes a new template from others.
 
 ## By link
 The new template references its sources and follows their updates.
 - **Rule (ADR-003):** cycles are rejected.
 - **Rule (ADR-003):** a source reached twice (a diamond) is included once.
 - **Rule (ADR-003):** the new template's own entries override linked ones.
+- **Composing (TSK-046):** `compose_link(store, &LinkRequest { name, sources })` gives a `CopyPlan` with no
+  fragments, a `template.toml` of one `link` entry per source in order, and the message `Link <sources> into
+  template <name>`. It refuses what `compose_copy` refuses (same `CopyError`s, same checks) by flattening the new
+  template over the store first, which also catches a source linking back to the new name (a cycle).
+  `LibraryWriter::store_copy` stores it as one commit like a copy.
 
 ## By copy
 The new template owns copies of its sources' fragments and never follows the sources (ADR-003).
