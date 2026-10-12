@@ -9,6 +9,7 @@ mod exit;
 mod location;
 mod output;
 mod porcelain;
+mod registry;
 mod style;
 
 use std::process::ExitCode;

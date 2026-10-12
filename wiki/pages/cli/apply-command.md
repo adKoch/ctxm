@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, crates/cli/src/environment.rs, tests/e2e/tests/cli_apply*.rs]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # `ctxm apply`
 
@@ -19,6 +19,8 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
    never overwritten unseen (exit 1). `--yes` skips this, as it just compared.
 7. `ProjectFiles::write_all(plan.write_plan())`; a `ProjectError` is printed as it is (it says whether anything was
    left changed, `../core/history/write-refusals.md`).
+8. The project is registered under the template (`registry::Registration`: read before the question, saved after
+   the write; `update-all-command.md`).
 
 ## Decisions
 - The review and the question work on any `ReviewedFile` (`apply/reviewed.rs`), so `update` shares them

@@ -34,6 +34,14 @@ impl Environment {
         Ok(data_home.join("ctxm").join("library"))
     }
 
+    /// `~/.local/share/ctxm/registry.toml`, with `XDG_DATA_HOME` in place of `~/.local/share` when
+    /// set: with the user's ctxm data, beside the default library and never inside one, so it is
+    /// never committed, shared or synced (ADR-004 decision 7).
+    pub fn registry_file(&self) -> Result<PathBuf, CliError> {
+        let data_home = self.base_directory(&self.xdg_data_home, ".local/share")?;
+        Ok(data_home.join("ctxm").join("registry.toml"))
+    }
+
     /// `~/.config/ctxm/config.toml`, with `XDG_CONFIG_HOME` in place of `~/.config` when set.
     pub fn config_file(&self) -> Result<PathBuf, CliError> {
         let config_home = self.base_directory(&self.xdg_config_home, ".config")?;

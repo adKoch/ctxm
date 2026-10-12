@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, crates/library-git/src/error.rs, docs/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Output and exit codes
 
@@ -37,12 +37,7 @@ lines to stderr.
 - Writing goes through `Output::line`, which returns a result: a closed pipe (`| head`) ends the command quietly with
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never
   `println!`, which panics (exit 101) on a closed stdout. Probes: `../../testing/probes/cli-binary-probes.md`.
-- Porcelain (`porcelain.rs`, described in `docs/cli.md`): tab-separated records whose first field is the kind
-  (`library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`; `apply` adds `plan`, `change`,
-  `mark`, `warning`; `resolve` adds `resolved`; `update` adds `conflict`, `up-to-date`). Later commands add kinds;
-  existing kinds keep their fields. A field that classifies holds a
-  fixed word from a `match` in `porcelain.rs`, never a `Display` sentence (which may be reworded): change kinds,
-  `mark` reasons and `warning` kinds (TSK-037).
+- Porcelain records, their modules and fixed words: `porcelain.md`.
 
 ## Exit codes
 - **Rule (ADR-014):** 0 ok, 1 error, 2 conflicts left, 3 aborted by the user.
@@ -52,3 +47,5 @@ test (`cli_templates.rs`) compares them. A command line clap cannot parse exits 
 conflicts); `--help` and `--version` exit 0. `apply` and `update` exit 3 unless the answer is yes. 2: `status`
 while the lock records a conflicted file, `resolve` while others are left (TSK-039,
 `commands/status.rs::conflicts_status`), and `update` when files are left conflicted (`update-command.md`).
+`update --all` ends with the worst of its projects: 1 after a failure, 2 when stopped at conflicts, 3 when one was
+declined (`update-all-command.md`).

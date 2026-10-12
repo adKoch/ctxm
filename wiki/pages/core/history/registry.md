@@ -1,12 +1,28 @@
 ---
-covers: [crates/core/**]
+covers: [crates/core/src/registry/**]
 reviewed: 2026-10-12
 ---
 # Registry
 
-Approved design (ADR-004); planned. The library keeps a registry: project paths per template.
+Approved design (ADR-004 decision 7); built in TSK-016 (`crates/core/src/registry/`). The registry lists, per
+template name, the absolute paths of the projects on this machine that use it.
 
 - It exists only so `update --all <template>` can reach projects; it holds no history.
 - **Rule (ADR-004):** a missing project is flagged, not an error.
 
 History stays in each project's `.ctxm/` (`ctxm-folder.md`).
+
+## Where it lives
+Per machine, with the user's ctxm data, outside the library: `~/.local/share/ctxm/registry.toml` (or under
+`XDG_DATA_HOME`). ADR-004 says "the library keeps a registry"; the TSK-016 task item places it outside the library's
+git history so it is never committed, shared or synced (paths are only meaningful on one machine). The file adapter
+is the CLI's (`../../cli/update-all-command.md`).
+
+## Model and format (pure, no file access)
+- `Registry`: `BTreeMap<template, BTreeSet<path>>`, so each path is listed once and both are sorted. `register`
+  (idempotent), `contains`, `projects(template)` (path order; empty for an unknown template).
+- `render_registry` / `parse_registry`: TOML, `version = 1` and a `[templates]` table of arrays. A parse reads the
+  version first (another one is `UnsupportedVersion`), refuses unknown keys and relative paths (`Unreadable`, the
+  parser's text escaped, with its line). Nothing is guessed.
+- Removing a project (unapply) comes with TSK-036; the model has no `unregister` yet.
+- A project that applies the template again after its `.ctxm/` was removed is not listed twice.

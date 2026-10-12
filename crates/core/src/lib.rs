@@ -14,6 +14,7 @@ mod line_ending;
 pub mod markdown;
 pub mod merge;
 pub mod merge_type;
+pub mod registry;
 pub mod rendering;
 pub mod resolve;
 pub mod status;

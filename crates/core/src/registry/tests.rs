@@ -1,0 +1,63 @@
+use super::*;
+
+fn two_projects() -> Registry {
+    let mut registry = Registry::default();
+    registry.register("rust", "/home/me/cli");
+    registry.register("rust", "/home/me/api");
+    registry
+}
+
+#[test]
+fn a_project_registered_twice_is_listed_once_in_path_order() {
+    let mut registry = two_projects();
+    registry.register("rust", "/home/me/cli");
+    assert_eq!(registry.projects("rust"), ["/home/me/api", "/home/me/cli"]);
+}
+
+#[test]
+fn a_template_never_applied_has_no_projects() {
+    assert!(two_projects().projects("go").is_empty());
+    assert!(!two_projects().contains("go", "/home/me/cli"));
+}
+
+#[test]
+fn the_rendered_text_reads_back_as_the_same_registry() {
+    let text = render_registry(&two_projects());
+    assert!(text.starts_with("version = 1\n"), "{text}");
+    assert_eq!(parse_registry(&text), Ok(two_projects()));
+}
+
+#[test]
+fn a_registry_without_templates_is_empty() {
+    assert_eq!(parse_registry("version = 1\n"), Ok(Registry::default()));
+}
+
+#[test]
+fn another_version_is_refused_by_number() {
+    let error = parse_registry("version = 2\n[templates]\n").expect_err("refused");
+    assert_eq!(error, RegistryError::UnsupportedVersion(2));
+}
+
+#[test]
+fn a_relative_project_path_is_refused() {
+    let error =
+        parse_registry("version = 1\n[templates]\nrust = [\"api\"]\n").expect_err("refused");
+    assert_eq!(
+        error.to_string(),
+        "it is invalid: the project path \"api\" is not absolute"
+    );
+}
+
+#[test]
+fn text_that_is_not_a_registry_names_the_line_escaped() {
+    let error = parse_registry("version = 1\n[templates]\nrust = 3\x1b\n").expect_err("refused");
+    let message = error.to_string();
+    assert!(message.contains("line 3"), "{message}");
+    assert!(!message.contains('\x1b'), "{message}");
+}
+
+#[test]
+fn an_unknown_key_is_refused() {
+    let error = parse_registry("version = 1\nhistory = []\n").expect_err("refused");
+    assert!(matches!(error, RegistryError::Unreadable(_)), "{error}");
+}

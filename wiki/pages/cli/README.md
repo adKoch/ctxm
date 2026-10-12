@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, docs/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # CLI
 
@@ -8,9 +8,9 @@ The `ctxm` command, built with clap (ADR-002, ADR-014, REQ-001 section 4). The C
 merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`, `library init`, `config library`,
 `-C`, `--porcelain`; `status` and `diff` (TSK-030, `../core/history/status-and-diff.md`); `apply` (TSK-031,
 `apply-command.md`); `resolve` (TSK-039, `../core/history/resolve.md`); `update` and `diff --incoming` (TSK-035,
-`update-command.md`); the rest are planned.
+`update-command.md`); the registry and `update --all` (TSK-016, `update-all-command.md`); the rest are planned.
 Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
-`config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs`, `exit.rs`. User-facing page: `docs/cli.md`. End-to-end
+`config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file), `exit.rs`. User-facing page: `docs/cli.md`. End-to-end
 tests: `tests/e2e/tests/cli_library.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs`, `cli_resolve.rs`,
 `cli_apply*.rs` and `cli_update*.rs`;
 all use `ctxm_e2e::cli_sandbox` (`tests/e2e/src/cli_sandbox.rs`), which builds the binary once and runs it with an
@@ -23,6 +23,8 @@ never touched.
 | `output-and-exit-codes.md` | Colours, `--porcelain`, escaping, exit codes |
 | `apply-command.md` | `ctxm apply`: review, question, `--dry-run`/`--yes`, write |
 | `update-command.md` | `ctxm update` and `diff --incoming`: up to date, conflicts, the review shared with apply |
+| `update-all-command.md` | `ctxm update --all`: the registry file, flags, git warning, stop at conflicts, summary |
+| `porcelain.md` | The porcelain records: modules, kinds, fixed words |
 
 ## Commands in release 0.1 (ADR-014)
 `apply <template> [--var k=v]`, `status`, `diff [--incoming | --local] [file]`, `update [--dry-run] [--all <template>]`,

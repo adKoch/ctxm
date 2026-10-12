@@ -8,6 +8,7 @@ pub mod library_repo;
 pub mod managed_project;
 pub mod merge_support;
 pub mod rendering_support;
+pub mod update_all_sandbox;
 pub mod update_sandbox;
 
 use ctxm_core::{Combination, Combined, FormatHandler, MergeOutcome, MergeType};

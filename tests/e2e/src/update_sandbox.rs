@@ -52,6 +52,14 @@ pub fn claude_md(rules: &str, style: &str) -> String {
 
 /// Template `rust` committed once and applied to the empty project (answered `y`).
 pub fn applied_rust() -> ApplySandbox {
+    let sandbox = committed_rust();
+    let output = sandbox.answering("y\n", &["apply", "rust"]);
+    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
+    sandbox
+}
+
+/// Template `rust` committed once in the library; applied nowhere yet.
+pub fn committed_rust() -> ApplySandbox {
     let sandbox = ApplySandbox::empty();
     sandbox.template("rust", RUST_TEMPLATE);
     sandbox.fragment(
@@ -61,8 +69,6 @@ pub fn applied_rust() -> ApplySandbox {
     sandbox.executable_fragment("rust/check.sh", b"#!/bin/sh\ncargo check\n");
     sandbox.fragment("rust/old.md", b"# Old\n");
     sandbox.commit();
-    let output = sandbox.answering("y\n", &["apply", "rust"]);
-    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
     sandbox
 }
 

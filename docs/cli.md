@@ -14,6 +14,7 @@ exit codes).
 | `ctxm resolve <file>` | marks a conflicted file done once you fixed it: `<file>` is the path as `status` lists it. Refused (exit 1, nothing written) while the file still holds a conflict marker ctxm wrote (a `<<<<<<< ours` line, or a line ending with `\|\|\|\|\|\|\| original` or `>>>>>>> theirs`, as at the end of a file without a final newline; the error names the line), for a file that is not conflicted or not managed, and for one that cannot be read (a symlink). A conflicted file that is missing can be resolved. Only `.ctxm/ctxm.lock` changes; exits 2 while other conflicts are left, else 0 |
 | `ctxm diff [--local \| --incoming] [<file>]` | prints a unified diff from what ctxm wrote (`a/<path>`) to what is on disk (`b/<path>`, or `/dev/null` for a deleted file), for every changed managed file or only `<file>` (a path relative to the project); nothing for unchanged files. `--local` is the default. `--incoming` prints what `ctxm update` would change on disk instead (below) |
 | `ctxm update [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | brings the library's current commit of the project's template into the project, keeping local edits; reviewed and asked as an apply (below) |
+| `ctxm update --all <template> [--var <name>=<value>]... [--dry-run]` | updates every project on this machine that uses the template, one after the other, each reviewed and asked; stops at the first one left with conflicts (below) |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
 | `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`; without a path prints the stored one |
 
@@ -40,7 +41,9 @@ current directory (or `-C <dir>`). `--var name=value` sets a variable (repeat it
    again; Enter, `n`, any other answer and the end of the input write nothing and exit 3. If the project changed
    while the question waited, nothing is written (exit 1).
 3. **Write**: the files, then `.ctxm/` (the lock with the template, its commit and the values, the copies), all or
-   nothing; `Applied template <name> at commit <c>: <n> managed files.`
+   nothing; `Applied template <name> at commit <c>: <n> managed files.` Then the project's absolute path is added
+   to the registry under the template (below), so `ctxm update --all` reaches it. A registry that cannot be read
+   refuses the apply before the question, with nothing written.
 
 `--dry-run` prints the review and writes nothing. `--yes <identifier>` writes without asking only when the plan is
 the one that identifier names; if anything changed since the dry run (the library's commit, a project file, a value)
@@ -73,6 +76,32 @@ are refused with exit 1; nothing is written.
 (`a/<path>`, or `/dev/null` when it does not exist) to after the update (`b/<path>`, or `/dev/null` when removed),
 conflict markers included. `<file>` is a managed file or a target of the template. It writes nothing, exits 0, and
 refuses what `update` refuses.
+
+### `ctxm update --all <template>`
+Runs `ctxm update` in every project the registry lists under `<template>`, in path order, as `ctxm -C <project>
+update` would: the same review (after a `project <path>` heading), question, write and messages, `--var` and
+`--dry-run` included. Before each update it checks the project:
+- a folder that no longer exists is flagged `missing` and skipped; one without `.ctxm/ctxm.lock` is flagged
+  `not-managed`, and one whose history names another template (or none) `not-using`. Flags are not errors.
+- a project inside a git working tree with uncommitted changes to tracked files under it gets `warning: this project
+  has uncommitted changes in git ...` after its review, before its question (untracked files do not count).
+
+Each project is asked on its own; an answer other than `y` leaves that project alone and goes on to the next. The
+run **stops** at the first project left with conflicts (as `ctxm update` would exit 2 there, also when nothing new
+came but old conflicts are not resolved) or failing with an error (printed as `error: ...`); the projects after it
+are not touched. A dry run never stops. Last comes a summary, one line per registered project: `updated`,
+`up-to-date`, `reviewed` (dry run), `declined`, `conflicts`, `missing`, `not-managed`, `not-using`, `failed` or
+`not-done` (not reached). Exit code: 1 after a failure, 2 when stopped at conflicts, 3 when a project was declined,
+else 0. A template no project is registered for prints that there is nothing to update.
+
+Refused with exit 1, nothing written: a template the library does not have, `--all` with `--yes` (a plan
+identifier names one project's plan), and a registry that cannot be read.
+
+The **registry** is `~/.local/share/ctxm/registry.toml` (`XDG_DATA_HOME` replaces `~/.local/share`): the user's data
+on this machine, outside the library, so it is never committed, shared or synced. It holds only absolute project
+paths per template name, no history; `ctxm apply` adds to it. It is replaced whole on each change (written beside it,
+then renamed), so it is never left half written. A registry ctxm cannot read (another format version, an unknown
+key, a relative path, not TOML) is an error naming the file; fix or remove it.
 
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with
@@ -129,10 +158,13 @@ line (notes, prompts) goes to stderr.
 | `resolved` | `resolved`, path, number of files still conflicted | `resolve`, after writing |
 | `plan` | `plan`, template name, source, commit (for `update`, the one it goes to), plan identifier, number of changes that can run code | `apply` and `update`, first after `library` |
 | `change` | `change`, path, change (`create`, `modify`, `unchanged` or `skip`; `update` also `drop` or `keep`), merge type (`none` for a skipped file), `executable` or `plain` | `apply` and `update`, one per file, in template order (`update`: dropped files last, by path) |
-| `conflict` | `conflict`, path | `update`, right after the `change` of a file it leaves conflicted |
+| `conflict` | `conflict`, path | `update`, right after the `change` of a file it leaves conflicted; after `up-to-date`, one per file still conflicted, in the order of the `change` records |
 | `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply` and `update`, after a created, modified (or, by `update`, restored) file's `change`, one per reason it can run code |
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-not-utf8`, `fragment-invalid-toml` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
-| `up-to-date` | `up-to-date`, template name, source, commit | `update`, alone after `library`, when there is nothing to update |
+| `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update; followed only by the `conflict` records of files not resolved yet |
+| `project` | `project`, absolute path | `update --all`, first for each registered project: the records up to the next `project` or the `outcome`s are this project's (none for a skipped one) |
+| `working-tree` | `working-tree`, project path, `uncommitted` (tracked files under the project changed, not committed) or `unknown` (git could not tell) | `update --all`, after the project's review, before its question |
+| `outcome` | `outcome`, project path, `updated`, `up-to-date`, `reviewed`, `declined`, `conflicts`, `missing`, `not-managed`, `not-using`, `failed` or `not-done` | `update --all`, last, one per registered project in path order |
 
 `diff` (also `--incoming`) prints the same unified diff with and without `--porcelain`; so do `apply` and `update`
 when the answer is `d`. Their question goes to stderr with `--porcelain` too.

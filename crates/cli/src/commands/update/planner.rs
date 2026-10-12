@@ -26,6 +26,21 @@ pub fn applied_project() -> Result<AppliedProject, CliError> {
     Ok(AppliedProject { history, template })
 }
 
+/// The project's history if it names `template`, as `update --all` reaches a registered project;
+/// `None` when it names another template or none. Several are refused as `ctxm update` refuses
+/// them.
+pub fn applied_named(history: History, template: &str) -> Result<Option<AppliedProject>, CliError> {
+    if !history
+        .templates
+        .iter()
+        .any(|applied| applied.name == template)
+    {
+        return Ok(None);
+    }
+    let template = the_template(&history)?;
+    Ok(Some(AppliedProject { history, template }))
+}
+
 fn the_template(history: &History) -> Result<AppliedTemplate, CliError> {
     match history.templates.as_slice() {
         [template] => Ok(template.clone()),
@@ -97,4 +112,17 @@ impl<'a> Planner<'a> {
         let left_alone = |change| matches!(change, UpdateChange::Unchanged | UpdateChange::Skip);
         *plan.history() == self.before && plan.files().iter().all(|f| left_alone(f.change))
     }
+}
+
+/// `--yes` runs only the plan a dry run printed: anything else changed, so it is refused.
+pub fn check_same_plan(plan: &UpdatePlan, identifier: &str) -> Result<(), CliError> {
+    if plan.id() == identifier {
+        return Ok(());
+    }
+    Err(CliError::Failed(format!(
+        "the plan is not the one `--yes {}` names: the library, the project's files or the values \
+         changed since the dry run; nothing was written. Run `ctxm update --dry-run` again to \
+         review it",
+        escaped(identifier)
+    )))
 }

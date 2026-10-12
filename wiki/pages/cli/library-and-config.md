@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, docs/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Library location and configuration
 
@@ -23,7 +23,7 @@ wins, and says which one it used (a note on stderr; with `--porcelain` a `librar
 - `ctxm config library <path>` stores the path made absolute and keeps other keys and comments of the file (it edits
   with `toml_edit`); without a path it prints the stored one. A broken config file is an error and is never
   overwritten.
-- `library init` calls `GitLibrary::create` (`crates/library-git/src/create.rs`; the CLI has no `git2` of its own): it
+- `library init` calls `GitLibrary::create` (`crates/library-git/src/create.rs`; the CLI uses `git2` itself only to read a project's git status for `update --all`): it
   makes the folder if needed, `git init`, a `.gitkeep` in `local/templates/` and `local/fragments/` (git keeps no
   empty folders) and one commit, with the user's git identity or `ctxm <ctxm@localhost>`. It refuses when the
   location exists and is not an empty folder (so a second run refuses), before changing anything; an unreadable folder
@@ -37,5 +37,10 @@ wins, and says which one it used (a note on stderr; with `--porcelain` a `librar
 ## Where a project's history is
 `<project>/.ctxm/` (`../core/history/ctxm-folder.md`).
 - **Rule (ADR-014):** ctxm never edits `.gitignore`; committing `.ctxm/` is the user's choice (ADR-004).
+
+## Where the registry is
+`~/.local/share/ctxm/registry.toml` (`XDG_DATA_HOME` replaces `~/.local/share`), beside the default library and
+never inside one (`Environment::registry_file`; `../core/history/registry.md`). With no HOME and no absolute
+`XDG_DATA_HOME`, `apply` and `update --all` fail with the no-home error.
 
 Tests: `../testing/e2e.md` (`tests/e2e/tests/cli_library.rs`). User-facing description: `docs/cli.md`.

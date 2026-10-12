@@ -97,3 +97,17 @@ fn the_heading_names_both_commits_escaped() {
         "update template ru\\nst (commit c1 -> c2, source local)"
     );
 }
+
+#[test]
+fn the_resolve_hint_says_it_for_one_file_and_them_for_several() {
+    let one = Conflicts {
+        line: "1 file left with conflicts: a.md.".to_string(),
+        one: true,
+    };
+    assert!(resolve_hint(one).contains(" Edit it, then"));
+    let two = Conflicts {
+        line: "2 files left with conflicts: a.md, b.md.".to_string(),
+        one: false,
+    };
+    assert!(resolve_hint(two).contains(" Edit them, then"));
+}
