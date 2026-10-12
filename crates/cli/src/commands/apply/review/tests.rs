@@ -1,4 +1,4 @@
-use ctxm_core::apply::CodeRisk;
+use ctxm_core::apply::{ChangeKind, CodeRisk, PlannedFile};
 use ctxm_core::handler::{Warning, WarningKind};
 use ctxm_core::history::ManagedFile;
 use ctxm_core::MergeType;

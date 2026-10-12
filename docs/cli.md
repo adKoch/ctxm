@@ -12,7 +12,8 @@ exit codes).
 | `ctxm show <template>` | prints the template's flattened entries in apply order, with target, merge type and source |
 | `ctxm status` | names the applied templates with their commits and lists each managed file as `conflicted` (an update left a conflict that `ctxm resolve` has not marked done; shown whatever is on disk), `unchanged`, `modified`, `missing` (deleted locally) or `unreadable` (a symlink, which ctxm never follows, or a folder; the reason follows); exits 2 while a file is conflicted |
 | `ctxm resolve <file>` | marks a conflicted file done once you fixed it: `<file>` is the path as `status` lists it. Refused (exit 1, nothing written) while the file still holds a conflict marker ctxm wrote (a `<<<<<<< ours` line, or a line ending with `\|\|\|\|\|\|\| original` or `>>>>>>> theirs`, as at the end of a file without a final newline; the error names the line), for a file that is not conflicted or not managed, and for one that cannot be read (a symlink). A conflicted file that is missing can be resolved. Only `.ctxm/ctxm.lock` changes; exits 2 while other conflicts are left, else 0 |
-| `ctxm diff [--local] [<file>]` | prints a unified diff from what ctxm wrote (`a/<path>`) to what is on disk (`b/<path>`, or `/dev/null` for a deleted file), for every changed managed file or only `<file>` (a path relative to the project); nothing for unchanged files. `--local` is the default; `--incoming` (what an update would bring) comes with `ctxm update` and is refused until then |
+| `ctxm diff [--local \| --incoming] [<file>]` | prints a unified diff from what ctxm wrote (`a/<path>`) to what is on disk (`b/<path>`, or `/dev/null` for a deleted file), for every changed managed file or only `<file>` (a path relative to the project); nothing for unchanged files. `--local` is the default. `--incoming` prints what `ctxm update` would change on disk instead (below) |
+| `ctxm update [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | brings the library's current commit of the project's template into the project, keeping local edits; reviewed and asked as an apply (below) |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
 | `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`; without a path prints the stored one |
 
@@ -46,6 +47,32 @@ the one that identifier names; if anything changed since the dry run (the librar
 it is refused with exit 1 and nothing is written. A project where the template is already applied is refused with a
 pointer to `ctxm update`; a project with another template applied is refused (one template per project in 0.1); a
 variable name the core refuses (not an identifier, or reserved) is named. All refusals exit 1 and write nothing.
+
+### `ctxm update`
+Updates the template applied to the project in the current directory (or `-C <dir>`) to the library's current
+commit. Each managed file is merged three ways: what ctxm wrote last time is the base, the file on disk is yours, the
+new render is the template's. Your edits stay; the template's changes arrive; where both changed the same lines the
+file gets both sides between `<<<<<<< ours`, `||||||| original`, `=======` and `>>>>>>> theirs`. `--var name=value`
+overrides a value the project recorded, and is kept for later updates.
+1. **Review**, on stdout, as an apply's: `update template <name> (commit <old> -> <new>, source local)`, then one
+   line per file with the apply's words and marks, and also `drop` (the template no longer has the file and you never
+   edited it: removed when ctxm created it, restored to how it was otherwise) or `keep` (the template no longer has
+   it but you edited or deleted it: left as it is), each with a line saying so. A file the update leaves conflicted
+   has `CONFLICT` after its merge type, and a line names every such file. Then how many changes can run code, and
+   `plan <identifier>`.
+2. **Question**, the apply's, with the same answers, diff and exit code 3.
+3. **Write**, all or nothing: `Updated template <name> to commit <c>: <n> managed files.`, then the conflicted files
+   with a pointer to `ctxm resolve`. **Exit code 2** when any file is left conflicted (new or not resolved yet).
+
+With nothing new (the same commit and values, no file to change) it prints `Template <name> is up to date at commit
+<c>: nothing was written.` and does not ask. `--dry-run` and `--yes <identifier>` work as for `apply`. A folder
+without `.ctxm/ctxm.lock`, a history that names no template (or several), and a template the library no longer has
+are refused with exit 1; nothing is written.
+
+`ctxm diff --incoming [<file>]` makes the same plan and prints its diff, the one `d` shows: from each file now
+(`a/<path>`, or `/dev/null` when it does not exist) to after the update (`b/<path>`, or `/dev/null` when removed),
+conflict markers included. `<file>` is a managed file or a target of the template. It writes nothing, exits 0, and
+refuses what `update` refuses.
 
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with
@@ -97,16 +124,18 @@ line (notes, prompts) goes to stderr.
 | `template` | `template`, name | `templates` (one per template, sorted); `show` (its first record) |
 | `entry` | `entry`, fragment, target, merge type (`default` when the template names none), `rendered` or `plain`, source template | `show`, one per flattened entry, in apply order |
 | `variable` | `variable`, name, value | `show`, one per variable, sorted by name |
-| `applied` | `applied`, template name, source, commit | `status`, one per applied template, sorted by name, first; `apply`, last, after writing |
+| `applied` | `applied`, template name, source, commit | `status`, one per applied template, sorted by name, first; `apply` and `update`, last, after writing |
 | `file` | `file`, path, state (`conflicted`, `unchanged`, `modified`, `missing` or `unreadable`), template | `status`, one per managed file, sorted by path |
 | `resolved` | `resolved`, path, number of files still conflicted | `resolve`, after writing |
-| `plan` | `plan`, template name, source, commit, plan identifier, number of changes that can run code | `apply`, first after `library` |
-| `change` | `change`, path, change (`create`, `modify`, `unchanged` or `skip`), merge type (`none` for a skipped file), `executable` or `plain` | `apply`, one per target file, in template order |
-| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, after a created or modified file's `change`, one per reason it can run code |
-| `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-not-utf8`, `fragment-invalid-toml` or `fragment-not-utf8`: that input could not be read) | `apply`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
+| `plan` | `plan`, template name, source, commit (for `update`, the one it goes to), plan identifier, number of changes that can run code | `apply` and `update`, first after `library` |
+| `change` | `change`, path, change (`create`, `modify`, `unchanged` or `skip`; `update` also `drop` or `keep`), merge type (`none` for a skipped file), `executable` or `plain` | `apply` and `update`, one per file, in template order (`update`: dropped files last, by path) |
+| `conflict` | `conflict`, path | `update`, right after the `change` of a file it leaves conflicted |
+| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply` and `update`, after a created, modified (or, by `update`, restored) file's `change`, one per reason it can run code |
+| `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-not-utf8`, `fragment-invalid-toml` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
+| `up-to-date` | `up-to-date`, template name, source, commit | `update`, alone after `library`, when there is nothing to update |
 
-`diff` prints the same unified diff with and without `--porcelain`; so does `apply` when the answer is `d`. The
-`apply` question goes to stderr with `--porcelain` too.
+`diff` (also `--incoming`) prints the same unified diff with and without `--porcelain`; so do `apply` and `update`
+when the answer is `d`. Their question goes to stderr with `--porcelain` too.
 
 Example (`ctxm --porcelain show rust`):
 ```

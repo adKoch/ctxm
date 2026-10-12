@@ -1,3 +1,4 @@
+use ctxm_core::apply::{ChangeKind, PlannedFile};
 use ctxm_core::MergeType;
 
 use super::*;

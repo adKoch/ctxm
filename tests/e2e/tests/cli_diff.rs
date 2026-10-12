@@ -1,5 +1,5 @@
 //! `ctxm diff` (TSK-030): local changes of managed files as a unified diff. The history is built
-//! through the core, as no `apply` command exists yet.
+//! through the core, as no `apply` command existed yet. `--incoming` (TSK-035) applies first.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -7,6 +7,7 @@ use std::process::Output;
 
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
 use ctxm_e2e::managed_project::write_managed_project;
+use ctxm_e2e::update_sandbox::{applied_rust, next_claude_md, FIRST_RULES, WITHOUT_OLD};
 
 /// A sandbox whose `project/` holds `CLAUDE.md` and `notes.md` as ctxm wrote them: "one\ntwo\n".
 fn managed_project() -> (Sandbox, PathBuf) {
@@ -96,17 +97,35 @@ fn a_folder_without_a_history_is_not_managed() {
 }
 
 #[test]
-fn incoming_changes_are_refused_until_update_exists() {
-    let (sandbox, project) = managed_project();
+fn incoming_shows_what_an_update_would_change_and_writes_nothing() {
+    let sandbox = applied_rust();
+    next_claude_md(&sandbox, FIRST_RULES, "Short lines, plain words.");
+    let before = sandbox.snapshot();
 
-    let output = run_in(&sandbox, &project, &["diff", "--incoming"]);
+    let output = sandbox.run(&["diff", "--incoming"]);
 
-    assert_eq!(exit_code(&output), 1);
-    assert!(
-        stderr_of(&output).contains("`ctxm update`"),
-        "{}",
-        stderr_of(&output)
-    );
+    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
+    let stdout = stdout_of(&output);
+    let expected = "--- a/CLAUDE.md\n+++ b/CLAUDE.md\n@@ -4,4 +4,4 @@\n \n ## Style\n \n\
+                    -Short lines for team core.\n+Short lines, plain words.\n";
+    assert_eq!(stdout, expected);
+    assert_eq!(sandbox.snapshot(), before);
+}
+
+#[test]
+fn incoming_for_one_file_shows_only_that_file() {
+    let sandbox = applied_rust();
+    sandbox.template("rust", WITHOUT_OLD);
+    next_claude_md(&sandbox, FIRST_RULES, "Short lines, plain words.");
+
+    let output = sandbox.run(&["diff", "--incoming", "old.md"]);
+
+    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
+    let expected = "--- a/old.md\n+++ /dev/null\n@@ -1 +0,0 @@\n-# Old\n";
+    assert_eq!(stdout_of(&output), expected);
+    let unknown = sandbox.run(&["diff", "--incoming", "README.md"]);
+    assert_eq!(exit_code(&unknown), 1);
+    assert!(stderr_of(&unknown).contains("`README.md` is neither"));
 }
 
 #[test]

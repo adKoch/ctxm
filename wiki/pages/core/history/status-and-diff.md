@@ -33,8 +33,9 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
   `: <reason>` for unreadable files; it exits 0 even then, and 2 while any file is `conflicted`. Porcelain: `applied`
   and `file` records (`docs/cli.md`).
 - `diff` reads all comparisons before printing; `<file>` must be a path the lock lists, exactly. It prints the
-  readable files' diffs, then fails naming every unreadable one. `--incoming` is refused until `update` (TSK-035);
-  `--local` and `--incoming` conflict in clap. Porcelain prints the same diff.
+  readable files' diffs, then fails naming every unreadable one. `--incoming` prints the diff of the update's
+  plan instead (`../../cli/update-command.md`); `--local` and `--incoming` conflict in clap. Porcelain prints the
+  same diff.
 
 Clearing the flag: `resolve.md`.
 

@@ -5,7 +5,8 @@ reviewed: 2026-10-12
 # Update, resolve, unapply
 
 Approved design (ADR-004, ADR-008, ADR-014); the update plan is built (TSK-015, `plans/update-plan.md`), the unapply
-plan too (TSK-034, `plans/unapply-plan.md`); the commands follow.
+plan too (TSK-034, `plans/unapply-plan.md`); so are `ctxm update` (TSK-035, `../../cli/update-command.md`) and
+`ctxm resolve` (TSK-039, `resolve.md`); the unapply command follows.
 
 ## Update
 Re-render from the new pin, then 3-way merge: `rendered` is base, `current` is ours, the new render is theirs. Text
