@@ -1,7 +1,7 @@
 ---
 id: TSK-044
 title: The file-system adapter clears the executable bit on a plain restore and leaves no empty `.ctxm/`
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -73,3 +73,4 @@ Temporary projects, umask 022/002/077; injected failures for the rollback; mutat
 ## Log
 - 2026-10-12: created by the Leader from proposed `adapter-clears-executable-on-restore` (TSK-040 worker) and
   `empty-ctxm-folder-after-unapply` (TSK-034 worker), split out of TSK-036 so it can run with TSK-042. Wave 8.
+- 2026-10-12: librarian d6005dd set `wiki:` and Must read. Dispatched to worker (worktree), wave 8.
