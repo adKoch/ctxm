@@ -106,3 +106,14 @@ hand; check that nothing is written on every refusal.
   Wiki: missing — no page says that diffy's trailing markers can be glued to a line without a final newline (topic: conflict marker shapes)
   Wiki: saved ~5 min (update-plan.md: where the marker strings come from) | cost ~10 min (diffy marker output when there is no final newline; probed with a scratch crate)
 - 2026-10-12: back to the worker, review round 2/3.
+- 2026-10-12: round 2 submission 279639d (`ConflictedFiles` groups the fixture's arguments; trailing markers found at
+  the end of a line). Worker's lines:
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — status reads the `rendered` copy first, so a broken history is an error, never a state; still holds for conflicted files.
+  Wiki: must-read wiki/pages/core/history/update-plan.md — conflicts are diff3 style from `diffy`; reading the reviewer's note showed only `<<<<<<< ours` is always a whole line.
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — existing porcelain record kinds keep their fields (unchanged in this round).
+  Wiki: must-read wiki/pages/testing/e2e.md — a test that needs another history extends managed_project; its signature line is updated for ConflictedFiles.
+  Wiki: also used /home/adam/projects/context-manager/agents/reviewer/diffy-conflict-markers.md (reviewer's probe of diffy 0.4.2)
+  Wiki: updated wiki/pages/core/history/resolve.md (glued trailing markers, diffy example), wiki/pages/cli/README.md, wiki/pages/testing/e2e.md
+  Wiki: missing — the glued-marker behaviour of diffy belongs on update-plan.md too (merged update code; the Leader says it is filed separately)
+  Wiki: saved ~5 min (reviewer note diffy-conflict-markers.md: exact diffy output, no probe needed)
+- 2026-10-12: dispatched to reviewer, review round 2.
