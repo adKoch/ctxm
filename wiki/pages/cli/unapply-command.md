@@ -30,7 +30,7 @@ refusal names what can change: `LIBRARY_INPUTS` for apply and update, "the proje
 through it, so a change to these steps reaches the three commands; their messages are the same words with the
 command's name.
 
-## Review and summary (`unapply/review.rs`)
+## Review and summary (`unapply/review.rs`; after the write `unapply/review/summary.rs`)
 - Heading per request: `unapply template <name> (commit, source)`, `unapply <file> (template <name>, ...)`, `take the
   original of <file>, discarding your edits to it (...)`.
 - Change words `restore`, `remove`, `unchanged`, `keep` (`porcelain::unapply_change_name`); marks only on `restore`

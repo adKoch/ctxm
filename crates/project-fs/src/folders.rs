@@ -38,11 +38,23 @@ fn is_missing(folder: &Path) -> bool {
     matches!(fs::symlink_metadata(folder), Err(e) if e.kind() == ErrorKind::NotFound)
 }
 
+/// After a plan succeeded: the folders its removals emptied in `.ctxm/`, then the project
+/// folders it names (`empty_folders`), each only when empty. Called after the backups are gone:
+/// they sit beside their files, in these folders.
+pub(crate) fn remove_unneeded_folders(root: &Path, removed: &[&str], empty_folders: &[String]) {
+    for path in removed {
+        remove_emptied(root, path);
+    }
+    for folder in empty_folders {
+        remove_if_empty(root, folder);
+    }
+}
+
 /// Removes a project folder the plan names, when it is empty (an unapply: a folder the apply
 /// created, DEF-002). Every component must be a real folder, so a symlink on the way never leads
 /// the removal outside the project. `remove_dir` refuses a folder with content, which stays; a
 /// failure is no error, since every file is already written.
-pub(crate) fn remove_if_empty(root: &Path, folder: &str) {
+fn remove_if_empty(root: &Path, folder: &str) {
     let mut walked = root.to_path_buf();
     for segment in folder.split('/') {
         walked.push(segment);
@@ -58,7 +70,7 @@ pub(crate) fn remove_if_empty(root: &Path, folder: &str) {
 /// included: a plan that removes the lock and every copy leaves nothing of ctxm (REQ-001 §6).
 /// `remove_dir` refuses a folder with content, which ends the climb; it stops before the
 /// project root, whose relative path is empty.
-pub(crate) fn remove_emptied(root: &Path, path: &str) {
+fn remove_emptied(root: &Path, path: &str) {
     if !Path::new(path).starts_with(HISTORY_FOLDER) {
         return;
     }

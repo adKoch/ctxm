@@ -14,8 +14,8 @@ review, as for an apply (`apply-plan.md`). No library is read: everything comes 
 stays managed) or `TakeOriginal(path)` (TSK-036, `unapply/original.rs`: that file's base byte for byte with the
 recorded flag, edits discarded, `Restore` or `Unchanged`, released; a file without base is `NoOriginal`). No lock or
 an unlisted template is `UnapplyError::NotApplied`; an unlisted path `NotManaged`; a selected `conflicted` file
-`Conflicted(path)` (pointing to `ctxm resolve`). A missing stored copy is `History(MissingCopy)`, so a lost base is never taken for "the apply
-created it".
+`Conflicted(path)` (pointing to `ctxm resolve`); other files still unapply one by one. A missing stored copy is
+`History(MissingCopy)`, so a lost base is never taken for "the apply created it".
 
 ## Per file (`unapply/file.rs`)
 The restore (`unapply/restore.rs`) is a 3-way merge: base the stored `rendered`, ours the file on disk, theirs the

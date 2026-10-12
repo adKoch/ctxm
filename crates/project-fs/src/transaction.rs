@@ -4,13 +4,13 @@
 
 use std::collections::HashSet;
 use std::fs::{self, Metadata};
-use std::io::{self, ErrorKind};
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use ctxm_core::history::{FileAction, FileChange, ProjectError, WritePlan};
 
 use crate::error::failed;
-use crate::folders::{make_missing, remove_emptied, remove_if_empty};
+use crate::folders::{make_missing, remove_unneeded_folders};
 use crate::identity::FileId;
 use crate::mode::ExecuteBit;
 use crate::stage::{sibling, stage, Content};
@@ -69,15 +69,9 @@ impl<'a> Transaction<'a> {
         }
     }
 
-    /// Backups first: they sit beside their files, in the folders then removed when empty.
     fn finish(self, plan: &WritePlan) {
         discard_backups(&self.steps);
-        for path in &self.removed {
-            remove_emptied(self.root, path);
-        }
-        plan.empty_folders()
-            .iter()
-            .for_each(|folder| remove_if_empty(self.root, folder));
+        remove_unneeded_folders(self.root, &self.removed, plan.empty_folders());
     }
 
     fn write(&mut self, path: &str, content: &Content<'_>) -> Result<(), ProjectError> {
@@ -203,9 +197,4 @@ impl<'a> Transaction<'a> {
         self.serial += 1;
         sibling(target, purpose, self.serial)
     }
-}
-
-/// The real rename.
-pub(crate) fn rename_file(from: &Path, to: &Path) -> io::Result<()> {
-    fs::rename(from, to)
 }

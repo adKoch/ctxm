@@ -24,8 +24,8 @@ use ctxm_core::library::check_relative;
 
 use crate::error::{as_read, unreadable};
 use crate::mode::is_executable;
-use crate::transaction::{rename_file, Transaction};
-use crate::undo::Rename;
+use crate::transaction::Transaction;
+use crate::undo::{rename_file, Rename};
 use crate::validate::validate;
 use crate::walk::{inspect, Found};
 

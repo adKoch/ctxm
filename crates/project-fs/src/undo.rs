@@ -9,6 +9,11 @@ use ctxm_core::history::ProjectError;
 /// Moves a file; a field of the adapter so that tests can make a step fail.
 pub(crate) type Rename = Box<dyn Fn(&Path, &Path) -> io::Result<()>>;
 
+/// The real rename.
+pub(crate) fn rename_file(from: &Path, to: &Path) -> io::Result<()> {
+    fs::rename(from, to)
+}
+
 /// One finished step. `path` is the project path, for error messages.
 pub(crate) enum Undo {
     /// A new file was placed: remove it.

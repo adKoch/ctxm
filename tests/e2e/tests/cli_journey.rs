@@ -128,7 +128,6 @@ fn update_all_reaches_every_project_stops_at_a_conflict_and_a_resolved_one_lets_
     assert!(!registry.contains(&machine.project("c").display().to_string()));
 }
 
-// DEFECT milestone 3: a full unapply leaves the empty folders the apply created for its files.
 #[test]
 fn a_full_unapply_leaves_no_empty_folder_the_apply_created() {
     let sandbox = ctxm_e2e::apply_sandbox::ApplySandbox::empty();

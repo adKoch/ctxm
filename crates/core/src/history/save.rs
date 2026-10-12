@@ -105,9 +105,8 @@ pub fn compose_update(history: &History, files: &UpdatedFiles) -> Result<WritePl
     Ok(WritePlan::new(changes)?)
 }
 
-/// The plan of an unapply: `released` files leave the history as in an update, and `after` is
-/// the history that is left. `None` removes the lock too, so nothing of the history stays; each
-/// `freed` folder (`freed_folders`) goes too, if it is empty once the files are written.
+/// The plan of an unapply: `released` files leave the history as in an update; `after` is what is
+/// left (`None` removes the lock too), and each `freed` folder (`freed_folders`) goes if empty.
 pub fn compose_unapply(
     after: Option<&History>,
     released: &[ReleasedFile],

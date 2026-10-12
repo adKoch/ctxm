@@ -100,9 +100,13 @@ given back (by any request): then the template leaves the project as with `ctxm 
    file and you edited it` (no longer managed). Then how many changes can run code, and `plan <identifier>`.
 2. **Question**, the apply's, with the same answers, diff (`d`) and exit code 3; `--dry-run` and `--yes
    <identifier>` work as for `apply` (a changed project file refuses the identifier).
-3. **Write**, all or nothing. When the template leaves the history (no file of it is left managed),
-   `Unapplied template <name>: nothing of ctxm is left in the project.`: the lock, the stored copies and the `.ctxm/` folder are gone, and so are the folders the apply (or an update) created for its files once they are empty; a folder you had, or put a file of your own into, stays (a history written before ctxm recorded folders, lock version 3 or older, leaves every folder). The project is taken out
-   of the registry. Otherwise `Unapplied <n> files; template <name> still manages <m> files.` A file kept with its
+3. **Write**, all or nothing. Every unapply, of the template or of one file, also removes the folders the apply (or
+   an update) created for the files it gives back, once no managed file is left in them and they are empty; a
+   folder you had, or put a file of your own into, stays (a history written before ctxm recorded folders, lock
+   version 3 or older, leaves every folder). When the template leaves the history (no file of it is left managed),
+   `Unapplied template <name>: nothing of ctxm is left in the project.`: the lock, the stored copies and the
+   `.ctxm/` folder are gone, and the project is taken out of the registry. Otherwise `Unapplied <n> files; template
+   <name> still manages <m> files.` A file kept with its
    original is named (`<n> file kept with the original in .ctxm/: <files>.`) with how to finish it: `ctxm diff
    --original <file>` shows the original; `ctxm unapply --take-original <file>` takes it back as it was, or settle
    the file and run `ctxm unapply <file>`. Either finishes the template when it was its last file. Kept files do not
