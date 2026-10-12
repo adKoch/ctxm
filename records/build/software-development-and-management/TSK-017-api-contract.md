@@ -1,0 +1,71 @@
+---
+id: TSK-017
+title: API contract (OpenAPI) for the local server and the web UI
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 4
+branch: task/TSK-017-api-contract
+depends_on: [TSK-036, TSK-045]
+scope: [docs/api/** (new), scripts/check-api.sh (new) and its line in scripts/check.sh, flake.nix and flake.lock (a validator only, ADR-012), docs/scripts.md, wiki/pages/server/**, wiki/pages/web-ui/**, wiki/pages/security/README.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (release plan 0.1, milestone 4: "TSK-017 API contract (OpenAPI) … reviewed before the server and UI tasks start"; ADR-002, ADR-008)
+---
+## Must read
+
+## Goal
+One written contract says exactly what the local server offers the web UI — browse the library, compose templates
+(join by link or copy), preview a template, show a registered project's status, diffs and incoming changes, and resolve
+a conflict — so the server (TSK-018) and the UI (TSK-019, TSK-020) can be built in parallel against it and stay in
+step with what the CLI does (REQ-001 §4.8, §6).
+
+## Acceptance criteria
+```gherkin
+Scenario: every web UI need has an operation
+  Given REQ-001 §4.8 (browse, compose, preview, status/diff, merge and resolve) and §6 (the web UI shows the same
+    status and resolves a conflict the CLI then sees as resolved)
+  When the contract is read
+  Then each need maps to named operations with request and response schemas, error responses and examples, and the
+    schemas reuse the CLI's words (file states, change kinds, marks, warnings, kept reasons, exit-code meanings)
+
+Scenario: the contract is checked
+  Given `docs/api/openapi.yaml`
+  When `scripts/check.sh` runs
+  Then a step validates it as OpenAPI 3.x and fails on an invalid document
+
+Scenario: the local server is safe to run
+  Given the server runs on the user's machine and can write project files
+  When the contract's security section is read
+  Then it binds to localhost only (ADR-008) and states how a request from another web page or origin is refused
+    (for example a per-start token and Origin/Host checks), and that nothing that can run code is written without the
+    review the CLI shows
+
+Scenario: what the web UI cannot do in 0.1 is explicit
+  Given apply, update, unapply and update --all
+  When the contract is read
+  Then it says which of them the 0.1 web UI offers and which stay CLI-only, with the reason
+```
+
+## Constraints
+- A contract task: no server or UI code. The contract follows the core's models as built (status, diff, plans,
+  identifiers, conflicts) and names the core function each operation maps to.
+- Template and file text in responses keeps the CLI's escaping rule visible to the UI (ADR-014 §4): the contract says
+  which fields carry raw text and which carry escaped text.
+- Dependencies (a validator in the flake) per ADR-012.
+
+## Out of scope
+- The hosted server, authentication of remote users and sync (later releases).
+
+## Testing notes
+Read the contract against REQ-001 §4.8 and §6 and against the CLI's documented behaviour (`docs/cli.md`); validate
+the document with the new check.
+
+## Release notes
+(internal) The local server's API is written down before it is built.
+
+## Log
+- 2026-10-12: created by the Leader from the milestone 4 outline. Milestone 4, wave 1 (contract: reviewed before
+  TSK-018..020 start). Leader reading of ADR-008 decision 3: "web conflict resolutions are proposals" is for the hosted
+  server; the local server may write the resolution (REQ-001 §6).
