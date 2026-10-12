@@ -1,7 +1,7 @@
 ---
 id: TSK-016
 title: "Registry of projects, and `ctxm update --all <template>`"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/testing/probing-refusals.md   # probing each refusal on its own
   - wiki/pages/development/working-in-worktrees.md   # running the binary from a task worktree
   - wiki/pages/core/history/write-refusals.md   # all-or-nothing writes, for the registry file
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-035 worker (porcelain-module-size), TSK-035 reviewer]
 approved_by: adam koc (release plan 0.1; ADR-004 decisions 7-8, ADR-014)
 ---
@@ -115,3 +115,18 @@ uncommitted change, one deleted); answer through stdin per project; check nothin
   Dependency: git2 (in ctxm-cli) — reads whether a project has uncommitted changes, for the `update --all` warning — alternatives: the git binary (rejected: ADR-009, no git at run time), a new function in ctxm-library-git (outside scope) — adds no new crate (already in the workspace with vendored libgit2, ADR-009/ADR-012 decision 5); Cargo.lock changes by one line; no build-time impact
   Proposed: records/build/software-development-and-management/proposed/no-home-message-registry.md
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: PASS (non-blocking: untracked files do not count as uncommitted; the git pathspec is a
+  glob; a failed registry save skips the `applied` record; a bool parameter in `Summary::new`; apply now needs a home
+  for the registry). Reviewer's lines:
+  Dependency: git2 (ctxm-cli) — accepted — needed to read a project's git status for the ADR-004 decision 8 warning. The git binary is ruled out (ADR-009), and the other option, a new function in ctxm-library-git, is outside the scope. git2 is already in the workspace with vendored libgit2, so no new crate comes in: Cargo.lock changes only by the ctxm-cli dependency line, and there is no new transitive tree, license or build cost.
+  Wiki: must-read wiki/pages/cli/update-command.md — the per-project flow must be shared, not copied; checked: `Run`/`Session::run` → `Outcome` is the single path for both `update` and `--all`
+  Wiki: must-read wiki/pages/core/history/registry.md — a missing project is flagged, not an error; checked: `Ending::Missing` does not change the exit code (summary.rs `exit_status`)
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — classifying porcelain fields hold fixed words from a `match`; checked `Ending::word` and the `working-tree` records
+  Wiki: must-read wiki/pages/testing/probes/cli-binary-probes.md — isolate every run with a temporary HOME/XDG; checked the e2e sandboxes `env_clear` and set HOME, so the registry stays in the temp home
+  Wiki: also used .claude/rules/clean-code.md, records/design/architecture-management/ADR-004 (decisions 7-8), wiki/pages/core/history/write-refusals.md
+  Wiki: saved ~5 min (wiki/pages/cli/update-command.md)
+  Wiki: missing — nothing on whether untracked files count as "uncommitted changes" for the ADR-004 warning (note left in agents/reviewer/update-all-registry-review.md)
+- 2026-10-12: Leader decisions on the non-blocking items: untracked files outside `.ctxm/` count as uncommitted
+  (ADR-004 decision 8 guards edits git cannot undo), the pathspec is literal, and a failed registry save still prints
+  what was written — proposed `update-all-review-followups`; apply needing a home for the registry is kept (safe:
+  nothing is written).
