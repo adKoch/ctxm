@@ -3,6 +3,7 @@
 
 mod flag;
 mod kept;
+mod markdown;
 mod one_file;
 mod refusals;
 mod restore;
@@ -53,6 +54,11 @@ fn applied() -> MemoryProject {
 
 /// `applied` with `claude_md` as the user's CLAUDE.md.
 fn applied_onto(claude_md: &str) -> MemoryProject {
+    applied_from(&library(), claude_md)
+}
+
+/// `applied_onto` from `library` instead of `super::library`.
+fn applied_from(library: &MemoryStore, claude_md: &str) -> MemoryProject {
     let mut project = MemoryProject::default().with_file("docs/notes.md", NOTES_MD);
     write(&mut project, "CLAUDE.md", claude_md.as_bytes(), true);
     let (builtins, values) = (builtins(), BTreeMap::new());
@@ -63,7 +69,7 @@ fn applied_onto(claude_md: &str) -> MemoryProject {
         values: &values,
         project: &builtins,
     };
-    let plan = plan_apply(&library(), &project, &request).unwrap();
+    let plan = plan_apply(library, &project, &request).unwrap();
     project.write_all(plan.write_plan()).unwrap();
     project
 }

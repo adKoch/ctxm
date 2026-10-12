@@ -19,6 +19,10 @@ with the executable flag it had then.
 ## The unapply (`unapply/file.rs`)
 - A `Restore` gets the recorded flag; unknown keeps the file's own (as before TSK-040). Merged bytes equal to the file
   on disk but a different flag still make a `Restore`. Files not restored keep their own flag.
+- **Three ways (TSK-042, REQ-001 P3):** a flag the user changed after the apply is a local edit and stays
+  (`restored_flag`). What the apply left is the lock's `executable` **or** the recorded flag, as a write never clears
+  a bit; only a file still at that flag gets the recorded one. After an update that wrote the file plain where an
+  earlier apply made it executable, the bit counts as the user's and stays (no lock field records the flag on disk).
 - The review: `UnappliedFile.executable_before` → `executable`, and `original_flag` (`OriginalFlag::Recorded(bool)`,
   `Unknown`, `NoOriginal`; `Display` for the report).
 

@@ -9,18 +9,17 @@ removing a template does and writes nothing; the caller runs `ProjectFiles::writ
 review, as for an apply (`apply-plan.md`). No library is read: everything comes from `.ctxm/`. Command: TSK-036.
 
 ## Input and refusals
-`UnapplyRequest::Template(name)` (every file of it, then the template) or `File(path)` (one managed file; its
-template and the other files stay managed, as before). No lock or an unlisted template is
-`UnapplyError::NotApplied`; a path the lock does not list is `NotManaged`. A selected file the lock marks
-`conflicted` is `Conflicted(path)`, whose text points to `ctxm resolve <path>`; other files of the project can
-still be unapplied one by one. A missing stored copy is `History(MissingCopy)`, so a lost base is never taken for
-"the apply created it" and the user's file removed. An unreadable file (symlink, folder) is `Project`.
+`UnapplyRequest::Template(name)` (every file of it, then the template) or `File(path)` (one managed file; the rest
+stays managed). No lock or an unlisted template is `UnapplyError::NotApplied`; an unlisted path `NotManaged`. A
+selected file marked `conflicted` is `Conflicted(path)`, pointing to `ctxm resolve <path>`; other files can still be
+unapplied one by one. A missing stored copy is `History(MissingCopy)`, so a lost base is never taken for "the apply
+created it". An unreadable file (symlink, folder) is `Project`.
 
 ## Per file (`unapply/file.rs`)
-The restore is the update's 3-way merge (`update::merge::merge_file`): base the stored `rendered`, ours the file on
-disk, theirs the stored **base**. Ours equal to rendered gives the base byte for byte; otherwise the handler's
-`merge` (`update-plan.md`). An edit on the line right next to the template's part conflicts (diff3 treats touching
-hunks as one).
+The restore (`unapply/restore.rs`) is a 3-way merge: base the stored `rendered`, ours the file on disk, theirs the
+stored **base**. Ours equal to rendered gives the base byte for byte. Markdown with both sides changed takes the
+template's sections out section by section, keeping an edit next to them (`../../formats/markdown/restore.md`);
+other files use the update's `merge_file`, where such an edit conflicts (diff3 treats touching hunks as one).
 
 | Situation | `UnapplyChange` | On disk | History |
 |---|---|---|---|
@@ -36,8 +35,8 @@ Released files leave the lock and both copies go (`Release` in `../project-files
 history unchanged, copies included: its base is the only copy of the user's original (REQ-001 P1), and a later
 unapply restores it once the user settles the file. `KeptReason` has a `Display` for the report.
 
-A restored file gets the original's recorded executable flag, even when only the flag differs; an older lock
-leaves it unknown (`original-flag.md`).
+A restored file gets the original's recorded flag, even when only the flag differs, unless the user changed the flag
+after the apply (`original-flag.md`).
 
 ## History after (`unapply/remaining.rs`)
 Released files leave the history. A `Template` request also drops the template unless a held file still names it.
@@ -47,7 +46,7 @@ nothing of `.ctxm/` is left (values included). The file-system adapter still kee
 
 ## What the plan says
 `UnappliedFile { path, change, merge_type, before, executable_before, content, executable, original_flag, risks }`:
-an apply's `PlannedFile` without warnings (an unapply renders nothing). `code_running_changes` counts `Restore` files with a risk; `kept_files`
+an apply's `PlannedFile` without warnings. `code_running_changes` counts `Restore` files with a risk; `kept_files`
 lists `Keep` files. Files come in path order.
 
 ## Identifier

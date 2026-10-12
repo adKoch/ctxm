@@ -15,6 +15,7 @@ of merge: the heading section (a heading and its text up to the next heading).
 |---|---|
 | `merge-and-replace.md` | What `markdown-merge` and `markdown-replace` do, and the spacing of inserted text |
 | `update.md` | The 3-way update, section by section |
+| `restore.md` | The unapply's restore: the template's sections out, the user's edits next to them kept |
 
 - **Sections.** `pulldown-cmark` (no default features) finds top-level headings: a `#` line in a code fence, quote or
   list is text. ATX and setext headings count. YAML front matter is skipped, not merged: in the file it is not a

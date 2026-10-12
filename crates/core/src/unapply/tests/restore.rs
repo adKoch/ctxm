@@ -100,16 +100,3 @@ fn an_original_with_a_byte_order_mark_keeps_it_first() {
     let expected = original.replace("My notes.", "My own notes.");
     assert_eq!(text(file(&plan, "CLAUDE.md").content.as_ref()), expected);
 }
-
-#[test]
-fn an_edit_next_to_the_template_part_is_kept_as_a_conflict() {
-    let mut project = applied();
-    edit(&mut project, "CLAUDE.md", |text| {
-        text.replace("More notes.", "More of my notes.")
-    });
-
-    let plan = plan(&project);
-
-    let kept = UnapplyChange::Keep(crate::unapply::KeptReason::Conflict);
-    assert_eq!(file(&plan, "CLAUDE.md").change, kept);
-}

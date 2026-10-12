@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use super::{builtins, file, library, plan, write, CLAUDE_MD};
 use crate::apply::{plan_apply, ApplyRequest};
 use crate::history::tests::memory_files::MemoryProject;
-use crate::history::{ProjectFiles, LOCK_PATH};
+use crate::history::{FileChange, ProjectFiles, WritePlan, LOCK_PATH};
 use crate::library::tests::memory_store::MemoryStore;
 use crate::unapply::{OriginalFlag, UnapplyChange};
 use crate::update::{plan_update, UpdateRequest};
@@ -122,6 +122,43 @@ fn the_flag_recorded_at_the_first_apply_survives_an_update() {
 
     let claude = file(&plan, "CLAUDE.md");
     assert_eq!(claude.original_flag, OriginalFlag::Recorded(false));
+    assert_eq!(project.text("CLAUDE.md").unwrap(), CLAUDE_MD);
+    assert!(!project.is_executable("CLAUDE.md"));
+}
+
+#[test]
+fn a_plain_original_the_user_made_executable_after_the_apply_stays_executable() {
+    let mut project = applied_plain(&library());
+    let applied = project.text("CLAUDE.md").unwrap();
+    write(&mut project, "CLAUDE.md", applied.as_bytes(), true);
+
+    let plan = plan(&project);
+    project.write_all(plan.write_plan()).unwrap();
+
+    let claude = file(&plan, "CLAUDE.md");
+    assert_eq!(claude.change, UnapplyChange::Restore);
+    assert!(claude.executable);
+    assert_eq!(project.text("CLAUDE.md").unwrap(), CLAUDE_MD);
+    assert!(project.is_executable("CLAUDE.md"));
+}
+
+#[test]
+fn an_executable_original_the_user_made_plain_after_the_apply_stays_plain() {
+    let mut project = MemoryProject::default();
+    write(&mut project, "CLAUDE.md", CLAUDE_MD.as_bytes(), true);
+    apply(&library(), &mut project);
+    let applied = project.text("CLAUDE.md").unwrap();
+    let plain = FileChange::restore_plain("CLAUDE.md", applied.into_bytes());
+    project
+        .write_all(&WritePlan::new(vec![plain]).unwrap())
+        .unwrap();
+
+    let plan = plan(&project);
+    project.write_all(plan.write_plan()).unwrap();
+
+    let claude = file(&plan, "CLAUDE.md");
+    assert_eq!(claude.change, UnapplyChange::Restore);
+    assert!(!claude.executable);
     assert_eq!(project.text("CLAUDE.md").unwrap(), CLAUDE_MD);
     assert!(!project.is_executable("CLAUDE.md"));
 }

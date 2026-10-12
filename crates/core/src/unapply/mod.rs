@@ -11,6 +11,7 @@ mod file;
 mod identity;
 mod plan;
 mod remaining;
+mod restore;
 
 #[cfg(test)]
 mod tests;
