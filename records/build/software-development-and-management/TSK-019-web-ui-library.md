@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/library/flattening.md   # what the flattened preview shows
   - wiki/pages/core/library/joining.md   # link and copy, the two ways composeTemplate joins
   - wiki/pages/testing/tiers.md   # the web checks belong to the minimal tier
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002 decision 2)
 ---
@@ -98,3 +98,18 @@ A local web UI to browse, preview and compose templates.
   Dependency: npm dev tools — vite ^8.3.4, @sveltejs/vite-plugin-svelte ^7.3.1, typescript ^6.0.3, svelte-check ^4.7.6, vitest ^5.0.4, happy-dom ^21.0.1, yaml ^2.9.1, @types/node ^24.19.2 — build, type check, tests (happy-dom chosen over jsdom, which has about 40 more packages; yaml lets the stub read the contract's examples instead of copies) — lock total 102 packages (77 dev, 27 of them optional per-platform binaries); licenses MIT 81, MPL-2.0 12 (lightningcss and its platform binaries, a build-time CSS tool pulled in by Vite 8, not shipped), Apache-2.0 5, ISC 2, BSD 2; prebuilt native binaries (rolldown, lightningcss) are installed through Nix; a large tree per ADR-012 decision 3 (reviewer may mark owner)
   Dependency: flake — pkgs.nodejs (24.21) and pkgs.biome (2.4.15) from the pinned nixpkgs — Node toolchain (ADR-002) and lint/format without an npm ESLint/Prettier tree — alternatives: ESLint plus eslint-plugin-svelte, typescript-eslint and Prettier (well over 100 more npm packages) — no new flake input
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: CHANGES REQUESTED (blocking: `link_web_node_modules` in scripts/lib/web.sh and
+  `#request` in web/src/lib/api/client.ts over the function-length rule; non-blocking: docs use unpinned Node for lock
+  edits; CodeMirror style attributes under the CSP (browser check at the milestone); tiers.md lacks the web checks).
+  Reviewer's lines:
+  Dependency: npm runtime (svelte ^5.57.2, @codemirror/state ^6.7.6, @codemirror/view ^6.43.14) — accepted — ADR-002 names them; 25 non-dev packages in the lock (all MIT except aria-query/axobject-query Apache-2.0), under the ~30 threshold; no native code; bundle 269 KB JS + 1 KB CSS; the codemirror meta-package and basic-setup would add more packages and are not needed for read-only views.
+  Dependency: npm dev tools (vite ^8.3.4, @sveltejs/vite-plugin-svelte ^7.3.1, typescript ^6.0.3, svelte-check ^4.7.6, vitest ^5.0.4, happy-dom ^21.0.1, yaml ^2.9.1, @types/node ^24.19.2) — owner — ADR-012 decision 3 applies on three counts: a large tree (77 dev packages, 27 of them optional per-platform binaries); MPL-2.0 for lightningcss and its 11 platform binaries (weak, file-level copyleft; build-time only, not shipped, used unmodified, so no duty to share source); prebuilt native binaries (rolldown, lightningcss) taken from npm rather than built from source. In its favour: all from registry.npmjs.org with integrity hashes, fetched only by Nix, npm never runs online, nothing reaches the bundle, and the choices are already lean (happy-dom over jsdom, ~40 fewer packages; Biome over ESLint+Prettier, 100+ fewer). Reviewer recommendation: accept.
+  Dependency: flake pkgs.nodejs (24.21) and pkgs.biome (2.4.15) from the pinned nixpkgs — accepted — Node is the toolchain ADR-002 planned ("Node arrives with the first web UI task"); Biome is one permissively licensed binary from the existing nixpkgs input, with no new flake input, and replaces an npm ESLint/Prettier tree. Cost: entering the dev shell now also builds the web node_modules (~100 tarballs on first entry, cached after), even for Rust-only work.
+  Wiki: must-read wiki/pages/web-ui/README.md — the UI shows only Label.shown, sends raw back, reads the nonce from meta ctxm-csp-nonce into EditorView.cspNonce, and uses no Svelte transitions; checked in Shown.svelte, CodeView.svelte, session.ts and the views.
+  Wiki: must-read wiki/pages/server/api-contract.md — error messages are already escaped and shown as they are; compose by link goes through composeTemplate (compose_link, TSK-046); checked ErrorBox.svelte and ComposeScreen.svelte.
+  Wiki: must-read wiki/pages/server/local-security.md — the CSP is `default-src 'self'; style-src 'self' 'nonce-<n>'`, the token comes from #token= into sessionStorage and the Bearer header, there are no cookies, and Origin must be the server's; checked against client.ts (credentials omit, redirect error, same origin only), session.ts and the built dist.
+  Wiki: read records/design/architecture-management/ADR-012-dependency-decisions.md, ADR-002, .claude/rules/clean-code.md, docs/web-ui.md, docs/api/openapi.yaml, wiki/pages/development/web-toolchain.md (new)
+  Wiki: missing testing/tiers.md has no web checks in the minimal tier (as the worker reported)
+  Wiki: saved ~10 min (server/local-security.md: the exact CSP and token rules to check the built page against)
+- 2026-10-12: back to the worker, review round 2/3. The npm dev-tools dependency goes to the owner before merging
+  (ADR-012 decision 3).
