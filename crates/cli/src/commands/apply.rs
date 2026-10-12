@@ -50,8 +50,10 @@ pub fn run(
         return Ok(ExitStatus::Aborted);
     }
     write(&plan)?;
-    registration.record()?;
+    // The files are written: that is reported even when the registry cannot be saved.
+    let registered = registration.record();
     print_written(&plan, &planner.applied, output)?;
+    registered?;
     Ok(ExitStatus::Ok)
 }
 

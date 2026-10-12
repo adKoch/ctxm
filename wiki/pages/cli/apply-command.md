@@ -20,7 +20,8 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 7. `ProjectFiles::write_all(plan.write_plan())`; a `ProjectError` is printed as it is (it says whether anything was
    left changed, `../core/history/write-refusals.md`).
 8. The project is registered under the template (`registry::Registration`: read before the question, saved after
-   the write; `update-all-command.md`).
+   the write; `update-all-command.md`). The written summary is printed whatever the save gives, then a save error
+   is returned (exit 1): the files are written, so the output says so.
 
 ## Decisions
 - The review and the question work on any `ReviewedFile` (`apply/reviewed.rs`), so `update` shares them
@@ -45,7 +46,8 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 
 ## Tests
 Unit: `commands/apply/review/tests.rs`, `question/tests.rs` (on `PlannedFile` values: an `ApplyPlan` can only come
-from `plan_apply`), `porcelain/tests.rs`, `environment/tests.rs`. E2e: `cli_apply.rs` and `cli_apply_refusals.rs`
-use `ctxm_e2e::apply_sandbox`, which wraps `ctxm_e2e::cli_sandbox` with a temporary library (`LibraryRepo`) and runs
+from `plan_apply`), `porcelain/tests.rs`, `environment/tests.rs`. E2e: `cli_apply.rs`, `cli_apply_refusals.rs` and
+`cli_apply_registry.rs` (a read-only registry folder; `answering_without_home`: no HOME, only `CTXM_LIBRARY` and
+`XDG_CONFIG_HOME`) use `ctxm_e2e::apply_sandbox`, which wraps `ctxm_e2e::cli_sandbox` with a temporary library (`LibraryRepo`) and runs
 `ctxm -C <project>` with piped stdin; `Sandbox::run`'s `output()` gives the binary a null stdin, so the question
 always reads end of input there.

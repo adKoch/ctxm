@@ -10,6 +10,8 @@ use ctxm_core::library::escaped;
 pub enum CliError {
     /// Neither `HOME` nor an absolute XDG directory is set.
     NoHomeDirectory,
+    /// Neither `HOME` nor an absolute `XDG_DATA_HOME` is set, and the registry is needed.
+    NoDataHome,
     /// The library location does not exist; `init` creates it.
     NoLibrary { path: String },
     /// `library init` found something at the location.
@@ -46,6 +48,11 @@ impl fmt::Display for CliError {
             Self::NoHomeDirectory => write!(
                 formatter,
                 "cannot find the home directory: set HOME, or CTXM_LIBRARY and XDG_CONFIG_HOME"
+            ),
+            Self::NoDataHome => write!(
+                formatter,
+                "cannot find the home directory for the registry of projects: set HOME or \
+                 XDG_DATA_HOME"
             ),
             Self::NoLibrary { path } => write!(
                 formatter,

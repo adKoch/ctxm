@@ -42,6 +42,7 @@ wins, and says which one it used (a note on stderr; with `--porcelain` a `librar
 ## Where the registry is
 `~/.local/share/ctxm/registry.toml` (`XDG_DATA_HOME` replaces `~/.local/share`), beside the default library and
 never inside one (`Environment::registry_file`; `../core/history/registry.md`). With no HOME and no absolute
-`XDG_DATA_HOME`, `apply` and `update --all` fail with the no-home error.
+`XDG_DATA_HOME`, `apply` and `update --all` fail with `CliError::NoDataHome`, which names those two; the library
+lookup and `config` keep `NoHomeDirectory` (HOME, or CTXM_LIBRARY and XDG_CONFIG_HOME).
 
 Tests: `../testing/e2e.md` (`tests/e2e/tests/cli_library.rs`). User-facing description: `docs/cli.md`.

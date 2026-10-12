@@ -100,13 +100,50 @@ fn uncommitted_changes_are_warned_about_after_the_review_before_the_question() {
     );
 }
 
+#[test]
+fn untracked_files_are_warned_about_unless_they_are_in_ctxm() {
+    let machine = Machine::with_projects(&["a", "b"]);
+    commit_everything(&machine.project("a"));
+    machine.write("a", "notes.md", "# Mine, not committed\n");
+    commit_all_but(&machine.project("b"), ".ctxm");
+    next_claude_md(&machine.sandbox, FIRST_RULES, "Plain words.");
+
+    let output = machine.update_all("n\nn\n", &["--porcelain"]);
+
+    assert_eq!(exit_code(&output), 3, "{}", stderr_of(&output));
+    let stdout = stdout_of(&output);
+    let [a, b] = ["a", "b"].map(|name| machine.project(name).display().to_string());
+    assert!(
+        stdout.contains(&format!("working-tree\t{a}\tuncommitted\n")),
+        "{stdout}"
+    );
+    assert!(
+        !stdout.contains(&format!("working-tree\t{b}\t")),
+        "{stdout}"
+    );
+    let human = machine.update_all("n\nn\n", &[]);
+    let warnings = stdout_of(&human)
+        .matches("uncommitted changes in git")
+        .count();
+    assert_eq!(warnings, 1, "{}", stdout_of(&human));
+}
+
 /// Makes the project a git working tree with everything committed.
 fn commit_everything(project: &Path) {
+    commit_all_but(project, "");
+}
+
+/// Makes the project a git working tree with everything committed but the folder `left_out`
+/// (none when empty).
+fn commit_all_but(project: &Path, left_out: &str) {
     let repository = Repository::init(project).expect("git init");
     let mut index = repository.index().expect("index");
     index
         .add_all(["*"], IndexAddOption::DEFAULT, None)
         .expect("added");
+    if !left_out.is_empty() {
+        index.remove_dir(Path::new(left_out), 0).expect("left out");
+    }
     index.write().expect("index written");
     let tree = repository
         .find_tree(index.write_tree().expect("tree"))

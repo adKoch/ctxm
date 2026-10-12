@@ -30,30 +30,38 @@ impl Environment {
 
     /// `~/.local/share/ctxm/library`, with `XDG_DATA_HOME` in place of `~/.local/share` when set.
     pub fn default_library(&self) -> Result<PathBuf, CliError> {
-        let data_home = self.base_directory(&self.xdg_data_home, ".local/share")?;
+        let data_home = self
+            .base_directory(&self.xdg_data_home, ".local/share")
+            .ok_or(CliError::NoHomeDirectory)?;
         Ok(data_home.join("ctxm").join("library"))
     }
 
     /// `~/.local/share/ctxm/registry.toml`, with `XDG_DATA_HOME` in place of `~/.local/share` when
     /// set: with the user's ctxm data, beside the default library and never inside one, so it is
-    /// never committed, shared or synced (ADR-004 decision 7).
+    /// never committed, shared or synced (ADR-004 decision 7). Its own error: a library named by
+    /// `CTXM_LIBRARY` does not help find it.
     pub fn registry_file(&self) -> Result<PathBuf, CliError> {
-        let data_home = self.base_directory(&self.xdg_data_home, ".local/share")?;
+        let data_home = self
+            .base_directory(&self.xdg_data_home, ".local/share")
+            .ok_or(CliError::NoDataHome)?;
         Ok(data_home.join("ctxm").join("registry.toml"))
     }
 
     /// `~/.config/ctxm/config.toml`, with `XDG_CONFIG_HOME` in place of `~/.config` when set.
     pub fn config_file(&self) -> Result<PathBuf, CliError> {
-        let config_home = self.base_directory(&self.xdg_config_home, ".config")?;
+        let config_home = self
+            .base_directory(&self.xdg_config_home, ".config")
+            .ok_or(CliError::NoHomeDirectory)?;
         Ok(config_home.join("ctxm").join("config.toml"))
     }
 
-    fn base_directory(&self, xdg: &Option<PathBuf>, under_home: &str) -> Result<PathBuf, CliError> {
+    /// The XDG directory when it is absolute, else `under_home` in the home directory; `None`
+    /// without either.
+    fn base_directory(&self, xdg: &Option<PathBuf>, under_home: &str) -> Option<PathBuf> {
         if let Some(directory) = xdg.as_ref().filter(|directory| directory.is_absolute()) {
-            return Ok(directory.clone());
+            return Some(directory.clone());
         }
-        let home = self.home.as_ref().ok_or(CliError::NoHomeDirectory)?;
-        Ok(home.join(under_home))
+        self.home.as_ref().map(|home| home.join(under_home))
     }
 }
 

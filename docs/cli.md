@@ -43,7 +43,10 @@ current directory (or `-C <dir>`). `--var name=value` sets a variable (repeat it
 3. **Write**: the files, then `.ctxm/` (the lock with the template, its commit and the values, the copies), all or
    nothing; `Applied template <name> at commit <c>: <n> managed files.` Then the project's absolute path is added
    to the registry under the template (below), so `ctxm update --all` reaches it. A registry that cannot be read
-   refuses the apply before the question, with nothing written.
+   refuses the apply before the question, with nothing written; so does a missing home directory (no `HOME` and no
+   absolute `XDG_DATA_HOME`: the error says to set one). A registry that cannot be saved after the write is exit 1:
+   the `Applied template ...` line (or `applied` record) is printed first, then the error says the project was not
+   registered.
 
 `--dry-run` prints the review and writes nothing. `--yes <identifier>` writes without asking only when the plan is
 the one that identifier names; if anything changed since the dry run (the library's commit, a project file, a value)
@@ -83,8 +86,9 @@ update` would: the same review (after a `project <path>` heading), question, wri
 `--dry-run` included. Before each update it checks the project:
 - a folder that no longer exists is flagged `missing` and skipped; one without `.ctxm/ctxm.lock` is flagged
   `not-managed`, and one whose history names another template (or none) `not-using`. Flags are not errors.
-- a project inside a git working tree with uncommitted changes to tracked files under it gets `warning: this project
-  has uncommitted changes in git ...` after its review, before its question (untracked files do not count).
+- a project inside a git working tree with uncommitted changes under it (tracked files changed, or untracked files
+  git could not give back) gets `warning: this project has uncommitted changes in git ...` after its review, before
+  its question. Untracked files inside a `.ctxm/` folder do not count: committing `.ctxm/` is your choice.
 
 Each project is asked on its own; an answer other than `y` leaves that project alone and goes on to the next. The
 run **stops** at the first project left with conflicts (as `ctxm update` would exit 2 there, also when nothing new
@@ -101,7 +105,9 @@ The **registry** is `~/.local/share/ctxm/registry.toml` (`XDG_DATA_HOME` replace
 on this machine, outside the library, so it is never committed, shared or synced. It holds only absolute project
 paths per template name, no history; `ctxm apply` adds to it. It is replaced whole on each change (written beside it,
 then renamed), so it is never left half written. A registry ctxm cannot read (another format version, an unknown
-key, a relative path, not TOML) is an error naming the file; fix or remove it.
+key, a relative path, not TOML) is an error naming the file; fix or remove it. Without `HOME` and an absolute
+`XDG_DATA_HOME`, `apply` and `update --all` cannot find it and say to set one of the two (`CTXM_LIBRARY` does not
+help here).
 
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with
@@ -163,7 +169,7 @@ line (notes, prompts) goes to stderr.
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-not-utf8`, `fragment-invalid-toml` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 | `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update; followed only by the `conflict` records of files not resolved yet |
 | `project` | `project`, absolute path | `update --all`, first for each registered project: the records up to the next `project` or the `outcome`s are this project's (none for a skipped one) |
-| `working-tree` | `working-tree`, project path, `uncommitted` (tracked files under the project changed, not committed) or `unknown` (git could not tell) | `update --all`, after the project's review, before its question |
+| `working-tree` | `working-tree`, project path, `uncommitted` (files under the project changed or untracked, not committed; untracked files in a `.ctxm/` aside) or `unknown` (git could not tell) | `update --all`, after the project's review, before its question |
 | `outcome` | `outcome`, project path, `updated`, `up-to-date`, `reviewed`, `declined`, `conflicts`, `missing`, `not-managed`, `not-using`, `failed` or `not-done` | `update --all`, last, one per registered project in path order |
 
 `diff` (also `--incoming`) prints the same unified diff with and without `--porcelain`; so do `apply` and `update`
