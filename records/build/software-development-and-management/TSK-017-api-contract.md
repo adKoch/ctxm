@@ -126,3 +126,14 @@ the document with the new check.
   Wiki: saved ~10 min (cli/porcelain.md pointed straight to words.rs) | cost ~5 min (whether the registry can enumerate projects: read crates/core/src/registry/mod.rs)
 - 2026-10-12: Leader on note 7: TSK-018 will get the core additions the contract names in its scope when written in
   full. Back to the worker, review round 2/3.
+- 2026-10-12: round 2 submission 665956d (core gaps listed incl. listing all projects; resolution `create` with the
+  lock's flag; per-operation denylist table with `withheld`; CSP with a style nonce; `ctxm serve` only prints its
+  address). Worker's lines:
+  Wiki: must-read wiki/pages/cli/porcelain.md — `change` words are a closed `match`, so `create` (an existing apply word) is reused for a re-created file rather than a new word
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — a diff of a missing side uses `/dev/null`, which the resolution's create diff follows
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — exit meanings 0/1/2/3; diff exits 0 for `--incoming`, so `Incoming` carries no `cli`
+  Wiki: must-read wiki/pages/security/README.md — uploads carry only managed files and the denylist blocks them, now spelled out per operation
+  Wiki: also used wiki/pages/core/history/resolve.md (a missing conflicted file can be resolved), wiki/pages/core/history/registry.md (Registry API)
+  Wiki: updated wiki/pages/server/api-contract.md, wiki/pages/server/local-security.md, wiki/pages/web-ui/README.md
+  Wiki: saved ~5 min (core/history/registry.md listed `projects(template)` as the only listing)
+- 2026-10-12: dispatched to reviewer, review round 2.
