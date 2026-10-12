@@ -9,6 +9,7 @@ branch: task/TSK-042-markdown-unapply-sections
 depends_on: [TSK-040, TSK-041]
 scope: [crates/core/src/markdown/**, crates/core/src/unapply/**, crates/core/src/history/save.rs (the `original_flag` name only), tests/vectors/markdown/**, wiki/pages/core/formats/markdown/**, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/original-flag.md]
 wiki:
+  - wiki/pages/core/history/write-refusals.md   # a write clears a bit only for an unapply restore
   - wiki/pages/core/history/update-and-unapply.md   # the unapply rule and the Markdown restore note
   - wiki/pages/core/formats/markdown/merge-and-replace.md   # how template sections are added or merged
   - wiki/pages/core/formats/conflict-markers.md   # the shape of a conflict the restore may write
@@ -22,6 +23,7 @@ approved_by: adam koc (ADR-016 decision 1, 2026-10-12)
 `[worker, reviewer, tester]`
 - wiki/pages/core/history/plans/unapply-plan.md   # closest model: the restore merge and why Markdown falls back to lines
 - wiki/pages/core/formats/markdown/update.md   # the per-section 3-way merge to reuse
+- wiki/pages/core/history/plans/original-flag.md   # the executable flag recorded and restored; the three-way flag rule extends it
 - wiki/pages/core/formats/markdown/README.md   # sections, headings, spacing
 
 `[reviewer, tester]`

@@ -41,3 +41,5 @@ underline.
 Matrix: ours, base and theirs, each with and without a final newline, for every handler
 (`crates/core/src/merge/tests/markers_on_own_lines.rs`, also CRLF and BOM rows). Check the bytes of each side around
 the markers (`handler-pitfalls.md`). Vectors: `tests/vectors/*/update-*without-final-break*`.
+When reviewing a merge change, check that existing vectors are only added to:
+`git diff --name-status main...<ref> -- tests/vectors | grep -v ^A` should be empty.

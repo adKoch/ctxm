@@ -1,6 +1,6 @@
 ---
 covers: [crates/library-git/src/**, tests/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Mutation probes and file-mode probes
 
@@ -40,3 +40,8 @@ that change should be the fixed ones, which shows that a refactor changed nothin
   three crates took about 4 minutes inside `nix develop <worktree> --command bash <script>`.
 - An error whose `Display` escapes can be probed by swapping to `{:?}` when the test input holds a quote: Debug adds
   outer quotes, so the test fails even for a `&str`.
+- A plan identifier that hashes the lock text before cannot change when a value parsed from that lock is hashed too
+  (`base_executable` in `unapply/identity.rs`), nor when a write-mode byte that follows from hashed inputs is
+  (`clears_executable` in `apply/identity.rs`). A mutation that drops such a line survives by construction: it is
+  not a missing test. Ten cases in `ctxm-core` took about 6 minutes; one `CARGO_TARGET_DIR` per parallel case is the
+  slow part (a full core build each).
