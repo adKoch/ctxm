@@ -1,7 +1,7 @@
 ---
 id: TSK-043
 title: Small corrections — update --all warning, literal pathspec, apply reports after a registry failure, no-home message
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -78,3 +78,4 @@ binary with `env -i CTXM_LIBRARY=... XDG_CONFIG_HOME=...`.
 ## Log
 - 2026-10-12: created by the Leader from proposed `update-all-review-followups` (TSK-016 reviewer, with the Leader's
   decisions) and `no-home-message-registry` (TSK-016 worker). Milestone 3, wave 8, in parallel with TSK-042.
+- 2026-10-12: librarian batch 04ad403 set `wiki:` and Must read. Dispatched to worker (worktree), wave 8.
