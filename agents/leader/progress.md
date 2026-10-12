@@ -4,7 +4,7 @@
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
-- Milestone 3 (ADR-014): all tasks merged; milestone 3 test passed except DEF-002 (minor) → fix task TSK-045 with its worker (resumed 2026-10-12 after a usage-limit stop; partial work uncommitted in its worktree). DEF-001 closed. Then the demo summary to the owner and milestone 4.
+- Milestone 3 (ADR-014): done (all tasks merged, milestone test passed; DEF-002 fixed by TSK-045, retest at the next test; DEF-001 closed). Demo summary sent 2026-10-12. Next: milestone 4 (local server and web UI) — tasks to write from the outline.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
