@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Output;
 
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
-use ctxm_e2e::managed_project::{write_conflicted_project, write_managed_project};
+use ctxm_e2e::managed_project::{write_conflicted_project, write_managed_project, ConflictedFiles};
 
 /// A sandbox whose `project/` holds what ctxm wrote for template `rust` at commit `c0ffee1`:
 /// `CLAUDE.md`, `docs/notes.md` and `rustfmt.toml`, each holding "one\ntwo\n".
@@ -77,8 +77,12 @@ fn porcelain_status_is_one_tab_separated_record_per_template_and_file() {
 fn conflicted_project() -> (Sandbox, PathBuf) {
     let sandbox = Sandbox::with_empty_home();
     let project = sandbox.home().join("project");
-    let paths = ["CLAUDE.md", "docs/notes.md", "rustfmt.toml"];
-    write_conflicted_project(&project, &paths, &["CLAUDE.md"], b"one\ntwo\n");
+    let files = ConflictedFiles {
+        paths: &["CLAUDE.md", "docs/notes.md", "rustfmt.toml"],
+        conflicted: &["CLAUDE.md"],
+        content: b"one\ntwo\n",
+    };
+    write_conflicted_project(&project, &files);
     let marked =
         "one\n<<<<<<< ours\nmine\n||||||| original\ntwo\n=======\ntheirs\n>>>>>>> theirs\n";
     fs::write(project.join("CLAUDE.md"), marked).unwrap();

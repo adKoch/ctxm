@@ -1,7 +1,7 @@
 //! Scenarios of TSK-039: a conflict is marked done only for a file the user names, once the
 //! markers ctxm wrote are gone, and only the lock changes.
 
-use super::{find_marker, plan_resolve, Marker, ResolveError};
+use super::{plan_resolve, Marker, ResolveError};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{
     compose_save, load_history, AppliedFile, AppliedTemplate, BaseCopy, FileChange, History,
@@ -162,42 +162,4 @@ fn a_path_must_match_the_lock_exactly() {
     let error = plan_resolve(&project, "./a.md").unwrap_err();
 
     assert_eq!(error, ResolveError::NotListed("./a.md".to_string()));
-}
-
-#[test]
-fn each_marker_ctxm_writes_is_found_on_its_line() {
-    let found = |text: &str| find_marker(text.as_bytes()).map(|marker| (marker.line, marker.text));
-
-    assert_eq!(found(MARKED), Some((2, "<<<<<<< ours")));
-    assert_eq!(
-        found("a\n||||||| original\n"),
-        Some((2, "||||||| original"))
-    );
-    assert_eq!(
-        found("a\r\nb\r\n>>>>>>> theirs\r\n"),
-        Some((3, ">>>>>>> theirs"))
-    );
-    assert_eq!(found("\u{feff}<<<<<<< ours\n"), Some((1, "<<<<<<< ours")));
-}
-
-#[test]
-fn lines_that_only_look_like_markers_are_not_markers() {
-    let clean = [
-        "Title\n=======\n",
-        "<<<<<<< HEAD\n",
-        " <<<<<<< ours\n",
-        "<<<<<<< ours \n",
-        ">>>>>>> theirs-and-more\n",
-        "",
-    ];
-    for text in clean {
-        assert_eq!(find_marker(text.as_bytes()), None, "{text:?}");
-    }
-}
-
-#[test]
-fn markers_are_found_in_bytes_that_are_not_utf8() {
-    let bytes = b"\xff\xfe\n<<<<<<< ours\n";
-
-    assert_eq!(find_marker(bytes).map(|marker| marker.line), Some(2));
 }

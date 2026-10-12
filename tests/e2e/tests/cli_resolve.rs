@@ -6,7 +6,7 @@ use std::fs;
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
-use ctxm_e2e::managed_project::write_conflicted_project;
+use ctxm_e2e::managed_project::{write_conflicted_project, ConflictedFiles};
 
 const MARKED: &str = "# Rules\n<<<<<<< ours\nUse make.\n||||||| original\nUse cargo.\n=======\n\
                       Use nix.\n>>>>>>> theirs\n";
@@ -15,14 +15,12 @@ const MARKED: &str = "# Rules\n<<<<<<< ours\nUse make.\n||||||| original\nUse ca
 /// markers, and `rustfmt.toml` clean.
 fn conflicted_project() -> ApplySandbox {
     let sandbox = ApplySandbox::empty();
-    let paths = ["CLAUDE.md", "docs/notes.md", "rustfmt.toml"];
-    let conflicted = ["CLAUDE.md", "docs/notes.md"];
-    write_conflicted_project(
-        sandbox.project(),
-        &paths,
-        &conflicted,
-        b"# Rules\nUse nix.\n",
-    );
+    let files = ConflictedFiles {
+        paths: &["CLAUDE.md", "docs/notes.md", "rustfmt.toml"],
+        conflicted: &["CLAUDE.md", "docs/notes.md"],
+        content: b"# Rules\nUse nix.\n",
+    };
+    write_conflicted_project(sandbox.project(), &files);
     sandbox.project_file("CLAUDE.md", MARKED.as_bytes());
     sandbox.project_file("docs/notes.md", MARKED.as_bytes());
     sandbox
