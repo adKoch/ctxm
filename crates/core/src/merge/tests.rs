@@ -77,3 +77,36 @@ mod byte_order_mark {
         })
     }
 }
+
+#[test]
+fn diffy_glues_markers_to_a_side_without_final_newline() {
+    let marked = diffy::merge("a\nc", "a\nb", "a\nd").unwrap_err();
+    assert_eq!(
+        marked,
+        "a\n<<<<<<< ours\nb||||||| original\nc=======\nd>>>>>>> theirs\n"
+    );
+}
+
+#[test]
+fn every_marker_stands_on_its_own_line() {
+    let outcome = merge_lines("a\nc", "a\nb", "a\nd");
+    assert_eq!(
+        outcome,
+        MergeOutcome::Conflicted(
+            "a\n<<<<<<< ours\nb\n||||||| original\nc\n=======\nd\n>>>>>>> theirs\n".into()
+        )
+    );
+}
+
+#[test]
+fn shared_last_line_without_final_newline_stays_without_one() {
+    let outcome = merge_lines("a\nz", "b\nz", "c\nz");
+    assert_eq!(
+        outcome,
+        MergeOutcome::Conflicted(
+            "<<<<<<< ours\nb\n||||||| original\na\n=======\nc\n>>>>>>> theirs\nz".into()
+        )
+    );
+}
+
+mod markers_on_own_lines;
