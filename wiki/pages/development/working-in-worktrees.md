@@ -1,6 +1,6 @@
 ---
 covers: [.gitignore, agents/**, Cargo.lock, scripts/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Working in task worktrees
 
@@ -26,6 +26,9 @@ Practical limits that cost earlier tasks minutes.
   <branch-parent> <main-parent>` and `git diff <that tree> <merge commit>`: the diff is exactly the conflict
   resolutions and follow-up edits. Then `git merge-tree --write-tree --name-only main <merge>` shows whether it
   merges cleanly into today's main.
+- **`web/node_modules` in a worktree:** a fresh worktree has none; any web script links it from the dev shell
+  (`web-toolchain.md`), so do not copy or install one. A Vite dev server started by hand binds a port: stop it by its
+  PID (`ss -ltnp` shows it), never by name.
 - **Crate registry cache:** it may lack newer crates, so a new dependency can need network to fetch (`--offline`
   fails until the crate has been fetched once).
 - **Probe from a `git archive` copy inside a worktree:** `nix develop` refuses the copy's untracked `flake.nix`; run

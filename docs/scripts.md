@@ -5,10 +5,13 @@ Logs and scratch files go to `.cache/` (ignored by git).
 
 | Script | Does |
 |---|---|
-| `scripts/build.sh` | `cargo build` of the workspace |
-| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`) |
-| `scripts/lint.sh` | shellcheck on scripts; `cargo fmt --check` and clippy with warnings as errors |
-| `scripts/format.sh` | `cargo fmt` in place |
+| `scripts/build.sh` | the web UI into `web/dist/` (`vite build`, then a check of the page against the server's CSP), then `cargo build` of the workspace |
+| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), then the web UI's tests (`vitest run`) |
+| `scripts/lint.sh` | shellcheck on scripts; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text |
+| `scripts/format.sh` | `cargo fmt` and `biome check --write` (in `web/`) in place |
 | `scripts/check-wiki.sh` | the wiki's limits, front matter and READMEs (`wiki/guidelines.md`) |
 | `scripts/check-api.sh` | validates the API contract `docs/api/openapi.yaml` as OpenAPI 3.x with vacuum (rules `docs/api/ruleset.yaml`, offline; warnings fail too) |
 | `scripts/check.sh` | the minimal tier: all of the above, one log per step in `.cache/check/` |
+
+The web steps link `web/node_modules/` to the packages the dev shell built from `web/package-lock.json`; npm never
+installs anything (`web-ui.md`).

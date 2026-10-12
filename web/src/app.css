@@ -1,0 +1,78 @@
+/* Page-wide styles; bundled into a stylesheet file (no inline style: the page's CSP). */
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+  color: #1d1d1f;
+  background: #fff;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 0 1rem 2rem;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid #ddd;
+}
+
+nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0b57d0;
+  cursor: pointer;
+  text-decoration: underline;
+  font: inherit;
+}
+
+.muted {
+  color: #666;
+}
+
+.tag {
+  font-size: 0.8em;
+  border: 1px solid #999;
+  border-radius: 0.25rem;
+  padding: 0 0.3rem;
+  margin: 0 0.3rem;
+}
+
+.problem,
+.mark {
+  color: #b00020;
+}
+
+.withheld {
+  border-left: 4px solid #e0a000;
+  padding-left: 0.5rem;
+}
+
+table.entries {
+  border-collapse: collapse;
+}
+
+table.entries th,
+table.entries td {
+  border-bottom: 1px solid #eee;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+
+dl.variables {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+
+dl.variables dd {
+  margin: 0;
+}
