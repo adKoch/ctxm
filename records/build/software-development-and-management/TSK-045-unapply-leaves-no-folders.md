@@ -9,12 +9,29 @@ branch: task/TSK-045-unapply-leaves-no-folders
 depends_on: [TSK-036]
 scope: [crates/core/src/history/**, crates/core/src/apply/**, crates/core/src/unapply/**, crates/core/src/update/** (only to keep created folders recorded), crates/project-fs/**, crates/cli/src/commands/apply/**, crates/cli/src/commands/unapply/**, crates/cli/src/porcelain/** (new values only), tests/e2e/src/** (fixtures), tests/e2e/tests/cli_journey.rs (remove the `#[ignore]` only), tests/e2e/tests/cli_unapply*.rs, docs/cli.md, wiki/pages/core/history/**, wiki/pages/architecture/project-fs-adapter.md, wiki/pages/cli/**]
 wiki:
+  - wiki/pages/core/history/plans/apply-plan.md   # what the apply plan records as created; the lock fields to extend
+  - wiki/pages/core/history/ctxm-folder.md   # what the lock holds and how older locks read
+  - wiki/pages/core/history/write-refusals.md   # rollback of adapter writes, to keep folder changes all or nothing
+  - wiki/pages/cli/porcelain.md   # new review values (the cleared executable bit)
+  - wiki/pages/cli/apply-command.md   # where the review says EXECUTABLE; steps shared with unapply
+  - wiki/pages/core/history/update-and-unapply.md   # unapply rules and the executable-bit wording
+  - wiki/pages/testing/e2e.md   # e2e fixtures and the journey test to un-ignore
+  - wiki/pages/testing/probes/project-write-probes.md   # probes of failed writes, for folder rollback
 rounds: { review: 0/3, defect: 1/3 }
 found_by: [milestone 3 test (tester)]
 approved_by: adam koc (release plan 0.1; defect fix under REQ-001 §6)
 ---
 ## Must read
 
+[worker, reviewer, tester]
+- wiki/pages/core/history/plans/unapply-plan.md   # closest model: what an unapply plans and what it releases
+- wiki/pages/architecture/project-fs-adapter.md   # how files are written, staged and rolled back; where folders get made
+
+[worker, reviewer]
+- wiki/pages/core/history/project-files.md   # the port contract: created vs existing files (`None` means created)
+
+[reviewer, tester]
+- wiki/pages/testing/probes/unapply-probes.md   # what to probe after an unapply
 ## Goal
 After a full unapply the project is as it was before the first apply, folders included: folders the apply created
 for its files are gone, folders the user had stay (DEF-002, REQ-001 §6). And the unapply review says when a restore
