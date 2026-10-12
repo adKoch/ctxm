@@ -81,3 +81,17 @@ hand; check that nothing is written on every refusal.
 - 2026-10-11: created by the Leader, split out of TSK-035 (librarian flag: wide). Wave 6, in parallel with TSK-034 and
   TSK-035.
 - 2026-10-11: references final (librarian 685e9f8). Dispatched to worker (worktree), wave 6.
+- 2026-10-12: work interrupted by an abrupt stop; worker resumed. Submission 086e2a4 on task/TSK-039-resolve
+  (`FileState::Conflicted`; markers = whole lines `<<<<<<< ours`, `||||||| original`, `>>>>>>> theirs`; status and
+  resolve exit 2 while conflicts are left). Leader: the new page wiki/pages/core/history/resolve.md and the edit to
+  wiki/pages/testing/e2e.md (outside scope; split forced by the word limit, fixture description) are accepted; the
+  history folder's item limit goes to the librarian with TSK-034's new page. Worker's lines:
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — status reads the `rendered` copy first, so a broken history is an error, never a state; kept for conflicted files.
+  Wiki: must-read wiki/pages/core/history/update-plan.md — conflicts are written diff3 style (`<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`), and `conflicted` stays set until resolve clears it.
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — a field that classifies is a fixed word from a match, and existing record kinds keep their fields, so conflicted became a new state value, not a new field.
+  Wiki: must-read wiki/pages/testing/e2e.md — a test that needs another history extends managed_project there; added write_conflicted_project.
+  Wiki: also used wiki/pages/core/history/project-files.md, wiki/pages/core/history/ctxm-folder.md
+  Wiki: created wiki/pages/core/history/resolve.md (split out because status-and-diff.md went over the 600-word limit)
+  Wiki: updated wiki/pages/core/history/status-and-diff.md, wiki/pages/core/history/README.md, wiki/pages/cli/README.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/testing/e2e.md
+  Wiki: saved ~10 min (project-files.md: compose_update with empty UpdatedFiles writes only the lock)
+- 2026-10-12: dispatched to reviewer, review round 1.
