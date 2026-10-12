@@ -25,7 +25,7 @@ wiki:
   - wiki/pages/security/README.md   # code-running marks and the secrets rules behind the denylist
   - wiki/pages/testing/probes/cli-binary-probes.md   # reviewer: probing the built binary
   - wiki/pages/development/rust-workspace.md   # new crate: workspace layout and dependency rules
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-046 worker (openapi-core-gaps-text)]
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-008, ADR-009)
 ---
@@ -130,3 +130,19 @@ requests one construct per case; check nothing is written on refusals; compare w
   Dependency: serde_norway 0.9 (dev-only, crates/server) — reads docs/api/openapi.yaml so the contract tests validate replies against the real schemas — alternatives: serde_yaml (archived), yaml-rust2/saphyr (pure Rust but larger trees) — adds unsafe-libyaml-norway and ryu, MIT/Apache-2.0, tests only, not in the binary
   Proposed: records/build/software-development-and-management/proposed/adapter-helpers-shared.md
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: CHANGES REQUESTED (blocking: the CORS-preflight test carries two refused constructs, so
+  "OPTIONS is 403" is untested; non-blocking: no test of a refused write without the token or with a foreign Origin,
+  nor of a chunked oversized body; `serve --porcelain` address not a record; a `.git` template name gives 500 →
+  proposed; code repeated from the CLI → proposed; resolution.rs at 201 lines). 70 hostile probes matched the
+  contract with nothing written. Reviewer's lines:
+  Dependency: axum 0.8 + tokio 1 (with hyper, tower, http, mio, socket2 and the rest of the stack) — owner — ADR-002 already names axum, and no realistic alternative fits it (tiny_http is synchronous and not the decided stack). All crates are MIT or Apache-2.0, pure Rust, no native build, well maintained. But Cargo.lock grows from 86 to 123 packages: about 33 new runtime crates, past ADR-012's ~30-crate line. The measured release binary goes from 6.37 MB (main) to 8.60 MB (+2.23 MB, +35%). Of that, 0.27 MB is the embedded UI and about 1.96 MB is the server stack and code. Both are ADR-012 decision 3 criteria. My recommendation to the owner: accept.
+  Dependency: serde_json 1 — accepted — axum's json feature brings it in anyway. Standard, MIT/Apache-2.0, no new transitive surprises (zmij is its float formatter).
+  Dependency: base64 0.22 — accepted — the contract's `encoding: base64`. No dependencies, MIT/Apache-2.0, widely used; hand-writing a codec would be our own untested code.
+  Dependency: getrandom 0.4 — accepted — the token and nonce from the OS. It was already in the lock through tempfile (`cargo tree -i` confirms), so no new crate; MIT/Apache-2.0.
+  Dependency: serde_norway 0.9 (dev-only) — accepted — reads openapi.yaml so the contract tests check replies against the real schemas. It adds unsafe-libyaml-norway and ryu to tests only, nothing to the binary. serde_yaml is archived, so this maintained fork is the reasonable choice.
+  Wiki: must-read wiki/pages/testing/probing-refusals.md — one construct per case, and the refusal must be shown to be the one meant (it found finding 1)
+  Wiki: also used wiki/pages/server/local-security.md (the refusal list I probed and the check order), wiki/pages/server/api-contract.md, wiki/pages/web-ui/README.md (nonce meta, withheld content), wiki/pages/core/history/resolve.md (plan_resolve without content writes only the lock, so a denylisted path without content leaks no lines), .claude/rules/clean-code.md, records/design/architecture-management/ADR-012 (decision 3 criteria)
+  Wiki: missing — how to probe the server by hand (setup without the e2e crate, curl flags, stopping it by PID). I saved it in agents/reviewer/server-http-probes.md for the librarian.
+  Wiki: saved ~15 min (wiki/pages/server/local-security.md: the refusal list and check order in one place) | cost ~5 min (how to start the server on a temporary home and registry by hand; testing/probes/cli-binary-probes.md does not cover serve)
+  Proposed: records/build/software-development-and-management/proposed/template-name-git-segment.md
+- 2026-10-12: back to the worker, review round 2/3; the axum/tokio dependency goes to the owner before merging.
