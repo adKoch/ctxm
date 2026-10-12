@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/apply/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Planning an apply
 
@@ -29,7 +29,7 @@ library at (the port has no commit); they go into the history as given. `values`
    when both sides are UTF-8, whole-file otherwise. `HandlerError` (a merge type the handler lacks) refuses the plan.
 5. **History and write plan** via `compose_save` (`../project-files.md`): its refusals (a target inside `.ctxm/`, two
    targets that are one file ignoring case) are `ApplyError::History`; a target the port cannot read (symlink,
-   folder) is `ApplyError::Project`.
+   folder) is `ApplyError::Project`. An existing target's flag is recorded (`original-flag.md`).
 
 ## What a planned file says
 `PlannedFile { path, change, merge_type, before, content, executable, risks, warnings }`.

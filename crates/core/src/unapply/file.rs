@@ -1,8 +1,9 @@
 //! What the unapply does to one managed file. A file the apply created is removed when the user
 //! never edited it. One that existed before goes back to its stored base, merged with the user's
-//! edits (base `rendered`, ours the file on disk, theirs the stored base). Whatever cannot be given
-//! back cleanly is left on disk as it is; a file whose original could not be restored stays
-//! managed, so that original stays in `.ctxm/` (ADR-004, REQ-001 P1).
+//! edits (base `rendered`, ours the file on disk, theirs the stored base), with the executable
+//! flag the history recorded for it (ADR-016). Whatever cannot be given back cleanly is left on
+//! disk as it is; a file whose original could not be restored stays managed, so that original
+//! stays in `.ctxm/` (ADR-004, REQ-001 P1).
 
 use crate::apply::code::risks_of;
 use crate::history::{
@@ -11,7 +12,7 @@ use crate::history::{
 use crate::update::merge::{merge_file, Sides};
 
 use super::error::UnapplyError;
-use super::plan::{KeptReason, UnappliedFile, UnapplyChange};
+use super::plan::{KeptReason, OriginalFlag, UnappliedFile, UnapplyChange};
 
 /// One file of the unapply: what the history and the save get, and its review.
 pub(super) struct FileUnapply {
@@ -39,6 +40,8 @@ pub(super) struct FileInputs {
     pub rendered: Vec<u8>,
     /// The original; `None` when the apply created the file.
     pub base: Option<Vec<u8>>,
+    /// The original's executable flag; `None` when there is no original or it was not recorded.
+    pub base_executable: Option<bool>,
 }
 
 pub(super) fn unapply(
@@ -50,9 +53,10 @@ pub(super) fn unapply(
         current: project.read(&managed.path)?,
         rendered: read_rendered(project, managed)?,
         base: read_base(project, managed)?,
+        base_executable: managed.base_executable,
     };
     let after = After::of(&inputs);
-    let record = record_of(&inputs.path, &after);
+    let record = record_of(&inputs, &after);
     let file = unapplied_file(managed, &inputs, after);
     Ok(FileUnapply {
         record,
@@ -65,7 +69,8 @@ struct After {
     change: UnapplyChange,
     /// `None` when it is absent.
     content: Option<Vec<u8>>,
-    /// The file's own flag: the original's is not stored, and a write never clears a bit.
+    /// A restored file gets the recorded original's flag when there is one; any other file keeps
+    /// its own.
     executable: bool,
 }
 
@@ -105,7 +110,8 @@ impl After {
         }
     }
 
-    /// No conflict markers are ever planned: a conflicted merge leaves the file as it is.
+    /// No conflict markers are ever planned: a conflicted merge leaves the file as it is. Bytes
+    /// that are back already are still restored when the flag is not.
     fn restored(inputs: &FileInputs, current: &ProjectFile, base: &[u8]) -> Self {
         let merged = merge_file(&Sides {
             path: &inputs.path,
@@ -113,14 +119,15 @@ impl After {
             ours: Some(&current.bytes),
             theirs: base,
         });
+        if merged.conflicted {
+            return Self::left(current, UnapplyChange::Keep(KeptReason::Conflict));
+        }
+        let executable = inputs.base_executable.unwrap_or(current.executable);
         match merged.content {
-            _ if merged.conflicted => {
-                Self::left(current, UnapplyChange::Keep(KeptReason::Conflict))
-            }
-            Some(content) if content != current.bytes => Self {
+            Some(bytes) if bytes != current.bytes || executable != current.executable => Self {
                 change: UnapplyChange::Restore,
-                content: Some(content),
-                executable: current.executable,
+                content: Some(bytes),
+                executable,
             },
             _ => Self::left(current, UnapplyChange::Unchanged),
         }
@@ -135,7 +142,7 @@ impl After {
     }
 }
 
-fn record_of(path: &str, after: &After) -> Record {
+fn record_of(inputs: &FileInputs, after: &After) -> Record {
     let file = match (after.change, &after.content) {
         (UnapplyChange::Keep(KeptReason::Conflict | KeptReason::Deleted), _) => {
             return Record::Held
@@ -143,12 +150,13 @@ fn record_of(path: &str, after: &After) -> Record {
         (UnapplyChange::Restore, Some(bytes)) => Release::Restore {
             bytes: bytes.clone(),
             executable: after.executable,
+            original_flag: inputs.base_executable.is_some(),
         },
         (UnapplyChange::Remove, _) => Release::Remove,
         // Unchanged, or a file the apply created and the user edited: left as it is.
         _ => Release::Keep,
     };
-    let path = path.to_string();
+    let path = inputs.path.clone();
     Record::Released(ReleasedFile { path, file })
 }
 
@@ -156,13 +164,16 @@ fn unapplied_file(managed: &ManagedFile, inputs: &FileInputs, after: After) -> U
     let risks = after.content.as_ref().map_or_else(Vec::new, |content| {
         risks_of(&managed.path, content, after.executable)
     });
+    let current = inputs.current.as_ref();
     UnappliedFile {
         path: managed.path.clone(),
         change: after.change,
         merge_type: managed.merge_type,
-        before: inputs.current.as_ref().map(|file| file.bytes.clone()),
+        before: current.map(|file| file.bytes.clone()),
+        executable_before: current.is_some_and(|file| file.executable),
         content: after.content,
         executable: after.executable,
+        original_flag: OriginalFlag::of(managed),
         risks,
     }
 }

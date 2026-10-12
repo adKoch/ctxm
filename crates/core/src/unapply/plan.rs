@@ -4,7 +4,7 @@
 use std::fmt;
 
 use crate::apply::CodeRisk;
-use crate::history::{compose_unapply, render_lock, History, WritePlan};
+use crate::history::{compose_unapply, render_lock, History, ManagedFile, WritePlan};
 use crate::merge_type::MergeType;
 
 use super::error::UnapplyError;
@@ -49,6 +49,38 @@ impl fmt::Display for KeptReason {
     }
 }
 
+/// The executable flag of a file before the first apply, as the history knows it (ADR-016).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OriginalFlag {
+    /// The apply created the file: there is no original.
+    NoOriginal,
+    /// Recorded at the first apply; a restore gives it back.
+    Recorded(bool),
+    /// The lock predates the record (format version 1 or 2): the file keeps its own flag.
+    Unknown,
+}
+
+impl OriginalFlag {
+    pub(super) fn of(managed: &ManagedFile) -> Self {
+        match (managed.has_base, managed.base_executable) {
+            (false, _) => Self::NoOriginal,
+            (true, Some(executable)) => Self::Recorded(executable),
+            (true, None) => Self::Unknown,
+        }
+    }
+}
+
+impl fmt::Display for OriginalFlag {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::NoOriginal => "no original",
+            Self::Recorded(true) => "executable",
+            Self::Recorded(false) => "not executable",
+            Self::Unknown => "unknown: the history predates it, so the file keeps its own flag",
+        })
+    }
+}
+
 /// One file of the plan: the review content of an apply's `PlannedFile`.
 #[derive(Debug, PartialEq, Eq)]
 pub struct UnappliedFile {
@@ -58,9 +90,13 @@ pub struct UnappliedFile {
     pub merge_type: MergeType,
     /// The file on disk before the unapply; `None` when it is absent.
     pub before: Option<Vec<u8>>,
+    /// The flag of the file on disk before the unapply; false when it is absent.
+    pub executable_before: bool,
     /// The file after the unapply; `None` when it is absent.
     pub content: Option<Vec<u8>>,
     pub executable: bool,
+    /// What the history knows of the original's flag.
+    pub original_flag: OriginalFlag,
     /// Why the file after the unapply can run code; empty when it cannot.
     pub risks: Vec<CodeRisk>,
 }

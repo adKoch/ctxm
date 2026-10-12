@@ -67,8 +67,14 @@ pub struct ReleasedFile {
 pub enum Release {
     /// The apply created it and nobody edited it: removed.
     Remove,
-    /// It existed before the first apply and nobody edited it: back to its base.
-    Restore { bytes: Vec<u8>, executable: bool },
+    /// It existed before the first apply: back to its base (an update: only when nobody edited
+    /// it). `original_flag` says `executable` is the flag the history recorded for the base, so
+    /// `false` clears an existing bit (an unapply, ADR-016); otherwise a bit is never cleared.
+    Restore {
+        bytes: Vec<u8>,
+        executable: bool,
+        original_flag: bool,
+    },
     /// Edited or deleted by the user: left as it is.
     Keep,
 }
@@ -166,9 +172,14 @@ fn release_changes(
     ];
     match &released.file {
         Release::Remove => changes.push(FileChange::remove(path)),
-        Release::Restore { bytes, executable } => {
-            changes.push(FileChange::write(path, bytes.clone(), *executable));
-        }
+        Release::Restore {
+            bytes,
+            executable,
+            original_flag,
+        } => changes.push(match (*original_flag, *executable) {
+            (true, false) => FileChange::restore_plain(path, bytes.clone()),
+            _ => FileChange::write(path, bytes.clone(), *executable),
+        }),
         Release::Keep => {}
     }
     Ok(changes)

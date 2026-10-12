@@ -90,7 +90,10 @@ impl Fingerprint {
             self.text(&change.path);
             match &change.action {
                 FileAction::Write { bytes, executable } => {
-                    self.flag(*executable);
+                    // One byte: 0 plain, 1 executable, 2 plain clearing a bit (only an unapply
+                    // writes it, so an apply's or update's identifier is as before).
+                    let mode = u8::from(*executable) + 2 * u8::from(change.clears_executable());
+                    self.0.update([mode]);
                     self.bytes(bytes);
                 }
                 FileAction::Remove => self.text("remove"),

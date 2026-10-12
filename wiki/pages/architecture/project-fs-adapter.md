@@ -25,6 +25,8 @@ TSK-028, `crates/project-fs` (package `ctxm-project-fs`), `ProjectDir::new(root)
   is dropped (`drop_unneeded_backup`): nothing changed, so `RollbackFailed` must not name that file.
 - **Modes:** a replaced file keeps the old file's permission bits; `executable` adds x wherever r is set (umask kept);
   `executable: false` never strips an existing x (a change of content is not a chmod). Not unix: no executable bit.
+  `FileChange::clears_executable()` (an unapply restoring a plain original, TSK-040) is not honoured yet: proposed
+  correction `adapter-clears-executable-on-restore.md`.
 - **Second names:** the upfront check sees existing files (hard links too, which are refused as duplicates); the
   in-flight check sees a new file that appeared under a second name (NFC/NFD on APFS). Linux tests simulate it with
   an injected rename that hard-links the first file.

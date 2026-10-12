@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/**, crates/project-fs/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # What a write refuses and how it rolls back
 
@@ -14,7 +14,10 @@ Detail of `write_all` (the port: `project-files.md`; the adapter as built: `../.
 - It also refuses a folder where a file goes (`NotAFile`) and two changes that resolve to one file (case-folding file
   systems).
 - `executable: true` sets the executable bit; `executable: false` never removes an existing one (a local `chmod +x` is
-  a local edit), so `read` still reports `executable: true` after a library change to plain.
+  a local edit), so `read` still reports `executable: true` after a library change to plain. The one exception is a
+  change built with `FileChange::restore_plain` (`clears_executable()` true): an unapply giving back an original that
+  was not executable (TSK-040, ADR-016). `MemoryProject` honours it; the file-system adapter does not yet (a proposed
+  correction: `adapter-clears-executable-on-restore.md`), so on disk such a file keeps its bit for now.
 - A rollback decides "did this path exist before" with `symlink_metadata` (lstat), never `exists()`, which follows
   links: a dangling symlink looks missing, and removing what "we created" deletes the user's link. A rollback never
   removes a symlink (found in `library init`, TSK-027; probe: `../../testing/probes/cli-binary-probes.md`).

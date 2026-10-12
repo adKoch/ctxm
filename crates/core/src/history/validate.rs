@@ -60,6 +60,11 @@ fn check_file(history: &History, file: &ManagedFile) -> Result<(), HistoryError>
     if is_in_history_folder(&file.path) {
         return Err(HistoryError::InsideHistoryFolder(file.path.clone()));
     }
+    if file.base_executable.is_some() && !file.has_base {
+        let path = file.path.clone();
+        let reason = "records the flag of a base it does not have";
+        return Err(HistoryError::Inconsistent { path, reason });
+    }
     let known = history.templates.iter().any(|t| t.name == file.template);
     if known {
         return Ok(());

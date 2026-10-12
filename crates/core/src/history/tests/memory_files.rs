@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::history::{FileAction, ProjectError, ProjectFile, ProjectFiles, WritePlan};
+use crate::history::{FileAction, FileChange, ProjectError, ProjectFile, ProjectFiles, WritePlan};
 use crate::library::check_relative;
 
 #[derive(Default)]
@@ -77,7 +77,8 @@ impl MemoryProject {
         Ok(())
     }
 
-    fn apply(&mut self, path: &str, action: &FileAction) -> Result<(), ProjectError> {
+    fn apply(&mut self, change: &FileChange) -> Result<(), ProjectError> {
+        let path = change.path.as_str();
         self.check_place(path)?;
         if self.read_only.contains(path) {
             let message = "permission denied".to_string();
@@ -86,8 +87,13 @@ impl MemoryProject {
                 message,
             });
         }
-        match action {
-            FileAction::Write { bytes, executable } => self.put(path, bytes.clone(), *executable),
+        match &change.action {
+            // As the file-system adapter must: a write never clears a bit unless the change
+            // says so (`write-refusals.md`).
+            FileAction::Write { bytes, executable } => {
+                let kept = self.is_executable(path) && !change.clears_executable();
+                self.put(path, bytes.clone(), *executable || kept);
+            }
             FileAction::Remove => {
                 self.files.remove(path);
             }
@@ -109,7 +115,7 @@ impl ProjectFiles for MemoryProject {
         }
         let snapshot = self.files.clone();
         for change in plan.changes() {
-            if let Err(error) = self.apply(&change.path, &change.action) {
+            if let Err(error) = self.apply(change) {
                 self.files = snapshot;
                 return Err(error);
             }

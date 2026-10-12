@@ -36,8 +36,8 @@ Released files leave the lock and both copies go (`Release` in `../project-files
 history unchanged, copies included: its base is the only copy of the user's original (REQ-001 P1), and a later
 unapply restores it once the user settles the file. `KeptReason` has a `Display` for the report.
 
-The executable flag after a restore is the file's own: the original's flag is not stored, and a write never
-clears a bit (`../write-refusals.md`).
+A restored file gets the original's recorded executable flag, even when only the flag differs; an older lock
+leaves it unknown (`original-flag.md`).
 
 ## History after (`unapply/remaining.rs`)
 Released files leave the history. A `Template` request also drops the template unless a held file still names it.
@@ -46,13 +46,14 @@ nothing of `.ctxm/` is left (values included). The file-system adapter still kee
 (it never removes `.ctxm` itself; a proposed correction from TSK-034).
 
 ## What the plan says
-`UnappliedFile { path, change, merge_type, before, content, executable, risks }`: an apply's `PlannedFile` without
-warnings (an unapply renders nothing). `code_running_changes` counts `Restore` files with a risk; `kept_files`
+`UnappliedFile { path, change, merge_type, before, executable_before, content, executable, original_flag, risks }`:
+an apply's `PlannedFile` without warnings (an unapply renders nothing). `code_running_changes` counts `Restore` files with a risk; `kept_files`
 lists `Keep` files. Files come in path order.
 
 ## Identifier
-Hex SHA-256 with the apply's `Fingerprint` under its own tag (`ctxm unapply plan 1`): the request kind and name, the
-lock text before, per file its path, the file on disk, the stored `rendered` and base, then the write plan.
+Hex SHA-256 with the apply's `Fingerprint` under its own tag (`ctxm unapply plan 2`): the request kind and name, the
+lock text before, per file its path, the file on disk, the stored `rendered` and base and the base's flag, then the
+write plan.
 
 Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_apply` from a `MemoryStore`, then
 edited through `write_all`).

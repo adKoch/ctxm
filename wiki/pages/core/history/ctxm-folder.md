@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/**, crates/project-fs/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # The .ctxm/ folder
 
@@ -16,9 +16,10 @@ current directory, or `-C <dir>`) holding:
 **current** is the file on disk. Local edits are `diff(rendered, current)`.
 
 ## The lock (TSK-013, `crates/core/src/history/`)
-- `version = 2`, then `[values]`, `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `template`,
-  `merge_type`, `executable`, `base`, and `conflicted = true` only for a file an update left conflicted; TSK-015).
-  Version 1 locks (no `conflicted`) are still read; a version 1 lock with `conflicted` is refused as unreadable.
+- `version = 3`, then `[values]`, `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `template`,
+  `merge_type`, `executable`, `base`, `base_executable` only with a base, and `conflicted = true` only for a file an
+  update left conflicted; TSK-015). Versions 1 (no `conflicted`) and 2 (no `base_executable`) are still read; a key
+  in a version older than its own is refused as unreadable (code: `history/lock/`).
   Templates sort by name, files by path, values by name; `render_lock` and `parse_lock` convert, and reading back
   what was saved gives the same history. Unknown keys and other versions are refused: the version is read first, so
   a newer lock with extra keys is `UnsupportedVersion`, which names no line; other parse errors name the line and are
@@ -30,6 +31,8 @@ current directory, or `-C <dir>`) holding:
   template per file, source and commit printable ASCII.
 - The executable flag is `ManagedFile.executable`, written to the file. The apply fills it from the library
   model's flag, `LibraryStore::is_executable(fragment)` (TSK-025; `../library/README.md`); `FlatEntry` has none.
+  `ManagedFile.base_executable` is the original's flag, recorded at the first apply and kept by updates; unapply
+  restores it (TSK-040). `None` without a base or from an older lock (unknown); with `base = false` it is refused.
 - `read_base` returns `None` only when `has_base` is false; a base the lock promises but `.ctxm/` lacks, or a
   missing `rendered` copy, is `HistoryError::MissingCopy` (so a lost copy never reads as "ctxm created the file").
 - Files that differ only in letter case, or one that is the folder of another, are refused in the lock. The case
