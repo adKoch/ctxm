@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use sha2::{Digest, Sha256};
 
-use crate::history::{FileAction, WritePlan};
+use crate::history::{FileAction, ProjectFile, WritePlan};
 use crate::library::FlatEntry;
 
 use super::fragments::RenderedFragment;
@@ -81,11 +81,7 @@ impl Fingerprint {
 
     fn target(&mut self, target: &Target) {
         self.text(&target.path);
-        self.flag(target.before.is_some());
-        if let Some(before) = &target.before {
-            self.flag(before.executable);
-            self.bytes(&before.bytes);
-        }
+        self.project_file(target.before.as_ref());
     }
 
     pub(crate) fn write_plan(&mut self, plan: &WritePlan) {
@@ -99,6 +95,22 @@ impl Fingerprint {
                 }
                 FileAction::Remove => self.text("remove"),
             }
+        }
+    }
+
+    /// A file read through the project port, or its absence.
+    pub(crate) fn project_file(&mut self, file: Option<&ProjectFile>) {
+        self.flag(file.is_some());
+        if let Some(file) = file {
+            self.flag(file.executable);
+            self.bytes(&file.bytes);
+        }
+    }
+
+    pub(crate) fn optional_bytes(&mut self, bytes: Option<&[u8]>) {
+        self.flag(bytes.is_some());
+        if let Some(bytes) = bytes {
+            self.bytes(bytes);
         }
     }
 

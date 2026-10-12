@@ -18,6 +18,7 @@ pub mod rendering;
 pub mod status;
 pub mod text;
 pub mod toml;
+pub mod unapply;
 pub mod update;
 pub mod whole_file;
 

@@ -24,7 +24,7 @@ pub use model::{AppliedTemplate, History, ManagedFile};
 pub use plan::{FileAction, FileChange, WritePlan};
 pub use port::{ProjectError, ProjectFile, ProjectFiles};
 pub use save::{
-    compose_save, compose_update, AppliedFile, BaseCopy, Release, ReleasedFile, RenderedCopy,
-    UpdatedFiles,
+    compose_save, compose_unapply, compose_update, AppliedFile, BaseCopy, Release, ReleasedFile,
+    RenderedCopy, UpdatedFiles,
 };
 pub use store::{load_history, read_base, read_rendered};

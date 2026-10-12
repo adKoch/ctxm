@@ -8,7 +8,7 @@ mod error;
 mod files;
 mod identity;
 mod kept;
-mod merge;
+pub(crate) mod merge;
 mod new_target;
 mod plan;
 mod released;
