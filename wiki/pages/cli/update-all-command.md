@@ -43,6 +43,7 @@ The file adapter, its atomic save and `apply`'s registration: `registry-file.md`
 ## Tests
 Unit: `all/summary/tests.rs`, `outcome/tests.rs`, `working_tree/tests.rs` (a temporary git repository),
 `../../core` `registry/tests.rs`. E2e: `cli_update_all.rs` (registering, two projects, declined, dry run,
-porcelain), `cli_update_all_stops.rs` (conflict stop, flags, git warning, untracked files), `cli_update_all_refusals.rs`, and
+porcelain), `cli_update_all_stops.rs` (conflict stop, flags, git warning, untracked files),
+`cli_update_all_refusals.rs`, and
 `cli_apply_registry.rs` (registry save failure, no home directory); the update ones share
 `ctxm_e2e::update_all_sandbox::Machine` (`../testing/e2e.md`).

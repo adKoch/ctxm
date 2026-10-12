@@ -9,11 +9,33 @@ branch: task/TSK-036-unapply-command
 depends_on: [TSK-042, TSK-044, TSK-016]
 scope: [crates/core/src/unapply/** (the take-original request only), crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `unapply` and `diff` lines only), crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, crates/cli/src/commands/diff.rs (showing the stored original), crates/cli/src/commands/apply/** and crates/cli/src/commands/update/** (only to share the review, the question and the session, behaviour unchanged), crates/cli/src/registry.rs and crates/cli/src/registry/** (removing a project), crates/cli/src/porcelain.rs and crates/cli/src/porcelain/** (new record kinds or values only), tests/e2e/src/** (new fixtures), tests/e2e/tests/cli_unapply*.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md, wiki/pages/cli/**, wiki/pages/core/history/plans/unapply-plan.md]
 wiki:
+  - wiki/pages/cli/update-command.md   # the review, question and session shared with apply; how update uses them
+  - wiki/pages/cli/output-and-exit-codes.md   # colours, --porcelain, escaping, exit codes to keep
+  - wiki/pages/cli/registry-file.md   # the registry file: save, errors after the write; removing a project
+  - wiki/pages/core/history/registry.md   # the model (no unregister yet)
+  - wiki/pages/core/history/update-and-unapply.md   # the review step rules; unapply restore semantics
+  - wiki/pages/cli/porcelain.md   # record kinds and fixed words for new kinds
+  - wiki/pages/core/history/write-refusals.md   # what the adapter refuses; the executable flag on a restore
+  - wiki/pages/core/history/ctxm-folder.md   # what .ctxm/ holds: the stored original and its copies
+  - wiki/pages/core/history/resolve.md   # a conflicted file points to ctxm resolve
+  - wiki/pages/architecture/project-fs-adapter.md   # the write, and the emptied .ctxm/ removed (TSK-044)
+  - wiki/pages/testing/e2e.md   # the sandboxes for the new cli_unapply tests
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014, ADR-016)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/cli/apply-command.md   # closest model: the flow, the review, question and session this command shares
+- wiki/pages/core/history/plans/unapply-plan.md   # the plan: requests, refusals, kept reasons, identifier
+
+[worker]
+- wiki/pages/core/history/plans/original-flag.md   # the original's content and flag that --take-original gives back
+- wiki/pages/core/history/status-and-diff.md   # ctxm diff and its format, for showing the stored original
+
+[reviewer, tester]
+- wiki/pages/testing/probes/cli-binary-probes.md   # running the binary isolated, one construct per case
 
 ## Goal
 The user removes a template from a project with `ctxm unapply` (or one file with `ctxm unapply <file>`), reviewing it

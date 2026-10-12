@@ -8,7 +8,8 @@ The `ctxm` command, built with clap (ADR-002, ADR-014, REQ-001 section 4). The C
 merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`, `library init`, `config library`,
 `-C`, `--porcelain`; `status` and `diff` (TSK-030, `../core/history/status-and-diff.md`); `apply` (TSK-031,
 `apply-command.md`); `resolve` (TSK-039, `../core/history/resolve.md`); `update` and `diff --incoming` (TSK-035,
-`update-command.md`); the registry and `update --all` (TSK-016, `update-all-command.md`); the rest are planned.
+`update-command.md`); the registry and `update --all` (TSK-016, `update-all-command.md`);
+`unapply` (TSK-036) is planned.
 Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
 `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file),
 `exit.rs`. User-facing page: `docs/cli.md`. End-to-end

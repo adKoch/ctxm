@@ -48,6 +48,6 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 Unit: `commands/apply/review/tests.rs`, `question/tests.rs` (on `PlannedFile` values: an `ApplyPlan` can only come
 from `plan_apply`), `porcelain/tests.rs`, `environment/tests.rs`. E2e: `cli_apply.rs`, `cli_apply_refusals.rs` and
 `cli_apply_registry.rs` (a read-only registry folder; `answering_without_home`: no HOME, only `CTXM_LIBRARY` and
-`XDG_CONFIG_HOME`) use `ctxm_e2e::apply_sandbox`, which wraps `ctxm_e2e::cli_sandbox` with a temporary library (`LibraryRepo`) and runs
-`ctxm -C <project>` with piped stdin; `Sandbox::run`'s `output()` gives the binary a null stdin, so the question
-always reads end of input there.
+`XDG_CONFIG_HOME`) use `ctxm_e2e::apply_sandbox`, which wraps `ctxm_e2e::cli_sandbox` with a temporary library
+(`LibraryRepo`) and runs `ctxm -C <project>` with piped stdin; `Sandbox::run`'s `output()` gives the binary a null
+stdin, so the question always reads end of input there.

@@ -111,3 +111,11 @@
 # TSK-044 references, TSK-043 note (2026-10-12)
 - git2 pathspec note moved to update-probes.md; update-all-command.md split (590 -> 478 words): new cli/registry-file.md (cli holds 9 items).
 - TSK-044 closest model project-fs-adapter.md; its scope shares original-flag.md with TSK-042.
+
+# References for TSK-036 and maintenance after TSK-043/044 (2026-10-12)
+- TSK-036 closest model apply-command.md; its scope lacks core/history/registry.md (needs `unregister`), crates/core/src/registry,
+  update-and-unapply.md, original-flag.md, status-and-diff.md (diff --original), testing/e2e.md: a worker editing them will
+  leave stale wiki text (registry.md says "no unregister yet"). Recheck these pages after the merge.
+- Recheck after TSK-042 merges: markdown/restore.md (new) should be in wiki: of Markdown-touching tasks; unapply-plan.md line 50
+  is over 120 columns (left to TSK-042); unapply-plan.md 566 words, original-flag.md 317.
+- TSK-043/044 workers updated their pages correctly; long lines fixed in cli/apply-command.md and update-all-command.md.
