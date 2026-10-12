@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs the minimal tier (.claude/rules/verification.md): build, lint, unit tests, wiki check, API contract check.
+# Runs the minimal tier (.claude/rules/verification.md): build, lint, unit tests (Rust and web UI), wiki check, API
+# contract check.
 # Each step's log goes to .cache/check/<step>.log; the summary lists the result of each step.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"

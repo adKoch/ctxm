@@ -1,0 +1,95 @@
+// Shared test setup: the UI against the contract stub (stub/contract.ts), mounted into happy-dom.
+
+import { flushSync, mount, unmount } from "svelte";
+import App from "../src/App.svelte";
+import { ApiClient, type FetchLike } from "../src/lib/api/client.ts";
+import { ContractStub, type StubRequest } from "../stub/contract.ts";
+
+export const TOKEN = "ab".repeat(32);
+export const ORIGIN = "http://127.0.0.1:7400";
+
+/** A fetch that hands every request to the stub, as the server would get it. */
+export function stubFetch(stub: ContractStub): FetchLike {
+  return async (input, init) => {
+    const url = new URL(input);
+    if (url.origin !== ORIGIN) {
+      throw new Error(`request to another origin: ${input}`);
+    }
+    const headers = new Headers(init.headers);
+    const request: StubRequest = {
+      method: init.method ?? "GET",
+      url: url.pathname + url.search,
+      authorization: headers.get("Authorization"),
+      contentType: headers.get("Content-Type"),
+      body: typeof init.body === "string" ? init.body : null,
+    };
+    const answer = stub.answer(request);
+    return new Response(JSON.stringify(answer.body), {
+      status: answer.status,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+}
+
+export interface Mounted {
+  stub: ContractStub;
+  root: HTMLElement;
+  /** Every fetch the UI made, with the init it passed. */
+  calls: { url: string; init: RequestInit }[];
+  close: () => void;
+}
+
+export function mountApp(options: { nonce?: string; stub?: ContractStub } = {}): Mounted {
+  const stub = options.stub ?? new ContractStub();
+  const calls: Mounted["calls"] = [];
+  const fetchStub = stubFetch(stub);
+  const api = new ApiClient({
+    token: TOKEN,
+    origin: ORIGIN,
+    fetch: (url, init) => {
+      calls.push({ url, init });
+      return fetchStub(url, init);
+    },
+  });
+  const root = document.createElement("div");
+  document.body.append(root);
+  const app = mount(App, { target: root, props: { api, nonce: options.nonce } });
+  return {
+    stub,
+    root,
+    calls,
+    close: () => {
+      unmount(app);
+      root.remove();
+    },
+  };
+}
+
+/** Lets pending responses arrive and the UI update. */
+export async function settle(): Promise<void> {
+  for (let round = 0; round < 5; round += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    flushSync();
+  }
+}
+
+/** The button whose text (or aria-label) is exactly `text`. */
+export function button(root: HTMLElement, text: string): HTMLButtonElement {
+  const found = [...root.querySelectorAll("button")].find(
+    (candidate) => candidate.textContent?.trim() === text || candidate.getAttribute("aria-label") === text,
+  );
+  if (found === undefined) {
+    throw new Error(`no button ${JSON.stringify(text)} in: ${root.textContent}`);
+  }
+  return found;
+}
+
+export async function click(root: HTMLElement, text: string): Promise<void> {
+  button(root, text).click();
+  await settle();
+}
+
+/** The text of every element matching the selector. */
+export function texts(root: HTMLElement, selector: string): string[] {
+  return [...root.querySelectorAll(selector)].map((element) => element.textContent ?? "");
+}

@@ -9,6 +9,10 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 - Every script re-enters `nix develop` by itself, so it works from a plain shell (`docs/setup.md`).
 - Logs and scratch files go to `.cache/` (ignored by git).
 - Rust steps are skipped only in a checkout without `Cargo.toml`; with the workspace present none is skipped.
+- `.claude/rules/clean-code.md` covers shell functions and the web UI's TypeScript too (TSK-019 review): at most 20
+  lines, one function per commented section, error handling apart from the happy path.
+- Web steps (TSK-019) live in `scripts/lib/web.sh` and run when `web/package.json` exists: build before the Rust
+  build (the server serves `web/dist/`), lint and tests after the Rust ones (`web-toolchain.md`, `docs/web-ui.md`).
 
 | When | Run |
 |---|---|
