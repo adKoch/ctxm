@@ -4,7 +4,7 @@
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
-- Milestone 3 (ADR-014): waves 1-6 merged. ADR-016 (2026-10-12). Wave 7: TSK-040 (exec flag), TSK-041 (markers on own lines), TSK-016 (registry, update --all) — librarian batch first. Wave 8 TSK-042 (Markdown unapply), wave 9 TSK-036 (unapply command, --take-original, empty .ctxm folder), then milestone 3 test (retest DEF-001).
+- Milestone 3 (ADR-014): all tasks merged (last TSK-036, 2026-10-12, main ad44dae). Milestone 3 test running (tester; brief built from Goal/AC/Testing notes/wiki/Must read only, plus DEF-001 retest); librarian maintenance batch running. Next: demo summary to the owner, then milestone 4.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
