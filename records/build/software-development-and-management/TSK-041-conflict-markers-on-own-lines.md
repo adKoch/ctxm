@@ -1,7 +1,7 @@
 ---
 id: TSK-041
 title: Every conflict marker ctxm writes stands on its own line
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -67,3 +67,4 @@ The no-final-newline matrix (ours, base, theirs with and without) for each handl
 ## Log
 - 2026-10-12: created by the Leader from proposed `conflict-markers-glued-without-final-newline` (TSK-039 reviewer).
   Milestone 3, wave 7.
+- 2026-10-12: librarian batch 8800f28 set `wiki:` and Must read. Dispatched to worker (worktree), wave 7.

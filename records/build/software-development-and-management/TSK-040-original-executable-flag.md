@@ -1,7 +1,7 @@
 ---
 id: TSK-040
 title: The history records each original's executable flag, and unapply restores it
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -76,3 +76,4 @@ Unapply restores a file's original executable flag.
 
 ## Log
 - 2026-10-12: created by the Leader from ADR-016 decision 2. Milestone 3, wave 7.
+- 2026-10-12: librarian batch 8800f28 set `wiki:` and Must read. Dispatched to worker (worktree), wave 7.
