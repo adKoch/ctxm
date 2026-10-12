@@ -95,3 +95,19 @@ the document with the new check.
   TSK-018..020 start). Leader reading of ADR-008 decision 3: "web conflict resolutions are proposals" is for the hosted
   server; the local server may write the resolution (REQ-001 §6).
 - 2026-10-12: librarian batch 99133ae set `wiki:` and Must read (flag: 4 areas, contract only — accepted). Dispatched to worker (worktree), milestone 4 wave 1.
+- 2026-10-12: submission c4dc047 on task/TSK-017-api-contract (13 operations; `Label {raw, shown}`; per-start token
+  in the URL fragment, Bearer header, Host/Origin checks, no CORS; writes = compose and a reviewed resolution;
+  apply/update/unapply/update --all CLI-only; vacuum-go as validator). Leader: ADR-008 decision 4 (uploads) read as
+  the worker does — locally, only managed files and the denylist; secret detection belongs to uploads to a hosted
+  server, since local content does not leave the machine. The description lines in wiki/pages/development/scripts.md
+  and wiki/pages/README.md (outside scope) are accepted. Worker's lines:
+  Wiki: must-read wiki/pages/cli/porcelain.md — classifying fields carry fixed words from a `match` (change, mark, warning, outcome), reused as the contract's enums
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — diff content goes through `escaped_keeping_lines` and `conflicted` wins over the disk state, so `DiffLine` is escaped and the `FileState` enum has `conflicted` first
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — one escaping function `ctxm_core::library::escaped`, and 0/1/2/3 meanings, used for `Label.shown` and `CliExit`
+  Wiki: must-read wiki/pages/security/README.md — local server binds to localhost; uploads carry only managed files with a denylist; code-running marks in every diff
+  Wiki: read wiki/pages/core/history/resolve.md, plans/apply-plan.md, plans/update-plan.md, plans/unapply-plan.md, core/library/joining.md, flattening.md, templates.md, core/history/registry.md, cli/apply-command.md, update-command.md, update-all-command.md, architecture/modes.md, ports-and-adapters.md, development/scripts.md, core/formats/conflict-markers.md
+  Wiki: created wiki/pages/server/api-contract.md, wiki/pages/server/local-security.md
+  Wiki: updated wiki/pages/server/README.md, wiki/pages/web-ui/README.md, wiki/pages/security/README.md, wiki/pages/development/scripts.md, wiki/pages/README.md
+  Wiki: saved ~15 min (cli/porcelain.md and docs/cli.md gave every fixed word in one place) | cost ~15 min (choosing and probing an OpenAPI validator in the pinned nixpkgs; vacuum's ruleset syntax, where `rule: true` is needed after `extends off`, and its example check being only a warning — both now in server/api-contract.md)
+  Dependency: vacuum-go 0.26.5 (nixpkgs `pkgs.vacuum-go`, dev shell only) — validates docs/api/openapi.yaml as OpenAPI 3.x and checks examples against their schemas — alternatives: python3Packages.openapi-spec-validator 0.8.4 (a strict schema validator, but it brings a Python interpreter into the dev shell, 219 MiB closure, 45 store paths, and does not check examples), redocly (brings Node before the UI task), openapi-generator-cli (Java) — one prebuilt Go binary, 44 MiB, MIT license, maintained by pb33f (mostly one maintainer), in the nixpkgs we already pin (flake.lock unchanged), fetched from cache.nixos.org with no build step; not linked into any crate; run with `--remote=false` so it fetches nothing
+- 2026-10-12: dispatched to reviewer, review round 1.
