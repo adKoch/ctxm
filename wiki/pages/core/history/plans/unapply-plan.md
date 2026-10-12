@@ -42,8 +42,8 @@ leaves it unknown (`original-flag.md`).
 ## History after (`unapply/remaining.rs`)
 Released files leave the history. A `Template` request also drops the template unless a held file still names it.
 With no template left the plan's history is `None`: `compose_unapply(None, released)` removes the lock as well, so
-nothing of `.ctxm/` is left (values included). The file-system adapter still keeps an empty `.ctxm/` folder
-(it never removes `.ctxm` itself; a proposed correction from TSK-034).
+nothing of `.ctxm/` is left (values included); the file-system adapter then removes the emptied `.ctxm/` folder
+as well (TSK-044).
 
 ## What the plan says
 `UnappliedFile { path, change, merge_type, before, executable_before, content, executable, original_flag, risks }`:

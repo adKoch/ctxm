@@ -27,8 +27,9 @@ with the executable flag it had then.
   `FileChange::restore_plain`, whose `clears_executable()` is true. It is the only change that clears an existing
   bit; `FileChange::write` never does (`../write-refusals.md`).
 - The field is private to `FileChange`, so `FileAction` and the file-system adapter are unchanged. `MemoryProject`
-  models the adapter (a write keeps an existing bit unless the change clears it). The adapter does not clear the bit
-  yet: proposed correction `adapter-clears-executable-on-restore.md`.
+  models the adapter (a write keeps an existing bit unless the change clears it). The file-system adapter reads
+  `clears_executable()` and clears every x, keeping the other bits (TSK-044,
+  `../../../architecture/project-fs-adapter.md`).
 - Identifiers: a write's mode byte is 0 plain, 1 executable, 2 clears the bit; only an unapply writes 2, so apply and
   update identifiers are as before.
 

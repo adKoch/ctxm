@@ -38,16 +38,17 @@ fn is_missing(folder: &Path) -> bool {
     matches!(fs::symlink_metadata(folder), Err(e) if e.kind() == ErrorKind::NotFound)
 }
 
-/// Removes the folders that removing `path` emptied, inside `.ctxm/` only and never `.ctxm`
-/// itself. `remove_dir` refuses a folder with content, which ends the climb.
+/// Removes the folders that removing `path` emptied, inside `.ctxm/` only, `.ctxm` itself
+/// included: a plan that removes the lock and every copy leaves nothing of ctxm (REQ-001 §6).
+/// `remove_dir` refuses a folder with content, which ends the climb; it stops before the
+/// project root, whose relative path is empty.
 pub(crate) fn remove_emptied(root: &Path, path: &str) {
-    let history = Path::new(HISTORY_FOLDER);
-    if !Path::new(path).starts_with(history) {
+    if !Path::new(path).starts_with(HISTORY_FOLDER) {
         return;
     }
     for folder in Path::new(path).ancestors().skip(1) {
-        let outside_history = folder == history || folder.as_os_str().is_empty();
-        if outside_history || fs::remove_dir(root.join(folder)).is_err() {
+        let is_root = folder.as_os_str().is_empty();
+        if is_root || fs::remove_dir(root.join(folder)).is_err() {
             return;
         }
     }
