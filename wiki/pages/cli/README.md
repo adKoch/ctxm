@@ -7,10 +7,10 @@ reviewed: 2026-10-11
 The `ctxm` command, built with clap (ADR-002, ADR-014, REQ-001 section 4). The CLI only wires adapters to the core: no
 merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`, `library init`, `config library`,
 `-C`, `--porcelain`; `status` and `diff` (TSK-030, `../core/history/status-and-diff.md`); `apply` (TSK-031,
-`apply-command.md`); the rest are planned.
+`apply-command.md`); `resolve` (TSK-039, `../core/history/status-and-diff.md`); the rest are planned.
 Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
 `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs`, `exit.rs`. User-facing page: `docs/cli.md`. End-to-end
-tests: `tests/e2e/tests/cli_library.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs` and `cli_apply*.rs`;
+tests: `tests/e2e/tests/cli_library.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs`, `cli_resolve.rs` and `cli_apply*.rs`;
 all use `ctxm_e2e::cli_sandbox` (`tests/e2e/src/cli_sandbox.rs`), which builds the binary once and runs it with an
 empty environment holding only a temporary HOME (and the variables a test sets), so the owner's real directories are
 never touched.
