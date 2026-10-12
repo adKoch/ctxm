@@ -74,3 +74,13 @@ Temporary projects, umask 022/002/077; injected failures for the rollback; mutat
 - 2026-10-12: created by the Leader from proposed `adapter-clears-executable-on-restore` (TSK-040 worker) and
   `empty-ctxm-folder-after-unapply` (TSK-034 worker), split out of TSK-036 so it can run with TSK-042. Wave 8.
 - 2026-10-12: librarian d6005dd set `wiki:` and Must read. Dispatched to worker (worktree), wave 8.
+- 2026-10-12: submission 32829c0 on task/TSK-044-adapter-unapply-support (`ExecuteBit { Add, Keep, Clear }`;
+  `.ctxm` itself removed when a plan empties it; test `removing_the_last_history_file_keeps_the_history_folder`
+  replaced). Leader: the one description line in plans/unapply-plan.md (outside scope, now true; text shared with
+  TSK-042) is accepted. Worker's lines:
+  Wiki: must-read wiki/pages/architecture/project-fs-adapter.md — success deletes backups first, then climbs emptied folders inside `.ctxm/`; a rollback restores hard-link backups (the old inode, bits included)
+  Wiki: must-read wiki/pages/core/history/write-refusals.md — `executable: false` never strips an existing x; only `restore_plain` (`clears_executable()` true) may
+  Wiki: read wiki/pages/core/history/plans/original-flag.md, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/project-files.md, wiki/pages/core/history/ctxm-folder.md, wiki/pages/testing/probes/project-write-probes.md
+  Wiki: updated wiki/pages/architecture/project-fs-adapter.md, wiki/pages/core/history/write-refusals.md, wiki/pages/core/history/plans/original-flag.md, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/testing/probes/project-write-probes.md
+  Wiki: saved ~10 min (project-write-probes.md: the read-only-folder failure injection and the snapshot compare used for both rollback tests)
+- 2026-10-12: dispatched to reviewer, review round 1.
