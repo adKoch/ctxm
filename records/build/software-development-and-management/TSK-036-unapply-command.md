@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-036-unapply-command
 depends_on: [TSK-042, TSK-044, TSK-016]
-scope: [crates/core/src/unapply/** (the take-original request only), crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `unapply` and `diff` lines only), crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, crates/cli/src/commands/diff.rs (showing the stored original), crates/cli/src/commands/apply/** and crates/cli/src/commands/update/** (only to share the review, the question and the session, behaviour unchanged), crates/cli/src/registry.rs and crates/cli/src/registry/** (removing a project), crates/cli/src/porcelain.rs and crates/cli/src/porcelain/** (new record kinds or values only), tests/e2e/src/** (new fixtures), tests/e2e/tests/cli_unapply*.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md, wiki/pages/cli/**, wiki/pages/core/history/plans/unapply-plan.md, crates/core/src/registry/** (removing a project), wiki/pages/core/history/registry.md, wiki/pages/core/history/update-and-unapply.md, wiki/pages/core/history/plans/original-flag.md, wiki/pages/core/history/status-and-diff.md, wiki/pages/testing/e2e.md]
+scope: [crates/core/src/unapply/** (the take-original request; dropping a template whose last file is released), crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `unapply` and `diff` lines only), crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, crates/cli/src/commands/diff.rs (showing the stored original), crates/cli/src/commands/apply/** and crates/cli/src/commands/update/** (only to share the review, the question and the session, behaviour unchanged), crates/cli/src/registry.rs and crates/cli/src/registry/** (removing a project), crates/cli/src/porcelain.rs and crates/cli/src/porcelain/** (new record kinds or values only), tests/e2e/src/** (new fixtures), tests/e2e/tests/cli_unapply*.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md, wiki/pages/cli/**, wiki/pages/core/history/plans/unapply-plan.md, crates/core/src/registry/** (removing a project), wiki/pages/core/history/registry.md, wiki/pages/core/history/update-and-unapply.md, wiki/pages/core/history/plans/original-flag.md, wiki/pages/core/history/status-and-diff.md, wiki/pages/testing/e2e.md]
 wiki:
   - wiki/pages/cli/update-command.md   # the review, question and session shared with apply; how update uses them
   - wiki/pages/cli/output-and-exit-codes.md   # colours, --porcelain, escaping, exit codes to keep
@@ -20,7 +20,7 @@ wiki:
   - wiki/pages/core/history/resolve.md   # a conflicted file points to ctxm resolve
   - wiki/pages/architecture/project-fs-adapter.md   # the write, and the emptied .ctxm/ removed (TSK-044)
   - wiki/pages/testing/e2e.md   # the sandboxes for the new cli_unapply tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014, ADR-016)
 ---
@@ -115,3 +115,17 @@ and no registry entry is left after a full unapply.
   Wiki: updated wiki/pages/cli/{README.md, apply-command.md, update-command.md, output-and-exit-codes.md, porcelain.md, registry-file.md}, wiki/pages/core/history/{registry.md, status-and-diff.md, update-and-unapply.md}, wiki/pages/core/history/plans/{unapply-plan.md, original-flag.md}, wiki/pages/testing/e2e.md
   Wiki: saved ~15 min (wiki/pages/cli/apply-command.md and update-command.md: the shared review and question layout told me where the session belonged)
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: CHANGES REQUESTED (blocking: following the summary's "To finish" hint (take-original or
+  single-file unapply of the last held file) leaves the template in the lock with no files, the project registered,
+  and a later update plans the whole template again; non-blocking: `run` is 28 lines; two long doc lines; a
+  "every file" wording in diff --original; the apply's question wording). Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/apply-command.md — steps 3, 6 and 7 (the `--yes` check before printing, the re-plan after `y`, write_all) are now `apply/session.rs`; I checked that apply and update keep their messages word for word (the `LIBRARY_INPUTS` text) and that unapply goes through it
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — held files (`Keep(Conflict|Deleted)`) stay in the history and only a `Template` request drops the template; this is the source of finding 1 (single-file requests never drop it)
+  Wiki: must-read wiki/pages/testing/probes/cli-binary-probes.md — isolate each run with `env -i HOME=<temp>`, feed answers on stdin (`echo n |`, `</dev/null`), and the "changed while the question waited" probe `( sleep 0.5; edit; echo y ) |`
+  Wiki: also used .claude/rules/clean-code.md, wiki/pages/cli/unapply-command.md, wiki/pages/cli/registry-file.md, wiki/pages/cli/porcelain.md, wiki/pages/core/history/plans/original-flag.md
+  Wiki: missing — what the history and registry are left as when single-file requests release a template's last file, and that `ctxm update` then plans the template again (I noted this in agents/reviewer/unapply-probe-empty-template.md)
+  Wiki: saved ~10 min (wiki/pages/testing/probes/cli-binary-probes.md: stdin answers and the changed-while-asked probe)
+- 2026-10-12: Leader decision on finding 1 (within REQ-001 §6 and the Goal): when a request releases a template's
+  last managed file, the template leaves the history and the project leaves the registry, whatever the request kind
+  (this changes TSK-034's "a File request never drops the template" for that case only). Scope extended to
+  crates/core/src/unapply/** for it. Back to the worker, review round 2/3.
