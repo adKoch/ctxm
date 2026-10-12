@@ -1,6 +1,6 @@
 ---
 covers: [crates/project-fs/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Probing the project files adapter
 
@@ -20,10 +20,14 @@ How `crates/project-fs` is tested (design: `../../core/history/project-files.md`
   named error, the unchanged project and an empty outside folder.
 - **Modes:** run `cargo test` under umask 022, 002 and 077. The script test compares the executable with a plain file
   of the same run (`mode | (mode & 0o444) >> 2`); `0o640 -> 0o750` catches a forced `0o755` at any umask.
+  Clearing (`tests/clearing.rs`, `FileChange::restore_plain`) checks several starting modes (`0o755`, `0o750`,
+  `0o700`, `0o711`), so clearing only the owner's x or forcing `0o644` fails; a rollback is a snapshot compare.
 - **Mutations** (each made one test fail, tried in a copy of the file with `sed` and restored): symlink check off, a
   folder accepted as last component, read-only check off, rollback skipped or not reporting, backup not removed
   (after a restore, after success), folders not removed on rollback, x not added, `0o755` forced, old bits not kept,
-  cleaning outside `.ctxm/`, removing `.ctxm` itself, upfront and in-flight second-name checks off. Not reachable on
+  cleaning outside `.ctxm/`, upfront and in-flight second-name checks off; for TSK-044: `Clear` keeping the mode,
+  clearing only `0o100`, forcing `0o644`, `ExecuteBit::of` ignoring `clears_executable()`, `Keep` clearing, never
+  removing `.ctxm` itself, the climb not stopping at the root, `remove_dir_all` in the climb. Not reachable on
   Linux: the symlink re-check in `Transaction::existing` (a race), the no-hard-link fallback of `back_up`.
 - **Which file a failed rollback names:** with hard-link backups a step whose rename failed still has a `Restore`
   undo whose target is the untouched original. Plan `a.md` and `sub/b.md` with the rename failing from call 2 on

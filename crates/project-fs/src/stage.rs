@@ -5,12 +5,12 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use crate::identity::FileId;
-use crate::mode::apply_mode;
+use crate::mode::{apply_mode, ExecuteBit};
 
 /// The new content of one file.
 pub(crate) struct Content<'a> {
     pub bytes: &'a [u8],
-    pub executable: bool,
+    pub execute: ExecuteBit,
 }
 
 /// A hidden sibling of `target` for `purpose` (`tmp`, `bak`); the process id and the serial keep
@@ -47,6 +47,6 @@ fn fill(
 ) -> io::Result<Option<FileId>> {
     file.write_all(content.bytes)?;
     file.sync_all()?;
-    apply_mode(staged, replaced, content.executable)?;
+    apply_mode(staged, replaced, content.execute)?;
     Ok(FileId::of(&fs::symlink_metadata(staged)?))
 }

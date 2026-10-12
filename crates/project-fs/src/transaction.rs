@@ -12,6 +12,7 @@ use ctxm_core::history::{FileAction, FileChange, ProjectError, WritePlan};
 use crate::error::failed;
 use crate::folders::{make_missing, remove_emptied};
 use crate::identity::FileId;
+use crate::mode::ExecuteBit;
 use crate::stage::{sibling, stage, Content};
 use crate::undo::{discard_backups, roll_back, Rename, Undo};
 
@@ -61,7 +62,7 @@ impl<'a> Transaction<'a> {
                 path,
                 &Content {
                     bytes,
-                    executable: *executable,
+                    execute: ExecuteBit::of(change, *executable),
                 },
             ),
             FileAction::Remove => self.remove(path),

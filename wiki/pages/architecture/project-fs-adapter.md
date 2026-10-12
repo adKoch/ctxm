@@ -1,6 +1,6 @@
 ---
 covers: [crates/project-fs/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # The project files adapter as built
 
@@ -12,8 +12,10 @@ TSK-028, `crates/project-fs` (package `ctxm-project-fs`), `ProjectDir::new(root)
   names with one `(device, inode)` give `DuplicatePath`), then change by change: stage `.<name>.ctxm-tmp-<pid>-<n>`
   beside the target (`create_new`, `sync_all`), keep the old content as a hard link `.<name>.ctxm-bak-...` (a rename
   where hard links fail), `rename` the staged file over the target. A failure rolls back newest first and removes
-  the folders it made; success deletes the backups, then the folders a `Remove` emptied inside `.ctxm/` (never
-  `.ctxm` itself).
+  the folders it made; success deletes the backups, then the folders a `Remove` emptied inside `.ctxm/`, `.ctxm`
+  itself included (TSK-044): a plan that removes the lock and every copy leaves nothing of ctxm. The climb stops at
+  the first folder with content (anything the plan did not remove) and never reaches the project root. It runs
+  only after success, so a rollback finds the folder as it was.
 - **Read-only files are refused**, not replaced: a rename would get past the user's protection silently.
 - **Errors of `read`** say read: a failed `fs::read` is `ReadFailed` (`error::unreadable`), and a failed `lstat` in
   the path walk, which writing shares and reports as `Failed`, is turned into `ReadFailed` by `error::as_read`.
@@ -24,9 +26,11 @@ TSK-028, `crates/project-fs` (package `ctxm-project-fs`), `ProjectDir::new(root)
   rename into place or a removal fails and the target is still there (the backup is its hard link), the step's backup
   is dropped (`drop_unneeded_backup`): nothing changed, so `RollbackFailed` must not name that file.
 - **Modes:** a replaced file keeps the old file's permission bits; `executable` adds x wherever r is set (umask kept);
-  `executable: false` never strips an existing x (a change of content is not a chmod). Not unix: no executable bit.
-  `FileChange::clears_executable()` (an unapply restoring a plain original, TSK-040) is not honoured yet: proposed
-  correction `adapter-clears-executable-on-restore.md`.
+  `executable: false` never strips an existing x (a change of content is not a chmod), except a change whose
+  `FileChange::clears_executable()` is true (an unapply restoring a plain original; TSK-040, TSK-044): it removes
+  every x and keeps the other bits (`0o750` → `0o640`). `mode::ExecuteBit` (`Add`, `Keep`, `Clear`) carries the
+  choice from the change to `apply_mode`. A rollback needs nothing extra: the backup is the old inode, bits
+  included. Not unix: no executable bit.
 - **Second names:** the upfront check sees existing files (hard links too, which are refused as duplicates); the
   in-flight check sees a new file that appeared under a second name (NFC/NFD on APFS). Linux tests simulate it with
   an injected rename that hard-links the first file.
