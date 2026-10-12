@@ -32,6 +32,7 @@ approved_by: adam koc (release plan 0.1; defect fix under REQ-001 §6)
 
 [reviewer, tester]
 - wiki/pages/testing/probes/unapply-probes.md   # what to probe after an unapply
+
 ## Goal
 After a full unapply the project is as it was before the first apply, folders included: folders the apply created
 for its files are gone, folders the user had stay (DEF-002, REQ-001 §6). And the unapply review says when a restore
