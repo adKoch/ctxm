@@ -9,23 +9,24 @@ use crate::history::{ProjectFile, WritePlan};
 /// Bumped whenever what is hashed changes, so an old identifier never matches a new plan.
 const IDENTITY_VERSION: &[u8] = b"ctxm resolve plan 1";
 
+/// Everything a resolution plan is made of, which its identifier covers.
 pub(super) struct ResolveInputs<'a> {
     pub path: &'a str,
     /// The lock before the resolution, as text.
-    pub lock_before: &'a str,
+    pub lock_before: String,
     /// The file on disk.
-    pub before: Option<&'a ProjectFile>,
+    pub before: Option<ProjectFile>,
     /// The content the user wrote, if any.
     pub content: Option<&'a [u8]>,
-    pub write_plan: &'a WritePlan,
+    pub write_plan: WritePlan,
 }
 
 pub(super) fn identify(inputs: &ResolveInputs) -> String {
     let mut hash = Fingerprint::new(IDENTITY_VERSION);
     hash.text(inputs.path);
-    hash.text(inputs.lock_before);
-    hash.project_file(inputs.before);
+    hash.text(&inputs.lock_before);
+    hash.project_file(inputs.before.as_ref());
     hash.optional_bytes(inputs.content);
-    hash.write_plan(inputs.write_plan);
+    hash.write_plan(&inputs.write_plan);
     hash.finish()
 }

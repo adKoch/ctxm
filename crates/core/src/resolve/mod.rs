@@ -23,7 +23,7 @@ use crate::history::{
     UpdatedFiles,
 };
 
-use identity::{identify, ResolveInputs};
+use identity::ResolveInputs;
 use written::FileWrite;
 
 /// Plans marking `path` (exactly as the lock lists it) resolved as the file on disk is: only the
@@ -59,21 +59,15 @@ fn plan(
     let file = FileWrite::new(managed, before.as_ref(), content);
     let after = without_conflict(&history, path);
     let write_plan = file.added_to(compose_update(&after, &UpdatedFiles::default())?, path)?;
-    let id = identify(&ResolveInputs {
+    let inputs = ResolveInputs {
         path,
-        lock_before: &render_lock(&history)?,
-        before: before.as_ref(),
-        content,
-        write_plan: &write_plan,
-    });
-    Ok(ResolvePlan {
-        id,
-        path: path.to_string(),
+        lock_before: render_lock(&history)?,
         before,
-        file,
+        content,
         write_plan,
-        conflicts_left: after.files.iter().filter(|file| file.conflicted).count(),
-    })
+    };
+    let conflicts_left = after.files.iter().filter(|file| file.conflicted).count();
+    Ok(ResolvePlan::new(inputs, file, conflicts_left))
 }
 
 /// The file as the lock lists it, which must be conflicted.

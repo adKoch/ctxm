@@ -1,6 +1,7 @@
 //! The library model: `template.toml`, flattening with join by link, composing a template by link
 //! or by copy, and the ports that read and write the library (ADR-003, ADR-008, ADR-011). The
-//! core reads templates only through `LibraryStore`; the git adapter implements it. The `rendering` module fills the variables this one declares.
+//! core reads templates only through `LibraryStore`; the git adapter implements it. The
+//! `rendering` module fills the variables this one declares.
 
 mod copy;
 mod entry;

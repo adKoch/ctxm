@@ -11,6 +11,8 @@ pub(super) struct FileWrite {
     pub executable: bool,
     /// What is written; `None` when the file is left as it is.
     pub bytes: Option<Vec<u8>>,
+    /// Why the content, with that flag, can run code, as an apply marks every planned file
+    /// (written or unchanged); none without content.
     pub risks: Vec<CodeRisk>,
 }
 
@@ -23,23 +25,21 @@ impl FileWrite {
         content: Option<&[u8]>,
     ) -> Self {
         let change = change_of(before, content);
-        let executable = match before {
-            Some(file) => file.executable,
-            None => change == ChangeKind::Create && managed.executable,
-        };
-        let bytes = match change {
-            ChangeKind::Create | ChangeKind::Modify => content.map(<[u8]>::to_vec),
-            ChangeKind::Unchanged | ChangeKind::Skip => None,
-        };
-        let risks = bytes
-            .as_ref()
-            .map_or_else(Vec::new, |bytes| risks_of(&managed.path, bytes, executable));
+        let executable = flag_after(managed, before, change);
+        let risks = content.map_or_else(Vec::new, |content| {
+            risks_of(&managed.path, content, executable)
+        });
         Self {
             change,
             executable,
-            bytes,
+            bytes: written_bytes(change, content),
             risks,
         }
+    }
+
+    /// Whether the file is written and can run code: what a review counts as code-running.
+    pub fn runs_code_when_written(&self) -> bool {
+        self.bytes.is_some() && !self.risks.is_empty()
     }
 
     /// The lock's plan, plus the managed file when it is written.
@@ -59,5 +59,19 @@ fn change_of(before: Option<&ProjectFile>, content: Option<&[u8]>) -> ChangeKind
         (None, Some(_)) => ChangeKind::Create,
         (Some(file), Some(content)) if file.bytes == content => ChangeKind::Unchanged,
         (Some(_), Some(_)) => ChangeKind::Modify,
+    }
+}
+
+fn flag_after(managed: &ManagedFile, before: Option<&ProjectFile>, change: ChangeKind) -> bool {
+    match before {
+        Some(file) => file.executable,
+        None => change == ChangeKind::Create && managed.executable,
+    }
+}
+
+fn written_bytes(change: ChangeKind, content: Option<&[u8]>) -> Option<Vec<u8>> {
+    match change {
+        ChangeKind::Create | ChangeKind::Modify => content.map(<[u8]>::to_vec),
+        ChangeKind::Unchanged | ChangeKind::Skip => None,
     }
 }

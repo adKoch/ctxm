@@ -1,5 +1,6 @@
 //! What marking one file resolved writes, and the review shown before it is written.
 
+use super::identity::{identify, ResolveInputs};
 use super::written::FileWrite;
 use crate::apply::{ChangeKind, CodeRisk};
 use crate::history::{ProjectFile, WritePlan};
@@ -17,6 +18,17 @@ pub struct ResolvePlan {
 }
 
 impl ResolvePlan {
+    pub(super) fn new(inputs: ResolveInputs, file: FileWrite, conflicts_left: usize) -> Self {
+        Self {
+            id: identify(&inputs),
+            path: inputs.path.to_string(),
+            before: inputs.before,
+            file,
+            write_plan: inputs.write_plan,
+            conflicts_left,
+        }
+    }
+
     /// Hex SHA-256 over the lock, the file on disk, the content and what is written: a write
     /// held to this identifier is the reviewed one (ADR-014).
     pub fn id(&self) -> &str {
@@ -50,15 +62,15 @@ impl ResolvePlan {
         self.file.executable
     }
 
-    /// Why the written file can run code, as an apply marks that path, flag and content; empty
-    /// when nothing is written.
+    /// Why the content can run code, as an apply marks that path, flag and content, also when it
+    /// equals the file on disk; empty without content (`plan_resolve`).
     pub fn risks(&self) -> &[CodeRisk] {
         &self.file.risks
     }
 
-    /// 1 when the file is written and can run code, else 0.
+    /// 1 when the file is written (`Create` or `Modify`) and can run code, else 0.
     pub fn code_running_changes(&self) -> usize {
-        usize::from(!self.file.risks.is_empty())
+        usize::from(self.file.runs_code_when_written())
     }
 
     pub fn write_plan(&self) -> &WritePlan {

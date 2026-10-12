@@ -80,6 +80,18 @@ fn resolved_content_carries_the_marks_an_apply_gives() {
 }
 
 #[test]
+fn content_equal_to_the_disk_keeps_its_marks_but_counts_as_no_code_running_change() {
+    let project = deleted_file_project("run.sh", false).with_file("run.sh", "#!/bin/sh\n");
+
+    let plan = plan_resolve_with_content(&project, "run.sh", b"#!/bin/sh\n").unwrap();
+
+    assert_eq!(plan.change(), ChangeKind::Unchanged);
+    assert_eq!(plan.risks(), [CodeRisk::Script]);
+    assert_eq!(plan.code_running_changes(), 0);
+    assert!(plan_resolve(&project, "run.sh").unwrap().risks().is_empty());
+}
+
+#[test]
 fn the_identifier_is_the_same_for_the_same_inputs() {
     let project = conflicted_project();
 
