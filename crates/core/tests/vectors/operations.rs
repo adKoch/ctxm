@@ -19,6 +19,7 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
         "combine-markdown" => combine(case, &MarkdownHandler),
         "three-way-merge" => three_way_merge(case, &TextHandler::new()),
         "three-way-merge-markdown" => three_way_merge(case, &MarkdownHandler),
+        "restore-markdown" => restore_markdown(case),
         "combine-toml" => combine(case, &TomlHandler::new()),
         "three-way-merge-toml" => three_way_merge(case, &TomlHandler::new()),
         "render-opted-in" => render_opted_in(case),
@@ -47,10 +48,25 @@ fn three_way_merge(case: &Case, handler: &dyn FormatHandler) -> Result<Outcome, 
         text_input(case, "ours")?,
         text_input(case, "theirs")?,
     );
-    Ok(match handler.merge(base, ours, theirs) {
+    Ok(outcome_of(handler.merge(base, ours, theirs)))
+}
+
+/// The unapply's restore (TSK-042): `base` the stored render, `ours` the file on disk, `theirs`
+/// the original.
+fn restore_markdown(case: &Case) -> Result<Outcome, String> {
+    let (base, ours, theirs) = (
+        text_input(case, "base")?,
+        text_input(case, "ours")?,
+        text_input(case, "theirs")?,
+    );
+    Ok(outcome_of(MarkdownHandler.restore(base, ours, theirs)))
+}
+
+fn outcome_of(merged: MergeOutcome) -> Outcome {
+    match merged {
         MergeOutcome::Clean(merged) => Outcome::Merged(merged.into_bytes()),
         MergeOutcome::Conflicted(marked) => Outcome::Conflicted(marked.into_bytes()),
-    })
+    }
 }
 
 fn merge_type(case: &Case) -> Result<Option<MergeType>, String> {

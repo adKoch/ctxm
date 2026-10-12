@@ -5,6 +5,7 @@
 mod edits;
 mod lines;
 mod outline;
+mod restore;
 mod section_merge;
 #[cfg(test)]
 mod tests;
@@ -44,6 +45,16 @@ impl FormatHandler for MarkdownHandler {
         byte_order_mark::merge_unmarked(base, ours, theirs, update::merge_by_section)
     }
 }
+
+impl MarkdownHandler {
+    /// The 3-way merge of an unapply (ADR-016): `rendered` the stored render, `current` the file on
+    /// disk, `original` the stored base. The template's sections and lines come out section by
+    /// section; a user edit conflicts only where it overlaps them, not where it touches them.
+    pub fn restore(&self, rendered: &str, current: &str, original: &str) -> MergeOutcome {
+        restore::restore(rendered, current, original)
+    }
+}
+
 fn combine_sections(combination: &Combination, mode: Mode) -> Combined {
     match read_texts(combination) {
         Ok((existing, fragment)) => {

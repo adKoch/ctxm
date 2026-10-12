@@ -1,0 +1,11 @@
+# Project
+
+A CLI tool.
+
+## Commands
+
+- build: `cargo build`
+
+## Notes
+
+Keep answers very short.

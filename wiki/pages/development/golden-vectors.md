@@ -22,7 +22,8 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
 - `operations.rs` maps `operation:` to calls into the core: `combine-text`,
   `combine-whole-file`, `combine-markdown`, `combine-toml` (inputs `existing`, `fragment`;
   optional `merge-type:`) and `three-way-merge`, `three-way-merge-markdown`, `three-way-merge-toml` (inputs `base`,
-  `ours`, `theirs`). Rendering: `render-opted-in` and `render-not-opted-in` (input `fragment`; optional `variables`
+  `ours`, `theirs`); `restore-markdown`, the unapply's restore (`base` the render, `ours` the file on disk, `theirs`
+  the original; `../core/formats/markdown/restore.md`). Rendering: `render-opted-in` and `render-not-opted-in` (input `fragment`; optional `variables`
   and `project-values`, each `name=value` lines; cases in `tests/vectors/rendering/`). A new format adds its
   operations there. Warnings are not part of a case output; handler unit
   tests cover them.

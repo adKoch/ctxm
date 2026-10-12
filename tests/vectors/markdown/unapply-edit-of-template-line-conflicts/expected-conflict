@@ -1,0 +1,18 @@
+# Project
+
+A CLI tool.
+
+## Commands
+
+- build: `make`
+- lint: `make lint`
+<<<<<<< ours
+- test: `cargo test`
+||||||| original
+- test: `make test`
+=======
+>>>>>>> theirs
+
+## Notes
+
+Keep answers short.

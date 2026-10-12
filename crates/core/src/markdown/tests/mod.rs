@@ -9,6 +9,7 @@ mod line_endings;
 mod merge;
 mod merge_types;
 mod replace;
+mod restore;
 mod update;
 
 use super::outline::Outline;

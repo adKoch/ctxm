@@ -22,12 +22,12 @@ pub(super) fn merge_by_section(base: &str, ours: &str, theirs: &str) -> MergeOut
 }
 
 /// A section's own text (heading to the next heading), named by its path of headings.
-struct Chunk<'a> {
-    path: String,
-    text: &'a str,
+pub(super) struct Chunk<'a> {
+    pub path: String,
+    pub text: &'a str,
 }
 
-fn chunks(text: &str) -> Vec<Chunk<'_>> {
+pub(super) fn chunks(text: &str) -> Vec<Chunk<'_>> {
     let outline = Outline::parse(text);
     let mut starts = vec![0];
     starts.extend(outline.sections().iter().map(|section| section.start));

@@ -1,7 +1,8 @@
 //! What the unapply does to one managed file. A file the apply created is removed when the user
 //! never edited it. One that existed before goes back to its stored base, merged with the user's
-//! edits (base `rendered`, ours the file on disk, theirs the stored base), with the executable
-//! flag the history recorded for it (ADR-016). Whatever cannot be given back cleanly is left on
+//! edits (base `rendered`, ours the file on disk, theirs the stored base; `restore.rs`), with the
+//! executable flag the history recorded for it unless the user changed the flag (ADR-016).
+//! Whatever cannot be given back cleanly is left on
 //! disk as it is; a file whose original could not be restored stays managed, so that original
 //! stays in `.ctxm/` (ADR-004, REQ-001 P1).
 
@@ -9,10 +10,11 @@ use crate::apply::code::risks_of;
 use crate::history::{
     read_base, read_rendered, ManagedFile, ProjectFile, ProjectFiles, Release, ReleasedFile,
 };
-use crate::update::merge::{merge_file, Sides};
+use crate::update::merge::Sides;
 
 use super::error::UnapplyError;
 use super::plan::{KeptReason, OriginalFlag, UnappliedFile, UnapplyChange};
+use super::restore::restore;
 
 /// One file of the unapply: what the history and the save get, and its review.
 pub(super) struct FileUnapply {
@@ -42,6 +44,8 @@ pub(super) struct FileInputs {
     pub base: Option<Vec<u8>>,
     /// The original's executable flag; `None` when there is no original or it was not recorded.
     pub base_executable: Option<bool>,
+    /// The flag the apply wrote the file with (the lock's `executable`, hashed with the lock).
+    pub written_executable: bool,
 }
 
 pub(super) fn unapply(
@@ -54,6 +58,7 @@ pub(super) fn unapply(
         rendered: read_rendered(project, managed)?,
         base: read_base(project, managed)?,
         base_executable: managed.base_executable,
+        written_executable: managed.executable,
     };
     let after = After::of(&inputs);
     let record = record_of(&inputs, &after);
@@ -69,8 +74,8 @@ struct After {
     change: UnapplyChange,
     /// `None` when it is absent.
     content: Option<Vec<u8>>,
-    /// A restored file gets the recorded original's flag when there is one; any other file keeps
-    /// its own.
+    /// A restored file gets the recorded original's flag when there is one and the user left the
+    /// flag as the apply wrote it; any other file keeps its own.
     executable: bool,
 }
 
@@ -113,7 +118,7 @@ impl After {
     /// No conflict markers are ever planned: a conflicted merge leaves the file as it is. Bytes
     /// that are back already are still restored when the flag is not.
     fn restored(inputs: &FileInputs, current: &ProjectFile, base: &[u8]) -> Self {
-        let merged = merge_file(&Sides {
+        let merged = restore(&Sides {
             path: &inputs.path,
             base: &inputs.rendered,
             ours: Some(&current.bytes),
@@ -122,7 +127,7 @@ impl After {
         if merged.conflicted {
             return Self::left(current, UnapplyChange::Keep(KeptReason::Conflict));
         }
-        let executable = inputs.base_executable.unwrap_or(current.executable);
+        let executable = restored_flag(inputs, current.executable);
         match merged.content {
             Some(bytes) if bytes != current.bytes || executable != current.executable => Self {
                 change: UnapplyChange::Restore,
@@ -142,6 +147,16 @@ impl After {
     }
 }
 
+/// The recorded original's flag, unless the user changed the file's flag after the apply: that
+/// is a local edit and stays (REQ-001 P3). The apply left the flag it wrote, or the original's
+/// bit, as a write never clears one. Unknown keeps the file's own.
+fn restored_flag(inputs: &FileInputs, current: bool) -> bool {
+    match inputs.base_executable {
+        Some(original) if current == (inputs.written_executable || original) => original,
+        _ => current,
+    }
+}
+
 fn record_of(inputs: &FileInputs, after: &After) -> Record {
     let file = match (after.change, &after.content) {
         (UnapplyChange::Keep(KeptReason::Conflict | KeptReason::Deleted), _) => {
@@ -150,7 +165,7 @@ fn record_of(inputs: &FileInputs, after: &After) -> Record {
         (UnapplyChange::Restore, Some(bytes)) => Release::Restore {
             bytes: bytes.clone(),
             executable: after.executable,
-            original_flag: inputs.base_executable.is_some(),
+            exact_flag: inputs.base_executable.is_some(),
         },
         (UnapplyChange::Remove, _) => Release::Remove,
         // Unchanged, or a file the apply created and the user edited: left as it is.

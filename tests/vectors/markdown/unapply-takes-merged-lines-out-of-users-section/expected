@@ -1,0 +1,12 @@
+# Project
+
+A small CLI tool.
+
+## Commands
+
+- build: `make`
+- lint: `make lint-all`
+
+## Notes
+
+Keep answers short and clear.
