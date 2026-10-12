@@ -42,7 +42,9 @@ project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`,
 - **Withheld content:** a denylisted path (`.env`, `*.key`, ...) is listed with `withheld: true` and no content or
   diff lines; say so and point to `ctxm diff`. Its conflict is resolved in the CLI or the user's editor.
 - **CSP:** read the nonce from `<meta name="ctxm-csp-nonce">` and give it to CodeMirror (`EditorView.cspNonce`); use
-  no inline script and no Svelte transitions (they inject styles without it). The built page holds the placeholder
+  no inline script and no Svelte transitions (they inject styles without it).
+  CodeMirror still sets some `style` attributes (tab size, gutter heights) that `style-src` blocks; the CSP stays as
+  the contract says (TSK-019 review). The built page holds the placeholder
   `__CTXM_CSP_NONCE__` there for the server to replace; `scripts/build.sh` checks the page (`docs/web-ui.md`).
 
 See `../server/README.md`, `../security/README.md`.

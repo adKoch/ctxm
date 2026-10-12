@@ -10,7 +10,7 @@ Set up in TSK-019 (ADR-002: the flake's Node toolchain). Commands: `docs/web-ui.
 - From nixpkgs: `nodejs` (24) and `biome` (lint and format, one binary, no npm package).
 - From npm, pinned by `web/package-lock.json`: Svelte, CodeMirror (`@codemirror/state`, `@codemirror/view`), Vite,
   `@sveltejs/vite-plugin-svelte`, TypeScript, `svelte-check`, Vitest, happy-dom, `yaml` (the stub reads the
-  contract), `@types/node`. Proposed in TSK-019; the review's ADR-012 decision is in that task's Log.
+  contract), `@types/node`. The owner accepted this set (ADR-012 decision 3, 2026-10-12; TSK-019 Log).
 - `flake.nix` builds them with `pkgs.importNpmLock.buildNodeModules`: one Nix fetch per lock entry, checked by its
   `integrity`, then an offline `npm install` in the build sandbox. Every platform's optional binaries in the lock are
   fetched too (rolldown, lightningcss); only the host's are installed.
@@ -41,3 +41,10 @@ Set up in TSK-019 (ADR-002: the flake's Node toolchain). Commands: `docs/web-ui.
   `String.fromCodePoint` and character classes from numeric ranges, as `src/lib/visible.ts` does; check with
   `grep -nP '[^\x00-\x7F]'`.
 - **TypeScript 7** (the native port) has no API `svelte-check` can use; stay on 6.x until `svelte-check` supports it.
+
+## Reviewing the lock (ADR-012)
+Node is not on the host: run `nix develop -c node <script> <abs path of web/package-lock.json>`. One pass over its
+`packages` gives the count, `dev` and `optional` counts, a `license` tally, `hasInstallScript` entries, the `resolved`
+hosts (only `registry.npmjs.org` expected) and entries without `integrity` (none expected). The non-dev entries are
+what the bundle can ship. Look at `web/dist/index.html` after `scripts/check.sh` for the nonce placeholder and
+same-origin `/assets/` URLs.

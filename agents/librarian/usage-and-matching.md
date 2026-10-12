@@ -138,3 +138,14 @@
 - Contract tasks: closest model is cli/porcelain.md (fixed words), then status-and-diff.md and output-and-exit-codes.md.
 - Reviewer probe note (NixOS harness) now in testing/probes/unapply-probes.md (probes/ is at 10 items).
 - Never use `cat > file` without a heredoc in a command chain: it waits on stdin. Export vars used by perl.
+
+# References for TSK-018 and maintenance after TSK-046/019 (2026-10-12)
+- TSK-018 (server): Must read api-contract.md, local-security.md, web-ui/README.md first; 16 pages in `wiki:` (it spans
+  server, core, cli, web, build: wide but one adapter). No finished server exists, so the contract page is the model.
+- Usage (TSK-046/019 Logs): read and useful: resolve.md, joining.md, registry.md, apply-plan.md, api-contract.md,
+  local-security.md, web-ui/README.md, mutation-and-mode-probes.md. Never in a Log: tiers.md (now lists the web checks),
+  modes.md, glossary, security/README.md.
+- Split apply-plan.md (600 -> 568): identifier now in plans/apply-identifier.md (plans/ holds 6 items). Reviewer notes
+  cleared into web-toolchain.md (lock review) and apply-identifier.md. Hand-wrapped lines run over 120: check with awk.
+- After TSK-018 merges: api-contract.md still lists "openapi.yaml still calls compose_link added by TSK-018" as out of date;
+  remove that bullet if the docs were fixed. Recheck server/README.md covers and web-toolchain (embedding the UI).

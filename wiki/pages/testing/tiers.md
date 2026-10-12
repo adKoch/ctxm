@@ -1,6 +1,6 @@
 ---
 covers: [scripts/check.sh, scripts/test.sh, .claude/rules/verification.md, crates/core/src/history/tests/memory_files.rs, crates/core/src/library/tests/memory_store.rs]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Verification tiers
 
@@ -11,7 +11,9 @@ Source: `.claude/rules/verification.md` (read it; it is the authority).
 | minimal | build, lint, format, unit tests, golden vectors, wiki check | worker each change; reviewer once |
 | full | minimal plus end-to-end tests of CLI, server and web UI | tester at each milestone and the release end |
 
-- The minimal tier is `scripts/check.sh`.
+- The minimal tier is `scripts/check.sh`. Once `web/package.json` exists it includes the web checks (TSK-019): type
+  check (`svelte-check`), Biome lint and format check, Vitest, and `web/scripts/check-dist.mjs` on the built page
+  (`../development/scripts.md`, `../development/web-toolchain.md`).
 - A task merges after review PASS and is tested at the next milestone.
 - A worker runs only the minimal tier; one e2e test to understand a failure is fine.
 - A check run should stay under 5 minutes: shared fixtures, temporary projects, no repeated runs.

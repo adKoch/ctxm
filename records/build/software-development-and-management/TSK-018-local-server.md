@@ -9,11 +9,40 @@ branch: task/TSK-018-local-server
 depends_on: [TSK-017, TSK-046, TSK-019]
 scope: [crates/server/** (new), Cargo.toml, Cargo.lock, crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `serve` lines only), crates/cli/src/commands/serve.rs (new), crates/cli/Cargo.toml (dependency lines), tests/e2e/src/** (fixtures), tests/e2e/tests/server*.rs (new), docs/api/** (the text that still says the core lacks what TSK-046 added), docs/cli.md, docs/web-ui.md (the server side only), scripts/build.sh (build order only), flake.nix (only if embedding the UI needs it), wiki/pages/server/**, wiki/pages/cli/**]
 wiki:
+  - wiki/pages/core/history/resolve.md   # plan_resolve and the content variant: refusals, id, risks, the write plan the server sends
+  - wiki/pages/core/history/status-and-diff.md   # status and diff lines the server must report as the CLI does
+  - wiki/pages/core/history/registry.md   # every_project: the registered projects the server lists
+  - wiki/pages/core/library/joining.md   # compose_link and compose_copy refusals behind composeTemplate
+  - wiki/pages/core/library/writing-copies.md   # LibraryWriter::store_copy: how a composed template is committed
+  - wiki/pages/core/history/plans/update-plan.md   # getIncoming: the update plan and its identifier, shown read-only
+  - wiki/pages/architecture/ports-and-adapters.md   # the server is an adapter; GitLibrary and ProjectDir
+  - wiki/pages/architecture/project-fs-adapter.md   # ProjectDir refusals the server inherits
+  - wiki/pages/cli/output-and-exit-codes.md   # the `cli` exit-code field and the CLI output to compare with
+  - wiki/pages/cli/porcelain.md   # the fixed words the responses must carry
+  - wiki/pages/cli/library-and-config.md   # how the CLI finds the library and home; `serve` reuses it
+  - wiki/pages/development/web-toolchain.md   # the UI build the binary embeds; build order, CTXM_WEB_* variables
+  - wiki/pages/web-ui/structure.md   # the contract stub and the built files the server serves
+  - wiki/pages/security/README.md   # code-running marks and the secrets rules behind the denylist
+  - wiki/pages/testing/probes/cli-binary-probes.md   # reviewer: probing the built binary
+  - wiki/pages/development/rust-workspace.md   # new crate: workspace layout and dependency rules
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-046 worker (openapi-core-gaps-text)]
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-008, ADR-009)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/server/api-contract.md   # the operations, the core function behind each, the text rule, what stays CLI-only
+- wiki/pages/server/local-security.md   # every refusal the server must make and what it may write
+- wiki/pages/web-ui/README.md   # what the UI sends and expects: token, nonce placeholder, CSP, withheld content
+
+[worker]
+- wiki/pages/development/scripts.md   # build order (UI before the Rust crates) and the minimal tier
+
+[reviewer]
+- wiki/pages/testing/probing-refusals.md   # one construct per hostile-request case
+
+[tester]
+- wiki/pages/testing/e2e.md   # how end-to-end tests start the binary on a temporary home and library
 
 ## Goal
 `ctxm serve` starts the local server on this machine: it answers every operation of the API contract

@@ -10,6 +10,7 @@ a command shows in its review and then writes.
 | Item | What it covers |
 |---|---|
 | `apply-plan.md` | Planning an apply: combined content, history, write plan, code-running marks, plan identifier |
+| `apply-identifier.md` | How the apply plan identifier is built |
 | `update-plan.md` | Planning an update: new render, 3-way merge per file, conflicts, dropped files, identifier |
 | `unapply-plan.md` | Planning an unapply: restore merge per file, held originals, history after, identifier |
 | `original-flag.md` | The original executable flag: recorded at the first apply, kept by updates, restored by unapply |
