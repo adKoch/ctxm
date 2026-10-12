@@ -146,3 +146,15 @@ requests one construct per case; check nothing is written on refusals; compare w
   Wiki: saved ~15 min (wiki/pages/server/local-security.md: the refusal list and check order in one place) | cost ~5 min (how to start the server on a temporary home and registry by hand; testing/probes/cli-binary-probes.md does not cover serve)
   Proposed: records/build/software-development-and-management/proposed/template-name-git-segment.md
 - 2026-10-12: back to the worker, review round 2/3; the axum/tokio dependency goes to the owner before merging.
+- 2026-10-12: owner decision on the axum/tokio stack (ADR-012 decision 3): "Accept (Recommended)".
+- 2026-10-12: round 2 submission be51ddd (OPTIONS refusal tested alone; refused writes without token, foreign Host or
+  foreign Origin leave the project unchanged; resolution.rs 196 lines). Worker's lines:
+  Wiki: must-read wiki/pages/server/api-contract.md — each operation calls the core function the contract names; the replies carry the porcelain's fixed words
+  Wiki: must-read wiki/pages/server/local-security.md — OPTIONS is 403 and no Access-Control-* header is ever sent; Host and Origin must name the server itself
+  Wiki: must-read wiki/pages/web-ui/README.md — the UI sends `Authorization: Bearer` on every API request, so a resolution request without it is a hostile one
+  Wiki: must-read wiki/pages/development/scripts.md — the minimal tier is scripts/check.sh, with the UI built before the Rust crates
+  Wiki: also used wiki/pages/testing/probing-refusals.md — one construct per case (the rule the finding cited)
+  Wiki: updated wiki/pages/server/local-security.md (the new test file, and why a test of one rule sends only that construct: the guard's check order lets a foreign Origin hide the OPTIONS rule)
+  Wiki: saved ~5 min (wiki/pages/testing/probing-refusals.md) | cost ~0 min
+  Proposed: records/build/software-development-and-management/proposed/adapter-helpers-shared.md
+- 2026-10-12: dispatched to reviewer, review round 2.
