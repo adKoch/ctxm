@@ -15,7 +15,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 (transcripts survive) after checking their worktrees.
 
 ## Open with the owner
-- npm dev-tools dependency for the web UI (TSK-019, reviewer: owner, recommends accept), asked 2026-10-12.
+- (none)
 
 ## Lessons
 - The tester switched the main checkout to its own branch (test/m3); later commits by others landed there. Check `git branch --show-current` before committing; tell the tester to use a worktree.

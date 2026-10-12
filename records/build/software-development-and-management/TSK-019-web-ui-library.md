@@ -113,3 +113,14 @@ A local web UI to browse, preview and compose templates.
   Wiki: saved ~10 min (server/local-security.md: the exact CSP and token rules to check the built page against)
 - 2026-10-12: back to the worker, review round 2/3. The npm dev-tools dependency goes to the owner before merging
   (ADR-012 decision 3).
+- 2026-10-12: owner decision on the npm dev-tools dependency (ADR-012 decision 3): "Accept (Recommended)" — the set
+  stays as submitted.
+- 2026-10-12: round 2 submission 248aa14 (long functions split; lock edits documented with the pinned toolchain).
+  Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/README.md — Label.shown only, token from #token= into the Bearer header, nonce into EditorView.cspNonce, withheld content points to ctxm diff
+  Wiki: must-read wiki/pages/server/api-contract.md — error messages are already escaped and shown as they are (the client's `refusal` passes them through unchanged)
+  Wiki: must-read wiki/pages/development/scripts.md — the web steps live in scripts/lib/web.sh; check.sh is the minimal tier
+  Wiki: updated wiki/pages/development/scripts.md (added that .claude/rules/clean-code.md applies to shell functions and the web UI's TypeScript: at most 20 lines, one function per commented section, error handling kept apart; this points to the existing owner rule and adds no new rule line)
+  Wiki: missing testing/tiers.md does not mention the web checks (outside my scope; for the librarian, as the review notes)
+  Wiki: saved ~0 min | cost ~0 min (fixes were local; no lookup needed)
+- 2026-10-12: dispatched to reviewer, review round 2.
