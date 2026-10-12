@@ -31,7 +31,8 @@ file `unchanged` and asks.
   `apply/review.rs` (`file_lines`, `code_running_count`, `dry_run_hint`) and `apply/question.rs` (`confirmed`,
   `print_diff`) are generic over it, so a change to the review reaches both commands.
 - The diff of a removed file goes to `/dev/null` (`Current::Missing`), a created one from `/dev/null`.
-- Porcelain: `update_plan` reuses the `plan`, `change`, `mark` and `warning` records through a private `FileFacts` (`porcelain/plan.rs`, `porcelain.md`);
+- Porcelain: `update_plan` reuses the `plan`, `change`, `mark` and `warning` records through a private `FileFacts`
+  (`porcelain/plan.rs`, `porcelain.md`);
   new are the words `drop`/`keep`, the `conflict` record and `up-to-date`. `update_marks` follows
   `UpdatePlan::code_running_changes` (create, modify, drop).
 
@@ -41,7 +42,8 @@ file `unchanged` and asks.
 `library` record) is printed as by every command that opens it. Exit 0, conflicts or not.
 
 ## Tests
-Unit: `update/review/tests.rs`, `porcelain/plan/tests.rs` (on `UpdatedFile` values), `outcome/tests.rs`. E2e: `cli_update.rs` (merge,
+Unit: `update/review/tests.rs`, `porcelain/plan/tests.rs` (on `UpdatedFile` values), `outcome/tests.rs`. E2e:
+`cli_update.rs` (merge,
 up to date, conflict, porcelain), `cli_update_review.rs` (dry run, `--yes`, drop, keep, `d`, end of input, `--var`),
 `cli_update_refusals.rs` (each refusal for both commands), `cli_diff.rs` (`--incoming`). They share
 `ctxm_e2e::update_sandbox`: template `rust` (rendered `CLAUDE.md` with two sections, an executable `check.sh`,

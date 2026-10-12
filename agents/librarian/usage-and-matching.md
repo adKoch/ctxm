@@ -98,3 +98,12 @@
   handler-pitfalls.md 588, text-and-whole-file.md 592, toml.md 592 (TSK-041 may edit them: trim first), ctxm-folder.md
   514 (TSK-040 adds the lock version 3), probe-matrices.md 586. History folder holds 9 items, plans/ 4.
 - Shared-line merges (TSK-040/016 struct literals) are the Leader's; Must read put the closest model first.
+
+# References for TSK-043 and maintenance after wave 7 (2026-10-12)
+- TSK-043 (CLI corrections): closest model update-all-command.md, then apply-command.md. Its scope owns wiki/pages/cli/**:
+  it must rewrite the "Untracked files are left out" line in update-all-command.md and the pathspec text.
+- Reviewer note on update --all and the registry cleared (set_current_dir line added to update-all-command.md).
+- TSK-042 owns unapply-plan.md (573 words, one line over 120 columns at line 50), original-flag.md, markdown/**.
+  Pages near the limit: update-plan.md 588, apply-plan.md 586, text-and-whole-file.md 583, toml.md 582, ctxm-folder.md 562.
+- Open: project-fs-adapter.md and write-refusals.md say the adapter ignores clears_executable (proposed correction
+  adapter-clears-executable-on-restore.md); recheck when that is built.

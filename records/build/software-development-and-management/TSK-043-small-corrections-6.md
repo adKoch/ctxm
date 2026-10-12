@@ -9,11 +9,26 @@ branch: task/TSK-043-small-corrections-6
 depends_on: [TSK-016]
 scope: [crates/cli/src/commands/update/working_tree.rs, crates/cli/src/commands/update/working_tree/tests.rs, crates/cli/src/commands/apply.rs, crates/cli/src/error.rs, crates/cli/src/environment.rs, tests/e2e/src/** (fixtures only), tests/e2e/tests/cli_update_all*.rs, tests/e2e/tests/cli_apply*.rs, docs/cli.md, wiki/pages/cli/**]
 wiki:
+  - wiki/pages/cli/output-and-exit-codes.md   # error printing, exit code 1, stdout and stderr order
+  - wiki/pages/cli/porcelain.md   # the applied record printed before the registry error
+  - wiki/pages/core/history/registry.md   # registry model and where it lives
+  - wiki/pages/testing/e2e.md   # update_all_sandbox, apply_sandbox, env_clear
+  - wiki/pages/testing/probes/update-probes.md   # hand-made git library for probing update
+  - wiki/pages/testing/probing-refusals.md   # one construct per case for the mutation probes
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-016 reviewer, TSK-016 worker]
 approved_by: adam koc (standing approval for corrections)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/cli/update-all-command.md   # closest model: git warning, per-project flow, registry save; the page TSK-043 corrects
+- wiki/pages/cli/apply-command.md   # apply flow, registry step after the write, what is printed when
+
+[worker]
+- wiki/pages/cli/library-and-config.md   # Environment, XDG_DATA_HOME, HOME and the no-home error
+
+[reviewer, tester]
+- wiki/pages/testing/probes/cli-binary-probes.md   # running the binary with an empty environment, probing one construct per case
 
 ## Goal
 Four corrections from the TSK-016 review: the `update --all` warning also counts edits git could not undo (untracked

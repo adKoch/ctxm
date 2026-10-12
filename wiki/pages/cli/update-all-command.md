@@ -22,6 +22,7 @@ Built in TSK-016 (ADR-004 decisions 7-8). User-facing description: `docs/cli.md`
 - **Changing the process directory per project** keeps every adapter call as it is: `project()` is
   `ProjectDir::new(".")`, `project_builtins` and `not_managed` read `current_dir`, so each project behaves as `ctxm
   -C <project> update`. Registered paths are absolute, so nothing depends on the previous directory.
+  Anything resolved from the current directory (library, registry path) is resolved before the loop; keep it so.
 - `Run` (library, arguments, output) and `Session` live in `update.rs`; `Session::run` returns an `Outcome`
   (`update/outcome.rs`: `Finish` + `conflicts_left`). `ctxm update` turns it into its exit code; `--all` into an
   `Ending` (`Ending::after`): whatever would make `ctxm update` exit 2 stops the run, also an up-to-date project

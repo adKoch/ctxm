@@ -10,7 +10,8 @@ merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`,
 `apply-command.md`); `resolve` (TSK-039, `../core/history/resolve.md`); `update` and `diff --incoming` (TSK-035,
 `update-command.md`); the registry and `update --all` (TSK-016, `update-all-command.md`); the rest are planned.
 Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
-`config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file), `exit.rs`. User-facing page: `docs/cli.md`. End-to-end
+`config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file),
+`exit.rs`. User-facing page: `docs/cli.md`. End-to-end
 tests: `tests/e2e/tests/cli_library.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs`, `cli_resolve.rs`,
 `cli_apply*.rs` and `cli_update*.rs`;
 all use `ctxm_e2e::cli_sandbox` (`tests/e2e/src/cli_sandbox.rs`), which builds the binary once and runs it with an

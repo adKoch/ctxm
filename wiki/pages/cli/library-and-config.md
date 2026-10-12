@@ -23,7 +23,8 @@ wins, and says which one it used (a note on stderr; with `--porcelain` a `librar
 - `ctxm config library <path>` stores the path made absolute and keeps other keys and comments of the file (it edits
   with `toml_edit`); without a path it prints the stored one. A broken config file is an error and is never
   overwritten.
-- `library init` calls `GitLibrary::create` (`crates/library-git/src/create.rs`; the CLI uses `git2` itself only to read a project's git status for `update --all`): it
+- `library init` calls `GitLibrary::create` (`crates/library-git/src/create.rs`; the CLI uses `git2` itself only to
+  read a project's git status for `update --all`): it
   makes the folder if needed, `git init`, a `.gitkeep` in `local/templates/` and `local/fragments/` (git keeps no
   empty folders) and one commit, with the user's git identity or `ctxm <ctxm@localhost>`. It refuses when the
   location exists and is not an empty folder (so a second run refuses), before changing anything; an unreadable folder

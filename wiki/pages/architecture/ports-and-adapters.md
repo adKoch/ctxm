@@ -48,7 +48,8 @@ The git adapter is `GitLibrary` in `crates/library-git` (package `ctxm-library-g
 `read(&self, path) -> Result<Option<ProjectFile>, ProjectError>` (`ProjectFile { bytes, executable }`) and
 `write_all(&mut self, &WritePlan) -> Result<(), ProjectError>`, all or nothing. A `WritePlan` is a list of
 `FileChange { path, action: Write { bytes, executable } | Remove }` (plus `clears_executable()`, TSK-040), already
-checked for canonical paths, duplicates and file/folder overlap. Paths are project-relative; the lock and stored copies are plain files under `.ctxm/`. The
+checked for canonical paths, duplicates and file/folder overlap. Paths are project-relative; the lock and stored
+copies are plain files under `.ctxm/`. The
 file system adapter is `ProjectDir` in `crates/project-fs` (package `ctxm-project-fs`, TSK-028): it refuses any path
 through a symlink, a symlinked file included, and does the rollback (`RollbackFailed` if that fails). Its in-memory
 test implementation is `history/tests/memory_files.rs`.
