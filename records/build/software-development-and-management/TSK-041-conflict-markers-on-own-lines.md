@@ -1,7 +1,7 @@
 ---
 id: TSK-041
 title: Every conflict marker ctxm writes stands on its own line
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/core/formats/markdown/update.md   # the Markdown per-section merge and its line fallback
   - wiki/pages/testing/probe-matrices.md   # matrix probing (at the word limit)
   - wiki/pages/testing/probes/bom-probes.md   # BOM cases around markers
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-039 reviewer]
 approved_by: adam koc (standing approval for corrections)
 ---
@@ -78,3 +78,11 @@ The no-final-newline matrix (ours, base, theirs with and without) for each handl
   Wiki: updated wiki/pages/core/formats/conflict-markers.md (the defect replaced by the sentinel fix, its CRLF trade-off, where the matrix and vectors live), wiki/pages/core/history/resolve.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/toml.md, wiki/pages/core/formats/markdown/update.md
   Wiki: saved ~15 min (conflict-markers.md — exact diffy output and the list of handlers to cover)
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: PASS (non-blocking: the break added before a marker is LF in CRLF files (documented
+  trade-off); comment-only edit of resolve/markers.rs — Leader: accepted; a lenient side check in the matrix).
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/conflict-markers.md — diffy glues `||||||| original`, `=======`, `>>>>>>> theirs` to a side without a final newline (`"a\n<<<<<<< ours\nb||||||| original\nc=======\nd>>>>>>> theirs\n"`); used to verify the pinned test and the vectors
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — edge shapes CRLF, BOM, no final line break must be covered; new lines use the file's ending (source of finding 1)
+  Wiki: must-read wiki/pages/core/history/resolve.md — `find_marker` matches `<<<<<<< ours` whole-line and the trailing markers as line endings, never `=======`; the matrix asserts detection still works
+  Wiki: read .claude/rules/clean-code.md, wiki/pages/core/formats/text-and-whole-file.md, toml.md, markdown/update.md (diffs)
+  Wiki: saved ~10 min (conflict-markers.md — exact diffy output made checking the fix and the pinned test quick)
