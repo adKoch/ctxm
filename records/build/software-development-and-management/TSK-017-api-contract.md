@@ -1,7 +1,7 @@
 ---
 id: TSK-017
 title: API contract (OpenAPI) for the local server and the web UI
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -94,3 +94,4 @@ the document with the new check.
 - 2026-10-12: created by the Leader from the milestone 4 outline. Milestone 4, wave 1 (contract: reviewed before
   TSK-018..020 start). Leader reading of ADR-008 decision 3: "web conflict resolutions are proposals" is for the hosted
   server; the local server may write the resolution (REQ-001 §6).
+- 2026-10-12: librarian batch 99133ae set `wiki:` and Must read (flag: 4 areas, contract only — accepted). Dispatched to worker (worktree), milestone 4 wave 1.
