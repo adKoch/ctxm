@@ -31,7 +31,9 @@ server must tell its own UI from everything else. The rules it builds on: `../se
   response, refusals and UI files included; the page also gets the CSP and `X-Frame-Options: DENY`.
 - Token: 32 bytes from the OS (`getrandom`), 64 hex digits. Nonce: 16 bytes, 32 hex digits, a valid CSP nonce.
 - Tests: `tests/e2e/tests/server_security.rs` (one hostile construct each), `server_ui.rs` (headers, nonce, assets,
-  the socket on `127.0.0.1` only, read from `/proc/net/tcp`).
+  the socket on `127.0.0.1` only, read from `/proc/net/tcp`), `server_refused_writes.rs` (a reviewed resolution
+  refused without the token or for a foreign Host or Origin, then written from the UI). Checks run in that order, so
+  a test of one rule sends only that construct: a foreign Origin hides the OPTIONS rule (TSK-018 review).
 
 ## What it may write
 - `composeTemplate`: one library commit, no project file.

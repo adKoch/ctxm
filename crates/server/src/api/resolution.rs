@@ -190,12 +190,7 @@ fn check_reviewed(plan: &ResolvePlan, reviewed: &str) -> Result<(), ApiError> {
 }
 
 fn write(project: &mut Project, plan: &ResolvePlan) -> Result<(), ApiError> {
+    let failed = StatusCode::INTERNAL_SERVER_ERROR;
     let written = project.files.write_all(plan.write_plan());
-    written.map_err(|error| {
-        ApiError::new(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            "write-failed",
-            error.to_string(),
-        )
-    })
+    written.map_err(|error| ApiError::new(failed, "write-failed", error.to_string()))
 }

@@ -85,16 +85,14 @@ fn an_unknown_operation_or_method_is_a_bad_request() {
 #[test]
 fn a_cors_preflight_is_forbidden() {
     let (_sandbox, server) = empty_server();
-    let request = server
-        .request("OPTIONS", "/api/v1/templates/compose")
-        .without("Authorization")
-        .header("Origin", "https://attacker.example")
-        .header("Access-Control-Request-Method", "POST")
-        .header(
-            "Access-Control-Request-Headers",
-            "authorization, content-type",
-        );
-    assert_refused(&server.send(request), 403, "forbidden");
+    let request = server.request("OPTIONS", "/api/v1/templates/compose");
+    let reply = server.send(request);
+    assert_refused(&reply, 403, "forbidden");
+    assert!(
+        reply.text().contains("cross-origin requests are refused"),
+        "{}",
+        reply.text()
+    );
 }
 
 #[test]
