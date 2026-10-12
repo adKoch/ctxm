@@ -88,3 +88,17 @@ planning writes nothing, and that every original is either restored or still sto
 ## Log
 - 2026-10-11: created by the Leader from the milestone 3 re-cut. Wave 6, in parallel with TSK-035.
 - 2026-10-11: librarian batch b2f4d20 set `wiki:` and Must read. Dispatched to worker (worktree), wave 6.
+- 2026-10-12: work interrupted by an abrupt stop; worker resumed. Submission cf08876 on task/TSK-034-unapply-plan
+  (`plan_unapply`; conflicted and deleted originals are held with their copies; a restored file keeps its on-disk
+  executable flag). Note: with TSK-039's resolve.md, wiki/pages/core/history/ goes to 11 items (limit 10) — librarian
+  at the next batch. Worker's lines:
+  Wiki: must-read wiki/pages/core/history/update-plan.md — a dropped Keep file that existed before stays in the history with its copies (Record::Held); the unapply holds conflicted and deleted originals the same way
+  Wiki: must-read wiki/pages/core/history/update-and-unapply.md — ADR-004 unapply rule: restore base, keep edits that merge cleanly, report the rest; ADR-014 review content and plan identifier
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — read_base returns None only when has_base is false; a missing base is MissingCopy, so it is never taken for a file the apply created (tested)
+  Wiki: must-read wiki/pages/core/history/project-files.md — compose_update's Release (Remove/Restore/Keep) removes both stored copies; compose_unapply reuses release_changes
+  Wiki: also used wiki/pages/core/history/apply-plan.md, write-refusals.md (executable:false never clears a bit), status-and-diff.md, core/formats/handler-pitfalls.md (CRLF and BOM cases tested), core/formats/markdown/update.md, testing/probes/update-probes.md, development/rust-workspace.md, development/working-in-worktrees.md
+  Wiki: created wiki/pages/core/history/unapply-plan.md (wiki/pages/core/history/ is now at the 10-item limit)
+  Wiki: updated wiki/pages/core/history/README.md, project-files.md, update-and-unapply.md
+  Wiki: saved ~15 min (update-plan.md + update-probes.md: the Held pattern for originals, and checking every branch for the base copy)
+  Proposed: records/build/software-development-and-management/proposed/empty-ctxm-folder-after-unapply.md
+- 2026-10-12: dispatched to reviewer, review round 1.
