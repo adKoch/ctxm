@@ -99,6 +99,13 @@ impl Fingerprint {
                 FileAction::Remove => self.text("remove"),
             }
         }
+        // Only an unapply removes folders, so a plan without any hashes as before.
+        let folders = plan.empty_folders();
+        if !folders.is_empty() {
+            self.text("remove empty folders");
+            self.count(folders.len());
+            folders.iter().for_each(|folder| self.text(folder));
+        }
     }
 
     /// A file read through the project port, or its absence.

@@ -1,7 +1,8 @@
 //! The review people read before an unapply: the apply's (ADR-014 §3), with what is unapplied
 //! in the heading, `restore`, `remove`, `unchanged` or `keep` per file, and why a file is kept.
-//! After the write, what is left of the template and how to finish the kept files. Every name
-//! from the history is escaped.
+//! After the write: `summary.rs`. Every name from the history is escaped.
+
+mod summary;
 
 use ctxm_core::apply::CodeRisk;
 use ctxm_core::handler::Warning;
@@ -10,11 +11,13 @@ use ctxm_core::library::escaped;
 use ctxm_core::unapply::{KeptReason, UnappliedFile, UnapplyChange, UnapplyPlan};
 use ctxm_core::MergeType;
 
+pub(super) use summary::{template_left, written};
+
 use super::Request;
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
 use crate::commands::apply::session::ReviewedPlan;
-use crate::porcelain::{unapply_change_name, unapply_marks, TemplateLeft};
+use crate::porcelain::{unapply_change_name, unapply_marks};
 use crate::style::Style;
 
 impl ReviewedFile for UnappliedFile {
@@ -33,6 +36,10 @@ impl ReviewedFile for UnappliedFile {
     /// The flag the file is left with.
     fn executable(&self) -> bool {
         self.executable
+    }
+
+    fn clears_executable(&self) -> bool {
+        UnappliedFile::clears_executable(self)
     }
 
     fn marks(&self) -> &[CodeRisk] {
@@ -128,71 +135,6 @@ pub(super) fn lines(plan: &UnapplyPlan, heading: &str, style: Style) -> Vec<Stri
     lines.push(code_running_count(plan.code_running_changes(), style));
     lines.push(format!("plan {}", plan.id()));
     lines
-}
-
-/// What the history still holds of `template` after the plan is written.
-pub(super) fn template_left(plan: &UnapplyPlan, template: &AppliedTemplate) -> TemplateLeft {
-    let history = plan.history();
-    let files = history.map_or(0, |history| {
-        let of_template = history.files.iter();
-        of_template
-            .filter(|file| file.template == template.name)
-            .count()
-    });
-    let applied = history.is_some_and(|history| {
-        let mut listed = history.templates.iter();
-        listed.any(|listed| listed.name == template.name)
-    });
-    TemplateLeft { files, applied }
-}
-
-/// After the write: what is left of the template, then the files kept with their original and
-/// how to finish them.
-pub(super) fn written(plan: &UnapplyPlan, template: &AppliedTemplate) -> Vec<String> {
-    let mut lines = vec![what_is_left(plan, template)];
-    let held_files = plan.files().iter().filter(|file| held(file));
-    let held_paths: Vec<String> = held_files.map(|file| escaped(&file.path)).collect();
-    if !held_paths.is_empty() {
-        lines.push(held_line(&held_paths));
-        lines.push(FINISH_HINT.to_string());
-    }
-    lines
-}
-
-fn what_is_left(plan: &UnapplyPlan, template: &AppliedTemplate) -> String {
-    let name = escaped(&template.name);
-    let left = template_left(plan, template);
-    if plan.history().is_none() {
-        return format!("Unapplied template {name}: nothing of ctxm is left in the project.");
-    }
-    if !left.applied {
-        return format!("Unapplied template {name}: the project no longer uses it.");
-    }
-    let released = plan.files().iter().filter(|file| !held(file)).count();
-    format!(
-        "Unapplied {}; template {name} still manages {}.",
-        files(released),
-        files(left.files)
-    )
-}
-
-fn held_line(paths: &[String]) -> String {
-    format!(
-        "{} kept with the original in .ctxm/: {}.",
-        files(paths.len()),
-        paths.join(", ")
-    )
-}
-
-const FINISH_HINT: &str = "To finish: `ctxm diff --original <file>` shows the original; `ctxm \
-    unapply --take-original <file>` takes it back as it was, or settle the file and run `ctxm \
-    unapply <file>`.";
-
-fn files(count: usize) -> String {
-    match count {
-        1 => "1 file".to_string(),
-        count => format!("{count} files"),
-    }
 }
 
 #[cfg(test)]

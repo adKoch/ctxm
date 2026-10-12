@@ -2,6 +2,7 @@
 //! with local edits.
 
 mod flag;
+mod folders;
 mod kept;
 mod markdown;
 mod one_file;
@@ -62,6 +63,11 @@ fn applied_onto(claude_md: &str) -> MemoryProject {
 fn applied_from(library: &MemoryStore, claude_md: &str) -> MemoryProject {
     let mut project = MemoryProject::default().with_file("docs/notes.md", NOTES_MD);
     write(&mut project, "CLAUDE.md", claude_md.as_bytes(), true);
+    apply(library, project)
+}
+
+/// `project` after `go` was applied from `library`.
+fn apply(library: &MemoryStore, mut project: MemoryProject) -> MemoryProject {
     let (builtins, values) = (builtins(), BTreeMap::new());
     let request = ApplyRequest {
         template: "go",

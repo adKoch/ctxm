@@ -24,8 +24,8 @@ use ctxm_core::library::check_relative;
 
 use crate::error::{as_read, unreadable};
 use crate::mode::is_executable;
-use crate::transaction::{rename_file, Transaction};
-use crate::undo::Rename;
+use crate::transaction::Transaction;
+use crate::undo::{rename_file, Rename};
 use crate::validate::validate;
 use crate::walk::{inspect, Found};
 
@@ -54,10 +54,7 @@ impl ProjectDir {
 
 impl ProjectFiles for ProjectDir {
     fn read(&self, path: &str) -> Result<Option<ProjectFile>, ProjectError> {
-        check_relative(path).map_err(|problem| ProjectError::UnsafePath {
-            path: path.to_string(),
-            problem,
-        })?;
+        check_path(path)?;
         match inspect(&self.root, path).map_err(as_read)? {
             Found::Missing => Ok(None),
             Found::File(metadata) => {
@@ -68,8 +65,20 @@ impl ProjectFiles for ProjectDir {
         }
     }
 
+    fn is_folder(&self, path: &str) -> Result<bool, ProjectError> {
+        check_path(path)?;
+        walk::is_folder(&self.root, path).map_err(as_read)
+    }
+
     fn write_all(&mut self, plan: &WritePlan) -> Result<(), ProjectError> {
         validate(&self.root, plan)?;
         Transaction::new(&self.root, &self.rename).run(plan)
     }
+}
+
+fn check_path(path: &str) -> Result<(), ProjectError> {
+    check_relative(path).map_err(|problem| ProjectError::UnsafePath {
+        path: path.to_string(),
+        problem,
+    })
 }

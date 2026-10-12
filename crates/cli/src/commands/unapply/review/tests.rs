@@ -84,3 +84,25 @@ fn the_heading_names_what_is_unapplied_escaped() {
     );
     assert!(original.starts_with("take the original of CLAUDE.md, discarding your edits"));
 }
+
+#[test]
+fn a_restore_that_removes_the_executable_bit_says_so() {
+    let plain_after = || UnappliedFile {
+        executable: false,
+        ..unapplied(UnapplyChange::Restore)
+    };
+    let cleared = plain_after();
+    let left_plain = UnappliedFile {
+        executable_before: false,
+        ..plain_after()
+    };
+    let lines = file_lines(&cleared, plain());
+    assert_eq!(
+        lines[0],
+        "restore    check.sh (replace, EXECUTABLE BIT REMOVED)"
+    );
+    assert_eq!(
+        file_lines(&left_plain, plain())[0],
+        "restore    check.sh (replace)"
+    );
+}

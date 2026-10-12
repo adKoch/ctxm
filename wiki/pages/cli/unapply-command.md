@@ -30,11 +30,13 @@ refusal names what can change: `LIBRARY_INPUTS` for apply and update, "the proje
 through it, so a change to these steps reaches the three commands; their messages are the same words with the
 command's name.
 
-## Review and summary (`unapply/review.rs`)
+## Review and summary (`unapply/review.rs`; after the write `unapply/review/summary.rs`)
 - Heading per request: `unapply template <name> (commit, source)`, `unapply <file> (template <name>, ...)`, `take the
   original of <file>, discarding your edits to it (...)`.
 - Change words `restore`, `remove`, `unchanged`, `keep` (`porcelain::unapply_change_name`); marks only on `restore`
-  (`unapply_marks`, as `code_running_changes` counts); the merge type is the history's.
+  (`unapply_marks`, as `code_running_changes` counts); the merge type is the history's. A restore that clears the
+  executable bit (`UnappliedFile::clears_executable`, through `ReviewedFile::clears_executable`) shows
+  `EXECUTABLE BIT REMOVED` and the porcelain mode `cleared` (TSK-045).
 - A kept file's note is the core's `KeptReason` sentence and whether its original stays in `.ctxm/` (`Conflict`,
   `Deleted`: the file is held) or the file is no longer managed (`CreatedAndEdited`). `ReviewedFile::note` returns
   a `String` for this.
@@ -47,6 +49,7 @@ command's name.
 Unit: `unapply/review/tests.rs` (on `UnappliedFile` values), `porcelain/plan/tests.rs`, `porcelain/tests.rs`. E2e:
 `cli_unapply.rs` (full unapply, one file, the last file, `--take-original`, porcelain), `cli_unapply_review.rs`
 (dry run, marks, kept file finished with `--take-original`, `--yes`, `d`, end of input), `cli_unapply_refusals.rs`
-(each refusal, a registry that cannot be saved). They share `ctxm_e2e::unapply_sandbox::applied_team`: the user's
+(each refusal, a registry that cannot be saved), `cli_unapply_folders.rs` (the user's folders stay, the
+cleared bit in the review; own builders). They share `ctxm_e2e::unapply_sandbox::applied_team`: the user's
 `CLAUDE.md` and executable `run.sh`, then template `team` (a Markdown section, `run.sh` replaced, `notes.md` created)
 applied through the binary; the conflicted case uses `update_sandbox`.

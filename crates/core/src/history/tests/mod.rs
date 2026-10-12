@@ -2,6 +2,7 @@
 
 mod collisions;
 mod copies;
+mod folders;
 mod lock;
 mod lock_versions;
 pub(crate) mod memory_files;
@@ -44,5 +45,6 @@ fn applied_history() -> History {
             file(".claude/settings.json", MergeType::TomlMerge, false),
             file("CLAUDE.md", MergeType::MarkdownMerge, true),
         ],
+        folders: vec![".claude".to_string()],
     }
 }

@@ -37,6 +37,7 @@ fn history() -> History {
             managed("b.md", true),
             managed("c.md", false),
         ],
+        folders: Vec::new(),
     }
 }
 

@@ -48,6 +48,7 @@ fn planned_facts(file: &PlannedFile) -> FileFacts<'_> {
         change: change_name(file.change),
         merge_type: file.merge_type,
         executable: file.executable,
+        clears_executable: false,
         conflicted: false,
         marks: marks(file),
         warnings: &file.warnings,
@@ -60,6 +61,8 @@ struct FileFacts<'a> {
     change: &'static str,
     merge_type: Option<MergeType>,
     executable: bool,
+    /// The change removes the executable bit: the mode is `cleared` (an unapply's restore).
+    clears_executable: bool,
     conflicted: bool,
     marks: &'a [CodeRisk],
     warnings: &'a [Warning],
@@ -81,12 +84,20 @@ fn facts_records(file: &FileFacts) -> Vec<String> {
 
 fn change_record(file: &FileFacts) -> String {
     let merge_type = file.merge_type.map_or("none", |kind| kind.name());
-    let mode = if file.executable {
-        "executable"
-    } else {
-        "plain"
-    };
-    record("change", &[file.path, file.change, merge_type, mode])
+    record(
+        "change",
+        &[file.path, file.change, merge_type, mode_name(file)],
+    )
+}
+
+/// `executable`, `plain`, or `cleared` for a file left plain whose executable bit the change
+/// removes (TSK-045).
+fn mode_name(file: &FileFacts) -> &'static str {
+    match (file.executable, file.clears_executable) {
+        (true, _) => "executable",
+        (false, true) => "cleared",
+        (false, false) => "plain",
+    }
 }
 
 /// `conflict <path>`: a file the update leaves conflicted, or one still conflicted.
@@ -123,6 +134,7 @@ fn updated_records(file: &UpdatedFile) -> Vec<String> {
         change: update_change_name(file.change),
         merge_type: file.merge_type,
         executable: file.executable,
+        clears_executable: false,
         conflicted: file.conflicted,
         marks: update_marks(file),
         warnings: &file.warnings,
@@ -140,7 +152,8 @@ pub fn update_marks(file: &UpdatedFile) -> &[CodeRisk] {
 
 /// The records of an unapply's review: the `plan` record as an apply's, with the commit the
 /// history records, then per file a `change` record (`restore`, `remove`, `unchanged` or
-/// `keep`; the flag is the one the file is left with), a `mark` per reason a restored file can
+/// `keep`; the flag is the one the file is left with, `cleared` when the restore removes the
+/// executable bit), a `mark` per reason a restored file can
 /// run code, and `kept <path> <reason>` for a file left as it is.
 pub fn unapply_plan(plan: &UnapplyPlan, template: &AppliedTemplate) -> Vec<String> {
     let mut lines = vec![plan_record(
@@ -158,6 +171,7 @@ fn unapplied_records(file: &UnappliedFile) -> Vec<String> {
         change: unapply_change_name(file.change),
         merge_type: Some(file.merge_type),
         executable: file.executable,
+        clears_executable: file.clears_executable(),
         conflicted: false,
         marks: unapply_marks(file),
         warnings: &[],

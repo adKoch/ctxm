@@ -21,7 +21,7 @@ pub use error::ApplyError;
 pub(crate) use plan::{applied_file, managed_file, planned_file};
 pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 
-use crate::history::{load_history, AppliedTemplate, HistoryError, ProjectFiles};
+use crate::history::{load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles};
 use crate::library::{flatten, problem_with, LibraryStore};
 use crate::rendering::{ProjectBuiltins, RenderContext};
 
@@ -50,7 +50,28 @@ pub fn plan_apply(
     let context = RenderContext::new(&flattened.variables, &values, request.project);
     let rendered = fragments::render(fragments, &context)?;
     let targets = targets::combine(&|path| Ok(project.read(path)?), &rendered)?;
-    plan::compose(request, values, &rendered, targets)
+    let folders = missing_folders(project, created_paths(&targets))?;
+    let after = ProjectAfter {
+        values,
+        targets,
+        folders,
+    };
+    plan::compose(request, &rendered, after)
+}
+
+/// What the apply leaves in the project.
+struct ProjectAfter {
+    values: BTreeMap<String, String>,
+    targets: Vec<targets::Target>,
+    /// The folders the write creates for the targets (DEF-002).
+    folders: Vec<String>,
+}
+
+/// The managed files the write creates: their folders are recorded if the write makes them.
+fn created_paths(targets: &[targets::Target]) -> impl Iterator<Item = &str> {
+    let created = targets.iter().filter(|target| target.before.is_none());
+    let managed = created.filter(|target| target.merge_type.is_some());
+    managed.map(|target| target.path.as_str())
 }
 
 /// The values the history will hold: those a lock without templates kept, then the request's.

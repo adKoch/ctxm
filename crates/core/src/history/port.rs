@@ -29,9 +29,15 @@ pub trait ProjectFiles {
     /// through a file, is an error.
     fn read(&self, path: &str) -> Result<Option<ProjectFile>, ProjectError>;
 
+    /// Whether a folder is at this path; false when nothing is there. A file there or on the
+    /// way is `NotAFile`, a symlink `ThroughSymlink`. An apply asks it to record the folders it
+    /// creates, which an unapply removes again (DEF-002).
+    fn is_folder(&self, path: &str) -> Result<bool, ProjectError>;
+
     /// Applies every change of the plan, or none: when any step fails, every file the call
     /// touched is back as it was (ADR-004). The adapter checks all paths before the first write.
     /// If restoring itself fails, the error is `RollbackFailed` and names a file left changed.
+    /// Only after every change succeeded, it removes the plan's `empty_folders` that are empty.
     fn write_all(&mut self, plan: &WritePlan) -> Result<(), ProjectError>;
 }
 

@@ -105,18 +105,19 @@ pub fn compose_update(history: &History, files: &UpdatedFiles) -> Result<WritePl
     Ok(WritePlan::new(changes)?)
 }
 
-/// The plan of an unapply: `released` files leave the history as in an update, and `after` is
-/// the history that is left. `None` removes the lock too, so nothing of the history stays.
+/// The plan of an unapply: `released` files leave the history as in an update; `after` is what is
+/// left (`None` removes the lock too), and each `freed` folder (`freed_folders`) goes if empty.
 pub fn compose_unapply(
     after: Option<&History>,
     released: &[ReleasedFile],
+    freed: Vec<String>,
 ) -> Result<WritePlan, HistoryError> {
     let removed = History::default();
     let mut changes = vec![lock_change(after)?];
     for file in released {
         changes.extend(release_changes(after.unwrap_or(&removed), file)?);
     }
-    Ok(WritePlan::new(changes)?)
+    Ok(WritePlan::new(changes)?.removing_empty_folders(freed)?)
 }
 
 /// The lock written as `history`, or removed when there is none.

@@ -186,6 +186,7 @@ pub(super) fn history_after(before: &History, request: &UpdateRequest) -> Histor
         templates: others.cloned().chain([pinned]).collect(),
         values: values_after(before, request),
         files: files.cloned().collect(),
+        folders: before.folders.clone(),
     }
 }
 

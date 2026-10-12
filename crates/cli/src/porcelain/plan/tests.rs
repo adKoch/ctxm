@@ -161,3 +161,14 @@ fn a_dropped_file_is_marked_and_a_kept_one_is_not() {
         "{kept:?}"
     );
 }
+
+#[test]
+fn a_restore_that_removes_the_executable_bit_says_cleared() {
+    let cleared = UnappliedFile {
+        executable: false,
+        risks: Vec::new(),
+        ..unapplied(UnapplyChange::Restore)
+    };
+    let records = unapplied_records(&cleared);
+    assert_eq!(records, ["change\tcheck.sh\trestore\treplace\tcleared"]);
+}

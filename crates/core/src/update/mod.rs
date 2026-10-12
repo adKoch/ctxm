@@ -22,11 +22,13 @@ pub use error::UpdateError;
 pub use plan::{UpdateChange, UpdatePlan, UpdatedFile};
 
 use crate::apply::{check_value_names, fragments, targets, ApplyRequest};
-use crate::history::{load_history, read_base, History, ProjectFile, ProjectFiles};
+use crate::history::{
+    load_history, missing_folders, read_base, History, ProjectFile, ProjectFiles,
+};
 use crate::library::{flatten, LibraryStore};
 use crate::rendering::{ProjectBuiltins, RenderContext};
 
-use files::{decide, Before};
+use files::{decide, Before, FileUpdate};
 use plan::{compose, history_after, Parts};
 
 /// The template to update and the pin it goes to. `source` and `commit` pin the library the
@@ -61,7 +63,7 @@ pub fn plan_update(
     request: &UpdateRequest,
 ) -> Result<UpdatePlan, UpdateError> {
     let before = applied_history(project, request.template)?;
-    let history = history_after(&before, request);
+    let mut history = history_after(&before, request);
     check_value_names(&history.values)?;
     let rendered = render(library, request, &history.values)?;
     let reading = Before {
@@ -71,6 +73,7 @@ pub fn plan_update(
     };
     let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered)?;
     let updates = decide(&reading, theirs)?;
+    history.folders.extend(created_folders(project, &updates)?);
     let parts = Parts {
         request,
         before: before.clone(),
@@ -90,6 +93,20 @@ fn render(
     let fragments = fragments::read(library, &flattened.entries)?;
     let context = RenderContext::new(&flattened.variables, values, request.project);
     Ok(fragments::render(fragments, &context)?)
+}
+
+/// The folders the update makes for the files it creates, recorded with the apply's, so that an
+/// unapply removes them too (DEF-002).
+fn created_folders(
+    project: &dyn ProjectFiles,
+    updates: &[FileUpdate],
+) -> Result<Vec<String>, UpdateError> {
+    let created = updates.iter().map(|update| &update.review.file);
+    let created = created.filter(|file| file.change == UpdateChange::Create);
+    Ok(missing_folders(
+        project,
+        created.map(|file| file.path.as_str()),
+    )?)
 }
 
 fn applied_history(project: &dyn ProjectFiles, template: &str) -> Result<History, UpdateError> {

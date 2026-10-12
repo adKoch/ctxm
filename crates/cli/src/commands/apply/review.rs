@@ -62,6 +62,9 @@ fn summary(file: &impl ReviewedFile) -> String {
     let path = escaped(file.path());
     let mut details = match file.shown_merge_type() {
         Some(merge_type) if file.executable() => format!("{merge_type}, EXECUTABLE"),
+        Some(merge_type) if file.clears_executable() => {
+            format!("{merge_type}, EXECUTABLE BIT REMOVED")
+        }
         Some(merge_type) => merge_type.to_string(),
         None => "not managed".to_string(),
     };

@@ -9,6 +9,7 @@ impl From<History> for LockFile {
     fn from(history: History) -> Self {
         Self {
             version: FORMAT_VERSION,
+            folders: history.folders,
             values: history.values,
             templates: history.templates.into_iter().map(Into::into).collect(),
             files: history.files.into_iter().map(Into::into).collect(),
@@ -53,6 +54,7 @@ impl TryFrom<LockFile> for History {
             templates: lock.templates.into_iter().map(Into::into).collect(),
             values: lock.values,
             files,
+            folders: lock.folders,
         })
     }
 }

@@ -62,28 +62,54 @@ impl FileChange {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WritePlan {
     changes: Vec<FileChange>,
+    /// Project folders to remove after every change succeeded, each only when it is empty.
+    folders: Vec<String>,
 }
 
 impl WritePlan {
     pub fn new(changes: Vec<FileChange>) -> Result<Self, ProjectError> {
-        check_paths(&changes)?;
+        for change in &changes {
+            check_path(&change.path)?;
+        }
         check_no_collision(&changes)?;
-        Ok(Self { changes })
+        let folders = Vec::new();
+        Ok(Self { changes, folders })
+    }
+
+    /// The same plan, which then removes each of `folders` that is empty once every change
+    /// succeeded (an unapply: the folders an apply created, DEF-002). A folder with anything in
+    /// it stays, and a removal that fails is no error: every file is already written.
+    pub fn removing_empty_folders(mut self, folders: Vec<String>) -> Result<Self, ProjectError> {
+        for folder in &folders {
+            check_path(folder)?;
+        }
+        self.folders = deepest_first(folders);
+        Ok(self)
     }
 
     pub fn changes(&self) -> &[FileChange] {
         &self.changes
     }
+
+    /// The folders to remove when empty, deepest first, so a folder emptied by removing the
+    /// one inside it goes too.
+    pub fn empty_folders(&self) -> &[String] {
+        &self.folders
+    }
 }
 
-fn check_paths(changes: &[FileChange]) -> Result<(), ProjectError> {
-    for change in changes {
-        check_relative(&change.path).map_err(|problem| ProjectError::UnsafePath {
-            path: change.path.clone(),
-            problem,
-        })?;
-    }
-    Ok(())
+fn deepest_first(mut folders: Vec<String>) -> Vec<String> {
+    let depth = |folder: &String| folder.matches('/').count();
+    folders.sort_by(|a, b| depth(b).cmp(&depth(a)).then_with(|| a.cmp(b)));
+    folders.dedup();
+    folders
+}
+
+fn check_path(path: &str) -> Result<(), ProjectError> {
+    check_relative(path).map_err(|problem| ProjectError::UnsafePath {
+        path: path.to_string(),
+        problem,
+    })
 }
 
 fn check_no_collision(changes: &[FileChange]) -> Result<(), ProjectError> {

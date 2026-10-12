@@ -16,10 +16,11 @@ current directory, or `-C <dir>`) holding:
 **current** is the file on disk. Local edits are `diff(rendered, current)`.
 
 ## The lock (TSK-013, `crates/core/src/history/`)
-- `version = 3`, then `[values]`, `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `template`,
-  `merge_type`, `executable`, `base`, `base_executable` only with a base, and `conflicted = true` only for a file an
-  update left conflicted; TSK-015). Versions 1 (no `conflicted`) and 2 (no `base_executable`) are still read; a key
-  in a version older than its own is refused as unreadable (code: `history/lock/`).
+- `version = 4`, `folders` (those the apply created, only when any: `created-folders.md`), then `[values]`,
+  `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `template`, `merge_type`, `executable`,
+  `base`, `base_executable` only with a base, and `conflicted = true` only for a file an update left conflicted;
+  TSK-015). Versions 1 (no `conflicted`), 2 (no `base_executable`) and 3 (no `folders`) are still read; a key in a
+  version older than its own is refused as unreadable (code: `history/lock/`).
   Templates sort by name, files by path, values by name; `render_lock` and `parse_lock` convert, and reading back
   what was saved gives the same history. Unknown keys and other versions are refused: the version is read first, so
   a newer lock with extra keys is `UnsupportedVersion`, which names no line; other parse errors name the line and are

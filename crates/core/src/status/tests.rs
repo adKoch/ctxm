@@ -29,6 +29,7 @@ fn history() -> History {
         }],
         values: Default::default(),
         files: vec![managed("a.md"), managed("b.md"), managed("c.md")],
+        folders: Vec::new(),
     }
 }
 

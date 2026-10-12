@@ -2,6 +2,7 @@
 
 mod clearing;
 mod collisions;
+mod empty_folders;
 mod history_folder;
 mod modes;
 mod project;
