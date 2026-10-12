@@ -82,3 +82,16 @@ refusals and the plan identifier.
 - 2026-10-12: created by the Leader from the contract's "What the core does not have yet" (TSK-017) and the TSK-017
   reviewer's note 7 (TSK-018 had no core scope). Milestone 4, wave 2, in parallel with TSK-019; TSK-018 follows.
 - 2026-10-12: librarian batch set `wiki:` and Must read. Dispatched to worker (worktree), milestone 4 wave 2.
+- 2026-10-12: submission 6882faa on task/TSK-046-core-for-the-server (`Registry::every_project`; `compose_link`
+  reusing `CopyPlan`; `plan_resolve_with_content` with tag "ctxm resolve plan 1"; `apply::risks_of` public). Leader:
+  the edit to wiki/pages/server/api-contract.md (description correction) is accepted; proposed
+  `openapi-core-gaps-text` goes to TSK-018 (it owns docs/api next). Worker's lines:
+  Wiki: must-read wiki/pages/server/api-contract.md — the four pieces under "What the core does not have yet" (every project, compose_link, resolve with content plus its id, public risks_of)
+  Wiki: must-read wiki/pages/core/library/joining.md — compose_copy refuses a taken/non-canonical name, no source, a source twice, a missing or broken source with CopyError before composing; compose_link reuses the same checks
+  Wiki: must-read wiki/pages/core/history/resolve.md — refusal order NotManaged, NotListed, NotConflicted, Unreadable, MarkersLeft, and a missing file can be resolved; kept identical for the content variant
+  Wiki: must-read wiki/pages/core/history/registry.md — Registry is a private BTreeMap<template, BTreeSet<path>>, so a sorted, deduplicated listing comes for free
+  Wiki: also used wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/library/writing-copies.md, wiki/pages/core/history/status-and-diff.md, wiki/pages/core/history/project-files.md (via code)
+  Wiki: updated wiki/pages/core/history/resolve.md, wiki/pages/core/history/registry.md, wiki/pages/core/library/joining.md, wiki/pages/core/library/writing-copies.md, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/server/api-contract.md
+  Wiki: saved ~15 min (resolve.md and joining.md: refusal order and the LinkingStore overlay pointed straight at the reusable code)
+  Proposed: records/build/software-development-and-management/proposed/openapi-core-gaps-text.md (openapi.yaml and the README's operations table still say the core lacks these pieces; both are outside this task's scope)
+- 2026-10-12: dispatched to reviewer, review round 1.
