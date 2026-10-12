@@ -19,7 +19,8 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
 - A project with a ctxm history: `managed_project::write_managed_project(project, paths, content)` writes what an
   apply of template `rust` (commit `c0ffee1`, `replace`, no base) leaves: the files, `.ctxm/rendered/` copies and
   the lock, made by the core's `compose_save`. The status and diff tests use it; a test that needs another history
-  extends it there.
+  extends it there. `write_conflicted_project(project, &ConflictedFiles { paths, conflicted, content })` records some of
+  them as conflicted, as an update leaves them; the test writes the markers into the file (`cli_resolve.rs`).
 - A project applied through the binary, for `update` and `diff --incoming`: `update_sandbox::applied_rust()`
   (`../cli/update-command.md`); change the library after it and commit again.
 

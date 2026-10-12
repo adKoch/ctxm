@@ -18,6 +18,10 @@ use crate::history::{
 /// executable bit is not compared, as an apply never removes one the file already had.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FileState {
+    /// The lock records the file as conflicted: an update left a conflict in it that only
+    /// `resolve` marks done (ADR-004). It wins over what is on disk, so a conflict never shows
+    /// as a mere edit.
+    Conflicted,
     Unchanged,
     Modified,
     Missing,
@@ -30,6 +34,7 @@ impl FileState {
     /// The state's word in output and porcelain records.
     pub fn name(&self) -> &'static str {
         match self {
+            Self::Conflicted => "conflicted",
             Self::Unchanged => "unchanged",
             Self::Modified => "modified",
             Self::Missing => "missing",
@@ -49,6 +54,14 @@ pub struct FileStatus {
 pub struct ProjectStatus {
     pub templates: Vec<AppliedTemplate>,
     pub files: Vec<FileStatus>,
+}
+
+impl ProjectStatus {
+    /// The files left conflicted (exit code 2 while any is left).
+    pub fn conflicted_files(&self) -> usize {
+        let conflicted = |file: &&FileStatus| file.state == FileState::Conflicted;
+        self.files.iter().filter(conflicted).count()
+    }
 }
 
 /// The file on disk, as far as it could be read.
@@ -97,7 +110,13 @@ pub fn project_status(files: &dyn ProjectFiles) -> Result<Option<ProjectStatus>,
 }
 
 fn file_status(files: &dyn ProjectFiles, file: &ManagedFile) -> Result<FileStatus, HistoryError> {
-    let state = compare(files, file)?.state();
+    // The rendered copy is read for a conflicted file too: a broken history is an error.
+    let compared = compare(files, file)?.state();
+    let state = if file.conflicted {
+        FileState::Conflicted
+    } else {
+        compared
+    };
     Ok(FileStatus {
         file: file.clone(),
         state,

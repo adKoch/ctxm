@@ -19,7 +19,7 @@ so a compromised server or subscribed source must not get code running unreviewe
   Templates may target `.git/` (ADR-015): such a target is allowed and carries this mark. Reserved paths (a template
   keeping a folder untouched) are later research.
   Names compare ignoring ASCII case, as a case-insensitive file system would open them. The plan counts the created
-  or modified files with a mark (`../core/history/apply-plan.md`).
+  or modified files with a mark (`../core/history/plans/apply-plan.md`).
 
 ## Paths and uploads
 - **Rule (ADR-008):** a target path never leaves the project folder (no `..`, no absolute paths, no symlink

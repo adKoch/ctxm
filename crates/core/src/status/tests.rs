@@ -3,8 +3,8 @@
 use super::{compare, project_status, Current, FileState};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{
-    compose_save, AppliedFile, AppliedTemplate, BaseCopy, FileChange, History, HistoryError,
-    ManagedFile, ProjectError, ProjectFiles, WritePlan,
+    compose_save, render_lock, AppliedFile, AppliedTemplate, BaseCopy, FileChange, History,
+    HistoryError, ManagedFile, ProjectError, ProjectFiles, WritePlan,
 };
 use crate::MergeType;
 
@@ -112,6 +112,26 @@ fn a_lock_that_cannot_be_parsed_is_an_error() {
     let error = project_status(&project).unwrap_err();
 
     assert!(matches!(error, HistoryError::Unreadable(_)), "{error:?}");
+}
+
+#[test]
+fn a_file_the_lock_records_as_conflicted_is_conflicted_whatever_is_on_disk() {
+    let mut conflicted = history();
+    conflicted.files[1].conflicted = true;
+    conflicted.files[2].conflicted = true;
+    let lock = render_lock(&conflicted).unwrap();
+    let project = without(applied_project(), "c.md").with_file(".ctxm/ctxm.lock", &lock);
+
+    let status = project_status(&project).unwrap().unwrap();
+
+    let states: Vec<FileState> = status.files.iter().map(|file| file.state.clone()).collect();
+    let expected = [
+        FileState::Unchanged,
+        FileState::Conflicted,
+        FileState::Conflicted,
+    ];
+    assert_eq!(states, expected);
+    assert_eq!(status.conflicted_files(), 2);
 }
 
 #[test]

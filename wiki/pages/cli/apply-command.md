@@ -5,7 +5,7 @@ reviewed: 2026-10-11
 # `ctxm apply`
 
 Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`. The review step's rules:
-`../core/history/update-and-unapply.md`; what the plan holds: `../core/history/apply-plan.md`.
+`../core/history/update-and-unapply.md`; what the plan holds: `../core/history/plans/apply-plan.md`.
 
 ## Flow (`commands/apply.rs`)
 1. Open the library at `HEAD` (`open_library`); the pin is `(local, library.commit())`.

@@ -30,6 +30,8 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
   deleted is not brought back); `released` files leave the history, both copies are removed, and the file goes as
   its `Release` says (`Remove`, `Restore { bytes, executable }` to its base, `Keep`). A released file the history
   still lists, or an untouched one it does not, is `Inconsistent`.
+- `compose_unapply(after, released)` (TSK-034): the lock written as `after`, or removed when `after` is `None`, and
+  the released files as in an update (`plans/unapply-plan.md`).
 - Tests use `MemoryProject` (`history/tests/memory_files.rs`: snapshot, rollback, read-only and symlink injection);
   the adapter uses temporary project folders and injected failures (`../../architecture/project-fs-adapter.md`).
 

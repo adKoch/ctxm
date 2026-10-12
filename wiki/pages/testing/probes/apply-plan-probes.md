@@ -4,7 +4,7 @@ reviewed: 2026-10-11
 ---
 # Apply plan probes
 
-Probes for `plan_apply` (`../../core/history/apply-plan.md`), from the TSK-014 review.
+Probes for `plan_apply` (`../../core/history/plans/apply-plan.md`), from the TSK-014 review.
 
 - **Quick probe:** `git archive <ref> crates Cargo.toml Cargo.lock tests` into a copy, add a `probe.rs` under
   `crates/core/src/apply/tests/` (register `mod probe;`) and run it as `working-in-worktrees.md` says

@@ -172,3 +172,8 @@ fn a_dropped_file_is_marked_and_a_kept_one_is_not() {
         "{kept:?}"
     );
 }
+
+#[test]
+fn a_resolved_record_escapes_the_path_and_counts_what_is_left() {
+    assert_eq!(resolved("a\tb.md", 2), "resolved\ta\\tb.md\t2");
+}

@@ -5,7 +5,7 @@ reviewed: 2026-10-12
 # `ctxm update` and `ctxm diff --incoming`
 
 Built in TSK-035 (ADR-004, ADR-008, ADR-014). User-facing description: `docs/cli.md`. What the plan holds:
-`../core/history/update-plan.md`. The steps after planning are the apply's (`apply-command.md`).
+`../core/history/plans/update-plan.md`. The steps after planning are the apply's (`apply-command.md`).
 
 ## Flow (`commands/update.rs`, `update/planner.rs`)
 1. The history is read **before** the library is opened (`applied_project`): no lock is "not managed by ctxm", a

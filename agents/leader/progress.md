@@ -4,7 +4,7 @@
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
-- Milestone 3 (ADR-014): waves 1-5 merged (… TSK-031, 033, 037, 038, 015). Wave 6: TSK-034 (core unapply plan), TSK-035 (update, resolve, diff --incoming) — librarian batch first. Then TSK-036 (7), TSK-016 (8), milestone 3 test (retest DEF-001).
+- Milestone 3 (ADR-014): waves 1-5 merged. Wave 6 with workers (resumed after an abrupt stop on 2026-10-12, partial work uncommitted in their worktrees): TSK-034 (core unapply), TSK-035 (update, diff --incoming), TSK-039 (resolve, conflicts in status). Then TSK-036 (7), TSK-016 (8), milestone 3 test (retest DEF-001).
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note

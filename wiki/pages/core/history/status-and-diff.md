@@ -14,7 +14,10 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
   (or a folder) is reported with the adapter's reason, never read through (`write-refusals.md`).
 - `FileState` (`unchanged`, `modified`, `missing`, `unreadable`) compares bytes only. The executable bit is left out
   on purpose: an apply never strips an existing `x`, so a file that had one before the apply would look modified
-  right after it, and a non-unix adapter reports none. The lock's `conflicted` flag is not shown yet (TSK-035).
+  right after it, and a non-unix adapter reports none.
+- `FileState::Conflicted` (TSK-039) comes from the lock's `conflicted` flag alone and wins over the disk state
+  (unchanged, missing, even unreadable), so a conflict never shows as a mere edit; the `rendered` copy is still read,
+  so a broken history stays an error. `ProjectStatus::conflicted_files()` counts them for exit code 2.
 - `project_status(files)` is `None` without `.ctxm/ctxm.lock` (not managed), else the templates and one state per
   file in the lock's order. It reads every file before returning, so a broken history prints nothing else.
 - `local_diff(comparison)` gives unified diff lines (`--- a/p`, `+++ b/p` or `/dev/null`, `@@` hunks from `diffy`,
@@ -27,14 +30,16 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
 - The project is `ProjectDir::new(".")` after `-C` (`../../architecture/project-fs-adapter.md`). Neither command
   writes; history errors become `CliError::Failed` with the core's escaped message (exit 1).
 - `status` prints `template <name> (commit <c>, source <s>)` (bold on a terminal) then `<state padded> <path>`, with
-  `: <reason>` for unreadable files; it exits 0 even then. Porcelain: `applied` and `file` records
-  (`docs/cli.md`).
+  `: <reason>` for unreadable files; it exits 0 even then, and 2 while any file is `conflicted`. Porcelain: `applied`
+  and `file` records (`docs/cli.md`).
 - `diff` reads all comparisons before printing; `<file>` must be a path the lock lists, exactly. It prints the
   readable files' diffs, then fails naming every unreadable one. `--incoming` prints the diff of the update's
   plan instead (`../../cli/update-command.md`); `--local` and `--incoming` conflict in clap. Porcelain prints the
   same diff.
 
+Clearing the flag: `resolve.md`.
+
 Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (over the shared `MemoryProject`,
-`crate::history::tests::memory_files`); e2e `tests/e2e/tests/cli_status.rs` and `cli_diff.rs` build their project
-with the shared `ctxm_e2e::managed_project::write_managed_project` (`../../testing/e2e.md`), written before `apply`
+`crate::history::tests::memory_files`); e2e `tests/e2e/tests/cli_status.rs`, `cli_diff.rs` and `cli_resolve.rs` build
+their project with the shared `ctxm_e2e::managed_project::write_managed_project` (or `write_conflicted_project`) (`../../testing/e2e.md`), written before `apply`
 existed; `apply` then `status`: `cli_apply.rs`.

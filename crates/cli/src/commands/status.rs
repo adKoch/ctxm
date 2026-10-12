@@ -1,5 +1,6 @@
-//! `ctxm status`: which managed files the user changed since ctxm wrote them (ADR-014 §2).
-//! Reads only; the project is the current directory (after `-C`).
+//! `ctxm status`: which managed files are conflicted, and which the user changed since ctxm
+//! wrote them (ADR-014 §2). Reads only; the project is the current directory (after `-C`).
+//! Exits 2 while a conflict is left.
 
 use ctxm_core::history::{load_history, AppliedTemplate, History, HistoryError};
 use ctxm_core::library::escaped;
@@ -19,7 +20,16 @@ pub fn show(output: &Output) -> Result<ExitStatus, CliError> {
     } else {
         print_summary(&status, output)?;
     }
-    Ok(ExitStatus::Ok)
+    Ok(conflicts_status(status.conflicted_files()))
+}
+
+/// Exit code 2 while any conflict is left (ADR-014), else 0.
+pub(super) fn conflicts_status(conflicted: usize) -> ExitStatus {
+    if conflicted > 0 {
+        ExitStatus::Conflicts
+    } else {
+        ExitStatus::Ok
+    }
 }
 
 /// The project in the current directory, read through the adapter that never follows a symlink.
@@ -38,7 +48,7 @@ pub(super) fn broken_history(error: HistoryError) -> CliError {
     CliError::Failed(error.to_string())
 }
 
-fn not_managed() -> CliError {
+pub(super) fn not_managed() -> CliError {
     let folder =
         std::env::current_dir().map_or_else(|_| "this folder".to_string(), |at| shown(&at));
     CliError::Failed(format!(

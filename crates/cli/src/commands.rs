@@ -5,6 +5,7 @@ mod apply;
 mod config;
 mod diff;
 mod library;
+mod resolve;
 mod status;
 mod templates;
 mod update;
@@ -30,6 +31,7 @@ pub fn run(
         Command::Status => status::show(output),
         Command::Diff(arguments) => diff::show(arguments, environment, output),
         Command::Update(arguments) => update::run(arguments, environment, output),
+        Command::Resolve { file } => resolve::run(file, output),
         Command::Library(command) => library::run(command, environment, output),
         Command::Config(command) => config::run(command, environment, output),
     }

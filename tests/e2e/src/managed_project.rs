@@ -17,7 +17,31 @@ const COMMIT: &str = "c0ffee1";
 /// Writes into `project` what ctxm leaves when `rust` placed each of `paths` holding `content`
 /// (merge type `replace`, no base copy): the files, their rendered copies and the lock.
 pub fn write_managed_project(project: &Path, paths: &[&str], content: &[u8]) {
-    let plan = compose_save(&history(paths), &applied(paths, content)).expect("a valid history");
+    write_history(project, &history(paths), &applied(paths, content));
+}
+
+/// The files of a history an update left with conflicts.
+pub struct ConflictedFiles<'a> {
+    /// Every managed file, as `write_managed_project` takes them.
+    pub paths: &'a [&'a str],
+    /// Those of `paths` the lock records as conflicted.
+    pub conflicted: &'a [&'a str],
+    /// What each file and its rendered copy hold.
+    pub content: &'a [u8],
+}
+
+/// `write_managed_project`, with the lock recording `files.conflicted` as conflicted, as an
+/// update leaves a file it could not merge. A test writes the conflict markers into the file.
+pub fn write_conflicted_project(project: &Path, files: &ConflictedFiles) {
+    let mut history = history(files.paths);
+    for file in &mut history.files {
+        file.conflicted = files.conflicted.contains(&file.path.as_str());
+    }
+    write_history(project, &history, &applied(files.paths, files.content));
+}
+
+fn write_history(project: &Path, history: &History, applied: &[AppliedFile]) {
+    let plan = compose_save(history, applied).expect("a valid history");
     for change in plan.changes() {
         if let FileAction::Write { bytes, .. } = &change.action {
             write(&project.join(&change.path), bytes);

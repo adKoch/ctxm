@@ -10,7 +10,8 @@ exit codes).
 | `ctxm apply <template> [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | shows what applying the template to the project changes, asks, then writes the files and `.ctxm/` all or nothing (below) |
 | `ctxm templates` | lists the library's templates, sorted |
 | `ctxm show <template>` | prints the template's flattened entries in apply order, with target, merge type and source |
-| `ctxm status` | names the applied templates with their commits and lists each managed file as `unchanged`, `modified`, `missing` (deleted locally) or `unreadable` (a symlink, which ctxm never follows, or a folder; the reason follows) |
+| `ctxm status` | names the applied templates with their commits and lists each managed file as `conflicted` (an update left a conflict that `ctxm resolve` has not marked done; shown whatever is on disk), `unchanged`, `modified`, `missing` (deleted locally) or `unreadable` (a symlink, which ctxm never follows, or a folder; the reason follows); exits 2 while a file is conflicted |
+| `ctxm resolve <file>` | marks a conflicted file done once you fixed it: `<file>` is the path as `status` lists it. Refused (exit 1, nothing written) while the file still holds a conflict marker ctxm wrote (a `<<<<<<< ours` line, or a line ending with `\|\|\|\|\|\|\| original` or `>>>>>>> theirs`, as at the end of a file without a final newline; the error names the line), for a file that is not conflicted or not managed, and for one that cannot be read (a symlink). A conflicted file that is missing can be resolved. Only `.ctxm/ctxm.lock` changes; exits 2 while other conflicts are left, else 0 |
 | `ctxm diff [--local \| --incoming] [<file>]` | prints a unified diff from what ctxm wrote (`a/<path>`) to what is on disk (`b/<path>`, or `/dev/null` for a deleted file), for every changed managed file or only `<file>` (a path relative to the project); nothing for unchanged files. `--local` is the default. `--incoming` prints what `ctxm update` would change on disk instead (below) |
 | `ctxm update [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | brings the library's current commit of the project's template into the project, keeping local edits; reviewed and asked as an apply (below) |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
@@ -19,7 +20,7 @@ exit codes).
 Global options: `-C <dir>` (act as if started in `<dir>`, like `git -C`), `--porcelain`.
 
 `status` and `diff` act on the project in the current directory (or `-C <dir>`) and only read: they write nothing,
-`.ctxm/` included. A folder without `.ctxm/ctxm.lock` is not managed by ctxm: both say so and exit 1. A lock that
+`.ctxm/` included. A folder without `.ctxm/ctxm.lock` is not managed by ctxm: both (and `resolve`) say so and exit 1. A lock that
 cannot be read or a `rendered` copy missing from `.ctxm/` is an error that names it; nothing is guessed. Only the content
 counts as a change, not the executable bit. `diff` exits 1 after printing the other files' diffs when a managed file
 cannot be read, and prints `Binary files ... differ` for content that is not UTF-8.
@@ -124,7 +125,8 @@ line (notes, prompts) goes to stderr.
 | `entry` | `entry`, fragment, target, merge type (`default` when the template names none), `rendered` or `plain`, source template | `show`, one per flattened entry, in apply order |
 | `variable` | `variable`, name, value | `show`, one per variable, sorted by name |
 | `applied` | `applied`, template name, source, commit | `status`, one per applied template, sorted by name, first; `apply` and `update`, last, after writing |
-| `file` | `file`, path, state (`unchanged`, `modified`, `missing` or `unreadable`), template | `status`, one per managed file, sorted by path |
+| `file` | `file`, path, state (`conflicted`, `unchanged`, `modified`, `missing` or `unreadable`), template | `status`, one per managed file, sorted by path |
+| `resolved` | `resolved`, path, number of files still conflicted | `resolve`, after writing |
 | `plan` | `plan`, template name, source, commit (for `update`, the one it goes to), plan identifier, number of changes that can run code | `apply` and `update`, first after `library` |
 | `change` | `change`, path, change (`create`, `modify`, `unchanged` or `skip`; `update` also `drop` or `keep`), merge type (`none` for a skipped file), `executable` or `plain` | `apply` and `update`, one per file, in template order (`update`: dropped files last, by path) |
 | `conflict` | `conflict`, path | `update`, right after the `change` of a file it leaves conflicted |
