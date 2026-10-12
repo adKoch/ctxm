@@ -75,17 +75,21 @@ impl ApplySandbox {
     /// same home and library.
     pub fn answering_in(&self, folder: &Path, answers: &str, arguments: &[&str]) -> Output {
         let mut command = self.command(folder, arguments);
-        let mut child = command.spawn().expect("ctxm starts");
-        let mut stdin = child.stdin.take().expect("stdin");
-        // ctxm may exit before reading everything (an error first): a closed pipe is fine.
-        let _ = stdin.write_all(answers.as_bytes());
-        drop(stdin);
-        child.wait_with_output().expect("ctxm runs")
+        command.env("HOME", self.sandbox.home());
+        answered(command, answers)
     }
 
     /// Runs `ctxm -C <project> <arguments>` with an empty stdin.
     pub fn run(&self, arguments: &[&str]) -> Output {
         self.answering("", arguments)
+    }
+
+    /// Runs `ctxm -C <project> <arguments>` with `answers` as stdin and no `HOME`: only
+    /// `CTXM_LIBRARY` and `XDG_CONFIG_HOME` (`<home>/config`) are set.
+    pub fn answering_without_home(&self, answers: &str, arguments: &[&str]) -> Output {
+        let mut command = self.command(&self.project, arguments);
+        command.env("XDG_CONFIG_HOME", self.sandbox.home().join("config"));
+        answered(command, answers)
     }
 
     pub fn home(&self) -> &Path {
@@ -99,7 +103,6 @@ impl ApplySandbox {
             .arg(folder)
             .args(arguments)
             .env_clear()
-            .env("HOME", self.sandbox.home())
             .env("CTXM_LIBRARY", self.library.path())
             .current_dir(self.sandbox.home())
             .stdin(Stdio::piped())
@@ -112,6 +115,16 @@ impl ApplySandbox {
     pub fn snapshot(&self) -> BTreeMap<PathBuf, Vec<u8>> {
         snapshot_of(&self.project)
     }
+}
+
+/// Runs `command` with `answers` written to its stdin.
+fn answered(mut command: Command, answers: &str) -> Output {
+    let mut child = command.spawn().expect("ctxm starts");
+    let mut stdin = child.stdin.take().expect("stdin");
+    // ctxm may exit before reading everything (an error first): a closed pipe is fine.
+    let _ = stdin.write_all(answers.as_bytes());
+    drop(stdin);
+    child.wait_with_output().expect("ctxm runs")
 }
 
 /// Every file under `folder` with its bytes.

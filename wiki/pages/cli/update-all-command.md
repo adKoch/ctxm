@@ -31,8 +31,10 @@ Built in TSK-016 (ADR-004 decisions 7-8). User-facing description: `docs/cli.md`
   With `--all` the per-project `--yes` hint is not printed (it would be refused); the summary says "Dry run".
 - Declining one project goes on to the next; the run then exits 3 (unless 1 or 2 came first).
 - **Git status** (`update/working_tree.rs`): `git2` (`Repository::discover`, `statuses`), no git binary (ADR-009).
-  Untracked files are left out (a `.ctxm/` the user chose not to commit would warn everywhere); the pathspec limits
-  it to the project's folder inside a larger repository. A git error is `unknown`, a warning, never a refusal.
+  Untracked files count (git cannot give them back), file by file (`recurse_untracked_dirs`), except under a `.ctxm`
+  component: an uncommitted `.ctxm/` (the project's or a nested one's) would warn on every run. The pathspec limits
+  the check to the project's folder and is literal (`disable_pathspec_match`): `a*` must not take in a sibling `ab`.
+  A git error is `unknown`, a warning, never a refusal.
 - `--var` applies to every project of the run.
 
 ## Registry file (`crates/cli/src/registry.rs`)
@@ -42,11 +44,13 @@ file; on failure it removes the staged file and reports the registry unchanged. 
 processes: two applies at the same moment can lose one entry (the later rename wins).
 `registry/registration.rs`: `apply` calls `Registration::prepare` after the review, before the question (an
 unreadable registry refuses the apply, nothing written), and `record` after the write. A failure there is exit 1 and
-says the template was applied but the project not registered. A project path that is not UTF-8 is not registered (a
+says the template was applied but the project not registered, after the written summary (`apply-command.md`). No
+home directory: `NoDataHome` (`library-and-config.md`). A project path that is not UTF-8 is not registered (a
 note on stderr): the registry is TOML text.
 
 ## Tests
 Unit: `all/summary/tests.rs`, `outcome/tests.rs`, `working_tree/tests.rs` (a temporary git repository),
 `../../core` `registry/tests.rs`. E2e: `cli_update_all.rs` (registering, two projects, declined, dry run,
-porcelain), `cli_update_all_stops.rs` (conflict stop, flags, git warning), `cli_update_all_refusals.rs`; they share
+porcelain), `cli_update_all_stops.rs` (conflict stop, flags, git warning, untracked files), `cli_update_all_refusals.rs`, and
+`cli_apply_registry.rs` (registry save failure, no home directory); the update ones share
 `ctxm_e2e::update_all_sandbox::Machine` (`../testing/e2e.md`).
