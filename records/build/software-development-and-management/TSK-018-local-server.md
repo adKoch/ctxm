@@ -1,7 +1,7 @@
 ---
 id: TSK-018
 title: "`ctxm serve`: the local server implementing the API contract"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -110,3 +110,4 @@ requests one construct per case; check nothing is written on refusals; compare w
   TSK-019's built files.
 - 2026-10-12: written in full by the Leader after TSK-017, TSK-046 and TSK-019 merged; folds in proposed
   `openapi-core-gaps-text` (TSK-046 worker). Milestone 4, wave 3.
+- 2026-10-12: librarian batch 86a5780 set `wiki:` and Must read (flag: about 5 areas). Leader: kept as one task — one adapter crate plus the embedding, the core needs no change; dispatched to worker (worktree), milestone 4 wave 3.
