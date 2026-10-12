@@ -1,7 +1,7 @@
 ---
 id: TSK-046
 title: Core additions the local server needs — every project, compose by link, resolve with content, code marks
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/core/history/status-and-diff.md   # the diff a resolution review carries; /dev/null for a missing side
   - wiki/pages/testing/probes/mutation-and-mode-probes.md   # reviewer: mutation probes on refusals and the identifier
   - wiki/pages/server/local-security.md   # what the server may write: the plan it must match
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-017 worker, TSK-017 reviewer]
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-003, ADR-004, ADR-008)
 ---
@@ -116,3 +116,10 @@ refusals and the plan identifier.
   Wiki: updated wiki/pages/core/history/resolve.md
   Wiki: saved ~5 min (apply-plan.md: how an apply counts marks and code-running changes was stated directly)
 - 2026-10-12: dispatched to reviewer, review round 2.
+- 2026-10-12: review round 2: PASS. Reviewer's lines:
+  Wiki: must-read wiki/pages/server/api-contract.md — the server is an adapter that calls the same core functions as the CLI, so the resolution's review must mark files as apply's review does (finding 1)
+  Wiki: must-read wiki/pages/core/library/joining.md — compose_link's refusals are compose_copy's; their probes (link-no-check, link-no-flatten, link-reversed) are still caught
+  Wiki: must-read wiki/pages/core/history/resolve.md — the "With content" section now says marks for any given content and a code-running count only for Create/Modify, which matches written.rs
+  Wiki: must-read wiki/pages/core/history/registry.md — the registry is a BTreeMap of sets; `every_project` did not change this round
+  Wiki: also used wiki/pages/testing/probes/mutation-and-mode-probes.md ("Resubmissions": diff the previous round's probe output), wiki/pages/core/history/plans/apply-plan.md
+  Wiki: saved ~5 min (mutation-and-mode-probes.md: the resubmission diff and the "not applied" guard showed that three seds missed)
