@@ -1,0 +1,64 @@
+---
+id: TSK-040
+title: The history records each original's executable flag, and unapply restores it
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-040-original-executable-flag
+depends_on: [TSK-034]
+scope: [crates/core/src/history/**, crates/core/src/apply/**, crates/core/src/update/**, crates/core/src/unapply/**, crates/core/src/status/tests.rs, crates/core/src/resolve/tests.rs, tests/e2e/src/managed_project.rs and crates/cli/src/**/tests.rs (struct literals of the history model only), wiki/pages/core/history/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-034 reviewer]
+approved_by: adam koc (ADR-016 decision 2, 2026-10-12)
+---
+## Must read
+
+## Goal
+When ctxm gives a file back, it comes back exactly as it was before the first apply, executable flag included: a
+template that made a plain file executable no longer leaves it executable after an unapply (ADR-016, ADR-004).
+
+## Acceptance criteria
+```gherkin
+Scenario: a plain original made executable comes back plain
+  Given a plain file the user had, which an apply made executable
+  When the unapply is planned
+  Then the restored file is planned not executable, and the review shows the flag change
+
+Scenario: an executable original stays executable
+  Given an executable file the user had, which an apply changed
+  When the unapply is planned
+  Then the restored file is planned executable
+
+Scenario: older histories still read
+  Given a lock written before this change (version 1 or 2)
+  When it is read and the project is unapplied
+  Then nothing is refused; files without a recorded flag behave as today and the review says the flag is unknown
+
+Scenario: the flag survives updates
+  Given an applied project that is updated, then unapplied
+  When the unapply is planned
+  Then the original flag recorded at the first apply is the one restored
+```
+
+## Constraints
+- Lock change with a format version that older locks still read (ADR-004); the flag is recorded only for files that
+  existed before the first apply.
+- A write may now clear the executable bit only when an unapply restores an original that was not executable; every
+  other write keeps today's rule (an existing bit is never removed). Say in the Submission how the port carries it.
+- Dependencies per ADR-012.
+- Shared with TSK-016: the history struct literals in tests/e2e/src/managed_project.rs and in crates/cli tests; the
+  second to merge brings main in.
+
+## Out of scope
+- The Markdown restore (TSK-042); the `unapply` command (TSK-036).
+
+## Testing notes
+Plan against in-memory projects; check the lock before and after; mutation probe on the restore of the flag.
+
+## Release notes
+Unapply restores a file's original executable flag.
+
+## Log
+- 2026-10-12: created by the Leader from ADR-016 decision 2. Milestone 3, wave 7.

@@ -1,0 +1,53 @@
+---
+id: TSK-041
+title: Every conflict marker ctxm writes stands on its own line
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-041-conflict-markers-on-own-lines
+depends_on: [TSK-038, TSK-039]
+scope: [crates/core/src/merge/**, crates/core/src/handler.rs, crates/core/src/markdown/update.rs, crates/core/src/toml/mod.rs, crates/core/src/byte_order_mark.rs, crates/core/src/resolve/markers.rs and crates/core/src/resolve/markers/tests.rs (only if detection can be simplified), tests/vectors/**, wiki/pages/core/formats/**, wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/history/resolve.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-039 reviewer]
+approved_by: adam koc (standing approval for corrections)
+---
+## Must read
+
+## Goal
+From the TSK-039 review (verbatim): "Only `<<<<<<< ours` is always a whole line. `diffy` 0.4.2 appends `|||||||
+original`, `=======` and `>>>>>>> theirs` straight after the previous side's text. When a side's last line has no
+final newline, the marker ends up on the same line as that text." `diffy::merge("a\nc", "a\nb", "a\nd")` gives
+`"a\n<<<<<<< ours\nb||||||| original\nc=======\nd>>>>>>> theirs\n"`. The outcome wanted: a conflict ctxm writes
+always has each marker on its own line and the user's text unchanged around it, for every handler.
+
+## Acceptance criteria
+```gherkin
+Scenario Outline: markers stand on their own lines
+  Given a 3-way merge that conflicts at the end of a file whose sides have no final newline (<format>)
+  When the file is merged
+  Then every marker line is a whole line, each side's text is unchanged byte for byte, and `ctxm resolve` sees the
+    markers until the user removes them
+  Examples:
+    | format     |
+    | Markdown   |
+    | TOML       |
+    | plain text |
+```
+
+## Constraints
+- Correction: no other merge behaviour changes; every existing vector passes unchanged; new vectors per format.
+
+## Out of scope
+- Other conflict styles.
+
+## Testing notes
+The no-final-newline matrix (ours, base, theirs with and without) for each handler's `merge`.
+
+## Release notes
+(internal) Conflict markers always stand on their own lines.
+
+## Log
+- 2026-10-12: created by the Leader from proposed `conflict-markers-glued-without-final-newline` (TSK-039 reviewer).
+  Milestone 3, wave 7.
