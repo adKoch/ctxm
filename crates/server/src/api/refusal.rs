@@ -1,0 +1,99 @@
+//! The core's and the adapters' errors as API errors: each gets the contract's word and status
+//! (`docs/api/README.md`, Errors) and keeps the core's message, which is already escaped.
+
+use axum::http::StatusCode;
+use ctxm_core::history::HistoryError;
+use ctxm_core::library::{escaped, CopyError, LibraryError, StoreError, WriteError};
+use ctxm_core::resolve::ResolveError;
+use ctxm_library_git::OpenError;
+
+use super::ApiError;
+
+const CONFLICT: StatusCode = StatusCode::CONFLICT;
+const NOT_FOUND: StatusCode = StatusCode::NOT_FOUND;
+const UNPROCESSABLE: StatusCode = StatusCode::UNPROCESSABLE_ENTITY;
+const SERVER: StatusCode = StatusCode::INTERNAL_SERVER_ERROR;
+
+pub fn library(error: LibraryError) -> ApiError {
+    let message = error.to_string();
+    match error {
+        LibraryError::Store(_) => ApiError::new(SERVER, "library-unreadable", message),
+        LibraryError::InvalidName { .. } => {
+            ApiError::new(StatusCode::BAD_REQUEST, "invalid-name", message)
+        }
+        LibraryError::UnknownTemplate {
+            linked_from: None, ..
+        } => ApiError::new(NOT_FOUND, "template-not-found", message),
+        _ => ApiError::new(UNPROCESSABLE, "library-error", message),
+    }
+}
+
+pub fn store(error: StoreError) -> ApiError {
+    library(LibraryError::Store(error))
+}
+
+pub fn opening(error: OpenError) -> ApiError {
+    ApiError::new(SERVER, "library-unreadable", error.to_string())
+}
+
+// One match over every variant reads better than splitting it (clean-code, Exceptions).
+pub fn copy(error: CopyError) -> ApiError {
+    let message = error.to_string();
+    match error {
+        CopyError::Library(error) => library(error),
+        CopyError::NoSources => ApiError::new(StatusCode::BAD_REQUEST, "no-sources", message),
+        CopyError::DuplicateSource(_) => {
+            ApiError::new(StatusCode::BAD_REQUEST, "duplicate-source", message)
+        }
+        CopyError::TemplateExists(_) => ApiError::new(CONFLICT, "template-exists", message),
+        CopyError::FragmentExists(_) => ApiError::new(CONFLICT, "fragment-exists", message),
+        CopyError::ConflictingFragment(_) => {
+            ApiError::new(CONFLICT, "conflicting-fragment", message)
+        }
+        CopyError::NothingToCopy(_) => ApiError::new(UNPROCESSABLE, "nothing-to-copy", message),
+    }
+}
+
+pub fn writing(error: WriteError) -> ApiError {
+    let message = error.to_string();
+    match error {
+        WriteError::Occupied(_) => ApiError::new(CONFLICT, "occupied", message),
+        WriteError::DetachedHead => ApiError::new(CONFLICT, "detached-head", message),
+        WriteError::Failed(_) => ApiError::new(SERVER, "write-failed", message),
+    }
+}
+
+pub fn history(error: HistoryError) -> ApiError {
+    ApiError::new(SERVER, "history-broken", error.to_string())
+}
+
+// One match over every variant reads better than splitting it (clean-code, Exceptions).
+pub fn resolve(error: ResolveError) -> ApiError {
+    let message = error.to_string();
+    match error {
+        ResolveError::NotManaged => ApiError::new(CONFLICT, "not-managed", message),
+        ResolveError::NotListed(_) => ApiError::new(NOT_FOUND, "not-listed", message),
+        ResolveError::NotConflicted(_) => ApiError::new(CONFLICT, "not-conflicted", message),
+        ResolveError::MarkersLeft { .. } => ApiError::new(CONFLICT, "markers-left", message),
+        ResolveError::Unreadable(_) => ApiError::new(CONFLICT, "unreadable", message),
+        ResolveError::History(error) => history(error),
+    }
+}
+
+/// An update that cannot be planned (`plan_update`'s refusal), as `ctxm update --dry-run` fails.
+pub fn plan_refused(message: String) -> ApiError {
+    ApiError::new(UNPROCESSABLE, "plan-refused", message)
+}
+
+/// A denylisted path's content is never sent or accepted (`docs/api/README.md`, Denylist).
+pub fn denied_path(path: &str) -> ApiError {
+    let message = format!(
+        "`{}` is on the denylist; use the ctxm command line for it",
+        escaped(path)
+    );
+    ApiError::new(StatusCode::FORBIDDEN, "denied-path", message)
+}
+
+pub fn not_listed(message: String) -> ApiError {
+    ApiError::new(NOT_FOUND, "not-listed", message)
+}

@@ -28,15 +28,13 @@ Three kinds, each field's schema says which (ADR-014 §4):
 - `DiffLine`: exactly the CLI's `local_diff` lines (escaped). Error `message`s are the core's `Display`, escaped.
 
 ## Core pieces built for the server (TSK-046)
-Listed in `docs/api/README.md` too; TSK-018 wires them up.
+Listed in `docs/api/README.md` too; the server (TSK-018, `local-server.md`) calls them.
 - **Every registered project:** `Registry::every_project()` (`../core/history/registry.md`).
 - **Compose by link:** `library::compose_link`, then `LibraryWriter::store_copy` (`../core/library/joining.md`).
 - **Resolve with content:** `resolve::plan_resolve_with_content`; its `ResolvePlan` gives `id`, `change`,
   `executable`, `risks`, `before`/`content` for the diff, the write plan and `conflicts_left`
   (`../core/history/resolve.md`).
 - **Code marks:** `apply::risks_of` is public; a resolution plan already carries them.
-- `openapi.yaml` still calls `compose_link` "added by TSK-018" and says the core cannot list every project; those
-  descriptions are out of date (proposed correction `openapi-core-gaps-text.md`).
 
 ## CLI-only in 0.1
 `apply`, `update`, `unapply` and `update --all` are not offered by the UI: REQ-001 §4.8 does not list them, and their
@@ -50,5 +48,8 @@ remote reference is fetched. vacuum also accepts Swagger 2.0, so the script firs
 - To see the check fail, give the script a broken copy (it takes a file path): rename `paths:`, point a `$ref` at a
   missing schema, or put a string in an integer example; each exits 1.
 - Every core function the contract names must exist: grep `fn <name>` in `crates/` outside tests.
+- The server's replies are checked against this document by its contract tests (`local-server.md`, Testing): a
+  changed schema or a new error word fails them until the server follows, and a keyword or pattern the checker does
+  not know fails them loudly (`crates/server/tests/contract/schema.rs` then needs it).
 - A plain scalar holding `: ` (for example `description: Core: ...`) is a YAML error; quote it.
 - vacuum reports a mismatched example as a warning only, hence `--fail-severity warn`.

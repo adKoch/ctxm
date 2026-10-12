@@ -20,13 +20,13 @@ raw and percent-encoded.
 | browse | `getTemplate` | `GET /templates/detail?name=` | `LibraryStore::read_template`, `Manifest::parse` | (the `template.toml`) |
 | browse | `getFragment` | `GET /fragments?path=` | `LibraryStore::{fragment_exists, read_fragment, is_executable, list_fragment_files}` | none |
 | preview | `previewTemplate` | `GET /templates/preview?name=` | `library::flatten` (`Flattened`) | `show` |
-| compose | `composeTemplate` | `POST /templates/compose` | copy: `compose_copy` then `LibraryWriter::store_copy`; link: see below | none |
-| status | `listProjects` | `GET /projects` | `registry::parse_registry`, then a listing of every template and its projects (not in the core yet, below) | (the registry) |
+| compose | `composeTemplate` | `POST /templates/compose` | copy: `compose_copy`, link: `compose_link`; then `LibraryWriter::store_copy` | none |
+| status | `listProjects` | `GET /projects` | `registry::parse_registry`, `Registry::every_project` | (the registry) |
 | status | `getProjectStatus` | `GET /projects/status?project=` | `status::project_status` | `status` |
 | diff | `getLocalDiff` | `GET /projects/diff?project=[&file=]` | `status::compare`, `status::local_diff` | `diff` |
 | diff | `getIncoming` | `GET /projects/incoming?project=[&file=]` | `update::plan_update` (no values) | `update --dry-run`, `diff --incoming` |
-| merge | `getConflict` | `GET /projects/conflict?project=&file=` | `status::compare`, `resolve::find_marker`, the apply's code marks | (the file and `.ctxm/`) |
-| resolve | `planResolution` | `POST /projects/resolution/plan` | `resolve::plan_resolve` with the content in place (below) | `resolve` (its checks) |
+| merge | `getConflict` | `GET /projects/conflict?project=&file=` | `history::read_rendered` and the file on disk, `resolve::find_marker`, `apply::risks_of` | (the file and `.ctxm/`) |
+| resolve | `planResolution` | `POST /projects/resolution/plan` | `resolve::plan_resolve_with_content`, or `plan_resolve` without content (below) | `resolve` (its checks) |
 | resolve | `resolveConflict` | `POST /projects/resolution` | the same plan, then `ProjectFiles::write_all` | `resolve` |
 
 - **Library.** Found as the CLI finds it (`CTXM_LIBRARY`, then `ctxm config library`, then the default) when the
@@ -55,8 +55,8 @@ raw and percent-encoded.
   flag, content), for `create` and `modify` alike, and `codeRunningChanges` is 1 when a written file has any.
   Deleting a file that exists is not a resolution the API offers: the user deletes it, then resolves without content.
 
-## What the core does not have yet
-Nothing: the four pieces the operations needed were added in TSK-046, and the server (TSK-018) calls them.
+## Core pieces built for the server
+The four pieces the operations needed beyond the CLI's were added in TSK-046; the server (TSK-018) calls them.
 - **Every registered project:** `Registry::every_project()` gives each project path once with its templates
   (`RegisteredProject { path, templates }`), in path order, templates in name order.
 - **Compose by link:** `library::compose_link(store, &LinkRequest { name, sources })`, the counterpart of

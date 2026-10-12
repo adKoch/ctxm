@@ -22,6 +22,17 @@ server must tell its own UI from everything else. The rules it builds on: `../se
   style-src 'self' 'nonce-<n>'; frame-ancestors 'none'`, the nonce new per response and in a `<meta
   name="ctxm-csp-nonce">` for CodeMirror's `EditorView.cspNonce`; no inline script, no Svelte transitions.
 
+## As built (TSK-018, `crates/server/src/guard.rs`)
+- One middleware in front of the API and the UI checks, in this order: `Host`, `Origin` (both compared lowercase
+  against `127.0.0.1:<port>` and `localhost:<port>`), `OPTIONS` on any path, the token on `/api/` paths (compared
+  in constant time, `secret.rs`), then the body: any `Content-Length` over 0 or a `Transfer-Encoding` needs
+  `application/json` (parameters allowed), and a declared length over 16 MiB is 413 before routing.
+- It adds `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer` to every
+  response, refusals and UI files included; the page also gets the CSP and `X-Frame-Options: DENY`.
+- Token: 32 bytes from the OS (`getrandom`), 64 hex digits. Nonce: 16 bytes, 32 hex digits, a valid CSP nonce.
+- Tests: `tests/e2e/tests/server_security.rs` (one hostile construct each), `server_ui.rs` (headers, nonce, assets,
+  the socket on `127.0.0.1` only, read from `/proc/net/tcp`).
+
 ## What it may write
 - `composeTemplate`: one library commit, no project file.
 - `resolveConflict`: one managed file the lock marks conflicted, and the lock, all or nothing, and only the plan

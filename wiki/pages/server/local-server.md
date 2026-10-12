@@ -1,0 +1,58 @@
+---
+covers: [crates/server/**, crates/cli/src/commands/serve.rs, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs]
+reviewed: 2026-10-12
+---
+# The local server (`crates/server`)
+
+Built in TSK-018: package `ctxm-server`, a library the CLI's `ctxm serve` (`crates/cli/src/commands/serve.rs`)
+starts. axum 0.8 on a current-thread tokio runtime; every operation runs the synchronous core on the blocking pool
+(`api::blocking`). User-facing description: `docs/cli.md` (`ctxm serve`), `docs/web-ui.md`.
+
+## Layout
+| Path | What it holds |
+|---|---|
+| `lib.rs` | `Settings` (library place, `RegistryReader`, port), `Server::bind`/`address`/`run`, `ServeError` |
+| `guard.rs` | The router and the middleware every request passes (`local-security.md`) |
+| `web_ui.rs`, `build.rs` | The UI embedded from `web/dist/` at compile time; the page with its nonce and CSP |
+| `api/` | One file per operation group, `refusal.rs` (core error to contract word), `text.rs` (`Label`, `Content`), `words.rs` (fixed words), `sides.rs` (a change's diff), `request.rs` (extractors) |
+| `state.rs`, `secret.rs`, `denylist.rs` | Shared state and the write lock, token and nonce, the denylist |
+
+## How it reuses the CLI
+- The CLI finds the library (`location::resolve`) and the registry file (`RegistryFile`) and hands them over: the
+  server gets a path with its origin word and a `RegistryReader` the CLI implements with `RegistryFile::load`. The
+  registry is read on each request, the library opened at `HEAD` on each request.
+- The CLI is a binary crate, so a few pure helpers it keeps are repeated in the server, each naming its twin: the
+  fixed words (`porcelain/words.rs`), a change's diff with `/dev/null` (`apply/question.rs`), the project built-ins
+  and the "up to date" test of an update (`apply.rs`, `update/planner.rs`). Change both together; moving them into
+  the core is proposed (`records/build/software-development-and-management/proposed/`).
+- `getIncoming` plans with the registered path as `project.path`: the CLI registers the folder `current_dir` gives
+  after `-C`, so the plan identifier is the one `ctxm -C <project> update --dry-run` prints.
+
+## Conventions
+- A handler checks the registry (`api::project::Project::registered`), then the denylist, before any project file
+  is read. A request path must equal the registry's string exactly (`/a/b/` is not `/a/b`).
+- Core errors become contract errors only in `api/refusal.rs`; messages are the core's `Display` (escaped). A message
+  the server writes itself escapes what it quotes with `library::escaped`.
+- Malformed queries and bodies are the contract's `bad-request` (axum's own rejections are mapped in
+  `request.rs`); a JSON data error is 400 here, never axum's 422. Unknown API paths and methods are `bad-request`.
+- The two writes (`composeTemplate`, `resolveConflict`) hold `AppState::writing` from planning to writing.
+
+## Testing
+- `crates/server/tests/contract/` (one test binary): every operation over HTTP, each reply checked against
+  `docs/api/openapi.yaml` by `oracle.rs` and `schema.rs` (status listed, body matches; objects are closed, so a field
+  the contract lacks fails) and compared with the CLI's output for the same library and project. JSON and YAML
+  parsing (`serde_json`, `serde_norway`) are dependencies of this crate, which is why these tests live here and not
+  in `tests/e2e` (whose `Cargo.toml` has neither).
+- `tests/e2e/tests/server_security.rs`, `server_ui.rs`: hostile requests (one construct each) and the page's
+  headers, by status and error word only.
+- Fixtures: `ctxm_e2e::server_sandbox::Served` starts `ctxm serve --port 0` and parses the printed address; its
+  `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin` or `Content-Length`.
+  `served_machine::ServedMachine` is two registered projects, `game` conflicted and `site` with an update incoming.
+- Needs `web/dist/` built first for the page tests (`scripts/build.sh` before `cargo test`).
+
+## Gotchas
+- `build.rs` warns and embeds nothing when `web/dist/` is missing (`cargo` alone, `scripts/lint.sh` from a clean
+  checkout), so the build never depends on Node; the page then answers 404 and `ctxm serve` says so.
+- axum's `DefaultBodyLimit` stops a chunked body over 16 MiB when it is read.
+
+See `api-contract.md`, `local-security.md`, `../web-ui/structure.md`.

@@ -13,11 +13,20 @@ fragments, preview the flattened template, compose a new template by link or by 
 | `web/dist/assets/index-<hash>.js` | The one script, referenced as `/assets/...` (same origin). |
 | `web/dist/assets/index-<hash>.css` | The one stylesheet, referenced as `/assets/...`. |
 
-What the server does with them (its CSP is in `api/README.md`, Security):
-- Serve `index.html` for `/` with the CSP header, after replacing the placeholder `__CTXM_CSP_NONCE__` (in
-  `<meta name="ctxm-csp-nonce" content="__CTXM_CSP_NONCE__">`, the only occurrence) with the response's nonce. The
-  UI hands that nonce to CodeMirror, whose style elements carry it.
-- Serve `assets/*` as they are (the names are content hashes, so they can be cached).
+What the server (`ctxm serve`, `crates/server`) does with them (its CSP is in `api/README.md`, Security):
+- Embeds every file of `web/dist/` into the `ctxm` binary when it is compiled (`crates/server/build.rs`), so the
+  binary needs no file beside it. `cargo build` without the UI built first gives a binary without a UI; `ctxm serve`
+  then says so and `/` answers 404.
+- Serve `index.html` for `/` with the CSP header and `X-Frame-Options: DENY`, after replacing the placeholder
+  `__CTXM_CSP_NONCE__` (in `<meta name="ctxm-csp-nonce" content="__CTXM_CSP_NONCE__">`, the only occurrence) with
+  the response's nonce, new for each response. The UI hands that nonce to CodeMirror, whose style elements carry it.
+- Serve `assets/*` as they are, for `GET` only. Every response, page and assets included, has `Cache-Control:
+  no-store`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`, and is refused with 403 for a
+  `Host` or `Origin` that is not the server's own.
+- The CSP's `style-src` has no `'unsafe-inline'`, so the `style` attributes CodeMirror sets itself (tab size, gutter
+  heights) are blocked by the browser: what they set does not take effect (a tab shows at the browser's default
+  width), and the browser's console reports a CSP violation for each (TSK-019 review, TSK-018). The editor's own
+  stylesheet, mounted with the nonce, applies.
 - The UI's address is `http://127.0.0.1:<port>/#token=<64 hex digits>`. The UI reads the token once, keeps it in
   `sessionStorage`, removes the fragment from the address bar, and sends it as `Authorization: Bearer` on every
   `/api/v1` request; it makes no other request (`web/scripts/check-dist.mjs` checks the build for this).

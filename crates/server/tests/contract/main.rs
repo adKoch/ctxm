@@ -1,0 +1,15 @@
+//! `ctxm serve` answers the API contract: every operation is called over HTTP on a temporary
+//! home, library and projects, each reply is checked against `docs/api/openapi.yaml` (status and
+//! schema), and what it reports is compared with what the `ctxm` command prints for the same
+//! library and project (REQ-001 section 4.8; `docs/api/README.md`). Needs the binary built, the
+//! UI too for the page tests (`scripts/build.sh`).
+
+mod cli;
+mod library;
+mod library_writes;
+mod oracle;
+mod projects;
+mod resolution;
+mod schema;
+mod self_check;
+mod withheld;
