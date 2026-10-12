@@ -93,3 +93,16 @@ Unapply keeps your edits next to a template's Markdown sections, and a flag you 
   the vector runner, and the save-side rename breaks two uses outside scope. Leader: option a — scope extended for
   those lines only (no overlap with TSK-044). Known limit accepted and to be documented: an apply makes a file
   executable and an update later writes it plain; the bit stays on disk and unapply treats it as the user's.
+- 2026-10-12: submission 3db0e1c on top of 2a2952a (`MarkdownHandler::restore` with its own line merge; 8 vectors
+  via a new `restore-markdown` operation; `Release::Restore { exact_flag }`). Leader: the field-rename line in
+  wiki/pages/core/history/project-files.md (outside scope, description only) is accepted. Worker's lines:
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — the restore is a 3-way merge with base `rendered`, ours the disk, theirs the stored base; Markdown fell back to lines because the heading sets differ
+  Wiki: must-read wiki/pages/core/formats/markdown/update.md — the per-section merge lines sections up by heading path (`update::chunks`), which the restore reuses
+  Wiki: must-read wiki/pages/core/history/plans/original-flag.md — `base_executable` is recorded at the first apply and kept by updates; `Release::Restore` with a recorded false clears the bit
+  Wiki: must-read wiki/pages/core/formats/markdown/README.md — sections are the heading and its own text; titles compare by level and collapsed whitespace
+  Wiki: read wiki/pages/core/history/write-refusals.md, wiki/pages/testing/golden-vectors.md, wiki/pages/development/golden-vectors.md, wiki/pages/testing/probes/update-probes.md
+  Wiki: created wiki/pages/core/formats/markdown/restore.md
+  Wiki: updated wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/original-flag.md, wiki/pages/core/formats/markdown/README.md, wiki/pages/core/history/project-files.md, wiki/pages/development/golden-vectors.md
+  Wiki: saved ~10 min (development/golden-vectors.md: the runner layout showed the operation gap before I wrote any vector)
+  Wiki: cost ~5 min (diffy 0.4 `HunkRange` numbering with context 0; now recorded in restore.md)
+- 2026-10-12: dispatched to reviewer, review round 1.
