@@ -17,3 +17,6 @@ Learned in the TSK-036 review. Setup for isolated runs: `cli-binary-probes.md`. 
   plus `md5sum` of each file) before each refused or declined run.
 - After a reset that recreates the project folder, `cd` into it again: the shell's old directory is gone and every
   relative edit silently misses.
+- Folders (TSK-045, `../../core/history/created-folders.md`): after a full unapply list folders too (`find -type d`),
+  not only files; vary a folder the user had empty, one with their file, one filled after the apply, and a lock
+  written before version 4 (its unapply leaves every folder).

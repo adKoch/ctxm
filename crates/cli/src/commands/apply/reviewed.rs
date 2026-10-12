@@ -15,6 +15,10 @@ pub trait ReviewedFile {
     /// The merge type the review shows; `None` shows "not managed".
     fn shown_merge_type(&self) -> Option<MergeType>;
     fn executable(&self) -> bool;
+    /// Whether the change removes the file's executable bit (only an unapply's restore does).
+    fn clears_executable(&self) -> bool {
+        false
+    }
     /// The reasons the review marks the file with `!! CAN RUN CODE`.
     fn marks(&self) -> &[CodeRisk];
     fn warnings(&self) -> &[Warning];

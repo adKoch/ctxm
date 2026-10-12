@@ -10,6 +10,9 @@ use crate::library::check_relative;
 #[derive(Default)]
 pub struct MemoryProject {
     files: BTreeMap<String, ProjectFile>,
+    /// Every folder, as on disk: a write makes the folders of its file, and only a plan's
+    /// `empty_folders` removes one, when nothing is in it.
+    folders: BTreeSet<String>,
     /// Paths a write fails on, like a read-only file.
     read_only: BTreeSet<String>,
     /// Symlinks (a folder or a file), whether they lead outside the project or stay inside.
@@ -20,6 +23,21 @@ impl MemoryProject {
     pub fn with_file(mut self, path: &str, bytes: &str) -> Self {
         self.put(path, bytes.as_bytes().to_vec(), false);
         self
+    }
+
+    /// An empty folder of the user's.
+    pub fn with_folder(mut self, folder: &str) -> Self {
+        self.make_folders(&format!("{folder}/"));
+        self
+    }
+
+    /// The project's folders; those of `.ctxm/` are left out, as the adapter removes them when
+    /// emptied (`project-fs-adapter.md`) and this double does not.
+    pub fn folders(&self) -> Vec<&str> {
+        let folders = self.folders.iter().map(String::as_str);
+        folders
+            .filter(|folder| !folder.starts_with(".ctxm"))
+            .collect()
     }
 
     pub fn with_read_only(mut self, path: &str) -> Self {
@@ -46,8 +64,25 @@ impl MemoryProject {
     }
 
     fn put(&mut self, path: &str, bytes: Vec<u8>, executable: bool) {
+        self.make_folders(path);
         self.files
             .insert(path.to_string(), ProjectFile { bytes, executable });
+    }
+
+    fn make_folders(&mut self, path: &str) {
+        let folders = path
+            .match_indices('/')
+            .map(|(at, _)| path[..at].to_string());
+        self.folders.extend(folders);
+    }
+
+    fn remove_if_empty(&mut self, folder: &str) {
+        let inside = format!("{folder}/");
+        let holds_file = self.files.keys().any(|path| path.starts_with(&inside));
+        let holds_folder = self.folders.iter().any(|other| other.starts_with(&inside));
+        if !holds_file && !holds_folder {
+            self.folders.remove(folder);
+        }
     }
 
     fn check_path(&self, path: &str) -> Result<(), ProjectError> {
@@ -66,8 +101,7 @@ impl MemoryProject {
     }
 
     fn check_place(&self, path: &str) -> Result<(), ProjectError> {
-        let folder = format!("{path}/");
-        let is_folder = self.files.keys().any(|other| other.starts_with(&folder));
+        let is_folder = self.folders.contains(path);
         let under_file = path
             .match_indices('/')
             .any(|(at, _)| self.files.contains_key(&path[..at]));
@@ -109,16 +143,27 @@ impl ProjectFiles for MemoryProject {
         Ok(self.files.get(path).cloned())
     }
 
+    fn is_folder(&self, path: &str) -> Result<bool, ProjectError> {
+        self.check_path(path)?;
+        if self.files.contains_key(path) {
+            return Err(ProjectError::NotAFile(path.to_string()));
+        }
+        Ok(self.folders.contains(path))
+    }
+
     fn write_all(&mut self, plan: &WritePlan) -> Result<(), ProjectError> {
         for change in plan.changes() {
             self.check_path(&change.path)?;
         }
-        let snapshot = self.files.clone();
+        let snapshot = (self.files.clone(), self.folders.clone());
         for change in plan.changes() {
             if let Err(error) = self.apply(change) {
-                self.files = snapshot;
+                (self.files, self.folders) = snapshot;
                 return Err(error);
             }
+        }
+        for folder in plan.empty_folders() {
+            self.remove_if_empty(folder);
         }
         Ok(())
     }

@@ -13,6 +13,7 @@ Approved design (ADR-004, ADR-008, ADR-014); model, lock and project files port 
 | `ctxm-folder.md` | `.ctxm/`: lock, base, rendered, current; what the lock holds |
 | `project-files.md` | The `ProjectFiles` port: all-or-nothing writes, paths that stay inside the project |
 | `write-refusals.md` | What a write refuses (symlinks, folders) and how it rolls back |
+| `created-folders.md` | The folders an apply created: recorded in the lock, removed by an unapply once empty |
 | `plans/` | Planning an apply, an update, an unapply: what each plan holds and refuses |
 | `update-and-unapply.md` | The 3-way update, resolve, unapply, dry runs, the review step |
 | `registry.md` | Which projects use which template |

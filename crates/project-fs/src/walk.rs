@@ -35,6 +35,22 @@ pub(crate) fn inspect(root: &Path, path: &str) -> Result<Found, ProjectError> {
     Ok(Found::Missing)
 }
 
+/// Whether a real folder is at `path`, walked as `inspect` walks: a symlink anywhere is refused,
+/// so is a file where a folder is.
+pub(crate) fn is_folder(root: &Path, path: &str) -> Result<bool, ProjectError> {
+    let mut walked = root.to_path_buf();
+    for segment in path.split('/') {
+        walked.push(segment);
+        let metadata = match fs::symlink_metadata(&walked) {
+            Ok(metadata) => metadata,
+            Err(error) if error.kind() == ErrorKind::NotFound => return Ok(false),
+            Err(error) => return Err(failed(path, &error)),
+        };
+        check_component(path, &metadata, false)?;
+    }
+    Ok(true)
+}
+
 fn check_component(path: &str, metadata: &Metadata, is_last: bool) -> Result<(), ProjectError> {
     let kind = metadata.file_type();
     if kind.is_symlink() {

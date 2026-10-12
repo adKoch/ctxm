@@ -130,7 +130,6 @@ fn update_all_reaches_every_project_stops_at_a_conflict_and_a_resolved_one_lets_
 
 // DEFECT milestone 3: a full unapply leaves the empty folders the apply created for its files.
 #[test]
-#[ignore = "DEFECT M3: unapply leaves the empty folder an apply created (.claude/hooks)"]
 fn a_full_unapply_leaves_no_empty_folder_the_apply_created() {
     let sandbox = ctxm_e2e::apply_sandbox::ApplySandbox::empty();
     sandbox.template(

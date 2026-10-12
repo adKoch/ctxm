@@ -39,6 +39,10 @@ pub struct History {
     /// The project's variable values (ADR-007: they win over template defaults).
     pub values: BTreeMap<String, String>,
     pub files: Vec<ManagedFile>,
+    /// The project folders an apply or update created for its files (lock format version 4). An
+    /// unapply removes each once no managed file is left in it, and only when it is empty, so a
+    /// folder the user had, or filled since, stays (DEF-002). Empty from an older lock.
+    pub folders: Vec<String>,
 }
 
 impl History {
@@ -46,6 +50,8 @@ impl History {
     pub fn sorted(mut self) -> Self {
         self.templates.sort_by(|a, b| a.name.cmp(&b.name));
         self.files.sort_by(|a, b| a.path.cmp(&b.path));
+        self.folders.sort();
+        self.folders.dedup();
         self
     }
 

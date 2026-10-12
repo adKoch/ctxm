@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use ctxm_core::history::{FileAction, FileChange, ProjectError, WritePlan};
 
 use crate::error::failed;
-use crate::folders::{make_missing, remove_emptied};
+use crate::folders::{make_missing, remove_emptied, remove_if_empty};
 use crate::identity::FileId;
 use crate::mode::ExecuteBit;
 use crate::stage::{sibling, stage, Content};
@@ -42,7 +42,7 @@ impl<'a> Transaction<'a> {
     pub fn run(mut self, plan: &'a WritePlan) -> Result<(), ProjectError> {
         match self.apply_all(plan) {
             Ok(()) => {
-                self.finish();
+                self.finish(plan);
                 Ok(())
             }
             Err(cause) => Err(roll_back(&self.steps, self.rename, cause)),
@@ -69,11 +69,15 @@ impl<'a> Transaction<'a> {
         }
     }
 
-    fn finish(self) {
+    /// Backups first: they sit beside their files, in the folders then removed when empty.
+    fn finish(self, plan: &WritePlan) {
         discard_backups(&self.steps);
         for path in &self.removed {
             remove_emptied(self.root, path);
         }
+        plan.empty_folders()
+            .iter()
+            .for_each(|folder| remove_if_empty(self.root, folder));
     }
 
     fn write(&mut self, path: &str, content: &Content<'_>) -> Result<(), ProjectError> {

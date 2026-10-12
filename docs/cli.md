@@ -93,14 +93,15 @@ given back (by any request): then the template leaves the project as with `ctxm 
    (template <name>, ...)`), then one line per file: `restore` (written back to the original, with your edits; it
    gets the original's executable flag unless you changed the flag after the apply), `remove` (ctxm created it and
    you never edited it), `unchanged` (already as the unapply leaves it) or `keep`, with the merge type and
-   `EXECUTABLE` for a file left executable. A restored file that can run code is marked `!! CAN RUN CODE`. A kept
+   `EXECUTABLE` for a file left executable, `EXECUTABLE BIT REMOVED` for a restore that clears the bit (also with
+   `--take-original`). A restored file that can run code is marked `!! CAN RUN CODE`. A kept
    file has a line saying why: `kept as it is: your edits conflict with removing the template's part` or `...: you
    deleted the file` (its original stays in `.ctxm/` and the file stays managed), or `...: the template created the
    file and you edited it` (no longer managed). Then how many changes can run code, and `plan <identifier>`.
 2. **Question**, the apply's, with the same answers, diff (`d`) and exit code 3; `--dry-run` and `--yes
    <identifier>` work as for `apply` (a changed project file refuses the identifier).
 3. **Write**, all or nothing. When the template leaves the history (no file of it is left managed),
-   `Unapplied template <name>: nothing of ctxm is left in the project.`: the lock, the stored copies and the `.ctxm/` folder are gone, and the project is taken out
+   `Unapplied template <name>: nothing of ctxm is left in the project.`: the lock, the stored copies and the `.ctxm/` folder are gone, and so are the folders the apply (or an update) created for its files once they are empty; a folder you had, or put a file of your own into, stays (a history written before ctxm recorded folders, lock version 3 or older, leaves every folder). The project is taken out
    of the registry. Otherwise `Unapplied <n> files; template <name> still manages <m> files.` A file kept with its
    original is named (`<n> file kept with the original in .ctxm/: <files>.`) with how to finish it: `ctxm diff
    --original <file>` shows the original; `ctxm unapply --take-original <file>` takes it back as it was, or settle
@@ -203,7 +204,7 @@ line (notes, prompts) goes to stderr.
 | `file` | `file`, path, state (`conflicted`, `unchanged`, `modified`, `missing` or `unreadable`), template | `status`, one per managed file, sorted by path |
 | `resolved` | `resolved`, path, number of files still conflicted | `resolve`, after writing |
 | `plan` | `plan`, template name, source, commit (for `update`, the one it goes to; for `unapply`, the one the history records), plan identifier, number of changes that can run code | `apply` and `update`, first after `library`; `unapply`, first |
-| `change` | `change`, path, change (`create`, `modify`, `unchanged` or `skip`; `update` also `drop` or `keep`; `unapply`: `restore`, `remove`, `unchanged` or `keep`), merge type (`none` for a skipped file), `executable` or `plain` (for `unapply`, the flag the file is left with) | `apply` and `update`, one per file, in template order (`update`: dropped files last, by path); `unapply`, one per file, by path |
+| `change` | `change`, path, change (`create`, `modify`, `unchanged` or `skip`; `update` also `drop` or `keep`; `unapply`: `restore`, `remove`, `unchanged` or `keep`), merge type (`none` for a skipped file), `executable` or `plain` (for `unapply`, the flag the file is left with, and `cleared` for a file a restore leaves plain that is executable now) | `apply` and `update`, one per file, in template order (`update`: dropped files last, by path); `unapply`, one per file, by path |
 | `kept` | `kept`, path, reason (`conflict`: your edits conflict with taking the template's part out; `deleted`: you deleted a file that existed before; both keep the original in `.ctxm/`; `created-and-edited`: ctxm created it and you edited it) | `unapply`, right after the `change` of a file it leaves as it is |
 | `unapplied` | `unapplied`, template name, source, commit, number of the template's files still managed, `removed` (the template left the history, and the registry) or `applied` | `unapply`, last, after writing |
 | `conflict` | `conflict`, path | `update`, right after the `change` of a file it leaves conflicted; after `up-to-date`, one per file still conflicted, in the order of the `change` records |

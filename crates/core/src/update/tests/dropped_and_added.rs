@@ -137,3 +137,15 @@ fn an_edited_dropped_file_that_existed_before_keeps_its_original_and_stays_manag
         "# Readme\n\nMine, edited.\n"
     );
 }
+
+#[test]
+fn the_folders_an_update_creates_are_recorded_with_the_applys() {
+    let library = fragments().with_template("go", ENTRIES_C1);
+    let project = applied(&library, MemoryProject::default());
+    let added =
+        format!("{ENTRIES_C1}\n[[entry]]\nfragment = \"new.md\"\ntarget = \"tools/a/n.md\"\n");
+
+    let plan = plan(&fragments().with_template("go", &added), &project);
+
+    assert_eq!(plan.history().folders, ["notes", "tools", "tools/a"]);
+}

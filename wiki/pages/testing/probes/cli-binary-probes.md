@@ -30,9 +30,9 @@ reviewed: 2026-10-11
   the functions into a small `main.rs`, loop over `0..=0x10FFFF` (seconds).
 
 - **Managed project by hand:** to probe a command that reads history without `apply`, write `.ctxm/ctxm.lock`
-  (`version = 3`, `[values]`, `[[templates]]` name/source/commit, `[[files]]` path/template/merge_type/executable/
+  (`version = 4`, `[values]`, `[[templates]]` name/source/commit, `[[files]]` path/template/merge_type/executable/
   base=false, and `conflicted = true` for a file an update left conflicted; version 1 has no `conflicted`, versions
-  1 and 2 no `base_executable`, the original's flag written with `base = true`)
+  1 and 2 no `base_executable`, the original's flag written with `base = true`; 1 to 3 no `folders`)
   and `.ctxm/rendered/<path>` copies; then edit, delete, `chmod 000` or symlink files and run with `-C`.
 
 - **Commands that ask (`ctxm apply`):** the agent's Bash leaves stdin open, so without a redirect the question

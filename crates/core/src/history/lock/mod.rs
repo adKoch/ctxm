@@ -2,7 +2,8 @@
 //! number (ADR-004). Templates are sorted by name, files by path, values by name.
 //!
 //! ```toml
-//! version = 3
+//! version = 4
+//! folders = [".claude"]
 //!
 //! [values]
 //! lang = "go"
@@ -24,7 +25,9 @@
 //!
 //! `conflicted` is written only when true. Version 2 added it; a version 1 lock, which has no
 //! conflicted file, is still read. Version 3 added `base_executable`, the flag of the file before
-//! the first apply, written only with a base; a version 1 or 2 lock reads it as unknown.
+//! the first apply, written only with a base; a version 1 or 2 lock reads it as unknown. Version 4
+//! added `folders`, the project folders the apply created, written only when there are some; an
+//! older lock reads as having none, so its unapply leaves folders as they are.
 
 mod convert;
 
@@ -37,14 +40,18 @@ use super::model::History;
 use crate::library::escaped_keeping_lines;
 
 /// The version written.
-const FORMAT_VERSION: u32 = 3;
-/// Every version read: version 1 has no `conflicted` key, versions 1 and 2 no `base_executable`.
-const READ_VERSIONS: [u32; 3] = [1, 2, FORMAT_VERSION];
+const FORMAT_VERSION: u32 = 4;
+/// Every version read: version 1 has no `conflicted` key, versions 1 and 2 no `base_executable`,
+/// versions 1 to 3 no `folders`.
+const READ_VERSIONS: [u32; 4] = [1, 2, 3, FORMAT_VERSION];
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct LockFile {
     version: u32,
+    /// Version 4: the folders the apply created, written only when there are some.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    folders: Vec<String>,
     #[serde(default)]
     values: BTreeMap<String, String>,
     #[serde(default)]
@@ -114,7 +121,7 @@ fn check_version(text: &str) -> Result<(), HistoryError> {
 }
 
 /// A key is read only from the version that added it: `conflicted` from 2, `base_executable`
-/// from 3.
+/// from 3, `folders` from 4.
 fn check_version_keys(lock: &LockFile) -> Result<(), HistoryError> {
     let conflicted = lock.files.iter().any(|entry| entry.conflicted);
     if lock.version < 2 && conflicted {
@@ -126,6 +133,9 @@ fn check_version_keys(lock: &LockFile) -> Result<(), HistoryError> {
         .any(|entry| entry.base_executable.is_some());
     if lock.version < 3 && flagged {
         return Err(needs_version("base_executable", 3));
+    }
+    if lock.version < 4 && !lock.folders.is_empty() {
+        return Err(needs_version("folders", 4));
     }
     Ok(())
 }

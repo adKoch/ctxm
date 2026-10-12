@@ -13,7 +13,8 @@ impl History {
     pub fn validate(&self) -> Result<(), HistoryError> {
         check_values(self)?;
         check_templates(&self.templates)?;
-        check_files(self)
+        check_files(self)?;
+        check_folders(self)
     }
 }
 
@@ -73,6 +74,31 @@ fn check_file(history: &History, file: &ManagedFile) -> Result<(), HistoryError>
         file: file.path.clone(),
         template: file.template.clone(),
     })
+}
+
+/// The folders an apply created: canonical, outside `.ctxm/`, each once, none a managed file.
+/// Only an empty folder is ever removed, so a hostile lock cannot reach anything with content.
+fn check_folders(history: &History) -> Result<(), HistoryError> {
+    let mut seen = BTreeSet::new();
+    for folder in &history.folders {
+        check_path(folder)?;
+        if is_in_history_folder(folder) {
+            return Err(HistoryError::InsideHistoryFolder(folder.clone()));
+        }
+        if !seen.insert(folder.as_str()) {
+            let name = folder.clone();
+            return Err(HistoryError::Duplicate {
+                kind: "folder",
+                name,
+            });
+        }
+        if history.file(folder).is_some() {
+            let path = folder.clone();
+            let reason = "is recorded as a folder and as a managed file";
+            return Err(HistoryError::Inconsistent { path, reason });
+        }
+    }
+    Ok(())
 }
 
 fn check_path(path: &str) -> Result<(), HistoryError> {

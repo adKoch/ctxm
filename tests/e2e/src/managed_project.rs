@@ -68,6 +68,7 @@ fn history(paths: &[&str]) -> History {
         templates: vec![template],
         values: BTreeMap::new(),
         files: paths.iter().map(managed).collect(),
+        folders: Vec::new(),
     }
 }
 

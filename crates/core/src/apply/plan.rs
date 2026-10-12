@@ -14,7 +14,7 @@ use super::error::ApplyError;
 use super::fragments::RenderedFragment;
 use super::identity::{identify, PlanInputs};
 use super::targets::Target;
-use super::ApplyRequest;
+use super::{ApplyRequest, ProjectAfter};
 
 /// What the apply does to one file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -91,14 +91,15 @@ impl ApplyPlan {
     }
 }
 
-/// The plan for `targets`; refused when the history or the write plan refuses the result.
+/// The plan for `after`; refused when the history or the write plan refuses the result.
 pub(super) fn compose(
     request: &ApplyRequest,
-    values: BTreeMap<String, String>,
     fragments: &[RenderedFragment],
-    targets: Vec<Target>,
+    after: ProjectAfter,
 ) -> Result<ApplyPlan, ApplyError> {
-    let history = history_of(request, values, &targets);
+    let targets = after.targets;
+    let mut history = history_of(request, after.values, &targets);
+    history.folders = after.folders;
     let write_plan = compose_save(&history, &applied_files(&targets))?;
     let inputs = PlanInputs {
         request,
@@ -135,6 +136,7 @@ fn history_of(
         templates: vec![template],
         values,
         files,
+        folders: Vec::new(),
     }
     .sorted()
 }

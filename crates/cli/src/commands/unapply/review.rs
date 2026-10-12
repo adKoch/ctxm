@@ -35,6 +35,10 @@ impl ReviewedFile for UnappliedFile {
         self.executable
     }
 
+    fn clears_executable(&self) -> bool {
+        UnappliedFile::clears_executable(self)
+    }
+
     fn marks(&self) -> &[CodeRisk] {
         unapply_marks(self)
     }

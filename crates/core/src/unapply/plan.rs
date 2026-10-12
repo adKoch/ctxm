@@ -4,7 +4,9 @@
 use std::fmt;
 
 use crate::apply::CodeRisk;
-use crate::history::{compose_unapply, render_lock, History, ManagedFile, WritePlan};
+use crate::history::{
+    compose_unapply, freed_folders, render_lock, History, ManagedFile, WritePlan,
+};
 use crate::merge_type::MergeType;
 
 use super::error::UnapplyError;
@@ -102,6 +104,14 @@ pub struct UnappliedFile {
     pub risks: Vec<CodeRisk>,
 }
 
+impl UnappliedFile {
+    /// The restore leaves a file plain that is executable now: the review says the bit goes
+    /// (ADR-016), as it says `EXECUTABLE` for a file left executable.
+    pub fn clears_executable(&self) -> bool {
+        self.change == UnapplyChange::Restore && self.executable_before && !self.executable
+    }
+}
+
 #[derive(Debug)]
 pub struct UnapplyPlan {
     id: String,
@@ -161,8 +171,9 @@ pub(super) fn compose(
         }
         reviews.push(file.review);
     }
-    let history = history_after(before, request, &released);
-    let write_plan = compose_unapply(history.as_ref(), &released)?;
+    let mut history = history_after(before, request, &released);
+    let freed = freed_folders(before, history.as_mut());
+    let write_plan = compose_unapply(history.as_ref(), &released, freed)?;
     let id = identify(&UnapplyInputs {
         request,
         lock_before: &render_lock(before)?,
