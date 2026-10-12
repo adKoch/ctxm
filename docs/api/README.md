@@ -56,20 +56,21 @@ raw and percent-encoded.
   Deleting a file that exists is not a resolution the API offers: the user deletes it, then resolves without content.
 
 ## What the core does not have yet
-The operations above name the core function each maps to; four pieces they need are not in the core as built
-(TSK-018 adds them, the Leader sets its scope):
-- **Every registered project:** `Registry::projects(template)` lists one template's projects and the registry's map
-  is private, so `listProjects` needs a listing of every template with its projects (for example a `Registry`
-  method giving `(template, projects)` pairs in order).
-- **Compose by link:** `compose_link`, the counterpart of `compose_copy`. It makes a `template.toml` with one `link`
-  entry per source, in order, refuses what `compose_copy` refuses (a taken or non-canonical name, no source, a
-  source twice, a missing or broken source, a cycle) by flattening the new template before anything is stored, and
-  stores it as one library commit through the `LibraryWriter` port.
-- **Resolve with content:** `plan_resolve` checks the file on disk; resolving with `content` runs the same checks on
-  the content in its place (an overlay of the `ProjectFiles` port) and writes file and lock in one `write_all`, with
-  the plan identifier above (new: `ResolvePlan` has none).
-- **Code marks of a resolved file:** `apply::code::risks_of` is `pub(crate)`; the server needs it public or a core
-  wrapper.
+Nothing: the four pieces the operations needed were added in TSK-046, and the server (TSK-018) calls them.
+- **Every registered project:** `Registry::every_project()` gives each project path once with its templates
+  (`RegisteredProject { path, templates }`), in path order, templates in name order.
+- **Compose by link:** `library::compose_link(store, &LinkRequest { name, sources })`, the counterpart of
+  `compose_copy`. It makes a `template.toml` with one `link` entry per source, in order, refuses what `compose_copy`
+  refuses (a taken or non-canonical name, no source, a source twice, a missing or broken source, a cycle; the same
+  `CopyError`s) by flattening the new template before anything is stored, and returns a `CopyPlan` without
+  fragments, which `LibraryWriter::store_copy` stores as one library commit.
+- **Resolve with content:** `resolve::plan_resolve_with_content(files, path, content)` runs `plan_resolve`'s
+  checks on the content in place of the file (the file on disk is still read: a symlink is refused) and plans file
+  and lock as one `write_all`. Its `ResolvePlan` (also `plan_resolve`'s) gives `id()` (the plan identifier above),
+  `change()` (`Create`, `Modify`, `Unchanged`), `executable()`, `risks()`, `code_running_changes()`, `before()` and
+  `content()` (the diff's two sides; `None` before is `/dev/null`) and `conflicts_left()`.
+- **Code marks of a resolved file:** `ResolvePlan::risks()`; `apply::risks_of(path, content, executable)` is public
+  for any other file.
 
 ## Text: raw or escaped (ADR-014 §4)
 Every string that comes from a template, a library, a project or the registry is one of three kinds; the schema of

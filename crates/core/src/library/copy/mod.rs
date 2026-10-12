@@ -1,9 +1,11 @@
-//! Join by copy (ADR-003): a new template made of copies of existing ones. Composing is pure work
-//! that ends in a `CopyPlan`; the adapter's `LibraryWriter` makes it permanent in one step.
-//! The format and the layout of the copies: `wiki/pages/core/library/joining.md`.
+//! Joining templates into a new one (ADR-003), by copy (a new template made of copies of existing
+//! ones) or by link (`link.rs`). Composing is pure work that ends in a `CopyPlan`; the adapter's
+//! `LibraryWriter` makes it permanent in one step. The format and the layout of the copies:
+//! `wiki/pages/core/library/joining.md`.
 
 mod error;
 mod fragments;
+mod link;
 mod overlay;
 mod plan;
 mod template_text;
@@ -17,6 +19,7 @@ use super::paths::check_relative;
 use super::store::LibraryStore;
 
 pub use error::CopyError;
+pub use link::{compose_link, LinkRequest};
 pub use plan::{CopyPlan, NewFragment};
 
 use overlay::LinkingStore;
@@ -39,23 +42,29 @@ pub fn compose_copy(
     store: &dyn LibraryStore,
     request: &CopyRequest,
 ) -> Result<CopyPlan, CopyError> {
-    check_request(store, request)?;
-    let flattened = flatten_sources(store, request)?;
+    check_request(store, &request.name, &request.sources)?;
+    let flattened = flatten_sources(store, &request.name, &request.sources)?;
     let fragments = fragments::copy_all(store, &request.name, &flattened.entries)?;
     fragments::check_free(store, &fragments)?;
     let manifest = template_text::render(&flattened, request);
     Ok(CopyPlan::new(request, manifest, fragments))
 }
 
-fn check_request(store: &dyn LibraryStore, request: &CopyRequest) -> Result<(), CopyError> {
-    check_relative(&request.name).map_err(|problem| LibraryError::InvalidName {
-        name: request.name.clone(),
+/// The refusals every join shares: a name that is not canonical or taken, no source, a source
+/// twice.
+fn check_request(
+    store: &dyn LibraryStore,
+    name: &str,
+    sources: &[String],
+) -> Result<(), CopyError> {
+    check_relative(name).map_err(|problem| LibraryError::InvalidName {
+        name: name.to_string(),
         problem,
     })?;
-    if store.read_template(&request.name)?.is_some() {
-        return Err(CopyError::TemplateExists(request.name.clone()));
+    if store.read_template(name)?.is_some() {
+        return Err(CopyError::TemplateExists(name.to_string()));
     }
-    check_sources(&request.sources)
+    check_sources(sources)
 }
 
 fn check_sources(sources: &[String]) -> Result<(), CopyError> {
@@ -69,10 +78,13 @@ fn check_sources(sources: &[String]) -> Result<(), CopyError> {
     }
 }
 
+/// The new template flattened as if it were stored linking `sources` in order: a missing or
+/// broken source and a cycle back to `name` are refused here.
 fn flatten_sources(
     store: &dyn LibraryStore,
-    request: &CopyRequest,
+    name: &str,
+    sources: &[String],
 ) -> Result<Flattened, CopyError> {
-    let linking = LinkingStore::new(store, &request.name, &request.sources);
-    Ok(flatten(&linking, &request.name)?)
+    let linking = LinkingStore::new(store, name, sources);
+    Ok(flatten(&linking, name)?)
 }

@@ -5,6 +5,7 @@ mod copy_commit;
 mod copy_index;
 mod copy_refusals;
 mod inspect;
+mod link_commit;
 mod listing;
 mod modes;
 mod opening;

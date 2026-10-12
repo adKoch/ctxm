@@ -27,17 +27,16 @@ Three kinds, each field's schema says which (ADR-014 §4):
 - `Content { encoding: utf-8 | base64, text }`: raw bytes for the editor.
 - `DiffLine`: exactly the CLI's `local_diff` lines (escaped). Error `message`s are the core's `Display`, escaped.
 
-## What the core does not have yet
-Listed in `docs/api/README.md` too; TSK-046 adds them to the core, TSK-018 wires them up.
-- **Every registered project:** `Registry::projects(template)` takes one template and the map is private;
-  `listProjects` needs every template with its projects.
-- **Compose by link:** `compose_link`, the counterpart of `compose_copy` (`../core/library/joining.md`), is TSK-046's
-  to add: `link` entries in order, flattened before storing (cycles, missing sources), one library commit.
-- **Resolve with content:** `plan_resolve` checks the file on disk. The server runs it with the submitted content in
-  place of the file (an overlay of the `ProjectFiles` port) and writes the file and the lock in one `write_all`.
-  Its plan identifier is new too. A missing file gets `create`, written with the lock's flag for it.
-- **Code marks of a resolved file:** `apply::code::risks_of` is `pub(crate)`; the server needs it public or a core
-  wrapper.
+## Core pieces built for the server (TSK-046)
+Listed in `docs/api/README.md` too; TSK-018 wires them up.
+- **Every registered project:** `Registry::every_project()` (`../core/history/registry.md`).
+- **Compose by link:** `library::compose_link`, then `LibraryWriter::store_copy` (`../core/library/joining.md`).
+- **Resolve with content:** `resolve::plan_resolve_with_content`; its `ResolvePlan` gives `id`, `change`,
+  `executable`, `risks`, `before`/`content` for the diff, the write plan and `conflicts_left`
+  (`../core/history/resolve.md`).
+- **Code marks:** `apply::risks_of` is public; a resolution plan already carries them.
+- `openapi.yaml` still calls `compose_link` "added by TSK-018" and says the core cannot list every project; those
+  descriptions are out of date (proposed correction `openapi-core-gaps-text.md`).
 
 ## CLI-only in 0.1
 `apply`, `update`, `unapply` and `update --all` are not offered by the UI: REQ-001 §4.8 does not list them, and their

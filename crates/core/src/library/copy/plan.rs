@@ -1,4 +1,5 @@
-//! The result of composing a copy: everything the writer has to store, nothing yet stored.
+//! The result of composing a template by copy or by link: everything the writer has to store,
+//! nothing yet stored.
 
 use super::CopyRequest;
 
@@ -11,7 +12,8 @@ pub struct NewFragment {
     pub executable: bool,
 }
 
-/// A new template and the fragments it owns, to be stored as one library commit.
+/// A new template and the fragments it owns, to be stored as one library commit. A template
+/// composed by link owns no fragment: `fragments` is empty.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CopyPlan {
     /// The new template's name; its `template.toml` is `manifest`.
@@ -32,15 +34,21 @@ impl CopyPlan {
             template: request.name.clone(),
             manifest,
             fragments,
-            message: message_for(request),
+            message: message_for("Copy", &request.sources, &request.name),
+        }
+    }
+
+    /// A template that links its sources and owns nothing else.
+    pub(super) fn linked(name: &str, sources: &[String], manifest: String) -> Self {
+        Self {
+            template: name.to_string(),
+            manifest,
+            fragments: Vec::new(),
+            message: message_for("Link", sources, name),
         }
     }
 }
 
-fn message_for(request: &CopyRequest) -> String {
-    format!(
-        "Copy {} into template {}",
-        request.sources.join(", "),
-        request.name
-    )
+fn message_for(verb: &str, sources: &[String], name: &str) -> String {
+    format!("{verb} {} into template {name}", sources.join(", "))
 }

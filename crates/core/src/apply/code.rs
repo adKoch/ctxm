@@ -34,8 +34,9 @@ impl fmt::Display for CodeRisk {
     }
 }
 
-/// Every reason the file at `path`, written with `content` and `executable`, can run code.
-pub(crate) fn risks_of(path: &str, content: &[u8], executable: bool) -> Vec<CodeRisk> {
+/// Every reason the file at `path`, written with `content` and `executable`, can run code: the
+/// marks every review shows (an apply, an update, a resolution with content).
+pub fn risks_of(path: &str, content: &[u8], executable: bool) -> Vec<CodeRisk> {
     let checks = [
         (executable, CodeRisk::Executable),
         (named(path, ".envrc"), CodeRisk::Envrc),

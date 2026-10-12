@@ -1,11 +1,13 @@
 ---
 covers: [crates/library-git/src/write.rs, crates/library-git/src/placement.rs, crates/library-git/src/workdir.rs]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Writing a copy in the git library
 
 How `LibraryWriter::store_copy` works on `GitLibrary` (join by copy: `joining.md`; probes:
-`../../testing/git-writer-probes.md`).
+`../../testing/git-writer-probes.md`). A template composed by link (`compose_link`) is the same plan without
+fragments, stored the same way: one commit adding only its `template.toml` (tests:
+`crates/library-git/src/tests/link_commit.rs`).
 
 - The commit goes on the checked-out branch, parent = `HEAD` (which may be ahead of the pin; the pin does not
   move, reopen with the returned id). Its tree is `HEAD`'s tree plus the new files only.

@@ -31,6 +31,59 @@ fn a_template_left_without_projects_is_not_rendered() {
     assert!(!render_registry(&registry).contains("rust"));
 }
 
+fn two_templates_three_projects() -> Registry {
+    let mut registry = two_projects();
+    registry.register("game", "/home/me/game");
+    registry.register("game", "/home/me/api");
+    registry
+}
+
+#[test]
+fn every_project_comes_once_in_path_order_with_its_templates() {
+    let registry = two_templates_three_projects();
+
+    let listed = registry.every_project();
+
+    let expected = [
+        RegisteredProject {
+            path: "/home/me/api",
+            templates: vec!["game", "rust"],
+        },
+        RegisteredProject {
+            path: "/home/me/cli",
+            templates: vec!["rust"],
+        },
+        RegisteredProject {
+            path: "/home/me/game",
+            templates: vec!["game"],
+        },
+    ];
+    assert_eq!(listed, expected);
+}
+
+#[test]
+fn every_project_is_listed_alike_whatever_the_order_of_registering() {
+    let mut registry = Registry::default();
+    registry.register("rust", "/home/me/api");
+    registry.register("game", "/home/me/game");
+    registry.register("rust", "/home/me/cli");
+    registry.register("game", "/home/me/api");
+
+    assert_eq!(
+        registry.every_project(),
+        two_templates_three_projects().every_project()
+    );
+}
+
+#[test]
+fn an_empty_registry_lists_no_project() {
+    assert!(Registry::default().every_project().is_empty());
+    let mut emptied = two_projects();
+    emptied.unregister("rust", "/home/me/api");
+    emptied.unregister("rust", "/home/me/cli");
+    assert!(emptied.every_project().is_empty());
+}
+
 #[test]
 fn a_template_never_applied_has_no_projects() {
     assert!(two_projects().projects("go").is_empty());

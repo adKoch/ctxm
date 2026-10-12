@@ -1,5 +1,8 @@
 //! Scenarios of TSK-039: a conflict is marked done only for a file the user names, once the
-//! markers ctxm wrote are gone, and only the lock changes.
+//! markers ctxm wrote are gone, and only the lock changes. Resolving with content: `with_content`.
+
+mod content_review;
+mod with_content;
 
 use super::{plan_resolve, Marker, ResolveError};
 use crate::history::tests::memory_files::MemoryProject;

@@ -20,8 +20,8 @@ impl<'a> LinkingStore<'a> {
 }
 
 /// `template.toml` text with one link per source. A source name is written as a TOML string, so
-/// no name can add keys or entries.
-fn links_to(sources: &[String]) -> String {
+/// no name can add keys or entries. A template composed by link is stored with exactly this text.
+pub(super) fn links_to(sources: &[String]) -> String {
     let mut text = String::new();
     for source in sources {
         text.push_str("[[entry]]\nlink = ");

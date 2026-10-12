@@ -41,7 +41,8 @@ library at (the port has no commit); they go into the history as given. `values`
 - `merge_type` (also the lock's) is that of the first fragment that took effect: the template's, else the format
   default (`markdown-merge`, `toml-merge`), else `replace` for a file the fragment created.
 - `executable`: the existing file's flag or any effective fragment's (a user's script keeps its bit).
-- `risks`: why the file can run code (`CodeRisk`, listed in `../../security/README.md`).
+- `risks`: why the file can run code (`CodeRisk`, listed in `../../../security/README.md`), from the public
+  `apply::risks_of(path, content, executable)`, which a resolution with content uses too (`../resolve.md`).
   `ApplyPlan::code_running_changes` counts created or modified files with a risk.
 
 ## The identifier
