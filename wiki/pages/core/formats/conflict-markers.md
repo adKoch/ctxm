@@ -18,19 +18,26 @@ c
 d
 >>>>>>> theirs
 ```
-- `<<<<<<< ours` always starts a line.
-- `diffy` appends `||||||| original`, `=======` and `>>>>>>> theirs` straight after the previous side's text. When
-  that side's last line has no final newline the marker shares its line: `diffy::merge("a\nc", "a\nb", "a\nd")` gives
-  `"a\n<<<<<<< ours\nb||||||| original\nc=======\nd>>>>>>> theirs\n"`.
-- The user's text is then not a clean line any more, and a plain file or a Markdown section reads wrong around it.
-  This is a known defect, corrected by TSK-041: the goal is every marker on its own line with each side's bytes
-  unchanged.
+Every marker is a whole line (TSK-041), for every handler; TOML's per-key block is built whole lines too.
+
+## The glued-marker trap of `diffy`
+`diffy` appends `||||||| original`, `=======` and `>>>>>>> theirs` straight after the previous side's text, so a
+side whose last line has no final newline shares its line with the marker: `diffy::merge("a\nc", "a\nb", "a\nd")`
+gives `"a\n<<<<<<< ours\nb||||||| original\nc=======\nd>>>>>>> theirs\n"`. `diffy` exposes no hook for this.
+
+`merge::merge_lines` therefore re-runs a conflicting merge with each side that lacks a final newline ended by a
+sentinel line end (a private-use character none of the three texts holds, then `\n`). Lines compare equal exactly
+as before, so the hunks are the same. Then a sentinel before a marker becomes `\n`, and a sentinel ending the whole
+text (a shared last line) is dropped, so `"a\nz"`-shaped files keep no final newline. Clean merges are untouched.
+- The inserted line break is `\n`, also in a CRLF file: the markers themselves end in `\n` (`diffy`).
+- Each side's text is otherwise byte for byte its own; removing the markers leaves it plus at most that `\n`.
 
 ## What detection relies on
-`resolve` finds `<<<<<<< ours` as a whole line and the other two markers as a line **ending** with them. `=======`
-is never searched for: a whole line of it is also a Markdown setext underline.
+`resolve` finds `<<<<<<< ours` as a whole line and the other two markers as a line **ending** with them, so files
+marked before TSK-041 are still seen. `=======` is never searched for: a whole line of it is also a Markdown setext
+underline.
 
 ## Probing
-Matrix: ours, base and theirs, each with and without a final newline, for every handler (`text-and-whole-file.md`,
-`toml.md`, `markdown/update.md`). Check the bytes of each side around the markers, and CRLF files and a BOM
-(`handler-pitfalls.md`).
+Matrix: ours, base and theirs, each with and without a final newline, for every handler
+(`crates/core/src/merge/tests/markers_on_own_lines.rs`, also CRLF and BOM rows). Check the bytes of each side around
+the markers (`handler-pitfalls.md`). Vectors: `tests/vectors/*/update-*without-final-break*`.

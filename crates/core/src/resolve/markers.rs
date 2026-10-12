@@ -1,14 +1,15 @@
-//! The conflict markers an update writes (diff3 style, `update-plan.md`), found again in a file
-//! the user says is fixed.
+//! The conflict markers an update writes (diff3 style, `plans/update-plan.md`), found again in a
+//! file the user says is fixed.
 
 #[cfg(test)]
 mod tests;
 
-/// Always a whole line: `diffy` writes it at a line start.
+/// Always a whole line.
 const OPENING: &str = "<<<<<<< ours";
 
-/// `diffy` appends these straight after the previous side's text, so when that side has no final
-/// newline (a conflict at the end of a file) the marker ends a line of text: `b||||||| original`.
+/// The merge writes these on their own lines (`conflict-markers.md`), but a line merely ending
+/// with one still counts: files marked before TSK-041 have them glued to a side's last line
+/// (`b||||||| original`), and text the user types before a marker leaves it in place.
 /// The `=======` line between the sides is left out on purpose: a whole line of it is also a
 /// Markdown heading underline, and a conflict always has the two trailing markers around it.
 const TRAILING: [&str; 2] = ["||||||| original", ">>>>>>> theirs"];

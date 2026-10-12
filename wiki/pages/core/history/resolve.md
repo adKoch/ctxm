@@ -15,10 +15,10 @@ fixed it. The markers' shape: `../formats/conflict-markers.md`.
   the folder), not listed, not conflicted, the file unreadable (symlink or folder, never read through), a marker
   left. A missing file has no markers and can be resolved (an update's modify/delete conflict).
 - Markers (`find_marker`): a line exactly `<<<<<<< ours`, or a line **ending** with `||||||| original` or
-  `>>>>>>> theirs`, ignoring a `\r\n` ending and a leading BOM; works on bytes that are not UTF-8. `diffy` 0.4.2
-  writes `<<<<<<< ours` at a line start but appends the other markers straight after the previous side's text, so
-  a conflict at the end of a file without a final newline gives `b||||||| original`, `c=======`,
-  `d>>>>>>> theirs` (`diffy::merge("a\nc", "a\nb", "a\nd")`); whole-line matching would miss them.
+  `>>>>>>> theirs`, ignoring a `\r\n` ending and a leading BOM; works on bytes that are not UTF-8. Since TSK-041
+  every marker ctxm writes is a whole line, but files marked before have `b||||||| original` and `d>>>>>>> theirs`
+  (raw `diffy` output for a side without a final newline), and a user may type before a marker: the lenient match
+  keeps seeing them.
   `=======` is not a marker on purpose: a whole line of it is also a Markdown setext heading underline, and every
   conflict has the two trailing markers. The error names the first marker and its line (from 1).
 - The plan is the lock alone, re-rendered with the flag cleared by the history's `compose_update` with empty

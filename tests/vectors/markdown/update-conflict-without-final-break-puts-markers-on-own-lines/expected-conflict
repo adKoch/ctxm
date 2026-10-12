@@ -1,0 +1,13 @@
+## Build
+
+Run make.
+
+## Testing
+
+<<<<<<< ours
+Run tests, then lint.
+||||||| original
+Run tests.
+=======
+Run cargo test.
+>>>>>>> theirs

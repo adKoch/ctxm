@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, tests/vectors/toml/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # TOML handler
 
@@ -36,9 +36,9 @@ Per key first (ADR-004): each key of base, ours and theirs is compared by value.
 that side (a key removed by the new render is removed); equal changes are no change; different changes of the same
 key (a removal counts as a change) are a conflict. Tables on both sides are merged recursively. The file's layout and
 comments win: comment-only changes in the new render are not carried over, and a value is compared as written
-(`[1,2]` and `[1, 2]` differ). A conflict between plain values replaces the key's line with
-the diff3-style markers of the line-based merge, with `key = value` for ours, original and theirs, so the key is
-named with its full dotted path (`serde.version`) and its values. If base, ours or theirs is not valid TOML, or a
+(`[1,2]` and `[1, 2]` differ). A conflict between plain values replaces the key's line with a marked block
+(`conflict-markers.md`) of `key = value` lines for ours, original and theirs, naming the full dotted path
+(`serde.version`). If base, ours or theirs is not valid TOML, or a
 conflict involves a table or an array of tables (no single key line shows it), the line-based 3-way merge runs
 instead. That fallback stays on invalid content: an update is never refused, it merges lines or shows a conflict.
 
