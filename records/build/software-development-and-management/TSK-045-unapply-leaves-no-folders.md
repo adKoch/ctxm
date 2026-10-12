@@ -108,3 +108,11 @@ Unapply removes the folders a template created; the review shows when an executa
   Wiki: also used wiki/pages/testing/probes/cli-binary-probes.md (isolated `env -i` runs, `echo y |` answers, the race probe with a delayed answer), wiki/pages/core/history/created-folders.md, .claude/rules/clean-code.md
   Wiki: saved ~15 min (cli-binary-probes.md: the race probe and the `chmod 555` failure injection) | cost ~5 min (NixOS host: no /bin/bash or /usr/bin for an `env -i` probe harness; saved in agents/reviewer/binary-probe-harness-nixos.md)
 - 2026-10-12: back to the worker, review round 2/3.
+- 2026-10-12: round 2 submission 9337a07 (files split to at most 200 lines; docs for file-unapply folder removal; the
+  stale comment removed; the dropped wiki fact restored). Worker's lines:
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — a selected `conflicted` file is refused while the other files can still be unapplied one by one (the fact restored this round).
+  Wiki: must-read wiki/pages/architecture/project-fs-adapter.md — the folder cleanup runs only after success, so a rollback finds every folder as it was; it now sits in `folders::remove_unneeded_folders`, which `Transaction::finish` calls.
+  Wiki: must-read wiki/pages/core/history/project-files.md — `compose_unapply(after, released, freed)` builds the unapply plan, and the `freed` folders are removed after success only when empty.
+  Wiki: updated wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/cli/unapply-command.md
+  Wiki: saved ~5 min (unapply-command.md: knowing where the summary lives made the split straightforward) | cost ~0 min
+- 2026-10-12: dispatched to reviewer, review round 2.
