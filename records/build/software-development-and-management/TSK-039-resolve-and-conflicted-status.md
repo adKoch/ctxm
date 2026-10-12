@@ -1,7 +1,7 @@
 ---
 id: TSK-039
 title: "`ctxm resolve`; `ctxm status` shows conflicted files"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/probes/history-lock-probes.md   # hand-written locks
   - wiki/pages/testing/probes/update-probes.md   # conflicted files an update keeps or drops (reviewer)
   - wiki/pages/testing/probing-refusals.md   # probing each refusal on its own
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-014; split out of TSK-035 by the Leader)
 ---
@@ -117,3 +117,11 @@ hand; check that nothing is written on every refusal.
   Wiki: missing — the glued-marker behaviour of diffy belongs on update-plan.md too (merged update code; the Leader says it is filed separately)
   Wiki: saved ~5 min (reviewer note diffy-conflict-markers.md: exact diffy output, no probe needed)
 - 2026-10-12: dispatched to reviewer, review round 2.
+- 2026-10-12: review round 2: PASS (all round-1 findings fixed). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — status reads the `rendered` copy before the disk state; not touched this round, still holds.
+  Wiki: must-read wiki/pages/core/history/update-plan.md — conflicts are marked diff3 style by `diffy`; used to check that `<<<<<<< ours` is always at a line start and the other markers can be glued.
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — existing porcelain kinds keep their fields; unchanged this round.
+  Wiki: must-read wiki/pages/testing/probes/cli-binary-probes.md — hand-written locks use `conflicted = true` only in version 2; the fixture approach is unchanged.
+  Wiki: also used /home/adam/projects/context-manager/agents/reviewer/diffy-conflict-markers.md, .claude/rules/clean-code.md
+  Wiki: missing — update-plan.md does not say that diffy's trailing markers can be glued to a line (filed separately by the Leader as `conflict-markers-glued-without-final-newline`)
+  Wiki: saved ~5 min (own note diffy-conflict-markers.md: no second probe needed)
