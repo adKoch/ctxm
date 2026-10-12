@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-036-unapply-command
 depends_on: [TSK-042, TSK-044, TSK-016]
-scope: [crates/core/src/unapply/** (the take-original request only), crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `unapply` and `diff` lines only), crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, crates/cli/src/commands/diff.rs (showing the stored original), crates/cli/src/commands/apply/** and crates/cli/src/commands/update/** (only to share the review, the question and the session, behaviour unchanged), crates/cli/src/registry.rs and crates/cli/src/registry/** (removing a project), crates/cli/src/porcelain.rs and crates/cli/src/porcelain/** (new record kinds or values only), tests/e2e/src/** (new fixtures), tests/e2e/tests/cli_unapply*.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md, wiki/pages/cli/**, wiki/pages/core/history/plans/unapply-plan.md]
+scope: [crates/core/src/unapply/** (the take-original request only), crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `unapply` and `diff` lines only), crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, crates/cli/src/commands/diff.rs (showing the stored original), crates/cli/src/commands/apply/** and crates/cli/src/commands/update/** (only to share the review, the question and the session, behaviour unchanged), crates/cli/src/registry.rs and crates/cli/src/registry/** (removing a project), crates/cli/src/porcelain.rs and crates/cli/src/porcelain/** (new record kinds or values only), tests/e2e/src/** (new fixtures), tests/e2e/tests/cli_unapply*.rs, tests/e2e/tests/cli_diff.rs, docs/cli.md, wiki/pages/cli/**, wiki/pages/core/history/plans/unapply-plan.md, crates/core/src/registry/** (removing a project), wiki/pages/core/history/registry.md, wiki/pages/core/history/update-and-unapply.md, wiki/pages/core/history/plans/original-flag.md, wiki/pages/core/history/status-and-diff.md, wiki/pages/testing/e2e.md]
 wiki:
   - wiki/pages/cli/update-command.md   # the review, question and session shared with apply; how update uses them
   - wiki/pages/cli/output-and-exit-codes.md   # colours, --porcelain, escaping, exit codes to keep
@@ -99,3 +99,4 @@ and no registry entry is left after a full unapply.
 ## Log
 - 2026-10-12: written in full by the Leader (ADR-016; the adapter work split out as TSK-044). Milestone 3, wave 9,
   after TSK-042.
+- 2026-10-12: librarian fcce9a9 set `wiki:` and Must read (flag: scope gaps). Leader: scope adds crates/core/src/registry/** (removing a project) and the wiki pages the command makes stale (core/history/registry.md, update-and-unapply.md, plans/original-flag.md, status-and-diff.md, testing/e2e.md). Starts after TSK-042 merges.
