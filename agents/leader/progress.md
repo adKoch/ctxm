@@ -4,7 +4,7 @@
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
-- Milestone 3 (ADR-014): waves 1-5 merged. Wave 6 with workers (resumed after an abrupt stop on 2026-10-12, partial work uncommitted in their worktrees): TSK-034 (core unapply), TSK-035 (update, diff --incoming), TSK-039 (resolve, conflicts in status). Then TSK-036 (7), TSK-016 (8), milestone 3 test (retest DEF-001).
+- Milestone 3 (ADR-014): waves 1-6 merged (… 034, 035, 039). Waiting on the owner: unapply Markdown restore and the original executable flag (asked 2026-10-12). Then TSK-036 unapply command (7), TSK-016 registry (8), milestone 3 test (retest DEF-001).
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
@@ -14,7 +14,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 (transcripts survive) after checking their worktrees.
 
 ## Open with the owner
-- (none)
+- Unapply questions (asked 2026-10-12): (1) restore Markdown section by section (handler change), (2) store the original executable flag (lock change). Recommended yes to both.
 
 ## Lessons
 - Relay submissions to the reviewer verbatim, `Wiki:` lines included.
