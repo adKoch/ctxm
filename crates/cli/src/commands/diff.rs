@@ -1,20 +1,28 @@
-//! `ctxm diff [--local] [file]`: the local changes of managed files as a unified diff, from what
-//! ctxm wrote to what is on disk (ADR-014 §2). `--incoming` belongs to `ctxm update` (TSK-015).
-//! Reads only.
+//! `ctxm diff [--local | --incoming] [file]`: the local changes of managed files as a unified
+//! diff, from what ctxm wrote to what is on disk (ADR-014 §2); with `--incoming`, what
+//! `ctxm update` would change on disk. Reads only.
 
 use ctxm_core::history::{History, ManagedFile};
 use ctxm_core::library::escaped;
 use ctxm_core::status::{compare, local_diff, Comparison, Current};
+use ctxm_core::update::UpdatedFile;
 
+use super::apply::question;
 use super::status::{broken_history, managed_history, project};
+use super::update;
 use crate::cli::DiffArguments;
+use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 
-pub fn show(arguments: &DiffArguments, output: &Output) -> Result<ExitStatus, CliError> {
+pub fn show(
+    arguments: &DiffArguments,
+    environment: &Environment,
+    output: &Output,
+) -> Result<ExitStatus, CliError> {
     if arguments.incoming {
-        return Err(incoming_not_available());
+        return show_incoming(arguments.file.as_deref(), environment, output);
     }
     let comparisons = read_comparisons(arguments.file.as_deref())?;
     for comparison in &comparisons {
@@ -26,12 +34,31 @@ pub fn show(arguments: &DiffArguments, output: &Output) -> Result<ExitStatus, Cl
     Ok(ExitStatus::Ok)
 }
 
-fn incoming_not_available() -> CliError {
-    CliError::Failed(
-        "`diff --incoming` (what an update would bring) is not available yet: it comes with \
-         `ctxm update`"
-            .to_string(),
-    )
+/// What `ctxm update` would change on disk, from each file now to after the update: the diff
+/// its question prints on `d`. Plans only, so nothing is written.
+fn show_incoming(
+    file: Option<&str>,
+    environment: &Environment,
+    output: &Output,
+) -> Result<ExitStatus, CliError> {
+    let plan = update::incoming(environment, output)?;
+    let files = plan.files();
+    let shown = match file {
+        None => files,
+        Some(path) => one_incoming(files, path)?,
+    };
+    question::print_diff(shown, output)?;
+    Ok(ExitStatus::Ok)
+}
+
+fn one_incoming<'a>(files: &'a [UpdatedFile], path: &str) -> Result<&'a [UpdatedFile], CliError> {
+    match files.iter().position(|file| file.path == path) {
+        Some(at) => Ok(&files[at..=at]),
+        None => Err(CliError::Failed(format!(
+            "`{}` is neither a file ctxm manages in this project nor a target of its template",
+            escaped(path)
+        ))),
+    }
 }
 
 /// Every comparison is read before anything is printed, so a broken history (a missing

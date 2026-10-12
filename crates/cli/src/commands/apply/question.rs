@@ -3,10 +3,10 @@
 
 use std::io::{IsTerminal, Write};
 
-use ctxm_core::apply::{ApplyPlan, ChangeKind, PlannedFile};
 use ctxm_core::library::escaped;
 use ctxm_core::status::{local_diff, Comparison, Current};
 
+use super::reviewed::{ReviewedFile, Sides};
 use crate::environment::read_answer;
 use crate::error::CliError;
 use crate::output::Output;
@@ -21,7 +21,7 @@ enum Answer {
 }
 
 /// Whether the user agreed. Enter, `n`, any other answer and the end of the input are No.
-pub fn confirmed(plan: &ApplyPlan, output: &Output) -> Result<bool, CliError> {
+pub fn confirmed(files: &[impl ReviewedFile], output: &Output) -> Result<bool, CliError> {
     let mut input = std::io::stdin().lock();
     let echoed = input.is_terminal();
     loop {
@@ -33,7 +33,7 @@ pub fn confirmed(plan: &ApplyPlan, output: &Output) -> Result<bool, CliError> {
         match answer(typed.as_deref()) {
             Answer::Yes => return Ok(true),
             Answer::No => return Ok(false),
-            Answer::ShowDiff => print_diff(plan, output)?,
+            Answer::ShowDiff => print_diff(files, output)?,
         }
     }
 }
@@ -64,27 +64,32 @@ fn answer(typed: Option<&str>) -> Answer {
     }
 }
 
-fn print_diff(plan: &ApplyPlan, output: &Output) -> Result<(), CliError> {
-    plan.files()
+/// Every file's diff, in the plan's order (`ctxm diff --incoming` prints the same).
+pub fn print_diff(files: &[impl ReviewedFile], output: &Output) -> Result<(), CliError> {
+    files
         .iter()
         .flat_map(file_diff)
         .try_for_each(|line| output.line(&line))
 }
 
-/// What the apply changes in one file, from the file before (`a/`, or `/dev/null` for a new
-/// file) to what will be written (`b/`). Unchanged and skipped files have no diff.
-fn file_diff(file: &PlannedFile) -> Vec<String> {
-    if !matches!(file.change, ChangeKind::Create | ChangeKind::Modify) {
+/// What the command changes in one file, from the file before (`a/`, or `/dev/null` for a new
+/// file) to what will be written (`b/`, or `/dev/null` for a removed file). A file left as it
+/// is has no diff.
+fn file_diff(file: &impl ReviewedFile) -> Vec<String> {
+    let Some(Sides { before, after }) = file.diffed() else {
+        return Vec::new();
+    };
+    if before.is_none() && after.is_none() {
         return Vec::new();
     }
     let comparison = Comparison {
-        path: file.path.clone(),
-        rendered: file.before.clone().unwrap_or_default(),
-        current: Current::Bytes(file.content.clone()),
+        path: file.path().to_string(),
+        rendered: before.unwrap_or_default().to_vec(),
+        current: after.map_or(Current::Missing, |bytes| Current::Bytes(bytes.to_vec())),
     };
     let mut lines = local_diff(&comparison);
-    if file.before.is_none() {
-        from_nothing(&mut lines, &escaped(&file.path));
+    if before.is_none() {
+        from_nothing(&mut lines, &escaped(file.path()));
     }
     lines
 }

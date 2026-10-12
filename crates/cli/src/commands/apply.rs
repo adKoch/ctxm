@@ -3,8 +3,9 @@
 //! nothing about content: the plan, its identifier and its code-running marks come from
 //! `plan_apply`, the write goes through the project adapter.
 
-mod question;
-mod review;
+pub(super) mod question;
+pub(super) mod review;
+pub(super) mod reviewed;
 
 use std::collections::BTreeMap;
 
@@ -88,7 +89,7 @@ impl<'a> Planner<'a> {
 }
 
 /// `project.name` and `project.path`: the project folder (after `-C`) and its name.
-fn project_builtins() -> Result<ProjectBuiltins, CliError> {
+pub(super) fn project_builtins() -> Result<ProjectBuiltins, CliError> {
     let folder = std::env::current_dir()
         .map_err(|error| CliError::Failed(format!("cannot find the project folder: {error}")))?;
     let name = folder.file_name().unwrap_or_default().to_string_lossy();
@@ -126,7 +127,7 @@ fn print_review(
 
 fn print_dry_run(plan: &ApplyPlan, output: &Output) -> Result<ExitStatus, CliError> {
     if !output.is_porcelain() {
-        output.line(&review::dry_run_hint(plan))?;
+        output.line(&review::dry_run_hint(plan.id()))?;
     }
     Ok(ExitStatus::Ok)
 }
@@ -136,7 +137,7 @@ fn agreed(plan: &ApplyPlan, planner: &Planner, output: &Output) -> Result<bool, 
     if planner.arguments.yes.is_some() {
         return Ok(true);
     }
-    if !question::confirmed(plan, output)? {
+    if !question::confirmed(plan.files(), output)? {
         return Ok(false);
     }
     check_unchanged_while_asked(plan, planner)?;

@@ -30,8 +30,9 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
   `: <reason>` for unreadable files; it exits 0 even then. Porcelain: `applied` and `file` records
   (`docs/cli.md`).
 - `diff` reads all comparisons before printing; `<file>` must be a path the lock lists, exactly. It prints the
-  readable files' diffs, then fails naming every unreadable one. `--incoming` is refused until `update` (TSK-035);
-  `--local` and `--incoming` conflict in clap. Porcelain prints the same diff.
+  readable files' diffs, then fails naming every unreadable one. `--incoming` prints the diff of the update's
+  plan instead (`../../cli/update-command.md`); `--local` and `--incoming` conflict in clap. Porcelain prints the
+  same diff.
 
 Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (over the shared `MemoryProject`,
 `crate::history::tests::memory_files`); e2e `tests/e2e/tests/cli_status.rs` and `cli_diff.rs` build their project

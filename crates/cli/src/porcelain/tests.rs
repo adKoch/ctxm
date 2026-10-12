@@ -63,7 +63,7 @@ fn planned(change: ChangeKind) -> PlannedFile {
 
 #[test]
 fn a_change_record_has_path_change_merge_type_and_mode() {
-    let line = planned_change(&planned(ChangeKind::Create));
+    let line = change_record(&planned_facts(&planned(ChangeKind::Create)));
     assert_eq!(line, "change\ttools/run\\t.sh\tcreate\treplace\texecutable");
 }
 
@@ -74,7 +74,7 @@ fn a_skipped_file_has_no_merge_type() {
         executable: false,
         ..planned(ChangeKind::Skip)
     };
-    assert!(planned_change(&file).ends_with("\tskip\tnone\tplain"));
+    assert!(change_record(&planned_facts(&file)).ends_with("\tskip\tnone\tplain"));
 }
 
 #[test]
@@ -131,4 +131,44 @@ fn an_unreadable_input_names_the_input_and_the_problem() {
         let records = warned(WarningKind::Unreadable { source, problem });
         assert!(records[1].ends_with(&format!("\t{word}")), "{records:?}");
     }
+}
+
+fn updated(change: UpdateChange) -> UpdatedFile {
+    UpdatedFile {
+        path: "CLAUDE.md".to_string(),
+        change,
+        merge_type: Some(MergeType::MarkdownMerge),
+        before: Some(b"old\n".to_vec()),
+        content: None,
+        executable: false,
+        conflicted: true,
+        risks: vec![CodeRisk::Envrc],
+        warnings: Vec::new(),
+    }
+}
+
+#[test]
+fn a_conflicted_file_gets_a_conflict_record_after_its_change() {
+    let records = updated_records(&updated(UpdateChange::Modify));
+    assert_eq!(
+        records[..2],
+        [
+            "change\tCLAUDE.md\tmodify\tmarkdown-merge\tplain",
+            "conflict\tCLAUDE.md"
+        ]
+    );
+}
+
+#[test]
+fn a_dropped_file_is_marked_and_a_kept_one_is_not() {
+    let dropped = updated_records(&updated(UpdateChange::Drop));
+    assert!(dropped[0].contains("\tdrop\t"), "{dropped:?}");
+    let last = dropped.last().map(String::as_str);
+    assert_eq!(last, Some("mark\tCLAUDE.md\tenvrc"));
+    let kept = updated_records(&updated(UpdateChange::Keep));
+    assert!(kept[0].contains("\tkeep\t"), "{kept:?}");
+    assert!(
+        kept.iter().all(|line| !line.starts_with("mark")),
+        "{kept:?}"
+    );
 }

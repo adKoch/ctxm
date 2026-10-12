@@ -7,10 +7,10 @@ reviewed: 2026-10-11
 The `ctxm` command, built with clap (ADR-002, ADR-014, REQ-001 section 4). The CLI only wires adapters to the core: no
 merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`, `library init`, `config library`,
 `-C`, `--porcelain`; `status` and `diff` (TSK-030, `../core/history/status-and-diff.md`); `apply` (TSK-031,
-`apply-command.md`); the rest are planned.
+`apply-command.md`); `update` and `diff --incoming` (TSK-035, `update-command.md`); the rest are planned.
 Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
 `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs`, `exit.rs`. User-facing page: `docs/cli.md`. End-to-end
-tests: `tests/e2e/tests/cli_library.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs` and `cli_apply*.rs`;
+tests: `tests/e2e/tests/cli_library.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs`, `cli_apply*.rs` and `cli_update*.rs`;
 all use `ctxm_e2e::cli_sandbox` (`tests/e2e/src/cli_sandbox.rs`), which builds the binary once and runs it with an
 empty environment holding only a temporary HOME (and the variables a test sets), so the owner's real directories are
 never touched.
@@ -20,6 +20,7 @@ never touched.
 | `library-and-config.md` | Where the library and the project history live; `library init`, `config` |
 | `output-and-exit-codes.md` | Colours, `--porcelain`, escaping, exit codes |
 | `apply-command.md` | `ctxm apply`: review, question, `--dry-run`/`--yes`, write |
+| `update-command.md` | `ctxm update` and `diff --incoming`: up to date, conflicts, the review shared with apply |
 
 ## Commands in release 0.1 (ADR-014)
 `apply <template> [--var k=v]`, `status`, `diff [--incoming | --local] [file]`, `update [--dry-run] [--all <template>]`,

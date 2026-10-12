@@ -6,7 +6,8 @@ reviewed: 2026-10-11
 
 Built in TSK-015 (ADR-004, ADR-007, ADR-008, ADR-014). `plan_update(library, project, &UpdateRequest)` works out
 everything an update to a newer pin does and writes nothing; the caller runs
-`ProjectFiles::write_all(plan.write_plan())` after the review, as for an apply (`apply-plan.md`). Commands: TSK-035.
+`ProjectFiles::write_all(plan.write_plan())` after the review, as for an apply (`apply-plan.md`). Command:
+`../../cli/update-command.md`.
 
 ## Input
 `UpdateRequest { template, source, commit, values, project }`, the fields of `ApplyRequest`. The library port is
@@ -45,7 +46,7 @@ in template order, then dropped files in path order.
 
 ## Identifier
 Hex SHA-256 with the apply's `Fingerprint` under its own tag (`ctxm update plan 1`): the request, the old lock text,
-the values, every fragment, per file its path, the file on disk, the stored `rendered` and what it was combined onto,
+the values, every fragment, per file its path, the file on disk, the stored `rendered` and its combine base,
 then the write plan. Bump the tag when the hashed fields change.
 
 Tests: `crates/core/src/update/tests/` (two `MemoryStore` libraries as C1 and C2, a `MemoryProject` applied at C1

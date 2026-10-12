@@ -3,11 +3,11 @@
 //! code, the handler's warnings, how many changes can run code, and the plan's identifier.
 //! Every name from the template is escaped.
 
-use ctxm_core::apply::{ApplyPlan, ChangeKind, PlannedFile};
+use ctxm_core::apply::ApplyPlan;
 use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::escaped;
 
-use crate::porcelain::{change_name, marks};
+use super::reviewed::ReviewedFile;
 use crate::style::Style;
 
 /// Where the details under a file line start: after the widest change name and a space.
@@ -24,7 +24,7 @@ pub fn lines(plan: &ApplyPlan, applied: &AppliedTemplate, style: Style) -> Vec<S
                 .to_string(),
         );
     }
-    lines.push(code_running_count(plan, style));
+    lines.push(code_running_count(plan.code_running_changes(), style));
     lines.push(format!("plan {}", plan.id()));
     lines
 }
@@ -38,29 +38,36 @@ fn heading(applied: &AppliedTemplate) -> String {
     )
 }
 
-fn file_lines(file: &PlannedFile, style: Style) -> Vec<String> {
+/// A file's line, then its marks, warnings and note, indented.
+pub fn file_lines(file: &impl ReviewedFile, style: Style) -> Vec<String> {
     let mut lines = vec![summary(file)];
-    let reasons: Vec<String> = marks(file).iter().map(ToString::to_string).collect();
+    let reasons: Vec<String> = file.marks().iter().map(ToString::to_string).collect();
     if !reasons.is_empty() {
         let mark = format!("{INDENT}!! CAN RUN CODE: {}", reasons.join("; "));
         lines.push(style.red(&style.bold(&mark)));
     }
-    for warning in &file.warnings {
+    for warning in file.warnings() {
         lines.push(format!("{INDENT}warning: {}", warning.kind));
+    }
+    if let Some(note) = file.note() {
+        lines.push(format!("{INDENT}{note}"));
     }
     lines
 }
 
-/// `create     CLAUDE.md (markdown-merge)`, `skip       notes.md (not managed)`.
-fn summary(file: &PlannedFile) -> String {
-    let change = change_name(file.change);
-    let path = escaped(&file.path);
-    let details = match file.merge_type {
-        Some(_) if file.change == ChangeKind::Skip => "not managed".to_string(),
-        Some(merge_type) if file.executable => format!("{merge_type}, EXECUTABLE"),
+/// `create     CLAUDE.md (markdown-merge)`, `skip       notes.md (not managed)`,
+/// `modify     CLAUDE.md (markdown-merge, CONFLICT)`.
+fn summary(file: &impl ReviewedFile) -> String {
+    let change = file.change_word();
+    let path = escaped(file.path());
+    let mut details = match file.shown_merge_type() {
+        Some(merge_type) if file.executable() => format!("{merge_type}, EXECUTABLE"),
         Some(merge_type) => merge_type.to_string(),
         None => "not managed".to_string(),
     };
+    if file.conflicted() {
+        details.push_str(", CONFLICT");
+    }
     format!("{change:<10} {path} ({details})")
 }
 
@@ -73,8 +80,9 @@ fn nothing_managed(history: &History, applied: &AppliedTemplate) -> bool {
         .any(|file| file.template == applied.name)
 }
 
-fn code_running_count(plan: &ApplyPlan, style: Style) -> String {
-    match plan.code_running_changes() {
+/// How many changes can run code, painted when any can.
+pub fn code_running_count(count: usize, style: Style) -> String {
+    match count {
         0 => "No change can run code.".to_string(),
         1 => style.red(&style.bold("1 change can run code (marked !!).")),
         count => style.red(&style.bold(&format!("{count} changes can run code (marked !!)."))),
@@ -82,11 +90,10 @@ fn code_running_count(plan: &ApplyPlan, style: Style) -> String {
 }
 
 /// After a dry run: how to write exactly this plan.
-pub fn dry_run_hint(plan: &ApplyPlan) -> String {
+pub fn dry_run_hint(id: &str) -> String {
     format!(
         "Dry run: nothing was written. To write exactly this plan, run the same command with \
-         `--yes {}` instead of `--dry-run`.",
-        plan.id()
+         `--yes {id}` instead of `--dry-run`."
     )
 }
 

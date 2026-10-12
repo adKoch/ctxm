@@ -4,7 +4,8 @@ reviewed: 2026-10-11
 ---
 # Update, resolve, unapply
 
-Approved design (ADR-004, ADR-008, ADR-014); the update plan is built (TSK-015, `update-plan.md`), the commands
+Approved design (ADR-004, ADR-008, ADR-014); the update plan is built (TSK-015, `update-plan.md`), so is `ctxm update`
+(TSK-035, `../../cli/update-command.md`); `resolve`
 and unapply are planned.
 
 ## Update

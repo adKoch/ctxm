@@ -37,6 +37,9 @@ pub enum Command {
     Status,
     /// Show local changes to managed files as a unified diff, from what ctxm wrote to the disk.
     Diff(DiffArguments),
+    /// Bring the library's newer version of the project's template: keeps local edits, marks
+    /// conflicts, shows what changes and asks first.
+    Update(UpdateArguments),
     /// Create or inspect the library.
     #[command(subcommand)]
     Library(LibraryCommand),
@@ -73,11 +76,24 @@ pub struct DiffArguments {
     /// Show what you changed since ctxm wrote the files (the default).
     #[arg(long, conflicts_with = "incoming")]
     pub local: bool,
-    /// Show what an update would bring (comes with `ctxm update`).
+    /// Show what `ctxm update` would change on disk, from the files now to after the update.
     #[arg(long)]
     pub incoming: bool,
-    /// Only this managed file, as a path relative to the project.
+    /// Only this file, as a path relative to the project.
     pub file: Option<String>,
+}
+
+#[derive(clap::Args)]
+pub struct UpdateArguments {
+    /// A value for one of the template's variables, kept for later updates; repeat for more.
+    #[arg(long = "var", value_name = "NAME=VALUE", value_parser = variable_value)]
+    pub values: Vec<(String, String)>,
+    /// Show the plan and its identifier; write nothing.
+    #[arg(long, conflicts_with = "yes")]
+    pub dry_run: bool,
+    /// Write without asking, only if the plan is still the one a `--dry-run` printed.
+    #[arg(long, value_name = "IDENTIFIER")]
+    pub yes: Option<String>,
 }
 
 #[derive(Subcommand)]
