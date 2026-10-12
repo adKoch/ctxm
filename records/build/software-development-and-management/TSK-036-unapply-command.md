@@ -1,7 +1,7 @@
 ---
 id: TSK-036
 title: "`ctxm unapply`, with `--take-original` and the stored original shown"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -84,6 +84,8 @@ Scenario: refusals
 - The project leaves the registry only when the template leaves its history; a failed registry update after the write
   is reported after the summary, as for an apply (TSK-043).
 - Dependencies per ADR-012.
+- From the TSK-042 review: the doc comment of `unapply::OriginalFlag::Recorded` ("a restore gives it back") is no
+  longer always true now that a flag the user changed is kept.
 
 ## Out of scope
 - Several templates per project; other formats' section restore.
@@ -100,3 +102,4 @@ and no registry entry is left after a full unapply.
 - 2026-10-12: written in full by the Leader (ADR-016; the adapter work split out as TSK-044). Milestone 3, wave 9,
   after TSK-042.
 - 2026-10-12: librarian fcce9a9 set `wiki:` and Must read (flag: scope gaps). Leader: scope adds crates/core/src/registry/** (removing a project) and the wiki pages the command makes stale (core/history/registry.md, update-and-unapply.md, plans/original-flag.md, status-and-diff.md, testing/e2e.md). Starts after TSK-042 merges.
+- 2026-10-12: TSK-042 merged; dispatched to worker (worktree), wave 9.
