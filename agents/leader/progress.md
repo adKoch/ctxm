@@ -14,7 +14,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 (transcripts survive) after checking their worktrees.
 
 ## Open with the owner
-- Unapply questions (asked 2026-10-12): (1) restore Markdown section by section (handler change), (2) store the original executable flag (lock change). Recommended yes to both.
+- (none)
 
 ## Lessons
 - Relay submissions to the reviewer verbatim, `Wiki:` lines included.
