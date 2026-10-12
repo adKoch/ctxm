@@ -1,7 +1,7 @@
 ---
 id: TSK-019
 title: "Web UI: browse, compose and preview templates"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -82,3 +82,4 @@ A local web UI to browse, preview and compose templates.
 ## Log
 - 2026-10-12: created by the Leader (outline), written in full after TSK-017 merged. Milestone 4, wave 2, in parallel
   with TSK-046.
+- 2026-10-12: librarian batch set `wiki:` and Must read. Dispatched to worker (worktree), milestone 4 wave 2.

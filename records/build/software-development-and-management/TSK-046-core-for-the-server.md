@@ -1,7 +1,7 @@
 ---
 id: TSK-046
 title: Core additions the local server needs — every project, compose by link, resolve with content, code marks
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -81,3 +81,4 @@ refusals and the plan identifier.
 ## Log
 - 2026-10-12: created by the Leader from the contract's "What the core does not have yet" (TSK-017) and the TSK-017
   reviewer's note 7 (TSK-018 had no core scope). Milestone 4, wave 2, in parallel with TSK-019; TSK-018 follows.
+- 2026-10-12: librarian batch set `wiki:` and Must read. Dispatched to worker (worktree), milestone 4 wave 2.
