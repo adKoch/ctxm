@@ -7,7 +7,7 @@ release: 0.1
 milestone: 3
 branch: task/TSK-042-markdown-unapply-sections
 depends_on: [TSK-040, TSK-041]
-scope: [crates/core/src/markdown/**, crates/core/src/unapply/**, crates/core/src/history/save.rs (the `original_flag` name only), tests/vectors/markdown/**, wiki/pages/core/formats/markdown/**, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/original-flag.md]
+scope: [crates/core/src/markdown/**, crates/core/src/unapply/**, crates/core/src/history/save.rs (the `original_flag` name only), tests/vectors/markdown/**, wiki/pages/core/formats/markdown/**, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/original-flag.md, crates/core/tests/vectors/operations.rs (the `restore-markdown` operation only), crates/core/src/update/released.rs and crates/core/src/history/tests/update_save.rs (the save-side rename only), wiki/pages/development/golden-vectors.md (the operation list)]
 wiki:
   - wiki/pages/core/history/write-refusals.md   # a write clears a bit only for an unapply restore
   - wiki/pages/core/history/update-and-unapply.md   # the unapply rule and the Markdown restore note
@@ -89,3 +89,7 @@ Unapply keeps your edits next to a template's Markdown sections, and a flag you 
 - 2026-10-12: written in full by the Leader after TSK-040 merged; adds the three-way flag rule (Leader decision on the
   TSK-040 review) and the `original_flag` naming. Starts now in parallel with TSK-016 (no shared files).
 - 2026-10-12: librarian recheck c8dfe07 set the final references. Dispatched to worker (worktree), wave 7.
+- 2026-10-12: worker Exception (input-required) at 2a2952a: golden vectors need a new `restore-markdown` operation in
+  the vector runner, and the save-side rename breaks two uses outside scope. Leader: option a — scope extended for
+  those lines only (no overlap with TSK-044). Known limit accepted and to be documented: an apply makes a file
+  executable and an update later writes it plain; the bit stays on disk and unapply treats it as the user's.
