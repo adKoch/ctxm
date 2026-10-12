@@ -1,13 +1,13 @@
 ---
 id: TSK-042
 title: Markdown unapply takes the template's sections out, keeping the user's edits around them
-status: proposed
+status: submitted
 requirement: REQ-001
 release: 0.1
 milestone: 3
 branch: task/TSK-042-markdown-unapply-sections
-depends_on: [TSK-040]
-scope: [crates/core/src/markdown/**, crates/core/src/unapply/**, tests/vectors/markdown/**, wiki/pages/core/formats/markdown/**, wiki/pages/core/history/plans/unapply-plan.md]
+depends_on: [TSK-040, TSK-041]
+scope: [crates/core/src/markdown/**, crates/core/src/unapply/**, crates/core/src/history/save.rs (the `original_flag` name only), tests/vectors/markdown/**, wiki/pages/core/formats/markdown/**, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/original-flag.md]
 wiki:
   - wiki/pages/core/history/update-and-unapply.md   # the unapply rule and the Markdown restore note
   - wiki/pages/core/formats/markdown/merge-and-replace.md   # how template sections are added or merged
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/core/formats/handler-pitfalls.md   # CRLF, BOM, overlapping edits
   - wiki/pages/testing/golden-vectors.md   # vectors for the Markdown restore
 rounds: { review: 0/3, defect: 0/3 }
-found_by: [TSK-034 reviewer]
+found_by: [TSK-034 reviewer, TSK-040 reviewer]
 approved_by: adam koc (ADR-016 decision 1, 2026-10-12)
 ---
 ## Must read
@@ -28,8 +28,61 @@ approved_by: adam koc (ADR-016 decision 1, 2026-10-12)
 - wiki/pages/testing/probes/update-probes.md   # every branch keeps the user's original; held files
 
 ## Goal
-(Outline; written in full when TSK-040 is merged.) An unapply of a Markdown file removes the sections the template
-added or merged, section by section, and keeps the user's edits, also next to the template's part (ADR-016).
+An unapply of a Markdown file gives the user their original back with their own edits kept, also when an edit sits
+right next to the template's part: the template's sections come out section by section instead of the whole file
+falling back to a line merge (ADR-016 decision 1). An unapply also treats a change the user made to the executable
+flag after the apply as a local edit (Leader decision on the TSK-040 review, REQ-001 P3).
+
+## Acceptance criteria
+```gherkin
+Scenario: an edit next to the template's appended section survives
+  Given a CLAUDE.md the user had, a template that appended a section to it, and a user edit on the line just before
+    that section
+  When the unapply is planned
+  Then the template's section is gone, the user's edit is kept, the rest is the original byte for byte, and the
+    file is restored, not kept as a conflict
+
+Scenario: sections the template merged into the user's own sections
+  Given a template that added lines into a section the user already had (markdown-merge), and user edits in that
+    section and in others
+  When the unapply is planned
+  Then the template's lines come out, every user edit is kept, and a user edit that overlaps the template's own lines
+    is kept as a conflict with the original held, as today
+
+Scenario: the original's spacing, line endings and BOM come back
+  Given originals with CRLF line endings, a BOM, no final newline, and blank lines between sections
+  When the template's sections are taken out
+  Then the restored file matches the original in each of these, apart from the user's own edits
+
+Scenario: a flag the user changed after the apply is kept
+  Given a plain original, a template that left it plain, and a user who later made it executable (or an executable
+    original the user later made plain)
+  When the unapply is planned
+  Then the user's flag is kept; the recorded original flag is restored only when the file's flag is still what the
+    apply left
+```
+
+## Constraints
+- A merge behaviour change comes with golden vectors in `tests/vectors/markdown/`; every existing vector passes
+  unchanged.
+- The update's Markdown merge does not change; only the unapply's restore does.
+- Nothing is lost: every branch either restores the original (with the user's edits) or keeps the file and holds the
+  original (`update-probes.md`).
+- Also from the TSK-040 review: `Release::Restore { original_flag }` and `unapply::OriginalFlag` share a name for two
+  different things; the save side gets a name of its own.
+- Dependencies per ADR-012.
+
+## Out of scope
+- The `unapply` command and the adapter clearing the bit (TSK-036); other formats' restore.
+
+## Testing notes
+In-memory projects applied (and updated) from `MemoryStore` libraries with typical CLAUDE.md templates; golden
+vectors for each shape; check that every original is either restored or still stored.
+
+## Release notes
+Unapply keeps your edits next to a template's Markdown sections, and a flag you changed yourself.
 
 ## Log
 - 2026-10-12: created by the Leader from ADR-016 decision 1 (outline). Milestone 3, wave 8.
+- 2026-10-12: written in full by the Leader after TSK-040 merged; adds the three-way flag rule (Leader decision on the
+  TSK-040 review) and the `original_flag` naming. Starts now in parallel with TSK-016 (no shared files).
