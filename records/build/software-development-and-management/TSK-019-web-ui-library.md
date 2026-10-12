@@ -1,7 +1,7 @@
 ---
 id: TSK-019
 title: "Web UI: browse, compose and preview templates"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/library/flattening.md   # what the flattened preview shows
   - wiki/pages/core/library/joining.md   # link and copy, the two ways composeTemplate joins
   - wiki/pages/testing/tiers.md   # the web checks belong to the minimal tier
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002 decision 2)
 ---
@@ -124,3 +124,13 @@ A local web UI to browse, preview and compose templates.
   Wiki: missing testing/tiers.md does not mention the web checks (outside my scope; for the librarian, as the review notes)
   Wiki: saved ~0 min | cost ~0 min (fixes were local; no lookup needed)
 - 2026-10-12: dispatched to reviewer, review round 2.
+- 2026-10-12: review round 2: PASS (round-1 notes 4 and 5 stay open: CodeMirror style attributes under the CSP for
+  the milestone browser check and TSK-018; tiers.md for the librarian). Reviewer's lines:
+  Dependency: npm runtime (svelte ^5.57.2, @codemirror/state ^6.7.6, @codemirror/view ^6.43.14) — accepted — round 1's trade-off is unchanged: named by ADR-002, 25 permissively licensed packages, no native code, 269 KB JS.
+  Dependency: npm dev tools (vite, @sveltejs/vite-plugin-svelte, typescript, svelte-check, vitest, happy-dom, yaml, @types/node) — accepted (owner decision 2026-10-12, ADR-012 decision 3: "Accept (Recommended)") — the set is unchanged since round 1.
+  Dependency: flake pkgs.nodejs and pkgs.biome from the pinned nixpkgs — accepted — round 1's trade-off is unchanged.
+  Wiki: must-read wiki/pages/web-ui/README.md — the UI shows only Label.shown and sends the token only as the Bearer header; checked that `#init` still builds the only Authorization header.
+  Wiki: must-read wiki/pages/server/api-contract.md — error messages are already escaped and shown as they are; `refusal` passes `parsed.message` through unchanged.
+  Wiki: must-read wiki/pages/server/local-security.md — no cookies and no redirect elsewhere; `#init` keeps credentials omit and redirect error.
+  Wiki: read wiki/guidelines.md (rule lines change only with owner approval; the new scripts.md bullet only restates the existing owner rule), .claude/rules/clean-code.md
+  Wiki: saved ~5 min (server/local-security.md, re-used from round 1)
