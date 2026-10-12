@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/probes/history-lock-probes.md   # hand-written locks
   - wiki/pages/testing/probes/update-probes.md   # conflicted files an update keeps or drops (reviewer)
   - wiki/pages/testing/probing-refusals.md   # probing each refusal on its own
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-014; split out of TSK-035 by the Leader)
 ---
@@ -95,3 +95,14 @@ hand; check that nothing is written on every refusal.
   Wiki: updated wiki/pages/core/history/status-and-diff.md, wiki/pages/core/history/README.md, wiki/pages/cli/README.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/testing/e2e.md
   Wiki: saved ~10 min (project-files.md: compose_update with empty UpdatedFiles writes only the lock)
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: CHANGES REQUESTED (blocking: `write_conflicted_project` takes 4 arguments, clean-code
+  rule 4; non-blocking: diffy glues the trailing markers to a last line with no final newline, so marker detection and
+  the wiki's claim miss them; a wrong link in cli/README.md; resolve/tests.rs at 203 lines). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — status reads the `rendered` copy before the disk state, so a broken history is an error; I checked that `file_status` still calls `compare` for conflicted files.
+  Wiki: must-read wiki/pages/core/history/update-plan.md — conflicts are marked diff3 style from `diffy` (`<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`); this led me to check diffy's real output (item 2).
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — existing porcelain kinds keep their fields and a classifying field is a fixed word; `conflicted` is a new value from `FileState::name`, and `resolved` is a new kind.
+  Wiki: must-read wiki/pages/testing/probes/cli-binary-probes.md — hand-written locks use `conflicted = true` only in version 2; used to judge the fixture approach and the not-conflicted refusal.
+  Wiki: also used wiki/pages/core/history/project-files.md (compose_update), .claude/rules/clean-code.md
+  Wiki: missing — no page says that diffy's trailing markers can be glued to a line without a final newline (topic: conflict marker shapes)
+  Wiki: saved ~5 min (update-plan.md: where the marker strings come from) | cost ~10 min (diffy marker output when there is no final newline; probed with a scratch crate)
+- 2026-10-12: back to the worker, review round 2/3.
