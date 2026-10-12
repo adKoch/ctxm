@@ -1,7 +1,7 @@
 ---
 id: TSK-035
 title: "`ctxm update` and `ctxm diff --incoming`"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -117,3 +117,4 @@ between steps; check that nothing is written on every path that does not answer 
   Wiki: saved ~10 min (wiki/pages/testing/probes/cli-binary-probes.md)
 - 2026-10-12: merge into main conflicts (cli.rs, commands.rs, porcelain/tests.rs, docs/cli.md, wiki cli/README.md;
   TSK-039 and the wiki plans/ move merged first). Back to the worker to bring main in.
+- 2026-10-12: the worker merged main (cd740c5), keeping both tasks' commands, porcelain records, docs and wiki text; minimal tier ok. Merged.
