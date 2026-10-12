@@ -1,7 +1,7 @@
 ---
 id: DEF-001
 title: The `debug()` function renders a dump of the whole rendering context into the user's file
-status: fixed
+status: closed
 task: TSK-011
 found_by: milestone 2 test (tester), 2026-10-11
 severity: minor
@@ -23,3 +23,4 @@ release: 0.1
 - 2026-10-11: recorded by the Leader from the milestone 2 test (test branch merged 2026-10-11). Fix task: TSK-011
   defect round 1/3.
 - 2026-10-11: fixed by TSK-011 defect round 1 (allow-list of engine globals), reviewed, merged; the e2e test runs without `#[ignore]`. Retest at the milestone 3 test.
+- 2026-10-12: retested at the milestone 3 test: passed (the test runs without `#[ignore]`). Closed.

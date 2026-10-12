@@ -4,7 +4,7 @@
 - Remote github.com/adKoch/ctxm (private, ADR-010); push after each merge.
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
-- Milestone 3 (ADR-014): all tasks merged (last TSK-036, 2026-10-12, main ad44dae). Milestone 3 test running (tester; brief built from Goal/AC/Testing notes/wiki/Must read only, plus DEF-001 retest); librarian maintenance batch running. Next: demo summary to the owner, then milestone 4.
+- Milestone 3 (ADR-014): all tasks merged; milestone 3 test passed except DEF-002 (minor) → fix task TSK-045 (defect round 1/3). DEF-001 closed. Then the demo summary to the owner and milestone 4.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
@@ -17,6 +17,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - (none)
 
 ## Lessons
+- The tester switched the main checkout to its own branch (test/m3); later commits by others landed there. Check `git branch --show-current` before committing; tell the tester to use a worktree.
 - Relay submissions to the reviewer verbatim, `Wiki:` lines included.
 - Check a task's scope against the code merged before it starts.
 - Test files near the 200-line limit block parallel tasks: split them first (TSK-008 did this for Markdown).
