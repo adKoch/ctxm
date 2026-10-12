@@ -1,7 +1,7 @@
 ---
 id: DEF-002
 title: A full unapply leaves the empty folders the apply created
-status: open
+status: fixed
 task: TSK-034, TSK-036, TSK-044
 found_by: milestone 3 test (tester), 2026-10-12
 severity: minor
@@ -27,3 +27,4 @@ release: 0.1
 ## Log
 - 2026-10-12: filed by the Leader from the milestone 3 test report (tester), verbatim. Fix task TSK-045, defect round
   1/3.
+- 2026-10-12: fixed by TSK-045 (merged after 2 review rounds); retest at the next milestone or the final test.

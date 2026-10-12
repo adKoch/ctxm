@@ -1,7 +1,7 @@
 ---
 id: TSK-045
 title: "Fix DEF-002: an unapply removes the folders the apply created; the review names a cleared executable bit"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/core/history/update-and-unapply.md   # unapply rules and the executable-bit wording
   - wiki/pages/testing/e2e.md   # e2e fixtures and the journey test to un-ignore
   - wiki/pages/testing/probes/project-write-probes.md   # probes of failed writes, for folder rollback
-rounds: { review: 1/3, defect: 1/3 }
+rounds: { review: 2/3, defect: 1/3 }
 found_by: [milestone 3 test (tester)]
 approved_by: adam koc (release plan 0.1; defect fix under REQ-001 §6)
 ---
@@ -116,3 +116,10 @@ Unapply removes the folders a template created; the review shows when an executa
   Wiki: updated wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/cli/unapply-command.md
   Wiki: saved ~5 min (unapply-command.md: knowing where the summary lives made the split straightforward) | cost ~0 min
 - 2026-10-12: dispatched to reviewer, review round 2.
+- 2026-10-12: review round 2: PASS (all round-1 findings fixed; re-probed after the refactor). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — a selected `conflicted` file is refused while the other files can still be unapplied one by one. I checked that the restored line says so.
+  Wiki: must-read wiki/pages/architecture/project-fs-adapter.md — the folder cleanup runs only after success, so a rollback finds every folder as it was. I checked that `finish` still discards the backups before calling `remove_unneeded_folders`, and that the rollback path never calls it.
+  Wiki: must-read wiki/pages/core/history/project-files.md — `compose_unapply(after, released, freed)` builds the unapply plan. Only the doc comment changed this round, and its meaning is the same.
+  Wiki: must-read wiki/pages/testing/probes/unapply-probes.md — list the folders (`find`) after a full unapply, not only the files. I did this in the re-probe.
+  Wiki: also used wiki/pages/cli/unapply-command.md (where the summary code now lives)
+  Wiki: saved ~5 min (the probe harness from round 1, agents/reviewer/binary-probe-harness-nixos.md) | cost ~0 min
