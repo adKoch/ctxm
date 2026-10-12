@@ -77,3 +77,17 @@ Unapply restores a file's original executable flag.
 ## Log
 - 2026-10-12: created by the Leader from ADR-016 decision 2. Milestone 3, wave 7.
 - 2026-10-12: librarian batch 8800f28 set `wiki:` and Must read. Dispatched to worker (worktree), wave 7.
+- 2026-10-12: submission 8987062 on task/TSK-040-original-executable-flag (lock version 3 with `base_executable`;
+  `FileChange::restore_plain` is the only change that may clear a bit; the real adapter does not clear it yet →
+  proposed, to land with TSK-036 before unapply is reachable). Leader: the edits to wiki/pages/architecture/* and
+  testing/probes/cli-binary-probes.md (outside scope, factual updates for the port and lock version) are accepted.
+  Worker's lines:
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — lock is `version = 2` with `[[files]]` path/template/merge_type/executable/base and `conflicted`; version 1 still read, a newer key in an older version refused as unreadable (I followed the same pattern for `base_executable`)
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — restore is merge_file(base=rendered, ours=disk, theirs=stored base) and the flag after a restore was the file's own; held files keep copies
+  Wiki: must-read wiki/pages/core/history/write-refusals.md — `executable: false` never removes an existing bit (a local chmod +x is a local edit); now one exception via `restore_plain`
+  Wiki: read wiki/pages/core/history/project-files.md, wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/history/plans/apply-plan.md, wiki/guidelines.md
+  Wiki: created wiki/pages/core/history/plans/original-flag.md (where the flag is kept, the unapply, how the port carries it, the adapter gap)
+  Wiki: updated wiki/pages/core/history/ctxm-folder.md, plans/unapply-plan.md, plans/update-plan.md, plans/apply-plan.md, plans/README.md, project-files.md, write-refusals.md, architecture/ports-and-adapters.md, architecture/project-fs-adapter.md, testing/probes/cli-binary-probes.md (lock `version = 3`)
+  Wiki: saved ~10 min (ctxm-folder.md: the version-key pattern and the validate path) | cost ~5 min (word limits: three plan pages went over 600, so the flag story moved to its own page)
+  Proposed: records/build/software-development-and-management/proposed/adapter-clears-executable-on-restore.md
+- 2026-10-12: dispatched to reviewer, review round 1.
