@@ -28,10 +28,10 @@ Three kinds, each field's schema says which (ADR-014 §4):
 - `DiffLine`: exactly the CLI's `local_diff` lines (escaped). Error `message`s are the core's `Display`, escaped.
 
 ## What the core does not have yet
-Listed in `docs/api/README.md` too; TSK-018 adds them.
+Listed in `docs/api/README.md` too; TSK-046 adds them to the core, TSK-018 wires them up.
 - **Every registered project:** `Registry::projects(template)` takes one template and the map is private;
   `listProjects` needs every template with its projects.
-- **Compose by link:** `compose_link`, the counterpart of `compose_copy` (`../core/library/joining.md`), is TSK-018's
+- **Compose by link:** `compose_link`, the counterpart of `compose_copy` (`../core/library/joining.md`), is TSK-046's
   to add: `link` entries in order, flattened before storing (cycles, missing sources), one library commit.
 - **Resolve with content:** `plan_resolve` checks the file on disk. The server runs it with the submitted content in
   place of the file (an overlay of the `ProjectFiles` port) and writes the file and the lock in one `write_all`.
@@ -48,5 +48,8 @@ plan identifier, which `ctxm update --yes <id>` applies. Reasons in full: `docs/
 `scripts/check-api.sh` (in `scripts/check.sh`) runs vacuum (`pkgs.vacuum-go`) with `docs/api/ruleset.yaml`: OpenAPI
 3.x schema, examples against their schemas, unique `operationId`s, no unused component; any warning fails, no
 remote reference is fetched. vacuum also accepts Swagger 2.0, so the script first requires `openapi: 3.x`.
+- To see the check fail, give the script a broken copy (it takes a file path): rename `paths:`, point a `$ref` at a
+  missing schema, or put a string in an integer example; each exits 1.
+- Every core function the contract names must exist: grep `fn <name>` in `crates/` outside tests.
 - A plain scalar holding `: ` (for example `description: Core: ...`) is a YAML error; quote it.
 - vacuum reports a mismatched example as a warning only, hence `--fail-severity warn`.

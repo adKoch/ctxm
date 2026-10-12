@@ -9,11 +9,25 @@ branch: task/TSK-046-core-for-the-server
 depends_on: [TSK-017]
 scope: [crates/core/src/registry/**, crates/core/src/library/** (compose by link only), crates/core/src/resolve/**, crates/core/src/apply/code.rs and crates/core/src/apply/mod.rs (making the code marks public only), crates/core/src/lib.rs (export lines only), crates/library-git/** (storing a linked template through the `LibraryWriter` port only), tests/vectors/** (none expected), wiki/pages/core/**, docs/api/README.md (the "What the core does not have yet" section only)]
 wiki:
+  - wiki/pages/core/history/resolve.md   # plan_resolve, its refusals and markers: the resolution with content extends it
+  - wiki/pages/core/history/registry.md   # the registry model; every-project listing is added here
+  - wiki/pages/core/library/writing-copies.md   # how the git library stores a composed template through LibraryWriter
+  - wiki/pages/core/history/plans/apply-plan.md   # code-running marks and the plan identifier it follows
+  - wiki/pages/core/library/flattening.md   # a linked template must flatten like its sources joined
+  - wiki/pages/core/history/project-files.md   # the ProjectFiles port the content overlay replaces
+  - wiki/pages/core/history/status-and-diff.md   # the diff a resolution review carries; /dev/null for a missing side
+  - wiki/pages/testing/probes/mutation-and-mode-probes.md   # reviewer: mutation probes on refusals and the identifier
+  - wiki/pages/server/local-security.md   # what the server may write: the plan it must match
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-017 worker, TSK-017 reviewer]
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-003, ADR-004, ADR-008)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/server/api-contract.md   # "What the core does not have yet": the four pieces this task builds
+- wiki/pages/core/library/joining.md   # compose_copy: the model for compose by link and its refusals
+- wiki/pages/core/history/resolve.md   # plan_resolve and the marker check the content resolution reuses
+- wiki/pages/core/history/registry.md   # the registry model whose listing is extended
 
 ## Goal
 The core has the four pieces the API contract names under "What the core does not have yet" (docs/api/README.md), so

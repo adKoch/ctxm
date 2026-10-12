@@ -9,11 +9,25 @@ branch: task/TSK-019-web-ui-library
 depends_on: [TSK-017]
 scope: [web/** (new), flake.nix and flake.lock (the Node toolchain), scripts/build.sh, scripts/test.sh, scripts/lint.sh, scripts/format.sh and scripts/check.sh (the web steps only), scripts/lib/**, docs/scripts.md, docs/setup.md, docs/web-ui.md (new), wiki/pages/web-ui/**, wiki/pages/development/**]
 wiki:
+  - wiki/pages/server/local-security.md   # CSP nonce, token, denylisted paths the UI must respect (reviewer must-read)
+  - wiki/pages/cli/porcelain.md   # the fixed words the API enums repeat
+  - wiki/pages/development/working-in-worktrees.md   # shell limits, temporary files, node_modules in a worktree
+  - wiki/pages/development/wiki-pages.md   # the web-ui pages this task rewrites
+  - wiki/pages/core/library/flattening.md   # what the flattened preview shows
+  - wiki/pages/core/library/joining.md   # link and copy, the two ways composeTemplate joins
+  - wiki/pages/testing/tiers.md   # the web checks belong to the minimal tier
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002 decision 2)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/README.md   # what the contract asks of the UI: Label.shown, token, CSP nonce, withheld content
+- wiki/pages/server/api-contract.md   # the operations, the text rule, what stays CLI-only
+[worker]
+- wiki/pages/development/scripts.md   # the scripts whose web steps this task adds
+[reviewer]
+- wiki/pages/server/local-security.md   # the security rules the built page is checked against
 
 ## Goal
 A Svelte + CodeMirror web UI, built by the flake's toolchain, lets the user browse the library, preview a template

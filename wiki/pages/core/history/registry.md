@@ -27,4 +27,6 @@ is the CLI's (`../../cli/update-all-command.md`).
 - `unregister(template, path)` (TSK-036, `ctxm unapply` once the template leaves the project's history) removes
   the path; a template left with no project is dropped, so it is not rendered as an empty array. Unregistering a
   path not listed changes nothing.
+- `Registry` lists projects only per template (`projects(template)`; the map is private). The API's `listProjects` needs
+  every project with its template; TSK-046 adds it (`../../server/api-contract.md`).
 - A project that applies the template again after its `.ctxm/` was removed is not listed twice.
