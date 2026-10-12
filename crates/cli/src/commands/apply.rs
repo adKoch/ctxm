@@ -7,12 +7,12 @@
 pub(super) mod question;
 pub(super) mod review;
 pub(super) mod reviewed;
+pub(super) mod session;
 
 use std::collections::BTreeMap;
 
 use ctxm_core::apply::{plan_apply, ApplyPlan, ApplyRequest};
-use ctxm_core::history::{AppliedTemplate, ProjectFiles};
-use ctxm_core::library::escaped;
+use ctxm_core::history::AppliedTemplate;
 use ctxm_core::rendering::ProjectBuiltins;
 use ctxm_library_git::GitLibrary;
 
@@ -25,9 +25,13 @@ use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 use crate::registry::Registration;
+use session::Confirmation;
 
 /// Where the template comes from: the `local/` section of the library (ADR-005).
 const SOURCE: &str = "local";
+
+/// What can change an apply's or an update's plan between a dry run and `--yes`.
+pub(super) const LIBRARY_INPUTS: &str = "the library, the project's files or the values";
 
 pub fn run(
     arguments: &ApplyArguments,
@@ -36,20 +40,23 @@ pub fn run(
 ) -> Result<ExitStatus, CliError> {
     let library = open_library(environment, output)?;
     let planner = Planner::new(&library, arguments);
+    let confirmation = Confirmation {
+        command: "apply",
+        inputs: LIBRARY_INPUTS,
+        yes: arguments.yes.as_deref(),
+    };
     let plan = planner.plan()?;
-    if let Some(identifier) = &arguments.yes {
-        check_same_plan(&plan, identifier)?;
-    }
+    confirmation.check_same_plan(&plan)?;
     print_review(&plan, &planner.applied, output)?;
     if arguments.dry_run {
         return print_dry_run(&plan, output);
     }
     let registration = Registration::prepare(&arguments.template, environment)?;
-    if !agreed(&plan, &planner, output)? {
+    if !confirmation.agreed(&plan, || planner.plan(), output)? {
         question::say_aborted();
         return Ok(ExitStatus::Aborted);
     }
-    write(&plan)?;
+    session::write(&plan)?;
     // The files are written: that is reported even when the registry cannot be saved.
     let registered = registration.record();
     print_written(&plan, &planner.applied, output)?;
@@ -105,19 +112,6 @@ pub(super) fn project_builtins() -> Result<ProjectBuiltins, CliError> {
     })
 }
 
-/// `--yes` runs only the plan a dry run printed: anything else changed, so it is refused.
-fn check_same_plan(plan: &ApplyPlan, identifier: &str) -> Result<(), CliError> {
-    if plan.id() == identifier {
-        return Ok(());
-    }
-    Err(CliError::Failed(format!(
-        "the plan is not the one `--yes {}` names: the library, the project's files or the values \
-         changed since the dry run; nothing was written. Run `ctxm apply --dry-run` again to \
-         review it",
-        escaped(identifier)
-    )))
-}
-
 fn print_review(
     plan: &ApplyPlan,
     applied: &AppliedTemplate,
@@ -136,38 +130,6 @@ fn print_dry_run(plan: &ApplyPlan, output: &Output) -> Result<ExitStatus, CliErr
         output.line(&review::dry_run_hint(plan.id()))?;
     }
     Ok(ExitStatus::Ok)
-}
-
-/// `--yes` with this plan's identifier agrees already; otherwise the user is asked.
-fn agreed(plan: &ApplyPlan, planner: &Planner, output: &Output) -> Result<bool, CliError> {
-    if planner.arguments.yes.is_some() {
-        return Ok(true);
-    }
-    if !question::confirmed(plan.files(), output)? {
-        return Ok(false);
-    }
-    check_unchanged_while_asked(plan, planner)?;
-    Ok(true)
-}
-
-/// The user may edit a file while the question waits; what is written must be what they
-/// reviewed, so the plan is made again and compared.
-fn check_unchanged_while_asked(reviewed: &ApplyPlan, planner: &Planner) -> Result<(), CliError> {
-    if planner.plan()?.id() == reviewed.id() {
-        return Ok(());
-    }
-    Err(CliError::Failed(
-        "the project changed while the question was asked; nothing was written. Run `ctxm apply` \
-         again to review the new plan"
-            .to_string(),
-    ))
-}
-
-fn write(plan: &ApplyPlan) -> Result<(), CliError> {
-    let mut project = project();
-    project
-        .write_all(plan.write_plan())
-        .map_err(|error| CliError::Failed(error.to_string()))
 }
 
 fn print_written(

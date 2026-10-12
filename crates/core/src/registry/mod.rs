@@ -38,6 +38,19 @@ impl Registry {
         projects.insert(project.to_string());
     }
 
+    /// Records that the project no longer uses `template` (an unapply took it out); a template
+    /// left without projects is no longer listed. Unregistering a project not listed changes
+    /// nothing.
+    pub fn unregister(&mut self, template: &str, project: &str) {
+        let Some(projects) = self.templates.get_mut(template) else {
+            return;
+        };
+        projects.remove(project);
+        if projects.is_empty() {
+            self.templates.remove(template);
+        }
+    }
+
     pub fn contains(&self, template: &str, project: &str) -> bool {
         self.templates
             .get(template)

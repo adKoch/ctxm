@@ -44,7 +44,7 @@ lines to stderr.
 
 `exit.rs` holds one table that feeds `--help` ("Exit codes:") and `docs/cli.md` repeats the same four lines; an e2e
 test (`cli_templates.rs`) compares them. A command line clap cannot parse exits 1 (clap's own 2 would clash with
-conflicts); `--help` and `--version` exit 0. `apply` and `update` exit 3 unless the answer is yes. 2: `status`
+conflicts); `--help` and `--version` exit 0. `apply`, `update` and `unapply` exit 3 unless the answer is yes. 2: `status`
 while the lock records a conflicted file, `resolve` while others are left (TSK-039,
 `commands/status.rs::conflicts_status`), and `update` when files are left conflicted (`update-command.md`).
 `update --all` ends with the worst of its projects: 1 after a failure, 2 when stopped at conflicts, 3 when one was

@@ -7,12 +7,11 @@
 //! stays in `.ctxm/` (ADR-004, REQ-001 P1).
 
 use crate::apply::code::risks_of;
-use crate::history::{
-    read_base, read_rendered, ManagedFile, ProjectFile, ProjectFiles, Release, ReleasedFile,
-};
+use crate::history::{ManagedFile, ProjectFile, ProjectFiles, Release, ReleasedFile};
 use crate::update::merge::Sides;
 
 use super::error::UnapplyError;
+use super::inputs::{read_inputs, FileInputs};
 use super::plan::{KeptReason, OriginalFlag, UnappliedFile, UnapplyChange};
 use super::restore::restore;
 
@@ -35,48 +34,33 @@ pub(super) struct Review {
     pub inputs: FileInputs,
 }
 
-pub(super) struct FileInputs {
-    pub path: String,
-    /// The file on disk.
-    pub current: Option<ProjectFile>,
-    pub rendered: Vec<u8>,
-    /// The original; `None` when the apply created the file.
-    pub base: Option<Vec<u8>>,
-    /// The original's executable flag; `None` when there is no original or it was not recorded.
-    pub base_executable: Option<bool>,
-    /// The flag the apply wrote the file with (the lock's `executable`, hashed with the lock).
-    pub written_executable: bool,
-}
-
 pub(super) fn unapply(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
 ) -> Result<FileUnapply, UnapplyError> {
-    let inputs = FileInputs {
-        path: managed.path.clone(),
-        current: project.read(&managed.path)?,
-        rendered: read_rendered(project, managed)?,
-        base: read_base(project, managed)?,
-        base_executable: managed.base_executable,
-        written_executable: managed.executable,
-    };
+    let inputs = read_inputs(project, managed)?;
     let after = After::of(&inputs);
+    Ok(finish(managed, inputs, after))
+}
+
+/// The record and the review of a file that the unapply leaves as `after` says.
+pub(super) fn finish(managed: &ManagedFile, inputs: FileInputs, after: After) -> FileUnapply {
     let record = record_of(&inputs, &after);
     let file = unapplied_file(managed, &inputs, after);
-    Ok(FileUnapply {
+    FileUnapply {
         record,
         review: Review { file, inputs },
-    })
+    }
 }
 
 /// The file after the unapply.
-struct After {
-    change: UnapplyChange,
+pub(super) struct After {
+    pub change: UnapplyChange,
     /// `None` when it is absent.
-    content: Option<Vec<u8>>,
+    pub content: Option<Vec<u8>>,
     /// A restored file gets the recorded original's flag when there is one and the user left the
     /// flag as the apply wrote it; any other file keeps its own.
-    executable: bool,
+    pub executable: bool,
 }
 
 impl After {

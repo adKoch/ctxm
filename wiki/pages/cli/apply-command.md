@@ -18,7 +18,8 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 6. After a `y`, the plan is made again and its identifier compared: a file edited while the question waited is
    never overwritten unseen (exit 1). `--yes` skips this, as it just compared.
 7. `ProjectFiles::write_all(plan.write_plan())`; a `ProjectError` is printed as it is (it says whether anything was
-   left changed, `../core/history/write-refusals.md`).
+   left changed, `../core/history/write-refusals.md`). Steps 3, 6 and 7 are `apply/session.rs`, shared with
+   `update` and `unapply` (`unapply-command.md`).
 8. The project is registered under the template (`registry::Registration`: read before the question, saved after
    the write; `update-all-command.md`). The written summary is printed whatever the save gives, then a save error
    is returned (exit 1): the files are written, so the output says so.

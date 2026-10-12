@@ -39,6 +39,13 @@ fn a_conflicted_file_is_refused_when_named_alone() {
 }
 
 #[test]
+fn a_conflicted_file_is_refused_when_its_original_is_asked_for() {
+    let error = plan_with_error(&conflicted(), UnapplyRequest::TakeOriginal("CLAUDE.md"));
+
+    assert_eq!(error, UnapplyError::Conflicted("CLAUDE.md".to_string()));
+}
+
+#[test]
 fn another_file_of_a_project_with_a_conflict_can_be_unapplied() {
     let project = conflicted();
 

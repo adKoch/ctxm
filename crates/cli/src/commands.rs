@@ -8,6 +8,7 @@ mod library;
 mod resolve;
 mod status;
 mod templates;
+mod unapply;
 mod update;
 
 use ctxm_library_git::GitLibrary;
@@ -31,6 +32,7 @@ pub fn run(
         Command::Status => status::show(output),
         Command::Diff(arguments) => diff::show(arguments, environment, output),
         Command::Update(arguments) => update::run(arguments, environment, output),
+        Command::Unapply(arguments) => unapply::run(arguments, environment, output),
         Command::Resolve { file } => resolve::run(file, output),
         Command::Library(command) => library::run(command, environment, output),
         Command::Config(command) => config::run(command, environment, output),

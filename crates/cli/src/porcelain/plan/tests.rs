@@ -1,4 +1,5 @@
 use ctxm_core::handler::{ContentProblem, ContentSource, Warning, WarningKind};
+use ctxm_core::unapply::{KeptReason, OriginalFlag};
 
 use super::*;
 
@@ -109,6 +110,40 @@ fn a_conflicted_file_gets_a_conflict_record_after_its_change() {
         [
             "change\tCLAUDE.md\tmodify\tmarkdown-merge\tplain",
             "conflict\tCLAUDE.md"
+        ]
+    );
+}
+
+fn unapplied(change: UnapplyChange) -> UnappliedFile {
+    UnappliedFile {
+        path: "check.sh".to_string(),
+        change,
+        merge_type: MergeType::Replace,
+        before: Some(b"edited\n".to_vec()),
+        executable_before: true,
+        content: Some(b"original\n".to_vec()),
+        executable: true,
+        original_flag: OriginalFlag::Recorded(true),
+        risks: vec![CodeRisk::Executable],
+    }
+}
+
+#[test]
+fn a_restored_file_is_marked_and_a_kept_one_says_why() {
+    let restored = unapplied_records(&unapplied(UnapplyChange::Restore));
+    assert_eq!(
+        restored,
+        [
+            "change\tcheck.sh\trestore\treplace\texecutable",
+            "mark\tcheck.sh\texecutable"
+        ]
+    );
+    let kept = unapplied_records(&unapplied(UnapplyChange::Keep(KeptReason::Deleted)));
+    assert_eq!(
+        kept,
+        [
+            "change\tcheck.sh\tkeep\treplace\texecutable",
+            "kept\tcheck.sh\tdeleted"
         ]
     );
 }

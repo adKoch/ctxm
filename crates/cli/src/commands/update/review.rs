@@ -46,19 +46,18 @@ impl ReviewedFile for UpdatedFile {
         &self.warnings
     }
 
-    fn note(&self) -> Option<&'static str> {
-        match self.change {
+    fn note(&self) -> Option<String> {
+        let note = match self.change {
             UpdateChange::Drop if self.content.is_none() => {
-                Some("no longer in the template: removed (ctxm created it)")
+                "no longer in the template: removed (ctxm created it)"
             }
-            UpdateChange::Drop => {
-                Some("no longer in the template: restored to how it was before ctxm")
-            }
+            UpdateChange::Drop => "no longer in the template: restored to how it was before ctxm",
             UpdateChange::Keep => {
-                Some("no longer in the template: kept as it is (edited or deleted here)")
+                "no longer in the template: kept as it is (edited or deleted here)"
             }
-            _ => None,
-        }
+            _ => return None,
+        };
+        Some(note.to_string())
     }
 
     fn conflicted(&self) -> bool {

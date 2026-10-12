@@ -19,7 +19,7 @@ pub trait ReviewedFile {
     fn marks(&self) -> &[CodeRisk];
     fn warnings(&self) -> &[Warning];
     /// A note under the file line, after its warnings.
-    fn note(&self) -> Option<&'static str> {
+    fn note(&self) -> Option<String> {
         None
     }
     /// Whether the file is left with conflicts to resolve.

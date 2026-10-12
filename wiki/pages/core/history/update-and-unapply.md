@@ -6,7 +6,7 @@ reviewed: 2026-10-12
 
 Approved design (ADR-004, ADR-008, ADR-014); the update plan is built (TSK-015, `plans/update-plan.md`), the unapply
 plan too (TSK-034, `plans/unapply-plan.md`); so are `ctxm update` (TSK-035, `../../cli/update-command.md`) and
-`ctxm resolve` (TSK-039, `resolve.md`); the unapply command follows.
+`ctxm resolve` (TSK-039, `resolve.md`) and `ctxm unapply` (TSK-036, `../../cli/unapply-command.md`).
 
 ## Update
 Re-render from the new pin, then 3-way merge: `rendered` is base, `current` is ours, the new render is theirs. Text
@@ -36,11 +36,12 @@ marks, warnings), the count of changes that can run code, and the plan identifie
 - **Rule (ADR-004):** unapply restores `base`, keeping local edits where they merge cleanly, and reports the rest.
 
 The plan is built (TSK-034, `plans/unapply-plan.md`): the same review content, code-running count and identifier rules
-as an apply; the command is TSK-036.
+as an apply; the command: `../../cli/unapply-command.md`.
 
 See `ctxm-folder.md`, `project-files.md`, `../rendering/README.md`.
 
 Unapply restore, to probe when the Markdown handler or unapply changes (TSK-042, ADR-016): its theirs is the stored
 base, which lacks the template's headings, so a Markdown file the template added a section to falls back to the
 line merge (an edit on the line before the template's part conflicts; nothing is lost, the original is held). A held
-file keeps its template listed in the lock, so unapplying every file one by one can leave a template with no files.
+file keeps its template listed in the lock; once the last file of a template is released, by any request, the
+template leaves the lock too (TSK-036), so no template is left with no files.

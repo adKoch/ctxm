@@ -1,5 +1,6 @@
 //! What an apply records once its files are written: the project, by its absolute path, under
-//! its template, so `ctxm update --all <template>` reaches it.
+//! its template, so `ctxm update --all <template>` reaches it; and what an unapply that took the
+//! template out removes.
 
 use std::io::Write;
 
@@ -20,8 +21,8 @@ pub struct Registration {
 }
 
 impl Registration {
-    /// Reads the registry before the apply writes anything, so a registry that cannot be read
-    /// refuses the apply with nothing written.
+    /// Reads the registry before the apply (or unapply) writes anything, so a registry that
+    /// cannot be read refuses it with nothing written.
     pub fn prepare(template: &str, environment: &Environment) -> Result<Self, CliError> {
         let file = RegistryFile::locate(environment)?;
         let registry = file.load()?;
@@ -50,6 +51,21 @@ impl Registration {
             .save(&self.registry)
             .map_err(|error| not_registered(&self.template, &error))
     }
+
+    /// Takes the project out, if it is listed; an unapply took the template out of its history
+    /// by now. A path that is not UTF-8 was never registered.
+    pub fn remove(mut self) -> Result<(), CliError> {
+        let Some(project) = self.project.take() else {
+            return Ok(());
+        };
+        if !self.registry.contains(&self.template, &project) {
+            return Ok(());
+        }
+        self.registry.unregister(&self.template, &project);
+        self.file
+            .save(&self.registry)
+            .map_err(|error| not_unregistered(&self.template, &error))
+    }
 }
 
 /// A note for people on stderr; nobody can act on a failure to print it.
@@ -62,11 +78,24 @@ fn say_not_registered() {
 }
 
 fn not_registered(template: &str, error: &CliError) -> CliError {
-    let folder =
-        std::env::current_dir().map_or_else(|_| "the project".to_string(), |at| shown(&at));
     CliError::Failed(format!(
-        "template {} was applied to {folder}, but the project could not be registered, so `ctxm \
+        "template {} was applied to {}, but the project could not be registered, so `ctxm \
          update --all` will not reach it: {error}",
-        escaped(template)
+        escaped(template),
+        project_folder()
     ))
+}
+
+/// `update --all` then flags the project `not-managed` instead of updating it.
+fn not_unregistered(template: &str, error: &CliError) -> CliError {
+    CliError::Failed(format!(
+        "template {} was unapplied from {}, but the project could not be taken out of the \
+         registry, so `ctxm update --all` still lists it: {error}",
+        escaped(template),
+        project_folder()
+    ))
+}
+
+fn project_folder() -> String {
+    std::env::current_dir().map_or_else(|_| "the project".to_string(), |at| shown(&at))
 }

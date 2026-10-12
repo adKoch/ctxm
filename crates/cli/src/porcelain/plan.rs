@@ -1,13 +1,16 @@
-//! The records of a review: an apply's and an update's plan, file by file.
+//! The records of a review: an apply's, an update's and an unapply's plan, file by file.
 
 use ctxm_core::apply::{ApplyPlan, ChangeKind, CodeRisk, PlannedFile};
 use ctxm_core::handler::Warning;
 use ctxm_core::history::AppliedTemplate;
+use ctxm_core::unapply::{UnappliedFile, UnapplyChange, UnapplyPlan};
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 use ctxm_core::MergeType;
 
 use super::record;
-use super::words::{change_name, risk_name, update_change_name, warning_name};
+use super::words::{
+    change_name, kept_reason_name, risk_name, unapply_change_name, update_change_name, warning_name,
+};
 
 /// The records of an apply's review, in order: `plan <template> <source> <commit> <identifier>
 /// <changes that can run code>`, then per file `change <path> <change> <merge-type|none>
@@ -132,6 +135,45 @@ pub fn update_marks(file: &UpdatedFile) -> &[CodeRisk] {
     match file.change {
         UpdateChange::Create | UpdateChange::Modify | UpdateChange::Drop => &file.risks,
         UpdateChange::Unchanged | UpdateChange::Skip | UpdateChange::Keep => &[],
+    }
+}
+
+/// The records of an unapply's review: the `plan` record as an apply's, with the commit the
+/// history records, then per file a `change` record (`restore`, `remove`, `unchanged` or
+/// `keep`; the flag is the one the file is left with), a `mark` per reason a restored file can
+/// run code, and `kept <path> <reason>` for a file left as it is.
+pub fn unapply_plan(plan: &UnapplyPlan, template: &AppliedTemplate) -> Vec<String> {
+    let mut lines = vec![plan_record(
+        template,
+        plan.id(),
+        plan.code_running_changes(),
+    )];
+    lines.extend(plan.files().iter().flat_map(unapplied_records));
+    lines
+}
+
+fn unapplied_records(file: &UnappliedFile) -> Vec<String> {
+    let mut lines = facts_records(&FileFacts {
+        path: &file.path,
+        change: unapply_change_name(file.change),
+        merge_type: Some(file.merge_type),
+        executable: file.executable,
+        conflicted: false,
+        marks: unapply_marks(file),
+        warnings: &[],
+    });
+    if let UnapplyChange::Keep(reason) = file.change {
+        lines.push(record("kept", &[&file.path, kept_reason_name(reason)]));
+    }
+    lines
+}
+
+/// The reasons an unapply's review marks: a restored file's, as
+/// `UnapplyPlan::code_running_changes` counts.
+pub fn unapply_marks(file: &UnappliedFile) -> &[CodeRisk] {
+    match file.change {
+        UnapplyChange::Restore => &file.risks,
+        UnapplyChange::Remove | UnapplyChange::Unchanged | UnapplyChange::Keep(_) => &[],
     }
 }
 

@@ -17,7 +17,7 @@ fn executable_library() -> MemoryStore {
 }
 
 /// The user's plain CLAUDE.md, after `go` was applied from `library` at `commit`.
-fn applied_plain(library: &MemoryStore) -> MemoryProject {
+pub(super) fn applied_plain(library: &MemoryStore) -> MemoryProject {
     let mut project = MemoryProject::default();
     write(&mut project, "CLAUDE.md", CLAUDE_MD.as_bytes(), false);
     apply(library, &mut project);

@@ -8,6 +8,7 @@ pub mod library_repo;
 pub mod managed_project;
 pub mod merge_support;
 pub mod rendering_support;
+pub mod unapply_sandbox;
 pub mod update_all_sandbox;
 pub mod update_sandbox;
 

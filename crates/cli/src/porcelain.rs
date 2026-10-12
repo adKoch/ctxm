@@ -11,9 +11,11 @@ use ctxm_core::history::AppliedTemplate;
 use ctxm_core::library::{escaped, FlatEntry, Flattened};
 use ctxm_core::status::FileStatus;
 
-pub use plan::{apply_plan, conflict, marks, update_marks, update_plan};
+pub use plan::{
+    apply_plan, conflict, marks, unapply_marks, unapply_plan, update_marks, update_plan,
+};
 pub use projects::{outcome, project, uncommitted, unknown_working_tree};
-pub use words::{change_name, update_change_name};
+pub use words::{change_name, unapply_change_name, update_change_name};
 
 use crate::location::LibraryLocation;
 
@@ -82,6 +84,26 @@ pub fn up_to_date<'a>(
     let mut lines = vec![record("up-to-date", &fields.map(String::as_str))];
     lines.extend(conflicted.map(conflict));
     lines
+}
+
+/// `unapplied <name> <source> <commit> <files of the template still managed> <removed|applied>`:
+/// an unapply wrote its plan; `removed` when the template left the project's history (and the
+/// registry), `applied` while it is still listed.
+pub fn unapplied(template: &AppliedTemplate, left: &TemplateLeft) -> String {
+    let count = left.files.to_string();
+    let state = if left.applied { "applied" } else { "removed" };
+    let fields = [&template.name, &template.source, &template.commit];
+    let mut fields = fields.map(String::as_str).to_vec();
+    fields.extend([count.as_str(), state]);
+    record("unapplied", &fields)
+}
+
+/// What an unapply left of its template in the history.
+pub struct TemplateLeft {
+    /// The template's files still managed.
+    pub files: usize,
+    /// Whether the history still lists the template.
+    pub applied: bool,
 }
 
 fn record(kind: &str, fields: &[&str]) -> String {

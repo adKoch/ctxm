@@ -6,11 +6,14 @@ reviewed: 2026-10-12
 
 Built in TSK-034 (ADR-004, ADR-008, ADR-014; REQ-001 §6). `plan_unapply(project, UnapplyRequest)` works out what
 removing a template does and writes nothing; the caller runs `ProjectFiles::write_all(plan.write_plan())` after the
-review, as for an apply (`apply-plan.md`). No library is read: everything comes from `.ctxm/`. Command: TSK-036.
+review, as for an apply (`apply-plan.md`). No library is read: everything comes from `.ctxm/`. Command:
+`../../../cli/unapply-command.md`.
 
 ## Input and refusals
-`UnapplyRequest::Template(name)` (every file of it, then the template) or `File(path)` (one managed file; the rest
-stays managed). No lock or an unlisted template is `UnapplyError::NotApplied`; an unlisted path `NotManaged`. A
+`UnapplyRequest::Template(name)` (every file of it, then the template), `File(path)` (one managed file; the rest
+stays managed) or `TakeOriginal(path)` (TSK-036, `unapply/original.rs`: that file's base byte for byte with the
+recorded flag, edits discarded, `Restore` or `Unchanged`, released; a file without base is `NoOriginal`). No lock or
+an unlisted template is `UnapplyError::NotApplied`; an unlisted path `NotManaged`. A
 selected file marked `conflicted` is `Conflicted(path)`, pointing to `ctxm resolve <path>`; other files can still be
 unapplied one by one. A missing stored copy is `History(MissingCopy)`, so a lost base is never taken for "the apply
 created it". An unreadable file (symlink, folder) is `Project`.
@@ -39,10 +42,10 @@ A restored file gets the original's recorded flag, even when only the flag diffe
 after the apply (`original-flag.md`).
 
 ## History after (`unapply/remaining.rs`)
-Released files leave the history. A `Template` request also drops the template unless a held file still names it.
-With no template left the plan's history is `None`: `compose_unapply(None, released)` removes the lock as well, so
-nothing of `.ctxm/` is left (values included); the file-system adapter then removes the emptied `.ctxm/` folder
-as well (TSK-044).
+Released files leave the history. A template with no file left goes too, whatever the request (Leader, TSK-036
+round 2), so `update --all` no longer reaches the project; a held file keeps it listed. With no template left the
+history is `None`: `compose_unapply(None, released)` removes the lock and values; the adapter then removes the
+emptied `.ctxm/` (TSK-044).
 
 ## What the plan says
 `UnappliedFile { path, change, merge_type, before, executable_before, content, executable, original_flag, risks }`:
@@ -52,7 +55,7 @@ lists `Keep` files. Files come in path order.
 ## Identifier
 Hex SHA-256 with the apply's `Fingerprint` under its own tag (`ctxm unapply plan 2`): the request kind and name, the
 lock text before, per file its path, the file on disk, the stored `rendered` and base and the base's flag, then the
-write plan.
+write plan. `take-original` is a new kind, so older requests hash as before (same tag).
 
 Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_apply` from a `MemoryStore`, then
 edited through `write_all`).
