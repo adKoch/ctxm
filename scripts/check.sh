@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Runs the minimal tier (.claude/rules/verification.md): build, lint, unit tests, wiki check.
+# Runs the minimal tier (.claude/rules/verification.md): build, lint, unit tests, wiki check, API contract check.
 # Each step's log goes to .cache/check/<step>.log; the summary lists the result of each step.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
 
 readonly LOG_DIR="$CACHE_DIR/check"
-readonly STEPS=(build lint test check-wiki)
+readonly STEPS=(build lint test check-wiki check-api)
 failed=0
 
 run_step() {

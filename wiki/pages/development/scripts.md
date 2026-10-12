@@ -1,6 +1,6 @@
 ---
 covers: [scripts/**, docs/scripts.md]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Scripts
 
@@ -15,6 +15,7 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 | After any change (worker) | `scripts/check.sh`, the minimal tier |
 | Only formatting wrong | `scripts/format.sh` |
 | A wiki page changed | `scripts/check-wiki.sh` |
+| The API contract changed | `scripts/check-api.sh` (`../server/api-contract.md`) |
 | Tests only | `scripts/test.sh` (unit tests and golden vectors) |
 
 `scripts/check.sh` writes one log per step in `.cache/check/`. The full tier (end-to-end tests) is run by the

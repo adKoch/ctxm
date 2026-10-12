@@ -1,0 +1,1408 @@
+openapi: 3.1.0
+info:
+  title: ctxm local server API
+  version: 0.1.0
+  summary: What `ctxm serve` offers the web UI in release 0.1.
+  description: |
+    The contract between the local server (`ctxm serve`) and the web UI. The prose that goes with it (which need
+    each operation serves, the core function and CLI command it matches, the text rule, security and what stays
+    CLI-only) is `docs/api/README.md`.
+
+    Text rule (ADR-014 section 4): a `Label` carries `raw` (send back only) and `shown` (the core's `escaped`
+    form, the only one displayed as text); `Content` is raw bytes for the editor; `DiffLine` and error `message`
+    are already escaped. Fixed words are the CLI's porcelain words.
+
+    Security (ADR-008): the server binds 127.0.0.1 only; every API request carries `Authorization: Bearer
+    <token>` with the token made at this start; `Host` and `Origin` must name the server itself; no CORS header is
+    ever sent.
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+servers:
+  - url: http://127.0.0.1:{port}/api/v1
+    description: The local server; `ctxm serve` prints the port it listens on.
+    variables:
+      port:
+        default: '7400'
+        description: The port `ctxm serve` chose or was given.
+security:
+  - startToken: []
+tags:
+  - name: library
+    description: Browse, preview and compose templates (REQ-001 section 4.8).
+  - name: projects
+    description: Status, diffs, incoming changes, merge and resolve for registered projects (REQ-001 sections 4.8, 6).
+paths:
+  /library:
+    get:
+      operationId: getLibrary
+      tags: [library]
+      summary: Where the library is and the commit requests read.
+      description: 'Core: the CLI''s library resolution and `GitLibrary::commit`. CLI: the `library` record.'
+      responses:
+        '200':
+          description: The library.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Library'
+              examples:
+                library:
+                  value:
+                    origin: config
+                    path: { raw: /home/me/library, shown: /home/me/library }
+                    commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [library]
+      summary: The library's templates, sorted by name.
+      description: 'Core: `LibraryStore::list_templates`, `Manifest::parse` for the description. CLI: `ctxm templates`.'
+      responses:
+        '200':
+          description: Every template; one whose `template.toml` cannot be read has a `problem` and is still listed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateList'
+              examples:
+                two:
+                  value:
+                    commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    templates:
+                      - name: { raw: claude-base, shown: claude-base }
+                        description: { raw: Shared Claude Code rules, shown: Shared Claude Code rules }
+                        madeByCopy: false
+                        problem: null
+                      - name: { raw: "game art", shown: 'game\u{a0}art' }
+                        description: null
+                        madeByCopy: true
+                        problem: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /templates/detail:
+    get:
+      operationId: getTemplate
+      tags: [library]
+      summary: One template as its `template.toml` writes it (links not expanded).
+      description: 'Core: `LibraryStore::read_template`, `Manifest::parse`.'
+      parameters:
+        - $ref: '#/components/parameters/TemplateName'
+      responses:
+        '200':
+          description: The template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+              examples:
+                linking:
+                  value:
+                    name: { raw: rust, shown: rust }
+                    description: { raw: Rust projects, shown: Rust projects }
+                    forkedFrom: []
+                    variables:
+                      - name: { raw: lang, shown: lang }
+                        value: { raw: rust, shown: rust }
+                    items:
+                      - kind: link
+                        template: { raw: claude-base, shown: claude-base }
+                      - kind: fragment
+                        fragment: { raw: rust/CLAUDE.md, shown: rust/CLAUDE.md }
+                        target: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        mergeType: markdown-merge
+                        render: false
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /templates/preview:
+    get:
+      operationId: previewTemplate
+      tags: [library]
+      summary: The flattened template, everything resolved, in apply order (ADR-003).
+      description: 'Core: `library::flatten` (`Flattened`). CLI: `ctxm show <template>` (records `entry`, `variable`).'
+      parameters:
+        - $ref: '#/components/parameters/TemplateName'
+      responses:
+        '200':
+          description: The flattened entries and the merged variable defaults, sorted by name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flattened'
+              examples:
+                rust:
+                  value:
+                    template: { raw: rust, shown: rust }
+                    commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    entries:
+                      - fragment: { raw: claude/CLAUDE.md, shown: claude/CLAUDE.md }
+                        target: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        mergeType: markdown-merge
+                        rendered: true
+                        source: { raw: claude-base, shown: claude-base }
+                      - fragment: { raw: rust/CLAUDE.md, shown: rust/CLAUDE.md }
+                        target: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        mergeType: default
+                        rendered: false
+                        source: { raw: rust, shown: rust }
+                    variables:
+                      - name: { raw: lang, shown: lang }
+                        value: { raw: rust, shown: rust }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /templates/compose:
+    post:
+      operationId: composeTemplate
+      tags: [library]
+      summary: Make a new template by joining others, by link or by copy (ADR-003).
+      description: |
+        Writes one library commit, no project file. Copy: `compose_copy` then `LibraryWriter::store_copy`
+        (fragments copied under `<name>/`, `forked-from` recorded). Link: `compose_link` (added by TSK-018,
+        `docs/api/README.md`), one `link` entry per source in order. Nothing is stored after a refusal.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComposeRequest'
+            examples:
+              byCopy:
+                value:
+                  name: game-art
+                  join: copy
+                  sources: [claude-base, art]
+      responses:
+        '201':
+          description: The template was stored; preview it with `previewTemplate`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Composed'
+              examples:
+                byCopy:
+                  value:
+                    template: { raw: game-art, shown: game-art }
+                    join: copy
+                    commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    forkedFrom:
+                      - { raw: claude-base@3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4, shown: claude-base@3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4 }
+                      - { raw: art@3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4, shown: art@3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4 }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /fragments:
+    get:
+      operationId: getFragment
+      tags: [library]
+      summary: A fragment's content (a file) or its files (a directory fragment, such as a skill).
+      description: 'Core: `LibraryStore::fragment_exists`, `read_fragment`, `is_executable`, `list_fragment_files`.'
+      parameters:
+        - name: path
+          in: query
+          required: true
+          description: The fragment path, raw, relative to the fragments folder.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The fragment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fragment'
+              examples:
+                file:
+                  value:
+                    path: { raw: hooks/check.sh, shown: hooks/check.sh }
+                    kind: file
+                    executable: true
+                    content: { encoding: utf-8, text: "#!/bin/sh\ncargo test\n" }
+                    files: []
+                directory:
+                  value:
+                    path: { raw: skills/review, shown: skills/review }
+                    kind: directory
+                    executable: false
+                    content: null
+                    files:
+                      - { raw: skills/review/SKILL.md, shown: skills/review/SKILL.md }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: The projects the registry lists, by path, with their templates.
+      description: 'Core: `registry::parse_registry`, `Registry::projects`. A folder that is gone is `missing` (ADR-004).'
+      responses:
+        '200':
+          description: Every registered project.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectList'
+              examples:
+                two:
+                  value:
+                    projects:
+                      - path: { raw: /home/me/game, shown: /home/me/game }
+                        templates: [{ raw: rust, shown: rust }]
+                        presence: present
+                      - path: { raw: /home/me/old-poc, shown: /home/me/old-poc }
+                        templates: [{ raw: rust, shown: rust }]
+                        presence: missing
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /projects/status:
+    get:
+      operationId: getProjectStatus
+      tags: [projects]
+      summary: The applied templates and every managed file's state (REQ-001 section 6).
+      description: 'Core: `status::project_status`. CLI: `ctxm status` (records `applied`, `file`; exit 2 while conflicted).'
+      parameters:
+        - $ref: '#/components/parameters/Project'
+      responses:
+        '200':
+          description: The status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectStatus'
+              examples:
+                conflicted:
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    templates:
+                      - name: { raw: rust, shown: rust }
+                        source: local
+                        commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    files:
+                      - path: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        state: conflicted
+                        template: { raw: rust, shown: rust }
+                        reason: null
+                      - path: { raw: check.sh, shown: check.sh }
+                        state: unreadable
+                        template: { raw: rust, shown: rust }
+                        reason: path `check.sh` passes through a symlink, which ctxm never follows
+                    conflictedFiles: 1
+                    cli: { code: 2, meaning: conflicts-left }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /projects/diff:
+    get:
+      operationId: getLocalDiff
+      tags: [projects]
+      summary: Local edits, from what ctxm wrote to what is on disk.
+      description: |
+        Core: `status::compare`, `status::local_diff`. CLI: `ctxm diff [--local] [<file>]`: the same lines;
+        unchanged files have none; a managed file that cannot be read is listed in `unreadable` and gives exit
+        meaning `error`, after the other files' diffs.
+      parameters:
+        - $ref: '#/components/parameters/Project'
+        - $ref: '#/components/parameters/OptionalFile'
+      responses:
+        '200':
+          description: The diff of every changed managed file, or of `file`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocalDiff'
+              examples:
+                edited:
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    files:
+                      - path: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        state: modified
+                        lines:
+                          - '--- a/CLAUDE.md'
+                          - '+++ b/CLAUDE.md'
+                          - '@@ -1,2 +1,2 @@'
+                          - ' # Rules'
+                          - '-Use tabs.'
+                          - '+Use\u{9}tabs.'
+                    unreadable: []
+                    cli: { code: 0, meaning: success }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /projects/incoming:
+    get:
+      operationId: getIncoming
+      tags: [projects]
+      summary: What `ctxm update` would change, read-only, with the plan identifier.
+      description: |
+        Core: `update::plan_update` without values, as `ctxm -C <project> update --dry-run` (records `plan`,
+        `change`, `mark`, `warning`, `conflict`, `up-to-date`) and `ctxm diff --incoming [<file>]` (the lines).
+        `ctxm update --yes <planId>` then applies exactly this plan. Nothing is written.
+      parameters:
+        - $ref: '#/components/parameters/Project'
+        - $ref: '#/components/parameters/OptionalFile'
+      responses:
+        '200':
+          description: The update's review and diff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Incoming'
+              examples:
+                newCommit:
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    template: { raw: rust, shown: rust }
+                    source: local
+                    fromCommit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    toCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    upToDate: false
+                    planId: 5c1d0e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff001122334455
+                    codeRunningChanges: 1
+                    conflictedFiles: 1
+                    files:
+                      - path: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        change: modify
+                        mergeType: markdown-merge
+                        executable: false
+                        conflicted: true
+                        marks: []
+                        warnings: []
+                      - path: { raw: check.sh, shown: check.sh }
+                        change: modify
+                        mergeType: replace
+                        executable: true
+                        conflicted: false
+                        marks: [executable, script]
+                        warnings: []
+                      - path: { raw: old.md, shown: old.md }
+                        change: drop
+                        mergeType: replace
+                        executable: false
+                        conflicted: false
+                        marks: []
+                        warnings: []
+                    lines:
+                      - '--- a/check.sh'
+                      - '+++ b/check.sh'
+                      - '@@ -1,2 +1,2 @@'
+                      - ' #!/bin/sh'
+                      - '-cargo test'
+                      - '+cargo test --workspace'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /projects/conflict:
+    get:
+      operationId: getConflict
+      tags: [projects]
+      summary: The two sides the merge view shows for a conflicted file.
+      description: |
+        Core: `status::compare` (the stored `rendered` copy and the file on disk), `resolve::find_marker`, the
+        apply's code marks. `current` holds the markers an update wrote (`<<<<<<< ours`, `||||||| original`,
+        `=======`, `>>>>>>> theirs`); `rendered` is the template's side, the update's new render.
+      parameters:
+        - $ref: '#/components/parameters/Project'
+        - $ref: '#/components/parameters/File'
+      responses:
+        '200':
+          description: The conflicted file.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictView'
+              examples:
+                markers:
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    path: { raw: CLAUDE.md, shown: CLAUDE.md }
+                    current:
+                      encoding: utf-8
+                      text: "# Rules\n<<<<<<< ours\nUse tabs.\n||||||| original\nUse spaces.\n=======\nUse 4 spaces.\n>>>>>>> theirs\n"
+                    rendered: { encoding: utf-8, text: "# Rules\nUse 4 spaces.\n" }
+                    executable: false
+                    marks: []
+                    firstMarker: { line: 2, text: <<<<<<< ours }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /projects/resolution/plan:
+    post:
+      operationId: planResolution
+      tags: [projects]
+      summary: The review of a resolution; writes nothing.
+      description: |
+        Core: `resolve::plan_resolve`, run with `content` in place of the file on disk, so its refusals (not
+        managed, not listed, not conflicted, unreadable, a marker left) are the CLI's. Without `content` the file
+        on disk is checked, as `ctxm resolve` does. The review is what the CLI shows before writing: the change,
+        the `EXECUTABLE` flag, every code-running mark and the diff.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolutionRequest'
+            examples:
+              withContent:
+                value:
+                  project: /home/me/game
+                  file: CLAUDE.md
+                  content: { encoding: utf-8, text: "# Rules\nUse tabs.\n" }
+      responses:
+        '200':
+          description: The review and its plan identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResolutionReview'
+              examples:
+                withContent:
+                  value:
+                    path: { raw: CLAUDE.md, shown: CLAUDE.md }
+                    planId: 0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7
+                    change: modify
+                    executable: false
+                    marks: []
+                    codeRunningChanges: 0
+                    lines:
+                      - '--- a/CLAUDE.md'
+                      - '+++ b/CLAUDE.md'
+                      - '@@ -1,8 +1,2 @@'
+                      - ' # Rules'
+                      - '-<<<<<<< ours'
+                      - ' Use tabs.'
+                      - '-||||||| original'
+                      - '-Use spaces.'
+                      - '-======='
+                      - '-Use 4 spaces.'
+                      - '->>>>>>> theirs'
+                    conflictsLeft: 0
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /projects/resolution:
+    post:
+      operationId: resolveConflict
+      tags: [projects]
+      summary: Write the reviewed resolution and mark the file resolved, all or nothing.
+      description: |
+        Makes the plan again and writes it through `ProjectFiles::write_all` only when its identifier is
+        `planId`; otherwise `409 plan-changed` and nothing is written. Afterwards `ctxm status` shows the file
+        `modified` or `unchanged`, not `conflicted` (REQ-001 section 6). CLI: `ctxm resolve <file>` (record
+        `resolved`; exit 2 while other conflicts are left).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveRequest'
+            examples:
+              withContent:
+                value:
+                  project: /home/me/game
+                  file: CLAUDE.md
+                  content: { encoding: utf-8, text: "# Rules\nUse tabs.\n" }
+                  planId: 0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7
+      responses:
+        '200':
+          description: Resolved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resolved'
+              examples:
+                lastOne:
+                  value:
+                    path: { raw: CLAUDE.md, shown: CLAUDE.md }
+                    conflictsLeft: 0
+                    cli: { code: 0, meaning: success }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    startToken:
+      type: http
+      scheme: bearer
+      description: |
+        A random 256-bit token (64 hex digits) made at each start of `ctxm serve`, printed only in the UI's address
+        fragment (`#token=`). Missing or wrong: 401. Also required on every request: `Host` and, when present,
+        `Origin` naming `127.0.0.1:<port>` or `localhost:<port>` (else 403), and `application/json` bodies (else
+        415). See `docs/api/README.md`, Security.
+  parameters:
+    TemplateName:
+      name: name
+      in: query
+      required: true
+      description: The template name, raw (the `raw` of a `Label`).
+      schema:
+        type: string
+    Project:
+      name: project
+      in: query
+      required: true
+      description: The project's absolute path, raw, exactly as the registry lists it; any other is `not-registered`.
+      schema:
+        type: string
+    File:
+      name: file
+      in: query
+      required: true
+      description: A managed file's path, raw, exactly as the lock lists it (`./a.md` is not `a.md`).
+      schema:
+        type: string
+    OptionalFile:
+      name: file
+      in: query
+      required: false
+      description: Only this file (raw path as the lock or, for incoming, the plan lists it); all when absent.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: A malformed request, or a name the core refuses.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            noSources:
+              value:
+                error: no-sources
+                message: a copy needs at least one source template
+                cli: { code: 1, meaning: error }
+    Unauthorized:
+      description: The start token is missing or wrong.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            noToken:
+              value:
+                error: unauthorized
+                message: this request does not carry the token of this server's start
+                cli: { code: 1, meaning: error }
+    Forbidden:
+      description: The `Host` or `Origin` is not the server's own, or the path is on the denylist.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            origin:
+              value:
+                error: forbidden
+                message: requests from another origin are refused
+                cli: { code: 1, meaning: error }
+            denied:
+              value:
+                error: denied-path
+                message: '`.env` is on the denylist; use the ctxm command line for it'
+                cli: { code: 1, meaning: error }
+    NotFound:
+      description: The template, fragment, project or file is not there.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            notRegistered:
+              value:
+                error: not-registered
+                message: '`/home/me/elsewhere` is not a registered project'
+                cli: { code: 1, meaning: error }
+            notListed:
+              value:
+                error: not-listed
+                message: '`a.md` is not a file ctxm manages in this project'
+                cli: { code: 1, meaning: error }
+    Conflict:
+      description: The library or project is not in a state the operation accepts; nothing was written.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            markersLeft:
+              value:
+                error: markers-left
+                message: '`CLAUDE.md` still holds the conflict marker `<<<<<<< ours` on line 2; fix the conflict and remove its markers, then run `ctxm resolve` again'
+                cli: { code: 1, meaning: error }
+            planChanged:
+              value:
+                error: plan-changed
+                message: the project changed since the review; nothing was written, review it again
+                cli: { code: 1, meaning: error }
+            templateExists:
+              value:
+                error: template-exists
+                message: template `game-art` already exists
+                cli: { code: 1, meaning: error }
+    TooLarge:
+      description: The body is over 16 MiB.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            tooLarge:
+              value:
+                error: too-large
+                message: the request body is over 16 MiB
+                cli: { code: 1, meaning: error }
+    UnsupportedMediaType:
+      description: The body is not `application/json`.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            form:
+              value:
+                error: unsupported-media-type
+                message: request bodies must be application/json
+                cli: { code: 1, meaning: error }
+    Unprocessable:
+      description: The library refuses the template (a cycle, a broken or missing link), or the update cannot be planned.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            cycle:
+              value:
+                error: library-error
+                message: 'templates link in a cycle: a -> b -> a'
+                cli: { code: 1, meaning: error }
+    ServerError:
+      description: The history, registry or library cannot be read or written; nothing is guessed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            missingCopy:
+              value:
+                error: history-broken
+                message: the rendered copy of `CLAUDE.md` is listed in ctxm.lock but missing from .ctxm/
+                cli: { code: 1, meaning: error }
+  schemas:
+    Label:
+      type: object
+      description: |
+        Text from a template, library, project or registry. `raw` is the exact string, only to be sent back in a
+        request; `shown` is the core's `escaped` form (the CLI's escaping, ADR-014 section 4), the only form the UI
+        displays as text.
+      required: [raw, shown]
+      properties:
+        raw:
+          type: string
+        shown:
+          type: string
+    Content:
+      type: object
+      description: |
+        Raw file or fragment bytes for the editor: `utf-8` text, or `base64` when the bytes are not UTF-8. Never
+        escaped; the UI shows control and invisible characters visibly and never renders it as HTML.
+      required: [encoding, text]
+      properties:
+        encoding:
+          type: string
+          enum: [utf-8, base64]
+        text:
+          type: string
+    DiffLine:
+      type: string
+      description: |
+        One line of a unified diff exactly as `ctxm diff` prints it: content escaped by `escaped_keeping_lines`
+        (every control and invisible character as `\u{X}`), paths by `escaped`. Displayed as it is.
+    CommitId:
+      type: string
+      description: A library commit, hex.
+      pattern: '^[0-9a-f]{40,64}$'
+    PlanId:
+      type: string
+      description: A plan identifier, hex SHA-256.
+      pattern: '^[0-9a-f]{64}$'
+    CliExit:
+      type: object
+      description: The exit code the matching CLI command gives in this situation, and its meaning (ADR-014 section 5).
+      required: [code, meaning]
+      properties:
+        code:
+          type: integer
+          enum: [0, 1, 2, 3]
+        meaning:
+          type: string
+          enum: [success, error, conflicts-left, aborted]
+    Error:
+      type: object
+      required: [error, message, cli]
+      properties:
+        error:
+          type: string
+          description: A fixed word; the table in `docs/api/README.md` gives its HTTP status.
+          enum:
+            - bad-request
+            - invalid-name
+            - no-sources
+            - duplicate-source
+            - unauthorized
+            - forbidden
+            - denied-path
+            - template-not-found
+            - fragment-not-found
+            - not-registered
+            - not-listed
+            - missing
+            - not-managed
+            - not-applied
+            - not-conflicted
+            - markers-left
+            - unreadable
+            - template-exists
+            - fragment-exists
+            - conflicting-fragment
+            - occupied
+            - detached-head
+            - plan-changed
+            - too-large
+            - unsupported-media-type
+            - library-error
+            - nothing-to-copy
+            - plan-refused
+            - history-broken
+            - registry-unreadable
+            - library-unreadable
+            - write-failed
+        message:
+          type: string
+          description: The core's or CLI's message, already escaped; displayed as it is.
+        cli:
+          $ref: '#/components/schemas/CliExit'
+    MergeType:
+      type: string
+      description: A merge type's name (ADR-011).
+      enum:
+        - replace
+        - skip-if-exists
+        - append
+        - prepend
+        - append-unique
+        - markdown-merge
+        - markdown-replace
+        - toml-merge
+        - toml-override
+    Mark:
+      type: string
+      description: Why a file can run code (porcelain `mark`; ADR-008), shown prominently.
+      enum: [executable, script, envrc, mcp-servers, claude-settings, git-folder]
+    Warning:
+      type: string
+      description: Why a fragment was skipped (porcelain `warning`).
+      enum:
+        - exists
+        - no-merge-type
+        - existing-invalid-toml
+        - existing-not-utf8
+        - fragment-invalid-toml
+        - fragment-not-utf8
+    FileState:
+      type: string
+      description: A managed file's state (porcelain `file`; `conflicted` wins over what is on disk).
+      enum: [conflicted, unchanged, modified, missing, unreadable]
+    Library:
+      type: object
+      required: [origin, path, commit]
+      properties:
+        origin:
+          type: string
+          enum: [environment, config, default]
+        path:
+          $ref: '#/components/schemas/Label'
+        commit:
+          $ref: '#/components/schemas/CommitId'
+    TemplateList:
+      type: object
+      required: [commit, templates]
+      properties:
+        commit:
+          $ref: '#/components/schemas/CommitId'
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateSummary'
+    TemplateSummary:
+      type: object
+      required: [name, description, madeByCopy, problem]
+      properties:
+        name:
+          $ref: '#/components/schemas/Label'
+        description:
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        madeByCopy:
+          type: boolean
+          description: The template records `forked-from` (a join by copy).
+        problem:
+          type: [string, 'null']
+          description: Why its `template.toml` cannot be read, escaped; null when it can.
+    Variable:
+      type: object
+      required: [name, value]
+      properties:
+        name:
+          $ref: '#/components/schemas/Label'
+        value:
+          $ref: '#/components/schemas/Label'
+    Template:
+      type: object
+      required: [name, description, forkedFrom, variables, items]
+      properties:
+        name:
+          $ref: '#/components/schemas/Label'
+        description:
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        forkedFrom:
+          type: array
+          description: '`<template>@<commit>` per copied source, in copy order; empty unless made by copy.'
+          items:
+            $ref: '#/components/schemas/Label'
+        variables:
+          type: array
+          description: The template's own defaults, sorted by name.
+          items:
+            $ref: '#/components/schemas/Variable'
+        items:
+          type: array
+          description: The `[[entry]]` items in the template's order.
+          items:
+            $ref: '#/components/schemas/TemplateItem'
+    TemplateItem:
+      oneOf:
+        - $ref: '#/components/schemas/LinkItem'
+        - $ref: '#/components/schemas/FragmentItem'
+      discriminator:
+        propertyName: kind
+        mapping:
+          link: '#/components/schemas/LinkItem'
+          fragment: '#/components/schemas/FragmentItem'
+    LinkItem:
+      type: object
+      required: [kind, template]
+      properties:
+        kind:
+          type: string
+          const: link
+        template:
+          $ref: '#/components/schemas/Label'
+    FragmentItem:
+      type: object
+      required: [kind, fragment, target, mergeType, render]
+      properties:
+        kind:
+          type: string
+          const: fragment
+        fragment:
+          $ref: '#/components/schemas/Label'
+        target:
+          $ref: '#/components/schemas/Label'
+        mergeType:
+          description: As written; null when the template names none. A name the core does not know is refused (422).
+          oneOf:
+            - $ref: '#/components/schemas/MergeType'
+            - type: 'null'
+        render:
+          type: boolean
+    Flattened:
+      type: object
+      required: [template, commit, entries, variables]
+      properties:
+        template:
+          $ref: '#/components/schemas/Label'
+        commit:
+          $ref: '#/components/schemas/CommitId'
+        entries:
+          type: array
+          description: In apply order (porcelain `entry`).
+          items:
+            $ref: '#/components/schemas/FlatEntry'
+        variables:
+          type: array
+          description: The merged defaults, sorted by name (porcelain `variable`).
+          items:
+            $ref: '#/components/schemas/Variable'
+    FlatEntry:
+      type: object
+      required: [fragment, target, mergeType, rendered, source]
+      properties:
+        fragment:
+          $ref: '#/components/schemas/Label'
+        target:
+          $ref: '#/components/schemas/Label'
+        mergeType:
+          description: '`default` when no template names one, as porcelain prints it.'
+          oneOf:
+            - $ref: '#/components/schemas/MergeType'
+            - type: string
+              const: default
+        rendered:
+          type: boolean
+          description: The fragment opts into variable rendering (porcelain `rendered` or `plain`).
+        source:
+          $ref: '#/components/schemas/Label'
+    ComposeRequest:
+      type: object
+      required: [name, join, sources]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          description: The new template's name, raw; canonical and not taken.
+        join:
+          type: string
+          enum: [link, copy]
+        sources:
+          type: array
+          description: Raw template names, in the order they apply; at least one, none twice.
+          items:
+            type: string
+    Composed:
+      type: object
+      required: [template, join, commit, forkedFrom]
+      properties:
+        template:
+          $ref: '#/components/schemas/Label'
+        join:
+          type: string
+          enum: [link, copy]
+        commit:
+          $ref: '#/components/schemas/CommitId'
+        forkedFrom:
+          type: array
+          description: What a copy records; empty for a link.
+          items:
+            $ref: '#/components/schemas/Label'
+    Fragment:
+      type: object
+      required: [path, kind, executable, content, files]
+      properties:
+        path:
+          $ref: '#/components/schemas/Label'
+        kind:
+          type: string
+          enum: [file, directory]
+        executable:
+          type: boolean
+          description: A file's executable flag; false for a directory.
+        content:
+          description: A file's bytes; null for a directory.
+          oneOf:
+            - $ref: '#/components/schemas/Content'
+            - type: 'null'
+        files:
+          type: array
+          description: A directory's files (`list_fragment_files`); empty for a file.
+          items:
+            $ref: '#/components/schemas/Label'
+    ProjectList:
+      type: object
+      required: [projects]
+      properties:
+        projects:
+          type: array
+          description: In path order.
+          items:
+            $ref: '#/components/schemas/ProjectSummary'
+    ProjectSummary:
+      type: object
+      required: [path, templates, presence]
+      properties:
+        path:
+          $ref: '#/components/schemas/Label'
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+        presence:
+          type: string
+          description: '`missing` when the folder is gone (the word `update --all` flags it with).'
+          enum: [present, missing]
+    AppliedTemplate:
+      type: object
+      description: Porcelain `applied`.
+      required: [name, source, commit]
+      properties:
+        name:
+          $ref: '#/components/schemas/Label'
+        source:
+          type: string
+          description: The library section; `local` in 0.1.
+        commit:
+          $ref: '#/components/schemas/CommitId'
+    FileStatus:
+      type: object
+      description: Porcelain `file`.
+      required: [path, state, template, reason]
+      properties:
+        path:
+          $ref: '#/components/schemas/Label'
+        state:
+          $ref: '#/components/schemas/FileState'
+        template:
+          $ref: '#/components/schemas/Label'
+        reason:
+          type: [string, 'null']
+          description: Why an `unreadable` file cannot be read, escaped; null otherwise.
+    ProjectStatus:
+      type: object
+      required: [project, templates, files, conflictedFiles, cli]
+      properties:
+        project:
+          $ref: '#/components/schemas/Label'
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppliedTemplate'
+        files:
+          type: array
+          description: Sorted by path.
+          items:
+            $ref: '#/components/schemas/FileStatus'
+        conflictedFiles:
+          type: integer
+          minimum: 0
+        cli:
+          $ref: '#/components/schemas/CliExit'
+    FileDiff:
+      type: object
+      required: [path, state, lines]
+      properties:
+        path:
+          $ref: '#/components/schemas/Label'
+        state:
+          $ref: '#/components/schemas/FileState'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiffLine'
+    UnreadableFile:
+      type: object
+      required: [path, reason]
+      properties:
+        path:
+          $ref: '#/components/schemas/Label'
+        reason:
+          type: string
+          description: Escaped.
+    LocalDiff:
+      type: object
+      required: [project, files, unreadable, cli]
+      properties:
+        project:
+          $ref: '#/components/schemas/Label'
+        files:
+          type: array
+          description: Changed files only, by path.
+          items:
+            $ref: '#/components/schemas/FileDiff'
+        unreadable:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnreadableFile'
+        cli:
+          $ref: '#/components/schemas/CliExit'
+    ReviewedFile:
+      type: object
+      description: Porcelain `change` with its `mark`, `warning` and `conflict` records.
+      required: [path, change, mergeType, executable, conflicted, marks, warnings]
+      properties:
+        path:
+          $ref: '#/components/schemas/Label'
+        change:
+          type: string
+          enum: [create, modify, unchanged, skip, drop, keep]
+        mergeType:
+          description: '`none` for a skipped file, as porcelain prints it.'
+          oneOf:
+            - $ref: '#/components/schemas/MergeType'
+            - type: string
+              const: none
+        executable:
+          type: boolean
+        conflicted:
+          type: boolean
+          description: The update leaves the file conflicted (the review's `CONFLICT`).
+        marks:
+          type: array
+          description: Only for a created, modified or dropped (restored) file, as the CLI marks it.
+          items:
+            $ref: '#/components/schemas/Mark'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warning'
+    Incoming:
+      type: object
+      required: [project, template, source, fromCommit, toCommit, upToDate, planId, codeRunningChanges, conflictedFiles, files, lines]
+      properties:
+        project:
+          $ref: '#/components/schemas/Label'
+        template:
+          $ref: '#/components/schemas/Label'
+        source:
+          type: string
+        fromCommit:
+          $ref: '#/components/schemas/CommitId'
+        toCommit:
+          $ref: '#/components/schemas/CommitId'
+        upToDate:
+          type: boolean
+          description: Nothing new (porcelain `up-to-date`); `files` then lists only conflicted files still marked.
+        planId:
+          $ref: '#/components/schemas/PlanId'
+        codeRunningChanges:
+          type: integer
+          minimum: 0
+        conflictedFiles:
+          type: integer
+          minimum: 0
+        files:
+          type: array
+          description: In template order, dropped files last by path.
+          items:
+            $ref: '#/components/schemas/ReviewedFile'
+        lines:
+          type: array
+          description: The diff `ctxm diff --incoming` prints, conflict markers included.
+          items:
+            $ref: '#/components/schemas/DiffLine'
+    Marker:
+      type: object
+      description: The first conflict marker, as `ctxm resolve` would name it.
+      required: [line, text]
+      properties:
+        line:
+          type: integer
+          minimum: 1
+        text:
+          type: string
+    ConflictView:
+      type: object
+      required: [project, path, current, rendered, executable, marks, firstMarker]
+      properties:
+        project:
+          $ref: '#/components/schemas/Label'
+        path:
+          $ref: '#/components/schemas/Label'
+        current:
+          description: The file on disk, with the markers; null when it is missing (a modify/delete conflict).
+          oneOf:
+            - $ref: '#/components/schemas/Content'
+            - type: 'null'
+        rendered:
+          $ref: '#/components/schemas/Content'
+        executable:
+          type: boolean
+        marks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mark'
+        firstMarker:
+          oneOf:
+            - $ref: '#/components/schemas/Marker'
+            - type: 'null'
+    ResolutionRequest:
+      type: object
+      required: [project, file]
+      additionalProperties: false
+      properties:
+        project:
+          type: string
+          description: Raw registered path.
+        file:
+          type: string
+          description: Raw path as the lock lists it.
+        content:
+          $ref: '#/components/schemas/Content'
+    ResolveRequest:
+      type: object
+      required: [project, file, planId]
+      additionalProperties: false
+      properties:
+        project:
+          type: string
+        file:
+          type: string
+        content:
+          $ref: '#/components/schemas/Content'
+        planId:
+          $ref: '#/components/schemas/PlanId'
+    ResolutionReview:
+      type: object
+      required: [path, planId, change, executable, marks, codeRunningChanges, lines, conflictsLeft]
+      properties:
+        path:
+          $ref: '#/components/schemas/Label'
+        planId:
+          $ref: '#/components/schemas/PlanId'
+        change:
+          type: string
+          description: '`modify` when the content differs from the file on disk, else `unchanged` (only the lock changes).'
+          enum: [modify, unchanged]
+        executable:
+          type: boolean
+          description: The file's flag, kept as it is.
+        marks:
+          type: array
+          description: Why the written file can run code; shown prominently before the user confirms.
+          items:
+            $ref: '#/components/schemas/Mark'
+        codeRunningChanges:
+          type: integer
+          enum: [0, 1]
+        lines:
+          type: array
+          description: The diff from the file on disk to the content, as the review's `d` prints it.
+          items:
+            $ref: '#/components/schemas/DiffLine'
+        conflictsLeft:
+          type: integer
+          minimum: 0
+          description: Conflicted files left after this one.
+    Resolved:
+      type: object
+      description: Porcelain `resolved`.
+      required: [path, conflictsLeft, cli]
+      properties:
+        path:
+          $ref: '#/components/schemas/Label'
+        conflictsLeft:
+          type: integer
+          minimum: 0
+        cli:
+          $ref: '#/components/schemas/CliExit'

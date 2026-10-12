@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Wiki pages
 
@@ -14,7 +14,7 @@ ADR-001..008) until a task builds them; a page says so where it describes unbuil
 | `testing/` | Verification tiers, golden vectors, end-to-end tests on temporary projects |
 | `core/` | The core crate: library model, format handlers, rendering, project history |
 | `cli/` | The `ctxm` command line: commands, library location, output and exit codes (planned) |
-| `server/` | The axum server (planned) |
-| `web-ui/` | The Svelte + CodeMirror web UI (planned) |
+| `server/` | The axum server (planned): its API contract and local security |
+| `web-ui/` | The Svelte + CodeMirror web UI (planned): its scope and what the API contract asks of it |
 | `security/` | Review before code runs, path safety, uploads, credentials |
 | `glossary/` | Every term of the project: meaning, where defined, retired names |

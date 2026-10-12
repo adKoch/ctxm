@@ -26,6 +26,8 @@
             # Scripts
             pkgs.shellcheck
             pkgs.git # 3-way merges and the library repository
+            # API contract
+            pkgs.vacuum-go # validates docs/api/openapi.yaml as OpenAPI 3.x (scripts/check-api.sh)
           ];
 
           # scripts/ re-enter the dev shell unless this is set (see scripts/lib/common.sh).
