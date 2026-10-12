@@ -1,7 +1,7 @@
 ---
 id: TSK-045
 title: "Fix DEF-002: an unapply removes the folders the apply created; the review names a cleared executable bit"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -81,3 +81,4 @@ Unapply removes the folders a template created; the review shows when an executa
 ## Log
 - 2026-10-12: created by the Leader as the fix task for DEF-002 (milestone 3 test), defect round 1/3, with the
   tester's observation on TSK-040 scenario 1 (Leader decision: the review names a cleared bit, ADR-008).
+- 2026-10-12: librarian set `wiki:` and Must read. Dispatched to worker (worktree), defect round 1/3.
