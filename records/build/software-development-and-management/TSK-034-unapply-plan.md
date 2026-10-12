@@ -1,7 +1,7 @@
 ---
 id: TSK-034
 title: Plan an unapply — give the user back their original files, keeping local edits that merge
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/history/status-and-diff.md   # file states; a conflicted file is refused
   - wiki/pages/testing/probes/history-lock-probes.md   # hostile and old locks
   - wiki/pages/security/README.md   # code-running marks
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014; re-cut by the Leader)
 ---
@@ -102,3 +102,11 @@ planning writes nothing, and that every original is either restored or still sto
   Wiki: saved ~15 min (update-plan.md + update-probes.md: the Held pattern for originals, and checking every branch for the base copy)
   Proposed: records/build/software-development-and-management/proposed/empty-ctxm-folder-after-unapply.md
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: PASS (non-blocking, to the owner: Markdown unapply always falls back to the line merge,
+  so an edit next to the template's appended section is reported as a conflict; a restored file cannot get back a
+  non-executable flag the template changed (the original flag is not stored); for TSK-036: unapplying every file one
+  by one leaves an empty template in the lock; no test unapplies after an update). Reviewer's lines:
+  Wiki: must-read wiki/pages/testing/probes/update-probes.md — check every branch for the user's `.ctxm/base/<path>` copy (REQ-001 P1). Every unapply branch either restores the original to disk or holds it (`Record::Held`).
+  Wiki: read wiki/pages/core/history/update-plan.md, update-and-unapply.md, ctxm-folder.md, core/formats/markdown/update.md, the new core/history/unapply-plan.md, .claude/rules/clean-code.md, wiki/guidelines.md (10-item folder limit; core/history/ is at 10)
+  Wiki: saved ~10 min (update-probes.md: knowing to check the held branch for the base copy)
+  Wiki: missing — markdown/update.md does not say that a 3-way merge where one side lacks the template's headings (always true for an unapply) never merges per section; I put this in a note at /home/adam/projects/context-manager/agents/reviewer/unapply-restore-merge.md for the librarian
