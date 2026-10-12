@@ -13,29 +13,43 @@ has_web() {
 # lock file: a shell entered before the lock changed still holds the old packages. The folder itself stays writable:
 # Vite writes its bundled config there (.vite-temp).
 link_web_node_modules() {
-  local modules="$WEB_DIR/node_modules" lock_hash entry name target
+  require_current_web_lock
+  mkdir -p "$WEB_DIR/node_modules"
+  drop_stale_web_links
+  add_web_links
+}
+
+require_current_web_lock() {
+  local lock_hash
   [[ -n "${CTXM_WEB_NODE_MODULES:-}" ]] || die "CTXM_WEB_NODE_MODULES is unset; run inside the dev shell (nix develop)"
   lock_hash="$(sha256sum "$WEB_DIR/package-lock.json")"
   if [[ "${lock_hash%% *}" != "${CTXM_WEB_LOCK_SHA256:-}" ]]; then
     die "web/package-lock.json changed since this dev shell was entered; leave it and enter it again (docs/web-ui.md)"
   fi
-  mkdir -p "$modules"
-  # Drop links into the store that this generation of packages no longer has.
-  for entry in "$modules"/* "$modules"/.[!.]*; do
+}
+
+# Removes links into the store that this generation of packages no longer has.
+drop_stale_web_links() {
+  local entry target
+  for entry in "$WEB_DIR/node_modules"/* "$WEB_DIR/node_modules"/.[!.]*; do
     [[ -L "$entry" ]] || continue
     target="$(readlink "$entry")"
     if [[ "$target" == /nix/store/* && "$target" != "$CTXM_WEB_NODE_MODULES"/* ]]; then
       rm "$entry"
     fi
   done
+}
+
+add_web_links() {
+  local entry link
   for entry in "$CTXM_WEB_NODE_MODULES"/* "$CTXM_WEB_NODE_MODULES"/.[!.]*; do
     [[ -e "$entry" ]] || continue
-    name="${entry##*/}"
-    if [[ -e "$modules/$name" && ! -L "$modules/$name" ]]; then
-      die "web/node_modules/$name is not a link to the dev shell's packages; remove web/node_modules (docs/web-ui.md)"
+    link="$WEB_DIR/node_modules/${entry##*/}"
+    if [[ -e "$link" && ! -L "$link" ]]; then
+      die "web/node_modules/${entry##*/} is not a link to the dev shell's packages; remove web/node_modules (docs/web-ui.md)"
     fi
-    if [[ "$(readlink "$modules/$name" || true)" != "$entry" ]]; then
-      ln -sfn "$entry" "$modules/$name"
+    if [[ "$(readlink "$link" || true)" != "$entry" ]]; then
+      ln -sfn "$entry" "$link"
     fi
   done
 }

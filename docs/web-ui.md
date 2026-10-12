@@ -42,8 +42,8 @@ hashes in the lock) through Nix, and `scripts/` link `web/node_modules/` to them
 `npm install` in `web/`.
 
 To add or update a package:
-1. `cd web`, then `npm install --package-lock-only <package>@<range>` (with `-D` for a tool) in any Node
-   (`nix shell nixpkgs#nodejs`). This changes only `package.json` and `package-lock.json`.
+1. `cd web`, then `nix develop .. -c npm install --package-lock-only <package>@<range>` (with `-D` for a tool), so
+   the flake's pinned Node and npm edit the lock. This changes only `package.json` and `package-lock.json`.
 2. Leave the dev shell if you are in one, then run any script: entering the shell again builds the new packages. A
    script run in a shell entered before the lock changed stops and says so.
 3. Name the dependency in the task's submission (ADR-012).

@@ -17,27 +17,33 @@ process.exitCode = problems.length === 0 ? 0 : 1;
 
 /** @param {string} page */
 function pageProblems(page) {
-  const problems = [];
-  for (const [, attributes = "", body = ""] of page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    if (!/\bsrc=/.test(attributes) || body.trim() !== "") {
-      problems.push(`inline script: <script${attributes}>`);
-    }
-  }
-  for (const [, url = ""] of page.matchAll(/\s(?:src|href)="([^"]*)"/gi)) {
-    if (!url.startsWith("/") || url.startsWith("//")) {
-      problems.push(`a URL outside the page's origin: ${url}`);
-    }
-  }
+  const nonce = NONCE_META.test(page)
+    ? []
+    : ['no <meta name="ctxm-csp-nonce" content="__CTXM_CSP_NONCE__"> for the server to fill'];
+  return [...scriptProblems(page), ...urlProblems(page), ...inlineStyleProblems(page), ...nonce];
+}
+
+/** @param {string} page */
+function scriptProblems(page) {
+  return [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(([, attributes = "", body = ""]) => !/\bsrc=/.test(attributes) || body.trim() !== "")
+    .map(([, attributes = ""]) => `inline script: <script${attributes}>`);
+}
+
+/** @param {string} page */
+function urlProblems(page) {
+  return [...page.matchAll(/\s(?:src|href)="([^"]*)"/gi)]
+    .map(([, url = ""]) => url)
+    .filter((url) => !url.startsWith("/") || url.startsWith("//"))
+    .map((url) => `a URL outside the page's origin: ${url}`);
+}
+
+/** @param {string} page */
+function inlineStyleProblems(page) {
   const forbidden = { "<style> element": /<style\b/i, "style attribute": /\sstyle=/i, "event handler": /\son[a-z]+=/i };
-  for (const [name, pattern] of Object.entries(forbidden)) {
-    if (pattern.test(page)) {
-      problems.push(`inline ${name}`);
-    }
-  }
-  if (!NONCE_META.test(page)) {
-    problems.push('no <meta name="ctxm-csp-nonce" content="__CTXM_CSP_NONCE__"> for the server to fill');
-  }
-  return problems;
+  return Object.entries(forbidden)
+    .filter(([, pattern]) => pattern.test(page))
+    .map(([name]) => `inline ${name}`);
 }
 
 /** @param {string} folder */

@@ -84,36 +84,41 @@ export class ApiClient {
   }
 
   async #request<T>(method: "GET" | "POST", path: string, query?: Query, body?: unknown): Promise<T> {
-    const headers: Record<string, string> = {
-      Accept: "application/json",
-      Authorization: `Bearer ${this.#token}`,
-    };
+    const response = await this.#fetch(this.url(path, query), this.#init(method, body)).catch(unreachable);
+    const parsed: unknown = await response.json().catch(() => undefined);
+    if (!response.ok || parsed === undefined) {
+      throw refusal(response.status, parsed);
+    }
+    return parsed as T;
+  }
+
+  #init(method: "GET" | "POST", body: unknown): RequestInit {
+    const headers: Record<string, string> = { Accept: "application/json", Authorization: `Bearer ${this.#token}` };
     if (body !== undefined) {
       headers["Content-Type"] = "application/json";
     }
-    let response: Response;
-    try {
-      response = await this.#fetch(this.url(path, query), {
-        method,
-        headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
-        // No cookies, no cache, no redirect elsewhere (docs/api/README.md, Security).
-        credentials: "omit",
-        cache: "no-store",
-        redirect: "error",
-      });
-    } catch {
-      throw new ApiError(0, "unreachable", "the ctxm server cannot be reached; is `ctxm serve` still running?");
-    }
-    const parsed: unknown = await response.json().catch(() => undefined);
-    if (response.ok && parsed !== undefined) {
-      return parsed as T;
-    }
-    if (isErrorBody(parsed)) {
-      throw new ApiError(response.status, parsed.error, parsed.message);
-    }
-    throw new ApiError(response.status, "bad-response", `the server answered ${response.status} without an error body`);
+    return {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      // No cookies, no cache, no redirect elsewhere (docs/api/README.md, Security).
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+    };
   }
+}
+
+function unreachable(): never {
+  throw new ApiError(0, "unreachable", "the ctxm server cannot be reached; is `ctxm serve` still running?");
+}
+
+/** The error a failed response names, or `bad-response` when it carries no error body. */
+function refusal(status: number, parsed: unknown): ApiError {
+  if (isErrorBody(parsed)) {
+    return new ApiError(status, parsed.error, parsed.message);
+  }
+  return new ApiError(status, "bad-response", `the server answered ${status} without an error body`);
 }
 
 function isErrorBody(value: unknown): value is ErrorBody {

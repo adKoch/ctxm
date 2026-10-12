@@ -6,6 +6,7 @@ import type {
   FlatEntry,
   Flattened,
   Fragment,
+  MergeType,
   Template,
   TemplateItem,
   TemplateList,
@@ -120,23 +121,15 @@ function summaryOf(template: Template, madeByCopy: boolean): TemplateSummary {
 
 function madeUp(summary: TemplateSummary): Template {
   const raw = summary.name.raw;
-  const fragment = (path: string, target: string, mergeType: "markdown-merge" | "replace" | null) => ({
-    kind: "fragment" as const,
-    fragment: label(path),
-    target: label(target),
-    mergeType,
-    render: false,
-  });
-  return {
-    name: summary.name,
-    description: summary.description,
-    forkedFrom: [],
-    variables: [],
-    items: [
-      fragment(`${raw}/CLAUDE.md`, "CLAUDE.md", "markdown-merge"),
-      fragment(`${raw}/.env`, ".env", null),
-      fragment("hooks/check.sh", ".claude/hooks/check.sh", "replace"),
-      fragment("skills/review", ".claude/skills/review", "replace"),
-    ],
-  };
+  const items = [
+    fragmentItem(`${raw}/CLAUDE.md`, "CLAUDE.md", "markdown-merge"),
+    fragmentItem(`${raw}/.env`, ".env", null),
+    fragmentItem("hooks/check.sh", ".claude/hooks/check.sh", "replace"),
+    fragmentItem("skills/review", ".claude/skills/review", "replace"),
+  ];
+  return { name: summary.name, description: summary.description, forkedFrom: [], variables: [], items };
+}
+
+function fragmentItem(path: string, target: string, mergeType: MergeType | null): TemplateItem {
+  return { kind: "fragment", fragment: label(path), target: label(target), mergeType, render: false };
 }
