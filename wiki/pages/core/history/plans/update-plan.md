@@ -29,7 +29,8 @@ on disk. A template with no change therefore reproduces the stored `rendered` by
   Not UTF-8 on any side and changed on both: the user's bytes stay and the file is conflicted.
   A file the user deleted stays deleted; if the template changed it, it is conflicted (modify/delete).
   The new `rendered` copy is always the new render; the file is written only when its bytes or flag change.
-  The executable flag is the file's or the new fragments' (an update never clears a bit, as an apply).
+  The executable flag is the file's or the new fragments' (an update never clears a bit, as an apply). The
+  recorded original flag stays the first apply's (`original-flag.md`).
   `conflicted` stays set when it was (only `resolve` clears it).
 - **New target:** planned as an apply (`Create`, `Modify`, `Unchanged`, `Skip`), base stored.
 - **Dropped** (not in the template, or every fragment now skipped): unedited (disk equals `rendered`) means `Drop`:

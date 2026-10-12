@@ -3,6 +3,7 @@
 mod collisions;
 mod copies;
 mod lock;
+mod lock_versions;
 pub(crate) mod memory_files;
 mod messages;
 mod plan;
@@ -28,6 +29,7 @@ fn file(path: &str, merge_type: MergeType, has_base: bool) -> ManagedFile {
         merge_type,
         executable: false,
         has_base,
+        base_executable: has_base.then_some(false),
         conflicted: false,
     }
 }

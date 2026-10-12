@@ -16,7 +16,7 @@ mod remaining;
 mod tests;
 
 pub use error::UnapplyError;
-pub use plan::{KeptReason, UnappliedFile, UnapplyChange, UnapplyPlan};
+pub use plan::{KeptReason, OriginalFlag, UnappliedFile, UnapplyChange, UnapplyPlan};
 
 use crate::history::{load_history, History, ManagedFile, ProjectFiles};
 

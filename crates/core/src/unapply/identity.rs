@@ -9,7 +9,7 @@ use super::file::{FileInputs, Review};
 use super::UnapplyRequest;
 
 /// Bumped whenever what is hashed changes, so an old identifier never matches a new plan.
-const IDENTITY_VERSION: &[u8] = b"ctxm unapply plan 1";
+const IDENTITY_VERSION: &[u8] = b"ctxm unapply plan 2";
 
 pub(super) struct UnapplyInputs<'a> {
     pub request: UnapplyRequest<'a>,
@@ -46,4 +46,6 @@ fn hash_file(hash: &mut Fingerprint, file: &FileInputs) {
     hash.project_file(file.current.as_ref());
     hash.bytes(&file.rendered);
     hash.optional_bytes(file.base.as_deref());
+    hash.flag(file.base_executable.is_some());
+    hash.flag(file.base_executable == Some(true));
 }

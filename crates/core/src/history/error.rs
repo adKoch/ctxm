@@ -46,7 +46,7 @@ pub enum HistoryError {
         field: &'static str,
         value: String,
     },
-    /// A save that disagrees with the history it belongs to.
+    /// A save that disagrees with the history it belongs to, or a file entry with itself.
     Inconsistent {
         path: String,
         reason: &'static str,

@@ -2,7 +2,7 @@
 //! number (ADR-004). Templates are sorted by name, files by path, values by name.
 //!
 //! ```toml
-//! version = 2
+//! version = 3
 //!
 //! [values]
 //! lang = "go"
@@ -18,25 +18,28 @@
 //! merge_type = "markdown-merge"
 //! executable = false
 //! base = true
+//! base_executable = false
 //! conflicted = true
 //! ```
 //!
 //! `conflicted` is written only when true. Version 2 added it; a version 1 lock, which has no
-//! conflicted file, is still read.
+//! conflicted file, is still read. Version 3 added `base_executable`, the flag of the file before
+//! the first apply, written only with a base; a version 1 or 2 lock reads it as unknown.
+
+mod convert;
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
 use super::error::HistoryError;
-use super::model::{AppliedTemplate, History, ManagedFile};
+use super::model::History;
 use crate::library::escaped_keeping_lines;
-use crate::MergeType;
 
 /// The version written.
-const FORMAT_VERSION: u32 = 2;
-/// Every version read: version 1 has no `conflicted` key.
-const READ_VERSIONS: [u32; 2] = [1, FORMAT_VERSION];
+const FORMAT_VERSION: u32 = 3;
+/// Every version read: version 1 has no `conflicted` key, versions 1 and 2 no `base_executable`.
+const READ_VERSIONS: [u32; 3] = [1, 2, FORMAT_VERSION];
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -67,6 +70,9 @@ struct LockEntry {
     executable: bool,
     /// False when the apply created the file: there is no `base` copy.
     base: bool,
+    /// Version 3: the flag of the file before the first apply, written only with a base.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    base_executable: Option<bool>,
     /// Version 2: an update left the file conflicted. Written only when true.
     #[serde(default, skip_serializing_if = "is_false")]
     conflicted: bool,
@@ -107,14 +113,25 @@ fn check_version(text: &str) -> Result<(), HistoryError> {
     Err(HistoryError::UnsupportedVersion(found.version))
 }
 
-/// A version 1 lock never records a conflict: the key came with version 2.
+/// A key is read only from the version that added it: `conflicted` from 2, `base_executable`
+/// from 3.
 fn check_version_keys(lock: &LockFile) -> Result<(), HistoryError> {
     let conflicted = lock.files.iter().any(|entry| entry.conflicted);
-    if lock.version == 1 && conflicted {
-        let message = "`conflicted` needs format version 2".to_string();
-        return Err(HistoryError::Unreadable(message));
+    if lock.version < 2 && conflicted {
+        return Err(needs_version("conflicted", 2));
+    }
+    let flagged = lock
+        .files
+        .iter()
+        .any(|entry| entry.base_executable.is_some());
+    if lock.version < 3 && flagged {
+        return Err(needs_version("base_executable", 3));
     }
     Ok(())
+}
+
+fn needs_version(key: &str, version: u32) -> HistoryError {
+    HistoryError::Unreadable(format!("`{key}` needs format version {version}"))
 }
 
 /// The lock is untrusted text (a cloned repository), and the parser quotes what it finds, so the
@@ -128,84 +145,4 @@ fn unreadable(text: &str, error: &toml::de::Error) -> HistoryError {
         None => error.message().to_string(),
     };
     HistoryError::Unreadable(escaped_keeping_lines(&message))
-}
-
-impl From<History> for LockFile {
-    fn from(history: History) -> Self {
-        Self {
-            version: FORMAT_VERSION,
-            values: history.values,
-            templates: history.templates.into_iter().map(Into::into).collect(),
-            files: history.files.into_iter().map(Into::into).collect(),
-        }
-    }
-}
-
-impl From<AppliedTemplate> for LockTemplate {
-    fn from(template: AppliedTemplate) -> Self {
-        Self {
-            name: template.name,
-            source: template.source,
-            commit: template.commit,
-        }
-    }
-}
-
-impl From<ManagedFile> for LockEntry {
-    fn from(file: ManagedFile) -> Self {
-        Self {
-            path: file.path,
-            template: file.template,
-            merge_type: file.merge_type.name().to_string(),
-            executable: file.executable,
-            base: file.has_base,
-            conflicted: file.conflicted,
-        }
-    }
-}
-
-impl TryFrom<LockFile> for History {
-    type Error = HistoryError;
-
-    fn try_from(lock: LockFile) -> Result<Self, HistoryError> {
-        let files = lock
-            .files
-            .into_iter()
-            .map(ManagedFile::try_from)
-            .collect::<Result<_, _>>()?;
-        Ok(Self {
-            templates: lock.templates.into_iter().map(Into::into).collect(),
-            values: lock.values,
-            files,
-        })
-    }
-}
-
-impl From<LockTemplate> for AppliedTemplate {
-    fn from(template: LockTemplate) -> Self {
-        Self {
-            name: template.name,
-            source: template.source,
-            commit: template.commit,
-        }
-    }
-}
-
-impl TryFrom<LockEntry> for ManagedFile {
-    type Error = HistoryError;
-
-    fn try_from(entry: LockEntry) -> Result<Self, HistoryError> {
-        let merge_type = entry
-            .merge_type
-            .parse::<MergeType>()
-            .map_err(|_| HistoryError::UnknownMergeType(entry.merge_type))?;
-        Ok(Self {
-            path: entry.path,
-            template: entry.template,
-            merge_type,
-            executable: entry.executable,
-            has_base: entry.base,
-            conflicted: entry.conflicted,
-        })
-    }
 }

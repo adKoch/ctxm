@@ -146,6 +146,7 @@ pub(crate) fn managed_file(template: &str, target: &Target) -> Option<ManagedFil
         merge_type: target.merge_type?,
         executable: target.executable,
         has_base: target.before.is_some(),
+        base_executable: target.before.as_ref().map(|file| file.executable),
         conflicted: false,
     })
 }

@@ -109,6 +109,7 @@ fn history_with_file_of(template: &str) -> History {
         merge_type: MergeType::MarkdownMerge,
         executable: false,
         has_base: false,
+        base_executable: None,
         conflicted: false,
     };
     History {

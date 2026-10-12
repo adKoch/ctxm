@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/**, crates/project-fs/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Project files port
 
@@ -12,7 +12,9 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
 - `read(path)` returns a `ProjectFile { bytes, executable }` or `None`. The history is not a special call: the lock
   and the copies are files at `.ctxm/ctxm.lock`, `.ctxm/base/<path>` and `.ctxm/rendered/<path>`, read by
   `load_history` and `read_copy` (`ctxm-folder.md`), so the adapter knows no TOML.
-- `write_all(&WritePlan)` applies a plan of `FileChange`s (`Write { bytes, executable }` or `Remove`) **together**:
+- `write_all(&WritePlan)` applies a plan of `FileChange`s (`Write { bytes, executable }` or `Remove`, plus
+  `clears_executable()`, set only by `restore_plain`; the field is private, so the adapter compiles unchanged)
+  **together**:
   every file changes, or none does. The adapter writes temporary files next to their targets, moves them into place,
   and if any step fails restores every file it touched, `.ctxm/` included (order and cleanup: model
   `../library/writing-copies.md`). A removed file that is already gone is not an error.
@@ -28,7 +30,9 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
 - `compose_update(history, &UpdatedFiles { written, untouched, released })` (TSK-015; `compose_save` is it with only
   `written`): `untouched` files get only a new `rendered` copy (the file on disk is not written, so a file the user
   deleted is not brought back); `released` files leave the history, both copies are removed, and the file goes as
-  its `Release` says (`Remove`, `Restore { bytes, executable }` to its base, `Keep`). A released file the history
+  its `Release` says (`Remove`, `Restore { bytes, executable, original_flag }` to its base, `Keep`). Only
+  `original_flag: true` with `executable: false` (an unapply, TSK-040) becomes `FileChange::restore_plain`, which
+  clears an existing bit; an update's restore sets `original_flag: false` and keeps the bit. A released file the history
   still lists, or an untouched one it does not, is `Inconsistent`.
 - `compose_unapply(after, released)` (TSK-034): the lock written as `after`, or removed when `after` is `None`, and
   the released files as in an update (`plans/unapply-plan.md`).

@@ -62,6 +62,8 @@ fn release_of(
         Some(bytes) => Release::Restore {
             bytes,
             executable: current.executable,
+            // An update keeps the bit; only an unapply restores the original flag (TSK-040).
+            original_flag: false,
         },
         None => Release::Remove,
     })
@@ -103,7 +105,9 @@ fn after_release(release: &Release, current: Option<&ProjectFile>) -> After {
             content: None,
             executable: false,
         },
-        Release::Restore { bytes, executable } => After {
+        Release::Restore {
+            bytes, executable, ..
+        } => After {
             change: UpdateChange::Drop,
             content: Some(bytes.clone()),
             executable: *executable,

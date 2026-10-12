@@ -6,7 +6,8 @@ use crate::library::check_relative;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FileAction {
-    /// Create the file or replace its bytes; `executable` sets its executable bit.
+    /// Create the file or replace its bytes; `executable` sets its executable bit, and `false`
+    /// keeps an existing one unless the change `clears_executable`.
     Write { bytes: Vec<u8>, executable: bool },
     /// Remove the file; one that is already gone is not an error. Folders it empties inside
     /// `.ctxm/` are removed too; folders of the project itself stay as they are.
@@ -17,22 +18,40 @@ pub enum FileAction {
 pub struct FileChange {
     pub path: String,
     pub action: FileAction,
+    /// Only for a plain `Write`: an existing executable bit is cleared (`restore_plain`).
+    clears_executable: bool,
 }
 
 impl FileChange {
+    /// A write that sets the executable bit when `executable` and never clears one: a local
+    /// `chmod +x` is a local edit.
     pub fn write(path: &str, bytes: Vec<u8>, executable: bool) -> Self {
         let action = FileAction::Write { bytes, executable };
-        Self {
-            path: path.to_string(),
-            action,
-        }
+        Self::new(path, action, false)
+    }
+
+    /// The one write that clears an executable bit: an unapply giving back an original that was
+    /// not executable (ADR-016).
+    pub fn restore_plain(path: &str, bytes: Vec<u8>) -> Self {
+        let executable = false;
+        let action = FileAction::Write { bytes, executable };
+        Self::new(path, action, true)
     }
 
     pub fn remove(path: &str) -> Self {
-        let action = FileAction::Remove;
+        Self::new(path, FileAction::Remove, false)
+    }
+
+    /// Whether the write leaves the file without any executable bit, whatever it had.
+    pub fn clears_executable(&self) -> bool {
+        self.clears_executable
+    }
+
+    fn new(path: &str, action: FileAction, clears_executable: bool) -> Self {
         Self {
             path: path.to_string(),
             action,
+            clears_executable,
         }
     }
 }

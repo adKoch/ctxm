@@ -50,6 +50,7 @@ fn a_released_file_loses_its_copies_and_goes_as_its_release_says() {
     let restore = Release::Restore {
         bytes: b"mine".to_vec(),
         executable: true,
+        original_flag: false,
     };
 
     for (file, expected) in [
@@ -100,4 +101,29 @@ fn an_untouched_file_the_history_does_not_list_is_refused() {
     let error = compose_update(&applied_history(), &files).unwrap_err();
 
     assert!(matches!(error, HistoryError::Inconsistent { .. }));
+}
+
+#[test]
+fn only_a_restore_of_a_recorded_plain_original_clears_the_executable_bit() {
+    let clears = |executable, original_flag| {
+        let release = Release::Restore {
+            bytes: b"mine".to_vec(),
+            executable,
+            original_flag,
+        };
+        let files = UpdatedFiles {
+            released: vec![ReleasedFile {
+                path: "CLAUDE.md".to_string(),
+                file: release,
+            }],
+            ..UpdatedFiles::default()
+        };
+        let plan = compose_update(&without_claude_md(), &files).unwrap();
+        let found = plan.changes().iter().find(|c| c.path == "CLAUDE.md");
+        found.unwrap().clears_executable()
+    };
+
+    assert!(clears(false, true));
+    assert!(!clears(false, false));
+    assert!(!clears(true, true));
 }
