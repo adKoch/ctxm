@@ -1,7 +1,7 @@
 ---
 id: TSK-042
 title: Markdown unapply takes the template's sections out, keeping the user's edits around them
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/core/formats/conflict-markers.md   # the shape of a conflict the restore may write
   - wiki/pages/core/formats/handler-pitfalls.md   # CRLF, BOM, overlapping edits
   - wiki/pages/testing/golden-vectors.md   # vectors for the Markdown restore
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-034 reviewer, TSK-040 reviewer]
 approved_by: adam koc (ADR-016 decision 1, 2026-10-12)
 ---
@@ -132,3 +132,16 @@ Unapply keeps your edits next to a template's Markdown sections, and a flag you 
   Wiki: saved ~10 min (agents/reviewer/merge-probe-heading-paths.md: it listed the heading edits to probe)
   Wiki: cost ~5 min (why a narrower drop rule failed: spacing carried by ours-only parts; now recorded in restore.md)
 - 2026-10-12: dispatched to reviewer, review round 2.
+- 2026-10-12: review round 2: PASS (probe 2906 clean, 1207 conflicted, no template text left in any clean result;
+  non-blocking: restore.md could name the cost of the broader rule; the `OriginalFlag::Recorded` doc line still open).
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — a clean restore releases the file and both stored copies, so a wrong clean result cannot be undone; a conflict holds the original
+  Wiki: must-read wiki/pages/core/formats/markdown/update.md — the update falls back to the whole-text merge when a heading was added, removed, renamed or moved; the restore now does the same for a missing part
+  Wiki: must-read wiki/pages/core/history/plans/original-flag.md — the flag rule is unchanged in round 2 (`restored_flag`, `exact_flag`)
+  Wiki: must-read wiki/pages/core/formats/markdown/README.md — sections are lined up by their path of headings, which is why heading edits move them
+  Wiki: must-read wiki/pages/testing/probes/update-probes.md — check every branch for the `.ctxm/base` copy: only a conflict keeps it
+  Wiki: read wiki/pages/core/formats/markdown/restore.md (round 2 edit)
+  Wiki: also used agents/reviewer/merge-probe-heading-paths.md (my round 1 note; extended with the round 2 result)
+  Wiki: missing — a testing probe page for section-aligned merges (the worker flagged it too; the note in agents/reviewer/ is ready for the librarian)
+  Wiki: saved ~10 min (agents/reviewer/merge-probe-heading-paths.md: the probe recipe and its edit kinds)
+- 2026-10-12: Leader: the `OriginalFlag::Recorded` doc line goes to TSK-036 (it owns crates/core/src/unapply/** next).

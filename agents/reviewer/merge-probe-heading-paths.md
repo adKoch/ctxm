@@ -14,3 +14,6 @@ Learned in the TSK-042 review (Markdown unapply restore, round 1).
   agents/reviewer/tmp-task/probe/`, add a test module there, then from the copy
   `CARGO_TARGET_DIR=$PWD/../target nix develop <worktree> --command cargo test -p ctxm-core --lib <filter>`
   (~25 s first build). Write results to a file, not stdout. No `python3` on the host: filter in Rust.
+- Round 2 (b7c256f): a base part missing on the user's side now sends the whole text to the overlap-only line merge.
+  The heading probe (rename, re-level, delete each heading line) then gave no wrong clean result. When judging "bad"
+  cases, separate spacing-only differences (blank lines) from content ones: compare non-blank lines first.
