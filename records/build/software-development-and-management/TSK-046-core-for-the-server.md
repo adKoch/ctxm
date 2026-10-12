@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/core/history/status-and-diff.md   # the diff a resolution review carries; /dev/null for a missing side
   - wiki/pages/testing/probes/mutation-and-mode-probes.md   # reviewer: mutation probes on refusals and the identifier
   - wiki/pages/server/local-security.md   # what the server may write: the plan it must match
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-017 worker, TSK-017 reviewer]
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-003, ADR-004, ADR-008)
 ---
@@ -95,3 +95,14 @@ refusals and the plan identifier.
   Wiki: saved ~15 min (resolve.md and joining.md: refusal order and the LinkingStore overlay pointed straight at the reusable code)
   Proposed: records/build/software-development-and-management/proposed/openapi-core-gaps-text.md (openapi.yaml and the README's operations table still say the core lacks these pieces; both are outside this task's scope)
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: CHANGES REQUESTED (blocking: an unchanged resolution carries no code marks, unlike an
+  apply's review; non-blocking: two functions over 20 lines; a long doc line; identifier inputs overlap by design).
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/server/api-contract.md — an operation's core function must exist outside tests (grep `fn <name>`); `every_project`, `compose_link`, `plan_resolve_with_content` and the public `risks_of` all exist
+  Wiki: must-read wiki/pages/core/library/joining.md — compose_copy refuses a taken or non-canonical name, no source, a source twice, a missing or broken source; I probed that compose_link inherits each of these (mutations of check_request and flatten caught)
+  Wiki: must-read wiki/pages/core/history/resolve.md — refusal order NotManaged, NotListed, NotConflicted, Unreadable, MarkersLeft; a missing file can be resolved; I checked that the content variant keeps it (symlink with marker content gives Unreadable)
+  Wiki: must-read wiki/pages/core/history/registry.md — Registry is a BTreeMap<template, BTreeSet<path>>, so `every_project` is sorted and each path comes once without extra work
+  Wiki: also used wiki/pages/testing/probes/mutation-and-mode-probes.md (shared target with touch, "survives by construction" for derived identifier inputs), wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/library/writing-copies.md
+  Wiki: missing nothing on how an apply's `risks` differ from `code_running_changes` for an unchanged file (risks on every file, count only on changed ones); noted in agents/reviewer/
+  Wiki: saved ~10 min (mutation-and-mode-probes.md: probe script layout and the derived-input rule)
+- 2026-10-12: back to the worker, review round 2/3.
