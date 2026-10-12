@@ -30,6 +30,11 @@ project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`,
   API call (`../server/local-security.md`).
 - **Resolve:** the merge view edits `current` (with the markers) against `rendered` (the template's side), then
   `planResolution`; show its review (change, `EXECUTABLE`, every mark prominently, the diff) and call
-  `resolveConflict` with that `planId` only after the user confirms. A `409 plan-changed` means review again.
+  `resolveConflict` with that `planId` only after the user confirms. A `409 plan-changed` means review again. A
+  missing file (`current: null`) written again is `create`, with its own flag and marks.
+- **Withheld content:** a denylisted path (`.env`, `*.key`, ...) is listed with `withheld: true` and no content or
+  diff lines; say so and point to `ctxm diff`. Its conflict is resolved in the CLI or the user's editor.
+- **CSP:** read the nonce from `<meta name="ctxm-csp-nonce">` and give it to CodeMirror (`EditorView.cspNonce`); use
+  no inline script and no Svelte transitions (they inject styles without it).
 
 See `../server/README.md`, `../security/README.md`.

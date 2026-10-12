@@ -261,6 +261,7 @@ paths:
                     path: { raw: hooks/check.sh, shown: hooks/check.sh }
                     kind: file
                     executable: true
+                    withheld: false
                     content: { encoding: utf-8, text: "#!/bin/sh\ncargo test\n" }
                     files: []
                 directory:
@@ -268,6 +269,7 @@ paths:
                     path: { raw: skills/review, shown: skills/review }
                     kind: directory
                     executable: false
+                    withheld: false
                     content: null
                     files:
                       - { raw: skills/review/SKILL.md, shown: skills/review/SKILL.md }
@@ -286,7 +288,7 @@ paths:
       operationId: listProjects
       tags: [projects]
       summary: The projects the registry lists, by path, with their templates.
-      description: 'Core: `registry::parse_registry`, `Registry::projects`. A folder that is gone is `missing` (ADR-004).'
+      description: 'Core: `registry::parse_registry`, then every template with its projects, which the core cannot list yet (`Registry::projects` takes one template; `docs/api/README.md`, What the core does not have yet). A folder that is gone is `missing` (ADR-004).'
       responses:
         '200':
           description: Every registered project.
@@ -382,6 +384,7 @@ paths:
                     files:
                       - path: { raw: CLAUDE.md, shown: CLAUDE.md }
                         state: modified
+                        withheld: false
                         lines:
                           - '--- a/CLAUDE.md'
                           - '+++ b/CLAUDE.md'
@@ -442,6 +445,7 @@ paths:
                         conflicted: true
                         marks: []
                         warnings: []
+                        withheld: false
                       - path: { raw: check.sh, shown: check.sh }
                         change: modify
                         mergeType: replace
@@ -449,6 +453,7 @@ paths:
                         conflicted: false
                         marks: [executable, script]
                         warnings: []
+                        withheld: false
                       - path: { raw: old.md, shown: old.md }
                         change: drop
                         mergeType: replace
@@ -456,6 +461,7 @@ paths:
                         conflicted: false
                         marks: []
                         warnings: []
+                        withheld: false
                     lines:
                       - '--- a/check.sh'
                       - '+++ b/check.sh'
@@ -530,6 +536,7 @@ paths:
         managed, not listed, not conflicted, unreadable, a marker left) are the CLI's. Without `content` the file
         on disk is checked, as `ctxm resolve` does. The review is what the CLI shows before writing: the change,
         the `EXECUTABLE` flag, every code-running mark and the diff.
+        A denylisted path with `content` is `403 denied-path`.
       requestBody:
         required: true
         content:
@@ -570,6 +577,22 @@ paths:
                       - '-======='
                       - '-Use 4 spaces.'
                       - '->>>>>>> theirs'
+                    conflictsLeft: 0
+                deletedFileCreated:
+                  summary: A modify/delete conflict resolved by writing the file again.
+                  value:
+                    path: { raw: check.sh, shown: check.sh }
+                    planId: 7d6c5b4a39281706f5e4d3c2b1a0918273645546372819a0b1c2d3e4f5a6b7c8
+                    change: create
+                    executable: true
+                    marks: [executable, script]
+                    codeRunningChanges: 1
+                    lines:
+                      - '--- /dev/null'
+                      - '+++ b/check.sh'
+                      - '@@ -0,0 +1,2 @@'
+                      - '+#!/bin/sh'
+                      - '+cargo test --workspace'
                     conflictsLeft: 0
         '400':
           $ref: '#/components/responses/BadRequest'
@@ -1109,7 +1132,7 @@ components:
             $ref: '#/components/schemas/Label'
     Fragment:
       type: object
-      required: [path, kind, executable, content, files]
+      required: [path, kind, executable, withheld, content, files]
       properties:
         path:
           $ref: '#/components/schemas/Label'
@@ -1119,8 +1142,11 @@ components:
         executable:
           type: boolean
           description: A file's executable flag; false for a directory.
+        withheld:
+          type: boolean
+          description: The path is denylisted; `content` is then null (`docs/api/README.md`, Denylist).
         content:
-          description: A file's bytes; null for a directory.
+          description: A file's bytes; null for a directory. or withheld.
           oneOf:
             - $ref: '#/components/schemas/Content'
             - type: 'null'
@@ -1200,12 +1226,15 @@ components:
           $ref: '#/components/schemas/CliExit'
     FileDiff:
       type: object
-      required: [path, state, lines]
+      required: [path, state, withheld, lines]
       properties:
         path:
           $ref: '#/components/schemas/Label'
         state:
           $ref: '#/components/schemas/FileState'
+        withheld:
+          type: boolean
+          description: The path is denylisted; `lines` is then empty (`docs/api/README.md`, Denylist).
         lines:
           type: array
           items:
@@ -1239,7 +1268,7 @@ components:
     ReviewedFile:
       type: object
       description: Porcelain `change` with its `mark`, `warning` and `conflict` records.
-      required: [path, change, mergeType, executable, conflicted, marks, warnings]
+      required: [path, change, mergeType, executable, conflicted, marks, warnings, withheld]
       properties:
         path:
           $ref: '#/components/schemas/Label'
@@ -1266,6 +1295,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Warning'
+        withheld:
+          type: boolean
+          description: The path is denylisted; `Incoming.lines` hold no line of its diff (`docs/api/README.md`, Denylist).
     Incoming:
       type: object
       required: [project, template, source, fromCommit, toCommit, upToDate, planId, codeRunningChanges, conflictedFiles, files, lines]
@@ -1372,14 +1404,19 @@ components:
           $ref: '#/components/schemas/PlanId'
         change:
           type: string
-          description: '`modify` when the content differs from the file on disk, else `unchanged` (only the lock changes).'
-          enum: [modify, unchanged]
+          description: |
+            The apply's word for what is written: `create` when the file is missing and `content` is given, `modify`
+            when `content` differs from the file on disk, else `unchanged` (only the lock changes; a missing file
+            stays deleted). Table: `docs/api/README.md`, What a resolution writes.
+          enum: [create, modify, unchanged]
         executable:
           type: boolean
-          description: The file's flag, kept as it is.
+          description: |
+            The executable flag the file has after the write: its own for `modify` and `unchanged`, the one the lock
+            records for the file (`ManagedFile::executable`) for `create`; false for a missing file left deleted.
         marks:
           type: array
-          description: Why the written file can run code; shown prominently before the user confirms.
+          description: Why the file written (`create` or `modify`) can run code, from its path, flag and content; shown prominently before the user confirms.
           items:
             $ref: '#/components/schemas/Mark'
         codeRunningChanges:
@@ -1387,7 +1424,7 @@ components:
           enum: [0, 1]
         lines:
           type: array
-          description: The diff from the file on disk to the content, as the review's `d` prints it.
+          description: The diff from the file on disk (`/dev/null` when missing) to the content, as the review's `d` prints it; empty for `unchanged`.
           items:
             $ref: '#/components/schemas/DiffLine'
         conflictsLeft:

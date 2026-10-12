@@ -28,11 +28,14 @@ Three kinds, each field's schema says which (ADR-014 §4):
 - `DiffLine`: exactly the CLI's `local_diff` lines (escaped). Error `message`s are the core's `Display`, escaped.
 
 ## What the core does not have yet
+Listed in `docs/api/README.md` too; TSK-018 adds them.
+- **Every registered project:** `Registry::projects(template)` takes one template and the map is private;
+  `listProjects` needs every template with its projects.
 - **Compose by link:** `compose_link`, the counterpart of `compose_copy` (`../core/library/joining.md`), is TSK-018's
   to add: `link` entries in order, flattened before storing (cycles, missing sources), one library commit.
 - **Resolve with content:** `plan_resolve` checks the file on disk. The server runs it with the submitted content in
   place of the file (an overlay of the `ProjectFiles` port) and writes the file and the lock in one `write_all`.
-  The resolution's plan identifier (SHA-256 over a tag, the lock, the file on disk, the content) is new too.
+  Its plan identifier is new too. A missing file gets `create`, written with the lock's flag for it.
 - **Code marks of a resolved file:** `apply::code::risks_of` is `pub(crate)`; the server needs it public or a core
   wrapper.
 
