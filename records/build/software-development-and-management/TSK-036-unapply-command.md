@@ -1,7 +1,7 @@
 ---
 id: TSK-036
 title: "`ctxm unapply`, with `--take-original` and the stored original shown"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -20,7 +20,7 @@ wiki:
   - wiki/pages/core/history/resolve.md   # a conflicted file points to ctxm resolve
   - wiki/pages/architecture/project-fs-adapter.md   # the write, and the emptied .ctxm/ removed (TSK-044)
   - wiki/pages/testing/e2e.md   # the sandboxes for the new cli_unapply tests
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1; ADR-004, ADR-008, ADR-014, ADR-016)
 ---
@@ -138,3 +138,9 @@ and no registry entry is left after a full unapply.
   Wiki: updated wiki/pages/core/history/plans/unapply-plan.md (History after: the Leader's TSK-036 round-2 decision), wiki/pages/core/history/update-and-unapply.md, wiki/pages/cli/unapply-command.md, wiki/pages/cli/registry-file.md
   Wiki: saved ~5 min (wiki/pages/core/history/plans/unapply-plan.md: it pointed straight at unapply/remaining.rs)
 - 2026-10-12: dispatched to reviewer, review round 2.
+- 2026-10-12: review round 2: PASS (hand probes of finding 1 all correct; nit: three long prose lines). Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/apply-command.md — the registry is saved after the write and the summary is printed first; I checked that this still holds when a single-file request now unregisters (probe 3)
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — a held file keeps its template listed; the new "History after" rule still holds that (probe 1, first step)
+  Wiki: must-read wiki/pages/testing/probes/cli-binary-probes.md — isolated `env -i HOME=<temp>` runs with answers on stdin, and a snapshot compared before and after each refused run
+  Wiki: also used wiki/pages/cli/registry-file.md, wiki/pages/cli/unapply-command.md, agents/reviewer/unapply-probe-empty-template.md (my round-1 note)
+  Wiki: saved ~10 min (agents/reviewer/unapply-probe-empty-template.md: the probe setup and the steps to reproduce)
