@@ -79,3 +79,13 @@ binary with `env -i CTXM_LIBRARY=... XDG_CONFIG_HOME=...`.
 - 2026-10-12: created by the Leader from proposed `update-all-review-followups` (TSK-016 reviewer, with the Leader's
   decisions) and `no-home-message-registry` (TSK-016 worker). Milestone 3, wave 8, in parallel with TSK-042.
 - 2026-10-12: librarian batch 04ad403 set `wiki:` and Must read. Dispatched to worker (worktree), wave 8.
+- 2026-10-12: submission 9a60d48 on task/TSK-043-small-corrections-6 (untracked paths with a `.ctxm` component are
+  left out, nested projects included; new `CliError::NoDataHome`; test `an_untracked_file_does_not_count` replaced).
+  Worker's lines:
+  Wiki: must-read wiki/pages/cli/update-all-command.md — git status uses git2 `statuses` with a pathspec limited to the project folder; untracked files were left out (the two lines I rewrote)
+  Wiki: must-read wiki/pages/cli/apply-command.md — step 8: the registry is read before the question and saved after the write, which is why the summary can be printed before the save error
+  Wiki: must-read wiki/pages/cli/library-and-config.md — HOME/XDG are read once into `Environment`, and empty counts as unset; the registry needs HOME or an absolute XDG_DATA_HOME
+  Wiki: also used wiki/pages/testing/e2e.md (apply_sandbox / update_all_sandbox env_clear runs)
+  Wiki: updated wiki/pages/cli/update-all-command.md (untracked rule, literal pathspec, error order, tests), wiki/pages/cli/apply-command.md (step 8 print order, cli_apply_registry tests), wiki/pages/cli/library-and-config.md (NoDataHome vs NoHomeDirectory)
+  Wiki: saved ~10 min (update-all-command.md: it pointed straight to working_tree.rs and the registration flow)
+- 2026-10-12: dispatched to reviewer, review round 1.
