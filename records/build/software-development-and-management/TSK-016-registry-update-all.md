@@ -99,3 +99,19 @@ uncommitted change, one deleted); answer through stdin per project; check nothin
 ## Log
 - 2026-10-12: written in full by the Leader. Milestone 3, wave 7 (after the re-cut; was wave 8).
 - 2026-10-12: librarian batch 8800f28 set `wiki:` and Must read. Dispatched to worker (worktree), wave 7.
+- 2026-10-12: submission 1da0205 on task/TSK-016-registry-update-all (registry at `$XDG_DATA_HOME/ctxm/registry.toml`,
+  default `~/.local/share/ctxm/registry.toml`; `update --all` runs each project as `-C <p> update`; git2 in the CLI for
+  the uncommitted warning). Leader: `mod registry;` in crates/cli/src/main.rs and the description edits in
+  testing/e2e.md and testing/probes/update-probes.md (outside the listed scope) are accepted. Worker's lines:
+  Wiki: must-read wiki/pages/cli/update-command.md — the apply's steps run through a `Session` (planner, arguments, output); I extended it with `Run`/`Outcome` so `--all` calls the same flow, not a copy
+  Wiki: must-read wiki/pages/core/history/registry.md — rule (ADR-004): a missing project is flagged, not an error; `missing` is a summary word and does not change the exit code
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — a field that classifies holds a fixed word from a `match`, never a Display sentence (outcome and working-tree words follow this); the page was at 600 words, so the porcelain part moved to the new cli/porcelain.md
+  Wiki: must-read wiki/pages/cli/library-and-config.md — `XDG_DATA_HOME` replaces `~/.local/share` when absolute and empty variables count as unset; the registry path reuses `base_directory`
+  Wiki: also used wiki/pages/cli/apply-command.md, wiki/pages/testing/e2e.md, wiki/pages/core/history/write-refusals.md, wiki/pages/testing/probes/update-probes.md, wiki/guidelines.md, wiki/pages/development/working-in-worktrees.md
+  Wiki: created wiki/pages/cli/update-all-command.md, wiki/pages/cli/porcelain.md
+  Wiki: updated wiki/pages/core/history/registry.md, wiki/pages/cli/README.md, wiki/pages/cli/update-command.md, wiki/pages/cli/output-and-exit-codes.md (559 words), wiki/pages/cli/apply-command.md, wiki/pages/cli/library-and-config.md, wiki/pages/testing/e2e.md, wiki/pages/testing/probes/update-probes.md
+  Wiki: saved ~10 min (wiki/pages/cli/update-command.md)
+  Wiki: cost ~3 min (the worktree shell refuses heredocs, python and chained `cd && …` lines with git or nix; working-in-worktrees.md already says so)
+  Dependency: git2 (in ctxm-cli) — reads whether a project has uncommitted changes, for the `update --all` warning — alternatives: the git binary (rejected: ADR-009, no git at run time), a new function in ctxm-library-git (outside scope) — adds no new crate (already in the workspace with vendored libgit2, ADR-009/ADR-012 decision 5); Cargo.lock changes by one line; no build-time impact
+  Proposed: records/build/software-development-and-management/proposed/no-home-message-registry.md
+- 2026-10-12: dispatched to reviewer, review round 1.
