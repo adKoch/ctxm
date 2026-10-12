@@ -5,7 +5,8 @@
 use crate::apply::identity::Fingerprint;
 use crate::history::WritePlan;
 
-use super::file::{FileInputs, Review};
+use super::file::Review;
+use super::inputs::FileInputs;
 use super::UnapplyRequest;
 
 /// Bumped whenever what is hashed changes, so an old identifier never matches a new plan.
@@ -36,6 +37,7 @@ fn hash_request(hash: &mut Fingerprint, request: UnapplyRequest) {
     let (kind, name) = match request {
         UnapplyRequest::Template(name) => ("template", name),
         UnapplyRequest::File(path) => ("file", path),
+        UnapplyRequest::TakeOriginal(path) => ("take-original", path),
     };
     hash.text(kind);
     hash.text(name);

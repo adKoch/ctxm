@@ -9,12 +9,12 @@ merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`,
 `-C`, `--porcelain`; `status` and `diff` (TSK-030, `../core/history/status-and-diff.md`); `apply` (TSK-031,
 `apply-command.md`); `resolve` (TSK-039, `../core/history/resolve.md`); `update` and `diff --incoming` (TSK-035,
 `update-command.md`); the registry and `update --all` (TSK-016, `update-all-command.md`);
-`unapply` (TSK-036) is planned.
+`unapply` and `diff --original` (TSK-036, `unapply-command.md`).
 Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
 `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file),
 `exit.rs`. User-facing page: `docs/cli.md`. End-to-end
 tests: `tests/e2e/tests/cli_library.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs`, `cli_resolve.rs`,
-`cli_apply*.rs` and `cli_update*.rs`;
+`cli_apply*.rs`, `cli_update*.rs` and `cli_unapply*.rs`;
 all use `ctxm_e2e::cli_sandbox` (`tests/e2e/src/cli_sandbox.rs`), which builds the binary once and runs it with an
 empty environment holding only a temporary HOME (and the variables a test sets), so the owner's real directories are
 never touched.
@@ -25,8 +25,9 @@ never touched.
 | `output-and-exit-codes.md` | Colours, `--porcelain`, escaping, exit codes |
 | `apply-command.md` | `ctxm apply`: review, question, `--dry-run`/`--yes`, write |
 | `update-command.md` | `ctxm update` and `diff --incoming`: up to date, conflicts, the review shared with apply |
+| `unapply-command.md` | `ctxm unapply` and `--take-original`; the session shared by apply, update and unapply |
 | `update-all-command.md` | `ctxm update --all`: the registry file, flags, git warning, stop at conflicts, summary |
-| `registry-file.md` | The registry file: location, atomic save, apply's registration |
+| `registry-file.md` | The registry file: location, atomic save, apply's registration, unapply's removal |
 | `porcelain.md` | The porcelain records: modules, kinds, fixed words |
 
 ## Commands in release 0.1 (ADR-014)

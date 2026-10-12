@@ -20,9 +20,11 @@ is the CLI's (`../../cli/update-all-command.md`).
 
 ## Model and format (pure, no file access)
 - `Registry`: `BTreeMap<template, BTreeSet<path>>`, so each path is listed once and both are sorted. `register`
-  (idempotent), `contains`, `projects(template)` (path order; empty for an unknown template).
+  (idempotent), `unregister`, `contains`, `projects(template)` (path order; empty for an unknown template).
 - `render_registry` / `parse_registry`: TOML, `version = 1` and a `[templates]` table of arrays. A parse reads the
   version first (another one is `UnsupportedVersion`), refuses unknown keys and relative paths (`Unreadable`, the
   parser's text escaped, with its line). Nothing is guessed.
-- Removing a project (unapply) comes with TSK-036; the model has no `unregister` yet.
+- `unregister(template, path)` (TSK-036, `ctxm unapply` once the template leaves the project's history) removes
+  the path; a template left with no project is dropped, so it is not rendered as an empty array. Unregistering a
+  path not listed changes nothing.
 - A project that applies the template again after its `.ctxm/` was removed is not listed twice.

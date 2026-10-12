@@ -3,6 +3,7 @@
 
 use ctxm_core::apply::{ChangeKind, CodeRisk};
 use ctxm_core::handler::{ContentProblem, ContentSource, WarningKind};
+use ctxm_core::unapply::{KeptReason, UnapplyChange};
 use ctxm_core::update::UpdateChange;
 
 /// `create`, `modify`, `unchanged` or `skip`: the same word in the review and in porcelain.
@@ -24,6 +25,25 @@ pub fn update_change_name(change: UpdateChange) -> &'static str {
         UpdateChange::Skip => "skip",
         UpdateChange::Drop => "drop",
         UpdateChange::Keep => "keep",
+    }
+}
+
+/// `restore`, `remove`, `unchanged` or `keep`: what an unapply does to a file.
+pub fn unapply_change_name(change: UnapplyChange) -> &'static str {
+    match change {
+        UnapplyChange::Restore => "restore",
+        UnapplyChange::Remove => "remove",
+        UnapplyChange::Unchanged => "unchanged",
+        UnapplyChange::Keep(_) => "keep",
+    }
+}
+
+/// Why an unapply keeps a file as it is.
+pub fn kept_reason_name(reason: KeptReason) -> &'static str {
+    match reason {
+        KeptReason::Conflict => "conflict",
+        KeptReason::Deleted => "deleted",
+        KeptReason::CreatedAndEdited => "created-and-edited",
     }
 }
 

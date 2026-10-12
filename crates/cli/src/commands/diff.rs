@@ -1,10 +1,12 @@
-//! `ctxm diff [--local | --incoming] [file]`: the local changes of managed files as a unified
-//! diff, from what ctxm wrote to what is on disk (ADR-014 §2); with `--incoming`, what
-//! `ctxm update` would change on disk. Reads only.
+//! `ctxm diff [--local | --incoming | --original] [file]`: the local changes of managed files as
+//! a unified diff, from what ctxm wrote to what is on disk (ADR-014 §2); with `--incoming`, what
+//! `ctxm update` would change on disk; with `--original <file>`, the file's stored original
+//! against the disk. Reads only.
 
-use ctxm_core::history::{History, ManagedFile};
+use ctxm_core::history::{read_base, History, ManagedFile};
 use ctxm_core::library::escaped;
 use ctxm_core::status::{compare, local_diff, Comparison, Current};
+use ctxm_core::unapply::UnapplyError;
 use ctxm_core::update::UpdatedFile;
 
 use super::apply::question;
@@ -23,6 +25,9 @@ pub fn show(
 ) -> Result<ExitStatus, CliError> {
     if arguments.incoming {
         return show_incoming(arguments.file.as_deref(), environment, output);
+    }
+    if let (true, Some(file)) = (arguments.original, &arguments.file) {
+        return show_original(file, output);
     }
     let comparisons = read_comparisons(arguments.file.as_deref())?;
     for comparison in &comparisons {
@@ -59,6 +64,36 @@ fn one_incoming<'a>(files: &'a [UpdatedFile], path: &str) -> Result<&'a [Updated
             escaped(path)
         ))),
     }
+}
+
+/// The file's stored original (`a/<path>`) against the file on disk (`b/<path>`, or
+/// `/dev/null`): what `ctxm unapply --take-original` would discard. Reads only.
+fn show_original(file: &str, output: &Output) -> Result<ExitStatus, CliError> {
+    let comparison = original_comparison(file)?;
+    local_diff(&comparison)
+        .iter()
+        .try_for_each(|line| output.line(line))?;
+    check_all_readable(std::slice::from_ref(&comparison))?;
+    Ok(ExitStatus::Ok)
+}
+
+/// The comparison of what ctxm wrote with the disk, with the original in place of what ctxm
+/// wrote. A file the apply created has none.
+fn original_comparison(file: &str) -> Result<Comparison, CliError> {
+    let project = project();
+    let history = managed_history(&project)?;
+    let managed = selected(&history, Some(file))?[0];
+    let original = read_base(&project, managed).map_err(broken_history)?;
+    let original = original.ok_or_else(|| no_original(file))?;
+    let comparison = compare(&project, managed).map_err(broken_history)?;
+    Ok(Comparison {
+        rendered: original,
+        ..comparison
+    })
+}
+
+fn no_original(file: &str) -> CliError {
+    CliError::Failed(UnapplyError::NoOriginal(file.to_string()).to_string())
 }
 
 /// Every comparison is read before anything is printed, so a broken history (a missing

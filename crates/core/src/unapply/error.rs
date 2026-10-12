@@ -13,6 +13,8 @@ pub enum UnapplyError {
     NotManaged(String),
     /// An update left the file conflicted: the user settles it and runs `ctxm resolve` first.
     Conflicted(String),
+    /// The original of a file was asked for, but the apply created the file: it has none.
+    NoOriginal(String),
     /// A file of the project could not be read (a symlink, a folder ...).
     Project(ProjectError),
     /// The history is broken (a missing stored copy ...) or refused the result.
@@ -35,6 +37,12 @@ impl fmt::Display for UnapplyError {
             Self::Conflicted(path) => write!(
                 formatter,
                 "`{0}` still has conflicts from an update; settle them and run `ctxm resolve {0}` first",
+                escaped(path)
+            ),
+            Self::NoOriginal(path) => write!(
+                formatter,
+                "`{0}` has no original to take back: ctxm created it; `ctxm unapply {0}` removes \
+                 it if you did not edit it",
                 escaped(path)
             ),
             Self::Project(error) => error.fmt(formatter),

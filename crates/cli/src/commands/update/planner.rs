@@ -12,6 +12,9 @@ use crate::commands::apply::project_builtins;
 use crate::commands::status::{managed_history, project};
 use crate::error::CliError;
 
+/// How the refusal of several templates names an update.
+pub const UPDATE: &str = "an update";
+
 /// The project's history before the update and the template it records.
 pub struct AppliedProject {
     pub history: History,
@@ -19,10 +22,11 @@ pub struct AppliedProject {
 }
 
 /// The project's history and its one applied template (one template per project in 0.1). A
-/// project without a history is refused before the library is opened.
-pub fn applied_project() -> Result<AppliedProject, CliError> {
+/// project without a history is refused before the library is opened. `handled_by` names the
+/// command in the refusal of several templates ("an update").
+pub fn applied_project(handled_by: &str) -> Result<AppliedProject, CliError> {
     let history = managed_history(&project())?;
-    let template = the_template(&history)?;
+    let template = the_template(&history, handled_by)?;
     Ok(AppliedProject { history, template })
 }
 
@@ -37,11 +41,11 @@ pub fn applied_named(history: History, template: &str) -> Result<Option<AppliedP
     {
         return Ok(None);
     }
-    let template = the_template(&history)?;
+    let template = the_template(&history, UPDATE)?;
     Ok(Some(AppliedProject { history, template }))
 }
 
-fn the_template(history: &History) -> Result<AppliedTemplate, CliError> {
+fn the_template(history: &History, handled_by: &str) -> Result<AppliedTemplate, CliError> {
     match history.templates.as_slice() {
         [template] => Ok(template.clone()),
         [] => Err(CliError::Failed(
@@ -49,15 +53,15 @@ fn the_template(history: &History) -> Result<AppliedTemplate, CliError> {
              was written"
                 .to_string(),
         )),
-        several => Err(several_templates(several)),
+        several => Err(several_templates(several, handled_by)),
     }
 }
 
-fn several_templates(templates: &[AppliedTemplate]) -> CliError {
+fn several_templates(templates: &[AppliedTemplate], handled_by: &str) -> CliError {
     let names: Vec<String> = templates.iter().map(|t| escaped(&t.name)).collect();
     CliError::Failed(format!(
-        "several templates are applied to this project ({}); an update handles one template per \
-         project; nothing was written",
+        "several templates are applied to this project ({}); {handled_by} handles one template \
+         per project; nothing was written",
         names.join(", ")
     ))
 }
@@ -112,17 +116,4 @@ impl<'a> Planner<'a> {
         let left_alone = |change| matches!(change, UpdateChange::Unchanged | UpdateChange::Skip);
         *plan.history() == self.before && plan.files().iter().all(|f| left_alone(f.change))
     }
-}
-
-/// `--yes` runs only the plan a dry run printed: anything else changed, so it is refused.
-pub fn check_same_plan(plan: &UpdatePlan, identifier: &str) -> Result<(), CliError> {
-    if plan.id() == identifier {
-        return Ok(());
-    }
-    Err(CliError::Failed(format!(
-        "the plan is not the one `--yes {}` names: the library, the project's files or the values \
-         changed since the dry run; nothing was written. Run `ctxm update --dry-run` again to \
-         review it",
-        escaped(identifier)
-    )))
 }

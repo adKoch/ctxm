@@ -23,6 +23,9 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
   them as conflicted, as an update leaves them; the test writes the markers into the file (`cli_resolve.rs`).
 - A project applied through the binary, for `update` and `diff --incoming`: `update_sandbox::applied_rust()`
   (`../cli/update-command.md`); change the library after it and commit again.
+- A project with the user's own files under a template, for `unapply` and `diff --original`:
+  `unapply_sandbox::applied_team()` (`../cli/unapply-command.md`); `registry(&sandbox)` reads the home's registry,
+  `make_plain`/`make_executable`/`is_executable` handle the flag.
 - Several projects of one home and library, for `update --all`: `update_all_sandbox::Machine::with_projects(names)`
   applies `rust` to `<home>/<name>` each (registering them); `ApplySandbox::answering_in(folder, ..)` runs `ctxm -C
   <folder>` and `apply_sandbox::snapshot_of(folder)` snapshots any folder.

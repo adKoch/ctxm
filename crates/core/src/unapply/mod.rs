@@ -9,6 +9,8 @@
 mod error;
 mod file;
 mod identity;
+mod inputs;
+mod original;
 mod plan;
 mod remaining;
 mod restore;
@@ -20,6 +22,7 @@ pub use error::UnapplyError;
 pub use plan::{KeptReason, OriginalFlag, UnappliedFile, UnapplyChange, UnapplyPlan};
 
 use crate::history::{load_history, History, ManagedFile, ProjectFiles};
+use file::FileUnapply;
 
 /// What to unapply.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,6 +31,10 @@ pub enum UnapplyRequest<'a> {
     Template(&'a str),
     /// One managed file; its template and the other files stay managed.
     File(&'a str),
+    /// One managed file, given back as its original was before the first apply, content and
+    /// executable flag, discarding the user's edits to it; the rest stays managed. A file the
+    /// apply created has no original: `UnapplyError::NoOriginal`.
+    TakeOriginal(&'a str),
 }
 
 impl UnapplyRequest<'_> {
@@ -39,7 +46,7 @@ impl UnapplyRequest<'_> {
                 .iter()
                 .filter(|f| f.template == name)
                 .collect()),
-            Self::File(path) if history.file(path).is_some() => {
+            Self::File(path) | Self::TakeOriginal(path) if history.file(path).is_some() => {
                 Ok(history.files.iter().filter(|f| f.path == path).collect())
             }
             _ => Err(self.not_found()),
@@ -49,7 +56,21 @@ impl UnapplyRequest<'_> {
     fn not_found(&self) -> UnapplyError {
         match *self {
             Self::Template(name) => UnapplyError::NotApplied(name.to_string()),
-            Self::File(path) => UnapplyError::NotManaged(path.to_string()),
+            Self::File(path) | Self::TakeOriginal(path) => {
+                UnapplyError::NotManaged(path.to_string())
+            }
+        }
+    }
+
+    /// What the request does to one selected file.
+    fn unapply(
+        &self,
+        project: &dyn ProjectFiles,
+        managed: &ManagedFile,
+    ) -> Result<FileUnapply, UnapplyError> {
+        match self {
+            Self::TakeOriginal(_) => original::take(project, managed),
+            Self::Template(_) | Self::File(_) => file::unapply(project, managed),
         }
     }
 }
@@ -65,7 +86,7 @@ pub fn plan_unapply(
     refuse_conflicted(&selected)?;
     let mut files = Vec::new();
     for managed in selected {
-        files.push(file::unapply(project, managed)?);
+        files.push(request.unapply(project, managed)?);
     }
     plan::compose(&before, request, files)
 }

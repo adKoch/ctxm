@@ -25,6 +25,8 @@ with the executable flag it had then.
 - **Known limit (accepted by the Leader, TSK-042):** an apply makes a file executable and a later update writes it
   plain; the bit stays on disk, so the unapply takes it for the user's and keeps it. No lock field records the flag
   on disk, so this case cannot be told apart.
+- **Taking the original (TSK-036, `unapply/original.rs`):** `--take-original` always gets the recorded flag,
+  whatever the user changed (the way out of the known limit above); unknown keeps the file's own.
 - The review: `UnappliedFile.executable_before` → `executable`, and `original_flag` (`OriginalFlag::Recorded(bool)`,
   `Unknown`, `NoOriginal`; `Display` for the report).
 

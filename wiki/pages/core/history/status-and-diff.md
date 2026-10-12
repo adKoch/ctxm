@@ -36,6 +36,9 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
   readable files' diffs, then fails naming every unreadable one. `--incoming` prints the diff of the update's
   plan instead (`../../cli/update-command.md`); `--local` and `--incoming` conflict in clap. Porcelain prints the
   same diff.
+- `--original <file>` (TSK-036; clap requires the file, conflicts with the others) is `compare`'s comparison with
+  the stored base (`read_base`) as the old side: the original against the disk, flag not shown. A file without base
+  is refused with the core's `UnapplyError::NoOriginal` text (exit 1).
 
 Clearing the flag: `resolve.md`.
 

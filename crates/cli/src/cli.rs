@@ -36,12 +36,16 @@ pub enum Command {
     /// List the project's managed files: conflicted, or unchanged, modified or missing since ctxm
     /// wrote them.
     Status,
-    /// Show local changes to managed files as a unified diff, from what ctxm wrote to the disk.
+    /// Show local changes to managed files as a unified diff, from what ctxm wrote to the disk;
+    /// or the incoming update, or a file's stored original.
     Diff(DiffArguments),
     /// Bring the library's newer version of the project's template (or, with `--all`, of every
     /// project using a template): keeps local edits, marks conflicts, shows what changes and asks
     /// first.
     Update(UpdateArguments),
+    /// Take the project's template out (or, with a file, only that file): gives the original files
+    /// back with your edits kept where they merge cleanly; shows what changes and asks first.
+    Unapply(UnapplyArguments),
     /// Mark a conflicted file done, once you removed the conflict markers ctxm wrote.
     Resolve {
         /// The conflicted file, as a path relative to the project.
@@ -84,10 +88,30 @@ pub struct DiffArguments {
     #[arg(long, conflicts_with = "incoming")]
     pub local: bool,
     /// Show what `ctxm update` would change on disk, from the files now to after the update.
-    #[arg(long)]
+    #[arg(long, conflicts_with = "original")]
     pub incoming: bool,
+    /// Show the file's original, as it was before the first apply, against the file on disk:
+    /// what `ctxm unapply --take-original <file>` gives back.
+    #[arg(long, conflicts_with = "local", requires = "file")]
+    pub original: bool,
     /// Only this file, as a path relative to the project.
     pub file: Option<String>,
+}
+
+#[derive(clap::Args)]
+pub struct UnapplyArguments {
+    /// Only this managed file, as a path relative to the project; the others stay managed.
+    pub file: Option<String>,
+    /// Give the file back exactly as its original was before the first apply (content and
+    /// executable flag), discarding your edits to it.
+    #[arg(long)]
+    pub take_original: bool,
+    /// Show the plan and its identifier; write nothing.
+    #[arg(long, conflicts_with = "yes")]
+    pub dry_run: bool,
+    /// Write without asking, only if the plan is still the one a `--dry-run` printed.
+    #[arg(long, value_name = "IDENTIFIER")]
+    pub yes: Option<String>,
 }
 
 #[derive(clap::Args)]

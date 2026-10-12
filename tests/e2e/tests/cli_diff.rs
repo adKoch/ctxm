@@ -1,5 +1,6 @@
 //! `ctxm diff` (TSK-030): local changes of managed files as a unified diff. The history is built
-//! through the core, as no `apply` command existed yet. `--incoming` (TSK-035) applies first.
+//! through the core, as no `apply` command existed yet. `--incoming` (TSK-035) and
+//! `--original` (TSK-036) apply first.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -7,6 +8,7 @@ use std::process::Output;
 
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
 use ctxm_e2e::managed_project::write_managed_project;
+use ctxm_e2e::unapply_sandbox::applied_team;
 use ctxm_e2e::update_sandbox::{applied_rust, next_claude_md, FIRST_RULES, WITHOUT_OLD};
 
 /// A sandbox whose `project/` holds `CLAUDE.md` and `notes.md` as ctxm wrote them: "one\ntwo\n".
@@ -126,6 +128,32 @@ fn incoming_for_one_file_shows_only_that_file() {
     let unknown = sandbox.run(&["diff", "--incoming", "README.md"]);
     assert_eq!(exit_code(&unknown), 1);
     assert!(stderr_of(&unknown).contains("`README.md` is neither"));
+}
+
+#[test]
+fn original_shows_the_stored_original_against_the_disk_and_writes_nothing() {
+    let sandbox = applied_team();
+    sandbox.project_file("run.sh", b"#!/bin/sh\nmine\n");
+    let before = sandbox.snapshot();
+
+    let output = sandbox.run(&["diff", "--original", "run.sh"]);
+
+    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
+    let expected = "--- a/run.sh\n+++ b/run.sh\n@@ -1,2 +1,2 @@\n #!/bin/sh\n-make\n+mine\n";
+    assert_eq!(stdout_of(&output), expected);
+    assert_eq!(sandbox.snapshot(), before);
+}
+
+#[test]
+fn original_of_a_file_ctxm_created_or_without_a_file_is_refused() {
+    let sandbox = applied_team();
+
+    let created = sandbox.run(&["diff", "--original", "notes.md"]);
+    let without_file = sandbox.run(&["diff", "--original"]);
+
+    assert_eq!(exit_code(&created), 1);
+    assert!(stderr_of(&created).contains("`notes.md` has no original"));
+    assert_eq!(exit_code(&without_file), 1);
 }
 
 #[test]

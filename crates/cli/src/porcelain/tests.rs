@@ -74,6 +74,26 @@ fn an_up_to_date_update_names_the_files_still_conflicted() {
 }
 
 #[test]
+fn an_unapplied_record_says_what_is_left_of_the_template() {
+    let gone = TemplateLeft {
+        files: 0,
+        applied: false,
+    };
+    let still = TemplateLeft {
+        files: 2,
+        applied: true,
+    };
+    assert_eq!(
+        unapplied(&rust(), &gone),
+        "unapplied\trust\tlocal\tb2\t0\tremoved"
+    );
+    assert_eq!(
+        unapplied(&rust(), &still),
+        "unapplied\trust\tlocal\tb2\t2\tapplied"
+    );
+}
+
+#[test]
 fn update_all_records_escape_the_project_path() {
     assert_eq!(project("/p\n1"), "project\t/p\\n1");
     assert_eq!(uncommitted("/p"), "working-tree\t/p\tuncommitted");

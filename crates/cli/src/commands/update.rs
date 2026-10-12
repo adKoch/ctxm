@@ -7,17 +7,17 @@
 
 mod all;
 mod outcome;
-mod planner;
+pub(super) mod planner;
 mod review;
 mod working_tree;
 
-use ctxm_core::history::ProjectFiles;
-use ctxm_core::update::UpdatePlan;
+use ctxm_core::history::WritePlan;
+use ctxm_core::update::{UpdatePlan, UpdatedFile};
 use ctxm_library_git::GitLibrary;
 
-use super::apply::{question, review::dry_run_hint};
+use super::apply::session::{self, Confirmation, ReviewedPlan};
+use super::apply::{question, review::dry_run_hint, LIBRARY_INPUTS};
 use super::open_library;
-use super::status::project;
 use crate::cli::UpdateArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
@@ -25,7 +25,7 @@ use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 use outcome::{Finish, Outcome};
-use planner::{applied_project, check_same_plan, AppliedProject, Planner};
+use planner::{applied_project, AppliedProject, Planner, UPDATE};
 
 pub fn run(
     arguments: &UpdateArguments,
@@ -35,7 +35,7 @@ pub fn run(
     if let Some(template) = &arguments.all {
         return all::run(template, arguments, environment, output);
     }
-    let applied = applied_project()?;
+    let applied = applied_project(UPDATE)?;
     let library = open_library(environment, output)?;
     let run = Run {
         library: &library,
@@ -47,7 +47,7 @@ pub fn run(
 
 /// What `ctxm diff --incoming` shows: the update's plan, made as `ctxm update` makes it.
 pub(super) fn incoming(environment: &Environment, output: &Output) -> Result<UpdatePlan, CliError> {
-    let applied = applied_project()?;
+    let applied = applied_project(UPDATE)?;
     let library = open_library(environment, output)?;
     Planner::new(&library, applied, &[]).plan()
 }
@@ -86,9 +86,7 @@ struct Session<'a> {
 impl Session<'_> {
     fn run(&self) -> Result<Outcome, CliError> {
         let plan = self.planner.plan()?;
-        if let Some(identifier) = &self.arguments.yes {
-            check_same_plan(&plan, identifier)?;
-        }
+        self.confirmation().check_same_plan(&plan)?;
         if self.planner.up_to_date(&plan) {
             self.print_up_to_date(&plan)?;
             return Ok(Outcome::of(Finish::UpToDate, &plan));
@@ -114,11 +112,12 @@ impl Session<'_> {
             self.print_dry_run(plan)?;
             return Ok(Outcome::of(Finish::Reviewed, plan));
         }
-        if !self.agreed(plan)? {
+        let plan_again = || self.planner.plan();
+        if !self.confirmation().agreed(plan, plan_again, self.output)? {
             question::say_aborted();
             return Ok(Outcome::of(Finish::Declined, plan));
         }
-        write(plan)?;
+        session::write(plan)?;
         self.print_written(plan)?;
         Ok(Outcome::of(Finish::Written, plan))
     }
@@ -142,29 +141,12 @@ impl Session<'_> {
         self.output.line(&dry_run_hint(plan.id()))
     }
 
-    /// `--yes` with this plan's identifier agrees already; otherwise the user is asked.
-    fn agreed(&self, plan: &UpdatePlan) -> Result<bool, CliError> {
-        if self.arguments.yes.is_some() {
-            return Ok(true);
+    fn confirmation(&self) -> Confirmation<'_> {
+        Confirmation {
+            command: "update",
+            inputs: LIBRARY_INPUTS,
+            yes: self.arguments.yes.as_deref(),
         }
-        if !question::confirmed(plan.files(), self.output)? {
-            return Ok(false);
-        }
-        self.check_unchanged_while_asked(plan)?;
-        Ok(true)
-    }
-
-    /// The user may edit a file while the question waits; what is written must be what they
-    /// reviewed, so the plan is made again and compared.
-    fn check_unchanged_while_asked(&self, reviewed: &UpdatePlan) -> Result<(), CliError> {
-        if self.planner.plan()?.id() == reviewed.id() {
-            return Ok(());
-        }
-        Err(CliError::Failed(
-            "the project changed while the question was asked; nothing was written. Run `ctxm \
-             update` again to review the new plan"
-                .to_string(),
-        ))
     }
 
     fn print_written(&self, plan: &UpdatePlan) -> Result<(), CliError> {
@@ -180,9 +162,18 @@ impl Session<'_> {
     }
 }
 
-fn write(plan: &UpdatePlan) -> Result<(), CliError> {
-    let mut project = project();
-    project
-        .write_all(plan.write_plan())
-        .map_err(|error| CliError::Failed(error.to_string()))
+impl ReviewedPlan for UpdatePlan {
+    type File = UpdatedFile;
+
+    fn id(&self) -> &str {
+        UpdatePlan::id(self)
+    }
+
+    fn files(&self) -> &[Self::File] {
+        UpdatePlan::files(self)
+    }
+
+    fn write_plan(&self) -> &WritePlan {
+        UpdatePlan::write_plan(self)
+    }
 }

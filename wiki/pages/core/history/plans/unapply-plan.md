@@ -6,11 +6,14 @@ reviewed: 2026-10-12
 
 Built in TSK-034 (ADR-004, ADR-008, ADR-014; REQ-001 §6). `plan_unapply(project, UnapplyRequest)` works out what
 removing a template does and writes nothing; the caller runs `ProjectFiles::write_all(plan.write_plan())` after the
-review, as for an apply (`apply-plan.md`). No library is read: everything comes from `.ctxm/`. Command: TSK-036.
+review, as for an apply (`apply-plan.md`). No library is read: everything comes from `.ctxm/`. Command:
+`../../../cli/unapply-command.md`.
 
 ## Input and refusals
-`UnapplyRequest::Template(name)` (every file of it, then the template) or `File(path)` (one managed file; the rest
-stays managed). No lock or an unlisted template is `UnapplyError::NotApplied`; an unlisted path `NotManaged`. A
+`UnapplyRequest::Template(name)` (every file of it, then the template), `File(path)` (one managed file; the rest
+stays managed) or `TakeOriginal(path)` (TSK-036, `unapply/original.rs`: that file's base byte for byte with the
+recorded flag, edits discarded, `Restore` or `Unchanged`, released; a file without base is `NoOriginal`). No lock or
+an unlisted template is `UnapplyError::NotApplied`; an unlisted path `NotManaged`. A
 selected file marked `conflicted` is `Conflicted(path)`, pointing to `ctxm resolve <path>`; other files can still be
 unapplied one by one. A missing stored copy is `History(MissingCopy)`, so a lost base is never taken for "the apply
 created it". An unreadable file (symlink, folder) is `Project`.
@@ -52,7 +55,7 @@ lists `Keep` files. Files come in path order.
 ## Identifier
 Hex SHA-256 with the apply's `Fingerprint` under its own tag (`ctxm unapply plan 2`): the request kind and name, the
 lock text before, per file its path, the file on disk, the stored `rendered` and base and the base's flag, then the
-write plan.
+write plan. `take-original` is a kind of its own, so the tag stayed: older requests hash as before.
 
 Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_apply` from a `MemoryStore`, then
 edited through `write_all`).

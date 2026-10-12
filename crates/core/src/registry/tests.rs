@@ -15,6 +15,23 @@ fn a_project_registered_twice_is_listed_once_in_path_order() {
 }
 
 #[test]
+fn an_unregistered_project_is_no_longer_listed_and_the_others_stay() {
+    let mut registry = two_projects();
+    registry.unregister("rust", "/home/me/cli");
+    assert_eq!(registry.projects("rust"), ["/home/me/api"]);
+}
+
+#[test]
+fn a_template_left_without_projects_is_not_rendered() {
+    let mut registry = two_projects();
+    registry.unregister("rust", "/home/me/cli");
+    registry.unregister("rust", "/home/me/api");
+    registry.unregister("go", "/home/me/api");
+    assert_eq!(registry, Registry::default());
+    assert!(!render_registry(&registry).contains("rust"));
+}
+
+#[test]
 fn a_template_never_applied_has_no_projects() {
     assert!(two_projects().projects("go").is_empty());
     assert!(!two_projects().contains("go", "/home/me/cli"));

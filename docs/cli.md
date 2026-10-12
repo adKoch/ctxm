@@ -13,6 +13,8 @@ exit codes).
 | `ctxm status` | names the applied templates with their commits and lists each managed file as `conflicted` (an update left a conflict that `ctxm resolve` has not marked done; shown whatever is on disk), `unchanged`, `modified`, `missing` (deleted locally) or `unreadable` (a symlink, which ctxm never follows, or a folder; the reason follows); exits 2 while a file is conflicted |
 | `ctxm resolve <file>` | marks a conflicted file done once you fixed it: `<file>` is the path as `status` lists it. Refused (exit 1, nothing written) while the file still holds a conflict marker ctxm wrote (a `<<<<<<< ours` line, or a line ending with `\|\|\|\|\|\|\| original` or `>>>>>>> theirs`, as at the end of a file without a final newline; the error names the line), for a file that is not conflicted or not managed, and for one that cannot be read (a symlink). A conflicted file that is missing can be resolved. Only `.ctxm/ctxm.lock` changes; exits 2 while other conflicts are left, else 0 |
 | `ctxm diff [--local \| --incoming] [<file>]` | prints a unified diff from what ctxm wrote (`a/<path>`) to what is on disk (`b/<path>`, or `/dev/null` for a deleted file), for every changed managed file or only `<file>` (a path relative to the project); nothing for unchanged files. `--local` is the default. `--incoming` prints what `ctxm update` would change on disk instead (below) |
+| `ctxm diff --original <file>` | prints the file's stored original, as it was before the first apply (`a/<path>`), against the file on disk (`b/<path>`, or `/dev/null` when deleted): what `ctxm unapply --take-original <file>` gives back. A file ctxm created has no original (exit 1). Only the content is compared, not the executable flag |
+| `ctxm unapply [<file>] [--take-original] [--dry-run \| --yes <identifier>]` | takes the project's template out (or only `<file>`), giving the original files back with your edits kept where they merge cleanly; reviewed and asked as an apply (below) |
 | `ctxm update [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | brings the library's current commit of the project's template into the project, keeping local edits; reviewed and asked as an apply (below) |
 | `ctxm update --all <template> [--var <name>=<value>]... [--dry-run]` | updates every project on this machine that uses the template, one after the other, each reviewed and asked; stops at the first one left with conflicts (below) |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
@@ -80,6 +82,40 @@ are refused with exit 1; nothing is written.
 conflict markers included. `<file>` is a managed file or a target of the template. It writes nothing, exits 0, and
 refuses what `update` refuses.
 
+### `ctxm unapply`
+Takes the template applied to the project in the current directory (or `-C <dir>`) out of it, from `.ctxm/` alone:
+no library is opened. Each managed file is merged three ways to give the original back: what ctxm wrote last is the
+base, the file on disk is yours, the stored original is the target. Your edits where the template did not write stay;
+a Markdown file has the template's sections taken out one by one. `ctxm unapply <file>` does this for one managed
+file only: the others stay managed and the project stays registered.
+1. **Review**, on stdout, as an apply's: `unapply template <name> (commit <c>, source local)` (or `unapply <file>
+   (template <name>, ...)`), then one line per file: `restore` (written back to the original, with your edits; it
+   gets the original's executable flag unless you changed the flag after the apply), `remove` (ctxm created it and
+   you never edited it), `unchanged` (already as the unapply leaves it) or `keep`, with the merge type and
+   `EXECUTABLE` for a file left executable. A restored file that can run code is marked `!! CAN RUN CODE`. A kept
+   file has a line saying why: `kept as it is: your edits conflict with removing the template's part` or `...: you
+   deleted the file` (its original stays in `.ctxm/` and the file stays managed), or `...: the template created the
+   file and you edited it` (no longer managed). Then how many changes can run code, and `plan <identifier>`.
+2. **Question**, the apply's, with the same answers, diff (`d`) and exit code 3; `--dry-run` and `--yes
+   <identifier>` work as for `apply` (a changed project file refuses the identifier).
+3. **Write**, all or nothing. When the template leaves the history, `Unapplied template <name>: nothing of ctxm is
+   left in the project.`: the lock, the stored copies and the `.ctxm/` folder are gone, and the project is taken out
+   of the registry. Otherwise `Unapplied <n> files; template <name> still manages <m> files.` A file kept with its
+   original is named (`<n> file kept with the original in .ctxm/: <files>.`) with how to finish it: `ctxm diff
+   --original <file>` shows the original; `ctxm unapply --take-original <file>` takes it back as it was, or settle
+   the file and run `ctxm unapply <file>`. Kept files do not change the exit code (0).
+
+`ctxm unapply --take-original <file>` gives one file back exactly as its original was before the first apply,
+content and executable flag (unknown for a history written before ctxm recorded the flag: the file keeps its own),
+discarding your edits to it; reviewed and asked as above, then the file leaves the history.
+
+Refused with exit 1, nothing written: a folder without `.ctxm/ctxm.lock`, a history that names no template (or
+several), a file the history does not list, a file an update left conflicted (resolve it first: the error names
+`ctxm resolve <file>`), `--take-original` for a file ctxm created (it has no original) or without a file, and,
+when the template would leave the history, a registry that cannot be read or found (as for `apply`). A registry
+that cannot be saved after the write is exit 1: the summary (or `unapplied` record) is printed first, then the error
+says the project is still listed.
+
 ### `ctxm update --all <template>`
 Runs `ctxm update` in every project the registry lists under `<template>`, in path order, as `ctxm -C <project>
 update` would: the same review (after a `project <path>` heading), question, write and messages, `--var` and
@@ -103,10 +139,11 @@ identifier names one project's plan), and a registry that cannot be read.
 
 The **registry** is `~/.local/share/ctxm/registry.toml` (`XDG_DATA_HOME` replaces `~/.local/share`): the user's data
 on this machine, outside the library, so it is never committed, shared or synced. It holds only absolute project
-paths per template name, no history; `ctxm apply` adds to it. It is replaced whole on each change (written beside it,
+paths per template name, no history; `ctxm apply` adds to it, `ctxm unapply` takes a project out once its template
+leaves the project's history. It is replaced whole on each change (written beside it,
 then renamed), so it is never left half written. A registry ctxm cannot read (another format version, an unknown
 key, a relative path, not TOML) is an error naming the file; fix or remove it. Without `HOME` and an absolute
-`XDG_DATA_HOME`, `apply` and `update --all` cannot find it and say to set one of the two (`CTXM_LIBRARY` does not
+`XDG_DATA_HOME`, `apply`, `unapply` (of a whole template) and `update --all` cannot find it and say to set one of the two (`CTXM_LIBRARY` does not
 help here).
 
 ## Where the library is
@@ -162,18 +199,20 @@ line (notes, prompts) goes to stderr.
 | `applied` | `applied`, template name, source, commit | `status`, one per applied template, sorted by name, first; `apply` and `update`, last, after writing |
 | `file` | `file`, path, state (`conflicted`, `unchanged`, `modified`, `missing` or `unreadable`), template | `status`, one per managed file, sorted by path |
 | `resolved` | `resolved`, path, number of files still conflicted | `resolve`, after writing |
-| `plan` | `plan`, template name, source, commit (for `update`, the one it goes to), plan identifier, number of changes that can run code | `apply` and `update`, first after `library` |
-| `change` | `change`, path, change (`create`, `modify`, `unchanged` or `skip`; `update` also `drop` or `keep`), merge type (`none` for a skipped file), `executable` or `plain` | `apply` and `update`, one per file, in template order (`update`: dropped files last, by path) |
+| `plan` | `plan`, template name, source, commit (for `update`, the one it goes to; for `unapply`, the one the history records), plan identifier, number of changes that can run code | `apply` and `update`, first after `library`; `unapply`, first |
+| `change` | `change`, path, change (`create`, `modify`, `unchanged` or `skip`; `update` also `drop` or `keep`; `unapply`: `restore`, `remove`, `unchanged` or `keep`), merge type (`none` for a skipped file), `executable` or `plain` (for `unapply`, the flag the file is left with) | `apply` and `update`, one per file, in template order (`update`: dropped files last, by path); `unapply`, one per file, by path |
+| `kept` | `kept`, path, reason (`conflict`: your edits conflict with taking the template's part out; `deleted`: you deleted a file that existed before; both keep the original in `.ctxm/`; `created-and-edited`: ctxm created it and you edited it) | `unapply`, right after the `change` of a file it leaves as it is |
+| `unapplied` | `unapplied`, template name, source, commit, number of the template's files still managed, `removed` (the template left the history, and the registry) or `applied` | `unapply`, last, after writing |
 | `conflict` | `conflict`, path | `update`, right after the `change` of a file it leaves conflicted; after `up-to-date`, one per file still conflicted, in the order of the `change` records |
-| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply` and `update`, after a created, modified (or, by `update`, restored) file's `change`, one per reason it can run code |
+| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code |
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-not-utf8`, `fragment-invalid-toml` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 | `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update; followed only by the `conflict` records of files not resolved yet |
 | `project` | `project`, absolute path | `update --all`, first for each registered project: the records up to the next `project` or the `outcome`s are this project's (none for a skipped one) |
 | `working-tree` | `working-tree`, project path, `uncommitted` (files under the project changed or untracked, not committed; untracked files in a `.ctxm/` aside) or `unknown` (git could not tell) | `update --all`, after the project's review, before its question |
 | `outcome` | `outcome`, project path, `updated`, `up-to-date`, `reviewed`, `declined`, `conflicts`, `missing`, `not-managed`, `not-using`, `failed` or `not-done` | `update --all`, last, one per registered project in path order |
 
-`diff` (also `--incoming`) prints the same unified diff with and without `--porcelain`; so do `apply` and `update`
-when the answer is `d`. Their question goes to stderr with `--porcelain` too.
+`diff` (also `--incoming` and `--original`) prints the same unified diff with and without `--porcelain`; so do
+`apply`, `update` and `unapply` when the answer is `d`. Their question goes to stderr with `--porcelain` too.
 
 Example (`ctxm --porcelain show rust`):
 ```

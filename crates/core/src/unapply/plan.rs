@@ -54,7 +54,8 @@ impl fmt::Display for KeptReason {
 pub enum OriginalFlag {
     /// The apply created the file: there is no original.
     NoOriginal,
-    /// Recorded at the first apply; a restore gives it back.
+    /// Recorded at the first apply. A restore gives it back unless the user changed the flag
+    /// after the apply (that change is kept); taking the original (`TakeOriginal`) always does.
     Recorded(bool),
     /// The lock predates the record (format version 1 or 2): the file keeps its own flag.
     Unknown,
