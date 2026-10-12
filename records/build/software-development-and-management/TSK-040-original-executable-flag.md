@@ -1,7 +1,7 @@
 ---
 id: TSK-040
 title: The history records each original's executable flag, and unapply restores it
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/probes/update-probes.md   # every branch keeps the original's base copy
   - wiki/pages/testing/e2e.md   # managed_project fixture, whose struct literals change
   - wiki/pages/development/golden-vectors.md   # od -c for byte-exact checks
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-034 reviewer]
 approved_by: adam koc (ADR-016 decision 2, 2026-10-12)
 ---
@@ -91,3 +91,15 @@ Unapply restores a file's original executable flag.
   Wiki: saved ~10 min (ctxm-folder.md: the version-key pattern and the validate path) | cost ~5 min (word limits: three plan pages went over 600, so the flag story moved to its own page)
   Proposed: records/build/software-development-and-management/proposed/adapter-clears-executable-on-restore.md
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: PASS (non-blocking: the restore always takes the recorded flag, so a user's own chmod
+  after the apply is undone — a decision; two names `original_flag` for different things; two long wiki lines; two
+  mutation survivors are derived inputs). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/history/ctxm-folder.md — a key in a lock version older than the one that added it is refused as unreadable; the worker follows this for `base_executable` in versions 1 and 2, and I checked it with mutation m6
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — the restore is merge_file(base=rendered, ours=disk, theirs=stored base), which keeps user edits; this is what finding 1 compares the flag handling against
+  Wiki: must-read wiki/pages/core/history/write-refusals.md — `executable: false` never removes an existing bit because a local `chmod +x` is a local edit; the basis of finding 1
+  Wiki: must-read wiki/pages/testing/probes/mutation-and-mode-probes.md — mutation in a `git archive` copy with a `git diff --no-index` guard and a target dir per case; derived-value branches need no test (finding 4)
+  Wiki: read wiki/pages/core/history/plans/original-flag.md, project-files.md, update-plan.md, apply-plan.md, architecture/ports-and-adapters.md, architecture/project-fs-adapter.md, testing/probes/cli-binary-probes.md, records/design/architecture-management/ADR-016-unapply-restores-fully.md, .claude/rules/clean-code.md
+  Wiki: saved ~10 min (mutation-and-mode-probes.md: ready-made probe script pattern) | cost ~0 min
+- 2026-10-12: Leader decision on finding 1 (within REQ-001 P3 and the earlier decision "a local chmod is a local
+  edit"): the flag is restored three ways — the recorded original only when the file's flag is still what the apply
+  left; a flag the user changed afterwards is kept. Added to TSK-042 (it owns crates/core/src/unapply/** next).
