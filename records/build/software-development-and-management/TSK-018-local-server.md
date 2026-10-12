@@ -1,43 +1,83 @@
 ---
 id: TSK-018
 title: "`ctxm serve`: the local server implementing the API contract"
-status: proposed
+status: submitted
 requirement: REQ-001
 release: 0.1
 milestone: 4
 branch: task/TSK-018-local-server
 depends_on: [TSK-017, TSK-046, TSK-019]
-scope: [crates/server/** (new), Cargo.toml, Cargo.lock, crates/cli/** (the `serve` command only), tests/e2e/**, docs/**, wiki/pages/server/**]
+scope: [crates/server/** (new), Cargo.toml, Cargo.lock, crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `serve` lines only), crates/cli/src/commands/serve.rs (new), crates/cli/Cargo.toml (dependency lines), tests/e2e/src/** (fixtures), tests/e2e/tests/server*.rs (new), docs/api/** (the text that still says the core lacks what TSK-046 added), docs/cli.md, docs/web-ui.md (the server side only), scripts/build.sh (build order only), flake.nix (only if embedding the UI needs it), wiki/pages/server/**, wiki/pages/cli/**]
 wiki:
-  - wiki/pages/server/README.md   # the server page TSK-017 rewrites from the contract
-  - wiki/pages/cli/README.md   # how a command is added; `serve` is wired like the others
-  - wiki/pages/architecture/ports-and-adapters.md   # the ports the server wires to the core
-  - wiki/pages/security/README.md   # localhost binding, review before code runs
-  - wiki/pages/architecture/modes.md   # local vs hosted rules
-  - wiki/pages/cli/output-and-exit-codes.md   # escaping and exit-code meanings the API reuses
-  - wiki/pages/cli/porcelain.md   # fixed words of classifying fields
-  - wiki/pages/core/history/resolve.md   # resolve semantics the endpoint maps to
-  - wiki/pages/development/rust-workspace.md   # adding the server crate
-  - wiki/pages/testing/e2e.md   # sandbox and fixtures for a server e2e test
 rounds: { review: 0/3, defect: 0/3 }
-found_by:
-approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-008)
+found_by: [TSK-046 worker (openapi-core-gaps-text)]
+approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-008, ADR-009)
 ---
-## Must read (provisional; the librarian revises it when the outline is written in full)
-
-[worker, reviewer, tester]
-- wiki/pages/server/README.md   # the contract's summary: operations, security, CLI-only commands
-- wiki/pages/architecture/ports-and-adapters.md   # closest model: the core's ports and the adapters that wire them
-
-[worker, reviewer]
-- wiki/pages/cli/README.md   # the CLI only wires adapters to the core; the `serve` command joins it
-- wiki/pages/security/README.md   # localhost binding and review before code runs
+## Must read
 
 ## Goal
-(Outline; written in full when TSK-017's contract is reviewed.) `ctxm serve` runs the local server on localhost and
-answers every operation of the contract from the local library and registered projects, through the same core as the
-CLI.
+`ctxm serve` starts the local server on this machine: it answers every operation of the API contract
+(docs/api/openapi.yaml) from the local library and the registered projects through the same core functions as the
+CLI, and serves the web UI built by TSK-019 from the one `ctxm` binary, under the contract's security rules
+(REQ-001 §4.8, ADR-002, ADR-008, ADR-009).
+
+## Acceptance criteria
+```gherkin
+Scenario: the server answers the contract
+  Given a temporary library with templates and two registered projects, one with a conflicted file
+  When `ctxm serve` runs and each operation of the contract is called with the printed token
+  Then each response matches the contract's schema and status codes, and what it reports (templates, preview, status,
+    diffs, incoming plan identifier) is what the CLI reports for the same library and project
+
+Scenario: a resolution from the web UI is what the CLI then sees
+  Given a conflicted file
+  When the resolution is planned with content and then sent with its plan identifier
+  Then the file holds the content, `ctxm status` lists it as no longer conflicted, and a resolution whose plan changed
+    in between (file, lock or content) is refused with nothing written
+
+Scenario: requests from elsewhere are refused
+  Given the running server
+  When a request comes without the token, with a wrong token, with a foreign Host or Origin, as a CORS preflight, with
+    a non-JSON or oversized body, or for an unregistered project or a denylisted path
+  Then it is refused as the contract says and nothing is read from or written to any project
+
+Scenario: the web UI is served safely
+  Given the built UI
+  When `/` and its assets are requested
+  Then the page comes with the contract's headers (CSP with a fresh nonce per response put into the page, no
+    framing), assets come from the binary itself, and the server listens on 127.0.0.1 only and prints the tokened
+    address without opening a browser
+
+Scenario: the contract's text matches the core
+  Given TSK-046's core functions
+  When docs/api is read
+  Then every core function it names exists, and no text says the core lacks `every_project`, `compose_link` or the
+    resolution with content
+```
+
+## Constraints
+- The server is an adapter (ADR-002): no content logic of its own; reads and writes go through the core and the
+  existing adapters (`crates/library-git`, `crates/project-fs`). It writes only what the contract allows (a compose,
+  a reviewed resolution).
+- One binary (ADR-009): the built UI is part of `ctxm`; the build order makes the UI before the Rust crates.
+- New dependencies (an HTTP stack such as axum and its runtime) per ADR-012; the reviewer decides, impactful ones go
+  to the owner.
+- CodeMirror sets some `style` attributes that the contract's CSP blocks (TSK-019 review): the CSP stays as the
+  contract says; the Submission says what this changes on the page.
+
+## Out of scope
+- The web UI's project screens (TSK-020); apply, update, unapply and update --all over HTTP (CLI-only in 0.1).
+
+## Testing notes
+End-to-end tests start `ctxm serve` on a temporary home, library and projects and call it over HTTP; hostile
+requests one construct per case; check nothing is written on refusals; compare with the CLI's output.
+
+## Release notes
+`ctxm serve` runs a local web UI to browse, preview and compose templates (projects follow).
 
 ## Log
 - 2026-10-12: created by the Leader (outline). Milestone 4, wave 2, in parallel with TSK-019.
-- 2026-10-12: re-cut: the core additions move to TSK-046 (wave 2, with TSK-019); TSK-018 follows in wave 3 and serves TSK-019's built files.
+- 2026-10-12: re-cut: the core additions move to TSK-046 (wave 2, with TSK-019); TSK-018 follows in wave 3 and serves
+  TSK-019's built files.
+- 2026-10-12: written in full by the Leader after TSK-017, TSK-046 and TSK-019 merged; folds in proposed
+  `openapi-core-gaps-text` (TSK-046 worker). Milestone 4, wave 3.
