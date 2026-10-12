@@ -1,6 +1,6 @@
 ---
 covers: [crates/**, web/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Security
 
@@ -33,3 +33,7 @@ so a compromised server or subscribed source must not get code running unreviewe
   localhost.
 - **Rule (ADR-005):** credentials live in the OS keyring or environment variables, never in the library or in
   `.ctxm/`.
+- The local server's contract (TSK-017, `docs/api/README.md`) adds to binding: a token per start sent as a bearer
+  header, `Host` and `Origin` checks, no CORS, and writes limited to a library compose and a reviewed resolution of
+  one conflicted file; how and why: `../server/local-security.md`. Web uploads stay local in 0.1 (only managed
+  files, denylisted paths refused); secret detection comes with the hosted server.

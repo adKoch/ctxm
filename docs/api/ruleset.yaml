@@ -1,0 +1,12 @@
+# The rules scripts/check-api.sh runs on openapi.yaml with vacuum: the document is valid OpenAPI 3.x, every
+# example matches its schema, and every operation has a unique operationId. Style rules stay off: the contract's
+# prose is checked by review, not by a linter.
+extends: [[vacuum:oas, off]]
+rules:
+  oas3-schema: true
+  oas-schema-check: true
+  oas3-valid-schema-example: true
+  operation-operationId: true
+  operation-operationId-unique: true
+  path-params: true
+  oas3-unused-component: true

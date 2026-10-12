@@ -1,12 +1,15 @@
 ---
-covers: [crates/server/**]
+covers: [crates/server/**, docs/api/**]
 reviewed: 2026-10-12
 ---
 # Server
 
-An axum server: REST API, serves the web UI, owns a git-backed library; planned (ADR-002).
+An axum server: REST API, serves the web UI, reads and writes the git-backed library (ADR-002). Release 0.1 has the
+local server only (`ctxm serve`, TSK-018); the hosted server is later (ADR-008, REQ-001 §5). Its API is written
+down before it is built: `docs/api/openapi.yaml` (the contract, checked by `scripts/check-api.sh`) and
+`docs/api/README.md` (needs, core functions, text rule, security, CLI-only commands). Both are the reference; the
+pages here summarise them for the server's builders.
 
-- Local server in 0.1, bound to localhost; hosted server later (ADR-008, REQ-001).
 - **Rule (ADR-008):** the local server binds to localhost.
 - **Rule (ADR-008):** a hosted server uses HTTPS, authentication and revocable per-machine CLI tokens.
 - **Rule (ADR-008):** a conflict resolved in the web UI against a hosted server is a proposal, applied only by the CLI
@@ -15,4 +18,9 @@ An axum server: REST API, serves the web UI, owns a git-backed library; planned 
   (REQ-001 section 6; Leader reading of ADR-008 decision 3, TSK-017 Log).
 - **Rule (ADR-002):** a server cannot reach other machines' project folders; the CLI reports project state to it.
 
-See `../architecture/modes.md`, `../web-ui/README.md`.
+| Item | What it covers |
+|---|---|
+| `api-contract.md` | The operations, the core function behind each, the text rule, and what stays CLI-only |
+| `local-security.md` | How the local server keeps other web pages and origins out, and what it may write |
+
+See `../architecture/modes.md`, `../web-ui/README.md`, `../security/README.md`.
