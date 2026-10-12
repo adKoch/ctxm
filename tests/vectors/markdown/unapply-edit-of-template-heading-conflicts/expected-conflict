@@ -1,0 +1,24 @@
+# Project
+
+A CLI tool.
+
+## Commands
+
+- build: `make`
+- lint: `make lint`
+
+## Notes
+
+Keep answers short.
+<<<<<<< ours
+
+## Rules
+
+Ask before deleting files.
+||||||| original
+
+# Rules
+
+Ask before deleting files.
+=======
+>>>>>>> theirs

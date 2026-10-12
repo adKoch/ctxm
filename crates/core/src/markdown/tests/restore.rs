@@ -124,3 +124,25 @@ fn a_mark_the_user_removed_stays_removed() {
     let outcome = restore(original, &rendered, &current);
     assert_eq!(outcome, clean("# A\n\nX\n"));
 }
+
+#[test]
+fn renaming_the_users_own_heading_still_takes_the_templates_section_out() {
+    let original = "---\ntitle: x\n---\n# Project\n\n## Notes\n\nMine.\n";
+    let rendered = markdown_merge(original, "## Commands\n\n- make test\n");
+    let current = rendered.replace("# Project", "# My project");
+    let outcome = restore(original, &rendered, &current);
+    assert_eq!(
+        outcome,
+        clean(&original.replace("# Project", "# My project"))
+    );
+}
+
+#[test]
+fn an_edit_of_the_templates_heading_conflicts() {
+    for edited in ["# Rules!\n", "## Rules\n", ""] {
+        let outcome = restored_after("# Rules\n\nBe brief.\n", |text| {
+            text.replace("# Rules\n", edited)
+        });
+        assert!(matches!(outcome, MergeOutcome::Conflicted(_)), "{edited:?}");
+    }
+}

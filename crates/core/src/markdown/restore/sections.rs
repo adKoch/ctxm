@@ -10,10 +10,10 @@ use crate::line_ending::LineEnding;
 
 pub(super) enum Sectioned {
     Clean(String),
-    /// A user edit overlaps the template's part, the user deleted a section the template changed,
-    /// or both sides added sections at one place.
+    /// A user edit overlaps the template's part, or both sides added sections at one place.
     Conflict,
-    /// The sections cannot be lined up (a side moved one): the restore merges the whole text.
+    /// The sections cannot be lined up (a side moved one, or the user's side lost a section the
+    /// template wrote or changed): the restore merges the whole text.
     Unaligned,
 }
 
@@ -28,9 +28,12 @@ pub(super) fn restore(base: &str, ours: &str, theirs: &str) -> Sectioned {
     let ending = LineEnding::of_file_or_fragment(ours.as_bytes(), theirs.as_bytes());
     let mut restored = Restored::new(ending);
     for (at, base_part) in base_parts.iter().enumerate() {
-        let section = section(base_part, ours_placed.at(at), theirs_placed.at(at));
+        let section = match section(base_part, ours_placed.at(at), theirs_placed.at(at)) {
+            Ok(section) => section,
+            Err(outcome) => return outcome,
+        };
         let added = added_after(ours_placed.added_after(at), theirs_placed.added_after(at));
-        let (Some(section), Some(added)) = (section, added) else {
+        let Some(added) = added else {
             return Sectioned::Conflict;
         };
         restored.push(&section);
@@ -49,15 +52,17 @@ fn added_after<'a>(mine: Added<'a>, original: Added<'a>) -> Option<Added<'a>> {
     }
 }
 
-/// One base section; `None` on a conflict.
-fn section(base: &Part, ours: Option<&Part>, theirs: Option<&Part>) -> Option<String> {
+/// One base section, or why the restore cannot give it section by section.
+fn section(base: &Part, ours: Option<&Part>, theirs: Option<&Part>) -> Result<String, Sectioned> {
     match (ours, theirs) {
-        (Some(ours), Some(theirs)) => merge_part(base, ours, theirs),
+        (Some(ours), Some(theirs)) => merge_part(base, ours, theirs).ok_or(Sectioned::Conflict),
         // The template's section goes, unless the user edited its text.
-        (Some(ours), None) => (ours.body == base.body).then(String::new),
-        // The user deleted it: it stays deleted unless the template changed its text.
-        (None, Some(theirs)) => (theirs.body == base.body).then(String::new),
-        (None, None) => Some(String::new()),
+        (Some(ours), None) if ours.body == base.body => Ok(String::new()),
+        (Some(_), None) => Err(Sectioned::Conflict),
+        // The user's side lost a section: a heading edit (renamed, re-levelled, deleted, or a
+        // parent renamed) moved its text to where no section lines up with it, or the user
+        // deleted it. Only the whole-text merge sees what of the template's part is there.
+        (None, _) => Err(Sectioned::Unaligned),
     }
 }
 
