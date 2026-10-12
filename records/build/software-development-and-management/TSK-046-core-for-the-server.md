@@ -106,3 +106,13 @@ refusals and the plan identifier.
   Wiki: missing nothing on how an apply's `risks` differ from `code_running_changes` for an unchanged file (risks on every file, count only on changed ones); noted in agents/reviewer/
   Wiki: saved ~10 min (mutation-and-mode-probes.md: probe script layout and the derived-input rule)
 - 2026-10-12: back to the worker, review round 2/3.
+- 2026-10-12: round 2 submission 4ad3006 (marks whenever content is given; code-running count only for written
+  files; functions split). Worker's lines:
+  Wiki: must-read wiki/pages/server/api-contract.md — the resolution review mirrors apply's review (`change`, `executable`, `marks`), which is what finding 1 is about
+  Wiki: must-read wiki/pages/core/library/joining.md — compose_copy refusals reused by compose_link (unchanged this round)
+  Wiki: must-read wiki/pages/core/history/resolve.md — refusal order kept; its "With content" section now says how marks and code-running changes are counted
+  Wiki: must-read wiki/pages/core/history/registry.md — registry model (unchanged this round)
+  Wiki: also used wiki/pages/core/history/plans/apply-plan.md — `risks`: an apply marks every planned file and `code_running_changes` counts only created or modified ones
+  Wiki: updated wiki/pages/core/history/resolve.md
+  Wiki: saved ~5 min (apply-plan.md: how an apply counts marks and code-running changes was stated directly)
+- 2026-10-12: dispatched to reviewer, review round 2.
