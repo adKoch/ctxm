@@ -9,11 +9,30 @@ branch: task/TSK-016-registry-update-all
 depends_on: [TSK-031, TSK-035]
 scope: [crates/core/src/registry/** (new), crates/core/src/lib.rs (one line `pub mod registry;`), crates/cli/src/cli.rs and crates/cli/src/commands.rs (the `update` lines only), crates/cli/src/commands/apply.rs (registering only), crates/cli/src/commands/update.rs, crates/cli/src/commands/update/**, crates/cli/src/environment.rs and crates/cli/src/location.rs (where the registry lives), crates/cli/src/registry.rs and crates/cli/src/registry/** (new, if the file adapter lives in the CLI), crates/cli/src/porcelain.rs and crates/cli/src/porcelain/** (new records; the module may be split, see proposed porcelain-module-size), crates/cli/Cargo.toml (dependency lines), Cargo.toml, Cargo.lock, tests/e2e/src/** (new fixtures), tests/e2e/tests/cli_update_all*.rs, docs/cli.md, wiki/pages/cli/**, wiki/pages/core/history/registry.md]
 wiki:
+  - wiki/pages/cli/apply-command.md   # the apply that registers a project; review and question steps
+  - wiki/pages/testing/e2e.md   # ctxm_e2e fixtures: add the registry and several projects there
+  - wiki/pages/testing/probes/update-probes.md   # a hand-made git library for probing update
+  - wiki/pages/core/history/ctxm-folder.md   # "not managed by ctxm" (no lock) for the flagged projects
+  - wiki/pages/core/history/status-and-diff.md   # conflicted files an update leaves
+  - wiki/pages/core/history/resolve.md   # why exit code 2 persists after a conflict
+  - wiki/pages/testing/probing-refusals.md   # probing each refusal on its own
+  - wiki/pages/development/working-in-worktrees.md   # running the binary from a task worktree
+  - wiki/pages/core/history/write-refusals.md   # all-or-nothing writes, for the registry file
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-035 worker (porcelain-module-size), TSK-035 reviewer]
 approved_by: adam koc (release plan 0.1; ADR-004 decisions 7-8, ADR-014)
 ---
 ## Must read
+`[worker, reviewer, tester]`
+- wiki/pages/cli/update-command.md   # closest model: the per-project flow `--all` repeats, shared not copied
+- wiki/pages/core/history/registry.md   # the registry rule (flag missing projects); this task builds it
+- wiki/pages/cli/output-and-exit-codes.md   # porcelain records, escaping, exit codes; the porcelain size correction
+
+`[worker]`
+- wiki/pages/cli/library-and-config.md   # where the user's ctxm data and the library live, `-C`
+
+`[reviewer, tester]`
+- wiki/pages/testing/probes/cli-binary-probes.md   # running the binary with a temporary home; stdin per question
 
 ## Goal
 ctxm remembers which projects on this machine use which template, so `ctxm update --all <template>` brings a template's

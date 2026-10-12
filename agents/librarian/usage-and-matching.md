@@ -85,3 +85,16 @@
   core/history/ (now 9 items; 10 is the limit: a further page needs a merge or subfolder).
 - update-plan.md is 581 words and TSK-035 edits it: trim before adding. TSK-015 Log: its 8 assigned pages were read.
 - Reviewer notes cleared: base copies of dropped files -> testing/probes/update-probes.md, `od -c` -> development/golden-vectors.md.
+
+# References for TSK-040/041/016/042 and maintenance after wave 6 (2026-10-12)
+- Usage (TSK-034/039/035 Logs): read and useful: update-plan.md, status-and-diff.md, output-and-exit-codes.md,
+  apply-command.md, e2e.md, cli-binary-probes.md, update-probes.md (the Held pattern). Assigned but not read: none seen.
+  Not read lately: tiers.md, security, modes.md, glossary. Task Logs name the old `core/history/update-plan.md`
+  paths (before the plans/ move): history, do not edit.
+- Reviewer notes cleared: hand-made git library for probing update -> testing/probes/update-probes.md; diffy glued
+  markers -> new core/formats/conflict-markers.md (TSK-041 owns correcting it); unapply restore merge note was
+  already in update-and-unapply.md.
+- Word limits: update-plan.md 579, cli/output-and-exit-codes.md 600 (TSK-016 edits its porcelain text: split first),
+  handler-pitfalls.md 588, text-and-whole-file.md 592, toml.md 592 (TSK-041 may edit them: trim first), ctxm-folder.md
+  514 (TSK-040 adds the lock version 3), probe-matrices.md 586. History folder holds 9 items, plans/ 4.
+- Shared-line merges (TSK-040/016 struct literals) are the Leader's; Must read put the closest model first.

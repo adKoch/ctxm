@@ -9,11 +9,25 @@ branch: task/TSK-040-original-executable-flag
 depends_on: [TSK-034]
 scope: [crates/core/src/history/**, crates/core/src/apply/**, crates/core/src/update/**, crates/core/src/unapply/**, crates/core/src/status/tests.rs, crates/core/src/resolve/tests.rs, tests/e2e/src/managed_project.rs and crates/cli/src/**/tests.rs (struct literals of the history model only), wiki/pages/core/history/**]
 wiki:
+  - wiki/pages/core/history/project-files.md   # the port that carries the flag; Release of stored copies
+  - wiki/pages/core/history/plans/update-plan.md   # the flag in an update; which base survives (the first apply's)
+  - wiki/pages/core/history/plans/apply-plan.md   # where the apply records a file that existed before
+  - wiki/pages/testing/probes/history-lock-probes.md   # old and hostile locks (versions 1 and 2 must still read)
+  - wiki/pages/testing/probes/update-probes.md   # every branch keeps the original's base copy
+  - wiki/pages/testing/e2e.md   # managed_project fixture, whose struct literals change
+  - wiki/pages/development/golden-vectors.md   # od -c for byte-exact checks
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-034 reviewer]
 approved_by: adam koc (ADR-016 decision 2, 2026-10-12)
 ---
 ## Must read
+`[worker, reviewer, tester]`
+- wiki/pages/core/history/ctxm-folder.md   # the lock (versions, `executable`, `base`) the flag is added to
+- wiki/pages/core/history/plans/unapply-plan.md   # closest model: the restore per file, and its executable-flag note
+- wiki/pages/core/history/write-refusals.md   # a write never clears a bit today: the rule this task changes for one case
+
+`[reviewer, tester]`
+- wiki/pages/testing/probes/mutation-and-mode-probes.md   # mutation probes and on-disk modes under umasks
 
 ## Goal
 When ctxm gives a file back, it comes back exactly as it was before the first apply, executable flag included: a

@@ -9,11 +9,27 @@ branch: task/TSK-041-conflict-markers-on-own-lines
 depends_on: [TSK-038, TSK-039]
 scope: [crates/core/src/merge/**, crates/core/src/handler.rs, crates/core/src/markdown/update.rs, crates/core/src/toml/mod.rs, crates/core/src/byte_order_mark.rs, crates/core/src/resolve/markers.rs and crates/core/src/resolve/markers/tests.rs (only if detection can be simplified), tests/vectors/**, wiki/pages/core/formats/**, wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/history/resolve.md]
 wiki:
+  - wiki/pages/development/golden-vectors.md   # writing vectors; od -c for byte cases
+  - wiki/pages/core/formats/text-and-whole-file.md   # the plain-text merge (at the word limit: trim before adding)
+  - wiki/pages/core/formats/toml.md   # the TOML merge (at the word limit)
+  - wiki/pages/core/formats/markdown/update.md   # the Markdown per-section merge and its line fallback
+  - wiki/pages/testing/probe-matrices.md   # matrix probing (at the word limit)
+  - wiki/pages/testing/probes/bom-probes.md   # BOM cases around markers
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-039 reviewer]
 approved_by: adam koc (standing approval for corrections)
 ---
 ## Must read
+`[worker, reviewer, tester]`
+- wiki/pages/core/formats/conflict-markers.md   # the glued-marker defect, with diffy's exact output
+- wiki/pages/core/formats/handler-pitfalls.md   # closest model: edge shapes (CRLF, BOM) a vector matrix must cover
+- wiki/pages/core/history/resolve.md   # how `resolve` detects markers; it must keep seeing them
+
+`[worker]`
+- wiki/pages/core/history/plans/update-plan.md   # where a handler `merge` conflict reaches the update
+
+`[tester]`
+- wiki/pages/testing/golden-vectors.md   # how vectors are run and written
 
 ## Goal
 From the TSK-039 review (verbatim): "Only `<<<<<<< ours` is always a whole line. `diffy` 0.4.2 appends `|||||||

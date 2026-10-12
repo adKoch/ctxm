@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/update/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Planning an update
 
@@ -24,7 +24,8 @@ on disk. A template with no change therefore reproduces the stored `rendered` by
 - **Managed, still in the template:** 3-way merge, base `rendered`, ours the file on disk, theirs the new render
   (`update/merge.rs`). Ours equal to base or theirs gives theirs; theirs equal to base keeps ours; otherwise the
   handler's `merge` (Markdown per section, TOML per key, line fallback; `../../formats/markdown/update.md`). Conflicts
-  come back marked diff3 style (`<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`, from `diffy`).
+  come back marked diff3 style (`<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`, from `diffy`;
+  shapes: `../../formats/conflict-markers.md`).
   Not UTF-8 on any side and changed on both: the user's bytes stay and the file is conflicted.
   A file the user deleted stays deleted; if the template changed it, it is conflicted (modify/delete).
   The new `rendered` copy is always the new render; the file is written only when its bytes or flag change.

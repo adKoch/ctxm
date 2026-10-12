@@ -41,5 +41,5 @@ Clearing the flag: `resolve.md`.
 
 Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (over the shared `MemoryProject`,
 `crate::history::tests::memory_files`); e2e `tests/e2e/tests/cli_status.rs`, `cli_diff.rs` and `cli_resolve.rs` build
-their project with the shared `ctxm_e2e::managed_project::write_managed_project` (or `write_conflicted_project`) (`../../testing/e2e.md`), written before `apply`
-existed; `apply` then `status`: `cli_apply.rs`.
+their project with the shared `ctxm_e2e::managed_project::write_managed_project` (or `write_conflicted_project`;
+`../../testing/e2e.md`), written before `apply` existed; `apply` then `status`: `cli_apply.rs`.

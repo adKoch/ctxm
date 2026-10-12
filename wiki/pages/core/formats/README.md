@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, tests/vectors/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Format handlers
 
@@ -19,6 +19,7 @@ in the core (ADR-009).
 | `markdown/` | Heading sections, `markdown-merge`, `markdown-replace`, spacing, update |
 | `toml.md` | Tables and keys, `toml-merge`, `toml-override` |
 | `text-and-whole-file.md` | Plain text and whole-file handlers |
+| `conflict-markers.md` | The shape of a conflict `merge` writes, markers glued to a line |
 | `handler-pitfalls.md` | Line endings, BOM, overlapping edits, edge shapes, `toml_edit` traps |
 
 Later (not 0.1): INI and properties (section/key), JSON and YAML (deep merge; arrays by union, append or replace).
