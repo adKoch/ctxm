@@ -1,7 +1,7 @@
 ---
 id: TSK-043
 title: Small corrections — update --all warning, literal pathspec, apply reports after a registry failure, no-home message
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 3
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/testing/e2e.md   # update_all_sandbox, apply_sandbox, env_clear
   - wiki/pages/testing/probes/update-probes.md   # hand-made git library for probing update
   - wiki/pages/testing/probing-refusals.md   # one construct per case for the mutation probes
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-016 reviewer, TSK-016 worker]
 approved_by: adam koc (standing approval for corrections)
 ---
@@ -89,3 +89,11 @@ binary with `env -i CTXM_LIBRARY=... XDG_CONFIG_HOME=...`.
   Wiki: updated wiki/pages/cli/update-all-command.md (untracked rule, literal pathspec, error order, tests), wiki/pages/cli/apply-command.md (step 8 print order, cli_apply_registry tests), wiki/pages/cli/library-and-config.md (NoDataHome vs NoHomeDirectory)
   Wiki: saved ~10 min (update-all-command.md: it pointed straight to working_tree.rs and the registration flow)
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: PASS (non-blocking: the glob test does not assert the folder's own edit still counts —
+  probed correct by the reviewer; two long wiki lines). Reviewer's lines:
+  Wiki: must-read wiki/pages/cli/update-all-command.md — git status is git2 `statuses` with a pathspec limited to the project folder, and a git error is `unknown` (a warning, never a refusal); I checked the new untracked/literal rules against it
+  Wiki: must-read wiki/pages/cli/apply-command.md — step 8: `Registration` is read before the question and saved after the write, so a missing home refuses before anything is written and a failed save can come after the summary
+  Wiki: must-read wiki/pages/testing/probes/cli-binary-probes.md — isolate every run and probe one construct per case; I probed the glob pathspec one name per case (`a*`, `a?`, `[ab]`, prefix sibling `abc`) in a scratch copy
+  Wiki: read wiki/guidelines.md (not opened; line-width check done by comparison), .claude/rules/clean-code.md
+  Wiki: missing — how libgit2 treats a literal (disable_pathspec_match) folder pathspec; written to agents/reviewer/git2-literal-pathspec.md
+  Wiki: cost ~5 min (whether disable_pathspec_match still matches files under a folder named with glob characters)
