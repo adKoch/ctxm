@@ -68,3 +68,13 @@ The no-final-newline matrix (ours, base, theirs with and without) for each handl
 - 2026-10-12: created by the Leader from proposed `conflict-markers-glued-without-final-newline` (TSK-039 reviewer).
   Milestone 3, wave 7.
 - 2026-10-12: librarian batch 8800f28 set `wiki:` and Must read. Dispatched to worker (worktree), wave 7.
+- 2026-10-12: submission ddaa013 on task/TSK-041-conflict-markers-on-own-lines (sentinel line ends on a conflict
+  only; lenient detection in `resolve` kept). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/conflict-markers.md — diffy appends `||||||| original`, `=======`, `>>>>>>> theirs` straight after a side's text; `diffy::merge("a\nc","a\nb","a\nd")` output (now pinned in a unit test)
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — edge shapes CRLF, BOM, no final line break; an overriding `merge` is wrapped in `byte_order_mark::merge_unmarked` (CRLF and BOM rows in the matrix)
+  Wiki: must-read wiki/pages/core/history/resolve.md — `find_marker` matches `<<<<<<< ours` whole-line and the trailing markers as line endings, never `=======`; the matrix asserts it still finds the markers
+  Wiki: must-read wiki/pages/core/history/plans/update-plan.md — a handler `merge` conflict reaches the update as diff3 markers from `diffy` via update/merge.rs
+  Wiki: read wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/toml.md, wiki/pages/core/formats/markdown/update.md, tests/vectors/README.md
+  Wiki: updated wiki/pages/core/formats/conflict-markers.md (the defect replaced by the sentinel fix, its CRLF trade-off, where the matrix and vectors live), wiki/pages/core/history/resolve.md, wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/toml.md, wiki/pages/core/formats/markdown/update.md
+  Wiki: saved ~15 min (conflict-markers.md — exact diffy output and the list of handlers to cover)
+- 2026-10-12: dispatched to reviewer, review round 1.
