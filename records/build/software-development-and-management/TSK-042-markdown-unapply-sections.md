@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/core/formats/conflict-markers.md   # the shape of a conflict the restore may write
   - wiki/pages/core/formats/handler-pitfalls.md   # CRLF, BOM, overlapping edits
   - wiki/pages/testing/golden-vectors.md   # vectors for the Markdown restore
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-034 reviewer, TSK-040 reviewer]
 approved_by: adam koc (ADR-016 decision 1, 2026-10-12)
 ---
@@ -106,3 +106,17 @@ Unapply keeps your edits next to a template's Markdown sections, and a flag you 
   Wiki: saved ~10 min (development/golden-vectors.md: the runner layout showed the operation gap before I wrote any vector)
   Wiki: cost ~5 min (diffy 0.4 `HunkRange` numbering with context 0; now recorded in restore.md)
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: CHANGES REQUESTED (blocking: a heading edit moves a section's path, so the template's
+  section can stay in the file while the outcome is a clean Restore that releases the original — a regression for a
+  renamed top heading; non-blocking: an outdated doc comment in unapply/plan.rs; a moved template section stays, as
+  before). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — the restore is base `rendered`, ours the disk, theirs the stored base; a clean result releases the file and its copies, a conflict holds them
+  Wiki: must-read wiki/pages/core/formats/markdown/update.md — the update merges per section only when the heading paths match, otherwise it falls back to the whole text (the guard the restore lacks, item 1)
+  Wiki: must-read wiki/pages/core/history/plans/original-flag.md — `exact_flag: true` with `executable: false` is the only change that clears a bit; the lock's `executable` or the recorded flag is what the apply left
+  Wiki: must-read wiki/pages/core/formats/markdown/README.md — sections are a heading and its own text, identified by their path of headings
+  Wiki: must-read wiki/pages/testing/probes/update-probes.md — check every branch for the `.ctxm/base` copy: a released file loses it, so a wrong clean result is unrecoverable
+  Wiki: read wiki/pages/core/formats/markdown/restore.md (new), wiki/pages/development/golden-vectors.md, wiki/pages/core/history/project-files.md
+  Wiki: missing a probe rule for section-aligned merges: heading renames, level changes and deletions move a section's path (saved to agents/reviewer/merge-probe-heading-paths.md)
+  Wiki: saved ~10 min (core/formats/markdown/update.md: its heading fallback pointed straight at the heading-edit probe)
+  Wiki: cost ~10 min (diffy 0.4.2 HunkRange numbering and hunk grouping with context 0, read from the crate source)
+- 2026-10-12: back to the worker, review round 2/3.
