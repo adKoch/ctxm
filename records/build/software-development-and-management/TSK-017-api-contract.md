@@ -26,7 +26,7 @@ wiki:
   - wiki/pages/core/formats/conflict-markers.md   # the markers a conflict shows in the merge view
   - wiki/pages/server/README.md   # planned server page this task rewrites
   - wiki/pages/web-ui/README.md   # planned UI page this task rewrites
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4: "TSK-017 API contract (OpenAPI) … reviewed before the server and UI tasks start"; ADR-002, ADR-008)
 ---
@@ -111,3 +111,18 @@ the document with the new check.
   Wiki: saved ~15 min (cli/porcelain.md and docs/cli.md gave every fixed word in one place) | cost ~15 min (choosing and probing an OpenAPI validator in the pinned nixpkgs; vacuum's ruleset syntax, where `rule: true` is needed after `extends off`, and its example check being only a warning — both now in server/api-contract.md)
   Dependency: vacuum-go 0.26.5 (nixpkgs `pkgs.vacuum-go`, dev shell only) — validates docs/api/openapi.yaml as OpenAPI 3.x and checks examples against their schemas — alternatives: python3Packages.openapi-spec-validator 0.8.4 (a strict schema validator, but it brings a Python interpreter into the dev shell, 219 MiB closure, 45 store paths, and does not check examples), redocly (brings Node before the UI task), openapi-generator-cli (Java) — one prebuilt Go binary, 44 MiB, MIT license, maintained by pb33f (mostly one maintainer), in the nixpkgs we already pin (flake.lock unchanged), fetched from cache.nixos.org with no build step; not linked into any crate; run with `--remote=false` so it fetches nothing
 - 2026-10-12: dispatched to reviewer, review round 1.
+- 2026-10-12: review round 1: CHANGES REQUESTED (blocking: `listProjects` maps to a registry that can only list per
+  template; a resolution of a missing conflicted file would create it but the review says `modify` and the mode is
+  undefined; the denylist's effect on content-carrying read operations is unspecified; non-blocking: which responses
+  carry `cli`; CSP and inline styles; the tokened URL and opening a browser; TSK-018's scope needs core changes).
+  Reviewer's lines:
+  Dependency: vacuum-go 0.26.5 — accepted — dev shell only and not linked into any crate. It comes from the nixpkgs already pinned (flake.lock unchanged, cache.nixos.org binary). MIT; 44.4 MiB closure with 4 store paths (checked with `nix path-info`), against 219 MiB for the Python alternative, which also does not check examples. Run with `--remote=false`, so it fetches nothing. It depends on one main maintainer, but it is only a check tool, easy to swap for another validator, and needs no code changes to replace.
+  Wiki: must-read wiki/pages/cli/porcelain.md — classifying fields carry fixed words from a `match` in `porcelain/words.rs`; I compared every enum in the contract with that file.
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — diff content goes through `escaped_keeping_lines` and `conflicted` wins over the disk state; I checked `DiffLine` and the `FileState` description against it.
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — 0/1/2/3 meanings and that `diff` exits 1 naming unreadable files after the others; I checked `CliExit` and getLocalDiff's exit claim.
+  Wiki: must-read wiki/pages/security/README.md — rule: web conflict-resolution uploads carry only managed files with a denylist; I checked how each operation applies it (finding 3).
+  Wiki: also used wiki/pages/core/history/resolve.md (a missing conflicted file can be resolved; finding 2), wiki/pages/core/history/plans/update-plan.md, wiki/pages/cli/update-command.md (one template per project in 0.1)
+  Wiki: missing the registry has no page fact saying it cannot list all projects (only per template); the registry page could say it
+  Wiki: saved ~10 min (cli/porcelain.md pointed straight to words.rs) | cost ~5 min (whether the registry can enumerate projects: read crates/core/src/registry/mod.rs)
+- 2026-10-12: Leader on note 7: TSK-018 will get the core additions the contract names in its scope when written in
+  full. Back to the worker, review round 2/3.
