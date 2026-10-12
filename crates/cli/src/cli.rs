@@ -38,8 +38,9 @@ pub enum Command {
     Status,
     /// Show local changes to managed files as a unified diff, from what ctxm wrote to the disk.
     Diff(DiffArguments),
-    /// Bring the library's newer version of the project's template: keeps local edits, marks
-    /// conflicts, shows what changes and asks first.
+    /// Bring the library's newer version of the project's template (or, with `--all`, of every
+    /// project using a template): keeps local edits, marks conflicts, shows what changes and asks
+    /// first.
     Update(UpdateArguments),
     /// Mark a conflicted file done, once you removed the conflict markers ctxm wrote.
     Resolve {
@@ -91,6 +92,10 @@ pub struct DiffArguments {
 
 #[derive(clap::Args)]
 pub struct UpdateArguments {
+    /// Update every project on this machine that uses this template, one after the other, each
+    /// reviewed and asked; stops at the first one left with conflicts.
+    #[arg(long, value_name = "TEMPLATE")]
+    pub all: Option<String>,
     /// A value for one of the template's variables, kept for later updates; repeat for more.
     #[arg(long = "var", value_name = "NAME=VALUE", value_parser = variable_value)]
     pub values: Vec<(String, String)>,

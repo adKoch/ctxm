@@ -26,5 +26,8 @@ From the TSK-015 review. How the update plan treats files it stops managing: `..
   goes from the merged file back to the user's original.
 - "Changed while the question waited": `( sleep 0.7; echo x >> proj/a.md; echo y ) | ctxm -C proj update` must exit 1
   with nothing written; the e2e suite does not cover it.
-- After a conflicting update a second `update` is "up to date" and exits 2; in `--porcelain` it prints only the
-  `up-to-date` record, so scripts ask `status` which files are conflicted.
+- After a conflicting update a second `update` is "up to date" and exits 2; in `--porcelain` it prints the
+  `up-to-date` record and a `conflict` record per file still conflicted (TSK-016).
+- `update --all` by hand: apply the template to a few folders (`echo y | ctxm -C <p> apply <t>`), then delete one,
+  remove another's `.ctxm/`, `git init` and commit a third and edit a file; `printf 'y\ny\n' | ctxm update --all <t>`.
+  The registry is `$HOME/.local/share/ctxm/registry.toml`.

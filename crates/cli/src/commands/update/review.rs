@@ -83,7 +83,7 @@ pub fn lines(plan: &UpdatePlan, pins: &Pins, style: Style) -> Vec<String> {
         lines.extend(file_lines(file, style));
     }
     if let Some(conflicts) = conflict_count(plan, "will be left with conflicts (marked CONFLICT)") {
-        lines.push(style.bold(&conflicts));
+        lines.push(style.bold(&conflicts.line));
     }
     lines.push(code_running_count(plan.code_running_changes(), style));
     lines.push(format!("plan {}", plan.id()));
@@ -102,7 +102,7 @@ fn heading(pins: &Pins) -> String {
 }
 
 /// `2 files will be left with conflicts (marked CONFLICT): a.md, b.md.`; `None` without any.
-fn conflict_count(plan: &UpdatePlan, phrase: &str) -> Option<String> {
+fn conflict_count(plan: &UpdatePlan, phrase: &str) -> Option<Conflicts> {
     let names: Vec<String> = plan
         .files()
         .iter()
@@ -114,7 +114,17 @@ fn conflict_count(plan: &UpdatePlan, phrase: &str) -> Option<String> {
         1 => "1 file".to_string(),
         count => format!("{count} files"),
     };
-    Some(format!("{files} {phrase}: {}.", names.join(", ")))
+    let line = format!("{files} {phrase}: {}.", names.join(", "));
+    Some(Conflicts {
+        line,
+        one: names.len() == 1,
+    })
+}
+
+/// The line naming the conflicted files, and whether it names only one.
+struct Conflicts {
+    line: String,
+    one: bool,
 }
 
 /// Nothing new in the library for the template; conflicts not resolved yet are named.
@@ -141,8 +151,12 @@ pub fn written(plan: &UpdatePlan, target: &AppliedTemplate) -> Vec<String> {
     lines
 }
 
-fn resolve_hint(conflicts: String) -> String {
-    format!("{conflicts} Edit them, then run `ctxm resolve <file>`.")
+fn resolve_hint(conflicts: Conflicts) -> String {
+    let them = if conflicts.one { "it" } else { "them" };
+    format!(
+        "{} Edit {them}, then run `ctxm resolve <file>`.",
+        conflicts.line
+    )
 }
 
 #[cfg(test)]

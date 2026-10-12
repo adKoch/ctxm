@@ -1,7 +1,8 @@
 //! `ctxm apply <template> [--var name=value]`: plans the apply in the core, shows the review, asks,
 //! and writes the files and the history all or nothing (ADR-008, ADR-014 §3). The CLI decides
 //! nothing about content: the plan, its identifier and its code-running marks come from
-//! `plan_apply`, the write goes through the project adapter.
+//! `plan_apply`, the write goes through the project adapter. A written apply registers the
+//! project for `ctxm update --all` (ADR-004 decision 7).
 
 pub(super) mod question;
 pub(super) mod review;
@@ -23,6 +24,7 @@ use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
+use crate::registry::Registration;
 
 /// Where the template comes from: the `local/` section of the library (ADR-005).
 const SOURCE: &str = "local";
@@ -42,11 +44,13 @@ pub fn run(
     if arguments.dry_run {
         return print_dry_run(&plan, output);
     }
+    let registration = Registration::prepare(&arguments.template, environment)?;
     if !agreed(&plan, &planner, output)? {
         question::say_aborted();
         return Ok(ExitStatus::Aborted);
     }
     write(&plan)?;
+    registration.record()?;
     print_written(&plan, &planner.applied, output)?;
     Ok(ExitStatus::Ok)
 }

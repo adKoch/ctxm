@@ -15,6 +15,9 @@ ctxm-core = { path = "../core" }
 ctxm-library-git = { path = "../library-git" }
 ctxm-project-fs = { path = "../project-fs" }
 clap.workspace = true
+# git2 (already the library adapter's, ADR-009) reads whether a project has uncommitted changes
+# for `update --all` (ADR-004 decision 8); it adds no crate to the build.
+git2.workspace = true
 toml_edit.workspace = true
 
 [dev-dependencies]

@@ -68,7 +68,14 @@ impl ApplySandbox {
 
     /// Runs `ctxm -C <project> <arguments>` with `answers` as stdin.
     pub fn answering(&self, answers: &str, arguments: &[&str]) -> Output {
-        let mut child = self.command(arguments).spawn().expect("ctxm starts");
+        self.answering_in(&self.project, answers, arguments)
+    }
+
+    /// Runs `ctxm -C <folder> <arguments>` with `answers` as stdin: another project of the
+    /// same home and library.
+    pub fn answering_in(&self, folder: &Path, answers: &str, arguments: &[&str]) -> Output {
+        let mut command = self.command(folder, arguments);
+        let mut child = command.spawn().expect("ctxm starts");
         let mut stdin = child.stdin.take().expect("stdin");
         // ctxm may exit before reading everything (an error first): a closed pipe is fine.
         let _ = stdin.write_all(answers.as_bytes());
@@ -81,11 +88,15 @@ impl ApplySandbox {
         self.answering("", arguments)
     }
 
-    fn command(&self, arguments: &[&str]) -> Command {
+    pub fn home(&self) -> &Path {
+        self.sandbox.home()
+    }
+
+    fn command(&self, folder: &Path, arguments: &[&str]) -> Command {
         let mut command = Command::new(binary());
         command
             .arg("-C")
-            .arg(&self.project)
+            .arg(folder)
             .args(arguments)
             .env_clear()
             .env("HOME", self.sandbox.home())
@@ -99,10 +110,15 @@ impl ApplySandbox {
 
     /// Every file of the project with its bytes, `.ctxm/` included.
     pub fn snapshot(&self) -> BTreeMap<PathBuf, Vec<u8>> {
-        let mut files = BTreeMap::new();
-        collect(&self.project, &mut files);
-        files
+        snapshot_of(&self.project)
     }
+}
+
+/// Every file under `folder` with its bytes.
+pub fn snapshot_of(folder: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut files = BTreeMap::new();
+    collect(folder, &mut files);
+    files
 }
 
 fn collect(folder: &Path, files: &mut BTreeMap<PathBuf, Vec<u8>>) {

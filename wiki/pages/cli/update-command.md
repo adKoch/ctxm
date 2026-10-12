@@ -14,9 +14,13 @@ Built in TSK-035 (ADR-004, ADR-008, ADR-014). User-facing description: `docs/cli
    `--var` values; every `UpdateError` is exit 1 with the core's message.
 3. `--yes <id>` is compared before anything is printed, then **up to date** is checked: the plan's history equals
    the sorted history before (same pin, values, files) and every file is `Unchanged` or `Skip`. It prints one line
-   (porcelain `up-to-date`), does not ask, and exits 0, or 2 if old conflicts are still marked.
-4. Otherwise the apply's steps through a `Session` (planner, arguments, output): review, dry-run hint, question,
-   re-plan after `y`, `write_all`, summary. Exit 2 when `plan.conflicted_files() > 0`.
+   (porcelain `up-to-date`) and the files still conflicted ("Edit it" for one, porcelain `conflict` records), does
+   not ask, and exits 0, or 2 if old conflicts are still marked.
+4. Otherwise the apply's steps through a `Session` (planner, arguments, output, notices): review, notices (only
+   `--all` has any), dry-run hint, question, re-plan after `y`, `write_all`, summary.
+5. `Session::run` returns an `Outcome` (`update/outcome.rs`); `Outcome::exit_status` gives 3 when declined, 2 when
+   written or up to date with `conflicted_files() > 0`, else 0. `Run` (library, arguments, output) makes one
+   `Session` per project, so `--all` (`update-all-command.md`) shares this flow.
 
 A library commit that changes nothing in this template is not "up to date": the pin moves, so the review lists every
 file `unchanged` and asks.
@@ -27,7 +31,7 @@ file `unchanged` and asks.
   `apply/review.rs` (`file_lines`, `code_running_count`, `dry_run_hint`) and `apply/question.rs` (`confirmed`,
   `print_diff`) are generic over it, so a change to the review reaches both commands.
 - The diff of a removed file goes to `/dev/null` (`Current::Missing`), a created one from `/dev/null`.
-- Porcelain: `update_plan` reuses the `plan`, `change`, `mark` and `warning` records through a private `FileFacts`;
+- Porcelain: `update_plan` reuses the `plan`, `change`, `mark` and `warning` records through a private `FileFacts` (`porcelain/plan.rs`, `porcelain.md`);
   new are the words `drop`/`keep`, the `conflict` record and `up-to-date`. `update_marks` follows
   `UpdatePlan::code_running_changes` (create, modify, drop).
 
@@ -37,7 +41,7 @@ file `unchanged` and asks.
 `library` record) is printed as by every command that opens it. Exit 0, conflicts or not.
 
 ## Tests
-Unit: `update/review/tests.rs`, `porcelain/tests.rs` (on `UpdatedFile` values). E2e: `cli_update.rs` (merge,
+Unit: `update/review/tests.rs`, `porcelain/plan/tests.rs` (on `UpdatedFile` values), `outcome/tests.rs`. E2e: `cli_update.rs` (merge,
 up to date, conflict, porcelain), `cli_update_review.rs` (dry run, `--yes`, drop, keep, `d`, end of input, `--var`),
 `cli_update_refusals.rs` (each refusal for both commands), `cli_diff.rs` (`--incoming`). They share
 `ctxm_e2e::update_sandbox`: template `rust` (rendered `CLAUDE.md` with two sections, an executable `check.sh`,
