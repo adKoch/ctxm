@@ -1,0 +1,65 @@
+---
+id: TSK-043
+title: Small corrections — update --all warning, literal pathspec, apply reports after a registry failure, no-home message
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 3
+branch: task/TSK-043-small-corrections-6
+depends_on: [TSK-016]
+scope: [crates/cli/src/commands/update/working_tree.rs, crates/cli/src/commands/update/working_tree/tests.rs, crates/cli/src/commands/apply.rs, crates/cli/src/error.rs, crates/cli/src/environment.rs, tests/e2e/src/** (fixtures only), tests/e2e/tests/cli_update_all*.rs, tests/e2e/tests/cli_apply*.rs, docs/cli.md, wiki/pages/cli/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-016 reviewer, TSK-016 worker]
+approved_by: adam koc (standing approval for corrections)
+---
+## Must read
+
+## Goal
+Four corrections from the TSK-016 review: the `update --all` warning also counts edits git could not undo (untracked
+files outside `.ctxm/`, ADR-004 decision 8); the project folder is matched literally in the git check; an apply whose
+registry save fails still reports what it wrote; and the no-home error names what the failing command needs.
+
+## Acceptance criteria
+```gherkin
+Scenario: untracked edits are warned about
+  Given a registered project in a git working tree with an untracked file outside `.ctxm/`, and another whose only
+    untracked files are inside `.ctxm/`
+  When `ctxm update --all <template>` runs
+  Then the first is warned about as uncommitted before its question, and the second is not
+
+Scenario: a project folder with glob characters
+  Given a project folder named with `*`, `?` or `[` inside a larger git repository, next to a sibling folder the glob
+    would match
+  When the uncommitted check runs
+  Then only the project's own folder is checked
+
+Scenario: a registry save that fails after the write
+  Given an apply whose files and history are written, and a registry that cannot be saved
+  When the apply finishes
+  Then the written summary (and the `applied` porcelain record) is printed before the error, and the exit code is 1
+
+Scenario: apply without a home directory
+  Given no HOME, CTXM_LIBRARY and XDG_CONFIG_HOME set, and no XDG_DATA_HOME
+  When `ctxm apply <template>` runs
+  Then the error names XDG_DATA_HOME (or HOME) as what to set, nothing is written, and other commands keep a message
+    that is right for them
+```
+
+## Constraints
+- Correction: no other behaviour change; existing tests pass unchanged in what they assert (a test that pins the
+  old untracked rule is corrected, and the Submission says which).
+
+## Out of scope
+- Where the registry lives; locking between processes.
+
+## Testing notes
+Mutation probes for the untracked rule, the literal pathspec and the print order (one construct per case); run the
+binary with `env -i CTXM_LIBRARY=... XDG_CONFIG_HOME=...`.
+
+## Release notes
+`update --all` also warns about untracked edits; clearer message when no home directory is set.
+
+## Log
+- 2026-10-12: created by the Leader from proposed `update-all-review-followups` (TSK-016 reviewer, with the Leader's
+  decisions) and `no-home-message-registry` (TSK-016 worker). Milestone 3, wave 8, in parallel with TSK-042.
