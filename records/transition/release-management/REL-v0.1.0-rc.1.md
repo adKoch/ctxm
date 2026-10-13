@@ -61,3 +61,7 @@ violations.
 
 ## Owner decision
 Approve → tag `v0.1.0`. Changes → fix tasks → `v0.1.0-rc.2`.
+
+## Acceptance log
+- 2026-10-13: item 6 (clean system) run by the owner: `podman run --rm -v $PWD/result/bin:/b:ro
+  docker.io/library/busybox /b/ctxm --version` → `ctxm 0.1.0`.
