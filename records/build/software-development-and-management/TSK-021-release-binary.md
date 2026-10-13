@@ -81,3 +81,17 @@ ctxm ships as a single binary with its third-party notices.
 - 2026-10-13: written in full by the Leader from the release plan's packaging section. Milestone 5, wave 1, in
   parallel with TSK-048 and TSK-049.
 - 2026-10-13: librarian batch e1f9a03 set `wiki:` and Must read. Dispatched to worker (worktree), milestone 5 wave 1. Leader on the flags: TSK-021 kept as one task (one coherent packaging change, no code overlap); it writes the packaging page the wiki lacks.
+- 2026-10-13: submission 0882a44 on task/TSK-021-release-binary (static musl `ctxm` from `nix build .#ctxm`, 7.1 MB
+  stripped, no NEEDED/INTERP; `nix build .#release-source` source archive 17.6 MB for LGPL 2.1 §6(a); notices from
+  cargo-about + scripts, `check-notices` in check.sh; clean busybox container run ok; relink from the archive ok).
+  Worker's lines:
+  Wiki: must-read wiki/pages/development/web-toolchain.md — Vite writes into node_modules, so it must be a real folder of links into the store; the sandbox build of web/dist does the same
+  Wiki: must-read wiki/pages/architecture/workspace.md — ADR-009: no git or libgit2 at run time; git2 with vendored libgit2 and static zlib, which is why only musl/libc was left to make static
+  Wiki: must-read wiki/pages/development/scripts.md — check.sh is the minimal tier; check-notices added as its last step, whole run 2 min 25 s
+  Wiki: also used wiki/pages/server/local-server.md (build.rs embeds web/dist or nothing), wiki/pages/testing/probes/cli-binary-probes.md (isolated HOME, stdin answers for apply), wiki/pages/development/working-in-worktrees.md (tmp-task, one command per call)
+  Wiki: created wiki/pages/development/packaging.md
+  Wiki: updated wiki/pages/development/README.md, wiki/pages/development/scripts.md, wiki/pages/development/web-toolchain.md, wiki/pages/architecture/workspace.md
+  Wiki: cost ~10 min (the agent shell refuses commands containing "eval", "source" or git inside sh -c; workarounds written in packaging.md under Gotchas)
+  Dependency: cargo-about 0.9.0 (nixpkgs, dev shell only; not linked into the binary) — collects the crates' license texts offline from the local crate sources, for THIRD-PARTY-NOTICES and its check — alternatives considered: a hand-written cargo-metadata scraper (would have to redo SPDX expression handling and license-file detection) and cargo-deny (checks licenses but writes no notices file) — license MIT OR Apache-2.0 (Embark Studios); one prebuilt binary from the binary cache, no new crates in Cargo.lock, adds about 10 s to check.sh
+  Dependency: nixpkgs pkgsStatic musl toolchain (already in the pinned nixpkgs input; no new flake input) — the static release build — alternative considered: a glibc build with a patched interpreter (not portable to older glibc) — musl is MIT, fetched from the binary cache, about 130 MiB in the Nix store, used only by `nix build`
+- 2026-10-13: dispatched to reviewer, review round 1.
