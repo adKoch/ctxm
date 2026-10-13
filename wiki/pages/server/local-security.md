@@ -1,12 +1,13 @@
 ---
 covers: [crates/server/**, web/**, docs/api/README.md]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Local server security
 
 Contract written in TSK-017 (ADR-008; `docs/api/README.md`, Security). The local server runs on the user's machine
 and can write the library and project files; any web page the user opens can send requests to `127.0.0.1`, so the
 server must tell its own UI from everything else. The rules it builds on: `../security/README.md`.
+How it is built: `guard.md`.
 
 ## Keeping other pages out
 - Binds `127.0.0.1` only (ADR-008); no option to bind another address in 0.1.
@@ -21,19 +22,6 @@ server must tell its own UI from everything else. The rules it builds on: `../se
 - `Cache-Control: no-store` and `nosniff` on API responses; the UI page has a CSP of `default-src 'self';
   style-src 'self' 'nonce-<n>'; frame-ancestors 'none'`, the nonce new per response and in a `<meta
   name="ctxm-csp-nonce">` for CodeMirror's `EditorView.cspNonce`; no inline script, no Svelte transitions.
-
-## As built (TSK-018, `crates/server/src/guard.rs`)
-- One middleware in front of the API and the UI checks, in this order: `Host`, `Origin` (both compared lowercase
-  against `127.0.0.1:<port>` and `localhost:<port>`), `OPTIONS` on any path, the token on `/api/` paths (compared
-  in constant time, `secret.rs`), then the body: any `Content-Length` over 0 or a `Transfer-Encoding` needs
-  `application/json` (parameters allowed), and a declared length over 16 MiB is 413 before routing.
-- It adds `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer` to every
-  response, refusals and UI files included; the page also gets the CSP and `X-Frame-Options: DENY`.
-- Token: 32 bytes from the OS (`getrandom`), 64 hex digits. Nonce: 16 bytes, 32 hex digits, a valid CSP nonce.
-- Tests: `tests/e2e/tests/server_security.rs` (one hostile construct each), `server_ui.rs` (headers, nonce, assets,
-  the socket on `127.0.0.1` only, read from `/proc/net/tcp`), `server_refused_writes.rs` (a reviewed resolution
-  refused without the token or for a foreign Host or Origin, then written from the UI). Checks run in that order, so
-  a test of one rule sends only that construct: a foreign Origin hides the OPTIONS rule (TSK-018 review).
 
 ## What it may write
 - `composeTemplate`: one library commit, no project file.

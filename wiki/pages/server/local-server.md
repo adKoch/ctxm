@@ -21,9 +21,8 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
 - The CLI finds the library (`location::resolve`) and the registry file (`RegistryFile`) and hands them over: the
   server gets a path with its origin word and a `RegistryReader` the CLI implements with `RegistryFile::load`. The
   registry is read on each request, the library opened at `HEAD` on each request.
-- What the CLI and the API must say alike lives once, in the core, never twinned (TSK-047): the fixed words
-  (`name()` methods, `crates/core/src/words.rs`), a change's diff (`status::ChangeSides`), the project built-ins
-  (`ProjectBuiltins::of_folder`) and the "up to date" test (`UpdatePlan::is_up_to_date`).
+- What the CLI and the API must say alike lives once, in the core (TSK-047): fixed words (`crates/core/src/words.rs`),
+  a change's diff (`status::ChangeSides`), `ProjectBuiltins::of_folder`, `UpdatePlan::is_up_to_date`.
 - `getIncoming` plans with the registered path as `project.path`: the CLI registers the folder `current_dir` gives
   after `-C`, so the plan identifier is the one `ctxm -C <project> update --dry-run` prints.
 
@@ -45,8 +44,7 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
 - `tests/e2e/tests/server_security.rs`, `server_ui.rs`: hostile requests (one construct each) and the page's
   headers, by status and error word only.
 - Fixtures: `ctxm_e2e::server_sandbox::Served` starts `ctxm serve --port 0` and parses the printed address
-  (`Served::start_porcelain`: `ctxm --porcelain serve`, returning its `library` and `serving` records too,
-  `tests/e2e/tests/cli_serve.rs`); its `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin` or
+  (`start_porcelain`: `testing/e2e.md`); its `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin` or
   `Content-Length`.
   `served_machine::ServedMachine` is two registered projects, `game` conflicted and `site` with an update incoming.
 - Needs `web/dist/` built first for the page tests (`scripts/build.sh` before `cargo test`).
@@ -56,4 +54,4 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
   checkout), so the build never depends on Node; the page then answers 404 and `ctxm serve` says so.
 - axum's `DefaultBodyLimit` stops a chunked body over 16 MiB when it is read.
 
-See `api-contract.md`, `local-security.md`, `../web-ui/structure.md`.
+See `api-contract.md`, `local-security.md`, `guard.md`, `../web-ui/structure.md`.

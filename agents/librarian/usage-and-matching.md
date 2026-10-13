@@ -156,3 +156,13 @@
   history-lock-probes.md to free a slot (testing/probes/ is at 10 items again: merge before adding).
 - rust-workspace.md, architecture/workspace.md and e2e.md updated for crates/server. After TSK-047 merges, recheck
   local-server.md ("repeated in the server" paragraph, 594 words: trim) and api-contract.md (compose_link bullet).
+
+# Maintenance batch after milestone 4 (2026-10-13)
+- Usage (TSK-017/046/019/018/047/020 Logs): read and useful: api-contract.md, local-security.md, cli/porcelain.md, status-and-diff.md,
+  output-and-exit-codes.md, web-toolchain.md. Used without being assigned (TSK-020): core/formats/conflict-markers.md and
+  text-and-whole-file.md: assign them to web-ui tasks that write file content. Never in a Log: modes.md, glossary, security/README.md.
+- Split: local-security.md (596 -> 422) with new server/guard.md; web-ui/structure.md (591 -> 357) with new web-ui/testing.md.
+  Reviewer notes cleared: line endings in CodeMirror -> web-ui/testing.md; moved-helpers grep -> development/wiki-pages.md.
+- Proposed web-toolchain-package-list.md was a wiki change: done by the librarian (web-toolchain.md lists the merge view's packages).
+- testing/probes/ holds 9 pages + README (10): a new probe page needs a merge or subfolder.
+- Near the limit: web-ui/README.md 576, probe-matrices.md 587, local-server.md 558.

@@ -1,6 +1,6 @@
 ---
 covers: [docs/api/**, crates/server/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # The API contract
 

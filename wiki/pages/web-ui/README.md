@@ -10,7 +10,8 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 
 | Item | What it covers |
 |---|---|
-| `structure.md` | The `web/` layout, the screens, the contract stub and how the UI is tested |
+| `structure.md` | The `web/` layout, the screens and conventions |
+| `testing.md` | The contract stub and how the UI is tested (happy-dom, CodeMirror, the merge view) |
 | `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
 
 Toolchain and npm conventions: `../development/web-toolchain.md`.
@@ -32,10 +33,9 @@ project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`,
 - **Text:** display a `Label`'s `shown`, send its `raw` back; never display `raw`. `Content` goes into the editor
   raw, with control and invisible characters made visible (as the CLI writes them `\u{X}`; Zs spaces, variation
   selectors and the Hangul filler are valid in names, TSK-010 review), never rendered as HTML. `DiffLine`s and error
-  `message`s are already escaped: show them as they are. In `web/`: `Shown.svelte` (with `white-space: pre`, so
-  spaces stay visible), `CodeView.svelte`, `MergeEditor.svelte`, `DiffLines.svelte`, `ErrorBox.svelte`.
+  `message`s are already escaped: show them as they are. Components: `structure.md`.
 - **Token:** read `#token=` from the address once, keep it in `sessionStorage`, send `Authorization: Bearer` on every
-  API call (`../server/local-security.md`). In `web/`: `src/lib/session.ts`, `src/lib/api/client.ts`.
+  API call (`../server/local-security.md`).
 - **Resolve:** the merge view edits `current` (with the markers) against `rendered` (the template's side), then
   `planResolution`; show its review (change, `EXECUTABLE`, every mark prominently, the diff) and call
   `resolveConflict` with that `planId` only after the user confirms. A `409 plan-changed` means review again. A

@@ -19,6 +19,8 @@ The rules are `../../guidelines.md`; the librarian keeps the wiki. Summary for a
 - **Rule (wiki guidelines):** the reviewer changes no page; the wiki is never evidence that a change works.
 
 ## Gaps
+A change that moves, renames or removes a function, file or module: run `grep -rn "<old name>" wiki docs`; a hit
+outside a finished task's record is stale (the check script reads front matter and limits, never names).
 Workers and reviewers note a missing page as a `Wiki: missing` line in the task Log; the librarian fills it.
 
 Check with `scripts/check-wiki.sh`.

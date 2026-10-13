@@ -1,0 +1,33 @@
+---
+covers: [web/stub/**, web/tests/**]
+reviewed: 2026-10-13
+---
+# Testing the web UI and its contract stub
+
+The layout is in `structure.md`.
+
+## The stub
+`stub/examples.ts` reads `docs/api/openapi.yaml` and returns its examples by operation and status, so a changed
+example changes what the tests see. `stub/library.ts` adds templates the examples lack and keeps composed ones;
+`stub/contract.ts` routes and refuses as the server would (401 without a 64-hex Bearer token, compose refusals in the
+core's order). The project side: `project-routes.ts` (routes, closed request bodies), `projects.ts` (the operations
+in the server's order: registry, denylist, lock, flag), `project-cases.ts` (the example projects and a hostile one),
+`resolution.ts` (review, markers, plan identifier, diff lines). Tests use `stub.projects.editOnDisk` (then
+`plan-changed`) and `failNextWrite` (any refusal).
+
+## Testing
+- Component tests mount `App` and click through it; a button is found by its text or `aria-label`. Two buttons with
+  one text (the nav's "Compose" and a confirm button) make tests click the wrong one: name them apart.
+- CodeMirror runs in happy-dom: `.cm-content`, `.cm-ctxm-hidden` and its `<style nonce>` elements can be asserted.
+  style-mod mounts one `<style>` per document for the whole test file; an editor mounted without a nonce leaves the
+  attribute an earlier one set. CodeMirror's `img.cm-widgetBuffer` is in every editor: assert on `script` or
+  `[onerror]`, not `img`, for markup that must not render.
+- The merge view also runs in happy-dom: `EditorView.findFromDOM(root.querySelector(".cm-merge-a"))` gives the
+  result's editor, and a `dispatch` of changes edits it as typing would.
+- In a browser, CodeMirror's inline sizes go through the CSSOM, which the CSP allows (`docs/web-ui.md`); how to check
+  the page in Chrome against `ctxm serve`: `browser-check.md`.
+- Line endings in an editable CodeMirror: `EditorState.create({ doc: "a\r\nb\rc\n" }).doc.toString()` is `"a\nb\nc\n"`,
+  and with a `lineSeparator` facet any other `\n` or `\r` that enters (a merge-view arrow, a paste, the core's
+  marker lines) stays an in-line character. `doc.toString()` always joins with `\n`; `state.sliceDoc()` uses the
+  separator. Try a case with `state.update({ changes: { insert: "x\ny\n" } })` on a `\r\n` state, in a module outside
+  `web/node_modules/` run by `nix develop -c node` (Node refuses type stripping inside `node_modules`).

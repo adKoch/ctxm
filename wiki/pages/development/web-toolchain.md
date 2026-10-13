@@ -1,6 +1,6 @@
 ---
 covers: [flake.nix, web/package.json, web/package-lock.json, web/tsconfig.json, web/biome.json, web/vite.config.ts, scripts/lib/web.sh]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # The web toolchain
 
@@ -11,6 +11,9 @@ Set up in TSK-019 (ADR-002: the flake's Node toolchain). Commands: `docs/web-ui.
 - From npm, pinned by `web/package-lock.json`: Svelte, CodeMirror (`@codemirror/state`, `@codemirror/view`), Vite,
   `@sveltejs/vite-plugin-svelte`, TypeScript, `svelte-check`, Vitest, happy-dom, `yaml` (the stub reads the
   contract), `@types/node`. The owner accepted this set (ADR-012 decision 3, 2026-10-12; TSK-019 Log).
+  TSK-020 added the merge view: `@codemirror/merge` (runtime) with `@codemirror/language`, `@codemirror/streamparser`,
+  `@lezer/common`, `@lezer/highlight` and `@lezer/lr` (MIT, no install scripts), accepted by its reviewer (TSK-020 Log;
+  not an owner decision: first-party CodeMirror, no new maintainer).
 - `flake.nix` builds them with `pkgs.importNpmLock.buildNodeModules`: one Nix fetch per lock entry, checked by its
   `integrity`, then an offline `npm install` in the build sandbox. Every platform's optional binaries in the lock are
   fetched too (rolldown, lightningcss); only the host's are installed.
