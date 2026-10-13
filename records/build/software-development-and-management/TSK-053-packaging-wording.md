@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/scripts.md   # when scripts/notices.sh regenerates THIRD-PARTY-NOTICES and what check-notices compares
   - wiki/pages/development/working-in-worktrees.md   # branch and worktree handling
   - wiki/pages/development/wiki-pages.md   # the page edit is in scope: form and checks
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-021 reviewer]
 approved_by: standing approval (correction); LGPL approach chosen by the owner 2026-10-13 ("Source archive (Recommended)")
 ---
@@ -66,3 +66,10 @@ Scenario: the notices stay current
 - 2026-10-13: librarian batch f01ba16 set `wiki:` and Must read (no flags; packaging.md to be checked after the task for the §6(a)/(d) wording and aarch64 note). Waits for TSK-051.
 - 2026-10-13: scenario 4 added from the TSK-051 review (non-blocking issue 1, passed verbatim to the worker).
   Dispatched to worker (worktree), milestone 5 wave 3.
+- 2026-10-13: submission a9ba4e3 (packaging.md, libgit2.txt, about.toml comment, notices regenerated, wiki page;
+  check.sh ok). Worker's lines:
+  Wiki: must-read wiki/pages/development/packaging.md — `packages.release-source` is the archive that satisfies the LGPL, and libgit2.txt is the explicit xdiff paragraph that render.mjs puts into THIRD-PARTY-NOTICES, so the change is made there and regenerated
+  Wiki: read wiki/pages/development/wiki-pages.md
+  Wiki: updated wiki/pages/development/packaging.md (6(a)/6(d) on release-source, aarch64 declared but untested, corrected cause of the stale notices)
+  Wiki: saved ~5 min (wiki/pages/development/packaging.md)
+- 2026-10-13: dispatched to reviewer, review round 1.
