@@ -1,6 +1,6 @@
 ---
 covers: [scripts/**, docs/scripts.md]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Scripts
 
@@ -21,8 +21,11 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 | A wiki page changed | `scripts/check-wiki.sh` |
 | The API contract changed | `scripts/check-api.sh` (`../server/api-contract.md`) |
 | Tests only | `scripts/test.sh` (unit tests and golden vectors) |
+| A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`packaging.md`) |
+| A release binary | `nix build` (`packaging.md`) |
 
-`scripts/check.sh` writes one log per step in `.cache/check/`. The full tier (end-to-end tests) is run by the
+`scripts/check.sh` writes one log per step in `.cache/check/`; its last step, `check-notices`, fails until
+`THIRD-PARTY-NOTICES` matches the locks. The full tier (end-to-end tests) is run by the
 tester; see `../testing/tiers.md`.
 
 - `--help` and `docs/cli.md` must agree: the exit-code lines come from one table in `crates/cli/src/exit.rs`, and

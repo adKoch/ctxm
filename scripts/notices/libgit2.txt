@@ -1,0 +1,30 @@
+libgit2 {version} (https://libgit2.org) is compiled into ctxm from the libgit2-sys {crate} crate.
+
+libgit2 is licensed under the GNU General Public License version 2 with a linking exception, which
+allows linking it into ctxm under ctxm's own license. libgit2 bundles further components (among them
+PCRE2, llhttp, the SHA-1 collision detection code and xdiff); their licenses and copyright notices
+are part of libgit2's COPYING file, reproduced in full below, followed by its AUTHORS file, which
+names libgit2's copyright holders.
+
+This product includes software developed by Rich Salz (the wildmatch code bundled with libgit2).
+
+xdiff (LibXDiff by Davide Libenzi, Copyright (C) 2003 Davide Libenzi, changed by the Git and
+libgit2 projects) is compiled into ctxm. It is licensed under the GNU Lesser General Public License
+version 2.1 or, at your option, any later version. The text of the LGPL 2.1 is part of the COPYING
+file below.
+
+Source and relinking (LGPL 2.1, section 6(a)): every released ctxm binary is accompanied by its
+complete corresponding source, the archive ctxm-<version>-source.tar.gz published next to it. The
+archive holds ctxm's own source, the source of libgit2 with xdiff, every other Rust crate and the
+built web UI, so you can change xdiff (or any other part) and rebuild and relink ctxm, without a
+network, with Rust and a C compiler:
+
+    tar -xzf ctxm-<version>-source.tar.gz
+    cd ctxm-<version>
+    # change the files in vendor/libgit2-sys-{crate}/libgit2/deps/xdiff/
+    cargo build --release --offline --package ctxm-cli
+
+The rebuilt binary is target/release/ctxm. The archive's docs/packaging.md says more.
+
+libgit2's COPYING file:
+
