@@ -1,5 +1,7 @@
-// The library side of the API contract, docs/api/openapi.yaml (components/schemas). Field names and fixed words are
-// the contract's; keep them in step with it.
+// The API contract, docs/api/openapi.yaml (components/schemas): the shared schemas and the library side here, the
+// project side in `project-types.ts`. Field names and fixed words are the contract's; keep them in step with it.
+
+export type * from "./project-types";
 
 /** Text from a template or library: display `shown` only, send `raw` back only (ADR-014 section 4). */
 export interface Label {

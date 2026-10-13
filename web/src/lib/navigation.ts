@@ -1,14 +1,20 @@
 // The UI's screens. Names and paths are Labels: `raw` goes to the server, `shown` to the screen.
 
 import type { ApiClient } from "./api/client";
-import type { Label } from "./api/types";
+import type { Label, Resolved } from "./api/types";
 
 export type Screen =
   | { kind: "library" }
   | { kind: "template"; name: Label }
   | { kind: "preview"; name: Label }
   | { kind: "fragment"; path: Label }
-  | { kind: "compose" };
+  | { kind: "compose" }
+  | { kind: "projects" }
+  /** `resolved`: the resolution just written, said above the status read after it. */
+  | { kind: "project"; project: Label; resolved?: Resolved }
+  | { kind: "local-diff"; project: Label }
+  | { kind: "incoming"; project: Label }
+  | { kind: "conflict"; project: Label; file: Label };
 
 /** What every screen gets from the app. */
 export interface ScreenContext {
@@ -16,4 +22,6 @@ export interface ScreenContext {
   /** The page's CSP style nonce for CodeMirror (none outside `ctxm serve`). */
   nonce: string | undefined;
   open: (screen: Screen) => void;
+  /** Shows `screen` in place of the current one (Back then skips the current one). */
+  replace: (screen: Screen) => void;
 }

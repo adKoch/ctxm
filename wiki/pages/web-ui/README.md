@@ -1,6 +1,6 @@
 ---
 covers: [web/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Web UI
 
@@ -11,6 +11,7 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 | Item | What it covers |
 |---|---|
 | `structure.md` | The `web/` layout, the screens, the contract stub and how the UI is tested |
+| `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
 
 Toolchain and npm conventions: `../development/web-toolchain.md`.
 
@@ -32,7 +33,7 @@ project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`,
   raw, with control and invisible characters made visible (as the CLI writes them `\u{X}`; Zs spaces, variation
   selectors and the Hangul filler are valid in names, TSK-010 review), never rendered as HTML. `DiffLine`s and error
   `message`s are already escaped: show them as they are. In `web/`: `Shown.svelte` (with `white-space: pre`, so
-  spaces stay visible), `CodeView.svelte`, `ErrorBox.svelte`.
+  spaces stay visible), `CodeView.svelte`, `MergeEditor.svelte`, `DiffLines.svelte`, `ErrorBox.svelte`.
 - **Token:** read `#token=` from the address once, keep it in `sessionStorage`, send `Authorization: Bearer` on every
   API call (`../server/local-security.md`). In `web/`: `src/lib/session.ts`, `src/lib/api/client.ts`.
 - **Resolve:** the merge view edits `current` (with the markers) against `rendered` (the template's side), then
@@ -43,8 +44,9 @@ project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`,
   diff lines; say so and point to `ctxm diff`. Its conflict is resolved in the CLI or the user's editor.
 - **CSP:** read the nonce from `<meta name="ctxm-csp-nonce">` and give it to CodeMirror (`EditorView.cspNonce`); use
   no inline script and no Svelte transitions (they inject styles without it).
-  CodeMirror still sets some `style` attributes (tab size, gutter heights) that `style-src` blocks; the CSP stays as
-  the contract says (TSK-019 review). The built page holds the placeholder
+  CodeMirror and its merge view set their inline sizes through the CSSOM (`style.cssText`), which `style-src` does
+  not block: no violation in Chrome (TSK-020, `browser-check.md`). The CSP stays as the contract says. The built page
+  holds the placeholder
   `__CTXM_CSP_NONCE__` there for the server to replace; `scripts/build.sh` checks the page (`docs/web-ui.md`).
 
 See `../server/README.md`, `../security/README.md`.
