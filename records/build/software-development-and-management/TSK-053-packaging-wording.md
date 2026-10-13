@@ -1,7 +1,7 @@
 ---
 id: TSK-053
 title: Packaging docs name both LGPL ways of shipping and the untested aarch64 target
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -37,6 +37,11 @@ Scenario: aarch64 is not claimed as tested
   When the packaging docs and the notices configuration list targets
   Then aarch64 is marked declared but untested
 
+Scenario: the packaging page states why notices went stale
+  Given TSK-049's branch had no check-notices and merged into main before TSK-021
+  When the "Gotchas met" part of wiki/pages/development/packaging.md is read
+  Then the cause it gives for the stale notices matches that history
+
 Scenario: the notices stay current
   When scripts/check.sh runs
   Then every step passes
@@ -59,3 +64,5 @@ Scenario: the notices stay current
 - 2026-10-13: written by the Leader from the TSK-021 review's suggestions 1 and 2 after the owner chose the source
   archive. Correction with standing approval; wave 3 after TSK-051 (shared THIRD-PARTY-NOTICES).
 - 2026-10-13: librarian batch f01ba16 set `wiki:` and Must read (no flags; packaging.md to be checked after the task for the §6(a)/(d) wording and aarch64 note). Waits for TSK-051.
+- 2026-10-13: scenario 4 added from the TSK-051 review (non-blocking issue 1, passed verbatim to the worker).
+  Dispatched to worker (worktree), milestone 5 wave 3.
