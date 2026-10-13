@@ -11,7 +11,7 @@ scope: [THIRD-PARTY-NOTICES]
 wiki:
   - wiki/pages/development/scripts.md   # when scripts/notices.sh runs and what check-notices compares
   - wiki/pages/development/working-in-worktrees.md   # branch and worktree handling
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-021 Leader (scripts/check.sh after the merge)]
 approved_by: standing approval (correction)
 ---
@@ -55,3 +55,11 @@ Scenario: the CodeMirror commands package is credited
   generated notices lacked @codemirror/commands 6.11.1, added by TSK-049 after TSK-021 branched. Correction with
   standing approval; main is held locally (not pushed) until this merges.
 - 2026-10-13: librarian batch 4a3dba8 set `wiki:` and Must read (no flags). Dispatched to worker (worktree), milestone 5 wave 2.
+- 2026-10-13: submission d2bb978 (THIRD-PARTY-NOTICES regenerated: 31 → 32 npm packages, @codemirror/commands
+  added; one descriptive bullet in wiki/pages/development/packaging.md outside `scope`, accepted by the Leader as a
+  description, not a rule). Worker's lines:
+  Wiki: must-read wiki/pages/development/packaging.md — the check regenerates into .cache/notices/ and any differing byte fails, so the fix was to rerun scripts/notices.sh and commit its output.
+  Wiki: read wiki/pages/development/scripts.md (a dependency change means running scripts/notices.sh and then committing THIRD-PARTY-NOTICES)
+  Wiki: updated wiki/pages/development/packaging.md — notices go stale through a merge alone (two branches each pass check-notices, their merge does not); regenerate after merging a dependency change
+  Wiki: saved ~5 min (wiki/pages/development/packaging.md)
+- 2026-10-13: dispatched to reviewer, review round 1.
