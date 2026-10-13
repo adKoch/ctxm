@@ -1,7 +1,7 @@
 ---
 id: TSK-052
 title: TOML mixed line endings — LF-first clean update vector
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -67,3 +67,12 @@ Scenario: doc comments sit above attributes
   Wiki: read wiki/pages/testing/probe-matrices.md (line-ending matrix)
   Wiki: saved ~5 min (development/golden-vectors.md)
 - 2026-10-13: dispatched to reviewer, review round 1.
+- 2026-10-13: review round 1 PASS on 32008e6. Notes (non-blocking): check-notices failed on the branch only because
+  its base predates TSK-051; theirs dropping `# kept` matches the toml.md comment rule. Reviewer note
+  agents/reviewer/stale-base-check-failure.md for the librarian. Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — in a mixed file a kept line keeps its own ending, and a line the merge writes (new or changed key, marker) takes the style of the first break
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — toml_edit writes `\n` and line_ending.rs restores the file's endings, so the vector exercises that restore path
+  Wiki: must-read wiki/pages/development/golden-vectors.md — a case is operation/base/ours/theirs plus one expected, compared byte for byte, and tests/vectors/** is -text
+  Wiki: also used wiki/pages/core/formats/toml.md (comment-only changes in the new render are dropped; explains theirs dropping `# kept`)
+  Wiki: saved ~5 min (core/formats/toml.md)
+- 2026-10-13: merged into main.
