@@ -1,7 +1,7 @@
 ---
 id: TSK-049
 title: "Merge view: undo, multi-line inserted text, long paths"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/development/web-toolchain.md   # adding an npm dependency (undo) and the lockfile
   - wiki/pages/server/api-contract.md   # planResolution and resolveConflict, the only write
   - wiki/pages/core/history/resolve.md   # what resolve refuses: markers left in content
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-020 reviewer, milestone 4 test (tester)]
 approved_by: adam koc, 2026-10-13 ("agree with your recommendations on 1-4")
 ---
@@ -100,3 +100,14 @@ The merge view supports undo and redo; long project paths no longer widen the pa
   Wiki: saved ~15 min (browser-check.md — the ready-made driver and the mousedown trap) | cost ~10 min (why Ctrl+Shift+Z did nothing in happy-dom: CodeMirror's keymap needs `keyCode` when Shift is held)
   Dependency: @codemirror/commands ^6.11.1 — undo/redo history and its keymap for the merge view's result editor — alternatives: writing a history by hand (it would duplicate first-party code and still need `invertedEffects`-style hooks) — one new lock entry; its dependencies (@codemirror/language, state, view, @lezer/common) were already in the lock; MIT, no install scripts, first-party CodeMirror; adds a little to the bundle
 - 2026-10-13: dispatched to reviewer, review round 1.
+- 2026-10-13: review round 1: PASS (non-blocking: no happy-dom test with the page's selection ahead of CodeMirror's;
+  merge-view.md could say the plain-CodeMirror symptom differed). Reviewer's lines:
+  Dependency: @codemirror/commands 6.11.1 — accepted — I accept it myself; it does not go to the owner. It is needed for undo. Writing our own history would copy first-party code. It adds one lock entry with a pinned integrity hash. Its dependencies (@codemirror/language, state, view, @lezer/common) were already in the lock. MIT, no install scripts, the same maintainer as the CodeMirror packages already accepted in TSK-020. The bundle grows a little. It is already recorded in wiki/pages/development/web-toolchain.md.
+  Wiki: must-read wiki/pages/web-ui/README.md — Line endings rule: untouched lines keep their ending, every other break is the file's style; checked that the undo restore keeps that and that only the marker description sentence changed
+  Wiki: must-read wiki/pages/web-ui/browser-check.md — revert arrows act on `mousedown` (the component test dispatches mousedown on `.cm-merge-revert button`), and INSERT modes of the m4 driver
+  Wiki: must-read wiki/pages/core/formats/conflict-markers.md — the core's inserted break and markers end in `\n` also in a CRLF file (pre-TSK-048), so both marker shapes must show one per line
+  Wiki: must-read wiki/pages/web-ui/testing.md — `EditorView.findFromDOM(.cm-merge-a)` gives the result editor and `dispatch` edits it as typing would; used to judge the new component tests
+  Wiki: read wiki/guidelines.md (600-word limit, front matter, rule lines), wiki/pages/web-ui/merge-view.md (new, 469 words), wiki/pages/development/web-toolchain.md
+  Wiki: missing — what CodeMirror's history does with state kept beside the text (invertedEffects, grouped events); noted in agents/reviewer/codemirror-history-inverted-effects.md
+  Wiki: saved ~5 min (testing.md — how the merge view runs in happy-dom) | cost ~5 min (checking whether Svelte component styles stay within the CSP; they go into the external CSS file, as vite.config.ts says)
+- 2026-10-13: merged into main (e2e7594); scripts/check.sh ok.
