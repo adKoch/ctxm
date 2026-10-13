@@ -1,7 +1,7 @@
 ---
 id: TSK-018
 title: "`ctxm serve`: the local server implementing the API contract"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -25,7 +25,7 @@ wiki:
   - wiki/pages/security/README.md   # code-running marks and the secrets rules behind the denylist
   - wiki/pages/testing/probes/cli-binary-probes.md   # reviewer: probing the built binary
   - wiki/pages/development/rust-workspace.md   # new crate: workspace layout and dependency rules
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-046 worker (openapi-core-gaps-text)]
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-008, ADR-009)
 ---
@@ -158,3 +158,12 @@ requests one construct per case; check nothing is written on refusals; compare w
   Wiki: saved ~5 min (wiki/pages/testing/probing-refusals.md) | cost ~0 min
   Proposed: records/build/software-development-and-management/proposed/adapter-helpers-shared.md
 - 2026-10-12: dispatched to reviewer, review round 2.
+- 2026-10-13: review round 2: PASS (round-1 findings 1 and 6 fixed, 2 mostly done; 3–5 stay non-blocking: porcelain
+  outside scope, two proposed items). Reviewer's lines:
+  Dependency: axum 0.8 + tokio 1 — owner — decided by the owner, verbatim as relayed by the Leader: "Accept (Recommended)"; the stack is unchanged since round 1.
+  Dependency: serde_json 1, base64 0.22, getrandom 0.4, serde_norway 0.9 (dev) — accepted in round 1; unchanged.
+  Wiki: must-read wiki/pages/testing/probing-refusals.md — one construct per case; the fixed preflight test now isolates OPTIONS and checks its own message
+  Wiki: read wiki/pages/server/local-security.md (the guard's check order; the worker's edit to it)
+  Wiki: saved ~5 min (wiki/pages/server/local-security.md, check order) | cost ~0 min
+  Proposed: records/build/software-development-and-management/proposed/template-name-git-segment.md (filed in round 1, unchanged)
+- 2026-10-13: merged into main (9128b64); scripts/check.sh ok.
