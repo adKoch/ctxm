@@ -73,3 +73,16 @@ Conflict markers in Windows-style (CRLF) files now use CRLF line endings.
 - 2026-10-13: created by the Leader from the owner's decision on the milestone 4 test observation (core writes LF
   marker lines in CRLF files). Milestone 5 (after-test corrections), wave 1, in parallel with TSK-049 and TSK-021.
 - 2026-10-13: librarian batch e1f9a03 set `wiki:` and Must read. Dispatched to worker (worktree), milestone 5 wave 1.
+- 2026-10-13: submission 8530393 on task/TSK-048-markers-follow-line-endings (markers and inserted breaks take ours'
+  first-break style via a two-tag scheme around `diffy`; LF output unchanged; one existing vector changed:
+  text/update-crlf-conflict-without-final-break-puts-markers-on-own-lines; four new vectors; Markdown takes the style
+  per section; TOML already writes CRLF when ours holds any CRLF → proposed). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/conflict-markers.md — the sentinel that ends a side without a final break, and the `\n`-only inserted break this task changes.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — a handler that writes new lines uses the file's ending, taken from its first line break (`line_ending.rs`).
+  Wiki: must-read wiki/pages/core/history/resolve.md — `find_marker` ignores a `\r\n` ending and matches trailing markers at the end of a line, so CRLF and earlier LF markers are both found; no change needed.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — vectors are `-text` in .gitattributes and compared byte for byte, so CRLF expected files need no extra step; used `od -c` to check them.
+  Wiki: also used wiki/pages/core/formats/toml.md (the per-key conflict block)
+  Wiki: updated wiki/pages/core/formats/conflict-markers.md (markers and the inserted break take the file's style; the two-tag scheme; TOML and Markdown notes; matrix and vector pointers), wiki/pages/core/history/resolve.md (CRLF markers and earlier LF markers)
+  Wiki: saved ~10 min (conflict-markers.md: the sentinel design and the matrix test to extend)
+  Proposed: records/build/software-development-and-management/proposed/toml-mixed-line-endings-rewritten.md
+- 2026-10-13: dispatched to reviewer, review round 1.
