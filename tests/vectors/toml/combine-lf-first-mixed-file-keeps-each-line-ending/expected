@@ -1,0 +1,10 @@
+[package]
+name = "demo"
+edition = "2021"
+# local note
+
+[dependencies]
+serde = "1"
+
+[lints.rust]
+unsafe_code = "forbid"

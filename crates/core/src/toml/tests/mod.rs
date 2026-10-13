@@ -2,6 +2,7 @@
 
 mod combine;
 mod invalid_content;
+mod line_endings;
 mod update;
 
 use super::TomlHandler;

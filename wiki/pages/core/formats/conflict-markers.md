@@ -20,8 +20,8 @@ d
 ```
 Every marker is a whole line (TSK-041), for every handler; TOML's per-key block is built whole lines too.
 Every marker ends in the file's line ending (TSK-048, ADR-006): the style of the first line break of the whole file
-(ours), `\n` when it has none; a mixed file whose first break is `\n` keeps `\n` markers. One exception, TOML's
-per-key block in a mixed file (below).
+(ours), `\n` when it has none; a mixed file whose first break is `\n` keeps `\n` markers. TOML's per-key block too
+(TSK-050).
 
 ## The glued-marker trap of `diffy`
 `diffy` appends `||||||| original`, `=======` and `>>>>>>> theirs` straight after the previous side's text, so a
@@ -36,8 +36,9 @@ stays, `\r` included); `added` before a marker becomes the file's line ending, a
 shared last line) is dropped, so `"a\nz"`-shaped files keep no final newline. Clean merges are untouched.
 - The inserted line break is the file's line ending (`\r\n` in a CRLF file, `\n` after a lone `\r`).
 - Each side's text is otherwise byte for byte its own; removing the markers leaves it plus at most that break.
-- TOML's per-key block writes its key lines with `\n`; `toml/line_ending.rs` then turns every break into `\r\n` when
-  ours holds one anywhere (`toml.md`), markers included.
+- TOML's per-key block writes its lines with `\n`; `toml/line_ending.rs` then gives every line it did not keep from
+  ours, markers included, the file's line ending (`toml.md`). The block's ours line matches ours' own line, so it
+  keeps that line's ending, like a side's text in `merge_lines`.
 - Markdown merges section by section, and a section may hold no line break (a last section of only its heading), so
   `markdown/update.rs` passes the whole file's style to `merge::merge_lines_in`; `merge_lines` takes it from ours.
 
@@ -50,6 +51,6 @@ underline.
 Matrix: ours, base and theirs, each with and without a final newline, for every handler
 (`crates/core/src/merge/tests/markers_on_own_lines.rs`, every row in LF and in CRLF, plus BOM rows; Markdown rows
 need a section that loses its only break). Check the bytes of each side around the markers (`handler-pitfalls.md`).
-Vectors: `tests/vectors/*/update-*without-final-break*`, `*/update-crlf-*`, `text/update-*mixed-file*`.
+Vectors: `tests/vectors/*/update-*without-final-break*`, `*/update-crlf-*`, `*/update-*mixed-file*`.
 When reviewing a merge change, check that existing vectors are only added to:
 `git diff --name-status main...<ref> -- tests/vectors | grep -v ^A` should be empty.
