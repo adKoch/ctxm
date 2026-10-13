@@ -1,7 +1,7 @@
 ---
 id: TSK-053
 title: Packaging docs name both LGPL ways of shipping and the untested aarch64 target
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -73,3 +73,10 @@ Scenario: the notices stay current
   Wiki: updated wiki/pages/development/packaging.md (6(a)/6(d) on release-source, aarch64 declared but untested, corrected cause of the stale notices)
   Wiki: saved ~5 min (wiki/pages/development/packaging.md)
 - 2026-10-13: dispatched to reviewer, review round 1.
+- 2026-10-13: review round 1 PASS on a9ba4e3. Non-blocking: three rewrapped lines exceed the prose width
+  (docs/packaging.md:61, wiki/pages/development/packaging.md:18 and :41) → librarian maintenance batch for the wiki
+  page; the docs line left as is. Reviewer's lines:
+  Wiki: must-read wiki/pages/development/packaging.md — `packages.release-source` is the LGPL source archive, and THIRD-PARTY-NOTICES is rendered from scripts/notices/libgit2.txt and checked by check-notices. So a change to the notice has to be made in libgit2.txt and then regenerated.
+  Wiki: read wiki/pages/development/wiki-pages.md
+  Wiki: saved ~3 min (wiki/pages/development/packaging.md)
+- 2026-10-13: merged into main.
