@@ -98,3 +98,14 @@ Conflict markers in Windows-style (CRLF) files now use CRLF line endings.
   Wiki: missing — no page warns that per-section `merge_lines` calls see only the section, so file-level properties (line ending) must be passed in; noted in /home/adam/projects/context-manager/agents/reviewer/markdown-section-merge-line-ending-probe.md
   Wiki: saved ~10 min (conflict-markers.md: the matrix test and the vector check command)
 - 2026-10-13: back to the worker, review round 2/3.
+- 2026-10-13: round 2 submission 63874bd (Markdown passes the whole file's style to every section merge through
+  `merge::merge_lines_in`; new vector markdown/update-crlf-heading-only-section-markers-take-crlf; no existing vector
+  changed this round). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/conflict-markers.md — what the page said about the section-level style was untrue; corrected so it says what the code does.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — the file's style is its first line break, applied here to the whole Markdown file rather than to a section.
+  Wiki: must-read wiki/pages/core/history/resolve.md — `find_marker` ignores `\r\n`; no change needed this round.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — CRLF case files need no extra step (`-text`); the new vector is compared byte for byte.
+  Wiki: updated wiki/pages/core/formats/conflict-markers.md (style from the whole file, `merge_lines_in` for Markdown sections, the TOML mixed-file exception, the probing hint for a section that loses its only break, lines within 120 characters)
+  Wiki: saved ~5 min (agents/reviewer/markdown-section-merge-line-ending-probe.md was absent from my worktree; the reproduction in the finding was enough)
+  Proposed: records/build/software-development-and-management/proposed/toml-mixed-line-endings-rewritten.md (filed in round 1, unchanged)
+- 2026-10-13: dispatched to reviewer, review round 2.
