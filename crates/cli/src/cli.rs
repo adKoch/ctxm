@@ -54,6 +54,13 @@ pub enum Command {
     /// Create or inspect the library.
     #[command(subcommand)]
     Library(LibraryCommand),
+    /// Start the local web UI on 127.0.0.1: prints its address with this start's token and runs
+    /// until stopped (Ctrl-C). Opens no browser.
+    Serve {
+        /// The port to listen on; 0 picks a free one.
+        #[arg(long, default_value_t = 7400)]
+        port: u16,
+    },
     /// Show or change the user's settings.
     #[command(subcommand)]
     Config(ConfigCommand),

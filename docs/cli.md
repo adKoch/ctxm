@@ -19,6 +19,7 @@ exit codes).
 | `ctxm update --all <template> [--var <name>=<value>]... [--dry-run]` | updates every project on this machine that uses the template, one after the other, each reviewed and asked; stops at the first one left with conflicts (below) |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
 | `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`; without a path prints the stored one |
+| `ctxm serve [--port <n>]` | starts the local web UI and its API on `127.0.0.1` only (port 7400 by default, `0` picks a free one) and prints its address with this start's token, `http://127.0.0.1:<port>/#token=<64 hex digits>`; runs until stopped (Ctrl-C). Opens no browser (below) |
 
 Global options: `-C <dir>` (act as if started in `<dir>`, like `git -C`), `--porcelain`.
 
@@ -153,6 +154,19 @@ left half written. A registry ctxm cannot read (another format version, an unkno
 is an error naming the file; fix or remove it. Without `HOME` and an absolute `XDG_DATA_HOME`, `apply`, `unapply`
 (when the template leaves the project) and `update --all` cannot find it and say to set one of the two
 (`CTXM_LIBRARY` does not help here).
+
+### `ctxm serve`
+Starts the local server: the web UI (built into the binary) and the API it uses (`api/openapi.yaml`, prose in
+`api/README.md`). The library is found once, at the start, as every command finds it (below; the note or the
+`library` record says which); each request reads it at its current commit. The registry is read on each request,
+and only the projects it lists are reachable. It listens on `127.0.0.1` only, and prints one line on stdout, the
+address with a new random token in its fragment: `http://127.0.0.1:<port>/#token=<64 hex digits>`; open it in a
+browser. It opens none itself, as a browser started with the address would show the token in the process list to
+other local users. The server writes only what the UI's review asks for: a composed template (one library commit)
+and a resolved conflict (the file and `.ctxm/ctxm.lock`); `apply`, `update` and `unapply` stay with the command line.
+A binary built without `scripts/build.sh` holds no UI and says so on stderr; the API still answers. Refused with
+exit 1: no library at the location (`ctxm library init` makes one), no home for the registry, or a port it cannot
+listen on.
 
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with

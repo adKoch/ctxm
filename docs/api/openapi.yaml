@@ -187,8 +187,8 @@ paths:
       summary: Make a new template by joining others, by link or by copy (ADR-003).
       description: |
         Writes one library commit, no project file. Copy: `compose_copy` then `LibraryWriter::store_copy`
-        (fragments copied under `<name>/`, `forked-from` recorded). Link: `compose_link` (added by TSK-018,
-        `docs/api/README.md`), one `link` entry per source in order. Nothing is stored after a refusal.
+        (fragments copied under `<name>/`, `forked-from` recorded). Link: `compose_link` then
+        `LibraryWriter::store_copy`, one `link` entry per source in order. Nothing is stored after a refusal.
       requestBody:
         required: true
         content:
@@ -288,7 +288,7 @@ paths:
       operationId: listProjects
       tags: [projects]
       summary: The projects the registry lists, by path, with their templates.
-      description: 'Core: `registry::parse_registry`, then every template with its projects, which the core cannot list yet (`Registry::projects` takes one template; `docs/api/README.md`, What the core does not have yet). A folder that is gone is `missing` (ADR-004).'
+      description: 'Core: `registry::parse_registry`, then `Registry::every_project` (each registered path once, with its templates). A folder that is gone is `missing` (ADR-004).'
       responses:
         '200':
           description: Every registered project.
@@ -532,9 +532,9 @@ paths:
       tags: [projects]
       summary: The review of a resolution; writes nothing.
       description: |
-        Core: `resolve::plan_resolve`, run with `content` in place of the file on disk, so its refusals (not
-        managed, not listed, not conflicted, unreadable, a marker left) are the CLI's. Without `content` the file
-        on disk is checked, as `ctxm resolve` does. The review is what the CLI shows before writing: the change,
+        Core: `resolve::plan_resolve_with_content`, `plan_resolve`'s checks run with `content` in place of the
+        file on disk, so its refusals (not managed, not listed, not conflicted, unreadable, a marker left) are
+        the CLI's. Without `content`, `resolve::plan_resolve` checks the file on disk, as `ctxm resolve` does. The review is what the CLI shows before writing: the change,
         the `EXECUTABLE` flag, every code-running mark and the diff.
         A denylisted path with `content` is `403 denied-path`.
       requestBody:

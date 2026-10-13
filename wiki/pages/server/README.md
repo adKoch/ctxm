@@ -5,7 +5,8 @@ reviewed: 2026-10-12
 # Server
 
 An axum server: REST API, serves the web UI, reads and writes the git-backed library (ADR-002). Release 0.1 has the
-local server only (`ctxm serve`, TSK-018); the hosted server is later (ADR-008, REQ-001 §5). Its API is written
+local server only (`ctxm serve`, built in TSK-018 as `crates/server`); the hosted server is later (ADR-008, REQ-001
+§5). Its API is written
 down before it is built: `docs/api/openapi.yaml` (the contract, checked by `scripts/check-api.sh`) and
 `docs/api/README.md` (needs, core functions, text rule, security, CLI-only commands). Both are the reference; the
 pages here summarise them for the server's builders.
@@ -22,5 +23,6 @@ pages here summarise them for the server's builders.
 |---|---|
 | `api-contract.md` | The operations, the core function behind each, the text rule, and what stays CLI-only |
 | `local-security.md` | How the local server keeps other web pages and origins out, and what it may write |
+| `local-server.md` | `crates/server` as built (TSK-018): layout, what it takes from the CLI, conventions, tests |
 
 See `../architecture/modes.md`, `../web-ui/README.md`, `../security/README.md`.

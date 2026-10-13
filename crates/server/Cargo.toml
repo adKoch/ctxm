@@ -1,0 +1,22 @@
+[package]
+name = "ctxm-server"
+description = "The local server of `ctxm serve`: the API contract (docs/api) over the core and the local adapters, and the embedded web UI (ADR-002, ADR-008, ADR-009)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ctxm-core = { path = "../core" }
+ctxm-library-git = { path = "../library-git" }
+ctxm-project-fs = { path = "../project-fs" }
+axum.workspace = true
+base64.workspace = true
+getrandom.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+ctxm-e2e = { path = "../../tests/e2e" }
+serde_norway.workspace = true

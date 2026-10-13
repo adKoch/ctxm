@@ -6,6 +6,7 @@ mod config;
 mod diff;
 mod library;
 mod resolve;
+mod serve;
 mod status;
 mod templates;
 mod unapply;
@@ -35,6 +36,7 @@ pub fn run(
         Command::Unapply(arguments) => unapply::run(arguments, environment, output),
         Command::Resolve { file } => resolve::run(file, output),
         Command::Library(command) => library::run(command, environment, output),
+        Command::Serve { port } => serve::run(*port, environment, output),
         Command::Config(command) => config::run(command, environment, output),
     }
 }

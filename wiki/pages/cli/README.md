@@ -9,7 +9,8 @@ merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`,
 `-C`, `--porcelain`; `status` and `diff` (TSK-030, `../core/history/status-and-diff.md`); `apply` (TSK-031,
 `apply-command.md`); `resolve` (TSK-039, `../core/history/resolve.md`); `update` and `diff --incoming` (TSK-035,
 `update-command.md`); the registry and `update --all` (TSK-016, `update-all-command.md`);
-`unapply` and `diff --original` (TSK-036, `unapply-command.md`).
+`unapply` and `diff --original` (TSK-036, `unapply-command.md`); `serve` (TSK-018, `../server/local-server.md`:
+it resolves the library and the registry as the other commands do and hands them to `crates/server`).
 Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
 `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file),
 `exit.rs`. User-facing page: `docs/cli.md`. End-to-end
@@ -32,7 +33,8 @@ never touched.
 
 ## Commands in release 0.1 (ADR-014)
 `apply <template> [--var k=v]`, `status`, `diff [--incoming | --local] [file]`, `update [--dry-run] [--all <template>]`,
-`resolve <file>`, `unapply [file]`, `templates`, `show <template>`, `library init`, `config`.
+`resolve <file>`, `unapply [file]`, `templates`, `show <template>`, `library init`, `config`; and `serve` (REQ-001
+§4.8, the local web UI).
 
 - Commands act on the current directory's project, or on `-C <dir>` (as git does).
 - `templates` lists the library's templates; `show` prints a template's flattened entries
