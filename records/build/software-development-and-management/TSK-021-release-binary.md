@@ -108,3 +108,4 @@ ctxm ships as a single binary with its third-party notices.
   Wiki: saved ~5 min (testing/probes/server-probes.md)
 - 2026-10-13: merged into main. LGPL distribution choice (source archive vs §6(c) written offer) open with the
   owner for the RC record; the two wording suggestions follow that choice.
+- 2026-10-13: owner chose the source archive for LGPL 2.1 ("Source archive (Recommended)"); wording and aarch64 suggestions → TSK-053.
