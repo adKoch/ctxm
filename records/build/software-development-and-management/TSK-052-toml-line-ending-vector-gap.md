@@ -1,7 +1,7 @@
 ---
 id: TSK-052
 title: TOML mixed line endings — LF-first clean update vector
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -58,3 +58,4 @@ Scenario: doc comments sit above attributes
 ## Log
 - 2026-10-13: written by the Leader from the TSK-050 review's non-blocking items 1 and 2 (verbatim in TSK-050's
   Log). Correction with standing approval.
+- 2026-10-13: librarian batch 4a3dba8 set `wiki:` and Must read (no flags). Dispatched to worker (worktree), milestone 5 wave 2.

@@ -1,7 +1,7 @@
 ---
 id: TSK-051
 title: THIRD-PARTY-NOTICES lists every package of the merged main
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -54,3 +54,4 @@ Scenario: the CodeMirror commands package is credited
 - 2026-10-13: written by the Leader. After merging TSK-021 (2e77a7a), check-notices failed on main: the
   generated notices lacked @codemirror/commands 6.11.1, added by TSK-049 after TSK-021 branched. Correction with
   standing approval; main is held locally (not pushed) until this merges.
+- 2026-10-13: librarian batch 4a3dba8 set `wiki:` and Must read (no flags). Dispatched to worker (worktree), milestone 5 wave 2.
