@@ -5,7 +5,8 @@
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
-- Milestone 4 (server, web UI): DONE 2026-10-13 (main 7835c03 + records). Tested, DEF-002 closed, demo summary given. Waiting on the owner: NBSP in content, CRLF marker lines, and the proposed items merge-view-undo, merge-view-multiline-insert, long-path-header-wrap. NEXT: TSK-021 packaging (write in full, librarian references, worker), then final testing, librarian release review, RC.
+- Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
+- Milestone 5 (packaging + corrections), wave 1: TSK-021 (release binary, notices), TSK-048 (markers in file line ending), TSK-049 (merge view undo, inserted text, long paths). Librarian references batch running (agent ade4284dfde48a2d1). NEXT: dispatch 3 workers (worktrees), review, merge; then final testing (scope review first), librarian maintenance + release review, RC tag + REL record.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
