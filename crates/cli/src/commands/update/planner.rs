@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::escaped;
-use ctxm_core::update::{plan_update, UpdateChange, UpdatePlan, UpdateRequest};
+use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
 
 use crate::commands::apply::project_builtins;
@@ -110,10 +110,9 @@ impl<'a> Planner<'a> {
             .map_err(|error| CliError::Failed(error.to_string()))
     }
 
-    /// Nothing new: the same pin and values, and no file to write, so writing would change
-    /// nothing.
+    /// Nothing new: the same pin and values, and no file to write (`UpdatePlan::is_up_to_date`,
+    /// which the API's `getIncoming` uses too).
     pub fn up_to_date(&self, plan: &UpdatePlan) -> bool {
-        let left_alone = |change| matches!(change, UpdateChange::Unchanged | UpdateChange::Skip);
-        *plan.history() == self.before && plan.files().iter().all(|f| left_alone(f.change))
+        plan.is_up_to_date(&self.before)
     }
 }

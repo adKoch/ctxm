@@ -1,6 +1,6 @@
 ---
-covers: [crates/server/**, crates/cli/src/commands/serve.rs, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs]
-reviewed: 2026-10-12
+covers: [crates/server/**, crates/cli/src/commands/serve.rs, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs, tests/e2e/tests/cli_serve.rs]
+reviewed: 2026-10-13
 ---
 # The local server (`crates/server`)
 
@@ -11,20 +11,19 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
 ## Layout
 | Path | What it holds |
 |---|---|
-| `lib.rs` | `Settings` (library place, `RegistryReader`, port), `Server::bind`/`address`/`run`, `ServeError` |
+| `lib.rs` | `Settings` (library place, `RegistryReader`, port), `Server::bind`/`address`/`port`/`token`/`run`, `ServeError` |
 | `guard.rs` | The router and the middleware every request passes (`local-security.md`) |
 | `web_ui.rs`, `build.rs` | The UI embedded from `web/dist/` at compile time; the page with its nonce and CSP |
-| `api/` | One file per operation group, `refusal.rs` (core error to contract word), `text.rs` (`Label`, `Content`), `words.rs` (fixed words), `sides.rs` (a change's diff), `request.rs` (extractors) |
+| `api/` | One file per operation group, `refusal.rs` (core error to contract word), `text.rs` (`Label`, `Content`), `request.rs` (extractors) |
 | `state.rs`, `secret.rs`, `denylist.rs` | Shared state and the write lock, token and nonce, the denylist |
 
 ## How it reuses the CLI
 - The CLI finds the library (`location::resolve`) and the registry file (`RegistryFile`) and hands them over: the
   server gets a path with its origin word and a `RegistryReader` the CLI implements with `RegistryFile::load`. The
   registry is read on each request, the library opened at `HEAD` on each request.
-- The CLI is a binary crate, so a few pure helpers it keeps are repeated in the server, each naming its twin: the
-  fixed words (`porcelain/words.rs`), a change's diff with `/dev/null` (`apply/question.rs`), the project built-ins
-  and the "up to date" test of an update (`apply.rs`, `update/planner.rs`). Change both together; moving them into
-  the core is proposed (`records/build/software-development-and-management/proposed/`).
+- What the CLI and the API must say alike lives once, in the core, never twinned (TSK-047): the fixed words
+  (`name()` methods, `crates/core/src/words.rs`), a change's diff (`status::ChangeSides`), the project built-ins
+  (`ProjectBuiltins::of_folder`) and the "up to date" test (`UpdatePlan::is_up_to_date`).
 - `getIncoming` plans with the registered path as `project.path`: the CLI registers the folder `current_dir` gives
   after `-C`, so the plan identifier is the one `ctxm -C <project> update --dry-run` prints.
 
@@ -45,8 +44,10 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
   in `tests/e2e` (whose `Cargo.toml` has neither).
 - `tests/e2e/tests/server_security.rs`, `server_ui.rs`: hostile requests (one construct each) and the page's
   headers, by status and error word only.
-- Fixtures: `ctxm_e2e::server_sandbox::Served` starts `ctxm serve --port 0` and parses the printed address; its
-  `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin` or `Content-Length`.
+- Fixtures: `ctxm_e2e::server_sandbox::Served` starts `ctxm serve --port 0` and parses the printed address
+  (`Served::start_porcelain`: `ctxm --porcelain serve`, returning its `library` and `serving` records too,
+  `tests/e2e/tests/cli_serve.rs`); its `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin` or
+  `Content-Length`.
   `served_machine::ServedMachine` is two registered projects, `game` conflicted and `site` with an update incoming.
 - Needs `web/dist/` built first for the page tests (`scripts/build.sh` before `cargo test`).
 

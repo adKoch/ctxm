@@ -8,9 +8,6 @@ use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 use ctxm_core::MergeType;
 
 use super::record;
-use super::words::{
-    change_name, kept_reason_name, risk_name, unapply_change_name, update_change_name, warning_name,
-};
 
 /// The records of an apply's review, in order: `plan <template> <source> <commit> <identifier>
 /// <changes that can run code>`, then per file `change <path> <change> <merge-type|none>
@@ -45,7 +42,7 @@ fn file_records(file: &PlannedFile) -> Vec<String> {
 fn planned_facts(file: &PlannedFile) -> FileFacts<'_> {
     FileFacts {
         path: &file.path,
-        change: change_name(file.change),
+        change: file.change.name(),
         merge_type: file.merge_type,
         executable: file.executable,
         clears_executable: false,
@@ -76,9 +73,9 @@ fn facts_records(file: &FileFacts) -> Vec<String> {
         lines.push(conflict(path));
     }
     let marked = file.marks.iter();
-    lines.extend(marked.map(|risk| record("mark", &[path, risk_name(*risk)])));
+    lines.extend(marked.map(|risk| record("mark", &[path, risk.name()])));
     let warned = file.warnings.iter();
-    lines.extend(warned.map(|warning| record("warning", &[path, warning_name(&warning.kind)])));
+    lines.extend(warned.map(|warning| record("warning", &[path, warning.kind.name()])));
     lines
 }
 
@@ -131,7 +128,7 @@ pub fn update_plan(plan: &UpdatePlan, template: &AppliedTemplate) -> Vec<String>
 fn updated_records(file: &UpdatedFile) -> Vec<String> {
     facts_records(&FileFacts {
         path: &file.path,
-        change: update_change_name(file.change),
+        change: file.change.name(),
         merge_type: file.merge_type,
         executable: file.executable,
         clears_executable: false,
@@ -168,7 +165,7 @@ pub fn unapply_plan(plan: &UnapplyPlan, template: &AppliedTemplate) -> Vec<Strin
 fn unapplied_records(file: &UnappliedFile) -> Vec<String> {
     let mut lines = facts_records(&FileFacts {
         path: &file.path,
-        change: unapply_change_name(file.change),
+        change: file.change.name(),
         merge_type: Some(file.merge_type),
         executable: file.executable,
         clears_executable: file.clears_executable(),
@@ -177,7 +174,7 @@ fn unapplied_records(file: &UnappliedFile) -> Vec<String> {
         warnings: &[],
     });
     if let UnapplyChange::Keep(reason) = file.change {
-        lines.push(record("kept", &[&file.path, kept_reason_name(reason)]));
+        lines.push(record("kept", &[&file.path, reason.name()]));
     }
     lines
 }

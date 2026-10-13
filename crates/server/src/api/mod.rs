@@ -14,11 +14,9 @@ mod projects;
 mod refusal;
 mod request;
 mod resolution;
-mod sides;
 mod status;
 mod template;
 mod text;
-mod words;
 
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Json, Response};

@@ -107,3 +107,21 @@ fn a_refused_compose_stores_nothing() {
     assert_eq!(sandbox.library.head(), head);
     assert_eq!(sandbox.library.status_lines(), Vec::<String>::new());
 }
+
+#[test]
+fn a_name_git_cannot_store_is_an_invalid_name_and_stores_nothing() {
+    let (sandbox, server) = library();
+    let head = sandbox.library.head();
+    for name in [".git", "team/.git", ".GIT/x"] {
+        for join in ["copy", "link"] {
+            let body = json!({"name": name, "join": join, "sources": ["rust"]}).to_string();
+            let reply = server.post("/templates/compose", &body);
+            assert_eq!(reply.status, 400, "{body}: {}", reply.text());
+            let refused = contract().check("composeTemplate", &reply);
+            assert_eq!(refused["error"], "invalid-name", "{body}");
+            assert!(reply.text().contains("`.git`"), "{}", reply.text());
+        }
+    }
+    assert_eq!(sandbox.library.head(), head);
+    assert_eq!(sandbox.library.status_lines(), Vec::<String>::new());
+}

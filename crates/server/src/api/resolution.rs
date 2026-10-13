@@ -7,17 +7,16 @@
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::Response;
-use ctxm_core::apply::ChangeKind;
+use ctxm_core::apply::{ChangeKind, CodeRisk};
 use ctxm_core::history::ProjectFiles;
 use ctxm_core::resolve::{plan_resolve, plan_resolve_with_content, ResolvePlan};
+use ctxm_core::status::ChangeSides;
 use serde::{Deserialize, Serialize};
 
 use super::error::CliExit;
 use super::project::Project;
 use super::request::Body;
-use super::sides::Sides;
 use super::text::{Content, Label};
-use super::words::{change_name, risk_names};
 use super::{blocking, ok, refusal, ApiError};
 use crate::denylist::is_denied;
 use crate::state::AppState;
@@ -140,7 +139,7 @@ fn review(plan: &ResolvePlan) -> ResolutionReview {
     ResolutionReview {
         path: Label::of(plan.path()),
         plan_id: plan.id().to_string(),
-        change: change_name(plan.change()),
+        change: plan.change().name(),
         executable: plan.executable(),
         marks: written_marks(plan),
         code_running_changes: plan.code_running_changes(),
@@ -152,7 +151,7 @@ fn review(plan: &ResolvePlan) -> ResolutionReview {
 /// Why the written file can run code; none when only the lock changes.
 fn written_marks(plan: &ResolvePlan) -> Vec<&'static str> {
     match writes(plan) {
-        true => risk_names(plan.risks()),
+        true => plan.risks().iter().copied().map(CodeRisk::name).collect(),
         false => Vec::new(),
     }
 }
@@ -160,7 +159,7 @@ fn written_marks(plan: &ResolvePlan) -> Vec<&'static str> {
 /// From the file on disk (`/dev/null` when missing) to the content; none when only the lock
 /// changes.
 fn written_diff(plan: &ResolvePlan) -> Vec<String> {
-    let sides = Sides {
+    let sides = ChangeSides {
         path: plan.path(),
         before: plan.before().map(|file| file.bytes.as_slice()),
         after: plan.content(),

@@ -1,7 +1,7 @@
 //! The canonical path form: one spelling per path, refused rather than normalised.
 
 use super::MemoryStore;
-use crate::library::{check_relative, escaped, flatten, LibraryError, PathProblem};
+use crate::library::{check_relative, check_storable, escaped, flatten, LibraryError, PathProblem};
 
 fn refused(path: &str) -> PathProblem {
     check_relative(path).expect_err(path)
@@ -77,6 +77,18 @@ fn segments_ending_in_a_dot_or_a_space_are_refused() {
     for path in ["a.", "... ", ".. ", "a/b /c", "..."] {
         assert_eq!(refused(path), PathProblem::TrailingDotOrSpace, "{path}");
     }
+}
+
+#[test]
+fn a_stored_name_refuses_a_git_segment_that_a_target_may_have() {
+    for path in [".git", "a/.git", ".git/hooks/x", "a/.Git/b"] {
+        assert_eq!(check_relative(path), Ok(()), "{path}");
+        assert_eq!(check_storable(path), Err(PathProblem::GitFolder), "{path}");
+    }
+    for path in [".gitignore", "a.git", "git", ".github/x"] {
+        assert_eq!(check_storable(path), Ok(()), "{path}");
+    }
+    assert_eq!(check_storable("a/../b"), Err(PathProblem::LeavesProject));
 }
 
 #[test]

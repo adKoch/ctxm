@@ -17,7 +17,7 @@ use super::Request;
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
 use crate::commands::apply::session::ReviewedPlan;
-use crate::porcelain::{unapply_change_name, unapply_marks};
+use crate::porcelain::unapply_marks;
 use crate::style::Style;
 
 impl ReviewedFile for UnappliedFile {
@@ -26,7 +26,7 @@ impl ReviewedFile for UnappliedFile {
     }
 
     fn change_word(&self) -> &'static str {
-        unapply_change_name(self.change)
+        self.change.name()
     }
 
     fn shown_merge_type(&self) -> Option<MergeType> {

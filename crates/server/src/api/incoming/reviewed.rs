@@ -2,13 +2,13 @@
 //! `conflict` records), and their diff as `ctxm diff --incoming` prints it. A denylisted file is
 //! listed, its diff withheld.
 
+use ctxm_core::apply::CodeRisk;
 use ctxm_core::library::escaped;
+use ctxm_core::status::ChangeSides;
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 use serde::Serialize;
 
-use super::super::sides::Sides;
 use super::super::text::Label;
-use super::super::words::{risk_names, update_change_name, warning_names};
 use super::super::{refusal, ApiError};
 use crate::denylist::is_denied;
 
@@ -62,18 +62,22 @@ impl<'a> Selection<'a> {
 fn reviewed(file: &UpdatedFile) -> ReviewedFile {
     ReviewedFile {
         path: Label::of(&file.path),
-        change: update_change_name(file.change),
+        change: file.change.name(),
         merge_type: file.merge_type.map_or("none", |kind| kind.name()),
         executable: file.executable,
         conflicted: file.conflicted,
-        marks: risk_names(marked(file)),
-        warnings: warning_names(&file.warnings),
+        marks: marked(file).iter().copied().map(CodeRisk::name).collect(),
+        warnings: file
+            .warnings
+            .iter()
+            .map(|warning| warning.kind.name())
+            .collect(),
         withheld: is_denied(&file.path),
     }
 }
 
 /// A created, modified or restored file is marked, as `UpdatePlan::code_running_changes` counts.
-fn marked(file: &UpdatedFile) -> &[ctxm_core::apply::CodeRisk] {
+fn marked(file: &UpdatedFile) -> &[CodeRisk] {
     if writes(file) {
         &file.risks
     } else {
@@ -98,7 +102,7 @@ fn writes(file: &UpdatedFile) -> bool {
 }
 
 fn file_diff(file: &UpdatedFile) -> Vec<String> {
-    let sides = Sides {
+    let sides = ChangeSides {
         path: &file.path,
         before: file.before.as_deref(),
         after: file.content.as_deref(),

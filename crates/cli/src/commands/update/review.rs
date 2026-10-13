@@ -11,7 +11,7 @@ use ctxm_core::MergeType;
 
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
-use crate::porcelain::{update_change_name, update_marks};
+use crate::porcelain::update_marks;
 use crate::style::Style;
 
 /// The pin the history records now and the one the update records.
@@ -26,7 +26,7 @@ impl ReviewedFile for UpdatedFile {
     }
 
     fn change_word(&self) -> &'static str {
-        update_change_name(self.change)
+        self.change.name()
     }
 
     fn shown_merge_type(&self) -> Option<MergeType> {

@@ -2,11 +2,13 @@
 //! disk (`current`) against its stored `rendered` copy. Local edits are `diff(rendered, current)`.
 //! Pure: every file is read through the `ProjectFiles` port, and nothing is written.
 
+mod change;
 mod diff;
 
 #[cfg(test)]
 mod tests;
 
+pub use change::ChangeSides;
 pub use diff::local_diff;
 
 use crate::history::{

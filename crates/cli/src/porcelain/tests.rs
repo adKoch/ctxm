@@ -48,6 +48,15 @@ fn show_lists_the_template_then_entries_then_variables() {
 }
 
 #[test]
+fn a_serving_record_has_the_address_the_port_and_the_token() {
+    let address = "http://127.0.0.1:7400/#token=ab12";
+    assert_eq!(
+        serving(address, 7400, "ab12"),
+        "serving\thttp://127.0.0.1:7400/#token=ab12\t7400\tab12"
+    );
+}
+
+#[test]
 fn a_resolved_record_escapes_the_path_and_counts_what_is_left() {
     assert_eq!(resolved("a\tb.md", 2), "resolved\ta\\tb.md\t2");
 }

@@ -6,7 +6,7 @@ use ctxm_core::apply::{ChangeKind, CodeRisk, PlannedFile};
 use ctxm_core::handler::Warning;
 use ctxm_core::MergeType;
 
-use crate::porcelain::{change_name, marks};
+use crate::porcelain::marks;
 
 pub trait ReviewedFile {
     fn path(&self) -> &str;
@@ -46,7 +46,7 @@ impl ReviewedFile for PlannedFile {
     }
 
     fn change_word(&self) -> &'static str {
-        change_name(self.change)
+        self.change.name()
     }
 
     fn shown_merge_type(&self) -> Option<MergeType> {

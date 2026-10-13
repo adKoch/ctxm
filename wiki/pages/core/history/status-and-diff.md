@@ -25,6 +25,9 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
   either side is not UTF-8. Content goes through `library::escaped_keeping_lines`: lines split only at `\n`, every
   control (tab, `\r`) and invisible character becomes `\u{X}`, quotes and backslashes stay. Paths go through
   `escaped`. So a literal `\u{202e}` typed by the user prints the same as an escaped RLO.
+- `ChangeSides { path, before, after }.diff()` (`status/change.rs`, TSK-047) diffs a planned change: `local_diff`
+  with an absent side as `/dev/null` (a created file too, as `--- /dev/null`); nothing when both are absent. Every
+  review's `d`, `ctxm diff --incoming` and the API's reviews use it.
 
 ## CLI (`commands/status.rs`, `commands/diff.rs`)
 - The project is `ProjectDir::new(".")` after `-C` (`../../architecture/project-fs-adapter.md`). Neither command

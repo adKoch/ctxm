@@ -5,7 +5,6 @@
 
 mod plan;
 mod projects;
-mod words;
 
 use ctxm_core::history::AppliedTemplate;
 use ctxm_core::library::{escaped, FlatEntry, Flattened};
@@ -15,7 +14,6 @@ pub use plan::{
     apply_plan, conflict, marks, unapply_marks, unapply_plan, update_marks, update_plan,
 };
 pub use projects::{outcome, project, uncommitted, unknown_working_tree};
-pub use words::{change_name, unapply_change_name, update_change_name};
 
 use crate::location::LibraryLocation;
 
@@ -23,6 +21,12 @@ use crate::location::LibraryLocation;
 pub fn library(location: &LibraryLocation) -> String {
     let path = location.path.to_string_lossy();
     record("library", &[location.origin.label(), &path])
+}
+
+/// `serving <address> <port> <token>`: where `ctxm serve` answers, the address with this start's
+/// token in its fragment, and the port and the token alone for a script that calls the API.
+pub fn serving(address: &str, port: u16, token: &str) -> String {
+    record("serving", &[address, &port.to_string(), token])
 }
 
 /// `template <name>`: one template of the library, or the template `show` prints.

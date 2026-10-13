@@ -19,6 +19,9 @@ pub enum PathProblem {
     ControlCharacter,
     /// A segment ending in a dot or a space, which Windows trims (so `.. ` would become `..`).
     TrailingDotOrSpace,
+    /// A `.git` segment in a name the library stores (`check_storable`): git keeps that name for
+    /// its own data and never stores a file below it. A target may have one (a code mark).
+    GitFolder,
 }
 
 impl fmt::Display for PathProblem {
@@ -31,7 +34,19 @@ impl fmt::Display for PathProblem {
             PathProblem::NotCanonical => "the path has an empty or `.` segment",
             PathProblem::ControlCharacter => "the path contains a control or invisible character",
             PathProblem::TrailingDotOrSpace => "a path segment ends in a dot or a space",
+            PathProblem::GitFolder => "a path segment is `.git`, which git keeps for itself",
         })
+    }
+}
+
+/// `check_relative`, and no `.git` segment in any spelling of its case (git refuses `.GIT` too):
+/// for a name the library stores as a folder, such as a new template's.
+pub fn check_storable(path: &str) -> Result<(), PathProblem> {
+    check_relative(path)?;
+    let is_git_folder = |segment: &str| segment.eq_ignore_ascii_case(".git");
+    match path.split('/').any(is_git_folder) {
+        true => Err(PathProblem::GitFolder),
+        false => Ok(()),
     }
 }
 

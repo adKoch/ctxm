@@ -24,6 +24,20 @@ fn a_name_that_is_taken_or_not_canonical_is_refused() {
 }
 
 #[test]
+fn a_name_with_a_git_segment_is_an_invalid_name_naming_it() {
+    let store = MemoryStore::from_fixtures();
+
+    for name in [".git", "a/.git", ".git/b", "a/.GIT/b"] {
+        let error = compose_copy(&store, &request(name, &["rust"])).unwrap_err();
+        assert!(
+            matches!(error, CopyError::Library(LibraryError::InvalidName { .. })),
+            "{name:?}: {error}"
+        );
+        assert!(error.to_string().contains("`.git`"), "{error}");
+    }
+}
+
+#[test]
 fn a_missing_or_listed_twice_source_is_refused() {
     let store = MemoryStore::from_fixtures();
 

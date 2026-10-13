@@ -14,6 +14,7 @@ use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::location;
 use crate::output::Output;
+use crate::porcelain;
 use crate::registry::RegistryFile;
 
 pub fn run(port: u16, environment: &Environment, output: &Output) -> Result<ExitStatus, CliError> {
@@ -30,9 +31,18 @@ pub fn run(port: u16, environment: &Environment, output: &Output) -> Result<Exit
     };
     let server = Server::bind(settings).map_err(failed)?;
     note_without_web_ui();
-    output.line(&server.address())?;
+    print_address(&server, output)?;
     server.run().map_err(failed)?;
     Ok(ExitStatus::Ok)
+}
+
+/// The address alone, or with `--porcelain` its `serving` record.
+fn print_address(server: &Server, output: &Output) -> Result<(), CliError> {
+    if output.is_porcelain() {
+        let record = porcelain::serving(&server.address(), server.port(), server.token());
+        return output.line(&record);
+    }
+    output.line(&server.address())
 }
 
 impl RegistryReader for RegistryFile {

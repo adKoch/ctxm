@@ -9,7 +9,8 @@ files (applying it to files is the apply command's job).
 
 - Jinja syntax; templates loaded at runtime. Rejected: Askama, Tera, Handlebars (ADR-007).
 - Fragments often contain literal `{{ }}` (for example GitHub Actions), so rendering is opt-in.
-- Built-in variables: `project.name`, `project.path`, given by the caller as `ProjectBuiltins`.
+- Built-in variables: `project.name`, `project.path`, given by the caller as `ProjectBuiltins`; adapters make it
+  with `ProjectBuiltins::of_folder` (the folder and its last segment), so the CLI and the API plan alike.
 
 ## How it works
 - `Renderer::render_entry(FragmentText { entry, bytes }, &RenderContext)` returns the bytes to merge: for an entry
