@@ -1,0 +1,51 @@
+---
+id: TSK-052
+title: TOML mixed line endings — LF-first clean update vector
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 5
+branch: task/TSK-052-toml-line-ending-vector-gap
+depends_on: [TSK-050]
+scope: [tests/vectors/toml/update-lf-first-mixed-file-*/**, crates/core/src/toml/tests/line_endings.rs]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-050 reviewer]
+approved_by: standing approval (correction)
+---
+## Must read
+
+## Goal
+The TOML mixed-line-ending matrix of TSK-050 is complete: an LF-first file updated without a conflict has a
+golden vector, and the line-ending tests follow the codebase's doc-comment convention.
+
+## Acceptance criteria
+```gherkin
+Scenario: LF-first mixed file, clean update
+  Given a TOML file whose first line break is LF and that also has CRLF lines
+  And an update that changes keys on lines of both styles without a conflict
+  When the golden vectors run
+  Then the result keeps every untouched line's own ending and the changed lines end in LF
+
+Scenario: doc comments sit above attributes
+  Given crates/core/src/toml/tests/line_endings.rs
+  When it is read
+  Then every test's doc comment sits above its #[test] attribute
+```
+
+## Constraints
+- Behaviour unchanged: no change to production code. Existing vectors are only added to.
+
+## Out of scope
+- Other formats' line-ending vectors.
+
+## Testing notes
+- The new vector passes with the current code; the TSK-050 reviewer's probe found
+  `"x = 0\ny = 1\r\nz = 1\n"`-shaped inputs give `Clean("x = 2\ny = 1\r\nz = 3\n")`.
+
+## Release notes
+- None (test coverage only).
+
+## Log
+- 2026-10-13: written by the Leader from the TSK-050 review's non-blocking items 1 and 2 (verbatim in TSK-050's
+  Log). Correction with standing approval.

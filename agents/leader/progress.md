@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- Milestone 5: TSK-048 and TSK-049 merged (e2e7594). TSK-021 in review round 1 (reviewer agent a56c45fab59b4fd15, still running at the usage stop; worktree agent-a1301f6d94fe6e5e1). TSK-050 in review round 1 (reviewer acbfc13a04863f662; worktree agent-a967921c255dea254). TSK-021 reviewer resumed after the stop. NEXT: both results (LGPL source-archive vs written offer → owner). Then final testing (scope review first), librarian maintenance + release review (reviewer note codemirror-history-inverted-effects.md), RC.
+- Milestone 5: TSK-021, TSK-048, TSK-049, TSK-050 merged LOCALLY (8165e2b, NOT pushed: check-notices fails until TSK-051). Wave 2 corrections TSK-051 (notices), TSK-052 (TOML vector gap) at librarian references. NEXT: references → workers → review → merge, check.sh, push; owner LGPL choice (asked 2026-10-13); then final testing (scope review first), librarian maintenance + release review (reviewer notes: codemirror-history-inverted-effects, markdown-section-merge-line-ending-probe, toml-mixed-line-ending-probe; missing release-binary/relink probe recipe per TSK-021 Log), RC.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
