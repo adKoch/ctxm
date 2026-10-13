@@ -5,7 +5,7 @@
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
-- Milestone 4 (server, web UI): TSK-017, TSK-046, TSK-019 merged. TSK-018 round 2 submitted (be51ddd, worktree agent-ae651cbc52b178048) — NEXT: send it to its reviewer (agent af206dbd8818a1701) for round 2; owner accepted axum/tokio. Then TSK-020, then the milestone 4 test (retest DEF-002, real-browser check of the UI incl. CodeMirror style attributes under the CSP). Inbox: adapter-helpers-shared, template-name-git-segment, serve --porcelain record.
+- Milestone 4 (server, web UI): TSK-017, TSK-046, TSK-019, TSK-018 merged (9128b64). Wave 4: TSK-020 (web UI projects + merge view) and TSK-047 (corrections from TSK-018: shared helpers, `.git` names, serve --porcelain record) — librarian references batch running; NEXT: dispatch both workers (worktrees) when it reports. Then the milestone 4 test (retest DEF-002, real-browser check of the UI incl. CodeMirror style attributes under the CSP), librarian maintenance, demo summary.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
