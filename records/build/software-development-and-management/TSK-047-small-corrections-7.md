@@ -124,3 +124,10 @@ home and read its first line.
   Wiki: missing — no page or check catches wiki pages naming functions a change removes (check-wiki.sh checks only front matter and limits); note left in agents/reviewer/moved-helpers-stale-wiki.md
   Wiki: saved ~10 min (server/local-server.md: the twin list made the byte-for-byte comparison direct)
 - 2026-10-13: back to the worker, review round 2/3.
+- 2026-10-13: round 2 submission 81f4da2 (apply and unapply pages name the core's `name()` methods). Worker's lines:
+  Wiki: must-read wiki/pages/server/local-server.md — names the twin helpers that this task merged into the core (used in round 1)
+  Wiki: must-read wiki/pages/cli/porcelain.md — every porcelain field goes through `record`, which escapes it; the reason I did not take finding 3
+  Wiki: must-read wiki/pages/core/library/joining.md — `compose_copy` and `compose_link` share one name check, `check_request` (round 1)
+  Wiki: updated wiki/pages/cli/apply-command.md, wiki/pages/cli/unapply-command.md
+  Wiki: cost ~2 min (grep for the removed function names across wiki/pages and docs)
+- 2026-10-13: dispatched to reviewer, review round 2.
