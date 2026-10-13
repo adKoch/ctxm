@@ -1,5 +1,6 @@
 # cargo-about's settings for THIRD-PARTY-NOTICES (scripts/lib/notices.sh, docs/packaging.md).
-# The targets the release binary is built for (flake.nix, packages).
+# The targets the release binary is declared for (flake.nix, packages). x86_64 is built and checked;
+# aarch64 is declared but untested: no aarch64 binary has been built or checked (docs/packaging.md).
 targets = ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]
 ignore-build-dependencies = true
 ignore-dev-dependencies = true
