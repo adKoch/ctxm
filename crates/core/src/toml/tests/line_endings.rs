@@ -37,8 +37,8 @@ fn the_final_break_toml_edit_adds_to_a_mixed_file_takes_the_first_break_style() 
     assert_eq!(text(&combined), "x = 1\r\ny = 1\nz = 1\r\n");
 }
 
-#[test]
 /// The block's ours line is the file's own line, so it keeps its ending, as in the line-based merge.
+#[test]
 fn a_conflict_in_an_lf_first_mixed_file_has_lf_markers() {
     let outcome = merge(
         "x = 0\na = 1\r\nz = 0\r\n",
