@@ -38,3 +38,15 @@ package:
   only `style` attributes from markup or `setAttribute` are blocked.
 - Chrome asks for `/favicon.ico`, which the server answers 404 (one console error, harmless).
 - Not checked: Firefox, Safari.
+
+## Learned at the milestone 4 test
+- A ready-made driver: `agents/tester/run-m4-browser.sh <scratch>` (setup `m4-setup.sh`: LF, CRLF and tab-indented
+  conflicts, an incoming update, a missing project; driver `m4-browser.mjs`). It ends with `ctxm status` on the project.
+- The merge view's revert arrows act on `mousedown`; a script's `.click()` does nothing. Dispatch a `MouseEvent`
+  `mousedown` on `.cm-merge-revert button`.
+- `Runtime.evaluate` with `returnByValue` fails ("Object reference chain is too long") when the expression returns a
+  DOM node; return `!!node`.
+- A multi-line `Input.insertText` into the editor sometimes (about 1 in 3, LF and CRLF files alike) leaves an extra
+  empty line after the first line; typing each line with an Enter key event never did. Treat it as an artefact of the
+  protocol, not of the page, until a real paste shows it.
+- The `Log` domain also reports the control `setAttribute('style')` violation: one `security` entry is the control.
