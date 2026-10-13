@@ -15,10 +15,11 @@ open a project's status, its local diff and its incoming changes, and resolve a 
   denylisted file (`.env`, `*.key`, ...) says its content is withheld and where to see it.
 - **Resolve** opens a conflicted file in CodeMirror's merge view: the result on the left (the file on disk with its
   markers, editable; a chunk's arrow takes the template's version), the template's side on the right. The result
-  keeps the file's line endings: in a CRLF file a new line is CRLF, and a lone CR stays one (shown `\u{d}`).
-  *Review the resolution* asks the server for the review (`planResolution`): the change, `EXECUTABLE`, the code-running marks
-  and the diff. *Confirm and resolve* then sends `resolveConflict` with that review's plan identifier; the project's
-  status follows, the file no longer conflicted, as `ctxm status` sees it. A refusal (for example `plan-changed`
+  keeps the file's line endings as the core does: an untouched line keeps its own, every line break typed, pasted
+  or taken from the template's side is the file's style (that of its first line break), and a lone CR stays a
+  character (shown `\u{d}`). Each line shows on its own whatever its ending. *Review the resolution* asks the
+  server for the review (`planResolution`): the change, `EXECUTABLE`, the code-running marks and the diff.
+  *Confirm and resolve* then sends `resolveConflict` with that review's plan identifier; the project's status follows, the file no longer conflicted, as `ctxm status` sees it. A refusal (for example `plan-changed`
   when the file changed since the review) is shown by its word; nothing is written, and *Review again* makes a new
   review. A file deleted here while the template changed it can be written again or kept deleted. A denylisted or
   non-UTF-8 file is resolved in the user's editor and `ctxm resolve`.
@@ -85,9 +86,9 @@ names (an RLO, a zero-width space, markup), a fragment with an RLO, ZWSP, NBSP a
 `.env` fragment, and refusals for compose. On the project side: `/home/me/game` (a conflicted `CLAUDE.md`, an
 update incoming) and `/home/me/old-poc` (missing) as the examples show them, and a project whose path holds a ZWSP,
 an NBSP and an RLO with four conflicted files: one with an RLO in its name and hostile content, a denylisted
-`.env`, a deleted `check.sh` the template changed, and `crlf.md` with CRLF line endings and a lone CR. Resolutions
-are reviewed and written in memory, with the server's refusals (`markers-left`, `plan-changed`, `denied-path`,
-...). The tests use it; so does the Vite dev server:
+`.env`, a deleted `check.sh` the template changed, and `crlf.md` (CRLF lines, LF marker lines as the core writes
+them, a lone CR; an LF template). Resolutions are reviewed and written in memory, with the server's refusals
+(`markers-left`, `plan-changed`, `denied-path`, ...). The tests use it; so does the Vite dev server:
 
 1. `nix develop`, then `scripts/test.sh` once (it links `web/node_modules/`).
 2. `cd web && node_modules/.bin/vite`

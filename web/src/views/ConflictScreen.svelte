@@ -7,6 +7,7 @@ import { ApiError } from "../lib/api/client";
 import type { ConflictView, Label, ResolutionRequest, ResolutionReview } from "../lib/api/types";
 import CodeMarks from "../lib/CodeMarks.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
+import { lineBreakOf } from "../lib/line-endings";
 import MergeEditor from "../lib/MergeEditor.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import ResolutionReviewPanel from "../lib/ResolutionReviewPanel.svelte";
@@ -126,6 +127,7 @@ function isDenied(error: unknown): boolean {
       {/if}
       <MergeEditor
         result={startText(view)}
+        lineBreak={lineBreakOf(view.current?.text ?? view.rendered.text)}
         rendered={view.rendered.text}
         nonce={context.nonce}
         path={view.path.shown}

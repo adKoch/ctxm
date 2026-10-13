@@ -47,9 +47,11 @@ project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`,
   their inline sizes through the CSSOM (`style.cssText`), which `style-src` does not block: no violation in Chrome
   (TSK-020, `browser-check.md`). The CSP stays as the contract says. The built page holds the placeholder
   `__CTXM_CSP_NONCE__` there for the server to replace; `scripts/build.sh` checks the page (`docs/web-ui.md`).
-- **Line endings:** an editor whose text is sent back as content keeps the file's line endings
-  (`src/lib/line-endings.ts`): CodeMirror without a `lineSeparator` joins every line with `\n`, turning CRLF into LF
-  and a lone `\r` into a line break (TSK-020 review). With the separator set, read the text with `state.sliceDoc()`
-  (`textOf`): `doc.toString()` still joins with `\n`.
+- **Line endings:** an editor whose text is sent back as content follows the core's rule
+  (`../core/formats/text-and-whole-file.md`): untouched lines keep their ending; every other line break (typed,
+  pasted, dropped, or taken from the template's side by the merge view's arrow) is the file's style, the one of its
+  first line break; a lone `\r` is a character. The core's markers end in `\n` also in a CRLF file
+  (`../core/formats/conflict-markers.md`). `src/lib/line-endings.ts` says why CodeMirror alone cannot (TSK-020
+  review).
 
 See `../server/README.md`, `../security/README.md`.

@@ -26,11 +26,16 @@ export const HOSTILE_FILE = `notes${String.fromCodePoint(0x202e)}dm.txt`;
 export const COMMIT = "3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4";
 const SCRIPT = "#!/bin/sh\ncargo test --workspace\n";
 const MARKED = `${HOSTILE_CONTENT}<<<<<<< ours\nmine\n||||||| original\nbase\n=======\ntheirs\n>>>>>>> theirs\n`;
-/** A conflicted file with CRLF line endings and a lone CR in a line, in the hostile project. */
+/** A conflicted file with CRLF line endings and a lone CR in a line, from an LF template, in the hostile project. */
 export const CRLF_FILE = "crlf.md";
-/** Its content on disk: lines 2 to 6 are the conflict. */
+/**
+ * Its content on disk as the core marks it: each side keeps its CRLF lines, every marker line ends in `\n`
+ * (wiki: core/formats/conflict-markers.md). Lines 2 to 6 are the conflict.
+ */
 export const CRLF_MARKED =
-  "# Rules\r\n<<<<<<< ours\r\nmine\r\n=======\r\ntheirs\r\n>>>>>>> theirs\r\na lone\rcarriage return\r\n";
+  "# Rules\r\n<<<<<<< ours\nmine\r\n=======\ntheirs\r\n>>>>>>> theirs\na lone\rcarriage return\r\n";
+/** The template's side: LF line endings. */
+export const LF_RENDERED = "# Rules\ntheirs\na lone\rcarriage return\n";
 
 /** A managed file as the stub keeps it. */
 export interface StubFile {
@@ -96,7 +101,7 @@ function hostileProject(): StubProject {
     [".env", { ...conflicted, onDisk: "TOKEN=secret\n<<<<<<< ours\n", rendered: "TOKEN=x\n" }],
     ["check.sh", { ...conflicted, onDisk: null, rendered: SCRIPT, executable: true, marks: ["executable", "script"] }],
     [HOSTILE_FILE, { ...conflicted, onDisk: MARKED, rendered: HOSTILE_CONTENT }],
-    [CRLF_FILE, { ...conflicted, onDisk: CRLF_MARKED, rendered: "# Rules\r\ntheirs\r\n" }],
+    [CRLF_FILE, { ...conflicted, onDisk: CRLF_MARKED, rendered: LF_RENDERED }],
   ]);
   return { presence: "present", templates: ["rust"], files, localDiff: hostileDiff(), incoming: hostileIncoming() };
 }
