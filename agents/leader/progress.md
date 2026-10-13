@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- Milestone 5 DONE: TSK-021, 048..053 merged and pushed (2beaa0d). Owner chose the LGPL source archive. IN FLIGHT: final testing (tester, worktree, branch test/v0.1-final, scope file scratchpad/v0.1-final-test-scope.md) and librarian maintenance then release review (on main). NEXT: defects → fix tasks; then tag v0.1.0-rc.1 + REL record (acceptance checklist; decisions: 7.1 MB static musl binary, clean-system check, LGPL source archive 6(a)/(d), aarch64 declared untested, Rust std notice static text, cargo-about).
+- RELEASE: v0.1.0-rc.1 tagged and pushed; REL-v0.1.0-rc.1.md awaiting owner acceptance. Approve → tag v0.1.0; changes → fix tasks → rc.2. Then 0.2 planning (proposed/: rendering-resource-limits, reserved-paths-research, wiki-page-splits).
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
