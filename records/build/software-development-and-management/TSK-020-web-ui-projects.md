@@ -154,3 +154,16 @@ The web UI shows your projects' status and diffs and resolves conflicts in a mer
   Wiki: cost ~5 min (how @codemirror/merge's revert arrow builds its inserted text; read from node_modules)
 - 2026-10-13: Leader: wiki/pages/core/formats/conflict-markers.md and text-and-whole-file.md passed to the worker as
   reading (librarian to add them to `wiki:` at maintenance). Back to the worker, review round 3/3 (last).
+- 2026-10-13: round 3 submission e1d996a (the core's line-ending rule: the file's style is its first line break; the
+  editor shows `\n` lines; breaks that differ from the style are kept per line until the line is edited; every new
+  break, from typing, paste or the merge arrow, takes the style; stub `crlf.md` in the core's real shape). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/structure.md — the stub reads the contract's examples and adds its own cases; I changed the stub's `crlf.md` case to the core's real shape
+  Wiki: must-read wiki/pages/web-ui/README.md — content goes into the editor raw and must come back unchanged; I rewrote its "Line endings" bullet to follow the core's rule
+  Wiki: must-read wiki/pages/server/api-contract.md — `Content` is raw bytes, so the resolution's content is the file's bytes with only the user's edits
+  Wiki: must-read wiki/pages/development/web-toolchain.md — no new package: `clipboardInputFilter`, `lineSeparator`, StateField and Facet are already in the locked @codemirror/view and @codemirror/state
+  Wiki: also used wiki/pages/core/formats/text-and-whole-file.md — the file's style is that of its first line break, `\n` without one, and a lone `\r` is not a line break
+  Wiki: also used wiki/pages/core/formats/conflict-markers.md — the core's markers end in `\n` also in a CRLF file
+  Wiki: read agents/reviewer/codemirror-line-endings.md
+  Wiki: updated wiki/pages/web-ui/README.md (Line endings bullet: the core's rule, links to both core pages; the CodeMirror pitfalls are in the header comment of `web/src/lib/line-endings.ts`)
+  Wiki: saved ~10 min (core/formats/text-and-whole-file.md: the exact line-ending rule to copy)
+- 2026-10-13: dispatched to reviewer, review round 3.
