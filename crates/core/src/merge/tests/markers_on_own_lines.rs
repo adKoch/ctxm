@@ -1,5 +1,6 @@
-//! The no-final-newline matrix (ours, base, theirs with and without) for every handler's `merge`:
-//! each marker a whole line, each side's text unchanged, and `resolve` still finding them.
+//! The no-final-newline matrix (ours, base, theirs with and without) for every handler's `merge`,
+//! in LF and in CRLF files: each marker a whole line ending in the file's line ending, each side's
+//! text unchanged, and `resolve` still finding them.
 
 use crate::handler::FormatHandler;
 use crate::resolve::find_marker;
@@ -20,7 +21,6 @@ type Sides = [&'static str; 3];
 fn updates() -> Vec<(&'static dyn FormatHandler, Sides)> {
     vec![
         (&TextHandler, ["a\nc\n", "a\nb\n", "a\nd\n"]),
-        (&TextHandler, ["a\r\nc\r\n", "a\r\nb\r\n", "a\r\nd\r\n"]),
         (&TextHandler, ["\u{feff}a\nc\n", "\u{feff}a\nb\n", "a\nd\n"]),
         (&WholeFileHandler, ["a\nc\n", "a\nb\n", "a\nd\n"]),
         (&MarkdownHandler, ["## A\nc\n", "## A\nb\n", "## A\nd\n"]),
@@ -44,42 +44,59 @@ fn updates() -> Vec<(&'static dyn FormatHandler, Sides)> {
 #[test]
 fn every_marker_is_a_whole_line_and_each_side_keeps_its_text() {
     for (handler, sides) in updates() {
-        for cut in 0..8 {
-            let [base, ours, theirs] = without_final_break(sides, cut);
-            let row = format!("{} {base:?} {ours:?} {theirs:?}", handler.name());
-            let MergeOutcome::Conflicted(marked) = handler.merge(&base, &ours, &theirs) else {
-                panic!("{row}: expected a conflict");
-            };
-            assert!(markers_are_whole_lines(&marked), "{row}: {marked:?}");
-            assert!(find_marker(marked.as_bytes()).is_some(), "{row}");
-            for (index, side) in [ours, base, theirs].iter().enumerate() {
-                assert!(side_is_kept(&marked, index, side), "{row}: {marked:?}");
+        for line_end in ["\n", "\r\n"] {
+            for cut in 0..8 {
+                let [base, ours, theirs] = without_final_break(sides, line_end, cut);
+                let row = format!("{} {base:?} {ours:?} {theirs:?}", handler.name());
+                let MergeOutcome::Conflicted(marked) = handler.merge(&base, &ours, &theirs) else {
+                    panic!("{row}: expected a conflict");
+                };
+                // The file's style is its first line break's; a file without one takes `\n`.
+                let file_end = if ours.contains('\n') { line_end } else { "\n" };
+                assert!(markers_end_in(&marked, file_end), "{row}: {marked:?}");
+                assert!(find_marker(marked.as_bytes()).is_some(), "{row}");
+                for (index, side) in [ours, base, theirs].iter().enumerate() {
+                    // TOML's per-key block writes each side's key line itself, in the file's style.
+                    let rewritten = side.replace("\r\n", "\n").replace('\n', file_end);
+                    let kept = side_is_kept(&marked, index, side, file_end)
+                        || handler.name() == "toml"
+                            && side_is_kept(&marked, index, &rewritten, file_end);
+                    assert!(kept, "{row}: {marked:?}");
+                }
             }
         }
     }
 }
 
-/// Bit 0 cuts the base's final line break, bit 1 the ours', bit 2 the theirs'.
-fn without_final_break(sides: Sides, cut: usize) -> [String; 3] {
-    [0, 1, 2].map(|side| match cut & (1 << side) {
-        0 => sides[side].to_owned(),
-        _ => sides[side].trim_end_matches(['\r', '\n']).to_owned(),
+/// The sides written with `line_end`; bit 0 cuts the base's final line break, bit 1 the ours',
+/// bit 2 the theirs'.
+fn without_final_break(sides: Sides, line_end: &str, cut: usize) -> [String; 3] {
+    [0, 1, 2].map(|side| {
+        let text = sides[side].replace('\n', line_end);
+        match cut & (1 << side) {
+            0 => text,
+            _ => text.trim_end_matches(['\r', '\n']).to_owned(),
+        }
     })
 }
 
-fn markers_are_whole_lines(marked: &str) -> bool {
-    marked.lines().all(|line| {
-        let line = line.trim_start_matches(BOM);
-        MARKERS.contains(&line) || MARKERS.iter().all(|marker| !line.contains(marker))
+/// Every marker is a whole line ending in `line_end`, and no other line holds one.
+fn markers_end_in(marked: &str, line_end: &str) -> bool {
+    marked.split_inclusive('\n').all(|line| {
+        let bare = line.trim_start_matches(BOM).trim_end_matches(['\r', '\n']);
+        match MARKERS.contains(&bare) {
+            true => line.trim_start_matches(BOM) == format!("{bare}{line_end}"),
+            false => MARKERS.iter().all(|marker| !bare.contains(marker)),
+        }
     })
 }
 
-/// The side, from the marked text without markers and the other sides' blocks; a line break
+/// The side, from the marked text without markers and the other sides' blocks; a `line_end`
 /// before a marker may have been added (0 ours, 1 base, 2 theirs).
-fn side_is_kept(marked: &str, index: usize, side: &str) -> bool {
+fn side_is_kept(marked: &str, index: usize, side: &str, line_end: &str) -> bool {
     let kept = keep_side(marked, index);
     let (kept, side) = (kept.trim_start_matches(BOM), side.trim_start_matches(BOM));
-    kept == side || kept == format!("{side}\n")
+    kept == side || kept == format!("{side}{line_end}")
 }
 
 fn keep_side(marked: &str, keep: usize) -> String {

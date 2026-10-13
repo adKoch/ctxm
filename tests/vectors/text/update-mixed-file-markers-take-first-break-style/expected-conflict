@@ -1,0 +1,9 @@
+a
+b
+<<<<<<< ours
+X
+||||||| original
+c
+=======
+Y
+>>>>>>> theirs

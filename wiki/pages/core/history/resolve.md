@@ -15,7 +15,8 @@ fixed it. The markers' shape: `../formats/conflict-markers.md`.
   the folder), not listed, not conflicted, the file unreadable (symlink or folder, never read through), a marker
   left. A missing file has no markers and can be resolved (an update's modify/delete conflict).
 - Markers (`find_marker`): a line exactly `<<<<<<< ours`, or a line **ending** with `||||||| original` or
-  `>>>>>>> theirs`, ignoring a `\r\n` ending and a leading BOM; works on bytes that are not UTF-8. Since TSK-041
+  `>>>>>>> theirs`, ignoring a `\r\n` ending (CRLF markers since TSK-048, LF ones from earlier versions in a CRLF
+  file) and a leading BOM; works on bytes that are not UTF-8. Since TSK-041
   every marker ctxm writes is a whole line, but files marked before have `b||||||| original` and `d>>>>>>> theirs`
   (raw `diffy` output for a side without a final newline), and a user may type before a marker: the lenient match
   keeps seeing them.
