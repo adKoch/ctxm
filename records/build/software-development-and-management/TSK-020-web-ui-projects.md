@@ -1,40 +1,83 @@
 ---
 id: TSK-020
 title: "Web UI: project status and diff, conflict resolution with the merge view"
-status: proposed
+status: submitted
 requirement: REQ-001
 release: 0.1
 milestone: 4
 branch: task/TSK-020-web-ui-projects
 depends_on: [TSK-018, TSK-019]
-scope: [web/**, docs/**, wiki/pages/web-ui/**]
+scope: [web/**, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
-  - wiki/pages/core/history/resolve.md   # what blocks a resolve and what it writes: the CLI must then see it resolved
-  - wiki/pages/core/history/status-and-diff.md   # file states and diffs the project views show
-  - wiki/pages/web-ui/README.md   # the UI page TSK-019 grows
-  - wiki/pages/security/README.md   # code-running marks in every diff; no upload of unmanaged files
-  - wiki/pages/core/formats/conflict-markers.md   # the markers the merge view shows
-  - wiki/pages/core/history/plans/update-plan.md   # incoming changes and conflicts
-  - wiki/pages/cli/output-and-exit-codes.md   # escaping of displayed text
-  - wiki/pages/server/README.md   # the API the UI calls
-  - wiki/pages/testing/e2e.md   # fixtures for a conflicted project (write_conflicted_project)
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-008)
 ---
-## Must read (provisional; the librarian revises it when the outline is written in full)
-
-[worker, reviewer, tester]
-- wiki/pages/core/history/resolve.md   # closest model: the resolve rules the UI's resolution must meet
-- wiki/pages/core/history/status-and-diff.md   # the states and diffs shown
-
-[worker, reviewer]
-- wiki/pages/web-ui/README.md   # the UI as TSK-019 built it
-- wiki/pages/security/README.md   # code-running changes marked in every diff
+## Must read
+(set by the librarian)
 
 ## Goal
-(Outline; written in full when TSK-018 and TSK-019 are merged.) The web UI shows each registered project's status and
-diffs, and resolves a conflict with CodeMirror's merge view so that `ctxm status` then sees it as resolved (REQ-001 §6).
+In the web UI the user sees every registered project, its applied templates and file states, its local diffs and
+what an update would bring, and resolves a conflicted file in CodeMirror's merge view so that `ctxm status` then
+sees it as resolved — all through the API contract (docs/api/openapi.yaml; REQ-001 §4.8 and §6, ADR-002, ADR-004,
+ADR-008, ADR-014).
+
+## Acceptance criteria
+```gherkin
+Scenario: projects and their status
+  Given registered projects, one missing from disk and one with a conflicted file
+  When the user opens the projects view and then a project
+  Then every project shows with its path as `shown` text and missing ones marked, and the project shows its applied
+    templates and every managed file's state in the contract's words, conflicted files standing out
+
+Scenario: local and incoming diffs, read-only
+  Given a project with a local edit and a newer library commit
+  When the user opens its local diff and its incoming changes
+  Then each shows the diff per file as the contract returns it, code-running changes are marked as the contract
+    marks them, withheld files say so instead of showing content, and nothing in these views can write
+
+Scenario: a conflict is resolved in the merge view
+  Given a conflicted file
+  When the user opens it, edits the result in the merge view, reviews the resolution and confirms
+  Then the UI sends `planResolution` with the content, shows its review (with code-running marks) and sends
+    `resolveConflict` only after the user confirms that review, with its plan identifier; on success the project's
+    status shows the file as no longer conflicted
+
+Scenario: a resolution that can no longer be applied
+  Given a reviewed resolution
+  When the file, the history or the content changed before confirming, or the server refuses for any other reason
+  Then the UI shows the server's refusal by name, writes nothing else, and lets the user review again
+
+Scenario: the project views stay safe
+  Given the contract's Security section and hostile names (RLO, ZWSP, NBSP) in paths and file content
+  When the project views are used
+  Then names and paths use `shown`, file text is never rendered as HTML, the token goes only as the Bearer header,
+    no request leaves `/api/v1` on the page's origin, and the merge view works under the page's CSP
+```
+
+## Constraints
+- The UI is a client of the contract only (ADR-002); the contract is not changed by this task. If it lacks something
+  the screens need, that is an Exception.
+- Writes from the UI: only `resolveConflict` after a reviewed `planResolution`; apply, update, unapply and update --all
+  stay CLI-only in 0.1 (the UI may show the CLI command to run).
+- New npm dependencies (for example CodeMirror's merge view) per ADR-012: the reviewer decides, impactful ones go to
+  the owner; the lock file pins them and the flake builds without network access beyond its inputs.
+- The CSP stays as the contract says. TSK-019 found that CodeMirror sets `style` attributes the CSP blocks; the
+  Submission says what this means for the merge view on the page.
+
+## Out of scope
+- Server changes (TSK-018 is merged as built); apply, update, unapply over HTTP; editing files other than a conflicted
+  one being resolved.
+
+## Testing notes
+Unit and component tests against the stub of the contract (its examples, extended for a conflicted project and a
+refused resolution); a manual check in a browser against `ctxm serve` with a temporary home, a conflicted project, and
+afterwards `ctxm status` on it.
+
+## Release notes
+The web UI shows your projects' status and diffs and resolves conflicts in a merge view.
 
 ## Log
 - 2026-10-12: created by the Leader (outline). Milestone 4, wave 3.
+- 2026-10-13: written in full by the Leader while TSK-018 is in review round 2. Milestone 4, wave 4. References
+  pending (librarian).
