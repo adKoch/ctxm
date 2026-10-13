@@ -21,7 +21,7 @@ wiki:
   - wiki/pages/testing/probes/server-probes.md   # probing compose and `serve --porcelain` by hand
   - wiki/pages/testing/probes/cli-binary-probes.md   # running the binary in isolation
   - wiki/pages/testing/e2e.md   # Served and the CLI sandbox fixtures
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-018 worker, TSK-018 reviewer]
 approved_by: adam koc (standing approval for corrections)
 ---
@@ -112,3 +112,15 @@ home and read its first line.
   Wiki: missing — wiki/pages/testing/e2e.md does not mention `Served::start_porcelain` (outside my scope; noted in local-server.md instead)
   Wiki: saved ~15 min (server/local-server.md: it listed every twin with its file)
 - 2026-10-13: dispatched to reviewer, review round 1.
+- 2026-10-13: review round 1: CHANGES REQUESTED (blocking: wiki/pages/cli/apply-command.md and unapply-command.md
+  still name the removed porcelain word functions; non-blocking: three wiki pages outside scope edited — Leader:
+  accepted, they describe the moved code, scope extended to wiki/pages/core/history/** and wiki/pages/core/rendering/**;
+  no escaping test of `serving`). Reviewer accepts the `serving <address> <port> <token>` field set; Leader agrees.
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/server/local-server.md — it listed each twinned helper with its file (words.rs, sides.rs, apply/question.rs, apply.rs, update/planner.rs, incoming.rs); I checked each pair against the new core version
+  Wiki: must-read wiki/pages/cli/porcelain.md — every field goes through `record` (escaped with the core's `escaped`) and existing kinds keep their fields; I used it to judge the `serving` record and to confirm no existing kind changed
+  Wiki: must-read wiki/pages/core/library/joining.md — `compose_link` refuses what `compose_copy` refuses through the same checks; I confirmed `check_request` is shared (copy/link.rs:23)
+  Wiki: also used wiki/guidelines.md (pages say what the code does; reviewer changes no page), wiki/pages/cli/apply-command.md, wiki/pages/cli/unapply-command.md, wiki/pages/testing/probes/server-probes.md
+  Wiki: missing — no page or check catches wiki pages naming functions a change removes (check-wiki.sh checks only front matter and limits); note left in agents/reviewer/moved-helpers-stale-wiki.md
+  Wiki: saved ~10 min (server/local-server.md: the twin list made the byte-for-byte comparison direct)
+- 2026-10-13: back to the worker, review round 2/3.
