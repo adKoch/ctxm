@@ -14,10 +14,12 @@ open a project's status, its local diff and its incoming changes, and resolve a 
   and the command that applies exactly that plan (`ctxm update --yes <plan>`, run in the project's folder). A
   denylisted file (`.env`, `*.key`, ...) says its content is withheld and where to see it.
 - **Resolve** opens a conflicted file in CodeMirror's merge view: the result on the left (the file on disk with its
-  markers, editable; a chunk's arrow takes the template's version), the template's side on the right. The result
-  keeps the file's line endings as the core does: an untouched line keeps its own, every line break typed, pasted
-  or taken from the template's side is the file's style (that of its first line break), and a lone CR stays a
-  character (shown `\u{d}`). Each line shows on its own whatever its ending. *Review the resolution* asks the
+  markers, editable; a chunk's arrow takes the template's version), the template's side on the right. Ctrl+Z
+  undoes an edit or a taken chunk, Ctrl+Y or Ctrl+Shift+Z redoes it (Cmd on a Mac). The result
+  keeps the file's line endings as the core does: an untouched line keeps its own (also once an undo restores it),
+  every line break typed, pasted, inserted by an input method or taken from the template's side is the file's style
+  (that of its first line break), and a lone CR stays a character (shown `\u{d}`). Each line, marker lines
+  included, shows on its own whatever its ending. A long project path in the heading wraps. *Review the resolution* asks the
   server for the review (`planResolution`): the change, `EXECUTABLE`, the code-running marks and the diff.
   *Confirm and resolve* then sends `resolveConflict` with that review's plan identifier; the project's status follows, the file no longer conflicted, as `ctxm status` sees it. A refusal (for example `plan-changed`
   when the file changed since the review) is shown by its word; nothing is written, and *Review again* makes a new
@@ -86,8 +88,8 @@ names (an RLO, a zero-width space, markup), a fragment with an RLO, ZWSP, NBSP a
 `.env` fragment, and refusals for compose. On the project side: `/home/me/game` (a conflicted `CLAUDE.md`, an
 update incoming) and `/home/me/old-poc` (missing) as the examples show them, and a project whose path holds a ZWSP,
 an NBSP and an RLO with four conflicted files: one with an RLO in its name and hostile content, a denylisted
-`.env`, a deleted `check.sh` the template changed, and `crlf.md` (CRLF lines, LF marker lines as the core writes
-them, a lone CR; an LF template). Resolutions are reviewed and written in memory, with the server's refusals
+`.env`, a deleted `check.sh` the template changed, and `crlf.md` (CRLF lines, LF marker lines as the core wrote
+them before TSK-048, a lone CR; an LF template). Resolutions are reviewed and written in memory, with the server's refusals
 (`markers-left`, `plan-changed`, `denied-path`, ...). The tests use it; so does the Vite dev server:
 
 1. `nix develop`, then `scripts/test.sh` once (it links `web/node_modules/`).

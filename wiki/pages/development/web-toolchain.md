@@ -13,7 +13,8 @@ Set up in TSK-019 (ADR-002: the flake's Node toolchain). Commands: `docs/web-ui.
   contract), `@types/node`. The owner accepted this set (ADR-012 decision 3, 2026-10-12; TSK-019 Log).
   TSK-020 added the merge view: `@codemirror/merge` (runtime) with `@codemirror/language`, `@codemirror/streamparser`,
   `@lezer/common`, `@lezer/highlight` and `@lezer/lr` (MIT, no install scripts), accepted by its reviewer (TSK-020 Log;
-  not an owner decision: first-party CodeMirror, no new maintainer).
+  not an owner decision: first-party CodeMirror, no new maintainer). TSK-049 added `@codemirror/commands` (runtime,
+  MIT, the merge view's undo history; its dependencies were in the lock already).
 - `flake.nix` builds them with `pkgs.importNpmLock.buildNodeModules`: one Nix fetch per lock entry, checked by its
   `integrity`, then an offline `npm install` in the build sandbox. Every platform's optional binaries in the lock are
   fetched too (rolldown, lightningcss); only the host's are installed.

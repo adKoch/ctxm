@@ -1,7 +1,8 @@
 // An editor's text goes back to the server in the file's line endings: untouched lines keep their own, every line
 // break typed, pasted or taken from the template's side is the file's style, and a lone CR stays a character.
 
-import { EditorState } from "@codemirror/state";
+import { history, redo, undo } from "@codemirror/commands";
+import { EditorState, type Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
 import { editableText, fileTextOf, insertedText, lineBreakOf } from "../src/lib/line-endings.ts";
@@ -96,6 +97,28 @@ describe("edits in a CRLF file", () => {
     const joined = state.update({ changes: { from: state.doc.line(1).to, to: state.doc.line(2).to } }).state;
 
     expect(fileTextOf(joined)).toBe("a\r\nb\r\n");
+  });
+});
+
+describe("undo", () => {
+  it("gives back the endings of every line a series of edits touched, and a redo takes them again", () => {
+    const editable = editableText(MARKED, "\r\n");
+    const editor = {
+      state: EditorState.create({ doc: editable.doc, extensions: [editable.extension, history()] }),
+      dispatch: (transaction: Transaction) => {
+        editor.state = transaction.state;
+      },
+    };
+    for (const marker of [2, 4, 6]) {
+      editor.dispatch(editor.state.update({ changes: { from: editor.state.doc.line(marker).to, insert: "!" } }));
+    }
+    const edited = fileTextOf(editor.state);
+
+    while (undo(editor)) {}
+    expect(fileTextOf(editor.state)).toBe(MARKED);
+    while (redo(editor)) {}
+    expect(fileTextOf(editor.state)).toBe(edited);
+    expect(edited).toBe("one\r\n<<<<<<< ours!\r\nmine\r\n=======!\r\ntheirs\r\n>>>>>>> theirs!\r\nthree\r\n");
   });
 });
 

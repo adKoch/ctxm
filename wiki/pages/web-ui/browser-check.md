@@ -45,13 +45,11 @@ package:
   `mousedown` on `.cm-merge-revert button`.
 - `Runtime.evaluate` with `returnByValue` fails ("Object reference chain is too long") when the expression returns a
   DOM node; return `!!node`.
-- A multi-line `Input.insertText` into the editor leaves an extra empty line after the first line in about half the
-  runs (15 of 30; LF and CRLF files alike, and the extra line reaches the reviewed content). Typing each line with an
-  Enter key event never did, and a paste did not either: 60 of 60 clean, 30 with a synthetic `ClipboardEvent('paste')`
-  carrying a `DataTransfer` and 30 with the real clipboard (`navigator.clipboard.writeText`, then a key event with
-  `commands: ["paste"]`). Use Enter events or a paste, never `insertText`.
+- A multi-line `Input.insertText` right after a select-all gave an extra empty line before TSK-049, a fault of
+  CodeMirror's read-back that ctxm now avoids (`merge-view.md`). Before trusting a select-all, wait about 200 ms.
 - Hostile names: the library refuses a template target holding RLO or ZWSP ("a control or invisible character"), but
   accepts NBSP, so only a project folder (all three) and a file name with NBSP reach the UI; RLO and ZWSP in file
   content do. `m4-hostile-setup.sh` builds such a project; `MORE=1 run-m4-browser.sh <scratch>` drives preview, compose
-  (link, copy, three refusals) and the hostile project; `INSERT=paste|native|1 REPEAT=n` repeats the paste check.
+  (link, copy, three refusals) and the hostile project; `INSERT=paste|native|1 REPEAT=n` repeats the insertion check
+  (a synthetic `ClipboardEvent`, the real clipboard and a paste key event, or `Input.insertText`).
 - The `Log` domain reports the control violation too: one `security` entry is the control.
