@@ -1,7 +1,7 @@
 ---
 id: TSK-048
 title: Conflict markers take the file's line ending
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/history/plans/README.md   # plan identifiers stay deterministic
   - wiki/pages/testing/probe-matrices.md   # CRLF, LF, mixed, no-break matrices for review
   - wiki/pages/testing/probes/section-merge-probes.md   # conflict probes on Markdown sections
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [milestone 4 test (tester)]
 approved_by: adam koc, 2026-10-13 ("agree with your recommendations on 1-4")
 ---
@@ -109,3 +109,12 @@ Conflict markers in Windows-style (CRLF) files now use CRLF line endings.
   Wiki: saved ~5 min (agents/reviewer/markdown-section-merge-line-ending-probe.md was absent from my worktree; the reproduction in the finding was enough)
   Proposed: records/build/software-development-and-management/proposed/toml-mixed-line-endings-rewritten.md (filed in round 1, unchanged)
 - 2026-10-13: dispatched to reviewer, review round 2.
+- 2026-10-13: review round 2: PASS. Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/conflict-markers.md — the check that existing vectors are only added to (`git diff --name-status main...<ref> -- tests/vectors | grep -v ^A`); it shows only the one listed vector.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — the file's style is its first line break; checked that it is now applied to the whole Markdown file, not to a section.
+  Wiki: must-read wiki/pages/core/history/resolve.md — `find_marker` ignores `\r\n`, so the CRLF markers from this round are still found (matrix asserts `find_marker`).
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case files compared byte for byte; new CRLF vector checked with `od -c`.
+  Wiki: read wiki/pages/core/formats/conflict-markers.md (round-2 edits)
+  Wiki: saved ~5 min (conflict-markers.md: vector-diff check command)
+  Proposed: records/build/software-development-and-management/proposed/toml-mixed-line-endings-rewritten.md (filed by the worker in round 1, unchanged; I reviewed it and it is well-formed)
+- 2026-10-13: merged into main (9792855); scripts/check.sh ok.
