@@ -53,3 +53,7 @@ package:
   (link, copy, three refusals) and the hostile project; `INSERT=paste|native|1 REPEAT=n` repeats the insertion check
   (a synthetic `ClipboardEvent`, the real clipboard and a paste key event, or `Input.insertText`).
 - The `Log` domain reports the control violation too: one `security` entry is the control.
+
+## Learned at the release 0.1 test
+- `m4-browser.mjs` resolves the conflicts: use a fresh `m4-setup.sh` root each run. `agents/tester/csp-probe.mjs`
+  loads the page alone (only the favicon 404 shows).
