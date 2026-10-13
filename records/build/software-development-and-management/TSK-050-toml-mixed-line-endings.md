@@ -9,10 +9,22 @@ branch: task/TSK-050-toml-mixed-line-endings
 depends_on: [TSK-048]
 scope: [crates/core/src/toml/line_ending.rs, crates/core/src/toml/tests/**, tests/vectors/toml/**, wiki/pages/core/formats/toml.md, wiki/pages/core/formats/conflict-markers.md]
 wiki:
+  - wiki/pages/development/golden-vectors.md   # new byte-exact mixed-ending vectors (LF first, CRLF first, with conflict)
+  - wiki/pages/testing/probe-matrices.md   # line-ending matrix (mixed, both orders) for reviewer and tester
+  - wiki/pages/core/history/plans/update-plan.md   # how the update merge reaches the handler (per-key, then line fallback)
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-048 worker]
 approved_by: adam koc (standing approval for corrections)
 ---
+## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/formats/conflict-markers.md   # TSK-048: markers take the file's ending; its TOML per-key exception is what this task removes
+- wiki/pages/core/formats/toml.md   # the handler design: CRLF restore on output, per-key conflict block
+
+[worker]
+- wiki/pages/core/formats/handler-pitfalls.md   # toml_edit writes LF; the line-ending rules every handler follows
+
 ## Goal
 A TOML file with mixed line endings keeps each unrelated line's own ending through a combine or an update, and the
 lines and conflict markers ctxm writes take the file's style (the style of its first line break), as every other

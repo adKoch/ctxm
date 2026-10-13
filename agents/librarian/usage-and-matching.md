@@ -172,3 +172,8 @@
   words: web-ui/browser-check.md (600), core/formats/handler-pitfalls.md (588), text-and-whole-file.md (583),
   toml.md (582), web-ui/README.md (576); TSK-048 and TSK-049 edit some: split first.
 - No page covers packaging (nix build, notices); TSK-021 writes it under development/.
+
+# References for TSK-050 (2026-10-13)
+- TOML mixed line endings: Must read conflict-markers.md + toml.md (both in scope; toml.md 582 words, trim before editing),
+  worker also handler-pitfalls.md (588). After the merge, conflict-markers.md "TOML per-key block" bullets and the
+  "one exception" sentence, and toml.md's CRLF line, must be rewritten.
