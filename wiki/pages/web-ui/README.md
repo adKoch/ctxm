@@ -45,7 +45,8 @@ project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`,
   diff lines; say so and point to `ctxm diff`. Its conflict is resolved in the CLI or the user's editor.
 - **CSP:** read the nonce from `<meta name="ctxm-csp-nonce">` and give it to CodeMirror (`EditorView.cspNonce`); use
   no inline script and no Svelte transitions (they inject styles without it). CodeMirror and its merge view set
-  their inline sizes through the CSSOM, which `style-src` does not block (`browser-check.md`). The CSP stays as the contract says. The built page holds the placeholder
+  their inline sizes through the CSSOM, which `style-src` does not block (`browser-check.md`). The CSP stays as the
+  contract says. The built page holds the placeholder
   `__CTXM_CSP_NONCE__` there for the server to replace; `scripts/build.sh` checks the page (`docs/web-ui.md`).
 - **Line endings:** an editor whose text is sent back as content follows the core's rule
   (`../core/formats/text-and-whole-file.md`): untouched lines keep their ending; every other line break (typed,

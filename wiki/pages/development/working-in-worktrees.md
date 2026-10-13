@@ -1,6 +1,6 @@
 ---
 covers: [.gitignore, agents/**, Cargo.lock, scripts/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Working in task worktrees
 
@@ -34,3 +34,9 @@ Practical limits that cost earlier tasks minutes.
 - **Probe from a `git archive` copy inside a worktree:** `nix develop` refuses the copy's untracked `flake.nix`; run
   `nix develop -c bash -c "cd <copy> && cargo test ..."` from the worktree root instead. Add
   `CARGO_TARGET_DIR=<worktree>/target` to reuse the build cache (seconds).
+- **A check fails where the diff cannot reach (`check-notices` on a test-only change):** compare the branch base with
+  `main`: `git log --oneline <base>..main`, `git merge-base --is-ancestor <fix> <base>`. A base without the fixing
+  commit fails in the worktree and passes once merged: report it as non-blocking with that commit (TSK-052).
+- **Probing the LGPL relink:** `nix build .#release-source` with an out-link in `tmp-task`, unpack the archive,
+  change a file of the vendored libgit2 (`xdiff`), then an offline `cargo build` with an empty `CARGO_HOME`
+  (`packaging.md`, TSK-021).

@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, tests/vectors/toml/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # TOML handler
 
@@ -21,12 +21,13 @@ and writing use `toml_edit`, so everything the fragment does not touch keeps its
 - Line endings: `toml_edit` writes `\n`; `line_ending.rs` restores the file's. A CRLF-only file gets `\r\n`
   throughout. In a mixed file (TSK-050) a line kept from the file keeps its own ending and a line the merge writes
   (new or changed key, marker) takes the style of the first break, found by a line diff (`diffy`) of input and output.
+- An update gives a file without a final line break one (`toml_edit`), LF or mixed.
 - Arrays of tables (`[[bin]]`), inline tables and arrays are not merged by element: they are taken or left as a
   whole (replaced only by `toml-override`).
 - With no merge type set, an existing TOML target is `toml-merge`d (ADR-003, ADR-011). `replace` and `skip-if-exists`
   work as for other types; any other merge type (`append`, `markdown-merge` ...) returns
   `HandlerError::UnsupportedMergeType`, naming the target and the merge type.
-- **Invalid content (TSK-007).** A file or fragment that is not valid TOML (a file that is not UTF-8 counts as invalid)
+- **Invalid content (TSK-007).** A file or fragment that is not valid TOML
   leaves the file unchanged with a `WarningKind::Unreadable { source, problem: InvalidToml }` warning (`source`:
   `Existing` or `Fragment`): `<target>: the existing file is invalid TOML, left unchanged` (or `the fragment`). Not a
   `HandlerError` (that means the merge type does not exist), so a batch goes on to the other targets. Never

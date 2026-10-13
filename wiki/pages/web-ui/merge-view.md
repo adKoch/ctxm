@@ -16,6 +16,9 @@ line-ending rule: `README.md`, Line endings.
   The history restores the text only, so each change stores the line breaks it dropped through `invertedEffects`;
   their positions are in the text before the change, which is the text after its undo. Without it, an undone edit of
   an LF marker line in a CRLF file came back as CRLF.
+  A change that drops state must map it: typing within `newGroupDelay` joins events, so the effect needs a `map`
+  through the earlier changes. Test: several quick edits, then `while (undo(editor)) {}` and the same with `redo`
+  (`web/tests/line-endings.test.ts`, "undo").
 
 ## Marker shapes
 Files marked before TSK-048 have marker lines ending in `\n` also in a CRLF file; from TSK-048 on they end in the
@@ -34,9 +37,14 @@ before CodeMirror had read the new selection, the read-back went wrong (TSK-049,
   with 200 ms between the selection and the insertion, 12 of 12 clean;
 - a plain `EditorView` and a plain `MergeView` without ctxm's extensions, same text: the insertion was lost
   (the document unchanged) in 8 of 15 and 5 of 15; with the 200 ms gap, 16 of 16 clean;
-- with the handler: the app 30 of 30 and a merge view 15 of 15 clean without the gap; a synthetic paste and the real clipboard 15 of 15 each, as before.
+- with the handler: the app 30 of 30 and a merge view 15 of 15 clean without the gap; a synthetic paste and the real
+  clipboard 15 of 15 each, as before.
 
 The cause is CodeMirror's read-back, not ctxm's line endings; the handler avoids it.
+
+## Styles
+A parent can override a child component's scoped style: `h2 :global(.shown)` (0,2,1) beats `.shown.svelte-x` (0,2,0),
+which is how a screen changes `Shown.svelte`'s `white-space: pre`.
 
 ## Long paths
 The conflict screen's heading lets `Shown` wrap anywhere (`pre-wrap`, every space kept), so a project path longer

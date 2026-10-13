@@ -183,3 +183,13 @@
 
 # References batch for TSK-053 (2026-10-13)
 - Packaging wording: packaging.md only (the model and the page in scope; 502 words). Shares THIRD-PARTY-NOTICES with TSK-051.
+
+# Maintenance batch after milestone 5 and release 0.1 review (2026-10-13)
+- Usage (TSK-021/048..053 Logs): read and useful: conflict-markers.md, toml.md, handler-pitfalls.md, golden-vectors.md,
+  packaging.md, web-ui/README.md, browser-check.md, web-ui/testing.md, web-ui/merge-view.md. Assigned but not read: none.
+  Never in a Log this milestone: modes.md, glossary, security/README.md, tiers.md.
+- Reviewer notes cleared: CodeMirror invertedEffects and Svelte specificity -> merge-view.md; stale branch base ->
+  working-in-worktrees.md; TOML final break -> toml.md; markdown section style and diffy probe already in
+  conflict-markers.md / working-in-worktrees.md. Relink probe recipe (TSK-021 gap) -> working-in-worktrees.md.
+- Hand-wrapped lines still run over 120 columns: use the scratchpad perl wrap (118 columns) on touched pages only.
+- Word limits: toml.md ~585, packaging.md 576, web-ui/README.md 588, handler-pitfalls.md 588, working-in-worktrees.md 513.

@@ -15,8 +15,9 @@ Set up in TSK-021. What is built and how it was checked: `docs/packaging.md`; sc
 - `webDist`: `vite build` in the sandbox, `node_modules` made a folder of links to the same `webNodeModules` the dev
   shell uses (Vite writes into it). Copied to `web/dist` in `postPatch`, where `crates/server/build.rs` embeds it.
 - `packages.release-source`: the LGPL 2.1 source archive (section 6(a) when in the binary's bundle, 6(d) when on
-  its download page): the source tree, `web/dist`, the crates from `ctxm.cargoDeps` (copied with `-L`: the vendor folder is links into the store) and a `.cargo/config.toml` that
-  points cargo at `vendor/`. Its vendored crates carry `"files": {}` checksums, so a changed file builds.
+  its download page): the source tree, `web/dist`, the crates from `ctxm.cargoDeps` (copied with `-L`: the vendor
+  folder is links into the store) and a `.cargo/config.toml` that points cargo at `vendor/`. Its vendored crates
+  carry `"files": {}` checksums, so a changed file builds.
 - `THIRD-PARTY-NOTICES` is part of the binary's source: a notices change rebuilds the binary.
 
 ## Notices
@@ -38,7 +39,8 @@ Set up in TSK-021. What is built and how it was checked: `docs/packaging.md`; sc
   `nix build -f <file>.nix <attr>` and name outputs without them.
 - The notices go stale through a merge alone: a branch that regenerates the notices (TSK-021) passes
   `check-notices` against its own base; if a dependency (TSK-049, `@codemirror/commands`, its branch older than the
-  check) merges into main in the meantime, the merged result fails. After merging a dependency change, run `scripts/notices.sh` on the result and commit `THIRD-PARTY-NOTICES` (TSK-051).
+  check) merges into main in the meantime, the merged result fails. After merging a dependency change, run
+  `scripts/notices.sh` on the result and commit `THIRD-PARTY-NOTICES` (TSK-051).
 - `file` and `readelf` are not on the host: `nix shell nixpkgs#file nixpkgs#binutils -c ...`.
 - A clean-system run: `podman run --rm --network none -v <dir>:/work docker.io/library/busybox:1.37 sh
   /work/probe.sh` with the steps in a script file (commands naming `git` inside `sh -c` are refused); commit to

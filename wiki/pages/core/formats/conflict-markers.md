@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/merge/**, crates/core/src/handler.rs, crates/core/src/resolve/markers.rs]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Conflict markers
 

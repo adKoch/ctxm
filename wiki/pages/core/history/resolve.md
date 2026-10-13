@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/resolve/**, crates/cli/src/commands/resolve.rs]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Resolve
 
@@ -46,5 +46,6 @@ fixed it. The markers' shape: `../formats/conflict-markers.md`.
   how many; porcelain prints one `resolved <path> <left>` record. Exit 2 while conflicts are left, else 0; every
   refusal is exit 1 with nothing written.
 
-Tests: `crates/core/src/resolve/tests.rs` (content: `tests/with_content.rs`, `tests/content_review.rs`); e2e `tests/e2e/tests/cli_resolve.rs`, whose conflicted history comes from
+Tests: `crates/core/src/resolve/tests.rs` (content: `tests/with_content.rs`, `tests/content_review.rs`); e2e
+`tests/e2e/tests/cli_resolve.rs`, whose conflicted history comes from
 `ctxm_e2e::managed_project::write_conflicted_project` (no `update` needed).
