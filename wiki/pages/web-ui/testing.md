@@ -23,7 +23,10 @@ in the server's order: registry, denylist, lock, flag), `project-cases.ts` (the 
   attribute an earlier one set. CodeMirror's `img.cm-widgetBuffer` is in every editor: assert on `script` or
   `[onerror]`, not `img`, for markup that must not render.
 - The merge view also runs in happy-dom: `EditorView.findFromDOM(root.querySelector(".cm-merge-a"))` gives the
-  result's editor, and a `dispatch` of changes edits it as typing would.
+  result's editor, and a `dispatch` of changes edits it as typing would. `undo`/`redo` from `@codemirror/commands`
+  take the view. A key for CodeMirror's keymap is a `keydown` on `.cm-content`; with Shift it needs `keyCode` too
+  (`{ key: "Z", keyCode: 90, ctrlKey: true, shiftKey: true }`), or the binding is not found. A `beforeinput`
+  `InputEvent` reaches the editor's `domEventHandlers`.
 - In a browser, CodeMirror's inline sizes go through the CSSOM, which the CSP allows (`docs/web-ui.md`); how to check
   the page in Chrome against `ctxm serve`: `browser-check.md`.
 - Line endings in an editable CodeMirror: `EditorState.create({ doc: "a\r\nb\rc\n" }).doc.toString()` is `"a\nb\nc\n"`,

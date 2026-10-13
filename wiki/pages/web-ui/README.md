@@ -12,6 +12,7 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 |---|---|
 | `structure.md` | The `web/` layout, the screens and conventions |
 | `testing.md` | The contract stub and how the UI is tested (happy-dom, CodeMirror, the merge view) |
+| `merge-view.md` | The result editor: undo, marker shapes, multi-line inserted text, long paths |
 | `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
 
 Toolchain and npm conventions: `../development/web-toolchain.md`.
@@ -44,14 +45,12 @@ project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`,
   diff lines; say so and point to `ctxm diff`. Its conflict is resolved in the CLI or the user's editor.
 - **CSP:** read the nonce from `<meta name="ctxm-csp-nonce">` and give it to CodeMirror (`EditorView.cspNonce`); use
   no inline script and no Svelte transitions (they inject styles without it). CodeMirror and its merge view set
-  their inline sizes through the CSSOM (`style.cssText`), which `style-src` does not block: no violation in Chrome
-  (TSK-020, `browser-check.md`). The CSP stays as the contract says. The built page holds the placeholder
+  their inline sizes through the CSSOM, which `style-src` does not block (`browser-check.md`). The CSP stays as the contract says. The built page holds the placeholder
   `__CTXM_CSP_NONCE__` there for the server to replace; `scripts/build.sh` checks the page (`docs/web-ui.md`).
 - **Line endings:** an editor whose text is sent back as content follows the core's rule
   (`../core/formats/text-and-whole-file.md`): untouched lines keep their ending; every other line break (typed,
   pasted, dropped, or taken from the template's side by the merge view's arrow) is the file's style, the one of its
-  first line break; a lone `\r` is a character. The core's markers end in `\n` also in a CRLF file
-  (`../core/formats/conflict-markers.md`). `src/lib/line-endings.ts` says why CodeMirror alone cannot (TSK-020
-  review).
+  first line break; a lone `\r` is a character. Marker lines end in `\n` in files marked before TSK-048, in the
+  file's style after it (`merge-view.md`). `src/lib/line-endings.ts` says why CodeMirror alone cannot.
 
 See `../server/README.md`, `../security/README.md`.

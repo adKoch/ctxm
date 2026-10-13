@@ -10,8 +10,11 @@
 // Why CodeMirror's own setting is not enough: without a `lineSeparator` it splits on `\r` too and joins with `\n`;
 // with `\r\n` it splits inserted text (the arrow's, a paste) on `\r\n` only, leaving other breaks inside a line; and
 // `doc.toString()` always joins with `\n`.
+// An undo gives back the line breaks its change took from their lines (`invertedEffects` of the history), so a line
+// edited and then restored by an undo keeps its own ending again.
 
-import { EditorState, type Extension, Facet, StateField, type Transaction } from "@codemirror/state";
+import { invertedEffects } from "@codemirror/commands";
+import { EditorState, type Extension, Facet, StateEffect, StateField, type Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 
 export type LineBreak = "\r\n" | "\n";
@@ -69,14 +72,43 @@ const fileLineBreak = Facet.define<LineBreak, LineBreak>({ combine: (styles) => 
 /** The line breaks that differ from the file's style, by position (the line's end), while their line is untouched. */
 const keptLineBreaks = StateField.define<ReadonlyMap<number, LineBreak>>({
   create: () => new Map(),
-  update: (kept, transaction) => (transaction.docChanged ? untouched(kept, transaction) : kept),
+  update: (kept, transaction) => {
+    const restored = transaction.effects.flatMap((effect) => (effect.is(restoreLineBreaks) ? effect.value : []));
+    if (!transaction.docChanged && restored.length === 0) {
+      return kept;
+    }
+    const next = transaction.docChanged ? untouched(kept, transaction) : new Map(kept);
+    for (const [at, ending] of restored) {
+      next.set(at, ending);
+    }
+    return next;
+  },
 });
+
+/** Kept line breaks an undo or redo gives back, by position in the text after it. */
+const restoreLineBreaks = StateEffect.define<ReadonlyArray<readonly [number, LineBreak]>>({
+  map: (value, mapping) => value.map(([at, ending]) => [mapping.mapPos(at, 1), ending] as const),
+});
+
+/** Stored with each change in the history: the kept line breaks it drops, at their positions before it. */
+const restoredByUndo = invertedEffects.of((transaction) => {
+  const kept = transaction.startState.field(keptLineBreaks, false);
+  if (!transaction.docChanged || kept === undefined) {
+    return [];
+  }
+  const dropped = [...kept].filter(([at]) => touched(at, transaction));
+  return dropped.length === 0 ? [] : [restoreLineBreaks.of(dropped)];
+});
+
+/** Whether the change touches the line ending at `at` (its text or its line break). */
+function touched(at: number, transaction: Transaction): boolean {
+  return transaction.changes.touchesRange(transaction.startState.doc.lineAt(at).from, at) !== false;
+}
 
 function untouched(kept: ReadonlyMap<number, LineBreak>, transaction: Transaction): Map<number, LineBreak> {
   const next = new Map<number, LineBreak>();
   for (const [at, ending] of kept) {
-    const lineStart = transaction.startState.doc.lineAt(at).from;
-    if (!transaction.changes.touchesRange(lineStart, at)) {
+    if (!touched(at, transaction)) {
       next.set(transaction.changes.mapPos(at, 1), ending);
     }
   }
@@ -88,6 +120,7 @@ function lineEndings(style: LineBreak, kept: ReadonlyMap<number, LineBreak>): Ex
     EditorState.lineSeparator.of("\n"),
     fileLineBreak.of(style),
     keptLineBreaks.init(() => kept),
+    restoredByUndo,
     EditorView.clipboardInputFilter.of(insertedText),
   ];
 }

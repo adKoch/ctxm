@@ -155,3 +155,11 @@ function isDenied(error: unknown): boolean {
     {/if}
   {/await}
 </section>
+
+<style>
+/* A path far longer than the page is wide wraps anywhere, every space kept, instead of widening the page. */
+h2 :global(.shown) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+</style>
