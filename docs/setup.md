@@ -18,3 +18,6 @@ so nothing extra is installed. Outside the dev shell install a C compiler. The f
 `PATH`.
 zlib is built and linked statically too (`libz-sys` with its `static` feature), whether or not the host has
 `pkg-config` or a system zlib.
+
+## Release binary
+`nix build` makes the released, statically linked `ctxm`; `packaging.md` says how and what goes with it.

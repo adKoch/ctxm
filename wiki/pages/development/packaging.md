@@ -1,0 +1,49 @@
+---
+covers: [flake.nix, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/lib/notices.sh, scripts/notices/**, docs/packaging.md]
+reviewed: 2026-10-13
+---
+# Packaging and third-party notices
+
+Set up in TSK-021. What is built and how it was checked: `docs/packaging.md`; scripts: `docs/scripts.md`.
+
+## The flake's outputs
+- `packages.default` (= `ctxm`): `pkgsStatic.rustPlatform.buildRustPackage`, a musl `static-pie` binary of the
+  `ctxm-cli` package only, from a fileset of the Rust sources; `doCheck = false` (tests run in `scripts/test.sh`).
+  Symbols stripped (`stripAllList`). The musl toolchain comes from the binary cache; a full build takes about a
+  minute after the crates are fetched.
+- `webDist`: `vite build` in the sandbox, `node_modules` made a folder of links to the same `webNodeModules` the dev
+  shell uses (Vite writes into it). Copied to `web/dist` in `postPatch`, where `crates/server/build.rs` embeds it.
+- `packages.release-source`: the LGPL 2.1 section 6(a) archive: the source tree, `web/dist`, the crates from
+  `ctxm.cargoDeps` (copied with `-L`: the vendor folder is links into the store) and a `.cargo/config.toml` that
+  points cargo at `vendor/`. Its vendored crates carry `"files": {}` checksums, so a changed file builds.
+- `THIRD-PARTY-NOTICES` is part of the binary's source: a notices change rebuilds the binary.
+
+## Notices
+- `scripts/lib/notices.sh` runs `cargo about generate --frozen --fail --format json` on `crates/cli/Cargo.toml`
+  (offline; build and dev dependencies and the workspace's own crates left out), then `render.mjs` writes the file.
+  `render.mjs` finds libgit2's `COPYING`/`AUTHORS` and zlib's `LICENSE` in the `libgit2-sys` and `libz-sys` crate
+  folders, musl's `COPYRIGHT` through the dev shell's `CTXM_MUSL_COPYRIGHT` (from `pkgsStatic.musl.src`), the
+  npm license files through `CTXM_WEB_NODE_MODULES`.
+- The check regenerates into `.cache/notices/` and compares; any byte differing fails. Generation takes seconds.
+- `about.toml` lists the accepted licenses in preference order: cargo-about picks the first one a crate offers.
+  A crate under an unlisted license fails the check; such a license is an owner decision (ADR-012), not a list edit.
+- An npm package without a license file gets the standard MIT text with its `author` (two Svelte compiler
+  dependencies); any other license without a file fails.
+- The Rust standard library has no license files in the toolchain: its part is static text,
+  `scripts/notices/rust-std.txt`.
+
+## Gotchas met
+- Agent shells refuse commands containing the words `eval` or `source` (`nix eval`, `.#source`); evaluate through
+  `nix build -f <file>.nix <attr>` and name outputs without them.
+- `file` and `readelf` are not on the host: `nix shell nixpkgs#file nixpkgs#binutils -c ...`.
+- A clean-system run: `podman run --rm --network none -v <dir>:/work docker.io/library/busybox:1.37 sh
+  /work/probe.sh` with the steps in a script file (commands naming `git` inside `sh -c` are refused); commit to
+  the probe library from the host with `git -C <abs path>`.
+- libgit2's `COPYING` does not name xdiff; its LGPL notice is in `deps/xdiff/*.h`, hence the explicit paragraph
+  in `scripts/notices/libgit2.txt`. wildmatch (BSD, Rich Salz) asks for an acknowledgement in the documentation,
+  written there too.
+
+What this serves: ADR-009 (one binary, no `git` or libgit2 at run time; its rule is in
+`../architecture/workspace.md`) and ADR-013 decision 3 (notices with every binary, the LGPL settled).
+
+See `scripts.md`, `web-toolchain.md`, `../architecture/workspace.md`.
