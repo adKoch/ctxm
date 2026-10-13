@@ -58,3 +58,14 @@ TOML files with mixed line endings keep each line's own ending.
   under the standing approval (it brings TOML to ADR-006's rule the other handlers follow). Milestone 5, wave 2, in
   parallel with TSK-021 and TSK-049 (no code overlap).
 - 2026-10-13: librarian batch dd59dff set `wiki:` and Must read (flag: toml.md over the word limit, trim before editing). Dispatched to worker (worktree), milestone 5 wave 2.
+- 2026-10-13: submission 417a70f on task/TSK-050-toml-mixed-line-endings (worktree agent-a967921c255dea254; mixed
+  files restored per line through a full diffy alignment; single-style output unchanged; five new vectors, no existing
+  vector changed; open point for the reviewer: in an LF-first mixed file the per-key block's ours line keeps its own
+  CRLF inside LF markers). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/conflict-markers.md — markers take the style of ours' first line break and each side's text keeps its own bytes; the TOML block now follows both
+  Wiki: must-read wiki/pages/core/formats/toml.md — toml_edit writes `\n` and line_ending.rs restores endings on output for both combine and the per-key update
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — an unrelated line must not change its ending; inserted lines use the file's style (first line break)
+  Wiki: read wiki/guidelines.md, wiki/pages/development/golden-vectors.md, wiki/pages/testing/probe-matrices.md (line-ending matrix)
+  Wiki: updated wiki/pages/core/formats/toml.md, wiki/pages/core/formats/conflict-markers.md
+  Wiki: missing — how to get a full line alignment out of diffy 0.4.2 (create_patch with unlimited context; with context 0, HunkRange.start is 1-based only when len > 0); not added because no page in scope fits; the comment in toml/line_ending.rs records it
+  Wiki: saved ~10 min (handler-pitfalls.md, crate::line_ending::LineEnding reuse) | cost ~5 min (diffy's public diff API for line alignment)

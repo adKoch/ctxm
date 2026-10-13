@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- Milestone 5 (packaging + corrections): TSK-048 merged (9792855). TSK-021 in review round 1 (reviewer a56c45fab59b4fd15; worktree agent-a1301f6d94fe6e5e1; LGPL via source archive next to every binary — owner to confirm at RC). TSK-049 with worker a1aa18c7bfe4b907f. TSK-050 (TOML mixed endings, correction) — librarian references running (ad191b63b8e3fa125), then worker. NEXT: then final testing (scope review first), librarian maintenance + release review, RC tag + REL record. Task items for agents: scratchpad *.item.md.
+- Milestone 5: TSK-048 and TSK-049 merged (e2e7594). TSK-021 in review round 1 (reviewer agent a56c45fab59b4fd15, still running at the usage stop; worktree agent-a1301f6d94fe6e5e1). TSK-050 submitted 417a70f (worktree agent-a967921c255dea254), NOT yet sent to a reviewer — NEXT: dispatch its review (submission is in its Log; full text in transcript), then TSK-021 result (LGPL source-archive vs written offer → owner). Then final testing (scope review first), librarian maintenance + release review (reviewer note codemirror-history-inverted-effects.md), RC.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
