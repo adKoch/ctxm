@@ -1,7 +1,7 @@
 ---
 id: TSK-020
 title: "Web UI: project status and diff, conflict resolution with the merge view"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -19,7 +19,7 @@ wiki:
   - wiki/pages/security/README.md   # hostile names and the path rule behind `shown`
   - wiki/pages/glossary/project-terms.md   # terms of managed files, conflict, plan
   - wiki/pages/development/working-in-worktrees.md   # building and running in a task worktree
-rounds: { review: 2/3, defect: 0/3 }
+rounds: { review: 3/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-008)
 ---
@@ -167,3 +167,13 @@ The web UI shows your projects' status and diffs and resolves conflicts in a mer
   Wiki: updated wiki/pages/web-ui/README.md (Line endings bullet: the core's rule, links to both core pages; the CodeMirror pitfalls are in the header comment of `web/src/lib/line-endings.ts`)
   Wiki: saved ~10 min (core/formats/text-and-whole-file.md: the exact line-ending rule to copy)
 - 2026-10-13: dispatched to reviewer, review round 3.
+- 2026-10-13: review round 3: PASS (non-blocking: the merge view has no undo history → proposed
+  `merge-view-undo` by the Leader; the stub's `crlf.md` conflict is two-way while the core writes three-way). Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/structure.md — the stub adds its own cases to the contract's examples; checked that `crlf.md` now has the core's marker shape
+  Wiki: must-read wiki/pages/web-ui/README.md — Content goes into the editor raw and must come back as the file's bytes with only the user's edits; the Line endings bullet now names the core's rule and links both core pages
+  Wiki: must-read wiki/pages/server/api-contract.md — `Content` is raw bytes; the resolution's `content` is built by `fileTextOf` from those bytes
+  Wiki: must-read wiki/pages/development/web-toolchain.md — no new package this round (StateField, Facet, lineSeparator, clipboardInputFilter are in the locked @codemirror/state and view)
+  Wiki: also used wiki/pages/core/formats/text-and-whole-file.md (file style = first break, lone `\r` no break), wiki/pages/core/formats/conflict-markers.md (markers end in `\n` in CRLF files)
+  Wiki: saved ~10 min (text-and-whole-file.md and conflict-markers.md: the exact rules to check the probe against)
+  Wiki: cost ~5 min (running a TS module from web/ under Node: type stripping is refused inside node_modules; a probe outside it that imports by relative path works)
+- 2026-10-13: merged into main (6d43ace); scripts/check.sh ok.
