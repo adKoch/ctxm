@@ -1,17 +1,17 @@
 ---
-id:
+id: TSK-050
 title: TOML merge keeps a mixed file's line endings
-status: proposed
+status: submitted
 requirement: REQ-001
 release: 0.1
-milestone:
-branch:
-depends_on: []
+milestone: 5
+branch: task/TSK-050-toml-mixed-line-endings
+depends_on: [TSK-048]
 scope: [crates/core/src/toml/line_ending.rs, crates/core/src/toml/tests/**, tests/vectors/toml/**, wiki/pages/core/formats/toml.md, wiki/pages/core/formats/conflict-markers.md]
 wiki:
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-048 worker]
-approved_by:
+approved_by: adam koc (standing approval for corrections)
 ---
 ## Goal
 A TOML file with mixed line endings keeps each unrelated line's own ending through a combine or an update, and the
@@ -37,3 +37,11 @@ Scenario: a mixed TOML file keeps its lines' endings
 ## Testing notes
 Combine and update a mixed TOML file (LF first, CRLF later, and the reverse) with and without a conflict; compare
 bytes.
+
+## Release notes
+TOML files with mixed line endings keep each line's own ending.
+
+## Log
+- 2026-10-13: created by the Leader from proposed `toml-mixed-line-endings-rewritten` (TSK-048 worker); correction
+  under the standing approval (it brings TOML to ADR-006's rule the other handlers follow). Milestone 5, wave 2, in
+  parallel with TSK-021 and TSK-049 (no code overlap).
