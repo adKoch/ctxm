@@ -9,12 +9,31 @@ branch: task/TSK-020-web-ui-projects
 depends_on: [TSK-018, TSK-019]
 scope: [web/**, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/server/local-security.md   # the Security section the views must keep: Bearer token, origin, CSP
+  - wiki/pages/server/local-server.md   # what the server does per request (registry, denylist, refusals), to read a refusal right
+  - wiki/pages/core/history/resolve.md   # what resolving a conflict writes, so `ctxm status` then sees it resolved
+  - wiki/pages/core/history/status-and-diff.md   # the file states and diffs the project views show
+  - wiki/pages/core/history/plans/update-plan.md   # what an update would bring (getIncoming), code-running marks
+  - wiki/pages/testing/tiers.md   # the web checks in the tiers
+  - wiki/pages/testing/e2e.md   # ServedMachine: a conflicted and an updatable project for the browser check
+  - wiki/pages/security/README.md   # hostile names and the path rule behind `shown`
+  - wiki/pages/glossary/project-terms.md   # terms of managed files, conflict, plan
+  - wiki/pages/development/working-in-worktrees.md   # building and running in a task worktree
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-008)
 ---
 ## Must read
-(set by the librarian)
+[worker, reviewer, tester]
+- wiki/pages/web-ui/structure.md   # closest model: TSK-019's screens, client, stub and tests, which this task extends
+- wiki/pages/web-ui/README.md   # what the contract asks of the UI: `shown`, token, resolve flow, withheld content, CSP
+- wiki/pages/server/api-contract.md   # the operations behind each project view, and what stays CLI-only
+
+[worker, reviewer]
+- wiki/pages/development/web-toolchain.md   # npm conventions, the lock review (ADR-012) for the merge view's dependency
+
+[tester]
+- wiki/pages/testing/probes/server-probes.md   # running `ctxm serve` on a temporary home for the browser check
 
 ## Goal
 In the web UI the user sees every registered project, its applied templates and file states, its local diffs and

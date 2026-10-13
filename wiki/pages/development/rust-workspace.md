@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/**, rustfmt.toml, clippy.toml, .claude/rules/clean-code.md]
-reviewed: 2026-10-11
+reviewed: 2026-10-13
 ---
 # Rust workspace conventions
 
@@ -10,8 +10,8 @@ Only what the records decided; further conventions come from tasks.
 - A Cargo workspace; adapter placement is in `../architecture/workspace.md`. The members, as in the root
   `Cargo.toml`, are `crates/core` (package `ctxm-core`), `crates/cli` (package `ctxm-cli`, binary `ctxm`),
   `crates/library-git` (package `ctxm-library-git`, the git library adapter, TSK-012), `crates/project-fs`
-  (package `ctxm-project-fs`, the project files adapter, TSK-028) and `tests/e2e`. The server
-  arrives with its tasks.
+  (package `ctxm-project-fs`, the project files adapter, TSK-028), `crates/server` (package
+  `ctxm-server`, the local server, TSK-018) and `tests/e2e`.
 - Version, edition and license are set once in `[workspace.package]`; shared dependency versions in
   `[workspace.dependencies]`, which crates reference with `.workspace = true`.
 - `ctxm --version` prints the workspace version (clap `version` attribute).

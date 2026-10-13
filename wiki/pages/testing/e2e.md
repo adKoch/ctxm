@@ -1,6 +1,6 @@
 ---
 covers: [tests/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # End-to-end tests
 
@@ -26,6 +26,10 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
 - A project with the user's own files under a template, for `unapply` and `diff --original`:
   `unapply_sandbox::applied_team()` (`../cli/unapply-command.md`); `registry(&sandbox)` reads the home's registry,
   `make_plain`/`make_executable`/`is_executable` handle the flag.
+- The local server: `server_sandbox::Served` starts `ctxm serve --port 0` and sends raw HTTP;
+  `served_machine::ServedMachine`
+  is two registered projects (one conflicted, one with an update incoming). The server's own contract tests are in
+  `crates/server/tests/contract/` (`../server/local-server.md`); probing by hand: `probes/server-probes.md`.
 - Several projects of one home and library, for `update --all`: `update_all_sandbox::Machine::with_projects(names)`
   applies `rust` to `<home>/<name>` each (registering them); `ApplySandbox::answering_in(folder, ..)` runs `ctxm -C
   <folder>` and `apply_sandbox::snapshot_of(folder)` snapshots any folder.

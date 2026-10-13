@@ -149,3 +149,10 @@
   cleared into web-toolchain.md (lock review) and apply-identifier.md. Hand-wrapped lines run over 120: check with awk.
 - After TSK-018 merges: api-contract.md still lists "openapi.yaml still calls compose_link added by TSK-018" as out of date;
   remove that bullet if the docs were fixed. Recheck server/README.md covers and web-toolchain (embedding the UI).
+
+# References for TSK-020/047 and notes after TSK-018 (2026-10-13)
+- TSK-020 (web project views) closest model web-ui/structure.md; TSK-047 (corrections) local-server.md. Both run in parallel.
+- Reviewer note on probing `ctxm serve` moved to testing/probes/server-probes.md; apply-plan-probes.md merged into
+  history-lock-probes.md to free a slot (testing/probes/ is at 10 items again: merge before adding).
+- rust-workspace.md, architecture/workspace.md and e2e.md updated for crates/server. After TSK-047 merges, recheck
+  local-server.md ("repeated in the server" paragraph, 594 words: trim) and api-contract.md (compose_link bullet).

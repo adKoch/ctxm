@@ -1,8 +1,8 @@
 ---
-covers: [crates/core/src/history/**]
-reviewed: 2026-10-11
+covers: [crates/core/src/history/**, crates/core/src/apply/**]
+reviewed: 2026-10-13
 ---
-# Probing the history lock and a write port
+# Probing the history lock, a write port and the apply plan
 
 - A probe crate calling `parse_lock` with about 30 hand-written locks covers the hostile-lock matrix in one run
   (under a minute in release). Shapes: `.CTXM/...`, `.ctxm` bare, `a/.ctxm/x` (accepted: only the top folder is
@@ -20,3 +20,18 @@ reviewed: 2026-10-11
   link) is no escape but still redirects writes; a managed file that is itself a link (`CLAUDE.md -> AGENTS.md`):
   refused, followed or replaced?; what the error says when the rollback itself fails; whether a missing stored copy
   can be told from an absent one. Answers: `../../core/history/project-files.md`.
+
+## Probing `plan_apply`
+
+From the TSK-014 review; the plan is in `../../core/history/plans/apply-plan.md`.
+
+- **Quick probe:** `git archive <ref> crates Cargo.toml Cargo.lock tests` into a copy, add a `probe.rs` under
+  `crates/core/src/apply/tests/` (register `mod probe;`) and run it as `working-in-worktrees.md` says
+  (`cargo test -q -p ctxm-core probe_ -- --nocapture`). `MemoryStore` and `MemoryProject` are reachable from any core
+  test module
+  (`../tiers.md`, Shared unit-test doubles).
+- **Target absent and present:** run each template twice. A merge type the handler lacks (`toml-merge` on `.json` or
+  `.md`, `append` on `.toml`) must be refused both times. This found a bug: the first fragment of a new target once
+  skipped `combine`, so only the "present" run refused (ADR-011).
+- **Worth a line each:** an existing file with `skip-if-exists` then `markdown-merge` (the lock records the second
+  type); every fragment skipped (only the lock is written, and the template then counts as applied).

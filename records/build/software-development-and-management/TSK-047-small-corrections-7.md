@@ -9,12 +9,29 @@ branch: task/TSK-047-small-corrections-7
 depends_on: [TSK-018]
 scope: [crates/core/src/** (shared helpers and the name check only), crates/cli/src/**, crates/server/src/**, crates/server/tests/**, crates/*/Cargo.toml (path dependencies only), tests/e2e/src/** (fixtures only), tests/e2e/tests/cli_serve*.rs, tests/e2e/tests/server*.rs, docs/cli.md, wiki/pages/server/**, wiki/pages/cli/**, wiki/pages/core/library/**]
 wiki:
+  - wiki/pages/cli/output-and-exit-codes.md   # `--porcelain` and escaping, for the serve record
+  - wiki/pages/core/library/writing-copies.md   # how the git library stores a copy and what it refuses (the `.git` path)
+  - wiki/pages/core/library/template-toml.md   # template names and path checks
+  - wiki/pages/core/history/plans/update-plan.md   # the "up to date" test of an update
+  - wiki/pages/core/history/plans/apply-plan.md   # the project built-ins and the apply review
+  - wiki/pages/core/history/status-and-diff.md   # a change's diff with an absent side
+  - wiki/pages/server/api-contract.md   # `invalid-name` and the words both adapters must give
+  - wiki/pages/architecture/ports-and-adapters.md   # the core stays free of adapter concerns
+  - wiki/pages/testing/library-path-probes.md   # name and path shapes to probe (`.git` segments)
+  - wiki/pages/testing/probes/server-probes.md   # probing compose and `serve --porcelain` by hand
+  - wiki/pages/testing/probes/cli-binary-probes.md   # running the binary in isolation
+  - wiki/pages/testing/e2e.md   # Served and the CLI sandbox fixtures
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-018 worker, TSK-018 reviewer]
 approved_by: adam koc (standing approval for corrections)
 ---
 ## Must read
-(set by the librarian)
+[worker, reviewer, tester]
+- wiki/pages/server/local-server.md   # closest model: names the twin helpers to merge; its contract tests must stay unchanged
+- wiki/pages/cli/porcelain.md   # the record shape (fixed fields, escaping) and `porcelain/words.rs`
+
+[worker, reviewer]
+- wiki/pages/core/library/joining.md   # `compose_copy`/`compose_link` and the name checks the `.git` refusal belongs to
 
 ## Goal
 Three corrections from TSK-018. First, the CLI and the local server each hold the same pure review helpers, each copy
