@@ -36,8 +36,7 @@ package:
   revert arrows placed; review, confirm and the status after it worked; no CSP violation.
 - CodeMirror sets inline sizes with `style.cssText` and `style.height` (CSSOM), which `style-src` does not govern;
   only `style` attributes from markup or `setAttribute` are blocked.
-- Chrome asks for `/favicon.ico`, which the server answers 404 (one console error, harmless).
-- Not checked: Firefox, Safari.
+- `/favicon.ico` answers 404 (harmless). Not checked: Firefox, Safari.
 
 ## Learned at the milestone 4 test
 - A ready-made driver: `agents/tester/run-m4-browser.sh <scratch>` (setup `m4-setup.sh`: LF, CRLF and tab-indented
@@ -50,9 +49,9 @@ package:
   runs (15 of 30; LF and CRLF files alike, and the extra line reaches the reviewed content). Typing each line with an
   Enter key event never did, and a paste did not either: 60 of 60 clean, 30 with a synthetic `ClipboardEvent('paste')`
   carrying a `DataTransfer` and 30 with the real clipboard (`navigator.clipboard.writeText`, then a key event with
-  `commands: ["paste"]`). So drive multi-line text with Enter events or a paste, never `insertText`.
+  `commands: ["paste"]`). Use Enter events or a paste, never `insertText`.
 - Hostile names: the library refuses a template target holding RLO or ZWSP ("a control or invisible character"), but
   accepts NBSP, so only a project folder (all three) and a file name with NBSP reach the UI; RLO and ZWSP in file
   content do. `m4-hostile-setup.sh` builds such a project; `MORE=1 run-m4-browser.sh <scratch>` drives preview, compose
   (link, copy, three refusals) and the hostile project; `INSERT=paste|native|1 REPEAT=n` repeats the paste check.
-- The `Log` domain also reports the control `setAttribute('style')` violation: one `security` entry is the control.
+- The `Log` domain reports the control violation too: one `security` entry is the control.
