@@ -14,8 +14,9 @@ open a project's status, its local diff and its incoming changes, and resolve a 
   and the command that applies exactly that plan (`ctxm update --yes <plan>`, run in the project's folder). A
   denylisted file (`.env`, `*.key`, ...) says its content is withheld and where to see it.
 - **Resolve** opens a conflicted file in CodeMirror's merge view: the result on the left (the file on disk with its
-  markers, editable; a chunk's arrow takes the template's version), the template's side on the right. *Review the
-  resolution* asks the server for the review (`planResolution`): the change, `EXECUTABLE`, the code-running marks
+  markers, editable; a chunk's arrow takes the template's version), the template's side on the right. The result
+  keeps the file's line endings: in a CRLF file a new line is CRLF, and a lone CR stays one (shown `\u{d}`).
+  *Review the resolution* asks the server for the review (`planResolution`): the change, `EXECUTABLE`, the code-running marks
   and the diff. *Confirm and resolve* then sends `resolveConflict` with that review's plan identifier; the project's
   status follows, the file no longer conflicted, as `ctxm status` sees it. A refusal (for example `plan-changed`
   when the file changed since the review) is shown by its word; nothing is written, and *Review again* makes a new
@@ -83,14 +84,14 @@ To add or update a package:
 names (an RLO, a zero-width space, markup), a fragment with an RLO, ZWSP, NBSP and NUL in its content, a withheld
 `.env` fragment, and refusals for compose. On the project side: `/home/me/game` (a conflicted `CLAUDE.md`, an
 update incoming) and `/home/me/old-poc` (missing) as the examples show them, and a project whose path holds a ZWSP,
-an NBSP and an RLO with three conflicted files: one with an RLO in its name and hostile content, a denylisted
-`.env`, and a deleted `check.sh` the template changed. Resolutions are reviewed and written in memory, with the
-server's refusals (`markers-left`, `plan-changed`, `denied-path`, ...). The tests use it; so does the Vite dev
-server:
+an NBSP and an RLO with four conflicted files: one with an RLO in its name and hostile content, a denylisted
+`.env`, a deleted `check.sh` the template changed, and `crlf.md` with CRLF line endings and a lone CR. Resolutions
+are reviewed and written in memory, with the server's refusals (`markers-left`, `plan-changed`, `denied-path`,
+...). The tests use it; so does the Vite dev server:
 
 1. `nix develop`, then `scripts/test.sh` once (it links `web/node_modules/`).
 2. `cd web && node_modules/.bin/vite`
 3. Open `http://localhost:5173/#token=` followed by any 64 hex digits (for example 64 times `a`).
 
-The stub keeps composed templates and resolved conflicts until the dev server stops. Without a token the page says to open the address
-`ctxm serve` printed; a token the server refuses shows its `unauthorized` message.
+The stub keeps composed templates and resolved conflicts until the dev server stops. Without a token the page says
+to open the address `ctxm serve` printed; a token the server refuses shows its `unauthorized` message.

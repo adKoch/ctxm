@@ -26,6 +26,11 @@ export const HOSTILE_FILE = `notes${String.fromCodePoint(0x202e)}dm.txt`;
 export const COMMIT = "3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4";
 const SCRIPT = "#!/bin/sh\ncargo test --workspace\n";
 const MARKED = `${HOSTILE_CONTENT}<<<<<<< ours\nmine\n||||||| original\nbase\n=======\ntheirs\n>>>>>>> theirs\n`;
+/** A conflicted file with CRLF line endings and a lone CR in a line, in the hostile project. */
+export const CRLF_FILE = "crlf.md";
+/** Its content on disk: lines 2 to 6 are the conflict. */
+export const CRLF_MARKED =
+  "# Rules\r\n<<<<<<< ours\r\nmine\r\n=======\r\ntheirs\r\n>>>>>>> theirs\r\na lone\rcarriage return\r\n";
 
 /** A managed file as the stub keeps it. */
 export interface StubFile {
@@ -91,6 +96,7 @@ function hostileProject(): StubProject {
     [".env", { ...conflicted, onDisk: "TOKEN=secret\n<<<<<<< ours\n", rendered: "TOKEN=x\n" }],
     ["check.sh", { ...conflicted, onDisk: null, rendered: SCRIPT, executable: true, marks: ["executable", "script"] }],
     [HOSTILE_FILE, { ...conflicted, onDisk: MARKED, rendered: HOSTILE_CONTENT }],
+    [CRLF_FILE, { ...conflicted, onDisk: CRLF_MARKED, rendered: "# Rules\r\ntheirs\r\n" }],
   ]);
   return { presence: "present", templates: ["rust"], files, localDiff: hostileDiff(), incoming: hostileIncoming() };
 }
@@ -123,8 +129,13 @@ function hostileIncoming(): Incoming {
     upToDate: true,
     planId: "0".repeat(64),
     codeRunningChanges: 0,
-    conflictedFiles: 3,
-    files: [{ ...stillConflicted(".env"), withheld: true }, stillConflicted("check.sh"), stillConflicted(HOSTILE_FILE)],
+    conflictedFiles: 4,
+    files: [
+      { ...stillConflicted(".env"), withheld: true },
+      stillConflicted("check.sh"),
+      stillConflicted(HOSTILE_FILE),
+      stillConflicted(CRLF_FILE),
+    ],
     lines: [],
   };
 }

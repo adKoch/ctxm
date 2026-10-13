@@ -43,10 +43,13 @@ project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`,
 - **Withheld content:** a denylisted path (`.env`, `*.key`, ...) is listed with `withheld: true` and no content or
   diff lines; say so and point to `ctxm diff`. Its conflict is resolved in the CLI or the user's editor.
 - **CSP:** read the nonce from `<meta name="ctxm-csp-nonce">` and give it to CodeMirror (`EditorView.cspNonce`); use
-  no inline script and no Svelte transitions (they inject styles without it).
-  CodeMirror and its merge view set their inline sizes through the CSSOM (`style.cssText`), which `style-src` does
-  not block: no violation in Chrome (TSK-020, `browser-check.md`). The CSP stays as the contract says. The built page
-  holds the placeholder
+  no inline script and no Svelte transitions (they inject styles without it). CodeMirror and its merge view set
+  their inline sizes through the CSSOM (`style.cssText`), which `style-src` does not block: no violation in Chrome
+  (TSK-020, `browser-check.md`). The CSP stays as the contract says. The built page holds the placeholder
   `__CTXM_CSP_NONCE__` there for the server to replace; `scripts/build.sh` checks the page (`docs/web-ui.md`).
+- **Line endings:** an editor whose text is sent back as content keeps the file's line endings
+  (`src/lib/line-endings.ts`): CodeMirror without a `lineSeparator` joins every line with `\n`, turning CRLF into LF
+  and a lone `\r` into a line break (TSK-020 review). With the separator set, read the text with `state.sliceDoc()`
+  (`textOf`): `doc.toString()` still joins with `\n`.
 
 See `../server/README.md`, `../security/README.md`.

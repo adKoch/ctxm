@@ -3,12 +3,14 @@
 // disk, with its markers), on the right the template's side (`rendered`), read-only. Changed chunks are highlighted;
 // a chunk's arrow takes the template's version into the result. Every edit is reported through `onchange`.
 // Both editors get the page's CSP nonce; the merge view's own sizes are set through the DOM's style properties,
-// which the CSP allows (only `style` attributes and elements are blocked).
+// which the CSP allows (only `style` attributes and elements are blocked). Each side keeps its own line endings, so
+// the result reported is the file's text with only the user's edits (`line-endings.ts`).
 import { MergeView } from "@codemirror/merge";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { onDestroy, onMount } from "svelte";
 import { editorBasics } from "./editor";
+import { keepLineEndings, textOf } from "./line-endings";
 
 interface Props {
   /** The result's text when the view opens. */
@@ -32,10 +34,11 @@ onMount(() => {
       doc: result,
       extensions: [
         editorBasics(nonce, `resolution of ${path}`),
+        keepLineEndings(result),
         EditorState.phrases.of({ "Revert this chunk": "take the template's side of this chunk" }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
-            onchange(update.state.doc.toString());
+            onchange(textOf(update.state));
           }
         }),
       ],
@@ -44,6 +47,7 @@ onMount(() => {
       doc: rendered,
       extensions: [
         editorBasics(nonce, `template's side of ${path}`),
+        keepLineEndings(rendered),
         EditorState.readOnly.of(true),
         EditorView.editable.of(false),
       ],

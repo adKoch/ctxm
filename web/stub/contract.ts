@@ -11,7 +11,7 @@ import type { StubProjects } from "./projects.ts";
 
 export { ContractExamples } from "./examples.ts";
 export { HOSTILE, HOSTILE_CONTENT, label, type StubResponse, shownOf } from "./names.ts";
-export { GAME, HOSTILE_FILE, HOSTILE_PROJECT, OLD_POC } from "./project-cases.ts";
+export { CRLF_FILE, CRLF_MARKED, GAME, HOSTILE_FILE, HOSTILE_PROJECT, OLD_POC } from "./project-cases.ts";
 
 export interface StubRequest {
   method: string;

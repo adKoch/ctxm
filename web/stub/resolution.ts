@@ -69,7 +69,7 @@ function planIdOf(body: ResolutionBody, file: ReviewedSide): string {
 
 /** The core's `find_marker`, as far as the stub needs it: the first marker line, from 1. */
 export function firstMarker(text: string): Marker | null {
-  for (const [index, line] of text.split("\n").entries()) {
+  for (const [index, line] of text.split(/\r?\n/).entries()) {
     const marker =
       line === "<<<<<<< ours" ? line : ["||||||| original", ">>>>>>> theirs"].find((end) => line.endsWith(end));
     if (marker !== undefined) {

@@ -12,7 +12,7 @@ screens (`src/lib/navigation.ts`) with Back; `replace` swaps the current screen 
 | `src/main.ts` | Reads the token and the style nonce, mounts `App` |
 | `src/lib/api/` | `types.ts` and `project-types.ts` (the contract's schemas, by hand), `client.ts` (the only network access) |
 | `src/lib/session.ts` | Token from `#token=` and `sessionStorage`; nonce from the meta element |
-| `src/lib/visible.ts`, `editor.ts` | The core's hidden set (`\u{X}`); the extensions every editor shares (nonce, hidden characters) |
+| `src/lib/visible.ts`, `editor.ts`, `line-endings.ts` | Hidden set (`\u{X}`); shared editor extensions; kept line endings |
 | `src/lib/*.svelte` | `Shown`, `CodeView` (read-only), `MergeEditor`, `DiffLines`, `CodeMarks`, `WithheldNote`, `ResolutionReviewPanel`, `ErrorBox` |
 | `src/views/` | One screen each: library, template, preview, fragment, compose; projects, project, local diff, incoming, conflict |
 | `stub/` | The contract stub: tests and the Vite dev server use it, the build never does |
