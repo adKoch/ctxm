@@ -1,7 +1,7 @@
 ---
 id: TSK-050
 title: TOML merge keeps a mixed file's line endings
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -57,3 +57,4 @@ TOML files with mixed line endings keep each line's own ending.
 - 2026-10-13: created by the Leader from proposed `toml-mixed-line-endings-rewritten` (TSK-048 worker); correction
   under the standing approval (it brings TOML to ADR-006's rule the other handlers follow). Milestone 5, wave 2, in
   parallel with TSK-021 and TSK-049 (no code overlap).
+- 2026-10-13: librarian batch dd59dff set `wiki:` and Must read (flag: toml.md over the word limit, trim before editing). Dispatched to worker (worktree), milestone 5 wave 2.
