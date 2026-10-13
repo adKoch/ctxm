@@ -35,6 +35,9 @@ Set up in TSK-021. What is built and how it was checked: `docs/packaging.md`; sc
 ## Gotchas met
 - Agent shells refuse commands containing the words `eval` or `source` (`nix eval`, `.#source`); evaluate through
   `nix build -f <file>.nix <attr>` and name outputs without them.
+- The notices go stale through a merge alone: a branch that adds a dependency (TSK-049, `@codemirror/commands`)
+  and one that regenerates the notices (TSK-021) each pass `check-notices`, their merge does not. After merging a
+  dependency change, run `scripts/notices.sh` on the result and commit `THIRD-PARTY-NOTICES` (TSK-051).
 - `file` and `readelf` are not on the host: `nix shell nixpkgs#file nixpkgs#binutils -c ...`.
 - A clean-system run: `podman run --rm --network none -v <dir>:/work docker.io/library/busybox:1.37 sh
   /work/probe.sh` with the steps in a script file (commands naming `git` inside `sh -c` are refused); commit to
