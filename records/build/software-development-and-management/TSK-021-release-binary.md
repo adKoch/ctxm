@@ -1,7 +1,7 @@
 ---
 id: TSK-021
 title: "Release binary: one `ctxm` from `nix build`, with third-party notices"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/probes/cli-binary-probes.md   # probing the built binary from outside
   - wiki/pages/testing/probes/server-probes.md   # starting and stopping `serve` for the clean-system run
   - wiki/pages/development/working-in-worktrees.md   # building and running inside a task worktree
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, packaging; ADR-009, ADR-010, ADR-013)
 ---
@@ -95,3 +95,16 @@ ctxm ships as a single binary with its third-party notices.
   Dependency: cargo-about 0.9.0 (nixpkgs, dev shell only; not linked into the binary) — collects the crates' license texts offline from the local crate sources, for THIRD-PARTY-NOTICES and its check — alternatives considered: a hand-written cargo-metadata scraper (would have to redo SPDX expression handling and license-file detection) and cargo-deny (checks licenses but writes no notices file) — license MIT OR Apache-2.0 (Embark Studios); one prebuilt binary from the binary cache, no new crates in Cargo.lock, adds about 10 s to check.sh
   Dependency: nixpkgs pkgsStatic musl toolchain (already in the pinned nixpkgs input; no new flake input) — the static release build — alternative considered: a glibc build with a patched interpreter (not portable to older glibc) — musl is MIT, fetched from the binary cache, about 130 MiB in the Nix store, used only by `nix build`
 - 2026-10-13: dispatched to reviewer, review round 1.
+- 2026-10-13: review round 1 PASS on 0882a44 (resumed after a usage stop). Non-blocking: aarch64 declared but
+  unbuilt (docs/packaging.md:3, about.toml:3); "6(a)/(d)" wording (libgit2.txt:16, packaging.md:53); Rust std
+  notice is static text (RC trade-off). The reviewer's note write was declined, not retried. Reviewer's lines:
+  Dependency: cargo-about 0.9.0 — accepted — dev-shell tool only, not linked into the binary. MIT OR Apache-2.0, a prebuilt binary from the pinned nixpkgs, no change to Cargo.lock, a few seconds of check time. The alternatives are a hand-written scraper (redoing SPDX handling and license-file detection) or cargo-deny (writes no notices file). It runs offline under `--frozen`.
+  Dependency: nixpkgs pkgsStatic musl toolchain — accepted — already in the pinned nixpkgs input with no new flake input, used only by `nix build`. musl (MIT) is linked into the binary and its notice is in the file. It is what ADR-009 asks for (static where practical). The cost is ~130 MiB in the store and a slower allocator, which is written down. The glibc alternative is not portable to older systems.
+  Wiki: must-read wiki/pages/development/web-toolchain.md — node_modules must be a real folder of links into the store because Vite writes into it; the flake's webDist does the same
+  Wiki: must-read wiki/pages/architecture/workspace.md — ADR-009: one binary, git2 with vendored libgit2 and no git at run time; checked: static-pie, no NEEDED, runs under env -i
+  Wiki: must-read wiki/pages/development/scripts.md — check.sh is the minimal tier and must stay under 5 minutes; check-notices added as its last step and the run passed
+  Wiki: also used wiki/pages/testing/probes/server-probes.md (start serve with env -i and a temporary HOME, stop it by the PID from ss -ltnp)
+  Wiki: missing — a probe recipe for the release binary and the LGPL relink check (nix build with an out-link in tmp-task, unpack the archive, change an xdiff file, offline cargo build with an empty CARGO_HOME). My note for the librarian was declined, so it is not written.
+  Wiki: saved ~5 min (testing/probes/server-probes.md)
+- 2026-10-13: merged into main. LGPL distribution choice (source archive vs §6(c) written offer) open with the
+  owner for the RC record; the two wording suggestions follow that choice.

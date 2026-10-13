@@ -1,7 +1,7 @@
 ---
 id: TSK-050
 title: TOML merge keeps a mixed file's line endings
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/golden-vectors.md   # new byte-exact mixed-ending vectors (LF first, CRLF first, with conflict)
   - wiki/pages/testing/probe-matrices.md   # line-ending matrix (mixed, both orders) for reviewer and tester
   - wiki/pages/core/history/plans/update-plan.md   # how the update merge reaches the handler (per-key, then line fallback)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-048 worker]
 approved_by: adam koc (standing approval for corrections)
 ---
@@ -70,3 +70,13 @@ TOML files with mixed line endings keep each line's own ending.
   Wiki: missing — how to get a full line alignment out of diffy 0.4.2 (create_patch with unlimited context; with context 0, HunkRange.start is 1-based only when len > 0); not added because no page in scope fits; the comment in toml/line_ending.rs records it
   Wiki: saved ~10 min (handler-pitfalls.md, crate::line_ending::LineEnding reuse) | cost ~5 min (diffy's public diff API for line alignment)
 - 2026-10-13: dispatched to reviewer, review round 1.
+- 2026-10-13: review round 1 PASS on 417a70f. The ours line keeping its own `\r\n` inside LF markers accepted
+  (each side's text keeps its own bytes, as in `merge_lines`). Non-blocking: no LF-first clean-update vector
+  (probe shows it correct); a doc comment below `#[test]` at crates/core/src/toml/tests/line_endings.rs:40.
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/conflict-markers.md — markers take the style of ours' first line break, and each side's text otherwise keeps its own bytes; used to judge the ours line keeping `\r\n` inside LF markers
+  Wiki: must-read wiki/pages/core/formats/toml.md — toml_edit writes `\n` and `line_ending.rs` restores endings for both combine (`mod.rs`) and the per-key update (`three_way.rs`); checked that both callers pass ours/the existing file as `original`
+  Wiki: read wiki/pages/testing/probe-matrices.md (line-ending matrix: mixed in both orders, no final break, BOM), wiki/pages/development/golden-vectors.md
+  Wiki: missing — how to get a full line alignment out of diffy (unlimited context is overflow-safe, one hunk) and how to run a probe crate against the core; written to agents/reviewer/toml-mixed-line-ending-probe.md
+  Wiki: saved ~5 min (conflict-markers.md, the "existing vectors only added to" check) | cost ~5 min (diffy overflow safety with usize::MAX context)
+- 2026-10-13: merged into main. The missing LF-first clean-update vector and the doc comment go to correction TSK-052.
