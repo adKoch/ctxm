@@ -1,0 +1,6 @@
+[package]
+name = "demo"
+# local note
+
+[dependencies]
+serde = "1"
