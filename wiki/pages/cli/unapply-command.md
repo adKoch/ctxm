@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, crates/cli/src/commands/apply/session.rs, tests/e2e/tests/cli_unapply*.rs, tests/e2e/src/unapply_sandbox.rs]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # `ctxm unapply`
 
@@ -33,7 +33,7 @@ command's name.
 ## Review and summary (`unapply/review.rs`; after the write `unapply/review/summary.rs`)
 - Heading per request: `unapply template <name> (commit, source)`, `unapply <file> (template <name>, ...)`, `take the
   original of <file>, discarding your edits to it (...)`.
-- Change words `restore`, `remove`, `unchanged`, `keep` (`porcelain::unapply_change_name`); marks only on `restore`
+- Change words `restore`, `remove`, `unchanged`, `keep` (`UnapplyChange::name` in the core, `kept` reasons `KeptReason::name`); marks only on `restore`
   (`unapply_marks`, as `code_running_changes` counts); the merge type is the history's. A restore that clears the
   executable bit (`UnappliedFile::clears_executable`, through `ReviewedFile::clears_executable`) shows
   `EXECUTABLE BIT REMOVED` and the porcelain mode `cleared` (TSK-045).

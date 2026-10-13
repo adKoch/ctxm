@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, crates/cli/src/environment.rs, tests/e2e/tests/cli_apply*.rs]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # `ctxm apply`
 
@@ -29,10 +29,10 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
   (`update-command.md`); the words stay the apply's.
 - Marks follow `ApplyPlan::code_running_changes`: only created or modified files get `!! CAN RUN CODE`, so the
   marks and the count agree. An unchanged file with a risk is not marked (nothing about it changes).
-- Words for the change kinds and risk reasons live in `porcelain.rs` (`change_name`, `risk_name`); the review
-  reuses `change_name` and `marks`, so both outputs say the same. A `warning` record carries a fixed word per
-  `WarningKind` (`warning_name`: `exists`, `no-merge-type`, `<existing|fragment>-<invalid-toml|not-utf8>`); the
-  core's sentence (`Display`) is only in the review. A new kind fails to compile until it has a word and `docs/cli.md`
+- Words for the change kinds and risk reasons are the core's `ChangeKind::name` and `CodeRisk::name`
+  (`crates/core/src/words.rs`, TSK-047, shared with the API); the review and porcelain both use them and `marks`. A `warning` record carries a fixed word per `WarningKind` (`WarningKind::name`:
+  `exists`, `no-merge-type`, `<existing|fragment>-<invalid-toml|not-utf8>`); the core's sentence (`Display`) is only
+  in the review. A new kind fails to compile until it has a word and `docs/cli.md`
   lists it (TSK-037).
 - "No file will be managed" asks the plan's history (`plan.history()`, no file of this template), not the
   `Skip` changes: what is managed is the core's decision (TSK-037). Unit tests build a `History` for it.
