@@ -58,3 +58,4 @@ Scenario: the notices stay current
 ## Log
 - 2026-10-13: written by the Leader from the TSK-021 review's suggestions 1 and 2 after the owner chose the source
   archive. Correction with standing approval; wave 3 after TSK-051 (shared THIRD-PARTY-NOTICES).
+- 2026-10-13: librarian batch f01ba16 set `wiki:` and Must read (no flags; packaging.md to be checked after the task for the §6(a)/(d) wording and aarch64 note). Waits for TSK-051.
