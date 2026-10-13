@@ -69,3 +69,4 @@ TOML files with mixed line endings keep each line's own ending.
   Wiki: updated wiki/pages/core/formats/toml.md, wiki/pages/core/formats/conflict-markers.md
   Wiki: missing — how to get a full line alignment out of diffy 0.4.2 (create_patch with unlimited context; with context 0, HunkRange.start is 1-based only when len > 0); not added because no page in scope fits; the comment in toml/line_ending.rs records it
   Wiki: saved ~10 min (handler-pitfalls.md, crate::line_ending::LineEnding reuse) | cost ~5 min (diffy's public diff API for line alignment)
+- 2026-10-13: dispatched to reviewer, review round 1.
