@@ -27,7 +27,7 @@ violations.
 | 3 | The whole CLI journey on that binary | `tests/e2e/release/journey.sh result/bin/ctxm`, then `tests/e2e/release/scenarios.sh result/bin/ctxm` | each line `ok`, exit 0 |
 | 4 | Your own use: apply, update, resolve, unapply | in a scratch project: `ctxm library init`, add a template, `ctxm apply <t>`, change the template, `ctxm update`, fix a conflict, `ctxm resolve <file>`, `ctxm unapply` | files merged as you expect, conflicts marked, unapply gives your project back as it was |
 | 5 | The web UI | `ctxm serve`, open the printed URL | library, templates, projects, status, diffs, and the merge view (with undo) for a conflicted file |
-| 6 | Clean system (not run by the tester: needs a container image) | run the binary in an empty container, e.g. `podman run --rm -v $PWD/result/bin:/b:ro docker.io/library/busybox /b/ctxm --version` | prints `ctxm 0.1.0` with no missing-library error |
+| 6 | Clean system (not run by the tester: needs a container image) | after item 2 (`result/` must exist), run the binary in an empty container, e.g. `podman run --rm -v $PWD/result/bin:/b:ro docker.io/library/busybox /b/ctxm --version` | prints `ctxm 0.1.0` with no missing-library error |
 | 7 | The source that goes with the binary (LGPL) | `nix build .#release-source`; read `docs/packaging.md` "LGPL" | `ctxm-0.1.0-source.tar.gz`; the docs say to ship it in the same bundle (§6(a)) or on the same download page (§6(d)) |
 | 8 | Third-party notices | read `THIRD-PARTY-NOTICES` | libgit2 with the full LGPL 2.1 text, musl, zlib, Rust std, 96 crates, 32 npm packages |
 
