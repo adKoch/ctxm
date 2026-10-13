@@ -103,7 +103,7 @@ if (process.env.INSERT) {
   // Repeat: select all in each conflicted file's merge view and insert multi-line text in one go (like a paste).
   try {
     for (const f of ["win.txt", "tabs.txt", "CLAUDE.md"]) {
-      for (let n = 0; n < 4; n++) {
+      for (let n = 0; n < Number(process.env.REPEAT || 4); n++) {
         await page("Page.navigate", { url: address });
         await waitFor("!!document.querySelector('nav')", "app");
         await clickText("Projects");
@@ -114,13 +114,105 @@ if (process.env.INSERT) {
         await sleep(300);
         await ev("document.querySelector('.cm-merge-a .cm-content').focus()");
         await page("Input.dispatchKeyEvent", { type: "keyDown", key: "a", code: "KeyA", commands: ["selectAll"] });
-        await page("Input.insertText", { text: "one\ntwo\nthree\n" });
+        if (process.env.INSERT === "paste") {
+          await ev(`(()=>{const dt=new DataTransfer();dt.setData('text/plain','one\\ntwo\\nthree\\n');document.querySelector('.cm-merge-a .cm-content').dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))})()`);
+        } else if (process.env.INSERT === "native") {
+          // the real clipboard and the browser's own paste command
+          await page("Browser.grantPermissions", { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"], origin: new URL(address).origin }).catch(() => {});
+          await ev("navigator.clipboard.writeText('one\\ntwo\\nthree\\n').then(()=>true)");
+          await page("Input.dispatchKeyEvent", { type: "keyDown", key: "v", code: "KeyV", commands: ["paste"] });
+        } else {
+          await page("Input.insertText", { text: "one\ntwo\nthree\n" });
+        }
         await sleep(300);
         log(f, n, JSON.stringify(await ev("[...document.querySelectorAll('.cm-merge-a .cm-line')].map(l=>l.textContent)")));
       }
     }
   } catch (e) {
     log("FAILED", e.message);
+  }
+  chrome.kill();
+  server.kill();
+  process.exit(0);
+}
+
+if (process.env.MORE) {
+  const raw = /[‮​]/;
+  const nbsp = / /;
+  const buttonsText = () => ev("[...document.querySelectorAll('button')].map(b=>b.textContent.trim()+'|'+(b.getAttribute('aria-label')||''))");
+  try {
+    await page("Page.navigate", { url: address });
+    await waitFor("!!document.querySelector('nav')", "app loaded");
+    // 1. preview flattened
+    await clickText("rust");
+    await clickText("Preview flattened");
+    await show("preview flattened rust");
+    await shot("20-preview");
+    // 2. compose: link, copy, refusals
+    const compose = async (name, join, sources) => {
+      await clickText("Compose");
+      await ev(`document.querySelector('input[name=name]').focus()`);
+      await page("Input.insertText", { text: name });
+      await ev(`document.querySelector('input[value=${join}]').click()`);
+      for (const s of sources) await clickText("add " + s);
+      await clickText("Review");
+      await show(`compose ${join} ${JSON.stringify(name)} review`);
+      await clickText("Store the template");
+      await sleep(400);
+      await show(`compose ${join} ${JSON.stringify(name)} result`);
+    };
+    await compose("combo-link", "link", ["rust", "hostile"]);
+    await shot("21-compose-link");
+    await compose("combo-copy", "copy", ["hostile", "rust"]);
+    await compose(".git", "copy", ["rust"]);
+    await clickText("Compose");
+    await compose("rust", "link", ["hostile"]);
+    await compose("a b/../c", "link", ["rust"]);
+    await clickText("Library");
+    await show("library after composing");
+    // 3. hostile names
+    await clickText("Projects");
+    await show("projects (hostile path)");
+    const text1 = await text();
+    log("RAW hostile characters in the projects page text:", raw.test(text1));
+    const links = await ev("[...document.querySelectorAll('button.link')].map(b=>b.textContent.trim())");
+    const hostile = links.find((p) => !p.endsWith("/game") && !p.endsWith("/site"));
+    log("project links:", JSON.stringify(links), "-> picked", JSON.stringify(hostile));
+    await shot("22-projects-hostile");
+    await clickText(hostile);
+    await show("hostile project status");
+    log("RAW RLO/ZWSP in status:", raw.test(await text()), "| NBSP present:", nbsp.test(await text()));
+    await shot("23-hostile-status");
+    const resolveLabel = await ev("[...document.querySelectorAll('button')].map(b=>b.getAttribute('aria-label')||'').find(l=>l.startsWith('resolve '))");
+    log("resolve button label:", JSON.stringify(resolveLabel));
+    await clickText("Local diff");
+    await show("hostile local diff");
+    await clickText("Back");
+    await clickText("Incoming changes");
+    await show("hostile incoming");
+    await clickText("Back");
+    await clickText(resolveLabel);
+    await waitFor("!!document.querySelector('.cm-merge-a .cm-content')", "merge view");
+    await sleep(500);
+    await shot("24-hostile-merge");
+    log("heading:", JSON.stringify(await ev("document.querySelector('h2').innerText")), "RAW:", raw.test(await ev("document.querySelector('h2').innerText")));
+    log("editor A raw chars present in DOM text:", raw.test(await ev("document.querySelector('.cm-merge-a .cm-content').textContent")),
+      "| special-char placeholders:", await ev("document.querySelectorAll('.cm-specialChar').length"));
+    log("A lines:", JSON.stringify(await ev("[...document.querySelectorAll('.cm-merge-a .cm-line')].map(l=>l.textContent)")));
+    await ev("document.querySelector('.cm-merge-a .cm-content').focus()");
+    await page("Input.dispatchKeyEvent", { type: "keyDown", key: "a", code: "KeyA", commands: ["selectAll"] });
+    await typeLines(["line", "fixed", ""]);
+    await clickText("Review the resolution");
+    await show("hostile review");
+    log("RAW RLO/ZWSP in review:", raw.test(await text()), "| NBSP present:", nbsp.test(await text()));
+    await clickText("Confirm and resolve");
+    await show("hostile after resolve");
+    log("RAW in result page:", raw.test(await text()));
+    log("\nCSP VIOLATIONS:", JSON.stringify(await ev("window.__csp")));
+    log("LOG ENTRIES:\n" + events.filter((e) => e.method === "Log.entryAdded").map((e) => `${e.params.entry.source}/${e.params.entry.level}: ${e.params.entry.text.slice(0, 160)} ${e.params.entry.url || ""}`).join("\n"));
+  } catch (e) {
+    log("FAILED", e.message);
+    await shot("failed-more").catch(() => {});
   }
   chrome.kill();
   server.kill();

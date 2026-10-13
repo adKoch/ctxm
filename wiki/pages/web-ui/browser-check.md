@@ -46,7 +46,13 @@ package:
   `mousedown` on `.cm-merge-revert button`.
 - `Runtime.evaluate` with `returnByValue` fails ("Object reference chain is too long") when the expression returns a
   DOM node; return `!!node`.
-- A multi-line `Input.insertText` into the editor sometimes (about 1 in 3, LF and CRLF files alike) leaves an extra
-  empty line after the first line; typing each line with an Enter key event never did. Treat it as an artefact of the
-  protocol, not of the page, until a real paste shows it.
+- A multi-line `Input.insertText` into the editor leaves an extra empty line after the first line in about half the
+  runs (15 of 30; LF and CRLF files alike, and the extra line reaches the reviewed content). Typing each line with an
+  Enter key event never did, and a paste did not either: 60 of 60 clean, 30 with a synthetic `ClipboardEvent('paste')`
+  carrying a `DataTransfer` and 30 with the real clipboard (`navigator.clipboard.writeText`, then a key event with
+  `commands: ["paste"]`). So drive multi-line text with Enter events or a paste, never `insertText`.
+- Hostile names: the library refuses a template target holding RLO or ZWSP ("a control or invisible character"), but
+  accepts NBSP, so only a project folder (all three) and a file name with NBSP reach the UI; RLO and ZWSP in file
+  content do. `m4-hostile-setup.sh` builds such a project; `MORE=1 run-m4-browser.sh <scratch>` drives preview, compose
+  (link, copy, three refusals) and the hostile project; `INSERT=paste|native|1 REPEAT=n` repeats the paste check.
 - The `Log` domain also reports the control `setAttribute('style')` violation: one `security` entry is the control.
