@@ -4,10 +4,19 @@
 import type {
   Composed,
   ComposeRequest,
+  ConflictView,
   ErrorBody,
   Flattened,
   Fragment,
+  Incoming,
   Library,
+  LocalDiff,
+  ProjectList,
+  ProjectStatus,
+  ResolutionRequest,
+  ResolutionReview,
+  Resolved,
+  ResolveRequest,
   Template,
   TemplateList,
 } from "./types";
@@ -74,6 +83,37 @@ export class ApiClient {
     return this.#request("POST", "/templates/compose", undefined, request);
   }
 
+  listProjects(): Promise<ProjectList> {
+    return this.#request("GET", "/projects");
+  }
+
+  /** `project` is the registered path's `raw`. */
+  getProjectStatus(project: string): Promise<ProjectStatus> {
+    return this.#request("GET", "/projects/status", { project });
+  }
+
+  getLocalDiff(project: string, file?: string): Promise<LocalDiff> {
+    return this.#request("GET", "/projects/diff", withFile({ project }, file));
+  }
+
+  getIncoming(project: string, file?: string): Promise<Incoming> {
+    return this.#request("GET", "/projects/incoming", withFile({ project }, file));
+  }
+
+  getConflict(project: string, file: string): Promise<ConflictView> {
+    return this.#request("GET", "/projects/conflict", { project, file });
+  }
+
+  /** The review of a resolution; the server writes nothing. */
+  planResolution(request: ResolutionRequest): Promise<ResolutionReview> {
+    return this.#request("POST", "/projects/resolution/plan", undefined, request);
+  }
+
+  /** Writes the reviewed plan `planId` names; the UI calls it only after the user confirmed that review. */
+  resolveConflict(request: ResolveRequest): Promise<Resolved> {
+    return this.#request("POST", "/projects/resolution", undefined, request);
+  }
+
   /** The URL of an operation: always `/api/v1` on the page's origin; names travel raw, percent-encoded. */
   url(path: string, query?: Query): string {
     const url = new URL(API_BASE + path, this.#origin);
@@ -107,6 +147,10 @@ export class ApiClient {
       redirect: "error",
     };
   }
+}
+
+function withFile(query: Query, file: string | undefined): Query {
+  return file === undefined ? query : { ...query, file };
 }
 
 function unreachable(): never {

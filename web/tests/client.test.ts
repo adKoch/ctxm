@@ -49,6 +49,41 @@ describe("ApiClient", () => {
     expect(new URL(calls[1]?.url ?? "").searchParams.get("path")).toBe("../../etc/passwd?x=1#y");
   });
 
+  it("sends project paths raw in the query, and a file only when asked", async () => {
+    const { api, calls } = recordingClient();
+    await api.getLocalDiff("//evil.example/x").catch(() => undefined);
+    await api.getIncoming("/home/me/game", "../a b.md").catch(() => undefined);
+    await api.getConflict("/home/me/game", "?file=x#y").catch(() => undefined);
+
+    const urls = calls.map(({ url }) => new URL(url));
+    expect(urls.map((url) => url.origin + url.pathname)).toEqual([
+      `${ORIGIN}/api/v1/projects/diff`,
+      `${ORIGIN}/api/v1/projects/incoming`,
+      `${ORIGIN}/api/v1/projects/conflict`,
+    ]);
+    expect([...(urls[0]?.searchParams.keys() ?? [])]).toEqual(["project"]);
+    expect(urls[0]?.searchParams.get("project")).toBe("//evil.example/x");
+    expect(urls[1]?.searchParams.get("file")).toBe("../a b.md");
+    expect(urls[2]?.searchParams.get("file")).toBe("?file=x#y");
+  });
+
+  it("posts a resolution as JSON with the token, to the resolution operations only", async () => {
+    const { api, calls } = recordingClient();
+    const request = { project: "/home/me/game", file: "CLAUDE.md" };
+    await api.planResolution(request).catch(() => undefined);
+    await api.resolveConflict({ ...request, planId: "0".repeat(64) }).catch(() => undefined);
+
+    expect(calls.map(({ url, init }) => `${init.method} ${new URL(url).pathname}`)).toEqual([
+      "POST /api/v1/projects/resolution/plan",
+      "POST /api/v1/projects/resolution",
+    ]);
+    expect(calls.map(({ init }) => new Headers(init.headers).get("Content-Type"))).toEqual([
+      "application/json",
+      "application/json",
+    ]);
+    expect(JSON.parse(String(calls[1]?.init.body))).toEqual({ ...request, planId: "0".repeat(64) });
+  });
+
   it("throws the server's word and message", async () => {
     const { api } = recordingClient();
     const refusal = await api.getTemplate("no-such-template").catch((error: unknown) => error);

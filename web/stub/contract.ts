@@ -1,14 +1,17 @@
-// A stub of the local server's library operations (docs/api/openapi.yaml), answering from the contract's examples
-// plus the stub's own cases (stub/names.ts). The UI's tests use it, and `vite` (npm run dev) serves it for a manual
-// check in a browser (docs/web-ui.md). Not part of the built UI.
+// A stub of the local server's operations (docs/api/openapi.yaml), answering from the contract's examples plus the
+// stub's own cases (stub/names.ts, stub/projects.ts). The UI's tests use it, and `vite` (npm run dev) serves it for a
+// manual check in a browser (docs/web-ui.md). Not part of the built UI.
 
 import type { ComposeRequest } from "../src/lib/api/types.ts";
 import { ContractExamples } from "./examples.ts";
 import { StubLibrary } from "./library.ts";
 import { refusal, type StubResponse, shownOf } from "./names.ts";
+import { ProjectRoutes } from "./project-routes.ts";
+import type { StubProjects } from "./projects.ts";
 
 export { ContractExamples } from "./examples.ts";
 export { HOSTILE, HOSTILE_CONTENT, label, type StubResponse, shownOf } from "./names.ts";
+export { CRLF_FILE, CRLF_MARKED, GAME, HOSTILE_FILE, HOSTILE_PROJECT, OLD_POC } from "./project-cases.ts";
 
 export interface StubRequest {
   method: string;
@@ -23,11 +26,16 @@ const BEARER = /^Bearer [0-9a-f]{64}$/;
 
 export class ContractStub {
   readonly examples: ContractExamples;
+  /** The registered projects; tests change them through it (`editOnDisk`, `failNextWrite`). */
+  readonly projects: StubProjects;
   readonly #library: StubLibrary;
+  readonly #projectRoutes: ProjectRoutes;
 
   constructor(examples = new ContractExamples()) {
     this.examples = examples;
     this.#library = new StubLibrary(examples);
+    this.#projectRoutes = new ProjectRoutes(examples);
+    this.projects = this.#projectRoutes.projects;
   }
 
   /** The contract's response to the request; any 64-hex-digit token is taken as the start token. */
@@ -36,6 +44,9 @@ export class ContractStub {
       return { status: 401, body: this.examples.of("getLibrary", "401", "noToken") };
     }
     const url = new URL(request.url, "http://127.0.0.1");
+    if (url.pathname.startsWith("/api/v1/projects")) {
+      return this.#projectRoutes.answer(request, url);
+    }
     const query = url.searchParams.get("name") ?? url.searchParams.get("path") ?? "";
     return this.#route(`${request.method} ${url.pathname}`, query, request);
   }

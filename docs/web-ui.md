@@ -1,8 +1,29 @@
 # Web UI
 
 The web UI in `web/` is a Svelte 5 + CodeMirror 6 single page, a client of the local server's API
-(`api/openapi.yaml`, prose in `api/README.md`). Release 0.1 so far: browse the library, open a template and its
-fragments, preview the flattened template, compose a new template by link or by copy.
+(`api/openapi.yaml`, prose in `api/README.md`). Release 0.1: browse the library, open a template and its
+fragments, preview the flattened template, compose a new template by link or by copy; list the registered projects,
+open a project's status, its local diff and its incoming changes, and resolve a conflicted file in a merge view.
+
+## Projects and resolving
+- **Projects** lists every registered project by its path; a folder that is gone is marked `missing` and does not
+  open. A project shows its applied templates and every managed file's state (`conflicted`, `unchanged`,
+  `modified`, `missing`, `unreadable` with its reason); conflicted files are counted and stand out.
+- **Local diff** and **Incoming changes** are read-only: the diff lines as `ctxm diff` and `ctxm diff --incoming`
+  print them, the update's review with `EXECUTABLE`, `CONFLICT` and every code-running mark (`!! CAN RUN CODE: ...`),
+  and the command that applies exactly that plan (`ctxm update --yes <plan>`, run in the project's folder). A
+  denylisted file (`.env`, `*.key`, ...) says its content is withheld and where to see it.
+- **Resolve** opens a conflicted file in CodeMirror's merge view: the result on the left (the file on disk with its
+  markers, editable; a chunk's arrow takes the template's version), the template's side on the right. The result
+  keeps the file's line endings as the core does: an untouched line keeps its own, every line break typed, pasted
+  or taken from the template's side is the file's style (that of its first line break), and a lone CR stays a
+  character (shown `\u{d}`). Each line shows on its own whatever its ending. *Review the resolution* asks the
+  server for the review (`planResolution`): the change, `EXECUTABLE`, the code-running marks and the diff.
+  *Confirm and resolve* then sends `resolveConflict` with that review's plan identifier; the project's status follows, the file no longer conflicted, as `ctxm status` sees it. A refusal (for example `plan-changed`
+  when the file changed since the review) is shown by its word; nothing is written, and *Review again* makes a new
+  review. A file deleted here while the template changed it can be written again or kept deleted. A denylisted or
+  non-UTF-8 file is resolved in the user's editor and `ctxm resolve`.
+- Apply, update and unapply stay with the CLI in 0.1; the UI sends no other write.
 
 ## Build output (for the server)
 `scripts/build.sh` builds it before the Rust workspace, into `web/dist/`:
@@ -23,10 +44,12 @@ What the server (`ctxm serve`, `crates/server`) does with them (its CSP is in `a
 - Serve `assets/*` as they are, for `GET` only. Every response, page and assets included, has `Cache-Control:
   no-store`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`, and is refused with 403 for a
   `Host` or `Origin` that is not the server's own.
-- The CSP's `style-src` has no `'unsafe-inline'`, so the `style` attributes CodeMirror sets itself (tab size, gutter
-  heights) are blocked by the browser: what they set does not take effect (a tab shows at the browser's default
-  width), and the browser's console reports a CSP violation for each (TSK-019 review, TSK-018). The editor's own
-  stylesheet, mounted with the nonce, applies.
+- The CSP's `style-src` has no `'unsafe-inline'`. CodeMirror (`@codemirror/view` 6.43, `@codemirror/merge` 6.12)
+  sets its inline sizes (tab size, gutter heights, the merge view's spacers and arrows) through the DOM's style
+  properties (`style.cssText`, `style.height`), which the CSP does not block; only `style` attributes in markup or
+  set with `setAttribute` are. Its style sheets are mounted with the nonce. Checked in Chrome against `ctxm serve`
+  (TSK-020): opening, editing and resolving in the merge view reported no CSP violation, while a `style` attribute
+  set with `setAttribute` on purpose was reported and blocked.
 - The UI's address is `http://127.0.0.1:<port>/#token=<64 hex digits>`. The UI reads the token once, keeps it in
   `sessionStorage`, removes the fragment from the address bar, and sends it as `Authorization: Bearer` on every
   `/api/v1` request; it makes no other request (`web/scripts/check-dist.mjs` checks the build for this).
@@ -58,13 +81,18 @@ To add or update a package:
 3. Name the dependency in the task's submission (ADR-012).
 
 ## Manual check against the contract stub
-`web/stub/` answers the library operations from the examples in `api/openapi.yaml`, plus its own cases: hostile
+`web/stub/` answers every operation from the examples in `api/openapi.yaml`, plus its own cases: hostile
 names (an RLO, a zero-width space, markup), a fragment with an RLO, ZWSP, NBSP and NUL in its content, a withheld
-`.env` fragment, and refusals for compose. The tests use it; so does the Vite dev server:
+`.env` fragment, and refusals for compose. On the project side: `/home/me/game` (a conflicted `CLAUDE.md`, an
+update incoming) and `/home/me/old-poc` (missing) as the examples show them, and a project whose path holds a ZWSP,
+an NBSP and an RLO with four conflicted files: one with an RLO in its name and hostile content, a denylisted
+`.env`, a deleted `check.sh` the template changed, and `crlf.md` (CRLF lines, LF marker lines as the core writes
+them, a lone CR; an LF template). Resolutions are reviewed and written in memory, with the server's refusals
+(`markers-left`, `plan-changed`, `denied-path`, ...). The tests use it; so does the Vite dev server:
 
 1. `nix develop`, then `scripts/test.sh` once (it links `web/node_modules/`).
 2. `cd web && node_modules/.bin/vite`
 3. Open `http://localhost:5173/#token=` followed by any 64 hex digits (for example 64 times `a`).
 
-The stub keeps composed templates until the dev server stops. Without a token the page says to open the address
-`ctxm serve` printed; a token the server refuses shows its `unauthorized` message.
+The stub keeps composed templates and resolved conflicts until the dev server stops. Without a token the page says
+to open the address `ctxm serve` printed; a token the server refuses shows its `unauthorized` message.
