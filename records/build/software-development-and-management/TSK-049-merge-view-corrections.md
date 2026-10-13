@@ -1,0 +1,75 @@
+---
+id: TSK-049
+title: "Merge view: undo, multi-line inserted text, long paths"
+status: submitted
+requirement: REQ-001
+release: 0.1
+milestone: 5
+branch: task/TSK-049-merge-view-corrections
+depends_on: []
+scope: [web/**, docs/web-ui.md, wiki/pages/web-ui/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: [TSK-020 reviewer, milestone 4 test (tester)]
+approved_by: adam koc, 2026-10-13 ("agree with your recommendations on 1-4")
+---
+## Must read
+(set by the librarian)
+
+## Goal
+Three corrections to the web UI's conflict screen found by the TSK-020 review and the milestone 4 test, approved by
+the owner:
+- **Undo:** the merge view's result editor has no undo history, so Ctrl+Z does not undo a mistaken edit or a chunk taken
+  with the arrow (TSK-020 review round 3, suggestion 1; proposed `merge-view-undo`).
+- **Multi-line inserted text:** text inserted through the browser's text insertion (`Input.insertText` over the
+  DevTools protocol, the path an input method that commits text takes) gave an extra empty line after the first line
+  in 15 of 30 runs, LF and CRLF files alike, and once reached the reviewed diff. Typing and pasting were clean (60 of
+  60). It is not known whether a plain CodeMirror does the same (proposed `merge-view-multiline-insert`).
+- **Long paths:** a long project path in the conflict screen's header gives the whole page a horizontal scrollbar
+  (proposed `long-path-header-wrap`).
+
+## Acceptance criteria
+```gherkin
+Scenario: an edit or a taken chunk can be undone
+  Given a conflicted file open in the merge view
+  When the user edits it or takes a chunk with the arrow, then undoes (and redoes)
+  Then the result editor shows the text before (after) that change, and a resolution reviewed afterwards carries the
+    file's own line endings for every untouched line
+
+Scenario: multi-line inserted text adds exactly its lines
+  Given a file open in the merge view, LF or CRLF
+  When multi-line text is inserted through the browser's text insertion
+  Then the result holds exactly that text in the file's line-ending style, with no extra line; if the cause lies
+    outside ctxm's code, the Submission says so with the evidence
+
+Scenario: CRLF conflict markers
+  Given a CRLF file whose conflict markers end in CRLF (as the core will write them, TSK-048)
+  When it is opened, the markers are removed and the resolution reviewed
+  Then each marker shows on its own line and the content sent keeps CRLF throughout
+
+Scenario: long paths stay within the page
+  Given a project whose path is far longer than the screen is wide
+  When its conflict screen opens
+  Then the page has no horizontal scrollbar and the path is still shown as its `shown` text
+```
+
+## Constraints
+- The UI is a client of the contract only; the only write stays `resolveConflict` after a reviewed `planResolution`.
+- New npm dependencies (for example for undo) per ADR-012: the reviewer decides, impactful ones go to the owner.
+- The line-ending rule of TSK-020 stays (wiki/pages/web-ui/README.md, Line endings).
+
+## Out of scope
+- The core's markers (TSK-048); other screens.
+
+## Testing notes
+Component tests against the stub; the multi-line insertion reproduced with the tester's driver
+(`INSERT=native REPEAT=10 agents/tester/run-m4-browser.sh <scratch>`, wiki/pages/web-ui/browser-check.md), and
+compared with a plain CodeMirror editor.
+
+## Release notes
+The merge view supports undo and redo; long project paths no longer widen the page.
+
+## Log
+- 2026-10-13: created by the Leader from the owner's decisions after the milestone 4 test; folds in proposed
+  `merge-view-undo`, `merge-view-multiline-insert` and `long-path-header-wrap`. Milestone 5, wave 1, in parallel with
+  TSK-048 and TSK-021.
