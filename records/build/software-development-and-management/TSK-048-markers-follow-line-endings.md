@@ -1,7 +1,7 @@
 ---
 id: TSK-048
 title: Conflict markers take the file's line ending
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -72,3 +72,4 @@ Conflict markers in Windows-style (CRLF) files now use CRLF line endings.
 ## Log
 - 2026-10-13: created by the Leader from the owner's decision on the milestone 4 test observation (core writes LF
   marker lines in CRLF files). Milestone 5 (after-test corrections), wave 1, in parallel with TSK-049 and TSK-021.
+- 2026-10-13: librarian batch e1f9a03 set `wiki:` and Must read. Dispatched to worker (worktree), milestone 5 wave 1.

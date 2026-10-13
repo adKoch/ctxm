@@ -1,7 +1,7 @@
 ---
 id: TSK-021
 title: "Release binary: one `ctxm` from `nix build`, with third-party notices"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -80,3 +80,4 @@ ctxm ships as a single binary with its third-party notices.
 ## Log
 - 2026-10-13: written in full by the Leader from the release plan's packaging section. Milestone 5, wave 1, in
   parallel with TSK-048 and TSK-049.
+- 2026-10-13: librarian batch e1f9a03 set `wiki:` and Must read. Dispatched to worker (worktree), milestone 5 wave 1. Leader on the flags: TSK-021 kept as one task (one coherent packaging change, no code overlap); it writes the packaging page the wiki lacks.

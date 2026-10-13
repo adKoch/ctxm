@@ -1,7 +1,7 @@
 ---
 id: TSK-049
 title: "Merge view: undo, multi-line inserted text, long paths"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -84,3 +84,4 @@ The merge view supports undo and redo; long project paths no longer widen the pa
 - 2026-10-13: created by the Leader from the owner's decisions after the milestone 4 test; folds in proposed
   `merge-view-undo`, `merge-view-multiline-insert` and `long-path-header-wrap`. Milestone 5, wave 1, in parallel with
   TSK-048 and TSK-021.
+- 2026-10-13: librarian batch e1f9a03 set `wiki:` and Must read. Dispatched to worker (worktree), milestone 5 wave 1. Leader: the stale line in wiki/pages/web-ui/README.md about LF markers in CRLF files is this task's to update (TSK-048 cannot touch web-ui pages).
