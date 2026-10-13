@@ -9,11 +9,20 @@ branch: task/TSK-052-toml-line-ending-vector-gap
 depends_on: [TSK-050]
 scope: [tests/vectors/toml/update-lf-first-mixed-file-*/**, crates/core/src/toml/tests/line_endings.rs]
 wiki:
+  - wiki/pages/development/golden-vectors.md   # vector folder layout and file names
+  - wiki/pages/testing/golden-vectors.md   # when vectors are required
+  - wiki/pages/testing/probe-matrices.md   # line-ending matrix the new case completes
+  - wiki/pages/development/working-in-worktrees.md   # branch and worktree handling
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-050 reviewer]
 approved_by: standing approval (correction)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/formats/toml.md   # TSK-050 mixed line-ending rule the vector pins (LF-first, changed lines end in LF)
+- wiki/pages/core/formats/handler-pitfalls.md   # line endings and BOM cases
+- wiki/pages/development/golden-vectors.md   # how to lay out the new vector
 
 ## Goal
 The TOML mixed-line-ending matrix of TSK-050 is complete: an LF-first file updated without a conflict has a

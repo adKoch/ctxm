@@ -177,3 +177,6 @@
 - TOML mixed line endings: Must read conflict-markers.md + toml.md (both in scope; toml.md 582 words, trim before editing),
   worker also handler-pitfalls.md (588). After the merge, conflict-markers.md "TOML per-key block" bullets and the
   "one exception" sentence, and toml.md's CRLF line, must be rewritten.
+
+# References batch for TSK-051/052 (2026-10-13)
+- Notices task: packaging.md is the model. Vector-gap task: toml.md + handler-pitfalls.md; the doc-comment convention is in no wiki page (gap).

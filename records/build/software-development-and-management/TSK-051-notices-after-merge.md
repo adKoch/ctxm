@@ -9,11 +9,16 @@ branch: task/TSK-051-notices-after-merge
 depends_on: [TSK-021]
 scope: [THIRD-PARTY-NOTICES]
 wiki:
+  - wiki/pages/development/scripts.md   # when scripts/notices.sh runs and what check-notices compares
+  - wiki/pages/development/working-in-worktrees.md   # branch and worktree handling
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-021 Leader (scripts/check.sh after the merge)]
 approved_by: standing approval (correction)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/development/packaging.md   # how THIRD-PARTY-NOTICES is generated and checked (TSK-021 built it)
 
 ## Goal
 `scripts/check.sh` passes on `main` again: THIRD-PARTY-NOTICES covers every package the release bundles,
