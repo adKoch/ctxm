@@ -1,7 +1,7 @@
 ---
 id: TSK-047
 title: Small corrections — one home for the shared review helpers, `.git` names refused, `serve --porcelain` record
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -21,7 +21,7 @@ wiki:
   - wiki/pages/testing/probes/server-probes.md   # probing compose and `serve --porcelain` by hand
   - wiki/pages/testing/probes/cli-binary-probes.md   # running the binary in isolation
   - wiki/pages/testing/e2e.md   # Served and the CLI sandbox fixtures
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [TSK-018 worker, TSK-018 reviewer]
 approved_by: adam koc (standing approval for corrections)
 ---
@@ -131,3 +131,10 @@ home and read its first line.
   Wiki: updated wiki/pages/cli/apply-command.md, wiki/pages/cli/unapply-command.md
   Wiki: cost ~2 min (grep for the removed function names across wiki/pages and docs)
 - 2026-10-13: dispatched to reviewer, review round 2.
+- 2026-10-13: review round 2: PASS (non-blocking: two wiki lines not wrapped at 120). Reviewer's lines:
+  Wiki: must-read wiki/pages/server/local-server.md — it lists the twin helpers by file; I used the list to search for every removed name in wiki/ and docs/
+  Wiki: must-read wiki/pages/cli/porcelain.md — every field goes through `record` and is escaped; I accept the worker's reason for not taking round-1 suggestion 3
+  Wiki: must-read wiki/pages/core/library/joining.md — copy and link share `check_request`; the round-1 check still holds, since this commit does not touch code
+  Wiki: read wiki/pages/cli/apply-command.md, wiki/pages/cli/unapply-command.md, wiki/guidelines.md
+  Wiki: saved ~2 min (agents/reviewer/moved-helpers-stale-wiki.md: the grep for removed names)
+- 2026-10-13: merged into main (f4c9310); scripts/check.sh ok.
