@@ -19,7 +19,7 @@ wiki:
   - wiki/pages/security/README.md   # hostile names and the path rule behind `shown`
   - wiki/pages/glossary/project-terms.md   # terms of managed files, conflict, plan
   - wiki/pages/development/working-in-worktrees.md   # building and running in a task worktree
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-008)
 ---
@@ -117,3 +117,16 @@ The web UI shows your projects' status and diffs and resolves conflicts in a mer
   Dependency: @codemirror/merge ^6.12.2 (runtime) — the merge view that the task's Goal and criteria name ("CodeMirror's merge view"). Alternatives considered: two separate CodeMirror editors side by side, with no chunk alignment, highlighting or take-their-chunk; the criteria name the merge view. Transitive: @codemirror/language 6.13.1, @codemirror/streamparser 6.0.0, @lezer/common 1.5.3, @lezer/highlight 1.2.5, @lezer/lr 1.4.11 (style-mod, state and view were already locked). All are MIT, from registry.npmjs.org, with integrity hashes and no install scripts. Build impact: 6 more Nix fetches for the dev shell's node_modules; the bundle grows to 334,591 bytes of JS.
   Proposed: records/build/software-development-and-management/proposed/web-toolchain-package-list.md
 - 2026-10-13: dispatched to reviewer, review round 1.
+- 2026-10-13: review round 1: CHANGES REQUESTED (blocking: editing in the merge view turns CRLF and lone CR line
+  endings into LF in the resolution's content, against ADR-006, untested; non-blocking: a broken wrap in the web-ui
+  README, a long line in docs/web-ui.md). @codemirror/merge accepted by the reviewer (not owner). Reviewer's lines:
+  Dependency: @codemirror/merge 6.12.2 — accepted (first-party CodeMirror, transitive @codemirror/language, @codemirror/streamparser, @lezer/common, @lezer/highlight, @lezer/lr; all MIT, registry.npmjs.org, integrity hashes, no install scripts; 6 more Nix fetches, bundle about 0.27 → 0.33 MB; no new maintainer or ecosystem, so not owner)
+  Wiki: must-read wiki/pages/web-ui/structure.md — screens load with `{#await}` on a `$derived` client call and errors go to ErrorBox; writes ask first and a refusal keeps the review open with the server's word (checked against ConflictScreen/ResolutionReviewPanel)
+  Wiki: must-read wiki/pages/web-ui/README.md — the resolve flow: planResolution, review with every mark, resolveConflict with that planId only after confirmation, `409 plan-changed` means review again; `current: null` written again is `create`
+  Wiki: must-read wiki/pages/server/api-contract.md — apply/update/unapply are CLI-only in 0.1; `Label.shown` is the only displayed form, DiffLines and messages are already escaped
+  Wiki: must-read wiki/pages/development/web-toolchain.md — the ADR-012 lock review: only `registry.npmjs.org`, integrity on every entry, no `hasInstallScript`, license tally; the accepted set is TSK-019's (hence the proposed list update)
+  Wiki: also used wiki/pages/core/formats/text-and-whole-file.md, wiki/pages/core/formats/conflict-markers.md, records TSK-006 (line endings kept per file)
+  Wiki: missing web-ui pages say nothing about keeping a file's line endings through an editable CodeMirror (my note: agents/reviewer/codemirror-line-endings.md)
+  Wiki: saved ~10 min (web-toolchain.md: lock review checklist)
+  Wiki: cost ~10 min (whether the project has a line-ending rule beyond the format handlers; found in TSK-006/ADR-006, not in the web-ui pages)
+- 2026-10-13: back to the worker, review round 2/3.
