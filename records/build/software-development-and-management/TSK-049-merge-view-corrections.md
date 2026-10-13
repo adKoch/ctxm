@@ -85,3 +85,18 @@ The merge view supports undo and redo; long project paths no longer widen the pa
   `merge-view-undo`, `merge-view-multiline-insert` and `long-path-header-wrap`. Milestone 5, wave 1, in parallel with
   TSK-048 and TSK-021.
 - 2026-10-13: librarian batch e1f9a03 set `wiki:` and Must read. Dispatched to worker (worktree), milestone 5 wave 1. Leader: the stale line in wiki/pages/web-ui/README.md about LF markers in CRLF files is this task's to update (TSK-048 cannot touch web-ui pages).
+- 2026-10-13: submission d92823f on task/TSK-049-merge-view-corrections (undo/redo with `@codemirror/commands`, kept
+  line endings restored by undo through `invertedEffects`; the multi-line `insertText` cause is in CodeMirror's DOM
+  read-back after a select-all — a plain CodeMirror loses the insertion too — and ctxm now handles a multi-line
+  `insertText` itself; long paths wrap). Leader: the edit to wiki/pages/development/web-toolchain.md (outside scope,
+  records the new package) is accepted. Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/README.md — the Line endings rule: untouched lines keep their ending, every other break is the file's style; updated its marker sentence to cover both marker shapes
+  Wiki: must-read wiki/pages/web-ui/browser-check.md — revert arrows act on `mousedown`, and the m4 driver's INSERT/REPEAT modes; used both to reproduce
+  Wiki: must-read wiki/pages/core/formats/conflict-markers.md — marker lines end in `\n` also in a CRLF file (before TSK-048), so the editor keeps them as LF while untouched
+  Wiki: must-read wiki/pages/web-ui/testing.md — `EditorView.findFromDOM(.cm-merge-a)` gives the result editor; `dispatch` edits it as typing would
+  Wiki: also used wiki/pages/development/web-toolchain.md, wiki/pages/web-ui/structure.md, docs/web-ui.md (adding a package with `npm install --package-lock-only`)
+  Wiki: created wiki/pages/web-ui/merge-view.md (undo and kept line endings, marker shapes, multi-line insertion with the evidence, long paths)
+  Wiki: updated wiki/pages/web-ui/README.md (now 588 words; new table row, marker sentence, CSP bullet trimmed), wiki/pages/web-ui/browser-check.md (600 → 559 words; the insertText finding moved to merge-view.md; INSERT modes described correctly: `native` is the real clipboard, `1` is insertText), wiki/pages/web-ui/structure.md, wiki/pages/web-ui/testing.md (keymap keys in happy-dom need `keyCode` with Shift), wiki/pages/development/web-toolchain.md
+  Wiki: saved ~15 min (browser-check.md — the ready-made driver and the mousedown trap) | cost ~10 min (why Ctrl+Shift+Z did nothing in happy-dom: CodeMirror's keymap needs `keyCode` when Shift is held)
+  Dependency: @codemirror/commands ^6.11.1 — undo/redo history and its keymap for the merge view's result editor — alternatives: writing a history by hand (it would duplicate first-party code and still need `invertedEffects`-style hooks) — one new lock entry; its dependencies (@codemirror/language, state, view, @lezer/common) were already in the lock; MIT, no install scripts, first-party CodeMirror; adds a little to the bundle
+- 2026-10-13: dispatched to reviewer, review round 1.
