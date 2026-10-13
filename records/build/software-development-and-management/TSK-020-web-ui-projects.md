@@ -19,7 +19,7 @@ wiki:
   - wiki/pages/security/README.md   # hostile names and the path rule behind `shown`
   - wiki/pages/glossary/project-terms.md   # terms of managed files, conflict, plan
   - wiki/pages/development/working-in-worktrees.md   # building and running in a task worktree
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, milestone 4; ADR-002, ADR-008)
 ---
@@ -140,3 +140,17 @@ The web UI shows your projects' status and diffs and resolves conflicts in a mer
   Wiki: updated wiki/pages/web-ui/README.md (Line endings bullet: the separator facet plus `sliceDoc`, because `doc.toString()` joins with `\n`), wiki/pages/web-ui/structure.md (line-endings.ts in the layout table)
   Wiki: cost ~5 min (`doc.toString()` ignores `lineSeparator`; now in web-ui/README.md)
 - 2026-10-13: dispatched to reviewer, review round 2.
+- 2026-10-13: review round 2: CHANGES REQUESTED (blocking: line breaks that arrive other than by typing — the merge
+  view's take-the-template's-chunk arrow, paste, and the core's `\n`-ended marker lines in a CRLF file — stay inside
+  their line, giving mixed endings and glued lines; the stub's CRLF case ends markers in `\r\n`, which the core never
+  writes). Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/structure.md — the stub adds its own cases to the contract's examples (project-cases.ts); checked the new CRLF case against what the core really writes
+  Wiki: must-read wiki/pages/web-ui/README.md — Content goes into the editor raw and must come back unchanged; the new "Line endings" bullet describes the facet plus sliceDoc
+  Wiki: must-read wiki/pages/server/api-contract.md — `Content` is raw bytes for the editor; the resolution's `content` must be the file's bytes with only the user's edits
+  Wiki: must-read wiki/pages/development/web-toolchain.md — no new package in this round (lineSeparator and sliceDoc are in the locked @codemirror/state), so no lock review needed
+  Wiki: also used wiki/pages/core/formats/conflict-markers.md (markers end in `\n` in CRLF files), wiki/pages/core/formats/text-and-whole-file.md (inserted text takes the file's line ending)
+  Wiki: missing web-ui pages do not point to the core's line-ending and marker-byte rules that an editable resolution must follow (extended my note agents/reviewer/codemirror-line-endings.md)
+  Wiki: saved ~10 min (conflict-markers.md: the exact marker line endings in CRLF files)
+  Wiki: cost ~5 min (how @codemirror/merge's revert arrow builds its inserted text; read from node_modules)
+- 2026-10-13: Leader: wiki/pages/core/formats/conflict-markers.md and text-and-whole-file.md passed to the worker as
+  reading (librarian to add them to `wiki:` at maintenance). Back to the worker, review round 3/3 (last).
