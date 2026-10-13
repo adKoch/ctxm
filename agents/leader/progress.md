@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- Milestone 5 (packaging + corrections), wave 1: TSK-021 (release binary, notices), TSK-048 (markers in file line ending), TSK-049 (merge view undo, inserted text, long paths). References e1f9a03; workers dispatched: TSK-021 a1301f6d94fe6e5e1, TSK-048 aaa1e2a710b341e62, TSK-049 a1aa18c7bfe4b907f (task items in scratchpad *.item.md). NEXT: review each, merge; then final testing (scope review first), librarian maintenance + release review, RC tag + REL record.
+- Milestone 5 (packaging + corrections): TSK-048 merged (9792855). TSK-021 in review round 1 (reviewer a56c45fab59b4fd15; worktree agent-a1301f6d94fe6e5e1; LGPL via source archive next to every binary — owner to confirm at RC). TSK-049 with worker a1aa18c7bfe4b907f. TSK-050 (TOML mixed endings, correction) — librarian references running (ad191b63b8e3fa125), then worker. NEXT: then final testing (scope review first), librarian maintenance + release review, RC tag + REL record. Task items for agents: scratchpad *.item.md.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
