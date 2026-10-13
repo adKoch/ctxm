@@ -7,7 +7,7 @@ release: 0.1
 milestone: 4
 branch: task/TSK-047-small-corrections-7
 depends_on: [TSK-018]
-scope: [crates/core/src/** (shared helpers and the name check only), crates/cli/src/**, crates/server/src/**, crates/server/tests/**, crates/*/Cargo.toml (path dependencies only), tests/e2e/src/** (fixtures only), tests/e2e/tests/cli_serve*.rs, tests/e2e/tests/server*.rs, docs/cli.md, wiki/pages/server/**, wiki/pages/cli/**, wiki/pages/core/library/**]
+scope: [crates/core/src/** (shared helpers and the name check only), wiki/pages/core/history/**, wiki/pages/core/rendering/**, crates/cli/src/**, crates/server/src/**, crates/server/tests/**, crates/*/Cargo.toml (path dependencies only), tests/e2e/src/** (fixtures only), tests/e2e/tests/cli_serve*.rs, tests/e2e/tests/server*.rs, docs/cli.md, wiki/pages/server/**, wiki/pages/cli/**, wiki/pages/core/library/**]
 wiki:
   - wiki/pages/cli/output-and-exit-codes.md   # `--porcelain` and escaping, for the serve record
   - wiki/pages/core/library/writing-copies.md   # how the git library stores a copy and what it refuses (the `.git` path)
