@@ -101,3 +101,19 @@ The web UI shows your projects' status and diffs and resolves conflicts in a mer
 - 2026-10-13: written in full by the Leader while TSK-018 is in review round 2. Milestone 4, wave 4. References
   pending (librarian).
 - 2026-10-13: librarian batch 81b4d01 set `wiki:` and Must read (no flags). Dispatched to worker (worktree), milestone 4 wave 4.
+- 2026-10-13: submission 1e2ec0a on task/TSK-020-web-ui-projects (five project screens, merge view from
+  @codemirror/merge, resolveConflict sent with the exact reviewed request; worker's own headless Chrome probe: no CSP
+  violation in the merge view, tab size kept — TSK-019's note on blocked style attributes corrected in docs). Worker's
+  lines:
+  Wiki: must-read wiki/pages/web-ui/structure.md — screens load with `{#await}` on a `$derived` client call and errors go to ErrorBox, and the stub reads the contract's examples; I extended both patterns for the project screens and the project stub
+  Wiki: must-read wiki/pages/web-ui/README.md — the resolve flow: the merge view edits `current` against `rendered`, then planResolution, review with every mark, and resolveConflict with that planId only after confirmation; `plan-changed` means review again
+  Wiki: must-read wiki/pages/server/api-contract.md — apply/update/unapply are CLI-only in 0.1, and getIncoming is shown read-only with `ctxm update --yes <id>`
+  Wiki: must-read wiki/pages/development/web-toolchain.md — change the lock only with `npm install --package-lock-only` through the flake's npm, never `npm install` in web/; the shell rebuilt node_modules from the new lock
+  Wiki: read wiki/pages/server/local-server.md, wiki/pages/core/history/resolve.md, wiki/pages/testing/e2e.md, wiki/pages/testing/probes/server-probes.md, wiki/pages/development/working-in-worktrees.md
+  Wiki: updated wiki/pages/web-ui/structure.md, wiki/pages/web-ui/README.md
+  Wiki: created wiki/pages/web-ui/browser-check.md (a conflicted project from the CLI; driving headless Chrome over CDP with Node's global WebSocket; collecting CSP violations, with a control)
+  Wiki: saved ~15 min (working-in-worktrees.md: one command per call, HOME-setting commands go in a script; server-probes.md: stopping the server by its PID from `ss -ltnp`)
+  Wiki: cost ~15 min (how to check the CSP behaviour in a real browser without npm packages; now in web-ui/browser-check.md)
+  Dependency: @codemirror/merge ^6.12.2 (runtime) — the merge view that the task's Goal and criteria name ("CodeMirror's merge view"). Alternatives considered: two separate CodeMirror editors side by side, with no chunk alignment, highlighting or take-their-chunk; the criteria name the merge view. Transitive: @codemirror/language 6.13.1, @codemirror/streamparser 6.0.0, @lezer/common 1.5.3, @lezer/highlight 1.2.5, @lezer/lr 1.4.11 (style-mod, state and view were already locked). All are MIT, from registry.npmjs.org, with integrity hashes and no install scripts. Build impact: 6 more Nix fetches for the dev shell's node_modules; the bundle grows to 334,591 bytes of JS.
+  Proposed: records/build/software-development-and-management/proposed/web-toolchain-package-list.md
+- 2026-10-13: dispatched to reviewer, review round 1.
