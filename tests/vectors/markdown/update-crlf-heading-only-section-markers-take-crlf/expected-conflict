@@ -1,0 +1,11 @@
+## A
+x
+<<<<<<< ours
+## B
+||||||| original
+## B
+old
+=======
+## B
+new
+>>>>>>> theirs

@@ -4,7 +4,7 @@
 //! its own, so edits in neighbouring sections never touch. When a side added, removed, renamed
 //! or moved a heading, the sections no longer line up and the whole text merges line by line.
 
-use crate::merge::{merge_lines, MergeOutcome};
+use crate::merge::{line_ending_of, merge_lines, merge_lines_in, MergeOutcome};
 
 use super::outline::Outline;
 
@@ -13,11 +13,13 @@ pub(super) fn merge_by_section(base: &str, ours: &str, theirs: &str) -> MergeOut
     if !same_headings(&base_chunks, &our_chunks) || !same_headings(&base_chunks, &their_chunks) {
         return merge_lines(base, ours, theirs);
     }
+    // A section may hold no line break: its markers take the whole file's line ending.
+    let style = line_ending_of(ours);
     let merged = base_chunks
         .iter()
         .zip(&our_chunks)
         .zip(&their_chunks)
-        .map(|((base, ours), theirs)| merge_lines(base.text, ours.text, theirs.text));
+        .map(|((base, ours), theirs)| merge_lines_in([base.text, ours.text, theirs.text], style));
     join(merged)
 }
 

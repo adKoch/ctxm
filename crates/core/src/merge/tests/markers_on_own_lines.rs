@@ -32,6 +32,14 @@ fn updates() -> Vec<(&'static dyn FormatHandler, Sides)> {
                 "## A\nx\n\n## B\nd\n",
             ],
         ),
+        (
+            &MarkdownHandler,
+            [
+                "## A\nx\n## B\nc\n",
+                "## A\nx\n## B\n",
+                "## A\nx\n## B\nd\n",
+            ],
+        ),
         (&TomlHandler, ["a = 1\n", "a = 2\n", "a = 3\n"]),
         (
             &TomlHandler,
