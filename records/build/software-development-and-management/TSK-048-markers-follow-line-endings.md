@@ -9,12 +9,25 @@ branch: task/TSK-048-markers-follow-line-endings
 depends_on: []
 scope: [crates/core/src/merge/**, crates/core/src/toml/conflict.rs, crates/core/src/toml/tests/**, crates/core/src/resolve/markers.rs, crates/core/src/resolve/markers/tests.rs, crates/core/src/update/tests/**, tests/vectors/**, tests/e2e/tests/** (expected marker bytes only), wiki/pages/core/formats/**, wiki/pages/core/history/**]
 wiki:
+  - wiki/pages/core/formats/text-and-whole-file.md   # text and whole-file handlers: their merge and marker use
+  - wiki/pages/core/formats/toml.md   # TOML handler writes its own conflict markers (toml/conflict.rs)
+  - wiki/pages/core/formats/markdown/merge-and-replace.md   # Markdown section merge conflicts
+  - wiki/pages/core/history/plans/update-plan.md   # where conflicted results are planned and recorded
+  - wiki/pages/core/history/plans/README.md   # plan identifiers stay deterministic
+  - wiki/pages/testing/probe-matrices.md   # CRLF, LF, mixed, no-break matrices for review
+  - wiki/pages/testing/probes/section-merge-probes.md   # conflict probes on Markdown sections
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [milestone 4 test (tester)]
 approved_by: adam koc, 2026-10-13 ("agree with your recommendations on 1-4")
 ---
 ## Must read
-(set by the librarian)
+[worker, reviewer, tester]
+- wiki/pages/core/formats/conflict-markers.md   # the marker shape and the `\n` line break the task changes; closest model
+- wiki/pages/core/formats/handler-pitfalls.md   # line endings and BOM rules every handler follows
+
+[worker, reviewer]
+- wiki/pages/core/history/resolve.md   # resolve must still find LF and CRLF markers
+- wiki/pages/development/golden-vectors.md   # vectors change only where CRLF markers change; list each
 
 ## Goal
 In a file whose line-ending style is CRLF, the conflict markers ctxm writes end in CRLF too, so a conflicted file

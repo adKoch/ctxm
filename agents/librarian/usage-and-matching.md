@@ -166,3 +166,9 @@
 - Proposed web-toolchain-package-list.md was a wiki change: done by the librarian (web-toolchain.md lists the merge view's packages).
 - testing/probes/ holds 9 pages + README (10): a new probe page needs a merge or subfolder.
 - Near the limit: web-ui/README.md 576, probe-matrices.md 587, local-server.md 558.
+
+# References batch for TSK-021/048/049 (2026-10-13)
+- Web-ui tasks writing file content: conflict-markers.md and text-and-whole-file.md (assigned to TSK-049). Pages over 570
+  words: web-ui/browser-check.md (600), core/formats/handler-pitfalls.md (588), text-and-whole-file.md (583),
+  toml.md (582), web-ui/README.md (576); TSK-048 and TSK-049 edit some: split first.
+- No page covers packaging (nix build, notices); TSK-021 writes it under development/.

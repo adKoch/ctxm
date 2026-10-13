@@ -9,12 +9,24 @@ branch: task/TSK-021-release-binary
 depends_on: []
 scope: [flake.nix, flake.lock, Cargo.toml (profile and workspace settings only), crates/*/Cargo.toml (feature and build settings only), crates/server/build.rs (only if the Nix build needs it), THIRD-PARTY-NOTICES (new), scripts/** (a packaging or notices script and its check), docs/** (packaging and install docs), wiki/pages/development/**, wiki/pages/architecture/workspace.md]
 wiki:
+  - wiki/pages/development/scripts.md   # check.sh must run the notices check; when to run which script
+  - wiki/pages/development/wiki-pages.md   # the scope includes wiki pages: form and word limits
+  - wiki/pages/server/local-server.md   # how `ctxm serve` serves web/dist, which the binary must embed
+  - wiki/pages/development/rust-workspace.md   # workspace and dependency conventions (Cargo settings)
+  - wiki/pages/testing/probes/cli-binary-probes.md   # probing the built binary from outside
+  - wiki/pages/testing/probes/server-probes.md   # starting and stopping `serve` for the clean-system run
+  - wiki/pages/development/working-in-worktrees.md   # building and running inside a task worktree
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (release plan 0.1, packaging; ADR-009, ADR-010, ADR-013)
 ---
 ## Must read
-(set by the librarian)
+[worker, reviewer, tester]
+- wiki/pages/development/web-toolchain.md   # how the web UI is built from the flake and what lands in web/dist
+- wiki/pages/architecture/workspace.md   # ADR-009: one binary, git2 with vendored libgit2, no git at run time
+
+[worker, reviewer]
+- wiki/pages/development/scripts.md   # the notices check goes into scripts/check.sh (minimal tier, under 5 minutes)
 
 ## Goal
 `nix build` produces the one `ctxm` binary that is released: it holds the web UI, runs on a clean Linux system with no

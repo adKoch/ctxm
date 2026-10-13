@@ -9,12 +9,23 @@ branch: task/TSK-049-merge-view-corrections
 depends_on: []
 scope: [web/**, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/structure.md   # where the merge view and conflict screen live
+  - wiki/pages/core/formats/text-and-whole-file.md   # line-ending rule the content must keep
+  - wiki/pages/development/web-toolchain.md   # adding an npm dependency (undo) and the lockfile
+  - wiki/pages/server/api-contract.md   # planResolution and resolveConflict, the only write
+  - wiki/pages/core/history/resolve.md   # what resolve refuses: markers left in content
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-020 reviewer, milestone 4 test (tester)]
 approved_by: adam koc, 2026-10-13 ("agree with your recommendations on 1-4")
 ---
 ## Must read
-(set by the librarian)
+[worker, reviewer, tester]
+- wiki/pages/web-ui/README.md   # the screens, the Line endings rule of TSK-020, closest model
+- wiki/pages/web-ui/browser-check.md   # the driver and the multi-line insertion reproduction
+- wiki/pages/core/formats/conflict-markers.md   # marker shapes (LF now, CRLF after TSK-048) the view must handle
+
+[worker, reviewer]
+- wiki/pages/web-ui/testing.md   # stub and component tests
 
 ## Goal
 Three corrections to the web UI's conflict screen found by the TSK-020 review and the milestone 4 test, approved by
