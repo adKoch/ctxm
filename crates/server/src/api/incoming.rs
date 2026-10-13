@@ -13,7 +13,7 @@ use axum::response::Response;
 use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::escaped;
 use ctxm_core::rendering::ProjectBuiltins;
-use ctxm_core::update::{plan_update, UpdateChange, UpdatePlan, UpdateRequest};
+use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
 use serde::Serialize;
 
@@ -106,7 +106,7 @@ impl Update {
     }
 
     fn incoming(&self, project: &Project, history: &History, selection: &Selection) -> Incoming {
-        let up_to_date = self.is_up_to_date(history);
+        let up_to_date = self.plan.is_up_to_date(history);
         Incoming {
             project: Label::of(&project.path),
             template: Label::of(&self.target.name),
@@ -125,40 +125,24 @@ impl Update {
             lines: diff_lines(selection.files()),
         }
     }
-
-    /// Nothing new: the same pin and values, and no file to write (`ctxm update` then says
-    /// `up-to-date` and lists only the files still conflicted).
-    fn is_up_to_date(&self, history: &History) -> bool {
-        let left_alone = |change| matches!(change, UpdateChange::Unchanged | UpdateChange::Skip);
-        let files = self.plan.files();
-        *self.plan.history() == history.clone().sorted()
-            && files.iter().all(|file| left_alone(file.change))
-    }
 }
 
-/// The plan `ctxm update --dry-run` makes: no `--var` values.
+/// The plan `ctxm update --dry-run` makes: no `--var` values, and the project built-ins the CLI
+/// gives after `-C <project>` (the registered path is the folder the CLI was in when it
+/// registered the project).
 fn plan(
     library: &GitLibrary,
     project: &Project,
     target: &AppliedTemplate,
 ) -> Result<UpdatePlan, ApiError> {
+    let builtins = ProjectBuiltins::of_folder(Path::new(&project.path));
     let request = UpdateRequest {
         template: &target.name,
         source: &target.source,
         commit: &target.commit,
         values: &BTreeMap::new(),
-        project: &builtins(&project.path),
+        project: &builtins,
     };
     let planned = plan_update(library, &project.files, &request);
     planned.map_err(|error| refusal::plan_refused(error.to_string()))
-}
-
-/// `project.name` and `project.path` as the CLI gives them after `-C <project>`: the registered
-/// path is the folder the CLI was in when it registered the project.
-fn builtins(path: &str) -> ProjectBuiltins {
-    let name = Path::new(path).file_name().unwrap_or_default();
-    ProjectBuiltins {
-        name: name.to_string_lossy().into_owned(),
-        path: path.to_string(),
-    }
 }

@@ -32,7 +32,7 @@ fixed it. The markers' shape: `../formats/conflict-markers.md`.
   flag; `Create` (file missing) writes it with the lock's `ManagedFile::executable`; `Unchanged` (same bytes, or
   `plan_resolve`) writes only the lock. The file and the lock are one `WritePlan`, so `write_all` is all or nothing;
   the rendered copy is untouched. `before()` and `content()` give the two sides of the review's diff (`None` before
-  is `/dev/null`; build it with `status::local_diff` as `ctxm apply`'s review does).
+  is `/dev/null`; diff them with `status::ChangeSides` as `ctxm apply`'s review does).
 - `risks()` is `apply::risks_of(path, content, flag after)` whenever content is given, `Unchanged` included, as an
   apply marks every planned file; empty for `plan_resolve`. `code_running_changes()` is 1 only for a written file
   (`Create`, `Modify`) with a mark.

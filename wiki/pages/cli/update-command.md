@@ -12,7 +12,8 @@ Built in TSK-035 (ADR-004, ADR-008, ADR-014). User-facing description: `docs/cli
    lock with no template or several is refused (one template per project in 0.1). No template argument (ADR-014).
 2. `Planner` pins the history's template (name, source) to `library.commit()` and calls `plan_update` with the
    `--var` values; every `UpdateError` is exit 1 with the core's message.
-3. `--yes <id>` is compared before anything is printed, then **up to date** is checked: the plan's history equals
+3. `--yes <id>` is compared before anything is printed, then **up to date** is checked (`UpdatePlan::is_up_to_date`,
+   which the API's `getIncoming` uses too): the plan's history equals
    the sorted history before (same pin, values, files) and every file is `Unchanged` or `Skip`. It prints one line
    (porcelain `up-to-date`) and the files still conflicted ("Edit it" for one, porcelain `conflict` records), does
    not ask, and exits 0, or 2 if old conflicts are still marked.

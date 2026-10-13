@@ -58,8 +58,17 @@ impl Server {
 
     /// The UI's address with the token in the fragment, which a browser never sends.
     pub fn address(&self) -> String {
-        let port = self.state.port();
-        format!("http://127.0.0.1:{port}/#token={}", self.state.token())
+        format!("http://127.0.0.1:{}/#token={}", self.port(), self.token())
+    }
+
+    /// The port it listens on: the one asked for, or the one the system chose for 0.
+    pub fn port(&self) -> u16 {
+        self.state.port()
+    }
+
+    /// This start's token, which every API request carries (`Authorization: Bearer`).
+    pub fn token(&self) -> &str {
+        self.state.token()
     }
 
     /// Answers requests until the process ends.

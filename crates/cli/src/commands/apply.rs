@@ -105,11 +105,7 @@ impl<'a> Planner<'a> {
 pub(super) fn project_builtins() -> Result<ProjectBuiltins, CliError> {
     let folder = std::env::current_dir()
         .map_err(|error| CliError::Failed(format!("cannot find the project folder: {error}")))?;
-    let name = folder.file_name().unwrap_or_default().to_string_lossy();
-    Ok(ProjectBuiltins {
-        name: name.into_owned(),
-        path: folder.to_string_lossy().into_owned(),
-    })
+    Ok(ProjectBuiltins::of_folder(&folder))
 }
 
 fn print_review(

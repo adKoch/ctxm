@@ -27,20 +27,21 @@ impl Served {
     }
 
     pub fn start_with(home: &Path, library: &Path) -> Self {
-        let mut child = Command::new(binary())
-            .args(["serve", "--port", "0"])
-            .env_clear()
-            .env("HOME", home)
-            .env("CTXM_LIBRARY", library)
-            .current_dir(home)
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()
-            .expect("ctxm serve starts");
-        let address = first_line(&mut child);
+        let mut child = spawn(home, library, &["serve", "--port", "0"]);
+        let address = first_lines(&mut child, 1).remove(0);
         let (port, token) = parse_address(&address);
         Self { child, port, token }
+    }
+
+    /// `ctxm --porcelain serve --port 0`, and the two records it prints before it answers: the
+    /// `library` record, then the `serving` record.
+    pub fn start_porcelain(sandbox: &ApplySandbox) -> (Self, Vec<String>) {
+        let arguments = ["--porcelain", "serve", "--port", "0"];
+        let mut child = spawn(sandbox.home(), sandbox.library.path(), &arguments);
+        let records = first_lines(&mut child, 2);
+        let address = records[1].split('\t').nth(1).unwrap_or_default();
+        let (port, token) = parse_address(address);
+        (Self { child, port, token }, records)
     }
 
     /// The printed address: `http://127.0.0.1:<port>/#token=<hex>`.
@@ -78,13 +79,30 @@ impl Drop for Served {
     }
 }
 
-fn first_line(child: &mut Child) -> String {
+fn spawn(home: &Path, library: &Path, arguments: &[&str]) -> Child {
+    Command::new(binary())
+        .args(arguments)
+        .env_clear()
+        .env("HOME", home)
+        .env("CTXM_LIBRARY", library)
+        .current_dir(home)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("ctxm serve starts")
+}
+
+/// The first `count` lines on stdout, without their line breaks.
+fn first_lines(child: &mut Child, count: usize) -> Vec<String> {
     let stdout = child.stdout.take().expect("piped stdout");
-    let mut line = String::new();
-    BufReader::new(stdout)
-        .read_line(&mut line)
-        .expect("the address line");
-    line.trim_end().to_string()
+    let mut reader = BufReader::new(stdout);
+    let mut read_one = || {
+        let mut line = String::new();
+        reader.read_line(&mut line).expect("a line before serving");
+        line.trim_end().to_string()
+    };
+    (0..count).map(|_| read_one()).collect()
 }
 
 fn parse_address(address: &str) -> (u16, String) {

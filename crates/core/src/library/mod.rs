@@ -26,7 +26,7 @@ pub use flatten::flatten;
 pub use flattened::{FlatEntry, Flattened};
 pub use manifest::{FragmentItem, Item, Manifest};
 pub(crate) use paths::escaped_keeping_lines;
-pub use paths::{check_relative, escaped, PathProblem};
+pub use paths::{check_relative, check_storable, escaped, PathProblem};
 pub use store::{LibraryStore, StoreError};
 pub(crate) use variables::problem_with;
 pub use variables::VariableProblem;

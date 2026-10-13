@@ -1,7 +1,7 @@
-use super::Sides;
+use super::ChangeSides;
 
 fn diff(before: Option<&[u8]>, after: Option<&[u8]>) -> Vec<String> {
-    let sides = Sides {
+    let sides = ChangeSides {
         path: "docs/a b.md",
         before,
         after,
@@ -47,4 +47,14 @@ fn a_created_binary_file_names_dev_null_too() {
 #[test]
 fn nothing_on_either_side_has_no_diff() {
     assert!(diff(None, None).is_empty());
+}
+
+#[test]
+fn a_path_with_control_characters_cannot_forge_the_header() {
+    let sides = ChangeSides {
+        path: "a\nb",
+        before: None,
+        after: Some(b"x\n"),
+    };
+    assert_eq!(sides.diff()[..2], ["--- /dev/null", "+++ b/a\\nb"]);
 }

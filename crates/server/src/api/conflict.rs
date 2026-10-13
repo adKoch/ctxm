@@ -5,7 +5,7 @@
 
 use axum::extract::State;
 use axum::response::Response;
-use ctxm_core::apply::risks_of;
+use ctxm_core::apply::{risks_of, CodeRisk};
 use ctxm_core::history::{read_rendered, ManagedFile, ProjectFile, ProjectFiles};
 use ctxm_core::resolve::{find_marker, ResolveError};
 use serde::{Deserialize, Serialize};
@@ -13,7 +13,6 @@ use serde::{Deserialize, Serialize};
 use super::project::Project;
 use super::request::Params;
 use super::text::{Content, Label};
-use super::words::risk_names;
 use super::{blocking, ok, refusal, ApiError};
 use crate::denylist::is_denied;
 use crate::state::AppState;
@@ -85,7 +84,10 @@ fn view(project: &Project, managed: &ManagedFile) -> Result<ConflictView, ApiErr
         current: current.as_ref().map(|file| Content::of(&file.bytes)),
         rendered: Content::of(&rendered),
         executable: side.executable,
-        marks: risk_names(&risks_of(&managed.path, side.bytes, side.executable)),
+        marks: risks_of(&managed.path, side.bytes, side.executable)
+            .into_iter()
+            .map(CodeRisk::name)
+            .collect(),
         first_marker: current.as_ref().and_then(|file| first_marker(&file.bytes)),
     })
 }

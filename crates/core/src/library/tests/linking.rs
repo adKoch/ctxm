@@ -4,6 +4,7 @@
 use super::memory_store::MemoryStore;
 use crate::library::{
     compose_link, flatten, CopyError, EntryProblem, Item, LibraryError, LinkRequest, Manifest,
+    PathProblem,
 };
 
 fn request(name: &str, sources: &[&str]) -> LinkRequest {
@@ -68,6 +69,20 @@ fn a_name_that_is_taken_or_not_canonical_is_refused() {
             matches!(error, CopyError::Library(LibraryError::InvalidName { .. })),
             "{name:?}: {error}"
         );
+    }
+}
+
+#[test]
+fn a_name_with_a_git_segment_is_an_invalid_name() {
+    let store = MemoryStore::from_fixtures();
+
+    for name in [".git", "a/.git/b"] {
+        let expected = LibraryError::InvalidName {
+            name: name.to_string(),
+            problem: PathProblem::GitFolder,
+        };
+        let error = refusal(&store, name, &["rust"]);
+        assert_eq!(error, CopyError::Library(expected), "{name:?}");
     }
 }
 

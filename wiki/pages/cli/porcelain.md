@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, docs/cli.md]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Porcelain records
 
@@ -11,20 +11,22 @@ Split from `output-and-exit-codes.md` (TSK-016). The rules (ADR-014) are there; 
 Tab-separated records whose first field is the kind; every field goes through `record`, which escapes it with the
 core's `escaped`. Split by what the records describe, so no file passes the 200-line limit (TSK-016, from the
 TSK-035 review):
-- `porcelain.rs`: `record`, and the records of `show`, `templates`, `status`, `resolve`, `library`, `applied`,
-  `up-to-date`, `unapplied` (with `TemplateLeft`: the template's files still managed, still listed or not);
-  re-exports the rest.
+- `porcelain.rs`: `record`, and the records of `show`, `templates`, `status`, `resolve`, `library`, `serving`,
+  `applied`, `up-to-date`, `unapplied` (with `TemplateLeft`: the template's files still managed, still listed or
+  not); re-exports the rest.
 - `porcelain/plan.rs`: a review's records, `apply_plan`, `update_plan` and `unapply_plan` (`plan`, `change`,
   `conflict`, `mark`, `warning`, `kept`) through a private `FileFacts`, and `marks`/`update_marks`/`unapply_marks`,
   which the reviews share.
-- `porcelain/words.rs`: the fixed words of classifying fields (`change_name`, `update_change_name`,
-  `unapply_change_name`, `kept_reason_name`, `risk_name`, `warning_name`).
+- The fixed words of classifying fields are the core's (`crates/core/src/words.rs`, TSK-047): `name()` on
+  `ChangeKind`, `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk` and `WarningKind`. The API's enums use the
+  same methods, so the UI and the CLI cannot disagree; a new word goes into `docs/api/openapi.yaml` too.
 - `porcelain/projects.rs`: `update --all`'s `project`, `working-tree` and `outcome`.
 
 ## Kinds
 `library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`; `apply` adds `plan`, `change`,
 `mark`, `warning`; `resolve` adds `resolved`; `update` adds `conflict`, `up-to-date`; `update --all` adds `project`,
-`working-tree`, `outcome`; `unapply` adds `kept`, `unapplied`. Later commands add kinds; existing kinds keep
+`working-tree`, `outcome`; `unapply` adds `kept`, `unapplied`; `serve` adds `serving` (address with the token, port,
+token; TSK-047), the only line `serve` prints on stdout besides `library`. Later commands add kinds; existing kinds keep
 their fields.
 
 - A field that classifies holds a fixed word from a `match`, never a `Display` sentence (which may be reworded):

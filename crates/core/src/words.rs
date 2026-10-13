@@ -1,0 +1,88 @@
+//! The fixed words of classifying fields, which both adapters print: the CLI's porcelain records
+//! (`docs/cli.md`) and the API's enums (`docs/api/openapi.yaml`). Each comes from a `match`, never
+//! from a `Display` sentence, so rewording a message never changes a word (TSK-037). A new word
+//! goes into `docs/cli.md` and `docs/api/openapi.yaml` too.
+
+use crate::apply::{ChangeKind, CodeRisk};
+use crate::handler::{ContentProblem, ContentSource, WarningKind};
+use crate::unapply::{KeptReason, UnapplyChange};
+use crate::update::UpdateChange;
+
+impl ChangeKind {
+    /// `create`, `modify`, `unchanged` or `skip`: the same word in the review and in porcelain.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Create => "create",
+            Self::Modify => "modify",
+            Self::Unchanged => "unchanged",
+            Self::Skip => "skip",
+        }
+    }
+}
+
+impl UpdateChange {
+    /// An apply's words, and `drop` and `keep` for a file the template no longer has.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Create => "create",
+            Self::Modify => "modify",
+            Self::Unchanged => "unchanged",
+            Self::Skip => "skip",
+            Self::Drop => "drop",
+            Self::Keep => "keep",
+        }
+    }
+}
+
+impl UnapplyChange {
+    /// `restore`, `remove`, `unchanged` or `keep`: what an unapply does to a file.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Restore => "restore",
+            Self::Remove => "remove",
+            Self::Unchanged => "unchanged",
+            Self::Keep(_) => "keep",
+        }
+    }
+}
+
+impl KeptReason {
+    /// Why an unapply keeps a file as it is.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Conflict => "conflict",
+            Self::Deleted => "deleted",
+            Self::CreatedAndEdited => "created-and-edited",
+        }
+    }
+}
+
+impl CodeRisk {
+    /// Why a file can run code: a `mark` record in porcelain, a mark in the API.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Executable => "executable",
+            Self::Envrc => "envrc",
+            Self::McpServers => "mcp-servers",
+            Self::ClaudeSettings => "claude-settings",
+            Self::Script => "script",
+            Self::GitFolder => "git-folder",
+        }
+    }
+}
+
+impl WarningKind {
+    /// The fixed word of a warning; the CLI's review prints the human sentence instead.
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::SkippedExisting => "exists",
+            Self::SkippedWithoutMergeType => "no-merge-type",
+            Self::Unreadable { source, problem } => match (source, problem) {
+                (ContentSource::Existing, ContentProblem::InvalidToml) => "existing-invalid-toml",
+                (ContentSource::Existing, ContentProblem::NotUtf8Text) => "existing-not-utf8",
+                (ContentSource::Fragment, ContentProblem::InvalidToml) => "fragment-invalid-toml",
+                (ContentSource::Fragment, ContentProblem::NotUtf8Text) => "fragment-not-utf8",
+            },
+        }
+    }
+}

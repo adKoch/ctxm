@@ -12,6 +12,7 @@ pub(crate) mod merge;
 mod new_target;
 mod plan;
 mod released;
+mod up_to_date;
 
 #[cfg(test)]
 mod tests;

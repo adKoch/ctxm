@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/**, tests/fixtures/library/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-13
 ---
 # The template.toml format
 
@@ -20,7 +20,8 @@ Targets, fragment paths, link names and the template name given to `flatten` sha
 (`/x`, `C:`) or containing `..`; no `\`, no empty or `.` segment, no trailing `/`; no control character and no
 invisible or separating one (Unicode Cf, Zl, Zp, from an explicit list in `paths.rs`); no segment ending in a dot
 or a space. Symlink escapes are for the adapters. Errors and the preview print names escaped, so a name cannot
-forge a line. Probes: `../../testing/library-path-probes.md`.
+forge a line. A name a join stores also has no `.git` segment (`check_storable`, `joining.md`). Probes:
+`../../testing/library-path-probes.md`.
 
 ## Complete example
 ```toml

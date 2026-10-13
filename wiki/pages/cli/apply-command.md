@@ -10,7 +10,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 ## Flow (`commands/apply.rs`)
 1. Open the library at `HEAD` (`open_library`); the pin is `(local, library.commit())`.
 2. `Planner::plan` calls `plan_apply` with the `--var` values (a later one wins), the project
-   `ProjectDir::new(".")` after `-C`, and `ProjectBuiltins` from the current directory (name: its last segment;
+   `ProjectDir::new(".")` after `-C`, and `ProjectBuiltins::of_folder` of the current directory (name: its last segment;
    both lossy for a non-UTF-8 path). Every `ApplyError` becomes exit 1 with the core's escaped message.
 3. `--yes <id>` is compared with `plan.id()` before anything is printed; a mismatch is exit 1.
 4. The review: `review.rs` for people, `porcelain::apply_plan` for scripts (`plan`, `change`, `mark`, `warning`).
@@ -41,8 +41,9 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
   would echo one.
 - Answers are read by `environment::read_answer` from any `BufRead` (tests use `&[u8]`): one line, `\n` removed,
   invalid UTF-8 replaced. `y`/`yes` and `d` compare trimmed and lowercased; everything else is No.
-- The `d` diff reuses the core's `local_diff` with `rendered` = the file before (empty when created) and the planned
-  content as current; for a created file the old name becomes `/dev/null`, as `ctxm diff` prints a deleted one.
+- The `d` diff is the core's `status::ChangeSides::diff` (the API's reviews use it too): `local_diff` with
+  `rendered` = the file before (empty when created) and the planned content as current; for a created file the old
+  name becomes `/dev/null`, as `ctxm diff` prints a deleted one.
   An executable-bit-only change has an empty diff; the review's `EXECUTABLE` shows it.
 
 ## Tests

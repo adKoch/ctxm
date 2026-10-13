@@ -15,7 +15,7 @@ use std::collections::HashSet;
 use super::error::LibraryError;
 use super::flatten::flatten;
 use super::flattened::Flattened;
-use super::paths::check_relative;
+use super::paths::check_storable;
 use super::store::LibraryStore;
 
 pub use error::CopyError;
@@ -50,14 +50,14 @@ pub fn compose_copy(
     Ok(CopyPlan::new(request, manifest, fragments))
 }
 
-/// The refusals every join shares: a name that is not canonical or taken, no source, a source
-/// twice.
+/// The refusals every join shares: a name that is not canonical, has a `.git` segment or is
+/// taken, no source, a source twice.
 fn check_request(
     store: &dyn LibraryStore,
     name: &str,
     sources: &[String],
 ) -> Result<(), CopyError> {
-    check_relative(name).map_err(|problem| LibraryError::InvalidName {
+    check_storable(name).map_err(|problem| LibraryError::InvalidName {
         name: name.to_string(),
         problem,
     })?;

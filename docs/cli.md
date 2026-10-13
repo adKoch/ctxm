@@ -161,7 +161,8 @@ Starts the local server: the web UI (built into the binary) and the API it uses 
 `library` record says which); each request reads it at its current commit. The registry is read on each request,
 and only the projects it lists are reachable. It listens on `127.0.0.1` only, and prints one line on stdout, the
 address with a new random token in its fragment: `http://127.0.0.1:<port>/#token=<64 hex digits>`; open it in a
-browser. It opens none itself, as a browser started with the address would show the token in the process list to
+browser. With `--porcelain` that line is the `serving` record (address, port, token) after the `library` record. It
+opens no browser itself, as a browser started with the address would show the token in the process list to
 other local users. The server writes only what the UI's review asks for: a composed template (one library commit)
 and a resolved conflict (the file and `.ctxm/ctxm.lock`); `apply`, `update` and `unapply` stay with the command line.
 A binary built without `scripts/build.sh` holds no UI and says so on stderr; the API still answers. Refused with
@@ -229,6 +230,7 @@ line (notes, prompts) goes to stderr.
 | `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code |
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-not-utf8`, `fragment-invalid-toml` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 | `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update; followed only by the `conflict` records of files not resolved yet |
+| `serving` | `serving`, address (`http://127.0.0.1:<port>/#token=<64 hex digits>`), port, token | `serve`, after `library`, once it listens; the API takes the token as `Authorization: Bearer <token>` |
 | `project` | `project`, absolute path | `update --all`, first for each registered project: the records up to the next `project` or the `outcome`s are this project's (none for a skipped one) |
 | `working-tree` | `working-tree`, project path, `uncommitted` (files under the project changed or untracked, not committed; untracked files in a `.ctxm/` aside) or `unknown` (git could not tell) | `update --all`, after the project's review, before its question |
 | `outcome` | `outcome`, project path, `updated`, `up-to-date`, `reviewed`, `declined`, `conflicts`, `missing`, `not-managed`, `not-using`, `failed` or `not-done` | `update --all`, last, one per registered project in path order |

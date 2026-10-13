@@ -1,6 +1,7 @@
 //! The values a fragment can read: template variables, project values and the built-ins.
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use minijinja::Value;
 
@@ -9,6 +10,18 @@ use minijinja::Value;
 pub struct ProjectBuiltins {
     pub name: String,
     pub path: String,
+}
+
+impl ProjectBuiltins {
+    /// The project folder as the adapter names it, and its last segment: what the CLI gives after
+    /// `-C <project>` and the API for the folder the CLI registered, so both plan alike.
+    pub fn of_folder(folder: &Path) -> Self {
+        let name = folder.file_name().unwrap_or_default().to_string_lossy();
+        Self {
+            name: name.into_owned(),
+            path: folder.to_string_lossy().into_owned(),
+        }
+    }
 }
 
 /// Everything a fragment can read. Precedence, later wins: the flattened template's variables
@@ -44,3 +57,6 @@ fn project_value(project: &ProjectBuiltins) -> Value {
         ("path", Value::from(project.path.as_str())),
     ])
 }
+
+#[cfg(test)]
+mod tests;
