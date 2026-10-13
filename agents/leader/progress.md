@@ -5,7 +5,7 @@
 - Milestone 1 done (TSK-001..004, milestone test passed).
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
-- Milestone 4 (server, web UI): TSK-017, TSK-046, TSK-019, TSK-018, TSK-047 merged (f4c9310). TSK-020 (web UI projects + merge view) with its worker (agent af337b6171dda05d6, worktree agent-af337b6171dda05d6) — NEXT: review its submission, merge; then the milestone 4 test (retest DEF-002, real-browser check of the UI incl. CodeMirror style attributes under the CSP), librarian maintenance (follow-ups: trim local-server.md, api-contract.md compose_link bullet, testing/probes/ at 10 items, e2e.md Served::start_porcelain, reviewer note moved-helpers-stale-wiki.md), demo summary.
+- Milestone 4 (server, web UI): all scope merged (TSK-017, 046, 019, 018, 047, 020; main 0865721). Running: milestone 4 test (tester agent a5d018f353a45c03f, worktree, branch test/m4; brief in scratchpad m4-tester.md; DEF-002 retest; real-browser check incl. CRLF conflict) and librarian maintenance batch (agent ac491fc2cfa8e62c5). NEXT: file defects as fix tasks or close DEF-002; merge test/m4; demo summary to the owner. Proposed inbox: merge-view-undo, web-toolchain-package-list, rendering-resource-limits, reserved-paths-research.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
