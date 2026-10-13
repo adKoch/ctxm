@@ -7,7 +7,7 @@ release: 0.1
 milestone: 5
 branch: task/TSK-048-markers-follow-line-endings
 depends_on: []
-scope: [crates/core/src/merge/**, crates/core/src/toml/conflict.rs, crates/core/src/toml/tests/**, crates/core/src/resolve/markers.rs, crates/core/src/resolve/markers/tests.rs, crates/core/src/update/tests/**, tests/vectors/**, tests/e2e/tests/** (expected marker bytes only), wiki/pages/core/formats/**, wiki/pages/core/history/**]
+scope: [crates/core/src/merge/**, crates/core/src/markdown/update.rs, crates/core/src/markdown/tests/** (added after review round 1), crates/core/src/toml/conflict.rs, crates/core/src/toml/tests/**, crates/core/src/resolve/markers.rs, crates/core/src/resolve/markers/tests.rs, crates/core/src/update/tests/**, tests/vectors/**, tests/e2e/tests/** (expected marker bytes only), wiki/pages/core/formats/**, wiki/pages/core/history/**]
 wiki:
   - wiki/pages/core/formats/text-and-whole-file.md   # text and whole-file handlers: their merge and marker use
   - wiki/pages/core/formats/toml.md   # TOML handler writes its own conflict markers (toml/conflict.rs)
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/history/plans/README.md   # plan identifiers stay deterministic
   - wiki/pages/testing/probe-matrices.md   # CRLF, LF, mixed, no-break matrices for review
   - wiki/pages/testing/probes/section-merge-probes.md   # conflict probes on Markdown sections
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [milestone 4 test (tester)]
 approved_by: adam koc, 2026-10-13 ("agree with your recommendations on 1-4")
 ---
@@ -86,3 +86,15 @@ Conflict markers in Windows-style (CRLF) files now use CRLF line endings.
   Wiki: saved ~10 min (conflict-markers.md: the sentinel design and the matrix test to extend)
   Proposed: records/build/software-development-and-management/proposed/toml-mixed-line-endings-rewritten.md
 - 2026-10-13: dispatched to reviewer, review round 1.
+- 2026-10-13: review round 1: CHANGES REQUESTED (blocking: the Markdown handler merges per section, so the style comes
+  from ours' section — a last CRLF section without a final break gets `\n` markers, and a mixed file can too; the wiki
+  page says every handler follows the file's style; non-blocking: long lines in conflict-markers.md). Leader: scope
+  widened to crates/core/src/markdown/update.rs and its tests (no concurrent task touches them). Reviewer's lines:
+  Wiki: must-read wiki/pages/core/formats/conflict-markers.md — the old sentinel scheme put a `\n` before markers; the review check that existing vectors are only added to (`git diff --name-status … | grep -v ^A`) shows the one allowed change.
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — a handler that writes new lines uses the file's ending (its first line break), which is the rule the Markdown section case breaks.
+  Wiki: must-read wiki/pages/core/history/resolve.md — `find_marker` ignores a `\r\n` ending and matches trailing markers, so CRLF markers and earlier LF markers are both found.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case files are compared byte for byte, so CRLF expected files were checked with `od -c`.
+  Wiki: also used wiki/pages/core/formats/markdown/merge-and-replace.md topic (section-by-section merge, read in code: markdown/update.rs)
+  Wiki: missing — no page warns that per-section `merge_lines` calls see only the section, so file-level properties (line ending) must be passed in; noted in /home/adam/projects/context-manager/agents/reviewer/markdown-section-merge-line-ending-probe.md
+  Wiki: saved ~10 min (conflict-markers.md: the matrix test and the vector check command)
+- 2026-10-13: back to the worker, review round 2/3.
