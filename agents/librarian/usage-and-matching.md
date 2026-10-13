@@ -180,3 +180,6 @@
 
 # References batch for TSK-051/052 (2026-10-13)
 - Notices task: packaging.md is the model. Vector-gap task: toml.md + handler-pitfalls.md; the doc-comment convention is in no wiki page (gap).
+
+# References batch for TSK-053 (2026-10-13)
+- Packaging wording: packaging.md only (the model and the page in scope; 502 words). Shares THIRD-PARTY-NOTICES with TSK-051.

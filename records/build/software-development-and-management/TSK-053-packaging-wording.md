@@ -9,11 +9,17 @@ branch: task/TSK-053-packaging-wording
 depends_on: [TSK-051]
 scope: [docs/packaging.md, scripts/notices/libgit2.txt, scripts/notices/about.toml, THIRD-PARTY-NOTICES, wiki/pages/development/packaging.md]
 wiki:
+  - wiki/pages/development/scripts.md   # when scripts/notices.sh regenerates THIRD-PARTY-NOTICES and what check-notices compares
+  - wiki/pages/development/working-in-worktrees.md   # branch and worktree handling
+  - wiki/pages/development/wiki-pages.md   # the page edit is in scope: form and checks
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [TSK-021 reviewer]
 approved_by: standing approval (correction); LGPL approach chosen by the owner 2026-10-13 ("Source archive (Recommended)")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/development/packaging.md   # the page to correct (LGPL archive, notices generation, about.toml); closest model
 
 ## Goal
 The packaging docs and the libgit2 notice describe the chosen LGPL 2.1 approach exactly for both ways a binary may be
