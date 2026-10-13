@@ -36,5 +36,22 @@ package:
   revert arrows placed; review, confirm and the status after it worked; no CSP violation.
 - CodeMirror sets inline sizes with `style.cssText` and `style.height` (CSSOM), which `style-src` does not govern;
   only `style` attributes from markup or `setAttribute` are blocked.
-- Chrome asks for `/favicon.ico`, which the server answers 404 (one console error, harmless).
-- Not checked: Firefox, Safari.
+- `/favicon.ico` answers 404 (harmless). Not checked: Firefox, Safari.
+
+## Learned at the milestone 4 test
+- A ready-made driver: `agents/tester/run-m4-browser.sh <scratch>` (setup `m4-setup.sh`: LF, CRLF and tab-indented
+  conflicts, an incoming update, a missing project; driver `m4-browser.mjs`). It ends with `ctxm status` on the project.
+- The merge view's revert arrows act on `mousedown`; a script's `.click()` does nothing. Dispatch a `MouseEvent`
+  `mousedown` on `.cm-merge-revert button`.
+- `Runtime.evaluate` with `returnByValue` fails ("Object reference chain is too long") when the expression returns a
+  DOM node; return `!!node`.
+- A multi-line `Input.insertText` into the editor leaves an extra empty line after the first line in about half the
+  runs (15 of 30; LF and CRLF files alike, and the extra line reaches the reviewed content). Typing each line with an
+  Enter key event never did, and a paste did not either: 60 of 60 clean, 30 with a synthetic `ClipboardEvent('paste')`
+  carrying a `DataTransfer` and 30 with the real clipboard (`navigator.clipboard.writeText`, then a key event with
+  `commands: ["paste"]`). Use Enter events or a paste, never `insertText`.
+- Hostile names: the library refuses a template target holding RLO or ZWSP ("a control or invisible character"), but
+  accepts NBSP, so only a project folder (all three) and a file name with NBSP reach the UI; RLO and ZWSP in file
+  content do. `m4-hostile-setup.sh` builds such a project; `MORE=1 run-m4-browser.sh <scratch>` drives preview, compose
+  (link, copy, three refusals) and the hostile project; `INSERT=paste|native|1 REPEAT=n` repeats the paste check.
+- The `Log` domain reports the control violation too: one `security` entry is the control.
