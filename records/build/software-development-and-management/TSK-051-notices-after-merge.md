@@ -1,7 +1,7 @@
 ---
 id: TSK-051
 title: THIRD-PARTY-NOTICES lists every package of the merged main
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 milestone: 5
@@ -63,3 +63,9 @@ Scenario: the CodeMirror commands package is credited
   Wiki: updated wiki/pages/development/packaging.md — notices go stale through a merge alone (two branches each pass check-notices, their merge does not); regenerate after merging a dependency change
   Wiki: saved ~5 min (wiki/pages/development/packaging.md)
 - 2026-10-13: dispatched to reviewer, review round 1.
+- 2026-10-13: review round 1 PASS on d2bb978. Non-blocking issue: the new packaging.md bullet gives a wrong cause
+  (TSK-049's branch had no check-notices); fix folded into TSK-053, which has the page in scope. Reviewer's lines:
+  Wiki: must-read wiki/pages/development/packaging.md — the check regenerates into `.cache/notices/` and fails on any differing byte, so a passing check-notices on the branch shows the file is exactly what the generator writes, with no hand edits.
+  Wiki: read wiki/pages/development/scripts.md (via the task's wiki:), records/build/software-development-and-management/TSK-053-packaging-wording.md (it has the same page in scope)
+  Wiki: saved ~3 min (wiki/pages/development/packaging.md)
+- 2026-10-13: merged into main.
