@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/testing/golden-vectors.md   # when vectors are required
   - wiki/pages/testing/probe-matrices.md   # line-ending matrix the new case completes
   - wiki/pages/development/working-in-worktrees.md   # branch and worktree handling
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [TSK-050 reviewer]
 approved_by: standing approval (correction)
 ---
@@ -59,3 +59,11 @@ Scenario: doc comments sit above attributes
 - 2026-10-13: written by the Leader from the TSK-050 review's non-blocking items 1 and 2 (verbatim in TSK-050's
   Log). Correction with standing approval.
 - 2026-10-13: librarian batch 4a3dba8 set `wiki:` and Must read (no flags). Dispatched to worker (worktree), milestone 5 wave 2.
+- 2026-10-13: submission 32008e6 (vector update-lf-first-mixed-file-changed-lines-take-lf; doc comment moved above
+  `#[test]`; production code unchanged). Worker's lines:
+  Wiki: must-read wiki/pages/core/formats/toml.md — in a mixed file a kept line keeps its own ending, and a line the merge writes (new or changed key) takes the style of the first break
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — toml_edit writes every ending as \n and the handler restores them itself (crates/core/src/toml/line_ending.rs)
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case files are operation/base/ours/theirs plus exactly one expected, compared byte for byte; tests/vectors/** is -text, so CRLF cases need no extra step
+  Wiki: read wiki/pages/testing/probe-matrices.md (line-ending matrix)
+  Wiki: saved ~5 min (development/golden-vectors.md)
+- 2026-10-13: dispatched to reviewer, review round 1.
