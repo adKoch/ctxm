@@ -130,3 +130,13 @@ The web UI shows your projects' status and diffs and resolves conflicts in a mer
   Wiki: saved ~10 min (web-toolchain.md: lock review checklist)
   Wiki: cost ~10 min (whether the project has a line-ending rule beyond the format handlers; found in TSK-006/ADR-006, not in the web-ui pages)
 - 2026-10-13: back to the worker, review round 2/3.
+- 2026-10-13: round 2 submission 3a2ae4a (each merge-view side gets the file's main line ending as `lineSeparator`,
+  read back with `sliceDoc`; byte-for-byte tests for CRLF, LF, lone CR, mixed). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/structure.md — the stub reads the contract's examples and adds its own cases; I added the CRLF case to the stub's hostile project, as that page describes for project-cases.ts
+  Wiki: must-read wiki/pages/web-ui/README.md — content goes into the editor raw and must come back unchanged; I added a "Line endings" bullet
+  Wiki: must-read wiki/pages/server/api-contract.md — `Content` is raw bytes for the editor, so the resolution's `content` must be the file's bytes with only the user's edits
+  Wiki: must-read wiki/pages/development/web-toolchain.md — no new package: `lineSeparator` and `sliceDoc` are in @codemirror/state, which is already locked
+  Wiki: read agents/reviewer/codemirror-line-endings.md (the reviewer's note)
+  Wiki: updated wiki/pages/web-ui/README.md (Line endings bullet: the separator facet plus `sliceDoc`, because `doc.toString()` joins with `\n`), wiki/pages/web-ui/structure.md (line-endings.ts in the layout table)
+  Wiki: cost ~5 min (`doc.toString()` ignores `lineSeparator`; now in web-ui/README.md)
+- 2026-10-13: dispatched to reviewer, review round 2.
