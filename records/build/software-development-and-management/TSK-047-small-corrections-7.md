@@ -98,3 +98,17 @@ home and read its first line.
   `template-name-git-segment`, plus TSK-018 review finding 3. Milestone 4, wave 4, in parallel with TSK-020 (no code
   overlap: TSK-020 is `web/**`).
 - 2026-10-13: librarian batch 81b4d01 set `wiki:` and Must read (no flags). Dispatched to worker (worktree), milestone 4 wave 4.
+- 2026-10-13: submission 5534950 on task/TSK-047-small-corrections-7 (shared words as `name()` on core enums in
+  `crates/core/src/words.rs`; `status::ChangeSides::diff`; `ProjectBuiltins::of_folder`; `UpdatePlan::is_up_to_date`;
+  `PathProblem::GitFolder` refused case-insensitively in the compose name check; porcelain kind `serving` with address,
+  port, token, printed after the `library` record). Leader: "read its first line" in the testing notes means the
+  first line after the `library` record every library command prints first; the field set goes to the reviewer.
+  Proposed items were already removed from `proposed/` by the Leader. Worker's lines:
+  Wiki: must-read wiki/pages/server/local-server.md — it named the twin helpers (porcelain/words.rs, apply/question.rs, apply.rs, update/planner.rs vs api/words.rs, sides.rs, incoming.rs) and said the contract tests compare API replies with the CLI's output, which I used as the byte-for-byte check
+  Wiki: must-read wiki/pages/cli/porcelain.md — every field goes through `record` (escaped with the core's `escaped`) and existing kinds keep their fields; used for the new `serving` record
+  Wiki: must-read wiki/pages/core/library/joining.md — `compose_link` refuses what `compose_copy` refuses through the same checks; the `.git` check went into that shared `check_request`
+  Wiki: also used wiki/pages/architecture/ports-and-adapters.md, wiki/pages/core/library/template-toml.md
+  Wiki: updated wiki/pages/server/local-server.md, wiki/pages/cli/porcelain.md, wiki/pages/core/library/joining.md, wiki/pages/core/library/template-toml.md, wiki/pages/core/history/status-and-diff.md, wiki/pages/core/history/resolve.md, wiki/pages/cli/apply-command.md, wiki/pages/cli/update-command.md, wiki/pages/core/rendering/README.md
+  Wiki: missing — wiki/pages/testing/e2e.md does not mention `Served::start_porcelain` (outside my scope; noted in local-server.md instead)
+  Wiki: saved ~15 min (server/local-server.md: it listed every twin with its file)
+- 2026-10-13: dispatched to reviewer, review round 1.
