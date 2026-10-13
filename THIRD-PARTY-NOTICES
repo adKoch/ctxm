@@ -34,11 +34,12 @@ libgit2 projects) is compiled into ctxm. It is licensed under the GNU Lesser Gen
 version 2.1 or, at your option, any later version. The text of the LGPL 2.1 is part of the COPYING
 file below.
 
-Source and relinking (LGPL 2.1, section 6(a)): every released ctxm binary is accompanied by its
-complete corresponding source, the archive ctxm-<version>-source.tar.gz published next to it. The
-archive holds ctxm's own source, the source of libgit2 with xdiff, every other Rust crate and the
-built web UI, so you can change xdiff (or any other part) and rebuild and relink ctxm, without a
-network, with Rust and a C compiler:
+Source and relinking (LGPL 2.1, sections 6(a) and 6(d)): every released ctxm binary comes with its
+complete corresponding source, the archive ctxm-<version>-source.tar.gz, either in the same bundle
+as the binary (section 6(a)) or published on the same download page as the binary (section 6(d)).
+The archive holds ctxm's own source, the source of libgit2 with xdiff, every other Rust crate and
+the built web UI, so you can change xdiff (or any other part) and rebuild and relink ctxm, without
+a network, with Rust and a C compiler:
 
     tar -xzf ctxm-<version>-source.tar.gz
     cd ctxm-<version>

@@ -1,6 +1,8 @@
 # Packaging: the release binary
 
-`ctxm` is released as one file per platform (ADR-009), built by the flake. Linux only for now (x86_64 and aarch64).
+`ctxm` is released as one file per platform (ADR-009), built by the flake. Linux only for now: x86_64,
+built and checked (below); aarch64 is declared in the flake but untested: no aarch64 binary has been built or
+checked.
 
 ## Build
 | Command | Gives |
@@ -43,19 +45,22 @@ fails when the file differs from what the locks give, so a dependency added with
 A crate under a license not listed in `scripts/notices/about.toml` (permissive licenses only) fails it too.
 
 ## The LGPL obligation (libgit2's xdiff)
-libgit2 compiles in xdiff, licensed under the LGPL 2.1 or later; ctxm links it statically. The obligation is met
-under LGPL 2.1 section 6(a), in these words (also in `THIRD-PARTY-NOTICES`, part 1):
+libgit2 compiles in xdiff, licensed under the LGPL 2.1 or later; ctxm links it statically. The obligation is met by
+shipping the complete corresponding source with every binary, in one of two ways: in the same bundle as the binary
+(LGPL 2.1 section 6(a): the source accompanies the work) or on the same download page as the binary (section 6(d):
+equivalent access to copy the source from the same place). In these words (also in `THIRD-PARTY-NOTICES`, part 1):
 
-> Every released ctxm binary is accompanied by its complete corresponding source, the archive
-> `ctxm-<version>-source.tar.gz` published next to it. The archive holds ctxm's own source, the source of libgit2
+> Every released ctxm binary comes with its complete corresponding source, the archive
+> `ctxm-<version>-source.tar.gz`: in the same bundle as the binary (LGPL 2.1 section 6(a)), or published on the
+> same download page as the binary (section 6(d)). The archive holds ctxm's own source, the source of libgit2
 > with xdiff, every other Rust crate and the built web UI, so you can change xdiff (or any other part) and rebuild
 > and relink ctxm, without a network, with Rust and a C compiler: unpack it, change the files in
 > `vendor/libgit2-sys-<version>/libgit2/deps/xdiff/`, and run `cargo build --release --offline --package ctxm-cli`.
 
-So whoever publishes a binary publishes the archive of the same commit (`nix build .#release-source`) with it, and
-`LICENSE` and `THIRD-PARTY-NOTICES` with both. Checked on 2026-10-13: the archive (17.6 MB) unpacked, one xdiff
+So whoever publishes a binary puts the archive of the same commit (`nix build .#release-source`) in the same bundle
+or on the same download page, and `LICENSE` and `THIRD-PARTY-NOTICES` with both. Checked on 2026-10-13: the archive (17.6 MB) unpacked, one xdiff
 file changed, the build above with an empty `CARGO_HOME` compiled libgit2 from the changed source and linked `ctxm`.
 The rebuilt binary links the system's glibc dynamically; that is enough to relink, not the release build.
 
 ## Not covered
-macOS and Windows builds, signing, and distribution channels.
+An aarch64 binary (declared, untested), macOS and Windows builds, signing, and distribution channels.
