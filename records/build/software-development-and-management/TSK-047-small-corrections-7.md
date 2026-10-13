@@ -1,7 +1,7 @@
 ---
 id: TSK-047
 title: Small corrections — one home for the shared review helpers, `.git` names refused, `serve --porcelain` record
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -97,3 +97,4 @@ home and read its first line.
 - 2026-10-13: created by the Leader from triage after TSK-018 merged. Folds in proposed `adapter-helpers-shared` and
   `template-name-git-segment`, plus TSK-018 review finding 3. Milestone 4, wave 4, in parallel with TSK-020 (no code
   overlap: TSK-020 is `web/**`).
+- 2026-10-13: librarian batch 81b4d01 set `wiki:` and Must read (no flags). Dispatched to worker (worktree), milestone 4 wave 4.

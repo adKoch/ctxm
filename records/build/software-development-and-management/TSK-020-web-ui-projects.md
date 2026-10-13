@@ -1,7 +1,7 @@
 ---
 id: TSK-020
 title: "Web UI: project status and diff, conflict resolution with the merge view"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 milestone: 4
@@ -100,3 +100,4 @@ The web UI shows your projects' status and diffs and resolves conflicts in a mer
 - 2026-10-12: created by the Leader (outline). Milestone 4, wave 3.
 - 2026-10-13: written in full by the Leader while TSK-018 is in review round 2. Milestone 4, wave 4. References
   pending (librarian).
+- 2026-10-13: librarian batch 81b4d01 set `wiki:` and Must read (no flags). Dispatched to worker (worktree), milestone 4 wave 4.
