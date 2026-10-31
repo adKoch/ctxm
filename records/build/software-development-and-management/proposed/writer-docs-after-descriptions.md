@@ -1,7 +1,7 @@
 ---
 id:
 title: "Docs: the write port and the git writer's probes still describe store_copy only"
-status: proposed
+status: done in TSK-076
 requirement: REQ-003
 release: 0.3
 milestone:

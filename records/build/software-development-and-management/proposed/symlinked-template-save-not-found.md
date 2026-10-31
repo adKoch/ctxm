@@ -1,7 +1,7 @@
 ---
 id:
 title: "Library: saving the description of a symlinked template.toml is refused as unknown, not a server error"
-status: proposed
+status: done in TSK-076
 requirement: REQ-003
 release: 0.3
 milestone:

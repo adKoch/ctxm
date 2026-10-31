@@ -1,7 +1,7 @@
 ---
 id:
 title: "Core: a description is written the same way at compose and at save"
-status: proposed
+status: done in TSK-076
 requirement: REQ-003
 release: 0.3
 milestone:

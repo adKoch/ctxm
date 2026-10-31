@@ -1,0 +1,57 @@
+---
+id: TSK-077
+title: "Docs and stub: the API README lists three writes; the stub serves Markdown samples"
+status: submitted
+requirement: REQ-003
+release: 0.3
+milestone: 2
+branch: task/TSK-077-api-docs-and-stub-samples
+depends_on: [TSK-071, TSK-072]
+scope: [docs/api/README.md, crates/server/src/state.rs, web/stub/library.ts, web/stub/examples.ts, docs/web-ui.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/server/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-071 worker
+  - TSK-072 worker
+approved_by: standing approval (corrections)
+---
+## Must read
+
+## Goal
+The API README and the server's state docs describe the three writes and the per-source follow flag that TSK-072
+introduced, not two writes and the old join choice (proposed `api-readme-three-writes`); and the Vite stub serves the
+Markdown samples as fragments, so the Markdown preview can be checked on the dev server as TSK-071's testing notes
+say (proposed `stub-markdown-fragments`).
+
+## Acceptance criteria
+```gherkin
+Scenario: the API docs match the contract
+  When I read docs/api/README.md and AppState's doc comment
+  Then they list compose, resolve and the description save, the follow flag per source, and every error word in openapi.yaml
+
+Scenario: the dev server shows Markdown fragments
+  Given the Vite dev server with the stub
+  When I open the library's Markdown fragment and its hostile Markdown fragment
+  Then they hold the Markdown samples, and Preview shows them as TSK-071 describes
+
+Scenario: the checks still hold
+  When scripts/check.sh runs
+  Then every step passes, including check-api and the Vitest tests on the stub
+```
+
+## Constraints
+- Behaviour unchanged: no API or server change; the stub keeps matching the contract.
+
+## Out of scope
+- Library and core code (TSK-076). The screens.
+
+## Testing notes
+- The Vite dev server with the stub; check-api; Vitest.
+
+## Release notes
+- None (internal clean-up).
+
+## Log
+- 2026-10-31: written by the Leader from proposed `api-readme-three-writes` (TSK-072 worker) and
+  `stub-markdown-fragments` (TSK-071 worker). Correction, standing approval. Milestone 2, wave 3, after TSK-072
+  merges. Librarian references before dispatch.

@@ -1,0 +1,60 @@
+---
+id: TSK-076
+title: "Library: descriptions written one way, a symlinked template refused as unknown, write docs for two writes"
+status: submitted
+requirement: REQ-003
+release: 0.3
+milestone: 2
+branch: task/TSK-076-library-corrections-descriptions
+depends_on: [TSK-069, TSK-070]
+scope: [crates/core/src/library/copy/template_text.rs, crates/core/src/library/manifest/description.rs, crates/core/src/library/paths.rs, crates/core/src/library/tests/copy_modes.rs, crates/core/src/library/tests/format/description.rs, crates/library-git/src/write/committed.rs, crates/library-git/src/tests/describe.rs, crates/library-git/src/library.rs, wiki/pages/core/library/**, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/testing/git-writer-probes.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-070 worker
+  - TSK-070 reviewer
+approved_by: standing approval (corrections)
+---
+## Must read
+
+## Goal
+After TSK-069 and TSK-070, three loose ends of the description work are tied: a description is written into
+`template.toml` the same way at compose and at save (proposed `description-escaping-one-way`); saving the
+description of a template whose committed `template.toml` is a symlink is refused as an unknown template, as the wiki
+and the listing say (proposed `symlinked-template-save-not-found`); and the write port's docs and the git writer's
+probe page describe both writes, not only the copy (proposed `writer-docs-after-descriptions`).
+
+## Acceptance criteria
+```gherkin
+Scenario: the same text is stored the same way
+  Given a description with invisible characters, control characters, quotes and several lines
+  When it is stored at compose and, for another template, saved later
+  Then both template.toml files hold it in the same escaped form, and both read back exactly
+
+Scenario: a symlinked template.toml is an unknown template
+  Given a library whose committed local/templates/ln/template.toml is a symlink
+  When I save a description for ln
+  Then nothing is written and the refusal is UnknownTemplate (404 template-not-found)
+
+Scenario: the docs describe both writes
+  When I read the write port's docs, the git library's doc comment and the git writer's probe page
+  Then each describes storing a copy and saving a description, and scripts/check.sh passes
+```
+
+## Constraints
+- Behaviour unchanged otherwise: the text read back is the text given; no API change. The core does no IO.
+
+## Out of scope
+- The API docs and the stub (TSK-077). The screens.
+
+## Testing notes
+- Core and git library unit tests; the reviewer's probe recipe in agents/reviewer/git-writer-scratch-probe-crate.md.
+
+## Release notes
+- None (internal clean-up).
+
+## Log
+- 2026-10-31: written by the Leader from three proposed corrections (TSK-070 worker; TSK-070 reviewer finding 1; the
+  TSK-070 worker's note on compose escaping), plus the TSK-070 reviewer's suggestion to make `paths::is_hidden`
+  pub(crate) (paths.rs in scope). Correction, standing approval. Milestone 2, wave 3. Librarian references before
+  dispatch.

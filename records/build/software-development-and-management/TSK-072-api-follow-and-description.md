@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/library/writing-copies.md   # refusals and the one commit
   - wiki/pages/web-ui/screens/operations.md   # API operations the UI calls
   - wiki/pages/testing/e2e.md   # server e2e tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
@@ -93,3 +93,17 @@ Scenario: contract and stub agree
   Wiki: updated wiki/pages/server/api-contract.md, wiki/pages/server/local-server.md, wiki/pages/server/local-security.md, wiki/pages/server/guard.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/web-ui/screens/operations.md, wiki/pages/development/packaging.md
   Wiki: saved ~15 min (wiki/pages/core/library/editing-descriptions.md) | cost ~5 min (whether the contract schema checker supports allOf or $ref siblings: read crates/server/tests/contract/schema.rs)
   Proposed: records/build/software-development-and-management/proposed/api-readme-three-writes.md (docs/api/README.md and AppState's doc comment still describe two writes and the old join choice)
+- 2026-10-31: submission eb157ef (on c22bcc4 and merge of main f7bfe22): contract 0.2.0; compose takes follow per
+  source and an optional description, old `join` is 400; clashes 409 variable-clash/entry-clash; new
+  `setTemplateDescription` (POST /templates/description, readAt from getTemplate's new `commit`); stub refuses as the
+  core; ComposeScreen moved to the new request (radio kept); new e2e and contract tests; check.sh passes.
+  `crates/server/tests/contract/main.rs` (registers the new contract test module) accepted by the Leader with the
+  scoped new file. Worker's lines:
+  Wiki: must-read wiki/pages/server/api-contract.md — the contract tests check replies against closed schemas, so the Template `commit` field and the new error words had to be in openapi.yaml before the server's replies would pass.
+  Wiki: must-read wiki/pages/server/local-server.md — core errors become contract words only in `api/refusal.rs` (`refusal::compose` added there), and writes hold `AppState::writing` (the description handler does).
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — `stub/examples.ts` serves the contract's examples, so adding `commit` to the getTemplate example changed what the stub serves.
+  Wiki: also used wiki/pages/core/library/editing-descriptions.md (WriteError order and words), wiki/pages/server/guard.md (one hostile construct per test), wiki/pages/development/packaging.md (info.version raised by this task)
+  Wiki: updated wiki/pages/server/api-contract.md, wiki/pages/server/local-server.md, wiki/pages/server/local-security.md, wiki/pages/server/guard.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/web-ui/screens/operations.md, wiki/pages/development/packaging.md
+  Wiki: saved ~15 min (wiki/pages/core/library/editing-descriptions.md) | cost ~5 min (whether the contract schema checker supports allOf or $ref siblings: read crates/server/tests/contract/schema.rs)
+  Proposed: records/build/software-development-and-management/proposed/api-readme-three-writes.md
+- 2026-10-31: dispatched to reviewer, review round 1.

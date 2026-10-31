@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web stub: serve the Markdown samples as fragments on the Vite dev server"
-status: proposed
+status: done in TSK-077
 requirement: REQ-003
 release: 0.3
 milestone:
