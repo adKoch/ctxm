@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.2.0 TAGGED and accepted (owner, 2026-10-31). Next: REQ-003 draft (Markdown preview, draggable sources, per-source "Follow source template changes" toggle default off + clash refusal, descriptions); waiting for the owner's "approved"; then v0.3 plan with ADRs (renderer dependency; mixed link/copy amending ADR-003). Nothing started. Wiki gaps for next librarian batch: version files; openapi info.version separate.
+- v0.2.0 TAGGED and accepted. 0.3: REQ-003 APPROVED; ADR-017 (follow per source), ADR-018 (renderer + fonts); v0.3-plan.md PROPOSED (TSK-068..075, 2 milestones), waiting for owner approval + answer on a project-file view. Nothing dispatched. On approval: write task items TSK-068..075, librarian references batch, then wave 1 (068, 069, 070). Wiki gaps for next librarian batch: version files; openapi info.version separate.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
