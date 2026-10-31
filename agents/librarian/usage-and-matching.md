@@ -198,3 +198,6 @@
 - Web UI tasks: closest model web-ui/structure.md, plus README.md (rules) and testing.md (stub). TSK-056 splits web-ui/README.md (588) and web-toolchain.md: recheck the `wiki:` of TSK-057..060 after it merges.
 - web-ui/browser-check.md is 588 words: tasks adding browser-check text (TSK-055/057) may need to split it.
 - Recheck 2026-10-31 (TSK-057..060): web-ui README 567 words, folder at 10 items; new pages there need a subfolder split first.
+
+# References for TSK-063 (2026-10-31)
+- Correction to routes-history.ts: addresses.md is the only page to change (its `routes-history.ts` bullet and the "guesses its depth" bullet of the not-found entries); TSK-062 does not edit it.

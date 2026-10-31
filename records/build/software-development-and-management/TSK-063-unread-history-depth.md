@@ -9,6 +9,10 @@ branch: task/TSK-063-unread-history-depth
 depends_on: [TSK-061]
 scope: [web/src/lib/routes-history.ts, web/src/App.svelte, web/tests/navigation*.test.ts, wiki/pages/web-ui/screens/addresses.md]
 wiki:
+  - wiki/pages/web-ui/screens/structure.md   # how navigation.ts, open/replace and the history trail fit the frame
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # mountApp/reloadApp, history and popstate in happy-dom, for the navigation tests
+  - wiki/pages/web-ui/screens/shell.md   # a history entry must be plain data (structuredClone check)
+  - wiki/pages/web-ui/README.md   # the web UI rules
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-061 worker
@@ -16,6 +20,12 @@ found_by:
 approved_by: standing approval (corrections)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/addresses.md   # the page in scope: describes what an entry keeps (depth) and the TSK-061 note; closest model for the change
+
+[worker, reviewer]
+- wiki/pages/web-ui/screens/shell.md   # the state is plain data: do not break the structuredClone check
 
 ## Goal
 Each history entry keeps only what the UI uses, and the code and its comments say why, now that the UI's own Back
