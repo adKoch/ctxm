@@ -73,3 +73,4 @@ Scenario: the checks still hold
   (long-title rule repeated in four project screens; narrow-table CSS in two). Correction, behaviour unchanged,
   standing approval. Wave 5 with TSK-061 (code scopes do not overlap); after TSK-060 (shares the Library and
   Projects screens). Librarian references before dispatch.
+- 2026-10-31: librarian batch 3c5ca84 set/rechecked `wiki:` and Must read (no flags; each item names its own wiki lines). Waits for TSK-060.

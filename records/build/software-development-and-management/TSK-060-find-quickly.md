@@ -1,7 +1,7 @@
 ---
 id: TSK-060
 title: "Web UI: filter and keyboard shortcuts"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -78,3 +78,4 @@ Scenario: hostile names in the filter
 ## Log
 - 2026-10-31: written by the Leader from the approved v0.2 plan. Wave 4.
 - 2026-10-31: librarian recheck and web-ui restructure 7bd658a updated `wiki:` and Must read and named where new content goes.
+- 2026-10-31: librarian batch 3c5ca84 rechecked references (new content: screens/shortcuts.md). Dispatched to worker (worktree), milestone 1 wave 4.

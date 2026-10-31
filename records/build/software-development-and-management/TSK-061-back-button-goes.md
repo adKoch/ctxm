@@ -32,8 +32,7 @@ approved_by: adam koc (chat, 2026-10-31 — REQ-002 §2.1 as chosen: "… the 'B
 ## Goal
 The web UI has no "Back" button of its own: the browser's back button, the sidebar and the breadcrumb are the ways
 back, as the owner chose in REQ-002 §2.1. The stylesheet keeps no rules of the 0.1 header and no page-wide `nav`
-rule (proposed `stale-shell-header-css`, TSK-057 worker), and the rule that makes shown names wrap is set in one
-place, not once per screen (proposed `name-wrapping-rule-repeated`, TSK-058 reviewer).
+rule (proposed `stale-shell-header-css`, TSK-057 worker).
 
 ## Acceptance criteria
 ```gherkin
@@ -78,3 +77,4 @@ Scenario: no stray shell rules
   `redundant-component-colours` and the TSK-059 reviewer's repeated long-title rule, so each task fits one session
   and the two code scopes do not overlap (app.css stays here; views and lib/ui go to TSK-062). Scope and scenario 4
   reverted.
+- 2026-10-31: librarian batch 3c5ca84 set/rechecked `wiki:` and Must read (no flags; each item names its own wiki lines). Waits for TSK-060.
