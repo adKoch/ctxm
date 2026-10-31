@@ -1,6 +1,6 @@
 ---
 id: REQ-003
-title: Web UI — Markdown preview, draggable sources, template descriptions
+title: Web UI — Markdown preview, draggable sources with per-source follow, template descriptions
 status: draft
 owner: adam koc
 approved_by:
@@ -20,6 +20,9 @@ starting anything yet."
    be edited. It should be treated as md which is in preview unless edit is pressed, then it shows up unrendered."
    Today a template's `description` is an optional string in its `template.toml` (`[template]`). The library list
    shows it, and the UI cannot change it.
+4. **Follow per source:** "let's have copy/link be internal modes. On interaction let's have a flag of "Follow source
+   template changes" with toggle on each source entry." Today Compose joins all sources one way, chosen with the
+   "by link" / "by copy" radio buttons (ADR-003).
 
 ## 2. Decisions [DECIDED, owner, 2026-10-31, choices as offered]
 1. **Where the switch is:** "Every read-only view (Recommended)": "Fragment viewer, a project's files and the template
@@ -34,6 +37,12 @@ starting anything yet."
    string; the library list shows only its first line").
 4. **Dragging:** "Handle + keyboard (Recommended)": "A drag handle (⋮⋮) on the left of each source. The handle is also
    focusable: Space picks it up, arrow keys move it, Space drops. The up/down buttons go."
+5. **Follow per source** (§1.4): the "by link" / "by copy" choice leaves the screen. Each source has a "Follow source
+   template changes" toggle. On means the source is joined by link, off means by copy. A template may mix both.
+   - Default: "Off": "New sources are copied (today's "by copy"); turn it on to follow."
+   - Clashes: "Refuse clashes": "If a copied and a followed source set the same variable or the same fragment and
+     target, Compose refuses and names the clash."
+   - Mixing link and copy in one template amends ADR-003 (a template was joined one way), so a new ADR records it.
 
 ## 3. Constraints [PROPOSED]
 - REQ-002 §3 stays, except for the one renderer dependency (§2.2): CSP with a nonce, the token, local only, hostile
@@ -52,6 +61,12 @@ starting anything yet."
 - A template in the library shows its description rendered. Edit shows the raw text in an editor, and Save stores
   it as one library commit. A subscribed template offers no Edit.
 - Compose takes an optional Markdown description that is stored with the new template.
+- Compose has no link/copy choice. Each source has a "Follow source template changes" toggle, off when added.
+  - Followed sources follow later changes of their template; the others are copied and recorded as forked.
+  - A template may mix both, with entries in the order shown.
+  - A clash between a copied and a followed source (the same variable, or the same fragment and target) is
+    refused, and the message names the clash.
+  - The CLI and templates made by 0.2 still work.
 - Each Compose source has a drag handle on its left. Dragging changes the order. With the keyboard, Space picks a
   source up, the arrow keys move it and Space drops it. The order sent is the order shown.
 - The tests and browser checks of 0.2 still pass.
