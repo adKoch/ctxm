@@ -9,11 +9,18 @@ branch: task/TSK-055-look-and-theme
 depends_on: []
 scope: [web/src/app.css, web/src/lib/ui/**, web/tests/ui*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/browser-check.md   # CSP violations in a real browser
+  - wiki/pages/web-ui/testing.md   # running the UI tests on the stub
+  - wiki/pages/server/local-security.md   # the CSP the look must pass
+  - wiki/pages/development/web-toolchain.md   # build and CSP check commands
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/structure.md   # web/ layout and conventions the new ui/ files join
+- wiki/pages/web-ui/README.md   # CSP rules: nonce, no inline style, no transitions
 
 ## Goal
 The web UI has one consistent look to build the screens on: spacing, a type scale, colours, buttons, cards and status

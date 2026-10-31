@@ -9,11 +9,19 @@ branch: task/TSK-059-project-screens
 depends_on: [TSK-057]
 scope: [web/src/views/ProjectsScreen.svelte, web/src/views/ProjectScreen.svelte, web/src/views/LocalDiffScreen.svelte, web/src/views/IncomingScreen.svelte, web/src/views/ConflictScreen.svelte, web/src/lib/*.svelte, web/tests/projects.test.ts, web/tests/resolve*.test.ts, web/tests/project*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/README.md   # resolve flow, withheld content, line endings, CSP
+  - wiki/pages/web-ui/browser-check.md   # the 0.1 browser check to rerun
+  - wiki/pages/web-ui/testing.md   # the stub and how the merge view is tested
+  - wiki/pages/server/api-contract.md   # project calls kept unchanged
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/merge-view.md   # the editor, undo and markers whose behaviour must not change
+- wiki/pages/web-ui/structure.md   # project-side screens and conventions
+- wiki/pages/web-ui/README.md   # the resolve flow and CSP nonce for CodeMirror
 
 ## Goal
 The project side (projects, project status, local diff, incoming changes, the merge view) uses the look of TSK-055

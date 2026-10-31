@@ -9,11 +9,17 @@ branch: task/TSK-056-wiki-page-splits
 depends_on: []
 scope: [wiki/**]
 wiki:
+  - wiki/pages/development/wiki-pages.md   # page form and gap rules
+  - wiki/archive.md   # list of removed pages
+  - wiki/pages/README.md   # index to keep true
 rounds: { review: 0/3, defect: 0/3 }
 found_by: [v0.1 release review (librarian)]
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/guidelines.md   # split, folder and rule-line rules
+- wiki/pages/development/wiki-pages.md   # how pages are written
 
 ## Goal
 Every wiki page the 0.1 release review found near the 600-word limit is under it with room to grow, so the next task

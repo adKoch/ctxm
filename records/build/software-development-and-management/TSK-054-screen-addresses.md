@@ -9,11 +9,22 @@ branch: task/TSK-054-screen-addresses
 depends_on: []
 scope: [web/src/lib/navigation.ts, web/src/lib/session.ts, web/src/App.svelte, web/src/lib/routes*.ts, web/tests/navigation*.test.ts, web/tests/session.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/README.md   # token and CSP rules the addresses must keep
+  - wiki/pages/web-ui/testing.md   # the stub and its hostile names, for the tests
+  - wiki/pages/web-ui/browser-check.md   # checking reload and CSP in a real browser
+  - wiki/pages/server/local-security.md   # why the token never stays in an address
+  - wiki/pages/development/web-toolchain.md   # vitest and dev-server commands
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/structure.md   # the trail-of-screens navigation this task replaces (closest model)
+- wiki/pages/web-ui/README.md   # token handling and CSP the change must keep
+
+[worker, reviewer]
+- wiki/pages/web-ui/testing.md   # the contract stub with hostile names, used by the tests
 
 ## Goal
 Each screen of the web UI has its own address, so the browser's back and forward buttons, reload and bookmarks keep

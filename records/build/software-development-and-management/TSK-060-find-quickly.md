@@ -9,11 +9,18 @@ branch: task/TSK-060-find-quickly
 depends_on: [TSK-058, TSK-059]
 scope: [web/src/views/LibraryScreen.svelte, web/src/views/ProjectsScreen.svelte, web/src/lib/shell/**, web/src/lib/shortcuts*.ts, web/src/App.svelte, web/tests/find*.test.ts, web/tests/shortcuts*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/README.md   # text rules: what is shown is what is matched
+  - wiki/pages/web-ui/merge-view.md   # the editor where shortcuts must not fire
+  - wiki/pages/web-ui/testing.md   # the stub's hostile names for the filter tests
+  - wiki/pages/development/web-toolchain.md   # vitest and dev-server commands
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/structure.md   # shell, screens and conventions (after TSK-057)
+- wiki/pages/web-ui/testing.md   # the stub's hostile names (RLO, ZWSP, NBSP, markup)
 
 ## Goal
 Templates and projects are found quickly: a filter box on Library and Projects, and keyboard shortcuts to reach each

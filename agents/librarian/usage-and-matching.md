@@ -193,3 +193,7 @@
   conflict-markers.md / working-in-worktrees.md. Relink probe recipe (TSK-021 gap) -> working-in-worktrees.md.
 - Hand-wrapped lines still run over 120 columns: use the scratchpad perl wrap (118 columns) on touched pages only.
 - Word limits: toml.md ~585, packaging.md 576, web-ui/README.md 588, handler-pitfalls.md 588, working-in-worktrees.md 513.
+
+# References batch for TSK-054..060, release 0.2 (2026-10-31)
+- Web UI tasks: closest model web-ui/structure.md, plus README.md (rules) and testing.md (stub). TSK-056 splits web-ui/README.md (588) and web-toolchain.md: recheck the `wiki:` of TSK-057..060 after it merges.
+- web-ui/browser-check.md is 588 words: tasks adding browser-check text (TSK-055/057) may need to split it.
