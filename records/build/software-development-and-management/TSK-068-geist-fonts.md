@@ -1,7 +1,7 @@
 ---
 id: TSK-068
 title: "Web UI: Geist and Geist Mono, bundled and served by ctxm"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 1
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # looking at the page in Chrome, light and dark, 400 px
   - wiki/pages/web-ui/contract.md   # CSP and hostile-text rules for the UI
   - wiki/pages/server/local-server.md   # how the server serves the embedded web/dist
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
@@ -83,3 +83,24 @@ Scenario: the fonts are in the notices
   Wiki: updated wiki/pages/web-ui/screens/look.md, wiki/pages/development/web-toolchain.md, wiki/pages/development/web-gotchas.md (Vite fs.allow and Nix store links), wiki/pages/development/packaging.md
   Wiki: saved ~10 min (browser-check.md) | cost ~10 min (why the dev server's font URLs answered 403)
   Dependency: @fontsource-variable/geist 5.3.0 and @fontsource-variable/geist-mono 5.3.0 — Geist and Geist Mono as Latin variable woff2 files (ADR-018) — considered: copying the woff2 files from vercel/geist-font into web/src/lib/ui/fonts/ (no integrity pin, and a hand-kept notice in scripts/notices/), or Vercel's `geist` npm package (built for Next.js, ships whole fonts) — no transitive dependencies, no install scripts, OFL-1.1 with a LICENSE file, resolved from registry.npmjs.org with sha512 integrity; only the two Latin upright files reach dist (52,528 bytes); the build gains two Nix fetches.
+- 2026-10-31: submission 3dadb4e on ddd52a1 (fonts bundled via @fontsource-variable packages, fonts.css, tokens,
+  Shown.svelte to `--font-mono`, vite fs.allow for the dev server, notices; checks pass; binary +53,248 bytes;
+  headless Chrome light/dark 1280/400 px, own-origin fonts only, no CSP violation, fallback readable). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — a family token goes in tokens.css; CodeMirror's generated classes are outranked with `#app`, not !important (I used this for the editor font)
+  Wiki: must-read wiki/pages/development/packaging.md — npm license files come in through CTXM_WEB_NODE_MODULES, so a runtime npm package gets its notice without a render.mjs change
+  Wiki: must-read wiki/pages/development/web-toolchain.md — change the lock with `npm install --package-lock-only` through the flake and re-enter the shell
+  Wiki: also used wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/checks/browser-drivers.md (agents/tester/m1-lib.mjs as a model for the driver), wiki/pages/development/web-gotchas.md
+  Wiki: updated wiki/pages/web-ui/screens/look.md (fonts section, fonts.css row, tokens), wiki/pages/development/web-toolchain.md (the new packages), wiki/pages/development/web-gotchas.md (Vite fs.allow and Nix store links), wiki/pages/development/packaging.md (font notices)
+  Wiki: saved ~10 min (browser-check.md) | cost ~10 min (why the dev server's font URLs answered 403)
+  Dependency: @fontsource-variable/geist 5.3.0 and @fontsource-variable/geist-mono 5.3.0 — Geist and Geist Mono as Latin variable woff2 files (ADR-018) — considered: copying the woff2 files from vercel/geist-font into web/src/lib/ui/fonts/ (no integrity pin, and a hand-kept notice in scripts/notices/), or Vercel's `geist` npm package (built for Next.js, ships whole fonts) — no transitive dependencies, no install scripts, OFL-1.1 with a LICENSE file, resolved from registry.npmjs.org with sha512 integrity; only the two Latin upright files reach dist (52,528 bytes); the build gains two Nix fetches.
+- 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on 3dadb4e. Suggestion: vite.config.ts realpathSync fails with a bare ENOENT if
+  node_modules is not linked (scripts always link it); nitpick: Geist copyright line copied as-is from upstream.
+  Reviewer's lines:
+  Dependency: @fontsource-variable/geist 5.3.0 and @fontsource-variable/geist-mono 5.3.0 — accepted — Needed for ADR-018 (the owner chose Geist). They are font files only, with no dependencies and no install scripts. License is OFL-1.1 with a LICENSE file. Both are pinned by sha512 integrity from registry.npmjs.org. Fontsource is widely used and maintained. Only 52,528 bytes reach dist, and the binary grows by +53 KB. Copying the files from vercel/geist-font would mean no integrity pin and a hand-kept notice. Not an owner case: no runtime code, and the font choice is already the owner's (ADR-018).
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — family tokens go in tokens.css and CodeMirror's generated classes are outranked with `#app`; I checked fonts.css against this
+  Wiki: must-read wiki/pages/development/packaging.md — npm license files come in through the npm path in render.mjs, so no script change is needed for the Geist notices; confirmed by check-notices passing
+  Wiki: must-read wiki/pages/development/web-toolchain.md — new npm packages come in through the lock with integrity (one Nix fetch per lock entry) and are weighed under ADR-012; I checked the two lock entries against this
+  Wiki: read wiki/pages/server/local-security.md (CSP), wiki/pages/development/web-gotchas.md
+  Wiki: saved ~5 min (look.md)
+- 2026-10-31: merged into main.
