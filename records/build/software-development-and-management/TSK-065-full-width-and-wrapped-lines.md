@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/web-ui/screens/screens-0-2-projects.md   # diffs and the merge view, which must not change; narrow-window notes
   - wiki/pages/web-ui/editor/merge-view.md   # the merge view that stays as it is
   - wiki/pages/web-ui/checks/browser-check.md   # checking at 1900, 1280 and 400 px in Chrome
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — "There is weirdly big margins"; chose "Full width (Recommended)" and "Wrap", REQ-002 §2.4)
 ---
@@ -77,3 +77,12 @@ Scenario: the checks still hold
   or CodeView's line wrapping. Leader: settled within the rules: a Constraints line asks for wiki additions of a line
   or two (and, for TSK-065, that the wiki says where the width and wrapping are set); look.md split goes to the next
   maintenance batch. Dispatched to worker (worktree), milestone 2 wave 7.
+- 2026-10-31: submission d4530fe (`body` loses `max-width: 72rem`/`margin: 0 auto`; CodeView adds line wrapping; new
+  browse test; docs one sentence each; checks pass; headless Chrome at 1900/1280/400 px light and dark, no sideways
+  scroll, no CSP violation). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/shell.md — the frame's parts style themselves and app.css has no rule for them, so the width belongs on `body` in app.css, not in Frame.svelte
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — app.css holds the base styles of the elements every screen uses (the place for the `body` rule)
+  Wiki: read wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/checks/browser-drivers.md (CDP driver without packages, Vite with `--port --strictPort`, dark via setEmulatedMedia)
+  Wiki: updated wiki/pages/web-ui/screens/shell.md (page width), wiki/pages/web-ui/screens/screens-0-2.md (viewer wraps long lines)
+  Wiki: saved ~10 min (browser-drivers.md)
+- 2026-10-31: dispatched to reviewer, review round 1.

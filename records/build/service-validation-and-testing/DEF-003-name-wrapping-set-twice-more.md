@@ -18,3 +18,4 @@ Evidence: grep output; `m1-look` shows no overflow at 400 px.
 
 ## Log
 - 2026-10-31: filed by the Leader from the 0.2 final testing report (tester, main 5a92806; test branch merged b0ac8bd), verbatim. Fix task TSK-064, defect round 1/3. NoMatch.svelte (lib/shell/) was outside TSK-062's scope, so the fix task's scope adds it.
+- 2026-10-31: fixed by TSK-064 (merged after 2 review rounds); retest at the second final test.

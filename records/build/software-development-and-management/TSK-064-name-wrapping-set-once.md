@@ -1,7 +1,7 @@
 ---
 id: TSK-064
 title: "Web UI: typed names wrap through the one wrapping rule (DEF-003)"
-status: submitted
+status: completed
 requirement: REQ-002
 release: 0.2
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/web-ui/screens/shell.md   # the breadcrumb's wrapping, set in the frame
   - wiki/pages/web-ui/checks/browser-check.md   # checking at 1280 and 400 px, light and dark, in Chrome
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and the Vitest conventions for the ui tests
-rounds: { review: 0/3, defect: 1/3 }
+rounds: { review: 2/3, defect: 1/3 }
 found_by:
   - 0.2 final testing (tester), DEF-003
 approved_by: standing approval (fix of TSK-062, a correction with standing approval)
@@ -64,3 +64,38 @@ Scenario: the checks still hold
   or CodeView's line wrapping. Leader: settled within the rules: a Constraints line asks for wiki additions of a line
   or two (and, for TSK-065, that the wiki says where the width and wrapping are set); look.md split goes to the next
   maintenance batch. Dispatched to worker (worktree), milestone 2 wave 7.
+- 2026-10-31: submission e983626 (Shown takes `label` or `typed`, same `wrap`; Compose and NoMatch use
+  `<Shown typed=… wrap="anywhere" />`, their `.typed` blocks gone; checks pass; no browser check at 1280/400 px).
+  Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — "Where a name wraps": set once, a body name only through `Shown`'s `wrap` prop; I added the typed-name case there in one line.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — I did not read it this round. My change only touches Compose and NoMatch, so table cells (the `words` gotcha) are unaffected.
+  Wiki: updated wiki/pages/web-ui/screens/look.md
+  Wiki: saved ~5 min (look.md)
+- 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 CHANGES REQUESTED on e983626: 1 blocking (must-read screens-0-2.md not read, so not
+  confirmed); suggestion: screens-0-2.md:30-31 says ComposeScreen is at the 200-line limit (now 192); note: App.svelte
+  "Not found" messages show a typed name without `Shown typed` (outside scope, possible later correction). Code itself
+  correct, check.sh passed. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — "Where a name wraps": set once each, a body name only through `Shown`'s `wrap` prop; used to judge that the typed case now goes through Shown.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — the gotcha that ComposeScreen is at the 200-line limit (now stale, 192 lines), and the table `overflow-wrap` gotcha, which this change does not touch.
+  Wiki: also used wiki/pages/web-ui/screens/shortcuts.md, structure.md, addresses.md (via grep for `typedText`; still accurate)
+  Wiki: saved ~5 min (look.md)
+- 2026-10-31: findings sent back to the worker (review round 1/3).
+- 2026-10-31: resubmission c794dd0 on e983626 (screens-0-2.md read and its ComposeScreen line-count gotcha corrected;
+  App.svelte "Not found" typed names filed as a proposal; code unchanged; checks pass). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — "Where a name wraps": set once, a name in a body only through `Shown`'s `wrap` prop; I added one line there for the typed case (`Shown`'s `typed` prop, same `wrap`).
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — library names wrap through `Shown wrap="anywhere"` and the preview's table leaves `wrap` off (its cells stay `pre`); my change keeps both. Its gotcha about ComposeScreen being at the 200-line limit was stale and is now corrected.
+  Wiki: updated wiki/pages/web-ui/screens/look.md
+  Wiki: updated wiki/pages/web-ui/screens/screens-0-2.md
+  Wiki: saved ~5 min (look.md)
+  Proposed: records/build/software-development-and-management/proposed/not-found-typed-names.md
+- 2026-10-31: dispatched to reviewer, review round 2.
+- 2026-10-31: review round 2 PASS on c794dd0. Notes: typed `<code>` keeps the default monospace as before (not
+  browser-checked; the milestone test covers it); proposed `not-found-typed-names` matches round 1 finding 3.
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — "Where a name wraps": set once, a name in a body only through `Shown`'s `wrap` prop. I checked the diff against this rule and the grep.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — gotcha: ComposeScreen's line budget near the 200-line limit (cards without a header). I checked it against the file's 192 lines.
+  Wiki: read wiki/pages/web-ui/screens/look.md, wiki/pages/web-ui/screens/screens-0-2.md
+  Wiki: saved ~3 min (look.md)
+  Proposed: records/build/software-development-and-management/proposed/not-found-typed-names.md (filed by the worker from round 1 finding 3)
+- 2026-10-31: merged into main.
