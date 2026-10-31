@@ -58,3 +58,4 @@ Scenario: the checks still hold
 ## Log
 - 2026-10-31: written by the Leader: the workspace and web package still say 0.1.0 and `--version` prints 0.1.0;
   the RC needs 0.2.0 (the Leader does not edit code). Librarian references before dispatch.
+- 2026-10-31: librarian batch 2bf1a1a set `wiki:` and Must read (no flags). Gap: no page says which files carry the version (web package, e2e tests, release scenarios script). Dispatched to worker (worktree).
