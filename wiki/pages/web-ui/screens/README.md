@@ -13,9 +13,10 @@ reviewed: 2026-10-31
 | `shell.md` | The frame: sidebar, breadcrumb, links that open screens |
 | `screens-0-2.md` | The library screens in the look of 0.2: layout, wrapping names, gotchas |
 | `screens-0-2-projects.md` | The project screens and merge view in the look of 0.2: cards, badges, diffs, narrow windows |
+| `shortcuts.md` | The filter of Library and Projects; the keyboard shortcuts and when they never fire |
 
 ## Where new content goes
-Room for two more pages here, one of them `shortcuts.md`. A task writes its own page and adds one line to this
+Room for one more page here. A task writes its own page and adds one line to this
 table, so concurrent tasks touch different files:
 - `shortcuts.md`: keyboard shortcuts and the filter (TSK-060).
 - `screens-0-2.md` (library side) and `screens-0-2-projects.md` (project side): notes on the restyled screens,

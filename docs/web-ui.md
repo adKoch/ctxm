@@ -19,6 +19,18 @@ opens its screen. In a window narrower than about 640 px the sidebar becomes a r
 sideways, a wide screen scrolls inside its own area. Tab reaches every part of the sidebar and the breadcrumb, Enter
 opens it.
 
+**Library** and **Projects** each have a filter box: the list narrows as you type part of a template's name or a
+project's path, as the name is shown (`202e` finds `invoice\u{202e}exe.md`), case ignored. When nothing matches the
+screen says so; *Clear the filter* or Esc in the box shows all again.
+
+Keyboard shortcuts, one key each, never while the focus is in a field or an editor and never with Ctrl, Alt or Cmd:
+
+| Key | What it does |
+|---|---|
+| `l` / `p` / `c` | Open Library / Projects / Compose |
+| `f` | Focus the filter (on a screen without one: Projects' on the project side, the Library's elsewhere) |
+| `?` | Show or hide the list of shortcuts (also the sidebar's *Shortcuts* button); Esc hides it |
+
 ## Library and compose
 - **Library** says where the library is and shows each template as a card: its name (one click opens it), its
   description, a `copy` badge for a template made by copy, and a `problem` badge with the reason for one whose

@@ -1,0 +1,55 @@
+<script lang="ts">
+// The filter box of Library and Projects (REQ-002 §2.3): the list below it narrows as the user types; Esc clears it.
+// Its field is the one the filter shortcut focuses (`../shortcuts-focus.ts`).
+import { onMount } from "svelte";
+import { keepFilterField } from "../shortcuts-focus";
+
+let { value = $bindable(""), label }: { value: string; label: string } = $props();
+
+let field: HTMLInputElement | undefined = $state();
+
+onMount(() => (field === undefined ? undefined : keepFilterField(field)));
+
+function clearOnEscape(event: KeyboardEvent) {
+  if (event.key === "Escape" && value !== "") {
+    event.preventDefault();
+    value = "";
+  }
+}
+</script>
+
+<div class="filter" role="search">
+  <label>
+    <span>{label}</span>
+    <input
+      bind:this={field}
+      bind:value
+      type="search"
+      placeholder="part of a name"
+      autocomplete="off"
+      spellcheck="false"
+      aria-keyshortcuts="f"
+      onkeydown={clearOnEscape}
+    >
+  </label>
+</div>
+
+<style>
+.filter {
+  margin: var(--space-3) 0;
+}
+label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  max-width: 24rem;
+  font-weight: normal;
+}
+</style>

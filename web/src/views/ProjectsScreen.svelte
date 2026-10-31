@@ -5,6 +5,10 @@ import type { FileState, ProjectStatus } from "../lib/api/types";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
+import FilterBox from "../lib/shell/FilterBox.svelte";
+import { narrowed } from "../lib/shell/filter";
+import NoMatch from "../lib/shell/NoMatch.svelte";
+import { focusFilterField } from "../lib/shortcuts-focus";
 import Badge from "../lib/ui/Badge.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
@@ -24,6 +28,13 @@ function summaryOf(status: ProjectStatus): { state: FileState; count: number }[]
     count: status.files.filter((file) => file.state === state).length,
   })).filter(({ count }) => count > 0);
 }
+
+let filter = $state("");
+
+function clearFilter() {
+  filter = "";
+  focusFilterField();
+}
 </script>
 
 <section aria-labelledby="projects-title">
@@ -35,14 +46,18 @@ function summaryOf(status: ProjectStatus): { state: FileState; count: number }[]
       Every project a template was applied to, with the state of its managed files.
     {/snippet}
   </PageHeader>
+  <FilterBox bind:value={filter} label="Filter projects" />
   {#await projects}
     <p>Loading the projects…</p>
   {:then list}
+    {@const shown = narrowed(list.projects, filter, (project) => project.path.shown)}
     {#if list.projects.length === 0}
       <p>No project is registered yet: apply a template to one with <code>ctxm apply</code>.</p>
+    {:else if shown.length === 0}
+      <NoMatch {filter} thing="project" clear={clearFilter} />
     {:else}
       <ul class="projects">
-        {#each list.projects as project (project.path.raw)}
+        {#each shown as project (project.path.raw)}
           <li class={project.presence}>
             <Card label={`project ${project.path.shown}`}>
               {#snippet header()}
