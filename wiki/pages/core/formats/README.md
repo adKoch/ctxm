@@ -16,11 +16,13 @@ in the core (ADR-009).
 
 | Item | What it covers |
 |---|---|
-| `markdown/` | Heading sections, `markdown-merge`, `markdown-replace`, spacing, update |
+| `markdown/` | Heading sections, `markdown-merge`, `markdown-replace`, spacing, update, restore, front matter |
 | `toml.md` | Tables and keys, `toml-merge`, `toml-override` |
 | `text-and-whole-file.md` | Plain text and whole-file handlers |
+| `update-merge.md` | The default line-based 3-way merge of an update, the BOM kept first |
 | `conflict-markers.md` | The shape of a conflict `merge` writes, markers glued to a line |
-| `handler-pitfalls.md` | Line endings, BOM, overlapping edits, edge shapes, `toml_edit` traps |
+| `handler-pitfalls.md` | Line endings, BOM, overlapping edits, `diffy` alignment, `toml_edit` traps |
+| `edge-shapes.md` | The inputs every handler must survive: CRLF, BOM, empty, front matter, headings, TOML keys |
 
 Later (not 0.1): INI and properties (section/key), JSON and YAML (deep merge; arrays by union, append or replace).
 Rust has no solid comment-preserving YAML parser, so those handlers will be custom (ADR-002).

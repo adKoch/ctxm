@@ -11,24 +11,24 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 | Item | What it covers |
 |---|---|
 | `structure.md` | The `web/` layout, the screens and conventions |
+| `operations.md` | API operations the UI calls; what stays CLI-only |
 | `testing.md` | The contract stub and how the UI is tested (happy-dom, CodeMirror, the merge view) |
 | `merge-view.md` | The result editor: undo, marker shapes, multi-line inserted text, long paths |
+| `line-endings.md` | Line breaks in an editor whose text is sent back |
 | `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
+| `browser-drivers.md` | The tester's browser scripts; lessons of the milestone 4 and 0.1 tests |
+| `look.md` | Tokens, light and dark, building blocks |
 
 Toolchain and npm conventions: `../development/web-toolchain.md`.
 
 ## Release 0.1 scope (REQ-001 section 4)
-Browse, compose, preview (the flattened template), status and diff, merge and resolve. TSK-019 built the library
-side (`getLibrary`, `listTemplates`, `getTemplate`, `getFragment`, `previewTemplate`, `composeTemplate`), TSK-020 the
-project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`, `getConflict`, `planResolution`,
-`resolveConflict`).
+Browse, compose, preview (the flattened template), status and diff, merge and resolve; the operations each side
+calls and what stays CLI-only: `operations.md`.
 
 - A conflict resolved in the UI must show as resolved in the CLI (REQ-001 section 6).
 - **Rule (ADR-008):** code-running changes are marked prominently in every diff.
 - **Rule (ADR-008):** uploads carry only managed files; a denylist (`.env`, `*.key`, ...) and secret detection block
   them.
-- Apply, update, unapply and `update --all` are CLI-only in 0.1 (`../server/api-contract.md`). An update is shown
-  read-only (`getIncoming`), with the command `ctxm update --yes <planId>` that applies exactly what was shown.
 
 ## What the contract asks of the UI
 - **Text:** display a `Label`'s `shown`, send its `raw` back; never display `raw`. `Content` goes into the editor
@@ -48,10 +48,7 @@ project side (`listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`,
   their inline sizes through the CSSOM, which `style-src` does not block (`browser-check.md`). The CSP stays as the
   contract says. The built page holds the placeholder
   `__CTXM_CSP_NONCE__` there for the server to replace; `scripts/build.sh` checks the page (`docs/web-ui.md`).
-- **Line endings:** an editor whose text is sent back as content follows the core's rule
-  (`../core/formats/text-and-whole-file.md`): untouched lines keep their ending; every other line break (typed,
-  pasted, dropped, or taken from the template's side by the merge view's arrow) is the file's style, the one of its
-  first line break; a lone `\r` is a character. Marker lines end in `\n` in files marked before TSK-048, in the
-  file's style after it (`merge-view.md`). `src/lib/line-endings.ts` says why CodeMirror alone cannot.
+- **Line endings:** an editor whose text is sent back as content keeps untouched lines' endings and writes every
+  other line break in the file's style: `line-endings.md`.
 
 See `../server/README.md`, `../security/README.md`.

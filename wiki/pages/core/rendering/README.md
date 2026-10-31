@@ -20,25 +20,12 @@ files (applying it to files is the apply command's job).
 - `RenderContext::new(template_variables, project_values, project)`: the flattened template's variables (defaults,
   outer template already winning), then project values, then the built-ins; later wins. A variable named `project`
   cannot shadow the built-in. All values are strings.
-- Safety, set in `Renderer::new`: undefined variables are errors (`UndefinedBehavior::Strict`); no loader and the
-  MiniJinja `multi_template` feature is off, so `include`, `import` and `extends` are syntax errors; an unknown
-  function is an error. `Renderer::new` removes every global not on an allow-list (`range`, `dict`,
-  `namespace`). Features on: `builtins` (filters, tests), `serde` (required by `Environment::new` without a
-  deprecation warning).
-- Off by design (checked by probing minijinja 2.24): `include`, `import`, `extends`, `block`, `macro` and `break` are
-  unknown statements; `debug()` (removed by the allow-list), `lipsum()`, `tojson` and
-  `urlencode` are unknown. The parser depth is capped, `range`
-  refuses over 100 000 items and `'a' * huge` is refused. Not bounded yet: nested `range` loops (CPU), a `namespace()`
-  doubling loop (memory) and `indent(2e9)`; limits need MiniJinja `fuel` and an output budget (before subscriptions).
-- Names that shadow: `true`, `false`, `none`, `True`, `False`, `None` parse as literals and `not` is a syntax error,
-  so a variable with such a name is unreachable (refused when `template.toml` is read). `in`, `is`, `and`, `if`,
-  `range`, `loop`, `self`
-  and `namespace` do reach the variable, as a context variable shadows a global function. `{{ test-command }}` is a
-  subtraction, so only identifiers work as names.
+- Safety is set in `Renderer::new`: strict undefined variables, no loader, an allow-list of globals. What it
+  refuses, what is not bounded yet (CPU, memory) and which names shadow a variable: `sandbox.md`.
 - Auto-escaping is off for every fragment name (MiniJinja would otherwise HTML-escape `.html`, `.htm`, `.xml`
   fragments); `{% autoescape true %}` stays the author's choice. Variable names must be identifiers and not
-  `project` or the literals above, refused when `template.toml` is read (`../library/template-toml.md`); project values
-  follow the same rule.
+  `project` or the literals `true`, `false`, `none`, `True`, `False`, `None` (`sandbox.md`), refused when
+  `template.toml` is read (`../library/template-toml.md`); project values follow the same rule.
 - The trailing newline is kept (MiniJinja drops one by default), and line endings pass through, so a rendered
   fragment differs from the source only where a variable stood.
 - Errors (`RenderError`) name the fragment and, for template problems, the line: `fragment `a.md`, line 2: ...`.
@@ -54,5 +41,10 @@ files (applying it to files is the apply command's job).
 - **Rule (ADR-007):** variable precedence: template defaults, then the joining (outer) template, then project values
   in `.ctxm/ctxm.lock`; later wins.
 - **Rule (ADR-007):** rendering errors are reported per fragment before anything is written.
+
+| Item | What it covers |
+|---|---|
+| `sandbox.md` | Statements and functions refused, what is not bounded yet, names that shadow a variable |
+| `j2-suffix.md` | Why only the `render = true` flag opts in, never a `.j2` suffix |
 
 See `../history/README.md`, `../library/templates.md`.

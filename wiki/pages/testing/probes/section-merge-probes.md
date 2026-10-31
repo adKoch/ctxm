@@ -23,3 +23,9 @@ body-line edits.
   agents/reviewer/tmp-task/probe/`, add a test module in the copy, then `CARGO_TARGET_DIR=$PWD/../target nix develop
   <worktree> --command cargo test -p ctxm-core --lib <filter>` (about 25 s the first time). Write results to a file;
   there is no `python3` on the host, so filter in Rust.
+
+## The restore matrix (TSK-042)
+Originals with LF/CRLF, a BOM, no final break, front matter, no headings, times every fragment shape (section, lines
+into one, preamble, subsection, replace). Body: edit and add lines around each original line; a clean result must be
+the original with that edit. **Headings:** rename, re-level and delete each heading line; a clean result must be the
+original with that edit, and every template heading edit must conflict.

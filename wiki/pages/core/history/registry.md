@@ -10,7 +10,7 @@ template name, the absolute paths of the projects on this machine that use it.
 - It exists only so `update --all <template>` can reach projects; it holds no history.
 - **Rule (ADR-004):** a missing project is flagged, not an error.
 
-History stays in each project's `.ctxm/` (`ctxm-folder.md`).
+History stays in each project's `.ctxm/` (`ctxm-folder/README.md`).
 
 ## Where it lives
 Per machine, with the user's ctxm data, outside the library: `~/.local/share/ctxm/registry.toml` (or under

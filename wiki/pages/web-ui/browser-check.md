@@ -38,22 +38,6 @@ package:
   only `style` attributes from markup or `setAttribute` are blocked.
 - `/favicon.ico` answers 404 (harmless). Not checked: Firefox, Safari.
 
-## Learned at the milestone 4 test
-- A ready-made driver: `agents/tester/run-m4-browser.sh <scratch>` (setup `m4-setup.sh`: LF, CRLF and tab-indented
-  conflicts, an incoming update, a missing project; driver `m4-browser.mjs`). It ends with `ctxm status` on the project.
-- The merge view's revert arrows act on `mousedown`; a script's `.click()` does nothing. Dispatch a `MouseEvent`
-  `mousedown` on `.cm-merge-revert button`.
-- `Runtime.evaluate` with `returnByValue` fails ("Object reference chain is too long") when the expression returns a
-  DOM node; return `!!node`.
-- A multi-line `Input.insertText` right after a select-all gave an extra empty line before TSK-049, a fault of
-  CodeMirror's read-back that ctxm now avoids (`merge-view.md`). Before trusting a select-all, wait about 200 ms.
-- Hostile names: the library refuses a template target holding RLO or ZWSP ("a control or invisible character"), but
-  accepts NBSP, so only a project folder (all three) and a file name with NBSP reach the UI; RLO and ZWSP in file
-  content do. `m4-hostile-setup.sh` builds such a project; `MORE=1 run-m4-browser.sh <scratch>` drives preview, compose
-  (link, copy, three refusals) and the hostile project; `INSERT=paste|native|1 REPEAT=n` repeats the insertion check
-  (a synthetic `ClipboardEvent`, the real clipboard and a paste key event, or `Input.insertText`).
-- The `Log` domain reports the control violation too: one `security` entry is the control.
-
-## Learned at the release 0.1 test
-- `m4-browser.mjs` resolves the conflicts: use a fresh `m4-setup.sh` root each run. `agents/tester/csp-probe.mjs`
-  loads the page alone (only the favicon 404 shows).
+## Ready-made drivers
+The tester's scripts and what the milestone 4 and release 0.1 tests learned (revert arrows on `mousedown`, DOM nodes
+from `Runtime.evaluate`, hostile names): `browser-drivers.md`.

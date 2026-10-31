@@ -33,12 +33,8 @@ on disk. A template with no change therefore reproduces the stored `rendered` by
   recorded original flag stays the first apply's (`original-flag.md`).
   `conflicted` stays set when it was (only `resolve` clears it).
 - **New target:** planned as an apply (`Create`, `Modify`, `Unchanged`, `Skip`), base stored.
-- **Dropped** (not in the template, or every fragment now skipped): unedited (disk equals `rendered`) means `Drop`:
-  removed when the apply created it, restored to its base when it existed before (deleting a user's own file would
-  lose it); it leaves the history and both stored copies go (`Release` in `../project-files.md`). Edited or deleted
-  means `Keep`: left as it is, listed by `UpdatePlan::kept_files`, and still counted when it was conflicted. A `Keep`
-  file that existed before the first apply stays in the history unchanged, copies included: its base is the only
-  copy of the user's original (REQ-001 P1, ADR-004), which unapply restores. One the apply created is released.
+- **Dropped** (not in the template, or every fragment now skipped): `Drop` when unedited, `Keep` when edited or
+  deleted; what each does to the file and the history: `dropped-files.md`.
 
 ## What the plan says
 `UpdatedFile { path, change, merge_type, before, content, executable, conflicted, risks, warnings }`: an apply's

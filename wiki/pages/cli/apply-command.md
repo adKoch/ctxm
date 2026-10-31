@@ -25,26 +25,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
    is returned (exit 1): the files are written, so the output says so.
 
 ## Decisions
-- The review and the question work on any `ReviewedFile` (`apply/reviewed.rs`), so `update` shares them
-  (`update-command.md`); the words stay the apply's.
-- Marks follow `ApplyPlan::code_running_changes`: only created or modified files get `!! CAN RUN CODE`, so the
-  marks and the count agree. An unchanged file with a risk is not marked (nothing about it changes).
-- Words for the change kinds and risk reasons are the core's `ChangeKind::name` and `CodeRisk::name`
-  (`crates/core/src/words.rs`, TSK-047, shared with the API); the review and porcelain both use them and `marks`. A `warning` record carries a fixed word per `WarningKind` (`WarningKind::name`:
-  `exists`, `no-merge-type`, `<existing|fragment>-<invalid-toml|not-utf8>`); the core's sentence (`Display`) is only
-  in the review. A new kind fails to compile until it has a word and `docs/cli.md`
-  lists it (TSK-037).
-- "No file will be managed" asks the plan's history (`plan.history()`, no file of this template), not the
-  `Skip` changes: what is managed is the core's decision (TSK-037). Unit tests build a `History` for it.
-- The question and `Aborted: nothing was written.` go to stderr with `--porcelain` too; stdout stays records (or
-  diff lines after `d`). When stdin is not a terminal, a line break is written after each answer, as a terminal
-  would echo one.
-- Answers are read by `environment::read_answer` from any `BufRead` (tests use `&[u8]`): one line, `\n` removed,
-  invalid UTF-8 replaced. `y`/`yes` and `d` compare trimmed and lowercased; everything else is No.
-- The `d` diff is the core's `status::ChangeSides::diff` (the API's reviews use it too): `local_diff` with
-  `rendered` = the file before (empty when created) and the planned content as current; for a created file the old
-  name becomes `/dev/null`, as `ctxm diff` prints a deleted one.
-  An executable-bit-only change has an empty diff; the review's `EXECUTABLE` shows it.
+The review's marks and words, the question's streams and answers, and the `d` diff: `apply-review.md`.
 
 ## Tests
 Unit: `commands/apply/review/tests.rs`, `question/tests.rs` (on `PlannedFile` values: an `ApplyPlan` can only come

@@ -32,21 +32,8 @@ Set up in TSK-019 (ADR-002: the flake's Node toolchain). Commands: `docs/web-ui.
 - A new tool's binary is `web/node_modules/.bin/<tool>`; scripts call it through `web_tool` in `scripts/lib/web.sh`.
 
 ## Gotchas met
-- **Read-only store:** Vite writes its bundled config to `node_modules/.vite-temp`, so `web/node_modules/` must be a
-  real folder of links, not one link to the store. Caches go to `.cache/web/vite` (`cacheDir`).
-- **Flake sees tracked files only:** a new `web/package.json` or lock must be `git add`ed before `nix develop` can
-  read it; changes to tracked files are seen without staging.
-- **`new URL("x", import.meta.url)`** is rewritten by Vite into an asset URL, also under Vitest, and `readFileSync`
-  then refuses it. Resolve paths with `fileURLToPath(import.meta.url)` and `node:path`.
-- **Svelte in Vitest** needs `resolve.conditions: ["browser"]`, or `mount` fails with
-  `lifecycle_function_unavailable` (the server build is picked).
-- **Native config loading:** import TypeScript files from `vite.config.ts` with their `.ts` extension
-  (`allowImportingTsExtensions`); Vite 8 warns otherwise.
-- **Invisible characters in source:** text written with `‮`-style escapes in a heredoc or an editing tool can
-  arrive as the raw character (U+2028 then breaks a regular expression literal). Build such strings with
-  `String.fromCodePoint` and character classes from numeric ranges, as `src/lib/visible.ts` does; check with
-  `grep -nP '[^\x00-\x7F]'`.
-- **TypeScript 7** (the native port) has no API `svelte-check` can use; stay on 6.x until `svelte-check` supports it.
+The read-only store, files the flake cannot see, `import.meta.url` under Vite, Svelte in Vitest, `.ts` imports,
+invisible characters in source, TypeScript 7: `web-gotchas.md`.
 
 ## Reviewing the lock (ADR-012)
 Node is not on the host: run `nix develop -c node <script> <abs path of web/package-lock.json>`. One pass over its

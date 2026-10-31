@@ -16,6 +16,8 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 | `src/lib/navigation.ts`, `routes.ts`, `routes-history.ts` | The screens; their addresses and lookup; what a history entry keeps |
 | `src/lib/visible.ts`, `editor.ts`, `line-endings.ts`, `inserted-lines.ts` | Hidden set (`\u{X}`); shared editor extensions; kept line endings; multi-line inserted text (`merge-view.md`) |
 | `src/lib/*.svelte` | `Shown`, `CodeView` (read-only), `MergeEditor`, `DiffLines`, `CodeMarks`, `WithheldNote`, `ResolutionReviewPanel`, `ErrorBox` |
+| `src/lib/ui/` | The look (`look.md`): tokens and both themes, `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` |
+| `src/app.css` | Page-wide base styles on the tokens; imports `src/lib/ui/*.css` |
 | `src/views/` | One screen each: library, template, preview, fragment, compose; projects, project, local diff, incoming, conflict |
 | `stub/` | The contract stub: tests and the Vite dev server use it, the build never does (`testing.md`) |
 | `tests/` | Vitest in happy-dom; `helpers.ts` mounts the app against the stub |
@@ -30,6 +32,8 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
   a resolution sends `resolveConflict` only for a review `planResolution` returned, with the request it reviewed.
   A refusal keeps the review open with the server's word; after a refused confirmation only *Review again* is offered.
 - `DiffLine`s render one element per line as text (`DiffLines`); code-running marks always go through `CodeMarks`.
+- Colours, sizes and spacing come from the tokens, buttons, cards, badges and screen headers from `src/lib/ui/`
+  (`look.md`); a component sets no literal colour.
 - Text a user typed is shown back through `typedText` (hidden characters as `\u{X}`), since it has no `shown` form.
 
 ## Addresses (TSK-054, REQ-002 §2.1)

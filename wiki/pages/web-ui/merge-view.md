@@ -5,7 +5,7 @@ reviewed: 2026-10-13
 # The merge view's result editor
 
 `MergeEditor.svelte` (TSK-020, corrected in TSK-049): CodeMirror's merge view, the result editable on the left. Its
-line-ending rule: `README.md`, Line endings.
+line-ending rule: `line-endings.md`.
 
 ## Undo
 - The result has `history()` and `historyKeymap` from `@codemirror/commands` (TSK-049): Ctrl+Z, Ctrl+Y and
