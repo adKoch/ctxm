@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fresh temporary root, setup, then the browser check. Output: <scratch>/browser.out and screenshots in <scratch>/shots.
 set -uo pipefail
-W=/home/adam/projects/context-manager/.claude/worktrees/agent-a5d018f353a45c03f
+W=/home/adam/projects/context-manager
 S=${1:?scratch dir}
 rm -rf "$S/m4root" "$S/shots"; mkdir -p "$S/m4root" "$S/shots"
 "$W/agents/tester/m4-setup.sh" "$S/m4root" "$W/target/debug/ctxm" >/dev/null 2>&1

@@ -75,6 +75,7 @@ const waitFor = async (expr, what) => {
   throw new Error("timeout: " + what + "\n" + (await text()));
 };
 const clickText = async (label, scope = "document") => {
+  if (label === "Back") { await ev("history.back()"); await sleep(500); return; } // 0.2: the UI has no Back button of its own
   const js = `(()=>{const b=[...${scope}.querySelectorAll('button,a')].find(b=>b.textContent.trim()===${JSON.stringify(label)}||b.getAttribute('aria-label')===${JSON.stringify(label)});if(!b)return false;b.click();return true})()`;
   await waitFor(js, "click " + label);
   await sleep(250);
@@ -107,7 +108,7 @@ if (process.env.INSERT) {
         await page("Page.navigate", { url: address });
         await waitFor("!!document.querySelector('nav')", "app");
         await clickText("Projects");
-        const game = await ev("[...document.querySelectorAll('button.link')].map(b=>b.textContent.trim()).find(p=>p.endsWith('/game'))");
+        const game = await ev("[...document.querySelectorAll('main section.card button, main section.card a')].map(b=>b.textContent.trim()).find(p=>p.endsWith('/game'))");
         await clickText(game);
         await clickText("resolve " + f);
         await waitFor("!!document.querySelector('.cm-merge-a .cm-content')", "merge view");
@@ -175,7 +176,7 @@ if (process.env.MORE) {
     await show("projects (hostile path)");
     const text1 = await text();
     log("RAW hostile characters in the projects page text:", raw.test(text1));
-    const links = await ev("[...document.querySelectorAll('button.link')].map(b=>b.textContent.trim())");
+    const links = await ev("[...document.querySelectorAll('main section.card button, main section.card a')].map(b=>b.textContent.trim())");
     const hostile = links.find((p) => !p.endsWith("/game") && !p.endsWith("/site"));
     log("project links:", JSON.stringify(links), "-> picked", JSON.stringify(hostile));
     await shot("22-projects-hostile");
@@ -246,7 +247,7 @@ try {
   await clickText("Projects");
   await show("projects");
   await shot("03-projects");
-  const projectButtons = await ev("[...document.querySelectorAll('button.link')].map(b=>b.textContent.trim())");
+  const projectButtons = await ev("[...document.querySelectorAll('main section.card button, main section.card a')].map(b=>b.textContent.trim())");
   log("project buttons:", JSON.stringify(projectButtons));
   const site = projectButtons.find((p) => p.endsWith("/site"));
   const game = projectButtons.find((p) => p.endsWith("/game"));

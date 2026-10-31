@@ -34,3 +34,12 @@ fragments, projects, their conflicted files), then for light/dark × 1280/400 px
 and collect `getComputedStyle` plus `getBoundingClientRect` of the elements concerned. Run it before and after the
 change and diff the JSON: identical boxes and colours on 42 screens × 4 took about a minute. Key elements by tag and
 class without `svelte-*` hashes or classes the change adds, or every element shows as changed.
+
+## Learned at the release 0.2 milestone 1 test
+- `m1-lib.mjs` (server, Chrome, `Emulation` for `prefers-color-scheme` and a 400 px window) serves `m1-nav.mjs`
+  (addresses, reload, hostile names, not found), `m1-look.mjs` (contrast of every text node in both themes, sideways
+  scroll at 400 px) and `m1-ui.mjs` (badges, filter, shortcuts, Tab order); setups `m1-*-setup.sh` add projects to an
+  `m4-setup.sh` root. `m4-browser.mjs` presses history Back, as the UI has no Back button.
+- Set `location.hash` and reload to move in the tab: a new load of the bare address has no token only in a new tab;
+  the same tab keeps it in `sessionStorage`. The filter matches what is shown: type `\u{200b}`, not the character.
+- Chrome children outlive `chrome.kill()`; no process is stopped by name.
