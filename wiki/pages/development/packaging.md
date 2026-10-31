@@ -30,7 +30,8 @@ Set up in TSK-021. What is built and how it was checked: `docs/packaging.md`; sc
 - `about.toml` lists the accepted licenses in preference order: cargo-about picks the first one a crate offers.
   A crate under an unlisted license fails the check; such a license is an owner decision (ADR-012), not a list edit.
 - An npm package without a license file gets the standard MIT text with its `author` (two Svelte compiler
-  dependencies); any other license without a file fails.
+  dependencies); any other license without a file fails. The Geist fonts are npm packages too (TSK-068): their OFL
+  1.1 text comes from their `LICENSE`.
 - The Rust standard library has no license files in the toolchain: its part is static text,
   `scripts/notices/rust-std.txt`.
 

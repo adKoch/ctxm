@@ -1,19 +1,20 @@
 ---
-covers: [web/src/app.css, web/src/lib/ui/**, web/src/lib/Shown.svelte, web/tests/ui.test.ts, web/tests/ui-contrast.test.ts]
+covers: [web/src/app.css, web/src/lib/ui/**, web/src/main.ts, web/tests/ui-fonts.test.ts, web/src/lib/Shown.svelte, web/tests/ui.test.ts, web/tests/ui-contrast.test.ts]
 reviewed: 2026-10-31
 ---
 # The look: tokens, themes and building blocks
 
-Built in TSK-055 (REQ-002 §2.2): hand-written CSS, system fonts only, nothing loaded from outside the page.
+Built in TSK-055 (REQ-002 §2.2): hand-written CSS, nothing loaded from outside the page. Fonts since TSK-068 (below).
 
 ## Where it lives
 | File | What it holds |
 |---|---|
-| `src/lib/ui/tokens.css` | Custom properties: `--space-1..6`, `--text-sm..2xl`, `--radius*`, `--color-*`, `--badge-<tone>-*`. Light in `:root`, dark in `@media (prefers-color-scheme: dark)`. |
+| `src/lib/ui/tokens.css` | Custom properties: `--space-1..6`, `--text-sm..2xl`, `--font-sans`, `--font-mono`, `--radius*`, `--color-*`, `--badge-<tone>-*`. Light in `:root`, dark in `@media (prefers-color-scheme: dark)`. |
 | `src/app.css` | Imports the three CSS files; base styles of the elements every screen uses (headings, links, code, tables) and the 0.1 classes (`.muted`, `.tag`, `.problem`, ...); no rule for the frame (`shell.md`) |
 | `src/lib/ui/controls.css` | Plain `button`, fields, `fieldset` on the tokens |
 | `src/lib/ui/component-colours.css` | CodeMirror's own colours, put on the tokens. Our components (`ErrorBox`, `DiffLines`, ...) set their colours in their own `<style>` only |
 | `src/lib/ui/status.ts` | `Tone`s and `STATE_TONES`: each file state's tone, no two alike |
+| `src/lib/ui/fonts/fonts.css` | The `@font-face` rules, imported by `main.ts`; CodeMirror's font |
 | `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` | The building blocks (below) |
 
 ## Building blocks
@@ -50,3 +51,8 @@ Once for every screen, not per screen: `wrapping.md`.
 - **Checking dark in Chrome:** `Emulation.setEmulatedMedia` with `features: [{ name: "prefers-color-scheme", value:
   "dark" }]` before `Page.navigate` (`../checks/browser-check.md` for the driver). Navigating again to the same address can
   be a hash change only: wait or reload before a screenshot.
+
+## Fonts (TSK-068, ADR-018)
+Our own `@font-face` (`font-display: swap`) on the Latin, upright woff2 of `@fontsource-variable/geist` and
+`-geist-mono` (52 KB); system fonts stay in the stacks. Italic is synthesised. `Shown.svelte` and CodeMirror set their
+own family, not `--font-mono`.

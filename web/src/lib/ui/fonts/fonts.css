@@ -1,0 +1,33 @@
+/* The page's fonts (REQ-003 section 2.6, ADR-018): Geist for text, Geist Mono for code, editors and paths. Only the
+ * Latin subset of each, as variable woff2 files from the Fontsource packages (SIL OFL 1.1, THIRD-PARTY-NOTICES).
+ * Vite copies the files into dist/assets/, so ctxm serves them from the page's own origin and the CSP stays as it is.
+ * font-display: swap shows the system fonts of tokens.css (--font-sans, --font-mono) until a file has loaded, and for
+ * good when it does not load. Characters outside the subset come from those system fonts too. */
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* CodeMirror's base theme sets `monospace` on its scroller; `#app` outranks its generated classes (as in
+ * component-colours.css), so the editors and the merge view use Geist Mono too. */
+#app .cm-editor .cm-scroller {
+  font-family: var(--font-mono);
+}
