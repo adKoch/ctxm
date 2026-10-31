@@ -7,7 +7,7 @@ release: 0.3
 milestone: 2
 branch: task/TSK-072-api-follow-and-description
 depends_on: [TSK-069, TSK-070]
-scope: [crates/server/src/api/compose.rs, crates/server/src/api/template.rs, crates/server/src/api/library.rs, crates/server/src/api/mod.rs, crates/server/src/api/refusal.rs, crates/server/src/api/request.rs, crates/server/src/api/description.rs, docs/api/openapi.yaml, web/src/lib/api/**, web/stub/contract.ts, web/stub/library.ts, web/stub/middleware.ts, web/tests/client.test.ts, tests/e2e/tests/server_*.rs, wiki/pages/server/**]
+scope: [crates/server/src/api/compose.rs, crates/server/tests/contract/library_writes.rs, crates/server/tests/contract/description_writes.rs, web/src/views/ComposeScreen.svelte, web/tests/compose.test.ts, crates/server/src/api/template.rs, crates/server/src/api/library.rs, crates/server/src/api/mod.rs, crates/server/src/api/refusal.rs, crates/server/src/api/request.rs, crates/server/src/api/description.rs, docs/api/openapi.yaml, web/src/lib/api/**, web/stub/contract.ts, web/stub/library.ts, web/stub/middleware.ts, web/tests/client.test.ts, tests/e2e/tests/server_*.rs, wiki/pages/server/**]
 wiki:
   - wiki/pages/server/guard.md   # check order for every write
   - wiki/pages/server/local-security.md   # what the local server may write
@@ -82,3 +82,14 @@ Scenario: contract and stub agree
   `ComposeError` the server must map (TSK-069); TSK-070 added `WriteError` Stale/UnknownTemplate/Unsaved/Template with
   refusal words 409 library-changed, 404 template-not-found, 409 unsaved-changes in refusal.rs, still to be documented
   in the API contract. Dispatched to worker (worktree), milestone 2 wave 2.
+- 2026-10-31: worker Exception (input-required) on c22bcc4: replacing the old `join` breaks three files outside
+  scope (server contract tests `library_writes.rs`, ComposeScreen.svelte, compose.test.ts). Leader: option A, the
+  three files (plus a new contract test file next to library_writes.rs) added to scope; ComposeScreen only moves to
+  the new request shape (TSK-073 replaces the screen later; no other running task touches these files). Worker's lines:
+  Wiki: must-read wiki/pages/server/api-contract.md — the contract tests check the server's replies against the closed schemas, so a new field (Template `commit`) and the new error words had to go into openapi.yaml before the tests would pass.
+  Wiki: must-read wiki/pages/server/local-server.md — core errors become contract words only in `api/refusal.rs`, and writes hold `AppState::writing`. I followed both for `refusal::compose` and the description handler.
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — `stub/examples.ts` serves the contract's examples, so changing the `getTemplate` example (adding `commit`) changed what the stub serves.
+  Wiki: also used wiki/pages/core/library/editing-descriptions.md (the WriteError mapping and order: stale check first, then the name), wiki/pages/server/guard.md (one hostile construct per test), wiki/pages/development/packaging.md (info.version raised by this task)
+  Wiki: updated wiki/pages/server/api-contract.md, wiki/pages/server/local-server.md, wiki/pages/server/local-security.md, wiki/pages/server/guard.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/web-ui/screens/operations.md, wiki/pages/development/packaging.md
+  Wiki: saved ~15 min (wiki/pages/core/library/editing-descriptions.md) | cost ~5 min (whether the contract schema checker supports allOf or $ref siblings: read crates/server/tests/contract/schema.rs)
+  Proposed: records/build/software-development-and-management/proposed/api-readme-three-writes.md (docs/api/README.md and AppState's doc comment still describe two writes and the old join choice)

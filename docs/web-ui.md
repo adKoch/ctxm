@@ -42,7 +42,11 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
   template* are its actions. The **preview** is a table of the entries in the order they apply, which scrolls
   inside its card in a narrow window.
 - A **fragment** is read-only, its long lines wrapped (one line number each): an executable file is marked
-  `EXECUTABLE`, a denylisted one says its content is withheld.
+  `EXECUTABLE`, a denylisted one says its content is withheld. A Markdown file (`.md`, `.markdown`) has an
+  *Original* / *Preview* switch: it opens on its text, and *Preview* shows it rendered (headings, lists, code
+  blocks, tables, links). The preview shows markup written in the file as text, keeps only `http`, `https` and
+  `mailto` links (each opens in a new tab; any other stays as written), shows an image as its alt text without
+  loading it, and shows hidden characters as `\u{X}`.
 - **Compose** asks for the name, link or copy, and the sources in order, then shows what will be stored before it
   sends anything; a refusal shows the server's word and message and keeps the review open.
 - Names show as the server escapes them (`game\u{a0}art`), never interpreted; a long name wraps, every space kept.
@@ -147,6 +151,11 @@ them before TSK-048, a lone CR; an LF template). Resolutions are reviewed and wr
 1. `nix develop`, then `scripts/test.sh` once (it links `web/node_modules/`).
 2. `cd web && node_modules/.bin/vite`
 3. Open `http://localhost:5173/#token=` followed by any 64 hex digits (for example 64 times `a`).
+
+The stub's Markdown fragments (`rust/CLAUDE.md` and the like) hold the hostile content above. Its Markdown samples
+with every block a preview renders and with hostile markup (`MARKDOWN_FILE`, `HOSTILE_MARKDOWN` in
+`web/stub/examples.ts`) are served by the tests only; to see them in a browser, put them into a library's fragments
+and open it with `ctxm serve`.
 
 The stub keeps composed templates and resolved conflicts until the dev server stops. Without a token the page says
 to open the address `ctxm serve` printed; a token the server refuses shows its `unauthorized` message.
