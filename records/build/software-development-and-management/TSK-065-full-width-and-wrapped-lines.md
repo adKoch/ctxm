@@ -9,11 +9,19 @@ branch: task/TSK-065-full-width-and-wrapped-lines
 depends_on: []
 scope: [web/src/app.css, web/src/lib/shell/Frame.svelte, web/src/lib/CodeView.svelte, web/src/views/FragmentScreen.svelte, web/tests/shell*.test.ts, web/tests/browse.test.ts, docs/web-ui.md, wiki/pages/web-ui/screens/look.md, wiki/pages/web-ui/screens/shell.md, wiki/pages/web-ui/screens/screens-0-2.md]
 wiki:
+  - wiki/pages/web-ui/screens/structure.md   # CodeView is the read-only viewer; screens and conventions
+  - wiki/pages/web-ui/screens/screens-0-2.md   # FragmentScreen, the screen that shows CodeView
+  - wiki/pages/web-ui/screens/screens-0-2-projects.md   # diffs and the merge view, which must not change; narrow-window notes
+  - wiki/pages/web-ui/editor/merge-view.md   # the merge view that stays as it is
+  - wiki/pages/web-ui/checks/browser-check.md   # checking at 1900, 1280 and 400 px in Chrome
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — "There is weirdly big margins"; chose "Full width (Recommended)" and "Wrap", REQ-002 §2.4)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/shell.md   # the frame (Frame.svelte): the column and sidebar this task widens
+- wiki/pages/web-ui/screens/look.md   # app.css base styles and the 400 px rules
 
 ## Goal
 On a wide window the UI uses the whole window instead of a centred column with empty bands at both sides, and a

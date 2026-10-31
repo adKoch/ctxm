@@ -9,12 +9,19 @@ branch: task/TSK-064-name-wrapping-set-once
 depends_on: []
 scope: [web/src/views/ComposeScreen.svelte, web/src/lib/shell/NoMatch.svelte, web/src/lib/Shown.svelte, web/tests/compose.test.ts, web/tests/find.test.ts, web/tests/ui*.test.ts, wiki/pages/web-ui/screens/look.md, wiki/pages/web-ui/screens/screens-0-2.md]
 wiki:
+  - wiki/pages/web-ui/screens/shortcuts.md   # NoMatch.svelte and the filter's typed text
+  - wiki/pages/web-ui/screens/shell.md   # the breadcrumb's wrapping, set in the frame
+  - wiki/pages/web-ui/checks/browser-check.md   # checking at 1280 and 400 px, light and dark, in Chrome
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and the Vitest conventions for the ui tests
 rounds: { review: 0/3, defect: 1/3 }
 found_by:
   - 0.2 final testing (tester), DEF-003
 approved_by: standing approval (fix of TSK-062, a correction with standing approval)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/look.md   # "Where a name wraps": the one rule (TSK-062) this task completes
+- wiki/pages/web-ui/screens/screens-0-2.md   # which library screens wrap names how, and the table gotcha
 
 ## Goal
 A name the user typed (Compose, the filter's "no match" message) wraps through the same single rule as every other
