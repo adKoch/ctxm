@@ -23,5 +23,7 @@ Every screen has its own address in the fragment; the forms are listed in `docs/
 - A kept entry is not checked again: reloading a template or project removed since shows the screen's server error,
   not "Not found" (a new tab gives "Not found"); accepted in the TSK-054 review. Entries of "Not found" and of a
   failed lookup keep no state, so Back or Forward to one reads its address again.
+- `encodeURIComponent` leaves only `A-Z a-z 0-9 - _ . ! ~ * ' ( )` unescaped, none in the fragment percent-encode
+  set, so `location.hash` returns exactly what the UI wrote and `addressOf(screen) === location.hash` is safe.
 - The token is read before the shell mounts (`session.ts`, which leaves a `#/…` address alone); no address or
   state holds it.

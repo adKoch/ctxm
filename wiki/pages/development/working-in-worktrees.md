@@ -1,6 +1,6 @@
 ---
 covers: [.gitignore, agents/**, Cargo.lock, scripts/**]
-reviewed: 2026-10-13
+reviewed: 2026-10-31
 ---
 # Working in task worktrees
 
@@ -26,6 +26,9 @@ Practical limits that cost earlier tasks minutes.
   <branch-parent> <main-parent>` and `git diff <that tree> <merge commit>`: the diff is exactly the conflict
   resolutions and follow-up edits. Then `git merge-tree --write-tree --name-only main <merge>` shows whether it
   merges cleanly into today's main.
+- **Reading a merged file without a checkout:** `git merge-tree --write-tree <main> <task-commit>` prints the merged
+  tree id on its first line; `git show <tree>:<path>` shows a file two tasks both edited. If a task inserted a new
+  `##` section, read the merged page: paragraphs after the insertion point now sit under the new heading.
 - **`web/node_modules` in a worktree:** a fresh worktree has none; any web script links it from the dev shell
   (`web-toolchain.md`), so do not copy or install one. A Vite dev server started by hand binds a port: stop it by its
   PID (`ss -ltnp` shows it), never by name.

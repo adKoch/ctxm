@@ -1,6 +1,6 @@
 ---
 covers: [wiki/**, scripts/check-wiki.sh]
-reviewed: 2026-10-11
+reviewed: 2026-10-31
 ---
 # Writing wiki pages
 
@@ -22,5 +22,12 @@ The rules are `../../guidelines.md`; the librarian keeps the wiki. Summary for a
 A change that moves, renames or removes a function, file or module: run `grep -rn "<old name>" wiki docs`; a hit
 outside a finished task's record is stale (the check script reads front matter and limits, never names).
 Workers and reviewers note a missing page as a `Wiki: missing` line in the task Log; the librarian fills it.
+
+## Reviewing a page split
+- Rule lines unchanged: `git grep -h '\*\*Rule' <rev> -- wiki | sed 's/^ *//' | sort` at base and head, then `diff`.
+- Links are mostly backtick paths: resolve each relative to its page. Check that the `covers:` globs of new pages
+  exist and every folder's README lists each item.
+- After moving text out, grep the page that stays for "above" / "below": a pointer to moved text goes stale and no
+  check finds it.
 
 Check with `scripts/check-wiki.sh`.

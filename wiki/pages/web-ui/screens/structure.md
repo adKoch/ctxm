@@ -1,6 +1,6 @@
 ---
 covers: [web/src/**, web/stub/**, web/tests/**, web/scripts/**, web/index.html, web/vite.config.ts]
-reviewed: 2026-10-13
+reviewed: 2026-10-31
 ---
 # Structure of `web/`
 
@@ -27,6 +27,8 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 
 ## Conventions
 - A screen loads with `{#await}` on a `$derived` call of the client; errors go to `ErrorBox` (`role="alert"`).
+- `Card`, `ErrorBox` and `DiffLines` render block elements: never place one inside a `<p>` (the DOM is built anyway,
+  no check warns, the HTML is invalid).
 - The client takes raw strings (a Label's `raw`); screens never build URLs.
 - The type files are kept in step with `docs/api/openapi.yaml` by hand. A field the contract adds needs a type change
   and, when the stub serves it, nothing else: the stub reads the examples from the contract.

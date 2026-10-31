@@ -1,5 +1,5 @@
 ---
-covers: [web/src/views/**, web/tests/library-look.test.ts]
+covers: [web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/src/views/PreviewScreen.svelte, web/src/views/FragmentScreen.svelte, web/src/views/ComposeScreen.svelte, web/tests/library-look.test.ts]
 reviewed: 2026-10-31
 ---
 # The screens in the look of 0.2 (REQ-002 §2.2)
@@ -32,3 +32,5 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
 - Checked in Chrome on the Vite dev server (`docs/web-ui.md`) at 1280 and 400 px, light and dark: no sideways
   scroll on any library screen, the hostile templates' screens included. To load the page again after a screen
   changed the address, navigate to `about:blank` first: the token address alone is a hash change only.
+- **Reviewing a restyle:** compare the API calls (`context.api.*`), the `context.open` targets, and the button texts
+  and `aria-label`s before and after; the markup around them may change freely.

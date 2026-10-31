@@ -19,7 +19,8 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, system fonts only, nothing l
 ## Building blocks
 - `Button`: `variant` `primary` (the screen's main action), `secondary` (default), `danger`, `link`; takes a
   button's attributes except `class` and `style`; `type` defaults to `button`.
-- `Card`: optional `header` snippet and `label` (its `aria-label`), body as children.
+- `Card`: a `<section>` with optional `header` snippet and `label` (its `aria-label`; tests find a card by it), body
+  as children.
 - `Badge` (`tone`, word as children) and `StatusBadge` (`state`): the state's word is always the text, so colour is
   never the only sign (REQ-002 §4).
 - `PageHeader`: `title` snippet (rendered in the screen's `h2`, with `id` for `aria-labelledby`), optional
@@ -36,7 +37,8 @@ Set once each, never per screen (TSK-062). A screen's title, names in it include
 breadcrumb: `shell.md`.
 
 ## Gotchas
-- **Overriding CodeMirror's colours:** its generated theme classes (`.ͼ1.ͼ2 .cm-gutters`) outrank a plain class. `component-colours.css` prefixes `#app` (the mount point) instead
+- **Overriding CodeMirror's colours:** its generated theme classes (`.ͼ1.ͼ2 .cm-gutters`) outrank a plain
+  class. `component-colours.css` prefixes `#app` (the mount point) instead
   of `!important`. CodeMirror does not know the page is dark (no `EditorView.darkTheme`), so its light theme stays
   on; the overrides set its border, background, text, caret and gutters. Selection is the browser's own (no
   `drawSelection`), which follows `color-scheme`; the editors have no active-line highlight. Style

@@ -18,7 +18,8 @@ the shared `DiffLines`, `CodeMarks`, `ErrorBox`, `ResolutionReviewPanel` (now on
   `getProjectStatus` (read-only GET, the 0.1 operation); a missing project is never asked, and a refusal shows in its
   card only.
 - **Project**: `PageHeader` with *Local diff* and *Incoming changes* as actions; files in `table.files`, conflicted
-  first, the state as `StatusBadge`, a conflicted row tinted in the danger tone, *Resolve* a primary `Button` (its `aria-label` is still `resolve <path>`).
+  first, the state as `StatusBadge`, a conflicted row tinted in the danger tone, *Resolve* a primary `Button` (its
+  `aria-label` is still `resolve <path>`).
 - **Local diff**: one `Card` per file (`.file-diff`), its state's badge in the header.
 - **Incoming**: the review table in a card; `CONFLICT`, warnings and *content withheld* are badges, `EXECUTABLE` and
   the code-running marks stay as in 0.1 (ADR-008); a row that runs code has a danger bar on its left.

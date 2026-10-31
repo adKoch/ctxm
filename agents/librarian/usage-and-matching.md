@@ -201,3 +201,12 @@
 
 # References for TSK-063 (2026-10-31)
 - Correction to routes-history.ts: addresses.md is the only page to change (its `routes-history.ts` bullet and the "guesses its depth" bullet of the not-found entries); TSK-062 does not edit it.
+
+# Maintenance batch after 0.2 milestone 1 (2026-10-31)
+- Web UI pages sit near 600 words (look.md, shell.md ~580): next task adding to them should add a sibling page
+  (the screens folder has 9 of 10 items), not a section.
+- `covers:` of sibling pages must not overlap: list files, not `views/**`, when two pages split one folder.
+- Reviewer notes moved: restyle and hash notes into screens pages, split and merge-tree tips into development/.
+- Page width: only table rows and front matter run past 120 characters on purpose.
+- Only Wiki: missing lines in 0.2 m1 Logs were TSK-054 (server serves `/` only, already in structure.md) and
+  TSK-059 (block component in `<p>`, now in structure.md).
