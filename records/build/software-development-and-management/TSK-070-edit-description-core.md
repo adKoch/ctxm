@@ -9,11 +9,24 @@ branch: task/TSK-070-edit-description-core
 depends_on: []
 scope: [crates/core/src/library/manifest.rs, crates/core/src/library/writer.rs, crates/core/src/library/tests/format.rs, crates/core/src/library/tests/memory_store.rs, crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/tests.rs, crates/library-git/src/tests/describe.rs, tests/e2e/tests/library_description.rs, wiki/pages/core/library/**]
 wiki:
+  - wiki/pages/core/library/joining.md   # TSK-069 stores a description at compose with the same writer
+  - wiki/pages/core/library/templates.md   # template.toml fields
+  - wiki/pages/architecture/ports-and-adapters.md   # the LibraryWriter port
+  - wiki/pages/testing/probe-matrices.md   # hostile text cases
+  - wiki/pages/testing/e2e.md   # e2e test layout
+  - wiki/pages/cli/library-and-config.md   # ctxm templates, which reads descriptions
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/writing-copies.md   # closest model: one commit in the git library, refusals, index handling
+- wiki/pages/core/library/template-toml.md   # template.toml format: the description and the bytes to keep
+- wiki/pages/core/library/storage-and-pins.md   # subscribed libraries are read-only (ADR-005)
+
+[reviewer, tester]
+- wiki/pages/testing/git-writer-probes.md   # probes of the git writer
 
 ## Goal
 A local template's description can be replaced with Markdown text of several lines and stored as one library

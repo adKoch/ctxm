@@ -1,6 +1,6 @@
 ---
-covers: [flake.nix, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/lib/notices.sh, scripts/notices/**, docs/packaging.md]
-reviewed: 2026-10-13
+covers: [flake.nix, Cargo.toml, web/package.json, docs/api/openapi.yaml, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/lib/notices.sh, scripts/notices/**, docs/packaging.md]
+reviewed: 2026-10-31
 ---
 # Packaging and third-party notices
 
@@ -33,6 +33,17 @@ Set up in TSK-021. What is built and how it was checked: `docs/packaging.md`; sc
   dependencies); any other license without a file fails.
 - The Rust standard library has no license files in the toolchain: its part is static text,
   `scripts/notices/rust-std.txt`.
+
+## Versions
+The program version (SemVer) is written in these files; a release task changes all of them and nothing else:
+`Cargo.toml` (`[workspace.package] version`; `flake.nix` reads it for the binary and the archive name),
+`Cargo.lock` (workspace crates' `version` lines, rewritten by cargo), `web/package.json` and `web/package-lock.json`
+(top and `packages.""`; `flake.nix` reads it for `webDist`), `tests/e2e/tests/cli.rs` and
+`tests/e2e/release/scenarios.sh` (expect `ctxm <version>`), and the "Size (<version>, x86_64)" line of
+`docs/packaging.md`. A forgotten file fails a test or the release scenarios, not the build. Test data that only holds a
+version string stays.
+- `info.version` in `docs/api/openapi.yaml` versions the API contract on its own: `0.1.0`, unchanged in 0.2, raised by
+  the task that changes the contract (TSK-072 in 0.3). `scripts/check-api.sh` does not compare it with the program's.
 
 ## Gotchas met
 Refused words in agent shells, notices gone stale through a merge, missing host tools, a clean-system run, the

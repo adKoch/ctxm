@@ -9,11 +9,23 @@ branch: task/TSK-071-markdown-preview
 depends_on: [TSK-068]
 scope: [web/src/lib/markdown/**, web/src/views/FragmentScreen.svelte, web/package.json, web/package-lock.json, flake.nix, scripts/notices/**, THIRD-PARTY-NOTICES, web/tests/markdown*.test.ts, web/tests/browse.test.ts, web/stub/examples.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/screens/look.md   # tokens, building blocks, the contrast test
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and the Vitest tests (examples.ts)
+  - wiki/pages/web-ui/checks/browser-check.md   # Chrome check, CSP report
+  - wiki/pages/development/web-gotchas.md   # Vite and Vitest traps, invisible characters
+  - wiki/pages/development/packaging.md   # notices for the renderer
+  - wiki/pages/web-ui/screens/shortcuts.md   # shortcuts never fire while typing
+  - wiki/pages/web-ui/screens/structure.md   # web/ layout and conventions
+  - wiki/pages/server/local-security.md   # the CSP
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/screens-0-2.md   # closest model: FragmentScreen and the other library screens as built
+- wiki/pages/web-ui/contract.md   # CSP and hostile-text rules the renderer must keep
+- wiki/pages/development/web-toolchain.md   # adding the renderer through the flake, lock review, the ADR-012 Dependency line
 
 ## Goal
 A whole Markdown file shown read-only (today the fragment viewer) can be switched between its original text and a

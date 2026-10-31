@@ -9,11 +9,24 @@ branch: task/TSK-069-follow-per-source-core
 depends_on: []
 scope: [crates/core/src/library/copy/**, crates/core/src/library/mod.rs, crates/core/src/library/tests/copying.rs, crates/core/src/library/tests/copy_modes.rs, crates/core/src/library/tests/copy_refusals.rs, crates/core/src/library/tests/linking.rs, crates/library-git/src/tests/copy_commit.rs, crates/library-git/src/tests/link_commit.rs, tests/e2e/tests/join_by_copy.rs, tests/e2e/tests/join_mixed.rs, wiki/pages/core/library/**]
 wiki:
+  - wiki/pages/core/library/template-toml.md   # template.toml format with description, link, forked-from
+  - wiki/pages/core/library/templates.md   # fragments, target paths, merge types
+  - wiki/pages/testing/git-writer-probes.md   # probes of the git writer
+  - wiki/pages/testing/library-path-probes.md   # hostile names and paths
+  - wiki/pages/testing/e2e.md   # e2e test layout
+  - wiki/pages/architecture/ports-and-adapters.md   # the LibraryStore and LibraryWriter ports
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/joining.md   # closest model: compose_link and compose_copy, the CopyError refusals
+- wiki/pages/core/library/writing-copies.md   # how the git library stores a plan: one commit, refusals
+- wiki/pages/core/library/flattening.md   # entry order, overriding, variables: where a clash shows
+
+[reviewer, tester]
+- wiki/pages/testing/probe-matrices.md   # probe matrices for handler and library reviews
 
 ## Goal
 A template can be composed so that each source is either followed (joined by link) or copied, mixed in one

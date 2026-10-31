@@ -9,11 +9,15 @@ branch: task/TSK-075-version-0-3-0
 depends_on: [TSK-068, TSK-069, TSK-070, TSK-071, TSK-072, TSK-073, TSK-074]
 scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md]
 wiki:
+  - wiki/pages/development/packaging-gotchas.md   # clean-system run
+  - wiki/pages/development/scripts.md   # check.sh and the release scenarios
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/development/packaging.md   # section Versions: every file that carries the program version; the API's is separate
 
 ## Goal
 The built ctxm, its web package and its source archive say they are version 0.3.0, so `v0.3.0-rc.1` can be tagged.

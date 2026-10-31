@@ -9,11 +9,21 @@ branch: task/TSK-068-geist-fonts
 depends_on: []
 scope: [web/src/lib/ui/tokens.css, web/src/lib/ui/fonts/**, web/src/main.ts, web/vite.config.ts, web/package.json, web/package-lock.json, flake.nix, scripts/notices/**, scripts/check-notices.sh, THIRD-PARTY-NOTICES, docs/web-ui.md, docs/packaging.md, web/tests/ui*.test.ts, wiki/pages/web-ui/**, wiki/pages/development/**]
 wiki:
+  - wiki/pages/server/local-security.md   # the CSP and nonce that must stay unchanged
+  - wiki/pages/development/web-gotchas.md   # Vite and Vitest traps, read-only store
+  - wiki/pages/development/packaging-gotchas.md   # stale notices, host tools, clean-system run
+  - wiki/pages/web-ui/checks/browser-check.md   # looking at the page in Chrome, light and dark, 400 px
+  - wiki/pages/web-ui/contract.md   # CSP and hostile-text rules for the UI
+  - wiki/pages/server/local-server.md   # how the server serves the embedded web/dist
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/look.md   # tokens.css, system fonts today, the contrast test, ui tests
+- wiki/pages/development/packaging.md   # notices: how THIRD-PARTY-NOTICES is made and checked (add Geist, SIL OFL 1.1)
+- wiki/pages/development/web-toolchain.md   # adding npm packages through the flake, lock review, ADR-012
 
 ## Goal
 The web UI's text is set in Geist and its code, editors and paths in Geist Mono, on every screen, and the fonts come

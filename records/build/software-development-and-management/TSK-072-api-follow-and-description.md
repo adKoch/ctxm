@@ -9,11 +9,25 @@ branch: task/TSK-072-api-follow-and-description
 depends_on: [TSK-069, TSK-070]
 scope: [crates/server/src/api/compose.rs, crates/server/src/api/template.rs, crates/server/src/api/library.rs, crates/server/src/api/mod.rs, crates/server/src/api/refusal.rs, crates/server/src/api/request.rs, crates/server/src/api/description.rs, docs/api/openapi.yaml, web/src/lib/api/**, web/stub/contract.ts, web/stub/library.ts, web/stub/middleware.ts, web/tests/client.test.ts, tests/e2e/tests/server_*.rs, wiki/pages/server/**]
 wiki:
+  - wiki/pages/server/guard.md   # check order for every write
+  - wiki/pages/server/local-security.md   # what the local server may write
+  - wiki/pages/development/packaging.md   # Versions: info.version of the contract versions the API on its own
+  - wiki/pages/core/library/joining.md   # compose_link and compose_copy behind the endpoint
+  - wiki/pages/core/library/writing-copies.md   # refusals and the one commit
+  - wiki/pages/web-ui/screens/operations.md   # API operations the UI calls
+  - wiki/pages/testing/e2e.md   # server e2e tests
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/server/api-contract.md   # closest model: keeping contract, server and stub in step; check-api
+- wiki/pages/server/local-server.md   # crates/server layout, conventions, tests
+- wiki/pages/web-ui/checks/stub-and-tests.md   # the stub that must serve the same shapes
+
+[reviewer, tester]
+- wiki/pages/testing/probes/server-probes.md   # probes of the server's writes and guards
 
 ## Goal
 The page can compose a template with a follow flag per source and an optional description, and save a local

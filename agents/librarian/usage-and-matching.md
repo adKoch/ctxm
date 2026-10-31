@@ -217,3 +217,12 @@
   rules: wrapping.md first. Pages near 570: unapply-plan.md, working-in-worktrees.md, apply-plan.md.
 - Tester's "inline style violates CSP" Log entry is the CSP control (browser-check.md now says so).
 - Further splits in screens/ need a sub-folder: merge or nest before adding a page.
+
+# References batch, release 0.3 (2026-10-31)
+- TSK-068..075 assigned. Closest models: screens-0-2.md (all library screens incl. Fragment, Compose, Template),
+  joining.md / writing-copies.md (core), api-contract.md + local-server.md (API). No python/node on the host: edit
+  task files with perl.
+- Version files and `info.version` of the API: section "Versions" in development/packaging.md (development/ is at 10 items,
+  web-ui/screens/ at 10: a new page there needs a merge).
+- Gaps left for later batches: Markdown renderer (ADR-018 §1), fonts, drag-reorder, description UI: pages come with
+  TSK-068/071/073/074 (their scopes include wiki/pages/web-ui/**).
