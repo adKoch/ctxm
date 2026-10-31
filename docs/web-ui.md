@@ -11,6 +11,14 @@ links, buttons, code, and the editors' text and line numbers meet WCAG AA contra
 are the system's; the stylesheet loads nothing. A managed file's state shows as a coloured badge with its word
 (`conflicted`, `modified`, `unchanged`, `missing`, `unreadable`) once a screen uses the badges (0.2).
 
+## Finding your way
+Every screen sits in one frame. The sidebar holds **Library**, **Projects** and **Compose**, with the section of the
+screen shown highlighted. Above the screen, a breadcrumb shows the way to it (for example `Projects › game ›
+CLAUDE.md`, a project by the last part of its path, the whole path as the part's tooltip); each part is a link that
+opens its screen. In a window narrower than about 640 px the sidebar becomes a row on top; the page never scrolls
+sideways, a wide screen scrolls inside its own area. Tab reaches every part of the sidebar and the breadcrumb, Enter
+opens it.
+
 ## Projects and resolving
 - **Projects** lists every registered project by its path; a folder that is gone is marked `missing` and does not
   open. A project shows its applied templates and every managed file's state (`conflicted`, `unchanged`,
