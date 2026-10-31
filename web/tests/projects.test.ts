@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { HOSTILE_FILE, HOSTILE_PROJECT, label } from "../stub/contract.ts";
-import { click, type Mounted, mountApp, settle, texts } from "./helpers.ts";
+import { click, goBack, type Mounted, mountApp, settle, texts } from "./helpers.ts";
 
 const HOSTILE_PATH_SHOWN = label(HOSTILE_PROJECT).shown;
 
@@ -140,7 +140,7 @@ describe("read-only views", () => {
     app = await openProjects();
     await click(app.root, "/home/me/game");
     await click(app.root, "Local diff");
-    await click(app.root, "Back");
+    await goBack();
     await click(app.root, "Incoming changes");
 
     expect(app.calls.map((call) => call.init.method)).toEqual(app.calls.map(() => "GET"));

@@ -1,7 +1,7 @@
 ---
 id: TSK-061
 title: "Web UI: the UI's own Back button goes; no 0.1 shell styles left"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-drivers.md   # Chrome driver recipes for the width check
   - wiki/pages/web-ui/contract.md   # screens of 0.1 that must stay reachable
   - wiki/pages/web-ui/screens/shortcuts.md   # TSK-060 page (once merged): keys that must still work with the Back button gone
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-057 worker
 approved_by: adam koc (chat, 2026-10-31 — REQ-002 §2.1 as chosen: "… the 'Back' button goes"; v0.2 plan "approved")
@@ -79,3 +79,24 @@ Scenario: no stray shell rules
   reverted.
 - 2026-10-31: librarian batch 3c5ca84 set/rechecked `wiki:` and Must read (no flags; each item names its own wiki lines). Waits for TSK-060.
 - 2026-10-31: dispatched to worker (worktree), milestone 1 wave 5.
+- 2026-10-31: submission eea8034 (Back button gone; 0.1 header and page-wide nav rules removed, sidebar keeps its
+  look with `ul { width: fit-content }`; tests use goBack()/breadcrumb; checks pass; byte-identical screenshots
+  before/after at 1280 and 400 px). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/shell.md — "The UI's Back button stays (tests of 0.1 use it)": I replaced that line and the Back mentions in the intro and the Tab order line, and used the click/button helper notes for the tests
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — app.css holds base element styles and 0.1 classes; I updated its row to "no rule for the frame" after removing the header and nav rules
+  Wiki: must-read wiki/pages/web-ui/screens/addresses.md — history state keeps a depth "for the Back button"; now says the depth is still kept and counted but nothing reads it
+  Wiki: also used wiki/pages/web-ui/checks/stub-and-tests.md (history.back()/settle(), now names goBack()), wiki/pages/web-ui/checks/browser-check.md (CDP driver without packages), wiki/pages/web-ui/checks/browser-drivers.md (returnByValue on DOM nodes)
+  Wiki: updated wiki/pages/web-ui/screens/shell.md — added how to prove a style change leaves the look unchanged (byte-identical screenshots, each address loaded fresh after about:blank; a fragment-only Page.navigate is a popstate, not a load)
+  Wiki: saved ~15 min (browser-check.md) | cost ~5 min (that hash-only Page.navigate keeps the same page, so the Back button showed in the baseline shots)
+  Proposed: records/build/software-development-and-management/proposed/unread-history-depth.md
+- 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on eea8034. Non-blocking: (1) navigation.test.ts keeps a local back helper next to
+  the shared goBack(); (2) routes-history.ts comment and an unread depth → proposed `unread-history-depth`, triage;
+  (3) addresses.md:19 at 121 characters, "*Shortcuts*" in italics in shell.md's Tab order. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/shell.md — the frame is Frame.svelte with the sidebar and breadcrumb, and before this change it said "The UI's Back button stays (tests of 0.1 use it)". I used it to check that every Back mention (intro, rule line, Tab order) was replaced.
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — app.css holds base element styles and the 0.1 classes. I used it to confirm the header and nav rules were the only ones to remove and that only the app.css row changed (TSK-062 owns the component-colours row).
+  Wiki: must-read wiki/pages/web-ui/screens/addresses.md — history.state keeps the screen and a depth "for the Back button". I used it to check what stays true (the depth is still kept but unread) and to judge the proposal.
+  Wiki: also used wiki/pages/web-ui/checks/stub-and-tests.md (history.back()/forward() fire popstate, then settle()), wiki/guidelines.md
+  Wiki: saved ~5 min (stub-and-tests.md)
+  Proposed: none filed by the reviewer (the worker filed records/build/software-development-and-management/proposed/unread-history-depth.md)
+- 2026-10-31: merged into main.

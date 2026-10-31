@@ -139,7 +139,7 @@ const trail = $derived(
     </p>
   </main>
 {:else}
-  <Frame {section} {trail} {open} back={depth > 0 ? () => window.history.back() : undefined}>
+  <Frame {section} {trail} {open}>
     {#if view.kind === "looking-up"}
       <p>Loading…</p>
     {:else if view.kind === "failed"}

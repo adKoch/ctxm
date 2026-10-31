@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-drivers.md   # Chrome driver recipes for dark mode and width
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub's hostile names and an error case for the look
   - wiki/pages/web-ui/contract.md   # ADR-008 marks on diff lines must stay
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-058 reviewer
   - TSK-059 worker
@@ -75,3 +75,26 @@ Scenario: the checks still hold
   Projects screens). Librarian references before dispatch.
 - 2026-10-31: librarian batch 3c5ca84 set/rechecked `wiki:` and Must read (no flags; each item names its own wiki lines). Waits for TSK-060.
 - 2026-10-31: dispatched to worker (worktree), milestone 1 wave 5.
+- 2026-10-31: submission 519b4fe (Shown gets a `wrap` prop; PageHeader wraps titles; component-colours.css keeps only
+  CodeMirror rules; 11 copies removed; checks pass; computed styles identical over 168 page states). Trial merge onto
+  main 062bff2 (with TSK-061) is clean and check-wiki ok. Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — component-colours.css uses `#app` to outrank component and CodeMirror classes, so its leftover `.error`/`.diff` rules silently overruled ErrorBox/DiffLines. Only the CodeMirror rules are still needed.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — `overflow-wrap: anywhere` in a table shrinks columns to one character. That is why the preview table stays `pre` (no `wrap`) and keeps `overflow-wrap: normal`.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2-projects.md — a title's `.shown` belongs to PageHeader's h2, so the title rule moved into PageHeader. The incoming path cell keeps `break-word` (now `wrap="words"`).
+  Wiki: read wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/checks/browser-drivers.md, wiki/pages/web-ui/checks/stub-and-tests.md, docs/web-ui.md (Manual check against the contract stub)
+  Wiki: updated wiki/pages/web-ui/screens/look.md (the component-colours.css row; a new "Where a name wraps" paragraph holding the one wrapping rule; page at 577 words)
+  Wiki: updated wiki/pages/web-ui/screens/screens-0-2.md, wiki/pages/web-ui/screens/screens-0-2-projects.md (wrapping lines now point to look.md)
+  Wiki: updated wiki/pages/web-ui/editor/merge-view.md (its "Long paths"/"Styles" lines described the removed `section :global(h2 .shown)` rule)
+  Wiki: updated wiki/pages/web-ui/checks/browser-drivers.md (recipe: proving a CSS clean-up changed nothing with computed styles before and after)
+  Wiki: saved ~10 min (browser-drivers.md / browser-check.md: the DevTools driver without packages and dark-mode emulation) | cost ~5 min (finding addresses for every screen: routes.ts plus the stub API's query parameter names)
+- 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 CHANGES REQUESTED on 519b4fe: 1 blocking (look.md: the new "Where a name wraps"
+  section puts the colour-rule paragraph under the wrong heading); suggestion: add Shown.svelte to look.md `covers:`;
+  nitpick: the specificity gotcha's example is from the removed override. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — `component-colours.css` prefixes `#app` to outrank Svelte-scoped and CodeMirror classes; I used this to confirm the removed `.error`/`.diff` rules had been overriding ErrorBox/DiffLines and that the components' own values are identical.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — `overflow-wrap: anywhere` in a table shrinks columns; I checked that the preview table's names stay `pre` (no `wrap`) and `.entries` keeps `overflow-wrap: normal`.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2-projects.md — a title's `.shown` belongs to PageHeader's h2, and the incoming path cell uses `break-word`; I checked that both map to PageHeader and `wrap="words"`.
+  Wiki: read wiki/guidelines.md, wiki/pages/web-ui/editor/merge-view.md, wiki/pages/web-ui/checks/browser-drivers.md
+  Wiki: saved ~5 min (look.md: the `#app` specificity gotcha explained at once why the removed rules had any effect) | cost ~0 min
+  Reviewer note: agents/reviewer/trial-merge-read-only.md
+- 2026-10-31: findings sent back to the worker (review round 1/3).
