@@ -1,25 +1,29 @@
-//! `composeTemplate`: one library commit per compose, by link or by copy, and nothing stored
-//! after a refusal.
+//! `composeTemplate`: one library commit per compose, each source followed (by link) or copied,
+//! and nothing stored after a refusal, a clash between a copied and a followed source included.
 
-use serde_json::json;
+use serde_json::{json, Value};
 
 use super::cli::records;
 use super::library::library;
 use super::oracle::contract;
 
+fn sources(follow: bool) -> Value {
+    json!([{"template": "rust", "follow": follow}])
+}
+
 #[test]
-fn a_template_composed_by_link_is_one_commit_that_ctxm_show_flattens() {
+fn a_template_following_its_source_is_one_commit_that_ctxm_show_flattens() {
     let (sandbox, server) = library();
     let commits = sandbox.library.commit_count();
-    let reply = server.post(
-        "/templates/compose",
-        r#"{"name":"team","join":"link","sources":["rust"]}"#,
-    );
+    let body = json!({"name": "team", "sources": sources(true)}).to_string();
+    let reply = server.post("/templates/compose", &body);
     assert_eq!(reply.status, 201, "{}", reply.text());
     let body = contract().check("composeTemplate", &reply);
+    let rust = json!({"raw": "rust", "shown": "rust"});
+    assert_eq!(body["sources"], json!([{"template": rust, "follow": true}]));
     assert_eq!(
-        (&body["join"], &body["forkedFrom"]),
-        (&json!("link"), &json!([]))
+        (&body["forkedFrom"], &body["description"]),
+        (&json!([]), &Value::Null)
     );
     assert_eq!(body["commit"], sandbox.library.head());
     assert_eq!(sandbox.library.commit_count(), commits + 1);
@@ -28,19 +32,19 @@ fn a_template_composed_by_link_is_one_commit_that_ctxm_show_flattens() {
 }
 
 #[test]
-fn a_template_composed_by_copy_records_where_it_was_forked_from() {
+fn a_copied_source_is_recorded_where_it_was_forked_from_with_the_description() {
     let (sandbox, server) = library();
     let source_commit = sandbox.library.head();
-    let reply = server.post(
-        "/templates/compose",
-        r#"{"name":"own","join":"copy","sources":["rust"]}"#,
-    );
+    let description = "# Own\n\nA copy of `rust`.";
+    let request = json!({"name": "own", "sources": sources(false), "description": description});
+    let reply = server.post("/templates/compose", &request.to_string());
     let body = contract().check("composeTemplate", &reply);
     let forked = format!("rust@{source_commit}");
     assert_eq!(
         body["forkedFrom"],
         json!([{"raw": forked, "shown": forked}])
     );
+    assert_eq!(body["description"]["raw"], description);
     let listed = contract().check("listTemplates", &server.get("/templates"));
     let own = listed["templates"]
         .as_array()
@@ -53,39 +57,41 @@ fn a_template_composed_by_copy_records_where_it_was_forked_from() {
 /// A request body, the status and the word of its refusal.
 struct Refusal(&'static str, u16, &'static str);
 
-const REFUSALS: [Refusal; 7] = [
+const REFUSALS: [Refusal; 9] = [
     Refusal(
-        r#"{"name":"rust","join":"link","sources":["docs"]}"#,
+        r#"{"name":"rust","sources":[{"template":"docs","follow":true}]}"#,
         409,
         "template-exists",
     ),
+    Refusal(r#"{"name":"x","sources":[]}"#, 400, "no-sources"),
     Refusal(
-        r#"{"name":"x","join":"copy","sources":[]}"#,
-        400,
-        "no-sources",
-    ),
-    Refusal(
-        r#"{"name":"x","join":"link","sources":["rust","rust"]}"#,
+        r#"{"name":"x","sources":[{"template":"rust","follow":true},{"template":"rust","follow":false}]}"#,
         400,
         "duplicate-source",
     ),
     Refusal(
-        r#"{"name":"../x","join":"link","sources":["rust"]}"#,
+        r#"{"name":"../x","sources":[{"template":"rust","follow":true}]}"#,
         400,
         "invalid-name",
     ),
     Refusal(
-        r#"{"name":"x","join":"link","sources":["nothing"]}"#,
+        r#"{"name":"x","sources":[{"template":"nothing","follow":false}]}"#,
         422,
         "library-error",
     ),
     Refusal(
-        r#"{"name":"x","join":"merge","sources":["rust"]}"#,
+        r#"{"name":"x","sources":[{"template":"rust","follow":false},{"template":"docs","follow":true}]}"#,
+        409,
+        "entry-clash",
+    ),
+    Refusal(
+        r#"{"name":"x","join":"link","sources":["rust"]}"#,
         400,
         "bad-request",
     ),
+    Refusal(r#"{"name":"x","sources":["rust"]}"#, 400, "bad-request"),
     Refusal(
-        r#"{"name":"x","join":"link","sources":["rust"],"extra":1}"#,
+        r#"{"name":"x","sources":[{"template":"rust","follow":true,"extra":1}]}"#,
         400,
         "bad-request",
     ),
@@ -113,8 +119,8 @@ fn a_name_git_cannot_store_is_an_invalid_name_and_stores_nothing() {
     let (sandbox, server) = library();
     let head = sandbox.library.head();
     for name in [".git", "team/.git", ".GIT/x"] {
-        for join in ["copy", "link"] {
-            let body = json!({"name": name, "join": join, "sources": ["rust"]}).to_string();
+        for follow in [false, true] {
+            let body = json!({"name": name, "sources": sources(follow)}).to_string();
             let reply = server.post("/templates/compose", &body);
             assert_eq!(reply.status, 400, "{body}: {}", reply.text());
             let refused = contract().check("composeTemplate", &reply);

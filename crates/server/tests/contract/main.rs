@@ -5,6 +5,7 @@
 //! UI too for the page tests (`scripts/build.sh`).
 
 mod cli;
+mod description_writes;
 mod library;
 mod library_writes;
 mod oracle;

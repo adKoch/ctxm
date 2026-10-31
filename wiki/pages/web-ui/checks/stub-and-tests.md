@@ -18,10 +18,10 @@ Markdown samples, `MARKDOWN_FILE` and `HOSTILE_MARKDOWN` (TSK-071); the stub's r
 wraps `stub.answer` to return one as a fragment (`stubServing` in `markdown-preview.test.ts`).
 - Compose (TSK-072): a followed source is a `link` item, a copied one's items are copied. A copied and a followed
   source refuse as the core does (`variable-clash`, then `entry-clash` on one fragment and target of their previews).
-  Every made-up template holds `hooks/check.sh` for `.claude/hooks/check.sh`, so two of them always clash on it.
+  Every made-up template holds `hooks/check.sh` for `.claude/hooks/check.sh`, so two always clash.
   `rust` previews as the contract example, so a followed `rust` with copied made-up ones does not clash.
 - A description save checks `readAt` against the stub's commit first, then the name, as the server does, and
-  moves the commit, so a second save with the old one is `library-changed`. Compose does not move it.
+  moves the commit (a second save with the old one: `library-changed`); compose does not.
 
 ## Testing
 - Component tests mount `App` and click through it; a button or link is found by its text or `aria-label`
