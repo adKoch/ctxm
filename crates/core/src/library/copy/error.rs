@@ -71,3 +71,70 @@ impl fmt::Display for CopyError {
 }
 
 impl std::error::Error for CopyError {}
+
+/// Why a template following some sources and copying others cannot be composed (ADR-017).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ComposeError {
+    /// What refuses a copy or a link refuses this too.
+    Refused(CopyError),
+    /// A copied and a followed source set the same variable.
+    VariableClash {
+        variable: String,
+        copied: String,
+        followed: String,
+    },
+    /// A copied and a followed source use the same fragment for the same target.
+    EntryClash {
+        fragment: String,
+        target: String,
+        copied: String,
+        followed: String,
+    },
+}
+
+impl From<CopyError> for ComposeError {
+    fn from(error: CopyError) -> Self {
+        Self::Refused(error)
+    }
+}
+
+impl From<LibraryError> for ComposeError {
+    fn from(error: LibraryError) -> Self {
+        Self::Refused(error.into())
+    }
+}
+
+impl fmt::Display for ComposeError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Refused(error) => error.fmt(formatter),
+            Self::VariableClash {
+                variable,
+                copied,
+                followed,
+            } => write!(
+                formatter,
+                "copied source `{}` and followed source `{}` both set the variable `{}`",
+                escaped(copied),
+                escaped(followed),
+                escaped(variable)
+            ),
+            Self::EntryClash {
+                fragment,
+                target,
+                copied,
+                followed,
+            } => write!(
+                formatter,
+                "copied source `{}` and followed source `{}` both use the fragment `{}` for the \
+                 target `{}`",
+                escaped(copied),
+                escaped(followed),
+                escaped(fragment),
+                escaped(target)
+            ),
+        }
+    }
+}
+
+impl std::error::Error for ComposeError {}

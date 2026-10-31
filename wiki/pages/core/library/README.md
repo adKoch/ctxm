@@ -14,6 +14,7 @@ and join by copy are built.
 | `template-toml.md` | The `template.toml` format with a complete example |
 | `flattening.md` | Resolving links: entry order, overriding, variables, cycles |
 | `joining.md` | Join by link and by copy, the flattened preview |
+| `following-and-copying.md` | Composing that follows some sources and copies others; clashes; description |
 | `writing-copies.md` | How the git library stores a copy: one commit, refusals, index handling |
 | `storage-and-pins.md` | Git storage, sections, pins, subscriptions |
 | `git-dependencies.md` | The git adapter's `git2` features, the `idna_adapter` pin, vendored C licenses |

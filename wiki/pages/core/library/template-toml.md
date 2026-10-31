@@ -67,7 +67,8 @@ Entries, overriding, variables and cycles: `flattening.md`.
 ## Room left
 - Template identity and the override key are bare strings, right while only `local/` exists. With `sub/<name>/` they
   must carry the section, or `base` in two sections collides.
-- Join by copy (TSK-022) writes `forked-from` (an array), which flattening ignores: `joining.md`.
+- Join by copy (TSK-022) writes `forked-from` (an array), which flattening ignores: `joining.md`. `compose`
+  (TSK-069) writes `description` too, any Markdown text, kept exactly.
 - Rendering reads `render` and the variables.
 
 See `joining.md`, `templates.md`, `../rendering/README.md`.

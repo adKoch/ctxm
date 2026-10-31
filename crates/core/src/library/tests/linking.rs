@@ -1,10 +1,13 @@
 //! Join by link (TSK-046): the new template links its sources in order, flattens like them
-//! joined, and is refused as a copy is, before anything is stored.
+//! joined, and is refused as a copy is, before anything is stored. Composing with a choice per
+//! source (TSK-069) gives the same plans and the same flattened result.
 
+use super::copy_modes::mixed;
+use super::copying::request as copy_request;
 use super::memory_store::MemoryStore;
 use crate::library::{
-    compose_link, flatten, CopyError, EntryProblem, Item, LibraryError, LinkRequest, Manifest,
-    PathProblem,
+    compose, compose_copy, compose_link, flatten, CopyError, EntryProblem, Item, LibraryError,
+    LinkRequest, Manifest, PathProblem,
 };
 
 fn request(name: &str, sources: &[&str]) -> LinkRequest {
@@ -53,6 +56,55 @@ fn the_stored_template_flattens_like_its_sources_joined() {
     let expected = flatten(&reference, "joined").unwrap();
     assert_eq!(linked.entries, expected.entries);
     assert_eq!(linked.variables, expected.variables);
+}
+
+#[test]
+fn composing_every_source_followed_or_every_source_copied_gives_the_earlier_plans() {
+    let store = MemoryStore::from_fixtures();
+    let names = ["rust", "game"];
+    let all = |follow: bool| mixed("my-game", &names.map(|name| (name, follow)));
+
+    let followed = compose(&store, &all(true)).unwrap();
+    let copied = compose(&store, &all(false)).unwrap();
+
+    let linked = compose_link(&store, &request("my-game", &names)).unwrap();
+    let parsed = |manifest: &str| Manifest::parse("my-game", manifest).unwrap();
+    assert_eq!(parsed(&followed.manifest), parsed(&linked.manifest));
+    assert_eq!(
+        (&followed.message, &followed.fragments),
+        (&linked.message, &linked.fragments)
+    );
+    assert_eq!(
+        copied,
+        compose_copy(&store, &copy_request("my-game", &names)).unwrap()
+    );
+}
+
+#[test]
+fn copied_sources_override_each_other_across_a_followed_one_as_linking_them_does() {
+    let entry = |merge: &str| {
+        format!("[[entry]]\nfragment = \"x.md\"\ntarget = \"X.md\"\nmerge-type = \"{merge}\"\n")
+    };
+    let store = MemoryStore::from_fixtures()
+        .with_fragment("x.md")
+        .with_template("first", &entry("append-unique"))
+        .with_template("last", &entry("replace"))
+        .with_template("linker", "[[entry]]\nlink = \"first\"\n[[entry]]\nlink = \"claude-base\"\n[[entry]]\nlink = \"last\"\n");
+    let sources = [("first", false), ("claude-base", true), ("last", false)];
+    let plan = compose(&store, &mixed("t", &sources)).unwrap();
+
+    let stored = store
+        .with_template("t", &plan.manifest)
+        .with_fragment("t/x.md");
+
+    let effects = |name: &str| {
+        let entries = flatten(&stored, name).unwrap().entries;
+        entries
+            .into_iter()
+            .map(|e| (e.target, e.merge_type))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(effects("t"), effects("linker"));
 }
 
 #[test]
