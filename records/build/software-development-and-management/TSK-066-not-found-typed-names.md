@@ -9,12 +9,19 @@ branch: task/TSK-066-not-found-typed-names
 depends_on: [TSK-064]
 scope: [web/src/App.svelte, web/tests/navigation-names.test.ts, wiki/pages/web-ui/screens/look.md, wiki/pages/web-ui/screens/addresses.md]
 wiki:
+  - wiki/pages/web-ui/screens/shell.md   # the "Not found" crumb and the section trail while a lookup fails
+  - wiki/pages/web-ui/screens/shortcuts.md   # NoMatch.svelte, the model of a typed text through Shown (TSK-064)
+  - wiki/pages/web-ui/checks/browser-check.md   # checking at 1280 and 400 px in Chrome
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and the Vitest conventions for the navigation tests
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-064 reviewer
 approved_by: standing approval (corrections)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/look.md   # "Where a name wraps": the one rule and `Shown`'s `typed` prop (TSK-064), the model
+- wiki/pages/web-ui/screens/addresses.md   # the `Missing` the shell shows as "Not found", its name through `typedText`
 
 ## Goal
 The "Not found" messages show a name the user typed (in a template, fragment, project or file address) the same way
