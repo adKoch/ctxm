@@ -1,7 +1,7 @@
 ---
 id: TSK-066
 title: "Web UI: the Not found screen shows typed names through the one name rule"
-status: submitted
+status: completed
 requirement: REQ-002
 release: 0.2
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/web-ui/screens/shortcuts.md   # NoMatch.svelte, the model of a typed text through Shown (TSK-064)
   - wiki/pages/web-ui/checks/browser-check.md   # checking at 1280 and 400 px in Chrome
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and the Vitest conventions for the navigation tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-064 reviewer
 approved_by: standing approval (corrections)
@@ -59,3 +59,17 @@ Scenario: the checks still hold
   Correction, behaviour aligned with REQ-002 §3 (no sideways scroll), standing approval. Milestone 2, wave 8, after
   TSK-064. Librarian references before dispatch.
 - 2026-10-31: librarian batch 82cb258 set `wiki:` and Must read (no flags, no gaps). Dispatched to worker (worktree), milestone 2 wave 8.
+- 2026-10-31: submission db605a7 (Not found names through `<Shown typed wrap="anywhere" />`; new navigation test;
+  checks pass; no browser check at 400 px; look.md unchanged, it would exceed 600 words). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — a name the user typed goes through `Shown`'s `typed` prop with the same `wrap` (TSK-064)
+  Wiki: must-read wiki/pages/web-ui/screens/addresses.md — the shell shows a `Missing` as "Not found", with its name through `typedText`
+  Wiki: also used web/src/lib/shell/NoMatch.svelte (model of `Shown typed wrap="anywhere"`)
+  Wiki: updated wiki/pages/web-ui/screens/addresses.md (Not found names now go through `Shown`'s `typed`, `wrap="anywhere"`)
+  Wiki: saved ~5 min (look.md "Where a name wraps")
+- 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on db605a7, no findings. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — "A name the user typed: `Shown`'s `typed` prop (TSK-064), same `wrap`" (line 37); the change applies exactly this
+  Wiki: must-read wiki/pages/web-ui/screens/addresses.md — `screenOf` returns a `Missing` the shell shows as "Not found"; the edited line now names `Shown`'s `typed` with `wrap="anywhere"`
+  Wiki: also used web/src/lib/Shown.svelte header comment (the wrap modes and the `typed` branch), web/src/lib/shell/NoMatch.svelte (the model)
+  Wiki: saved ~5 min (look.md "Where a name wraps")
+- 2026-10-31: merged into main.
