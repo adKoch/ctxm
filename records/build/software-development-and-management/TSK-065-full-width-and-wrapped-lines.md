@@ -1,7 +1,7 @@
 ---
 id: TSK-065
 title: "Web UI: content fills the window; long lines wrap in the file viewer"
-status: submitted
+status: completed
 requirement: REQ-002
 release: 0.2
 milestone: 2
@@ -86,3 +86,11 @@ Scenario: the checks still hold
   Wiki: updated wiki/pages/web-ui/screens/shell.md (page width), wiki/pages/web-ui/screens/screens-0-2.md (viewer wraps long lines)
   Wiki: saved ~10 min (browser-drivers.md)
 - 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on d4530fe. Non-blocking: the unit test can only check the `cm-lineWrapping` class
+  (happy-dom has no layout; the milestone browser test covers real wrapping); the sidebar at left 16 vs 96 px at
+  400 px seen by the worker is not caused by this change (tester to watch). Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/shell.md — Frame.svelte is the grid (sidebar column + content, one column under 40rem); the width belongs to `body` in app.css, which the edited row now says
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — app.css holds the base styles every screen uses; the 400 px rules live there and in the components' 40rem media queries, untouched here
+  Wiki: read wiki/pages/web-ui/screens/screens-0-2.md (the diff edits it)
+  Wiki: saved ~5 min (shell.md)
+- 2026-10-31: merged into main.
