@@ -1,0 +1,52 @@
+---
+id: TSK-063
+title: "Web UI: history entries keep only what the UI uses"
+status: submitted
+requirement: REQ-002
+release: 0.2
+milestone: 1
+branch: task/TSK-063-unread-history-depth
+depends_on: [TSK-061]
+scope: [web/src/lib/routes-history.ts, web/src/App.svelte, web/tests/navigation*.test.ts, wiki/pages/web-ui/screens/addresses.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-061 worker
+  - TSK-061 reviewer
+approved_by: standing approval (corrections)
+---
+## Must read
+
+## Goal
+Each history entry keeps only what the UI uses, and the code and its comments say why, now that the UI's own Back
+button (the only reader of the entry's `depth`) is gone (proposed `unread-history-depth`, TSK-061 worker; TSK-061
+review suggestion 2). Back, forward and reload behave as before.
+
+## Acceptance criteria
+```gherkin
+Scenario: an entry keeps only what the UI uses
+  Given the web UI's history entries
+  When I read what an entry keeps and why
+  Then nothing is kept for a Back button the UI no longer has, and back, forward and reload show the same screens
+
+Scenario: the navigation checks still hold
+  When scripts/check.sh runs
+  Then every step passes, and the navigation tests of TSK-054 and TSK-061 still pass
+```
+
+## Constraints
+- Behaviour unchanged: addresses, what back, forward and reload show, and the token handling. REQ-002 §3.
+
+## Out of scope
+- Any change to addresses, the frame or the screens.
+
+## Testing notes
+- Vitest on the stub; the Vite dev server, moving with the browser's buttons and reloading.
+
+## Release notes
+- None (internal clean-up).
+
+## Log
+- 2026-10-31: written by the Leader from the proposed correction `unread-history-depth` (TSK-061 worker) and TSK-061
+  review suggestion 2. Correction, behaviour unchanged, standing approval. Wave 6; its code scope does not overlap
+  TSK-062's, so it may run while TSK-062 is in review. Librarian references before dispatch.

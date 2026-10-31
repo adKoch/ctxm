@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web UI: history entries keep a depth nothing reads"
-status: proposed
+status: folded into TSK-063
 requirement: REQ-002
 release: 0.2
 milestone:
