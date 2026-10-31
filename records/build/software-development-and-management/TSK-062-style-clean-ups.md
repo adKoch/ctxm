@@ -1,0 +1,62 @@
+---
+id: TSK-062
+title: "Web UI: each style set once — name wrapping, long titles, component colours"
+status: submitted
+requirement: REQ-002
+release: 0.2
+milestone: 1
+branch: task/TSK-062-style-clean-ups
+depends_on: [TSK-058, TSK-059, TSK-060]
+scope: [web/src/views/*.svelte, web/src/lib/*.svelte, web/src/lib/ui/**, web/tests/ui*.test.ts, web/tests/library-look.test.ts, web/tests/project-states.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-058 reviewer
+  - TSK-059 worker
+  - TSK-059 reviewer
+approved_by: standing approval (corrections)
+---
+## Must read
+
+## Goal
+Each piece of the new look's styling is set in one place, so a later change to it cannot miss a copy or be silently
+overruled: the rule that makes shown names and long titles wrap (proposed `name-wrapping-rule-repeated`, TSK-058
+reviewer; TSK-059 review suggestion 2), and the error box's and diff lines' colours, which `component-colours.css`
+still repeats from outside (proposed `redundant-component-colours`, TSK-059 worker).
+
+## Acceptance criteria
+```gherkin
+Scenario: one place says how names and long titles wrap
+  Given the web UI's styles
+  When I look for the rules that make a shown name or a screen's long title wrap
+  Then each is set once, and every screen looks as before at 1280 and 400 px, light and dark
+
+Scenario: one place for a component's colours
+  Given the web UI's stylesheets
+  When I look for the colours of the error box and of diff lines
+  Then each is set once, in its component, and both look as before in light and dark
+
+Scenario: the checks still hold
+  When scripts/check.sh runs
+  Then every step passes, including the contrast test and the build's CSP check
+```
+
+## Constraints
+- Behaviour and look unchanged: same markup meaning, same colours, the preview table keeps `pre` for its cells.
+- CodeMirror's overrides in `component-colours.css` stay. REQ-002 §3.
+
+## Out of scope
+- The Back button and the 0.1 shell rules in `app.css` (TSK-061). Any change of colour or layout.
+
+## Testing notes
+- The Vite dev server with the stub in light and dark, at 1280 and 400 px (an error, a local diff, hostile names).
+
+## Release notes
+- None (internal clean-up).
+
+## Log
+- 2026-10-31: written by the Leader from three findings: proposed `name-wrapping-rule-repeated` (TSK-058 reviewer,
+  first folded into TSK-061), proposed `redundant-component-colours` (TSK-059 worker), TSK-059 review suggestion 2
+  (long-title rule repeated in four project screens; narrow-table CSS in two). Correction, behaviour unchanged,
+  standing approval. Wave 5 with TSK-061 (code scopes do not overlap); after TSK-060 (shares the Library and
+  Projects screens). Librarian references before dispatch.

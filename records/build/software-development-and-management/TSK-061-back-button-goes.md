@@ -1,13 +1,13 @@
 ---
 id: TSK-061
-title: "Web UI: the UI's own Back button goes; no 0.1 shell styles left; one name-wrapping rule"
+title: "Web UI: the UI's own Back button goes; no 0.1 shell styles left"
 status: submitted
 requirement: REQ-002
 release: 0.2
 milestone: 1
 branch: task/TSK-061-back-button-goes
 depends_on: [TSK-057, TSK-058, TSK-059, TSK-060]
-scope: [web/src/App.svelte, web/src/lib/shell/**, web/src/app.css, web/src/views/*.svelte, web/tests/browse.test.ts, web/tests/projects.test.ts, web/tests/resolve-refused.test.ts, web/tests/navigation*.test.ts, web/tests/shell*.test.ts, web/tests/helpers.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+scope: [web/src/App.svelte, web/src/lib/shell/**, web/src/app.css, web/tests/browse.test.ts, web/tests/projects.test.ts, web/tests/resolve-refused.test.ts, web/tests/navigation*.test.ts, web/tests/shell*.test.ts, web/tests/helpers.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
   - wiki/pages/web-ui/checks/stub-and-tests.md   # tests helpers (click, button) and history.back()/settle() for tests that used the Back button
   - wiki/pages/web-ui/checks/browser-check.md   # moving with the browser buttons at 1280 and 400 px
@@ -16,7 +16,6 @@ wiki:
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-057 worker
-  - TSK-058 reviewer
 approved_by: adam koc (chat, 2026-10-31 — REQ-002 §2.1 as chosen: "… the 'Back' button goes"; v0.2 plan "approved")
 ---
 ## Must read
@@ -49,15 +48,9 @@ Scenario: no stray shell rules
   Given the web UI's stylesheet
   When I look for rules of the 0.1 header and a page-wide nav rule
   Then there are none, and every screen looks as before at desktop and 400 px widths
-
-Scenario: one place says how names wrap
-  Given the web UI's styles
-  When I look for the rule that makes a shown name wrap on a screen
-  Then it is set once, and every screen looks as before at 1280 and 400 px, light and dark
 ```
 
 ## Constraints
-- Behaviour unchanged for the name wrapping: the preview table still keeps `pre` for its cells.
 - REQ-002 §3. The tests that used the Back button keep testing what they tested, by the browser's back or the
   breadcrumb.
 
@@ -78,3 +71,7 @@ Scenario: one place says how names wrap
 - 2026-10-31: librarian batch aa4d392 set `wiki:` and Must read (no flags; recheck shell.md against main at dispatch). Waits for TSK-060.
 - 2026-10-31: folds in the proposed correction `name-wrapping-rule-repeated` (TSK-058 reviewer): scope + views/*.svelte,
   scenario 4. Librarian to recheck references at dispatch.
+- 2026-10-31: the name-wrapping correction moved out again to TSK-062 (style clean-ups), with the TSK-059 worker's
+  `redundant-component-colours` and the TSK-059 reviewer's repeated long-title rule, so each task fits one session
+  and the two code scopes do not overlap (app.css stays here; views and lib/ui go to TSK-062). Scope and scenario 4
+  reverted.
