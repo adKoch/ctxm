@@ -15,9 +15,9 @@ are the system's; the stylesheet loads nothing. A managed file's state shows as 
 Every screen sits in one frame. The sidebar holds **Library**, **Projects** and **Compose**, with the section of the
 screen shown highlighted. Above the screen, a breadcrumb shows the way to it (for example `Projects › game ›
 CLAUDE.md`, a project by the last part of its path, the whole path as the part's tooltip); each part is a link that
-opens its screen. In a window narrower than about 640 px the sidebar becomes a row on top; the page never scrolls
-sideways, a wide screen scrolls inside its own area. Tab reaches every part of the sidebar and the breadcrumb, Enter
-opens it.
+opens its screen. The page fills the window, the sidebar at its left edge. In a window narrower than about 640 px
+the sidebar becomes a row on top; the page never scrolls sideways, a wide screen scrolls inside its own area. Tab
+reaches every part of the sidebar and the breadcrumb, Enter opens it.
 
 **Library** and **Projects** each have a filter box: the list narrows as you type part of a template's name or a
 project's path, as the name is shown (`202e` finds `invoice\u{202e}exe.md`), case ignored. When nothing matches the
@@ -39,8 +39,8 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
   type and, when its variables are filled in, `rendered`; then its variables. *Preview flattened* and *Compose a
   template* are its actions. The **preview** is a table of the entries in the order they apply, which scrolls
   inside its card in a narrow window.
-- A **fragment** is read-only: an executable file is marked `EXECUTABLE`, a denylisted one says its content is
-  withheld.
+- A **fragment** is read-only, its long lines wrapped (one line number each): an executable file is marked
+  `EXECUTABLE`, a denylisted one says its content is withheld.
 - **Compose** asks for the name, link or copy, and the sources in order, then shows what will be stored before it
   sends anything; a refusal shows the server's word and message and keeps the review open.
 - Names show as the server escapes them (`game\u{a0}art`), never interpreted; a long name wraps, every space kept.

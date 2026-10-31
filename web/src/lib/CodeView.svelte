@@ -1,6 +1,7 @@
 <script lang="ts">
 // Read-only CodeMirror view of raw content: the text goes in as text (never HTML), control and invisible characters
-// show as `\u{X}`, and CodeMirror's style sheets carry the page's CSP nonce.
+// show as `\u{X}`, and CodeMirror's style sheets carry the page's CSP nonce. Long lines wrap (display only, REQ-002
+// §2.4): every line reads in full without scrolling sideways and keeps its one line number.
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { onDestroy } from "svelte";
@@ -18,7 +19,12 @@ let host: HTMLDivElement;
 let view: EditorView | undefined;
 
 function extensions() {
-  return [editorBasics(nonce, label), EditorState.readOnly.of(true), EditorView.editable.of(false)];
+  return [
+    editorBasics(nonce, label),
+    EditorState.readOnly.of(true),
+    EditorView.editable.of(false),
+    EditorView.lineWrapping,
+  ];
 }
 
 $effect(() => {
