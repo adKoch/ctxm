@@ -1,6 +1,7 @@
 <script lang="ts">
 // One template as its template.toml writes it, links not expanded (getTemplate).
-import type { Label } from "../lib/api/types";
+import type { Label, Template } from "../lib/api/types";
+import EditableDescription from "../lib/description/EditableDescription.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
@@ -14,6 +15,17 @@ let { context, name }: { context: ScreenContext; name: Label } = $props();
 const template = $derived(context.api.getTemplate(name.raw));
 // For the header's actions, offered once the template is read: the screen's body shows a failure.
 const templateOrNothing = $derived(template.catch(() => null));
+
+// The library's commit after this screen's last save: the next save is read at it (a save moves the library on).
+let savedAt: { template: string; commit: string } | null = null;
+
+// Every template the library lists is local until subscriptions come (ADR-005), so each one offers Edit.
+async function saveDescription(found: Template, text: string): Promise<Label> {
+  const readAt = savedAt?.template === found.name.raw ? savedAt.commit : found.commit;
+  const saved = await context.api.setTemplateDescription({ name: found.name.raw, readAt, description: text });
+  savedAt = { template: found.name.raw, commit: saved.commit };
+  return saved.description;
+}
 </script>
 
 <section aria-labelledby="template-title">
@@ -35,9 +47,17 @@ const templateOrNothing = $derived(template.catch(() => null));
   {#await template}
     <p>Loading the template…</p>
   {:then found}
-    {#if found.description}
-      <p class="description"><Shown label={found.description} wrap="anywhere" /></p>
-    {/if}
+    <Card>
+      {#snippet header()}
+        <h3>Description</h3>
+      {/snippet}
+      <EditableDescription
+        description={found.description}
+        owner={found.name.shown}
+        nonce={context.nonce}
+        save={(text) => saveDescription(found, text)}
+      />
+    </Card>
     {#if found.forkedFrom.length > 0}
       <Card>
         {#snippet header()}
@@ -126,8 +146,5 @@ h3 {
 .items li:last-child,
 .forked li:last-child {
   border-bottom: none;
-}
-.description :global(.shown) {
-  font-family: inherit;
 }
 </style>

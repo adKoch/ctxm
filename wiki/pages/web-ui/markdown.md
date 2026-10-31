@@ -12,7 +12,7 @@ Built in TSK-071 (REQ-003 §2.1–2.2, ADR-018 §1): markdown-it, the page's one
 |---|---|
 | `render.ts` | `isMarkdownPath` (`.md`, `.markdown`, case ignored); `renderMarkdown`: markdown-it's `default` preset (tables, strikethrough) with `html: false`, no linkify, no typographer |
 | `sanitize.ts` | Parses that HTML with `DOMParser` (an inert document) and builds each allowed element anew in the page; any other element leaves its text |
-| `MarkdownView.svelte` | The preview, read-only: an `<article aria-label>` filled with `replaceChildren`, never `{@html}`. Reuse it for descriptions |
+| `MarkdownView.svelte` | The preview, read-only: an `<article aria-label>` filled with `replaceChildren`, never `{@html}`. Descriptions use it too (`description.md`) |
 | `MarkdownFile.svelte` | A whole file: the *Original* / *Preview* switch (two `Button`s with `aria-pressed`, opens on Original) over `CodeView` or `MarkdownView` |
 
 ## How each ADR-018 limit is met
