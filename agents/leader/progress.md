@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- 0.2: milestone 2 (TSK-064/065/066) merged, main 089ebd4. IN FLIGHT: tester final testing round 2 (input scratchpad/final2-test-input.md; own worktree, branch test/0.2-final2). NEXT: merge tester branch + check.sh; DEF-003 close on retest; librarian maintenance (split look.md, at ~587 words) + release review; tag v0.2.0-rc.1 + REL record (known limits: Chrome only, emulated themes). Always git checkout main before committing records after a tester run.
+- 0.2: final testing round 2 PASSED (main cb786fa). IN FLIGHT: librarian maintenance (split look.md; CSP log note) + release review. NEXT: tag v0.2.0-rc.1 (bump version) + REL-v0.2.0-rc.1.md (checklist, decisions, known limits: Chrome only, emulated themes, the inline-style CSP log line) → owner. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
