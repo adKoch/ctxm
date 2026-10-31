@@ -11,12 +11,13 @@ reviewed: 2026-10-31
 | `look.md` | Tokens, light and dark, building blocks |
 | `operations.md` | API operations the UI calls; what stays CLI-only |
 | `shell.md` | The frame: sidebar, breadcrumb, links that open screens |
-| `screens-0-2.md` | The library and project screens in the look of 0.2: layout, wrapping names, gotchas |
+| `screens-0-2.md` | The library screens in the look of 0.2: layout, wrapping names, gotchas |
+| `screens-0-2-projects.md` | The project screens and merge view in the look of 0.2: cards, badges, diffs, narrow windows |
 
 ## Where new content goes
-Room for two more pages here. A task writes its own page and adds one line to this table, so concurrent tasks
-touch different files:
+Room for two more pages here, one of them `shortcuts.md`. A task writes its own page and adds one line to this
+table, so concurrent tasks touch different files:
 - `shortcuts.md`: keyboard shortcuts and the filter (TSK-060).
-- `screens-0-2.md`: notes on the restyled library and project screens (TSK-058 and TSK-059; each adds its own
-  section, library side under "Library", project side under "Projects"). Past 500 words, split it by side.
+- `screens-0-2.md` (library side) and `screens-0-2-projects.md` (project side): notes on the restyled screens,
+  split by side in TSK-059 once the shared page passed 500 words.
 `structure.md` gets only a table row or a convention line, never a section.

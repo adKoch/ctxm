@@ -30,26 +30,35 @@ function kind(line: DiffLine): string {
 
 <style>
 .diff {
-  font-family: ui-monospace, monospace;
-  border: 1px solid #ccc;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background: var(--color-code-bg);
+  color: var(--color-code-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   overflow-x: auto;
-  margin: 0.5rem 0;
+  margin: var(--space-2) 0;
 }
+/* Each line has a bar on its left, coloured for an added or a removed line: the two differ by more than a tint and
+ * their sign, in either theme (REQ-002 §2.2). */
 .line {
   white-space: pre;
   min-height: 1.4em;
-  padding: 0 0.5rem;
+  padding: 0 var(--space-2);
+  border-left: 4px solid transparent;
 }
 .file {
   font-weight: bold;
 }
 .hunk {
-  color: #5b3cc4;
+  color: var(--color-hunk);
 }
 .added {
-  background: #e6ffec;
+  background: var(--color-diff-added-bg);
+  border-left-color: var(--badge-success-text);
 }
 .removed {
-  background: #ffebe9;
+  background: var(--color-diff-removed-bg);
+  border-left-color: var(--badge-danger-text);
 }
 </style>

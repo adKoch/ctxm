@@ -7,6 +7,9 @@ import CodeMarks from "./CodeMarks.svelte";
 import DiffLines from "./DiffLines.svelte";
 import ErrorBox from "./ErrorBox.svelte";
 import Shown from "./Shown.svelte";
+import Badge from "./ui/Badge.svelte";
+import Button from "./ui/Button.svelte";
+import Card from "./ui/Card.svelte";
 
 interface Props {
   review: ResolutionReview;
@@ -24,37 +27,57 @@ let { review, failure, stale, busy, onconfirm, onreviewagain, onback }: Props = 
 </script>
 
 <div class="review">
-  <h3>Review</h3>
-  <p>
-    <strong class="change">{review.change}</strong>
-    <Shown label={review.path} />
-    {#if review.executable}
-      <strong class="mark">EXECUTABLE</strong>
-    {/if}
-    <CodeMarks marks={review.marks} />
-  </p>
-  <p class={review.codeRunningChanges > 0 ? "code-running mark" : "code-running"}>
-    {review.codeRunningChanges}
-    {review.codeRunningChanges === 1 ? "change" : "changes"}
-    can run code. {review.conflictsLeft}
-    {review.conflictsLeft === 1 ? "conflict" : "conflicts"}
-    left after this one.
-  </p>
-  {#if review.change === "unchanged"}
-    <p>The file is not written; only ctxm's record of the conflict changes.</p>
-  {:else}
-    <DiffLines lines={review.lines} label={`resolution of ${review.path.shown}`} />
-  {/if}
-  {#if failure !== undefined}
-    <ErrorBox error={failure} />
-    <p class="muted">Nothing was written. Review the resolution again before confirming.</p>
-  {/if}
-  <p>
-    {#if stale}
-      <button type="button" onclick={onreviewagain} disabled={busy}>Review again</button>
+  <Card>
+    {#snippet header()}
+      <h3>Review</h3>
+    {/snippet}
+    <p class="what">
+      <span class="change"><Badge tone="info">{review.change}</Badge></span>
+      <Shown label={review.path} />
+      {#if review.executable}
+        <strong class="mark">EXECUTABLE</strong>
+      {/if}
+      <CodeMarks marks={review.marks} />
+    </p>
+    <p class={review.codeRunningChanges > 0 ? "code-running mark" : "code-running"}>
+      {review.codeRunningChanges}
+      {review.codeRunningChanges === 1 ? "change" : "changes"}
+      can run code. {review.conflictsLeft}
+      {review.conflictsLeft === 1 ? "conflict" : "conflicts"}
+      left after this one.
+    </p>
+    {#if review.change === "unchanged"}
+      <p>The file is not written; only ctxm's record of the conflict changes.</p>
     {:else}
-      <button type="button" onclick={onconfirm} disabled={busy}>Confirm and resolve</button>
+      <DiffLines lines={review.lines} label={`resolution of ${review.path.shown}`} />
     {/if}
-    <button type="button" onclick={onback} disabled={busy}>Back to editing</button>
-  </p>
+    {#if failure !== undefined}
+      <ErrorBox error={failure} />
+      <p class="muted">Nothing was written. Review the resolution again before confirming.</p>
+    {/if}
+    <p class="actions">
+      {#if stale}
+        <Button variant="primary" onclick={onreviewagain} disabled={busy}>Review again</Button>
+      {:else}
+        <Button variant="primary" onclick={onconfirm} disabled={busy}>Confirm and resolve</Button>
+      {/if}
+      <Button onclick={onback} disabled={busy}>Back to editing</Button>
+    </p>
+  </Card>
 </div>
+
+<style>
+h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.what :global(.shown) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+</style>

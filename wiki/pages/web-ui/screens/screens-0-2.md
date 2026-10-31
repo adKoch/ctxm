@@ -4,7 +4,8 @@ reviewed: 2026-10-31
 ---
 # The screens in the look of 0.2 (REQ-002 §2.2)
 
-The building blocks are in `look.md`, the frame in `shell.md`.
+The building blocks are in `look.md`, the frame in `shell.md`. Split by side: the library side is below, the
+project side (projects, project, diffs, incoming, merge view) in `screens-0-2-projects.md`.
 
 ## Library
 Restyled in TSK-058: library, template, preview, fragment, compose. Same API calls and writes as 0.1.
