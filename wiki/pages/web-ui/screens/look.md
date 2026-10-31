@@ -1,5 +1,5 @@
 ---
-covers: [web/src/app.css, web/src/lib/ui/**, web/tests/ui.test.ts, web/tests/ui-contrast.test.ts]
+covers: [web/src/app.css, web/src/lib/ui/**, web/src/lib/Shown.svelte, web/tests/ui.test.ts, web/tests/ui-contrast.test.ts]
 reviewed: 2026-10-31
 ---
 # The look: tokens, themes and building blocks
@@ -25,19 +25,18 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, system fonts only, nothing l
 - `PageHeader`: `title` snippet (rendered in the screen's `h2`, with `id` for `aria-labelledby`), optional
   `subtitle` and `actions`; actions wrap under the title in a narrow window.
 
+A new colour goes into `tokens.css` in both themes as a 6-digit hex value, with its pair added to
+`tests/ui-contrast.test.ts`, which checks every text pair for 4.5:1 and the focus ring, warning bar and field
+borders for 3:1 (WCAG AA) in both themes. Components use `var(--...)` only, no literal colours.
+
 ## Where a name wraps
 Set once each, never per screen (TSK-062). A screen's title, names in it included: `PageHeader`. A name in a body:
 `Shown`'s `wrap` prop; none keeps `pre` (a table's columns), `"anywhere"` wraps anywhere with every space kept,
 `"words"` breaks a word only where it must (a table cell whose column must not shrink to one character). The
 breadcrumb: `shell.md`.
 
-A new colour goes into `tokens.css` in both themes as a 6-digit hex value, with its pair added to
-`tests/ui-contrast.test.ts`, which checks every text pair for 4.5:1 and the focus ring, warning bar and field
-borders for 3:1 (WCAG AA) in both themes. Components use `var(--...)` only, no literal colours.
-
 ## Gotchas
-- **Overriding a component's own colours:** a Svelte-scoped class (`.error.svelte-x`) and CodeMirror's theme classes
-  (`.ͼ1.ͼ2 .cm-gutters`) outrank a plain class. `component-colours.css` prefixes `#app` (the mount point) instead
+- **Overriding CodeMirror's colours:** its generated theme classes (`.ͼ1.ͼ2 .cm-gutters`) outrank a plain class. `component-colours.css` prefixes `#app` (the mount point) instead
   of `!important`. CodeMirror does not know the page is dark (no `EditorView.darkTheme`), so its light theme stays
   on; the overrides set its border, background, text, caret and gutters. Selection is the browser's own (no
   `drawSelection`), which follows `color-scheme`; the editors have no active-line highlight. Style
