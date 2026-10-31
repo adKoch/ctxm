@@ -1,13 +1,13 @@
 ---
 id: TSK-077
-title: "Docs and stub: the API README lists three writes; the stub serves Markdown samples"
+title: "Docs and stub: the API README lists three writes; the stub serves Markdown samples; one word for a bad name"
 status: submitted
 requirement: REQ-003
 release: 0.3
 milestone: 2
 branch: task/TSK-077-api-docs-and-stub-samples
 depends_on: [TSK-071, TSK-072]
-scope: [docs/api/README.md, crates/server/src/state.rs, web/stub/library.ts, web/stub/examples.ts, docs/web-ui.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/server/**]
+scope: [docs/api/README.md, docs/api/openapi.yaml, crates/server/src/api/description.rs, crates/server/tests/contract/description_writes.rs, tests/e2e/tests/server_description.rs, crates/server/src/state.rs, web/stub/library.ts, web/stub/examples.ts, docs/web-ui.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/server/**]
 wiki:
   - wiki/pages/web-ui/contract.md   # how the UI meets the contract
   - wiki/pages/server/local-server.md   # AppState and what the server holds
@@ -44,13 +44,18 @@ Scenario: the dev server shows Markdown fragments
   When I open the library's Markdown fragment and its hostile Markdown fragment
   Then they hold the Markdown samples, and Preview shows them as TSK-071 describes
 
+Scenario: a malformed name is refused alike
+  Given a malformed template name such as ../x or a/.git
+  When the page saves its description
+  Then the answer is 400 invalid-name, as compose and getTemplate answer, and nothing is written
+
 Scenario: the checks still hold
   When scripts/check.sh runs
   Then every step passes, including check-api and the Vitest tests on the stub
 ```
 
 ## Constraints
-- Behaviour unchanged: no API or server change; the stub keeps matching the contract.
+- Behaviour unchanged except the one refusal word above; the stub keeps matching the contract.
 
 ## Out of scope
 - Library and core code (TSK-076). The screens.
@@ -66,3 +71,8 @@ Scenario: the checks still hold
   `stub-markdown-fragments` (TSK-071 worker). Correction, standing approval. Milestone 2, wave 3, after TSK-072
   merges. Librarian references before dispatch.
 - 2026-10-31: librarian batch 8ffb463 set/rechecked `wiki:` and Must read (no flags).
+- 2026-10-31: TSK-072 merged. Folded in the TSK-072 reviewer's suggestion 1 (a malformed name on the description
+  save answers 404 template-not-found, compose/getTemplate answer 400 invalid-name): scope adds description.rs,
+  openapi.yaml and their tests. Librarian note: server/api-contract.md and local-server.md to recheck for the three
+  writes (wiki/pages/server/** in scope); stub-and-tests.md lines 16-18 to update. Dispatched to worker (worktree),
+  milestone 2 wave 3.

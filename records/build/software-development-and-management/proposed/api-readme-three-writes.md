@@ -1,7 +1,7 @@
 ---
 id:
 title: "Docs: the API README and the server's state still list two writes and the old join choice"
-status: proposed
+status: done in TSK-077
 requirement: REQ-003
 release: 0.3
 milestone:
