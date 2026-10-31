@@ -2,7 +2,11 @@
 //!
 //! The commit is built from `HEAD`'s tree plus the new files only. The new files are also written
 //! to the working tree and entered in the index, so the branch, the index and the disk agree about
-//! them; every other path, staged change or untracked file of the user is left as it is.
+//! them; every other path, staged change or untracked file of the user is left as it is. A
+//! description change (TSK-070) is the same kind of commit: `write/description.rs`.
+
+mod committed;
+mod description;
 
 use std::path::Path;
 
@@ -27,6 +31,22 @@ impl LibraryWriter for GitLibrary {
             parent: head_commit(repository)?,
         };
         copying.run().map(|id| id.to_string())
+    }
+
+    /// Commits on the branch `HEAD` points to, only if its tip is still `read_at`. Refuses, with
+    /// nothing changed, a name that is no local template and a `template.toml` with changes of
+    /// the user in the index or the working tree. An unchanged description writes nothing and
+    /// returns the tip.
+    fn store_description(
+        &self,
+        template: &str,
+        read_at: &str,
+        description: &str,
+    ) -> Result<String, WriteError> {
+        let parent = head_commit(&self.repository)?;
+        description::refuse_if_stale(&parent, read_at)?;
+        let describing = description::Describing::new(&self.repository, parent, template)?;
+        describing.run(description).map(|id| id.to_string())
     }
 }
 
@@ -55,7 +75,7 @@ impl Copying<'_> {
             .map_err(failed)?;
         self.refuse_if_occupied(&base)?;
         if !self.repository.is_bare() {
-            self.refuse_if_occupied(&self.fresh_index()?)?;
+            self.refuse_if_occupied(&fresh_index(self.repository)?)?;
         }
         for file in &self.files {
             self.repository.blob(file.bytes).map_err(failed)?;
@@ -74,14 +94,18 @@ impl Copying<'_> {
     /// Enters the files in the index, then commits; if the commit fails the index is put back.
     fn stage_and_commit(&self, tree: Oid) -> Result<Oid, WriteError> {
         self.stage()?;
-        self.commit(tree).inspect_err(|_| self.unstage())
+        let change = NewCommit {
+            tree,
+            message: &self.plan.message,
+        };
+        commit(self.repository, &self.parent, &change).inspect_err(|_| self.unstage())
     }
 
     fn stage(&self) -> Result<(), WriteError> {
         if self.repository.is_bare() {
             return Ok(());
         }
-        let mut index = self.fresh_index()?;
+        let mut index = fresh_index(self.repository)?;
         for file in &self.files {
             index.add(&file.index_entry()).map_err(failed)?;
         }
@@ -93,38 +117,13 @@ impl Copying<'_> {
 
     /// Best effort: the commit failed, so the entries it would have matched must not stay staged.
     fn unstage(&self) {
-        let Ok(mut index) = self.fresh_index() else {
+        let Ok(mut index) = fresh_index(self.repository) else {
             return;
         };
         for file in &self.files {
             let _ = index.remove_path(Path::new(&file.path));
         }
         let _ = index.write();
-    }
-
-    /// The index as it is on disk now. `Repository::index` hands out one cached copy that is never
-    /// reloaded, so a change staged by another process or handle would be lost on write.
-    fn fresh_index(&self) -> Result<Index, WriteError> {
-        let mut index = self.repository.index().map_err(failed)?;
-        index.read(true).map_err(failed)?;
-        Ok(index)
-    }
-
-    fn commit(&self, tree: Oid) -> Result<Oid, WriteError> {
-        let tree = self.repository.find_tree(tree).map_err(failed)?;
-        let author = signature(self.repository)?;
-        // libgit2 refuses to move `HEAD` unless the parent is still its tip, so a concurrent
-        // commit makes this fail rather than being overwritten.
-        self.repository
-            .commit(
-                Some("HEAD"),
-                &author,
-                &author,
-                &self.plan.message,
-                &tree,
-                &[&self.parent],
-            )
-            .map_err(failed)
     }
 }
 
@@ -149,4 +148,40 @@ fn signature(repository: &Repository) -> Result<Signature<'static>, WriteError> 
 
 fn failed(error: git2::Error) -> WriteError {
     WriteError::Failed(error.message().to_string())
+}
+
+/// The index as it is on disk now. `Repository::index` hands out one cached copy that is never
+/// reloaded, so a change staged by another process or handle would be lost on write.
+fn fresh_index(repository: &Repository) -> Result<Index, WriteError> {
+    let mut index = repository.index().map_err(failed)?;
+    index.read(true).map_err(failed)?;
+    Ok(index)
+}
+
+/// What a write commits: its tree and its message.
+struct NewCommit<'a> {
+    tree: Oid,
+    message: &'a str,
+}
+
+/// Commits `change` on top of `parent`, the branch's tip when the write began. libgit2 refuses to
+/// move `HEAD` unless the parent is still its tip, so a concurrent commit makes this fail rather
+/// than being overwritten.
+fn commit(
+    repository: &Repository,
+    parent: &Commit<'_>,
+    change: &NewCommit<'_>,
+) -> Result<Oid, WriteError> {
+    let tree = repository.find_tree(change.tree).map_err(failed)?;
+    let author = signature(repository)?;
+    repository
+        .commit(
+            Some("HEAD"),
+            &author,
+            &author,
+            change.message,
+            &tree,
+            &[parent],
+        )
+        .map_err(failed)
 }

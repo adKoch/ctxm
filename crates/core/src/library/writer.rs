@@ -4,18 +4,31 @@
 use std::fmt;
 
 use super::copy::CopyPlan;
+use super::error::LibraryError;
 use super::paths::escaped;
 
-/// Stores new templates in the library.
+/// Stores new templates in the library and changes their descriptions.
 pub trait LibraryWriter {
     /// Stores the plan's template and fragments (none for a template composed by link,
     /// `compose_link`) as one change of the library, and returns its
     /// identifier (the git adapter: the new commit id). Either everything is stored or nothing:
     /// on an error the library, and whatever the user keeps beside it, is as it was.
     fn store_copy(&self, plan: &CopyPlan) -> Result<String, WriteError>;
+
+    /// Replaces the description of the local template `template` with `description` as one
+    /// change, and returns its identifier (REQ-003 §2.3). `read_at` is the library's identifier
+    /// when the description was read; a library that has changed since is refused (`Stale`).
+    /// The text of `template.toml` is changed by `Manifest::replace_description`, so every other
+    /// byte stays. Either everything is stored or nothing.
+    fn store_description(
+        &self,
+        template: &str,
+        read_at: &str,
+        description: &str,
+    ) -> Result<String, WriteError>;
 }
 
-/// Why a plan was not stored.
+/// Why a plan or a description was not stored.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WriteError {
     /// A path of the plan is already in use in the library as it is now, which may be newer than
@@ -23,11 +36,21 @@ pub enum WriteError {
     Occupied(String),
     /// The library has no branch checked out; a commit there would belong to no branch.
     DetachedHead,
+    /// The library is no longer at the identifier the change was read at.
+    Stale { read_at: String, current: String },
+    /// No local template has this name.
+    UnknownTemplate(String),
+    /// A file the change would replace has changes of the user that are not committed (in the
+    /// working tree or the staging area), which the change would lose.
+    Unsaved(String),
+    /// The template's `template.toml` cannot be read or changed (`Manifest::replace_description`).
+    Template(LibraryError),
     /// The library could not be written (an unreadable repository, a full disk).
     Failed(String),
 }
 
 impl fmt::Display for WriteError {
+    // One match over every variant reads better than splitting it (clean-code, Exceptions).
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Occupied(path) => write!(
@@ -38,6 +61,25 @@ impl fmt::Display for WriteError {
             Self::DetachedHead => formatter.write_str(
                 "the library has a detached HEAD; check out a branch first, nothing was written",
             ),
+            Self::Stale { read_at, current } => write!(
+                formatter,
+                "the library changed since it was read at `{}` (it is now at `{}`); read it \
+                 again, nothing was written",
+                escaped(read_at),
+                escaped(current)
+            ),
+            Self::UnknownTemplate(name) => write!(
+                formatter,
+                "the library has no local template `{}`; nothing was written",
+                escaped(name)
+            ),
+            Self::Unsaved(path) => write!(
+                formatter,
+                "`{}` has changes in the library that are not committed; commit or discard \
+                 them first, nothing was written",
+                escaped(path)
+            ),
+            Self::Template(error) => write!(formatter, "{error}; nothing was written"),
             Self::Failed(reason) => write!(
                 formatter,
                 "the library could not be written: {}",

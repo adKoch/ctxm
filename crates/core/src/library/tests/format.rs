@@ -4,6 +4,9 @@ use std::collections::BTreeMap;
 
 use crate::library::{FragmentItem, Item, LibraryError, Manifest, VariableProblem};
 
+// Changing the description in place: `format/description.rs`.
+mod description;
+
 const FULL: &str = r#"
 [template]
 description = "A forked template"

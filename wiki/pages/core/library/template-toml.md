@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/**, tests/fixtures/library/**]
-reviewed: 2026-10-13
+reviewed: 2026-10-31
 ---
 # The template.toml format
 
@@ -69,6 +69,8 @@ Entries, overriding, variables and cycles: `flattening.md`.
   must carry the section, or `base` in two sections collides.
 - Join by copy (TSK-022) writes `forked-from` (an array), which flattening ignores: `joining.md`. `compose`
   (TSK-069) writes `description` too, any Markdown text, kept exactly.
+- A description may span several lines (a multi-line string, REQ-003 §2.3). `Manifest::replace_description` changes
+  it and keeps every other byte: `editing-descriptions.md`.
 - Rendering reads `render` and the variables.
 
 See `joining.md`, `templates.md`, `../rendering/README.md`.
