@@ -166,12 +166,6 @@ function isDenied(error: unknown): boolean {
 </section>
 
 <style>
-/* A path far longer than the page is wide wraps anywhere, every space kept, instead of widening the page. The h2 is
- * PageHeader's, so the selector starts at this screen's own section (and outranks Shown's `white-space: pre`). */
-section :global(h2 .shown) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 .actions {
   display: flex;
   flex-wrap: wrap;

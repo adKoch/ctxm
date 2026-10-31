@@ -85,8 +85,8 @@ const flattenedOrNothing = $derived(flattened.catch(() => null));
         {/snippet}
         <dl class="variables">
           {#each found.variables as variable (variable.name.raw)}
-            <dt><Shown label={variable.name} /></dt>
-            <dd><Shown label={variable.value} /></dd>
+            <dt><Shown label={variable.name} wrap="anywhere" /></dt>
+            <dd><Shown label={variable.value} wrap="anywhere" /></dd>
           {/each}
         </dl>
       </Card>
@@ -100,21 +100,13 @@ const flattenedOrNothing = $derived(flattened.catch(() => null));
 h3 {
   margin: 0;
 }
-/* A long name wraps rather than widening the screen; every space is still kept. */
-section :global(.shown) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-/* The table keeps its columns readable and scrolls inside its card in a narrow window. */
+/* The table keeps its columns readable (its names do not wrap) and scrolls inside its card in a narrow window. */
 .scroll {
   overflow-x: auto;
 }
 .entries {
   width: 100%;
   overflow-wrap: normal;
-}
-.entries :global(.shown) {
-  white-space: pre;
 }
 .entries th {
   font-size: var(--text-sm);

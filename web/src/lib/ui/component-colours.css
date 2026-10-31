@@ -1,32 +1,6 @@
-/* Colours that components of 0.1 and CodeMirror set themselves, put on the theme's tokens (tokens.css). `#app` (the
- * mount point, main.ts) outranks their own selectors, a Svelte-scoped class or CodeMirror's generated theme classes,
- * without !important. */
-
-#app .error {
-  background: var(--color-error-bg);
-  border-color: var(--color-error-border);
-  color: var(--color-error-text);
-  border-radius: var(--radius-sm);
-}
-
-#app .diff {
-  border-color: var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-code-bg);
-  color: var(--color-code-text);
-}
-
-#app .diff .added {
-  background: var(--color-diff-added-bg);
-}
-
-#app .diff .removed {
-  background: var(--color-diff-removed-bg);
-}
-
-#app .diff .hunk {
-  color: var(--color-hunk);
-}
+/* Colours that CodeMirror sets itself, put on the theme's tokens (tokens.css). `#app` (the mount point, main.ts)
+ * outranks CodeMirror's generated theme classes without !important. Our own components set their colours in their
+ * own styles. */
 
 #app .cm-editor {
   border-color: var(--color-border);

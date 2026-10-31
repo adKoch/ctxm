@@ -36,7 +36,7 @@ const templateOrNothing = $derived(template.catch(() => null));
     <p>Loading the template…</p>
   {:then found}
     {#if found.description}
-      <p class="description"><Shown label={found.description} /></p>
+      <p class="description"><Shown label={found.description} wrap="anywhere" /></p>
     {/if}
     {#if found.forkedFrom.length > 0}
       <Card>
@@ -45,7 +45,7 @@ const templateOrNothing = $derived(template.catch(() => null));
         {/snippet}
         <ul class="forked">
           {#each found.forkedFrom as source (source.raw)}
-            <li><Shown label={source} /></li>
+            <li><Shown label={source} wrap="anywhere" /></li>
           {/each}
         </ul>
       </Card>
@@ -64,14 +64,17 @@ const templateOrNothing = $derived(template.catch(() => null));
               {#if item.kind === "link"}
                 <Badge tone="accent">link</Badge>
                 <Button variant="link" onclick={() => context.open({ kind: "template", name: item.template })}>
-                  <Shown label={item.template} />
+                  <Shown label={item.template} wrap="anywhere" />
                 </Button>
               {:else}
                 <Badge tone="info">fragment</Badge>
                 <Button variant="link" onclick={() => context.open({ kind: "fragment", path: item.fragment })}>
-                  <Shown label={item.fragment} />
+                  <Shown label={item.fragment} wrap="anywhere" />
                 </Button>
-                <span class="target"><span aria-hidden="true">→</span> <Shown label={item.target} /></span>
+                <span class="target">
+                  <span aria-hidden="true">→</span>
+                  <Shown label={item.target} wrap="anywhere" />
+                </span>
                 <Badge>{item.mergeType ?? "default"}</Badge>
                 {#if item.render}
                   <Badge tone="warning">rendered</Badge>
@@ -90,8 +93,8 @@ const templateOrNothing = $derived(template.catch(() => null));
         {/snippet}
         <dl class="variables">
           {#each found.variables as variable (variable.name.raw)}
-            <dt><Shown label={variable.name} /></dt>
-            <dd><Shown label={variable.value} /></dd>
+            <dt><Shown label={variable.name} wrap="anywhere" /></dt>
+            <dd><Shown label={variable.value} wrap="anywhere" /></dd>
           {/each}
         </dl>
       </Card>
@@ -123,11 +126,6 @@ h3 {
 .items li:last-child,
 .forked li:last-child {
   border-bottom: none;
-}
-/* A long name wraps rather than widening the screen; every space is still kept. */
-section :global(.shown) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .description :global(.shown) {
   font-family: inherit;

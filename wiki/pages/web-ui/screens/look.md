@@ -12,7 +12,7 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, system fonts only, nothing l
 | `src/lib/ui/tokens.css` | Custom properties: `--space-1..6`, `--text-sm..2xl`, `--radius*`, `--color-*`, `--badge-<tone>-*`. Light in `:root`, dark in `@media (prefers-color-scheme: dark)`. |
 | `src/app.css` | Imports the three CSS files; base styles of the elements every screen uses (headings, links, code, tables) and the 0.1 classes (`.muted`, `.tag`, `.problem`, ...) |
 | `src/lib/ui/controls.css` | Plain `button`, fields, `fieldset` on the tokens |
-| `src/lib/ui/component-colours.css` | Colours set by 0.1 components (`ErrorBox`, `DiffLines`) and CodeMirror, put on the tokens |
+| `src/lib/ui/component-colours.css` | CodeMirror's own colours, put on the tokens. Our components (`ErrorBox`, `DiffLines`, ...) set their colours in their own `<style>` only |
 | `src/lib/ui/status.ts` | `Tone`s and `STATE_TONES`: each file state's tone, no two alike |
 | `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` | The building blocks (below) |
 
@@ -24,6 +24,12 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, system fonts only, nothing l
   never the only sign (REQ-002 §4).
 - `PageHeader`: `title` snippet (rendered in the screen's `h2`, with `id` for `aria-labelledby`), optional
   `subtitle` and `actions`; actions wrap under the title in a narrow window.
+
+## Where a name wraps
+Set once each, never per screen (TSK-062). A screen's title, names in it included: `PageHeader`. A name in a body:
+`Shown`'s `wrap` prop; none keeps `pre` (a table's columns), `"anywhere"` wraps anywhere with every space kept,
+`"words"` breaks a word only where it must (a table cell whose column must not shrink to one character). The
+breadcrumb: `shell.md`.
 
 A new colour goes into `tokens.css` in both themes as a 6-digit hex value, with its pair added to
 `tests/ui-contrast.test.ts`, which checks every text pair for 4.5:1 and the focus ring, warning bar and field

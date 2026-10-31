@@ -35,7 +35,7 @@ const diff = $derived(context.api.getLocalDiff(project.raw));
       <div class="file-diff">
         <Card>
           {#snippet header()}
-            <h3><Shown label={file.path} /></h3>
+            <h3><Shown label={file.path} wrap="anywhere" /></h3>
             <StatusBadge state={file.state} />
           {/snippet}
           {#if file.withheld}
@@ -68,11 +68,5 @@ h3 {
   margin: 0;
   font-size: var(--text-base);
   min-width: 0;
-}
-/* A long path wraps anywhere, every space kept, instead of widening the page (the h2 is PageHeader's). */
-section :global(h2 .shown),
-h3 :global(.shown) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 </style>

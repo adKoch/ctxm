@@ -63,10 +63,10 @@ function clearFilter() {
               {#snippet header()}
                 <span class="path">
                   {#if project.presence === "missing"}
-                    <Shown label={project.path} />
+                    <Shown label={project.path} wrap="anywhere" />
                   {:else}
                     <Button variant="link" onclick={() => context.open({ kind: "project", project: project.path })}>
-                      <Shown label={project.path} />
+                      <Shown label={project.path} wrap="anywhere" />
                     </Button>
                   {/if}
                 </span>
@@ -125,12 +125,6 @@ function clearFilter() {
 }
 .path {
   min-width: 0;
-  overflow-wrap: anywhere;
-}
-/* A long path wraps anywhere, every space kept, instead of widening the card. */
-.path :global(.shown) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .path :global(.btn) {
   text-align: left;

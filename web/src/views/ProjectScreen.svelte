@@ -75,7 +75,7 @@ function conflictedFirst(files: FileStatus[]): FileStatus[] {
       <tbody>
         {#each conflictedFirst(found.files) as file (file.path.raw)}
           <tr class={`state-${file.state}`}>
-            <td class="path"><Shown label={file.path} /></td>
+            <td class="path"><Shown label={file.path} wrap="anywhere" /></td>
             <td>
               <span class="state">
                 <StatusBadge state={file.state} />
@@ -119,13 +119,8 @@ function conflictedFirst(files: FileStatus[]): FileStatus[] {
 .files td {
   vertical-align: middle;
 }
-/* A long path wraps anywhere, every space kept, instead of widening the page (the h2 is PageHeader's). In the
- * table a path keeps a few characters per line, so a narrow window does not split it letter by letter. */
-section :global(h2 .shown),
-.files .path :global(.shown) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
+/* A path wraps anywhere (Shown) but keeps a few characters per line, so a narrow window does not split it letter by
+ * letter. */
 .files .path {
   min-width: 9ch;
 }

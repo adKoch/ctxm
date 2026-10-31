@@ -32,9 +32,13 @@ let { id, title, subtitle, actions }: { id?: string; title: Snippet; subtitle?: 
 .titles {
   min-width: 0;
 }
+/* Every screen's long title wraps here, a name in it included (every space kept), instead of widening the page. */
 h2 {
   margin: 0;
   overflow-wrap: anywhere;
+}
+h2 :global(.shown) {
+  white-space: pre-wrap;
 }
 .subtitle {
   margin: var(--space-1) 0 0;

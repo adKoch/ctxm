@@ -33,7 +33,7 @@ let { review, failure, stale, busy, onconfirm, onreviewagain, onback }: Props = 
     {/snippet}
     <p class="what">
       <span class="change"><Badge tone="info">{review.change}</Badge></span>
-      <Shown label={review.path} />
+      <Shown label={review.path} wrap="anywhere" />
       {#if review.executable}
         <strong class="mark">EXECUTABLE</strong>
       {/if}
@@ -70,10 +70,6 @@ let { review, failure, stale, busy, onconfirm, onreviewagain, onback }: Props = 
 h3 {
   margin: 0;
   font-size: var(--text-lg);
-}
-.what :global(.shown) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .actions {
   display: flex;

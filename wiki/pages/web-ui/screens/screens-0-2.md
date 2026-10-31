@@ -16,9 +16,9 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
 - Library shows each template as a `Card` (`aria-label` "template <shown name>") in a grid, the name a `link`
   Button; `copy` and `problem` are `Badge`s, the problem's reason stays in `.problem`. A template's entries carry
   a `Badge` for their kind, merge type and `rendered`; the preview's table sits in a card and scrolls inside it.
-- Names in these screens wrap (`white-space: pre-wrap`, `overflow-wrap: anywhere`, set per screen on `.shown`):
-  every space is kept as with `pre`, and a long hostile name no longer widens the screen. The preview's table keeps
-  `pre` so its columns stay readable.
+- Names in these screens wrap anywhere (`Shown` with `wrap="anywhere"`, titles by `PageHeader`; the one rule is in
+  `look.md`, Where a name wraps): every space is kept, and a long hostile name no longer widens the screen. The
+  preview's table leaves `wrap` off, so its names stay on one line and its columns readable.
 
 ### Gotchas
 - **A second `{#await}` on one promise needs its own catch.** The header and the body both await the screen's

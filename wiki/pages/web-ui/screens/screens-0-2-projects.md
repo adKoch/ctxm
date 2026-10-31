@@ -31,11 +31,13 @@ the shared `DiffLines`, `CodeMarks`, `ErrorBox`, `ResolutionReviewPanel` (now on
 ### At 400 px
 `table.files` and the incoming table become one block per row under 40rem (the frame's breakpoint): no header,
 cells wrapping in a row, "template" and "merge type" written before their cells by CSS `::before`, so *Resolve* and
-the code-running marks stay in sight without scrolling sideways. Paths in titles wrap anywhere.
+the code-running marks stay in sight without scrolling sideways. Paths in titles wrap anywhere (`PageHeader`), in
+`table.files` and the cards with `wrap="anywhere"`, in the incoming table with `wrap="words"` (`look.md`, Where a
+name wraps).
 
 ### Gotchas
-- **A title's `.shown` belongs to `PageHeader`:** a screen reaches it with `section :global(h2 .shown)` (its own
-  `section` first). `h2 :global(.shown)` no longer matches, since the `h2` is the child component's.
+- **A title's `.shown` belongs to `PageHeader`:** a screen's `h2 :global(.shown)` does not match, since the `h2` is
+  the child component's. `PageHeader` wraps it; a screen needs no rule for it.
 - `overflow-wrap: anywhere` inherited by a table in a `Card`: see `screens-0-2.md`; the incoming table sets
   `normal`, and a path cell in `table.files` keeps `min-width: 9ch`.
 - **A `position: absolute` element inside `main`** (a visually hidden label without a positioned ancestor) escapes
