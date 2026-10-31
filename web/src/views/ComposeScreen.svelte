@@ -8,7 +8,6 @@ import Shown from "../lib/Shown.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
-import { typedText } from "../lib/visible";
 import TemplateScreen from "./TemplateScreen.svelte";
 
 let { context }: { context: ScreenContext } = $props();
@@ -150,8 +149,7 @@ async function confirm() {
     <div class="confirm">
       <Card label="what will be stored">
         <p>
-          Store a new template <code class="typed">{typedText(name)}</code> joining by <strong>{join}</strong>, in this
-          order:
+          Store a new template <Shown typed={name} wrap="anywhere" /> joining by <strong>{join}</strong>, in this order:
         </p>
         <ol>
           {#each sources as source (source.raw)}
@@ -173,11 +171,6 @@ async function confirm() {
 <style>
 h3 {
   margin: 0;
-}
-/* A typed name wraps as a shown one does (Shown, `wrap="anywhere"`): it is text, not a Label. */
-.typed {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 fieldset label {
   display: block;

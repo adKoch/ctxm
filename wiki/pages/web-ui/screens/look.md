@@ -33,8 +33,8 @@ borders for 3:1 (WCAG AA) in both themes. Components use `var(--...)` only, no l
 ## Where a name wraps
 Set once each, never per screen (TSK-062). A screen's title, names in it included: `PageHeader`. A name in a body:
 `Shown`'s `wrap` prop; none keeps `pre` (a table's columns), `"anywhere"` wraps anywhere with every space kept,
-`"words"` breaks a word only where it must (a table cell whose column must not shrink to one character). The
-breadcrumb: `shell.md`.
+`"words"` breaks a word only where it must (a table cell whose column must not shrink to one character). A name the
+user typed: `Shown`'s `typed` prop (TSK-064), same `wrap`. The breadcrumb: `shell.md`.
 
 ## Gotchas
 - **Overriding CodeMirror's colours:** its generated theme classes (`.ͼ1.ͼ2 .cm-gutters`) outrank a plain
