@@ -3,8 +3,8 @@ release: v0.1.0-rc.1
 plan: records/transition/release-management/v0.1-plan.md
 requirement: REQ-001
 commit: 4fb2a2a
-status: awaiting owner acceptance
-approved_by:
+status: accepted
+approved_by: adam koc (chat, 2026-10-31 — "0.2 (Recommended)": "Approve rc.1 as v0.1.0 now; the UI work becomes the first milestone of 0.2")
 ---
 
 # Release candidate v0.1.0-rc.1 — ctxm MVP
