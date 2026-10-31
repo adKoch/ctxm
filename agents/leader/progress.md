@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.1.0 TAGGED. 0.2 MILESTONE 1 TEST PASSED (main 3087a0a, no defects). IN FLIGHT: librarian maintenance batch. NEXT: final testing (scope review first; tester gets TSK-054..063 as for the milestone + commit), librarian release review, then tag v0.2.0-rc.1 + REL-v0.2.0-rc.1.md (checklist, decisions; known limits: Chrome only, emulated themes). Lesson: tester checked out a branch in the main checkout; always git checkout main before committing records after a tester run.
+- v0.1.0 TAGGED. 0.2: milestone 1 passed; librarian maintenance 61e9845. IN FLIGHT: tester final testing on main 5a92806 (input scratchpad/final-test-input.md; told to work outside the main checkout). NEXT: merge tester branch + check.sh; librarian release review (plan + completed TSK-054..063); then tag v0.2.0-rc.1 and write REL-v0.2.0-rc.1.md (checklist, decisions, known limits: Chrome only, emulated themes) for the owner. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
