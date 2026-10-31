@@ -95,3 +95,17 @@ Scenario: hostile names and content
   Wiki: cost ~10 min (why a screenshot did not show a change: the Vite dev server ignored edits made with `sed -i`; now a gotcha in screens-0-2.md)
   Proposed: records/build/software-development-and-management/proposed/redundant-component-colours.md
 - 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on bd22555. Non-blocking: (1) ProjectsScreen puts ErrorBox (a div) inside a `<p
+  class="summary">`, invalid HTML; (2) the long-title rule repeats in four project screens and the narrow-table CSS
+  in two (fix would be in lib/ui/PageHeader.svelte, outside scope); (3) praise for the minimal, tested status calls;
+  (4) praise: merge view untouched. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/editor/merge-view.md — undo/history and kept line endings live in MergeEditor and line-endings.ts; I checked that neither is in the diff, and that "Long paths" now names PageHeader's h2 rule.
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — "a component sets no literal colour": I checked that ErrorBox, CodeMarks, DiffLines and the new screen styles use only tokens.
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — StatusBadge always shows the state's word and STATE_TONES gives each state its own tone; the new test checks five distinct tone classes.
+  Wiki: must-read wiki/pages/web-ui/contract.md — CodeMirror keeps the CSP nonce, with no inline styles or transitions; only component stylesheets were added and the dist CSP check passes.
+  Wiki: read wiki/pages/web-ui/screens/operations.md, wiki/pages/web-ui/screens/screens-0-2.md (new), .claude/rules/clean-code.md
+  Wiki: missing — nothing says a block-level component (ErrorBox, Card) must not go inside a `<p>`; I noted it in /home/adam/projects/context-manager/agents/reviewer/svelte-component-in-paragraph.md
+  Wiki: saved ~5 min (structure.md, the no-literal-colour rule gave a direct check)
+- 2026-10-31: merge onto main cbf5a55 conflicts in wiki/pages/web-ui/screens/README.md and screens-0-2.md (TSK-058's
+  "Library" section). Sent back to the worker to bring main in, keep both sections (split by side if over the
+  limit, as the screens README says), then the reviewer checks the merge.
