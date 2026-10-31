@@ -77,6 +77,14 @@ export function reloadApp(options: MountOptions = {}): Mounted {
   };
 }
 
+/** The UI in a new tab at `address` (`#/…`), as when it is pasted or opened from a bookmark, once it has settled. */
+export async function openAddress(address: string): Promise<Mounted> {
+  window.history.replaceState(null, "", `/${address}`);
+  const mounted = reloadApp();
+  await settle();
+  return mounted;
+}
+
 /** Lets pending responses arrive and the UI update. */
 export async function settle(): Promise<void> {
   for (let round = 0; round < 5; round += 1) {
@@ -96,8 +104,20 @@ export function button(root: HTMLElement, text: string): HTMLButtonElement {
   return found;
 }
 
+/** The first button or link, in the page's order, whose text (or aria-label) is exactly `text`. */
+export function control(root: HTMLElement, text: string): HTMLElement {
+  const found = [...root.querySelectorAll<HTMLElement>("button, a[href]")].find(
+    (candidate) => candidate.textContent?.trim() === text || candidate.getAttribute("aria-label") === text,
+  );
+  if (found === undefined) {
+    throw new Error(`no button or link ${JSON.stringify(text)} in: ${root.textContent}`);
+  }
+  return found;
+}
+
+/** Clicks the button or link `text` (a sidebar or breadcrumb link opens its screen in place). */
 export async function click(root: HTMLElement, text: string): Promise<void> {
-  button(root, text).click();
+  control(root, text).click();
   await settle();
 }
 
