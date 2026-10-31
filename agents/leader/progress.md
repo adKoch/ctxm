@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.2.0 TAGGED and accepted. 0.3: REQ-003 APPROVED; ADR-017 (follow per source), ADR-018 (renderer + fonts); v0.3-plan.md PROPOSED (TSK-068..075, 2 milestones), waiting for owner approval + answer on a project-file view. Nothing dispatched. On approval: write task items TSK-068..075, librarian references batch, then wave 1 (068, 069, 070). Wiki gaps for next librarian batch: version files; openapi info.version separate.
+- 0.3 APPROVED (plan v0.3-plan.md, REQ-003, ADR-017/018). Task items TSK-068..075 written (075 proposed until after final test). IN FLIGHT: librarian references batch for TSK-068..075. NEXT: wave 1 = TSK-068 (fonts), TSK-069 (core follow per source), TSK-070 (core description) in parallel worktrees; wave 2 TSK-071 + TSK-072; wave 3 TSK-074; wave 4 TSK-073; milestone tests; TSK-075; RC. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
