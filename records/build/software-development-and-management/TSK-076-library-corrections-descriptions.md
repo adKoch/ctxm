@@ -68,3 +68,5 @@ Scenario: the docs describe both writes
   TSK-070 worker's note on compose escaping), plus the TSK-070 reviewer's suggestion to make `paths::is_hidden`
   pub(crate) (paths.rs in scope). Correction, standing approval. Milestone 2, wave 3. Librarian references before
   dispatch.
+- 2026-10-31: librarian batch 8ffb463 set/rechecked `wiki:` and Must read (no flags).
+- 2026-10-31: dispatched to worker (worktree), milestone 2 wave 3.

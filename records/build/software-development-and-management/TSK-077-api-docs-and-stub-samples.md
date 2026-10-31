@@ -65,3 +65,4 @@ Scenario: the checks still hold
 - 2026-10-31: written by the Leader from proposed `api-readme-three-writes` (TSK-072 worker) and
   `stub-markdown-fragments` (TSK-071 worker). Correction, standing approval. Milestone 2, wave 3, after TSK-072
   merges. Librarian references before dispatch.
+- 2026-10-31: librarian batch 8ffb463 set/rechecked `wiki:` and Must read (no flags).
