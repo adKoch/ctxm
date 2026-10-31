@@ -59,6 +59,26 @@ describe("an address that names nothing", () => {
     });
   }
 
+  it("shows every typed name through the one rule, wrapping anywhere", async () => {
+    const long = "a-very-long-name-".repeat(8);
+    const addresses: [string, number][] = [
+      [`#/template/${encodeURIComponent(long)}`, 1],
+      [`#/fragment/${encodeURIComponent(long)}.md`, 1],
+      [`#/project/${encodeURIComponent(`/home/me/${long}`)}`, 1],
+      [`#/project/${encodeURIComponent(OLD_POC)}/local-diff`, 1],
+      [`#/project/%2Fhome%2Fme%2Fgame/conflict/${encodeURIComponent(long)}.md`, 2],
+    ];
+    for (const [address, names] of addresses) {
+      app?.close();
+      app = await openAddress(address);
+
+      const codes = [...(app.root.querySelector(".missing")?.querySelectorAll("code") ?? [])];
+      expect(codes, address).toHaveLength(names);
+      for (const code of codes)
+        expect([...code.classList], address).toEqual(expect.arrayContaining(["typed", "anywhere"]));
+    }
+  });
+
   it("offers the way to the Library and to Projects", async () => {
     app = await openAddress("#/template/gone");
     await click(app.root, "Go to Projects");

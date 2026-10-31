@@ -12,8 +12,8 @@ Every screen has its own address in the fragment; the forms are listed in `docs/
 - `routes.ts`: `addressOf` (screen → `#/…`, raw names percent-encoded, one segment each), `routeAt` (address → raw
   names, `null` for anything the UI never writes) and `screenOf`, which looks the raw names up again
   (`listTemplates`, `getFragment`, `listProjects`, `getProjectStatus`, all GET) for the server's Labels, or returns
-  a `Missing` the shell shows as "Not found" (its name through `typedText`). A Label's `shown` is never taken from
-  an address: a crafted link could show one name and load another.
+  a `Missing` the shell shows as "Not found" (each name through `Shown`'s `typed`, `wrap="anywhere"`, TSK-066). A
+  Label's `shown` is never taken from an address: a crafted link could show one name and load another.
 - `routes-history.ts`: each entry's `history.state` keeps only its screen (with Labels), so back, forward and reload
   need no lookup. Back and Forward are the browser's own, so the UI counts no entries; the depth an entry kept for
   the UI's Back button went with that button (TSK-061, TSK-063). An entry of the earlier page version still holding a

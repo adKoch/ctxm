@@ -7,9 +7,9 @@ import ErrorBox from "./lib/ErrorBox.svelte";
 import type { Screen, ScreenContext } from "./lib/navigation";
 import { addressOf, isMissing, type Missing, type Route, routeAt, screenOf } from "./lib/routes";
 import { entryAt, entryFor } from "./lib/routes-history";
+import Shown from "./lib/Shown.svelte";
 import Frame from "./lib/shell/Frame.svelte";
 import { sectionOf, sectionTrail, trailOf } from "./lib/shell/trail";
-import { typedText } from "./lib/visible";
 import ComposeScreen from "./views/ComposeScreen.svelte";
 import ConflictScreen from "./views/ConflictScreen.svelte";
 import FragmentScreen from "./views/FragmentScreen.svelte";
@@ -147,16 +147,16 @@ const trail = $derived(
         <h2 id="missing-title">Not found</h2>
         <p>
           {#if missing.kind === "missing-template"}
-            The library has no template <code class="typed">{typedText(missing.name)}</code>.
+            The library has no template <Shown typed={missing.name} wrap="anywhere" />.
           {:else if missing.kind === "missing-fragment"}
-            The library has no fragment <code class="typed">{typedText(missing.path)}</code>.
+            The library has no fragment <Shown typed={missing.path} wrap="anywhere" />.
           {:else if missing.kind === "missing-project" && missing.gone}
-            The folder of the project <code class="typed">{typedText(missing.project)}</code> is gone from disk.
+            The folder of the project <Shown typed={missing.project} wrap="anywhere" /> is gone from disk.
           {:else if missing.kind === "missing-project"}
-            No project <code class="typed">{typedText(missing.project)}</code> is registered.
+            No project <Shown typed={missing.project} wrap="anywhere" /> is registered.
           {:else if missing.kind === "missing-file"}
-            The project <code class="typed">{typedText(missing.project)}</code> has no managed file
-            <code class="typed">{typedText(missing.file)}</code>.
+            The project <Shown typed={missing.project} wrap="anywhere" /> has no managed file
+            <Shown typed={missing.file} wrap="anywhere" />.
           {:else}
             This address names no screen of ctxm.
           {/if}
