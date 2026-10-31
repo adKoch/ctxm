@@ -9,6 +9,12 @@ branch: task/TSK-077-api-docs-and-stub-samples
 depends_on: [TSK-071, TSK-072]
 scope: [docs/api/README.md, crates/server/src/state.rs, web/stub/library.ts, web/stub/examples.ts, docs/web-ui.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/server/**]
 wiki:
+  - wiki/pages/web-ui/contract.md   # how the UI meets the contract
+  - wiki/pages/server/local-server.md   # AppState and what the server holds
+  - wiki/pages/development/web-gotchas.md   # Vite and Vitest traps
+  - wiki/pages/web-ui/checks/browser-check.md   # checking Preview on the dev server
+  - wiki/pages/core/library/following-and-copying.md   # the follow flag per source
+  - wiki/pages/core/library/editing-descriptions.md   # the description save
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-071 worker
@@ -16,6 +22,10 @@ found_by:
 approved_by: standing approval (corrections)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/checks/stub-and-tests.md   # closest model: the stub, its samples (MARKDOWN_FILE, HOSTILE_MARKDOWN) and tests
+- wiki/pages/server/api-contract.md   # the contract and its operations (TSK-072 is changing it)
+- wiki/pages/web-ui/markdown.md   # what Preview must show for the samples (TSK-071)
 
 ## Goal
 The API README and the server's state docs describe the three writes and the per-source follow flag that TSK-072

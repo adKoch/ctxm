@@ -9,6 +9,11 @@ branch: task/TSK-076-library-corrections-descriptions
 depends_on: [TSK-069, TSK-070]
 scope: [crates/core/src/library/copy/template_text.rs, crates/core/src/library/manifest/description.rs, crates/core/src/library/paths.rs, crates/core/src/library/tests/copy_modes.rs, crates/core/src/library/tests/format/description.rs, crates/library-git/src/write/committed.rs, crates/library-git/src/tests/describe.rs, crates/library-git/src/library.rs, wiki/pages/core/library/**, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/testing/git-writer-probes.md]
 wiki:
+  - wiki/pages/core/library/writing-copies.md   # the write side of the git library; sibling of the description write
+  - wiki/pages/testing/library-path-probes.md   # symlink and hidden-path probes (is_hidden, symlinked template.toml)
+  - wiki/pages/core/library/template-toml.md   # how description is stored in template.toml
+  - wiki/pages/core/library/storage-and-pins.md   # read side: listing and unknown templates
+  - wiki/pages/testing/probes/project-write-probes.md   # refusal probe style
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-070 worker
@@ -16,6 +21,11 @@ found_by:
 approved_by: standing approval (corrections)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/editing-descriptions.md   # closest model: the description save, its text and refusals (TSK-070)
+- wiki/pages/core/library/following-and-copying.md   # the compose side, where the description is first stored (TSK-069)
+- wiki/pages/testing/git-writer-probes.md   # the probe page this task completes
+- wiki/pages/architecture/ports-and-adapters.md   # the write port whose docs change
 
 ## Goal
 After TSK-069 and TSK-070, three loose ends of the description work are tied: a description is written into

@@ -16,6 +16,7 @@ wiki:
   - wiki/pages/web-ui/editor/merge-view.md   # editor setup in CodeMirror
   - wiki/pages/web-ui/checks/browser-check.md   # Chrome check
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and the Vitest tests
+  - wiki/pages/core/library/editing-descriptions.md   # what Save stores and refuses (TSK-070)
   - wiki/pages/core/library/template-toml.md   # where the description lives
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
@@ -24,6 +25,7 @@ approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ## Must read
 [worker, reviewer, tester]
 - wiki/pages/web-ui/screens/screens-0-2.md   # closest model: TemplateScreen and LibraryScreen as built
+- wiki/pages/web-ui/markdown.md   # the renderer and Preview to reuse for the rendered description (TSK-071)
 - wiki/pages/web-ui/editor/README.md   # the CodeMirror editor to reuse for Edit
 - wiki/pages/web-ui/screens/shortcuts.md   # shortcuts never fire while typing
 
