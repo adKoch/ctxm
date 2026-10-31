@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.1.0 TAGGED. 0.2: WAVES 1-2 COMPLETE (054, 055, 056, 057 merged; main 2c9bb51). WAVE 3 IN FLIGHT: TSK-058 and TSK-059 workers (share screens/screens-0-2.md by section). Then wave 4 TSK-060, wave 5 TSK-061 (Back button goes + stale shell CSS; refs aa4d392, recheck shell.md at dispatch). Then milestone test, librarian maintenance (reviewer notes web-ui-hash-addresses.md, wiki-split-review.md; reviewed: dates of moved pages), final testing, rc.1.
+- v0.1.0 TAGGED. 0.2: WAVES 1-3 COMPLETE (054..059 merged; main 4936b9d). IN FLIGHT: librarian refs for TSK-060 (recheck), TSK-061 (narrowed), TSK-062 (new style clean-ups). NEXT: wave 4 TSK-060; wave 5 TSK-061 + TSK-062 in parallel. Then milestone test, librarian maintenance (reviewer notes web-ui-hash-addresses.md, wiki-split-review.md, web-ui-restyle-review.md, svelte-component-in-paragraph.md; screens-0-2 sibling-vs-folder and covers:; reviewed: dates of moved pages), final testing, rc.1.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
