@@ -13,6 +13,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # moving with the browser buttons at 1280 and 400 px
   - wiki/pages/web-ui/checks/browser-drivers.md   # Chrome driver recipes for the width check
   - wiki/pages/web-ui/contract.md   # screens of 0.1 that must stay reachable
+  - wiki/pages/web-ui/screens/shortcuts.md   # TSK-060 page (once merged): keys that must still work with the Back button gone
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-057 worker
@@ -25,6 +26,8 @@ approved_by: adam koc (chat, 2026-10-31 — REQ-002 §2.1 as chosen: "… the 'B
 
 [worker, reviewer]
 - wiki/pages/web-ui/screens/addresses.md   # history state keeps a depth "for the Back button": say what stays true once it goes
+
+- New wiki content goes in place: shell.md (its line "The UI.s Back button stays", the Back mentions in the intro and Tab order), addresses.md (the depth "for the Back button"), look.md (the `app.css` row, once the 0.1 header rules are gone), stub-and-tests.md (test helpers). TSK-062 edits other lines of look.md (component-colours row) and screens-0-2*.md: touch only your own lines.
 
 ## Goal
 The web UI has no "Back" button of its own: the browser's back button, the sidebar and the breadcrumb are the ways

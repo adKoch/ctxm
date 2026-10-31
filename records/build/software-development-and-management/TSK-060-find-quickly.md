@@ -10,6 +10,9 @@ depends_on: [TSK-058, TSK-059]
 scope: [web/src/views/LibraryScreen.svelte, web/src/views/ProjectsScreen.svelte, web/src/lib/shell/**, web/src/lib/shortcuts*.ts, web/src/App.svelte, web/tests/find*.test.ts, web/tests/shortcuts*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
   - wiki/pages/web-ui/contract.md   # text rules: what is shown is what is matched
+  - wiki/pages/web-ui/screens/screens-0-2.md   # LibraryScreen as restyled (TSK-058): where a filter box goes, wrapping names
+  - wiki/pages/web-ui/screens/screens-0-2-projects.md   # ProjectsScreen cards as restyled (TSK-059)
+  - wiki/pages/web-ui/screens/shell.md   # the sidebar the shortcuts mirror; App.svelte and lib/shell/ are shared scope
   - wiki/pages/web-ui/editor/merge-view.md   # the editor where shortcuts must not fire
   - wiki/pages/web-ui/screens/look.md   # styling the filter field and the shortcut list
   - wiki/pages/web-ui/checks/browser-check.md   # checking keys in a real browser
@@ -24,7 +27,9 @@ approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 - wiki/pages/web-ui/screens/addresses.md   # the addresses a shortcut opens
 - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub's hostile names (RLO, ZWSP, NBSP, markup)
 
-- New wiki content goes in: wiki/pages/web-ui/screens/shortcuts.md (new, with one row in screens/README.md).
+- New wiki content goes in: wiki/pages/web-ui/screens/shortcuts.md (new, with one row in screens/README.md). It is a sibling page, room
+  for it is noted in screens/README.md (screens/ has 8 files, limit 10). Edit screens-0-2*.md only for a changed gotcha, and
+  shell.md only for a sidebar line; TSK-061 and TSK-062 also edit web-ui pages, so keep your edits to those lines.
 
 ## Goal
 Templates and projects are found quickly: a filter box on Library and Projects, and keyboard shortcuts to reach each

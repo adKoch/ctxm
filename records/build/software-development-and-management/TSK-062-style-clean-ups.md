@@ -9,6 +9,11 @@ branch: task/TSK-062-style-clean-ups
 depends_on: [TSK-058, TSK-059, TSK-060]
 scope: [web/src/views/*.svelte, web/src/lib/*.svelte, web/src/lib/ui/**, web/tests/ui*.test.ts, web/tests/library-look.test.ts, web/tests/project-states.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/screens/shell.md   # the breadcrumb already wraps anywhere; do not set it twice
+  - wiki/pages/web-ui/checks/browser-check.md   # light/dark and 1280/400 px checks in Chrome
+  - wiki/pages/web-ui/checks/browser-drivers.md   # Chrome driver recipes for dark mode and width
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub's hostile names and an error case for the look
+  - wiki/pages/web-ui/contract.md   # ADR-008 marks on diff lines must stay
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-058 reviewer
@@ -17,6 +22,14 @@ found_by:
 approved_by: standing approval (corrections)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/look.md   # closest model: tokens, `component-colours.css`, building blocks and the CSS gotchas (specificity, `#app`)
+- wiki/pages/web-ui/screens/screens-0-2.md   # names wrap per screen on `.shown`; `overflow-wrap` in a table gotcha (library side)
+- wiki/pages/web-ui/screens/screens-0-2-projects.md   # long titles, narrow-table CSS, DiffLines/ErrorBox colours (project side)
+
+- New wiki content goes in place, no new page: look.md (the `component-colours.css` row and the one wrapping rule), and the
+  wrapping lines of screens-0-2.md and screens-0-2-projects.md rewritten to point at it. TSK-061 edits other lines of
+  look.md (the `app.css` row), shell.md and addresses.md; TSK-060 adds shortcuts.md: touch only your own lines.
 
 ## Goal
 Each piece of the new look's styling is set in one place, so a later change to it cannot miss a copy or be silently
