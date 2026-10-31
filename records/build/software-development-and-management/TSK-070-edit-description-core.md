@@ -1,7 +1,7 @@
 ---
 id: TSK-070
 title: "Core + library: a template's description can be changed, as one commit"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -121,3 +121,16 @@ Scenario: the CLI reads multi-line descriptions
   Wiki: updated wiki/pages/core/library/editing-descriptions.md (TSK-069's compose writes its description with toml_edit, not through replace_description)
   Wiki: also used crates/core/src/library/copy/template_text.rs (TSK-069) and toml_write 0.1.2's string escaping, to check the compose line
   Leader: filed proposed/description-escaping-one-way.md (found by the TSK-070 worker) for triage.
+- 2026-10-31: review round 1 PASS on 999ede9 (probes: index.lock, concurrent staging, detached HEAD, modes,
+  autocrlf, prefix read_at all held). Non-blocking: (1) issue: a committed symlinked template.toml fails as
+  `Failed` (500) though the wiki says `UnknownTemplate` (404) → Leader filed proposed
+  `symlinked-template-save-not-found`; (2) `is_hidden` rebuilt via escaping (make `paths::is_hidden` pub(crate) when
+  in scope); (3) compose vs save escaping → already proposed `description-escaping-one-way`. Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — order "checks, tree objects, working-tree files, index, commit", with the index read fresh from disk; `Describing::run` and `stage` follow it (`fresh_index` before the check and before each stage)
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `[template]` holds only `description`/`forked-from`, and unknown keys are refused, so the re-parse equality guard catches any splice that adds a key
+  Wiki: must-read wiki/pages/core/library/storage-and-pins.md — a symlinked template.toml is not listed; this led to finding 1
+  Wiki: must-read wiki/pages/testing/git-writer-probes.md — index.lock held, another handle staging after the first load (sleep about 1 s), detached HEAD, modes, autocrlf; all probed against the description save and all held
+  Wiki: read wiki/pages/core/library/editing-descriptions.md, .claude/rules/clean-code.md
+  Wiki: missing how a reviewer can probe a write without adding tests to the crate (a scratch probe crate); noted in agents/reviewer/git-writer-scratch-probe-crate.md
+  Wiki: saved ~10 min (git-writer-probes.md) | cost ~10 min (setting up an out-of-tree probe crate against the workspace lockfile)
+- 2026-10-31: merged into main.
