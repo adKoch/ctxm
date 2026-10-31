@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.1.0 TAGGED. 0.2 WAVE 1: TSK-055 MERGED 101f928, TSK-056 MERGED 7d9447f (pushed). TSK-054 PASS on 3e48277 but held: worker merging main in + fixing web-ui README/structure word limits; then reviewer checks the merge (round 2). Before removing the TSK-054 worktree copy agents/reviewer/web-ui-hash-addresses.md to main. NEXT after TSK-054: librarian recheck TSK-057..060 refs, then wave 2 (TSK-057).
+- v0.1.0 TAGGED. 0.2 WAVE 1 COMPLETE: TSK-054 3c29159, TSK-055 101f928, TSK-056 7d9447f (all pushed, worktrees removed). IN FLIGHT: librarian references recheck for TSK-057..060 (web-ui/ wiki folder full at 10 items). NEXT: dispatch wave 2 TSK-057 after librarian reports. Reviewer notes for the maintenance batch: agents/reviewer/web-ui-hash-addresses.md, wiki-split-review.md.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
