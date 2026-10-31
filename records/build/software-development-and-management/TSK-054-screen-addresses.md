@@ -97,3 +97,17 @@ Scenario: an address that names nothing
   Wiki: missing — the wiki did not say the server serves the page only at `/` and `/index.html`; found in crates/server/src/web_ui.rs and added to structure.md
   Wiki: cost ~5 min (how the server serves the page; whether happy-dom fires popstate on history.back)
 - 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on 3e48277. Non-blocking: (1) reload of a kept entry whose template/project was
+  removed shows the server error, not "Not found"; (2) depth can be wrong on entries with no state (cosmetic);
+  (3) 8684920 is "(work in progress)" and adds two worker notes that 3e48277 deletes; (4) structure.md 596 and
+  README.md 595 words, TSK-055 edits both; (5) duplicate `heading()` test helper. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/structure.md — the old trail of screens with Back, where `replace` swaps the current screen. I checked that `replace` now swaps the history entry and that every screen of 0.1 can still be reached through `open`.
+  Wiki: must-read wiki/pages/web-ui/README.md — the token is read once from `#token=` and kept in `sessionStorage`, and a Label's `shown` is displayed while its `raw` is sent back. I checked that addresses carry raw names only and that the token is in no address or state.
+  Wiki: must-read wiki/pages/web-ui/testing.md — the stub's hostile names, and the rule that buttons get distinct names. I checked that the tests use HOSTILE and HOSTILE_PROJECT and that the "Go to …" texts differ from the nav buttons.
+  Wiki: also used wiki/guidelines.md (the 600-word page limit), .claude/rules/clean-code.md
+  Wiki: saved ~5 min (wiki/pages/web-ui/structure.md, the new Addresses section explained why addresses use the fragment)
+  Wiki: cost ~3 min (whether `location.hash` returns exactly what `encodeURIComponent` wrote; written down in agents/reviewer/web-ui-hash-addresses.md)
+  Reviewer note for the librarian: agents/reviewer/web-ui-hash-addresses.md (in the TSK-054 worktree).
+- 2026-10-31: trial merge onto main 101f928 (after TSK-055) fails check-wiki: wiki/pages/web-ui/README.md 605 words,
+  structure.md 648 (max 600). Merge held until TSK-056 (page splits) merges; then the worker brings main into the
+  branch and gets both pages under the limit, and the reviewer checks that merge.
