@@ -1,0 +1,33 @@
+---
+covers: [web/src/views/**, web/tests/library-look.test.ts]
+reviewed: 2026-10-31
+---
+# The screens in the look of 0.2 (REQ-002 §2.2)
+
+The building blocks are in `look.md`, the frame in `shell.md`.
+
+## Library
+Restyled in TSK-058: library, template, preview, fragment, compose. Same API calls and writes as 0.1.
+
+- Every screen's title is a `PageHeader`; its actions sit in the header: Library's *Compose a template*, a
+  template's *Preview flattened* (primary) and *Compose a template*. The template's actions show only once
+  `getTemplate` answered, as 0.1 showed *Preview flattened*.
+- Library shows each template as a `Card` (`aria-label` "template <shown name>") in a grid, the name a `link`
+  Button; `copy` and `problem` are `Badge`s, the problem's reason stays in `.problem`. A template's entries carry
+  a `Badge` for their kind, merge type and `rendered`; the preview's table sits in a card and scrolls inside it.
+- Names in these screens wrap (`white-space: pre-wrap`, `overflow-wrap: anywhere`, set per screen on `.shown`):
+  every space is kept as with `pre`, and a long hostile name no longer widens the screen. The preview's table keeps
+  `pre` so its columns stay readable.
+
+### Gotchas
+- **A second `{#await}` on one promise needs its own catch.** The header and the body both await the screen's
+  call; an `{#await p then x}` without `{:catch}` is an unhandled rejection in Vitest when the call fails, and an
+  empty `{:catch}` is a Svelte "empty block" warning (`scripts/lint.sh` fails). The header awaits
+  `p.catch(() => null)` instead and shows nothing for `null`; the body's `ErrorBox` shows the error.
+- **`overflow-wrap: anywhere` in a table** (a `Card` body sets it) makes the auto layout shrink columns to one
+  character: tall rows, headers broken per letter. The preview's table sets `overflow-wrap: normal`.
+- A Biome-formatted `{#snippet}` takes three lines, so a `Card` with a header costs three more than one without;
+  ComposeScreen is at the 200-line limit: its first and last cards have only a `label`.
+- Checked in Chrome on the Vite dev server (`docs/web-ui.md`) at 1280 and 400 px, light and dark: no sideways
+  scroll on any library screen, the hostile templates' screens included. To load the page again after a screen
+  changed the address, navigate to `about:blank` first: the token address alone is a hash change only.

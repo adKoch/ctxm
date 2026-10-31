@@ -5,6 +5,9 @@ import type { Composed, Join, Label } from "../lib/api/types";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
+import Button from "../lib/ui/Button.svelte";
+import Card from "../lib/ui/Card.svelte";
+import PageHeader from "../lib/ui/PageHeader.svelte";
 import { typedText } from "../lib/visible";
 import TemplateScreen from "./TemplateScreen.svelte";
 
@@ -21,7 +24,6 @@ let composed: Composed | undefined = $state(undefined);
 
 const chosen = $derived(new Set(sources.map((source) => source.raw)));
 const ready = $derived(name !== "" && sources.length > 0);
-
 function add(label: Label) {
   sources = [...sources, label];
 }
@@ -60,8 +62,11 @@ async function confirm() {
 </script>
 
 <section aria-labelledby="compose-title">
-  <h2 id="compose-title">Compose a template</h2>
-
+  <PageHeader id="compose-title">
+    {#snippet title()}
+      Compose a template
+    {/snippet}
+  </PageHeader>
   {#if step === "done" && composed}
     <p class="done" role="status">
       Stored template <Shown label={composed.template} /> (by {composed.join}, library commit
@@ -70,103 +75,126 @@ async function confirm() {
     <TemplateScreen {context} name={composed.template} />
   {:else if step === "choose"}
     <form onsubmit={review}>
-      <p>
-        <label>New template's name <input name="name" bind:value={name} autocomplete="off" spellcheck="false"></label>
-      </p>
-      <fieldset>
-        <legend>Join</legend>
-        <label
-          ><input type="radio" name="join" value="link" bind:group={join}>
-          by link: the new template follows later changes of its sources</label
-        >
-        <label
-          ><input type="radio" name="join" value="copy" bind:group={join}>
-          by copy: the sources' fragments are copied and recorded as forked</label
-        >
-      </fieldset>
+      <Card label="name and join">
+        <p>
+          <label>New template's name <input name="name" bind:value={name} autocomplete="off" spellcheck="false"></label>
+        </p>
+        <fieldset>
+          <legend>Join</legend>
+          <label
+            ><input type="radio" name="join" value="link" bind:group={join}>
+            by link: the new template follows later changes of its sources</label
+          >
+          <label
+            ><input type="radio" name="join" value="copy" bind:group={join}>
+            by copy: the sources' fragments are copied and recorded as forked</label
+          >
+        </fieldset>
+      </Card>
+      <Card>
+        {#snippet header()}
+          <h3>Sources, in the order they apply</h3>
+        {/snippet}
+        {#if sources.length === 0}
+          <p class="muted">None yet; add templates from the list below.</p>
+        {:else}
+          <ol class="sources">
+            {#each sources as source, index (source.raw)}
+              <li>
+                <Shown label={source} />
+                <Button aria-label={`move ${source.shown} up`} disabled={index === 0} onclick={() => move(index, -1)}>
+                  ↑
+                </Button>
+                <Button
+                  aria-label={`move ${source.shown} down`}
+                  disabled={index === sources.length - 1}
+                  onclick={() => move(index, 1)}
+                >
+                  ↓
+                </Button>
+                <Button aria-label={`remove ${source.shown}`} onclick={() => remove(index)}>Remove</Button>
+              </li>
+            {/each}
+          </ol>
+        {/if}
+      </Card>
+      <Card>
+        {#snippet header()}
+          <h3>Templates</h3>
+        {/snippet}
+        {#await templates}
+          <p>Loading templates…</p>
+        {:then list}
+          <ul class="available">
+            {#each list.templates as template (template.name.raw)}
+              <li>
+                <Button
+                  aria-label={`add ${template.name.shown}`}
+                  disabled={chosen.has(template.name.raw)}
+                  onclick={() => add(template.name)}
+                >
+                  Add
+                </Button>
+                <Shown label={template.name} />
+              </li>
+            {/each}
+          </ul>
+        {:catch error}
+          <ErrorBox {error} />
+        {/await}
+      </Card>
 
-      <h3>Sources, in the order they apply</h3>
-      {#if sources.length === 0}
-        <p class="muted">None yet; add templates from the list below.</p>
-      {:else}
-        <ol class="sources">
-          {#each sources as source, index (source.raw)}
-            <li>
-              <Shown label={source} />
-              <button
-                type="button"
-                aria-label={`move ${source.shown} up`}
-                disabled={index === 0}
-                onclick={() => move(index, -1)}
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                aria-label={`move ${source.shown} down`}
-                disabled={index === sources.length - 1}
-                onclick={() => move(index, 1)}
-              >
-                ↓
-              </button>
-              <button type="button" aria-label={`remove ${source.shown}`} onclick={() => remove(index)}>Remove</button>
-            </li>
-          {/each}
-        </ol>
-      {/if}
-
-      <h3>Templates</h3>
-      {#await templates}
-        <p>Loading templates…</p>
-      {:then list}
-        <ul class="available">
-          {#each list.templates as template (template.name.raw)}
-            <li>
-              <button
-                type="button"
-                aria-label={`add ${template.name.shown}`}
-                disabled={chosen.has(template.name.raw)}
-                onclick={() => add(template.name)}
-              >
-                Add
-              </button>
-              <Shown label={template.name} />
-            </li>
-          {/each}
-        </ul>
-      {:catch error}
-        <ErrorBox {error} />
-      {/await}
-
-      <p><button type="submit" disabled={!ready}>Review</button></p>
+      <p><Button variant="primary" type="submit" disabled={!ready}>Review</Button></p>
     </form>
   {:else}
     <div class="confirm">
-      <p>
-        Store a new template <code class="typed">{typedText(name)}</code> joining by <strong>{join}</strong>, in this
-        order:
-      </p>
-      <ol>
-        {#each sources as source (source.raw)}
-          <li><Shown label={source} /></li>
-        {/each}
-      </ol>
-      {#if failure !== undefined}
-        <ErrorBox error={failure} />
-      {/if}
-      <p>
-        <button type="button" onclick={confirm} disabled={step === "sending"}>Store the template</button>
-        <button type="button" onclick={() => (step = "choose")} disabled={step === "sending"}>Change</button>
-      </p>
+      <Card label="what will be stored">
+        <p>
+          Store a new template <code class="typed">{typedText(name)}</code> joining by <strong>{join}</strong>, in this
+          order:
+        </p>
+        <ol>
+          {#each sources as source (source.raw)}
+            <li><Shown label={source} /></li>
+          {/each}
+        </ol>
+        {#if failure !== undefined}
+          <ErrorBox error={failure} />
+        {/if}
+        <p class="buttons">
+          <Button variant="primary" onclick={confirm} disabled={step === "sending"}>Store the template</Button>
+          <Button onclick={() => (step = "choose")} disabled={step === "sending"}>Change</Button>
+        </p>
+      </Card>
     </div>
   {/if}
 </section>
 
 <style>
-.typed {
-  white-space: pre;
+h3 {
+  margin: 0;
+}
+/* A long name wraps rather than widening the screen; every space is still kept. */
+.typed,
+section :global(.shown) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 fieldset label {
   display: block;
+}
+.sources,
+.available {
+  list-style: none;
+  padding: 0;
+}
+.sources li,
+.available li,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
 }
 </style>

@@ -19,6 +19,20 @@ opens its screen. In a window narrower than about 640 px the sidebar becomes a r
 sideways, a wide screen scrolls inside its own area. Tab reaches every part of the sidebar and the breadcrumb, Enter
 opens it.
 
+## Library and compose
+- **Library** says where the library is and shows each template as a card: its name (one click opens it), its
+  description, a `copy` badge for a template made by copy, and a `problem` badge with the reason for one whose
+  `template.toml` cannot be read. *Compose a template* is the screen's action.
+- A **template** lists its entries: a link to another template, or a fragment with the file it targets, its merge
+  type and, when its variables are filled in, `rendered`; then its variables. *Preview flattened* and *Compose a
+  template* are its actions. The **preview** is a table of the entries in the order they apply, which scrolls
+  inside its card in a narrow window.
+- A **fragment** is read-only: an executable file is marked `EXECUTABLE`, a denylisted one says its content is
+  withheld.
+- **Compose** asks for the name, link or copy, and the sources in order, then shows what will be stored before it
+  sends anything; a refusal shows the server's word and message and keeps the review open.
+- Names show as the server escapes them (`game\u{a0}art`), never interpreted; a long name wraps, every space kept.
+
 ## Projects and resolving
 - **Projects** lists every registered project by its path; a folder that is gone is marked `missing` and does not
   open. A project shows its applied templates and every managed file's state (`conflicted`, `unchanged`,

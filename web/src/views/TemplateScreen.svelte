@@ -4,77 +4,132 @@ import type { Label } from "../lib/api/types";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
+import Badge from "../lib/ui/Badge.svelte";
+import Button from "../lib/ui/Button.svelte";
+import Card from "../lib/ui/Card.svelte";
+import PageHeader from "../lib/ui/PageHeader.svelte";
 
 let { context, name }: { context: ScreenContext; name: Label } = $props();
 
 const template = $derived(context.api.getTemplate(name.raw));
+// For the header's actions, offered once the template is read: the screen's body shows a failure.
+const templateOrNothing = $derived(template.catch(() => null));
 </script>
 
 <section aria-labelledby="template-title">
-  <h2 id="template-title">Template <Shown label={name} /></h2>
+  <PageHeader id="template-title">
+    {#snippet title()}
+      Template <Shown label={name} />
+    {/snippet}
+    {#snippet actions()}
+      {#await templateOrNothing then found}
+        {#if found}
+          <Button variant="primary" onclick={() => context.open({ kind: "preview", name: found.name })}>
+            Preview flattened
+          </Button>
+          <Button onclick={() => context.open({ kind: "compose" })}>Compose a template</Button>
+        {/if}
+      {/await}
+    {/snippet}
+  </PageHeader>
   {#await template}
     <p>Loading the template…</p>
   {:then found}
     {#if found.description}
-      <p><Shown label={found.description} /></p>
+      <p class="description"><Shown label={found.description} /></p>
     {/if}
-    <p>
-      <button type="button" onclick={() => context.open({ kind: "preview", name: found.name })}>
-        Preview flattened
-      </button>
-    </p>
     {#if found.forkedFrom.length > 0}
-      <h3>Copied from</h3>
-      <ul>
-        {#each found.forkedFrom as source (source.raw)}
-          <li><Shown label={source} /></li>
-        {/each}
-      </ul>
+      <Card>
+        {#snippet header()}
+          <h3>Copied from</h3>
+        {/snippet}
+        <ul class="forked">
+          {#each found.forkedFrom as source (source.raw)}
+            <li><Shown label={source} /></li>
+          {/each}
+        </ul>
+      </Card>
     {/if}
 
-    <h3>Entries</h3>
-    {#if found.items.length === 0}
-      <p>No entries.</p>
-    {:else}
-      <ol class="items">
-        {#each found.items as item, index (index)}
-          <li>
-            {#if item.kind === "link"}
-              <span class="tag">link</span>
-              <button
-                type="button"
-                class="link"
-                onclick={() => context.open({ kind: "template", name: item.template })}
-              >
-                <Shown label={item.template} />
-              </button>
-            {:else}
-              <span class="tag">fragment</span>
-              <button
-                type="button"
-                class="link"
-                onclick={() => context.open({ kind: "fragment", path: item.fragment })}
-              >
-                <Shown label={item.fragment} />
-              </button>
-              → <Shown label={item.target} />
-              <span class="muted">{item.mergeType ?? "default"}{item.render ? ", rendered" : ""}</span>
-            {/if}
-          </li>
-        {/each}
-      </ol>
-    {/if}
+    <Card>
+      {#snippet header()}
+        <h3>Entries</h3>
+      {/snippet}
+      {#if found.items.length === 0}
+        <p>No entries.</p>
+      {:else}
+        <ol class="items">
+          {#each found.items as item, index (index)}
+            <li>
+              {#if item.kind === "link"}
+                <Badge tone="accent">link</Badge>
+                <Button variant="link" onclick={() => context.open({ kind: "template", name: item.template })}>
+                  <Shown label={item.template} />
+                </Button>
+              {:else}
+                <Badge tone="info">fragment</Badge>
+                <Button variant="link" onclick={() => context.open({ kind: "fragment", path: item.fragment })}>
+                  <Shown label={item.fragment} />
+                </Button>
+                <span class="target"><span aria-hidden="true">→</span> <Shown label={item.target} /></span>
+                <Badge>{item.mergeType ?? "default"}</Badge>
+                {#if item.render}
+                  <Badge tone="warning">rendered</Badge>
+                {/if}
+              {/if}
+            </li>
+          {/each}
+        </ol>
+      {/if}
+    </Card>
 
     {#if found.variables.length > 0}
-      <h3>Variables</h3>
-      <dl class="variables">
-        {#each found.variables as variable (variable.name.raw)}
-          <dt><Shown label={variable.name} /></dt>
-          <dd><Shown label={variable.value} /></dd>
-        {/each}
-      </dl>
+      <Card>
+        {#snippet header()}
+          <h3>Variables</h3>
+        {/snippet}
+        <dl class="variables">
+          {#each found.variables as variable (variable.name.raw)}
+            <dt><Shown label={variable.name} /></dt>
+            <dd><Shown label={variable.value} /></dd>
+          {/each}
+        </dl>
+      </Card>
     {/if}
   {:catch error}
     <ErrorBox {error} />
   {/await}
 </section>
+
+<style>
+h3 {
+  margin: 0;
+}
+.items,
+.forked {
+  list-style: none;
+  padding: 0;
+}
+.items li,
+.forked li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  min-width: 0;
+}
+.items li:last-child,
+.forked li:last-child {
+  border-bottom: none;
+}
+/* A long name wraps rather than widening the screen; every space is still kept. */
+section :global(.shown) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.description :global(.shown) {
+  font-family: inherit;
+}
+</style>
