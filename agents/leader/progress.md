@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.1.0 TAGGED. 0.2 MILESTONE 1 SCOPE MERGED (TSK-054..063; main 0aefb99, all worktrees removed). IN FLIGHT: tester milestone test (input scratchpad/m1-test-input.md). NEXT: defects → fix tasks; then librarian maintenance batch (merged TSK-054..063; reviewer notes web-ui-hash-addresses.md, wiki-split-review.md, web-ui-restyle-review.md, svelte-component-in-paragraph.md, trial-merge-read-only.md; screens-0-2 layout/covers; screens README targets; long lines look.md:39, screens-0-2-projects.md:22, addresses.md:19); final testing (scope review first), librarian release review, v0.2.0-rc.1 + REL record.
+- v0.1.0 TAGGED. 0.2 MILESTONE 1 TEST PASSED (main 3087a0a, no defects). IN FLIGHT: librarian maintenance batch. NEXT: final testing (scope review first; tester gets TSK-054..063 as for the milestone + commit), librarian release review, then tag v0.2.0-rc.1 + REL-v0.2.0-rc.1.md (checklist, decisions; known limits: Chrome only, emulated themes). Lesson: tester checked out a branch in the main checkout; always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
