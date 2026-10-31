@@ -9,12 +9,22 @@ branch: task/TSK-061-back-button-goes
 depends_on: [TSK-057, TSK-058, TSK-059, TSK-060]
 scope: [web/src/App.svelte, web/src/lib/shell/**, web/src/app.css, web/tests/browse.test.ts, web/tests/projects.test.ts, web/tests/resolve-refused.test.ts, web/tests/navigation*.test.ts, web/tests/shell*.test.ts, web/tests/helpers.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # tests helpers (click, button) and history.back()/settle() for tests that used the Back button
+  - wiki/pages/web-ui/checks/browser-check.md   # moving with the browser buttons at 1280 and 400 px
+  - wiki/pages/web-ui/checks/browser-drivers.md   # Chrome driver recipes for the width check
+  - wiki/pages/web-ui/contract.md   # screens of 0.1 that must stay reachable
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-057 worker
 approved_by: adam koc (chat, 2026-10-31 — REQ-002 §2.1 as chosen: "… the 'Back' button goes"; v0.2 plan "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/shell.md   # the frame TSK-057 built (closest model): files, Back button line, history-state gotcha, test helpers
+- wiki/pages/web-ui/screens/look.md   # the stylesheet and tokens: what app.css may keep, desktop and 400 px checks
+
+[worker, reviewer]
+- wiki/pages/web-ui/screens/addresses.md   # history state keeps a depth "for the Back button": say what stays true once it goes
 
 ## Goal
 The web UI has no "Back" button of its own: the browser's back button, the sidebar and the breadcrumb are the ways
