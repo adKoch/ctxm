@@ -1,7 +1,7 @@
 ---
 id: TSK-062
 title: "Web UI: each style set once — name wrapping, long titles, component colours"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -74,3 +74,4 @@ Scenario: the checks still hold
   standing approval. Wave 5 with TSK-061 (code scopes do not overlap); after TSK-060 (shares the Library and
   Projects screens). Librarian references before dispatch.
 - 2026-10-31: librarian batch 3c5ca84 set/rechecked `wiki:` and Must read (no flags; each item names its own wiki lines). Waits for TSK-060.
+- 2026-10-31: dispatched to worker (worktree), milestone 1 wave 5.

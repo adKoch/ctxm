@@ -1,7 +1,7 @@
 ---
 id: TSK-061
 title: "Web UI: the UI's own Back button goes; no 0.1 shell styles left"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -78,3 +78,4 @@ Scenario: no stray shell rules
   and the two code scopes do not overlap (app.css stays here; views and lib/ui go to TSK-062). Scope and scenario 4
   reverted.
 - 2026-10-31: librarian batch 3c5ca84 set/rechecked `wiki:` and Must read (no flags; each item names its own wiki lines). Waits for TSK-060.
+- 2026-10-31: dispatched to worker (worktree), milestone 1 wave 5.
