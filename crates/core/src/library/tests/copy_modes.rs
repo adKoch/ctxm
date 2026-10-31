@@ -139,3 +139,30 @@ fn a_description_of_several_markdown_lines_is_stored_exactly() {
     let manifest = Manifest::parse("t", &plan.manifest).unwrap();
     assert_eq!(manifest.description.as_deref(), Some(description));
 }
+
+/// The `description = ...` line a save writes into an empty `template.toml`.
+fn saved_description_line(description: &str) -> String {
+    let saved = Manifest::replace_description("other", "", description).unwrap();
+    let parsed = Manifest::parse("other", &saved).unwrap();
+    assert_eq!(parsed.description.as_deref(), Some(description));
+    saved.strip_prefix("[template]\n").unwrap().to_string()
+}
+
+#[test]
+fn compose_stores_a_description_escaped_as_a_save_does() {
+    let hostile = [
+        "rlo\u{202E}cod.exe, esc\u{1b}[31m, nul\u{0}, \"quoted\"",
+        "# Game\r\n\n- \u{200B}zero width \"\"\" quotes\\\n- tab\tkept\u{7f}\n\"",
+    ];
+    for description in hostile {
+        let mut request = mixed("t", &[("a", true), ("b", false)]);
+        request.description = Some(description.to_string());
+
+        let plan = compose(&three_templates(&b_text()), &request).unwrap();
+
+        let manifest = Manifest::parse("t", &plan.manifest).unwrap();
+        assert_eq!(manifest.description.as_deref(), Some(description));
+        let line = saved_description_line(description);
+        assert!(plan.manifest.contains(&line), "{:?}", plan.manifest);
+    }
+}
