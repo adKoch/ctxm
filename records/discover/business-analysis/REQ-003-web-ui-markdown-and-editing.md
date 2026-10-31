@@ -1,6 +1,6 @@
 ---
 id: REQ-003
-title: Web UI — Markdown preview, draggable sources with per-source follow, template descriptions
+title: Web UI — Markdown preview, draggable sources with per-source follow, template descriptions, new font
 status: draft
 owner: adam koc
 approved_by:
@@ -23,6 +23,8 @@ starting anything yet."
 4. **Follow per source:** "let's have copy/link be internal modes. On interaction let's have a flag of "Follow source
    template changes" with toggle on each source entry." Today Compose joins all sources one way, chosen with the
    "by link" / "by copy" radio buttons (ADR-003).
+5. **Font:** "can you propose using some more modern or pleasant font?" Today the page uses the system font stack,
+   which on the owner's Linux is DejaVu Sans and DejaVu Sans Mono.
 
 ## 2. Decisions [DECIDED, owner, 2026-10-31, choices as offered]
 1. **Where the switch is:** "Every read-only view (Recommended)": "Fragment viewer, a project's files and the template
@@ -43,6 +45,10 @@ starting anything yet."
    - Clashes: "Refuse clashes": "If a copied and a followed source set the same variable or the same fragment and
      target, Compose refuses and names the clash."
    - Mixing link and copy in one template amends ADR-003 (a template was joined one way), so a new ADR records it.
+6. **Font** (§1.5): "Geist + Geist Mono", chosen from Inter + JetBrains Mono (recommended), IBM Plex and system fonts
+   only. Offered as: "Vercel's modern geometric family, crisp and compact. OFL 1.1." The fonts are bundled into the
+   binary and served by ctxm itself (Latin subsets, woff2), because the CSP allows no CDN. Their OFL text joins the
+   third-party notices.
 
 ## 3. Constraints [PROPOSED]
 - REQ-002 §3 stays, except for the one renderer dependency (§2.2): CSP with a nonce, the token, local only, hostile
@@ -69,4 +75,7 @@ starting anything yet."
   - The CLI and templates made by 0.2 still work.
 - Each Compose source has a drag handle on its left. Dragging changes the order. With the keyboard, Space picks a
   source up, the arrow keys move it and Space drops it. The order sent is the order shown.
+- The UI text uses Geist and code, editors and paths use Geist Mono, on every screen and in both themes, with no
+  request outside the page and no CSP violation. The system fonts are the fallback if a font file fails to load.
+  The contrast test still passes, and the notices list the fonts with their license.
 - The tests and browser checks of 0.2 still pass.
