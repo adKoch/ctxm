@@ -88,3 +88,13 @@ Scenario: the checks still hold
   Wiki: updated wiki/pages/web-ui/checks/browser-drivers.md (recipe: proving a CSS clean-up changed nothing with computed styles before and after)
   Wiki: saved ~10 min (browser-drivers.md / browser-check.md: the DevTools driver without packages and dark-mode emulation) | cost ~5 min (finding addresses for every screen: routes.ts plus the stub API's query parameter names)
 - 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 CHANGES REQUESTED on 519b4fe: 1 blocking (look.md: the new "Where a name wraps"
+  section puts the colour-rule paragraph under the wrong heading); suggestion: add Shown.svelte to look.md `covers:`;
+  nitpick: the specificity gotcha's example is from the removed override. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — `component-colours.css` prefixes `#app` to outrank Svelte-scoped and CodeMirror classes; I used this to confirm the removed `.error`/`.diff` rules had been overriding ErrorBox/DiffLines and that the components' own values are identical.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — `overflow-wrap: anywhere` in a table shrinks columns; I checked that the preview table's names stay `pre` (no `wrap`) and `.entries` keeps `overflow-wrap: normal`.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2-projects.md — a title's `.shown` belongs to PageHeader's h2, and the incoming path cell uses `break-word`; I checked that both map to PageHeader and `wrap="words"`.
+  Wiki: read wiki/guidelines.md, wiki/pages/web-ui/editor/merge-view.md, wiki/pages/web-ui/checks/browser-drivers.md
+  Wiki: saved ~5 min (look.md: the `#app` specificity gotcha explained at once why the removed rules had any effect) | cost ~0 min
+  Reviewer note: agents/reviewer/trial-merge-read-only.md
+- 2026-10-31: findings sent back to the worker (review round 1/3).
