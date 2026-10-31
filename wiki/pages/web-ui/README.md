@@ -11,6 +11,7 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 | Item | What it covers |
 |---|---|
 | `structure.md` | The `web/` layout, the screens and conventions |
+| `addresses.md` | Every screen's address in the fragment; history entries; the token kept out |
 | `operations.md` | API operations the UI calls; what stays CLI-only |
 | `testing.md` | The contract stub and how the UI is tested (happy-dom, CodeMirror, the merge view) |
 | `merge-view.md` | The result editor: undo, marker shapes, multi-line inserted text, long paths |
@@ -36,7 +37,7 @@ calls and what stays CLI-only: `operations.md`.
   selectors and the Hangul filler are valid in names, TSK-010 review), never rendered as HTML. `DiffLine`s and error
   `message`s are already escaped: show them as they are. Components: `structure.md`.
 - **Token:** read `#token=` from the address once, keep it in `sessionStorage`, send `Authorization: Bearer` on every
-  API call (`../server/local-security.md`). Screen addresses (`#/…`, `structure.md`) never hold it.
+  API call (`../server/local-security.md`). Screen addresses (`#/…`, `addresses.md`) never hold it.
 - **Resolve:** the merge view edits `current` (with the markers) against `rendered` (the template's side), then
   `planResolution`; show its review (change, `EXECUTABLE`, every mark prominently, the diff) and call
   `resolveConflict` with that `planId` only after the user confirms. A `409 plan-changed` means review again. A

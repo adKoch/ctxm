@@ -105,3 +105,8 @@ export async function click(root: HTMLElement, text: string): Promise<void> {
 export function texts(root: HTMLElement, selector: string): string[] {
   return [...root.querySelectorAll(selector)].map((element) => element.textContent ?? "");
 }
+
+/** The text of the screen's heading. */
+export function heading(mounted: Mounted): string {
+  return mounted.root.querySelector("h2")?.textContent ?? "";
+}

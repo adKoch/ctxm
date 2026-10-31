@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { HOSTILE, HOSTILE_PROJECT, label, OLD_POC } from "../stub/contract.ts";
-import { click, type Mounted, reloadApp, settle } from "./helpers.ts";
+import { click, heading, type Mounted, reloadApp, settle } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -18,10 +18,6 @@ async function openAddress(address: string): Promise<Mounted> {
   const mounted = reloadApp();
   await settle();
   return mounted;
-}
-
-function heading(mounted: Mounted): string {
-  return mounted.root.querySelector("h2")?.textContent ?? "";
 }
 
 describe("hard names in an address", () => {

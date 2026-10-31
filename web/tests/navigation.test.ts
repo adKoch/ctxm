@@ -4,7 +4,7 @@
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
 import { GAME, label } from "../stub/contract.ts";
-import { click, type Mounted, mountApp, reloadApp, settle, TOKEN } from "./helpers.ts";
+import { click, heading, type Mounted, mountApp, reloadApp, settle, TOKEN } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -12,10 +12,6 @@ afterEach(() => {
   app?.close();
   app = undefined;
 });
-
-function heading(mounted: Mounted): string {
-  return mounted.root.querySelector("h2")?.textContent ?? "";
-}
 
 async function open(...buttons: string[]): Promise<Mounted> {
   const mounted = mountApp();

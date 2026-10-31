@@ -6,7 +6,8 @@ reviewed: 2026-10-13
 
 Built in TSK-019 (library side) and TSK-020 (project side). One page, no router library: since TSK-054 each screen
 (`src/lib/navigation.ts`) has its own address in the fragment, so the browser's history is the trail of screens.
-`open` pushes a history entry, `replace` swaps the current one (after a resolution, the status). Addresses below.
+`open` pushes a history entry, `replace` swaps the current one (after a resolution, the status). The addresses:
+`addresses.md`.
 
 | Path | What it holds |
 |---|---|
@@ -35,20 +36,5 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 - Colours, sizes and spacing come from the tokens, buttons, cards, badges and screen headers from `src/lib/ui/`
   (`look.md`); a component sets no literal colour.
 - Text a user typed is shown back through `typedText` (hidden characters as `\u{X}`), since it has no `shown` form.
-
-## Addresses (TSK-054, REQ-002 §2.1)
-The forms are listed in `docs/web-ui.md`.
-- The server serves the page only at `/` and `/index.html` (`crates/server/src/web_ui.rs`): a path address would
-  404 on reload, so addresses live in the fragment, which never reaches the server.
-- `routes.ts`: `addressOf` (screen → `#/…`, raw names percent-encoded, one segment each), `routeAt` (address → raw
-  names, `null` for anything the UI never writes) and `screenOf`, which looks the raw names up again
-  (`listTemplates`, `getFragment`, `listProjects`, `getProjectStatus`, all GET) for the server's Labels, or returns
-  a `Missing` the shell shows as "Not found" (its name through `typedText`). A Label's `shown` is never taken from
-  an address: a crafted link could show one name and load another.
-- `routes-history.ts`: each entry's `history.state` keeps its screen (with Labels) and a depth (for the Back button),
-  so back, forward and reload need no lookup. A state is used only when its screen's address is the current address
-  (a hand-edited address is looked up). A resolution's note is not kept, so it is not repeated on a reload.
-- The token is read before the shell mounts (`session.ts`, which leaves a `#/…` address alone); no address or
-  state holds it.
 
 The contract stub and how the UI is tested: `testing.md`.
