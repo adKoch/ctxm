@@ -13,7 +13,9 @@ example changes what the tests see. `stub/library.ts` adds templates the example
 core's order). The project side: `project-routes.ts` (routes, closed request bodies), `projects.ts` (the operations
 in the server's order: registry, denylist, lock, flag), `project-cases.ts` (the example projects and a hostile one),
 `resolution.ts` (review, markers, plan identifier, diff lines). Tests use `stub.projects.editOnDisk` (then
-`plan-changed`) and `failNextWrite` (any refusal).
+`plan-changed`) and `failNextWrite` (any refusal). `examples.ts` also holds two Markdown samples,
+`MARKDOWN_FILE` and `HOSTILE_MARKDOWN` (TSK-071); the stub's routes do not serve them, so a test wraps
+`stub.answer` to return one as a fragment (`stubServing` in `markdown-preview.test.ts`).
 
 ## Testing
 - Component tests mount `App` and click through it; a button or link is found by its text or `aria-label`

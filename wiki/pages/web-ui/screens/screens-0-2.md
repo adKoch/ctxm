@@ -21,6 +21,8 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
   preview's table leaves `wrap` off, so its names stay on one line and its columns readable.
 - The fragment's viewer (`CodeView`) wraps long lines (`EditorView.lineWrapping`, display only, TSK-065): one
   line number per real line, no sideways scroll. The merge view and the diffs do not wrap.
+- A Markdown fragment's file shows through `MarkdownFile` (TSK-071): an *Original* / *Preview* switch over that
+  viewer and the rendered preview (`../markdown.md`). Any other file keeps `CodeView` alone.
 
 ### Gotchas
 - **A second `{#await}` on one promise needs its own catch.** The header and the body both await the screen's

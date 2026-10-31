@@ -1,9 +1,11 @@
 <script lang="ts">
-// A fragment, read-only: a file's content in CodeMirror, a directory's files, or a note that a denylisted path's
-// content is withheld (getFragment).
+// A fragment, read-only: a file's content in CodeMirror (a Markdown file's also as a preview), a directory's files,
+// or a note that a denylisted path's content is withheld (getFragment).
 import type { Label } from "../lib/api/types";
 import CodeView from "../lib/CodeView.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
+import MarkdownFile from "../lib/markdown/MarkdownFile.svelte";
+import { isMarkdownPath } from "../lib/markdown/render";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
 import Badge from "../lib/ui/Badge.svelte";
@@ -56,6 +58,8 @@ const fragment = $derived(context.api.getFragment(path.raw));
       <p>No content.</p>
     {:else if found.content.encoding === "base64"}
       <p>Binary content ({base64Length(found.content.text)} bytes), not shown.</p>
+    {:else if isMarkdownPath(found.path.raw)}
+      <MarkdownFile text={found.content.text} nonce={context.nonce} name={found.path.shown} />
     {:else}
       <CodeView text={found.content.text} nonce={context.nonce} label={`content of ${found.path.shown}`} />
     {/if}

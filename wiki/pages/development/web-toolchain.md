@@ -16,7 +16,9 @@ Set up in TSK-019 (ADR-002: the flake's Node toolchain). Commands: `docs/web-ui.
   not an owner decision: first-party CodeMirror, no new maintainer). TSK-049 added `@codemirror/commands` (runtime,
   MIT, the merge view's undo history; its dependencies were in the lock already). TSK-068 added
   `@fontsource-variable/geist` and `@fontsource-variable/geist-mono` (runtime, OFL-1.1, font files only, no
-  dependencies, no install scripts; ADR-018).
+  dependencies, no install scripts; ADR-018). TSK-071 added `markdown-it` (runtime, MIT; ADR-018) with
+  `entities` (BSD-2-Clause), `linkify-it`, `mdurl`, `punycode.js`, `uc.micro` (MIT) and `argparse` (Python-2.0,
+  used only by markdown-it's command line, never bundled), and `@types/markdown-it` (dev).
 - `flake.nix` builds them with `pkgs.importNpmLock.buildNodeModules`: one Nix fetch per lock entry, checked by its
   `integrity`, then an offline `npm install` in the build sandbox. Every platform's optional binaries in the lock are
   fetched too (rolldown, lightningcss); only the host's are installed.
