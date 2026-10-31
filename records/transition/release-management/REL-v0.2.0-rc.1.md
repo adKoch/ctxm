@@ -3,8 +3,8 @@ release: v0.2.0-rc.1
 plan: records/transition/release-management/v0.2-plan.md
 requirement: REQ-002
 commit: 61601b7
-status: proposed
-approved_by:
+status: accepted
+approved_by: adam koc (chat, 2026-10-31 — "0.2.0 is approved")
 ---
 
 # Release candidate v0.2.0-rc.1 — web UI navigation and look
@@ -74,3 +74,4 @@ Results:
 Approve → tag `v0.2.0`. Changes → fix tasks → `v0.2.0-rc.2`.
 
 ## Acceptance log
+- 2026-10-31: approved by the owner ("0.2.0 is approved"); tagged `v0.2.0` on the rc.1 commit.
