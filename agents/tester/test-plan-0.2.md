@@ -15,3 +15,6 @@ Deleted: `m1-explore.mjs` (a debug dump; `m1-nav` loads the same page and assert
 Merged: one root and one runner for the four browser drivers, run in parallel (about 1 min).
 Added: `m1-ui` asserts that a conflicted file is listed first in a mixed project (TSK-059).
 No Vitest or Rust test deleted: none tests behaviour the release made obsolete (the Back-button test of TSK-054's milestone was already turned into "has no Back button", `navigation.test.ts`).
+
+## Round 2 (main 089ebd4: TSK-062 retest, 064, 065, 066)
+Run C and R again, R extended with `m5-width.mjs` (1900/1280/400 px, light and dark: no sideways scroll, sidebar and breadcrumb visible, content fills the window at 1900, the file viewer wraps long lines with one number per real line, Not found with 300-character and hostile names for template, fragment, project and file, filter no-match with a long text). All passed.
