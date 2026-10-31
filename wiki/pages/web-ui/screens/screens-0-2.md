@@ -19,6 +19,8 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
 - Names in these screens wrap anywhere (`Shown` with `wrap="anywhere"`, titles by `PageHeader`; the one rule is in
   `look.md`, Where a name wraps): every space is kept, and a long hostile name no longer widens the screen. The
   preview's table leaves `wrap` off, so its names stay on one line and its columns readable.
+- The fragment's viewer (`CodeView`) wraps long lines (`EditorView.lineWrapping`, display only, TSK-065): one
+  line number per real line, no sideways scroll. The merge view and the diffs do not wrap.
 
 ### Gotchas
 - **A second `{#await}` on one promise needs its own catch.** The header and the body both await the screen's

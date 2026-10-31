@@ -97,6 +97,15 @@ describe("fragments", () => {
     expect(editorStyles.map((style) => style.getAttribute("nonce"))).toEqual(editorStyles.map(() => "n0nce"));
   });
 
+  it("wraps long lines in the viewer instead of cutting them off", async () => {
+    app = mountApp();
+    await settle();
+    await click(app.root, "rust");
+    await click(app.root, "rust/CLAUDE.md");
+
+    expect(app.root.querySelector(".cm-content")?.classList.contains("cm-lineWrapping")).toBe(true);
+  });
+
   it("says a denylisted fragment's content is withheld instead of showing it", async () => {
     app = mountApp();
     await settle();
