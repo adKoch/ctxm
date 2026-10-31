@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- RELEASE: v0.1.0-rc.1 tagged and pushed; REL-v0.1.0-rc.1.md awaiting owner acceptance. Approve → tag v0.1.0; changes → fix tasks → rc.2. Then 0.2 planning (proposed/: rendering-resource-limits, reserved-paths-research, wiki-page-splits).
+- v0.1.0 TAGGED (owner accepted 2026-10-31). 0.2: REQ-002 (web UI navigation, look, find) written as proposed, awaiting owner approval; then 0.2 plan with UI milestone 1 + proposed/ items (rendering-resource-limits, reserved-paths-research, wiki-page-splits).
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
