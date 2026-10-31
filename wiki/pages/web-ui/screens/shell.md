@@ -13,6 +13,7 @@ Back above it. `App.svelte` decides only what the frame shows; the screens know 
 | `ScreenLink.svelte` | An `<a href>` at the screen's address (`addressOf`); a plain click calls `open`, a click with a modifier or another button is left to the browser |
 | `Sidebar.svelte`, `Breadcrumb.svelte`, `CrumbText.svelte` | The two navs (`aria-label` "Sections" and "Breadcrumb"); a crumb's name as text |
 | `Frame.svelte` | The grid: sidebar column and content; one column under 40rem |
+| `Shortcuts.svelte` | Under the sidebar's sections: the *Shortcuts* button, the list and the keys (`shortcuts.md`) |
 
 ## How it behaves
 - The current section and the last crumb carry `aria-current="page"`, so the highlight is not colour alone. Every

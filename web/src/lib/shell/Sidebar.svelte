@@ -1,8 +1,10 @@
 <script lang="ts">
 // The sidebar: the app's name and its sections, Library, Projects and Compose; the section of the screen shown is
-// highlighted and marked `aria-current="page"`, so the highlight is not colour alone (REQ-002 §2.1).
+// highlighted and marked `aria-current="page"`, so the highlight is not colour alone (REQ-002 §2.1). Under them, the
+// keyboard shortcuts that reach them and their list (REQ-002 §2.3).
 import type { Screen } from "../navigation";
 import ScreenLink from "./ScreenLink.svelte";
+import Shortcuts from "./Shortcuts.svelte";
 import { SECTIONS, type Section } from "./trail";
 
 let { current, open }: { current: Section | null; open: (screen: Screen) => void } = $props();
@@ -19,6 +21,9 @@ let { current, open }: { current: Section | null; open: (screen: Screen) => void
       {/each}
     </ul>
   </nav>
+  <div class="shortcuts">
+    <Shortcuts {current} {open} />
+  </div>
 </div>
 
 <style>
@@ -29,6 +34,9 @@ let { current, open }: { current: Section | null; open: (screen: Screen) => void
   padding: var(--space-5) 0;
 }
 h1 {
+  margin: 0 var(--space-3);
+}
+.shortcuts {
   margin: 0 var(--space-3);
 }
 ul {
@@ -67,7 +75,8 @@ li.current :global(a) {
     padding: var(--space-2) 0;
     border-bottom: 1px solid var(--color-border);
   }
-  h1 {
+  h1,
+  .shortcuts {
     margin: 0;
   }
   ul {
