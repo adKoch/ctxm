@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web UI: the Not found screen shows typed names without the one name rule"
-status: proposed
+status: done in TSK-066
 requirement: REQ-002
 release: 0.2
 milestone:
