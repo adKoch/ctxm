@@ -10,7 +10,7 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, system fonts only, nothing l
 | File | What it holds |
 |---|---|
 | `src/lib/ui/tokens.css` | Custom properties: `--space-1..6`, `--text-sm..2xl`, `--radius*`, `--color-*`, `--badge-<tone>-*`. Light in `:root`, dark in `@media (prefers-color-scheme: dark)`. |
-| `src/app.css` | Imports the three CSS files; base styles of the elements every screen uses (headings, links, code, tables) and the 0.1 classes (`.muted`, `.tag`, `.problem`, ...) |
+| `src/app.css` | Imports the three CSS files; base styles of the elements every screen uses (headings, links, code, tables) and the 0.1 classes (`.muted`, `.tag`, `.problem`, ...); no rule for the frame (`shell.md`) |
 | `src/lib/ui/controls.css` | Plain `button`, fields, `fieldset` on the tokens |
 | `src/lib/ui/component-colours.css` | Colours set by 0.1 components (`ErrorBox`, `DiffLines`) and CodeMirror, put on the tokens |
 | `src/lib/ui/status.ts` | `Tone`s and `STATE_TONES`: each file state's tone, no two alike |

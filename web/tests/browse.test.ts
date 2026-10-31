@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { ContractStub, HOSTILE, label } from "../stub/contract.ts";
-import { button, click, type Mounted, mountApp, settle, texts } from "./helpers.ts";
+import { click, type Mounted, mountApp, settle, texts } from "./helpers.ts";
 
 const NBSP = String.fromCodePoint(0xa0);
 
@@ -148,7 +148,7 @@ describe("errors", () => {
     const alert = app.root.querySelector('[role="alert"]');
     expect(alert?.textContent).toContain("library-error");
     expect(alert?.textContent).toContain("templates link in a cycle: a -> b -> a");
-    expect(button(app.root, "Back")).toBeDefined();
+    expect(texts(app.root, 'nav[aria-label="Breadcrumb"] a')).toContain("Library");
   });
 
   it("shows a refused token as the server's message", async () => {

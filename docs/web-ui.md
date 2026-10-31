@@ -102,6 +102,7 @@ What the server (`ctxm serve`, `crates/server`) does with them (its CSP is in `a
   `#/projects`, `#/template/<name>` (`/preview`), `#/fragment/<path>`, `#/project/<path>` (`/local-diff`,
   `/incoming`, `/conflict/<file>`). Each name is one percent-encoded segment (`/` is `%2F`). Back, forward, reload
   and bookmarks keep the screen while the server and the tab are the same; the token is never part of an address.
+  The UI has no Back button of its own: the ways back are the browser's back button, the sidebar and the breadcrumb.
   An address that names nothing (or a template, project or file that is gone) says so and offers Library and
   Projects.
 

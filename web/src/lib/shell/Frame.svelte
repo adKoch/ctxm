@@ -1,9 +1,9 @@
 <script lang="ts">
-// The frame every screen sits in (REQ-002 §2.1): the sidebar beside the screen, the breadcrumb and the UI's Back
-// above it. In a narrow window the sidebar is a bar on top and nothing is wider than the window.
+// The frame every screen sits in (REQ-002 §2.1): the sidebar beside the screen, the breadcrumb above it. The ways
+// back are the browser's back button, the sidebar and the breadcrumb; the UI has no Back button of its own. In a
+// narrow window the sidebar is a bar on top and nothing is wider than the window.
 import type { Snippet } from "svelte";
 import type { Screen } from "../navigation";
-import Button from "../ui/Button.svelte";
 import Breadcrumb from "./Breadcrumb.svelte";
 import Sidebar from "./Sidebar.svelte";
 import type { Crumb, Section } from "./trail";
@@ -12,12 +12,10 @@ interface Props {
   section: Section | null;
   trail: Crumb[];
   open: (screen: Screen) => void;
-  /** The browser's back, offered while the UI has an entry of its own before this one. */
-  back?: () => void;
   children: Snippet;
 }
 
-let { section, trail, open, back, children }: Props = $props();
+let { section, trail, open, children }: Props = $props();
 </script>
 
 <div class="frame">
@@ -25,9 +23,6 @@ let { section, trail, open, back, children }: Props = $props();
   <div class="content">
     <div class="way">
       <Breadcrumb {trail} {open} />
-      {#if back}
-        <Button onclick={back}>Back</Button>
-      {/if}
     </div>
     <main>{@render children()}</main>
   </div>
@@ -46,7 +41,6 @@ let { section, trail, open, back, children }: Props = $props();
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2) var(--space-4);
   padding: var(--space-5) 0 var(--space-2);
   border-bottom: 1px solid var(--color-border);

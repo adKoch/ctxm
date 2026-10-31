@@ -121,6 +121,12 @@ export async function click(root: HTMLElement, text: string): Promise<void> {
   await settle();
 }
 
+/** The browser's back button (the UI has none of its own), once the screen before has settled. */
+export async function goBack(): Promise<void> {
+  window.history.back();
+  await settle();
+}
+
 /** The text of every element matching the selector. */
 export function texts(root: HTMLElement, selector: string): string[] {
   return [...root.querySelectorAll(selector)].map((element) => element.textContent ?? "");

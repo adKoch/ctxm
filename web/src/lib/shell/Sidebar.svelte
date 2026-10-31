@@ -42,6 +42,8 @@ h1 {
 ul {
   display: flex;
   flex-direction: column;
+  /* The sections are as wide as the widest of them, not the whole column. */
+  width: fit-content;
   gap: var(--space-1);
   list-style: none;
   margin: 0;

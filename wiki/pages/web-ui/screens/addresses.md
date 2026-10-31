@@ -14,8 +14,9 @@ Every screen has its own address in the fragment; the forms are listed in `docs/
   (`listTemplates`, `getFragment`, `listProjects`, `getProjectStatus`, all GET) for the server's Labels, or returns
   a `Missing` the shell shows as "Not found" (its name through `typedText`). A Label's `shown` is never taken from
   an address: a crafted link could show one name and load another.
-- `routes-history.ts`: each entry's `history.state` keeps its screen (with Labels) and a depth (for the Back button),
-  so back, forward and reload need no lookup. A state is used only when its screen's address is the current address
+- `routes-history.ts`: each entry's `history.state` keeps its screen (with Labels) and a depth, so back, forward and
+  reload need no lookup. The depth (the UI's own entries before this one) is still kept and counted, but since the
+  UI's Back button went (TSK-061) nothing reads it. A state is used only when its screen's address is the current address
   (a hand-edited address is looked up). A resolution's note is not kept, so it is not repeated on a reload.
 - A kept entry is not checked again: reloading a template or project removed since shows the screen's server error,
   not "Not found" (a new tab gives "Not found"). Entries of "Not found" and of a failed lookup keep no state, so
