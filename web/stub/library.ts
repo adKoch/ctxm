@@ -3,6 +3,8 @@
 import type {
   Composed,
   ComposeRequest,
+  ComposeSource,
+  DescriptionRequest,
   FlatEntry,
   Flattened,
   Fragment,
@@ -13,14 +15,16 @@ import type {
   TemplateSummary,
 } from "../src/lib/api/types.ts";
 import type { ContractExamples } from "./examples.ts";
-import { HOSTILE, HOSTILE_CONTENT, isDenylisted, label } from "./names.ts";
+import { HOSTILE, HOSTILE_CONTENT, isDenylisted, label, refusal, type StubResponse, shownOf } from "./names.ts";
 
 const COMPOSED_COMMIT = "9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5";
+/** The library's commit after a description save. */
+const DESCRIBED_COMMIT = "0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4";
 /** Fragments the contract's examples name outside any example template. */
 const EXAMPLE_FRAGMENTS = ["claude/CLAUDE.md", "skills/review/SKILL.md"];
 
 export class StubLibrary {
-  readonly commit: string;
+  #commit: string;
   readonly #examples: ContractExamples;
   readonly #summaries: TemplateSummary[];
   readonly #templates = new Map<string, Template>();
@@ -29,7 +33,7 @@ export class StubLibrary {
     this.#examples = examples;
     const list = examples.of("listTemplates", "200", "two") as TemplateList;
     const linking = examples.of("getTemplate", "200", "linking") as Template;
-    this.commit = list.commit;
+    this.#commit = list.commit;
     this.#summaries = [...list.templates, summaryOf(linking, false)];
     for (const raw of Object.values(HOSTILE)) {
       this.#summaries.push({ name: label(raw), description: null, madeByCopy: false, problem: null });
@@ -38,7 +42,7 @@ export class StubLibrary {
   }
 
   list(): TemplateList {
-    return { commit: this.commit, templates: this.#summaries };
+    return { commit: this.#commit, templates: this.#summaries };
   }
 
   /** A known template, or one made up for a listed name: its own fragments and the contract's two examples. */
@@ -47,7 +51,7 @@ export class StubLibrary {
     if (summary === undefined) {
       return undefined;
     }
-    return this.#templates.get(raw) ?? madeUp(summary);
+    return { ...(this.#templates.get(raw) ?? madeUp(summary)), commit: this.#commit };
   }
 
   preview(raw: string): Flattened | undefined {
@@ -60,7 +64,7 @@ export class StubLibrary {
     }
     return {
       template: template.name,
-      commit: this.commit,
+      commit: this.#commit,
       entries: this.#flatten(template),
       variables: template.variables,
     };
@@ -81,17 +85,74 @@ export class StubLibrary {
     return { path: label(raw), kind: "file", executable: false, withheld, content, files: [] };
   }
 
-  /** Stores a template the request names, which the caller has checked. */
-  compose({ name, join, sources }: ComposeRequest): Composed {
-    const forkedFrom = join === "copy" ? sources.map((source) => label(`${source}@${this.commit}`)) : [];
-    const items: TemplateItem[] =
-      join === "copy"
-        ? sources.flatMap((source) => this.template(source)?.items ?? [])
-        : sources.map((source) => ({ kind: "link", template: label(source) }));
-    const template: Template = { name: label(name), description: null, forkedFrom, variables: [], items };
-    this.#summaries.push(summaryOf(template, join === "copy"));
+  /** Stores a template the request names, which the caller has checked: a followed source by link, the others copied. */
+  compose({ name, sources, description }: ComposeRequest): Composed {
+    const copied = sources.filter((source) => !source.follow);
+    const forkedFrom = copied.map((source) => label(`${source.template}@${this.#commit}`));
+    const items = sources.flatMap((source): TemplateItem[] =>
+      source.follow
+        ? [{ kind: "link", template: label(source.template) }]
+        : (this.template(source.template)?.items ?? []),
+    );
+    const described = typeof description === "string" ? label(description) : null;
+    const template: Template = {
+      name: label(name),
+      commit: this.#commit,
+      description: described,
+      forkedFrom,
+      variables: [],
+      items,
+    };
+    this.#summaries.push(summaryOf(template, copied.length > 0));
     this.#templates.set(name, template);
-    return { template: template.name, join, commit: COMPOSED_COMMIT, forkedFrom };
+    const stored = sources.map((source) => ({ template: label(source.template), follow: source.follow }));
+    return { template: template.name, commit: COMPOSED_COMMIT, description: described, sources: stored, forkedFrom };
+  }
+
+  /** The core's refusal of a copied and a followed source that set one variable or one fragment and target (ADR-017). */
+  clash(sources: ComposeSource[]): StubResponse | undefined {
+    for (const copied of sources.filter((source) => !source.follow)) {
+      for (const followed of sources.filter((source) => source.follow)) {
+        const found = this.#clashOf(copied.template, followed.template);
+        if (found !== undefined) {
+          const both = `copied source \`${shownOf(copied.template)}\` and followed source \`${shownOf(followed.template)}\``;
+          return refusal(409, found.word, `${both} ${found.what}`);
+        }
+      }
+    }
+    return undefined;
+  }
+
+  #clashOf(copied: string, followed: string): { word: string; what: string } | undefined {
+    const [mine, theirs] = [this.template(copied), this.template(followed)];
+    const named = new Set(theirs?.variables.map((variable) => variable.name.raw));
+    const variable = mine?.variables.find((each) => named.has(each.name.raw));
+    if (variable !== undefined) {
+      return { word: "variable-clash", what: `both set the variable \`${variable.name.shown}\`` };
+    }
+    const used = new Set(this.preview(followed)?.entries.map(entryKey));
+    const entry = this.preview(copied)?.entries.find((each) => used.has(entryKey(each)));
+    const what = entry && `both use the fragment \`${entry.fragment.shown}\` for the target \`${entry.target.shown}\``;
+    return what === undefined ? undefined : { word: "entry-clash", what };
+  }
+
+  /** A description save, refused in the server's order (the commit, then the name); stored, it moves the commit. */
+  describe({ name, readAt, description }: DescriptionRequest): StubResponse {
+    if (readAt !== this.#commit) {
+      const changed = `the library changed since it was read at \`${shownOf(readAt)}\` (it is now at \`${this.#commit}\`)`;
+      return refusal(409, "library-changed", `${changed}; read it again, nothing was written`);
+    }
+    const template = this.template(name);
+    const unknown = `the library has no local template \`${shownOf(name)}\`; nothing was written`;
+    if (template === undefined) {
+      return refusal(404, "template-not-found", unknown);
+    }
+    this.#commit = DESCRIBED_COMMIT;
+    this.#templates.set(name, { ...template, description: label(description) });
+    for (const summary of this.#summaries.filter((each) => each.name.raw === name)) {
+      summary.description = label(description);
+    }
+    return { status: 200, body: { template: template.name, commit: this.#commit, description: label(description) } };
   }
 
   #flatten(template: Template): FlatEntry[] {
@@ -127,7 +188,11 @@ function madeUp(summary: TemplateSummary): Template {
     fragmentItem("hooks/check.sh", ".claude/hooks/check.sh", "replace"),
     fragmentItem("skills/review", ".claude/skills/review", "replace"),
   ];
-  return { name: summary.name, description: summary.description, forkedFrom: [], variables: [], items };
+  return { name: summary.name, commit: "", description: summary.description, forkedFrom: [], variables: [], items };
+}
+
+function entryKey(entry: FlatEntry): string {
+  return JSON.stringify([entry.fragment.raw, entry.target.raw]);
 }
 
 function fragmentItem(path: string, target: string, mergeType: MergeType | null): TemplateItem {

@@ -25,6 +25,9 @@ How it is built: `guard.md`.
 
 ## What it may write
 - `composeTemplate`: one library commit, no project file.
+- `setTemplateDescription` (REQ-003 §2.3, TSK-072): one library commit changing only a local template's
+  `description`, read at the commit the page names (`readAt`); a library changed since is `409 library-changed`,
+  uncommitted user changes of that `template.toml` are `409 unsaved-changes` and stay.
 - `resolveConflict`: one managed file the lock marks conflicted, and the lock, all or nothing, and only the plan
   `planResolution` returned (its review: change, `EXECUTABLE`, code marks, diff), named by `planId`. A file changed
   since is `409 plan-changed`.

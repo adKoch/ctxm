@@ -43,8 +43,9 @@ The program version (SemVer) is written in these files; a release task changes a
 `tests/e2e/release/scenarios.sh` (expect `ctxm <version>`), and the "Size (<version>, x86_64)" line of
 `docs/packaging.md`. A forgotten file fails a test or the release scenarios, not the build. Test data that only holds a
 version string stays.
-- `info.version` in `docs/api/openapi.yaml` versions the API contract on its own: `0.1.0`, unchanged in 0.2, raised by
-  the task that changes the contract (TSK-072 in 0.3). `scripts/check-api.sh` does not compare it with the program's.
+- `info.version` in `docs/api/openapi.yaml` versions the API contract on its own: `0.1.0` in 0.1 and 0.2, `0.2.0` since
+  0.3 (TSK-072: compose with a follow flag per source, description saves); raised by the task that changes the
+  contract. `scripts/check-api.sh` does not compare it with the program's.
 
 ## Gotchas met
 Refused words in agent shells, notices gone stale through a merge, missing host tools, a clean-system run, the

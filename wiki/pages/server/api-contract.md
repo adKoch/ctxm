@@ -31,10 +31,17 @@ Three kinds, each field's schema says which (ADR-014 §4):
 Listed in `docs/api/README.md` too; the server (TSK-018, `local-server.md`) calls them.
 - **Every registered project:** `Registry::every_project()` (`../core/history/registry.md`).
 - **Compose by link:** `library::compose_link`, then `LibraryWriter::store_copy` (`../core/library/joining.md`).
+  Since contract 0.2.0 (TSK-072, ADR-017) `composeTemplate` calls `library::compose`: `sources: [{ template,
+  follow }]`, an optional `description`; a `join` is `bad-request`. Clashes: `409 variable-clash`, `entry-clash`.
 - **Resolve with content:** `resolve::plan_resolve_with_content`; its `ResolvePlan` gives `id`, `change`,
   `executable`, `risks`, `before`/`content` for the diff, the write plan and `conflicts_left`
   (`../core/history/resolve.md`).
 - **Code marks:** `apply::risks_of` is public; a resolution plan already carries them.
+
+## Descriptions (TSK-072, REQ-003 §2.3)
+- `setTemplateDescription` sends `getTemplate`'s `commit` back as `readAt` for `LibraryWriter::store_description`;
+  its refusals: `../core/library/editing-descriptions.md`. A description that is no JSON string (`null`,
+  `"\ud800"`) is `bad-request`.
 
 ## CLI-only in 0.1
 `apply`, `update`, `unapply` and `update --all` are not offered by the UI: REQ-001 §4.8 does not list them, and their

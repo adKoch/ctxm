@@ -124,12 +124,14 @@ fn a_git_segment_in_a_template_name_is_an_invalid_name_and_adds_no_commit() {
     let head = library.head();
 
     for name in [".git", "a/.git", ".git/b"] {
-        for join in ["copy", "link"] {
+        for follow in [false, true] {
             let reply = served.server.post(
                 "/templates/compose",
-                &format!(r#"{{"name":{name:?},"join":"{join}","sources":["rust"]}}"#),
+                &format!(
+                    r#"{{"name":{name:?},"sources":[{{"template":"rust","follow":{follow}}}]}}"#
+                ),
             );
-            assert_eq!(reply.status, 400, "{name} {join}: {}", reply.text());
+            assert_eq!(reply.status, 400, "{name} {follow}: {}", reply.text());
             assert!(reply.text().contains("invalid-name"), "{}", reply.text());
             assert!(reply.text().contains(".git"), "{}", reply.text());
         }

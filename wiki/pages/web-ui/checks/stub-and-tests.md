@@ -10,12 +10,18 @@ The layout is in `../screens/structure.md`.
 `stub/examples.ts` reads `docs/api/openapi.yaml` and returns its examples by operation and status, so a changed
 example changes what the tests see. `stub/library.ts` adds templates the examples lack and keeps composed ones;
 `stub/contract.ts` routes and refuses as the server would (401 without a 64-hex Bearer token, compose refusals in the
-core's order). The project side: `project-routes.ts` (routes, closed request bodies), `projects.ts` (the operations
-in the server's order: registry, denylist, lock, flag), `project-cases.ts` (the example projects and a hostile one),
-`resolution.ts` (review, markers, plan identifier, diff lines). Tests use `stub.projects.editOnDisk` (then
-`plan-changed`) and `failNextWrite` (any refusal). `examples.ts` also holds two Markdown samples,
-`MARKDOWN_FILE` and `HOSTILE_MARKDOWN` (TSK-071); the stub's routes do not serve them, so a test wraps
-`stub.answer` to return one as a fragment (`stubServing` in `markdown-preview.test.ts`).
+core's order, unknown body fields `bad-request`). The project side: `project-routes.ts` (routes, closed request
+bodies), `projects.ts` (the operations in the server's order: registry, denylist, lock, flag), `project-cases.ts`
+(the example projects and a hostile one), `resolution.ts` (review, markers, plan identifier, diff lines). Tests use
+`stub.projects.editOnDisk` (then `plan-changed`) and `failNextWrite` (any refusal). `examples.ts` also holds two
+Markdown samples, `MARKDOWN_FILE` and `HOSTILE_MARKDOWN` (TSK-071); the stub's routes do not serve them, so a test
+wraps `stub.answer` to return one as a fragment (`stubServing` in `markdown-preview.test.ts`).
+- Compose (TSK-072): a followed source is a `link` item, a copied one's items are copied. A copied and a followed
+  source refuse as the core does (`variable-clash`, then `entry-clash` on one fragment and target of their previews).
+  Every made-up template holds `hooks/check.sh` for `.claude/hooks/check.sh`, so two always clash.
+  `rust` previews as the contract example, so a followed `rust` with copied made-up ones does not clash.
+- A description save checks `readAt` against the stub's commit first, then the name, as the server does, and
+  moves the commit (a second save with the old one: `library-changed`); compose does not.
 
 ## Testing
 - Component tests mount `App` and click through it; a button or link is found by its text or `aria-label`

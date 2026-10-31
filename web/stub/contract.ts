@@ -2,7 +2,7 @@
 // stub's own cases (stub/names.ts, stub/projects.ts). The UI's tests use it, and `vite` (npm run dev) serves it for a
 // manual check in a browser (docs/web-ui.md). Not part of the built UI.
 
-import type { ComposeRequest } from "../src/lib/api/types.ts";
+import type { ComposeRequest, DescriptionRequest } from "../src/lib/api/types.ts";
 import { ContractExamples } from "./examples.ts";
 import { StubLibrary } from "./library.ts";
 import { refusal, type StubResponse, shownOf } from "./names.ts";
@@ -65,6 +65,8 @@ export class ContractStub {
         return found(this.#library.fragment(query)) ?? fragmentNotFound(query);
       case "POST /api/v1/templates/compose":
         return this.#compose(request);
+      case "POST /api/v1/templates/description":
+        return this.#describe(request);
       default:
         return refusal(400, "bad-request", `no operation ${shownOf(operation)}`);
     }
@@ -78,12 +80,23 @@ export class ContractStub {
     if (parsed === undefined) {
       return refusal(400, "bad-request", "the request body is not a compose request");
     }
-    const refused = this.#composeRefusal(parsed);
+    const refused = this.#composeRefusal(parsed) ?? this.#library.clash(parsed.sources);
     return refused ?? { status: 201, body: this.#library.compose(parsed) };
   }
 
-  /** What the server refuses before storing anything, in its order: name, sources, taken name, missing source. */
-  #composeRefusal({ name, sources }: ComposeRequest): StubResponse | undefined {
+  #describe(request: StubRequest): StubResponse {
+    if (!(request.contentType ?? "").startsWith("application/json")) {
+      return { status: 415, body: this.examples.of("setTemplateDescription", "415", "form") };
+    }
+    const parsed = parseDescription(request.body);
+    return parsed === undefined
+      ? refusal(400, "bad-request", "the request body is not a description save")
+      : this.#library.describe(parsed);
+  }
+
+  /** What the server refuses before storing anything, in its order: name, sources, taken name, missing source, clash. */
+  #composeRefusal({ name, sources: requested }: ComposeRequest): StubResponse | undefined {
+    const sources = requested.map((source) => source.template);
     if (name === "" || name.includes("\\") || /[\p{Cc}\p{Cf}]/u.test(name)) {
       return refusal(400, "invalid-name", `\`${shownOf(name)}\` is not a valid template name`);
     }
@@ -113,15 +126,39 @@ function fragmentNotFound(raw: string): StubResponse {
   return refusal(404, "fragment-not-found", `fragment \`${shownOf(raw)}\` does not exist`);
 }
 
+/** The request, when it holds exactly the contract's fields (the server refuses unknown ones). */
 function parseCompose(body: string | null): ComposeRequest | undefined {
+  const parsed = parseObject(body, ["name", "sources", "description"]);
+  const valid =
+    typeof parsed?.name === "string" &&
+    Array.isArray(parsed.sources) &&
+    parsed.sources.every(isComposeSource) &&
+    (parsed.description === undefined || parsed.description === null || typeof parsed.description === "string");
+  return valid ? (parsed as unknown as ComposeRequest) : undefined;
+}
+
+function isComposeSource(source: unknown): boolean {
+  const fields = typeof source === "object" && source !== null ? Object.keys(source) : [];
+  const { template, follow } = (source ?? {}) as Record<string, unknown>;
+  return fields.length === 2 && typeof template === "string" && typeof follow === "boolean";
+}
+
+function parseDescription(body: string | null): DescriptionRequest | undefined {
+  const parsed = parseObject(body, ["name", "readAt", "description"]);
+  const fields = [parsed?.name, parsed?.readAt, parsed?.description];
+  return fields.every((field) => typeof field === "string") ? (parsed as unknown as DescriptionRequest) : undefined;
+}
+
+/** A JSON object with no field outside `known`, or undefined. */
+function parseObject(body: string | null, known: string[]): Record<string, unknown> | undefined {
   try {
-    const parsed = JSON.parse(body ?? "") as Partial<ComposeRequest>;
-    const valid =
-      typeof parsed.name === "string" &&
-      (parsed.join === "link" || parsed.join === "copy") &&
-      Array.isArray(parsed.sources) &&
-      parsed.sources.every((source) => typeof source === "string");
-    return valid ? (parsed as ComposeRequest) : undefined;
+    const parsed: unknown = JSON.parse(body ?? "");
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return undefined;
+    }
+    return Object.keys(parsed).every((field) => known.includes(field))
+      ? (parsed as Record<string, unknown>)
+      : undefined;
   } catch {
     return undefined;
   }

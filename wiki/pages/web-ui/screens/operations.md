@@ -9,6 +9,10 @@ status and diff, merge and resolve.
 
 - TSK-019 built the library side: `getLibrary`, `listTemplates`, `getTemplate`, `getFragment`, `previewTemplate`,
   `composeTemplate`.
+- TSK-072 (0.3, contract 0.2.0): `composeTemplate` takes `sources: [{ template, follow }]` and an optional
+  `description`; `setTemplateDescription` saves a description read at `getTemplate`'s `commit` (`readAt`).
+  The client's `Join` type is gone; Compose still offers one link/copy choice and sends it as every source's
+  `follow` until TSK-073.
 - TSK-020 built the project side: `listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`, `getConflict`,
   `planResolution`, `resolveConflict`.
 - Apply, update, unapply and `update --all` are CLI-only in 0.1 (`../../server/api-contract.md`). An update is shown

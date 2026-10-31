@@ -1,7 +1,7 @@
 <script lang="ts">
 // Compose: a new template joining others by link or by copy, in the order chosen; sent (composeTemplate) only after
 // the user confirms what will be stored.
-import type { Composed, Join, Label } from "../lib/api/types";
+import type { Composed, Label } from "../lib/api/types";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
@@ -15,7 +15,8 @@ let { context }: { context: ScreenContext } = $props();
 const templates = $derived(context.api.listTemplates());
 
 let name = $state("");
-let join: Join = $state("link");
+// One choice for every source until TSK-073 gives each its own follow toggle (ADR-017).
+let join: "link" | "copy" = $state("link");
 let sources: Label[] = $state([]);
 let step: "choose" | "confirm" | "sending" | "done" = $state("choose");
 let failure: unknown = $state(undefined);
@@ -41,6 +42,11 @@ function move(index: number, by: -1 | 1) {
   }
 }
 
+/** How the stored template joined its sources, as long as the screen offers one choice for all. */
+function joinOf(stored: Composed): "link" | "copy" {
+  return stored.sources.every((source) => source.follow) ? "link" : "copy";
+}
+
 function review(event: SubmitEvent) {
   event.preventDefault();
   failure = undefined;
@@ -51,7 +57,11 @@ async function confirm() {
   step = "sending";
   failure = undefined;
   try {
-    composed = await context.api.composeTemplate({ name, join, sources: sources.map((source) => source.raw) });
+    const follow = join === "link";
+    composed = await context.api.composeTemplate({
+      name,
+      sources: sources.map((source) => ({ template: source.raw, follow })),
+    });
     step = "done";
   } catch (error) {
     failure = error;
@@ -68,7 +78,7 @@ async function confirm() {
   </PageHeader>
   {#if step === "done" && composed}
     <p class="done" role="status">
-      Stored template <Shown label={composed.template} wrap="anywhere" /> (by {composed.join}, library commit
+      Stored template <Shown label={composed.template} wrap="anywhere" /> (by {joinOf(composed)}, library commit
       <code>{composed.commit.slice(0, 12)}</code>).
     </p>
     <TemplateScreen {context} name={composed.template} />

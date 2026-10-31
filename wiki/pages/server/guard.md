@@ -1,5 +1,5 @@
 ---
-covers: [crates/server/src/guard.rs, crates/server/src/secret.rs, tests/e2e/tests/server_security.rs, tests/e2e/tests/server_ui.rs, tests/e2e/tests/server_refused_writes.rs]
+covers: [crates/server/src/guard.rs, crates/server/src/secret.rs, tests/e2e/tests/server_security.rs, tests/e2e/tests/server_ui.rs, tests/e2e/tests/server_refused_writes.rs, tests/e2e/tests/server_library_write_guards.rs]
 reviewed: 2026-10-13
 ---
 # The request guard (as built)
@@ -15,7 +15,9 @@ The rules are in `local-security.md` (ADR-008); this page is how TSK-018 built t
 - Token: 32 bytes from the OS (`getrandom`), 64 hex digits. Nonce: 16 bytes, 32 hex digits, a valid CSP nonce.
 - Tests: `tests/e2e/tests/server_security.rs` (one hostile construct each), `server_ui.rs` (headers, nonce, assets,
   the socket on `127.0.0.1` only, read from `/proc/net/tcp`), `server_refused_writes.rs` (a reviewed resolution
-  refused without the token or for a foreign Host or Origin, then written from the UI). Checks run in that order, so
-  a test of one rule sends only that construct: a foreign Origin hides the OPTIONS rule (TSK-018 review).
+  refused without the token or for a foreign Host or Origin, then written from the UI);
+  `server_library_write_guards.rs` does the same for the library writes, plus a form body and other methods.
+  Checks run in that order, so a test of one rule sends only that construct: a foreign Origin hides the OPTIONS
+  rule (TSK-018 review).
 
 See `local-server.md`.

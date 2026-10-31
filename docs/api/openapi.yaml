@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: ctxm local server API
-  version: 0.1.0
-  summary: What `ctxm serve` offers the web UI in release 0.1.
+  version: 0.2.0
+  summary: What `ctxm serve` offers the web UI since release 0.3 (0.1.0 served releases 0.1 and 0.2).
   description: |
     The contract between the local server (`ctxm serve`) and the web UI. The prose that goes with it (which need
     each operation serves, the core function and CLI command it matches, the text rule, security and what stays
@@ -29,7 +29,7 @@ security:
   - startToken: []
 tags:
   - name: library
-    description: Browse, preview and compose templates (REQ-001 section 4.8).
+    description: Browse, preview, compose and describe templates (REQ-001 section 4.8; REQ-003 sections 2.3, 2.5).
   - name: projects
     description: Status, diffs, incoming changes, merge and resolve for registered projects (REQ-001 sections 4.8, 6).
 paths:
@@ -94,7 +94,7 @@ paths:
     get:
       operationId: getTemplate
       tags: [library]
-      summary: One template as its `template.toml` writes it (links not expanded).
+      summary: One template as its `template.toml` writes it (links not expanded), and the library commit read.
       description: 'Core: `LibraryStore::read_template`, `Manifest::parse`.'
       parameters:
         - $ref: '#/components/parameters/TemplateName'
@@ -109,6 +109,7 @@ paths:
                 linking:
                   value:
                     name: { raw: rust, shown: rust }
+                    commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
                     description: { raw: Rust projects, shown: Rust projects }
                     forkedFrom: []
                     variables:
@@ -184,11 +185,14 @@ paths:
     post:
       operationId: composeTemplate
       tags: [library]
-      summary: Make a new template by joining others, by link or by copy (ADR-003).
+      summary: Make a new template that follows some templates and copies others, in the order given (ADR-017).
       description: |
-        Writes one library commit, no project file. Copy: `compose_copy` then `LibraryWriter::store_copy`
-        (fragments copied under `<name>/`, `forked-from` recorded). Link: `compose_link` then
-        `LibraryWriter::store_copy`, one `link` entry per source in order. Nothing is stored after a refusal.
+        Writes one library commit, no project file. Core: `library::compose` then `LibraryWriter::store_copy`. A
+        followed source (`follow: true`) is a `link` entry at its place and follows that template's changes; a
+        copied source's entries are copied under `<name>/` at its place and recorded in `forked-from`. A copied and
+        a followed source that set the same variable, or use the same fragment for the same target, are refused
+        (`409 variable-clash`, `409 entry-clash`), the message naming both sources. The description, any Markdown,
+        is stored as given. Nothing is stored after a refusal.
       requestBody:
         required: true
         content:
@@ -196,11 +200,13 @@ paths:
             schema:
               $ref: '#/components/schemas/ComposeRequest'
             examples:
-              byCopy:
+              mixed:
                 value:
                   name: game-art
-                  join: copy
-                  sources: [claude-base, art]
+                  sources:
+                    - { template: claude-base, follow: true }
+                    - { template: art, follow: false }
+                  description: "# Game art\nRules for the art pipeline."
       responses:
         '201':
           description: The template was stored; preview it with `previewTemplate`.
@@ -209,14 +215,72 @@ paths:
               schema:
                 $ref: '#/components/schemas/Composed'
               examples:
-                byCopy:
+                mixed:
                   value:
                     template: { raw: game-art, shown: game-art }
-                    join: copy
                     commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    description: { raw: "# Game art\nRules for the art pipeline.", shown: '# Game art\nRules for the art pipeline.' }
+                    sources:
+                      - { template: { raw: claude-base, shown: claude-base }, follow: true }
+                      - { template: { raw: art, shown: art }, follow: false }
                     forkedFrom:
-                      - { raw: claude-base@3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4, shown: claude-base@3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4 }
                       - { raw: art@3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4, shown: art@3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4 }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /templates/description:
+    post:
+      operationId: setTemplateDescription
+      tags: [library]
+      summary: Replace a local template's description, as one library commit (REQ-003 section 2.3).
+      description: |
+        Core: `LibraryWriter::store_description`, which changes only the `description` of the template's
+        `template.toml` (`Manifest::replace_description`, every other byte kept). `readAt` is the `commit` the page
+        read the template at (`getTemplate`); a library that has moved on since is `409 library-changed`. A name
+        that is no local template is `404 template-not-found`, so a subscribed template is never changed here; a
+        `template.toml` with changes that are not committed is `409 unsaved-changes`. The same description again
+        writes nothing and answers the current commit. Nothing is written after a refusal; no project file is
+        touched.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DescriptionRequest'
+            examples:
+              markdown:
+                value:
+                  name: rust
+                  readAt: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                  description: "# Rust\nRules for Rust projects."
+      responses:
+        '200':
+          description: The description was stored (or was already this text).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Described'
+              examples:
+                markdown:
+                  value:
+                    template: { raw: rust, shown: rust }
+                    commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    description: { raw: "# Rust\nRules for Rust projects.", shown: '# Rust\nRules for Rust projects.' }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -782,6 +846,26 @@ components:
                 error: template-exists
                 message: template `game-art` already exists
                 cli: { code: 1, meaning: error }
+            variableClash:
+              value:
+                error: variable-clash
+                message: copied source `art` and followed source `claude-base` both set the variable `lang`
+                cli: { code: 1, meaning: error }
+            entryClash:
+              value:
+                error: entry-clash
+                message: copied source `art` and followed source `claude-base` both use the fragment `claude/CLAUDE.md` for the target `CLAUDE.md`
+                cli: { code: 1, meaning: error }
+            libraryChanged:
+              value:
+                error: library-changed
+                message: the library changed since it was read at `3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4` (it is now at `9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5`); read it again, nothing was written
+                cli: { code: 1, meaning: error }
+            unsavedChanges:
+              value:
+                error: unsaved-changes
+                message: '`local/templates/rust/template.toml` has changes in the library that are not committed; commit or discard them first, nothing was written'
+                cli: { code: 1, meaning: error }
     TooLarge:
       description: The body is over 16 MiB.
       content:
@@ -907,9 +991,13 @@ components:
             - template-exists
             - fragment-exists
             - conflicting-fragment
+            - variable-clash
+            - entry-clash
             - occupied
             - detached-head
             - plan-changed
+            - library-changed
+            - unsaved-changes
             - too-large
             - unsupported-media-type
             - library-error
@@ -1002,10 +1090,13 @@ components:
           $ref: '#/components/schemas/Label'
     Template:
       type: object
-      required: [name, description, forkedFrom, variables, items]
+      required: [name, commit, description, forkedFrom, variables, items]
       properties:
         name:
           $ref: '#/components/schemas/Label'
+        commit:
+          $ref: '#/components/schemas/CommitId'
+          description: The library commit the template was read at; `setTemplateDescription` takes it as `readAt`.
         description:
           oneOf:
             - $ref: '#/components/schemas/Label'
@@ -1100,36 +1191,87 @@ components:
           $ref: '#/components/schemas/Label'
     ComposeRequest:
       type: object
-      required: [name, join, sources]
+      required: [name, sources]
       additionalProperties: false
       properties:
         name:
           type: string
           description: The new template's name, raw; canonical and not taken.
-        join:
-          type: string
-          enum: [link, copy]
         sources:
           type: array
-          description: Raw template names, in the order they apply; at least one, none twice.
+          description: The sources in the order they apply; at least one, none twice.
           items:
-            type: string
+            $ref: '#/components/schemas/ComposeSource'
+        description:
+          description: The new template's description (Markdown, any number of lines), stored as given; none when absent or null.
+          oneOf:
+            - type: string
+            - type: 'null'
+    ComposeSource:
+      type: object
+      required: [template, follow]
+      additionalProperties: false
+      properties:
+        template:
+          type: string
+          description: A raw template name.
+        follow:
+          type: boolean
+          description: 'True: joined by link, the new template follows its changes. False: its entries are copied (ADR-017).'
     Composed:
       type: object
-      required: [template, join, commit, forkedFrom]
+      required: [template, commit, description, sources, forkedFrom]
       properties:
         template:
           $ref: '#/components/schemas/Label'
-        join:
-          type: string
-          enum: [link, copy]
         commit:
           $ref: '#/components/schemas/CommitId'
+        description:
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        sources:
+          type: array
+          description: The sources as stored, in order.
+          items:
+            $ref: '#/components/schemas/ComposedSource'
         forkedFrom:
           type: array
-          description: What a copy records; empty for a link.
+          description: '`<template>@<commit>` per copied source, in order; empty when every source is followed.'
           items:
             $ref: '#/components/schemas/Label'
+    ComposedSource:
+      type: object
+      required: [template, follow]
+      properties:
+        template:
+          $ref: '#/components/schemas/Label'
+        follow:
+          type: boolean
+    DescriptionRequest:
+      type: object
+      required: [name, readAt, description]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          description: The local template's name, raw.
+        readAt:
+          type: string
+          description: The `commit` of the `getTemplate` answer the description was read from.
+        description:
+          type: string
+          description: The new description (Markdown, any number of lines), stored as given.
+    Described:
+      type: object
+      required: [template, commit, description]
+      properties:
+        template:
+          $ref: '#/components/schemas/Label'
+        commit:
+          $ref: '#/components/schemas/CommitId'
+        description:
+          $ref: '#/components/schemas/Label'
     Fragment:
       type: object
       required: [path, kind, executable, withheld, content, files]

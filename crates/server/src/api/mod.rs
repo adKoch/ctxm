@@ -4,6 +4,7 @@
 
 mod compose;
 mod conflict;
+mod description;
 mod diff;
 mod error;
 mod fragment;
@@ -42,6 +43,10 @@ fn library_routes() -> Router<AppState> {
         .route("/templates/detail", get(template::get_template))
         .route("/templates/preview", get(library::preview_template))
         .route("/templates/compose", post(compose::compose_template))
+        .route(
+            "/templates/description",
+            post(description::set_template_description),
+        )
         .route("/fragments", get(fragment::get_fragment))
 }
 

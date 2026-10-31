@@ -3,7 +3,7 @@
 
 use axum::http::StatusCode;
 use ctxm_core::history::HistoryError;
-use ctxm_core::library::{escaped, CopyError, LibraryError, StoreError, WriteError};
+use ctxm_core::library::{escaped, ComposeError, CopyError, LibraryError, StoreError, WriteError};
 use ctxm_core::resolve::ResolveError;
 use ctxm_library_git::OpenError;
 
@@ -51,6 +51,17 @@ pub fn copy(error: CopyError) -> ApiError {
             ApiError::new(CONFLICT, "conflicting-fragment", message)
         }
         CopyError::NothingToCopy(_) => ApiError::new(UNPROCESSABLE, "nothing-to-copy", message),
+    }
+}
+
+/// A clash between a copied and a followed source is a state of the sources the request cannot
+/// be composed from, as two different contents for one copied path are (ADR-017).
+pub fn compose(error: ComposeError) -> ApiError {
+    let message = error.to_string();
+    match error {
+        ComposeError::Refused(error) => copy(error),
+        ComposeError::VariableClash { .. } => ApiError::new(CONFLICT, "variable-clash", message),
+        ComposeError::EntryClash { .. } => ApiError::new(CONFLICT, "entry-clash", message),
     }
 }
 

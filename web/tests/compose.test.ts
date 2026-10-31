@@ -46,7 +46,14 @@ describe("composing a template", () => {
     const [call] = composeCalls(app);
     expect(call?.init.method).toBe("POST");
     expect(new Headers(call?.init.headers).get("Content-Type")).toBe("application/json");
-    expect(JSON.parse(String(call?.init.body))).toEqual({ name: "game-art", join, sources: ["rust", "claude-base"] });
+    const follow = join === "link";
+    expect(JSON.parse(String(call?.init.body))).toEqual({
+      name: "game-art",
+      sources: [
+        { template: "rust", follow },
+        { template: "claude-base", follow },
+      ],
+    });
   });
 
   it("shows the new template after a link", async () => {
