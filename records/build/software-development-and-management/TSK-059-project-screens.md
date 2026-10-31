@@ -1,7 +1,7 @@
 ---
 id: TSK-059
 title: "Web UI: project screens and merge view in the new look"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # the 0.1 browser check to rerun; dark mode in Chrome
   - wiki/pages/web-ui/screens/operations.md   # the project calls kept unchanged
   - wiki/pages/server/api-contract.md   # project call details
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
@@ -109,3 +109,25 @@ Scenario: hostile names and content
 - 2026-10-31: merge onto main cbf5a55 conflicts in wiki/pages/web-ui/screens/README.md and screens-0-2.md (TSK-058's
   "Library" section). Sent back to the worker to bring main in, keep both sections (split by side if over the
   limit, as the screens README says), then the reviewer checks the merge.
+- 2026-10-31: resubmission 2cff2a1 (main e3dd105 merged in; shared page split into screens-0-2.md and
+  screens-0-2-projects.md, siblings rather than a folder; review suggestion 1 taken). The repeated project-side
+  wrapping rule the worker points out is already in TSK-062 (views/*.svelte). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/editor/merge-view.md — confirmed in round 1; only its link changed
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — confirmed in round 1
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — confirmed in round 1
+  Wiki: must-read wiki/pages/web-ui/contract.md — confirmed in round 1
+  Wiki: read wiki/guidelines.md (600-word page limit, at most 10 items per folder), the screens README (split by side past 500 words)
+  Wiki: created wiki/pages/web-ui/screens/screens-0-2-projects.md (project side of the split)
+  Wiki: updated wiki/pages/web-ui/screens/screens-0-2.md (pointer to the project page), wiki/pages/web-ui/screens/README.md, wiki/pages/web-ui/editor/merge-view.md
+  Wiki: saved ~5 min (screens/README.md — the "split it by side" instruction settled how to resolve the conflict)
+- 2026-10-31: dispatched to reviewer, review round 2 (the merge).
+- 2026-10-31: review round 2 PASS on 2cff2a1. Non-blocking: (3) sibling pages instead of a screens-0-2/ folder →
+  librarian maintenance; (4) one long line in screens-0-2-projects.md:22; (5) screens-0-2.md `covers:` overlaps the
+  project views → librarian; (6) name wrapping now only in TSK-062 (TSK-061 narrowed). Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/editor/merge-view.md — only its "Long paths" link changed, now to `../screens/screens-0-2-projects.md`, which exists.
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — confirmed in round 1; the merge adds no literal colour.
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — confirmed in round 1; badges unchanged by the merge.
+  Wiki: must-read wiki/pages/web-ui/contract.md — confirmed in round 1; no CSS or nonce change in the merge beyond one margin.
+  Wiki: read wiki/guidelines.md (600-word limit, a longer page becomes a folder, at most 10 items per folder), wiki/pages/web-ui/screens/README.md
+  Wiki: saved ~3 min (guidelines.md limits gave a direct check of the split)
+- 2026-10-31: merged into main.
