@@ -14,7 +14,7 @@ import type {
   TemplateList,
   TemplateSummary,
 } from "../src/lib/api/types.ts";
-import type { ContractExamples } from "./examples.ts";
+import { type ContractExamples, HOSTILE_MARKDOWN, MARKDOWN_FILE } from "./examples.ts";
 import { HOSTILE, HOSTILE_CONTENT, isDenylisted, label, refusal, type StubResponse, shownOf } from "./names.ts";
 
 const COMPOSED_COMMIT = "9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5";
@@ -22,6 +22,13 @@ const COMPOSED_COMMIT = "9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5";
 const DESCRIBED_COMMIT = "0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4";
 /** Fragments the contract's examples name outside any example template. */
 const EXAMPLE_FRAGMENTS = ["claude/CLAUDE.md", "skills/review/SKILL.md"];
+/** The stub's template of the Markdown samples, so Preview can be seen on the dev server (TSK-071). */
+const MARKDOWN_TEMPLATE = "markdown";
+/** What its fragments hold; every other file fragment holds `HOSTILE_CONTENT`. */
+const MARKDOWN_FRAGMENTS: Record<string, string> = {
+  "markdown/RULES.md": MARKDOWN_FILE,
+  "markdown/HOSTILE.md": HOSTILE_MARKDOWN,
+};
 
 export class StubLibrary {
   #commit: string;
@@ -39,6 +46,9 @@ export class StubLibrary {
       this.#summaries.push({ name: label(raw), description: null, madeByCopy: false, problem: null });
     }
     this.#templates.set(linking.name.raw, linking);
+    const markdown = markdownSamples();
+    this.#summaries.push(summaryOf(markdown, false));
+    this.#templates.set(MARKDOWN_TEMPLATE, markdown);
   }
 
   list(): TemplateList {
@@ -81,7 +91,8 @@ export class StubLibrary {
       return undefined;
     }
     const withheld = isDenylisted(raw);
-    const content = withheld ? null : { encoding: "utf-8" as const, text: HOSTILE_CONTENT };
+    const text = MARKDOWN_FRAGMENTS[raw] ?? HOSTILE_CONTENT;
+    const content = withheld ? null : { encoding: "utf-8" as const, text };
     return { path: label(raw), kind: "file", executable: false, withheld, content, files: [] };
   }
 
@@ -136,8 +147,14 @@ export class StubLibrary {
     return what === undefined ? undefined : { word: "entry-clash", what };
   }
 
-  /** A description save, refused in the server's order (the commit, then the name); stored, it moves the commit. */
+  /**
+   * A description save, refused in the server's order (a malformed name, the commit, an unknown name); stored, it
+   * moves the commit.
+   */
   describe({ name, readAt, description }: DescriptionRequest): StubResponse {
+    if (!isStorableName(name)) {
+      return refusal(400, "invalid-name", `template name \`${shownOf(name)}\` is refused; nothing was written`);
+    }
     if (readAt !== this.#commit) {
       const changed = `the library changed since it was read at \`${shownOf(readAt)}\` (it is now at \`${this.#commit}\`)`;
       return refusal(409, "library-changed", `${changed}; read it again, nothing was written`);
@@ -189,6 +206,25 @@ function madeUp(summary: TemplateSummary): Template {
     fragmentItem("skills/review", ".claude/skills/review", "replace"),
   ];
   return { name: summary.name, commit: "", description: summary.description, forkedFrom: [], variables: [], items };
+}
+
+/** The core's `check_storable`: relative, canonical, no `..`, no `.git` segment, no backslash or hidden character. */
+function isStorableName(name: string): boolean {
+  if (name === "" || /^(\/|[A-Za-z]:)/.test(name) || name.includes("\\") || /[\p{Cc}\p{Cf}]/u.test(name)) {
+    return false;
+  }
+  // A trailing dot refuses `.` and `..` too.
+  const refused = (segment: string) => segment === "" || /[. ]$/.test(segment) || segment.toLowerCase() === ".git";
+  return !name.split("/").some(refused);
+}
+
+function markdownSamples(): Template {
+  const description = label("The Markdown preview's samples: a file with every block, and a hostile one.");
+  const items = [
+    fragmentItem("markdown/RULES.md", "RULES.md", "markdown-merge"),
+    fragmentItem("markdown/HOSTILE.md", "docs/HOSTILE.md", "replace"),
+  ];
+  return { name: label(MARKDOWN_TEMPLATE), commit: "", description, forkedFrom: [], variables: [], items };
 }
 
 function entryKey(entry: FlatEntry): string {

@@ -45,6 +45,21 @@ fn refusals(head: &str) -> Vec<(serde_json::Value, u16, &'static str)> {
     let older = "0".repeat(40);
     vec![
         (
+            json!({"name": "../x", "readAt": head, "description": "x"}),
+            400,
+            "invalid-name",
+        ),
+        (
+            json!({"name": "docs/.git", "readAt": head, "description": "x"}),
+            400,
+            "invalid-name",
+        ),
+        (
+            json!({"name": "../x", "readAt": older, "description": "x"}),
+            400,
+            "invalid-name",
+        ),
+        (
             json!({"name": "docs", "readAt": older, "description": "x"}),
             409,
             "library-changed",
