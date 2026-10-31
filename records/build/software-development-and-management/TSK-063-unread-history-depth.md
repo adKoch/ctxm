@@ -1,7 +1,7 @@
 ---
 id: TSK-063
 title: "Web UI: history entries keep only what the UI uses"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -60,3 +60,4 @@ Scenario: the navigation checks still hold
 - 2026-10-31: written by the Leader from the proposed correction `unread-history-depth` (TSK-061 worker) and TSK-061
   review suggestion 2. Correction, behaviour unchanged, standing approval. Wave 6; its code scope does not overlap
   TSK-062's, so it may run while TSK-062 is in review. Librarian references before dispatch.
+- 2026-10-31: librarian batch 641e1d4 set `wiki:` and Must read (no flags; wiki changes in screens/addresses.md only). Dispatched to worker (worktree), milestone 1 wave 6.
