@@ -1,7 +1,7 @@
 ---
 id: TSK-056
 title: "Wiki: split pages near the 600-word limit"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/wiki-pages.md   # page form and gap rules
   - wiki/archive.md   # list of removed pages
   - wiki/pages/README.md   # index to keep true
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: [v0.1 release review (librarian)]
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
@@ -84,3 +84,16 @@ Scenario: rules unchanged
 - 2026-10-31: merge onto main 101f928 conflicts in wiki/pages/web-ui/README.md (TSK-055 edited it). Sent back to the
   worker to bring main into the branch, keep both sides' meaning, and stay within the wiki limits; then the reviewer
   checks the merge.
+- 2026-10-31: resubmission a8ae1d6 (main merged in; README items-table conflict kept both rows; review notes 1 and
+  2 taken; checks pass). Worker's lines:
+  Wiki: must-read wiki/guidelines.md — a folder holds at most 10 items, README.md included (checked web-ui/ after the merge: 9)
+  Wiki: must-read wiki/pages/development/wiki-pages.md — when text moves, grep for the old wording, because the check script never reads names (that is how the stale "literals above" pointer would be found)
+  Wiki: updated wiki/pages/web-ui/README.md, wiki/pages/core/rendering/README.md, wiki/pages/web-ui/browser-drivers.md
+  Wiki: saved ~0 min | cost ~0 min
+- 2026-10-31: dispatched to reviewer, review round 2 (the merge).
+- 2026-10-31: review round 2 PASS on a8ae1d6 (the merge), no findings. Reviewer's lines:
+  Wiki: must-read wiki/guidelines.md — a folder holds at most 10 items, README.md included; I used this to check web-ui/ after the merge (9)
+  Wiki: must-read wiki/pages/development/wiki-pages.md — a rule is changed only with the owner's approval, and the reviewer changes no page; I used this for the rule-line diff against main
+  Wiki: read wiki/pages/web-ui/README.md, wiki/pages/web-ui/look.md, wiki/pages/core/rendering/README.md
+  Wiki: saved ~0 min | cost ~0 min
+- 2026-10-31: merged into main.
