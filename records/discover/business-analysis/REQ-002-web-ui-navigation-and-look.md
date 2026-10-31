@@ -1,9 +1,9 @@
 ---
 id: REQ-002
 title: Web UI — real navigation, a consistent look, finding things quickly
-status: proposed
+status: approved
 owner: adam koc
-approved_by:
+approved_by: adam koc (chat, 2026-10-31 — "approved")
 release: 0.2
 ---
 
