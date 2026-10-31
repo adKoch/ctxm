@@ -81,3 +81,16 @@ Scenario: narrow, dark, keyboard
 - 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).
 - 2026-10-31: librarian batch 8ffb463 set/rechecked `wiki:` and Must read (no flags).
 - 2026-10-31: TSK-071 and TSK-072 merged. Dispatched to worker (worktree), milestone 2 wave 3.
+- 2026-10-31: submission 0589975 (DescriptionEditor and EditableDescription in lib/description, reusable by TSK-073;
+  description rendered through MarkdownView, Edit/Save/Cancel, readAt follows the last save; library list shows the
+  first line as plain text; every template offers Edit (no subscriptions yet); checks pass; Chrome check light/dark
+  1280/400 px, stale save refused with text kept, hostile description inert). Not yet sent to review (owner paused
+  the session). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — a second `{#await}` needs its own catch (header awaits `p.catch(() => null)`); I kept that and put the description in a Card with an h3 header
+  Wiki: must-read wiki/pages/web-ui/markdown.md — `MarkdownView` is the read-only preview (replaceChildren, never {@html}) to reuse for descriptions; hidden characters become `md-hidden` \u{X}
+  Wiki: must-read wiki/pages/web-ui/editor/README.md — points to line-endings.md: an editor whose text is sent back keeps the text's line endings, so DescriptionEditor uses editableText/fileTextOf
+  Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — no shortcut fires for a key whose target is in any `.cm-editor`, so the CodeMirror editor needs nothing extra (checked by test and in Chrome)
+  Wiki: also used wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/checks/browser-drivers.md, wiki/pages/core/library/editing-descriptions.md, wiki/pages/web-ui/editor/line-endings.md
+  Wiki: created wiki/pages/web-ui/description.md (the parts, readAt after a save, why every template offers Edit, the stub's fixed commit, the $derived gotcha, what was checked)
+  Wiki: updated wiki/pages/web-ui/README.md, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/screens/screens-0-2.md
+  Wiki: saved ~15 min (checks/browser-drivers.md, whose m1-lib.mjs gave a ready Chrome driver) | cost ~5 min (whether the contract marks subscribed templates; answer only in the v0.3 plan Log)
