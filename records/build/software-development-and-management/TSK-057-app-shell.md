@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # narrow-window and CSP checks in a real browser
   - wiki/pages/web-ui/checks/browser-drivers.md   # the tester's Chrome scripts and what they taught
   - wiki/pages/development/web-toolchain.md   # vitest and dev-server commands
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
@@ -74,3 +74,17 @@ Scenario: keyboard only
 - 2026-10-31: written by the Leader from the approved v0.2 plan. Wave 2.
 - 2026-10-31: librarian recheck and web-ui restructure 7bd658a updated `wiki:` and Must read and named where new
   content goes. Dispatched to worker (worktree), milestone 1 wave 2.
+- 2026-10-31: submission 1e3d9cb (lib/shell/ Frame, Sidebar, Breadcrumb, CrumbText, ScreenLink, trail.ts; links
+  `<a href="#/…">`; `view` as $state.raw after a DataCloneError found in Chrome; UI Back button kept next to the
+  breadcrumb because tests outside scope click it; check.sh ok; Chrome at 1280 and 400 px). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — structure.md gets only a table row; colours come from tokens and no component sets a literal colour (the shell uses var(--…) only)
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — the only h1 is the shell's app name and each screen's title is its h2; Button is the building block used for Back
+  Wiki: must-read wiki/pages/web-ui/screens/addresses.md — addressOf gives each screen's `#/…` address, used as the links' href; a Label's shown is never taken from an address
+  Wiki: must-read wiki/pages/web-ui/contract.md — show a Label's `shown` only, as text, never raw; no inline style (CSP)
+  Wiki: also used wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/web-ui/checks/browser-check.md, wiki/pages/development/web-toolchain.md, docs/web-ui.md (dev server)
+  Wiki: created wiki/pages/web-ui/screens/shell.md
+  Wiki: updated wiki/pages/web-ui/screens/README.md (row; "room for two more"), wiki/pages/web-ui/screens/structure.md (table row), wiki/pages/web-ui/checks/stub-and-tests.md (click finds buttons or links)
+  Wiki: saved ~10 min (checks/browser-check.md: the CDP driver without npm) | cost ~10 min (why a link did nothing in Chrome but worked in happy-dom: pushState cannot clone a $state proxy, now in shell.md)
+  Proposed: records/build/software-development-and-management/proposed/stale-shell-header-css.md
+- 2026-10-31: dispatched to reviewer, review round 1. Open for the Leader: REQ-002 §2.1 (owner's choice) says the
+  "Back" button goes; still on screen after TSK-054 and TSK-057 (tests outside both scopes click it).
