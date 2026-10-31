@@ -1,8 +1,10 @@
-//! Join by copy composes nothing when it cannot be done properly (TSK-022).
+//! Join by copy composes nothing when it cannot be done properly (TSK-022), nor does a template
+//! whose copied and followed sources clash (TSK-069, ADR-017).
 
+use super::copy_modes::mixed;
 use super::copying::request;
 use super::memory_store::MemoryStore;
-use crate::library::{compose_copy, escaped, CopyError, LibraryError};
+use crate::library::{compose, compose_copy, escaped, ComposeError, CopyError, LibraryError};
 
 fn refusal(store: &MemoryStore, name: &str, sources: &[&str]) -> String {
     compose_copy(store, &request(name, sources))
@@ -80,4 +82,65 @@ fn a_listed_file_that_cannot_be_read_is_named_as_the_preview_prints_it() {
     let message = refusal(&store, "new", &["a"]);
 
     assert!(message.contains(&format!("\"{}\" was listed", escaped(hostile))));
+}
+
+#[test]
+fn a_copied_and_a_followed_source_with_the_same_fragment_and_target_clash() {
+    let store = MemoryStore::from_fixtures();
+
+    let error = compose(
+        &store,
+        &mixed("t", &[("claude-base", false), ("rust", true)]),
+    );
+
+    let clash = ComposeError::EntryClash {
+        fragment: "claude/CLAUDE.md".to_string(),
+        target: "CLAUDE.md".to_string(),
+        copied: "claude-base".to_string(),
+        followed: "rust".to_string(),
+    };
+    assert_eq!(error, Err(clash.clone()));
+    let message = clash.to_string();
+    for named in [
+        "`claude-base`",
+        "`rust`",
+        "`claude/CLAUDE.md`",
+        "`CLAUDE.md`",
+    ] {
+        assert!(message.contains(named), "{message}");
+    }
+}
+
+#[test]
+fn a_copied_and_a_followed_source_setting_the_same_variable_clash() {
+    let store = MemoryStore::default()
+        .with_template("x", "[variables]\nlang = \"rust\"\n")
+        .with_template("y", "[variables]\nlang = \"go\"\nother = \"1\"\n");
+
+    let error = compose(&store, &mixed("t", &[("y", true), ("x", false)])).unwrap_err();
+
+    let clash = ComposeError::VariableClash {
+        variable: "lang".to_string(),
+        copied: "x".to_string(),
+        followed: "y".to_string(),
+    };
+    assert_eq!(error, clash);
+    assert_eq!(
+        error.to_string(),
+        "copied source `x` and followed source `y` both set the variable `lang`"
+    );
+}
+
+#[test]
+fn a_mixed_template_is_refused_as_a_copy_is() {
+    let store = MemoryStore::from_fixtures();
+
+    let taken = compose(&store, &mixed("rust", &[("game", true)])).unwrap_err();
+    let missing = compose(&store, &mixed("t", &[("rust", false), ("nope", true)])).unwrap_err();
+
+    assert_eq!(
+        taken,
+        ComposeError::Refused(CopyError::TemplateExists("rust".to_string()))
+    );
+    assert!(missing.to_string().contains("does not exist"), "{missing}");
 }

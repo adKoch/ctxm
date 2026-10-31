@@ -1,8 +1,11 @@
 //! Joining templates into a new one (ADR-003), by copy (a new template made of copies of existing
-//! ones) or by link (`link.rs`). Composing is pure work that ends in a `CopyPlan`; the adapter's
-//! `LibraryWriter` makes it permanent in one step. The format and the layout of the copies:
+//! ones), by link (`link.rs`), or following some sources and copying others (`compose.rs`,
+//! ADR-017). Composing is pure work that ends in a `CopyPlan`; the adapter's `LibraryWriter`
+//! makes it permanent in one step. The format and the layout of the copies:
 //! `wiki/pages/core/library/joining.md`.
 
+mod clash;
+mod compose;
 mod error;
 mod fragments;
 mod link;
@@ -18,11 +21,13 @@ use super::flattened::Flattened;
 use super::paths::check_storable;
 use super::store::LibraryStore;
 
-pub use error::CopyError;
+pub use compose::{compose, ComposeRequest, ComposeSource};
+pub use error::{ComposeError, CopyError};
 pub use link::{compose_link, LinkRequest};
 pub use plan::{CopyPlan, NewFragment};
 
 use overlay::LinkingStore;
+use template_text::{Planned, TemplateText};
 
 /// What to copy: the sources in the order they are applied, into a template of a new name.
 /// `commit` is the library commit the store is pinned to (`GitLibrary::commit()`); it is recorded
@@ -46,8 +51,27 @@ pub fn compose_copy(
     let flattened = flatten_sources(store, &request.name, &request.sources)?;
     let fragments = fragments::copy_all(store, &request.name, &flattened.entries)?;
     fragments::check_free(store, &fragments)?;
-    let manifest = template_text::render(&flattened, request);
+    let manifest = copy_text(&flattened, request).render();
     Ok(CopyPlan::new(request, manifest, fragments))
+}
+
+/// A copy has no link: every source at the commit, the merged variables, its own entries.
+fn copy_text<'a>(flattened: &'a Flattened, request: &'a CopyRequest) -> TemplateText<'a> {
+    TemplateText {
+        name: &request.name,
+        description: None,
+        forked_from: request
+            .sources
+            .iter()
+            .map(|source| format!("{source}@{}", request.commit))
+            .collect(),
+        variables: flattened
+            .variables
+            .iter()
+            .map(|(name, default)| (name.as_str(), default.as_str()))
+            .collect(),
+        items: flattened.entries.iter().map(Planned::Own).collect(),
+    }
 }
 
 /// The refusals every join shares: a name that is not canonical, has a `.git` segment or is
