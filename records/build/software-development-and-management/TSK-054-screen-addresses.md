@@ -1,7 +1,7 @@
 ---
 id: TSK-054
 title: "Web UI: every screen has its own address"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/web-ui/browser-check.md   # checking reload and CSP in a real browser
   - wiki/pages/server/local-security.md   # why the token never stays in an address
   - wiki/pages/development/web-toolchain.md   # vitest and dev-server commands
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
@@ -113,3 +113,20 @@ Scenario: an address that names nothing
   branch and gets both pages under the limit, and the reviewer checks that merge.
 - 2026-10-31: TSK-056 merged (main 7d9447f). Sent back to the worker to bring main in, resolve, and get the web-ui
   pages within the limits; non-blocking findings 1, 2 and 5 passed verbatim as optional.
+- 2026-10-31: resubmission 564f5da on merge 1712172 (main 7d9447f merged in without conflicts; Addresses section
+  moved to new wiki/pages/web-ui/addresses.md; web-ui/ at 10 items; nit 5 done; checks pass). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/structure.md — the trail of screens with Back and `replace`, which the history replaces; this round its Addresses section moved out to addresses.md.
+  Wiki: must-read wiki/pages/web-ui/README.md — the token is read once from `#token=`; Labels show `shown` and send `raw`. It now lists addresses.md as an item.
+  Wiki: must-read wiki/pages/web-ui/testing.md — the stub's hostile names and "name buttons apart", used in the navigation tests.
+  Wiki: also used wiki/guidelines.md (at most 600 words per page and 10 items per folder; a folder's README has one line per item)
+  Wiki: created wiki/pages/web-ui/addresses.md
+  Wiki: updated wiki/pages/web-ui/structure.md, wiki/pages/web-ui/README.md
+  Wiki: saved ~5 min (wiki/guidelines.md, the limits section)
+- 2026-10-31: dispatched to reviewer, review round 2 (merge and wiki move).
+- 2026-10-31: review round 2 PASS on 564f5da (merge 1712172), no findings. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/structure.md — `open` pushes a history entry and `replace` swaps the current one; checked that it now points to addresses.md for the addresses and that nothing else in it changed.
+  Wiki: must-read wiki/pages/web-ui/README.md — the token is read once from `#token=` and screen addresses never hold it; checked that this line now points to addresses.md and that the items table lists every page.
+  Wiki: must-read wiki/pages/web-ui/testing.md — happy-dom keeps history for a whole test file, so `mountApp` starts a new tab and `reloadApp` reuses it; checked that moving `heading()` keeps that.
+  Wiki: also used wiki/guidelines.md (600 words per page, 10 items per folder)
+  Wiki: saved ~3 min (wiki/guidelines.md limits section)
+- 2026-10-31: merged into main.
