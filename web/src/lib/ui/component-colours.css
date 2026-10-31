@@ -1,0 +1,76 @@
+/* Colours that components of 0.1 and CodeMirror set themselves, put on the theme's tokens (tokens.css). `#app` (the
+ * mount point, main.ts) outranks their own selectors, a Svelte-scoped class or CodeMirror's generated theme classes,
+ * without !important. */
+
+#app .error {
+  background: var(--color-error-bg);
+  border-color: var(--color-error-border);
+  color: var(--color-error-text);
+  border-radius: var(--radius-sm);
+}
+
+#app .diff {
+  border-color: var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-code-bg);
+  color: var(--color-code-text);
+}
+
+#app .diff .added {
+  background: var(--color-diff-added-bg);
+}
+
+#app .diff .removed {
+  background: var(--color-diff-removed-bg);
+}
+
+#app .diff .hunk {
+  color: var(--color-hunk);
+}
+
+#app .cm-editor {
+  border-color: var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+#app .cm-editor .cm-content {
+  caret-color: var(--color-text);
+}
+
+#app .cm-editor .cm-cursor {
+  border-left-color: var(--color-text);
+}
+
+#app .cm-editor .cm-gutters {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border-color: var(--color-border);
+}
+
+#app .cm-editor .cm-ctxm-hidden {
+  color: var(--color-hidden-char);
+}
+
+@media (prefers-color-scheme: dark) {
+  #app .cm-editor .cm-selectionBackground {
+    background: #2b3a4f;
+  }
+
+  #app .cm-editor.cm-focused .cm-selectionBackground {
+    background: #264f78;
+  }
+
+  #app .cm-editor .cm-activeLine {
+    background: #ffffff0a;
+  }
+
+  #app .cm-editor .cm-activeLineGutter {
+    background: #222832;
+  }
+
+  #app .cm-editor .cm-collapsedLines {
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+  }
+}
