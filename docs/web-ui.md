@@ -61,6 +61,12 @@ What the server (`ctxm serve`, `crates/server`) does with them (its CSP is in `a
 - The UI's address is `http://127.0.0.1:<port>/#token=<64 hex digits>`. The UI reads the token once, keeps it in
   `sessionStorage`, removes the fragment from the address bar, and sends it as `Authorization: Bearer` on every
   `/api/v1` request; it makes no other request (`web/scripts/check-dist.mjs` checks the build for this).
+- Every screen has its own address in the fragment, so the server still serves only `/`: `#/library`, `#/compose`,
+  `#/projects`, `#/template/<name>` (`/preview`), `#/fragment/<path>`, `#/project/<path>` (`/local-diff`,
+  `/incoming`, `/conflict/<file>`). Each name is one percent-encoded segment (`/` is `%2F`). Back, forward, reload
+  and bookmarks keep the screen while the server and the tab are the same; the token is never part of an address.
+  An address that names nothing (or a template, project or file that is gone) says so and offers Library and
+  Projects.
 
 `scripts/build.sh` fails when the built page breaks the CSP: an inline script or style, a URL outside the page's
 origin, a `data:` URL in the stylesheet, a network API other than the API client's `fetch`, or a missing nonce

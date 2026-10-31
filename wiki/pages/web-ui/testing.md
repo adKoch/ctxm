@@ -18,6 +18,9 @@ in the server's order: registry, denylist, lock, flag), `project-cases.ts` (the 
 ## Testing
 - Component tests mount `App` and click through it; a button is found by its text or `aria-label`. Two buttons with
   one text (the nav's "Compose" and a confirm button) make tests click the wrong one: name them apart.
+- The address and `history` live as long as the test file in happy-dom: `mountApp` starts a test at `/` with no
+  history entry (a new tab); `reloadApp` mounts again in the same tab (a reload, or after `history.replaceState` a
+  typed or bookmarked address). `history.back()`/`forward()` fire `popstate`; a `settle()` lets the screen show.
 - CodeMirror runs in happy-dom: `.cm-content`, `.cm-ctxm-hidden` and its `<style nonce>` elements can be asserted.
   style-mod mounts one `<style>` per document for the whole test file; an editor mounted without a nonce leaves the
   attribute an earlier one set. CodeMirror's `img.cm-widgetBuffer` is in every editor: assert on `script` or

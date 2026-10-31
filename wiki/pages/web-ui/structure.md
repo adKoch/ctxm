@@ -4,14 +4,17 @@ reviewed: 2026-10-13
 ---
 # Structure of `web/`
 
-Built in TSK-019 (library side) and TSK-020 (project side). One page, no router: `App.svelte` keeps a trail of
-screens (`src/lib/navigation.ts`) with Back; `replace` swaps the current screen (after a resolution, the status).
+Built in TSK-019 (library side) and TSK-020 (project side). One page, no router library: since TSK-054 each screen
+(`src/lib/navigation.ts`) has its own address in the fragment, so the browser's history is the trail of screens.
+`open` pushes a history entry, `replace` swaps the current one (after a resolution, the status). The addresses:
+`addresses.md`.
 
 | Path | What it holds |
 |---|---|
 | `src/main.ts` | Reads the token and the style nonce, mounts `App` |
 | `src/lib/api/` | `types.ts` and `project-types.ts` (the contract's schemas, by hand), `client.ts` (the only network access) |
 | `src/lib/session.ts` | Token from `#token=` and `sessionStorage`; nonce from the meta element |
+| `src/lib/navigation.ts`, `routes.ts`, `routes-history.ts` | The screens; their addresses and lookup; what a history entry keeps |
 | `src/lib/visible.ts`, `editor.ts`, `line-endings.ts`, `inserted-lines.ts` | Hidden set (`\u{X}`); shared editor extensions; kept line endings; multi-line inserted text (`merge-view.md`) |
 | `src/lib/*.svelte` | `Shown`, `CodeView` (read-only), `MergeEditor`, `DiffLines`, `CodeMarks`, `WithheldNote`, `ResolutionReviewPanel`, `ErrorBox` |
 | `src/lib/ui/` | The look (`look.md`): tokens and both themes, `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` |

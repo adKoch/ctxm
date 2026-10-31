@@ -39,7 +39,19 @@ export interface Mounted {
   close: () => void;
 }
 
-export function mountApp(options: { nonce?: string; stub?: ContractStub } = {}): Mounted {
+export interface MountOptions {
+  nonce?: string;
+  stub?: ContractStub;
+}
+
+/** The UI in a new tab: at `/`, with no history entry an earlier test left. */
+export function mountApp(options: MountOptions = {}): Mounted {
+  window.history.replaceState(null, "", "/");
+  return reloadApp(options);
+}
+
+/** The UI loaded again in the same tab, at the address and history entry it has now: a reload or a typed address. */
+export function reloadApp(options: MountOptions = {}): Mounted {
   const stub = options.stub ?? new ContractStub();
   const calls: Mounted["calls"] = [];
   const fetchStub = stubFetch(stub);
@@ -92,4 +104,9 @@ export async function click(root: HTMLElement, text: string): Promise<void> {
 /** The text of every element matching the selector. */
 export function texts(root: HTMLElement, selector: string): string[] {
   return [...root.querySelectorAll(selector)].map((element) => element.textContent ?? "");
+}
+
+/** The text of the screen's heading. */
+export function heading(mounted: Mounted): string {
+  return mounted.root.querySelector("h2")?.textContent ?? "";
 }

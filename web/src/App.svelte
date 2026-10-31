@@ -1,8 +1,13 @@
 <script lang="ts">
 // The web UI's shell: the screens of the library side (browse, preview, compose), of the project side (status,
-// diffs, resolve) and a way back.
+// diffs, resolve), each at its own address (src/lib/routes.ts), so the browser's back, forward and reload work.
+import { onMount } from "svelte";
 import type { ApiClient } from "./lib/api/client";
+import ErrorBox from "./lib/ErrorBox.svelte";
 import type { Screen, ScreenContext } from "./lib/navigation";
+import { addressOf, isMissing, type Missing, routeAt, screenOf } from "./lib/routes";
+import { entryAt, entryFor } from "./lib/routes-history";
+import { typedText } from "./lib/visible";
 import ComposeScreen from "./views/ComposeScreen.svelte";
 import ConflictScreen from "./views/ConflictScreen.svelte";
 import FragmentScreen from "./views/FragmentScreen.svelte";
@@ -22,37 +27,92 @@ interface Props {
 
 let { api, nonce }: Props = $props();
 
-let trail: Screen[] = $state([{ kind: "library" }]);
-const screen: Screen = $derived(trail.at(-1) ?? { kind: "library" });
+/** What the address shows: a screen, what it names that is not there, or why its names could not be looked up. */
+type View =
+  | { kind: "looking-up" }
+  | { kind: "screen"; screen: Screen }
+  | { kind: "missing"; missing: Missing }
+  | { kind: "failed"; error: unknown };
+
+let view: View = $state({ kind: "looking-up" });
+/** The UI's own history entries before the current one. */
+let depth = $state(0);
+/** Counts the screens shown, so opening the one already shown loads it again. */
+let shown = $state(0);
+/** Counts the lookups, so only the latest address's answer is shown. */
+let lookups = 0;
+
+function show(next: View, at: number) {
+  lookups += 1;
+  view = next;
+  depth = at;
+  shown += 1;
+}
 
 function open(next: Screen) {
-  trail = [...trail, next];
+  if (addressOf(next) === window.location.hash) {
+    replace(next);
+    return;
+  }
+  window.history.pushState(entryFor(next, depth + 1), "", addressOf(next));
+  show({ kind: "screen", screen: next }, depth + 1);
 }
 
 function replace(next: Screen) {
-  trail = [...trail.slice(0, -1), next];
+  window.history.replaceState(entryFor(next, depth), "", addressOf(next));
+  show({ kind: "screen", screen: next }, depth);
 }
 
-function back() {
-  trail = trail.slice(0, -1);
+/** The address changed outside the UI's buttons: the page loaded or reloaded, Back or Forward, a typed address. */
+function arrive(at: number) {
+  const kept = entryAt(window.history.state, window.location.hash);
+  if (kept !== null) {
+    show({ kind: "screen", screen: kept.screen }, kept.depth);
+    return;
+  }
+  const route = routeAt(window.location.hash);
+  if (route === null) {
+    show({ kind: "missing", missing: { kind: "missing-screen" } }, at);
+    return;
+  }
+  if (api !== null) {
+    lookUp(screenOf(api, route), at);
+  }
 }
 
-function home(next: Screen) {
-  trail = [next];
+function lookUp(found: Promise<Screen | Missing>, at: number) {
+  show({ kind: "looking-up" }, at);
+  const lookup = lookups;
+  found.then(
+    (next) => lookup === lookups && arrived(next, at),
+    (error: unknown) => lookup === lookups && show({ kind: "failed", error }, at),
+  );
 }
+
+function arrived(next: Screen | Missing, at: number) {
+  if (isMissing(next)) {
+    show({ kind: "missing", missing: next }, at);
+    return;
+  }
+  replace(next);
+}
+
+onMount(() => arrive(0));
 
 const context: ScreenContext | null = $derived(api === null ? null : { api, nonce, open, replace });
 </script>
+
+<svelte:window onpopstate={() => arrive(depth + 1)} />
 
 <header>
   <h1>ctxm</h1>
   {#if context}
     <nav>
-      <button type="button" onclick={() => home({ kind: "library" })}>Library</button>
-      <button type="button" onclick={() => home({ kind: "compose" })}>Compose</button>
-      <button type="button" onclick={() => home({ kind: "projects" })}>Projects</button>
-      {#if trail.length > 1}
-        <button type="button" onclick={back}>Back</button>
+      <button type="button" onclick={() => open({ kind: "library" })}>Library</button>
+      <button type="button" onclick={() => open({ kind: "compose" })}>Compose</button>
+      <button type="button" onclick={() => open({ kind: "projects" })}>Projects</button>
+      {#if depth > 0}
+        <button type="button" onclick={() => window.history.back()}>Back</button>
       {/if}
     </nav>
   {/if}
@@ -64,28 +124,58 @@ const context: ScreenContext | null = $derived(api === null ? null : { api, nonc
       This page needs the address <code>ctxm serve</code> printed, with its <code>#token=</code> part. Open that address
       again.
     </p>
+  {:else if view.kind === "looking-up"}
+    <p>Loading…</p>
+  {:else if view.kind === "failed"}
+    <ErrorBox error={view.error} />
+  {:else if view.kind === "missing"}
+    {@const missing = view.missing}
+    <section aria-labelledby="missing-title" class="missing">
+      <h2 id="missing-title">Not found</h2>
+      <p>
+        {#if missing.kind === "missing-template"}
+          The library has no template <code class="typed">{typedText(missing.name)}</code>.
+        {:else if missing.kind === "missing-fragment"}
+          The library has no fragment <code class="typed">{typedText(missing.path)}</code>.
+        {:else if missing.kind === "missing-project" && missing.gone}
+          The folder of the project <code class="typed">{typedText(missing.project)}</code> is gone from disk.
+        {:else if missing.kind === "missing-project"}
+          No project <code class="typed">{typedText(missing.project)}</code> is registered.
+        {:else if missing.kind === "missing-file"}
+          The project <code class="typed">{typedText(missing.project)}</code> has no managed file
+          <code class="typed">{typedText(missing.file)}</code>.
+        {:else}
+          This address names no screen of ctxm.
+        {/if}
+      </p>
+      <p>
+        <button type="button" onclick={() => open({ kind: "library" })}>Go to the Library</button>
+        <button type="button" onclick={() => open({ kind: "projects" })}>Go to Projects</button>
+      </p>
+    </section>
   {:else}
-    {#key trail}
-      {#if screen.kind === "library"}
+    {@const current = view.screen}
+    {#key shown}
+      {#if current.kind === "library"}
         <LibraryScreen {context} />
-      {:else if screen.kind === "template"}
-        <TemplateScreen {context} name={screen.name} />
-      {:else if screen.kind === "preview"}
-        <PreviewScreen {context} name={screen.name} />
-      {:else if screen.kind === "fragment"}
-        <FragmentScreen {context} path={screen.path} />
-      {:else if screen.kind === "compose"}
+      {:else if current.kind === "template"}
+        <TemplateScreen {context} name={current.name} />
+      {:else if current.kind === "preview"}
+        <PreviewScreen {context} name={current.name} />
+      {:else if current.kind === "fragment"}
+        <FragmentScreen {context} path={current.path} />
+      {:else if current.kind === "compose"}
         <ComposeScreen {context} />
-      {:else if screen.kind === "projects"}
+      {:else if current.kind === "projects"}
         <ProjectsScreen {context} />
-      {:else if screen.kind === "project"}
-        <ProjectScreen {context} project={screen.project} resolved={screen.resolved} />
-      {:else if screen.kind === "local-diff"}
-        <LocalDiffScreen {context} project={screen.project} />
-      {:else if screen.kind === "incoming"}
-        <IncomingScreen {context} project={screen.project} />
+      {:else if current.kind === "project"}
+        <ProjectScreen {context} project={current.project} resolved={current.resolved} />
+      {:else if current.kind === "local-diff"}
+        <LocalDiffScreen {context} project={current.project} />
+      {:else if current.kind === "incoming"}
+        <IncomingScreen {context} project={current.project} />
       {:else}
-        <ConflictScreen {context} project={screen.project} file={screen.file} />
+        <ConflictScreen {context} project={current.project} file={current.file} />
       {/if}
     {/key}
   {/if}

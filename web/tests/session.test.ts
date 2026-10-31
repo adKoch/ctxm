@@ -43,6 +43,13 @@ describe("readToken", () => {
     expect(replaced).toEqual([]);
   });
 
+  it("leaves a screen's address as it is (a reload or a bookmark)", () => {
+    const { input, replaced } = sources("#/project/%2Fhome%2Fme%2Fgame/local-diff", TOKEN);
+
+    expect(readToken(input)).toBe(TOKEN);
+    expect(replaced).toEqual([]);
+  });
+
   it("refuses a token that is not 64 hex digits", () => {
     expect(readToken(sources("#token=abc").input)).toBeNull();
     expect(readToken(sources(`#token=${TOKEN.toUpperCase()}`).input)).toBeNull();
