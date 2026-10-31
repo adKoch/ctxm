@@ -9,11 +9,18 @@ branch: task/TSK-067-version-0-2-0
 depends_on: []
 scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md]
 wiki:
+  - wiki/pages/development/packaging-gotchas.md   # notices go stale after a Cargo.lock change; run notices.sh if the check fails
+  - wiki/pages/development/working-in-worktrees.md   # Cargo.lock handling in a worktree
+  - wiki/pages/development/scripts.md   # scripts/check.sh steps and what each checks
+  - wiki/pages/testing/e2e.md   # tests/e2e cli.rs and release scenarios.sh carry the version
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved"; the release's version per the release process)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/development/rust-workspace.md   # version is set once in [workspace.package]; `--version` prints it
+- wiki/pages/development/packaging.md   # the Nix build and the release-source archive name carry the version
 
 ## Goal
 The built ctxm, its web UI package and its source archive say they are version 0.2.0, so the release candidate
