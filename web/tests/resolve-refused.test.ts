@@ -4,7 +4,7 @@
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
 import { GAME, label } from "../stub/contract.ts";
-import { button, click, type Mounted, mountApp, settle } from "./helpers.ts";
+import { button, click, goBack, type Mounted, mountApp, settle } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -70,7 +70,7 @@ describe("a resolution that can no longer be applied", () => {
     app = await reviewResolution();
     app.stub.projects.editOnDisk(GAME, "CLAUDE.md", "changed\n");
     await click(app.root, "Confirm and resolve");
-    await click(app.root, "Back");
+    await goBack();
 
     expect(app.root.querySelector(".state-conflicted")?.textContent).toContain(label("CLAUDE.md").shown);
   });

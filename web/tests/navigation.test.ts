@@ -61,10 +61,12 @@ describe("browser history", () => {
     expect(heading(app)).toBe(`Project ${GAME}`);
   });
 
-  it("keeps the UI's Back button as the browser's back", async () => {
+  it("has no Back button of its own: the browser's back returns to the screen before", async () => {
     app = await open("Projects", GAME);
-    await click(app.root, "Back");
+    const buttons = [...app.root.querySelectorAll("button")].map((found) => found.textContent?.trim());
+    expect(buttons).not.toContain("Back");
 
+    await browser("back");
     expect(heading(app)).toBe("Projects");
     expect(window.location.hash).toBe("#/projects");
   });
