@@ -15,7 +15,7 @@ The tester's ready-made scripts and what milestone and release tests learned dri
 - `Runtime.evaluate` with `returnByValue` fails ("Object reference chain is too long") when the expression returns a
   DOM node; return `!!node`.
 - A multi-line `Input.insertText` right after a select-all gave an extra empty line before TSK-049, a fault of
-  CodeMirror's read-back that ctxm now avoids (`merge-view.md`). Before trusting a select-all, wait about 200 ms.
+  CodeMirror's read-back that ctxm now avoids (`../editor/merge-view.md`). Before trusting a select-all, wait about 200 ms.
 - Hostile names: the library refuses a template target holding RLO or ZWSP ("a control or invisible character"), but
   accepts NBSP, so only a project folder (all three) and a file name with NBSP reach the UI; RLO and ZWSP in file
   content do. `m4-hostile-setup.sh` builds such a project; `MORE=1 run-m4-browser.sh <scratch>` drives preview, compose

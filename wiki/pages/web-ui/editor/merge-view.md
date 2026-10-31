@@ -22,7 +22,7 @@ line-ending rule: `line-endings.md`.
 
 ## Marker shapes
 Files marked before TSK-048 have marker lines ending in `\n` also in a CRLF file; from TSK-048 on they end in the
-file's line break (`../core/formats/conflict-markers.md`). The editor splits on `\n` and drops a `\r` before it, so
+file's line break (`../../core/formats/conflict-markers.md`). The editor splits on `\n` and drops a `\r` before it, so
 both show one marker per line; an untouched LF marker line keeps its LF, a CRLF one is an ordinary line.
 
 ## Multi-line text inserted by the browser

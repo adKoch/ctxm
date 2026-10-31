@@ -1,6 +1,6 @@
 ---
 covers: [web/**]
-reviewed: 2026-10-13
+reviewed: 2026-10-31
 ---
 # Web UI
 
@@ -10,46 +10,10 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 
 | Item | What it covers |
 |---|---|
-| `structure.md` | The `web/` layout, the screens and conventions |
-| `addresses.md` | Every screen's address in the fragment; history entries; the token kept out |
-| `operations.md` | API operations the UI calls; what stays CLI-only |
-| `testing.md` | The contract stub and how the UI is tested (happy-dom, CodeMirror, the merge view) |
-| `merge-view.md` | The result editor: undo, marker shapes, multi-line inserted text, long paths |
-| `line-endings.md` | Line breaks in an editor whose text is sent back |
-| `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
-| `browser-drivers.md` | The tester's browser scripts; lessons of the milestone 4 and 0.1 tests |
-| `look.md` | Tokens, light and dark, building blocks |
+| `contract.md` | What the contract asks of the UI (text, token, resolve, withheld content, CSP, line endings); release 0.1 scope |
+| `screens/` | The `web/` layout and conventions, addresses, look and theme, API operations; where a screen, the shell or the shortcuts are written down |
+| `editor/` | The merge view's result editor and line endings |
+| `checks/` | The contract stub, how the UI is tested, and checks in a real browser |
 
-Toolchain and npm conventions: `../development/web-toolchain.md`.
-
-## Release 0.1 scope (REQ-001 section 4)
-Browse, compose, preview (the flattened template), status and diff, merge and resolve; the operations each side
-calls and what stays CLI-only: `operations.md`.
-
-- A conflict resolved in the UI must show as resolved in the CLI (REQ-001 section 6).
-- **Rule (ADR-008):** code-running changes are marked prominently in every diff.
-- **Rule (ADR-008):** uploads carry only managed files; a denylist (`.env`, `*.key`, ...) and secret detection block
-  them.
-
-## What the contract asks of the UI
-- **Text:** display a `Label`'s `shown`, send its `raw` back; never display `raw`. `Content` goes into the editor
-  raw, with control and invisible characters made visible (as the CLI writes them `\u{X}`; Zs spaces, variation
-  selectors and the Hangul filler are valid in names, TSK-010 review), never rendered as HTML. `DiffLine`s and error
-  `message`s are already escaped: show them as they are. Components: `structure.md`.
-- **Token:** read `#token=` from the address once, keep it in `sessionStorage`, send `Authorization: Bearer` on every
-  API call (`../server/local-security.md`). Screen addresses (`#/…`, `addresses.md`) never hold it.
-- **Resolve:** the merge view edits `current` (with the markers) against `rendered` (the template's side), then
-  `planResolution`; show its review (change, `EXECUTABLE`, every mark prominently, the diff) and call
-  `resolveConflict` with that `planId` only after the user confirms. A `409 plan-changed` means review again. A
-  missing file (`current: null`) written again is `create`, with its own flag and marks.
-- **Withheld content:** a denylisted path (`.env`, `*.key`, ...) is listed with `withheld: true` and no content or
-  diff lines; say so and point to `ctxm diff`. Its conflict is resolved in the CLI or the user's editor.
-- **CSP:** read the nonce from `<meta name="ctxm-csp-nonce">` and give it to CodeMirror (`EditorView.cspNonce`); use
-  no inline script and no Svelte transitions (they inject styles without it). CodeMirror and its merge view set
-  their inline sizes through the CSSOM, which `style-src` does not block (`browser-check.md`). The CSP stays as the
-  contract says. The built page holds the placeholder
-  `__CTXM_CSP_NONCE__` there for the server to replace; `scripts/build.sh` checks the page (`docs/web-ui.md`).
-- **Line endings:** an editor whose text is sent back as content keeps untouched lines' endings and writes every
-  other line break in the file's style: `line-endings.md`.
-
-See `../server/README.md`, `../security/README.md`.
+Toolchain and npm conventions: `../development/web-toolchain.md`. See also `../server/README.md`,
+`../security/README.md`.

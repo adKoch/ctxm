@@ -15,12 +15,12 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 | `src/lib/api/` | `types.ts` and `project-types.ts` (the contract's schemas, by hand), `client.ts` (the only network access) |
 | `src/lib/session.ts` | Token from `#token=` and `sessionStorage`; nonce from the meta element |
 | `src/lib/navigation.ts`, `routes.ts`, `routes-history.ts` | The screens; their addresses and lookup; what a history entry keeps |
-| `src/lib/visible.ts`, `editor.ts`, `line-endings.ts`, `inserted-lines.ts` | Hidden set (`\u{X}`); shared editor extensions; kept line endings; multi-line inserted text (`merge-view.md`) |
+| `src/lib/visible.ts`, `editor.ts`, `line-endings.ts`, `inserted-lines.ts` | Hidden set (`\u{X}`); shared editor extensions; kept line endings; multi-line inserted text (`../editor/merge-view.md`) |
 | `src/lib/*.svelte` | `Shown`, `CodeView` (read-only), `MergeEditor`, `DiffLines`, `CodeMarks`, `WithheldNote`, `ResolutionReviewPanel`, `ErrorBox` |
 | `src/lib/ui/` | The look (`look.md`): tokens and both themes, `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` |
 | `src/app.css` | Page-wide base styles on the tokens; imports `src/lib/ui/*.css` |
 | `src/views/` | One screen each: library, template, preview, fragment, compose; projects, project, local diff, incoming, conflict |
-| `stub/` | The contract stub: tests and the Vite dev server use it, the build never does (`testing.md`) |
+| `stub/` | The contract stub: tests and the Vite dev server use it, the build never does (`../checks/stub-and-tests.md`) |
 | `tests/` | Vitest in happy-dom; `helpers.ts` mounts the app against the stub |
 | `scripts/check-dist.mjs` | The built page against the CSP |
 
@@ -37,4 +37,4 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
   (`look.md`); a component sets no literal colour.
 - Text a user typed is shown back through `typedText` (hidden characters as `\u{X}`), since it has no `shown` form.
 
-The contract stub and how the UI is tested: `testing.md`.
+The contract stub and how the UI is tested: `../checks/stub-and-tests.md`.

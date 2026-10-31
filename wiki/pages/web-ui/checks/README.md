@@ -1,0 +1,11 @@
+---
+covers: [web/stub/**, web/tests/**, web/scripts/**]
+reviewed: 2026-10-31
+---
+# Testing and checking the web UI
+
+| Item | What it covers |
+|---|---|
+| `stub-and-tests.md` | The contract stub and how the UI is tested (happy-dom, CodeMirror, the merge view) |
+| `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
+| `browser-drivers.md` | The tester's browser scripts; lessons of the milestone 4 and 0.1 tests |

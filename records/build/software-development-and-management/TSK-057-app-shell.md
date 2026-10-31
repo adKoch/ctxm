@@ -9,9 +9,9 @@ branch: task/TSK-057-app-shell
 depends_on: [TSK-054, TSK-055]
 scope: [web/src/App.svelte, web/src/lib/shell/**, web/tests/shell*.test.ts, web/tests/helpers.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
-  - wiki/pages/web-ui/README.md   # text, token and CSP rules
-  - wiki/pages/web-ui/testing.md   # the stub and its hostile project and template names
-  - wiki/pages/web-ui/browser-check.md   # narrow-window and CSP checks in a real browser
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and its hostile project and template names
+  - wiki/pages/web-ui/checks/browser-check.md   # narrow-window and CSP checks in a real browser
+  - wiki/pages/web-ui/checks/browser-drivers.md   # the tester's Chrome scripts and what they taught
   - wiki/pages/development/web-toolchain.md   # vitest and dev-server commands
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
@@ -19,8 +19,12 @@ approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
 ## Must read
 [worker, reviewer, tester]
-- wiki/pages/web-ui/structure.md   # screens, App.svelte and conventions (after TSK-054 and TSK-055)
-- wiki/pages/web-ui/README.md   # escaped and marked names, CSP
+- wiki/pages/web-ui/screens/structure.md   # screens, App.svelte and conventions (tokens, no literal colours)
+- wiki/pages/web-ui/screens/look.md   # tokens, themes and the building blocks the frame is made of
+- wiki/pages/web-ui/screens/addresses.md   # the addresses and history the sidebar and breadcrumb link to
+- wiki/pages/web-ui/contract.md   # escaped and marked names, CSP
+
+- New wiki content goes in: wiki/pages/web-ui/screens/shell.md (new, with one row in screens/README.md); structure.md gets only a table row.
 
 ## Goal
 Every screen sits in one frame: a sidebar with Library, Projects and Compose that highlights where you are, and a

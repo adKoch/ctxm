@@ -4,7 +4,7 @@ reviewed: 2026-10-13
 ---
 # Testing the web UI and its contract stub
 
-The layout is in `structure.md`.
+The layout is in `../screens/structure.md`.
 
 ## The stub
 `stub/examples.ts` reads `docs/api/openapi.yaml` and returns its examples by operation and status, so a changed

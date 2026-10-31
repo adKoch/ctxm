@@ -9,8 +9,9 @@ branch: task/TSK-058-library-screens
 depends_on: [TSK-057]
 scope: [web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/src/views/PreviewScreen.svelte, web/src/views/FragmentScreen.svelte, web/src/views/ComposeScreen.svelte, web/tests/browse.test.ts, web/tests/compose.test.ts, web/tests/library*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
-  - wiki/pages/web-ui/README.md   # text and CSP rules for the contract
-  - wiki/pages/web-ui/browser-check.md   # light, dark and narrow checks in a browser
+  - wiki/pages/web-ui/contract.md   # text and CSP rules for the contract
+  - wiki/pages/web-ui/screens/operations.md   # the API calls kept unchanged
+  - wiki/pages/web-ui/checks/browser-check.md   # light, dark and narrow checks in a browser
   - wiki/pages/core/library/templates.md   # what a template, its entries and variables are
   - wiki/pages/server/api-contract.md   # the library calls kept unchanged
 rounds: { review: 0/3, defect: 0/3 }
@@ -19,8 +20,11 @@ approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
 ## Must read
 [worker, reviewer, tester]
-- wiki/pages/web-ui/structure.md   # library-side screens and conventions
-- wiki/pages/web-ui/testing.md   # the stub's hostile template names and fragment content
+- wiki/pages/web-ui/screens/structure.md   # library-side screens and conventions
+- wiki/pages/web-ui/screens/look.md   # Card, Badge, PageHeader, Button and the tokens to use
+- wiki/pages/web-ui/checks/stub-and-tests.md   # the stub's hostile template names and fragment content
+
+- New wiki content goes in: wiki/pages/web-ui/screens/screens-0-2.md, section "Library" (shared with TSK-059, which writes "Projects"; whoever merges second keeps both sections).
 
 ## Goal
 The library side (library, template, preview, fragment, compose) uses the look of TSK-055 inside the frame of

@@ -54,4 +54,4 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
   checkout), so the build never depends on Node; the page then answers 404 and `ctxm serve` says so.
 - axum's `DefaultBodyLimit` stops a chunked body over 16 MiB when it is read.
 
-See `api-contract.md`, `local-security.md`, `guard.md`, `../web-ui/structure.md`.
+See `api-contract.md`, `local-security.md`, `guard.md`, `../web-ui/screens/structure.md`.
