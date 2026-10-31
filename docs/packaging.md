@@ -24,7 +24,7 @@ other tool is needed at run time.
   the build's, and a patched interpreter path; musl makes one file that runs on any Linux. The costs: musl's memory
   allocator is slower than glibc's (ctxm works on small text files, so this does not show), and DNS or locale
   settings of the system are not read (ctxm uses neither; the server listens on `127.0.0.1` only).
-- **Size (0.1.0, x86_64):** 7,091,288 bytes (6.8 MiB), symbols stripped.
+- **Size (0.2.0, x86_64):** 7,160,920 bytes (6.8 MiB), symbols stripped.
 
 ### How this was checked (for the RC record)
 On 2026-10-13, with the x86_64 binary of `nix build`:
