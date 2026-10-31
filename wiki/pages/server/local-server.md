@@ -33,7 +33,8 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
   the server writes itself escapes what it quotes with `library::escaped`.
 - Malformed queries and bodies are the contract's `bad-request` (axum's own rejections are mapped in
   `request.rs`); a JSON data error is 400 here, never axum's 422. Unknown API paths and methods are `bad-request`.
-- The two writes (`composeTemplate`, `resolveConflict`) hold `AppState::writing` from planning to writing.
+- The three writes (`composeTemplate`, `setTemplateDescription`, `resolveConflict`) hold `AppState::writing` from
+  planning to writing.
 
 ## Testing
 - `crates/server/tests/contract/` (one test binary): every operation over HTTP, each reply checked against
@@ -43,6 +44,9 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
   in `tests/e2e` (whose `Cargo.toml` has neither).
 - `tests/e2e/tests/server_security.rs`, `server_ui.rs`: hostile requests (one construct each) and the page's
   headers, by status and error word only.
+- `server_compose_follow.rs`, `server_description.rs`, `server_library_write_guards.rs` (TSK-072): follow flags,
+  clashes, description saves and their guards. Read a stored description with `Manifest::parse`: compose and
+  `replace_description` quote it differently. Send the description save before a compose, which moves `HEAD`.
 - Fixtures: `ctxm_e2e::server_sandbox::Served` starts `ctxm serve --port 0` and parses the printed address
   (`start_porcelain`: `testing/e2e.md`); its `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin` or
   `Content-Length`.

@@ -1,4 +1,5 @@
-//! `getTemplate`: one template as its `template.toml` writes it, links not expanded
+//! `getTemplate`: one template as its `template.toml` writes it, links not expanded, and the
+//! library commit it was read at (the `readAt` of `setTemplateDescription`)
 //! (`LibraryStore::read_template`, `Manifest::parse`).
 
 use std::str::FromStr;
@@ -21,6 +22,7 @@ use crate::state::AppState;
 #[serde(rename_all = "camelCase")]
 struct Template {
     name: Label,
+    commit: String,
     description: Option<Label>,
     forked_from: Vec<Label>,
     variables: Vec<Variable>,
@@ -49,7 +51,7 @@ pub async fn get_template(
     blocking(move || {
         let library = open_library(&state)?;
         let manifest = read_manifest(&library, &query.name)?;
-        ok(template(&query.name, manifest)?)
+        ok(template(&query.name, manifest, library.commit())?)
     })
     .await
 }
@@ -72,13 +74,14 @@ fn read_manifest(library: &dyn LibraryStore, name: &str) -> Result<Manifest, Api
     Manifest::parse(name, &text).map_err(refusal::library)
 }
 
-fn template(name: &str, manifest: Manifest) -> Result<Template, ApiError> {
+fn template(name: &str, manifest: Manifest, commit: String) -> Result<Template, ApiError> {
     let items = manifest.items.iter().enumerate();
     let items = items
         .map(|(index, item)| template_item(name, index + 1, item))
         .collect::<Result<_, _>>()?;
     Ok(Template {
         name: Label::of(name),
+        commit,
         description: manifest.description.as_deref().map(Label::of),
         forked_from: Label::all(&manifest.forked_from),
         variables: variables(&manifest.variables),

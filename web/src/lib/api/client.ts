@@ -5,6 +5,8 @@ import type {
   Composed,
   ComposeRequest,
   ConflictView,
+  Described,
+  DescriptionRequest,
   ErrorBody,
   Flattened,
   Fragment,
@@ -81,6 +83,11 @@ export class ApiClient {
 
   composeTemplate(request: ComposeRequest): Promise<Composed> {
     return this.#request("POST", "/templates/compose", undefined, request);
+  }
+
+  /** Saves a local template's description as one library commit; refused (`library-changed`) when the library moved on since `readAt`. */
+  setTemplateDescription(request: DescriptionRequest): Promise<Described> {
+    return this.#request("POST", "/templates/description", undefined, request);
   }
 
   listProjects(): Promise<ProjectList> {

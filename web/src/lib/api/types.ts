@@ -78,6 +78,8 @@ export type TemplateItem = LinkItem | FragmentItem;
 
 export interface Template {
   name: Label;
+  /** The library commit the template was read at: `readAt` of a description save. */
+  commit: string;
   description: Label | null;
   forkedFrom: Label[];
   variables: Variable[];
@@ -99,19 +101,45 @@ export interface Flattened {
   variables: Variable[];
 }
 
-export type Join = "link" | "copy";
+/** One source of a composed template: followed (joined by link, ADR-017) or copied. `template` is a Label's `raw`. */
+export interface ComposeSource {
+  template: string;
+  follow: boolean;
+}
 
 export interface ComposeRequest {
   name: string;
-  join: Join;
-  sources: string[];
+  sources: ComposeSource[];
+  /** Markdown, stored as given; none when absent or null. */
+  description?: string | null;
+}
+
+export interface ComposedSource {
+  template: Label;
+  follow: boolean;
 }
 
 export interface Composed {
   template: Label;
-  join: Join;
   commit: string;
+  description: Label | null;
+  sources: ComposedSource[];
+  /** `<template>@<commit>` per copied source, in order. */
   forkedFrom: Label[];
+}
+
+export interface DescriptionRequest {
+  /** The local template's `raw` name. */
+  name: string;
+  /** The `commit` of the `getTemplate` answer the description was read from. */
+  readAt: string;
+  description: string;
+}
+
+export interface Described {
+  template: Label;
+  commit: string;
+  description: Label;
 }
 
 export interface Fragment {

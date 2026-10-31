@@ -3,7 +3,8 @@
 
 import { describe, expect, it } from "vitest";
 import { ApiClient, ApiError } from "../src/lib/api/client.ts";
-import { ContractStub } from "../stub/contract.ts";
+import type { ComposeRequest } from "../src/lib/api/types.ts";
+import { ContractStub, HOSTILE } from "../stub/contract.ts";
 import { ORIGIN, stubFetch, TOKEN } from "./helpers.ts";
 
 function recordingClient(stub = new ContractStub()) {
@@ -102,5 +103,62 @@ describe("ApiClient", () => {
       fetch: async () => new Response("<html>", { status: 502 }),
     });
     await expect(odd.getLibrary()).rejects.toMatchObject({ word: "bad-response", status: 502 });
+  });
+});
+
+describe("the library writes on the stub", () => {
+  it("composes with a follow flag per source and a description, and answers what it stored", async () => {
+    const { api, calls } = recordingClient();
+    const sources = [{ template: "claude-base", follow: true }];
+    const composed = await api.composeTemplate({ name: "team", sources, description: "# Team\nRules." });
+
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ name: "team", sources, description: "# Team\nRules." });
+    expect(composed.sources).toEqual([{ template: { raw: "claude-base", shown: "claude-base" }, follow: true }]);
+    expect(composed.description).toEqual({ raw: "# Team\nRules.", shown: "# Team\\nRules." });
+    expect(composed.forkedFrom).toEqual([]);
+    expect((await api.getTemplate("team")).items).toEqual([{ kind: "link", template: composed.sources[0]?.template }]);
+  });
+
+  it("refuses a copied and a followed source that clash, naming both", async () => {
+    const { api } = recordingClient();
+    const sources = [
+      { template: "claude-base", follow: false },
+      { template: HOSTILE.zwsp, follow: true },
+    ];
+    const refusal = await api.composeTemplate({ name: "team", sources }).catch((error: unknown) => error);
+
+    expect(refusal).toMatchObject({ status: 409, word: "entry-clash" });
+    expect((refusal as ApiError).message).toContain(
+      "copied source `claude-base` and followed source `zero\\u{200b}width`",
+    );
+    await expect(api.getTemplate("team")).rejects.toMatchObject({ word: "template-not-found" });
+  });
+
+  it("refuses the old single join choice", async () => {
+    const { api } = recordingClient();
+    const old = { name: "team", join: "link", sources: ["rust"] } as unknown as ComposeRequest;
+
+    await expect(api.composeTemplate(old)).rejects.toMatchObject({ status: 400, word: "bad-request" });
+  });
+
+  it("saves a description read at the template's commit, then refuses a save read before it", async () => {
+    const { api, calls } = recordingClient();
+    const { commit } = await api.getTemplate("claude-base");
+    const saved = await api.setTemplateDescription({ name: "claude-base", readAt: commit, description: "# Base" });
+
+    expect(calls.at(-1)?.url).toBe(`${ORIGIN}/api/v1/templates/description`);
+    expect(saved.description.raw).toBe("# Base");
+    expect(saved.commit).not.toBe(commit);
+    expect((await api.getTemplate("claude-base")).description?.raw).toBe("# Base");
+    const again = api.setTemplateDescription({ name: "claude-base", readAt: commit, description: "# Old" });
+    await expect(again).rejects.toMatchObject({ status: 409, word: "library-changed" });
+  });
+
+  it("refuses a description for a name that is no local template", async () => {
+    const { api } = recordingClient();
+    const { commit } = await api.getTemplate("rust");
+    const save = api.setTemplateDescription({ name: "no-such-template", readAt: commit, description: "x" });
+
+    await expect(save).rejects.toMatchObject({ status: 404, word: "template-not-found" });
   });
 });

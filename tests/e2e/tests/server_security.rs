@@ -99,10 +99,9 @@ fn a_cors_preflight_is_forbidden() {
 fn a_form_body_is_an_unsupported_media_type_and_composes_nothing() {
     let (sandbox, server) = empty_server();
     let before = snapshot_of(sandbox.library.path());
-    let request = server.request("POST", "/api/v1/templates/compose").body(
-        "application/x-www-form-urlencoded",
-        b"name=x&join=link&sources=rust",
-    );
+    let request = server
+        .request("POST", "/api/v1/templates/compose")
+        .body("application/x-www-form-urlencoded", b"name=x&sources=rust");
     assert_refused(&server.send(request), 415, "unsupported-media-type");
     assert_eq!(snapshot_of(sandbox.library.path()), before);
 }
