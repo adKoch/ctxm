@@ -18,10 +18,12 @@
     "@codemirror/view": "^6.43.14",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
+    "markdown-it": "^14.3.3",
     "svelte": "^5.57.2"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^24.19.2",
     "happy-dom": "^21.0.1",
     "svelte-check": "^4.7.6",

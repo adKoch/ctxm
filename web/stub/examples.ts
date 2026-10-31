@@ -54,3 +54,49 @@ export class ContractExamples {
     return resolved;
   }
 }
+
+// The stub's Markdown files, which the contract's examples lack (REQ-003 §4): one with every block a preview
+// renders, and a hostile one. Hidden characters are made with `String.fromCodePoint`, never typed into this file.
+
+/** Headings, nested lists, a code block, a table with aligned columns, links and a blockquote. */
+export const MARKDOWN_FILE = [
+  "# Rules for the project",
+  "",
+  "Some *emphasis*, **strong** text, `inline code` and a [link](https://example.com/docs).",
+  "",
+  "## Lists",
+  "",
+  "- first",
+  "  - nested",
+  "    1. deeper",
+  "- second",
+  "",
+  "```sh",
+  "cargo test --workspace",
+  "```",
+  "",
+  "| Name | Count | Note |",
+  "|:-----|------:|:----:|",
+  "| a | 1 | centred |",
+  "",
+  "> A quote.",
+  "",
+].join("\n");
+
+/** Raw HTML, a script tag, `javascript:` and `data:` links, outside images and hidden characters. */
+export const HOSTILE_MARKDOWN = [
+  "# Hostile",
+  "",
+  "<script>window.ctxmRan = true</script>",
+  "",
+  '<img src="https://example.com/x.png" onerror="window.ctxmRan = true">',
+  "",
+  'Inline <b style="color: red" onclick="window.ctxmRan = true">bold</b> markup.',
+  "",
+  "[run](javascript:window.ctxmRan=true) [data](data:text/html;base64,PHNjcmlwdD48L3NjcmlwdD4=) <javascript:void(0)>",
+  "",
+  "![outside image](https://example.com/track.png) ![data image](data:image/png;base64,iVBORw0KGgo=)",
+  "",
+  `an RLO ${String.fromCodePoint(0x202e)} here, a ZWSP ${String.fromCodePoint(0x200b)} here`,
+  "",
+].join("\n");
