@@ -6,7 +6,7 @@ use toml_edit::{ImDocument, Item as TomlItem};
 
 use super::Manifest;
 use crate::library::error::LibraryError;
-use crate::library::paths::escaped_keeping_lines;
+use crate::library::paths::is_hidden;
 
 impl Manifest {
     /// The text of a `template.toml` whose description is `description` (REQ-003 §2.3), with
@@ -20,11 +20,22 @@ impl Manifest {
         let mut expected = Self::parse(template, text)?;
         expected.description = Some(description.to_string());
         let splice = description_splice(text).ok_or_else(|| unplaceable(template))?;
-        let edited = splice.apply(text, &toml_string(description));
+        let edited = splice.apply(text, &Self::description_string(description));
         match Self::parse(template, &edited) {
             Ok(manifest) if manifest == expected => Ok(edited),
             _ => Err(unplaceable(template)),
         }
+    }
+
+    /// `description` as a TOML basic string that reads back exactly: multi-line when it has line
+    /// breaks, with control and invisible characters escaped, so the file shows no hidden text.
+    /// A save and compose both write a description so (TSK-076).
+    pub(crate) fn description_string(description: &str) -> String {
+        if description.contains('\n') {
+            return format!("\"\"\"\n{}\"\"\"", multi_line_body(description));
+        }
+        let body: String = description.chars().map(escaped_character).collect();
+        format!("\"{body}\"")
     }
 }
 
@@ -105,18 +116,6 @@ fn unplaceable(template: &str) -> LibraryError {
     }
 }
 
-/// `text` as a TOML basic string that reads back exactly: multi-line when it has line breaks,
-/// with control and invisible characters escaped, so the file shows no hidden text.
-fn toml_string(text: &str) -> String {
-    if text.contains('\n') {
-        return format!("\"\"\"\n{}\"\"\"", multi_line_body(text));
-    }
-    format!(
-        "\"{}\"",
-        text.chars().map(escaped_character).collect::<String>()
-    )
-}
-
 fn multi_line_body(text: &str) -> String {
     let mut body = String::with_capacity(text.len());
     let mut characters = text.chars().peekable();
@@ -140,12 +139,6 @@ fn escaped_character(character: char) -> String {
         hidden if is_hidden(hidden) => unicode_escape(hidden),
         shown => shown.to_string(),
     }
-}
-
-/// Hidden as the core's escaping sees it (controls and invisible format characters).
-fn is_hidden(character: char) -> bool {
-    let text = character.to_string();
-    escaped_keeping_lines(&text) != text
 }
 
 fn unicode_escape(character: char) -> String {

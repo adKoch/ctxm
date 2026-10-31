@@ -1,12 +1,12 @@
 ---
-covers: [crates/library-git/src/write.rs, crates/library-git/src/workdir.rs, crates/library-git/src/placement.rs]
-reviewed: 2026-10-11
+covers: [crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/workdir.rs, crates/library-git/src/placement.rs]
+reviewed: 2026-10-31
 ---
 # Git writer probes
 
-Worth re-probing on any change to `LibraryWriter` on `GitLibrary` (behaviour: `../core/library/writing-copies.md`).
-Setup and
-probe crate: `git-adapter-probes.md`.
+Worth re-probing on any change to `LibraryWriter` on `GitLibrary`, whose two writes are storing a copy
+(`store_copy`: `../core/library/writing-copies.md`) and saving a description (`store_description`, last section:
+`../core/library/editing-descriptions.md`). Setup and probe crate: `git-adapter-probes.md`.
 
 Build the states with `git2` and a temp dir, then compare `HEAD`, `statuses` (untracked included) and a
 listing of the working tree before and after a refused copy.
@@ -37,3 +37,12 @@ listing of the working tree before and after a refused copy.
   is refused (`DetachedHead`).
 - Not probed: filters other than autocrlf (the blob in the commit is the raw bytes; the file on disk is raw too),
   case-insensitive filesystems, a concurrent writer.
+
+## Saving a description
+Tests: `crates/library-git/src/tests/describe.rs`. Each refusal leaves `HEAD`, `status` and the file unchanged.
+- `Stale`: a commit since `read_at`.
+- `Unsaved`, the change kept: `template.toml` edited, staged (disk reverted too), or replaced by a symlink.
+- `UnknownTemplate`: a missing or non-canonical name, a committed symlink as `template.toml` or its folder (TSK-076).
+- No commit for the same description; a bare repository gets the commit only.
+- Probed with the reviewer's probe crate (TSK-070): a held `.git/index.lock`, another handle staging, detached
+  `HEAD`, an executable `template.toml`, `core.autocrlf=true`.

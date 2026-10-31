@@ -5,11 +5,10 @@ use std::fs;
 use std::path::Path;
 
 use ctxm_core::library::{check_relative, LibraryError, WriteError};
-use git2::{Commit, Oid, Repository};
+use git2::{Commit, ErrorCode, FileMode, Oid, Repository, Tree};
 
 use super::failed;
 use crate::library::TEMPLATES;
-use crate::tree::{find, Node};
 
 /// A file of the tip's tree, with its text.
 pub(super) struct CommittedFile {
@@ -29,8 +28,7 @@ pub(super) fn committed_template(
     check_relative(template).map_err(|_| unknown())?;
     let path = format!("{TEMPLATES}/{template}/template.toml");
     let tree = parent.tree().map_err(failed)?;
-    let found = find(&tree, &path).map_err(|error| WriteError::Failed(error.0))?;
-    let Some(Node::File { id, executable }) = found else {
+    let Some((id, executable)) = regular_file(&tree, &path)? else {
         return Err(unknown());
     };
     let blob = repository.find_blob(id).map_err(failed)?;
@@ -41,6 +39,20 @@ pub(super) fn committed_template(
         executable,
         text,
     })
+}
+
+/// The blob id and executable bit of the regular file at `path`; `None` when there is none, or
+/// when it is a symlink, which the listing does not show either: such a template is unknown.
+fn regular_file(tree: &Tree<'_>, path: &str) -> Result<Option<(Oid, bool)>, WriteError> {
+    let entry = match tree.get_path(Path::new(path)) {
+        Ok(entry) => entry,
+        Err(error) if error.code() == ErrorCode::NotFound => return Ok(None),
+        Err(error) => return Err(failed(error)),
+    };
+    let mode = entry.filemode();
+    let executable = mode == i32::from(FileMode::BlobExecutable);
+    let regular = executable || mode == i32::from(FileMode::Blob);
+    Ok(regular.then(|| (entry.id(), executable)))
 }
 
 fn not_utf8(template: &str) -> WriteError {

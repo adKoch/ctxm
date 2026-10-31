@@ -116,7 +116,7 @@ pub(crate) fn escaped_keeping_lines(text: &str) -> String {
 /// Control characters (Cc) and the invisible or separating Unicode characters (Cf, Zl, Zp), such
 /// as a right-to-left override that makes `a<RLO>dm.exe` read as another name. The standard
 /// library has no category lookup, so the Cf ranges are listed (Unicode 16).
-fn is_hidden(character: char) -> bool {
+pub(crate) fn is_hidden(character: char) -> bool {
     character.is_control()
         || matches!(
             character,
