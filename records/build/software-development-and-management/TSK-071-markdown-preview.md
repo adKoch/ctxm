@@ -81,3 +81,4 @@ Scenario: the checks still hold
 - 2026-10-31: stub scope is `web/stub/examples.ts` only; TSK-072 (same wave) owns the stub's contract, library and
   middleware files.
 - 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).
+- 2026-10-31: dispatched to worker (worktree), milestone 1 wave 2 (TSK-068 merged).
