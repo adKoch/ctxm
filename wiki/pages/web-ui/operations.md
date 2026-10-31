@@ -1,0 +1,15 @@
+---
+covers: [web/src/lib/api/**, docs/api/openapi.yaml]
+reviewed: 2026-10-31
+---
+# The operations the UI calls
+
+Release 0.1 scope (REQ-001 section 4; the rules: `README.md`): browse, compose, preview (the flattened template),
+status and diff, merge and resolve.
+
+- TSK-019 built the library side: `getLibrary`, `listTemplates`, `getTemplate`, `getFragment`, `previewTemplate`,
+  `composeTemplate`.
+- TSK-020 built the project side: `listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`, `getConflict`,
+  `planResolution`, `resolveConflict`.
+- Apply, update, unapply and `update --all` are CLI-only in 0.1 (`../server/api-contract.md`). An update is shown
+  read-only (`getIncoming`), with the command `ctxm update --yes <planId>` that applies exactly what was shown.

@@ -10,7 +10,7 @@ Approved design (ADR-004, ADR-008, ADR-014); model, lock and project files port 
 
 | Item | What it covers |
 |---|---|
-| `ctxm-folder.md` | `.ctxm/`: lock, base, rendered, current; what the lock holds |
+| `ctxm-folder/` | `.ctxm/`: lock, base, rendered, current; what the lock holds |
 | `project-files.md` | The `ProjectFiles` port: all-or-nothing writes, paths that stay inside the project |
 | `write-refusals.md` | What a write refuses (symlinks, folders) and how it rolls back |
 | `created-folders.md` | The folders an apply created: recorded in the lock, removed by an unapply once empty |

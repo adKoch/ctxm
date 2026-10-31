@@ -4,7 +4,14 @@ reviewed: 2026-10-12
 ---
 # Probing a byte-order-mark change
 
-Line-ending and BOM basics: `../probe-matrices.md`. What a change to BOM handling needs on top:
+Line-ending matrix: `../probe-matrices.md`.
+
+## Basic shapes (ADR-014)
+Fragments `"\u{feff}## A\ny\n"`, `"\u{feff}"` alone, and a BOM file with a BOM fragment; check with `od -c` that one
+BOM at most sits at offset 0 and none after it. Whole-file/text `replace` keeps the fragment's BOM; a `prepend` onto a
+BOM file keeps the file's BOM first, and `append-unique` of a BOM line onto a BOM file adds nothing.
+
+## What a change to BOM handling needs on top
 - Strip the BOM on **both sides** of any comparison. Stripping it only from the fragment broke text `append-unique`:
   file `"\u{feff}a\n"` and fragment `"\u{feff}a\n"` matched on the base but gave `"\u{feff}a\na\n"` once only the
   fragment was stripped (the file's first line still carries the BOM). Applying the same template twice to a target

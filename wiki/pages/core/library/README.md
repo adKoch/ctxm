@@ -16,3 +16,4 @@ and join by copy are built.
 | `joining.md` | Join by link and by copy, the flattened preview |
 | `writing-copies.md` | How the git library stores a copy: one commit, refusals, index handling |
 | `storage-and-pins.md` | Git storage, sections, pins, subscriptions |
+| `git-dependencies.md` | The git adapter's `git2` features, the `idna_adapter` pin, vendored C licenses |

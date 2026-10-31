@@ -4,7 +4,8 @@ reviewed: 2026-10-11
 ---
 # Status and local diff
 
-Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(rendered, current)` (`ctxm-folder.md`).
+Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(rendered, current)`
+(`ctxm-folder/README.md`).
 
 ## Core (`crates/core/src/status/`, pure)
 - `compare(files, managed)` reads the stored `rendered` copy first, then the file on disk, both through the

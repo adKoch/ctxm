@@ -36,7 +36,7 @@ wins, and says which one it used (a note on stderr; with `--porcelain` a `librar
 - `-C <dir>` changes the process's directory first (as `git -C`), so relative paths after it are relative to `<dir>`.
 
 ## Where a project's history is
-`<project>/.ctxm/` (`../core/history/ctxm-folder.md`).
+`<project>/.ctxm/` (`../core/history/ctxm-folder/README.md`).
 - **Rule (ADR-014):** ctxm never edits `.gitignore`; committing `.ctxm/` is the user's choice (ADR-004).
 
 ## Where the registry is

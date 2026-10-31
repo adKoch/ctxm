@@ -13,5 +13,5 @@ reviewed: 2026-10-12
 - **Byte-order mark (ADR-014, TSK-038).** A leading BOM of base, ours or theirs never takes part in the merge: the
   three merge without it and the file's own BOM (ours) goes back in front, also of a conflict. A fragment's BOM in
   the base or the new render therefore never conflicts or reaches the middle of the file. Shared by every handler
-  (`byte_order_mark::merge_unmarked`, see `../text-and-whole-file.md`).
+  (`byte_order_mark::merge_unmarked`, see `../update-merge.md`).
 - Vectors: `tests/vectors/markdown/update-*`, `three-way-merge-markdown`.

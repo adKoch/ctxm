@@ -9,7 +9,7 @@ before the first apply, folders included. A folder the user had, or filled since
 
 ## Recorded
 - `History.folders` (lock format version 4, top-level `folders = [...]`, written only when not empty;
-  `../ctxm-folder.md`): the project folders an apply or update created for its files, never one inside `.ctxm/`.
+  `ctxm-folder/lock.md`): the project folders an apply or update created for its files, never one inside `.ctxm/`.
 - `missing_folders(project, created_paths)` asks the port's `is_folder` (`project-files.md`) for each folder on the
   way to a file the write creates, outermost first; a missing folder means every folder below it is missing too.
   The apply records them for its `Create` targets (`apply/mod.rs`); the update adds those of its `Create` files to

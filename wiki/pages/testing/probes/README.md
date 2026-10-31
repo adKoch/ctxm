@@ -9,7 +9,7 @@ Probe topics added from reviews of milestones 3 and 4. Older probe pages sit in 
 | Item | What it covers |
 |---|---|
 | `cli-binary-probes.md` | Running `ctxm` in isolation: output, closed pipes, hostile names, commands that ask |
-| `bom-probes.md` | Byte-order-mark matrix for the text merge types |
+| `bom-probes.md` | Byte-order-mark shapes and matrix for the text merge types |
 | `update-probes.md` | Probing an update: files the template drops, their base copies |
 | `history-lock-probes.md` | Hostile locks, timing of checks over all files, questions for a write port, probing `plan_apply` |
 | `project-write-probes.md` | The project files adapter: snapshots, injected failures, symlink cases, mutations |
