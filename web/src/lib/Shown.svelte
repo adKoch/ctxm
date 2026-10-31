@@ -27,7 +27,7 @@ let { label, typed, wrap }: Props & { wrap?: "anywhere" | "words" } = $props();
   white-space: pre;
 }
 .shown {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 .anywhere,
 .words {

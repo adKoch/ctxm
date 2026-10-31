@@ -54,5 +54,5 @@ Once for every screen, not per screen: `wrapping.md`.
 
 ## Fonts (TSK-068, ADR-018)
 Our own `@font-face` (`font-display: swap`) on the Latin, upright woff2 of `@fontsource-variable/geist` and
-`-geist-mono` (52 KB); system fonts stay in the stacks. Italic is synthesised. `Shown.svelte` and CodeMirror set their
-own family, not `--font-mono`.
+`-geist-mono` (52 KB); system fonts stay in the stacks. Italic is synthesised. CodeMirror sets
+`monospace` itself: `fonts.css` puts it on `--font-mono`.
