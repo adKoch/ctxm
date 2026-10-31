@@ -43,7 +43,4 @@ line merge sees the move as the user's insert; the update's merge does the same)
 Vectors: `tests/vectors/markdown/unapply-*` (operation `restore-markdown`). Unit tests: `markdown/tests/restore.rs`,
 `unapply/tests/markdown.rs`.
 
-Probes (TSK-042): originals with LF/CRLF, a BOM, no final break, front matter, no headings, times every fragment
-shape (section, lines into one, preamble, subsection, replace). Body: edit and add lines around each original line; a
-clean result must be the original with that edit. **Headings:** rename, re-level and delete each heading line; a
-clean result must be the original with that edit, and every template heading edit must conflict.
+Probes (TSK-042): `../../../testing/probes/section-merge-probes.md`.

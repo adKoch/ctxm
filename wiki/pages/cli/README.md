@@ -24,7 +24,8 @@ never touched.
 |---|---|
 | `library-and-config.md` | Where the library and the project history live; `library init`, `config` |
 | `output-and-exit-codes.md` | Colours, `--porcelain`, escaping, exit codes |
-| `apply-command.md` | `ctxm apply`: review, question, `--dry-run`/`--yes`, write |
+| `apply-command.md` | `ctxm apply`: the flow from plan to write, `--dry-run`/`--yes`, tests |
+| `apply-review.md` | The apply's review and question: marks, fixed words, streams, answers, the `d` diff |
 | `update-command.md` | `ctxm update` and `diff --incoming`: up to date, conflicts, the review shared with apply |
 | `unapply-command.md` | `ctxm unapply` and `--take-original`; the session shared by apply, update and unapply |
 | `update-all-command.md` | `ctxm update --all`: the registry file, flags, git warning, stop at conflicts, summary |

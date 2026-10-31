@@ -6,6 +6,9 @@ reviewed: 2026-10-12
 
 Detail of `write_all` (the port: `project-files.md`; the adapter as built: `../../architecture/project-fs-adapter.md`).
 
+- `WritePlan::new` already refuses what needs no file system: a path that is not canonical (`check_relative`:
+  absolute, `..`, `\`), a path listed twice, a path that is both a file and a folder of another change, and paths
+  that collide ignoring case.
 - The adapter refuses, before its first write, **any path that passes through a symlink**, in the project or in
   `.ctxm/`, whether it leads outside or stays inside (`ProjectError::ThroughSymlink`; as `../library/writing-copies.md`:
   nothing is written through a symlink). The last component counts too: a managed file that is itself a symlink

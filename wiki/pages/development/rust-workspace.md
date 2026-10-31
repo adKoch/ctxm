@@ -24,8 +24,9 @@ Clean code rules apply to product and test code alike: `.claude/rules/clean-code
 page does not copy it. Format with `scripts/format.sh` (`rustfmt.toml`); lint (clippy with warnings as errors) with
 `scripts/lint.sh`. Clippy counts `self` as an argument, so `clippy.toml` sets the limit to 4: methods with `self`
 and 3 arguments pass (rule 4). The lint therefore does not catch a free function with 4 arguments; review does
-(threshold 3 would reject compliant methods). Merging parallel tasks that both touch `Cargo.lock`:
-`working-in-worktrees.md`.
+(threshold 3 would reject compliant methods). Doc comments sit above the attributes they describe: a test's `///`
+goes before its `#[test]`, as in the rest of the codebase (TSK-052). Merging parallel tasks that both touch
+`Cargo.lock`: `working-in-worktrees.md`.
 
 ## Branches and tasks
 - **Rule (ADR-001):** work happens on `task/TSK-nnn-<slug>`; releases have no branches until there is a usable one.

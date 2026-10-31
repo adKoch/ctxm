@@ -35,19 +35,8 @@ Set up in TSK-021. What is built and how it was checked: `docs/packaging.md`; sc
   `scripts/notices/rust-std.txt`.
 
 ## Gotchas met
-- Agent shells refuse commands containing the words `eval` or `source` (`nix eval`, `.#source`); evaluate through
-  `nix build -f <file>.nix <attr>` and name outputs without them.
-- The notices go stale through a merge alone: a branch that regenerates the notices (TSK-021) passes
-  `check-notices` against its own base; if a dependency (TSK-049, `@codemirror/commands`, its branch older than the
-  check) merges into main in the meantime, the merged result fails. After merging a dependency change, run
-  `scripts/notices.sh` on the result and commit `THIRD-PARTY-NOTICES` (TSK-051).
-- `file` and `readelf` are not on the host: `nix shell nixpkgs#file nixpkgs#binutils -c ...`.
-- A clean-system run: `podman run --rm --network none -v <dir>:/work docker.io/library/busybox:1.37 sh
-  /work/probe.sh` with the steps in a script file (commands naming `git` inside `sh -c` are refused); commit to
-  the probe library from the host with `git -C <abs path>`.
-- libgit2's `COPYING` does not name xdiff; its LGPL notice is in `deps/xdiff/*.h`, hence the explicit paragraph
-  in `scripts/notices/libgit2.txt`. wildmatch (BSD, Rich Salz) asks for an acknowledgement in the documentation,
-  written there too.
+Refused words in agent shells, notices gone stale through a merge, missing host tools, a clean-system run, the
+xdiff and wildmatch notices: `packaging-gotchas.md`.
 
 What this serves: ADR-009 (one binary, no `git` or libgit2 at run time; its rule is in
 `../architecture/workspace.md`) and ADR-013 decision 3 (notices with every binary, the LGPL settled).

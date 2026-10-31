@@ -38,7 +38,7 @@ marks, warnings), the count of changes that can run code, and the plan identifie
 The plan is built (TSK-034, `plans/unapply-plan.md`): the same review content, code-running count and identifier rules
 as an apply; the command: `../../cli/unapply-command.md`.
 
-See `ctxm-folder.md`, `project-files.md`, `../rendering/README.md`.
+See `ctxm-folder/README.md`, `project-files.md`, `../rendering/README.md`.
 
 Unapply restore, to probe when the Markdown handler or unapply changes (TSK-042, ADR-016): its theirs is the stored
 base, which lacks the template's headings, so a Markdown file the template added a section to falls back to the
