@@ -1,7 +1,7 @@
 ---
 id: TSK-054
 title: "Web UI: every screen has its own address"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -75,3 +75,4 @@ Scenario: an address that names nothing
 
 ## Log
 - 2026-10-31: written by the Leader from the approved v0.2 plan. Wave 1.
+- 2026-10-31: librarian batch 99ed939 set `wiki:` and Must read. Dispatched to worker (worktree), milestone 1 wave 1.

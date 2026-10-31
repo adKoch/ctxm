@@ -1,7 +1,7 @@
 ---
 id: TSK-056
 title: "Wiki: split pages near the 600-word limit"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -29,7 +29,7 @@ that edits one does not have to split it first. Rules are only moved or reworded
 ```gherkin
 Scenario: pages under the limit
   Given the wiki after the change
-  When the words of each page listed in proposed/wiki-page-splits.md are counted
+  When the words of each page listed in proposed/wiki-page-splits.md, and of wiki/pages/web-ui/browser-check.md, are counted
   Then none has more than 560 words
 
 Scenario: the structure holds
@@ -60,3 +60,6 @@ Scenario: rules unchanged
 
 ## Log
 - 2026-10-31: written by the Leader from proposed/wiki-page-splits.md (v0.1 release review). Wave 1.
+- 2026-10-31: librarian batch 99ed939 set `wiki:` and Must read. Dispatched to worker (worktree), milestone 1 wave 1.
+- 2026-10-31: Leader on the librarian's flag: wiki/pages/web-ui/browser-check.md (588 words) added to scenario 1,
+  since the UI tasks edit web-ui/** next.
