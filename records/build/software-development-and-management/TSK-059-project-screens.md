@@ -7,7 +7,7 @@ release: 0.2
 milestone: 1
 branch: task/TSK-059-project-screens
 depends_on: [TSK-057]
-scope: [web/src/views/ProjectsScreen.svelte, web/src/views/ProjectScreen.svelte, web/src/views/LocalDiffScreen.svelte, web/src/views/IncomingScreen.svelte, web/src/views/ConflictScreen.svelte, web/src/lib/*.svelte, web/tests/projects.test.ts, web/tests/resolve*.test.ts, web/tests/project*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+scope: [web/src/views/ProjectsScreen.svelte, web/src/views/ProjectScreen.svelte, web/src/views/LocalDiffScreen.svelte, web/src/views/IncomingScreen.svelte, web/src/views/ConflictScreen.svelte, web/src/lib/*.svelte, web/src/lib/inserted-lines.ts, web/tests/projects.test.ts, web/tests/resolve*.test.ts, web/tests/project*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and how the merge view is tested
   - wiki/pages/web-ui/editor/line-endings.md   # CRLF behaviour the resolution must keep
@@ -61,6 +61,8 @@ Scenario: hostile names and content
 
 ## Constraints
 - REQ-002 §3. Behaviour of 0.1 unchanged: same API calls, same writes. CodeMirror's styles keep using the CSP nonce.
+- Correction (librarian, 2026-10-31): the comment at web/src/lib/inserted-lines.ts line 5 names the old wiki path
+  `wiki/pages/web-ui/browser-check.md`; it is now `wiki/pages/web-ui/checks/browser-check.md`. No other change to that file.
 
 ## Out of scope
 - The library side (TSK-058); the filter (TSK-060).
@@ -73,3 +75,6 @@ Scenario: hostile names and content
 
 ## Log
 - 2026-10-31: written by the Leader from the approved v0.2 plan. Wave 3, in parallel with TSK-058.
+- 2026-10-31: librarian recheck and web-ui restructure 7bd658a updated `wiki:` and Must read. Librarian's line:
+  Proposed: change that comment [web/src/lib/inserted-lines.ts line 5, naming wiki/pages/web-ui/browser-check.md, now checks/browser-check.md] to the new path. Any worker may fix it as a correction.
+  Leader: added to this task's scope and Constraints (only TSK-059 works in web/src/lib/ in wave 3).

@@ -72,3 +72,4 @@ Scenario: hostile names in the filter
 
 ## Log
 - 2026-10-31: written by the Leader from the approved v0.2 plan. Wave 4.
+- 2026-10-31: librarian recheck and web-ui restructure 7bd658a updated `wiki:` and Must read and named where new content goes.
