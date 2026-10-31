@@ -7,7 +7,7 @@ release: 0.3
 milestone: 1
 branch: task/TSK-068-geist-fonts
 depends_on: []
-scope: [web/src/lib/ui/tokens.css, web/src/lib/ui/fonts/**, web/src/main.ts, web/vite.config.ts, web/package.json, web/package-lock.json, flake.nix, scripts/notices/**, scripts/check-notices.sh, THIRD-PARTY-NOTICES, docs/web-ui.md, docs/packaging.md, web/tests/ui*.test.ts, wiki/pages/web-ui/**, wiki/pages/development/**]
+scope: [web/src/lib/ui/tokens.css, web/src/lib/Shown.svelte, web/src/lib/ui/fonts/**, web/src/main.ts, web/vite.config.ts, web/package.json, web/package-lock.json, flake.nix, scripts/notices/**, scripts/check-notices.sh, THIRD-PARTY-NOTICES, docs/web-ui.md, docs/packaging.md, web/tests/ui*.test.ts, wiki/pages/web-ui/**, wiki/pages/development/**]
 wiki:
   - wiki/pages/server/local-security.md   # the CSP and nonce that must stay unchanged
   - wiki/pages/development/web-gotchas.md   # Vite and Vitest traps, read-only store
@@ -73,3 +73,13 @@ Scenario: the fonts are in the notices
   Librarian references before dispatch.
 - 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).
 - 2026-10-31: dispatched to worker (worktree), milestone 1 wave 1.
+- 2026-10-31: interrupted by the usage limit, resumed. Then worker Exception (input-required) on commit ddd52a1: the
+  scenario's "paths in Geist Mono" needs `web/src/lib/Shown.svelte` (own `font-family: ui-monospace`), outside scope.
+  Leader: option 1, `web/src/lib/Shown.svelte` added to scope (no wave-1 task touches it). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — a family token goes in tokens.css; CodeMirror's classes are outranked with `#app`, not !important (I used this for the editor font)
+  Wiki: must-read wiki/pages/development/packaging.md — npm license files come in through CTXM_WEB_NODE_MODULES, so a runtime npm package gets its notice without a render.mjs change
+  Wiki: must-read wiki/pages/development/web-toolchain.md — change the lock with `npm install --package-lock-only` through the flake and re-enter the shell
+  Wiki: also used wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/checks/browser-drivers.md (agents/tester/m1-lib.mjs as a model for the driver)
+  Wiki: updated wiki/pages/web-ui/screens/look.md, wiki/pages/development/web-toolchain.md, wiki/pages/development/web-gotchas.md (Vite fs.allow and Nix store links), wiki/pages/development/packaging.md
+  Wiki: saved ~10 min (browser-check.md) | cost ~10 min (why the dev server's font URLs answered 403)
+  Dependency: @fontsource-variable/geist 5.3.0 and @fontsource-variable/geist-mono 5.3.0 — Geist and Geist Mono as Latin variable woff2 files (ADR-018) — considered: copying the woff2 files from vercel/geist-font into web/src/lib/ui/fonts/ (no integrity pin, and a hand-kept notice in scripts/notices/), or Vercel's `geist` npm package (built for Next.js, ships whole fonts) — no transitive dependencies, no install scripts, OFL-1.1 with a LICENSE file, resolved from registry.npmjs.org with sha512 integrity; only the two Latin upright files reach dist (52,528 bytes); the build gains two Nix fetches.
