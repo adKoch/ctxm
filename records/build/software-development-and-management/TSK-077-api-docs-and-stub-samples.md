@@ -76,3 +76,12 @@ Scenario: the checks still hold
   openapi.yaml and their tests. Librarian note: server/api-contract.md and local-server.md to recheck for the three
   writes (wiki/pages/server/** in scope); stub-and-tests.md lines 16-18 to update. Dispatched to worker (worktree),
   milestone 2 wave 3.
+- 2026-10-31: submission 7d3781f (description save runs `check_storable` first → 400 invalid-name for malformed
+  names; README lists three writes and the new error words; AppState docs; stub serves a `markdown` template with
+  RULES.md and HOSTILE.md; checks pass). Not yet sent to review (owner paused the session). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — before this task the stub's routes did not serve MARKDOWN_FILE/HOSTILE_MARKDOWN and tests wrapped stub.answer (stubServing) instead; that is the gap closed here
+  Wiki: must-read wiki/pages/server/api-contract.md — composeTemplate calls library::compose with sources [{ template, follow }] since 0.2.0; I used it for the README's operations row and bullets
+  Wiki: must-read wiki/pages/web-ui/markdown.md — isMarkdownPath picks `.md`, so the stub's new `markdown/*.md` fragments get the Original/Preview switch
+  Wiki: also used wiki/pages/server/local-server.md (the three writes hold AppState::writing)
+  Wiki: updated wiki/pages/server/api-contract.md, wiki/pages/server/local-server.md, wiki/pages/web-ui/checks/stub-and-tests.md (invalid-name on the description save, the stub's markdown template, the stub's refusal order)
+  Wiki: saved ~5 min (stub-and-tests.md, where the samples live and how tests reach them) | cost ~3 min (which name check compose uses: check_storable in core copy/mod.rs; no wiki page says getTemplate uses check_relative and compose check_storable, so I added one line to local-server.md)

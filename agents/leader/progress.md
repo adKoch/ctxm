@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- 0.3: merged TSK-068..072; milestone 1 test PASSED. IN FLIGHT (wave 3): TSK-074 (template description UI), TSK-076 (library corrections), TSK-077 (API docs, stub samples, bad-name 400). NEXT: review/merge each; wave 4 TSK-073 (Compose; after 074); milestone 2 test (069,070,072,073,074,076,077); librarian maintenance (agents/reviewer notes); TSK-075; final test; RC. Always git checkout main before committing records after a tester run.
+- PAUSED by the owner 2026-10-31 ("lets stop for now and continue later"). 0.3 state: merged TSK-068..072, 076 (main bee3c56+); milestone 1 test PASSED. PENDING: TSK-077 submitted 7d3781f (worktree .claude/worktrees/agent-aa9b20954c77e9356) → dispatch reviewer round 1 (submission is in its Log). TSK-074 worker was still running at pause (worktree under .claude/worktrees/, branch task/TSK-074-template-description) → on resume check its worktree/submission; resume it with SendMessage if unfinished. NEXT after both merge: wave 4 TSK-073 (Compose); milestone 2 test; librarian maintenance (agents/reviewer notes, editing-descriptions.md nits); TSK-075; final test; RC. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
