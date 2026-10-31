@@ -210,3 +210,10 @@
 - Page width: only table rows and front matter run past 120 characters on purpose.
 - Only Wiki: missing lines in 0.2 m1 Logs were TSK-054 (server serves `/` only, already in structure.md) and
   TSK-059 (block component in `<p>`, now in structure.md).
+
+# Maintenance batch and release review, release 0.2 (2026-10-31)
+- Split look.md (598 -> 537; wrapping.md new, screens/ is now at 10 items), shell.md (589 -> 511; its Chrome-check
+  bullets now in checks/browser-check.md), toml.md (576 -> 417; toml-update.md new). Tasks touching look or wrapping
+  rules: wrapping.md first. Pages near 570: unapply-plan.md, working-in-worktrees.md, apply-plan.md.
+- Tester's "inline style violates CSP" Log entry is the CSP control (browser-check.md now says so).
+- Further splits in screens/ need a sub-folder: merge or nest before adding a page.

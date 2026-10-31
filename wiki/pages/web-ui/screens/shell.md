@@ -38,9 +38,4 @@ Every screen sits in one frame (`src/lib/shell/Frame.svelte`): the sidebar besid
 - `tests/helpers.ts`: `click` finds a button or a link (`control`) by its text, in the page's order, so the sidebar's
   "Projects" comes before a breadcrumb's; `button` finds buttons only.
 - Biome flags a `{#snippet}` parameter as unused; a small component (`CrumbText`) avoids it.
-- Checked in Chrome on the Vite dev server at 1280 and 400 px: every screen, the hostile project and template, no
-  sideways scroll, Tab order Library, Projects, Compose, *Shortcuts*, the crumbs. Driver as in
-  `../checks/browser-check.md` (`Emulation.setDeviceMetricsOverride` for the width).
-- **A style change that must not change the look:** screenshot every screen at 1280 and 400 px before and after
-  (`Page.captureScreenshot`, each address loaded fresh after `about:blank`) and compare the files byte for byte
-  (TSK-061: identical). A `Page.navigate` that changes only the fragment is a `popstate` in the same page, not a load.
+- Checked in Chrome at 1280 and 400 px; how to check a style change: `../checks/browser-check.md`.

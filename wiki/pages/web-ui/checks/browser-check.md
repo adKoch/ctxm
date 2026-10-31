@@ -1,6 +1,6 @@
 ---
 covers: [web/**]
-reviewed: 2026-10-13
+reviewed: 2026-10-31
 ---
 # Checking the page in a real browser
 
@@ -29,6 +29,8 @@ package:
   `commands: ["selectAll"]`, then `Input.insertText`.
 - Control: `document.body.setAttribute('style', ...)` must show up as a `style-src-attr` violation; if it does not,
   the listener is not working.
+  The Log domain then carries one "Applying inline style violates the following Content Security Policy directive"
+  entry: that is this control, not a defect; any other one is.
 - Kill the Chrome process the script spawned (its handle), never by name.
 
 ## What it showed
@@ -41,3 +43,11 @@ package:
 ## Ready-made drivers
 The tester's scripts and what the milestone 4 and release 0.1 tests learned (revert arrows on `mousedown`, DOM nodes
 from `Runtime.evaluate`, hostile names): `browser-drivers.md`.
+
+## Checking a frame or style change
+- Run on the Vite dev server at 1280 and 400 px (`Emulation.setDeviceMetricsOverride` for the width): every screen,
+  the hostile project and template, no sideways scroll, Tab order Library, Projects, Compose, *Shortcuts*, the crumbs
+  (TSK-057).
+- A change that must not change the look: screenshot every screen at both widths before and after
+  (`Page.captureScreenshot`, each address loaded fresh after `about:blank`) and compare the files byte for byte
+  (TSK-061: identical). A `Page.navigate` that changes only the fragment is a `popstate` in the same page, not a load.

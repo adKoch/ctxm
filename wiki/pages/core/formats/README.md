@@ -18,6 +18,7 @@ in the core (ADR-009).
 |---|---|
 | `markdown/` | Heading sections, `markdown-merge`, `markdown-replace`, spacing, update, restore, front matter |
 | `toml.md` | Tables and keys, `toml-merge`, `toml-override` |
+| `toml-update.md` | The TOML update: per key, comments kept, conflicts, the line-based fallback |
 | `text-and-whole-file.md` | Plain text and whole-file handlers |
 | `update-merge.md` | The default line-based 3-way merge of an update, the BOM kept first |
 | `conflict-markers.md` | The shape of a conflict `merge` writes, markers glued to a line |
