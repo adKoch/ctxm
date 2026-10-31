@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- 0.2: final test found DEF-003 (minor, TSK-062); owner asked for full width + wrapped lines (REQ-002 §2.4). IN FLIGHT: librarian references for TSK-064 (DEF-003 fix) + TSK-065 (full width, wrap), wave 7 = milestone 2. NEXT: dispatch both workers → review → merge → retest TSK-062/064/065 (second final test) → librarian release review → tag v0.2.0-rc.1 + REL record (known limits: Chrome only, emulated themes). Always git checkout main before committing records after a tester run.
+- 0.2: TSK-064 (DEF-003 fix) and TSK-065 (full width, viewer wraps) merged, main c2c234a+. IN FLIGHT: librarian references for TSK-066 (Not found typed names, correction, wave 8). NEXT: dispatch TSK-066 worker → review → merge → second final test (TSK-062/064/065/066; watch sidebar 16 vs 96 px at 400 px) → librarian maintenance (split look.md) + release review → tag v0.2.0-rc.1 + REL record. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note

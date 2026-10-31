@@ -58,3 +58,4 @@ Scenario: the checks still hold
 - 2026-10-31: written by the Leader from proposed `not-found-typed-names` (TSK-064 reviewer, round 1 finding 3).
   Correction, behaviour aligned with REQ-002 §3 (no sideways scroll), standing approval. Milestone 2, wave 8, after
   TSK-064. Librarian references before dispatch.
+- 2026-10-31: librarian batch 82cb258 set `wiki:` and Must read (no flags, no gaps). Dispatched to worker (worktree), milestone 2 wave 8.
