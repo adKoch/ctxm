@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.1.0 TAGGED. 0.2 WAVE 1 COMPLETE: TSK-054 3c29159, TSK-055 101f928, TSK-056 7d9447f (all pushed, worktrees removed). IN FLIGHT: librarian references recheck for TSK-057..060 (web-ui/ wiki folder full at 10 items). NEXT: dispatch wave 2 TSK-057 after librarian reports. Reviewer notes for the maintenance batch: agents/reviewer/web-ui-hash-addresses.md, wiki-split-review.md.
+- v0.1.0 TAGGED. 0.2 WAVE 1 COMPLETE (054, 055, 056). Librarian 7bd658a restructured wiki/pages/web-ui (screens/, editor/, checks/, contract.md) and rechecked TSK-057..060 refs. WAVE 2 IN FLIGHT: TSK-057 worker (from cb2099c). TSK-059 scope +inserted-lines.ts comment fix (librarian Proposed). NEXT: TSK-057 review/merge, then wave 3 (TSK-058, TSK-059 in parallel; they share screens/screens-0-2.md by section), wave 4 TSK-060. Maintenance batch later: reviewer notes web-ui-hash-addresses.md, wiki-split-review.md; recheck reviewed: dates of moved pages.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
