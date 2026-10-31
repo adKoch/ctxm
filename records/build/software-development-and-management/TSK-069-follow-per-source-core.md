@@ -1,7 +1,7 @@
 ---
 id: TSK-069
 title: "Core: compose follows or copies each source; clashes refused; optional description"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -93,3 +93,15 @@ Scenario: earlier joins are unchanged
   Wiki: updated wiki/pages/core/library/joining.md, template-toml.md, README.md
   Wiki: saved ~10 min (joining.md: the existing compose_link/compose_copy structure and refusals)
 - 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on 1bc78ed. Non-blocking: mod.rs:2 doc line too long; following-and-copying.md
+  Clashes bullet should say a shared template clashes only when it brings entries or variables; the server must map
+  `ComposeError` (TSK-072). Reviewer note copied to agents/reviewer/compose-mixed-equivalence.md for the librarian.
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/core/library/joining.md — compose_link refuses what compose_copy refuses by flattening a virtual linking template over the store first; I checked that compose calls the same check_request/flatten_sources first
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — store_copy stores any plan as one commit, fragments optional, so a mixed plan needs no writer change (checked in link_commit.rs: commit_count 3, status clean)
+  Wiki: must-read wiki/pages/core/library/flattening.md — first place wins the position, own beats linked, otherwise the later one wins; I used this to check the places/seen/settings logic in compose.rs
+  Wiki: must-read wiki/pages/testing/probe-matrices.md — its probe shapes cover handlers (line endings, unreadable content), not library composition; I used only its "throwaway probe" approach as a reason to trace diamonds by reasoning instead
+  Wiki: read records/design/architecture-management/ADR-017-follow-per-source.md, wiki/pages/core/library/template-toml.md
+  Wiki: missing probe matrix for library composition (diamonds, overrides across modes); a first note is in agents/reviewer/compose-mixed-equivalence.md
+  Wiki: saved ~10 min (flattening.md: dedup and override rules made the equivalence check direct)
+- 2026-10-31: merged into main.
