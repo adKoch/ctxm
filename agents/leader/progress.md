@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- 0.2: final testing round 2 PASSED (main cb786fa). IN FLIGHT: librarian maintenance (split look.md; CSP log note) + release review. NEXT: tag v0.2.0-rc.1 (bump version) + REL-v0.2.0-rc.1.md (checklist, decisions, known limits: Chrome only, emulated themes, the inline-style CSP log line) → owner. Always git checkout main before committing records after a tester run.
+- v0.2.0-rc.1 TAGGED (code 61601b7), REL-v0.2.0-rc.1.md with the owner for acceptance. Next release: REQ-003 draft (Markdown preview, draggable sources, descriptions), decisions recorded, waiting for the owner's "approved"; then v0.3 plan (ADR for the renderer dependency), nothing started. Wiki gaps for next librarian batch: version files; openapi info.version separate. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
