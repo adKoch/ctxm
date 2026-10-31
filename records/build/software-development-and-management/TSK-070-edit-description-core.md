@@ -7,7 +7,7 @@ release: 0.3
 milestone: 2
 branch: task/TSK-070-edit-description-core
 depends_on: []
-scope: [crates/core/src/library/manifest.rs, crates/core/src/library/writer.rs, crates/core/src/library/tests/format.rs, crates/core/src/library/tests/memory_store.rs, crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/tests.rs, crates/library-git/src/tests/describe.rs, tests/e2e/tests/library_description.rs, wiki/pages/core/library/**]
+scope: [crates/core/src/library/manifest.rs, crates/core/src/library/writer.rs, crates/core/src/library/tests/format.rs, crates/core/src/library/tests/memory_store.rs, crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/server/src/api/refusal.rs, crates/library-git/src/tests.rs, crates/library-git/src/tests/describe.rs, tests/e2e/tests/library_description.rs, wiki/pages/core/library/**]
 wiki:
   - wiki/pages/core/library/joining.md   # TSK-069 stores a description at compose with the same writer
   - wiki/pages/core/library/templates.md   # template.toml fields
@@ -44,10 +44,10 @@ Scenario: a stale save is refused
   When I save a description read at C
   Then nothing is written and the refusal says the library changed
 
-Scenario: subscribed templates are not changed
-  Given a template from a subscribed library
+Scenario: only an existing local template is changed
+  Given a name that is no local template
   When I save a description for it
-  Then nothing is written and the refusal says it is read-only
+  Then nothing is written and the refusal says the template is unknown
 
 Scenario: other content is kept
   Given t's template.toml with comments, entries, links and variables
@@ -81,3 +81,16 @@ Scenario: the CLI reads multi-line descriptions
   this task owns the library-git test registry `src/tests.rs`.
 - 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).
 - 2026-10-31: dispatched to worker (worktree), milestone 2 wave 1.
+- 2026-10-31: worker Exception (input-required, nothing committed): (1) new refusals (stale, unknown, unsaved changes)
+  need a match arm in `crates/server/src/api/refusal.rs`, outside scope; (2) subscribed templates cannot be named,
+  since subscriptions do not exist yet (ADR-005 "later"; only `local/`). Worker's lines:
+  Wiki: must-read wiki/pages/core/library/writing-copies.md — a store is one commit on the checked-out branch with parent = HEAD; every write reads the index fresh from disk; a moved HEAD is refused by libgit2.
+  Wiki: must-read wiki/pages/core/library/template-toml.md — unknown keys are refused, and `[template]` holds `description` and `forked-from`.
+  Wiki: must-read wiki/pages/core/library/storage-and-pins.md — only the `local/` section exists; `sub/<name>/` subscriptions are "later" (ADR-005), which is where blocker 2 comes from.
+  Wiki: read wiki/pages/core/library/joining.md
+  Wiki: missing how a subscribed template is named or recognised before subscriptions exist
+  Wiki: cost ~5 min (searching for any existing subscription or read-only template concept in code, ADRs and the API)
+  Leader decision (within REQ-003): (1) option (a): `crates/server/src/api/refusal.rs` added to scope (TSK-072, which
+  also has it, runs after this task); (2) every template that exists today is local and editable, so the
+  "subscribed" scenario is replaced by "a name that is no local template is refused"; the read-only refusal comes
+  with subscriptions (ADR-005). Worker continued.

@@ -1,11 +1,53 @@
-//! Join by copy keeps the executable bit of each source file (TSK-025).
+//! How each source is joined: a copy keeps the executable bit of each source file (TSK-025), and a
+//! template may follow some sources and copy others, in order (TSK-069, ADR-017).
 
 use super::copying::request;
 use super::memory_store::MemoryStore;
-use crate::library::compose_copy;
+use crate::library::{
+    compose, compose_copy, flatten, ComposeRequest, ComposeSource, FragmentItem, Item, Manifest,
+};
+
+pub const COMMIT: &str = "0123456789abcdef0123456789abcdef01234567";
 
 fn uses(fragment: &str) -> String {
     format!("[[entry]]\nfragment = \"{fragment}\"\ntarget = \"t/{fragment}\"\n")
+}
+
+/// A request for `name` from `(source, follow)` pairs, without a description.
+pub fn mixed(name: &str, sources: &[(&str, bool)]) -> ComposeRequest {
+    ComposeRequest {
+        name: name.to_string(),
+        sources: sources
+            .iter()
+            .map(|(template, follow)| ComposeSource {
+                template: template.to_string(),
+                follow: *follow,
+            })
+            .collect(),
+        commit: COMMIT.to_string(),
+        description: None,
+    }
+}
+
+/// Templates `a`, `b` and `c`, each with one fragment and one variable of its own.
+fn three_templates(b_text: &str) -> MemoryStore {
+    let own = |name: &str| {
+        format!(
+            "[variables]\nv_{name} = \"{name}\"\n\n{}",
+            uses(&format!("{name}.md"))
+        )
+    };
+    MemoryStore::default()
+        .with_template("a", &own("a"))
+        .with_template("b", b_text)
+        .with_template("c", &own("c"))
+        .with_fragment_bytes("a.md", b"a")
+        .with_fragment_bytes("b.md", b"b")
+        .with_fragment_bytes("c.md", b"c")
+}
+
+fn b_text() -> String {
+    format!("[variables]\nv_b = \"b\"\n\n{}", uses("b.md"))
 }
 
 #[test]
@@ -37,4 +79,63 @@ fn a_copied_file_and_a_directory_helper_stay_executable() {
             ("new/skills/s/run.sh", true),
         ]
     );
+}
+
+#[test]
+fn followed_sources_are_links_and_a_copied_one_owns_its_entries_in_place() {
+    let store = three_templates(&b_text());
+
+    let plan = compose(
+        &store,
+        &mixed("t", &[("a", true), ("b", false), ("c", true)]),
+    )
+    .unwrap();
+
+    let manifest = Manifest::parse("t", &plan.manifest).unwrap();
+    let copied_b = Item::Fragment(FragmentItem {
+        fragment: "t/b.md".to_string(),
+        target: "t/b.md".to_string(),
+        merge_type: None,
+        render: false,
+    });
+    let links = |name: &str| Item::Link(name.to_string());
+    assert_eq!(manifest.items, [links("a"), copied_b, links("c")]);
+    assert_eq!(manifest.forked_from, [format!("b@{COMMIT}")]);
+    assert_eq!(manifest.variables.keys().collect::<Vec<_>>(), ["v_b"]);
+    let paths: Vec<_> = plan.fragments.iter().map(|f| f.path.as_str()).collect();
+    assert_eq!(paths, ["t/b.md"]);
+    assert_eq!(plan.message, "Link a, c and copy b into template t");
+}
+
+#[test]
+fn a_followed_source_s_later_change_reaches_the_new_template_and_a_copied_one_s_does_not() {
+    let store = three_templates(&b_text());
+    let plan = compose(&store, &mixed("t", &[("a", true), ("b", false)])).unwrap();
+    let later_a = format!("{}{}", uses("a.md"), uses("a2.md"));
+    let later_b = format!("{}{}", uses("b.md"), uses("b2.md"));
+
+    let stored = three_templates(&later_b)
+        .with_template("a", &later_a)
+        .with_fragment("a2.md")
+        .with_fragment("b2.md")
+        .with_template("t", &plan.manifest)
+        .with_fragment_bytes("t/b.md", b"b");
+
+    let targets: Vec<_> = (flatten(&stored, "t").unwrap().entries)
+        .into_iter()
+        .map(|entry| entry.target)
+        .collect();
+    assert_eq!(targets, ["t/a.md", "t/a2.md", "t/b.md"]);
+}
+
+#[test]
+fn a_description_of_several_markdown_lines_is_stored_exactly() {
+    let description = "\n# Game\r\n\n- follows `a`\t\n- copies \"b\" '''\n\n  \"\"\"indented\\ \n";
+    let mut request = mixed("t", &[("a", true), ("b", false)]);
+    request.description = Some(description.to_string());
+
+    let plan = compose(&three_templates(&b_text()), &request).unwrap();
+
+    let manifest = Manifest::parse("t", &plan.manifest).unwrap();
+    assert_eq!(manifest.description.as_deref(), Some(description));
 }

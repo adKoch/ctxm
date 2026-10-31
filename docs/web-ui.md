@@ -7,8 +7,10 @@ open a project's status, its local diff and its incoming changes, and resolve a 
 
 ## Look
 The page follows the system's light or dark setting (`prefers-color-scheme`); there is no switch in the page. Text,
-links, buttons, code, and the editors' text and line numbers meet WCAG AA contrast in both themes (`web/tests/ui-contrast.test.ts`). Fonts
-are the system's; the stylesheet loads nothing. A managed file's state shows as a coloured badge with its word
+links, buttons, code, and the editors' text and line numbers meet WCAG AA contrast in both themes
+(`web/tests/ui-contrast.test.ts`). Text is set in Geist and code, editors and paths in Geist Mono (SIL OFL 1.1):
+Latin subsets built into the page and served by ctxm itself, nothing loaded from elsewhere. The system fonts stand in
+for a file that is loading or fails to load. A managed file's state shows as a coloured badge with its word
 (`conflicted`, `modified`, `unchanged`, `missing`, `unreadable`) once a screen uses the badges (0.2).
 
 ## Finding your way

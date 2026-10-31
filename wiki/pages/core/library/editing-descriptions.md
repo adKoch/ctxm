@@ -21,7 +21,8 @@ commit, as composing is.
   `escaped_keeping_lines`) become escapes. A `"` is escaped where another quote follows or the text ends, so no run of
   three closes the string. Any text reads back exactly; no hidden character lands in the file raw.
 - The result is parsed again and must equal the old manifest with the new description; otherwise it is refused.
-- Composing with a description (TSK-069) can run it on the composed `template.toml` text.
+- Compose (TSK-069) writes its description itself, with `toml_edit` (`copy/template_text.rs`): it escapes what TOML
+  requires, not the hidden characters this function escapes.
 
 ## The commit (`LibraryWriter::store_description`)
 `store_description(template, read_at, description)` on `GitLibrary` (`write/description.rs`):
