@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/wiki-pages.md   # page form and gap rules
   - wiki/archive.md   # list of removed pages
   - wiki/pages/README.md   # index to keep true
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [v0.1 release review (librarian)]
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
@@ -63,3 +63,24 @@ Scenario: rules unchanged
 - 2026-10-31: librarian batch 99ed939 set `wiki:` and Must read. Dispatched to worker (worktree), milestone 1 wave 1.
 - 2026-10-31: Leader on the librarian's flag: wiki/pages/web-ui/browser-check.md (588 words) added to scenario 1,
   since the UI tasks edit web-ui/** next.
+- 2026-10-31: submission 27e59a2 (12 new pages, ctxm-folder.md split into a folder, 14 pages under 560 words, rule
+  lines identical; build, lint, test, check-wiki pass). Worker's lines:
+  Wiki: must-read wiki/guidelines.md — a longer page becomes a folder of the same name, and moving a rule without changing what it requires is fine (used for ctxm-folder/)
+  Wiki: must-read wiki/pages/development/wiki-pages.md — after a move, run grep for the old name, because the check script never reads names (used to find every ctxm-folder.md link)
+  Wiki: read wiki/archive.md, wiki/pages/README.md and the READMEs of every touched folder
+  Wiki: updated wiki/archive.md (ctxm-folder.md split)
+  Wiki: saved ~5 min (wiki/guidelines.md: the page-to-folder rule settled how to split inside a full folder)
+  Wiki: cost ~5 min (the source of the "diffy full-line alignment" and "doc-comment convention" gaps: found in the TSK-050 and TSK-052 Logs and agents/librarian/usage-and-matching.md, not in any wiki page)
+- 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on 27e59a2. Non-blocking: (1) core/rendering/README.md:27 says "the literals
+  above", which moved to sandbox.md; (2) browser-drivers.md `covers: [web/**]` while it describes agents/tester/
+  scripts; (3) long lines were long before. Reviewer's lines:
+  Wiki: must-read wiki/guidelines.md — a page over the limit becomes a folder of the same name, and a folder holds at most 10 items with its README; I used this to check the split of ctxm-folder.md into ctxm-folder/ and the folder counts
+  Wiki: must-read wiki/pages/development/wiki-pages.md — the reviewer changes no page, and a rule is added, changed or removed only with the owner's approval; I used this for the before/after rule-line diff
+  Wiki: read wiki/archive.md, wiki/pages/README.md, the READMEs of the touched folders, records/build/software-development-and-management/proposed/wiki-page-splits.md
+  Wiki: saved ~5 min (wiki/guidelines.md: the folder and split limits settled the structure checks at once)
+  Wiki: cost ~5 min (how to find stale links: no page says that most links in the wiki are paths in backticks, which a `[..](..)` link check misses)
+  Reviewer note written for the librarian: agents/reviewer/wiki-split-review.md
+- 2026-10-31: merge onto main 101f928 conflicts in wiki/pages/web-ui/README.md (TSK-055 edited it). Sent back to the
+  worker to bring main into the branch, keep both sides' meaning, and stay within the wiki limits; then the reviewer
+  checks the merge.

@@ -17,6 +17,7 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 | `line-endings.md` | Line breaks in an editor whose text is sent back |
 | `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
 | `browser-drivers.md` | The tester's browser scripts; lessons of the milestone 4 and 0.1 tests |
+| `look.md` | Tokens, light and dark, building blocks |
 
 Toolchain and npm conventions: `../development/web-toolchain.md`.
 

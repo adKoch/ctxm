@@ -5,6 +5,12 @@ The web UI in `web/` is a Svelte 5 + CodeMirror 6 single page, a client of the l
 fragments, preview the flattened template, compose a new template by link or by copy; list the registered projects,
 open a project's status, its local diff and its incoming changes, and resolve a conflicted file in a merge view.
 
+## Look
+The page follows the system's light or dark setting (`prefers-color-scheme`); there is no switch in the page. Text,
+links, buttons, code, and the editors' text and line numbers meet WCAG AA contrast in both themes (`web/tests/ui-contrast.test.ts`). Fonts
+are the system's; the stylesheet loads nothing. A managed file's state shows as a coloured badge with its word
+(`conflicted`, `modified`, `unchanged`, `missing`, `unreadable`) once a screen uses the badges (0.2).
+
 ## Projects and resolving
 - **Projects** lists every registered project by its path; a folder that is gone is marked `missing` and does not
   open. A project shows its applied templates and every managed file's state (`conflicted`, `unchanged`,

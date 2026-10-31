@@ -1,5 +1,5 @@
 ---
-covers: [web/**]
+covers: [agents/tester/run-m4-browser.sh, agents/tester/m4-*, agents/tester/csp-probe.mjs, web/**]
 reviewed: 2026-10-31
 ---
 # Browser drivers and what the tests taught
