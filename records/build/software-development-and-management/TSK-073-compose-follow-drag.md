@@ -61,6 +61,8 @@ Scenario: narrow, dark, keyboard
 ```
 
 ## Constraints
+- Wiki: `wiki/pages/web-ui/screens/` is at its 10-item limit: add no file directly there; extend an existing page or
+  put a new page in a sub-folder, keeping every page under the word limit.
 - REQ-002 §3 (keyboard, shortcuts never fire while typing or dragging, 400 px, CSP). No drag-and-drop library
   without an ADR-012 weighing.
 
@@ -78,3 +80,4 @@ Scenario: narrow, dark, keyboard
   Librarian references before dispatch.
 - 2026-10-31: after TSK-074 (wave 4): the description field reuses the description part TSK-074 builds
   (`web/src/lib/description/**`, read-only for this task), so the two screens do not build it twice.
+- 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).

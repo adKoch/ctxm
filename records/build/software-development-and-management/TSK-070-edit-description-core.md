@@ -79,3 +79,5 @@ Scenario: the CLI reads multi-line descriptions
   Librarian references before dispatch.
 - 2026-10-31: scope set so it does not overlap TSK-069 (wave 1): no new core module (`library/mod.rs` is TSK-069's);
   this task owns the library-git test registry `src/tests.rs`.
+- 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).
+- 2026-10-31: dispatched to worker (worktree), milestone 2 wave 1.

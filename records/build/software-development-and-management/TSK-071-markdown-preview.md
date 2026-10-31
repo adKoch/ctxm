@@ -60,6 +60,8 @@ Scenario: the checks still hold
 ```
 
 ## Constraints
+- Wiki: `wiki/pages/web-ui/screens/` is at its 10-item limit: add no file directly there; extend an existing page or
+  put a new page in a sub-folder, keeping every page under the word limit.
 - ADR-018 §1: one vetted renderer, raw HTML off, safe link schemes, no outside images, no inline style or script.
   The renderer is weighed under ADR-012 (`Dependency:` line). REQ-002 §3 otherwise.
 
@@ -78,3 +80,4 @@ Scenario: the checks still hold
   Librarian references before dispatch.
 - 2026-10-31: stub scope is `web/stub/examples.ts` only; TSK-072 (same wave) owns the stub's contract, library and
   middleware files.
+- 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).
