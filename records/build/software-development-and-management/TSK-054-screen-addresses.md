@@ -111,3 +111,5 @@ Scenario: an address that names nothing
 - 2026-10-31: trial merge onto main 101f928 (after TSK-055) fails check-wiki: wiki/pages/web-ui/README.md 605 words,
   structure.md 648 (max 600). Merge held until TSK-056 (page splits) merges; then the worker brings main into the
   branch and gets both pages under the limit, and the reviewer checks that merge.
+- 2026-10-31: TSK-056 merged (main 7d9447f). Sent back to the worker to bring main in, resolve, and get the web-ui
+  pages within the limits; non-blocking findings 1, 2 and 5 passed verbatim as optional.
