@@ -1,5 +1,5 @@
 // What a status badge shows: a file state's word (the contract's, as `ctxm status` prints it) and its tone, one
-// colour per state (app.css, --badge-<tone>-*). The word is always shown, so the colour is never the only sign.
+// colour per state (tokens.css, --badge-<tone>-*). The word is always shown, so the colour is never the only sign.
 
 import type { FileState } from "../api/project-types";
 

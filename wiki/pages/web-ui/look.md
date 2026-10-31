@@ -33,7 +33,10 @@ borders for 3:1 (WCAG AA) in both themes. Components use `var(--...)` only, no l
 - **Overriding a component's own colours:** a Svelte-scoped class (`.error.svelte-x`) and CodeMirror's theme classes
   (`.ͼ1.ͼ2 .cm-gutters`) outrank a plain class. `component-colours.css` prefixes `#app` (the mount point) instead
   of `!important`. CodeMirror does not know the page is dark (no `EditorView.darkTheme`), so its light theme stays
-  on; the overrides set its gutters, selection, cursor and active line.
+  on; the overrides set its border, background, text, caret and gutters. Selection is the browser's own (no
+  `drawSelection`), which follows `color-scheme`; the editors have no active-line highlight. Style
+  `.cm-selectionBackground` or `.cm-activeLine` with tokens only once an extension draws them.
+- **h1 is smaller than h2 on purpose:** the only `h1` is the shell's app name; each screen's title is its `h2`.
 - **Plain buttons** are styled with `:where(button):not(:where(.cm-editor, .cm-mergeView) *)`: zero specificity so
   any class wins, and the merge view's revert arrows keep CodeMirror's look (padding and a min-height would move
   them).

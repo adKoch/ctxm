@@ -27,6 +27,7 @@ h4 {
   margin: var(--space-5) 0 var(--space-3);
 }
 
+/* Below h2 on purpose: the one h1 is the shell's app name; a screen's title is its h2. */
 h1 {
   font-size: var(--text-xl);
 }

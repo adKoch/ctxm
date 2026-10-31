@@ -51,26 +51,3 @@
 #app .cm-editor .cm-ctxm-hidden {
   color: var(--color-hidden-char);
 }
-
-@media (prefers-color-scheme: dark) {
-  #app .cm-editor .cm-selectionBackground {
-    background: #2b3a4f;
-  }
-
-  #app .cm-editor.cm-focused .cm-selectionBackground {
-    background: #264f78;
-  }
-
-  #app .cm-editor .cm-activeLine {
-    background: #ffffff0a;
-  }
-
-  #app .cm-editor .cm-activeLineGutter {
-    background: #222832;
-  }
-
-  #app .cm-editor .cm-collapsedLines {
-    color: var(--color-text-muted);
-    background: var(--color-surface);
-  }
-}
