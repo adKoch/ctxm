@@ -2,7 +2,7 @@
 // protocol's `Input.insertText`) goes into an editable editor as one change of its own, at the page's selection,
 // instead of through the browser's editing of the page that CodeMirror then reads back. Read back, an insertion that
 // follows a selection change CodeMirror has not seen yet gave an extra empty line or was lost, in a plain CodeMirror
-// editor too (TSK-049, `wiki/pages/web-ui/browser-check.md`). Single-line text keeps CodeMirror's own handling.
+// editor too (TSK-049, `wiki/pages/web-ui/checks/browser-check.md`). Single-line text keeps CodeMirror's own handling.
 
 import type { Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";

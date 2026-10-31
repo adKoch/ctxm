@@ -20,9 +20,12 @@ sideways, a wide screen scrolls inside its own area. Tab reaches every part of t
 opens it.
 
 ## Projects and resolving
-- **Projects** lists every registered project by its path; a folder that is gone is marked `missing` and does not
-  open. A project shows its applied templates and every managed file's state (`conflicted`, `unchanged`,
-  `modified`, `missing`, `unreadable` with its reason); conflicted files are counted and stand out.
+- **Projects** shows every registered project as a card with its path, its templates and a summary of its files'
+  states (`1 conflicted`, `clean`, ...); a folder that is gone is marked `missing` and does not open. A project
+  shows its applied templates and every managed file's state as a coloured badge with its word (`conflicted`,
+  `unchanged`, `modified`, `missing`, `unreadable` with its reason); conflicted files come first, are counted and
+  stand out, each with a *Resolve* button. Diffs mark added and removed lines with a green or red bar as well as a
+  tint, in light and dark.
 - **Local diff** and **Incoming changes** are read-only: the diff lines as `ctxm diff` and `ctxm diff --incoming`
   print them, the update's review with `EXECUTABLE`, `CONFLICT` and every code-running mark (`!! CAN RUN CODE: ...`),
   and the command that applies exactly that plan (`ctxm update --yes <plan>`, run in the project's folder). A

@@ -31,7 +31,7 @@ describe("the projects view", () => {
   it("lists every project by its shown path and marks a missing one", async () => {
     app = await openProjects();
 
-    expect(texts(app.root, ".projects li > .shown, .projects li button .shown")).toEqual([
+    expect(texts(app.root, ".projects li .card-header .shown")).toEqual([
       "/home/me/game",
       "/home/me/old-poc",
       HOSTILE_PATH_SHOWN,
@@ -39,6 +39,17 @@ describe("the projects view", () => {
     expect(HOSTILE_PATH_SHOWN).toBe("/home/me/zero\\u{200b}width\\u{a0}pro\\u{202e}ject");
     expect(app.root.querySelector(".projects li.missing")?.textContent).toMatch(/old-poc\s+missing/);
     expect(app.root.textContent).not.toContain(HOSTILE_PROJECT);
+  });
+
+  it("sums each present project's file states on its card, never asking for a missing one's", async () => {
+    app = await openProjects();
+
+    const summaries = [...app.root.querySelectorAll(".projects li")].map((card) =>
+      texts(card as HTMLElement, ".badge"),
+    );
+    expect(summaries).toEqual([["1 conflicted", "1 unreadable"], ["missing"], ["4 conflicted"]]);
+    const asked = app.calls.map((call) => new URL(call.url)).filter((url) => url.pathname.endsWith("/status"));
+    expect(asked.map((url) => url.searchParams.get("project"))).toEqual(["/home/me/game", HOSTILE_PROJECT]);
   });
 
   it("shows a project's templates and every file's state, conflicted files standing out", async () => {
@@ -50,7 +61,7 @@ describe("the projects view", () => {
       ["CLAUDE.md", "conflicted", "rust", "Resolve"],
       ["check.sh", "unreadable path `check.sh` passes through a symlink, which ctxm never follows", "rust", ""],
     ]);
-    expect(app.root.querySelector(".state-conflicted strong")?.textContent).toBe("conflicted");
+    expect(app.root.querySelector(".state-conflicted .badge")?.textContent).toBe("conflicted");
     expect(app.root.querySelector(".conflict-count")?.textContent).toContain("1 conflicted file");
   });
 
@@ -58,8 +69,8 @@ describe("the projects view", () => {
     app = await openProjects();
     await click(app.root, HOSTILE_PATH_SHOWN);
 
-    const status = app.calls.map((call) => new URL(call.url)).find((url) => url.pathname.endsWith("/status"));
-    expect(status?.searchParams.get("project")).toBe(HOSTILE_PROJECT);
+    const status = app.calls.map((call) => new URL(call.url)).filter((url) => url.pathname.endsWith("/status"));
+    expect(status.at(-1)?.searchParams.get("project")).toBe(HOSTILE_PROJECT);
     expect(texts(app.root, ".files tbody td:first-child")).toContain(label(HOSTILE_FILE).shown);
   });
 });
@@ -101,7 +112,7 @@ describe("incoming changes", () => {
     await click(app.root, "Incoming changes");
 
     const script = [...app.root.querySelectorAll(".reviewed tbody tr")][1];
-    expect(script?.className).toBe("runs-code");
+    expect(script?.classList.contains("runs-code")).toBe(true);
     expect(script?.querySelector(".code-marks")?.textContent).toBe("!! CAN RUN CODE: executable, script");
     expect(script?.querySelector(".mark")?.textContent).toBe("EXECUTABLE");
     expect(app.root.querySelector(".conflict")?.textContent).toBe("CONFLICT");

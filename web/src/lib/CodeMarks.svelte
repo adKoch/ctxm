@@ -13,10 +13,10 @@ let { marks }: { marks: Mark[] } = $props();
 <style>
 .code-marks {
   display: inline-block;
-  color: #fff;
-  background: #b00020;
-  padding: 0 0.4rem;
-  border-radius: 0.2rem;
-  margin: 0 0.3rem;
+  color: var(--color-on-danger);
+  background: var(--color-danger);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  margin: 0 var(--space-1);
 }
 </style>

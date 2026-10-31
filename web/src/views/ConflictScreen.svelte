@@ -12,6 +12,8 @@ import MergeEditor from "../lib/MergeEditor.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import ResolutionReviewPanel from "../lib/ResolutionReviewPanel.svelte";
 import Shown from "../lib/Shown.svelte";
+import Button from "../lib/ui/Button.svelte";
+import PageHeader from "../lib/ui/PageHeader.svelte";
 import WithheldNote from "../lib/WithheldNote.svelte";
 
 let { context, project, file }: { context: ScreenContext; project: Label; file: Label } = $props();
@@ -89,7 +91,14 @@ function isDenied(error: unknown): boolean {
 </script>
 
 <section aria-labelledby="conflict-title">
-  <h2 id="conflict-title">Resolve <Shown label={file} /> in <Shown label={project} /></h2>
+  <PageHeader id="conflict-title">
+    {#snippet title()}
+      Resolve <Shown label={file} /> in <Shown label={project} />
+    {/snippet}
+    {#snippet subtitle()}
+      Edit the result against the template's side, review what will be written, then confirm.
+    {/snippet}
+  </PageHeader>
   {#await conflict}
     <p>Loading the conflict…</p>
   {:then view}
@@ -136,14 +145,14 @@ function isDenied(error: unknown): boolean {
       {#if failure !== undefined}
         <ErrorBox error={failure} />
       {/if}
-      <p>
-        <button type="button" onclick={() => plan(withContent(view))} disabled={step === "planning"}>
+      <p class="actions">
+        <Button variant="primary" onclick={() => plan(withContent(view))} disabled={step === "planning"}>
           Review the resolution
-        </button>
+        </Button>
         {#if view.current === null}
-          <button type="button" onclick={() => plan(keepingDeleted())} disabled={step === "planning"}>
-            Review keeping it deleted
-          </button>
+          <Button onclick={() => plan(keepingDeleted())} disabled={step === "planning"}
+            >Review keeping it deleted</Button
+          >
         {/if}
       </p>
     {/if}
@@ -157,9 +166,15 @@ function isDenied(error: unknown): boolean {
 </section>
 
 <style>
-/* A path far longer than the page is wide wraps anywhere, every space kept, instead of widening the page. */
-h2 :global(.shown) {
+/* A path far longer than the page is wide wraps anywhere, every space kept, instead of widening the page. The h2 is
+ * PageHeader's, so the selector starts at this screen's own section (and outranks Shown's `white-space: pre`). */
+section :global(h2 .shown) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 </style>
