@@ -46,7 +46,7 @@ const fragment = $derived(context.api.getFragment(path.raw));
           {#each found.files as file (file.raw)}
             <li>
               <Button variant="link" onclick={() => context.open({ kind: "fragment", path: file })}>
-                <Shown label={file} />
+                <Shown label={file} wrap="anywhere" />
               </Button>
             </li>
           {/each}
@@ -67,11 +67,6 @@ const fragment = $derived(context.api.getFragment(path.raw));
 <style>
 h3 {
   margin: 0;
-}
-/* A long name wraps rather than widening the screen; every space is still kept. */
-section :global(.shown) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .files {
   list-style: none;

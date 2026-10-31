@@ -69,7 +69,7 @@ async function confirm() {
   </PageHeader>
   {#if step === "done" && composed}
     <p class="done" role="status">
-      Stored template <Shown label={composed.template} /> (by {composed.join}, library commit
+      Stored template <Shown label={composed.template} wrap="anywhere" /> (by {composed.join}, library commit
       <code>{composed.commit.slice(0, 12)}</code>).
     </p>
     <TemplateScreen {context} name={composed.template} />
@@ -101,7 +101,7 @@ async function confirm() {
           <ol class="sources">
             {#each sources as source, index (source.raw)}
               <li>
-                <Shown label={source} />
+                <Shown label={source} wrap="anywhere" />
                 <Button aria-label={`move ${source.shown} up`} disabled={index === 0} onclick={() => move(index, -1)}>
                   ↑
                 </Button>
@@ -135,7 +135,7 @@ async function confirm() {
                 >
                   Add
                 </Button>
-                <Shown label={template.name} />
+                <Shown label={template.name} wrap="anywhere" />
               </li>
             {/each}
           </ul>
@@ -155,7 +155,7 @@ async function confirm() {
         </p>
         <ol>
           {#each sources as source (source.raw)}
-            <li><Shown label={source} /></li>
+            <li><Shown label={source} wrap="anywhere" /></li>
           {/each}
         </ol>
         {#if failure !== undefined}
@@ -174,9 +174,8 @@ async function confirm() {
 h3 {
   margin: 0;
 }
-/* A long name wraps rather than widening the screen; every space is still kept. */
-.typed,
-section :global(.shown) {
+/* A typed name wraps as a shown one does (Shown, `wrap="anywhere"`): it is text, not a Label. */
+.typed {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

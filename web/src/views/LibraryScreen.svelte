@@ -38,7 +38,7 @@ function clearFilter() {
       {:then found}
         {#if found}
           <span class="library">
-            <Shown label={found.path} />
+            <Shown label={found.path} wrap="anywhere" />
             <span class="muted">({found.origin}, commit <code>{found.commit.slice(0, 12)}</code>)</span>
           </span>
         {/if}
@@ -69,7 +69,7 @@ function clearFilter() {
             <Card label={`template ${template.name.shown}`}>
               {#snippet header()}
                 <Button variant="link" onclick={() => context.open({ kind: "template", name: template.name })}>
-                  <Shown label={template.name} />
+                  <Shown label={template.name} wrap="anywhere" />
                 </Button>
                 {#if template.madeByCopy}
                   <Badge tone="accent">copy</Badge>
@@ -79,7 +79,7 @@ function clearFilter() {
                 {/if}
               {/snippet}
               {#if template.description}
-                <p class="description"><Shown label={template.description} /></p>
+                <p class="description"><Shown label={template.description} wrap="anywhere" /></p>
               {:else}
                 <p class="muted">No description.</p>
               {/if}
@@ -110,11 +110,6 @@ function clearFilter() {
 }
 .templates li > :global(.card) {
   flex: 1;
-}
-/* A long name wraps rather than widening the screen; every space is still kept. */
-section :global(.shown) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .description :global(.shown) {
   font-family: inherit;

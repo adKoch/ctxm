@@ -53,7 +53,7 @@ const incoming = $derived(context.api.getIncoming(project.raw));
               {#each found.files as file (file.path.raw)}
                 <tr class={file.marks.length > 0 ? "runs-code" : ""}>
                   <td class="change">{file.change}</td>
-                  <td class="path"><Shown label={file.path} /></td>
+                  <td class="path"><Shown label={file.path} wrap="words" /></td>
                   <td class="merge-type">{file.mergeType}</td>
                   <td class="notes">
                     {#if file.executable}
@@ -105,11 +105,6 @@ const incoming = $derived(context.api.getIncoming(project.raw));
 </section>
 
 <style>
-/* A long path wraps anywhere, every space kept, instead of widening the page (the h2 is PageHeader's). */
-section :global(h2 .shown) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 .scroll {
   overflow-x: auto;
 }
@@ -132,10 +127,6 @@ section :global(h2 .shown) {
 }
 .runs-code td:first-child {
   box-shadow: inset 4px 0 var(--color-danger);
-}
-.path :global(.shown) {
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
 }
 .notes > * {
   margin-right: var(--space-1);

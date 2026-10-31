@@ -44,9 +44,9 @@ The cause is CodeMirror's read-back, not ctxm's line endings; the handler avoids
 
 ## Styles
 A parent can override a child component's scoped style: `h2 :global(.shown)` (0,2,1) beats `.shown.svelte-x` (0,2,0),
-which is how a screen changes `Shown.svelte`'s `white-space: pre`.
+which is how `PageHeader` changes `Shown.svelte`'s `white-space: pre` in a title.
 
 ## Long paths
-The conflict screen's heading lets `Shown` wrap anywhere (`pre-wrap`, every space kept), so a project path longer
-than the page is wide does not widen it. Since TSK-059 the heading is `PageHeader`'s `h2`, reached with
-`section :global(h2 .shown)` (`../screens/screens-0-2-projects.md`).
+The conflict screen's heading wraps a path anywhere (`pre-wrap`, every space kept), so a project path longer than
+the page is wide does not widen it. Since TSK-062 `PageHeader` does it for every title; the screen sets nothing
+(`../screens/look.md`, Where a name wraps).
