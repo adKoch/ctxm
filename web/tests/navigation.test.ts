@@ -94,6 +94,19 @@ describe("reload", () => {
     });
   }
 
+  it("keeps only the screen in an entry, and reads an entry of the version that also kept a depth", async () => {
+    app = await open("Projects", GAME, "Local diff");
+    const entry = window.history.state as object;
+    expect(Object.keys(entry)).toEqual(["screen"]);
+
+    app = await reload(app);
+    const fromEntry = app.calls.map((call) => call.url);
+    window.history.replaceState({ ...entry, depth: 3 }, "", window.location.hash);
+    app = await reload(app);
+    expect(heading(app)).toBe(`Local diff of ${GAME}`);
+    expect(app.calls.map((call) => call.url)).toEqual(fromEntry);
+  });
+
   it("does not repeat a resolution's note", async () => {
     app = await open(...CONFLICT);
     const editor = app.root.querySelector<HTMLElement>(".cm-merge-a");

@@ -14,12 +14,14 @@ Every screen has its own address in the fragment; the forms are listed in `docs/
   (`listTemplates`, `getFragment`, `listProjects`, `getProjectStatus`, all GET) for the server's Labels, or returns
   a `Missing` the shell shows as "Not found" (its name through `typedText`). A Label's `shown` is never taken from
   an address: a crafted link could show one name and load another.
-- `routes-history.ts`: each entry's `history.state` keeps its screen (with Labels) and a depth, so back, forward and
-  reload need no lookup. The depth (the UI's own entries before this one) is still kept and counted, but since the
-  UI's Back button went (TSK-061) nothing reads it. A state is used only when its screen's address is the current address
-  (a hand-edited address is looked up). A resolution's note is not kept, so it is not repeated on a reload.
+- `routes-history.ts`: each entry's `history.state` keeps only its screen (with Labels), so back, forward and reload
+  need no lookup. Back and Forward are the browser's own, so the UI counts no entries; the depth an entry kept for
+  the UI's Back button went with that button (TSK-061, TSK-063). An entry of the earlier page version still holding a
+  depth is read like any other (`navigation.test.ts` checks it). A state is used only when its screen's address is
+  the current address (a hand-edited address is looked up). A resolution's note is not kept, so it is not repeated
+  on a reload.
 - A kept entry is not checked again: reloading a template or project removed since shows the screen's server error,
-  not "Not found" (a new tab gives "Not found"). Entries of "Not found" and of a failed lookup keep no state, so
-  Back or Forward to one guesses its depth (the previous one + 1). Both were accepted in the TSK-054 review.
+  not "Not found" (a new tab gives "Not found"); accepted in the TSK-054 review. Entries of "Not found" and of a
+  failed lookup keep no state, so Back or Forward to one reads its address again.
 - The token is read before the shell mounts (`session.ts`, which leaves a `#/…` address alone); no address or
   state holds it.

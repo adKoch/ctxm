@@ -42,17 +42,14 @@ type View =
 // Raw, not deeply reactive: a breadcrumb link opens a screen made of its Labels, and a history entry must hold plain
 // objects (a browser cannot clone a state proxy).
 let view = $state.raw<View>({ kind: "looking-up", route: null });
-/** The UI's own history entries before the current one. */
-let depth = $state(0);
 /** Counts the screens shown, so opening the one already shown loads it again. */
 let shown = $state(0);
 /** Counts the lookups, so only the latest address's answer is shown. */
 let lookups = 0;
 
-function show(next: View, at: number) {
+function show(next: View) {
   lookups += 1;
   view = next;
-  depth = at;
   shown += 1;
 }
 
@@ -61,50 +58,50 @@ function open(next: Screen) {
     replace(next);
     return;
   }
-  window.history.pushState(entryFor(next, depth + 1), "", addressOf(next));
-  show({ kind: "screen", screen: next }, depth + 1);
+  window.history.pushState(entryFor(next), "", addressOf(next));
+  show({ kind: "screen", screen: next });
 }
 
 function replace(next: Screen) {
-  window.history.replaceState(entryFor(next, depth), "", addressOf(next));
-  show({ kind: "screen", screen: next }, depth);
+  window.history.replaceState(entryFor(next), "", addressOf(next));
+  show({ kind: "screen", screen: next });
 }
 
 /** The address changed outside the UI's buttons: the page loaded or reloaded, Back or Forward, a typed address. */
-function arrive(at: number) {
+function arrive() {
   const kept = entryAt(window.history.state, window.location.hash);
   if (kept !== null) {
-    show({ kind: "screen", screen: kept.screen }, kept.depth);
+    show({ kind: "screen", screen: kept.screen });
     return;
   }
   const route = routeAt(window.location.hash);
   if (route === null) {
-    show({ kind: "missing", missing: { kind: "missing-screen" } }, at);
+    show({ kind: "missing", missing: { kind: "missing-screen" } });
     return;
   }
   if (api !== null) {
-    lookUp(api, route, at);
+    lookUp(api, route);
   }
 }
 
-function lookUp(client: ApiClient, route: Route, at: number) {
-  show({ kind: "looking-up", route }, at);
+function lookUp(client: ApiClient, route: Route) {
+  show({ kind: "looking-up", route });
   const lookup = lookups;
   screenOf(client, route).then(
-    (next) => lookup === lookups && arrived(next, at),
-    (error: unknown) => lookup === lookups && show({ kind: "failed", route, error }, at),
+    (next) => lookup === lookups && arrived(next),
+    (error: unknown) => lookup === lookups && show({ kind: "failed", route, error }),
   );
 }
 
-function arrived(next: Screen | Missing, at: number) {
+function arrived(next: Screen | Missing) {
   if (isMissing(next)) {
-    show({ kind: "missing", missing: next }, at);
+    show({ kind: "missing", missing: next });
     return;
   }
   replace(next);
 }
 
-onMount(() => arrive(0));
+onMount(arrive);
 
 const context: ScreenContext | null = $derived(api === null ? null : { api, nonce, open, replace });
 
@@ -128,7 +125,7 @@ const trail = $derived(
 );
 </script>
 
-<svelte:window onpopstate={() => arrive(depth + 1)} />
+<svelte:window onpopstate={arrive} />
 
 {#if context === null}
   <h1>ctxm</h1>
