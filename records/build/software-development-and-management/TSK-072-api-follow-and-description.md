@@ -1,7 +1,7 @@
 ---
 id: TSK-072
 title: "API: compose with a follow flag per source and a description; save a template's description"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -107,3 +107,15 @@ Scenario: contract and stub agree
   Wiki: saved ~15 min (wiki/pages/core/library/editing-descriptions.md) | cost ~5 min (whether the contract schema checker supports allOf or $ref siblings: read crates/server/tests/contract/schema.rs)
   Proposed: records/build/software-development-and-management/proposed/api-readme-three-writes.md
 - 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on eb157ef (guards: token, Host, Origin, form body, methods, each with snapshots;
+  path safety; stale/unknown/unsaved refusals; no new dependencies). Non-blocking: (1) a malformed name gets 404
+  template-not-found on the description save but 400 invalid-name on compose/getTemplate → folded into TSK-077;
+  (2) docs/api/README.md security prose out of date → TSK-077 (proposed `api-readme-three-writes`); (3)
+  ComposeScreen header comment (TSK-073 replaces the screen). Reviewer's lines:
+  Wiki: must-read wiki/pages/server/api-contract.md — Labels' `shown` is `library::escaped` and a new word needs an `openapi.yaml` enum entry; the four new words are in the ErrorBody enum and have Conflict examples.
+  Wiki: must-read wiki/pages/server/local-server.md — core errors become contract words only in `api/refusal.rs`, and the library is opened at HEAD on each request; this is why getTemplate's `commit` matches the manifest it read (pinned commit).
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — the stub must refuse in the server's order; checked against `refuse_if_stale` before `Describing::new`, and clash before store.
+  Wiki: must-read wiki/pages/testing/probes/server-probes.md — one hostile header per refusal test, because the guard order hides later checks; `server_library_write_guards.rs` keeps to it.
+  Wiki: also used wiki/guidelines.md (not opened; the worker role's allowance for wiki descriptions came from .claude/agents/worker.md)
+  Wiki: saved ~10 min (wiki/pages/testing/probes/server-probes.md) | cost ~3 min (whether the worker may edit wiki pages outside scope: answered in .claude/agents/worker.md, not in the wiki)
+- 2026-10-31: merged into main.
