@@ -1,0 +1,64 @@
+---
+id: TSK-074
+title: "Template screen: the description shown rendered, Edit and Save; first line in the library list"
+status: submitted
+requirement: REQ-003
+release: 0.3
+milestone: 2
+branch: task/TSK-074-template-description
+depends_on: [TSK-071, TSK-072]
+scope: [web/src/views/TemplateScreen.svelte, web/src/views/LibraryScreen.svelte, web/src/lib/description/**, web/tests/library-look.test.ts, web/tests/description*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
+---
+## Must read
+
+## Goal
+A template's description is shown rendered as Markdown on its screen; Edit shows the raw text in an editor and Save
+stores it; the library list shows its first line (REQ-003 §2.3).
+
+## Acceptance criteria
+```gherkin
+Scenario: the description is shown rendered
+  Given a local template with a Markdown description
+  When I open it in the library
+  Then the description shows rendered, and the library list shows only its first line
+
+Scenario: edit and save
+  Given that template
+  When I press Edit, change the text and Save
+  Then the editor showed the raw text, the saved text shows rendered, and Cancel would have kept the old text
+
+Scenario: refusals
+  Given the library changed since the screen read it, or a subscribed template
+  When I save, or look for Edit
+  Then a stale save is refused with its reason and my text kept, and a subscribed template offers no Edit
+
+Scenario: hostile descriptions are safe
+  Given a description with raw HTML, script links, an outside image and hidden characters
+  When it shows, in the list and rendered
+  Then nothing is live or loaded and there is no CSP violation
+
+Scenario: narrow, dark, keyboard
+  Given 400 px, light and dark, keyboard only
+  When I view and edit a description
+  Then it works and reads well, shortcuts do not fire while typing, and scripts/check.sh passes
+```
+
+## Constraints
+- ADR-018 (the renderer from TSK-071, nothing else); REQ-002 §3.
+
+## Out of scope
+- Compose (TSK-073).
+
+## Testing notes
+- The Vite dev server with the stub; Chrome, light and dark, 1280 and 400 px; a stale save.
+
+## Release notes
+- A template's description shows as Markdown and can be edited in the web UI.
+
+## Log
+- 2026-10-31: written by the Leader from REQ-003 and the v0.3 plan (approved by the owner, 2026-10-31: "approved").
+  Librarian references before dispatch.

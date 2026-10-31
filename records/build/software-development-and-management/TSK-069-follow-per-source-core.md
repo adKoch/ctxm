@@ -1,0 +1,68 @@
+---
+id: TSK-069
+title: "Core: compose follows or copies each source; clashes refused; optional description"
+status: submitted
+requirement: REQ-003
+release: 0.3
+milestone: 2
+branch: task/TSK-069-follow-per-source-core
+depends_on: []
+scope: [crates/core/src/library/copy/**, crates/core/src/library/mod.rs, crates/core/src/library/tests/copying.rs, crates/core/src/library/tests/copy_modes.rs, crates/core/src/library/tests/copy_refusals.rs, crates/core/src/library/tests/linking.rs, crates/library-git/src/tests/copy_commit.rs, crates/library-git/src/tests/link_commit.rs, tests/e2e/tests/join_by_copy.rs, tests/e2e/tests/join_mixed.rs, wiki/pages/core/library/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
+---
+## Must read
+
+## Goal
+A template can be composed so that each source is either followed (joined by link) or copied, mixed in one
+template, in the order given; a clash between a copied and a followed source is refused and named; and the new
+template can carry a Markdown description (REQ-003 §2.3, §2.5; ADR-017).
+
+## Acceptance criteria
+```gherkin
+Scenario: a mix of followed and copied sources
+  Given templates a, b and c in the library
+  When I compose t from a (followed), b (copied) and c (followed)
+  Then t links a and c and holds copies of b's fragments, in the order a, b, c, and forked-from names only b
+
+Scenario: a followed source's later change reaches the new template
+  Given t composed with a followed and b copied
+  When a and b change in the library
+  Then t's flattened entries show a's change and not b's
+
+Scenario: a clash is refused and named
+  Given a copied source and a followed source that set the same variable, or the same fragment and target
+  When I compose
+  Then nothing is written, and the refusal names the variable or the fragment and target and both sources
+
+Scenario: a description is stored with the new template
+  Given a description of several Markdown lines
+  When I compose t with it
+  Then t's template.toml holds it exactly and reading t gives it back
+
+Scenario: earlier joins are unchanged
+  Given templates composed all by link or all by copy, as 0.2 did
+  When I flatten them and compose that way again
+  Then the results are as before, and scripts/check.sh passes
+```
+
+## Constraints
+- ADR-017; ADR-003 otherwise (cycles, diamonds, names). The core does no IO (ADR-002).
+- The refusal is decided before anything is written; the stored commit is one commit, as today.
+
+## Out of scope
+- The HTTP API and the screens (TSK-072, TSK-073). Editing the description of an existing template (TSK-070).
+
+## Testing notes
+- Core unit tests on the in-memory store; the git library tests; e2e join tests against a real library.
+
+## Release notes
+- A composed template can follow some sources and copy others.
+
+## Log
+- 2026-10-31: written by the Leader from REQ-003 and the v0.3 plan (approved by the owner, 2026-10-31: "approved").
+  Librarian references before dispatch.
+- 2026-10-31: scope set so it does not overlap TSK-070 (wave 1): this task owns `library/mod.rs`; new tests go into the
+  existing test files listed (the core and library-git test registries are TSK-070's or untouched).

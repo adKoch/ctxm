@@ -1,0 +1,42 @@
+---
+id: TSK-075
+title: "Release: version 0.3.0"
+status: proposed
+requirement: REQ-003
+release: 0.3
+milestone: 2
+branch: task/TSK-075-version-0-3-0
+depends_on: [TSK-068, TSK-069, TSK-070, TSK-071, TSK-072, TSK-073, TSK-074]
+scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
+---
+## Must read
+
+## Goal
+The built ctxm, its web package and its source archive say they are version 0.3.0, so `v0.3.0-rc.1` can be tagged.
+
+## Acceptance criteria
+```gherkin
+Scenario: the program says its version
+  Given ctxm built from main
+  When I run ctxm --version
+  Then it prints "ctxm 0.3.0", the source archive is named for 0.3.0, and scripts/check.sh passes
+```
+
+## Constraints
+- No other change; test data that only contains a version string stays.
+
+## Out of scope
+- Tags and release records (the Leader's). The API contract's `info.version` (TSK-072).
+
+## Testing notes
+- `nix build .#ctxm`, `result/bin/ctxm --version`; the release scenarios script.
+
+## Release notes
+- ctxm reports version 0.3.0.
+
+## Log
+- 2026-10-31: written by the Leader with the v0.3 plan; submitted after final testing, before the RC.
