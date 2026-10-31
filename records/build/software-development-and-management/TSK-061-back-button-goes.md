@@ -67,3 +67,4 @@ Scenario: no stray shell rules
   the breadcrumb because tests outside its scope click it; REQ-002 §2.1 (owner's choice) says it goes. Folds in the
   proposed correction `stale-shell-header-css` (TSK-057 worker), which touches the same frame. Wave 5, after
   TSK-060 (shares App.svelte and lib/shell/). Librarian references before dispatch.
+- 2026-10-31: librarian batch aa4d392 set `wiki:` and Must read (no flags; recheck shell.md against main at dispatch). Waits for TSK-060.

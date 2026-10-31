@@ -1,7 +1,7 @@
 ---
 id: TSK-058
 title: "Web UI: library screens in the new look"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -68,3 +68,4 @@ Scenario: hostile names and content
 ## Log
 - 2026-10-31: written by the Leader from the approved v0.2 plan. Wave 3, in parallel with TSK-059.
 - 2026-10-31: librarian recheck and web-ui restructure 7bd658a updated `wiki:` and Must read and named where new content goes.
+- 2026-10-31: dispatched to worker (worktree), milestone 1 wave 3.

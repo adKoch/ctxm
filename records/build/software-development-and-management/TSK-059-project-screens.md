@@ -1,7 +1,7 @@
 ---
 id: TSK-059
 title: "Web UI: project screens and merge view in the new look"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -78,3 +78,4 @@ Scenario: hostile names and content
 - 2026-10-31: librarian recheck and web-ui restructure 7bd658a updated `wiki:` and Must read. Librarian's line:
   Proposed: change that comment [web/src/lib/inserted-lines.ts line 5, naming wiki/pages/web-ui/browser-check.md, now checks/browser-check.md] to the new path. Any worker may fix it as a correction.
   Leader: added to this task's scope and Constraints (only TSK-059 works in web/src/lib/ in wave 3).
+- 2026-10-31: dispatched to worker (worktree), milestone 1 wave 3.
