@@ -40,6 +40,7 @@ Scenario: the checks still hold
 ```
 
 ## Constraints
+- Wiki: look.md (587 words) and shell.md (577) are near the word limit, and TSK-064 and TSK-065 both edit look.md in parallel: keep wiki additions to a line or two.
 - Behaviour and look unchanged: the typed names in Compose and in the no-match message wrap as now, with no sideways
   scroll at 400 px. REQ-002 §3.
 
@@ -57,3 +58,9 @@ Scenario: the checks still hold
 - 2026-10-31: written by the Leader from DEF-003 (0.2 final testing, defect against TSK-062), defect round 1/3. Scope
   adds NoMatch.svelte (lib/shell/), which TSK-062's scope did not include. Milestone 2, wave 7, with TSK-065 (code
   scopes do not overlap). Librarian references before dispatch.
+- 2026-10-31: librarian batch ef41ecc set `wiki:` and Must read. Flags: look.md 587 and shell.md 577 words, over the
+  librarian's 570 target (check-wiki limit 600); both tasks edit look.md; no split now (it would collide with the
+  parallel edits), the next maintenance batch should split look.md. Gap: no page covers the page width/column rule
+  or CodeView's line wrapping. Leader: settled within the rules: a Constraints line asks for wiki additions of a line
+  or two (and, for TSK-065, that the wiki says where the width and wrapping are set); look.md split goes to the next
+  maintenance batch. Dispatched to worker (worktree), milestone 2 wave 7.

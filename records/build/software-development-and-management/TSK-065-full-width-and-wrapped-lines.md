@@ -51,6 +51,7 @@ Scenario: the checks still hold
 ```
 
 ## Constraints
+- Wiki: look.md (587 words) and shell.md (577) are near the word limit, and TSK-064 and TSK-065 both edit look.md in parallel: keep wiki additions to a line or two. No page yet describes the page width or the viewer's line wrapping; the wiki says where each is set once this task is done.
 - REQ-002 §3 (CSP, no new runtime dependency, keyboard use, 400 px without sideways page scroll).
 - The viewer stays read-only; the text it shows is unchanged (wrapping is display only).
 
@@ -70,3 +71,9 @@ Scenario: the checks still hold
   screenshot of a fragment at about 1880 px: centred 72rem column, long lines cut off) and the owner's choices
   "Full width (Recommended)" and "Wrap" (REQ-002 §2.4). Milestone 2, wave 7, with TSK-064 (code scopes do not
   overlap). Librarian references before dispatch.
+- 2026-10-31: librarian batch ef41ecc set `wiki:` and Must read. Flags: look.md 587 and shell.md 577 words, over the
+  librarian's 570 target (check-wiki limit 600); both tasks edit look.md; no split now (it would collide with the
+  parallel edits), the next maintenance batch should split look.md. Gap: no page covers the page width/column rule
+  or CodeView's line wrapping. Leader: settled within the rules: a Constraints line asks for wiki additions of a line
+  or two (and, for TSK-065, that the wiki says where the width and wrapping are set); look.md split goes to the next
+  maintenance batch. Dispatched to worker (worktree), milestone 2 wave 7.
