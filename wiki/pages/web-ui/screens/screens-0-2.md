@@ -1,44 +1,34 @@
 ---
-covers: [web/src/views/**, web/src/lib/*.svelte, web/tests/projects.test.ts, web/tests/project-states.test.ts]
+covers: [web/src/views/**, web/tests/library-look.test.ts]
 reviewed: 2026-10-31
 ---
 # The screens in the look of 0.2 (REQ-002 §2.2)
 
-The screens on the building blocks of `look.md`, inside the frame of `shell.md`. One section per side.
+The building blocks are in `look.md`, the frame in `shell.md`. Split by side: the library side is below, the
+project side (projects, project, diffs, incoming, merge view) in `screens-0-2-projects.md`.
 
-## Projects
-Restyled in TSK-059: `ProjectsScreen`, `ProjectScreen`, `LocalDiffScreen`, `IncomingScreen`, `ConflictScreen`, and
-the shared `DiffLines`, `CodeMarks`, `ErrorBox`, `ResolutionReviewPanel` (now on tokens, no literal colour).
+## Library
+Restyled in TSK-058: library, template, preview, fragment, compose. Same API calls and writes as 0.1.
 
-- **Projects** is a grid of cards (`ul.projects > li.<presence>`, a `Card` each): the path (a link button, or plain
-  text when missing), a summary of the file states and the templates. The summary is one badge per state needing
-  attention (`1 conflicted`, `1 unreadable`, in `STATE_TONES`'s tones), `clean` when every file is `unchanged`, or
-  `missing` for a folder gone from disk. `listProjects` has no states, so each present project's card calls
-  `getProjectStatus` (read-only GET, the 0.1 operation); a missing project is never asked, and a refusal shows in its
-  card only.
-- **Project**: `PageHeader` with *Local diff* and *Incoming changes* as actions; files in `table.files`, conflicted
-  first (the server's order within each group), the state as `StatusBadge`, a conflicted row tinted in the danger
-  tone, *Resolve* a primary `Button` (its `aria-label` is still `resolve <path>`).
-- **Local diff**: one `Card` per file (`.file-diff`), its state's badge in the header.
-- **Incoming**: the review table in a card; `CONFLICT`, warnings and *content withheld* are badges, `EXECUTABLE` and
-  the code-running marks stay as in 0.1 (ADR-008); a row that runs code has a danger bar on its left.
-- **Diffs** (`DiffLines`): besides the tinted background and the sign, an added line has a bar in
-  `--badge-success-text` on its left and a removed one in `--badge-danger-text`, so the two differ in both themes
-  without telling by colour hue alone. Both bars are over 3:1 against their line's background in either theme.
-- **Merge view**: the editor and its behaviour are untouched; *Review the resolution* and *Confirm and resolve* /
-  *Review again* are primary buttons, the review is a `Card` inside `.review`.
-
-### At 400 px
-`table.files` and the incoming table become one block per row under 40rem (the frame's breakpoint): no header,
-cells wrapping in a row, "template" and "merge type" written before their cells by CSS `::before`, so *Resolve* and
-the code-running marks stay in sight without scrolling sideways. Paths in titles wrap anywhere.
+- Every screen's title is a `PageHeader`; its actions sit in the header: Library's *Compose a template*, a
+  template's *Preview flattened* (primary) and *Compose a template*. The template's actions show only once
+  `getTemplate` answered, as 0.1 showed *Preview flattened*.
+- Library shows each template as a `Card` (`aria-label` "template <shown name>") in a grid, the name a `link`
+  Button; `copy` and `problem` are `Badge`s, the problem's reason stays in `.problem`. A template's entries carry
+  a `Badge` for their kind, merge type and `rendered`; the preview's table sits in a card and scrolls inside it.
+- Names in these screens wrap (`white-space: pre-wrap`, `overflow-wrap: anywhere`, set per screen on `.shown`):
+  every space is kept as with `pre`, and a long hostile name no longer widens the screen. The preview's table keeps
+  `pre` so its columns stay readable.
 
 ### Gotchas
-- **A title's `.shown` belongs to `PageHeader`:** a screen reaches it with `section :global(h2 .shown)` (its own
-  `section` first). `h2 :global(.shown)` no longer matches, since the `h2` is the child component's.
-- **`Card`'s body sets `overflow-wrap: anywhere`:** a table inside inherits it and a narrow window splits every word
-  letter by letter. Set `overflow-wrap: normal` on the table.
-- **A `position: absolute` element inside `main`** (a visually hidden label without a positioned ancestor) escapes
-  `main`'s `overflow-x: auto` and widens the page.
-- **The Vite dev server missed edits made with `sed -i`** (a new file replaces the old one): restart it before
-  trusting a screenshot.
+- **A second `{#await}` on one promise needs its own catch.** The header and the body both await the screen's
+  call; an `{#await p then x}` without `{:catch}` is an unhandled rejection in Vitest when the call fails, and an
+  empty `{:catch}` is a Svelte "empty block" warning (`scripts/lint.sh` fails). The header awaits
+  `p.catch(() => null)` instead and shows nothing for `null`; the body's `ErrorBox` shows the error.
+- **`overflow-wrap: anywhere` in a table** (a `Card` body sets it) makes the auto layout shrink columns to one
+  character: tall rows, headers broken per letter. The preview's table sets `overflow-wrap: normal`.
+- A Biome-formatted `{#snippet}` takes three lines, so a `Card` with a header costs three more than one without;
+  ComposeScreen is at the 200-line limit: its first and last cards have only a `label`.
+- Checked in Chrome on the Vite dev server (`docs/web-ui.md`) at 1280 and 400 px, light and dark: no sideways
+  scroll on any library screen, the hostile templates' screens included. To load the page again after a screen
+  changed the address, navigate to `about:blank` first: the token address alone is a hash change only.

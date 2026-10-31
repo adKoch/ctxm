@@ -49,4 +49,4 @@ which is how a screen changes `Shown.svelte`'s `white-space: pre`.
 ## Long paths
 The conflict screen's heading lets `Shown` wrap anywhere (`pre-wrap`, every space kept), so a project path longer
 than the page is wide does not widen it. Since TSK-059 the heading is `PageHeader`'s `h2`, reached with
-`section :global(h2 .shown)` (`../screens/screens-0-2.md`).
+`section :global(h2 .shown)` (`../screens/screens-0-2-projects.md`).

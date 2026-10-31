@@ -1,7 +1,7 @@
 ---
 id: TSK-058
 title: "Web UI: library screens in the new look"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # light, dark and narrow checks in a browser
   - wiki/pages/core/library/templates.md   # what a template, its entries and variables are
   - wiki/pages/server/api-contract.md   # the library calls kept unchanged
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
@@ -69,3 +69,25 @@ Scenario: hostile names and content
 - 2026-10-31: written by the Leader from the approved v0.2 plan. Wave 3, in parallel with TSK-059.
 - 2026-10-31: librarian recheck and web-ui restructure 7bd658a updated `wiki:` and Must read and named where new content goes.
 - 2026-10-31: dispatched to worker (worktree), milestone 1 wave 3.
+- 2026-10-31: submission 3324974 (PageHeader, Cards, Badges on the five library screens; names wrap per screen;
+  library-look.test.ts; build, lint, test, check-wiki ok; Chrome 1280/400 px light/dark). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — a screen loads with `{#await}` on a `$derived` client call and errors go to ErrorBox (role="alert"); writes ask first (compose sends only after confirmation)
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — PageHeader's title snippet renders in the screen's h2 with `id` for aria-labelledby; Button takes button attributes except class/style, type defaults to `button`
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — two controls with one text make tests click the wrong one, so the new action is "Compose a template", not "Compose" (the sidebar's)
+  Wiki: also used wiki/pages/web-ui/screens/shell.md (restyling wide tables and `pre` names is TSK-058/059's), wiki/pages/web-ui/checks/browser-check.md (CDP driver without npm), docs/web-ui.md (Vite dev server with the stub)
+  Wiki: created wiki/pages/web-ui/screens/screens-0-2.md (section "Library" with layout, name wrapping, gotchas: await without catch, overflow-wrap in tables, snippet line cost, about:blank before reloading the token address); updated wiki/pages/web-ui/screens/README.md (one table row)
+  Wiki: saved ~10 min (look.md — building blocks' props and the dark-mode emulation gotcha) | cost ~10 min (why my screenshots showed "Not found": navigating to the token address again is only a hash change; now in screens-0-2.md)
+- 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on 3324974. Non-blocking: (1) the name-wrapping rule repeated in five screens →
+  proposed `name-wrapping-rule-repeated`, folded into TSK-061; (2) TemplateScreen `.items` list no longer shows
+  numbers; (3) ComposeScreen at exactly 200 lines, the next change needs a split; (4) praise for the
+  `promise.catch(() => null)` header await. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — a screen loads with `{#await}` on a `$derived` client call, errors go to ErrorBox, compose sends `composeTemplate` only on confirmation; I checked all three are kept
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — components use `var(--...)` only, no literal colours; Card takes `header`/`label`, PageHeader's title renders in the h2 with `id`; I checked the new styles and usage against this
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — assert `script`/`[onerror]`, not `img`, for markup that must not render, and two controls must not share one text; the new tests and the "Compose a template" label follow both
+  Wiki: read wiki/guidelines.md (page limits, front matter), wiki/pages/web-ui/screens/README.md
+  Wiki: also used .claude/rules/clean-code.md (rules 11, 16, 17)
+  Wiki: saved ~5 min (look.md — Card/PageHeader props and the token-only rule made the CSS check quick) | cost ~0 min
+  Proposed: records/build/software-development-and-management/proposed/name-wrapping-rule-repeated.md
+  Reviewer note for the librarian: agents/reviewer/web-ui-restyle-review.md
+- 2026-10-31: merged into main.

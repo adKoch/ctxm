@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # the 0.1 browser check to rerun; dark mode in Chrome
   - wiki/pages/web-ui/screens/operations.md   # the project calls kept unchanged
   - wiki/pages/server/api-contract.md   # project call details
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
@@ -79,3 +79,33 @@ Scenario: hostile names and content
   Proposed: change that comment [web/src/lib/inserted-lines.ts line 5, naming wiki/pages/web-ui/browser-check.md, now checks/browser-check.md] to the new path. Any worker may fix it as a correction.
   Leader: added to this task's scope and Constraints (only TSK-059 works in web/src/lib/ in wave 3).
 - 2026-10-31: dispatched to worker (worktree), milestone 1 wave 3.
+- 2026-10-31: submission bd22555 (project screens in PageHeader/Cards/StatusBadges; Projects calls getProjectStatus
+  per present project for the card summary; tables become blocks under 40rem; DiffLines bars; ErrorBox, CodeMarks,
+  DiffLines on tokens; inserted-lines.ts comment path; checks pass; Chrome 1200/400 px light/dark). Leader on the
+  API question: "same API calls" means the same read-only operations and the same writes as 0.1; calling the
+  existing status GET for each present project is within it. Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/editor/merge-view.md — undo/history and kept line endings live in MergeEditor/line-endings.ts, so I left both untouched and only restyled around them; "Long paths" needed its heading rule moved because the h2 is now PageHeader's
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — "a component sets no literal colour" and writes ask first (resolveConflict only after confirmation): kept; ErrorBox/CodeMarks/DiffLines moved off literal colours
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — StatusBadge's word is always the text, STATE_TONES gives each state its own tone; used for file badges and the per-project summary badges
+  Wiki: must-read wiki/pages/web-ui/contract.md — CodeMirror keeps the CSP nonce, no Svelte transitions or inline styles; nonce test in resolve.test.ts still passes, only stylesheet CSS added
+  Wiki: read wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/screens/shell.md, wiki/pages/web-ui/screens/operations.md, wiki/guidelines.md
+  Wiki: created wiki/pages/web-ui/screens/screens-0-2.md (section "Projects": cards, badges, diff bars, 400 px layout, gotchas)
+  Wiki: updated wiki/pages/web-ui/screens/README.md, wiki/pages/web-ui/editor/merge-view.md
+  Wiki: saved ~10 min (look.md — the dark-mode `Emulation.setEmulatedMedia` recipe and the `#app` override gotcha)
+  Wiki: cost ~10 min (why a screenshot did not show a change: the Vite dev server ignored edits made with `sed -i`; now a gotcha in screens-0-2.md)
+  Proposed: records/build/software-development-and-management/proposed/redundant-component-colours.md
+- 2026-10-31: dispatched to reviewer, review round 1.
+- 2026-10-31: review round 1 PASS on bd22555. Non-blocking: (1) ProjectsScreen puts ErrorBox (a div) inside a `<p
+  class="summary">`, invalid HTML; (2) the long-title rule repeats in four project screens and the narrow-table CSS
+  in two (fix would be in lib/ui/PageHeader.svelte, outside scope); (3) praise for the minimal, tested status calls;
+  (4) praise: merge view untouched. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/editor/merge-view.md — undo/history and kept line endings live in MergeEditor and line-endings.ts; I checked that neither is in the diff, and that "Long paths" now names PageHeader's h2 rule.
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — "a component sets no literal colour": I checked that ErrorBox, CodeMarks, DiffLines and the new screen styles use only tokens.
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — StatusBadge always shows the state's word and STATE_TONES gives each state its own tone; the new test checks five distinct tone classes.
+  Wiki: must-read wiki/pages/web-ui/contract.md — CodeMirror keeps the CSP nonce, with no inline styles or transitions; only component stylesheets were added and the dist CSP check passes.
+  Wiki: read wiki/pages/web-ui/screens/operations.md, wiki/pages/web-ui/screens/screens-0-2.md (new), .claude/rules/clean-code.md
+  Wiki: missing — nothing says a block-level component (ErrorBox, Card) must not go inside a `<p>`; I noted it in /home/adam/projects/context-manager/agents/reviewer/svelte-component-in-paragraph.md
+  Wiki: saved ~5 min (structure.md, the no-literal-colour rule gave a direct check)
+- 2026-10-31: merge onto main cbf5a55 conflicts in wiki/pages/web-ui/screens/README.md and screens-0-2.md (TSK-058's
+  "Library" section). Sent back to the worker to bring main in, keep both sections (split by side if over the
+  limit, as the screens README says), then the reviewer checks the merge.

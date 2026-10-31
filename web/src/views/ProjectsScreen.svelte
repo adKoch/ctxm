@@ -56,7 +56,7 @@ function summaryOf(status: ProjectStatus): { state: FileState; count: number }[]
                   {/if}
                 </span>
               {/snippet}
-              <p class="summary">
+              <div class="summary">
                 {#if project.presence === "missing"}
                   <Badge tone={STATE_TONES.missing}>missing</Badge>
                   <span class="muted">the folder is gone from disk</span>
@@ -83,7 +83,7 @@ function summaryOf(status: ProjectStatus): { state: FileState; count: number }[]
                     <ErrorBox {error} />
                   {/await}
                 {/if}
-              </p>
+              </div>
               <p class="templates">
                 <span class="muted">{project.templates.length === 1 ? "Template" : "Templates"}:</span>
                 {#each project.templates as template (template.raw)}
@@ -125,6 +125,8 @@ function summaryOf(status: ProjectStatus): { state: FileState; count: number }[]
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  /* A div, not a p: a refused status shows an ErrorBox (a div) here. Spaced as the paragraphs around it. */
+  margin: var(--space-3) 0;
 }
 .templates .tag:first-of-type {
   margin-left: 0;
