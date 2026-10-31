@@ -1,0 +1,64 @@
+---
+id: TSK-065
+title: "Web UI: content fills the window; long lines wrap in the file viewer"
+status: submitted
+requirement: REQ-002
+release: 0.2
+milestone: 2
+branch: task/TSK-065-full-width-and-wrapped-lines
+depends_on: []
+scope: [web/src/app.css, web/src/lib/shell/Frame.svelte, web/src/lib/CodeView.svelte, web/src/views/FragmentScreen.svelte, web/tests/shell*.test.ts, web/tests/browse.test.ts, docs/web-ui.md, wiki/pages/web-ui/screens/look.md, wiki/pages/web-ui/screens/shell.md, wiki/pages/web-ui/screens/screens-0-2.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-10-31 — "There is weirdly big margins"; chose "Full width (Recommended)" and "Wrap", REQ-002 §2.4)
+---
+## Must read
+
+## Goal
+On a wide window the UI uses the whole window instead of a centred column with empty bands at both sides, and a
+file's long lines in the read-only viewer wrap instead of being cut off at its right edge (REQ-002 §2.4, owner's
+choice: "Full width" and "Wrap").
+
+## Acceptance criteria
+```gherkin
+Scenario: the content fills a wide window
+  Given a desktop window about 1900 px wide
+  When I open any screen
+  Then the sidebar is at the left edge and the screen's content fills the rest of the window, with no wide empty bands
+
+Scenario: long lines wrap in the file viewer
+  Given a fragment or file with lines longer than the viewer is wide
+  When I open it
+  Then every line can be read in full without scrolling sideways, and each real line keeps one line number
+
+Scenario: narrow windows still work
+  Given a window about 400 px wide, light and dark
+  When I open any screen, including hostile names and long lines
+  Then the page has no sideways scroll and the sidebar and breadcrumb are visible, as before
+
+Scenario: the checks still hold
+  When scripts/check.sh runs
+  Then every step passes, including the contrast test and the build's CSP check
+```
+
+## Constraints
+- REQ-002 §3 (CSP, no new runtime dependency, keyboard use, 400 px without sideways page scroll).
+- The viewer stays read-only; the text it shows is unchanged (wrapping is display only).
+
+## Out of scope
+- The merge view and the diff screens' line handling (only the read-only file viewer wraps). Name wrapping
+  (TSK-064). Any colour change.
+
+## Testing notes
+- The Vite dev server with the stub at about 1900, 1280 and 400 px, light and dark: Library, a fragment with long
+  lines, a project, a local diff, the merge view.
+
+## Release notes
+- The web UI fills wide windows, and long lines wrap in the file viewer.
+
+## Log
+- 2026-10-31: written by the Leader from the owner's feedback on the 0.2 build ("There is weirdly big margins",
+  screenshot of a fragment at about 1880 px: centred 72rem column, long lines cut off) and the owner's choices
+  "Full width (Recommended)" and "Wrap" (REQ-002 §2.4). Milestone 2, wave 7, with TSK-064 (code scopes do not
+  overlap). Librarian references before dispatch.

@@ -114,3 +114,9 @@ Scenario: the checks still hold
   Wiki: read wiki/guidelines.md
   Wiki: saved ~3 min (agents/reviewer/trial-merge-read-only.md: the `git merge-tree` recipe from round 1) | cost ~0 min
 - 2026-10-31: merged into main.
+- 2026-10-31: 0.2 final testing: DEFECT (scenario 1, minor) → DEF-003, fix task TSK-064 (defect round 1/3). Tester's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — "Where a name wraps: set once each, never per screen" is the rule checked
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — a Card body's `overflow-wrap: anywhere` is why the preview table sets `normal`
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2-projects.md — the incoming table uses `wrap="words"`
+  Wiki: also used wiki/pages/web-ui/checks/browser-drivers.md, wiki/guidelines.md (rule-line format)
+  Proposed: none

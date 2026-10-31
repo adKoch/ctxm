@@ -26,6 +26,10 @@ button. The address never changes, so the browser's back button, reload and book
    CSS with no new dependency, which the page's security policy also prefers."
 3. **Find quickly** (owner's choice, as offered): "A filter box on Library and Projects, plus keyboard shortcuts to
    jump between pages."
+4. **Width and long lines** (owner, 2026-10-31, trying the 0.2 build: "There is weirdly big margins"; choices as
+   offered): "Full width (Recommended)" — "Sidebar stays at the left edge and the content fills the rest of the
+   window. Code, diffs and merge views get all the space; lists and cards spread out." Long lines in the
+   fragment/file viewer: "Wrap" — "Long lines wrap inside the viewer; line numbers stay per real line."
 
 Not chosen: an overview start page of what needs attention (may come later).
 
