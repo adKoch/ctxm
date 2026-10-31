@@ -1,7 +1,7 @@
 ---
 id: TSK-062
 title: "Web UI: each style set once — name wrapping, long titles, component colours"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-drivers.md   # Chrome driver recipes for dark mode and width
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub's hostile names and an error case for the look
   - wiki/pages/web-ui/contract.md   # ADR-008 marks on diff lines must stay
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
   - TSK-058 reviewer
   - TSK-059 worker
@@ -98,3 +98,19 @@ Scenario: the checks still hold
   Wiki: saved ~5 min (look.md: the `#app` specificity gotcha explained at once why the removed rules had any effect) | cost ~0 min
   Reviewer note: agents/reviewer/trial-merge-read-only.md
 - 2026-10-31: findings sent back to the worker (review round 1/3).
+- 2026-10-31: resubmission 97fbdc4 on 880e54b (main merged in; look.md section order, `covers:` and the CodeMirror
+  gotcha fixed; checks pass). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — the colour rule (both themes, a contrast-test pair, `var(--...)` only) is a section of its own, separate from the name-wrapping rule.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — unchanged this round; the preview table stays `pre` (no `wrap`) because of the table `overflow-wrap` gotcha.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2-projects.md — unchanged this round; PageHeader owns a title's `.shown`.
+  Wiki: updated wiki/pages/web-ui/screens/look.md (section order, `covers:`, the CodeMirror gotcha)
+  Wiki: saved ~0 min | cost ~0 min
+- 2026-10-31: dispatched to reviewer, review round 2.
+- 2026-10-31: review round 2 PASS on 97fbdc4. Non-blocking: look.md:39 is 178 characters (librarian reflow).
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — the colour rule (both themes, a contrast-test pair, `var(--...)` only) is separate from the name-wrapping rule; I checked it is back under Building blocks and not under "Where a name wraps".
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — the preview table stays `pre` (the table `overflow-wrap` gotcha); unchanged this round, and still true of the code.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2-projects.md — PageHeader owns a title's `.shown`; unchanged this round, and still true of the code.
+  Wiki: read wiki/guidelines.md
+  Wiki: saved ~3 min (agents/reviewer/trial-merge-read-only.md: the `git merge-tree` recipe from round 1) | cost ~0 min
+- 2026-10-31: merged into main.

@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web UI: the name-wrapping rule is repeated in every library screen"
-status: folded into TSK-062
+status: done in TSK-062
 requirement: REQ-002
 release: 0.2
 milestone:
