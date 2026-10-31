@@ -1,25 +1,43 @@
 <script lang="ts">
-// Browse: where the library is and its templates (getLibrary, listTemplates).
+// Browse: where the library is and its templates as cards (getLibrary, listTemplates).
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
+import Badge from "../lib/ui/Badge.svelte";
+import Button from "../lib/ui/Button.svelte";
+import Card from "../lib/ui/Card.svelte";
+import PageHeader from "../lib/ui/PageHeader.svelte";
 
 let { context }: { context: ScreenContext } = $props();
 
 const library = $derived(context.api.getLibrary());
 const templates = $derived(context.api.listTemplates());
+// For the header, which says nothing on a failure: the ErrorBox below it shows the error.
+const libraryOrNothing = $derived(library.catch(() => null));
 </script>
 
 <section aria-labelledby="library-title">
-  <h2 id="library-title">Library</h2>
-  {#await library}
-    <p>Loading the library…</p>
-  {:then found}
-    <p class="library">
-      <Shown label={found.path} />
-      <span class="muted">({found.origin}, commit <code>{found.commit.slice(0, 12)}</code>)</span>
-    </p>
-  {:catch error}
+  <PageHeader id="library-title">
+    {#snippet title()}
+      Library
+    {/snippet}
+    {#snippet subtitle()}
+      {#await libraryOrNothing}
+        Loading the library…
+      {:then found}
+        {#if found}
+          <span class="library">
+            <Shown label={found.path} />
+            <span class="muted">({found.origin}, commit <code>{found.commit.slice(0, 12)}</code>)</span>
+          </span>
+        {/if}
+      {/await}
+    {/snippet}
+    {#snippet actions()}
+      <Button variant="primary" onclick={() => context.open({ kind: "compose" })}>Compose a template</Button>
+    {/snippet}
+  </PageHeader>
+  {#await library catch error}
     <ErrorBox {error} />
   {/await}
 
@@ -33,18 +51,27 @@ const templates = $derived(context.api.listTemplates());
       <ul class="templates">
         {#each list.templates as template (template.name.raw)}
           <li>
-            <button type="button" class="link" onclick={() => context.open({ kind: "template", name: template.name })}>
-              <Shown label={template.name} />
-            </button>
-            {#if template.madeByCopy}
-              <span class="tag">copy</span>
-            {/if}
-            {#if template.description}
-              <span class="muted"><Shown label={template.description} /></span>
-            {/if}
-            {#if template.problem !== null}
-              <span class="problem">{template.problem}</span>
-            {/if}
+            <Card label={`template ${template.name.shown}`}>
+              {#snippet header()}
+                <Button variant="link" onclick={() => context.open({ kind: "template", name: template.name })}>
+                  <Shown label={template.name} />
+                </Button>
+                {#if template.madeByCopy}
+                  <Badge tone="accent">copy</Badge>
+                {/if}
+                {#if template.problem !== null}
+                  <Badge tone="danger">problem</Badge>
+                {/if}
+              {/snippet}
+              {#if template.description}
+                <p class="description"><Shown label={template.description} /></p>
+              {:else}
+                <p class="muted">No description.</p>
+              {/if}
+              {#if template.problem !== null}
+                <p class="problem">{template.problem}</p>
+              {/if}
+            </Card>
           </li>
         {/each}
       </ul>
@@ -53,3 +80,28 @@ const templates = $derived(context.api.listTemplates());
     <ErrorBox {error} />
   {/await}
 </section>
+
+<style>
+.templates {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0 var(--space-4);
+}
+.templates li {
+  display: flex;
+  min-width: 0;
+}
+.templates li > :global(.card) {
+  flex: 1;
+}
+/* A long name wraps rather than widening the screen; every space is still kept. */
+section :global(.shown) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.description :global(.shown) {
+  font-family: inherit;
+}
+</style>

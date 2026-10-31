@@ -11,6 +11,7 @@ reviewed: 2026-10-31
 | `look.md` | Tokens, light and dark, building blocks |
 | `operations.md` | API operations the UI calls; what stays CLI-only |
 | `shell.md` | The frame: sidebar, breadcrumb, links that open screens |
+| `screens-0-2.md` | The library and project screens in the look of 0.2: layout, wrapping names, gotchas |
 
 ## Where new content goes
 Room for two more pages here. A task writes its own page and adds one line to this table, so concurrent tasks

@@ -6,6 +6,10 @@ import CodeView from "../lib/CodeView.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
+import Badge from "../lib/ui/Badge.svelte";
+import Button from "../lib/ui/Button.svelte";
+import Card from "../lib/ui/Card.svelte";
+import PageHeader from "../lib/ui/PageHeader.svelte";
 import { base64Length } from "../lib/visible";
 
 let { context, path }: { context: ScreenContext; path: Label } = $props();
@@ -14,12 +18,19 @@ const fragment = $derived(context.api.getFragment(path.raw));
 </script>
 
 <section aria-labelledby="fragment-title">
-  <h2 id="fragment-title">Fragment <Shown label={path} /></h2>
+  <PageHeader id="fragment-title">
+    {#snippet title()}
+      Fragment <Shown label={path} />
+    {/snippet}
+  </PageHeader>
   {#await fragment}
     <p>Loading the fragment…</p>
   {:then found}
     {#if found.executable}
-      <p class="mark" role="note"><strong>EXECUTABLE</strong>: this file is applied with its executable flag set.</p>
+      <p class="mark" role="note">
+        <Badge tone="danger">EXECUTABLE</Badge>
+        This file is applied with its executable flag set.
+      </p>
     {/if}
     {#if found.withheld}
       <p class="withheld" role="note">
@@ -27,16 +38,20 @@ const fragment = $derived(context.api.getFragment(path.raw));
         and <code>*.key</code>). Open it in your editor or with the ctxm command line (<code>ctxm diff</code>).
       </p>
     {:else if found.kind === "directory"}
-      <h3>Files</h3>
-      <ul>
-        {#each found.files as file (file.raw)}
-          <li>
-            <button type="button" class="link" onclick={() => context.open({ kind: "fragment", path: file })}>
-              <Shown label={file} />
-            </button>
-          </li>
-        {/each}
-      </ul>
+      <Card>
+        {#snippet header()}
+          <h3>Files</h3>
+        {/snippet}
+        <ul class="files">
+          {#each found.files as file (file.raw)}
+            <li>
+              <Button variant="link" onclick={() => context.open({ kind: "fragment", path: file })}>
+                <Shown label={file} />
+              </Button>
+            </li>
+          {/each}
+        </ul>
+      </Card>
     {:else if found.content === null}
       <p>No content.</p>
     {:else if found.content.encoding === "base64"}
@@ -48,3 +63,28 @@ const fragment = $derived(context.api.getFragment(path.raw));
     <ErrorBox {error} />
   {/await}
 </section>
+
+<style>
+h3 {
+  margin: 0;
+}
+/* A long name wraps rather than widening the screen; every space is still kept. */
+section :global(.shown) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.files {
+  list-style: none;
+  padding: 0;
+}
+.files li {
+  padding: var(--space-1) 0;
+}
+.mark,
+.withheld {
+  border-left: 4px solid var(--color-warning-border);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+}
+</style>
