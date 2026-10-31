@@ -1,7 +1,7 @@
 ---
 id: TSK-057
 title: "Web UI: sidebar and breadcrumb"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 milestone: 1
@@ -88,3 +88,14 @@ Scenario: keyboard only
   Proposed: records/build/software-development-and-management/proposed/stale-shell-header-css.md
 - 2026-10-31: dispatched to reviewer, review round 1. Open for the Leader: REQ-002 §2.1 (owner's choice) says the
   "Back" button goes; still on screen after TSK-054 and TSK-057 (tests outside both scopes click it).
+- 2026-10-31: review round 1 PASS on 1e3d9cb. Non-blocking: (1) Back button stays, REQ-002 §2.1 says it goes →
+  TSK-061 (wave 5); (2) trail.ts `lastPart` splits only on `/` (a Windows path shows whole, still wraps); (3) stale
+  app.css shell rules → proposed correction, folded into TSK-061. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — a component sets no literal colour; checked that the shell's styles use `var(--…)` only, and that structure.md got only the one table row
+  Wiki: must-read wiki/pages/web-ui/screens/look.md — the only h1 is the shell's app name; each screen's title is its h2 (the Sidebar's h1, App's no-token h1)
+  Wiki: must-read wiki/pages/web-ui/screens/addresses.md — a Label's `shown` is never taken from an address; confirmed that missing and looking-up crumbs show only fixed words
+  Wiki: must-read wiki/pages/web-ui/contract.md — display a Label's `shown` only, as text, never `raw`; checked CrumbText and the project crumb's `title`
+  Wiki: read records/build/software-development-and-management/proposed/README.md, wiki/pages/web-ui/checks/stub-and-tests.md (diff), wiki/pages/web-ui/screens/shell.md (new)
+  Wiki: also used records/discover/business-analysis/REQ-002-web-ui-navigation-and-look.md (Back button wording), TSK-054 constraints
+  Wiki: saved ~5 min (screens/addresses.md: history entries and the rule that names never come from an address)
+- 2026-10-31: merged into main.
