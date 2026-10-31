@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web UI: app.css still styles the 0.1 shell header"
-status: proposed
+status: folded into TSK-061
 requirement: REQ-002
 release: 0.2
 milestone:
