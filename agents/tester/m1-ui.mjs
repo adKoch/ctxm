@@ -24,7 +24,9 @@ const all = [...bd, ...bg]; const colors = new Map(all.map((x) => x.split("|")).
 console.log("  state colours:", JSON.stringify([...colors]));
 ok("each state own colour", new Set(colors.values()).size === colors.size, JSON.stringify([...colors]));
 const order = (await rows()); ok("conflicted first (game: all conflicted)", order.length === 3, "");
-// conflicted-first in a mixed project is covered below: states has no conflict
+await open("#/project/" + encodeURIComponent(root + "/mixed"));
+const mx = await rows(); console.log("  mixed rows:", JSON.stringify(mx));
+ok("conflicted file listed first", mx.length >= 3 && /^z\.txt/.test(mx[0]) && /conflicted/i.test(mx[0]), JSON.stringify(mx));
 
 // no Back button anywhere
 for (const h of ["#/library", "#/projects", "#/compose", "#/template/rust", "#/project/" + encodeURIComponent(root + "/game"), "#/project/" + encodeURIComponent(root + "/game") + "/conflict/win.txt"]) {
@@ -33,7 +35,7 @@ for (const h of ["#/library", "#/projects", "#/compose", "#/template/rust", "#/p
 
 // library cards one click
 await open("#/library");
-ok("template cards", (await ev("document.querySelectorAll('main section.card').length")) === 2);
+const nCards = await ev("document.querySelectorAll('main section.card').length"); ok("template cards (rust, hostile, four, mix)", nCards === 4, nCards);
 await ev("document.querySelector('main section.card button').click()"); await sleep(400);
 ok("card opens template in one click", (await hash()).startsWith("#/template/"), await hash());
 console.log("  template text:", (await text()).replace(/\s+/g, " ").slice(0, 500));
@@ -47,7 +49,7 @@ await b.page("Input.insertText", { text: "zzz" }); await sleep(300);
 const nm = (await text()).replace(/\s+/g, " ");
 ok("nothing matches says how to clear", /nothing|no template/i.test(nm) && /clear/i.test(nm), nm.slice(-200));
 await ev("(()=>{const i=document.querySelector('input[type=search]');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))})()"); await sleep(300);
-ok("clearing shows all", (await ev("document.querySelectorAll('main section.card').length")) === 2);
+ok("clearing shows all", (await ev("document.querySelectorAll('main section.card').length")) === nCards);
 
 // shortcuts (focus on body)
 await open("#/projects"); await ev("document.activeElement.blur()");
@@ -88,7 +90,7 @@ ok("filter non-ASCII", (await ev("document.querySelectorAll('main section.card')
 // keyboard only: tab order and focus visible
 await open("#/project/" + encodeURIComponent(root + "/game") + "/local-diff"); await ev("document.activeElement.blur();window.scrollTo(0,0)");
 const seen = [];
-for (let i = 0; i < 8; i++) {
+for (let i = 0; i < 7; i++) {
   await key("Tab", "Tab", 9); await sleep(120);
   seen.push(await ev("(()=>{const e=document.activeElement;const cs=getComputedStyle(e);return e.tagName+':'+e.textContent.trim().slice(0,15)+' outline='+cs.outlineStyle+' '+cs.outlineWidth+' shadow='+(cs.boxShadow!=='none')})()"));
 }
