@@ -9,6 +9,9 @@ use super::error::{EntryProblem, LibraryError};
 use super::paths::escaped;
 use super::variables::check_names;
 
+// Changing the description in the text: `manifest/description.rs`.
+mod description;
+
 /// A parsed `template.toml`. Nothing here is checked against the library yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manifest {

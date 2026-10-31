@@ -54,11 +54,16 @@ pub fn copy(error: CopyError) -> ApiError {
     }
 }
 
+// One match over every variant reads better than splitting it (clean-code, Exceptions).
 pub fn writing(error: WriteError) -> ApiError {
     let message = error.to_string();
     match error {
         WriteError::Occupied(_) => ApiError::new(CONFLICT, "occupied", message),
         WriteError::DetachedHead => ApiError::new(CONFLICT, "detached-head", message),
+        WriteError::Stale { .. } => ApiError::new(CONFLICT, "library-changed", message),
+        WriteError::UnknownTemplate(_) => ApiError::new(NOT_FOUND, "template-not-found", message),
+        WriteError::Unsaved(_) => ApiError::new(CONFLICT, "unsaved-changes", message),
+        WriteError::Template(error) => library(error),
         WriteError::Failed(_) => ApiError::new(SERVER, "write-failed", message),
     }
 }
