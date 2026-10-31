@@ -1,0 +1,63 @@
+---
+id: TSK-060
+title: "Web UI: filter and keyboard shortcuts"
+status: submitted
+requirement: REQ-002
+release: 0.2
+milestone: 1
+branch: task/TSK-060-find-quickly
+depends_on: [TSK-058, TSK-059]
+scope: [web/src/views/LibraryScreen.svelte, web/src/views/ProjectsScreen.svelte, web/src/lib/shell/**, web/src/lib/shortcuts*.ts, web/src/App.svelte, web/tests/find*.test.ts, web/tests/shortcuts*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
+---
+## Must read
+
+## Goal
+Templates and projects are found quickly: a filter box on Library and Projects, and keyboard shortcuts to reach each
+sidebar page and the filter, with their list one key away (REQ-002 §2.3).
+
+## Acceptance criteria
+```gherkin
+Scenario: filter as I type
+  Given a library with many templates, or many projects
+  When I type part of a name in the filter box
+  Then the list narrows as I type, and clearing the box shows all again
+
+Scenario: nothing matches
+  Given a filter that matches nothing
+  When I look at the list
+  Then it says nothing matches and how to clear the filter
+
+Scenario: shortcuts reach the pages
+  Given any screen with no text field or editor focused
+  When I press the shortcut for Library, Projects, Compose or the filter
+  Then that page opens or the filter is focused, and one key shows the list of shortcuts
+
+Scenario: shortcuts never fire while typing
+  Given the focus in the filter box, a compose field or the merge view editor
+  When I type the shortcut keys
+  Then they are typed as text and nothing else happens
+
+Scenario: hostile names in the filter
+  Given the stub's names with RLO, ZWSP, NBSP and markup
+  When I filter by part of such a name
+  Then matching follows what is shown, and names stay escaped and marked
+```
+
+## Constraints
+- REQ-002 §3. Shortcuts do not take over the browser's own keys.
+
+## Out of scope
+- Search inside file content; an overview start page (not chosen in REQ-002).
+
+## Testing notes
+- Vitest on the stub; the Vite dev server with the keyboard only.
+
+## Release notes
+- Filter templates and projects, and keyboard shortcuts in the web UI.
+
+## Log
+- 2026-10-31: written by the Leader from the approved v0.2 plan. Wave 4.

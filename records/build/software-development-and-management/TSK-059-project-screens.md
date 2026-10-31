@@ -1,0 +1,63 @@
+---
+id: TSK-059
+title: "Web UI: project screens and merge view in the new look"
+status: submitted
+requirement: REQ-002
+release: 0.2
+milestone: 1
+branch: task/TSK-059-project-screens
+depends_on: [TSK-057]
+scope: [web/src/views/ProjectsScreen.svelte, web/src/views/ProjectScreen.svelte, web/src/views/LocalDiffScreen.svelte, web/src/views/IncomingScreen.svelte, web/src/views/ConflictScreen.svelte, web/src/lib/*.svelte, web/tests/projects.test.ts, web/tests/resolve*.test.ts, web/tests/project*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
+---
+## Must read
+
+## Goal
+The project side (projects, project status, local diff, incoming changes, the merge view) uses the look of TSK-055
+inside the frame of TSK-057, with file states as coloured badges and conflicts easy to spot (REQ-002 §2.2).
+
+## Acceptance criteria
+```gherkin
+Scenario: projects as cards
+  Given projects that are clean, conflicted and missing
+  When I open Projects
+  Then each project shows as a card with its path and a summary of its state
+
+Scenario: file states as badges
+  Given a project with conflicted, modified, unchanged, missing and unreadable files
+  When I open it
+  Then each file's state shows as its badge, conflicted files come first, and resolving one is a clear action
+
+Scenario: diffs read well in both themes
+  Given a local diff and incoming changes
+  When I view them in light and in dark
+  Then added and removed lines are clearly told apart in both
+
+Scenario: the merge view keeps its behaviour
+  Given a conflicted file with CRLF lines, hostile content and a refusal from the server
+  When I resolve it, use undo, and review the resolution
+  Then it behaves as in 0.1 (line endings, undo, plan-changed, markers-left) in the new look
+
+Scenario: hostile names and content
+  Given the stub's project with hostile names and content
+  When it shows on these screens
+  Then names and content are escaped and marked as in 0.1
+```
+
+## Constraints
+- REQ-002 §3. Behaviour of 0.1 unchanged: same API calls, same writes. CodeMirror's styles keep using the CSP nonce.
+
+## Out of scope
+- The library side (TSK-058); the filter (TSK-060).
+
+## Testing notes
+- Vitest on the stub; the Vite dev server in light and dark and at 400 px; the 0.1 browser check.
+
+## Release notes
+- The project screens and the merge view in the new look.
+
+## Log
+- 2026-10-31: written by the Leader from the approved v0.2 plan. Wave 3, in parallel with TSK-058.

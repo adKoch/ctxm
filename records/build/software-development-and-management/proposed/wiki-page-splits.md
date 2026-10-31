@@ -1,6 +1,6 @@
 ---
 title: Split wiki pages near the 600-word limit
-status: proposed
+status: folded into TSK-056
 release: 0.2
 found_by: [v0.1 release review (librarian)]
 ---

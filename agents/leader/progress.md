@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.1.0 TAGGED. 0.2: REQ-002 approved 2026-10-31; v0.2-plan.md written (proposed: TSK-054..060, milestone 1 UI + wiki splits), awaiting owner approval. Then write task items, librarian references batch, dispatch wave 1.
+- v0.1.0 TAGGED. 0.2 plan APPROVED 2026-10-31; TSK-054..060 written (submitted). IN FLIGHT: librarian references batch for all seven. NEXT: dispatch wave 1 (TSK-054, 055, 056) as workers in worktrees.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
