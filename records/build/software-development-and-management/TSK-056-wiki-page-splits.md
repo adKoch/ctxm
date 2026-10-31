@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/wiki-pages.md   # page form and gap rules
   - wiki/archive.md   # list of removed pages
   - wiki/pages/README.md   # index to keep true
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: [v0.1 release review (librarian)]
 approved_by: adam koc (chat, 2026-10-31 — v0.2 plan "approved")
 ---
@@ -63,3 +63,12 @@ Scenario: rules unchanged
 - 2026-10-31: librarian batch 99ed939 set `wiki:` and Must read. Dispatched to worker (worktree), milestone 1 wave 1.
 - 2026-10-31: Leader on the librarian's flag: wiki/pages/web-ui/browser-check.md (588 words) added to scenario 1,
   since the UI tasks edit web-ui/** next.
+- 2026-10-31: submission 27e59a2 (12 new pages, ctxm-folder.md split into a folder, 14 pages under 560 words, rule
+  lines identical; build, lint, test, check-wiki pass). Worker's lines:
+  Wiki: must-read wiki/guidelines.md — a longer page becomes a folder of the same name, and moving a rule without changing what it requires is fine (used for ctxm-folder/)
+  Wiki: must-read wiki/pages/development/wiki-pages.md — after a move, run grep for the old name, because the check script never reads names (used to find every ctxm-folder.md link)
+  Wiki: read wiki/archive.md, wiki/pages/README.md and the READMEs of every touched folder
+  Wiki: updated wiki/archive.md (ctxm-folder.md split)
+  Wiki: saved ~5 min (wiki/guidelines.md: the page-to-folder rule settled how to split inside a full folder)
+  Wiki: cost ~5 min (the source of the "diffy full-line alignment" and "doc-comment convention" gaps: found in the TSK-050 and TSK-052 Logs and agents/librarian/usage-and-matching.md, not in any wiki page)
+- 2026-10-31: dispatched to reviewer, review round 1.

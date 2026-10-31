@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.1.0 TAGGED. 0.2 plan APPROVED 2026-10-31; TSK-054..060 written (submitted). IN FLIGHT: librarian references batch for all seven. NEXT: dispatch wave 1 (TSK-054, 055, 056) as workers in worktrees.
+- v0.1.0 TAGGED. 0.2 plan APPROVED 2026-10-31; librarian refs 99ed939. WAVE 1 IN FLIGHT: TSK-054 worker, TSK-056 worker, TSK-055 in review round 1 (93f3313). NEXT: per submission log lines, review, merge+check.sh+push; after TSK-056 merges ask librarian to recheck TSK-057..060 refs; then wave 2 (TSK-057). Open note: README.md of web-ui at 598/600 words (TSK-055 worker).
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
