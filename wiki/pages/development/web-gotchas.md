@@ -22,3 +22,6 @@ What setting up and using the web toolchain ran into; where the tools come from 
   `String.fromCodePoint` and character classes from numeric ranges, as `src/lib/visible.ts` does; check with
   `grep -nP '[^\x00-\x7F]'`.
 - **TypeScript 7** (the native port) has no API `svelte-check` can use; stay on 6.x until `svelte-check` supports it.
+- **Package files in the dev server:** a CSS `url("<package>/files/x.woff2")` resolves to the package's real folder
+  in the Nix store, outside Vite's `server.fs.allow`: `vite build` copies it fine, but the dev server answers 403.
+  `vite.config.ts` allows those folders by their `realpathSync` (TSK-068).

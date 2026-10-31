@@ -2,6 +2,7 @@ import { mount } from "svelte";
 import App from "./App.svelte";
 import { ApiClient } from "./lib/api/client";
 import { readStyleNonce, readToken } from "./lib/session";
+import "./lib/ui/fonts/fonts.css";
 import "./app.css";
 
 const token = readToken({ location: window.location, storage: window.sessionStorage, history: window.history });
