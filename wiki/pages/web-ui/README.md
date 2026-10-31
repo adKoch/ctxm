@@ -14,6 +14,7 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 | `testing.md` | The contract stub and how the UI is tested (happy-dom, CodeMirror, the merge view) |
 | `merge-view.md` | The result editor: undo, marker shapes, multi-line inserted text, long paths |
 | `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
+| `look.md` | Tokens, light and dark, building blocks |
 
 Toolchain and npm conventions: `../development/web-toolchain.md`.
 
