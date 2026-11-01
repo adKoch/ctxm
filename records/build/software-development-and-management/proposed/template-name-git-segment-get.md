@@ -1,7 +1,7 @@
 ---
 id:
 title: "Server: getTemplate answers 404 for a template name with a `.git` segment; compose and the description save answer 400 invalid-name"
-status: proposed
+status: done in TSK-078
 requirement: REQ-003
 release: 0.3
 milestone:

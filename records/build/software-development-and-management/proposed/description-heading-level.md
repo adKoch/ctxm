@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web UI: a description's headings sit under the Description heading"
-status: proposed
+status: done in TSK-078
 requirement: REQ-003
 release: 0.3
 milestone:
