@@ -1,0 +1,57 @@
+---
+id: TSK-080
+title: "Web UI: rendered Markdown text keeps a comfortable line length"
+status: submitted
+requirement: REQ-003
+release: 0.3
+milestone: 2
+branch: task/TSK-080-markdown-reading-width
+depends_on: []
+scope: [web/src/lib/markdown/**, web/tests/markdown*.test.ts, web/tests/description*.test.ts, docs/web-ui.md, wiki/pages/web-ui/markdown.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - owner (acceptance of v0.3.0-rc.1)
+approved_by: adam koc (chat, 2026-11-01 — "Cap text, left-aligned (Recommended)", "In 0.3 as rc.2 (Recommended)", REQ-003 §2.7)
+---
+## Must read
+
+## Goal
+On a wide window, rendered Markdown (a file's Preview and a template's description) is easy to read: its paragraphs,
+lists and headings stop at about 80 characters per line, aligned with the page's left edge, while wide tables and
+code blocks may still use the full width (REQ-003 §2.7, owner's choice).
+
+## Acceptance criteria
+```gherkin
+Scenario: prose keeps a comfortable line length
+  Given a Markdown fragment with long paragraphs, lists and headings, in a window about 1900 px wide
+  When I open its Preview, and a template whose description has long paragraphs
+  Then each line of text holds at most about 80 characters and starts at the page's left content edge
+
+Scenario: wide tables and code blocks keep their room
+  Given a Markdown fragment with a wide table and a long code block
+  When I open its Preview on a wide window
+  Then the table and the code block may use the full content width, and the page has no sideways scroll
+
+Scenario: everything else is unchanged
+  Given the Original view, the editors, the diffs, the merge view and a 400 px window, light and dark
+  When I look at them
+  Then they look as before, and scripts/check.sh passes, including the contrast test and the CSP check
+```
+
+## Constraints
+- ADR-018 unchanged (no inline style; classes only). REQ-002 §3 (400 px, no sideways page scroll).
+
+## Out of scope
+- Any other width, the page frame, fonts or colours.
+
+## Testing notes
+- A packaged `ctxm serve` or the Vite stub (`markdown/RULES.md` has a table and code) at about 1900, 1280 and 400
+  px, light and dark; a template with a long description.
+
+## Release notes
+- Rendered Markdown keeps a comfortable line length on wide windows.
+
+## Log
+- 2026-11-01: written by the Leader from the owner's feedback while accepting v0.3.0-rc.1 (REQ-003 §2.7). Fix for
+  rc.2. Librarian references before dispatch.

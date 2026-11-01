@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.3.0-rc.1 TAGGED (code 54019f2), REL-v0.3.0-rc.1.md with the owner for acceptance. Owner to decide: wiki rule proposal (page summaries; split before trimming at 600 words); optional Compose screen-reader click-lift task. On approve: tag v0.3.0 on the rc commit, mark REL accepted, REQ-003 done. Always git checkout main before committing records after a tester run.
+- v0.3.0-rc.1 tagged; owner asked for a reading-width cap on rendered Markdown (REQ-003 §2.7) → TSK-080, then retest → tag v0.3.0-rc.2 + REL-v0.3.0-rc.2.md. IN FLIGHT: librarian references for TSK-080. Owner still to decide: wiki rule proposal; optional screen-reader click-lift.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note

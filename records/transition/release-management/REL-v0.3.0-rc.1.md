@@ -97,3 +97,4 @@ The CLI is unchanged, apart from reading multi-line descriptions.
 Approve → tag `v0.3.0`. Changes → fix tasks → `v0.3.0-rc.2`.
 
 ## Acceptance log
+- 2026-11-01: owner, trying rc.1 (screenshots of a fragment Preview at about 1900 px): "Now the text of the preview can be a bit harder to read because it can be infinitely wide. Are there some easy quick fixes for this?" Chose "Cap text, left-aligned (Recommended)" and "In 0.3 as rc.2 (Recommended)" (REQ-003 §2.7). Fix task TSK-080 → v0.3.0-rc.2.

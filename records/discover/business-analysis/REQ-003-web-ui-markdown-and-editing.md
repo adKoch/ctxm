@@ -50,6 +50,12 @@ starting anything yet."
    binary and served by ctxm itself (Latin subsets, woff2), because the CSP allows no CDN. Their OFL text joins the
    third-party notices.
 
+7. **Reading width of rendered Markdown** (owner, 2026-11-01, accepting v0.3.0-rc.1: "Now the text of the preview can
+   be a bit harder to read because it can be infinitely wide. Are there some easy quick fixes for this?"; choices as
+   offered): "Cap text, left-aligned (Recommended)": "Paragraphs, lists and headings stop at about 80 characters per
+   line and stay aligned with the page's left edge; wide tables and code blocks may use the full width. Original,
+   editors and diffs unchanged." When: "In 0.3 as rc.2 (Recommended)".
+
 ## 3. Constraints [PROPOSED]
 - REQ-002 §3 stays, except for the one renderer dependency (§2.2): CSP with a nonce, the token, local only, hostile
   names and content shown safely, keyboard use, 400 px with no sideways page scroll.
