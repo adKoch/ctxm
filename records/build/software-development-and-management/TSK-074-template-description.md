@@ -1,7 +1,7 @@
 ---
 id: TSK-074
 title: "Template screen: the description shown rendered, Edit and Save; first line in the library list"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -95,3 +95,15 @@ Scenario: narrow, dark, keyboard
   Wiki: updated wiki/pages/web-ui/README.md, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/screens/screens-0-2.md
   Wiki: saved ~15 min (checks/browser-drivers.md, whose m1-lib.mjs gave a ready Chrome driver) | cost ~5 min (whether the contract marks subscribed templates; answer only in the v0.3 plan Log)
 - 2026-11-01: owner: "continue". Dispatched to reviewer, review round 1.
+- 2026-11-01: review round 1 PASS on 0589975 (no {@html}; renderer and allowlist reused; stale save keeps the text;
+  shortcuts ignored in the editor). Non-blocking: (1) description headings render as h3, the same level as the
+  card's "Description" h3 → Leader filed proposed `description-heading-level`; (2) leaving the screen while editing
+  drops the draft silently (UI draft only; relayed to TSK-073, which reuses the component); (3) `"` shown as `\"` in
+  the list, unchanged from before. Reviewer note agents/reviewer/web-description-review.md. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — names wrap anywhere through `Shown` with `wrap="anywhere"`; the list's first line keeps that, so a long hostile line cannot widen the card
+  Wiki: must-read wiki/pages/web-ui/markdown.md — `MarkdownView` fills an article with `replaceChildren`, never `{@html}`; I confirmed the diff adds no `{@html}` and reuses it
+  Wiki: must-read wiki/pages/web-ui/editor/README.md — points to line-endings.md for editors whose text is sent back; DescriptionEditor uses `editableText`/`lineBreakOf`/`fileTextOf`
+  Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — no shortcut fires for a key whose target is in any `.cm-editor`; the test dispatches `l` on `.cm-content` and the screen stays
+  Wiki: also used wiki/pages/core/library/editing-descriptions.md (the tip must equal `read_at`, otherwise 409 `library-changed`; the same text again writes nothing), wiki/pages/web-ui/screens/operations.md, wiki/guidelines.md (limits)
+  Wiki: saved ~5 min (core/library/editing-descriptions.md: the stale rule and the answer to an empty or unchanged save)
+- 2026-11-01: merged into main.
