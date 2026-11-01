@@ -51,7 +51,8 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
   *Original* / *Preview* switch: it opens on its text, and *Preview* shows it rendered (headings, lists, code
   blocks, tables, links). The preview shows markup written in the file as text, keeps only `http`, `https` and
   `mailto` links (each opens in a new tab; any other stays as written), shows an image as its alt text without
-  loading it, and shows hidden characters as `\u{X}`.
+  loading it, and shows hidden characters as `\u{X}`. On a wide window its text (and a description's) stops at
+  about 80 characters a line, at the left edge; tables and code blocks use the whole width.
 - **Compose** asks for the name, the sources in order and an optional description, then shows what will be stored
   before it sends anything; a refusal shows the server's word and message and keeps the review open.
   - Order the sources by dragging a source's ⋮⋮ handle, or with the keyboard: focus the handle, Space to pick the
