@@ -9,12 +9,21 @@ branch: task/TSK-080-markdown-reading-width
 depends_on: []
 scope: [web/src/lib/markdown/**, web/tests/markdown*.test.ts, web/tests/description*.test.ts, docs/web-ui.md, wiki/pages/web-ui/markdown.md]
 wiki:
+  - wiki/pages/web-ui/description.md   # the template description uses the same MarkdownView; its test file is in scope
+  - wiki/pages/web-ui/screens/look.md   # tokens, themes, contrast test: any new class or custom property
+  - wiki/pages/web-ui/screens/wrapping.md   # how long text wraps elsewhere; do not disturb it
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub's Markdown samples and how a test reaches a screen
+  - wiki/pages/web-ui/checks/browser-check.md   # looking at the page in headless Chrome at 1900/1280/400 px
+  - wiki/pages/development/web-gotchas.md   # web toolchain traps
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - owner (acceptance of v0.3.0-rc.1)
 approved_by: adam koc (chat, 2026-11-01 — "Cap text, left-aligned (Recommended)", "In 0.3 as rc.2 (Recommended)", REQ-003 §2.7)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/markdown.md   # the preview's parts and its Layout section (table scroll, wrapping): the closest model
+- wiki/pages/web-ui/screens/shell.md   # the frame: no page max-width, content fills the window, narrow layout, no sideways scroll
 
 ## Goal
 On a wide window, rendered Markdown (a file's Preview and a template's description) is easy to read: its paragraphs,
