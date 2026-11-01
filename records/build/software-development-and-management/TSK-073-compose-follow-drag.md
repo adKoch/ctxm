@@ -98,3 +98,15 @@ Scenario: narrow, dark, keyboard
   Wiki: updated wiki/pages/web-ui/README.md, wiki/pages/web-ui/description.md, wiki/pages/web-ui/screens/operations.md (stop-gap note replaced), wiki/pages/web-ui/screens/screens-0-2.md, wiki/pages/web-ui/screens/shortcuts.md (never while dragging); docs/web-ui.md (Compose, how to use it)
   Wiki: saved ~10 min (stub-and-tests.md: which source pairs clash in the stub) | cost ~5 min (how to open #/compose in a CDP driver: the sidebar link was not found by text, so I set location.hash)
 - 2026-11-01: dispatched to reviewer, review round 1.
+- 2026-11-01: review round 1 CHANGES REQUESTED on 390b78a: 1 blocking (`followDrag` in drag.ts is 22 lines with no
+  exception comment, clean-code rule 1); suggestions: lift only on keydown (screen readers in browse mode send
+  click); no drag cleanup on unmount; no announcement at the list's edge; nitpick: focus may land on body after a
+  pointer drag. Order sent, follow flags, shortcuts while moving, description and scope verified; check.sh passes.
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — ComposeScreen was near its 200-line limit (a Card header snippet costs three lines), which is why the parts moved to lib/compose/; checked it is now 171 lines
+  Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — a key some handler took (`defaultPrevented`) is never a shortcut; checked the move's preventDefault reaches the bubble-phase window listener
+  Wiki: must-read wiki/pages/web-ui/screens/operations.md — composeTemplate takes `sources: [{ template, follow }]` and an optional `description` (contract 0.2.0); checked the request matches
+  Wiki: must-read wiki/pages/core/library/following-and-copying.md — a copied and a followed source setting one variable or one fragment+target are refused naming both (VariableClash/EntryClash); checked the UI shows entry-clash with both names
+  Wiki: also used records/design/architecture-management/ADR-017-follow-per-source.md, .claude/rules/clean-code.md, wiki/guidelines.md (folder README, covers)
+  Wiki: saved ~5 min (shortcuts.md: where the shortcut listener sits and what it skips) | cost ~3 min (whether Svelte 5 delegated `onkeydown` with stopPropagation runs before `<svelte:window>` listeners: not in the wiki; noted in /home/adam/projects/context-manager/agents/reviewer/web-drag-keyboard-review.md)
+- 2026-11-01: findings sent back to the worker (review round 1/3).
