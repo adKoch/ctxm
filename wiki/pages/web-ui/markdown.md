@@ -13,6 +13,7 @@ Built in TSK-071 (REQ-003 §2.1–2.2, ADR-018 §1): markdown-it, the page's one
 | `render.ts` | `isMarkdownPath` (`.md`, `.markdown`, case ignored); `renderMarkdown`: markdown-it's `default` preset (tables, strikethrough) with `html: false`, no linkify, no typographer |
 | `sanitize.ts` | Parses that HTML with `DOMParser` (an inert document) and builds each allowed element anew in the page; any other element leaves its text |
 | `MarkdownView.svelte` | The preview, read-only: an `<article aria-label>` filled with `replaceChildren`, never `{@html}`. Descriptions use it too (`description.md`) |
+| `headings.ts` | `setMarkdownHeading` / `markdownHeading`: the level a `#` takes in the views below a screen (default 3) |
 | `MarkdownFile.svelte` | A whole file: the *Original* / *Preview* switch (two `Button`s with `aria-pressed`, opens on Original) over `CodeView` or `MarkdownView` |
 
 ## How each ADR-018 limit is met
@@ -29,7 +30,10 @@ Built in TSK-071 (REQ-003 §2.1–2.2, ADR-018 §1): markdown-it, the page's one
   into U+FFFD before that (CommonMark), so the preview shows `�` where the editor shows `\u{0}`.
 - **Allowlist:** `p ul ol li blockquote pre hr table thead tbody tr th td code em strong s br a span`, headings,
   the classes above, `ol start` and a safe `a href`; nothing else.
-- Headings move down two levels (`#` is an `h3` with class `md-h1`), below the screen's `h2` title.
+- Headings sit one level below the heading the text is shown under: by default the screen's `h2` title, so `#` is
+  an `h3` (class `md-h1`, which sets its size), down to `h6`. A screen that shows a text under a deeper heading
+  calls `setMarkdownHeading(level)` (`headings.ts`, a Svelte context) while it starts; `TemplateScreen` sets 4, as
+  its description sits under the card's `h3` (TSK-078). Other screens, file previews included, keep `h3`.
 
 ## Layout
 `MarkdownView`'s `<style>` reaches the built nodes through `:global` under `.markdown`. Long words wrap

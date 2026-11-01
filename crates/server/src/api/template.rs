@@ -7,7 +7,7 @@ use std::str::FromStr;
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::library::{
-    check_relative, EntryProblem, Item, LibraryError, LibraryStore, Manifest,
+    check_storable, EntryProblem, Item, LibraryError, LibraryStore, Manifest,
 };
 use ctxm_core::MergeType;
 use serde::Serialize;
@@ -56,14 +56,20 @@ pub async fn get_template(
     .await
 }
 
-/// The store only takes canonical names, so a name is checked before it is read.
-fn read_manifest(library: &dyn LibraryStore, name: &str) -> Result<Manifest, ApiError> {
-    check_relative(name).map_err(|problem| {
+/// A name the library can never hold (not canonical, or with a `.git` segment) is malformed, not
+/// unknown: refused before the library is read, as compose and the description save refuse it.
+/// The store only takes canonical names. `previewTemplate` checks with it too.
+pub(super) fn check_name(name: &str) -> Result<(), ApiError> {
+    check_storable(name).map_err(|problem| {
         refusal::library(LibraryError::InvalidName {
             name: name.to_string(),
             problem,
         })
-    })?;
+    })
+}
+
+fn read_manifest(library: &dyn LibraryStore, name: &str) -> Result<Manifest, ApiError> {
+    check_name(name)?;
     let text = library.read_template(name).map_err(refusal::store)?;
     let text = text.ok_or_else(|| {
         refusal::library(LibraryError::UnknownTemplate {

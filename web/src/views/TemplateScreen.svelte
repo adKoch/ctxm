@@ -3,6 +3,7 @@
 import type { Label, Template } from "../lib/api/types";
 import EditableDescription from "../lib/description/EditableDescription.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
+import { setMarkdownHeading } from "../lib/markdown/headings";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
 import Badge from "../lib/ui/Badge.svelte";
@@ -11,6 +12,9 @@ import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
 
 let { context, name }: { context: ScreenContext; name: Label } = $props();
+
+// The description sits under its card's `h3`, so its `#` is an `h4`.
+setMarkdownHeading(4);
 
 const template = $derived(context.api.getTemplate(name.raw));
 // For the header's actions, offered once the template is read: the screen's body shows a failure.

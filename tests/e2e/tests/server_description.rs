@@ -1,13 +1,13 @@
 //! `setTemplateDescription` (REQ-003 §2.3): a local template's description read at a commit is
 //! saved as one library commit; a save with an older commit, for a name that is no local template,
 //! over uncommitted changes or with a text that is no description is refused with its reason, and
-//! nothing is written.
+//! nothing is written. A name the library cannot store is invalid on `getTemplate` and `previewTemplate` too.
 
 use std::fs;
 
 use ctxm_core::library::Manifest;
 use ctxm_e2e::apply_sandbox::{snapshot_of, ApplySandbox};
-use ctxm_e2e::server_sandbox::{Reply, Served};
+use ctxm_e2e::server_sandbox::{encoded, Reply, Served};
 
 const RUST: &str = "# Shared rules\n[template]\ndescription = \"Rust projects\"\n\n[[entry]]\nfragment = \"rust/CLAUDE.md\"\ntarget = \"CLAUDE.md\"\n";
 const RUST_TOML: &str = "local/templates/rust/template.toml";
@@ -91,6 +91,19 @@ fn a_malformed_name_is_an_invalid_name_as_on_compose() {
     for name in ["../rust", "rust/.git", "rust/", ""] {
         let reply = save(&server, name, &sandbox.library.head());
         assert_refused(&reply, 400, "invalid-name");
+    }
+    assert_eq!(snapshot_of(sandbox.library.path()), before);
+}
+
+#[test]
+fn a_name_with_a_git_segment_is_an_invalid_name_on_a_read_or_preview_as_on_a_save() {
+    let (sandbox, server) = library();
+    let before = snapshot_of(sandbox.library.path());
+    for read in ["/templates/detail", "/templates/preview"] {
+        for name in ["rust/.git", ".GIT/x"] {
+            let reply = server.get(&format!("{read}?name={}", encoded(name)));
+            assert_refused(&reply, 400, "invalid-name");
+        }
     }
     assert_eq!(snapshot_of(sandbox.library.path()), before);
 }

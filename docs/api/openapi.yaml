@@ -742,7 +742,9 @@ components:
       name: name
       in: query
       required: true
-      description: The template name, raw (the `raw` of a `Label`).
+      description: >-
+        The template name, raw (the `raw` of a `Label`). A malformed one (`../x`, `a/.git`, `.GIT/x`) is
+        `400 invalid-name`, as `composeTemplate` and `setTemplateDescription` answer it.
       schema:
         type: string
     Project:

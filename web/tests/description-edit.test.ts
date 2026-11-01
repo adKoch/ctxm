@@ -4,7 +4,7 @@
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
 import type { TemplateList } from "../src/lib/api/types.ts";
-import { type ContractStub, label } from "../stub/contract.ts";
+import { ContractStub, label } from "../stub/contract.ts";
 import { HOSTILE_MARKDOWN, MARKDOWN_FILE } from "../stub/examples.ts";
 import { button, click, heading, type Mounted, mountApp, settle, TOKEN } from "./helpers.ts";
 
@@ -58,12 +58,22 @@ describe("a template's description", () => {
   it("shows rendered on its screen, and only its first line in the library list", async () => {
     app = await openDescribed("rust", MARKDOWN_FILE);
 
-    expect(rendered(app)?.querySelector("h3")?.textContent).toBe("Rules for the project");
+    expect(rendered(app)?.querySelector("h4")?.textContent).toBe("Rules for the project");
     expect(rendered(app)?.querySelector("table")).not.toBeNull();
 
     await click(app.root, "Library");
     const card = app.root.querySelector('[aria-label="template rust"] .description');
     expect(card?.textContent).toBe("# Rules for the project");
+  });
+
+  it("nests its headings one level below the card's Description heading", async () => {
+    app = await openDescribed("rust", "# One\n\n## Two\n\n### Three\n\n#### Four\n");
+
+    const card = rendered(app)?.closest(".card");
+    const outline = [...(card?.querySelectorAll("h3, h4, h5, h6") ?? [])].map(
+      (each) => `${each.localName} ${each.textContent}`,
+    );
+    expect(outline).toEqual(["h3 Description", "h4 One", "h5 Two", "h6 Three", "h6 Four"]);
   });
 
   it("shows its raw text on Edit and the saved text rendered on Save", async () => {
@@ -99,7 +109,7 @@ describe("a template's description", () => {
     await replaceText(app, "thrown away");
     await click(app.root, "Cancel");
 
-    expect(rendered(app)?.querySelector("h3")?.textContent).toBe("Rules for the project");
+    expect(rendered(app)?.querySelector("h4")?.textContent).toBe("Rules for the project");
     expect(app.calls.some((call) => call.init.method === "POST")).toBe(false);
     expect(document.activeElement?.textContent?.trim()).toBe("Edit");
   });
@@ -144,5 +154,23 @@ describe("a description while it is edited or shown", () => {
     expect(app.root.querySelector('[aria-label="template rust"] .description')?.textContent).toBe(
       label("# Hostile").shown,
     );
+  });
+});
+
+describe("a template name the library cannot store", () => {
+  it("is invalid on a read, a preview and a save in the stub, as on the server", () => {
+    const stub = new ContractStub();
+    const body = JSON.stringify({ name: "a/.git", readAt: "x", description: "x" });
+    const answers = [
+      stub.answer(request("GET", "/api/v1/templates/detail?name=a%2F.git", null)),
+      stub.answer(request("GET", "/api/v1/templates/preview?name=.GIT%2Fx", null)),
+      stub.answer(request("POST", "/api/v1/templates/description", body)),
+    ];
+
+    expect(answers.map(({ status, body }) => [status, (body as { error: string }).error])).toEqual([
+      [400, "invalid-name"],
+      [400, "invalid-name"],
+      [400, "invalid-name"],
+    ]);
   });
 });

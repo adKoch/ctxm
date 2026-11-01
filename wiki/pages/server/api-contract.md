@@ -4,7 +4,7 @@ reviewed: 2026-10-31
 ---
 # The API contract
 
-Written in TSK-017 (REQ-001 §4.8, §6; ADR-008, ADR-014) before the server (TSK-018) and the UI (TSK-019, TSK-020).
+Written in TSK-017 (REQ-001 §4.8, §6; ADR-008, ADR-014).
 The contract is `docs/api/openapi.yaml`; the table of operations, needs, core functions and CLI commands is in
 `docs/api/README.md`. This page says how to keep the contract and the code in step.
 
@@ -14,6 +14,8 @@ The contract is `docs/api/openapi.yaml`; the table of operations, needs, core fu
 - Every operation names the core function it maps to and the CLI command whose output it mirrors. The server is an
   adapter like the CLI (`../architecture/ports-and-adapters.md`): it opens `GitLibrary` and `ProjectDir` and calls
   the same core functions, so the UI and the CLI cannot disagree.
+- A template name is checked with `check_storable` on every template operation (`template::check_name` for the
+  reads): `../x` or `a/.git` is `400 invalid-name`, never 404 (TSK-078).
 - Classifying fields are the porcelain's fixed words (`../cli/porcelain.md`): file states, change kinds, merge
   types, marks, warnings. A new word in the core needs one in `openapi.yaml`'s enum too, as it needs one in
   `docs/cli.md`.
@@ -41,7 +43,7 @@ Listed in `docs/api/README.md` too; the server (TSK-018, `local-server.md`) call
 ## Descriptions (TSK-072, REQ-003 §2.3)
 - `setTemplateDescription` sends `getTemplate`'s `commit` back as `readAt` for `LibraryWriter::store_description`;
   its refusals: `../core/library/editing-descriptions.md`. A description that is no JSON string (`null`,
-  `"\ud800"`) is `bad-request`; a malformed name (`../x`, `a/.git`) `invalid-name`, first (TSK-077).
+  `"\ud800"`) is `bad-request`.
 - A new write joins the three in `docs/api/README.md` and `AppState`'s doc.
 
 ## CLI-only in 0.1
@@ -52,12 +54,12 @@ ADR-014 §3, lives in the CLI). `getIncoming` shows an update read-only with the
 ## Checking
 `scripts/check-api.sh` (in `scripts/check.sh`) runs vacuum (`pkgs.vacuum-go`) with `docs/api/ruleset.yaml`: OpenAPI
 3.x schema, examples against their schemas, unique `operationId`s, no unused component; any warning fails, no
-remote reference is fetched. vacuum also accepts Swagger 2.0, so the script first requires `openapi: 3.x`.
-- To see the check fail, give the script a broken copy (it takes a file path): rename `paths:`, point a `$ref` at a
-  missing schema, or put a string in an integer example; each exits 1.
+remote reference is fetched. vacuum also accepts Swagger 2.0, so the script requires `openapi: 3.x`.
+- To see it fail, give the script a broken copy (a file path): rename `paths:`, point a `$ref` nowhere, or put a
+  string in an integer example; each exits 1.
 - Every core function the contract names must exist: grep `fn <name>` in `crates/` outside tests.
 - The server's replies are checked against this document by its contract tests (`local-server.md`, Testing): a
   changed schema or a new error word fails them until the server follows, and a keyword or pattern the checker does
   not know fails them loudly (`crates/server/tests/contract/schema.rs` then needs it).
-- A plain scalar holding `: ` (for example `description: Core: ...`) is a YAML error; quote it.
-- vacuum reports a mismatched example as a warning only, hence `--fail-severity warn`.
+- A plain scalar holding `: ` (`description: Core: ...`) is a YAML error; quote it.
+- vacuum reports a mismatched example as a warning, hence `--fail-severity warn`.

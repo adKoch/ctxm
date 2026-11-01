@@ -35,6 +35,8 @@ raw and percent-encoded.
 - **Projects** are only the registered ones (`../cli.md`, the registry). `project` is the absolute path as the
   registry lists it; any other path is `not-registered`, so the server never reads or writes a folder the user did
   not apply a template to. A registered folder that is gone is listed `missing`, never an error (ADR-004).
+- **Template names** are checked alike on every template operation (read, preview, compose, describe): a malformed
+  one (`../x`, `a/.git`, `.GIT/x`) is `400 invalid-name`, never `404`, as the library can never hold it.
 - **Compose** takes `sources: [{ template, follow }]` in order and an optional `description` (ADR-017): a followed
   source becomes a `link` entry and follows that template's changes, a copied one's entries are copied and recorded
   in `forked-from`. A copied and a followed source that set one variable, or use one fragment for one target, are

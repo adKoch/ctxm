@@ -1,15 +1,18 @@
 <script lang="ts">
 // Markdown shown rendered, read-only (ADR-018 §1): a whole file's preview, or a description. The nodes come from
 // `render.ts` through `sanitize.ts`, never as HTML set on the page, so the page's CSP and the hostile-text rules hold.
+// Its headings start at the level the screen set (`headings.ts`).
+import { markdownHeading } from "./headings";
 import { renderMarkdown } from "./render";
 import { sanitize } from "./sanitize";
 
 let { text, label }: { text: string; label: string } = $props();
 
 let host: HTMLElement;
+const top = markdownHeading();
 
 $effect(() => {
-  host.replaceChildren(sanitize(renderMarkdown(text), host.ownerDocument));
+  host.replaceChildren(sanitize(renderMarkdown(text), host.ownerDocument, top));
 });
 </script>
 
