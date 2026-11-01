@@ -45,3 +45,4 @@ Scenario: the program says its version
 
 ## Log
 - 2026-11-01: written by the Leader with the v0.4 plan; submitted after final testing, before the RC.
+- 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).

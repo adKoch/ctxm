@@ -76,3 +76,5 @@ Scenario: the checks still hold
 ## Log
 - 2026-11-01: written by the Leader from REQ-004 and the v0.4 plan (approved by the owner, 2026-11-01: "approved").
   Librarian references before dispatch.
+- 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
+- 2026-11-01: dispatched to worker (worktree), milestone 1 wave 1.
