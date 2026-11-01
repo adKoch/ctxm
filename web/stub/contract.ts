@@ -4,10 +4,11 @@
 
 import type { ComposeRequest, DescriptionRequest } from "../src/lib/api/types.ts";
 import { ContractExamples } from "./examples.ts";
-import { gitNameRefusal, StubLibrary } from "./library.ts";
+import { StubLibrary } from "./library.ts";
 import { refusal, type StubResponse, shownOf } from "./names.ts";
 import { ProjectRoutes } from "./project-routes.ts";
 import type { StubProjects } from "./projects.ts";
+import { gitNameRefusal } from "./template-names.ts";
 
 export { ContractExamples } from "./examples.ts";
 export { HOSTILE, HOSTILE_CONTENT, label, type StubResponse, shownOf } from "./names.ts";

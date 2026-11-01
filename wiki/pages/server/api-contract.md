@@ -4,7 +4,7 @@ reviewed: 2026-10-31
 ---
 # The API contract
 
-Written in TSK-017 (REQ-001 §4.8, §6; ADR-008, ADR-014).
+Written in TSK-017 (REQ-001 §4.8, §6; ADR-008, ADR-014), before the server and the UI (TSK-018/019/020).
 The contract is `docs/api/openapi.yaml`; the table of operations, needs, core functions and CLI commands is in
 `docs/api/README.md`. This page says how to keep the contract and the code in step.
 
@@ -14,8 +14,8 @@ The contract is `docs/api/openapi.yaml`; the table of operations, needs, core fu
 - Every operation names the core function it maps to and the CLI command whose output it mirrors. The server is an
   adapter like the CLI (`../architecture/ports-and-adapters.md`): it opens `GitLibrary` and `ProjectDir` and calls
   the same core functions, so the UI and the CLI cannot disagree.
-- A template name is checked with `check_storable` on every template operation (`template::check_name` for the
-  reads): `../x` or `a/.git` is `400 invalid-name`, never 404 (TSK-078).
+- A template name is checked with `check_storable` on every template operation (one server function, TSK-079:
+  `local-server.md`): `../x` or `a/.git` is `400 invalid-name`, never 404 (TSK-078).
 - Classifying fields are the porcelain's fixed words (`../cli/porcelain.md`): file states, change kinds, merge
   types, marks, warnings. A new word in the core needs one in `openapi.yaml`'s enum too, as it needs one in
   `docs/cli.md`.
@@ -30,7 +30,7 @@ Three kinds, each field's schema says which (ADR-014 §4):
 - `DiffLine`: exactly the CLI's `local_diff` lines (escaped). Error `message`s are the core's `Display`, escaped.
 
 ## Core pieces built for the server (TSK-046)
-Listed in `docs/api/README.md` too; the server (TSK-018, `local-server.md`) calls them.
+Listed in `docs/api/README.md` too.
 - **Every registered project:** `Registry::every_project()` (`../core/history/registry.md`).
 - **Compose:** since 0.2.0 (TSK-072, ADR-017) `library::compose`, then `LibraryWriter::store_copy`:
   `sources: [{ template, follow }]`, an optional `description`; a `join` is `bad-request`. Clashes:
@@ -42,8 +42,9 @@ Listed in `docs/api/README.md` too; the server (TSK-018, `local-server.md`) call
 
 ## Descriptions (TSK-072, REQ-003 §2.3)
 - `setTemplateDescription` sends `getTemplate`'s `commit` back as `readAt` for `LibraryWriter::store_description`;
-  its refusals: `../core/library/editing-descriptions.md`. A description that is no JSON string (`null`,
-  `"\ud800"`) is `bad-request`.
+  a malformed name is `invalid-name` before its other refusals (TSK-077,
+  `../core/library/editing-descriptions.md`). A description that is no JSON string (`null`, `"\ud800"`) is
+  `bad-request`.
 - A new write joins the three in `docs/api/README.md` and `AppState`'s doc.
 
 ## CLI-only in 0.1
@@ -55,11 +56,10 @@ ADR-014 §3, lives in the CLI). `getIncoming` shows an update read-only with the
 `scripts/check-api.sh` (in `scripts/check.sh`) runs vacuum (`pkgs.vacuum-go`) with `docs/api/ruleset.yaml`: OpenAPI
 3.x schema, examples against their schemas, unique `operationId`s, no unused component; any warning fails, no
 remote reference is fetched. vacuum also accepts Swagger 2.0, so the script requires `openapi: 3.x`.
-- To see it fail, give the script a broken copy (a file path): rename `paths:`, point a `$ref` nowhere, or put a
-  string in an integer example; each exits 1.
+- To see it fail, give it a broken copy (a path): rename `paths:`, point a `$ref` nowhere; it exits 1.
 - Every core function the contract names must exist: grep `fn <name>` in `crates/` outside tests.
 - The server's replies are checked against this document by its contract tests (`local-server.md`, Testing): a
   changed schema or a new error word fails them until the server follows, and a keyword or pattern the checker does
   not know fails them loudly (`crates/server/tests/contract/schema.rs` then needs it).
-- A plain scalar holding `: ` (`description: Core: ...`) is a YAML error; quote it.
+- A plain scalar holding `: ` is a YAML error; quote it.
 - vacuum reports a mismatched example as a warning, hence `--fail-severity warn`.

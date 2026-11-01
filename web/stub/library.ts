@@ -8,27 +8,27 @@ import type {
   FlatEntry,
   Flattened,
   Fragment,
-  MergeType,
   Template,
   TemplateItem,
   TemplateList,
   TemplateSummary,
 } from "../src/lib/api/types.ts";
-import { type ContractExamples, HOSTILE_MARKDOWN, MARKDOWN_FILE } from "./examples.ts";
+import { clash } from "./compose-clash.ts";
+import type { ContractExamples } from "./examples.ts";
 import { HOSTILE, HOSTILE_CONTENT, isDenylisted, label, refusal, type StubResponse, shownOf } from "./names.ts";
+import {
+  EXAMPLE_FRAGMENTS,
+  MARKDOWN_FRAGMENTS,
+  MARKDOWN_TEMPLATE,
+  madeUp,
+  markdownSamples,
+  summaryOf,
+} from "./stub-templates.ts";
+import { isStorableName } from "./template-names.ts";
 
 const COMPOSED_COMMIT = "9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5";
 /** The library's commit after a description save. */
 const DESCRIBED_COMMIT = "0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4";
-/** Fragments the contract's examples name outside any example template. */
-const EXAMPLE_FRAGMENTS = ["claude/CLAUDE.md", "skills/review/SKILL.md"];
-/** The stub's template of the Markdown samples, so Preview can be seen on the dev server (TSK-071). */
-const MARKDOWN_TEMPLATE = "markdown";
-/** What its fragments hold; every other file fragment holds `HOSTILE_CONTENT`. */
-const MARKDOWN_FRAGMENTS: Record<string, string> = {
-  "markdown/RULES.md": MARKDOWN_FILE,
-  "markdown/HOSTILE.md": HOSTILE_MARKDOWN,
-};
 
 export class StubLibrary {
   #commit: string;
@@ -122,29 +122,7 @@ export class StubLibrary {
 
   /** The core's refusal of a copied and a followed source that set one variable or one fragment and target (ADR-017). */
   clash(sources: ComposeSource[]): StubResponse | undefined {
-    for (const copied of sources.filter((source) => !source.follow)) {
-      for (const followed of sources.filter((source) => source.follow)) {
-        const found = this.#clashOf(copied.template, followed.template);
-        if (found !== undefined) {
-          const both = `copied source \`${shownOf(copied.template)}\` and followed source \`${shownOf(followed.template)}\``;
-          return refusal(409, found.word, `${both} ${found.what}`);
-        }
-      }
-    }
-    return undefined;
-  }
-
-  #clashOf(copied: string, followed: string): { word: string; what: string } | undefined {
-    const [mine, theirs] = [this.template(copied), this.template(followed)];
-    const named = new Set(theirs?.variables.map((variable) => variable.name.raw));
-    const variable = mine?.variables.find((each) => named.has(each.name.raw));
-    if (variable !== undefined) {
-      return { word: "variable-clash", what: `both set the variable \`${variable.name.shown}\`` };
-    }
-    const used = new Set(this.preview(followed)?.entries.map(entryKey));
-    const entry = this.preview(copied)?.entries.find((each) => used.has(entryKey(each)));
-    const what = entry && `both use the fragment \`${entry.fragment.shown}\` for the target \`${entry.target.shown}\``;
-    return what === undefined ? undefined : { word: "entry-clash", what };
+    return clash(this, sources);
   }
 
   /**
@@ -191,62 +169,4 @@ export class StubLibrary {
       )
     );
   }
-}
-
-function summaryOf(template: Template, madeByCopy: boolean): TemplateSummary {
-  return { name: template.name, description: template.description, madeByCopy, problem: null };
-}
-
-function madeUp(summary: TemplateSummary): Template {
-  const raw = summary.name.raw;
-  const items = [
-    fragmentItem(`${raw}/CLAUDE.md`, "CLAUDE.md", "markdown-merge"),
-    fragmentItem(`${raw}/.env`, ".env", null),
-    fragmentItem("hooks/check.sh", ".claude/hooks/check.sh", "replace"),
-    fragmentItem("skills/review", ".claude/skills/review", "replace"),
-  ];
-  return { name: summary.name, commit: "", description: summary.description, forkedFrom: [], variables: [], items };
-}
-
-/** The core's `check_storable`: relative, canonical, no `..`, no `.git` segment, no backslash or hidden character. */
-function isStorableName(name: string): boolean {
-  if (name === "" || /^(\/|[A-Za-z]:)/.test(name) || name.includes("\\") || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(name)) {
-    return false;
-  }
-  // A trailing dot refuses `.` and `..` too.
-  const refused = (segment: string) => segment === "" || /[. ]$/.test(segment);
-  return !name.split("/").some(refused) && !hasGitSegment(name);
-}
-
-/**
- * The server's refusal of a read or preview of a name with a `.git` segment (`check_storable`). Only that rule: the
- * stub's hostile names (RLO, ZWSP) stay readable, as the tests that show them need.
- */
-export function gitNameRefusal(name: string): StubResponse | undefined {
-  if (!hasGitSegment(name)) {
-    return undefined;
-  }
-  const problem = "a path segment is `.git`, which git keeps for itself";
-  return refusal(400, "invalid-name", `template name \`${shownOf(name)}\` is refused: ${problem}`);
-}
-
-function hasGitSegment(name: string): boolean {
-  return name.split("/").some((segment) => segment.toLowerCase() === ".git");
-}
-
-function markdownSamples(): Template {
-  const description = label("The Markdown preview's samples: a file with every block, and a hostile one.");
-  const items = [
-    fragmentItem("markdown/RULES.md", "RULES.md", "markdown-merge"),
-    fragmentItem("markdown/HOSTILE.md", "docs/HOSTILE.md", "replace"),
-  ];
-  return { name: label(MARKDOWN_TEMPLATE), commit: "", description, forkedFrom: [], variables: [], items };
-}
-
-function entryKey(entry: FlatEntry): string {
-  return JSON.stringify([entry.fragment.raw, entry.target.raw]);
-}
-
-function fragmentItem(path: string, target: string, mergeType: MergeType | null): TemplateItem {
-  return { kind: "fragment", fragment: label(path), target: label(target), mergeType, render: false };
 }
