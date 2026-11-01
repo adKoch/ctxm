@@ -1,7 +1,7 @@
 ---
 id: TSK-080
 title: "Web UI: rendered Markdown text keeps a comfortable line length"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -76,3 +76,10 @@ Scenario: everything else is unchanged
   Wiki: updated wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/screens/shell.md, wiki/pages/web-ui/checks/browser-check.md
   Wiki: saved ~15 min (checks/browser-drivers.md pointing to the ready m1-lib.mjs helper) | cost ~5 min (the Vite stub has no long-paragraph sample, so I set up a small library for `ctxm serve` instead)
 - 2026-11-01: dispatched to reviewer, review round 1.
+- 2026-11-01: review round 1 PASS on 12d6df5. Note: a table or code block inside a list item or blockquote is capped
+  with its parent (acceptance covers top-level ones). Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/markdown.md — MarkdownView's `<style>` reaches the built nodes through `:global` under `.markdown`, and a wide table scrolls inside itself; I checked that the new rule leaves the table rule in force
+  Wiki: must-read wiki/pages/web-ui/screens/shell.md — the page has no max-width and fills the window (TSK-065); I checked that the frame and `app.css` are untouched and the cap sits only in MarkdownView
+  Wiki: read wiki/pages/web-ui/checks/browser-check.md (diff only); REQ-003 §2.7
+  Wiki: saved ~5 min (web-ui/markdown.md, Layout section told me where the styling sits)
+- 2026-11-01: merged into main.
