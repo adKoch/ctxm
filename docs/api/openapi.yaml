@@ -95,7 +95,7 @@ paths:
       operationId: getTemplate
       tags: [library]
       summary: One template as its `template.toml` writes it (links not expanded), and the library commit read.
-      description: 'Core: `LibraryStore::read_template`, `Manifest::parse`. A malformed name (`../x`, `a/.git`) is `400 invalid-name`, as `composeTemplate` and `setTemplateDescription` answer it.'
+      description: 'Core: `LibraryStore::read_template`, `Manifest::parse`.'
       parameters:
         - $ref: '#/components/parameters/TemplateName'
       responses:
@@ -742,7 +742,9 @@ components:
       name: name
       in: query
       required: true
-      description: The template name, raw (the `raw` of a `Label`).
+      description: >-
+        The template name, raw (the `raw` of a `Label`). A malformed one (`../x`, `a/.git`, `.GIT/x`) is
+        `400 invalid-name`, as `composeTemplate` and `setTemplateDescription` answer it.
       schema:
         type: string
     Project:

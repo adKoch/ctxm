@@ -8,6 +8,7 @@ use ctxm_library_git::GitLibrary;
 use serde::{Deserialize, Serialize};
 
 use super::request::Params;
+use super::template::check_name;
 use super::text::Label;
 use super::{blocking, ok, refusal, ApiError};
 use crate::state::AppState;
@@ -136,6 +137,7 @@ pub async fn preview_template(
 ) -> Response {
     blocking(move || {
         let library = open_library(&state)?;
+        check_name(&query.name)?;
         let flattened = flatten(&library, &query.name).map_err(refusal::library)?;
         ok(preview(&flattened, library.commit()))
     })

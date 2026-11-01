@@ -56,15 +56,20 @@ pub async fn get_template(
     .await
 }
 
-/// The store only takes canonical names, so a name is checked before it is read: as compose and
-/// the description save check it, so a name the library can never hold (`a/.git`) is invalid.
-fn read_manifest(library: &dyn LibraryStore, name: &str) -> Result<Manifest, ApiError> {
+/// A name the library can never hold (not canonical, or with a `.git` segment) is malformed, not
+/// unknown: refused before the library is read, as compose and the description save refuse it.
+/// The store only takes canonical names. `previewTemplate` checks with it too.
+pub(super) fn check_name(name: &str) -> Result<(), ApiError> {
     check_storable(name).map_err(|problem| {
         refusal::library(LibraryError::InvalidName {
             name: name.to_string(),
             problem,
         })
-    })?;
+    })
+}
+
+fn read_manifest(library: &dyn LibraryStore, name: &str) -> Result<Manifest, ApiError> {
+    check_name(name)?;
     let text = library.read_template(name).map_err(refusal::store)?;
     let text = text.ok_or_else(|| {
         refusal::library(LibraryError::UnknownTemplate {

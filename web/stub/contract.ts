@@ -4,7 +4,7 @@
 
 import type { ComposeRequest, DescriptionRequest } from "../src/lib/api/types.ts";
 import { ContractExamples } from "./examples.ts";
-import { StubLibrary } from "./library.ts";
+import { gitNameRefusal, StubLibrary } from "./library.ts";
 import { refusal, type StubResponse, shownOf } from "./names.ts";
 import { ProjectRoutes } from "./project-routes.ts";
 import type { StubProjects } from "./projects.ts";
@@ -58,9 +58,9 @@ export class ContractStub {
       case "GET /api/v1/templates":
         return { status: 200, body: this.#library.list() };
       case "GET /api/v1/templates/detail":
-        return found(this.#library.template(query)) ?? templateNotFound(query);
+        return gitNameRefusal(query) ?? found(this.#library.template(query)) ?? templateNotFound(query);
       case "GET /api/v1/templates/preview":
-        return found(this.#library.preview(query)) ?? templateNotFound(query);
+        return gitNameRefusal(query) ?? found(this.#library.preview(query)) ?? templateNotFound(query);
       case "GET /api/v1/fragments":
         return found(this.#library.fragment(query)) ?? fragmentNotFound(query);
       case "POST /api/v1/templates/compose":
