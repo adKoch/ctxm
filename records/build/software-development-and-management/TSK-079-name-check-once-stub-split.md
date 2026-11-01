@@ -49,6 +49,7 @@ Scenario: the checks still hold
 ```
 
 ## Constraints
+- Wiki: api-contract.md, local-server.md and stub-and-tests.md are at about 600 words: trim before adding, and bring back the facts the Must read lines name.
 - Behaviour unchanged: the same answers, refusals and refusal order on the server and the stub.
 
 ## Out of scope
@@ -64,3 +65,4 @@ Scenario: the checks still hold
 - 2026-11-01: written by the Leader from proposed `server-template-name-check-twice` (TSK-078 worker) and
   `stub-library-file-size` (TSK-078 reviewer). Correction, standing approval. Milestone 2, wave 5. Librarian
   references before dispatch.
+- 2026-11-01: librarian batch 142667c set `wiki:` and Must read (with the TSK-078 reviewer's dropped facts and the stale local-server.md name-check line). Flag: the three Must read pages are at about 600 words (Leader: a Constraints line). Dispatched to worker (worktree), milestone 2 wave 5.
