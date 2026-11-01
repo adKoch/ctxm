@@ -7,7 +7,7 @@ release: 0.3
 milestone: 2
 branch: task/TSK-080-markdown-reading-width
 depends_on: []
-scope: [web/src/lib/markdown/**, web/tests/markdown*.test.ts, web/tests/description*.test.ts, docs/web-ui.md, wiki/pages/web-ui/markdown.md]
+scope: [web/src/lib/markdown/**, web/tests/markdown*.test.ts, web/tests/description*.test.ts, docs/web-ui.md, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/screens/shell.md]
 wiki:
   - wiki/pages/web-ui/description.md   # the template description uses the same MarkdownView; its test file is in scope
   - wiki/pages/web-ui/screens/look.md   # tokens, themes, contrast test: any new class or custom property
@@ -64,3 +64,4 @@ Scenario: everything else is unchanged
 ## Log
 - 2026-11-01: written by the Leader from the owner's feedback while accepting v0.3.0-rc.1 (REQ-003 §2.7). Fix for
   rc.2. Librarian references before dispatch.
+- 2026-11-01: librarian batch 7ff68e0 set `wiki:` and Must read (no flags). Gap: shell.md says "The page has no max-width"; Leader added shell.md to the scope so the wiki states the reading-width cap. Dispatched to worker (worktree).
