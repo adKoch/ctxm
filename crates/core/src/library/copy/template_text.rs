@@ -3,10 +3,10 @@
 
 use std::collections::BTreeMap;
 
-use toml_edit::{value, Array, ArrayOfTables, DocumentMut, Item, Table};
+use toml_edit::{value, Array, ArrayOfTables, DocumentMut, Item, Table, Value};
 
 use super::fragments::owned_path;
-use crate::library::FlatEntry;
+use crate::library::{FlatEntry, Manifest};
 
 /// One `[[entry]]` of the new template: a link to a followed source, or an entry of a copied one.
 pub(super) enum Planned<'a> {
@@ -45,7 +45,7 @@ impl TemplateText<'_> {
         }
         let mut table = Table::new();
         if let Some(description) = self.description {
-            table["description"] = value(description);
+            table["description"] = Item::Value(description_value(description));
         }
         if !self.forked_from.is_empty() {
             let sources: Array = self.forked_from.iter().collect();
@@ -72,6 +72,14 @@ impl TemplateText<'_> {
         }
         tables
     }
+}
+
+/// The description written as a save writes it, so a reader of the file sees the same escapes
+/// whether it was given at compose or saved later (TSK-076).
+fn description_value(description: &str) -> Value {
+    Manifest::description_string(description)
+        .parse()
+        .expect("a description string is valid TOML")
 }
 
 fn link_table(source: &str) -> Table {

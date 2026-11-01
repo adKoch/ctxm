@@ -84,3 +84,5 @@ Scenario: narrow, dark, keyboard
   (`web/src/lib/description/**`, read-only for this task), so the two screens do not build it twice.
 - 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).
 - 2026-10-31: librarian batch 8ffb463 set/rechecked `wiki:` and Must read (no flags).
+- 2026-11-01: TSK-071, TSK-072, TSK-074 merged. Dispatched to worker (worktree), milestone 2 wave 4, with the TSK-074
+  reviewer's note on the reused description part (a draft is dropped silently when leaving the screen).

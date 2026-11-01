@@ -1,7 +1,7 @@
 ---
 id: TSK-074
 title: "Template screen: the description shown rendered, Edit and Save; first line in the library list"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and the Vitest tests
   - wiki/pages/core/library/editing-descriptions.md   # what Save stores and refuses (TSK-070)
   - wiki/pages/core/library/template-toml.md   # where the description lives
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
@@ -81,3 +81,29 @@ Scenario: narrow, dark, keyboard
 - 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).
 - 2026-10-31: librarian batch 8ffb463 set/rechecked `wiki:` and Must read (no flags).
 - 2026-10-31: TSK-071 and TSK-072 merged. Dispatched to worker (worktree), milestone 2 wave 3.
+- 2026-10-31: submission 0589975 (DescriptionEditor and EditableDescription in lib/description, reusable by TSK-073;
+  description rendered through MarkdownView, Edit/Save/Cancel, readAt follows the last save; library list shows the
+  first line as plain text; every template offers Edit (no subscriptions yet); checks pass; Chrome check light/dark
+  1280/400 px, stale save refused with text kept, hostile description inert). Not yet sent to review (owner paused
+  the session). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — a second `{#await}` needs its own catch (header awaits `p.catch(() => null)`); I kept that and put the description in a Card with an h3 header
+  Wiki: must-read wiki/pages/web-ui/markdown.md — `MarkdownView` is the read-only preview (replaceChildren, never {@html}) to reuse for descriptions; hidden characters become `md-hidden` \u{X}
+  Wiki: must-read wiki/pages/web-ui/editor/README.md — points to line-endings.md: an editor whose text is sent back keeps the text's line endings, so DescriptionEditor uses editableText/fileTextOf
+  Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — no shortcut fires for a key whose target is in any `.cm-editor`, so the CodeMirror editor needs nothing extra (checked by test and in Chrome)
+  Wiki: also used wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/checks/browser-drivers.md, wiki/pages/core/library/editing-descriptions.md, wiki/pages/web-ui/editor/line-endings.md
+  Wiki: created wiki/pages/web-ui/description.md (the parts, readAt after a save, why every template offers Edit, the stub's fixed commit, the $derived gotcha, what was checked)
+  Wiki: updated wiki/pages/web-ui/README.md, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/screens/screens-0-2.md
+  Wiki: saved ~15 min (checks/browser-drivers.md, whose m1-lib.mjs gave a ready Chrome driver) | cost ~5 min (whether the contract marks subscribed templates; answer only in the v0.3 plan Log)
+- 2026-11-01: owner: "continue". Dispatched to reviewer, review round 1.
+- 2026-11-01: review round 1 PASS on 0589975 (no {@html}; renderer and allowlist reused; stale save keeps the text;
+  shortcuts ignored in the editor). Non-blocking: (1) description headings render as h3, the same level as the
+  card's "Description" h3 → Leader filed proposed `description-heading-level`; (2) leaving the screen while editing
+  drops the draft silently (UI draft only; relayed to TSK-073, which reuses the component); (3) `"` shown as `\"` in
+  the list, unchanged from before. Reviewer note agents/reviewer/web-description-review.md. Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — names wrap anywhere through `Shown` with `wrap="anywhere"`; the list's first line keeps that, so a long hostile line cannot widen the card
+  Wiki: must-read wiki/pages/web-ui/markdown.md — `MarkdownView` fills an article with `replaceChildren`, never `{@html}`; I confirmed the diff adds no `{@html}` and reuses it
+  Wiki: must-read wiki/pages/web-ui/editor/README.md — points to line-endings.md for editors whose text is sent back; DescriptionEditor uses `editableText`/`lineBreakOf`/`fileTextOf`
+  Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — no shortcut fires for a key whose target is in any `.cm-editor`; the test dispatches `l` on `.cm-content` and the screen stays
+  Wiki: also used wiki/pages/core/library/editing-descriptions.md (the tip must equal `read_at`, otherwise 409 `library-changed`; the same text again writes nothing), wiki/pages/web-ui/screens/operations.md, wiki/guidelines.md (limits)
+  Wiki: saved ~5 min (core/library/editing-descriptions.md: the stale rule and the answer to an empty or unchanged save)
+- 2026-11-01: merged into main.

@@ -1,5 +1,7 @@
 <script lang="ts">
-// Browse: where the library is and its templates as cards (getLibrary, listTemplates).
+// Browse: where the library is and its templates as cards, each with its description's first line (getLibrary,
+// listTemplates).
+import { firstLine } from "../lib/description/first-line";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
@@ -78,8 +80,9 @@ function clearFilter() {
                   <Badge tone="danger">problem</Badge>
                 {/if}
               {/snippet}
-              {#if template.description}
-                <p class="description"><Shown label={template.description} wrap="anywhere" /></p>
+              {@const summary = template.description && firstLine(template.description)}
+              {#if summary}
+                <p class="description"><Shown label={summary} wrap="anywhere" /></p>
               {:else}
                 <p class="muted">No description.</p>
               {/if}

@@ -12,7 +12,8 @@ alone: `joining.md`.
   description })` gives a `CopyPlan`. A followed source is a `link` entry at its place; a copied source's entries are
   owned entries (fragments under `<name>/`, as a copy) at its place. `forked-from` lists only the copied sources, in
   order; `[variables]` holds only what copied sources set (a followed one's come by link). `description` (any
-  Markdown, `None` = no key) goes into `[template]` and reads back exactly (`Manifest::description`).
+  Markdown, `None` = no key) goes into `[template]` and reads back exactly (`Manifest::description`), written as a
+  save writes it, hidden characters escaped (`editing-descriptions.md`).
 - **Same result as linking all:** the stored template flattens to what linking every source in order gives. A copied
   source owns the entries it brings first (in its own flattened order) with the settings the joined result gives
   them, so a later copied source still overrides an earlier one across a followed source between them.

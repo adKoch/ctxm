@@ -10,4 +10,5 @@
 - Probes worth running for any new write: `.git/index.lock` held (fails, file and index unchanged, a later write
   works), another handle staging a path after the first load (stays staged), detached HEAD, an executable file
   (mode kept on disk and in the tree), `core.autocrlf=true` (status clean), a committed symlink at the path.
-- TSK-070 result: all held; a committed symlinked `template.toml` gives `Failed` (500), not `UnknownTemplate`.
+- TSK-070 result: all held; a committed symlinked `template.toml` gave `Failed` (500). Since TSK-076 it is
+  `UnknownTemplate`, covered by a unit test in `crates/library-git/src/tests/describe.rs`.

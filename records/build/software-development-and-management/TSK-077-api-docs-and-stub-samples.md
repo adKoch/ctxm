@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # checking Preview on the dev server
   - wiki/pages/core/library/following-and-copying.md   # the follow flag per source
   - wiki/pages/core/library/editing-descriptions.md   # the description save
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-071 worker
   - TSK-072 worker
@@ -76,3 +76,25 @@ Scenario: the checks still hold
   openapi.yaml and their tests. Librarian note: server/api-contract.md and local-server.md to recheck for the three
   writes (wiki/pages/server/** in scope); stub-and-tests.md lines 16-18 to update. Dispatched to worker (worktree),
   milestone 2 wave 3.
+- 2026-10-31: submission 7d3781f (description save runs `check_storable` first → 400 invalid-name for malformed
+  names; README lists three writes and the new error words; AppState docs; stub serves a `markdown` template with
+  RULES.md and HOSTILE.md; checks pass). Not yet sent to review (owner paused the session). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — before this task the stub's routes did not serve MARKDOWN_FILE/HOSTILE_MARKDOWN and tests wrapped stub.answer (stubServing) instead; that is the gap closed here
+  Wiki: must-read wiki/pages/server/api-contract.md — composeTemplate calls library::compose with sources [{ template, follow }] since 0.2.0; I used it for the README's operations row and bullets
+  Wiki: must-read wiki/pages/web-ui/markdown.md — isMarkdownPath picks `.md`, so the stub's new `markdown/*.md` fragments get the Original/Preview switch
+  Wiki: also used wiki/pages/server/local-server.md (the three writes hold AppState::writing)
+  Wiki: updated wiki/pages/server/api-contract.md, wiki/pages/server/local-server.md, wiki/pages/web-ui/checks/stub-and-tests.md (invalid-name on the description save, the stub's markdown template, the stub's refusal order)
+  Wiki: saved ~5 min (stub-and-tests.md, where the samples live and how tests reach them) | cost ~3 min (which name check compose uses: check_storable in core copy/mod.rs; no wiki page says getTemplate uses check_relative and compose check_storable, so I added one line to local-server.md)
+- 2026-11-01: owner: "continue". Dispatched to reviewer, review round 1.
+- 2026-11-01: review round 1 CHANGES REQUESTED on 7d3781f: 1 blocking (local-server.md:38 says a malformed name is
+  never 404, but getTemplate uses `check_relative`, so `a/.git` is 404 there; the line the submission mentions is not
+  in the commit); suggestions: stub `isStorableName` misses Zl/Zp; stub-and-tests.md dropped the `stubServing` note;
+  note: getTemplate parity needs template.rs (proposed `template-name-git-segment-get`). Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — before this change the stub's routes did not serve MARKDOWN_FILE or HOSTILE_MARKDOWN and tests wrapped `stub.answer`; I checked the new `markdown` template closes that gap without changing the other fragments
+  Wiki: must-read wiki/pages/server/api-contract.md — since 0.2.0 `composeTemplate` calls `library::compose` with `sources: [{ template, follow }]`; I checked the README's operations row and Compose bullet against it
+  Wiki: must-read wiki/pages/web-ui/markdown.md — `isMarkdownPath` picks `.md`, so `markdown/RULES.md` and `markdown/HOSTILE.md` get the Original/Preview switch
+  Wiki: also used wiki/pages/server/local-server.md (the three writes hold AppState::writing)
+  Wiki: missing which name check each server operation uses (`check_relative` for getTemplate and getFragment, `check_storable` for compose and the description save); noted in /home/adam/projects/context-manager/agents/reviewer/server-template-name-checks.md for the librarian
+  Wiki: cost ~4 min (which check getTemplate uses versus compose and the description save; found in crates/core/src/library/paths.rs and crates/server/src/api/template.rs)
+  Proposed: records/build/software-development-and-management/proposed/template-name-git-segment-get.md
+- 2026-11-01: findings sent back to the worker (review round 1/3).

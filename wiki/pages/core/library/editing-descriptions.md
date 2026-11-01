@@ -21,15 +21,17 @@ commit, as composing is.
   `escaped_keeping_lines`) become escapes. A `"` is escaped where another quote follows or the text ends, so no run of
   three closes the string. Any text reads back exactly; no hidden character lands in the file raw.
 - The result is parsed again and must equal the old manifest with the new description; otherwise it is refused.
-- Compose (TSK-069) writes its description itself, with `toml_edit` (`copy/template_text.rs`): it escapes what TOML
-  requires, not the hidden characters this function escapes.
+- The string is `Manifest::description_string(description)`. Compose (TSK-069, `copy/template_text.rs`) writes its
+  description with it too, as the raw value of a `toml_edit` item, so a description given at compose and one saved
+  later look the same in the file (TSK-076).
 
 ## The commit (`LibraryWriter::store_description`)
 `store_description(template, read_at, description)` on `GitLibrary` (`write/description.rs`):
 - The checked-out branch's tip must be `read_at`, the full commit id the page read. Otherwise `WriteError::Stale`
   (API `409 library-changed`). A detached `HEAD` is `DetachedHead`.
 - Only an existing local template is changed: a name that is not canonical, or has no regular
-  `local/templates/<name>/template.toml` in the tip, is `UnknownTemplate` (`404 template-not-found`). Subscriptions
+  `local/templates/<name>/template.toml` in the tip, is `UnknownTemplate` (`404 template-not-found`). A committed
+  symlink as that file or as the template's folder counts as none, as in the listing (`write/committed.rs`, TSK-076). Subscriptions
   do not exist yet, so no read-only refusal is needed until they come (ADR-005).
 - The working-tree file and the index entry must still be the committed version: same bytes and mode, a regular file
   reached through no symlink. Otherwise `Unsaved(path)` (`409 unsaved-changes`) and the user's change stays.

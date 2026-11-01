@@ -34,13 +34,18 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
 | `?` | Show or hide the list of shortcuts (also the sidebar's *Shortcuts* button); Esc hides it |
 
 ## Library and compose
-- **Library** says where the library is and shows each template as a card: its name (one click opens it), its
-  description, a `copy` badge for a template made by copy, and a `problem` badge with the reason for one whose
-  `template.toml` cannot be read. *Compose a template* is the screen's action.
+- **Library** says where the library is and shows each template as a card: its name (one click opens it), the
+  first line of its description (as text), a `copy` badge for a template made by copy, and a `problem` badge with
+  the reason for one whose `template.toml` cannot be read. *Compose a template* is the screen's action.
 - A **template** lists its entries: a link to another template, or a fragment with the file it targets, its merge
   type and, when its variables are filled in, `rendered`; then its variables. *Preview flattened* and *Compose a
   template* are its actions. The **preview** is a table of the entries in the order they apply, which scrolls
   inside its card in a narrow window.
+- A template's **description** shows rendered, as a Markdown preview (below). *Edit* shows its raw text in an
+  editor (hidden characters as `\u{X}`, long lines wrapped, Tab leaves it); *Save* stores it as one library commit
+  and shows it rendered; *Cancel* keeps the old text. A save after the library changed (another page, the CLI, a
+  commit) is refused with the server's word and message and the editor keeps your text; open the template again to
+  read the new description.
 - A **fragment** is read-only, its long lines wrapped (one line number each): an executable file is marked
   `EXECUTABLE`, a denylisted one says its content is withheld. A Markdown file (`.md`, `.markdown`) has an
   *Original* / *Preview* switch: it opens on its text, and *Preview* shows it rendered (headings, lists, code

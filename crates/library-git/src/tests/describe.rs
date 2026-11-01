@@ -171,6 +171,30 @@ fn a_bare_library_gets_the_commit_without_a_working_tree() {
     assert_eq!(rust_description(&reopened).as_deref(), Some(NEW));
 }
 
+/// A committed symlink as `template.toml`, or as the template's folder, is no template, as the
+/// listing shows: the save is refused as unknown, not as a failed write.
+#[cfg(unix)]
+#[test]
+fn a_committed_symlink_as_template_toml_is_an_unknown_template() {
+    let repository = TestRepository::from_fixtures();
+    repository.symlink("local/templates/ln/template.toml", "../rust/template.toml");
+    repository.symlink("local/templates/folder", "rust");
+    let read_at = repository.commit_all("symlinked templates");
+    let committed = repository.read(RUST);
+
+    for name in ["ln", "folder"] {
+        let error = repository
+            .library()
+            .store_description(name, &read_at, NEW)
+            .unwrap_err();
+
+        assert_eq!(error, WriteError::UnknownTemplate(name.to_string()));
+    }
+    assert_eq!(repository.head_id(), read_at);
+    assert_eq!(repository.read(RUST), committed);
+    assert!(repository.status().is_empty(), "{:?}", repository.status());
+}
+
 /// A symlink in place of the working-tree file is refused even when it shows the committed text,
 /// so nothing is ever written through it.
 #[cfg(unix)]
