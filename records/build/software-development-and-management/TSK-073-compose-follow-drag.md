@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/web-ui/markdown.md   # the Preview a description or Markdown file shows (TSK-071)
   - wiki/pages/development/web-gotchas.md   # Vite and Vitest traps
   - wiki/pages/core/library/joining.md   # what link and copy store
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
@@ -110,3 +110,13 @@ Scenario: narrow, dark, keyboard
   Wiki: also used records/design/architecture-management/ADR-017-follow-per-source.md, .claude/rules/clean-code.md, wiki/guidelines.md (folder README, covers)
   Wiki: saved ~5 min (shortcuts.md: where the shortcut listener sits and what it skips) | cost ~3 min (whether Svelte 5 delegated `onkeydown` with stopPropagation runs before `<svelte:window>` listeners: not in the wiki; noted in /home/adam/projects/context-manager/agents/reviewer/web-drag-keyboard-review.md)
 - 2026-11-01: findings sent back to the worker (review round 1/3).
+- 2026-11-01: resubmission 52037d1 (main merged c0f9b88; followDrag split into listenersOf/listen, no function over
+  20 lines; drag stopped on destroy; edges announced; focus back after a pointer drop; Announcement.svelte; lift by
+  click for screen readers in browse mode not done, recorded in compose.md; checks pass). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — ComposeScreen sat near its 200-line limit, so the parts live in lib/compose/
+  Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — a key press with defaultPrevented is never a shortcut; the drag's capturing keydown relies on that
+  Wiki: must-read wiki/pages/web-ui/screens/operations.md — composeTemplate takes sources [{ template, follow }] and an optional description
+  Wiki: must-read wiki/pages/core/library/following-and-copying.md — a copied and a followed source that set one variable or one fragment+target are refused, naming both
+  Wiki: updated wiki/pages/web-ui/compose.md (Announcement.svelte, StopDrag on destroy, edge announcement, focus after a pointer drop, lifting only on keydown)
+  Wiki: saved ~5 min (compose.md, which I wrote last round: the keyed-each focus gotcha told me straight away why the focus could land on body after a pointer drop) | cost ~0 min
+- 2026-11-01: dispatched to reviewer, review round 2.
