@@ -11,7 +11,7 @@ scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e
 wiki:
   - wiki/pages/development/packaging-gotchas.md   # clean-system run
   - wiki/pages/development/scripts.md   # check.sh and the release scenarios
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
@@ -46,3 +46,9 @@ Scenario: the program says its version
 - 2026-10-31: written by the Leader with the v0.3 plan; submitted after final testing, before the RC.
 - 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).
 - 2026-11-01: final testing passed; submitted and dispatched to worker (worktree). References set by librarian batch 713ef27.
+- 2026-11-01: submission 4a3a48e (version strings only, 12 lines; `ctxm --version` "ctxm 0.3.0"; binary 7,464,024
+  bytes; source archive ctxm-0.3.0; scenarios.sh 22 ok; check.sh ok; API contract 0.2.0 left as is). Worker's lines:
+  Wiki: must-read wiki/pages/development/packaging.md — section Versions lists every file that carries the program version (Cargo.toml, Cargo.lock, web package files, cli.rs, scenarios.sh, the docs/packaging.md size line); the API's info.version is separate
+  Wiki: read wiki/pages/development/packaging.md
+  Wiki: saved ~10 min (packaging.md Versions)
+- 2026-11-01: dispatched to reviewer, review round 1.
