@@ -1,0 +1,65 @@
+---
+id: TSK-084
+title: "API: read a template for editing; create and save a template"
+status: submitted
+requirement: REQ-004
+release: 0.4
+milestone: 2
+branch: task/TSK-084-author-api
+depends_on: [TSK-081, TSK-082]
+scope: [crates/server/src/api/**, crates/server/src/state.rs, crates/server/tests/**, tests/e2e/tests/server_author*.rs, tests/e2e/tests/server_security.rs, docs/api/**, web/src/lib/api/**, web/stub/**, web/tests/client.test.ts, wiki/pages/server/**, wiki/pages/web-ui/checks/stub-and-tests.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
+---
+## Must read
+
+## Goal
+The page can read a local template in a form it can edit (each entry's target, merge type, `render`, fragment
+content and code mark, and the variables), create a new template, and save an edited one. These writes have the
+same guards and refusals as today's writes (REQ-004; ADR-019).
+
+## Acceptance criteria
+```gherkin
+Scenario: read for editing
+  Given a local template with entries and variables
+  When the page reads it for editing
+  Then it gets every entry with its content, target, merge type, render and code mark, the variables, the description and the commit it read at
+
+Scenario: create and save
+  Given a new template, or an edit read at commit C
+  When the page sends it
+  Then it is stored as one commit, and the answer says what was stored
+
+Scenario: refusals
+  Given a stale commit, unsaved user work, a taken or malformed name, a bad target or merge type, or a template that is not local
+  When the page sends it
+  Then the answer is a refusal word the contract lists, with its reason, and nothing is written
+
+Scenario: the guards hold
+  Given no token, a foreign Host or Origin, a wrong method or content type
+  When they reach the new endpoints
+  Then they are refused as every write is, with nothing written
+
+Scenario: contract and stub agree
+  When scripts/check.sh runs
+  Then every step passes, including check-api, and the stub answers as the server does
+```
+
+## Constraints
+- REQ-002 §3 security; the server maps core errors only in `api/refusal.rs`; writes hold `AppState::writing`.
+  The contract's `info.version` is raised.
+
+## Out of scope
+- The screens (TSK-085..087). The CLI (TSK-083).
+
+## Testing notes
+- Contract and e2e server tests on a temporary library; Vitest client tests on the stub.
+
+## Release notes
+- None (internal API, used by the page).
+
+## Log
+- 2026-11-01: written by the Leader from REQ-004 and the v0.4 plan (approved by the owner, 2026-11-01: "approved").
+  Librarian references before dispatch.

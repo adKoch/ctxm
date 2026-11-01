@@ -1,0 +1,60 @@
+---
+id: TSK-087
+title: "Web UI: ask before dropping unsaved changes"
+status: submitted
+requirement: REQ-004
+release: 0.4
+milestone: 2
+branch: task/TSK-087-unsaved-warning
+depends_on: [TSK-086]
+scope: [web/src/lib/navigation.ts, web/src/App.svelte, web/src/lib/unsaved/**, web/src/views/ComposeScreen.svelte, web/src/lib/compose/**, web/src/lib/description/**, web/src/views/TemplateScreen.svelte, web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/tests/unsaved*.test.ts, web/tests/compose*.test.ts, web/tests/description*.test.ts, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
+---
+## Must read
+
+## Goal
+Leaving Compose, a description editor or the template editor with unsaved changes asks before they are dropped,
+whether I leave by the sidebar, the breadcrumb, a shortcut, the browser's back button, a reload or closing the tab
+(REQ-004 §2.4).
+
+## Acceptance criteria
+```gherkin
+Scenario: leaving with unsaved changes asks
+  Given unsaved changes in Compose, a description editor or the template editor
+  When I go elsewhere by the sidebar, the breadcrumb, a shortcut or the browser's back button
+  Then I am asked first, and choosing to stay keeps me there with my changes
+
+Scenario: reload or closing the tab warns
+  Given unsaved changes
+  When I reload or close the tab
+  Then the browser asks before leaving
+
+Scenario: no question without changes
+  Given no changes, or changes just saved or cancelled
+  When I leave
+  Then nothing asks, and back, forward and reload work as before
+
+Scenario: keyboard and checks
+  Given keyboard only
+  When the question shows
+  Then it can be answered by keyboard, and scripts/check.sh passes
+```
+
+## Constraints
+- REQ-002 §3 (addresses, back/forward, CSP: no inline script). Addresses and history entries keep their shape.
+
+## Out of scope
+- Saving drafts across reloads.
+
+## Testing notes
+- Vitest on the stub (history and popstate); Chrome on a packaged `ctxm serve` for back, reload and closing.
+
+## Release notes
+- The web UI asks before you leave a screen with unsaved changes.
+
+## Log
+- 2026-11-01: written by the Leader from REQ-004 and the v0.4 plan (approved by the owner, 2026-11-01: "approved").
+  Librarian references before dispatch.

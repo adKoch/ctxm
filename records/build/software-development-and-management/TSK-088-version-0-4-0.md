@@ -1,0 +1,42 @@
+---
+id: TSK-088
+title: "Release: version 0.4.0"
+status: proposed
+requirement: REQ-004
+release: 0.4
+milestone: 2
+branch: task/TSK-088-version-0-4-0
+depends_on: [TSK-081, TSK-082, TSK-083, TSK-084, TSK-085, TSK-086, TSK-087]
+scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
+---
+## Must read
+
+## Goal
+The built ctxm, its web package and its source archive say they are version 0.4.0, so `v0.4.0-rc.1` can be tagged.
+
+## Acceptance criteria
+```gherkin
+Scenario: the program says its version
+  Given ctxm built from main
+  When I run ctxm --version
+  Then it prints "ctxm 0.4.0", the source archive is named for 0.4.0, and scripts/check.sh passes
+```
+
+## Constraints
+- Only the files wiki `development/packaging.md` "Versions" lists; the API contract version is separate.
+
+## Out of scope
+- Tags and release records.
+
+## Testing notes
+- `nix build .#ctxm`, `result/bin/ctxm --version`; the release scenarios script.
+
+## Release notes
+- ctxm reports version 0.4.0.
+
+## Log
+- 2026-11-01: written by the Leader with the v0.4 plan; submitted after final testing, before the RC.
