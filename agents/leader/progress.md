@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- 0.3: ALL feature + correction tasks merged (TSK-068..074, 076..078), main 06d617f. IN FLIGHT: tester milestone 2 (8 tasks; branch test/0.3-m2, own worktree). NEXT: merge tester branch + check.sh; defects → fix tasks; triage proposed (server-template-name-check-twice, stub-library-file-size; screen-reader click-lift is a new-behaviour idea for the owner); librarian maintenance (agents/reviewer notes, wiki nits from TSK-076/078 reviews); final test; TSK-075 version 0.3.0; RC. Always git checkout main before committing records after a tester run.
+- 0.3: milestones 1 and 2 PASSED (main 3448178+). IN FLIGHT: librarian maintenance batch + TSK-079 references. NEXT: dispatch TSK-079 (name check once, stub split) → review → merge; final testing (scope review: m4-browser MORE=1 stale); librarian release review; TSK-075 version 0.3.0; tag v0.3.0-rc.1 + REL record. Owner to decide later: screen-reader click-lift in Compose (new behaviour). Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
