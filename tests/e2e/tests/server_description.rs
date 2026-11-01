@@ -77,9 +77,20 @@ fn a_save_read_at_an_older_commit_is_refused_as_library_changed() {
 fn a_name_that_is_no_local_template_is_not_found() {
     let (sandbox, server) = library();
     let before = snapshot_of(sandbox.library.path());
-    for name in ["nothing", "../rust", "subscribed/rust"] {
+    for name in ["nothing", "subscribed/rust"] {
         let reply = save(&server, name, &sandbox.library.head());
         assert_refused(&reply, 404, "template-not-found");
+    }
+    assert_eq!(snapshot_of(sandbox.library.path()), before);
+}
+
+#[test]
+fn a_malformed_name_is_an_invalid_name_as_on_compose() {
+    let (sandbox, server) = library();
+    let before = snapshot_of(sandbox.library.path());
+    for name in ["../rust", "rust/.git", "rust/", ""] {
+        let reply = save(&server, name, &sandbox.library.head());
+        assert_refused(&reply, 400, "invalid-name");
     }
     assert_eq!(snapshot_of(sandbox.library.path()), before);
 }

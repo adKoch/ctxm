@@ -13,14 +13,15 @@ example changes what the tests see. `stub/library.ts` adds templates the example
 core's order, unknown body fields `bad-request`). The project side: `project-routes.ts` (routes, closed request
 bodies), `projects.ts` (the operations in the server's order: registry, denylist, lock, flag), `project-cases.ts`
 (the example projects and a hostile one), `resolution.ts` (review, markers, plan identifier, diff lines). Tests use
-`stub.projects.editOnDisk` (then `plan-changed`) and `failNextWrite` (any refusal). `examples.ts` also holds two
-Markdown samples, `MARKDOWN_FILE` and `HOSTILE_MARKDOWN` (TSK-071); the stub's routes do not serve them, so a test
-wraps `stub.answer` to return one as a fragment (`stubServing` in `markdown-preview.test.ts`).
+`stub.projects.editOnDisk` (then `plan-changed`) and `failNextWrite` (any refusal). The Markdown samples of
+`examples.ts` (`MARKDOWN_FILE`, `HOSTILE_MARKDOWN`, TSK-071) are the stub's template `markdown`:
+`markdown/RULES.md`, `markdown/HOSTILE.md`; other file fragments hold `HOSTILE_CONTENT`. `stubServing`
+(`markdown-preview.test.ts`) puts a sample into `rust/CLAUDE.md`.
 - Compose (TSK-072): a followed source is a `link` item, a copied one's items are copied. A copied and a followed
   source refuse as the core does (`variable-clash`, then `entry-clash` on one fragment and target of their previews).
   Every made-up template holds `hooks/check.sh` for `.claude/hooks/check.sh`, so two always clash.
   `rust` previews as the contract example, so a followed `rust` with copied made-up ones does not clash.
-- A description save checks `readAt` against the stub's commit first, then the name, as the server does, and
+- A description save refuses as the server does (a malformed name, `readAt`, an unknown template) and
   moves the commit (a second save with the old one: `library-changed`); compose does not.
 
 ## Testing

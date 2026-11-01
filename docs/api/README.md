@@ -1,4 +1,4 @@
-# The local server's API (release 0.1)
+# The local server's API (contract 0.2.0, release 0.3)
 
 `openapi.yaml` beside this page is the contract between the local server (`ctxm serve`, TSK-018) and the web UI
 (TSK-019, TSK-020): every operation with its request, response and error schemas and examples. This page holds what
@@ -6,8 +6,8 @@ the schemas cannot: which need each operation serves, the core function and the 
 escaped, how the server keeps other web pages out, and what stays CLI-only. `scripts/check-api.sh` validates the
 document as OpenAPI 3.x (it runs in `scripts/check.sh`).
 
-Sources: REQ-001 §4.8 and §6, ADR-002, ADR-008, ADR-014. The CLI's behaviour (`../cli.md`) is the reference: an
-operation answers what the matching command prints, in the same words.
+Sources: REQ-001 §4.8 and §6, REQ-003 §2.3, ADR-002, ADR-008, ADR-014, ADR-017. The CLI's behaviour
+(`../cli.md`) is the reference: an operation answers what the matching command prints, in the same words.
 
 ## Operations
 All paths are under `/api/v1`. Names and paths go in query parameters (a template name or file path may hold `/`),
@@ -20,7 +20,8 @@ raw and percent-encoded.
 | browse | `getTemplate` | `GET /templates/detail?name=` | `LibraryStore::read_template`, `Manifest::parse` | (the `template.toml`) |
 | browse | `getFragment` | `GET /fragments?path=` | `LibraryStore::{fragment_exists, read_fragment, is_executable, list_fragment_files}` | none |
 | preview | `previewTemplate` | `GET /templates/preview?name=` | `library::flatten` (`Flattened`) | `show` |
-| compose | `composeTemplate` | `POST /templates/compose` | copy: `compose_copy`, link: `compose_link`; then `LibraryWriter::store_copy` | none |
+| compose | `composeTemplate` | `POST /templates/compose` | `library::compose` (a `follow` flag per source), then `LibraryWriter::store_copy` | none |
+| describe (REQ-003 §2.3) | `setTemplateDescription` | `POST /templates/description` | `LibraryWriter::store_description` | none |
 | status | `listProjects` | `GET /projects` | `registry::parse_registry`, `Registry::every_project` | (the registry) |
 | status | `getProjectStatus` | `GET /projects/status?project=` | `status::project_status` | `status` |
 | diff | `getLocalDiff` | `GET /projects/diff?project=[&file=]` | `status::compare`, `status::local_diff` | `diff` |
@@ -34,6 +35,14 @@ raw and percent-encoded.
 - **Projects** are only the registered ones (`../cli.md`, the registry). `project` is the absolute path as the
   registry lists it; any other path is `not-registered`, so the server never reads or writes a folder the user did
   not apply a template to. A registered folder that is gone is listed `missing`, never an error (ADR-004).
+- **Compose** takes `sources: [{ template, follow }]` in order and an optional `description` (ADR-017): a followed
+  source becomes a `link` entry and follows that template's changes, a copied one's entries are copied and recorded
+  in `forked-from`. A copied and a followed source that set one variable, or use one fragment for one target, are
+  `409 variable-clash` or `409 entry-clash`. The 0.1 body's `join` is `400 bad-request`.
+- **Describe** replaces a local template's description as one library commit. `readAt` is the `commit` of the
+  `getTemplate` answer the page read: a library that moved on since is `409 library-changed`, a `template.toml`
+  with changes that are not committed `409 unsaved-changes`, a malformed name (`../x`, `a/.git`)
+  `400 invalid-name`, a name that is no local template `404 template-not-found`.
 - **Incoming** makes the plan `ctxm -C <project> update --dry-run` makes (no `--var`, the same project built-ins),
   so `planId` is the identifier the CLI prints and `ctxm update --yes <planId>` applies exactly what the UI showed.
 - **Resolve** with `content` writes that content to the conflicted file and clears its flag in one all-or-nothing
@@ -63,7 +72,8 @@ The four pieces the operations needed beyond the CLI's were added in TSK-046; th
   `compose_copy`. It makes a `template.toml` with one `link` entry per source, in order, refuses what `compose_copy`
   refuses (a taken or non-canonical name, no source, a source twice, a missing or broken source, a cycle; the same
   `CopyError`s) by flattening the new template before anything is stored, and returns a `CopyPlan` without
-  fragments, which `LibraryWriter::store_copy` stores as one library commit.
+  fragments, which `LibraryWriter::store_copy` stores as one library commit. Since contract 0.2.0 (TSK-072)
+  `composeTemplate` calls `library::compose`, which mixes followed and copied sources.
 - **Resolve with content:** `resolve::plan_resolve_with_content(files, path, content)` runs `plan_resolve`'s
   checks on the content in place of the file (the file on disk is still read: a symlink is refused) and plans file
   and lock as one `write_all`. Its `ResolvePlan` (also `plan_resolve`'s) gives `id()` (the plan identifier above),
@@ -121,8 +131,10 @@ not be able to drive it.
   written into it as `<meta name="ctxm-csp-nonce" content="<n>">` so the UI can give it to CodeMirror
   (`EditorView.cspNonce`). Scripts get no nonce and no `'unsafe-inline'`: the UI has no inline script, and uses no
   feature that injects a `<style>` element without the nonce (Svelte transitions and animations).
-- **What it writes.** Two operations write, nothing else: `composeTemplate` (a new template in the library: one
-  commit, no project file) and `resolveConflict` (one managed file the lock marks conflicted, and the lock).
+- **What it writes.** Three operations write, nothing else, one at a time: `composeTemplate` (a new template in
+  the library: one commit, no project file), `setTemplateDescription` (the `description` of one local template's
+  `template.toml`: one commit, no project file) and `resolveConflict` (one managed file the lock marks conflicted,
+  and the lock).
   Nothing is written to a project without the review the CLI shows: `resolveConflict` writes only the plan
   `planResolution` returned and the UI showed (the diff, the change, the `EXECUTABLE` flag and every code-running
   mark, the same as the `d` diff and marks of `ctxm apply`), named by its `planId`; a file edited since is
@@ -166,7 +178,7 @@ An error is `{ "error": <word>, "message": <escaped text>, "cli": {"code": 1, "m
 | 401 | `unauthorized` |
 | 403 | `forbidden`, `denied-path` |
 | 404 | `template-not-found`, `fragment-not-found`, `not-registered`, `not-listed` |
-| 409 | `missing`, `not-managed`, `not-applied`, `not-conflicted`, `markers-left`, `unreadable`, `template-exists`, `fragment-exists`, `conflicting-fragment`, `occupied`, `detached-head`, `plan-changed` |
+| 409 | `missing`, `not-managed`, `not-applied`, `not-conflicted`, `markers-left`, `unreadable`, `template-exists`, `fragment-exists`, `conflicting-fragment`, `variable-clash`, `entry-clash`, `occupied`, `detached-head`, `plan-changed`, `library-changed`, `unsaved-changes` |
 | 413, 415 | `too-large`, `unsupported-media-type` |
 | 422 | `library-error`, `nothing-to-copy`, `plan-refused` |
 | 500 | `history-broken`, `registry-unreadable`, `library-unreadable`, `write-failed` |

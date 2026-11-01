@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/**, crates/cli/src/commands/serve.rs, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs, tests/e2e/tests/cli_serve.rs]
-reviewed: 2026-10-13
+reviewed: 2026-10-31
 ---
 # The local server (`crates/server`)
 
@@ -35,15 +35,16 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
   `request.rs`); a JSON data error is 400 here, never axum's 422. Unknown API paths and methods are `bad-request`.
 - The three writes (`composeTemplate`, `setTemplateDescription`, `resolveConflict`) hold `AppState::writing` from
   planning to writing.
+- A malformed name is `400 invalid-name`: compose and the description save use `check_storable`, `getTemplate`
+  `check_relative` (`a/.git` is `404` there).
 
 ## Testing
 - `crates/server/tests/contract/` (one test binary): every operation over HTTP, each reply checked against
   `docs/api/openapi.yaml` by `oracle.rs` and `schema.rs` (status listed, body matches; objects are closed, so a field
-  the contract lacks fails) and compared with the CLI's output for the same library and project. JSON and YAML
-  parsing (`serde_json`, `serde_norway`) are dependencies of this crate, which is why these tests live here and not
-  in `tests/e2e` (whose `Cargo.toml` has neither).
+  the contract lacks fails) and compared with the CLI's output for the same library and project. They live here
+  because this crate has the JSON and YAML parsers (`serde_json`, `serde_norway`); `tests/e2e` has neither.
 - `tests/e2e/tests/server_security.rs`, `server_ui.rs`: hostile requests (one construct each) and the page's
-  headers, by status and error word only.
+  headers, by status and error word.
 - `server_compose_follow.rs`, `server_description.rs`, `server_library_write_guards.rs` (TSK-072): follow flags,
   clashes, description saves and their guards. Read a stored description with `Manifest::parse`: compose and
   `replace_description` quote it differently. Send the description save before a compose, which moves `HEAD`.
@@ -54,8 +55,8 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
 - Needs `web/dist/` built first for the page tests (`scripts/build.sh` before `cargo test`).
 
 ## Gotchas
-- `build.rs` warns and embeds nothing when `web/dist/` is missing (`cargo` alone, `scripts/lint.sh` from a clean
-  checkout), so the build never depends on Node; the page then answers 404 and `ctxm serve` says so.
+- `build.rs` warns and embeds nothing without `web/dist/` (`cargo` alone, a clean checkout's `scripts/lint.sh`),
+  so the build never needs Node; the page then answers 404 and `ctxm serve` says so.
 - axum's `DefaultBodyLimit` stops a chunked body over 16 MiB when it is read.
 
 See `api-contract.md`, `local-security.md`, `guard.md`, `../web-ui/screens/structure.md`.
