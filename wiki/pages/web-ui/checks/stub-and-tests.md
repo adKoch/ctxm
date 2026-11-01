@@ -15,7 +15,8 @@ bodies), `projects.ts` (the operations in the server's order: registry, denylist
 (the example projects and a hostile one), `resolution.ts` (review, markers, plan identifier, diff lines). Tests use
 `stub.projects.editOnDisk` (then `plan-changed`) and `failNextWrite` (any refusal). The Markdown samples of
 `examples.ts` (`MARKDOWN_FILE`, `HOSTILE_MARKDOWN`, TSK-071) are the stub's template `markdown`:
-`markdown/RULES.md`, `markdown/HOSTILE.md`; other file fragments hold `HOSTILE_CONTENT`.
+`markdown/RULES.md`, `markdown/HOSTILE.md`; other file fragments hold `HOSTILE_CONTENT`. `stubServing`
+(`markdown-preview.test.ts`) puts a sample into `rust/CLAUDE.md`.
 - Compose (TSK-072): a followed source is a `link` item, a copied one's items are copied. A copied and a followed
   source refuse as the core does (`variable-clash`, then `entry-clash` on one fragment and target of their previews).
   Every made-up template holds `hooks/check.sh` for `.claude/hooks/check.sh`, so two always clash.

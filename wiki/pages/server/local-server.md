@@ -35,7 +35,8 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
   `request.rs`); a JSON data error is 400 here, never axum's 422. Unknown API paths and methods are `bad-request`.
 - The three writes (`composeTemplate`, `setTemplateDescription`, `resolveConflict`) hold `AppState::writing` from
   planning to writing.
-- A malformed template name is `400 invalid-name`, never `404`; the description save checks it itself.
+- A malformed name is `400 invalid-name`: compose and the description save use `check_storable`, `getTemplate`
+  `check_relative` (`a/.git` is `404` there).
 
 ## Testing
 - `crates/server/tests/contract/` (one test binary): every operation over HTTP, each reply checked against

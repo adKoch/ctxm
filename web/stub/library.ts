@@ -210,7 +210,7 @@ function madeUp(summary: TemplateSummary): Template {
 
 /** The core's `check_storable`: relative, canonical, no `..`, no `.git` segment, no backslash or hidden character. */
 function isStorableName(name: string): boolean {
-  if (name === "" || /^(\/|[A-Za-z]:)/.test(name) || name.includes("\\") || /[\p{Cc}\p{Cf}]/u.test(name)) {
+  if (name === "" || /^(\/|[A-Za-z]:)/.test(name) || name.includes("\\") || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(name)) {
     return false;
   }
   // A trailing dot refuses `.` and `..` too.
