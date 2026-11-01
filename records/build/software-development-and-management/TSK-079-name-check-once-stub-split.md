@@ -1,7 +1,7 @@
 ---
 id: TSK-079
 title: "Corrections: the server's template-name check written once; the stub's library file split"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -77,3 +77,14 @@ Scenario: the checks still hold
   Wiki: updated wiki/pages/server/local-server.md, wiki/pages/server/api-contract.md, wiki/pages/web-ui/checks/stub-and-tests.md
   Wiki: saved ~5 min (agents/reviewer/server-template-name-checks.md) | cost ~5 min (finding which advice TSK-078 dropped from stub-and-tests.md, in git history)
 - 2026-11-01: dispatched to reviewer, review round 1.
+- 2026-11-01: review round 1 PASS on e1237f5 (server and stub behaviour unchanged; stub files under 200 lines).
+  Non-blocking: api-contract.md trims dropped three small examples (next librarian batch); api-contract.md:17 could be
+  read as compose using the server function (local-server.md is exact). Reviewer updated its note
+  agents/reviewer/server-template-name-checks.md. Reviewer's lines:
+  Wiki: must-read wiki/pages/server/api-contract.md — the 'A template name is checked' bullet, plus the two facts TSK-078 dropped (invalid-name first for the description save, TSK-077; contract before the server and the UI, TSK-018/019/020). I checked that both are restored.
+  Wiki: must-read wiki/pages/server/local-server.md — the last Conventions bullet was stale (`getTemplate` `check_relative`). I checked the new text against the code: template.rs:73, library.rs:140, description.rs:39, fragment.rs:46.
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — 'The stub' section's file list and the description save's order (malformed name, `readAt`, unknown template). I checked both against `library.ts` `describe`.
+  Wiki: read wiki/guidelines.md (600-word limit, front matter), wiki/pages/core/library/editing-descriptions.md (refusal order)
+  Wiki: also used agents/reviewer/server-template-name-checks.md
+  Wiki: saved ~5 min (agents/reviewer/server-template-name-checks.md)
+- 2026-11-01: merged into main.
