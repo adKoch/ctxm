@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.3.0-rc.2 TAGGED (REL-v0.3.0-rc.2.md) with the owner for acceptance; rc.1 superseded. On approve: tag v0.3.0 on the rc.2 commit, mark REL accepted, REQ-003 done; then 0.4 (REQ-004 draft waiting for "approved"; wiki rule approved for 0.4). Always git checkout main before committing records after a tester run.
+- v0.3.0 TAGGED and accepted (owner 2026-11-01, "approved" = Both). 0.4: REQ-004 APPROVED; ADR-019 written; v0.4-plan.md PROPOSED (TSK-081..088, 2 milestones), waiting for owner approval. Nothing dispatched. On approval: write task items TSK-081..088, librarian references batch + wiki rule change (REQ-004 §2.4), then wave 1 TSK-081. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
