@@ -131,6 +131,44 @@ describe("dragging a source by its handle", () => {
   });
 });
 
+describe("the edges of a move", () => {
+  it("says a source is already first or last when an arrow cannot move it", async () => {
+    app = await composingThree();
+    const handle = button(app.root, "move rust");
+    await press(handle, " ");
+    await press(handle, "ArrowUp");
+
+    expect(order(app)).toEqual(THREE);
+    expect(announced(app)).toBe("rust, position 1 of 3: already the first.");
+  });
+
+  it("gives the focus back to the dragged source's handle after the drop", async () => {
+    app = await composingThree();
+    layOut(app);
+    pointer("pointerdown", button(app.root, "move rust"), 20);
+    pointer("pointermove", window, 115);
+    pointer("pointerup", window, 115);
+    await settle();
+
+    expect(document.activeElement).toBe(button(app.root, "move rust"));
+  });
+
+  it("stops following the pointer when the screen goes away mid-drag", async () => {
+    app = await composingThree();
+    layOut(app);
+    pointer("pointerdown", button(app.root, "move rust"), 20);
+    await click(app.root, "Library");
+
+    const errors: unknown[] = [];
+    window.addEventListener("error", (event) => errors.push(event.error));
+    pointer("pointermove", window, 115);
+    await press(document.body, "p");
+
+    expect(errors).toEqual([]);
+    expect(heading(app)).toContain("Projects");
+  });
+});
+
 describe("the order's arithmetic", () => {
   it("moves an item to the index it has afterwards", () => {
     expect(moved(["a", "b", "c"], 2, 0)).toEqual(["c", "a", "b"]);

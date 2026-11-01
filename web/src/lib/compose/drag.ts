@@ -7,30 +7,50 @@ export interface DragSteps {
   cancel: () => void;
 }
 
+/** Ends a drag at once, doing nothing more: for a list that goes away mid-drag. */
+export type StopDrag = () => void;
+
 /**
  * Follows a drag that started with a pointer press. Every key pressed meanwhile belongs to the drag: its default is
  * prevented, so no shortcut fires while dragging (REQ-002 §2.3), and Escape cancels it.
  */
-export function followDrag(steps: DragSteps): void {
-  const moved = (event: PointerEvent) => steps.move(event.clientY);
-  const released = () => finish(steps.drop);
-  const cancelled = () => finish(steps.cancel);
-  const pressed = (event: KeyboardEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (event.key === "Escape") {
-      finish(steps.cancel);
+export function followDrag(steps: DragSteps): StopDrag {
+  const listeners = listenersOf(steps, () => stop);
+  const stop = listen(listeners);
+  return stop;
+}
+
+type Listeners = Record<"pointermove" | "pointerup" | "pointercancel" | "keydown", (event: Event) => void>;
+
+/** Each listener ends the drag (`stopOf()`) before its last step, so the step runs with the window quiet again. */
+function listenersOf(steps: DragSteps, stopOf: () => StopDrag): Listeners {
+  const finish = (then: () => void) => {
+    stopOf()();
+    then();
+  };
+  return {
+    pointermove: (event) => steps.move((event as PointerEvent).clientY),
+    pointerup: () => finish(steps.drop),
+    pointercancel: () => finish(steps.cancel),
+    keydown: (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if ((event as KeyboardEvent).key === "Escape") {
+        finish(steps.cancel);
+      }
+    },
+  };
+}
+
+/** Adds the listeners to the window (keys in the capture phase, ahead of the shortcuts) and answers their removal. */
+function listen(listeners: Listeners): StopDrag {
+  const entries = Object.entries(listeners);
+  for (const [type, listener] of entries) {
+    window.addEventListener(type, listener, type === "keydown");
+  }
+  return () => {
+    for (const [type, listener] of entries) {
+      window.removeEventListener(type, listener, type === "keydown");
     }
   };
-  function finish(then: () => void) {
-    window.removeEventListener("pointermove", moved);
-    window.removeEventListener("pointerup", released);
-    window.removeEventListener("pointercancel", cancelled);
-    window.removeEventListener("keydown", pressed, true);
-    then();
-  }
-  window.addEventListener("pointermove", moved);
-  window.addEventListener("pointerup", released);
-  window.addEventListener("pointercancel", cancelled);
-  window.addEventListener("keydown", pressed, true);
 }

@@ -3,10 +3,11 @@
 // or lifted with Space, moved with the arrow keys and dropped with Space (Escape puts it back); each has its own
 // "Follow source template changes" toggle (ADR-017, off when added). While a source moves, its keys go to the move, so
 // no shortcut fires; each move is announced.
-import { tick } from "svelte";
+import { onDestroy, tick } from "svelte";
 import Shown from "../Shown.svelte";
 import Button from "../ui/Button.svelte";
-import { followDrag } from "./drag";
+import Announcement from "./Announcement.svelte";
+import { followDrag, type StopDrag } from "./drag";
 import { dropIndex, moved, placeOf, type SourceChoice } from "./order";
 
 let { sources = $bindable() }: { sources: SourceChoice[] } = $props();
@@ -17,6 +18,8 @@ let announced = $state("");
 let host: HTMLOListElement;
 // While the list's elements move, the moved handle loses the focus for a moment: that is no leave.
 let refocusing = false;
+let stopDrag: StopDrag = () => {};
+onDestroy(() => stopDrag());
 
 const indexOf = (raw: string) => sources.findIndex((source) => source.template.raw === raw);
 const placeNow = (raw: string) => placeOf(sources[indexOf(raw)]?.template.shown ?? "", indexOf(raw), sources.length);
@@ -32,10 +35,13 @@ function lift(raw: string, by: "keys" | "pointer") {
   announced = `Moving ${placeNow(raw)}.${keys}`;
 }
 
+/** Drops the moving source; after a drag its handle takes the focus back, as the list's elements moved. */
 function drop() {
   if (moving !== null) {
-    announced = `Dropped ${placeNow(moving.raw)}.`;
+    const { raw, by } = moving;
+    announced = `Dropped ${placeNow(raw)}.`;
     moving = null;
+    return by === "pointer" ? focusHandle(raw) : undefined;
   }
 }
 
@@ -79,6 +85,8 @@ async function keyedWhileMoving(key: string, raw: string) {
     sources = moved(sources, indexOf(raw), to);
     announced = `Moved ${placeNow(raw)}.`;
     await focusHandle(raw);
+  } else if (key in STEPS) {
+    announced = `${placeNow(raw)}: already the ${to < 0 ? "first" : "last"}.`;
   }
 }
 
@@ -90,7 +98,7 @@ function grabbed(event: PointerEvent, raw: string) {
   event.preventDefault();
   (event.currentTarget as HTMLButtonElement).focus();
   lift(raw, "pointer");
-  followDrag({ move: (pointerY) => dragTo(raw, pointerY), drop, cancel: putBack });
+  stopDrag = followDrag({ move: (pointerY) => dragTo(raw, pointerY), drop, cancel: putBack });
 }
 
 function dragTo(raw: string, pointerY: number) {
@@ -140,7 +148,7 @@ function left(raw: string) {
 <p id="compose-move-help" class="muted help">
   Drag a source by its ⋮⋮ handle, or focus the handle and press Space, an arrow key, then Space.
 </p>
-<p class="announced" role="status">{announced}</p>
+<Announcement text={announced} />
 
 <style>
 .sources {
@@ -186,14 +194,5 @@ function left(raw: string) {
 }
 .help {
   font-size: var(--text-sm);
-}
-/* Read out, not shown: the list itself shows the source's place. */
-.announced {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 </style>
