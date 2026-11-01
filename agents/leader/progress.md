@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- v0.3.0-rc.1 tagged; owner asked for a reading-width cap on rendered Markdown (REQ-003 §2.7) → TSK-080, then retest → tag v0.3.0-rc.2 + REL-v0.3.0-rc.2.md. IN FLIGHT: librarian references for TSK-080. Owner still to decide: wiki rule proposal; optional screen-reader click-lift.
+- 0.3: v0.3.0-rc.1 tagged; TSK-080 (reading-width cap, owner rc.1 feedback) in progress → retest → v0.3.0-rc.2. 0.4: REQ-004 DRAFT (create/edit templates in UI + `ctxm template new/add`, editor content, variables on screen, unsaved-draft warning, wiki rule) waiting for the owner's "approved"; plan after rc.2 is accepted. Owner approved for 0.4 the wiki rule (librarian writes it).
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
