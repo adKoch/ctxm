@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- 0.3: v0.3.0-rc.1 tagged; TSK-080 (reading-width cap, owner rc.1 feedback) in progress → retest → v0.3.0-rc.2. 0.4: REQ-004 DRAFT (create/edit templates in UI + `ctxm template new/add`, editor content, variables on screen, unsaved-draft warning, wiki rule) waiting for the owner's "approved"; plan after rc.2 is accepted. Owner approved for 0.4 the wiki rule (librarian writes it).
+- 0.3: TSK-080 merged (d15af09). IN FLIGHT: tester retest for rc.2 (branch test/0.3-rc2, own worktree). NEXT: merge tester branch (check for stray copies first) + check.sh; tag v0.3.0-rc.2 + REL-v0.3.0-rc.2.md (from rc.1 record + item 12 reading width) → owner. 0.4: REQ-004 draft waiting for "approved". Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
