@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # checking Preview on the dev server
   - wiki/pages/core/library/following-and-copying.md   # the follow flag per source
   - wiki/pages/core/library/editing-descriptions.md   # the description save
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-071 worker
   - TSK-072 worker
@@ -85,3 +85,4 @@ Scenario: the checks still hold
   Wiki: also used wiki/pages/server/local-server.md (the three writes hold AppState::writing)
   Wiki: updated wiki/pages/server/api-contract.md, wiki/pages/server/local-server.md, wiki/pages/web-ui/checks/stub-and-tests.md (invalid-name on the description save, the stub's markdown template, the stub's refusal order)
   Wiki: saved ~5 min (stub-and-tests.md, where the samples live and how tests reach them) | cost ~3 min (which name check compose uses: check_storable in core copy/mod.rs; no wiki page says getTemplate uses check_relative and compose check_storable, so I added one line to local-server.md)
+- 2026-11-01: owner: "continue". Dispatched to reviewer, review round 1.

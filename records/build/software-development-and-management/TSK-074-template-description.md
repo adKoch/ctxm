@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and the Vitest tests
   - wiki/pages/core/library/editing-descriptions.md   # what Save stores and refuses (TSK-070)
   - wiki/pages/core/library/template-toml.md   # where the description lives
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
@@ -94,3 +94,4 @@ Scenario: narrow, dark, keyboard
   Wiki: created wiki/pages/web-ui/description.md (the parts, readAt after a save, why every template offers Edit, the stub's fixed commit, the $derived gotcha, what was checked)
   Wiki: updated wiki/pages/web-ui/README.md, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/screens/screens-0-2.md
   Wiki: saved ~15 min (checks/browser-drivers.md, whose m1-lib.mjs gave a ready Chrome driver) | cost ~5 min (whether the contract marks subscribed templates; answer only in the v0.3 plan Log)
+- 2026-11-01: owner: "continue". Dispatched to reviewer, review round 1.

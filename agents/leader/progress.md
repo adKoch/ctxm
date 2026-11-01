@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- PAUSED by the owner 2026-10-31 ("lets stop for now and continue later"). 0.3 state: merged TSK-068..072, 076; milestone 1 test PASSED. PENDING REVIEW (round 1, submissions verbatim in their Logs): TSK-077 7d3781f (worktree .claude/worktrees/agent-aa9b20954c77e9356) and TSK-074 0589975 (branch task/TSK-074-template-description, cut from dbbfa18). On resume: dispatch both reviewers (item files: sed the item without Log into scratchpad), merge, then wave 4 TSK-073 (Compose; reuses lib/description DescriptionEditor); milestone 2 test; librarian maintenance (agents/reviewer notes, editing-descriptions.md nits); TSK-075; final test; RC. Always git checkout main before committing records after a tester run.
+- 0.3 RESUMED 2026-11-01. Merged TSK-068..072, 076; milestone 1 test PASSED. IN FLIGHT: reviewers round 1 for TSK-074 (0589975) and TSK-077 (7d3781f). NEXT: merge both; wave 4 TSK-073 (Compose; reuses lib/description DescriptionEditor); milestone 2 test; librarian maintenance (agents/reviewer notes, editing-descriptions.md nits); TSK-075; final test; RC. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
