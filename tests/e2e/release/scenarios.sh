@@ -17,7 +17,7 @@ lib_commit() { git -C "$L" add -A >/dev/null; git -C "$L" commit -qm "$1"; }
 mkdir -p "$L/local/templates/t" "$L/local/fragments/t"
 
 # TSK-021: one binary that runs on a clean system
-ok "TSK-021 clean env runs" "$(env -i "$B" --version)" "ctxm 0.2.0"
+ok "TSK-021 clean env runs" "$(env -i "$B" --version)" "ctxm 0.3.0"
 has "TSK-021 static binary" "$( (ldd "$B" 2>&1 || true) | tr '\n' ' ')" "statically linked"
 
 # template: a script (becomes executable), a plain file the user already has executable, a plain new file
