@@ -50,6 +50,7 @@ Scenario: the checks still hold
 ```
 
 ## Constraints
+- Wiki: server/api-contract.md is at 600 words: add to it only by trimming or splitting it, keeping it under the limit.
 - The renderer's safety rules (ADR-018) unchanged. Fragment paths keep `check_relative` (`getFragment`).
 - Behaviour unchanged otherwise.
 
@@ -67,3 +68,4 @@ Scenario: the checks still hold
   `template-name-git-segment-get` (TSK-077 reviewer). Correction, standing approval. Milestone 2, wave 4, in parallel
   with TSK-073 (code scopes do not overlap: TSK-073 owns ComposeScreen and lib/compose). Librarian references before
   dispatch.
+- 2026-11-01: librarian batch c4ad3eb set `wiki:` and Must read. Flag: api-contract.md at 600 words (Leader: a Constraints line). Dispatched to worker (worktree), milestone 2 wave 4.
