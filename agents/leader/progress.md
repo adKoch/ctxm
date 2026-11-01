@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- 0.3: FINAL TESTING PASSED (be47e29; merged a60a728). IN FLIGHT: TSK-075 worker (version 0.3.0), librarian release review. NEXT: review/merge TSK-075; relay librarian rule proposals to owner; tag v0.3.0-rc.1 + write REL-v0.3.0-rc.1.md (checklist from REQ-003 §4, decisions ADR-017/018, limits: Chrome only, emulated themes, subscriptions not built, no screen-reader click-lift, Compose draft lost on leaving) → owner. Always git checkout main before committing records after a tester run.
+- v0.3.0-rc.1 TAGGED (code 54019f2), REL-v0.3.0-rc.1.md with the owner for acceptance. Owner to decide: wiki rule proposal (page summaries; split before trimming at 600 words); optional Compose screen-reader click-lift task. On approve: tag v0.3.0 on the rc commit, mark REL accepted, REQ-003 done. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note

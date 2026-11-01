@@ -2,7 +2,7 @@
 release: v0.3.0-rc.1
 plan: records/transition/release-management/v0.3-plan.md
 requirement: REQ-003
-commit: (set at tag)
+commit: 54019f2
 status: proposed
 approved_by:
 ---
