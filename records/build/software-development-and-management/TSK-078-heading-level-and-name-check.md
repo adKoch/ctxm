@@ -7,14 +7,14 @@ release: 0.3
 milestone: 2
 branch: task/TSK-078-heading-level-and-name-check
 depends_on: [TSK-074, TSK-077]
-scope: [web/src/views/TemplateScreen.svelte, web/src/lib/markdown/**, web/tests/description*.test.ts, web/tests/markdown*.test.ts, crates/server/src/api/template.rs, crates/server/src/api/library.rs, web/stub/contract.ts, crates/server/tests/contract/**, tests/e2e/tests/server*.rs, docs/api/openapi.yaml, docs/api/README.md, web/stub/library.ts, wiki/pages/server/**, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/description.md]
+scope: [web/src/views/TemplateScreen.svelte, web/src/lib/markdown/**, web/tests/description*.test.ts, web/tests/markdown*.test.ts, crates/server/src/api/template.rs, crates/server/src/api/library.rs, web/stub/contract.ts, crates/server/tests/contract/**, tests/e2e/tests/server*.rs, docs/api/openapi.yaml, docs/api/README.md, web/stub/library.ts, wiki/pages/server/**, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/description.md, wiki/pages/web-ui/checks/stub-and-tests.md]
 wiki:
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub must answer as the server (invalid-name on template reads); Vitest layout
   - wiki/pages/core/library/editing-descriptions.md   # the description save's name check, which the reads must match
   - wiki/pages/testing/e2e.md   # the e2e server tests the second scenario extends
   - wiki/pages/web-ui/screens/operations.md   # how the template screen calls the operations
   - wiki/pages/development/web-gotchas.md   # web toolchain traps
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
   - TSK-074 reviewer
   - TSK-077 reviewer
@@ -92,3 +92,16 @@ Scenario: the checks still hold
   Wiki: cost ~5 min (finding the previewTemplate route and its name check)
   Proposed: records/build/software-development-and-management/proposed/server-template-name-check-twice.md
 - 2026-11-01: dispatched to reviewer, review round 1.
+- 2026-11-01: review round 1 CHANGES REQUESTED on c489201: 1 blocking (stub-and-tests.md edited outside scope; the
+  edit is right and needed because the stub's reads changed). Leader: the page is added to the scope (no worker
+  change needed); sent back to the reviewer to confirm, round 2. Non-blocking: description.md:19 long line;
+  api-contract.md trims dropped "invalid-name first" order and the contract-first note, stub-and-tests.md dropped
+  "name them apart" (→ next librarian batch); stub library.ts 252 lines (proposed `stub-library-file-size`).
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/markdown.md — headings moved down two levels (`#` = h3, class md-h1) below the screen's h2; the change makes `top` configurable and keeps the class at the written level
+  Wiki: must-read wiki/pages/server/api-contract.md — a malformed name (`../x`, `a/.git`) is `invalid-name` on the description save since TSK-077; the model the reads now follow
+  Wiki: must-read wiki/pages/web-ui/description.md — TemplateScreen shows the description in a card via MarkdownView; file previews (MarkdownFile on the fragment screen) must stay h3
+  Wiki: also used wiki/pages/web-ui/checks/stub-and-tests.md, wiki/guidelines.md (600-word limit), .claude/rules/clean-code.md (rules 11, 16, 17, Exceptions)
+  Wiki: missing where previewTemplate is routed and which name check each server operation uses (my note in agents/reviewer/server-template-name-checks.md, updated now)
+  Wiki: saved ~5 min (agents/reviewer/server-template-name-checks.md, from the TSK-077 review)
+  Proposed: records/build/software-development-and-management/proposed/stub-library-file-size.md
