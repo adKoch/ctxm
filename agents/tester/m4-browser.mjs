@@ -154,8 +154,9 @@ if (process.env.MORE) {
       await clickText("Compose");
       await ev(`document.querySelector('input[name=name]').focus()`);
       await page("Input.insertText", { text: name });
-      await ev(`document.querySelector('input[value=${join}]').click()`);
       for (const s of sources) await clickText("add " + s);
+      // TSK-073: "link" now means every source's own Follow toggle on; "copy" leaves them off (the default)
+      if (join === "link") await ev(`[...document.querySelectorAll('input[type=checkbox]')].forEach(c=>c.click())`);
       await clickText("Review");
       await show(`compose ${join} ${JSON.stringify(name)} review`);
       await clickText("Store the template");
