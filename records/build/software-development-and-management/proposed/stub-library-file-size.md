@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web stub: web/stub/library.ts is over the 200-line limit"
-status: proposed
+status: done in TSK-079
 requirement: REQ-003
 release: 0.3
 milestone:

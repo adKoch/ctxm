@@ -1,7 +1,7 @@
 ---
 id:
 title: "Server: the template name check is written twice"
-status: proposed
+status: done in TSK-079
 requirement: REQ-003
 release: 0.3
 milestone:
