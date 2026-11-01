@@ -26,6 +26,8 @@ their list. The keys for users: `docs/web-ui.md`. The sidebar that holds the lis
   left alone, as Firefox's quick find uses it.
 - **Never while typing:** a key whose target is in an `input`, `textarea`, `select`, an editable element or any
   `.cm-editor` (read-only views too) is typed. The merge view's result is `.cm-content` with `contenteditable`.
+- **Never while dragging:** a key pressed while a Compose source moves (`../compose.md`) is `preventDefault`ed by
+  the move, so `defaultPrevented` keeps it from being a shortcut.
 - `f` on a screen without a filter opens its section's list (Projects on the project side, the Library elsewhere)
   and focuses that filter after a `tick()`. A shortcut's `keydown` is `preventDefault`ed, or the `f` would be typed
   into the field it just focused.
