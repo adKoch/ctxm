@@ -3,8 +3,8 @@ release: v0.3.0-rc.2
 plan: records/transition/release-management/v0.3-plan.md
 requirement: REQ-003
 commit: 32c9339
-status: proposed
-approved_by:
+status: accepted
+approved_by: adam koc (chat, 2026-11-01 — "approved", confirmed as "Both": accept v0.3.0-rc.2 and approve REQ-004)
 ---
 
 # Release candidate v0.3.0-rc.2: Markdown preview, composing per source, descriptions, a new font
@@ -102,3 +102,4 @@ The CLI is unchanged, apart from reading multi-line descriptions.
 Approve → tag `v0.3.0`. Changes → fix tasks → `v0.3.0-rc.2`.
 
 ## Acceptance log
+- 2026-11-01: approved by the owner ("approved", confirmed "Both"); tagged `v0.3.0` on the rc.2 commit.

@@ -1,7 +1,7 @@
 ---
 id: REQ-003
 title: Web UI — Markdown preview, draggable sources with per-source follow, template descriptions, new font
-status: approved
+status: done
 owner: adam koc
 approved_by: adam koc (chat, 2026-10-31 — "approved")
 release: 0.3

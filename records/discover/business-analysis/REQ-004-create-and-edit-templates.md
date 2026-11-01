@@ -1,9 +1,9 @@
 ---
 id: REQ-004
 title: Create and edit templates from scratch, unsaved-draft warning, wiki page rule
-status: draft
+status: approved
 owner: adam koc
-approved_by:
+approved_by: adam koc (chat, 2026-11-01 — "approved", confirmed as "Both")
 release: 0.4
 ---
 
