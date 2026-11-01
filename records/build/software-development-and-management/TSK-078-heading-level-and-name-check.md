@@ -1,7 +1,7 @@
 ---
 id: TSK-078
 title: "Corrections: description headings nest under their card; every template operation refuses a .git name alike"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -105,3 +105,13 @@ Scenario: the checks still hold
   Wiki: missing where previewTemplate is routed and which name check each server operation uses (my note in agents/reviewer/server-template-name-checks.md, updated now)
   Wiki: saved ~5 min (agents/reviewer/server-template-name-checks.md, from the TSK-077 review)
   Proposed: records/build/software-development-and-management/proposed/stub-library-file-size.md
+- 2026-11-01: review round 2 PASS on c489201 (scope settled; round-1 non-blocking items stay for the librarian).
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/markdown.md — headings moved down two levels (`#` = h3, class md-h1) below the screen's h2; the change makes `top` configurable and keeps the class at the written level
+  Wiki: must-read wiki/pages/server/api-contract.md — a malformed name (`../x`, `a/.git`) is `invalid-name` on the description save since TSK-077; the model the reads now follow
+  Wiki: must-read wiki/pages/web-ui/description.md — TemplateScreen shows the description in a card via MarkdownView; file previews (MarkdownFile on the fragment screen) must stay h3
+  Wiki: also used wiki/pages/web-ui/checks/stub-and-tests.md, wiki/guidelines.md (600-word limit), .claude/rules/clean-code.md (rules 11, 16, 17, Exceptions)
+  Wiki: missing where previewTemplate is routed and which name check each server operation uses (written up in /home/adam/projects/context-manager/agents/reviewer/server-template-name-checks.md)
+  Wiki: saved ~5 min (agents/reviewer/server-template-name-checks.md, from the TSK-077 review)
+  Proposed: records/build/software-development-and-management/proposed/stub-library-file-size.md
+- 2026-11-01: merged into main.
