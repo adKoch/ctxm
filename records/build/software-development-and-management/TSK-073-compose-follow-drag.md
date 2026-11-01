@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/web-ui/markdown.md   # the Preview a description or Markdown file shows (TSK-071)
   - wiki/pages/development/web-gotchas.md   # Vite and Vitest traps
   - wiki/pages/core/library/joining.md   # what link and copy store
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-10-31 — REQ-003 and v0.3 plan "approved")
 ---
@@ -86,3 +86,15 @@ Scenario: narrow, dark, keyboard
 - 2026-10-31: librarian batch 8ffb463 set/rechecked `wiki:` and Must read (no flags).
 - 2026-11-01: TSK-071, TSK-072, TSK-074 merged. Dispatched to worker (worktree), milestone 2 wave 4, with the TSK-074
   reviewer's note on the reused description part (a draft is dropped silently when leaving the screen).
+- 2026-11-01: submission 390b78a (link/copy radio gone; each source has a follow flag, off when added; hand-written
+  pointer and keyboard reordering by a handle (no library), Escape restores, Tab drops; description draft with
+  Preview; up/down buttons removed; checks pass; Chrome check light/dark 1280/400 px). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — ComposeScreen was near its 200-line limit and a Card header snippet costs three lines, so I moved the list and description into lib/compose/
+  Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — a key press with defaultPrevented is never a shortcut, so the move preventDefaults keys instead of touching the shortcut code
+  Wiki: must-read wiki/pages/web-ui/screens/operations.md — composeTemplate takes sources [{ template, follow }] and an optional description (contract 0.2.0)
+  Wiki: must-read wiki/pages/core/library/following-and-copying.md — a copied and a followed source that set one variable or one fragment+target are refused (variable-clash / entry-clash), naming both
+  Wiki: also used wiki/pages/web-ui/checks/stub-and-tests.md (two made-up templates always entry-clash), wiki/pages/web-ui/description.md, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/checks/browser-drivers.md (agents/tester/m1-lib.mjs as a model for the CDP driver), wiki/pages/web-ui/screens/structure.md
+  Wiki: created wiki/pages/web-ui/compose.md (the parts, behaviour, gotchas: keyed each loses focus/capture, happy-dom has no layout so a test sets getBoundingClientRect, svelte-check narrowing of $state(undefined) to never)
+  Wiki: updated wiki/pages/web-ui/README.md, wiki/pages/web-ui/description.md, wiki/pages/web-ui/screens/operations.md (stop-gap note replaced), wiki/pages/web-ui/screens/screens-0-2.md, wiki/pages/web-ui/screens/shortcuts.md (never while dragging); docs/web-ui.md (Compose, how to use it)
+  Wiki: saved ~10 min (stub-and-tests.md: which source pairs clash in the stub) | cost ~5 min (how to open #/compose in a CDP driver: the sidebar link was not found by text, so I set location.hash)
+- 2026-11-01: dispatched to reviewer, review round 1.
