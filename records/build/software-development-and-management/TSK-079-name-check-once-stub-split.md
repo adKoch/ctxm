@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/testing/probes/server-probes.md   # one hostile construct per refusal test, because the guard order hides later checks
   - wiki/pages/web-ui/screens/structure.md   # layout of web/ and the conventions for stub and tests
   - wiki/pages/server/guard.md   # the request guard's check order, which runs before any name check
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-078 worker
   - TSK-078 reviewer
@@ -66,3 +66,14 @@ Scenario: the checks still hold
   `stub-library-file-size` (TSK-078 reviewer). Correction, standing approval. Milestone 2, wave 5. Librarian
   references before dispatch.
 - 2026-11-01: librarian batch 142667c set `wiki:` and Must read (with the TSK-078 reviewer's dropped facts and the stale local-server.md name-check line). Flag: the three Must read pages are at about 600 words (Leader: a Constraints line). Dispatched to worker (worktree), milestone 2 wave 5.
+- 2026-11-01: submission e1237f5 (one `template::check_name` used by getTemplate, previewTemplate and the description
+  save; stub library.ts 252 → 172 lines, split into stub-templates.ts, compose-clash.ts, template-names.ts; wiki facts
+  restored; checks pass). Worker's lines:
+  Wiki: must-read wiki/pages/server/api-contract.md — the 'A template name is checked' bullet and the two facts lost in TSK-078 (description save answers invalid-name first, TSK-077; contract written before server and UI, TSK-018/019/020). Both are back.
+  Wiki: must-read wiki/pages/server/local-server.md — the last Conventions bullet was out of date (getTemplate `check_relative`). It now names `api::template::check_name` for getTemplate/previewTemplate/setTemplateDescription, compose in the core, getFragment `check_relative`.
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — 'The stub' section listed library.ts as the whole library side. It now lists the four files.
+  Wiki: read wiki/guidelines.md (600-word limit)
+  Wiki: also used agents/reviewer/server-template-name-checks.md
+  Wiki: updated wiki/pages/server/local-server.md, wiki/pages/server/api-contract.md, wiki/pages/web-ui/checks/stub-and-tests.md
+  Wiki: saved ~5 min (agents/reviewer/server-template-name-checks.md) | cost ~5 min (finding which advice TSK-078 dropped from stub-and-tests.md, in git history)
+- 2026-11-01: dispatched to reviewer, review round 1.
