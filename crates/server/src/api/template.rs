@@ -56,9 +56,10 @@ pub async fn get_template(
     .await
 }
 
-/// A name the library can never hold (not canonical, or with a `.git` segment) is malformed, not
-/// unknown: refused before the library is read, as compose and the description save refuse it.
-/// The store only takes canonical names. `previewTemplate` checks with it too.
+/// The server's one template-name check, for `getTemplate`, `previewTemplate` and
+/// `setTemplateDescription`: a name the library can never hold (not canonical, or with a `.git`
+/// segment) is malformed, not unknown, so it is refused before the library is read, as compose
+/// refuses it in the core. The store only takes canonical names.
 pub(super) fn check_name(name: &str) -> Result<(), ApiError> {
     check_storable(name).map_err(|problem| {
         refusal::library(LibraryError::InvalidName {

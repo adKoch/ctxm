@@ -6,13 +6,14 @@
 
 use axum::extract::State;
 use axum::response::Response;
-use ctxm_core::library::{check_storable, LibraryError, LibraryWriter};
+use ctxm_core::library::LibraryWriter;
 use serde::{Deserialize, Serialize};
 
 use super::library::open_library;
 use super::request::Body;
+use super::template::check_name;
 use super::text::Label;
-use super::{blocking, ok, refusal, ApiError};
+use super::{blocking, ok, refusal};
 use crate::state::AppState;
 
 #[derive(Deserialize)]
@@ -48,15 +49,4 @@ pub async fn set_template_description(
         })
     })
     .await
-}
-
-/// A name that is not canonical or has a `.git` segment is malformed, not unknown: refused
-/// before the library is read, as `getTemplate` and `composeTemplate` refuse it.
-fn check_name(name: &str) -> Result<(), ApiError> {
-    check_storable(name).map_err(|problem| {
-        refusal::library(LibraryError::InvalidName {
-            name: name.to_string(),
-            problem,
-        })
-    })
 }
