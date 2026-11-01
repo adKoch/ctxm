@@ -1,6 +1,6 @@
 ---
 covers: [crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/workdir.rs, crates/library-git/src/placement.rs]
-reviewed: 2026-10-31
+reviewed: 2026-11-01
 ---
 # Git writer probes
 
@@ -44,5 +44,5 @@ Tests: `crates/library-git/src/tests/describe.rs`. Each refusal leaves `HEAD`, `
 - `Unsaved`, the change kept: `template.toml` edited, staged (disk reverted too), or replaced by a symlink.
 - `UnknownTemplate`: a missing or non-canonical name, a committed symlink as `template.toml` or its folder (TSK-076).
 - No commit for the same description; a bare repository gets the commit only.
-- Probed with the reviewer's probe crate (TSK-070): a held `.git/index.lock`, another handle staging, detached
+- Probed with a scratch probe crate (`git-adapter-probes.md`; TSK-070): a held `.git/index.lock`, another handle staging, detached
   `HEAD`, an executable `template.toml`, `core.autocrlf=true`.

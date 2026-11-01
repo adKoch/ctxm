@@ -9,6 +9,10 @@ branch: task/TSK-079-name-check-once-stub-split
 depends_on: [TSK-078]
 scope: [crates/server/src/api/description.rs, crates/server/src/api/template.rs, web/stub/library.ts, web/stub/*.ts, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/server/**]
 wiki:
+  - wiki/pages/core/library/editing-descriptions.md   # the description save's refusal order (stale, unknown template, unsaved); the stub must keep it
+  - wiki/pages/testing/probes/server-probes.md   # one hostile construct per refusal test, because the guard order hides later checks
+  - wiki/pages/web-ui/screens/structure.md   # layout of web/ and the conventions for stub and tests
+  - wiki/pages/server/guard.md   # the request guard's check order, which runs before any name check
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-078 worker
@@ -16,6 +20,11 @@ found_by:
 approved_by: standing approval (corrections)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/server/api-contract.md   # the name rule per operation ('A template name is checked' bullet) and the description save; 598 words, trim before adding. TSK-078 trims dropped two facts to put back when you edit it: the description save answers `invalid-name` first, before its other refusals (TSK-077), and the intro should say the contract came before the server and the UI (TSK-018/019/020)
+- wiki/pages/server/local-server.md   # 'Conventions' last bullet says compose and the description save use `check_storable` and `getTemplate` `check_relative`: stale since TSK-078 (`template::check_name` for getTemplate and previewTemplate; description.rs has its own copy) and the thing this task changes; 600 words, trim before adding. `agents/reviewer/server-template-name-checks.md` says which check each operation uses today (getFragment keeps `check_relative`)
+- wiki/pages/web-ui/checks/stub-and-tests.md   # 'The stub' section lists the stub's files and what they refuse (the `.git`-only read rule, the description save); 598 words, trim before adding. Update its file list after the split and put back the advice dropped in TSK-078: name the made-up templates apart
 
 ## Goal
 The server checks a template name in one place for every template operation, so a later change to the rule cannot

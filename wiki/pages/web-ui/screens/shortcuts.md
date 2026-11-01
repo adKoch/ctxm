@@ -1,6 +1,6 @@
 ---
 covers: [web/src/lib/shortcuts.ts, web/src/lib/shortcuts-focus.ts, web/src/lib/shell/Shortcuts.svelte, web/src/lib/shell/FilterBox.svelte, web/src/lib/shell/NoMatch.svelte, web/src/lib/shell/filter.ts, web/tests/find.test.ts, web/tests/shortcuts.test.ts]
-reviewed: 2026-10-31
+reviewed: 2026-11-01
 ---
 # The filter and the keyboard shortcuts (TSK-060, REQ-002 §2.3)
 
@@ -27,7 +27,9 @@ their list. The keys for users: `docs/web-ui.md`. The sidebar that holds the lis
 - **Never while typing:** a key whose target is in an `input`, `textarea`, `select`, an editable element or any
   `.cm-editor` (read-only views too) is typed. The merge view's result is `.cm-content` with `contenteditable`.
 - **Never while dragging:** a key pressed while a Compose source moves (`../compose.md`) is `preventDefault`ed by
-  the move, so `defaultPrevented` keeps it from being a shortcut.
+  the move, so `defaultPrevented` keeps it from being a shortcut. Svelte 5 delegates an element's `onkeydown`
+  to the app root, below the window's bubble listener, so its `preventDefault` is enough; a capturing window listener
+  runs before both (what a drag uses to swallow keys).
 - `f` on a screen without a filter opens its section's list (Projects on the project side, the Library elsewhere)
   and focuses that filter after a `tick()`. A shortcut's `keydown` is `preventDefault`ed, or the `f` would be typed
   into the field it just focused.

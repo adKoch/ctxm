@@ -1,6 +1,6 @@
 ---
 covers: [web/src/lib/description/**, web/tests/description-edit.test.ts, web/tests/description-first-line.test.ts]
-reviewed: 2026-10-31
+reviewed: 2026-11-01
 ---
 # A template's description
 
@@ -16,8 +16,9 @@ library list. What the user sees: `docs/web-ui.md`, Library and compose. What a 
 | `first-line.ts` | `firstLine(label)`: the first line with more than spaces, as a `Label`. It splits `shown` at its escaped `\n` / `\r\n`, reading each `\x` escape as one unit, so a text's `\\n` is no break; `raw` is split at the same index |
 
 ## The screens
-- `TemplateScreen` puts it in a *Description* card, its `#` an `h4` under the card's `h3` (`markdown.md`). It sends the `commit` of `getTemplate` as `readAt`, and after a
-  save the commit that save answered, or its second save would be refused as stale.
+- `TemplateScreen` puts it in a *Description* card, its `#` an `h4` under the card's `h3` (`markdown.md`). It sends
+  the `commit` of `getTemplate` as `readAt`, and after a save the commit that save answered, or its second save
+  would be refused as stale. Screens remount per navigation (`{#key shown}` in `App.svelte`), so a plain `let` holds it.
 - Every listed template offers Edit: subscriptions do not exist yet (ADR-005), and the contract has no read-only
   mark. When they come, the screen leaves out `save` for one.
 - `LibraryScreen` shows `firstLine` through `Shown`: plain text, never rendered. The server's `shown` escapes `"`

@@ -1,6 +1,6 @@
 ---
 covers: [web/src/lib/markdown/**, web/tests/markdown-render.test.ts, web/tests/markdown-preview.test.ts]
-reviewed: 2026-10-31
+reviewed: 2026-11-01
 ---
 # The Markdown preview
 
@@ -17,7 +17,7 @@ Built in TSK-071 (REQ-003 §2.1–2.2, ADR-018 §1): markdown-it, the page's one
 | `MarkdownFile.svelte` | A whole file: the *Original* / *Preview* switch (two `Button`s with `aria-pressed`, opens on Original) over `CodeView` or `MarkdownView` |
 
 ## How each ADR-018 limit is met
-- **Raw HTML off:** `html: false` makes markup text; the allowlist would drop an element anyway.
+- **Raw HTML off:** `html: false` makes markup text.
 - **Links:** `md.validateLink` keeps `http:`, `https:` and `mailto:` (`SAFE_LINK`); markdown-it then leaves any other
   link, a relative one included, as the text it was written as. The allowlist checks `href` again and adds
   `target="_blank" rel="noopener noreferrer"`.
@@ -31,23 +31,24 @@ Built in TSK-071 (REQ-003 §2.1–2.2, ADR-018 §1): markdown-it, the page's one
 - **Allowlist:** `p ul ol li blockquote pre hr table thead tbody tr th td code em strong s br a span`, headings,
   the classes above, `ol start` and a safe `a href`; nothing else.
 - Headings sit one level below the heading the text is shown under: by default the screen's `h2` title, so `#` is
-  an `h3` (class `md-h1`, which sets its size), down to `h6`. A screen that shows a text under a deeper heading
+  an `h3`, down to `h6`. A screen that shows a text under a deeper heading
   calls `setMarkdownHeading(level)` (`headings.ts`, a Svelte context) while it starts; `TemplateScreen` sets 4, as
-  its description sits under the card's `h3` (TSK-078). Other screens, file previews included, keep `h3`.
+  its description sits under the card's `h3` (TSK-078). Other screens keep `h3`.
 
 ## Layout
-`MarkdownView`'s `<style>` reaches the built nodes through `:global` under `.markdown`. Long words wrap
-(`overflow-wrap: anywhere`); a table is `display: block` with `overflow-x: auto`, so a wide one scrolls inside
-itself; code blocks wrap. No new colour: hidden marks use `--color-hidden-char`.
+`MarkdownView`'s `<style>` reaches the built nodes through `:global` under `.markdown`. Long words and code wrap; a
+wide table scrolls inside itself (`overflow-x: auto`). Hidden marks use `--color-hidden-char`.
 
 ## Checked
 - Tests: `markdown-render.test.ts` (renderer and allowlist, with the stub's samples) and `markdown-preview.test.ts`
   (the switch on the fragment screen). How the samples reach a screen: `checks/stub-and-tests.md`.
-- In Chrome against `ctxm serve` (TSK-071, `checks/browser-check.md`): a library with the two samples and a shell
-  script, light and dark at 1280 and 400 px: the switch by Tab, Enter and Space, no sideways scroll, nothing ran,
-  no CSP violation besides the control.
+- In Chrome against `ctxm serve` (TSK-071, `checks/browser-check.md`): the two samples and a shell script, light and
+  dark, 1280 and 400 px; the switch by Tab, Enter and Space; nothing ran, no CSP violation besides the control.
+- Reviewing a change here: `validateLink` sees the normalized URL (entities decoded; an email autolink is `mailto:`);
+  with `html: false` raw markup is `text` tokens, where the `text` rule marks hidden characters; nesting is capped at
+  100. The allowlist is the real guarantee: a new tag or class must not carry a URL, a style or an event handler.
 
 ## Gotchas
-- **Enter in a DevTools key event** needs `text: "\r"`, or the focused button is not pressed.
-- **happy-dom's `DOMParser`** tries to load an `<iframe>` in a parsed document (a browser's does not); test the
+- **Enter in a DevTools key event** needs `text: "\r"`.
+- **happy-dom's `DOMParser`** tries to load an `<iframe>` in a parsed document; test the
   allowlist with other elements to keep the log clean.

@@ -226,3 +226,14 @@
   web-ui/screens/ at 10: a new page there needs a merge).
 - Gaps left for later batches: Markdown renderer (ADR-018 §1), fonts, drag-reorder, description UI: pages come with
   TSK-068/071/073/074 (their scopes include wiki/pages/web-ui/**).
+
+# Maintenance batch after 0.3 milestone 2 (2026-11-01)
+- TSK-079 (name check once, stub split) touches api-contract.md (598), local-server.md (600), stub-and-tests.md (598): all three
+  must be trimmed before adding. Its Must read carries the TSK-078 reviewer's dropped facts. Recheck all three after the merge, and
+  remove agents/reviewer/server-template-name-checks.md (the one note left) once local-server.md says which check each operation uses.
+- Reviewer notes moved: mixed-compose equivalence -> following-and-copying.md; scratch probe crate -> git-adapter-probes.md;
+  Markdown safety review -> markdown.md; drag/keys -> screens/shortcuts.md; web description review -> description.md.
+- Tester drivers of 0.3 -> checks/browser-drivers-0-3.md (checks/ holds 6 items). m4-browser.mjs `MORE=1` compose is stale.
+- Pages near 600: stub-and-tests.md 598, compose.md 598, markdown.md 588, browser-drivers.md 546.
+- Usage: description.md, markdown.md, editing-descriptions.md, api-contract.md, local-server.md, stub-and-tests.md read in 0.3 Logs;
+  screens/ pages rarely. Testers read only the heads of long must-read pages: keep the first lines of a page a summary.

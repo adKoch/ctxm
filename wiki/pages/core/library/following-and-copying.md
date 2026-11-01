@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/copy/**]
-reviewed: 2026-10-31
+reviewed: 2026-11-01
 ---
 # Following some sources, copying others
 
@@ -14,7 +14,11 @@ alone: `joining.md`.
   order; `[variables]` holds only what copied sources set (a followed one's come by link). `description` (any
   Markdown, `None` = no key) goes into `[template]` and reads back exactly (`Manifest::description`), written as a
   save writes it, hidden characters escaped (`editing-descriptions.md`).
-- **Same result as linking all:** the stored template flattens to what linking every source in order gives. A copied
+- **Same result as linking all:** the stored template flattens to what linking every source in order gives. It holds
+  because copied entries are stored as `<name>/<fragment>` (never the key of a followed one), no copied and followed key
+  or variable overlaps (the clashes below), `seen` dedup in source order keeps the first place, and settings come from
+  the joined flatten (later wins). A shared template with no entries and no variables reached by a copied and a
+  followed source is no clash. Probe diamonds between two copied sources and copied-across-followed overrides. A copied
   source owns the entries it brings first (in its own flattened order) with the settings the joined result gives
   them, so a later copied source still overrides an earlier one across a followed source between them.
 - **Clashes (`ComposeError`):** a copied and a followed source that set the same variable (`VariableClash`) or use the
