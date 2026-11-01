@@ -9,6 +9,11 @@ branch: task/TSK-078-heading-level-and-name-check
 depends_on: [TSK-074, TSK-077]
 scope: [web/src/views/TemplateScreen.svelte, web/src/lib/markdown/**, web/tests/description*.test.ts, web/tests/markdown*.test.ts, crates/server/src/api/template.rs, crates/server/tests/contract/**, tests/e2e/tests/server*.rs, docs/api/openapi.yaml, docs/api/README.md, web/stub/library.ts, wiki/pages/server/**, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/description.md]
 wiki:
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub must answer as the server (invalid-name on template reads); Vitest layout
+  - wiki/pages/core/library/editing-descriptions.md   # the description save's name check, which the reads must match
+  - wiki/pages/testing/e2e.md   # the e2e server tests the second scenario extends
+  - wiki/pages/web-ui/screens/operations.md   # how the template screen calls the operations
+  - wiki/pages/development/web-gotchas.md   # web toolchain traps
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-074 reviewer
@@ -16,6 +21,10 @@ found_by:
 approved_by: standing approval (corrections)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/markdown.md   # the renderer, its heading handling and safety rules (ADR-018); the heading fix lives here
+- wiki/pages/server/api-contract.md   # the name check per operation (TSK-077): the model for the other reads
+- wiki/pages/web-ui/description.md   # how the screen shows a description; file previews must stay as before
 
 ## Goal
 Two loose ends of 0.3 are tied: on the template screen a description's own headings sit one level under the card's
