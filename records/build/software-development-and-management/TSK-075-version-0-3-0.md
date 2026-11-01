@@ -1,7 +1,7 @@
 ---
 id: TSK-075
 title: "Release: version 0.3.0"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -52,3 +52,9 @@ Scenario: the program says its version
   Wiki: read wiki/pages/development/packaging.md
   Wiki: saved ~10 min (packaging.md Versions)
 - 2026-11-01: dispatched to reviewer, review round 1.
+- 2026-11-01: review round 1 PASS on 4a3a48e, no findings (version strings only; `nix build` → "ctxm 0.3.0",
+  7,464,024 bytes). Reviewer's lines:
+  Wiki: must-read wiki/pages/development/packaging.md — section Versions lists every file that carries the program version (Cargo.toml, Cargo.lock, web package files, cli.rs, scenarios.sh, the docs/packaging.md size line) and keeps openapi.yaml info.version separate; I used it to confirm the diff is complete and that the docs/api leftovers are correct.
+  Wiki: read wiki/pages/development/packaging.md
+  Wiki: saved ~10 min (packaging.md Versions)
+- 2026-11-01: merged into main.
