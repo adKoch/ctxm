@@ -16,7 +16,7 @@ library list. What the user sees: `docs/web-ui.md`, Library and compose. What a 
 | `first-line.ts` | `firstLine(label)`: the first line with more than spaces, as a `Label`. It splits `shown` at its escaped `\n` / `\r\n`, reading each `\x` escape as one unit, so a text's `\\n` is no break; `raw` is split at the same index |
 
 ## The screens
-- `TemplateScreen` puts it in a *Description* card. It sends the `commit` of `getTemplate` as `readAt`, and after a
+- `TemplateScreen` puts it in a *Description* card, its `#` an `h4` under the card's `h3` (`markdown.md`). It sends the `commit` of `getTemplate` as `readAt`, and after a
   save the commit that save answered, or its second save would be refused as stale.
 - Every listed template offers Edit: subscriptions do not exist yet (ADR-005), and the contract has no read-only
   mark. When they come, the screen leaves out `save` for one.
@@ -26,8 +26,8 @@ library list. What the user sees: `docs/web-ui.md`, Library and compose. What a 
   (`markdown.md`) make it safe and show hidden characters as `\u{X}`.
 
 ## Checked
-- Tests: `description-first-line.test.ts` (lines from `shown`) and `description-edit.test.ts` (screen, Save,
-  Cancel, a second save, a stale save, a key typed in the editor, a hostile description).
+- Tests: `description-first-line.test.ts` (lines from `shown`) and `description-edit.test.ts` (screen, heading
+  levels, Save, Cancel, a second save, a stale save, a key typed in the editor, a hostile description).
 - In Chrome against `ctxm serve` (TSK-074, `checks/browser-check.md`, the tester's `m1-lib.mjs`): a library with a
   Markdown and a hostile description; 1280 and 400 px, light and dark, no sideways scroll; Edit by Tab and Enter, the
   editor focused, `l p c` typed without a shortcut; Save made one commit; a save after an outside one showed

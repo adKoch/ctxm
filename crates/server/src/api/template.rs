@@ -7,7 +7,7 @@ use std::str::FromStr;
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::library::{
-    check_relative, EntryProblem, Item, LibraryError, LibraryStore, Manifest,
+    check_storable, EntryProblem, Item, LibraryError, LibraryStore, Manifest,
 };
 use ctxm_core::MergeType;
 use serde::Serialize;
@@ -56,9 +56,10 @@ pub async fn get_template(
     .await
 }
 
-/// The store only takes canonical names, so a name is checked before it is read.
+/// The store only takes canonical names, so a name is checked before it is read: as compose and
+/// the description save check it, so a name the library can never hold (`a/.git`) is invalid.
 fn read_manifest(library: &dyn LibraryStore, name: &str) -> Result<Manifest, ApiError> {
-    check_relative(name).map_err(|problem| {
+    check_storable(name).map_err(|problem| {
         refusal::library(LibraryError::InvalidName {
             name: name.to_string(),
             problem,

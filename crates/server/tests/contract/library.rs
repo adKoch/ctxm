@@ -175,3 +175,18 @@ fn a_name_that_is_not_canonical_is_a_bad_request() {
     let missing = contract().check("getTemplate", &server.get("/templates/detail"));
     assert_eq!(missing["error"], "bad-request");
 }
+
+#[test]
+fn a_name_with_a_git_segment_is_an_invalid_name_on_a_read() {
+    let (_sandbox, server) = library();
+    for name in ["a/.git", ".GIT/x"] {
+        let target = format!("/templates/detail?name={}", encoded(name));
+        let reply = server.get(&target);
+        assert_eq!(reply.status, 400, "{name}: {}", reply.text());
+        assert_eq!(
+            contract().check("getTemplate", &reply)["error"],
+            "invalid-name"
+        );
+        assert!(reply.text().contains("`.git`"), "{}", reply.text());
+    }
+}
