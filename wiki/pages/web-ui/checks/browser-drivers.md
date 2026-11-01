@@ -19,9 +19,10 @@ The tester's ready-made scripts and what milestone and release tests learned dri
 - Hostile names: the library refuses a template target holding RLO or ZWSP ("a control or invisible character"), but
   accepts NBSP, so only a project folder (all three) and a file name with NBSP reach the UI; RLO and ZWSP in file
   content do. `m4-hostile-setup.sh` builds such a project; `MORE=1 m4-browser.mjs` (set by
-  `run-r02.sh`) drives preview, compose and the hostile project, but its compose part is stale since TSK-073 (it clicks
-  the removed link / copy radios: see `browser-drivers-0-3.md`); `INSERT=paste|native|1 REPEAT=n`
-  repeats the insertion check (a synthetic `ClipboardEvent`, the real clipboard and a paste key event, or `Input.insertText`).
+  `run-r02.sh`) drives preview, compose and the hostile project, and its compose part uses the per-source Follow
+  toggles since the 0.3 final test (`browser-drivers-0-3.md`); `INSERT=paste|native|1 REPEAT=n`
+  repeats the insertion check (a synthetic `ClipboardEvent`, the real clipboard and a paste key event,
+  or `Input.insertText`).
 - The `Log` domain reports the control violation too: one `security` entry is the control.
 
 ## Learned at the release 0.1 test
