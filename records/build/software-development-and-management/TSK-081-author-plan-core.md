@@ -9,11 +9,22 @@ branch: task/TSK-081-author-plan-core
 depends_on: []
 scope: [crates/core/src/library/author/**, crates/core/src/library/mod.rs, crates/core/src/library/writer.rs, crates/core/src/library/tests.rs, crates/core/src/library/tests/memory_store.rs, crates/core/src/library/tests/author*.rs, wiki/pages/core/library/**]
 wiki:
+  - wiki/pages/core/library/editing-descriptions.md   # the refusals and the read-at commit of the description save
+  - wiki/pages/core/library/following-and-copying.md   # fragments a composed template owns; who else uses them
+  - wiki/pages/core/library/templates.md   # merge types, entries, targets
+  - wiki/pages/testing/library-path-probes.md   # hostile names and targets to try
+  - wiki/pages/architecture/ports-and-adapters.md   # a new port method and its adapter
+  - wiki/pages/development/rust-workspace.md   # crate layout, running one crate's tests
+  - wiki/pages/core/library/README.md   # the area's overview
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
 ## Must read
+### [worker, reviewer, tester]
+- wiki/pages/core/library/writing-copies.md   # closest model: the LibraryWriter port, store_copy, what a write plan holds
+- wiki/pages/core/library/template-toml.md   # the template.toml the plan must produce and read back
+- wiki/pages/core/history/plans/apply-plan.md   # the code marks (risks) this plan must carry as apply does
 
 ## Goal
 The core can turn a template written from scratch, or an edit of a local template, into a checked plan: its name,

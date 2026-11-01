@@ -9,11 +9,28 @@ branch: task/TSK-087-unsaved-warning
 depends_on: [TSK-086]
 scope: [web/src/lib/navigation.ts, web/src/App.svelte, web/src/lib/unsaved/**, web/src/views/ComposeScreen.svelte, web/src/lib/compose/**, web/src/lib/description/**, web/src/views/TemplateScreen.svelte, web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/tests/unsaved*.test.ts, web/tests/compose*.test.ts, web/tests/description*.test.ts, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/compose.md   # Compose's unsaved name, sources and description
+  - wiki/pages/web-ui/compose-moving.md   # a drag in progress and its listeners when the screen is left
+  - wiki/pages/web-ui/description.md   # Edit and the description's unsaved text
+  - wiki/pages/web-ui/screens/shell.md   # sidebar and breadcrumb links
+  - wiki/pages/web-ui/contract.md   # CSP: no inline script
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub
+  - wiki/pages/development/web-gotchas.md   # Svelte and Biome traps
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
 ## Must read
+### [worker, reviewer, tester]
+- wiki/pages/web-ui/screens/addresses.md   # addresses, history entries and popstate: what must keep their shape
+- wiki/pages/web-ui/screens/structure.md   # navigation.ts and how a screen is chosen
+- wiki/pages/web-ui/checks/ui-testing.md   # history, reloadApp and goBack in happy-dom
+
+### [worker, reviewer]
+- wiki/pages/web-ui/screens/shortcuts.md   # a shortcut must also ask; keys never fire while typing
+
+### [tester]
+- wiki/pages/web-ui/checks/browser-check.md   # Chrome on a packaged ctxm serve: back, reload, closing the tab
 
 ## Goal
 Leaving Compose, a description editor or the template editor with unsaved changes asks before they are dropped,

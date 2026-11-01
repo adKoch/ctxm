@@ -237,3 +237,10 @@
 - Pages near 600: stub-and-tests.md 598, compose.md 598, markdown.md 588, browser-drivers.md 546.
 - Usage: description.md, markdown.md, editing-descriptions.md, api-contract.md, local-server.md, stub-and-tests.md read in 0.3 Logs;
   screens/ pages rarely. Testers read only the heads of long must-read pages: keep the first lines of a page a summary.
+
+# Release 0.4 start (2026-11-01)
+- Rule adopted (guidelines.md, Limits): one-sentence summary under the title; split at the limit before trimming facts.
+  Splits: compose.md -> + compose-moving.md; stub-and-tests.md -> + ui-testing.md (happy-dom/CodeMirror); api-contract.md -> + api-writes.md
+  (core pieces, descriptions, CLI-only). TSK-084 adds its authoring section to api-writes.md (209 words), not api-contract.md.
+- References TSK-081..088 set. Recheck TSK-086/087 `wiki:` after TSK-085 merges: its new editor page should be their first Must read.
+- Edit task files with perl (apply.pl in the scratchpad pattern: replace `^wiki:\n` and `## Must read\n\n`).

@@ -1,6 +1,6 @@
 ---
 covers: [wiki/**, scripts/check-wiki.sh]
-reviewed: 2026-10-31
+reviewed: 2026-11-01
 ---
 # Writing wiki pages
 
@@ -9,6 +9,7 @@ The rules are `../../guidelines.md`; the librarian keeps the wiki. Summary for a
 ## Form
 - Front matter: `covers:` (paths or globs, planned paths allowed, may be empty) and `reviewed: YYYY-MM-DD`.
 - At most 600 words per page and 10 items per folder; a longer page becomes a folder of the same name.
+- The first sentence under the title is a one-sentence summary (guidelines); split at the limit before trimming facts.
 - Every folder has a `README.md` listing its items. Names: lowercase, hyphens, `.md`.
 - Link to records, `docs/` and `.claude/rules/`; never copy them.
 

@@ -1,8 +1,11 @@
 ---
-covers: [web/src/views/ComposeScreen.svelte, web/src/lib/compose/**, web/tests/compose.test.ts, web/tests/compose-order.test.ts, web/tests/compose-description.test.ts]
+covers: [web/src/views/ComposeScreen.svelte, web/src/lib/compose/DescriptionDraft.svelte, web/src/lib/compose/Announcement.svelte, web/tests/compose.test.ts, web/tests/compose-description.test.ts]
 reviewed: 2026-11-01
 ---
 # Compose: order, follow per source, description
+
+The Compose screen stores ordered sources, each with its own follow flag, and a description as one template.
+Moving a source by keyboard or pointer: `compose-moving.md`.
 
 Built in TSK-073 (REQ-003 §2.3–2.5, ADR-017). What the user sees: `docs/web-ui.md`, Library and compose. What the
 server stores and refuses: `../core/library/following-and-copying.md`. The screen's look: `screens/screens-0-2.md`.
@@ -21,25 +24,6 @@ server stores and refuses: `../core/library/following-and-copying.md`. The scree
   the review says per source "follows source template changes" or "copied, not followed". "Link" and "copy" never
   show. The done line counts the followed sources.
 - A description of only spaces is not sent (no `description` key); anything else is sent as written.
-- **Keyboard:** Space or Enter on a handle lifts the source; arrows move it one place (focus stays on its handle);
-  Space or Enter drops it; Escape puts the whole order back. Tab leaves and drops it. An arrow at the edge says
-  "already the first/last". Only `keydown` lifts: a screen reader in browse mode sends a `click`, which does not. While lifted every other key is
-  `preventDefault`ed and stopped, so no shortcut fires (`screens/shortcuts.md`).
-- **Pointer:** `pointerdown` on a handle (`preventDefault`: no text selection, the handle takes the focus) starts a
-  drag; the list reorders live as the pointer passes another row's middle; release drops, `pointercancel` or Escape
-  puts it back; the handle gets the focus back. Leaving the screen mid-drag removes the listeners. Keys during a
-  drag are swallowed at the window's capture phase. `touch-action: none` on the handle.
-- No drag-and-drop library (REQ-002 §3): pointer events and the arithmetic in `order.ts` are enough.
-
-## Gotchas
-- **A keyed `{#each}` moves DOM nodes, and a moved node loses the focus** (and pointer capture). The drag listens on
-  `window` instead of `setPointerCapture`; a key move puts the focus back on the handle after `tick()`, and a
-  `refocusing` flag keeps that blur from counting as leaving (which would drop the source).
-- **happy-dom has no layout:** a drag test sets each row's `getBoundingClientRect` (`layOut`) before the drag; a
-  row keeps that box after it moves.
-- **Biome breaks long text in markup** across lines, so the done line builds its words in a `$derived` string.
-- **`let x: T | undefined = $state(undefined)`** narrowed to `never` in `svelte-check` once the script read `x.field`;
-  `$state<T | undefined>(undefined)` does not.
 - Leaving the screen drops the unsaved name, sources and description without a word (as Edit does, `description.md`).
 
 ## Checked

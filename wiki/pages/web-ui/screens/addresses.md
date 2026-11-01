@@ -5,7 +5,7 @@ reviewed: 2026-10-31
 # Screen addresses (TSK-054, REQ-002 §2.1)
 
 Every screen has its own address in the fragment; the forms are listed in `docs/web-ui.md`. The layout is in
-`structure.md`, testing with history in happy-dom in `../checks/stub-and-tests.md`.
+`structure.md`, testing with history in happy-dom in `../checks/ui-testing.md`.
 
 - The server serves the page only at `/` and `/index.html` (`crates/server/src/web_ui.rs`): a path address would
   404 on reload, so addresses live in the fragment, which never reaches the server.

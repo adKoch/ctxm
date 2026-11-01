@@ -6,7 +6,8 @@ reviewed: 2026-10-31
 
 | Item | What it covers |
 |---|---|
-| `stub-and-tests.md` | The contract stub and how the UI is tested (happy-dom, CodeMirror, the merge view) |
+| `stub-and-tests.md` | The contract stub: its files and refusals |
+| `ui-testing.md` | How the UI is tested: happy-dom, CodeMirror, the merge view |
 | `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
 | `browser-drivers.md` | The tester's browser scripts; lessons of the milestone 4 and 0.1 tests |
 | `browser-drivers-0-3.md` | The tester's drivers for release 0.3: fonts, Markdown preview, Compose, description |

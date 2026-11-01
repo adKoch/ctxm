@@ -9,11 +9,22 @@ branch: task/TSK-082-author-store-git
 depends_on: [TSK-081]
 scope: [crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/lib.rs, crates/library-git/src/tests.rs, crates/library-git/src/tests/author*.rs, crates/server/src/api/refusal.rs, tests/e2e/tests/library_author*.rs, wiki/pages/core/library/**, wiki/pages/testing/git-writer-probes.md, wiki/pages/architecture/ports-and-adapters.md]
 wiki:
+  - wiki/pages/architecture/ports-and-adapters.md   # the port the adapter implements
+  - wiki/pages/core/library/git-dependencies.md   # what the git adapter links and brings in
+  - wiki/pages/core/library/storage-and-pins.md   # the library's layout and commits
+  - wiki/pages/testing/git-adapter-probes.md   # reading probes for the same adapter
+  - wiki/pages/testing/library-path-probes.md   # hostile paths and names
+  - wiki/pages/server/local-server.md   # where core errors become refusal words (api/refusal.rs)
+  - wiki/pages/testing/e2e.md   # the one e2e test
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
 ## Must read
+### [worker, reviewer, tester]
+- wiki/pages/core/library/editing-descriptions.md   # closest model: one commit, the write order, stale and unsaved refusals
+- wiki/pages/testing/git-writer-probes.md   # the probes a git write must pass (index.lock, detached HEAD, modes, autocrlf)
+- wiki/pages/core/library/writing-copies.md   # store_copy on GitLibrary, the fragments it writes
 
 ## Goal
 The git library stores a planned new template, or an edit of a local template, as one commit. A save is refused

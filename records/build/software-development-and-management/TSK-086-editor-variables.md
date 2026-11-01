@@ -9,11 +9,22 @@ branch: task/TSK-086-editor-variables
 depends_on: [TSK-085]
 scope: [web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/compose.md   # variable clashes between sources, shown in a review
+  - wiki/pages/core/library/flattening.md   # variable precedence (ADR-007) in a flattened template
+  - wiki/pages/web-ui/screens/wrapping.md   # long names at 400 px
+  - wiki/pages/web-ui/screens/shortcuts.md   # keys never fire while typing
+  - wiki/pages/web-ui/checks/ui-testing.md   # happy-dom tests
+  - wiki/pages/web-ui/checks/browser-check.md   # Chrome on a packaged ctxm serve
+  - wiki/pages/development/web-gotchas.md   # Svelte and Biome traps
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
 ## Must read
+### [worker, reviewer, tester]
+- wiki/pages/core/library/template-toml.md   # the variables of a template.toml, their defaults and names
+- wiki/pages/web-ui/description.md   # closest model among the pages now written for an editor with Save and refusals; the page TSK-085 adds under wiki/pages/web-ui/ is the nearest once merged
+- wiki/pages/web-ui/screens/screens-0-2.md   # where the editor's screens sit
 
 ## Goal
 In the template editor I can add, change and remove a template's variables and their default values, which a

@@ -14,6 +14,10 @@ and `scripts/`. Pages link to them, never copy them. The librarian keeps the wik
 - Names: lowercase words joined by hyphens, `.md`.
 
 ## Limits
+- **Rule (REQ-004 §2.4; owner, 2026-11-01: "adopt the librarian's rule"):** the first sentence under a page's title
+  is a one-sentence summary of the page.
+- **Rule (REQ-004 §2.4; owner, 2026-11-01):** a page at the word limit is split into pages before any fact is
+  trimmed; trimming is for wording, not for facts.
 - A page has at most 600 words (`wc -w`, front matter included). A longer page becomes a folder of the same name:
   `development/rust.md` becomes `development/rust/README.md` (the overview) and one page per subsection.
 - A folder has at most 10 items, its `README.md` included. More become subfolders.

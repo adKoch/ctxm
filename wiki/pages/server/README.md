@@ -21,7 +21,8 @@ pages here summarise them for the server's builders.
 
 | Item | What it covers |
 |---|---|
-| `api-contract.md` | The operations, the core function behind each, the text rule, and what stays CLI-only |
+| `api-contract.md` | The contract: shape, text kinds, how it is checked |
+| `api-writes.md` | The core pieces built for the server, the writes, what stays CLI-only |
 | `local-security.md` | How the local server keeps other web pages and origins out, and what it may write |
 | `guard.md` | The request guard as built: check order, headers, token and nonce, its tests |
 | `local-server.md` | `crates/server` as built (TSK-018): layout, what it takes from the CLI, conventions, tests |

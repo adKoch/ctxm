@@ -9,11 +9,23 @@ branch: task/TSK-084-author-api
 depends_on: [TSK-081, TSK-082]
 scope: [crates/server/src/api/**, crates/server/src/state.rs, crates/server/tests/**, tests/e2e/tests/server_author*.rs, tests/e2e/tests/server_security.rs, docs/api/**, web/src/lib/api/**, web/stub/**, web/tests/client.test.ts, wiki/pages/server/**, wiki/pages/web-ui/checks/stub-and-tests.md]
 wiki:
+  - wiki/pages/server/guard.md   # token, Host, Origin and content-type checks the new endpoints must pass
+  - wiki/pages/server/local-security.md   # what the local server may write
+  - wiki/pages/core/library/editing-descriptions.md   # the refusals and readAt of a library write
+  - wiki/pages/testing/probes/server-probes.md   # probes of the running server
+  - wiki/pages/web-ui/contract.md   # what the contract asks of the UI (text kinds, withheld content)
+  - wiki/pages/web-ui/screens/operations.md   # the operations the UI calls
+  - wiki/pages/testing/e2e.md   # server e2e tests
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
 ## Must read
+### [worker, reviewer, tester]
+- wiki/pages/server/api-writes.md   # closest model: how the description save and compose were joined to the contract
+- wiki/pages/server/api-contract.md   # keeping openapi.yaml, the server and the stub in step
+- wiki/pages/server/local-server.md   # handlers, AppState::writing, refusal.rs, the contract tests
+- wiki/pages/web-ui/checks/stub-and-tests.md   # the stub must answer as the server does
 
 ## Goal
 The page can read a local template in a form it can edit (each entry's target, merge type, `render`, fragment

@@ -9,11 +9,16 @@ branch: task/TSK-088-version-0-4-0
 depends_on: [TSK-081, TSK-082, TSK-083, TSK-084, TSK-085, TSK-086, TSK-087]
 scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md]
 wiki:
+  - wiki/pages/development/packaging-gotchas.md   # traps of the source archive and the Nix build
+  - wiki/pages/development/scripts.md   # check.sh and the release scenarios
+  - wiki/pages/testing/e2e.md   # the release scenarios script
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
 ## Must read
+### [worker, reviewer, tester]
+- wiki/pages/development/packaging.md   # section Versions: the files that carry the version
 
 ## Goal
 The built ctxm, its web package and its source archive say they are version 0.4.0, so `v0.4.0-rc.1` can be tagged.

@@ -15,5 +15,5 @@ status and diff, merge and resolve.
   toggle as its `follow`, and the description when one was written (`../compose.md`).
 - TSK-020 built the project side: `listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`, `getConflict`,
   `planResolution`, `resolveConflict`.
-- Apply, update, unapply and `update --all` are CLI-only in 0.1 (`../../server/api-contract.md`). An update is shown
+- Apply, update, unapply and `update --all` are CLI-only in 0.1 (`../../server/api-writes.md`). An update is shown
   read-only (`getIncoming`), with the command `ctxm update --yes <planId>` that applies exactly what was shown.

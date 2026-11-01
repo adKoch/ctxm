@@ -31,7 +31,7 @@ How it is built: `guard.md`.
 - `resolveConflict`: one managed file the lock marks conflicted, and the lock, all or nothing, and only the plan
   `planResolution` returned (its review: change, `EXECUTABLE`, code marks, diff), named by `planId`. A file changed
   since is `409 plan-changed`.
-- Nothing else: apply, update and unapply stay with the CLI and its question (`api-contract.md`).
+- Nothing else: apply, update and unapply stay with the CLI and its question (`api-writes.md`).
 - Projects are only the registered ones; any other path is `not-registered`, never read.
 - Content of a denylisted path (last segment `.env`, `.env.*`, `*.key`, `*.pem`, `*.p12`, `*.pfx`, SSH private key
   names) is never sent or accepted, but the file is still listed: status as usual, diffs and fragments with
