@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # checking Preview on the dev server
   - wiki/pages/core/library/following-and-copying.md   # the follow flag per source
   - wiki/pages/core/library/editing-descriptions.md   # the description save
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
   - TSK-071 worker
   - TSK-072 worker
@@ -98,3 +98,11 @@ Scenario: the checks still hold
   Wiki: cost ~4 min (which check getTemplate uses versus compose and the description save; found in crates/core/src/library/paths.rs and crates/server/src/api/template.rs)
   Proposed: records/build/software-development-and-management/proposed/template-name-git-segment-get.md
 - 2026-11-01: findings sent back to the worker (review round 1/3).
+- 2026-11-01: resubmission 8c67127 (main merged 915588e; local-server.md says which check each operation uses;
+  stub refuses Zl/Zp; stubServing note back; checks pass). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — tests reach the Markdown samples through stubServing; that note is now back on the page
+  Wiki: must-read wiki/pages/server/api-contract.md — composeTemplate calls library::compose with sources [{ template, follow }] since 0.2.0
+  Wiki: must-read wiki/pages/web-ui/markdown.md — isMarkdownPath picks `.md`, so the stub's `markdown/*.md` fragments get Preview
+  Wiki: updated wiki/pages/server/local-server.md (which name check each operation uses), wiki/pages/web-ui/checks/stub-and-tests.md (stubServing)
+  Wiki: cost ~2 min (the full list of characters in core is_hidden in paths.rs, to compare with the stub's class)
+- 2026-11-01: dispatched to reviewer, review round 2.
