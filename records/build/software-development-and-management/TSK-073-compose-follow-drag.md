@@ -1,7 +1,7 @@
 ---
 id: TSK-073
 title: "Compose: drag sources by a handle, follow per source, a description"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -120,3 +120,13 @@ Scenario: narrow, dark, keyboard
   Wiki: updated wiki/pages/web-ui/compose.md (Announcement.svelte, StopDrag on destroy, edge announcement, focus after a pointer drop, lifting only on keydown)
   Wiki: saved ~5 min (compose.md, which I wrote last round: the keyed-each focus gotcha told me straight away why the focus could land on body after a pointer drop) | cost ~0 min
 - 2026-11-01: dispatched to reviewer, review round 2.
+- 2026-11-01: review round 2 PASS on 52037d1 (all round-1 findings settled; lift by click for screen readers in
+  browse mode not done, recorded in compose.md; not a behaviour-neutral correction, so a later task if wanted).
+  Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — ComposeScreen sat near its 200-line limit; the round-2 split keeps SourceList (198) under it too, moving the status line to Announcement.svelte
+  Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — a key with `defaultPrevented` is never a shortcut; the drag's capturing keydown still prevents every key after the split into `listenersOf`
+  Wiki: must-read wiki/pages/web-ui/screens/operations.md — composeTemplate takes `sources: [{ template, follow }]` and an optional `description`; unchanged this round
+  Wiki: must-read wiki/pages/core/library/following-and-copying.md — a copied and a followed source setting one variable or fragment+target are refused naming both; unchanged this round
+  Wiki: also used .claude/rules/clean-code.md (function length, Exceptions), wiki/pages/web-ui/compose.md
+  Wiki: saved ~3 min (compose.md: keyed-each focus gotcha explained the refocusing guard on the pointer drop) | cost ~0 min
+- 2026-11-01: merged into main.
