@@ -3,7 +3,7 @@ release: v0.3.0-rc.1
 plan: records/transition/release-management/v0.3-plan.md
 requirement: REQ-003
 commit: 54019f2
-status: proposed
+status: superseded by v0.3.0-rc.2
 approved_by:
 ---
 
