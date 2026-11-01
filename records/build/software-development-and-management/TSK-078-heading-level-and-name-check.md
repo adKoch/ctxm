@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/testing/e2e.md   # the e2e server tests the second scenario extends
   - wiki/pages/web-ui/screens/operations.md   # how the template screen calls the operations
   - wiki/pages/development/web-gotchas.md   # web toolchain traps
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-074 reviewer
   - TSK-077 reviewer
@@ -80,3 +80,15 @@ Scenario: the checks still hold
   Wiki: must-read wiki/pages/web-ui/description.md — TemplateScreen shows the description in a card through MarkdownView; file previews use MarkdownFile on the fragment screen
   Wiki: updated wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/description.md
   Wiki: cost ~5 min (finding where previewTemplate is routed and checked: not covered on api-contract.md or local-server.md)
+- 2026-11-01: submission c489201 on c8f7584 (headings via a Svelte context, description `#` → h4; getTemplate and
+  previewTemplate check names with `check_storable` → 400 invalid-name; stub reads refuse `.git` names only;
+  openapi/README/wiki updated; checks pass; stub library.ts about 252 lines). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/markdown.md — `#` became h3 (class md-h1) below the screen's h2 title in sanitize's headingCopy; I made that level configurable there
+  Wiki: must-read wiki/pages/server/api-contract.md — since TSK-077 the description save answers `invalid-name` first for a malformed name (`a/.git`); the model I followed for the reads
+  Wiki: must-read wiki/pages/web-ui/description.md — TemplateScreen shows the description in a card through MarkdownView; file previews use MarkdownFile on the fragment screen
+  Wiki: also used wiki/pages/web-ui/checks/stub-and-tests.md
+  Wiki: updated wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/description.md, wiki/pages/server/api-contract.md, wiki/pages/web-ui/checks/stub-and-tests.md
+  Wiki: missing where previewTemplate is routed and how it checks a name (no page says it goes through `library::flatten` in `api/library.rs`)
+  Wiki: cost ~5 min (finding the previewTemplate route and its name check)
+  Proposed: records/build/software-development-and-management/proposed/server-template-name-check-twice.md
+- 2026-11-01: dispatched to reviewer, review round 1.
