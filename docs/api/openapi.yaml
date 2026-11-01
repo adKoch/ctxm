@@ -250,7 +250,8 @@ paths:
       summary: Replace a local template's description, as one library commit (REQ-003 section 2.3).
       description: |
         Core: `LibraryWriter::store_description`, which changes only the `description` of the template's
-        `template.toml` (`Manifest::replace_description`, every other byte kept). `readAt` is the `commit` the page
+        `template.toml` (`Manifest::replace_description`, every other byte kept). A malformed name (`../x`,
+        `a/.git`) is `400 invalid-name` first, as `composeTemplate` answers it. `readAt` is the `commit` the page
         read the template at (`getTemplate`); a library that has moved on since is `409 library-changed`. A name
         that is no local template is `404 template-not-found`, so a subscribed template is never changed here; a
         `template.toml` with changes that are not committed is `409 unsaved-changes`. The same description again

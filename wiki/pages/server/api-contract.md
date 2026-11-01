@@ -1,6 +1,6 @@
 ---
 covers: [docs/api/**, crates/server/**]
-reviewed: 2026-10-13
+reviewed: 2026-10-31
 ---
 # The API contract
 
@@ -30,9 +30,9 @@ Three kinds, each field's schema says which (ADR-014 §4):
 ## Core pieces built for the server (TSK-046)
 Listed in `docs/api/README.md` too; the server (TSK-018, `local-server.md`) calls them.
 - **Every registered project:** `Registry::every_project()` (`../core/history/registry.md`).
-- **Compose by link:** `library::compose_link`, then `LibraryWriter::store_copy` (`../core/library/joining.md`).
-  Since contract 0.2.0 (TSK-072, ADR-017) `composeTemplate` calls `library::compose`: `sources: [{ template,
-  follow }]`, an optional `description`; a `join` is `bad-request`. Clashes: `409 variable-clash`, `entry-clash`.
+- **Compose:** since 0.2.0 (TSK-072, ADR-017) `library::compose`, then `LibraryWriter::store_copy`:
+  `sources: [{ template, follow }]`, an optional `description`; a `join` is `bad-request`. Clashes:
+  `409 variable-clash`, `entry-clash`.
 - **Resolve with content:** `resolve::plan_resolve_with_content`; its `ResolvePlan` gives `id`, `change`,
   `executable`, `risks`, `before`/`content` for the diff, the write plan and `conflicts_left`
   (`../core/history/resolve.md`).
@@ -41,12 +41,13 @@ Listed in `docs/api/README.md` too; the server (TSK-018, `local-server.md`) call
 ## Descriptions (TSK-072, REQ-003 §2.3)
 - `setTemplateDescription` sends `getTemplate`'s `commit` back as `readAt` for `LibraryWriter::store_description`;
   its refusals: `../core/library/editing-descriptions.md`. A description that is no JSON string (`null`,
-  `"\ud800"`) is `bad-request`.
+  `"\ud800"`) is `bad-request`; a malformed name (`../x`, `a/.git`) `invalid-name`, first (TSK-077).
+- A new write joins the three in `docs/api/README.md` and `AppState`'s doc.
 
 ## CLI-only in 0.1
-`apply`, `update`, `unapply` and `update --all` are not offered by the UI: REQ-001 §4.8 does not list them, and their
-review-question-replan flow (ADR-008, ADR-014 §3) lives in the CLI. `getIncoming` shows an update read-only with its
-plan identifier, which `ctxm update --yes <id>` applies. Reasons in full: `docs/api/README.md`.
+`apply`, `update`, `unapply` and `update --all`: the UI offers none (REQ-001 §4.8; their review flow, ADR-008,
+ADR-014 §3, lives in the CLI). `getIncoming` shows an update read-only with the plan identifier
+`ctxm update --yes <id>` applies (`docs/api/README.md`).
 
 ## Checking
 `scripts/check-api.sh` (in `scripts/check.sh`) runs vacuum (`pkgs.vacuum-go`) with `docs/api/ruleset.yaml`: OpenAPI

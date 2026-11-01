@@ -1,7 +1,7 @@
 ---
 id: TSK-077
 title: "Docs and stub: the API README lists three writes; the stub serves Markdown samples; one word for a bad name"
-status: submitted
+status: completed
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # checking Preview on the dev server
   - wiki/pages/core/library/following-and-copying.md   # the follow flag per source
   - wiki/pages/core/library/editing-descriptions.md   # the description save
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
   - TSK-071 worker
   - TSK-072 worker
@@ -98,3 +98,20 @@ Scenario: the checks still hold
   Wiki: cost ~4 min (which check getTemplate uses versus compose and the description save; found in crates/core/src/library/paths.rs and crates/server/src/api/template.rs)
   Proposed: records/build/software-development-and-management/proposed/template-name-git-segment-get.md
 - 2026-11-01: findings sent back to the worker (review round 1/3).
+- 2026-11-01: resubmission 8c67127 (main merged 915588e; local-server.md says which check each operation uses;
+  stub refuses Zl/Zp; stubServing note back; checks pass). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — tests reach the Markdown samples through stubServing; that note is now back on the page
+  Wiki: must-read wiki/pages/server/api-contract.md — composeTemplate calls library::compose with sources [{ template, follow }] since 0.2.0
+  Wiki: must-read wiki/pages/web-ui/markdown.md — isMarkdownPath picks `.md`, so the stub's `markdown/*.md` fragments get Preview
+  Wiki: updated wiki/pages/server/local-server.md (which name check each operation uses), wiki/pages/web-ui/checks/stub-and-tests.md (stubServing)
+  Wiki: cost ~2 min (the full list of characters in core is_hidden in paths.rs, to compare with the stub's class)
+- 2026-11-01: dispatched to reviewer, review round 2.
+- 2026-11-01: review round 2 PASS on 8c67127 (all round-1 findings resolved; getTemplate's 404 for `a/.git` left to
+  proposed `template-name-git-segment-get`). Reviewer's lines:
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — tests reach the Markdown samples through `stubServing`, and the stub's `markdown` template now serves them too; I checked that the restored line matches web/tests/markdown-preview.test.ts:17
+  Wiki: must-read wiki/pages/server/api-contract.md — composeTemplate calls `library::compose` with `sources: [{ template, follow }]` since 0.2.0; still true after the merge
+  Wiki: must-read wiki/pages/web-ui/markdown.md — `isMarkdownPath` picks `.md`, so the stub's `markdown/*.md` fragments get Preview
+  Wiki: also used wiki/pages/server/local-server.md (the name-check line, against template.rs and description.rs)
+  Wiki: saved ~3 min (/home/adam/projects/context-manager/agents/reviewer/server-template-name-checks.md, my round-1 note on which check each operation uses)
+  Proposed: records/build/software-development-and-management/proposed/template-name-git-segment-get.md (filed in round 1; unchanged)
+- 2026-11-01: merged into main.

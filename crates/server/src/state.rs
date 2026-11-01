@@ -1,5 +1,6 @@
 //! What every request shares: the library's place, the registry, the port and token of this
-//! start, and the lock that keeps the two writes (a compose, a resolution) one at a time.
+//! start, and the lock that keeps the three writes (a compose, a description save, a
+//! resolution) one at a time.
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
