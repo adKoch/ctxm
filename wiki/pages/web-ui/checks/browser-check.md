@@ -1,6 +1,6 @@
 ---
 covers: [web/**]
-reviewed: 2026-10-31
+reviewed: 2026-11-01
 ---
 # Checking the page in a real browser
 
@@ -51,3 +51,6 @@ from `Runtime.evaluate`, hostile names): `browser-drivers.md`.
 - A change that must not change the look: screenshot every screen at both widths before and after
   (`Page.captureScreenshot`, each address loaded fresh after `about:blank`) and compare the files byte for byte
   (TSK-061: identical). A `Page.navigate` that changes only the fragment is a `popstate` in the same page, not a load.
+- Counting characters per rendered line (TSK-080): walk the text nodes, take each character's
+  `Range.getClientRects()[0]` and group by its rounded `top`. In Geist, `80ch` held about 118 letters; `55ch` holds
+  78–86. A template's `description` in `template.toml` gives `ctxm serve` a long description to measure.

@@ -1,6 +1,6 @@
 ---
 covers: [web/src/App.svelte, web/src/lib/shell/**, web/tests/shell.test.ts, web/tests/shell-names.test.ts]
-reviewed: 2026-10-31
+reviewed: 2026-11-01
 ---
 # The frame: sidebar and breadcrumb (TSK-057, REQ-002 §2.1)
 
@@ -12,7 +12,7 @@ Every screen sits in one frame (`src/lib/shell/Frame.svelte`): the sidebar besid
 | `trail.ts` | `SECTIONS` (Library, Projects, Compose), `sectionOf` (screen, route or missing name → section), `trailOf` (screen → crumbs), `sectionTrail` (while looking up, failed, "Not found"), `lastPart` |
 | `ScreenLink.svelte` | An `<a href>` at the screen's address (`addressOf`); a plain click calls `open`, a click with a modifier or another button is left to the browser |
 | `Sidebar.svelte`, `Breadcrumb.svelte`, `CrumbText.svelte` | The two navs (`aria-label` "Sections" and "Breadcrumb"); a crumb's name as text |
-| `Frame.svelte` | The grid: sidebar column and content; one column under 40rem. The page has no max-width (`app.css` `body`): it fills the window (TSK-065) |
+| `Frame.svelte` | The grid: sidebar column and content; one column under 40rem. The page has no max-width (`app.css` `body`): it fills the window (TSK-065). Rendered Markdown caps its own prose (`markdown.md`, Layout) |
 | `Shortcuts.svelte` | Under the sidebar's sections: the *Shortcuts* button, the list and the keys (`shortcuts.md`) |
 
 ## How it behaves

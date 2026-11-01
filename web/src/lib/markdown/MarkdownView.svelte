@@ -23,6 +23,12 @@ $effect(() => {
   overflow-wrap: anywhere;
   min-width: 0;
 }
+/* Prose stops at about 80 characters a line, at the page's left content edge (REQ-003 §2.7). `ch` is the width of
+   a "0", wider than Geist's average letter: 55ch holds about 80 (measured in Chrome). Being each element's own font,
+   a heading holds about as many of its larger letters. Tables and code blocks keep the full width. */
+.markdown :global(:is(p, ul, ol, blockquote, .md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6)) {
+  max-width: 55ch;
+}
 .markdown > :global(:first-child) {
   margin-top: 0;
 }
