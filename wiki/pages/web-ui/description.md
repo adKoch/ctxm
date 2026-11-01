@@ -11,7 +11,7 @@ library list. What the user sees: `docs/web-ui.md`, Library and compose. What a 
 ## The parts (`src/lib/description/`)
 | File | What it does |
 |---|---|
-| `DescriptionEditor.svelte` | The raw Markdown in an editable CodeMirror: `editorBasics`, `line-endings.ts` (the text's own line endings), history, `defaultKeymap`, wrapping; every edit through `onchange`; `focus` takes the focus when it opens. No Tab binding, so Tab leaves it. For editing one and for writing a new one (Compose, TSK-073) |
+| `DescriptionEditor.svelte` | The raw Markdown in an editable CodeMirror: `editorBasics`, `line-endings.ts` (the text's own line endings), history, `defaultKeymap`, wrapping; every edit through `onchange`; `focus` takes the focus when it opens. No Tab binding, so Tab leaves it. For editing one and for writing a new one (Compose's `DescriptionDraft`, TSK-073, `compose.md`) |
 | `EditableDescription.svelte` | `MarkdownView` of `description.raw`, or "No description."; *Edit* only when `save` is given; then the editor, *Save*, *Cancel*. `save(text)` answers the stored `Label` or throws: the `ErrorBox` shows the refusal and the editor keeps the text. Cancel and a save give the focus back to *Edit* |
 | `first-line.ts` | `firstLine(label)`: the first line with more than spaces, as a `Label`. It splits `shown` at its escaped `\n` / `\r\n`, reading each `\x` escape as one unit, so a text's `\\n` is no break; `raw` is split at the same index |
 

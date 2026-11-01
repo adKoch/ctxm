@@ -2,7 +2,7 @@
 
 The web UI in `web/` is a Svelte 5 + CodeMirror 6 single page, a client of the local server's API
 (`api/openapi.yaml`, prose in `api/README.md`). Release 0.1: browse the library, open a template and its
-fragments, preview the flattened template, compose a new template by link or by copy; list the registered projects,
+fragments, preview the flattened template, compose a new template (since 0.3: following or copying each source); list the registered projects,
 open a project's status, its local diff and its incoming changes, and resolve a conflicted file in a merge view.
 
 ## Look
@@ -52,8 +52,15 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
   blocks, tables, links). The preview shows markup written in the file as text, keeps only `http`, `https` and
   `mailto` links (each opens in a new tab; any other stays as written), shows an image as its alt text without
   loading it, and shows hidden characters as `\u{X}`.
-- **Compose** asks for the name, link or copy, and the sources in order, then shows what will be stored before it
-  sends anything; a refusal shows the server's word and message and keeps the review open.
+- **Compose** asks for the name, the sources in order and an optional description, then shows what will be stored
+  before it sends anything; a refusal shows the server's word and message and keeps the review open.
+  - Order the sources by dragging a source's ⋮⋮ handle, or with the keyboard: focus the handle, Space to pick the
+    source up, the arrow keys to move it, Space to drop it (Escape puts it back). Each move is announced.
+  - Each source has **Follow source template changes**, off when added: on, the new template follows the source's
+    later changes; off, it gets its own copy of the source's files. A copied and a followed source that set the same
+    variable, or the same file from the same fragment, are refused with both names (`variable-clash`,
+    `entry-clash`).
+  - The description is Markdown, with *Write* / *Preview*; it is stored with the template and shown on its screen.
 - Names show as the server escapes them (`game\u{a0}art`), never interpreted; a long name wraps, every space kept.
 
 ## Projects and resolving
