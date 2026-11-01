@@ -7,7 +7,7 @@ release: 0.3
 milestone: 2
 branch: task/TSK-078-heading-level-and-name-check
 depends_on: [TSK-074, TSK-077]
-scope: [web/src/views/TemplateScreen.svelte, web/src/lib/markdown/**, web/tests/description*.test.ts, web/tests/markdown*.test.ts, crates/server/src/api/template.rs, crates/server/tests/contract/**, tests/e2e/tests/server*.rs, docs/api/openapi.yaml, docs/api/README.md, web/stub/library.ts, wiki/pages/server/**, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/description.md]
+scope: [web/src/views/TemplateScreen.svelte, web/src/lib/markdown/**, web/tests/description*.test.ts, web/tests/markdown*.test.ts, crates/server/src/api/template.rs, crates/server/src/api/library.rs, web/stub/contract.ts, crates/server/tests/contract/**, tests/e2e/tests/server*.rs, docs/api/openapi.yaml, docs/api/README.md, web/stub/library.ts, wiki/pages/server/**, wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/description.md]
 wiki:
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub must answer as the server (invalid-name on template reads); Vitest layout
   - wiki/pages/core/library/editing-descriptions.md   # the description save's name check, which the reads must match
@@ -69,3 +69,14 @@ Scenario: the checks still hold
   with TSK-073 (code scopes do not overlap: TSK-073 owns ComposeScreen and lib/compose). Librarian references before
   dispatch.
 - 2026-11-01: librarian batch c4ad3eb set `wiki:` and Must read. Flag: api-contract.md at 600 words (Leader: a Constraints line). Dispatched to worker (worktree), milestone 2 wave 4.
+- 2026-11-01: worker Exception (input-required) on c8f7584 (headings done via a Svelte context; getTemplate uses
+  `check_storable`): previewTemplate is in `api/library.rs` (through core `flatten`) and the stub's read refusals are
+  built in `web/stub/contract.ts`, both outside scope. Leader: option A — both files added to scope (TSK-073 touches
+  neither). The stub's read check covers the `.git` rule only (the stub's hostile RLO/ZWSP template names stay
+  readable, as the existing tests use them). "Composes it" means the composed name, not its sources. Headings stay
+  on the context approach (option C not taken). Worker's lines:
+  Wiki: must-read wiki/pages/web-ui/markdown.md — the h2-title rule (`#` is an h3, class md-h1) lives in sanitize.ts's headingCopy; that is where I made the level configurable
+  Wiki: must-read wiki/pages/server/api-contract.md — since TSK-077 the description save's malformed name (`a/.git`) is `invalid-name`, checked first; the model for the reads
+  Wiki: must-read wiki/pages/web-ui/description.md — TemplateScreen shows the description in a card through MarkdownView; file previews use MarkdownFile on the fragment screen
+  Wiki: updated wiki/pages/web-ui/markdown.md, wiki/pages/web-ui/description.md
+  Wiki: cost ~5 min (finding where previewTemplate is routed and checked: not covered on api-contract.md or local-server.md)
