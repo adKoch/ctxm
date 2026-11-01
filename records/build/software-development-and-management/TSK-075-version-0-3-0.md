@@ -1,7 +1,7 @@
 ---
 id: TSK-075
 title: "Release: version 0.3.0"
-status: proposed
+status: submitted
 requirement: REQ-003
 release: 0.3
 milestone: 2
@@ -45,3 +45,4 @@ Scenario: the program says its version
 ## Log
 - 2026-10-31: written by the Leader with the v0.3 plan; submitted after final testing, before the RC.
 - 2026-10-31: librarian batch 713ef27 set `wiki:` and Must read. Flags: web-ui/screens/ at 10 items (Leader: a Constraints line in TSK-068/071/073/074 says where new pages go); joining.md 534 words (TSK-069 may split it); ComposeScreen near the 200-line limit (TSK-073 splits into lib/compose/**, in scope).
+- 2026-11-01: final testing passed; submitted and dispatched to worker (worktree). References set by librarian batch 713ef27.
