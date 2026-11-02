@@ -78,3 +78,4 @@ Scenario: the checks still hold
   Librarian references before dispatch.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-02: scope extended by the Leader: wiki/pages/core/authoring.md, wiki/pages/core/README.md (TSK-081 put the authoring page outside core/library/, which is full). Librarian asked to recheck references for authoring.md.
+- 2026-11-02: librarian references batch a2bff21: authoring.md added to Must read. Dispatched to worker (worktree), milestone 1 wave 2.

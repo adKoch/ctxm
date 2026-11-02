@@ -7,7 +7,7 @@ release: 0.4
 milestone: 1
 branch: task/TSK-089-shared-template-name-check
 depends_on: [TSK-081]
-scope: [crates/core/src/library/copy/mod.rs, crates/core/src/library/author/mod.rs, crates/core/src/library/paths.rs]
+scope: [crates/core/src/library/copy/mod.rs, crates/core/src/library/author/mod.rs, crates/core/src/library/paths.rs, wiki/pages/core/authoring.md, wiki/pages/core/library/joining.md]
 wiki:
   - wiki/pages/testing/library-path-probes.md   # hostile names the shared check must keep refusing
   - wiki/pages/server/api-contract.md   # which operations check names (api::template::check_name stays as is)
@@ -57,3 +57,4 @@ Scenario: the checks still hold
 - 2026-11-02: triaged by the Leader from proposed/shared-template-name-check.md (TSK-081 review finding 5): a
   correction (behaviour unchanged, one worker session, serves 0.4). Standing approval. Milestone 1, wave 2, beside
   TSK-082 (no shared code). Librarian references before dispatch.
+- 2026-11-02: librarian references batch a2bff21: wiki and Must read set; scope extended by the Leader with wiki/pages/core/authoring.md and wiki/pages/core/library/joining.md (librarian gap). Dispatched to worker (worktree), milestone 1 wave 2.
