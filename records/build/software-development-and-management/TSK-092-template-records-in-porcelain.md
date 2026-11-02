@@ -65,3 +65,4 @@ Scenario: the checks still hold
 - 2026-11-02: triaged by the Leader from proposed/template-records-outside-porcelain.md (TSK-083 worker and
   reviewer): a correction (behaviour unchanged, one worker session, serves 0.4). Standing approval. Milestone 1,
   wave 4, beside TSK-091 (no shared code). Librarian references before dispatch.
+- 2026-11-02: librarian batch d73b2df set wiki: and Must read. Dispatched to worker (worktree), milestone 1 wave 4.

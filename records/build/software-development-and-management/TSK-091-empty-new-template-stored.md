@@ -64,3 +64,4 @@ Scenario: the checks still hold
 - 2026-11-02: triaged by the Leader from proposed/empty-new-template-not-stored.md (TSK-083 worker). A defect against
   REQ-004 §3.1 (the description is optional), so a fix task within the approved requirement, not a correction.
   Milestone 1, wave 4, before the milestone 1 test. Librarian references before dispatch.
+- 2026-11-02: librarian batch d73b2df set wiki: and Must read. Dispatched to worker (worktree), milestone 1 wave 4.
