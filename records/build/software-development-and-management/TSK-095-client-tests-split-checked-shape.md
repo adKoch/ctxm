@@ -70,3 +70,11 @@ Scenario: the checks still hold
   correction (behaviour unchanged, one worker session, serves 0.4). Standing approval. Milestone 2, wave 5 beside
   TSK-085 (no shared code). Librarian references before dispatch.
 - 2026-11-02: librarian batch 786b1fb set wiki: and Must read. Leader folded in proposed/doc-comment-authoring-page-moved.md (one comment line, behaviour unchanged) and narrowed the test files to client*.test.ts (TSK-085 adds its own). Dispatched to worker (worktree), milestone 2 wave 5.
+- 2026-11-02: submitted c6a4123 (check.sh rc 0; Vitest 29 files, 292 tests).
+- Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — `checkTemplate` (TSK-093) refuses as the save named by `save` does and answers what it would store; its client test was in client.test.ts. That told me which describe block to move, and the page now names both files.
+- Wiki: must-read wiki/pages/server/template-editor-api.md — the check answers `authored` with the commit checked. That confirmed the two schemas describe one shape; I added a line that the contract uses the single schema `Authored`.
+- Wiki: read wiki/pages/web-ui/checks/ui-testing.md, .claude/rules/clean-code.md (rules 11 and 17)
+- Wiki: updated wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/server/template-editor-api.md
+- Wiki: saved ~5 min (stub-and-tests.md) | cost ~3 min (where the clean-code rules live: .claude/rules/clean-code.md; the wiki only refers to it)
+- Proposed: records/build/software-development-and-management/proposed/client-test-recording-helper.md
+- 2026-11-02: to reviewer, review round 1/3.
