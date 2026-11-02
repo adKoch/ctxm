@@ -1,5 +1,11 @@
 //! Flattening scenarios of TSK-010; refusals and the file format have their own modules.
 
+mod author;
+mod author_edit;
+mod author_edit_refusals;
+mod author_marks;
+mod author_refusals;
+mod author_support;
 mod copy_modes;
 mod copy_refusals;
 mod copying;
