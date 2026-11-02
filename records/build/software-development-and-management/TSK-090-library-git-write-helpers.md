@@ -74,3 +74,10 @@ Scenario: the checks still hold
   serves 0.4). Standing approval. Milestone 1, wave 3, beside TSK-083 and TSK-084 (no shared code). Librarian
   references before dispatch.
 - 2026-11-02: librarian batch 3a9a02e set wiki: and Must read. Scope extended by the Leader with the four pages that describe the write helpers (librarian gap). Dispatched to worker (worktree), milestone 1 wave 3.
+- 2026-11-02: submitted 9979166 (build, lint, test, check-wiki ok; library-git tests under umask 022/002/077).
+- Wiki: must-read wiki/pages/core/storing-authored-templates.md — an executable gets an execute bit wherever it has the read bit, "as for a copy", and a file that turns plain loses all execute bits; this is why one shared rule plus a separate clear step fits
+- Wiki: must-read wiki/pages/testing/git-writer-probes.md — the disk is checked by execute bits only and the tests must run under umask 022, 002 and 077; I ran all three
+- Wiki: read wiki/pages/testing/probes/mutation-and-mode-probes.md, wiki/pages/core/library/editing-descriptions.md, wiki/pages/core/library/writing-copies.md
+- Wiki: updated wiki/pages/core/library/editing-descriptions.md (holds_committed is shared; only the author save also compares the execute bit), wiki/pages/core/library/writing-copies.md (the execute-bit rule lives once, in make_executable), wiki/pages/core/storing-authored-templates.md (Code: the helpers shared with the other writes), wiki/pages/testing/git-writer-probes.md (a change to a shared helper re-probes every write)
+- Wiki: saved ~5 min (testing/probes/mutation-and-mode-probes.md: how to run the umask tests)
+- 2026-11-02: to reviewer, review round 1/3.
