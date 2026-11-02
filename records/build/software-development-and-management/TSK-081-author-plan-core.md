@@ -1,7 +1,7 @@
 ---
 id: TSK-081
 title: "Core: plan a template written from scratch"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 1
@@ -108,3 +108,11 @@ Scenario: the checks still hold
 - Wiki: saved ~5 min (apply-plan.md) | cost ~0 min
 - Proposed: records/build/software-development-and-management/proposed/shared-template-name-check.md
 - 2026-11-02: to reviewer, review round 2/3.
+- 2026-11-02: review round 2/3: PASS on 11217dc.
+- Wiki: must-read wiki/pages/core/library/writing-copies.md — a new path is occupied by a file, a folder or a file on the way. Round 2 adds the case of a folder that is another template's directory fragment, on the usage side.
+- Wiki: must-read wiki/pages/core/library/template-toml.md — names and targets use check_storable (canonical form, no .git segment); nothing about them changed in this round.
+- Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — an apply turns a directory fragment into one file per file below its target, each marked by risks_of. The marks are now computed the same way over the planned store.
+- Wiki: read wiki/pages/core/authoring.md (round-2 changes)
+- Wiki: also used /home/adam/projects/context-manager/agents/reviewer/library-directory-fragment-writes.md (my round-1 note)
+- Wiki: saved ~5 min (my own round-1 note) | cost ~0 min
+- Proposed: records/build/software-development-and-management/proposed/shared-template-name-check.md (filed by the worker; I filed nothing)
