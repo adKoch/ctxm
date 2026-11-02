@@ -62,6 +62,24 @@ fn new_and_add_are_one_commit_each_and_templates_show_and_apply_use_them() {
     assert_eq!(sandbox.read("CLAUDE.md"), "# Notes\n");
 }
 
+/// Nothing in it, no description either: still one commit holding its `template.toml` (TSK-091).
+#[test]
+fn a_new_template_without_a_description_is_created() {
+    let sandbox = sandbox();
+    let created = succeeded(&sandbox, &["template", "new", "empty"]);
+    let head = sandbox.library.head();
+    let expected = format!("Created template empty at commit {head}.");
+    assert!(created.contains(&expected), "{created}");
+    assert_eq!(sandbox.library.commit_count(), 2);
+    let manifest = sandbox
+        .library
+        .path()
+        .join("local/templates/empty/template.toml");
+    assert_eq!(std::fs::read(manifest).unwrap(), b"");
+    assert!(sandbox.library.status_lines().is_empty());
+    assert!(succeeded(&sandbox, &["templates"]).contains("empty"));
+}
+
 #[test]
 fn a_file_added_with_a_code_running_target_is_marked_as_apply_marks_it() {
     let sandbox = sandbox();

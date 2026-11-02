@@ -161,8 +161,8 @@ is an error naming the file; fix or remove it. Without `HOME` and an absolute `X
 Write a template in ctxm, in the library's `local/` section. Each command is one commit on the library's checked-out
 branch, made from the library as it was when the command started.
 - `template new <name> [--description <text>]` creates `local/templates/<name>/template.toml` with the description
-  (Markdown) and no entries: `Created template <name> at commit <c>.` A template with nothing in it, no
-  description either, cannot be stored yet and is refused.
+  (Markdown), if given, and no entries: `Created template <name> at commit <c>.` Without a description the file is
+  empty, and the template is still created.
 - `template add <name> <file> --target <path> --merge-type <type> [--render] [--as <path>]` appends one entry to
   the template; its other entries, description and variables stay as they are. The content is `<file>` (relative
   to the current directory, or `-C <dir>`), the only file ctxm reads; it is stored at

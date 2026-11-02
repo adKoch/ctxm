@@ -97,7 +97,7 @@ impl<'a> Planner<'a> {
         Ok(AuthorPlan {
             template: self.request.name.clone(),
             kind: self.kind,
-            manifest_changed: checked.manifest != stored.text,
+            manifest_changed: self.kind == AuthorKind::New || checked.manifest != stored.text,
             entries,
             manifest: checked.manifest,
             writes: checked.writes,

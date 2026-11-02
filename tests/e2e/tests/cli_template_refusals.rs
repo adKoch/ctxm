@@ -46,14 +46,6 @@ fn a_taken_or_malformed_name_is_refused() {
     assert_refused(&sandbox, &["template", "new", "../x"], "is refused");
 }
 
-/// The core plans an empty `template.toml` as no change (proposed correction
-/// `empty-new-template-not-stored.md`); the command says so instead of reporting a creation.
-#[test]
-fn an_empty_new_template_is_refused_not_reported_as_created() {
-    let sandbox = sandbox();
-    assert_refused(&sandbox, &["template", "new", "empty"], "--description");
-}
-
 #[test]
 fn a_missing_or_unreadable_file_is_refused() {
     let sandbox = sandbox();

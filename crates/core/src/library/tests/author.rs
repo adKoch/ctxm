@@ -69,6 +69,17 @@ fn a_new_template_owns_its_fragments_under_its_folder() {
     assert_eq!(plan.message, "Create template notes");
 }
 
+/// Its `template.toml` is `""`, the same text a missing one reads as, yet it must be stored (TSK-091).
+#[test]
+fn an_empty_new_template_still_changes_the_library() {
+    let plan = plan_new_template(&MemoryStore::from_fixtures(), &request("empty", vec![])).unwrap();
+
+    assert_eq!(plan.manifest, "");
+    assert!(plan.manifest_changed);
+    assert!(!plan.changes_nothing());
+    assert!(plan.writes.is_empty() && plan.entries.is_empty());
+}
+
 #[test]
 fn a_planned_template_flattens_once_stored() {
     let plan = plan_new_template(&MemoryStore::from_fixtures(), &notes()).unwrap();
