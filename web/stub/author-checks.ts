@@ -27,9 +27,22 @@ interface Problem {
   reason: string;
 }
 
-/** The refusal of `createTemplate` (`created`) or `saveTemplate`, or undefined when the stub stores it. */
-export function saveRefusal(library: StubLibrary, request: AuthorRequest, created: boolean): StubResponse | undefined {
-  return requestRefusal(library, request, created) ?? entryRefusal(library, request);
+/** What tells `createTemplate` from `saveTemplate`, passed as a value as the server passes its core planner. */
+export interface SaveKind {
+  /** The status of a stored save. */
+  status: 200 | 201;
+  /** A taken name for a new template, an unknown one for an edit. */
+  nameRefusal: (library: StubLibrary, name: string) => StubResponse | undefined;
+  /** The answer's `change` when the save stores something. */
+  change: "created" | "changed";
+}
+
+export const CREATING: SaveKind = { status: 201, nameRefusal: takenName, change: "created" };
+export const EDITING: SaveKind = { status: 200, nameRefusal: unknownName, change: "changed" };
+
+/** The refusal of a save of `kind`, or undefined when the stub stores it. */
+export function saveRefusal(library: StubLibrary, request: AuthorRequest, kind: SaveKind): StubResponse | undefined {
+  return requestRefusal(library, request) ?? kind.nameRefusal(library, request.name) ?? entryRefusal(library, request);
 }
 
 /** The fragment paths a template's entries use. */
@@ -37,7 +50,7 @@ export function fragmentsOf(template: Template | undefined): string[] {
   return (template?.items ?? []).flatMap((each) => (each.kind === "fragment" ? [each.fragment.raw] : []));
 }
 
-function requestRefusal(library: StubLibrary, request: AuthorRequest, created: boolean): StubResponse | undefined {
+function requestRefusal(library: StubLibrary, request: AuthorRequest): StubResponse | undefined {
   const { name, readAt, entries } = request;
   if (!isStorableName(name)) {
     return refusal(400, "invalid-name", `template name \`${shownOf(name)}\` is refused; nothing was written`);
@@ -51,15 +64,17 @@ function requestRefusal(library: StubLibrary, request: AuthorRequest, created: b
     const changed = `the library changed since it was read at \`${shownOf(readAt)}\` (it is now at \`${library.commit}\`)`;
     return refusal(409, "library-changed", `${changed}; read it again, nothing was written`);
   }
-  return nameRefusal(library, name, created);
+  return undefined;
 }
 
-function nameRefusal(library: StubLibrary, name: string, created: boolean): StubResponse | undefined {
-  const exists = library.template(name) !== undefined;
-  if (created && exists) {
-    return refusal(409, "template-exists", `template \`${shownOf(name)}\` already exists`);
-  }
-  return created || exists
+function takenName(library: StubLibrary, name: string): StubResponse | undefined {
+  return library.template(name) === undefined
+    ? undefined
+    : refusal(409, "template-exists", `template \`${shownOf(name)}\` already exists`);
+}
+
+function unknownName(library: StubLibrary, name: string): StubResponse | undefined {
+  return library.template(name) !== undefined
     ? undefined
     : refusal(404, "template-not-found", `template \`${shownOf(name)}\` does not exist`);
 }

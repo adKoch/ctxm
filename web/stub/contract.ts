@@ -3,6 +3,7 @@
 // manual check in a browser (docs/web-ui.md). Not part of the built UI.
 
 import type { ComposeRequest, DescriptionRequest } from "../src/lib/api/types.ts";
+import { CREATING, EDITING } from "./author-checks.ts";
 import { StubAuthoring } from "./authoring.ts";
 import { ContractExamples } from "./examples.ts";
 import { StubLibrary } from "./library.ts";
@@ -74,9 +75,9 @@ export class ContractStub {
       case "GET /api/v1/templates/edit":
         return gitNameRefusal(query) ?? this.#authoring.read(query);
       case "POST /api/v1/templates/new":
-        return this.#jsonOnly(request, "createTemplate") ?? this.#authoring.save(request.body, true);
+        return this.#jsonOnly(request, "createTemplate") ?? this.#authoring.save(request.body, CREATING);
       case "POST /api/v1/templates/edit":
-        return this.#jsonOnly(request, "saveTemplate") ?? this.#authoring.save(request.body, false);
+        return this.#jsonOnly(request, "saveTemplate") ?? this.#authoring.save(request.body, EDITING);
       default:
         return refusal(400, "bad-request", `no operation ${shownOf(operation)}`);
     }
