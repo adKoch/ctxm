@@ -9,11 +9,20 @@ branch: task/TSK-097-variable-refusal-shown-escaped
 depends_on: [TSK-087]
 scope: [web/src/lib/template-editor/variables.ts, web/tests/template-editor-variables.test.ts, wiki/pages/web-ui/template-editor/**]
 wiki:
+  - wiki/pages/web-ui/template-editor/checked.md   # the Vitest files and the hostile-name test this task extends
+  - wiki/pages/web-ui/screens/wrapping.md   # `Shown`'s `typed` prop and how names wrap
+  - wiki/pages/core/library/template-toml.md   # the core names a refused variable escaped
+  - wiki/pages/web-ui/description.md   # how the page shows a server-escaped name (`shown`)
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-086 reviewer
 approved_by: within REQ-004 §4 (owner, 2026-11-01: "approved"; hostile names and content shown safely), decided by the Leader 2026-11-02
 ---
+## Must read
+### [worker, reviewer, tester]
+- wiki/pages/web-ui/template-editor/sending.md   # closest model: `variables.ts`, the page's refusal `invalid-variable` and what it shows
+- wiki/pages/security/README.md   # hostile names shown safely (REQ-002 §3, REQ-004 §4)
+
 ## Goal
 When the template editor refuses a variable name (`variables.ts` `firstProblem`), its message holds the name as
 typed. The core's own refusal names it escaped (wiki/pages/core/library/template-toml.md), and the page shows other
@@ -47,3 +56,4 @@ Scenario: the checks still hold
 ## Log
 - 2026-11-02: triaged by the Leader from TSK-086 review finding 2: a fix within REQ-004 §4. Milestone 2, wave 8 after
   TSK-087 (same files). Librarian references before dispatch.
+- 2026-11-02: librarian batch set wiki: and Must read. Wiki pages to update with the fix: template-editor/sending.md (Variables), checked.md.

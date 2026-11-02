@@ -9,6 +9,10 @@ branch: task/TSK-096-stub-variables-and-test-helper
 depends_on: [TSK-086]
 scope: [web/stub/author-checks.ts, web/stub/author-request.ts, web/tests/helpers.ts, web/tests/client.test.ts, web/tests/client-authoring.test.ts, wiki/pages/server/template-editor-api.md, wiki/pages/web-ui/checks/stub-and-tests.md]
 wiki:
+  - wiki/pages/web-ui/template-editor/sending.md   # the client copy of the name rule and why the stub is the gap; its Variables note changes with this task
+  - wiki/pages/core/library/template-toml.md   # the name rule (not `project`, not a Jinja literal) the stub must repeat
+  - wiki/pages/web-ui/checks/ui-testing.md   # how the web tests are laid out and run
+  - wiki/pages/development/web-gotchas.md   # Svelte and Biome traps
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-086 worker
@@ -16,6 +20,11 @@ found_by:
   - TSK-095 worker
 approved_by: standing approval (corrections)
 ---
+## Must read
+### [worker, reviewer, tester]
+- wiki/pages/web-ui/checks/stub-and-tests.md   # closest model: the stub's save/check refusals and the client test files this task edits
+- wiki/pages/server/template-editor-api.md   # the answers the stub must give: `bad-request` for a name twice, `library-error` (422) for an invalid one
+
 ## Goal
 The contract stub answers a template save or check with an invalid variable name (`1st`, `a-b`, `project`, `true`)
 as the server does, so tests and the Vite dev server see the server's refusal. Today `saveTemplate`,
@@ -58,3 +67,4 @@ Scenario: the checks still hold
 - 2026-11-02: triaged by the Leader from proposed/stub-invalid-variable-names.md (TSK-086 worker, reviewer) and
   proposed/client-test-recording-helper.md (TSK-095 worker): corrections, one worker session, serve 0.4. Standing
   approval. Milestone 2, wave 7 beside TSK-087 (no shared code). Librarian references before dispatch.
+- 2026-11-02: librarian batch set wiki: and Must read.
