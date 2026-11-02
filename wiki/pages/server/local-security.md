@@ -31,7 +31,8 @@ How it is built: `guard.md`.
 - `createTemplate`, `saveTemplate` (REQ-004, TSK-084): one library commit holding one template's `template.toml`
   and its own fragment files under `local/fragments/<name>/`, read at `readAt`; refused alike when stale or over
   uncommitted user work. Written content for a denylisted path or target is `403 denied-path`
-  (`template-editor-api.md`).
+  (`template-editor-api.md`). `checkTemplate` (TSK-093) plans the same body and writes nothing; it is guarded and
+  refuses denylisted content as they do.
 - `resolveConflict`: one managed file the lock marks conflicted, and the lock, all or nothing, and only the plan
   `planResolution` returned (its review: change, `EXECUTABLE`, code marks, diff), named by `planId`. A file changed
   since is `409 plan-changed`.

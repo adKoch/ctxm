@@ -29,4 +29,5 @@ fragments hold `HOSTILE_CONTENT`. `stubServing` (`markdown-preview.test.ts`) put
 - The template editor (TSK-084): `authoring.ts` reads any stub template for editing (made-up ones: a file, a
   withheld `.env`, the executable `hooks/check.sh` marked `executable` and `script`, the `skills/review` folder),
   creates and saves in the server's order of refusals (`author-checks.ts`), and moves the commit; what it does not
-  repeat: `../../server/template-editor-api.md`.
+  repeat: `../../server/template-editor-api.md`. `checkTemplate` (TSK-093) refuses as the save named by `save` does
+  and answers what it would store, leaving the commit; `client.test.ts` covers it.

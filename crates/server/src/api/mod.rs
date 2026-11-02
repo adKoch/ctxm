@@ -53,7 +53,7 @@ fn library_routes() -> Router<AppState> {
         .merge(author_routes())
 }
 
-/// The template editor's read and its two writes (REQ-004, ADR-019).
+/// The template editor's read, its check of a draft and its two writes (REQ-004, ADR-019).
 fn author_routes() -> Router<AppState> {
     Router::new()
         .route(
@@ -61,6 +61,7 @@ fn author_routes() -> Router<AppState> {
             get(editable::get_template_for_editing).post(author::save_template),
         )
         .route("/templates/new", post(author::create_template))
+        .route("/templates/check", post(author::check_template))
 }
 
 fn project_routes() -> Router<AppState> {

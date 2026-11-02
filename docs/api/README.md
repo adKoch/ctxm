@@ -25,6 +25,7 @@ raw and percent-encoded.
 | author (REQ-004) | `getTemplateForEditing` | `GET /templates/edit?name=` | `LibraryStore::{read_template, read_fragment, is_executable, list_fragment_files}`, `plan_template_edit` (marks) | none |
 | author (REQ-004) | `createTemplate` | `POST /templates/new` | `library::plan_new_template`, then `LibraryWriter::store_template` | `template new`, `template add` |
 | author (REQ-004) | `saveTemplate` | `POST /templates/edit` | `library::plan_template_edit`, then `LibraryWriter::store_template` | `template add` |
+| author (REQ-004 §4) | `checkTemplate` | `POST /templates/check?save=new\|edit` | `library::plan_new_template` or `plan_template_edit`, not stored | none |
 | status | `listProjects` | `GET /projects` | `registry::parse_registry`, `Registry::every_project` | (the registry) |
 | status | `getProjectStatus` | `GET /projects/status?project=` | `status::project_status` | `status` |
 | diff | `getLocalDiff` | `GET /projects/diff?project=[&file=]` | `status::compare`, `status::local_diff` | `diff` |
@@ -39,7 +40,7 @@ raw and percent-encoded.
   registry lists it; any other path is `not-registered`, so the server never reads or writes a folder the user did
   not apply a template to. A registered folder that is gone is listed `missing`, never an error (ADR-004).
 - **Template names** are checked alike on every template operation (read, preview, compose, describe, create,
-  save): a malformed
+  save, check): a malformed
   one (`../x`, `a/.git`, `.GIT/x`) is `400 invalid-name`, never `404`, as the library can never hold it.
 - **Compose** takes `sources: [{ template, follow }]` in order and an optional `description` (ADR-017): a followed
   source becomes a `link` entry and follows that template's changes, a copied one's entries are copied and recorded
@@ -62,6 +63,10 @@ raw and percent-encoded.
   `422 library-error`) and the store's (`unsaved-changes`). The answer says what was stored: `change`
   (`created`, `changed`, or `unchanged` when nothing was written), the entries with their marks, the fragment files
   `written` and `removed`.
+  `checkTemplate` takes the same body and plans it as the save named by `save` (`new`: `createTemplate`, `edit`:
+  `saveTemplate`) would, without storing it, so the page shows each entry's code marks before the save (ADR-019
+  §4): the same refusals in the same order, except the store's `unsaved-changes`, which only the save finds; the
+  answer is the save's with the commit checked, and nothing is written. Any other `save` is `400 bad-request`.
 - **Incoming** makes the plan `ctxm -C <project> update --dry-run` makes (no `--var`, the same project built-ins),
   so `planId` is the identifier the CLI prints and `ctxm update --yes <planId>` applies exactly what the UI showed.
 - **Resolve** with `content` writes that content to the conflicted file and clears its flag in one all-or-nothing
@@ -154,7 +159,8 @@ not be able to drive it.
   the library: one commit, no project file), `setTemplateDescription` (the `description` of one local template's
   `template.toml`: one commit, no project file), `createTemplate` and `saveTemplate` (one template's
   `template.toml` and its own fragment files under `local/fragments/<name>/`: one commit, no project file) and
-  `resolveConflict` (one managed file the lock marks conflicted, and the lock).
+  `resolveConflict` (one managed file the lock marks conflicted, and the lock). `checkTemplate` takes a body as
+  the writes do but writes nothing.
   Nothing is written to a project without the review the CLI shows: `resolveConflict` writes only the plan
   `planResolution` returned and the UI showed (the diff, the change, the `EXECUTABLE` flag and every code-running
   mark, the same as the `d` diff and marks of `ctxm apply`), named by its `planId`; a file edited since is
@@ -175,7 +181,7 @@ not be able to drive it.
   | `getConflict` | `403 denied-path` |
   | `planResolution`, `resolveConflict` | with `content`: `403 denied-path`; without: allowed (only the lock changes), `lines` empty |
   | `getTemplateForEditing` | a file entry whose fragment path or target is denylisted: `withheld: true`, `content: null` |
-  | `createTemplate`, `saveTemplate` | a `written` entry with a denylisted `path` or `target`: `403 denied-path`; a `kept` one carries no content and is allowed |
+  | `createTemplate`, `saveTemplate`, `checkTemplate` | a `written` entry with a denylisted `path` or `target`: `403 denied-path`; a `kept` one carries no content and is allowed |
 
   The UI says the content is withheld and that `ctxm diff` (or the user's editor) shows it.
 

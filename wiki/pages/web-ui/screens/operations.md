@@ -13,6 +13,9 @@ status and diff, merge and resolve.
   `description`; `setTemplateDescription` saves a description read at `getTemplate`'s `commit` (`readAt`).
   The client's `Join` type is gone. Since TSK-073 Compose sends each source's own *Follow source template changes*
   toggle as its `follow`, and the description when one was written (`../compose.md`).
+- TSK-084 and TSK-093 (0.4, contract 0.3.0): the template editor's `getTemplateForEditing`, `createTemplate`,
+  `saveTemplate` and `checkTemplate(save, request)` (a draft's marks or refusal, nothing stored); their types are
+  in `author-types.ts`. `ApiError` and the refusal helpers live in `error.ts`, re-exported by `client.ts`.
 - TSK-020 built the project side: `listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`, `getConflict`,
   `planResolution`, `resolveConflict`.
 - Apply, update, unapply and `update --all` are CLI-only in 0.1 (`../../server/api-writes.md`). An update is shown
