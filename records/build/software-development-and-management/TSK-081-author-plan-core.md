@@ -7,7 +7,7 @@ release: 0.4
 milestone: 1
 branch: task/TSK-081-author-plan-core
 depends_on: []
-scope: [crates/core/src/library/author/**, crates/core/src/library/mod.rs, crates/core/src/library/writer.rs, crates/core/src/library/tests.rs, crates/core/src/library/tests/memory_store.rs, crates/core/src/library/tests/author*.rs, wiki/pages/core/library/**]
+scope: [crates/core/src/library/author/**, crates/core/src/library/mod.rs, crates/core/src/library/writer.rs, crates/core/src/library/tests.rs, crates/core/src/library/tests/memory_store.rs, crates/core/src/library/tests/author*.rs, wiki/pages/core/library/**, wiki/pages/core/authoring.md, wiki/pages/core/README.md, wiki/pages/architecture/ports-and-adapters.md]
 wiki:
   - wiki/pages/core/library/editing-descriptions.md   # the refusals and the read-at commit of the description save
   - wiki/pages/core/library/following-and-copying.md   # fragments a composed template owns; who else uses them
@@ -78,3 +78,17 @@ Scenario: the checks still hold
   Librarian references before dispatch.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-01: dispatched to worker (worktree), milestone 1 wave 1.
+- 2026-11-02: resumed after the session break; submitted f730949 (scripts/check.sh exit 0; 36 author tests).
+- 2026-11-02: scope extended by the Leader: wiki/pages/core/authoring.md, wiki/pages/core/README.md,
+  wiki/pages/architecture/ports-and-adapters.md (core/library/ is at the 10-item limit; text pages may be shared).
+- Wiki: must-read wiki/pages/core/library/writing-copies.md — the store_copy commit carries NewFragment {path, bytes, executable} and refuses occupied paths (also a file on the way); reused NewFragment and the "file on the way" check for written fragments
+- Wiki: must-read wiki/pages/core/library/template-toml.md — canonical paths via check_relative/check_storable, variable name rules, unknown keys refused; the planned text must read back through Manifest::parse
+- Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — risks come from the public apply::risks_of(path, content, executable); used it so marks equal apply's
+- Wiki: read wiki/pages/core/library/editing-descriptions.md, following-and-copying.md, templates.md, README.md, wiki/pages/testing/library-path-probes.md, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/development/rust-workspace.md
+- Wiki: also used .claude/rules/clean-code.md, records ADR-019, REQ-004, v0.4 plan and TSK-082..084 (to shape the API for the next tasks)
+- Wiki: created wiki/pages/core/authoring.md
+- Wiki: updated wiki/pages/core/README.md, wiki/pages/core/library/README.md, wiki/pages/architecture/ports-and-adapters.md (third write)
+- Wiki: missing — toml_edit table positions (set_position only, no reset; new tables follow the previous table when rendered), now noted in authoring.md only through the fallback
+- Wiki: saved ~15 min (writing-copies.md, apply-plan.md) | cost ~5 min (the library folder's item limit and where to put the page)
+- Proposed: records/build/software-development-and-management/proposed/wiki-core-library-folder-full.md
+- 2026-11-02: to reviewer, review round 1/3.

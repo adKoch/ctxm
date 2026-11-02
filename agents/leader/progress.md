@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- 0.4 APPROVED (v0.4-plan.md, REQ-004, ADR-019). Task items TSK-081..088 written (088 proposed until after final test). IN FLIGHT: librarian references batch + wiki rule change. NEXT: wave 1 TSK-081 (core author plan) → 082 (git store) → 083 (CLI) + 084 (API) → milestone 1 test → 085 → 086 → 087 → milestone 2 test → final test → 088 → RC. Always git checkout main before committing records after a tester run.
+- 0.4 APPROVED (v0.4-plan.md, REQ-004, ADR-019). Task items TSK-081..088 written (088 proposed until after final test). IN FLIGHT: TSK-081 submitted f730949 (scope extended: core/authoring.md, core/README.md, architecture/ports-and-adapters.md), reviewer round 1/3. NEXT: wave 1 TSK-081 (core author plan) → 082 (git store) → 083 (CLI) + 084 (API) → milestone 1 test → 085 → 086 → 087 → milestone 2 test → final test → 088 → RC. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
