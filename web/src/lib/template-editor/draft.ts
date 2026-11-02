@@ -1,6 +1,7 @@
 // The template editor's draft (REQ-004 §2.1–2.3, ADR-019): the whole template as the page holds it while it is
-// written, and the request a check or a save sends of it. A file the page cannot write back (a fragment kept outside
-// the template's own folder, withheld, binary or a directory) is sent as `kept`; so is one left as it was read.
+// written, and the request a check or a save sends of it. A file the page cannot write back (withheld, binary or a
+// directory) is sent as `kept`; so is one left as it was read. A changed file kept outside the template's own folder
+// is written into it, and the original stays where it is (ADR-019 §1).
 
 import type {
   AuthoredEntry,
@@ -26,7 +27,7 @@ export const MERGE_TYPES: readonly MergeType[] = [
 ];
 
 /** Why a file's content cannot be written here: it is sent back as it is stored. */
-export type KeptBecause = "elsewhere" | "withheld" | "binary" | "directory";
+export type KeptBecause = "withheld" | "binary" | "directory";
 
 /** A file of the draft. `stored`: the fragment it was read from, with its path and text as read; none for a new one. */
 export interface DraftFile {
@@ -124,9 +125,6 @@ function keptBecause(entry: StoredFile): KeptBecause | null {
   }
   if (entry.withheld) {
     return "withheld";
-  }
-  if (entry.ownPath === null) {
-    return "elsewhere";
   }
   return entry.content?.encoding === "utf-8" ? null : "binary";
 }

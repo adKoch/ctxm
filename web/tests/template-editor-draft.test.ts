@@ -41,13 +41,18 @@ describe("a stored file in the draft", () => {
 
   it("is kept whatever changes when its content cannot be written here", () => {
     const binary = { encoding: "base64" as const, text: "AA==" };
-    for (const file of [
-      stored({ ownPath: null }),
-      stored({ withheld: true, content: null }),
-      stored({ content: binary }),
-    ]) {
+    for (const file of [stored({ withheld: true, content: null }), stored({ content: binary })]) {
       expect(sentKind(file, (draft) => (draft.text = "new"))).toBe("kept");
     }
+  });
+
+  it("is written into the template's folder once changed when it is kept outside it (ADR-019 §1)", () => {
+    const outside = stored({ fragment: label("team/a.md"), ownPath: null });
+    expect(sentKind(outside, () => undefined)).toBe("kept");
+    const draft = draftOf(template(outside));
+    (draft.entries[0] as DraftFile).text = "new";
+
+    expect(requestOf(draft).entries[0]).toMatchObject({ kind: "written", path: "a.md", content: { text: "new" } });
   });
 
   it("sends a new file at its target's path when it is given none", () => {

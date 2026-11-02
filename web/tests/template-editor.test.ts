@@ -143,13 +143,14 @@ describe("a new template", () => {
 });
 
 describe("editing a local template", () => {
-  it("stores one commit of a changed, an added and a removed file", async () => {
+  it("stores one commit of changed files (one kept outside its folder), an added and a removed one", async () => {
     app = await openAddress("#/template/claude-base");
     await click(app.root, "Edit template");
     expect(window.location.hash).toBe("#/template/claude-base/edit");
     await write(app, "file 1", "changed");
     await type(app, "target of file 1", "AGENTS.md");
     await click(app.root, "remove file 2");
+    await write(app, "file 2", "#!/bin/sh\necho changed\n");
     await click(app.root, "Add a file");
     await type(app, "target of file 4", "notes.md");
     await click(app.root, "Save");
@@ -157,7 +158,7 @@ describe("editing a local template", () => {
     const stored = sentOnce(app, "/templates/edit");
     expect(stored.entries.map((entry) => [entry.kind, "target" in entry ? entry.target : ""])).toEqual([
       ["written", "AGENTS.md"],
-      ["kept", ".claude/hooks/check.sh"],
+      ["written", ".claude/hooks/check.sh"],
       ["kept", ".claude/skills/review"],
       ["written", "notes.md"],
     ]);

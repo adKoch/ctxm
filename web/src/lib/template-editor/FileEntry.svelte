@@ -83,9 +83,7 @@ const name = $derived(`file ${number}`);
       Render (fill in the template's variables)
     </label>
   </div>
-  {#if file.kept === "elsewhere"}
-    <p class="muted">Its content stays as it is: the fragment is kept outside this template's folder.</p>
-  {:else if file.kept === "withheld"}
+  {#if file.kept === "withheld"}
     <p class="muted">
       Its content is withheld (on the denylist) and stays as it is; change it with the ctxm command line.
     </p>
@@ -94,6 +92,12 @@ const name = $derived(`file ${number}`);
   {:else if file.kept === "directory"}
     <p class="muted">A directory fragment: its files stay as they are.</p>
   {:else}
+    {#if file.stored?.path === ""}
+      <p class="muted">
+        Kept outside this template's folder: changed content is written into the folder, at the path above (or the
+        target's), and the original stays where it is.
+      </p>
+    {/if}
     <ContentField text={file.text} target={file.target} label={name} {nonce} onchange={(text) => change({ text })} />
   {/if}
 </Card>

@@ -5,8 +5,8 @@ reviewed: 2026-11-02
 # The template editor
 
 The template editor screen writes a new template from scratch or changes a local one, checks the draft while it is
-written, and saves the whole template as one library commit (TSK-085; REQ-004 §2.1–2.3, ADR-019). What the user
-sees: `docs/web-ui.md`, Library and compose. The API it calls: `../server/template-editor-api.md`.
+written, and saves the whole template as one library commit (TSK-085; REQ-004 §2.1–2.3, ADR-019). User view:
+`docs/web-ui.md`, Library and compose; API: `../server/template-editor-api.md`.
 
 ## The parts
 | File | What it does |
@@ -21,13 +21,15 @@ sees: `docs/web-ui.md`, Library and compose. The API it calls: `../server/templa
 ## How it decides what to send
 - `requestOf` sends the whole template (ADR-019): links as `link`, variables as read (TSK-086 edits them).
 - A stored file goes back as `kept` while its path and text are as read, or whenever its content cannot be written
-  here (`kept`: `elsewhere` = no `ownPath`, `withheld`, `binary` = base64 content, `directory`); target, merge
-  type and `render` can still change. Otherwise it is `written` at its path, or at its target when the path is
-  blank. Sending unchanged files as `kept` keeps their bytes untouched, whatever the editor did to them.
-- A blank description sends no `description` key (no description), as Compose does.
-- The check runs on every change of what `requestOf` reads (a Svelte `$effect`); a new template without a name is not
-  checked, since the check would only answer `invalid-name`. The answer lists entries in request order, so marks are
-  matched to the draft by position at the time of the request.
+  here (`kept`: `withheld`, `binary` = base64 content, `directory`); target, merge type and `render` can still
+  change. Otherwise it is `written` at its path, or at its target when the path is blank. Sending unchanged files
+  as `kept` leaves their bytes untouched.
+- A hand-made template's file kept outside `<name>/` (no `ownPath`, so its path starts blank) is editable: once
+  changed it is `written` into the template's folder and the original stays, since the plan removes files under
+  `<name>/` only (ADR-019 §1). The card says so above the editor.
+- A blank description sends no `description` key, as Compose does.
+- The check runs on every change of what `requestOf` reads (a Svelte `$effect`); an unnamed new template is not checked
+  (it could only answer `invalid-name`). Marks match draft entries by their position in the request.
 - After a save the screen `replace`s itself with the template's screen, so Back skips the editor.
 
 ## Where its buttons are
@@ -41,9 +43,9 @@ actions to *Preview flattened* and *Compose a template*.
 - `template-editor-draft.test.ts`: kept or written per file.
 
 ## Gotchas
-- **Svelte's `ownership_invalid_mutation`:** a child that changes a prop object it was given without `bind:` warns in
-  dev (Vitest prints it). The form owns the draft through `bind:draft`; `FileEntry` and `ContentField` change
-  nothing themselves and report each change (`change`, `onchange`) for the form to apply.
+- **Svelte's `ownership_invalid_mutation`:** a child changing a prop object not passed with `bind:` warns in
+  dev. The form owns the draft through `bind:draft`; `FileEntry` and `ContentField` report each change (`change`,
+  `onchange`) for the form to apply.
 - **Biome refuses Svelte's function bindings** (`bind:x={get, set}`, `noCommaOperator`), so a binding through a
   narrowed `{#each}` item is not available; the callbacks above avoid it.
 - In tests, the *New template* name `Card` has `aria-label="name"`: look fields up as `:is(input, select)[aria-label]`.

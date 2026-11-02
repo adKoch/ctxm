@@ -40,8 +40,8 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
   actions.
 - A **template** lists its entries: a link to another template, or a fragment with the file it targets, its merge
   type and, when its variables are filled in, `rendered` (*Edit template* opens the editor, below); then its
-  variables. *Preview flattened* and *Compose a template* are its actions. The **preview** is a table of the entries in the order they apply, which scrolls
-  inside its card in a narrow window.
+  variables. *Preview flattened* and *Compose a template* are its actions. The **preview** is a table of the
+  entries in the order they apply, which scrolls inside its card in a narrow window.
 - A template's **description** shows rendered, as a Markdown preview (below). *Edit* shows its raw text in an
   editor (hidden characters as `\u{X}`, long lines wrapped, Tab leaves it); *Save* stores it as one library commit
   and shows it rendered; *Cancel* keeps the old text. A save after the library changed (another page, the CLI, a
@@ -59,8 +59,10 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
   order they apply. *Add a file* adds a file: its target in the project, its path in the template's folder (empty:
   the target's path), its merge type (or the target's default), *Render*, and its content in the editor, with
   *Write* / *Preview* when the target is a Markdown file. *Remove* drops a file or a link. A link is kept as it is.
-  A file whose content cannot be written here stays as it is and says why: a fragment kept outside the template's
-  folder, a withheld (denylisted) one, a binary one, a directory. A moment after each change the server checks the
+  A file of a hand-made template kept outside the template's folder can be changed too: its changed content is
+  written into the template's folder (at its path, or the target's) and the original stays where it is (ADR-019
+  §1). A file whose content cannot be written here stays as it is and says why: a withheld (denylisted) one, a
+  binary one, a directory. A moment after each change the server checks the
   draft without saving it: a file that can run code shows `!! CAN RUN CODE:` with the reason, and a draft the save
   would refuse says so with the server's word (a new template is checked once it has a name). *Save* stores the
   whole template as one library commit and opens it; a refusal (a library changed since the editor opened, a bad
@@ -132,8 +134,9 @@ What the server (`ctxm serve`, `crates/server`) does with them (its CSP is in `a
   `/api/v1` request; it makes no other request (`web/scripts/check-dist.mjs` checks the build for this).
 - Every screen has its own address in the fragment, so the server still serves only `/`: `#/library`, `#/compose`,
   `#/new-template`, `#/projects`, `#/template/<name>` (`/preview`, `/edit`), `#/fragment/<path>`, `#/project/<path>`
-  (`/local-diff`, `/incoming`, `/conflict/<file>`). Each name is one percent-encoded segment (`/` is `%2F`). Back, forward, reload
-  and bookmarks keep the screen while the server and the tab are the same; the token is never part of an address.
+  (`/local-diff`, `/incoming`, `/conflict/<file>`). Each name is one percent-encoded segment (`/` is `%2F`). Back,
+  forward, reload and bookmarks keep the screen while the server and the tab are the same; the token is never part
+  of an address.
   The UI has no Back button of its own: the ways back are the browser's back button, the sidebar and the breadcrumb.
   An address that names nothing (or a template, project or file that is gone) says so and offers Library and
   Projects.
