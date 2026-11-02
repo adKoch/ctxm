@@ -14,6 +14,8 @@ export type Route =
   | { kind: "projects" }
   | { kind: "template"; name: string }
   | { kind: "preview"; name: string }
+  | { kind: "new-template" }
+  | { kind: "edit-template"; name: string }
   | { kind: "fragment"; path: string }
   | { kind: "project"; project: string }
   | { kind: "local-diff"; project: string }
@@ -39,11 +41,14 @@ export function addressOf(screen: Screen | Route): string {
     case "library":
     case "compose":
     case "projects":
+    case "new-template":
       return `#/${screen.kind}`;
     case "template":
       return `#/template/${segment(screen.name)}`;
     case "preview":
       return `#/template/${segment(screen.name)}/preview`;
+    case "edit-template":
+      return `#/template/${segment(screen.name)}/edit`;
     case "fragment":
       return `#/fragment/${segment(screen.path)}`;
     case "project":
@@ -81,7 +86,7 @@ function segmentsOf(path: string): string[] | null {
 
 function routeOfSegments([kind, name, rest, file]: string[]): Route | null {
   if (name === undefined) {
-    return kind === "library" || kind === "compose" || kind === "projects" ? { kind } : null;
+    return isPlainKind(kind) ? { kind } : null;
   }
   if (kind === "template") {
     return file === undefined ? templateRoute(name, rest) : null;
@@ -92,9 +97,17 @@ function routeOfSegments([kind, name, rest, file]: string[]): Route | null {
   return kind === "fragment" && rest === undefined ? { kind: "fragment", path: name } : null;
 }
 
+/** A screen whose address holds no name. */
+function isPlainKind(kind: string | undefined): kind is "library" | "compose" | "projects" | "new-template" {
+  return kind === "library" || kind === "compose" || kind === "projects" || kind === "new-template";
+}
+
 function templateRoute(name: string, rest: string | undefined): Route | null {
   if (rest === undefined) {
     return { kind: "template", name };
+  }
+  if (rest === "edit") {
+    return { kind: "edit-template", name };
   }
   return rest === "preview" ? { kind: "preview", name } : null;
 }
@@ -118,9 +131,11 @@ export async function screenOf(api: ApiClient, route: Route): Promise<Screen | M
     case "library":
     case "compose":
     case "projects":
+    case "new-template":
       return route;
     case "template":
     case "preview":
+    case "edit-template":
       return templateScreen(api, route);
     case "fragment":
       return fragmentScreen(api, route.path);

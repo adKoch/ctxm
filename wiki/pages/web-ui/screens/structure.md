@@ -1,6 +1,6 @@
 ---
 covers: [web/src/**, web/stub/**, web/tests/**, web/scripts/**, web/index.html, web/vite.config.ts]
-reviewed: 2026-10-31
+reviewed: 2026-11-02
 ---
 # Structure of `web/`
 
@@ -18,10 +18,11 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 | `src/lib/visible.ts`, `editor.ts`, `line-endings.ts`, `inserted-lines.ts` | Hidden set (`\u{X}`); shared editor extensions; kept line endings; multi-line inserted text (`../editor/merge-view.md`) |
 | `src/lib/*.svelte` | `Shown`, `CodeView` (read-only), `MergeEditor`, `DiffLines`, `CodeMarks`, `WithheldNote`, `ResolutionReviewPanel`, `ErrorBox` |
 | `src/lib/markdown/` | The Markdown preview and its Original / Preview switch (`../markdown.md`) |
+| `src/lib/template-editor/` | The template editor's draft, check and form (`../template-editor.md`) |
 | `src/lib/shell/` | The frame every screen sits in: sidebar and breadcrumb (`shell.md`) |
 | `src/lib/ui/` | The look (`look.md`): tokens and both themes, `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` |
 | `src/app.css` | Page-wide base styles on the tokens; imports `src/lib/ui/*.css` |
-| `src/views/` | One screen each: library, template, preview, fragment, compose; projects, project, local diff, incoming, conflict |
+| `src/views/` | One screen each: library, template, preview, template editor, fragment, compose; projects, project, local diff, incoming, conflict |
 | `stub/` | The contract stub: tests and the Vite dev server use it, the build never does (`../checks/stub-and-tests.md`) |
 | `tests/` | Vitest in happy-dom; `helpers.ts` mounts the app against the stub |
 | `scripts/check-dist.mjs` | The built page against the CSP |
@@ -36,6 +37,8 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 - Writes ask first: compose shows what will be stored and sends `composeTemplate` only on the user's confirmation;
   a resolution sends `resolveConflict` only for a review `planResolution` returned, with the request it reviewed.
   A refusal keeps the review open with the server's word; after a refused confirmation only *Review again* is offered.
+  The template editor and a description store on *Save* alone: the editor shows code marks from a check before it
+  (`../template-editor.md`).
 - `DiffLine`s render one element per line as text (`DiffLines`); code-running marks always go through `CodeMarks`.
 - Colours, sizes and spacing come from the tokens, buttons, cards, badges and screen headers from `src/lib/ui/`
   (`look.md`); a component sets no literal colour.

@@ -78,6 +78,7 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
     <Card>
       {#snippet header()}
         <h3>Entries</h3>
+        <Button onclick={() => context.open({ kind: "edit-template", name: found.name })}>Edit template</Button>
       {/snippet}
       {#if found.items.length === 0}
         <p>No entries.</p>

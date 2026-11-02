@@ -19,6 +19,7 @@ import LocalDiffScreen from "./views/LocalDiffScreen.svelte";
 import PreviewScreen from "./views/PreviewScreen.svelte";
 import ProjectScreen from "./views/ProjectScreen.svelte";
 import ProjectsScreen from "./views/ProjectsScreen.svelte";
+import TemplateEditorScreen from "./views/TemplateEditorScreen.svelte";
 import TemplateScreen from "./views/TemplateScreen.svelte";
 
 interface Props {
@@ -175,6 +176,8 @@ const trail = $derived(
           <TemplateScreen {context} name={current.name} />
         {:else if current.kind === "preview"}
           <PreviewScreen {context} name={current.name} />
+        {:else if current.kind === "new-template" || current.kind === "edit-template"}
+          <TemplateEditorScreen {context} name={current.kind === "edit-template" ? current.name : null} />
         {:else if current.kind === "fragment"}
           <FragmentScreen {context} path={current.path} />
         {:else if current.kind === "compose"}
