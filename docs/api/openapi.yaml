@@ -588,7 +588,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CheckedTemplate'
+                $ref: '#/components/schemas/Authored'
               examples:
                 hook:
                   value:
@@ -1841,6 +1841,9 @@ components:
         - type: 'null'
     Authored:
       type: object
+      description: >-
+        What a save stored; for `checkTemplate`, what a save of the draft would store (nothing was written, `commit`
+        is the commit checked, and the paths in `written` and `removed` are the ones the save would write or remove).
       required: [template, commit, change, entries, codeRunningEntries, written, removed]
       properties:
         template:
@@ -1868,38 +1871,6 @@ components:
         removed:
           type: array
           description: The fragment files removed (own ones no template uses any more), relative to the fragments folder.
-          items:
-            $ref: '#/components/schemas/Label'
-    CheckedTemplate:
-      type: object
-      description: What a save of the draft would store; nothing was written.
-      required: [template, commit, change, entries, codeRunningEntries, written, removed]
-      properties:
-        template:
-          $ref: '#/components/schemas/Label'
-        commit:
-          $ref: '#/components/schemas/CommitId'
-        change:
-          type: string
-          description: 'What the save would do: `created`, `changed`, or `unchanged` (it would write nothing).'
-          enum: [created, changed, unchanged]
-        entries:
-          type: array
-          description: The entries as the save would store them, in order, each fragment with its code marks.
-          items:
-            $ref: '#/components/schemas/StoredEntry'
-        codeRunningEntries:
-          type: integer
-          minimum: 0
-          description: How many entries can run code.
-        written:
-          type: array
-          description: The fragment files the save would create or change, relative to the fragments folder.
-          items:
-            $ref: '#/components/schemas/Label'
-        removed:
-          type: array
-          description: The fragment files the save would remove, relative to the fragments folder.
           items:
             $ref: '#/components/schemas/Label'
     StoredEntry:

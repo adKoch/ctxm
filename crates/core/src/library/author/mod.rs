@@ -1,6 +1,6 @@
 //! Authoring a template in ctxm (REQ-004, ADR-019): a template written from scratch, or an edit of
 //! a local one, planned as one checked change that a `LibraryWriter` stores. Pure work, no IO.
-//! The page: `wiki/pages/core/authoring.md`.
+//! The page: `wiki/pages/core/library/writes/authoring.md`.
 
 mod error;
 mod fragments;
