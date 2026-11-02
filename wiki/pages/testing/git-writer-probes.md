@@ -1,12 +1,12 @@
 ---
 covers: [crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/workdir.rs, crates/library-git/src/placement.rs]
-reviewed: 2026-11-01
+reviewed: 2026-11-02
 ---
 # Git writer probes
 
-Worth re-probing on any change to `LibraryWriter` on `GitLibrary`, whose two writes are storing a copy
-(`store_copy`: `../core/library/writing-copies.md`) and saving a description (`store_description`, last section:
-`../core/library/editing-descriptions.md`). Setup and probe crate: `git-adapter-probes.md`.
+Re-probe on any change to `LibraryWriter` on `GitLibrary`: `store_copy` (`../core/library/writing-copies.md`),
+`store_description` (last section) and `store_template` (its probes: `../core/storing-authored-templates.md`,
+Tests). Setup and probe crate: `git-adapter-probes.md`.
 
 Build the states with `git2` and a temp dir, then compare `HEAD`, `statuses` (untracked included) and a
 listing of the working tree before and after a refused copy.
