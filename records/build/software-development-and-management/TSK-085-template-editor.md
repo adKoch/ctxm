@@ -1,7 +1,7 @@
 ---
 id: TSK-085
 title: "Web UI: the template editor — New template and Edit"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -126,3 +126,10 @@ Scenario: narrow, dark, keyboard, hostile
 - Wiki: updated wiki/pages/server/template-editor-api.md (the line the reviewer marked [wiki: caused]), wiki/pages/web-ui/template-editor.md
 - Wiki: cost ~5 min (the 600-word limit after adding the new fact)
 - 2026-11-02: to reviewer, review round 2/3.
+- 2026-11-02: review round 2/3: PASS on 72bbd42 (open, non-blocking: Edit in the Entries card, pending the owner; stale marks while a check refuses).
+- Wiki: must-read wiki/pages/server/template-editor-api.md — `ownPath` is null for a fragment kept elsewhere; the page now sends it as `kept` while unchanged and `written` below `<name>/` once changed (the corrected line)
+- Wiki: must-read wiki/pages/web-ui/description.md — a refused save keeps the editor's text; the stale-save test still checks this
+- Wiki: must-read wiki/pages/web-ui/markdown.md — Preview only through `MarkdownView`; this round did not touch it
+- Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — "its actions sit in the header": finding 2, pending the owner
+- Wiki: also used records/design/architecture-management/ADR-019-authoring-templates.md (§1 and §3), wiki/pages/core/library/writes/authoring.md (removals only under `<name>/`)
+- Wiki: saved ~5 min (ADR-019 §1, read in round 1)
