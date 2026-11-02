@@ -51,3 +51,12 @@ Scenario: the checks still hold
 ## Log
 - 2026-11-02: written by the Leader from the owner's answer ("Warn for 0.4 (Recommended)"). Librarian references before dispatch.
 - 2026-11-02: librarian batch 7342b7d set wiki: and Must read. Scope extended by the Leader with wiki/pages/development/scripts.md. Dispatched to worker (worktree), milestone 2 wave 4.
+- 2026-11-02: submitted 2b74107 (check.sh exit 0; 12 warnings on today's wiki; +0.2 s).
+- Wiki: must-read wiki/pages/development/wiki-pages.md — the first sentence under the title is a one-sentence summary; this check is what reads it (it also listed the script's scope, "front matter and limits, never names", which I updated)
+- Wiki: must-read wiki/guidelines.md — Rule (REQ-004 §2.4): the first sentence under a page's title is a one-sentence summary of the page
+- Wiki: read wiki/pages/development/scripts.md
+- Wiki: updated wiki/pages/development/wiki-pages.md (what the warning detects and that it does not fail in 0.4; the Gaps note on what the script reads)
+- Wiki: updated wiki/pages/development/scripts.md (the check-wiki row says warning lines do not fail it)
+- Wiki: saved ~5 min (wiki-pages.md)
+- Proposed: records/build/software-development-and-management/proposed/wiki-guidelines-checks-summary.md
+- 2026-11-02: to reviewer, review round 1/3.
