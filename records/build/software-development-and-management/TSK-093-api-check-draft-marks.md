@@ -68,3 +68,4 @@ Scenario: the checks still hold
 ## Log
 - 2026-11-02: written by the Leader from the owner's answer ("API check, no save (Recommended)") to the TSK-084 gap. Milestone 2, after TSK-084, before TSK-085. Librarian references before dispatch.
 - 2026-11-02: librarian batch 7342b7d set wiki: and Must read (two pages arrive with TSK-084). Dispatch only after TSK-084 merges.
+- 2026-11-02: TSK-084 merged; dispatched to worker (worktree), milestone 2 wave 4.
