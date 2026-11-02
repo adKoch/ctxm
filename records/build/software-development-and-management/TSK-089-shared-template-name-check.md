@@ -1,7 +1,7 @@
 ---
 id: TSK-089
 title: "Core: one name check for every template the library stores"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 1
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/testing/library-path-probes.md   # hostile names the shared check must keep refusing
   - wiki/pages/server/api-contract.md   # which operations check names (api::template::check_name stays as is)
   - wiki/pages/core/library/template-toml.md   # name rules of a stored template
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-081 reviewer
   - TSK-081 worker
@@ -64,3 +64,8 @@ Scenario: the checks still hold
 - Wiki: updated wiki/pages/core/authoring.md, wiki/pages/core/library/joining.md (both now name the shared `check_template_name`)
 - Wiki: saved ~5 min (core/library/joining.md)
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: PASS on 29458f5 (one nitpick: reflow joining.md:38-39 at its next edit).
+- Wiki: must-read wiki/pages/core/authoring.md — the planner refuses a bad name as `Library(InvalidName)` before the `TemplateExists` / `UnknownTemplate` checks; the diff keeps that order
+- Wiki: must-read wiki/pages/core/library/joining.md — both joins check the new name with `check_storable` mapped to `InvalidName`, while targets keep `check_relative`; confirmed unchanged
+- Wiki: also used .claude/rules/clean-code.md (rule 17)
+- Wiki: saved ~3 min (core/library/joining.md)
