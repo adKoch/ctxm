@@ -51,6 +51,10 @@ pub enum Command {
         /// The conflicted file, as a path relative to the project.
         file: String,
     },
+    /// Write a local template in ctxm: create one, or add a file to one; each is one library
+    /// commit.
+    #[command(subcommand)]
+    Template(TemplateCommand),
     /// Create or inspect the library.
     #[command(subcommand)]
     Library(LibraryCommand),
@@ -136,6 +140,44 @@ pub struct UpdateArguments {
     /// Write without asking, only if the plan is still the one a `--dry-run` printed.
     #[arg(long, value_name = "IDENTIFIER")]
     pub yes: Option<String>,
+}
+
+#[derive(Subcommand)]
+pub enum TemplateCommand {
+    /// Create a local template with no files yet.
+    New(TemplateNewArguments),
+    /// Add a file to a local template, its content read from the file you name; marks it when
+    /// it can run code.
+    Add(TemplateAddArguments),
+}
+
+#[derive(clap::Args)]
+pub struct TemplateNewArguments {
+    /// The new template's name.
+    pub name: String,
+    /// Its description, in Markdown.
+    #[arg(long, value_name = "TEXT")]
+    pub description: Option<String>,
+}
+
+#[derive(clap::Args)]
+pub struct TemplateAddArguments {
+    /// The local template's name.
+    pub template: String,
+    /// The file whose content is stored; ctxm reads no other file.
+    pub file: PathBuf,
+    /// Where an apply writes the file, relative to the project.
+    #[arg(long, value_name = "PATH")]
+    pub target: String,
+    /// How the file merges with the project's (such as markdown-merge, toml-override, replace).
+    #[arg(long, value_name = "TYPE")]
+    pub merge_type: String,
+    /// Fill the template's variables in when applying.
+    #[arg(long)]
+    pub render: bool,
+    /// The fragment's path in the template's folder; the file's name by default.
+    #[arg(long = "as", value_name = "PATH")]
+    pub fragment: Option<String>,
 }
 
 #[derive(Subcommand)]

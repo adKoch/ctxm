@@ -1,0 +1,104 @@
+//! What `ctxm template new` and `ctxm template add` refuse (TSK-083): exit 1 with the reason, and
+//! the library exactly as it was.
+
+use ctxm_e2e::apply_sandbox::ApplySandbox;
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
+
+/// A library holding the template `notes` with one file, and a project with `CLAUDE.md`.
+fn sandbox() -> ApplySandbox {
+    let sandbox = ApplySandbox::empty();
+    sandbox.template(
+        "notes",
+        "[[entry]]\nfragment = \"notes/CLAUDE.md\"\ntarget = \"CLAUDE.md\"\n",
+    );
+    sandbox.fragment("notes/CLAUDE.md", b"# Stored\n");
+    sandbox.commit();
+    sandbox.project_file("CLAUDE.md", b"# Notes\n");
+    sandbox
+}
+
+/// Runs the command and checks it is refused with `reason`, leaving the library as it was.
+fn assert_refused(sandbox: &ApplySandbox, arguments: &[&str], reason: &str) {
+    let head = sandbox.library.head();
+    let files = sandbox.library.working_tree_files();
+    let status = sandbox.library.status_lines();
+    let output = sandbox.run(arguments);
+    assert_eq!(exit_code(&output), 1, "{arguments:?}");
+    let stderr = stderr_of(&output);
+    assert!(stderr.contains(reason), "{arguments:?}: {stderr}");
+    assert_eq!(sandbox.library.head(), head);
+    assert_eq!(sandbox.library.working_tree_files(), files);
+    assert_eq!(sandbox.library.status_lines(), status);
+}
+
+/// `template add <template> <file> --target <target> --merge-type <merge type> --as x.md`.
+fn add(entry: [&str; 4]) -> Vec<&str> {
+    let [template, file, target, merge_type] = entry;
+    let arguments = ["template", "add", template, file, "--target", target];
+    let options = ["--merge-type", merge_type, "--as", "x.md"];
+    [&arguments[..], &options[..]].concat()
+}
+
+#[test]
+fn a_taken_or_malformed_name_is_refused() {
+    let sandbox = sandbox();
+    assert_refused(&sandbox, &["template", "new", "notes"], "already exists");
+    assert_refused(&sandbox, &["template", "new", "../x"], "is refused");
+}
+
+/// The core plans an empty `template.toml` as no change (proposed correction
+/// `empty-new-template-not-stored.md`); the command says so instead of reporting a creation.
+#[test]
+fn an_empty_new_template_is_refused_not_reported_as_created() {
+    let sandbox = sandbox();
+    assert_refused(&sandbox, &["template", "new", "empty"], "--description");
+}
+
+#[test]
+fn a_missing_or_unreadable_file_is_refused() {
+    let sandbox = sandbox();
+    let missing = add(["notes", "missing.md", "a.md", "replace"]);
+    assert_refused(&sandbox, &missing, "cannot read \"missing.md\"");
+    let folder = add(["notes", ".", "a.md", "replace"]);
+    assert_refused(&sandbox, &folder, "cannot read \".\"");
+}
+
+#[test]
+fn a_target_inside_git_or_an_unknown_merge_type_is_refused() {
+    let sandbox = sandbox();
+    let inside_git = add(["notes", "CLAUDE.md", ".git/hooks/x", "replace"]);
+    assert_refused(&sandbox, &inside_git, "`.git`");
+    let unknown = add(["notes", "CLAUDE.md", "a.md", "bogus"]);
+    assert_refused(&sandbox, &unknown, "unknown merge type `bogus`");
+}
+
+#[test]
+fn a_template_that_is_not_local_is_refused() {
+    let sandbox = sandbox();
+    let arguments = add(["other", "CLAUDE.md", "a.md", "replace"]);
+    assert_refused(&sandbox, &arguments, "template `other` does not exist");
+}
+
+#[test]
+fn a_fragment_the_template_already_has_is_not_replaced() {
+    let sandbox = sandbox();
+    let arguments = ["template", "add", "notes", "CLAUDE.md", "--target", "B.md"];
+    let options = ["--merge-type", "replace"];
+    let arguments = [&arguments[..], &options[..]].concat();
+    assert_refused(
+        &sandbox,
+        &arguments,
+        "already has the fragment `notes/CLAUDE.md`",
+    );
+}
+
+#[test]
+fn uncommitted_work_in_the_library_is_kept() {
+    let sandbox = sandbox();
+    let manifest = "local/templates/notes/template.toml";
+    sandbox.library.write(manifest, b"# my edit\n");
+    let arguments = add(["notes", "CLAUDE.md", "a.md", "replace"]);
+    assert_refused(&sandbox, &arguments, "not committed");
+    let kept = std::fs::read(sandbox.library.path().join(manifest)).unwrap();
+    assert_eq!(kept, b"# my edit\n");
+}

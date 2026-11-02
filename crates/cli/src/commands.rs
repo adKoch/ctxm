@@ -8,6 +8,7 @@ mod library;
 mod resolve;
 mod serve;
 mod status;
+mod template;
 mod templates;
 mod unapply;
 mod update;
@@ -35,6 +36,7 @@ pub fn run(
         Command::Update(arguments) => update::run(arguments, environment, output),
         Command::Unapply(arguments) => unapply::run(arguments, environment, output),
         Command::Resolve { file } => resolve::run(file, output),
+        Command::Template(command) => template::run(command, environment, output),
         Command::Library(command) => library::run(command, environment, output),
         Command::Serve { port } => serve::run(*port, environment, output),
         Command::Config(command) => config::run(command, environment, output),

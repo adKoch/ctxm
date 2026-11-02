@@ -90,4 +90,23 @@ has "TSK-020 local diff over the API" "$(get "$base/projects/diff" --data-urlenc
 has "TSK-019 template preview over the API" "$(get "$base/templates/detail" --data-urlencode "name=t")" run.sh
 ok "TSK-018 foreign host refused" "$(curl -s -o /dev/null -w '%{http_code}' -H "Host: evil.example" -H "Authorization: Bearer $tok" "$base/projects")" 403
 kill "$pid"; wait "$pid" 2>/dev/null
+
+# TSK-083: a template written from the command line, one commit per step, then applied
+commits() { git -C "$L" rev-list --count HEAD; }
+W=$T/w; mkdir -p "$W"; cd "$W" || exit 1
+printf '# Written\n' >CLAUDE.md; printf '#!/bin/sh\nexit 0\n' >hook.sh; chmod +x hook.sh
+before=$(commits)
+has "TSK-083 new" "$("$B" template new written --description "Written here" 2>&1)" "Created template written"
+has "TSK-083 add" "$("$B" template add written CLAUDE.md --target CLAUDE.md --merge-type markdown-merge 2>&1)" \
+  "add        CLAUDE.md (markdown-merge) from written/CLAUDE.md"
+hook=$("$B" --porcelain template add written hook.sh --target .claude/hooks/h.sh --merge-type replace)
+has "TSK-083 code marked" "$hook" "mark	.claude/hooks/h.sh	executable"
+ok "TSK-083 one commit per step" "$(commits)" "$((before + 3))"
+"$B" template add written CLAUDE.md --target .git/x --merge-type replace --as y >/dev/null 2>&1
+ok "TSK-083 target in .git refused" $? 1
+ok "TSK-083 refusal leaves the library" "$(commits)" "$((before + 3))"
+has "TSK-083 show" "$("$B" show written 2>&1)" "written/hook.sh -> .claude/hooks/h.sh (replace)"
+mkdir -p "$T/wp"; cd "$T/wp" || exit 1
+echo y | "$B" apply written >/dev/null 2>&1; ok "TSK-083 apply" $? 0
+ok "TSK-083 hook applied executable" "$(mode .claude/hooks/h.sh)" 755
 exit $fail

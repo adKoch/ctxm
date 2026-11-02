@@ -17,6 +17,8 @@ exit codes).
 | `ctxm unapply [<file>] [--take-original] [--dry-run \| --yes <identifier>]` | takes the project's template out (or only `<file>`), giving the original files back with your edits kept where they merge cleanly; reviewed and asked as an apply (below) |
 | `ctxm update [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | brings the library's current commit of the project's template into the project, keeping local edits; reviewed and asked as an apply (below) |
 | `ctxm update --all <template> [--var <name>=<value>]... [--dry-run]` | updates every project on this machine that uses the template, one after the other, each reviewed and asked; stops at the first one left with conflicts (below) |
+| `ctxm template new <name> [--description <text>]` | creates a local template with no files yet, as one library commit (below) |
+| `ctxm template add <name> <file> --target <path> --merge-type <type> [--render] [--as <path>]` | adds a file to a local template, its content read from `<file>`, as one library commit; marks it when it can run code (below) |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
 | `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`; without a path prints the stored one |
 | `ctxm serve [--port <n>]` | starts the local web UI and its API on `127.0.0.1` only (port 7400 by default, `0` picks a free one) and prints its address with this start's token, `http://127.0.0.1:<port>/#token=<64 hex digits>`; runs until stopped (Ctrl-C). Opens no browser (below) |
@@ -155,6 +157,29 @@ is an error naming the file; fix or remove it. Without `HOME` and an absolute `X
 (when the template leaves the project) and `update --all` cannot find it and say to set one of the two
 (`CTXM_LIBRARY` does not help here).
 
+### `ctxm template new` and `ctxm template add`
+Write a template in ctxm, in the library's `local/` section. Each command is one commit on the library's checked-out
+branch, made from the library as it was when the command started.
+- `template new <name> [--description <text>]` creates `local/templates/<name>/template.toml` with the description
+  (Markdown) and no entries: `Created template <name> at commit <c>.` A template with nothing in it, no
+  description either, cannot be stored yet and is refused.
+- `template add <name> <file> --target <path> --merge-type <type> [--render] [--as <path>]` appends one entry to
+  the template; its other entries, description and variables stay as they are. The content is `<file>` (relative
+  to the current directory, or `-C <dir>`), the only file ctxm reads; it is stored at
+  `local/fragments/<name>/<path>`, where `<path>` is `--as` or the file's name, executable when `<file>` is.
+  `--target` is where an apply writes it in a project, `--merge-type` how it merges (`markdown-merge`,
+  `toml-override`, `replace`, ...), `--render` fills the template's variables in. The output names the entry:
+  `add        <target> (<merge type>[, rendered][, EXECUTABLE]) from <fragment>`, under it a
+  `!! CAN RUN CODE: <reasons>` line when the file can run code (the reasons of an apply's review: executable, a
+  script, `.envrc`, `.mcp.json`, `.claude/settings.json`, anything in `.git`), then
+  `Changed template <name> at commit <c>.`
+
+Refused with exit 1 and the library unchanged: a name that is taken (`new`) or malformed, a template that is not in
+`local/` (`add`), a file that is missing or cannot be read (a folder), a target or fragment path the path rules
+refuse (inside `.git`, outside the project), an unknown merge type, a fragment path the template already has (an
+entry would change; give another `--as`), a library that changed since the command read it, and a library file the
+commit would change that has uncommitted changes (they are kept).
+
 ### `ctxm serve`
 Starts the local server: the web UI (built into the binary) and the API it uses (`api/openapi.yaml`, prose in
 `api/README.md`). The library is found once, at the start, as every command finds it (below; the note or the
@@ -227,7 +252,9 @@ line (notes, prompts) goes to stderr.
 | `kept` | `kept`, path, reason (`conflict`: your edits conflict with taking the template's part out; `deleted`: you deleted a file that existed before; both keep the original in `.ctxm/`; `created-and-edited`: ctxm created it and you edited it) | `unapply`, right after the `change` of a file it leaves as it is |
 | `unapplied` | `unapplied`, template name, source, commit, number of the template's files still managed, `removed` (the template left the history, and the registry) or `applied` | `unapply`, last, after writing |
 | `conflict` | `conflict`, path | `update`, right after the `change` of a file it leaves conflicted; after `up-to-date`, one per file still conflicted, in the order of the `change` records |
-| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code |
+| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code; `template add`, after `added`, with the entry's target as path |
+| `added` | `added`, fragment (relative to `local/fragments/`), target, merge type, `rendered` or `plain`, `executable` or `plain` | `template add`, after `library`: the entry it appended |
+| `stored` | `stored`, template name, `created` or `changed`, commit | `template new` and `template add`, last: the library commit that holds the step |
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-not-utf8`, `fragment-invalid-toml` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 | `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update; followed only by the `conflict` records of files not resolved yet |
 | `serving` | `serving`, address (`http://127.0.0.1:<port>/#token=<64 hex digits>`), port, token | `serve`, after `library`, once it listens; the API takes the token as `Authorization: Bearer <token>` |
