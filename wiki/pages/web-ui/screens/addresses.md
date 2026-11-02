@@ -1,6 +1,6 @@
 ---
 covers: [web/src/lib/routes.ts, web/src/lib/routes-history.ts, web/src/lib/navigation.ts, web/src/App.svelte]
-reviewed: 2026-10-31
+reviewed: 2026-11-02
 ---
 # Screen addresses (TSK-054, REQ-002 §2.1)
 
@@ -9,7 +9,8 @@ Every screen has its own address in the fragment; the forms are listed in `docs/
 
 - The server serves the page only at `/` and `/index.html` (`crates/server/src/web_ui.rs`): a path address would
   404 on reload, so addresses live in the fragment, which never reaches the server.
-- `routes.ts`: `addressOf` (screen → `#/…`, raw names percent-encoded, one segment each), `routeAt` (address → raw
+- `routes.ts`: `addressOf` (screen → `#/…`, raw names percent-encoded, one segment each; the editor is
+  `#/new-template` and `#/template/<name>/edit`, TSK-085), `routeAt` (address → raw
   names, `null` for anything the UI never writes) and `screenOf`, which looks the raw names up again
   (`listTemplates`, `getFragment`, `listProjects`, `getProjectStatus`, all GET) for the server's Labels, or returns
   a `Missing` the shell shows as "Not found" (each name through `Shown`'s `typed`, `wrap="anywhere"`, TSK-066). A

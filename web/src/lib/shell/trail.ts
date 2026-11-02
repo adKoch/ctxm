@@ -32,6 +32,8 @@ export function sectionOf(at: Screen | Route | Missing | null): Section | null {
     case "library":
     case "template":
     case "preview":
+    case "new-template":
+    case "edit-template":
     case "fragment":
     case "missing-template":
     case "missing-fragment":
@@ -91,6 +93,10 @@ export function trailOf(screen: Screen): Crumb[] {
       return [library, named(screen.name, screen)];
     case "preview":
       return [library, named(screen.name, { kind: "template", name: screen.name }), word("Preview", screen)];
+    case "new-template":
+      return [library, word("New template", screen)];
+    case "edit-template":
+      return [library, named(screen.name, { kind: "template", name: screen.name }), word("Edit", screen)];
     case "fragment":
       return [library, named(screen.path, screen)];
     case "project":

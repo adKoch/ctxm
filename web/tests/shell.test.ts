@@ -33,6 +33,8 @@ describe("the sidebar", () => {
     ["#/library", "Library"],
     ["#/template/rust", "Library"],
     ["#/template/rust/preview", "Library"],
+    ["#/template/rust/edit", "Library"],
+    ["#/new-template", "Library"],
     ["#/compose", "Compose"],
     ["#/projects", "Projects"],
     [`#/project/${encodeURIComponent(GAME)}`, "Projects"],
@@ -119,6 +121,15 @@ describe("the breadcrumb", () => {
     app = await openAddress("#/template/rust/preview");
 
     expect(crumbs(app).map((crumb) => crumb.textContent?.trim())).toEqual(["Library", "rust", "Preview"]);
+  });
+
+  it("shows the template on the way to its editor, and the Library on the way to a new one", async () => {
+    app = await openAddress("#/template/rust/edit");
+    expect(crumbs(app).map((crumb) => crumb.textContent?.trim())).toEqual(["Library", "rust", "Edit"]);
+    app.close();
+
+    app = await openAddress("#/new-template");
+    expect(crumbs(app).map((crumb) => crumb.textContent?.trim())).toEqual(["Library", "New template"]);
   });
 
   it("says Not found under the section of what is missing", async () => {

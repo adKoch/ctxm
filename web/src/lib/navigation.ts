@@ -7,6 +7,9 @@ export type Screen =
   | { kind: "library" }
   | { kind: "template"; name: Label }
   | { kind: "preview"; name: Label }
+  /** The template editor (REQ-004): a template written from scratch, or a local one changed. */
+  | { kind: "new-template" }
+  | { kind: "edit-template"; name: Label }
   | { kind: "fragment"; path: Label }
   | { kind: "compose" }
   | { kind: "projects" }

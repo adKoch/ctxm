@@ -47,7 +47,8 @@ function clearFilter() {
       {/await}
     {/snippet}
     {#snippet actions()}
-      <Button variant="primary" onclick={() => context.open({ kind: "compose" })}>Compose a template</Button>
+      <Button variant="primary" onclick={() => context.open({ kind: "new-template" })}>New template</Button>
+      <Button onclick={() => context.open({ kind: "compose" })}>Compose a template</Button>
     {/snippet}
   </PageHeader>
   {#await library catch error}

@@ -1,6 +1,6 @@
 ---
 covers: [web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/src/views/PreviewScreen.svelte, web/src/views/FragmentScreen.svelte, web/src/views/ComposeScreen.svelte, web/tests/library-look.test.ts]
-reviewed: 2026-10-31
+reviewed: 2026-11-02
 ---
 # The screens in the look of 0.2 (REQ-002 §2.2)
 
@@ -10,9 +10,10 @@ project side (projects, project, diffs, incoming, merge view) in `screens-0-2-pr
 ## Library
 Restyled in TSK-058: library, template, preview, fragment, compose. Same API calls and writes as 0.1.
 
-- Every screen's title is a `PageHeader`; its actions sit in the header: Library's *Compose a template*, a
-  template's *Preview flattened* (primary) and *Compose a template*. The template's actions show only once
-  `getTemplate` answered, as 0.1 showed *Preview flattened*.
+- Every screen's title is a `PageHeader`; its actions sit in the header: Library's *New template* (primary, TSK-085)
+  and *Compose a template*, a template's *Preview flattened* (primary) and *Compose a template*. The template's
+  actions show only once `getTemplate` answered, as 0.1 showed *Preview flattened*. Its *Edit template* sits in the
+  *Entries* card's header (`../template-editor.md`).
 - Library shows each template as a `Card` (`aria-label` "template <shown name>") in a grid, the name a `link`
   Button; `copy` and `problem` are `Badge`s, the problem's reason stays in `.problem`. A template's entries carry
   a `Badge` for their kind, merge type and `rendered`; the preview's table sits in a card and scrolls inside it.

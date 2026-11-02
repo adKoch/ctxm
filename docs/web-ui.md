@@ -36,11 +36,12 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
 ## Library and compose
 - **Library** says where the library is and shows each template as a card: its name (one click opens it), the
   first line of its description (as text), a `copy` badge for a template made by copy, and a `problem` badge with
-  the reason for one whose `template.toml` cannot be read. *Compose a template* is the screen's action.
+  the reason for one whose `template.toml` cannot be read. *New template* and *Compose a template* are the screen's
+  actions.
 - A **template** lists its entries: a link to another template, or a fragment with the file it targets, its merge
-  type and, when its variables are filled in, `rendered`; then its variables. *Preview flattened* and *Compose a
-  template* are its actions. The **preview** is a table of the entries in the order they apply, which scrolls
-  inside its card in a narrow window.
+  type and, when its variables are filled in, `rendered` (*Edit template* opens the editor, below); then its
+  variables. *Preview flattened* and *Compose a template* are its actions. The **preview** is a table of the
+  entries in the order they apply, which scrolls inside its card in a narrow window.
 - A template's **description** shows rendered, as a Markdown preview (below). *Edit* shows its raw text in an
   editor (hidden characters as `\u{X}`, long lines wrapped, Tab leaves it); *Save* stores it as one library commit
   and shows it rendered; *Cancel* keeps the old text. A save after the library changed (another page, the CLI, a
@@ -53,6 +54,20 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
   `mailto` links (each opens in a new tab; any other stays as written), shows an image as its alt text without
   loading it, and shows hidden characters as `\u{X}`. On a wide window its text (and a description's) stops at
   about 80 characters a line, at the left edge; tables and code blocks use the whole width.
+- **New template** (the Library's action) and *Edit template* (on a template's Entries) open the **template editor**
+  (REQ-004): a new template's name, the description (Markdown, *Write* / *Preview*), and its files and links in the
+  order they apply. *Add a file* adds a file: its target in the project, its path in the template's folder (empty:
+  the target's path), its merge type (or the target's default), *Render*, and its content in the editor, with
+  *Write* / *Preview* when the target is a Markdown file. *Remove* drops a file or a link. A link is kept as it is.
+  A file of a hand-made template kept outside the template's folder can be changed too: its changed content is
+  written into the template's folder (at its path, or the target's) and the original stays where it is (ADR-019
+  §1). A file whose content cannot be written here stays as it is and says why: a withheld (denylisted) one, a
+  binary one, a directory. A moment after each change the server checks the
+  draft without saving it: a file that can run code shows `!! CAN RUN CODE:` with the reason, and a draft the save
+  would refuse says so with the server's word (a new template is checked once it has a name). *Save* stores the
+  whole template as one library commit and opens it; a refusal (a library changed since the editor opened, a bad
+  name, target or merge type, uncommitted work in the library) shows the server's word and message and keeps
+  everything typed. Variables are kept as they are; leaving the editor drops unsaved changes without a word.
 - **Compose** asks for the name, the sources in order and an optional description, then shows what will be stored
   before it sends anything; a refusal shows the server's word and message and keeps the review open.
   - Order the sources by dragging a source's ⋮⋮ handle, or with the keyboard: focus the handle, Space to pick the
@@ -118,9 +133,10 @@ What the server (`ctxm serve`, `crates/server`) does with them (its CSP is in `a
   `sessionStorage`, removes the fragment from the address bar, and sends it as `Authorization: Bearer` on every
   `/api/v1` request; it makes no other request (`web/scripts/check-dist.mjs` checks the build for this).
 - Every screen has its own address in the fragment, so the server still serves only `/`: `#/library`, `#/compose`,
-  `#/projects`, `#/template/<name>` (`/preview`), `#/fragment/<path>`, `#/project/<path>` (`/local-diff`,
-  `/incoming`, `/conflict/<file>`). Each name is one percent-encoded segment (`/` is `%2F`). Back, forward, reload
-  and bookmarks keep the screen while the server and the tab are the same; the token is never part of an address.
+  `#/new-template`, `#/projects`, `#/template/<name>` (`/preview`, `/edit`), `#/fragment/<path>`, `#/project/<path>`
+  (`/local-diff`, `/incoming`, `/conflict/<file>`). Each name is one percent-encoded segment (`/` is `%2F`). Back,
+  forward, reload and bookmarks keep the screen while the server and the tab are the same; the token is never part
+  of an address.
   The UI has no Back button of its own: the ways back are the browser's back button, the sidebar and the breadcrumb.
   An address that names nothing (or a template, project or file that is gone) says so and offers Library and
   Projects.
