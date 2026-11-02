@@ -6,7 +6,7 @@ requirement: REQ-004
 release: 0.4
 milestone: 2
 branch: task/TSK-085-template-editor
-depends_on: [TSK-084]
+depends_on: [TSK-084, TSK-093]
 scope: [web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/src/lib/routes.ts, web/src/lib/routes-history.ts, web/src/App.svelte, web/src/lib/shell/**, web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/tests/template-editor*.test.ts, web/tests/navigation*.test.ts, web/tests/shell*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
   - wiki/pages/web-ui/compose.md   # the draft that outlasts Write / Preview; code marks in a review
@@ -86,3 +86,4 @@ Scenario: narrow, dark, keyboard, hostile
 - 2026-11-01: written by the Leader from REQ-004 and the v0.4 plan (approved by the owner, 2026-11-01: "approved").
   Librarian references before dispatch.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
+- 2026-11-02: depends on TSK-093 too (owner: marks before saving come from an API check of the draft).
