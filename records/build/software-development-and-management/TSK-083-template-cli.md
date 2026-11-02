@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/probes/cli-binary-probes.md   # probes of the packaged binary
   - wiki/pages/development/scripts.md   # check.sh and the release scenarios
   - wiki/pages/cli/README.md   # the area's overview and where a new command page goes
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -92,3 +92,11 @@ Scenario: the checks still hold
 - Proposed: records/build/software-development-and-management/proposed/empty-new-template-not-stored.md
 - Proposed: records/build/software-development-and-management/proposed/template-records-outside-porcelain.md
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: CHANGES REQUESTED (1 blocking: `template add` with `--as` inside the template's own directory fragment silently adds a file to that entry, unmarked in the output; 2 non-blocking). Back to the worker.
+- Wiki: must-read wiki/pages/cli/apply-command.md — every core error becomes exit 1 with the core's escaped message, and the review marks code with `!! CAN RUN CODE` under the file line (which `add` copies)
+- Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — template-supplied text is always printed escaped through the core's `escaped`; checked in `stored.rs` and the `--as` error (`shown`)
+- Wiki: must-read wiki/pages/cli/porcelain.md — every field goes through `record`, and classifying fields use the core's `name()` words (`CodeRisk::name()` for `mark`)
+- Wiki: must-read wiki/pages/core/authoring.md — an edit may write into the template's own files, `SharedFragment` guards only other templates' directory fragments, and the plan marks a kept directory fragment per file, written files included (the basis of finding 1)
+- Wiki: also used wiki/pages/core/storing-authored-templates.md (via library-git `store_template`/`refuse_if_stale`), .claude/rules/clean-code.md
+- Wiki: missing a front-end note that "adding" a file can land inside the template's own directory fragment (core/authoring.md or cli/README.md)
+- Wiki: saved ~10 min (core/authoring.md) | cost ~5 min (whether a wiki line-width rule exists; none found)
