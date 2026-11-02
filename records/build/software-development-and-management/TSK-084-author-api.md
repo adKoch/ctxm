@@ -81,3 +81,13 @@ Scenario: contract and stub agree
 - 2026-11-02: dispatched to worker (worktree), milestone 1 wave 3 (TSK-081, TSK-082 merged).
 - 2026-11-02: librarian batch 3a9a02e rechecked references (authoring.md and storing-authored-templates.md).
   Flag (librarian): Must read is at the limit of 4, so core/authoring.md went to `wiki:`. If the worker finds it essential, swap it for local-server.md.
+- 2026-11-02: submitted 26d6c7c (build, lint, test, check-wiki, check-api ok). API contract 0.2.0 → 0.3.0 (three new operations). Worker's gap: no plan-only operation marks unsaved content before a save (ADR-019 §4); TSK-085 may need one.
+- Wiki: must-read wiki/pages/server/api-writes.md — a new write must join the others in docs/api/README.md and AppState's doc (both updated: "Five operations write").
+- Wiki: must-read wiki/pages/server/api-contract.md — the contract tests treat objects as closed and schema.rs knows only some keywords (hex-only pattern), so the new schemas use only $ref, oneOf, const, enum, type, minimum, required, properties and items.
+- Wiki: must-read wiki/pages/server/local-server.md — core errors become contract words only in api/refusal.rs, and writes hold AppState::writing from planning to writing.
+- Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — the stub refuses in the server's order and a save moves the commit (the description save works the same way), mirrored for authoring.
+- Wiki: also used wiki/pages/core/authoring.md, wiki/pages/core/storing-authored-templates.md, wiki/pages/core/library/editing-descriptions.md, wiki/pages/server/guard.md, wiki/pages/server/local-security.md
+- Wiki: created wiki/pages/server/template-editor-api.md, wiki/pages/server/server-tests.md
+- Wiki: updated wiki/pages/server/README.md, api-contract.md, api-writes.md, local-security.md, local-server.md, wiki/pages/web-ui/checks/stub-and-tests.md
+- Wiki: saved ~15 min (wiki/pages/server/local-server.md and api-writes.md: where the refusal mapping, write lock and contract-test oracle live)
+- 2026-11-02: to reviewer, review round 1/3.
