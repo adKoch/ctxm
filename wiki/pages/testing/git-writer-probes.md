@@ -6,7 +6,8 @@ reviewed: 2026-11-02
 
 Re-probe on any change to `LibraryWriter` on `GitLibrary`: `store_copy` (`../core/library/writing-copies.md`),
 `store_description` (last section) and `store_template` (its probes: `../core/storing-authored-templates.md`,
-Tests). Setup and probe crate: `git-adapter-probes.md`.
+Tests). Setup and probe crate: `git-adapter-probes.md`. A change to a shared helper (`placement()`,
+`make_executable`, `holds_committed`) re-probes every write.
 
 Build the states with `git2` and a temp dir, then compare `HEAD`, `statuses` (untracked included) and a
 listing of the working tree before and after a refused copy.

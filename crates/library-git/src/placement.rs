@@ -69,7 +69,9 @@ pub(crate) fn placements(plan: &CopyPlan) -> Result<Vec<Placement<'_>>, WriteErr
     Ok(std::iter::once(manifest).chain(fragments).collect())
 }
 
-fn placement(path: String, bytes: &[u8], executable: bool) -> Placement<'_> {
+/// The file at `path` with `bytes`, identified by the blob id they hash to: nothing is written to
+/// the object database here.
+pub(crate) fn placement(path: String, bytes: &[u8], executable: bool) -> Placement<'_> {
     let id = Oid::hash_object(ObjectType::Blob, bytes).expect("hashing a buffer cannot fail");
     Placement {
         path,

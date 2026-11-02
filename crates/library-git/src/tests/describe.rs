@@ -3,6 +3,7 @@
 
 use ctxm_core::library::{LibraryStore, LibraryWriter, Manifest, WriteError};
 
+use super::author_support::changed_paths;
 use super::builder::TestRepository;
 use crate::GitLibrary;
 
@@ -22,23 +23,6 @@ fn description_at(repository: &TestRepository, commit: &str) -> Option<String> {
 fn rust_description(library: &GitLibrary) -> Option<String> {
     let text = library.read_template("rust").unwrap()?;
     Manifest::parse("rust", &text).unwrap().description
-}
-
-/// The paths that differ between two commits.
-fn changed_paths(repository: &TestRepository, from: &str, to: &str) -> Vec<String> {
-    let tree = |id: &str| {
-        let commit = repository
-            .repository
-            .find_commit(id.parse().unwrap())
-            .unwrap();
-        commit.tree().unwrap()
-    };
-    let diff = repository
-        .repository
-        .diff_tree_to_tree(Some(&tree(from)), Some(&tree(to)), None)
-        .unwrap();
-    let path = |delta: git2::DiffDelta<'_>| delta.new_file().path().unwrap().display().to_string();
-    diff.deltas().map(path).collect()
 }
 
 #[test]

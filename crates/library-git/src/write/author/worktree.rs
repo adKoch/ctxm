@@ -11,9 +11,9 @@ use git2::Index;
 use super::changes::{new_files, Change};
 use crate::library::FRAGMENTS;
 use crate::placement::{occupied_in, Placement};
-use crate::workdir::{Placed, Workdir};
+use crate::workdir::{make_executable, Placed, Workdir};
 
-use super::super::committed::read_without_symlinks;
+use super::super::committed::holds_committed;
 
 /// Refuses (`Unsaved`) when a path the save touches differs from the tip in the index or on disk:
 /// a changed, staged, untracked or symlinked file the save would overwrite or remove.
@@ -44,14 +44,9 @@ fn refuse_if_changed(
     index: &Index,
     committed: &Placement<'_>,
 ) -> Result<(), WriteError> {
-    let wanted = committed.index_entry();
-    let staged = index.get_path(Path::new(&committed.path), 0);
-    let staged_as_committed =
-        staged.is_some_and(|entry| entry.id == wanted.id && entry.mode == wanted.mode);
-    let on_disk = read_without_symlinks(root, &committed.path);
-    let disk_as_committed = on_disk.as_deref() == Some(committed.bytes)
-        && has_mode(&root.join(&committed.path), committed.executable);
-    if staged_as_committed && disk_as_committed {
+    if holds_committed(root, index, committed)
+        && has_mode(&root.join(&committed.path), committed.executable)
+    {
         return Ok(());
     }
     Err(WriteError::Unsaved(committed.path.clone()))
@@ -142,19 +137,22 @@ fn remove_empty_folders(root: &Path, removed: &Path) {
 }
 
 /// An execute bit wherever the file has the read bit (as git's checkout does), or none at all.
-#[cfg(unix)]
 fn apply_mode(target: &Path, executable: bool) -> std::io::Result<()> {
+    match executable {
+        true => make_executable(target),
+        false => make_not_executable(target),
+    }
+}
+
+#[cfg(unix)]
+fn make_not_executable(target: &Path) -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
     let mode = fs::metadata(target)?.permissions().mode();
-    let wanted = match executable {
-        true => mode | (mode & 0o444) >> 2,
-        false => mode & !0o111,
-    };
-    fs::set_permissions(target, fs::Permissions::from_mode(wanted))
+    fs::set_permissions(target, fs::Permissions::from_mode(mode & !0o111))
 }
 
 #[cfg(not(unix))]
-fn apply_mode(_target: &Path, _executable: bool) -> std::io::Result<()> {
+fn make_not_executable(_target: &Path) -> std::io::Result<()> {
     Ok(())
 }
 

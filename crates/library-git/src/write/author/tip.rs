@@ -4,12 +4,12 @@
 use std::path::Path;
 
 use ctxm_core::library::{AuthorKind, AuthorPlan, WriteError};
-use git2::{ErrorCode, FileMode, Index, ObjectType, Oid, Repository, Tree};
+use git2::{ErrorCode, FileMode, Index, Repository, Tree};
 
 use super::super::failed;
 use super::changes::{malformed, new_files, Change, Committed};
 use crate::library::TEMPLATES;
-use crate::placement::{occupied_in, Placement};
+use crate::placement::{occupied_in, placement, Placement};
 
 pub(super) struct Tip<'a> {
     pub repository: &'a Repository,
@@ -95,15 +95,5 @@ impl Tip<'_> {
             executable,
             bytes: blob.content().to_vec(),
         }))
-    }
-}
-
-fn placement(path: String, bytes: &[u8], executable: bool) -> Placement<'_> {
-    let id = Oid::hash_object(ObjectType::Blob, bytes).expect("hashing a buffer cannot fail");
-    Placement {
-        path,
-        bytes,
-        id,
-        executable,
     }
 }

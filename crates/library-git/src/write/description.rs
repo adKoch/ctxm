@@ -6,12 +6,12 @@
 //! there is never overwritten.
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use ctxm_core::library::{Manifest, WriteError};
 use git2::{Commit, Index, Oid, Repository};
 
-use super::committed::{committed_template, read_without_symlinks, CommittedFile};
+use super::committed::{committed_template, holds_committed, CommittedFile};
 use super::{commit, failed, forget, fresh_index, NewCommit};
 use crate::placement::Placement;
 
@@ -72,12 +72,7 @@ impl<'a> Describing<'a> {
             return Ok(());
         };
         let index = fresh_index(self.repository)?;
-        let staged = index.get_path(Path::new(&self.committed.path), 0);
-        let committed = self.committed_entry().index_entry();
-        let staged_as_committed =
-            staged.is_some_and(|entry| entry.id == committed.id && entry.mode == committed.mode);
-        let on_disk = read_without_symlinks(root, &self.committed.path);
-        if staged_as_committed && on_disk.as_deref() == Some(self.committed.text.as_bytes()) {
+        if holds_committed(root, &index, &self.committed_entry()) {
             return Ok(());
         }
         Err(WriteError::Unsaved(self.committed.path.clone()))

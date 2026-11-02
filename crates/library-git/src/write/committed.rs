@@ -5,10 +5,11 @@ use std::fs;
 use std::path::Path;
 
 use ctxm_core::library::{check_relative, LibraryError, WriteError};
-use git2::{Commit, ErrorCode, FileMode, Oid, Repository, Tree};
+use git2::{Commit, ErrorCode, FileMode, Index, Oid, Repository, Tree};
 
 use super::failed;
 use crate::library::TEMPLATES;
+use crate::placement::Placement;
 
 /// A file of the tip's tree, with its text.
 pub(super) struct CommittedFile {
@@ -60,6 +61,18 @@ fn not_utf8(template: &str) -> WriteError {
         template: template.to_string(),
         message: "template.toml is not valid UTF-8".to_string(),
     })
+}
+
+/// Whether the user's index entry (blob and mode) and working-tree bytes at `committed.path` are
+/// the committed version: anything else is unsaved work a save must not overwrite. The execute
+/// bit on disk is not compared.
+pub(super) fn holds_committed(root: &Path, index: &Index, committed: &Placement<'_>) -> bool {
+    let wanted = committed.index_entry();
+    let staged = index.get_path(Path::new(&committed.path), 0);
+    let staged_as_committed =
+        staged.is_some_and(|entry| entry.id == wanted.id && entry.mode == wanted.mode);
+    let on_disk = read_without_symlinks(root, &committed.path);
+    staged_as_committed && on_disk.as_deref() == Some(committed.bytes)
 }
 
 /// The bytes of the regular file at `path` below `root`, reached through real folders only;

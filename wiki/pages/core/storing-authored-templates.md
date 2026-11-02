@@ -40,7 +40,9 @@ mode, and the index gets the tip's entries again (new paths removed). Stray obje
 
 ## Code
 `write/author.rs` (the run), `write/author/changes.rs` (the plan's paths, shape checks), `write/author/tip.rs` (what
-the tip holds), `write/author/worktree.rs` (unsaved checks, disk writes and undo).
+the tip holds), `write/author/worktree.rs` (unsaved checks, disk writes and undo). Shared with the other writes
+(TSK-090): `placement()` (`placement.rs`, hash the bytes into a `Placement`), `make_executable` (`workdir.rs`, the
+execute-bit rule) and `holds_committed` (`write/committed.rs`, index entry and disk bytes as committed).
 
 ## Tests
 `crates/library-git/src/tests/author_commit.rs`, `author_refusals.rs`, `author_failures.rs` (support:

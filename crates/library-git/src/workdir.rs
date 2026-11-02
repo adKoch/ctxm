@@ -108,7 +108,7 @@ fn place_one(root: &Path, file: &Placement<'_>, placed: &mut Placed) -> std::io:
 /// (Windows) the file is written as usual: the commit and the index still carry the mode, and the
 /// checkout is a plain file.
 #[cfg(unix)]
-fn make_executable(target: &Path) -> std::io::Result<()> {
+pub(crate) fn make_executable(target: &Path) -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
     let mode = fs::metadata(target)?.permissions().mode();
     fs::set_permissions(
@@ -118,7 +118,7 @@ fn make_executable(target: &Path) -> std::io::Result<()> {
 }
 
 #[cfg(not(unix))]
-fn make_executable(_target: &Path) -> std::io::Result<()> {
+pub(crate) fn make_executable(_target: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
