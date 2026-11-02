@@ -1,7 +1,7 @@
 ---
 id: TSK-095
 title: "Corrections: split client.test.ts; one shape for a checked and an authored template; authoring module comment names the moved page"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/server/api-contract.md   # how openapi.yaml, the version and check-api.sh relate
   - wiki/pages/development/scripts.md   # check-api.sh and check.sh
   - wiki/pages/development/web-gotchas.md   # Biome and test traps
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-093 worker
   - TSK-093 reviewer
@@ -78,3 +78,9 @@ Scenario: the checks still hold
 - Wiki: saved ~5 min (stub-and-tests.md) | cost ~3 min (where the clean-code rules live: .claude/rules/clean-code.md; the wiki only refers to it)
 - Proposed: records/build/software-development-and-management/proposed/client-test-recording-helper.md
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: PASS on c6a4123 (the second `recordingClient` copy is a marked exception; moving it is proposed/client-test-recording-helper.md, triaged at milestone 2).
+- Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — `checkTemplate` refuses as the named save does and answers what it would store. I used that to confirm the moved check test is the whole check coverage and that the page now names both test files correctly.
+- Wiki: must-read wiki/pages/server/template-editor-api.md — the check answers `authored` with the commit checked. That is why removing `CheckedTemplate` changes no reply. The added line (one schema, `Authored`, matching the web type) is accurate.
+- Wiki: read .claude/rules/clean-code.md rules 11 and 17 (via the task's Goal and the exception comment)
+- Wiki: saved ~5 min (template-editor-api.md)
+- Proposed: none filed by the reviewer. The worker filed records/build/software-development-and-management/proposed/client-test-recording-helper.md, and I checked it is well formed.
