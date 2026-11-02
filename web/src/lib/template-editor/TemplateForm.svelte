@@ -1,7 +1,8 @@
 <script lang="ts">
-// The template editor's form (REQ-004 §2.1–2.3): the name of a new template, the description, the files and the
-// links kept as they are; checked while it is written, so code marks show before the save; Save stores it as one
-// library commit and opens the template. A refused save shows its reason and keeps everything typed.
+// The template editor's form (REQ-004 §2.1–2.3, §3.2): the name of a new template, the description, the variables,
+// the files and the links kept as they are; checked while it is written, so code marks show before the save; Save
+// stores it as one library commit and opens the template. A refused save shows its reason and keeps everything typed;
+// a refused variable is found here and nothing is sent.
 import { onDestroy } from "svelte";
 import { ApiError } from "../api/client";
 import type { Authored, Label } from "../api/types";
@@ -14,6 +15,8 @@ import ContentField from "./ContentField.svelte";
 import { type Draft, newFile, requestOf } from "./draft";
 import { type CheckOutcome, DraftCheck } from "./draft-check";
 import FileEntry from "./FileEntry.svelte";
+import VariablesCard from "./VariablesCard.svelte";
+import { firstProblem } from "./variables";
 
 interface Props {
   draft: Draft;
@@ -78,8 +81,11 @@ function removeEntry(id: number) {
 }
 
 async function save() {
+  refusal = refusedVariables();
+  if (refusal !== null) {
+    return;
+  }
   saving = true;
-  refusal = null;
   try {
     opened(await store());
   } catch (error) {
@@ -87,6 +93,12 @@ async function save() {
   } finally {
     saving = false;
   }
+}
+
+/** A variable the save would refuse, found here so nothing is sent. */
+function refusedVariables(): ApiError | null {
+  const problem = firstProblem(draft.variables);
+  return problem === null ? null : new ApiError(400, "invalid-variable", problem);
 }
 
 function store(): Promise<Authored> {
@@ -121,6 +133,7 @@ function opened(stored: Authored) {
       nonce={context.nonce}
     />
   </Card>
+  <VariablesCard bind:variables={draft.variables} />
 
   <h3>Files and links, in the order they apply</h3>
   {#if draft.entries.length === 0}

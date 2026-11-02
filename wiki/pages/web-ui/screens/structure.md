@@ -18,7 +18,7 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 | `src/lib/visible.ts`, `editor.ts`, `line-endings.ts`, `inserted-lines.ts` | Hidden set (`\u{X}`); shared editor extensions; kept line endings; multi-line inserted text (`../editor/merge-view.md`) |
 | `src/lib/*.svelte` | `Shown`, `CodeView` (read-only), `MergeEditor`, `DiffLines`, `CodeMarks`, `WithheldNote`, `ResolutionReviewPanel`, `ErrorBox` |
 | `src/lib/markdown/` | The Markdown preview and its Original / Preview switch (`../markdown.md`) |
-| `src/lib/template-editor/` | The template editor's draft, check and form (`../template-editor.md`) |
+| `src/lib/template-editor/` | The template editor's draft, check and form (`../template-editor/README.md`) |
 | `src/lib/shell/` | The frame every screen sits in: sidebar and breadcrumb (`shell.md`) |
 | `src/lib/ui/` | The look (`look.md`): tokens and both themes, `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` |
 | `src/app.css` | Page-wide base styles on the tokens; imports `src/lib/ui/*.css` |
@@ -38,7 +38,7 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
   a resolution sends `resolveConflict` only for a review `planResolution` returned, with the request it reviewed.
   A refusal keeps the review open with the server's word; after a refused confirmation only *Review again* is offered.
   The template editor and a description store on *Save* alone: the editor shows code marks from a check before it
-  (`../template-editor.md`).
+  (`../template-editor/README.md`).
 - `DiffLine`s render one element per line as text (`DiffLines`); code-running marks always go through `CodeMarks`.
 - Colours, sizes and spacing come from the tokens, buttons, cards, badges and screen headers from `src/lib/ui/`
   (`look.md`); a component sets no literal colour.

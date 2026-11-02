@@ -12,6 +12,7 @@ import type {
   Mark,
   MergeType,
 } from "../api/types";
+import { type DraftVariable, draftVariable } from "./variables";
 
 /** The merge types a file can take; `null` is the target's default. */
 export const MERGE_TYPES: readonly MergeType[] = [
@@ -65,7 +66,7 @@ export interface Draft {
   description: string;
   /** The commit read: a save sends it as `readAt`, and a save moves it on. */
   readAt: string;
-  variables: { name: string; value: string }[];
+  variables: DraftVariable[];
   entries: DraftEntry[];
 }
 
@@ -89,7 +90,7 @@ export function draftOf(template: EditableTemplate): Draft {
     name: template.name.raw,
     description: template.description?.raw ?? "",
     readAt: template.commit,
-    variables: template.variables.map((variable) => ({ name: variable.name.raw, value: variable.value.raw })),
+    variables: template.variables.map((variable) => draftVariable(variable.name.raw, variable.value.raw)),
     entries: template.entries.map(draftEntryOf),
   };
 }
@@ -136,7 +137,7 @@ export function requestOf(draft: Draft): AuthorRequest {
     name: draft.name,
     readAt: draft.readAt,
     ...(described ? { description: draft.description } : {}),
-    variables: draft.variables,
+    variables: draft.variables.map(({ name, value }) => ({ name, value })),
     entries: draft.entries.map(authoredEntryOf),
   };
 }

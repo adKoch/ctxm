@@ -41,7 +41,7 @@ as a list, a name twice is `bad-request`); `api/author/entry.rs` turns the plan'
   target is denylisted. A `kept` entry carries no content, so a template with a `.env` fragment stays editable.
 - `ownPath` is the fragment path below `<name>/`; a fragment kept elsewhere (a hand-made template's) has none. The page
   sends it back as `kept` while its content is unchanged; changed content is `written` below `<name>/` and the
-  original stays where it is (ADR-019 §1, `../web-ui/template-editor.md`).
+  original stays where it is (ADR-019 §1, `../web-ui/template-editor/sending.md`).
 - The answer's `written` lists only files whose bytes or mode changed (the plan's `writes`); `change: unchanged`
   answers the current commit.
 

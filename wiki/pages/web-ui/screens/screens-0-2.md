@@ -13,7 +13,7 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
 - Every screen's title is a `PageHeader`; its actions sit in the header: Library's *New template* (primary, TSK-085)
   and *Compose a template*, a template's *Preview flattened* (primary) and *Compose a template*. The template's
   actions show only once `getTemplate` answered, as 0.1 showed *Preview flattened*. Its *Edit template* sits in the
-  *Entries* card's header (`../template-editor.md`).
+  *Entries* card's header (`../template-editor/README.md`).
 - Library shows each template as a `Card` (`aria-label` "template <shown name>") in a grid, the name a `link`
   Button; `copy` and `problem` are `Badge`s, the problem's reason stays in `.problem`. A template's entries carry
   a `Badge` for their kind, merge type and `rendered`; the preview's table sits in a card and scrolls inside it.

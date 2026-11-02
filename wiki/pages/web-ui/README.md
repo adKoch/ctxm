@@ -14,7 +14,7 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 | `screens/` | The `web/` layout and conventions, addresses, look and theme, API operations; where a screen, the shell or the shortcuts are written down |
 | `markdown.md` | The Markdown preview: renderer, allowlist, the Original / Preview switch, how ADR-018's limits are met |
 | `description.md` | A template's description: rendered, Edit / Save, its first line in the library list |
-| `template-editor.md` | The template editor: New template and Edit, what a draft sends, the check before the save |
+| `template-editor/` | The template editor: New template and Edit, what a draft sends (its variables too), the check before the save |
 | `compose.md` | Compose: follow per source, a description, the parts |
 | `compose-moving.md` | Compose: ordering sources by a handle (pointer and keyboard) and its gotchas |
 | `editor/` | The merge view's result editor and line endings |

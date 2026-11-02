@@ -1,0 +1,33 @@
+---
+covers: [web/src/lib/template-editor/draft.ts, web/src/lib/template-editor/variables.ts, web/src/lib/template-editor/TemplateForm.svelte]
+reviewed: 2026-11-02
+---
+# What the template editor sends
+
+A check or a save sends the whole template the draft holds (ADR-019); which files go back `kept` or `written`, and
+which variables the page refuses before anything is sent. The parts: `README.md`.
+
+## Files and the description
+- `requestOf` sends the whole template: links as `link`, variables as a list of `{ name, value }` (no `id`).
+- A stored file goes back as `kept` while its path and text are as read, or whenever its content cannot be written
+  here (`kept`: `withheld`, `binary` = base64 content, `directory`); target, merge type and `render` can still
+  change. Otherwise it is `written` at its path, or at its target when the path is blank. Sending unchanged files
+  as `kept` leaves their bytes untouched.
+- A hand-made template's file kept outside `<name>/` (no `ownPath`, so its path starts blank) is editable: once
+  changed it is `written` into the template's folder and the original stays, since the plan removes files under
+  `<name>/` only (ADR-019 §1). The card says so above the editor.
+- A blank description sends no `description` key, as Compose does.
+- The check runs on every change of what `requestOf` reads (a Svelte `$effect`); an unnamed new template is not checked
+  (it could only answer `invalid-name`). Marks match draft entries by their position in the request.
+- After a save the screen `replace`s itself with the template's screen, so Back skips the editor.
+
+## Variables
+- **Names are checked here** before a save: the core's rule (`[A-Za-z_][A-Za-z0-9_]*`, not `project` or a Jinja
+  literal; `../../core/library/template-toml.md`) and a name given once. A refused one stops the save with a local
+  `ApiError` `invalid-variable` (shown by `ErrorBox`), so nothing is sent. Why here: the stub refuses only a name
+  given twice (`bad-request`), not an invalid one, and the field can say why while it is typed. The rule is a copy
+  of `crates/core/src/library/variables.rs` (`RESERVED_NAMES`, its words): change both together.
+- The check still sends such a draft; the server answers `bad-request` (twice) or `library-error` (invalid).
+- The server and the stub read variables back in name order, not in the order typed.
+- These are the template's defaults; their precedence when it is applied is ADR-007's, unchanged
+  (`../../core/library/flattening.md`).
