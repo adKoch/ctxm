@@ -1,6 +1,6 @@
 ---
 covers: [web/**]
-reviewed: 2026-11-01
+reviewed: 2026-11-02
 ---
 # Checking the page in a real browser
 
@@ -26,7 +26,8 @@ package:
   `Log.entryAdded` with source `security` carries the same violations as console text.
 - `Page.navigate` to the address `ctxm serve` printed; click with `Runtime.evaluate` (find the button by text or
   `aria-label`); type into the merge view by focusing `.cm-merge-a .cm-content`, a `Input.dispatchKeyEvent` with
-  `commands: ["selectAll"]`, then `Input.insertText`.
+  `commands: ["selectAll"]`, then `Input.insertText`. Enter on a button clicks it only when the `keyDown`
+  carries `text: "\r"`.
 - Control: `document.body.setAttribute('style', ...)` must show up as a `style-src-attr` violation; if it does not,
   the listener is not working.
   The Log domain then carries one "Applying inline style violates the following Content Security Policy directive"

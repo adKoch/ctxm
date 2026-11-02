@@ -23,7 +23,8 @@ approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "appro
 ---
 ## Must read
 ### [worker, reviewer, tester]
-- wiki/pages/web-ui/template-editor.md   # closest model for the third screen: the template editor draft, Save and how it leaves (replaces itself after save)
+- wiki/pages/web-ui/template-editor/README.md   # closest model for the third screen: the editor's parts and its draft
+- wiki/pages/web-ui/template-editor/sending.md   # Save and how the screen leaves (replaces itself after save)
 - wiki/pages/web-ui/screens/addresses.md   # addresses, history entries and popstate: what must keep their shape
 - wiki/pages/web-ui/checks/ui-testing.md   # history, reloadApp and goBack in happy-dom
 

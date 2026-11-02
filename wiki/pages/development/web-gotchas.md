@@ -1,6 +1,6 @@
 ---
 covers: [flake.nix, web/vite.config.ts, web/tsconfig.json, web/package.json, scripts/lib/web.sh]
-reviewed: 2026-10-31
+reviewed: 2026-11-02
 ---
 # The web toolchain: gotchas met
 
@@ -25,3 +25,5 @@ What setting up and using the web toolchain ran into; where the tools come from 
 - **Package files in the dev server:** a CSS `url("<package>/files/x.woff2")` resolves to the package's real folder
   in the Nix store, outside Vite's `server.fs.allow`: `vite build` copies it fine, but the dev server answers 403.
   `vite.config.ts` allows those folders by their `realpathSync` (TSK-068).
+- **Biome's `noGlobalAssign`** flags an `{@const name = ...}` in a Svelte block when `name` is a browser global
+  (TSK-086): use another name.
