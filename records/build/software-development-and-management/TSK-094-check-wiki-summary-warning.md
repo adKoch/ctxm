@@ -9,10 +9,17 @@ branch: task/TSK-094-check-wiki-summary-warning
 depends_on: []
 scope: [scripts/check-wiki.sh, docs/scripts.md, wiki/pages/development/wiki-pages.md]
 wiki:
+  - wiki/pages/development/scripts.md   # when each script runs; what the wiki check is for
+  - wiki/guidelines.md   # the summary rule and the other limits the check mirrors
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-02 — "Warn for 0.4 (Recommended)")
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/development/wiki-pages.md   # form rules the warning checks, and the check script's scope
+- wiki/guidelines.md   # the summary rule the check enforces
+
 ## Goal
 `scripts/check-wiki.sh` warns about each wiki page that does not open with a one-sentence summary (REQ-004 §2.4,
 wiki/guidelines.md). In 0.4 it is a warning that does not fail the check.

@@ -9,12 +9,29 @@ branch: task/TSK-093-api-check-draft-marks
 depends_on: [TSK-084]
 scope: [crates/server/src/api/**, crates/server/tests/**, docs/api/**, web/src/lib/api/**, web/stub/**, web/tests/client.test.ts, wiki/pages/server/**, wiki/pages/web-ui/checks/stub-and-tests.md]
 wiki:
+  - wiki/pages/core/authoring.md   # the plan whose marks and refusals the check must repeat (one marking rule)
+  - wiki/pages/server/api-writes.md   # core pieces behind the server, code marks (`risks_of`), where a new operation joins the docs
+  - wiki/pages/server/api-contract.md   # contract shape, refusal words, scripts/check-api.sh
+  - wiki/pages/server/guard.md   # token, Host, Origin order; the e2e guard tests to extend
+  - wiki/pages/server/local-server.md   # how the server and AppState are built
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and client tests that must cover the new operation
+  - wiki/pages/testing/probes/server-probes.md   # snapshot around refusals: nothing written, HEAD and status unchanged
+  - wiki/pages/server/local-security.md   # rules behind the guards
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-084 worker
   - TSK-084 reviewer
 approved_by: adam koc (chat, 2026-11-02 — "API check, no save (Recommended)")
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/server/template-editor-api.md   # the closest model: the author operations this one joins (on main once TSK-084 merges; read from that branch until then)
+- wiki/pages/core/authoring.md   # the core plan whose marks and refusals the check repeats
+- wiki/pages/server/api-writes.md   # core pieces behind the server and where a new operation is documented
+
+[worker, reviewer]
+- wiki/pages/server/server-tests.md   # contract tests and e2e guard tests to extend (from TSK-084, as above)
+
 ## Goal
 The template editor can show each file's code marks, and any refusal, for a draft that is not saved yet, so a file
 that can run code is marked before the save (REQ-004 §4; ADR-019 §4). Nothing is written.
