@@ -44,7 +44,8 @@ that returns its commit id, or fails with `WriteError` and changes nothing:
   template's `template.toml`; the new text is the core's (`Manifest::replace_description`). Details:
   `../core/library/editing-descriptions.md`.
 - `store_template(&AuthorPlan, read_at)` (TSK-081) stores a template written in ctxm; its default answers
-  `Failed` until an adapter implements it. Details: `../core/authoring.md`.
+  `Failed` where an adapter does not implement it. The plan: `../core/authoring.md`; the git library's commit
+  (TSK-082): `../core/storing-authored-templates.md`.
 
 `GitLibrary` implements both ports.
 

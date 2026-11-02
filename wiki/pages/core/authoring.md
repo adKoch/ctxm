@@ -51,7 +51,7 @@ is the whole template after the save, not a diff: `name`, `description` (`None` 
 - `message`: `Create template <name>` or `Change template <name>`.
 
 ## Storing
-`LibraryWriter::store_template(&plan, read_at)`: one change, refused when stale or over uncommitted user work. Its
-default answers `WriteError::Failed` until the git adapter implements it (TSK-082).
+`LibraryWriter::store_template(&plan, read_at)`: one change, refused when stale or over uncommitted user work. The
+git library: `storing-authored-templates.md` (TSK-082).
 
 Tests: `crates/core/src/library/tests/author*.rs` (in-memory store).

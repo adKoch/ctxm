@@ -3,14 +3,16 @@
 //! The commit is built from `HEAD`'s tree plus the new files only. The new files are also written
 //! to the working tree and entered in the index, so the branch, the index and the disk agree about
 //! them; every other path, staged change or untracked file of the user is left as it is. A
-//! description change (TSK-070) is the same kind of commit: `write/description.rs`.
+//! description change (TSK-070) is the same kind of commit (`write/description.rs`), and so is an
+//! authored template (TSK-082, `write/author.rs`).
 
+mod author;
 mod committed;
 mod description;
 
 use std::path::Path;
 
-use ctxm_core::library::{CopyPlan, LibraryWriter, WriteError};
+use ctxm_core::library::{AuthorPlan, CopyPlan, LibraryWriter, WriteError};
 use git2::{Commit, Index, Oid, Repository, Signature};
 
 use crate::identity::committer;
@@ -47,6 +49,17 @@ impl LibraryWriter for GitLibrary {
         description::refuse_if_stale(&parent, read_at)?;
         let describing = description::Describing::new(&self.repository, parent, template)?;
         describing.run(description).map(|id| id.to_string())
+    }
+
+    /// As a description save: only at `read_at`, never over uncommitted work (`write/author.rs`).
+    fn store_template(&self, plan: &AuthorPlan, read_at: &str) -> Result<String, WriteError> {
+        let parent = head_commit(&self.repository)?;
+        description::refuse_if_stale(&parent, read_at)?;
+        if plan.changes_nothing() {
+            return Ok(parent.id().to_string());
+        }
+        let authoring = author::Authoring::new(&self.repository, parent, plan)?;
+        authoring.run().map(|id| id.to_string())
     }
 }
 

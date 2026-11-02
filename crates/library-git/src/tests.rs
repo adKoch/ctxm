@@ -1,5 +1,9 @@
 //! Scenarios of TSK-012 and later against throwaway repositories built with `git2`.
 
+mod author_commit;
+mod author_failures;
+mod author_refusals;
+mod author_support;
 mod builder;
 mod copy_commit;
 mod copy_index;
