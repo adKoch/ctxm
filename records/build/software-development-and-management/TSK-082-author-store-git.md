@@ -1,7 +1,7 @@
 ---
 id: TSK-082
 title: "Library: store a template written from scratch as one commit"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 1
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/library-path-probes.md   # hostile paths and names
   - wiki/pages/server/local-server.md   # where core errors become refusal words (api/refusal.rs)
   - wiki/pages/testing/e2e.md   # the one e2e test
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -90,3 +90,12 @@ Scenario: the checks still hold
 - Wiki: updated wiki/pages/core/README.md, wiki/pages/core/authoring.md, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/testing/git-writer-probes.md
 - Wiki: saved ~15 min (editing-descriptions.md, git-writer-probes.md) | cost ~3 min (where a new page fits: core/library full, authoring.md and git-writer-probes.md near 600 words)
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: PASS on 73386b6 (4 non-blocking: probes page link, hand-made plan writes not checked under `<name>/`, `write` at 30 lines, repeated write helpers).
+- Wiki: must-read wiki/pages/core/library/editing-descriptions.md — the write order (checks, blob and tree, working-tree file, index, commit) and Unsaved = the index entry and the disk bytes are the committed version, reached through no symlink; `store_template` follows both.
+- Wiki: must-read wiki/pages/core/authoring.md — removals are files under `<name>/` only, and `changes_nothing()` means no commit; checked in `check_names` and in `write.rs` `store_template`.
+- Wiki: must-read wiki/pages/testing/git-writer-probes.md — mode tests must hold under umask 022/002/077 and compare execute bits, not exact modes; I re-ran them under 077.
+- Wiki: must-read wiki/pages/core/library/writing-copies.md — an executable gets an execute bit wherever it has the read bit, and 100755/100644 in the commit and the index; `apply_mode` and the mode test match this.
+- Wiki: also used wiki/pages/architecture/ports-and-adapters.md, .claude/rules/clean-code.md
+- Wiki: saved ~10 min (editing-descriptions.md, git-writer-probes.md)
+- Proposed: records/build/software-development-and-management/proposed/git-library-doc-two-writes.md (the doc comment in `crates/library-git/src/library.rs` lines 17-18 still says "Only the two writes touch" the working tree and index; it is out of scope for TSK-082)
+- Proposed: records/build/software-development-and-management/proposed/library-git-write-helpers-repeated.md (repeated `placement()`, execute-bit rule, unsaved check and `changed_paths` helper)
