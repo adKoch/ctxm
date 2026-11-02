@@ -103,3 +103,10 @@ Scenario: contract and stub agree
 - Wiki: no page changed in this round. The stub's behaviour described in wiki/pages/server/template-editor-api.md is unchanged.
 - Wiki: saved ~0 min | cost ~0 min (the findings named the rules directly)
 - 2026-11-02: to reviewer, review round 2/3.
+- 2026-11-02: review round 2/3: PASS on 9299d24 (one nitpick: stub `#editable` 29 lines, under the hard limit). Merge waits for the owner's word on API contract 0.3.0 ("Hold until review").
+- Wiki: must-read wiki/pages/server/api-writes.md — a new write joins the others in docs/api/README.md, AppState's doc and local-security.md; this round touches none of them, so the round-1 check stands.
+- Wiki: must-read wiki/pages/server/api-contract.md — replies are checked against openapi.yaml by the contract tests; the refactored refusal table still runs every reply through `contract().check`.
+- Wiki: must-read wiki/pages/server/local-server.md — core errors are mapped only in api/refusal.rs; this round changes no server code apart from a doc comment.
+- Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — the stub refuses in the server's order; I checked that `saveRefusal` keeps the order request, name, entries.
+- Wiki: read .claude/rules/clean-code.md (rules 1, 2 and 5 for the round-1 findings)
+- Wiki: saved ~0 min | cost ~0 min (only the round-2 diff checked)
