@@ -58,3 +58,9 @@ Scenario: the checks still hold
   correction (behaviour unchanged, one worker session, serves 0.4). Standing approval. Milestone 1, wave 2, beside
   TSK-082 (no shared code). Librarian references before dispatch.
 - 2026-11-02: librarian references batch a2bff21: wiki and Must read set; scope extended by the Leader with wiki/pages/core/authoring.md and wiki/pages/core/library/joining.md (librarian gap). Dispatched to worker (worktree), milestone 1 wave 2.
+- 2026-11-02: submitted 29458f5 (build, lint, test, check-wiki ok; format no changes).
+- Wiki: must-read wiki/pages/core/authoring.md — the planner refuses a bad name as `Library(InvalidName)` through `check_storable`, before the `TemplateExists` / `UnknownTemplate` checks
+- Wiki: must-read wiki/pages/core/library/joining.md — both joins check the new name with `check_storable` (canonical form, no `.git` segment in any case) and report `InvalidName`
+- Wiki: updated wiki/pages/core/authoring.md, wiki/pages/core/library/joining.md (both now name the shared `check_template_name`)
+- Wiki: saved ~5 min (core/library/joining.md)
+- 2026-11-02: to reviewer, review round 1/3.
