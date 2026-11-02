@@ -22,7 +22,7 @@ wiki:
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub the tests talk to
   - wiki/pages/web-ui/contract.md   # text kinds, token, CSP
   - wiki/pages/development/web-gotchas.md   # Svelte and Biome traps
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -108,3 +108,12 @@ Scenario: narrow, dark, keyboard, hostile
 - Wiki: missing — Svelte 5's `ownership_invalid_mutation` together with Biome's ban on function bindings (now recorded in template-editor.md, Gotchas; it may belong in development/web-gotchas.md, which is outside this scope)
 - Wiki: saved ~15 min (wiki/pages/server/template-editor-api.md, wiki/pages/web-ui/description.md) | cost ~10 min (which stub templates have which entries, and the Svelte prop-ownership warning)
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: CHANGES REQUESTED (1 blocking: the content of a file whose fragment sits outside `<name>/` cannot be edited, which breaks AC 2 for hand-made templates, the owner's own `leader` and `worker-reviewer` among them; non-blocking: Edit in the Entries card header, stale marks while a check is refused, two long doc lines).
+- Wiki: must-read wiki/pages/server/template-editor-api.md — the check runs the save's own steps, so its answer's entries come back in request order and positional mark matching is sound; `ownPath` is absent for a fragment kept elsewhere
+- Wiki: must-read wiki/pages/web-ui/description.md — a save throws its refusal, the ErrorBox shows it and the editor keeps the text (checked in the stale and bad-name tests)
+- Wiki: must-read wiki/pages/web-ui/markdown.md — `setMarkdownHeading` sets a Preview's `#` level per component; the editor sets 4 under the description card's h3 and 5 under a file's h4
+- Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — "its actions sit in the header", which finding 2 is about
+- Wiki: also used records/design/architecture-management/ADR-019-authoring-templates.md, wiki/pages/core/library/writes/authoring.md, records/discover/business-analysis/REQ-004-create-and-edit-templates.md, .claude/rules/clean-code.md
+- Wiki: missing — what the editor does with a hand-made template's fragment outside `<name>/` (only ADR-019 §1 says it; the API page says only how it is sent back unchanged)
+- Wiki: cost ~10 min (where the owner's hand-made templates keep their fragments, checked in the real library)
+- 2026-11-02: Leader's reading of ADR-019 §1 ("Hand-made templates that keep fragments elsewhere stay readable and editable. An edit leaves their files where they are"): the content of such a file is editable; the original file outside `<name>/` stays where it is. Finding 2: the card placement stands unless the owner asks otherwise (asked 2026-11-02). Back to the worker, review round 2/3.
