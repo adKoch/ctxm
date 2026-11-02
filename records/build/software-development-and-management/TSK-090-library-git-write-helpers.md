@@ -7,7 +7,7 @@ release: 0.4
 milestone: 1
 branch: task/TSK-090-library-git-write-helpers
 depends_on: [TSK-082]
-scope: [crates/library-git/src/library.rs, crates/library-git/src/placement.rs, crates/library-git/src/workdir.rs, crates/library-git/src/write/**, crates/library-git/src/tests/describe.rs, crates/library-git/src/tests/author_support.rs]
+scope: [crates/library-git/src/library.rs, crates/library-git/src/placement.rs, crates/library-git/src/workdir.rs, crates/library-git/src/write/**, crates/library-git/src/tests/describe.rs, crates/library-git/src/tests/author_support.rs, wiki/pages/core/storing-authored-templates.md, wiki/pages/core/library/writing-copies.md, wiki/pages/core/library/editing-descriptions.md, wiki/pages/testing/git-writer-probes.md]
 wiki:
   - wiki/pages/core/library/editing-descriptions.md   # the description save and its refuse_if_unsaved check
   - wiki/pages/core/library/writing-copies.md   # the copy write and the placement it builds
@@ -73,3 +73,4 @@ Scenario: the checks still hold
   proposed/git-library-doc-two-writes.md (TSK-082 review): a correction (behaviour unchanged, one worker session,
   serves 0.4). Standing approval. Milestone 1, wave 3, beside TSK-083 and TSK-084 (no shared code). Librarian
   references before dispatch.
+- 2026-11-02: librarian batch 3a9a02e set wiki: and Must read. Scope extended by the Leader with the four pages that describe the write helpers (librarian gap). Dispatched to worker (worktree), milestone 1 wave 3.

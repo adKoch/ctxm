@@ -79,3 +79,5 @@ Scenario: contract and stub agree
   Librarian references before dispatch.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-02: dispatched to worker (worktree), milestone 1 wave 3 (TSK-081, TSK-082 merged).
+- 2026-11-02: librarian batch 3a9a02e rechecked references (authoring.md and storing-authored-templates.md).
+  Flag (librarian): Must read is at the limit of 4, so core/authoring.md went to `wiki:`. If the worker finds it essential, swap it for local-server.md.
