@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-094-check-wiki-summary-warning
 depends_on: []
-scope: [scripts/check-wiki.sh, docs/scripts.md, wiki/pages/development/wiki-pages.md]
+scope: [scripts/check-wiki.sh, docs/scripts.md, wiki/pages/development/wiki-pages.md, wiki/pages/development/scripts.md]
 wiki:
   - wiki/pages/development/scripts.md   # when each script runs; what the wiki check is for
   - wiki/guidelines.md   # the summary rule and the other limits the check mirrors
@@ -50,3 +50,4 @@ Scenario: the checks still hold
 
 ## Log
 - 2026-11-02: written by the Leader from the owner's answer ("Warn for 0.4 (Recommended)"). Librarian references before dispatch.
+- 2026-11-02: librarian batch 7342b7d set wiki: and Must read. Scope extended by the Leader with wiki/pages/development/scripts.md. Dispatched to worker (worktree), milestone 2 wave 4.
