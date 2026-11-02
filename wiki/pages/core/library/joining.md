@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-02
 ---
 # Joining templates
 
@@ -35,7 +35,8 @@ The new template owns copies of its sources' fragments and never follows the sou
   already uses or that has a file on the way. A file reached twice (directory and file in it) is copied once.
 - **Mode:** a copied file keeps its executable bit (`NewFragment::executable`, read with
   `LibraryStore::is_executable`); other permission bits are not carried.
-- **Name (TSK-047):** both joins check the new name with `check_storable`: the canonical form (`check_relative`)
+- **Name (TSK-047):** both joins check the new name with `check_template_name` (`paths.rs`, shared with authoring
+  since TSK-089), which is `check_storable`: the canonical form (`check_relative`)
   and no `.git` segment in any case (`.git`, `a/.GIT/b`), which git refuses to store, so it is an `InvalidName`
   (`PathProblem::GitFolder`, the API's `400 invalid-name`) before anything is written, not a write failure. Targets
   keep `check_relative` only: a `.git` target is a code mark (`git-folder`).

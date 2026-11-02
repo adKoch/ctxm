@@ -17,8 +17,8 @@ is the whole template after the save, not a diff: `name`, `description` (`None` 
   keeps the files of a hand-made template. A new template has none.
 
 ## Refusals (`AuthorError`, nothing planned)
-- Name: `check_storable` (canonical, no `.git` segment) → `Library(InvalidName)`; taken → `TemplateExists`; an edit
-  of a missing one → `UnknownTemplate`.
+- Name: `check_template_name` (`check_storable`, shared with compose) → `Library(InvalidName)`; taken →
+  `TemplateExists`; an edit of a missing one → `UnknownTemplate`.
 - Target and written `path`: `check_storable` too (`.git` in any case, outside the project), naming the field and
   the entry number.
 - Variables: the `template.toml` name rules → `Library(InvalidVariable)`.

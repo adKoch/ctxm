@@ -15,10 +15,9 @@ mod template_text;
 
 use std::collections::HashSet;
 
-use super::error::LibraryError;
 use super::flatten::flatten;
 use super::flattened::Flattened;
-use super::paths::check_storable;
+use super::paths::check_template_name;
 use super::store::LibraryStore;
 
 pub use compose::{compose, ComposeRequest, ComposeSource};
@@ -81,10 +80,7 @@ fn check_request(
     name: &str,
     sources: &[String],
 ) -> Result<(), CopyError> {
-    check_storable(name).map_err(|problem| LibraryError::InvalidName {
-        name: name.to_string(),
-        problem,
-    })?;
+    check_template_name(name)?;
     if store.read_template(name)?.is_some() {
         return Err(CopyError::TemplateExists(name.to_string()));
     }

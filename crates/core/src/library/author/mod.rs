@@ -26,7 +26,7 @@ use text::Stored;
 use usage::Usage;
 
 use super::flatten::flatten;
-use super::paths::check_storable;
+use super::paths::check_template_name;
 use super::variables::check_names;
 use super::{LibraryError, LibraryStore, Manifest};
 
@@ -36,7 +36,7 @@ pub fn plan_new_template(
     store: &dyn LibraryStore,
     request: &AuthorRequest,
 ) -> Result<AuthorPlan, AuthorError> {
-    check_name(&request.name)?;
+    check_template_name(&request.name)?;
     if store.read_template(&request.name)?.is_some() {
         return Err(AuthorError::TemplateExists(request.name.clone()));
     }
@@ -53,7 +53,7 @@ pub fn plan_template_edit(
     store: &dyn LibraryStore,
     request: &AuthorRequest,
 ) -> Result<AuthorPlan, AuthorError> {
-    check_name(&request.name)?;
+    check_template_name(&request.name)?;
     let Some(text) = store.read_template(&request.name)? else {
         return Err(AuthorError::UnknownTemplate(request.name.clone()));
     };
@@ -61,14 +61,6 @@ pub fn plan_template_edit(
     Planner::new(store, request, AuthorKind::Edit).plan(Stored {
         text: &text,
         manifest: &current,
-    })
-}
-
-/// A name the library can store as a folder (no `.git` segment).
-fn check_name(name: &str) -> Result<(), LibraryError> {
-    check_storable(name).map_err(|problem| LibraryError::InvalidName {
-        name: name.to_string(),
-        problem,
     })
 }
 
