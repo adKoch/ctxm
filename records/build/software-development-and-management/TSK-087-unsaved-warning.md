@@ -9,6 +9,7 @@ branch: task/TSK-087-unsaved-warning
 depends_on: [TSK-086]
 scope: [web/src/lib/navigation.ts, web/src/App.svelte, web/src/lib/unsaved/**, web/src/views/ComposeScreen.svelte, web/src/lib/compose/**, web/src/lib/description/**, web/src/views/TemplateScreen.svelte, web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/tests/unsaved*.test.ts, web/tests/compose*.test.ts, web/tests/description*.test.ts, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/screens/structure.md   # navigation.ts and how a screen is chosen
   - wiki/pages/web-ui/compose.md   # Compose's unsaved name, sources and description
   - wiki/pages/web-ui/compose-moving.md   # a drag in progress and its listeners when the screen is left
   - wiki/pages/web-ui/description.md   # Edit and the description's unsaved text
@@ -22,8 +23,8 @@ approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "appro
 ---
 ## Must read
 ### [worker, reviewer, tester]
+- wiki/pages/web-ui/template-editor.md   # closest model for the third screen: the template editor draft, Save and how it leaves (replaces itself after save)
 - wiki/pages/web-ui/screens/addresses.md   # addresses, history entries and popstate: what must keep their shape
-- wiki/pages/web-ui/screens/structure.md   # navigation.ts and how a screen is chosen
 - wiki/pages/web-ui/checks/ui-testing.md   # history, reloadApp and goBack in happy-dom
 
 ### [worker, reviewer]
@@ -76,3 +77,4 @@ Scenario: keyboard and checks
 - 2026-11-01: written by the Leader from REQ-004 and the v0.4 plan (approved by the owner, 2026-11-01: "approved").
   Librarian references before dispatch.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
+- 2026-11-02: librarian recheck after TSK-085 merged: Must read now leads with wiki/pages/web-ui/template-editor.md; screens/structure.md moved to `wiki:` (4-page limit). Scope covers the editor's files.

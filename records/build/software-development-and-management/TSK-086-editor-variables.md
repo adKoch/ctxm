@@ -9,6 +9,7 @@ branch: task/TSK-086-editor-variables
 depends_on: [TSK-085]
 scope: [web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/description.md   # the description editor the content field reuses (Save, refusals)
   - wiki/pages/web-ui/compose.md   # variable clashes between sources, shown in a review
   - wiki/pages/core/library/flattening.md   # variable precedence (ADR-007) in a flattened template
   - wiki/pages/web-ui/screens/wrapping.md   # long names at 400 px
@@ -22,9 +23,9 @@ approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "appro
 ---
 ## Must read
 ### [worker, reviewer, tester]
+- wiki/pages/web-ui/template-editor.md   # closest model: the editor this task extends (draft, variables as read, check, save, test lookups)
 - wiki/pages/server/template-editor-api.md   # the variables in a save and check: list form, a name twice is bad-request, invalid names refused
 - wiki/pages/core/library/template-toml.md   # the variables of a template.toml, their defaults and names
-- wiki/pages/web-ui/description.md   # closest model among the pages now written for an editor with Save and refusals; the page TSK-085 adds under wiki/pages/web-ui/ is the nearest once merged
 - wiki/pages/web-ui/screens/screens-0-2.md   # where the editor's screens sit
 
 ## Goal
@@ -65,3 +66,4 @@ Scenario: narrow, dark, keyboard
 - 2026-11-01: written by the Leader from REQ-004 and the v0.4 plan (approved by the owner, 2026-11-01: "approved").
   Librarian references before dispatch.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
+- 2026-11-02: librarian recheck after TSK-085 merged: Must read now leads with wiki/pages/web-ui/template-editor.md; description.md moved to `wiki:`. Scope covers the editor's files.
