@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/**, web/**, docs/api/README.md]
-reviewed: 2026-10-13
+reviewed: 2026-11-02
 ---
 # Local server security
 
@@ -28,6 +28,10 @@ How it is built: `guard.md`.
 - `setTemplateDescription` (REQ-003 §2.3, TSK-072): one library commit changing only a local template's
   `description`, read at the commit the page names (`readAt`); a library changed since is `409 library-changed`,
   uncommitted user changes of that `template.toml` are `409 unsaved-changes` and stay.
+- `createTemplate`, `saveTemplate` (REQ-004, TSK-084): one library commit holding one template's `template.toml`
+  and its own fragment files under `local/fragments/<name>/`, read at `readAt`; refused alike when stale or over
+  uncommitted user work. Written content for a denylisted path or target is `403 denied-path`
+  (`template-editor-api.md`).
 - `resolveConflict`: one managed file the lock marks conflicted, and the lock, all or nothing, and only the plan
   `planResolution` returned (its review: change, `EXECUTABLE`, code marks, diff), named by `planId`. A file changed
   since is `409 plan-changed`.

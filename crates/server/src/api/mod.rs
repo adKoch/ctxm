@@ -2,10 +2,12 @@
 //! adapters to the core function the contract names (table: `docs/api/README.md`). The core is
 //! synchronous, so each request runs it on the blocking pool.
 
+mod author;
 mod compose;
 mod conflict;
 mod description;
 mod diff;
+mod editable;
 mod error;
 mod fragment;
 mod incoming;
@@ -48,6 +50,17 @@ fn library_routes() -> Router<AppState> {
             post(description::set_template_description),
         )
         .route("/fragments", get(fragment::get_fragment))
+        .merge(author_routes())
+}
+
+/// The template editor's read and its two writes (REQ-004, ADR-019).
+fn author_routes() -> Router<AppState> {
+    Router::new()
+        .route(
+            "/templates/edit",
+            get(editable::get_template_for_editing).post(author::save_template),
+        )
+        .route("/templates/new", post(author::create_template))
 }
 
 fn project_routes() -> Router<AppState> {

@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: ctxm local server API
-  version: 0.2.0
-  summary: What `ctxm serve` offers the web UI since release 0.3 (0.1.0 served releases 0.1 and 0.2).
+  version: 0.3.0
+  summary: What `ctxm serve` offers the web UI since release 0.4 (0.2.0 served release 0.3, 0.1.0 releases 0.1 and 0.2).
   description: |
     The contract between the local server (`ctxm serve`) and the web UI. The prose that goes with it (which need
     each operation serves, the core function and CLI command it matches, the text rule, security and what stays
@@ -29,7 +29,7 @@ security:
   - startToken: []
 tags:
   - name: library
-    description: Browse, preview, compose and describe templates (REQ-001 section 4.8; REQ-003 sections 2.3, 2.5).
+    description: Browse, preview, compose, describe, create and edit templates (REQ-001 section 4.8; REQ-003 sections 2.3, 2.5; REQ-004).
   - name: projects
     description: Status, diffs, incoming changes, merge and resolve for registered projects (REQ-001 sections 4.8, 6).
 paths:
@@ -282,6 +282,247 @@ paths:
                     template: { raw: rust, shown: rust }
                     commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
                     description: { raw: "# Rust\nRules for Rust projects.", shown: '# Rust\nRules for Rust projects.' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /templates/edit:
+    get:
+      operationId: getTemplateForEditing
+      tags: [library]
+      summary: A local template as the template editor edits it, with each fragment's content and code marks (REQ-004).
+      description: |
+        Core: `LibraryStore::read_template`, `Manifest::parse`, then `plan_template_edit` of the template unchanged
+        (every fragment kept), whose entries carry the code marks a save gives them (ADR-008 section 2, ADR-019
+        section 4). A file fragment comes with its content, a directory fragment (a skill) with its files. Content
+        of a denylisted fragment path or target is withheld. `commit` is the `readAt` of `saveTemplate`. A name
+        that is no local template is `404 template-not-found`; a template the core cannot plan (a missing link or
+        fragment, a cycle) is refused as `previewTemplate` refuses it.
+      parameters:
+        - $ref: '#/components/parameters/TemplateName'
+      responses:
+        '200':
+          description: The template, ready to edit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditableTemplate'
+              examples:
+                rust:
+                  value:
+                    name: { raw: rust, shown: rust }
+                    commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    description: { raw: Rust projects, shown: Rust projects }
+                    variables:
+                      - name: { raw: lang, shown: lang }
+                        value: { raw: rust, shown: rust }
+                    entries:
+                      - kind: link
+                        template: { raw: claude-base, shown: claude-base }
+                      - kind: file
+                        fragment: { raw: rust/CLAUDE.md, shown: rust/CLAUDE.md }
+                        ownPath: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        target: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        mergeType: markdown-merge
+                        render: false
+                        marks: []
+                        executable: false
+                        withheld: false
+                        content: { encoding: utf-8, text: "# Rust\nRun cargo test.\n" }
+                      - kind: file
+                        fragment: { raw: hooks/check.sh, shown: hooks/check.sh }
+                        ownPath: null
+                        target: { raw: .claude/hooks/check.sh, shown: .claude/hooks/check.sh }
+                        mergeType: replace
+                        render: false
+                        marks: [executable, script]
+                        executable: true
+                        withheld: false
+                        content: { encoding: utf-8, text: "#!/bin/sh\ncargo test\n" }
+                      - kind: directory
+                        fragment: { raw: skills/review, shown: skills/review }
+                        ownPath: null
+                        target: { raw: .claude/skills/review, shown: .claude/skills/review }
+                        mergeType: replace
+                        render: false
+                        marks: []
+                        files:
+                          - { raw: skills/review/SKILL.md, shown: skills/review/SKILL.md }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      operationId: saveTemplate
+      tags: [library]
+      summary: Save an edited local template, the whole template after the edit, as one library commit (REQ-004).
+      description: |
+        Core: `plan_template_edit`, then `LibraryWriter::store_template` (ADR-019). Only what differs is written; a
+        fragment file under the template's own folder that no entry uses any more, and no other template uses, is
+        removed in the same commit. Refused in this order, with nothing written: a malformed body
+        `400 bad-request` (a variable named twice, content that is no valid base64), a malformed name
+        `400 invalid-name`, content for a denylisted path or target `403 denied-path`, a library that moved on
+        since `readAt` (`getTemplateForEditing`'s `commit`) `409 library-changed`, a name that is no local
+        template `404 template-not-found`, what the core refuses (an unsafe target or path, an unknown merge
+        type, a missing link: `422 library-error`; `not-kept`, `fragment-exists`, `conflicting-fragment`,
+        `overlapping-fragments`, `shared-fragment`: 409), and uncommitted user work on a path the save would write
+        `409 unsaved-changes`. The template given back unchanged writes nothing and answers the current commit
+        (`change: unchanged`). No project file is touched.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorRequest'
+            examples:
+              edit:
+                value:
+                  name: rust
+                  readAt: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                  description: Rust projects
+                  variables:
+                    - { name: lang, value: rust }
+                  entries:
+                    - { kind: link, template: claude-base }
+                    - kind: written
+                      path: CLAUDE.md
+                      content: { encoding: utf-8, text: "# Rust\nRun cargo test and cargo clippy.\n" }
+                      executable: false
+                      target: CLAUDE.md
+                      mergeType: markdown-merge
+                      render: false
+                    - { kind: kept, fragment: hooks/check.sh, target: .claude/hooks/check.sh, mergeType: replace, render: false }
+      responses:
+        '200':
+          description: The template was stored (or was already this template).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Authored'
+              examples:
+                edit:
+                  value:
+                    template: { raw: rust, shown: rust }
+                    commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    change: changed
+                    entries:
+                      - kind: link
+                        template: { raw: claude-base, shown: claude-base }
+                      - kind: fragment
+                        fragment: { raw: rust/CLAUDE.md, shown: rust/CLAUDE.md }
+                        ownPath: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        target: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        mergeType: markdown-merge
+                        render: false
+                        marks: []
+                      - kind: fragment
+                        fragment: { raw: hooks/check.sh, shown: hooks/check.sh }
+                        ownPath: null
+                        target: { raw: .claude/hooks/check.sh, shown: .claude/hooks/check.sh }
+                        mergeType: replace
+                        render: false
+                        marks: [executable, script]
+                    codeRunningEntries: 1
+                    written:
+                      - { raw: rust/CLAUDE.md, shown: rust/CLAUDE.md }
+                    removed: []
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /templates/new:
+    post:
+      operationId: createTemplate
+      tags: [library]
+      summary: Create a template written in the editor, with its own fragment files, as one library commit (REQ-004).
+      description: |
+        Core: `plan_new_template`, then `LibraryWriter::store_template` (ADR-019). Written content is stored under
+        `local/fragments/<name>/<path>`, on paths the library does not use yet. `readAt` is the library commit the
+        page read (`getLibrary`, `listTemplates`). Refused as `saveTemplate` is, in the same order, with a taken
+        name `409 template-exists` in place of an unknown one; a `kept` entry is `409 not-kept`, as a new template
+        uses no fragment yet. Nothing is written after a refusal; no project file is touched.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorRequest'
+            examples:
+              base:
+                value:
+                  name: base
+                  readAt: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                  description: "# Base\nRules every project shares."
+                  variables: []
+                  entries:
+                    - kind: written
+                      path: CLAUDE.md
+                      content: { encoding: utf-8, text: "# Rules\n" }
+                      executable: false
+                      target: CLAUDE.md
+                      mergeType: markdown-merge
+                      render: false
+      responses:
+        '201':
+          description: The template was stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Authored'
+              examples:
+                base:
+                  value:
+                    template: { raw: base, shown: base }
+                    commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    change: created
+                    entries:
+                      - kind: fragment
+                        fragment: { raw: base/CLAUDE.md, shown: base/CLAUDE.md }
+                        ownPath: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        target: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        mergeType: markdown-merge
+                        render: false
+                        marks: []
+                    codeRunningEntries: 0
+                    written:
+                      - { raw: base/CLAUDE.md, shown: base/CLAUDE.md }
+                    removed: []
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -869,6 +1110,11 @@ components:
                 error: unsaved-changes
                 message: '`local/templates/rust/template.toml` has changes in the library that are not committed; commit or discard them first, nothing was written'
                 cli: { code: 1, meaning: error }
+            sharedFragment:
+              value:
+                error: shared-fragment
+                message: the fragment `rust/CLAUDE.md` is used by template `docs` too; write the content under another path
+                cli: { code: 1, meaning: error }
     TooLarge:
       description: The body is over 16 MiB.
       content:
@@ -996,6 +1242,9 @@ components:
             - conflicting-fragment
             - variable-clash
             - entry-clash
+            - not-kept
+            - overlapping-fragments
+            - shared-fragment
             - occupied
             - detached-head
             - plan-changed
@@ -1300,6 +1549,271 @@ components:
           description: A directory's files (`list_fragment_files`); empty for a file.
           items:
             $ref: '#/components/schemas/Label'
+    EditableTemplate:
+      type: object
+      required: [name, commit, description, variables, entries]
+      properties:
+        name:
+          $ref: '#/components/schemas/Label'
+        commit:
+          $ref: '#/components/schemas/CommitId'
+          description: The library commit the template was read at; `saveTemplate` takes it as `readAt`.
+        description:
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        variables:
+          type: array
+          description: The template's own defaults, sorted by name.
+          items:
+            $ref: '#/components/schemas/Variable'
+        entries:
+          type: array
+          description: The `[[entry]]` items in the template's order.
+          items:
+            $ref: '#/components/schemas/EditableEntry'
+    EditableEntry:
+      oneOf:
+        - $ref: '#/components/schemas/LinkItem'
+        - $ref: '#/components/schemas/EditableFile'
+        - $ref: '#/components/schemas/EditableDirectory'
+      discriminator:
+        propertyName: kind
+        mapping:
+          link: '#/components/schemas/LinkItem'
+          file: '#/components/schemas/EditableFile'
+          directory: '#/components/schemas/EditableDirectory'
+    EditableFile:
+      type: object
+      description: A file fragment. Send it back as `written` (with `ownPath` as `path`) to change it, or as `kept`.
+      required: [kind, fragment, ownPath, target, mergeType, render, marks, executable, withheld, content]
+      properties:
+        kind:
+          type: string
+          const: file
+        fragment:
+          $ref: '#/components/schemas/Label'
+        ownPath:
+          $ref: '#/components/schemas/OwnPath'
+        target:
+          $ref: '#/components/schemas/Label'
+        mergeType:
+          $ref: '#/components/schemas/EntryMergeType'
+        render:
+          type: boolean
+        marks:
+          $ref: '#/components/schemas/Marks'
+        executable:
+          type: boolean
+        withheld:
+          type: boolean
+          description: The fragment path or the target is denylisted; `content` is then null.
+        content:
+          oneOf:
+            - $ref: '#/components/schemas/Content'
+            - type: 'null'
+    EditableDirectory:
+      type: object
+      description: A directory fragment (a skill), listed by its files; an edit can only keep it.
+      required: [kind, fragment, ownPath, target, mergeType, render, marks, files]
+      properties:
+        kind:
+          type: string
+          const: directory
+        fragment:
+          $ref: '#/components/schemas/Label'
+        ownPath:
+          $ref: '#/components/schemas/OwnPath'
+        target:
+          $ref: '#/components/schemas/Label'
+        mergeType:
+          $ref: '#/components/schemas/EntryMergeType'
+        render:
+          type: boolean
+        marks:
+          $ref: '#/components/schemas/Marks'
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+    OwnPath:
+      description: The fragment's path below the template's own folder (`local/fragments/<name>/`, ADR-019 section 1); null for a fragment kept elsewhere.
+      oneOf:
+        - $ref: '#/components/schemas/Label'
+        - type: 'null'
+    EntryMergeType:
+      description: As written; null when the entry names none (the handler default).
+      oneOf:
+        - $ref: '#/components/schemas/MergeType'
+        - type: 'null'
+    Marks:
+      type: array
+      description: Why the files the entry writes into a project can run code, as an apply marks them (ADR-008 section 2); a directory's files together.
+      items:
+        $ref: '#/components/schemas/Mark'
+    AuthorRequest:
+      type: object
+      description: The whole template after the save, not a list of changes; an entry not listed is dropped.
+      required: [name, readAt, variables, entries]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          description: The template's name, raw.
+        readAt:
+          type: string
+          description: The library commit the page read (`getTemplateForEditing`, or for a new template `getLibrary`).
+        description:
+          description: Markdown, any number of lines, stored as given; none when absent or null.
+          oneOf:
+            - type: string
+            - type: 'null'
+        variables:
+          type: array
+          description: The template's own defaults; a name given twice is `400 bad-request`.
+          items:
+            $ref: '#/components/schemas/VariableValue'
+        entries:
+          type: array
+          description: The entries in order.
+          items:
+            $ref: '#/components/schemas/AuthoredEntry'
+    VariableValue:
+      type: object
+      required: [name, value]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        value:
+          type: string
+    AuthoredEntry:
+      oneOf:
+        - $ref: '#/components/schemas/AuthoredLink'
+        - $ref: '#/components/schemas/WrittenEntry'
+        - $ref: '#/components/schemas/KeptEntry'
+      discriminator:
+        propertyName: kind
+        mapping:
+          link: '#/components/schemas/AuthoredLink'
+          written: '#/components/schemas/WrittenEntry'
+          kept: '#/components/schemas/KeptEntry'
+    AuthoredLink:
+      type: object
+      required: [kind, template]
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          const: link
+        template:
+          type: string
+          description: A raw template name.
+    WrittenEntry:
+      type: object
+      description: Content the author gives, stored at `local/fragments/<name>/<path>` (ADR-019 section 1).
+      required: [kind, path, content, executable, target, render]
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          const: written
+        path:
+          type: string
+          description: Relative to the template's own folder; refused (422) when not canonical or with a `.git` segment.
+        content:
+          $ref: '#/components/schemas/Content'
+        executable:
+          type: boolean
+        target:
+          type: string
+          description: The project path, raw; refused (422) outside the project or inside `.git` (ADR-015).
+        mergeType:
+          $ref: '#/components/schemas/RequestedMergeType'
+        render:
+          type: boolean
+    KeptEntry:
+      type: object
+      description: A fragment the edited template already uses (the `fragment` read), left where and as it is.
+      required: [kind, fragment, target, render]
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          const: kept
+        fragment:
+          type: string
+          description: The fragment path, raw, relative to the fragments folder.
+        target:
+          type: string
+        mergeType:
+          $ref: '#/components/schemas/RequestedMergeType'
+        render:
+          type: boolean
+    RequestedMergeType:
+      description: A merge type's name (ADR-011); none when absent or null. A name the core does not know is `422 library-error`.
+      oneOf:
+        - type: string
+        - type: 'null'
+    Authored:
+      type: object
+      required: [template, commit, change, entries, codeRunningEntries, written, removed]
+      properties:
+        template:
+          $ref: '#/components/schemas/Label'
+        commit:
+          $ref: '#/components/schemas/CommitId'
+        change:
+          type: string
+          description: '`unchanged`: the template was given back as it was and nothing was written.'
+          enum: [created, changed, unchanged]
+        entries:
+          type: array
+          description: The entries as stored, in order, each fragment with its code marks.
+          items:
+            $ref: '#/components/schemas/StoredEntry'
+        codeRunningEntries:
+          type: integer
+          minimum: 0
+          description: How many entries can run code.
+        written:
+          type: array
+          description: The fragment files created or changed, relative to the fragments folder.
+          items:
+            $ref: '#/components/schemas/Label'
+        removed:
+          type: array
+          description: The fragment files removed (own ones no template uses any more), relative to the fragments folder.
+          items:
+            $ref: '#/components/schemas/Label'
+    StoredEntry:
+      oneOf:
+        - $ref: '#/components/schemas/LinkItem'
+        - $ref: '#/components/schemas/StoredFragment'
+      discriminator:
+        propertyName: kind
+        mapping:
+          link: '#/components/schemas/LinkItem'
+          fragment: '#/components/schemas/StoredFragment'
+    StoredFragment:
+      type: object
+      required: [kind, fragment, ownPath, target, mergeType, render, marks]
+      properties:
+        kind:
+          type: string
+          const: fragment
+        fragment:
+          $ref: '#/components/schemas/Label'
+        ownPath:
+          $ref: '#/components/schemas/OwnPath'
+        target:
+          $ref: '#/components/schemas/Label'
+        mergeType:
+          $ref: '#/components/schemas/EntryMergeType'
+        render:
+          type: boolean
+        marks:
+          $ref: '#/components/schemas/Marks'
     ProjectList:
       type: object
       required: [projects]

@@ -1,6 +1,6 @@
 ---
 covers: [web/stub/**]
-reviewed: 2026-11-01
+reviewed: 2026-11-02
 ---
 # The web UI's contract stub
 
@@ -26,3 +26,7 @@ fragments hold `HOSTILE_CONTENT`. `stubServing` (`markdown-preview.test.ts`) put
 - A description save refuses in the server's order (a malformed name, `readAt`, an unknown template) and moves
   the commit (then the old one is `library-changed`); compose does not.
 - A read or preview of a `.git` name is `invalid-name` (TSK-078); that rule only, so hostile names stay readable.
+- The template editor (TSK-084): `authoring.ts` reads any stub template for editing (made-up ones: a file, a
+  withheld `.env`, the executable `hooks/check.sh` marked `executable` and `script`, the `skills/review` folder),
+  creates and saves in the server's order of refusals (`author-checks.ts`), and moves the commit; what it does not
+  repeat: `../../server/template-editor-api.md`.

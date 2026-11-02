@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/src/api/**, docs/api/README.md]
-reviewed: 2026-11-01
+reviewed: 2026-11-02
 ---
 # The API's writes and the core pieces behind them
 
@@ -21,7 +21,13 @@ Listed in `docs/api/README.md` too; the server (`local-server.md`) calls them.
 - `setTemplateDescription` sends `getTemplate`'s `commit` back as `readAt` for `LibraryWriter::store_description`;
   a malformed name is `invalid-name` before its other refusals (TSK-077,
   `../core/library/editing-descriptions.md`). A description that is no JSON string (`null`, `"\ud800"`) is
-  `bad-request`. A new write joins the three in `docs/api/README.md` and `AppState`'s doc.
+  `bad-request`. A new write joins the others in `docs/api/README.md` (Security, What it writes), `AppState`'s doc
+  and `local-security.md`.
+
+## Authored templates (TSK-084, REQ-004)
+`createTemplate` and `saveTemplate` plan with `library::plan_new_template` or `plan_template_edit` and store with
+`LibraryWriter::store_template`; `getTemplateForEditing` reads a template with its contents and marks. How they are
+built: `template-editor-api.md`.
 
 ## CLI-only in 0.1
 `apply`, `update`, `unapply` and `update --all`: the UI offers none (REQ-001 §4.8; review flow:

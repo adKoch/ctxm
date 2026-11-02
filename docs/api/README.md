@@ -1,4 +1,4 @@
-# The local server's API (contract 0.2.0, release 0.3)
+# The local server's API (contract 0.3.0, release 0.4)
 
 `openapi.yaml` beside this page is the contract between the local server (`ctxm serve`, TSK-018) and the web UI
 (TSK-019, TSK-020): every operation with its request, response and error schemas and examples. This page holds what
@@ -6,7 +6,7 @@ the schemas cannot: which need each operation serves, the core function and the 
 escaped, how the server keeps other web pages out, and what stays CLI-only. `scripts/check-api.sh` validates the
 document as OpenAPI 3.x (it runs in `scripts/check.sh`).
 
-Sources: REQ-001 §4.8 and §6, REQ-003 §2.3, ADR-002, ADR-008, ADR-014, ADR-017. The CLI's behaviour
+Sources: REQ-001 §4.8 and §6, REQ-003 §2.3, REQ-004, ADR-002, ADR-008, ADR-014, ADR-017. The CLI's behaviour
 (`../cli.md`) is the reference: an operation answers what the matching command prints, in the same words.
 
 ## Operations
@@ -22,6 +22,9 @@ raw and percent-encoded.
 | preview | `previewTemplate` | `GET /templates/preview?name=` | `library::flatten` (`Flattened`) | `show` |
 | compose | `composeTemplate` | `POST /templates/compose` | `library::compose` (a `follow` flag per source), then `LibraryWriter::store_copy` | none |
 | describe (REQ-003 §2.3) | `setTemplateDescription` | `POST /templates/description` | `LibraryWriter::store_description` | none |
+| author (REQ-004) | `getTemplateForEditing` | `GET /templates/edit?name=` | `LibraryStore::{read_template, read_fragment, is_executable, list_fragment_files}`, `plan_template_edit` (marks) | none |
+| author (REQ-004) | `createTemplate` | `POST /templates/new` | `library::plan_new_template`, then `LibraryWriter::store_template` | `template new`, `template add` |
+| author (REQ-004) | `saveTemplate` | `POST /templates/edit` | `library::plan_template_edit`, then `LibraryWriter::store_template` | `template add` |
 | status | `listProjects` | `GET /projects` | `registry::parse_registry`, `Registry::every_project` | (the registry) |
 | status | `getProjectStatus` | `GET /projects/status?project=` | `status::project_status` | `status` |
 | diff | `getLocalDiff` | `GET /projects/diff?project=[&file=]` | `status::compare`, `status::local_diff` | `diff` |
@@ -35,7 +38,8 @@ raw and percent-encoded.
 - **Projects** are only the registered ones (`../cli.md`, the registry). `project` is the absolute path as the
   registry lists it; any other path is `not-registered`, so the server never reads or writes a folder the user did
   not apply a template to. A registered folder that is gone is listed `missing`, never an error (ADR-004).
-- **Template names** are checked alike on every template operation (read, preview, compose, describe): a malformed
+- **Template names** are checked alike on every template operation (read, preview, compose, describe, create,
+  save): a malformed
   one (`../x`, `a/.git`, `.GIT/x`) is `400 invalid-name`, never `404`, as the library can never hold it.
 - **Compose** takes `sources: [{ template, follow }]` in order and an optional `description` (ADR-017): a followed
   source becomes a `link` entry and follows that template's changes, a copied one's entries are copied and recorded
@@ -45,6 +49,19 @@ raw and percent-encoded.
   `getTemplate` answer the page read: a library that moved on since is `409 library-changed`, a `template.toml`
   with changes that are not committed `409 unsaved-changes`, a malformed name (`../x`, `a/.git`)
   `400 invalid-name`, a name that is no local template `404 template-not-found`.
+- **Author** (REQ-004, ADR-019): `getTemplateForEditing` gives a local template with each entry's fragment content
+  (a directory fragment: its files), target, merge type, `render` and code marks (the marks the core's plan of the
+  unchanged template gives, `plan_template_edit`), the variables, the description and the `commit` read.
+  `createTemplate` and `saveTemplate` take the whole template after the save: entries `link`, `written` (content
+  stored at `local/fragments/<name>/<path>`) or `kept` (a fragment the template uses, left as it is), and `readAt`.
+  Refused in this order, nothing written: a malformed body `400 bad-request`, a malformed name `400 invalid-name`,
+  written content for a denylisted path or target `403 denied-path`, a library that moved on since `readAt`
+  `409 library-changed` (before planning, so a plan never refuses for a change the page did not see), then the
+  core's refusals (`template-exists`, `template-not-found`, `not-kept`, `fragment-exists`, `conflicting-fragment`,
+  `overlapping-fragments`, `shared-fragment`; an unsafe target or path, an unknown merge type or a missing link
+  `422 library-error`) and the store's (`unsaved-changes`). The answer says what was stored: `change`
+  (`created`, `changed`, or `unchanged` when nothing was written), the entries with their marks, the fragment files
+  `written` and `removed`.
 - **Incoming** makes the plan `ctxm -C <project> update --dry-run` makes (no `--var`, the same project built-ins),
   so `planId` is the identifier the CLI prints and `ctxm update --yes <planId>` applies exactly what the UI showed.
 - **Resolve** with `content` writes that content to the conflicted file and clears its flag in one all-or-nothing
@@ -133,10 +150,11 @@ not be able to drive it.
   written into it as `<meta name="ctxm-csp-nonce" content="<n>">` so the UI can give it to CodeMirror
   (`EditorView.cspNonce`). Scripts get no nonce and no `'unsafe-inline'`: the UI has no inline script, and uses no
   feature that injects a `<style>` element without the nonce (Svelte transitions and animations).
-- **What it writes.** Three operations write, nothing else, one at a time: `composeTemplate` (a new template in
+- **What it writes.** Five operations write, nothing else, one at a time: `composeTemplate` (a new template in
   the library: one commit, no project file), `setTemplateDescription` (the `description` of one local template's
-  `template.toml`: one commit, no project file) and `resolveConflict` (one managed file the lock marks conflicted,
-  and the lock).
+  `template.toml`: one commit, no project file), `createTemplate` and `saveTemplate` (one template's
+  `template.toml` and its own fragment files under `local/fragments/<name>/`: one commit, no project file) and
+  `resolveConflict` (one managed file the lock marks conflicted, and the lock).
   Nothing is written to a project without the review the CLI shows: `resolveConflict` writes only the plan
   `planResolution` returned and the UI showed (the diff, the change, the `EXECUTABLE` flag and every code-running
   mark, the same as the `d` diff and marks of `ctxm apply`), named by its `planId`; a file edited since is
@@ -156,6 +174,8 @@ not be able to drive it.
   | `getFragment` | `withheld: true`, `content: null` (a directory's file list is names only and stays) |
   | `getConflict` | `403 denied-path` |
   | `planResolution`, `resolveConflict` | with `content`: `403 denied-path`; without: allowed (only the lock changes), `lines` empty |
+  | `getTemplateForEditing` | a file entry whose fragment path or target is denylisted: `withheld: true`, `content: null` |
+  | `createTemplate`, `saveTemplate` | a `written` entry with a denylisted `path` or `target`: `403 denied-path`; a `kept` one carries no content and is allowed |
 
   The UI says the content is withheld and that `ctxm diff` (or the user's editor) shows it.
 
@@ -180,7 +200,7 @@ An error is `{ "error": <word>, "message": <escaped text>, "cli": {"code": 1, "m
 | 401 | `unauthorized` |
 | 403 | `forbidden`, `denied-path` |
 | 404 | `template-not-found`, `fragment-not-found`, `not-registered`, `not-listed` |
-| 409 | `missing`, `not-managed`, `not-applied`, `not-conflicted`, `markers-left`, `unreadable`, `template-exists`, `fragment-exists`, `conflicting-fragment`, `variable-clash`, `entry-clash`, `occupied`, `detached-head`, `plan-changed`, `library-changed`, `unsaved-changes` |
+| 409 | `missing`, `not-managed`, `not-applied`, `not-conflicted`, `markers-left`, `unreadable`, `template-exists`, `fragment-exists`, `conflicting-fragment`, `variable-clash`, `entry-clash`, `not-kept`, `overlapping-fragments`, `shared-fragment`, `occupied`, `detached-head`, `plan-changed`, `library-changed`, `unsaved-changes` |
 | 413, 415 | `too-large`, `unsupported-media-type` |
 | 422 | `library-error`, `nothing-to-copy`, `plan-refused` |
 | 500 | `history-broken`, `registry-unreadable`, `library-unreadable`, `write-failed` |

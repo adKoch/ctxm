@@ -3,7 +3,9 @@
 
 use axum::http::StatusCode;
 use ctxm_core::history::HistoryError;
-use ctxm_core::library::{escaped, ComposeError, CopyError, LibraryError, StoreError, WriteError};
+use ctxm_core::library::{
+    escaped, AuthorError, ComposeError, CopyError, LibraryError, StoreError, WriteError,
+};
 use ctxm_core::resolve::ResolveError;
 use ctxm_library_git::OpenError;
 
@@ -62,6 +64,28 @@ pub fn compose(error: ComposeError) -> ApiError {
         ComposeError::Refused(error) => copy(error),
         ComposeError::VariableClash { .. } => ApiError::new(CONFLICT, "variable-clash", message),
         ComposeError::EntryClash { .. } => ApiError::new(CONFLICT, "entry-clash", message),
+    }
+}
+
+/// An authored template the core will not plan (ADR-019). A kept fragment the template does not
+/// use, one written path inside another, and a file another template uses are states of the
+/// library the request does not fit, as a taken name is.
+// One match over every variant reads better than splitting it (clean-code, Exceptions).
+pub fn authoring(error: AuthorError) -> ApiError {
+    let message = error.to_string();
+    match error {
+        AuthorError::Library(error) => library(error),
+        AuthorError::TemplateExists(_) => ApiError::new(CONFLICT, "template-exists", message),
+        AuthorError::UnknownTemplate(_) => ApiError::new(NOT_FOUND, "template-not-found", message),
+        AuthorError::NotKept { .. } => ApiError::new(CONFLICT, "not-kept", message),
+        AuthorError::FragmentExists(_) => ApiError::new(CONFLICT, "fragment-exists", message),
+        AuthorError::ConflictingFragment(_) => {
+            ApiError::new(CONFLICT, "conflicting-fragment", message)
+        }
+        AuthorError::OverlappingFragments { .. } => {
+            ApiError::new(CONFLICT, "overlapping-fragments", message)
+        }
+        AuthorError::SharedFragment { .. } => ApiError::new(CONFLICT, "shared-fragment", message),
     }
 }
 

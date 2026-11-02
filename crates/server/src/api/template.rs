@@ -1,6 +1,7 @@
 //! `getTemplate`: one template as its `template.toml` writes it, links not expanded, and the
 //! library commit it was read at (the `readAt` of `setTemplateDescription`)
-//! (`LibraryStore::read_template`, `Manifest::parse`).
+//! (`LibraryStore::read_template`, `Manifest::parse`). Its reading, name and merge-type checks are
+//! shared with the template editor's operations (`editable.rs`, `author.rs`).
 
 use std::str::FromStr;
 
@@ -56,10 +57,11 @@ pub async fn get_template(
     .await
 }
 
-/// The server's one template-name check, for `getTemplate`, `previewTemplate` and
-/// `setTemplateDescription`: a name the library can never hold (not canonical, or with a `.git`
-/// segment) is malformed, not unknown, so it is refused before the library is read, as compose
-/// refuses it in the core. The store only takes canonical names.
+/// The server's one template-name check, for `getTemplate`, `previewTemplate`,
+/// `setTemplateDescription` and the template editor's operations: a name the library can never
+/// hold (not canonical, or with a `.git` segment) is malformed, not unknown, so it is refused
+/// before the library is read, as compose refuses it in the core. The store only takes canonical
+/// names.
 pub(super) fn check_name(name: &str) -> Result<(), ApiError> {
     check_storable(name).map_err(|problem| {
         refusal::library(LibraryError::InvalidName {
@@ -69,7 +71,7 @@ pub(super) fn check_name(name: &str) -> Result<(), ApiError> {
     })
 }
 
-fn read_manifest(library: &dyn LibraryStore, name: &str) -> Result<Manifest, ApiError> {
+pub(super) fn read_manifest(library: &dyn LibraryStore, name: &str) -> Result<Manifest, ApiError> {
     check_name(name)?;
     let text = library.read_template(name).map_err(refusal::store)?;
     let text = text.ok_or_else(|| {
@@ -113,7 +115,7 @@ fn template_item(name: &str, number: usize, item: &Item) -> Result<TemplateItem,
 }
 
 /// The merge type's name, or the unknown name written.
-fn known_merge_type(written: Option<&str>) -> Result<Option<&'static str>, String> {
+pub(super) fn known_merge_type(written: Option<&str>) -> Result<Option<&'static str>, String> {
     let Some(written) = written else {
         return Ok(None);
     };
@@ -122,7 +124,7 @@ fn known_merge_type(written: Option<&str>) -> Result<Option<&'static str>, Strin
 }
 
 /// Refused (422), as flattening refuses it.
-fn unknown_merge_type(name: &str, entry: String, unknown: String) -> ApiError {
+pub(super) fn unknown_merge_type(name: &str, entry: String, unknown: String) -> ApiError {
     refusal::library(LibraryError::InvalidEntry {
         template: name.to_string(),
         entry,

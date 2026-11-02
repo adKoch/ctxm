@@ -4,6 +4,11 @@
 //! library and project (REQ-001 section 4.8; `docs/api/README.md`). Needs the binary built, the
 //! UI too for the page tests (`scripts/build.sh`).
 
+mod author_library_state;
+mod author_reads;
+mod author_refusals;
+mod author_support;
+mod author_writes;
 mod cli;
 mod description_writes;
 mod library;
