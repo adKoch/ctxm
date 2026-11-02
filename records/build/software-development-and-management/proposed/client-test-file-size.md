@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web tests: web/tests/client.test.ts is over the 200-line limit"
-status: proposed
+status: done in TSK-095
 requirement: REQ-004
 release: 0.4
 milestone:

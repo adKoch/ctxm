@@ -1,7 +1,7 @@
 ---
 id:
 title: "Wiki guidelines: the Checks section omits the summary warning"
-status: proposed
+status: to the librarian, milestone 1 maintenance batch
 requirement: REQ-004
 release: 0.4
 milestone:
