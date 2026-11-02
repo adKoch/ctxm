@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/web-ui/contract.md   # what the contract asks of the UI (text kinds, withheld content)
   - wiki/pages/web-ui/screens/operations.md   # the operations the UI calls
   - wiki/pages/testing/e2e.md   # server e2e tests
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -99,3 +99,7 @@ Scenario: contract and stub agree
 - Wiki: also used wiki/pages/core/authoring.md, wiki/pages/core/storing-authored-templates.md, wiki/pages/server/template-editor-api.md, wiki/pages/server/server-tests.md, .claude/rules/clean-code.md
 - Wiki: saved ~10 min (wiki/pages/core/authoring.md: refusal list and plan fields to compare with refusal.rs and the answer)
 - 2026-11-02: owner on API contract 0.3.0: "Hold until review" (decide after the reviewer's report). Owner on marks before saving: "API check, no save (Recommended)" → TSK-093. Back to the worker, review round 2/3.
+- 2026-11-02: resubmitted 9299d24 (review round 2/3; build, lint, test ok; no wiki page changed). All three blocking findings and the nitpick fixed.
+- Wiki: no page changed in this round. The stub's behaviour described in wiki/pages/server/template-editor-api.md is unchanged.
+- Wiki: saved ~0 min | cost ~0 min (the findings named the rules directly)
+- 2026-11-02: to reviewer, review round 2/3.
