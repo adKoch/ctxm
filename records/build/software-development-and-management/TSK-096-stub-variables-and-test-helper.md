@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-096-stub-variables-and-test-helper
 depends_on: [TSK-086]
-scope: [web/stub/author-checks.ts, web/stub/author-request.ts, web/tests/helpers.ts, web/tests/client.test.ts, web/tests/client-authoring.test.ts, wiki/pages/server/template-editor-api.md, wiki/pages/web-ui/checks/stub-and-tests.md]
+scope: [web/stub/author-checks.ts, web/stub/author-request.ts, web/tests/helpers.ts, web/tests/client.test.ts, web/tests/client-authoring.test.ts, wiki/pages/server/template-editor-api.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/web-ui/template-editor/sending.md]
 wiki:
   - wiki/pages/web-ui/template-editor/sending.md   # the client copy of the name rule and why the stub is the gap; its Variables note changes with this task
   - wiki/pages/core/library/template-toml.md   # the name rule (not `project`, not a Jinja literal) the stub must repeat
@@ -68,3 +68,4 @@ Scenario: the checks still hold
   proposed/client-test-recording-helper.md (TSK-095 worker): corrections, one worker session, serve 0.4. Standing
   approval. Milestone 2, wave 7 beside TSK-087 (no shared code). Librarian references before dispatch.
 - 2026-11-02: librarian batch set wiki: and Must read.
+- 2026-11-02: librarian batch 1409b3c set wiki: and Must read. Scope extended by the Leader with wiki/pages/web-ui/template-editor/sending.md (its Variables bullet becomes untrue; text shared with TSK-087). Dispatched to worker (worktree), milestone 2 wave 7.

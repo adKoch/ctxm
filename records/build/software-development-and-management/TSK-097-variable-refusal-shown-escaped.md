@@ -57,3 +57,4 @@ Scenario: the checks still hold
 - 2026-11-02: triaged by the Leader from TSK-086 review finding 2: a fix within REQ-004 §4. Milestone 2, wave 8 after
   TSK-087 (same files). Librarian references before dispatch.
 - 2026-11-02: librarian batch set wiki: and Must read. Wiki pages to update with the fix: template-editor/sending.md (Variables), checked.md.
+- 2026-11-02: librarian batch 1409b3c set wiki: and Must read; recheck after TSK-087 merges (librarian flag).
