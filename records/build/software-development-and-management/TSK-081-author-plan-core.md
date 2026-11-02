@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/architecture/ports-and-adapters.md   # a new port method and its adapter
   - wiki/pages/development/rust-workspace.md   # crate layout, running one crate's tests
   - wiki/pages/core/library/README.md   # the area's overview
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -100,3 +100,11 @@ Scenario: the checks still hold
 - Wiki: read wiki/pages/core/authoring.md (new), wiki/pages/architecture/ports-and-adapters.md, records ADR-019, REQ-004
 - Wiki: missing — writing a new file below a folder that is someone's directory fragment changes that template (noted in /home/adam/projects/context-manager/agents/reviewer/library-directory-fragment-writes.md)
 - Wiki: saved ~10 min (apply-plan.md, writing-copies.md) | cost ~10 min (how to probe the core without changing the worktree)
+- 2026-11-02: resubmitted 11217dc (review round 2/3; check.sh exit 0; 38 author tests). Finding 5 filed as a proposal (copy/mod.rs out of scope).
+- Wiki: must-read wiki/pages/core/library/writing-copies.md — a path is occupied by a file, a folder, or a file on the way; the "folder holding the path" case is what finding 1 added on the usage side
+- Wiki: must-read wiki/pages/core/library/template-toml.md — canonical paths via check_storable; unchanged in this round
+- Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — a directory fragment becomes one file per file below the target, each marked by risks_of; the marks now follow this over the planned store
+- Wiki: updated wiki/pages/core/authoring.md (shared directory refusal, drop-then-write order, unreadable-template gap, marks over the PlannedStore; kept at 600 words by tightening the wording, no facts cut)
+- Wiki: saved ~5 min (apply-plan.md) | cost ~0 min
+- Proposed: records/build/software-development-and-management/proposed/shared-template-name-check.md
+- 2026-11-02: to reviewer, review round 2/3.
