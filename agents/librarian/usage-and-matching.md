@@ -244,3 +244,6 @@
   (core pieces, descriptions, CLI-only). TSK-084 adds its authoring section to api-writes.md (209 words), not api-contract.md.
 - References TSK-081..088 set. Recheck TSK-086/087 `wiki:` after TSK-085 merges: its new editor page should be their first Must read.
 - Edit task files with perl (apply.pl in the scratchpad pattern: replace `^wiki:\n` and `## Must read\n\n`).
+
+# References batch for TSK-091/092 (2026-11-02)
+- cli/README.md (561 words) and core/authoring.md (594) are at/over the limit and both tasks edit them: trim or split in milestone 1 maintenance. cli/ is at 10 items.

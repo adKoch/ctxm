@@ -9,12 +9,20 @@ branch: task/TSK-092-template-records-in-porcelain
 depends_on: [TSK-083]
 scope: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, crates/cli/src/commands/template/stored.rs, crates/cli/src/commands/template/stored/tests.rs, crates/cli/src/commands/apply/review.rs, wiki/pages/cli/porcelain.md, wiki/pages/cli/README.md]
 wiki:
+  - wiki/pages/cli/README.md   # the `template new`/`add` paragraph (says records are built in `template/stored.rs`): update it when moved
+  - wiki/pages/cli/output-and-exit-codes.md   # the porcelain rules (ADR-014) the records follow
+  - wiki/pages/testing/e2e.md   # the CLI e2e sandbox for the unchanged tests
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-083 worker
   - TSK-083 reviewer
 approved_by: standing approval (corrections)
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/cli/porcelain.md   # the record grammar: every field goes through `record`; modules and kinds; the page to update
+- wiki/pages/cli/apply-review.md   # the review's marks and the `!! CAN RUN CODE` line that apply and template add must share
+
 ## Goal
 TSK-083's scope held `crates/cli/src/porcelain/**` but not `crates/cli/src/porcelain.rs`, which declares the
 porcelain modules and keeps `record` private. So the `added` and `stored` records of `ctxm template add` and

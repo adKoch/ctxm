@@ -9,11 +9,20 @@ branch: task/TSK-091-empty-new-template-stored
 depends_on: [TSK-083]
 scope: [crates/core/src/library/author/**, crates/core/src/library/tests/author*.rs, crates/cli/src/commands/template.rs, tests/e2e/tests/cli_template.rs, tests/e2e/tests/cli_template_refusals.rs, docs/cli.md, wiki/pages/core/authoring.md, wiki/pages/cli/README.md]
 wiki:
+  - wiki/pages/cli/README.md   # the `template new` paragraph says an empty new template is refused: change it when the fix lands
+  - wiki/pages/core/library/editing-descriptions.md   # the description save the authored store copies; how an unchanged save makes no commit
+  - wiki/pages/testing/e2e.md   # the CLI e2e sandbox for the `template new` tests
+  - wiki/pages/cli/output-and-exit-codes.md   # the line and exit code `Created template … at commit …` must keep
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-083 worker
 approved_by: within REQ-004 (owner, 2026-11-01: "approved"; `ctxm template new <name> [--description …]`), decided by the Leader 2026-11-02
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/authoring.md   # the plan, `manifest_changed` and `changes_nothing()` this task fixes (594 words: trim while editing)
+- wiki/pages/core/storing-authored-templates.md   # how the git library treats a plan that changes nothing (writes nothing, returns the tip)
+
 ## Goal
 `plan_new_template` with no description, no variables and no entries plans the `template.toml` text `""`. Its
 `manifest_changed` is `checked.manifest != stored.text` (`author/mod.rs`), and a new template's stored text is also
