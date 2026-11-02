@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-093-api-check-draft-marks
 depends_on: [TSK-084]
-scope: [crates/server/src/api/**, crates/server/tests/**, docs/api/**, web/src/lib/api/**, web/stub/**, web/tests/client.test.ts, wiki/pages/server/**, wiki/pages/web-ui/checks/stub-and-tests.md]
+scope: [crates/server/src/api/**, crates/server/tests/**, docs/api/**, web/src/lib/api/**, web/stub/**, web/tests/client.test.ts, wiki/pages/server/**, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/web-ui/screens/operations.md]
 wiki:
   - wiki/pages/core/authoring.md   # the plan whose marks and refusals the check must repeat (one marking rule)
   - wiki/pages/server/api-writes.md   # core pieces behind the server, code marks (`risks_of`), where a new operation joins the docs
@@ -69,3 +69,15 @@ Scenario: the checks still hold
 - 2026-11-02: written by the Leader from the owner's answer ("API check, no save (Recommended)") to the TSK-084 gap. Milestone 2, after TSK-084, before TSK-085. Librarian references before dispatch.
 - 2026-11-02: librarian batch 7342b7d set wiki: and Must read (two pages arrive with TSK-084). Dispatch only after TSK-084 merges.
 - 2026-11-02: TSK-084 merged; dispatched to worker (worktree), milestone 2 wave 4.
+- 2026-11-02: submitted ccf57b1 (build, lint, format, test, check-api, check-wiki ok; Vitest 292). Known gap: `409 unsaved-changes` is found only by the save (library state, not the draft).
+- 2026-11-02: scope extended by the Leader: wiki/pages/web-ui/screens/operations.md (its `covers` includes web/src/lib/api/**).
+- Wiki: must-read wiki/pages/server/template-editor-api.md — the refusal order body, name, denylist, staleness, plan, store, with the lock taken after the checks that read no library; the check repeats it up to the plan
+- Wiki: must-read wiki/pages/core/authoring.md — `AuthorPlan.entries` carry `risks` from `apply::risks_of` over the `PlannedStore`, so the plan's own marks are the one marking rule the check answers
+- Wiki: must-read wiki/pages/server/api-writes.md — a new operation joins `docs/api/README.md` (operations table, Security "What it writes", denylist table), `local-security.md` and `AppState`'s doc
+- Wiki: must-read wiki/pages/server/server-tests.md — contract tests check every reply against openapi.yaml with closed objects; `author_refusals.rs` holds the one table of save refusals, reused for the check
+- Wiki: also used wiki/pages/server/guard.md, wiki/pages/server/local-server.md, wiki/pages/server/api-contract.md, wiki/pages/web-ui/checks/stub-and-tests.md
+- Wiki: updated wiki/pages/server/template-editor-api.md, wiki/pages/server/api-writes.md, wiki/pages/server/server-tests.md, wiki/pages/server/local-server.md, wiki/pages/server/local-security.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/web-ui/screens/operations.md
+- Wiki: missing — no page says the contract test binary can send raw hostile requests (`Served::request` + `.without`/`.header`), so a guard test needs no `tests/e2e` file; added to server-tests.md
+- Wiki: saved ~15 min (template-editor-api.md, server-tests.md) | cost ~3 min (whether `GitLibrary::open` pins one commit, to drop the lock on the check)
+- Proposed: records/build/software-development-and-management/proposed/client-test-file-size.md
+- 2026-11-02: to reviewer, review round 1/3.
