@@ -3,7 +3,7 @@
 //! code, the handler's warnings, how many changes can run code, and the plan's identifier.
 //! Every name from the template is escaped.
 
-use ctxm_core::apply::ApplyPlan;
+use ctxm_core::apply::{ApplyPlan, CodeRisk};
 use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::escaped;
 
@@ -41,11 +41,7 @@ fn heading(applied: &AppliedTemplate) -> String {
 /// A file's line, then its marks, warnings and note, indented.
 pub fn file_lines(file: &impl ReviewedFile, style: Style) -> Vec<String> {
     let mut lines = vec![summary(file)];
-    let reasons: Vec<String> = file.marks().iter().map(ToString::to_string).collect();
-    if !reasons.is_empty() {
-        let mark = format!("{INDENT}!! CAN RUN CODE: {}", reasons.join("; "));
-        lines.push(style.red(&style.bold(&mark)));
-    }
+    lines.extend(code_mark(file.marks(), style));
     for warning in file.warnings() {
         lines.push(format!("{INDENT}warning: {}", warning.kind));
     }
@@ -72,6 +68,17 @@ fn summary(file: &impl ReviewedFile) -> String {
         details.push_str(", CONFLICT");
     }
     format!("{change:<10} {path} ({details})")
+}
+
+/// The prominent `!! CAN RUN CODE: <reasons>` line under a file, none when it cannot run code;
+/// `template add` prints it under the added file too.
+pub fn code_mark(risks: &[CodeRisk], style: Style) -> Option<String> {
+    if risks.is_empty() {
+        return None;
+    }
+    let reasons: Vec<String> = risks.iter().map(ToString::to_string).collect();
+    let mark = format!("{INDENT}!! CAN RUN CODE: {}", reasons.join("; "));
+    Some(style.red(&style.bold(&mark)))
 }
 
 /// Whether the history the apply saves holds no file of the template: the core decides what is
