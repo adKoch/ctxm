@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-085-template-editor
 depends_on: [TSK-084, TSK-093]
-scope: [web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/src/lib/navigation.ts, web/src/lib/routes.ts, web/src/lib/routes-history.ts, web/src/App.svelte, web/src/lib/shell/**, web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/tests/template-editor*.test.ts, web/tests/navigation*.test.ts, web/tests/shell*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+scope: [web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/src/lib/navigation.ts, web/src/lib/routes.ts, web/src/lib/routes-history.ts, web/src/App.svelte, web/src/lib/shell/**, web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/tests/template-editor*.test.ts, web/tests/navigation*.test.ts, web/tests/shell*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**, wiki/pages/server/template-editor-api.md]
 wiki:
   - wiki/pages/web-ui/screens/structure.md   # layout of web/, routes, one screen per file
   - wiki/pages/core/library/writes/authoring.md   # what a plan refuses and how marks are decided, if the answer needs explaining
@@ -22,7 +22,7 @@ wiki:
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub the tests talk to
   - wiki/pages/web-ui/contract.md   # text kinds, token, CSP
   - wiki/pages/development/web-gotchas.md   # Svelte and Biome traps
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -117,3 +117,12 @@ Scenario: narrow, dark, keyboard, hostile
 - Wiki: missing — what the editor does with a hand-made template's fragment outside `<name>/` (only ADR-019 §1 says it; the API page says only how it is sent back unchanged)
 - Wiki: cost ~10 min (where the owner's hand-made templates keep their fragments, checked in the real library)
 - 2026-11-02: Leader's reading of ADR-019 §1 ("Hand-made templates that keep fragments elsewhere stay readable and editable. An edit leaves their files where they are"): the content of such a file is editable; the original file outside `<name>/` stays where it is. Finding 2: the card placement stands unless the owner asks otherwise (asked 2026-11-02). Back to the worker, review round 2/3.
+- 2026-11-02: resubmitted 72bbd42 (review round 2/3; build, lint, test, check-wiki ok; Vitest 307). Scope extended by the Leader: wiki/pages/server/template-editor-api.md (the line the review marked [wiki: caused]).
+- Wiki: must-read wiki/pages/server/template-editor-api.md — `ownPath` is null for a fragment kept outside `<name>/`; I corrected this page's line that said the page always sends such a file back as `kept`
+- Wiki: must-read wiki/pages/web-ui/description.md — a refused save keeps the editor's text (unchanged by this round)
+- Wiki: must-read wiki/pages/web-ui/markdown.md — Preview through `MarkdownView` (unchanged by this round)
+- Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — header actions; Edit template stays in the Entries card for now (finding 2)
+- Wiki: also used wiki/pages/core/library/writes/authoring.md — removals are only files under `<name>/`, so the original outside stays
+- Wiki: updated wiki/pages/server/template-editor-api.md (the line the reviewer marked [wiki: caused]), wiki/pages/web-ui/template-editor.md
+- Wiki: cost ~5 min (the 600-word limit after adding the new fact)
+- 2026-11-02: to reviewer, review round 2/3.
