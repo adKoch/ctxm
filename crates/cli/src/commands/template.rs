@@ -32,7 +32,7 @@ pub fn run(
     }
 }
 
-/// Creates the template with its description and no entries.
+/// Creates the template with its description, if any, and no entries.
 fn new(
     arguments: &TemplateNewArguments,
     environment: &Environment,
@@ -46,22 +46,9 @@ fn new(
         entries: Vec::new(),
     };
     let plan = plan_new_template(&library, &request).map_err(refused)?;
-    refuse_unstored(&plan)?;
     let commit = store(&library, &plan)?;
     stored::print_created(&plan, &commit, output)?;
     Ok(ExitStatus::Ok)
-}
-
-/// A new template with nothing in it plans an empty `template.toml`, which the core counts as
-/// no change, so the library would store nothing; refused rather than reported as created.
-fn refuse_unstored(plan: &AuthorPlan) -> Result<(), CliError> {
-    if !plan.changes_nothing() {
-        return Ok(());
-    }
-    Err(CliError::Failed(
-        "an empty template cannot be stored yet; give it a --description, nothing was written"
-            .to_string(),
-    ))
 }
 
 /// Stores the plan on the commit the library was opened at: a library that moved since the plan

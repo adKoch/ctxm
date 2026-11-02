@@ -18,7 +18,8 @@ pub struct AuthorPlan {
     pub kind: AuthorKind,
     /// The template's `template.toml` after the save.
     pub manifest: String,
-    /// Whether `manifest` differs from the stored text; always for a new template.
+    /// Whether `manifest` is written: always for a new template, even an empty one whose text
+    /// is `""` like the stored text it starts from; for an edit, when it differs from it.
     pub manifest_changed: bool,
     /// Fragment files to create or change, at paths relative to `local/fragments/`. A file whose
     /// bytes and mode stay the same is not listed (ADR-019 §3).
@@ -41,7 +42,7 @@ pub struct PlannedEntry {
 }
 
 impl AuthorPlan {
-    /// An edit that gives back the template as it is stores nothing.
+    /// An edit that gives back the template as it is stores nothing; a new template never does.
     pub fn changes_nothing(&self) -> bool {
         !self.manifest_changed && self.writes.is_empty() && self.removals.is_empty()
     }

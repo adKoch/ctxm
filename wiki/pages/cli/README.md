@@ -51,8 +51,8 @@ never touched.
 `commands/template*` plan with `../core/authoring.md` and store with `read_at` = the opened `HEAD`. `add` turns
 the stored template into a request (fragments `Kept`) plus a `Written` entry from the named file. It refuses a
 write onto an existing fragment or into a folder fragment of its entries (either would change another entry).
-`new` without a description is refused: the core plans an empty `template.toml` as no change. Records are built
-in `template/stored.rs`. E2e: `cli_template*.rs`.
+`new` without a description stores an empty `template.toml` (TSK-091). Records: `template/stored.rs`. E2e:
+`cli_template*.rs`.
 
 Later: `promote` (local edit to library fragment) and pulling server proposals (REQ-001 section 5). The CLI and the
 web UI share one plan and porcelain format (ADR-014).
