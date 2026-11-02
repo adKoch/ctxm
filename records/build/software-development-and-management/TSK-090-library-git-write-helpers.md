@@ -1,7 +1,7 @@
 ---
 id: TSK-090
 title: "library-git: each write rule in one place; GitLibrary's doc comment names every write"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 1
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/library/writing-copies.md   # the copy write and the placement it builds
   - wiki/pages/testing/probes/mutation-and-mode-probes.md   # execute-bit rule and umask 022/002/077 mode tests
   - wiki/pages/development/rust-workspace.md   # crate layout and clean-code rules for the refactor
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-082 reviewer
 approved_by: standing approval (corrections)
@@ -81,3 +81,8 @@ Scenario: the checks still hold
 - Wiki: updated wiki/pages/core/library/editing-descriptions.md (holds_committed is shared; only the author save also compares the execute bit), wiki/pages/core/library/writing-copies.md (the execute-bit rule lives once, in make_executable), wiki/pages/core/storing-authored-templates.md (Code: the helpers shared with the other writes), wiki/pages/testing/git-writer-probes.md (a change to a shared helper re-probes every write)
 - Wiki: saved ~5 min (testing/probes/mutation-and-mode-probes.md: how to run the umask tests)
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: PASS on 9979166 (2 non-blocking: writing-copies.md:30 "once" holds only in this crate, project-fs/src/mode.rs has the same rule; make_not_executable has no doc comment). The wording goes to the milestone 1 maintenance batch.
+- Wiki: must-read wiki/pages/core/storing-authored-templates.md — an executable gets an execute bit wherever it has the read bit, as for a copy, and a file that turns plain loses all execute bits; I used this to confirm that make_executable plus make_not_executable equals the old apply_mode.
+- Wiki: must-read wiki/pages/testing/git-writer-probes.md — the disk is checked by execute bits only, under umask 022/002/077; a change to a shared helper re-probes every write.
+- Wiki: read wiki/guidelines.md (page front matter, rule lines, word limit), wiki/pages/core/library/editing-descriptions.md, wiki/pages/core/library/writing-copies.md
+- Wiki: saved ~3 min (testing/git-writer-probes.md: what counts as an unchanged mode result)
