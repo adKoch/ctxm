@@ -1,7 +1,7 @@
 ---
 id:
 title: "Core: one name check for every template the library stores"
-status: proposed
+status: done in TSK-089
 requirement: REQ-004
 release: 0.4
 milestone:

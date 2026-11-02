@@ -1,7 +1,7 @@
 ---
 id:
 title: "Wiki: core/library/ is at the 10-item limit; the authoring page lives outside it"
-status: proposed
+status: to the librarian, milestone 1 maintenance batch
 requirement: REQ-004
 release: 0.4
 milestone:

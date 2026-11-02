@@ -1,0 +1,51 @@
+---
+id: TSK-089
+title: "Core: one name check for every template the library stores"
+status: submitted
+requirement: REQ-004
+release: 0.4
+milestone: 1
+branch: task/TSK-089-shared-template-name-check
+depends_on: [TSK-081]
+scope: [crates/core/src/library/copy/mod.rs, crates/core/src/library/author/mod.rs, crates/core/src/library/paths.rs]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-081 reviewer
+  - TSK-081 worker
+approved_by: standing approval (corrections)
+---
+## Goal
+`check_name` in `crates/core/src/library/author/mod.rs` (TSK-081) has the same body as the name check in
+`crates/core/src/library/copy/mod.rs` (`check_storable` mapped to `LibraryError::InvalidName`). Two copies of one
+rule can drift, so a composed and an authored template could someday accept different names (clean-code rule 17).
+`copy/mod.rs` was outside TSK-081's scope.
+
+## Acceptance criteria
+```gherkin
+Scenario: one rule for new template names
+  Given a name refused by compose
+  When it is given to the authoring planner
+  Then it is refused with the same error, from one shared check
+
+Scenario: the checks still hold
+  When scripts/check.sh runs
+  Then every step passes, and the compose and authoring refusal tests pass unchanged
+```
+
+## Constraints
+- Behaviour unchanged.
+
+## Out of scope
+- Any change to the name rules.
+
+## Testing notes
+- The existing compose and authoring refusal tests.
+
+## Release notes
+- None.
+
+## Log
+- 2026-11-02: triaged by the Leader from proposed/shared-template-name-check.md (TSK-081 review finding 5): a
+  correction (behaviour unchanged, one worker session, serves 0.4). Standing approval. Milestone 1, wave 2, beside
+  TSK-082 (no shared code). Librarian references before dispatch.

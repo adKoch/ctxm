@@ -7,7 +7,7 @@ release: 0.4
 milestone: 1
 branch: task/TSK-082-author-store-git
 depends_on: [TSK-081]
-scope: [crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/lib.rs, crates/library-git/src/tests.rs, crates/library-git/src/tests/author*.rs, crates/server/src/api/refusal.rs, tests/e2e/tests/library_author*.rs, wiki/pages/core/library/**, wiki/pages/testing/git-writer-probes.md, wiki/pages/architecture/ports-and-adapters.md]
+scope: [crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/lib.rs, crates/library-git/src/tests.rs, crates/library-git/src/tests/author*.rs, crates/server/src/api/refusal.rs, tests/e2e/tests/library_author*.rs, wiki/pages/core/library/**, wiki/pages/core/authoring.md, wiki/pages/core/README.md, wiki/pages/testing/git-writer-probes.md, wiki/pages/architecture/ports-and-adapters.md]
 wiki:
   - wiki/pages/architecture/ports-and-adapters.md   # the port the adapter implements
   - wiki/pages/core/library/git-dependencies.md   # what the git adapter links and brings in
@@ -76,3 +76,4 @@ Scenario: the checks still hold
 - 2026-11-01: written by the Leader from REQ-004 and the v0.4 plan (approved by the owner, 2026-11-01: "approved").
   Librarian references before dispatch.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
+- 2026-11-02: scope extended by the Leader: wiki/pages/core/authoring.md, wiki/pages/core/README.md (TSK-081 put the authoring page outside core/library/, which is full). Librarian asked to recheck references for authoring.md.
