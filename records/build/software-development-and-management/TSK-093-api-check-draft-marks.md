@@ -1,7 +1,7 @@
 ---
 id: TSK-093
 title: "API: check a template draft and mark its code without saving"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and client tests that must cover the new operation
   - wiki/pages/testing/probes/server-probes.md   # snapshot around refusals: nothing written, HEAD and status unchanged
   - wiki/pages/server/local-security.md   # rules behind the guards
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-084 worker
   - TSK-084 reviewer
@@ -81,3 +81,12 @@ Scenario: the checks still hold
 - Wiki: saved ~15 min (template-editor-api.md, server-tests.md) | cost ~3 min (whether `GitLibrary::open` pins one commit, to drop the lock on the check)
 - Proposed: records/build/software-development-and-management/proposed/client-test-file-size.md
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: PASS on ccf57b1 (non-blocking: the check never answers the store's `409 unsaved-changes`; client.test.ts 230 lines with an exception comment; `CheckedTemplate` repeats `Authored`'s fields; guard.md lists only e2e guard files).
+- Wiki: must-read wiki/pages/server/template-editor-api.md — order body, name, denylist, staleness, plan, store, with the lock after the checks that read no library; the check repeats it up to the plan.
+- Wiki: must-read wiki/pages/core/authoring.md — `AuthorPlan.entries` carry `risks` from `apply::risks_of`, and `store_template` refuses stale or uncommitted work. That is why `unsaved-changes` is outside the plan.
+- Wiki: must-read wiki/pages/server/api-writes.md — a new author operation joins the operations table in `docs/api/README.md`, the Security section and the denylist table; I checked all three.
+- Wiki: must-read wiki/pages/server/server-tests.md — `author_refusals.rs` holds the one table of save refusals; the check reuses it through `refusals(head)`.
+- Wiki: also used wiki/pages/server/guard.md, wiki/pages/server/local-server.md
+- Wiki: missing — no page says the guard middleware's 415 comes before the axum extractors' 400 (the order the stub has to copy). Noted in agents/reviewer/server-dry-run-check-operations.md
+- Wiki: saved ~10 min (template-editor-api.md) | cost ~3 min (where the 415 is raised relative to the query extractor)
+- 2026-11-02: Leader's decisions on the review: (1) the `unsaved-changes` gap is accepted as documented — it depends on the user's uncommitted work in the library, the save still refuses it and the editor keeps the draft; it goes into the RC's trade-offs. (2, 3) the test file split and one `CheckedTemplate` shape become correction TSK-095.
