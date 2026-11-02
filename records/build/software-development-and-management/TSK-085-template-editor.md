@@ -9,6 +9,8 @@ branch: task/TSK-085-template-editor
 depends_on: [TSK-084, TSK-093]
 scope: [web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/src/lib/routes.ts, web/src/lib/routes-history.ts, web/src/App.svelte, web/src/lib/shell/**, web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/tests/template-editor*.test.ts, web/tests/navigation*.test.ts, web/tests/shell*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/screens/structure.md   # layout of web/, routes, one screen per file
+  - wiki/pages/core/library/writes/authoring.md   # what a plan refuses and how marks are decided, if the answer needs explaining
   - wiki/pages/web-ui/compose.md   # the draft that outlasts Write / Preview; code marks in a review
   - wiki/pages/web-ui/screens/addresses.md   # a new screen's address and routes-history
   - wiki/pages/web-ui/screens/shortcuts.md   # keys never fire while typing
@@ -26,12 +28,12 @@ approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "appro
 ---
 ## Must read
 ### [worker, reviewer, tester]
-- wiki/pages/web-ui/screens/screens-0-2.md   # closest model: the library screens (Template, Fragment, Compose) the editor joins
+- wiki/pages/server/template-editor-api.md   # the operations the editor calls: read, check without saving, create, save; refusal words, marks, staleness
 - wiki/pages/web-ui/description.md   # the Edit / Save pattern with an editable CodeMirror and refusals that keep the text
 - wiki/pages/web-ui/markdown.md   # the Preview of a .md file and its safety limits (ADR-018)
 
 ### [worker, reviewer]
-- wiki/pages/web-ui/screens/structure.md   # layout of web/, routes, one screen per file
+- wiki/pages/web-ui/screens/screens-0-2.md   # closest model: the library screens (Template, Fragment, Compose) the editor joins
 
 ### [tester]
 - wiki/pages/web-ui/checks/browser-check.md   # checking the page in headless Chrome against a packaged ctxm serve

@@ -1,11 +1,11 @@
 ---
 covers: [crates/library-git/src/write.rs, crates/library-git/src/placement.rs, crates/library-git/src/workdir.rs]
-reviewed: 2026-10-31
+reviewed: 2026-11-02
 ---
 # Writing a copy in the git library
 
-How `LibraryWriter::store_copy` works on `GitLibrary` (join by copy: `joining.md`; probes:
-`../../testing/git-writer-probes.md`). A template composed by link (`compose_link`) is the same plan without
+How `LibraryWriter::store_copy` works on `GitLibrary` (join by copy: `../joining.md`; probes:
+`../../../testing/git-writer-probes.md`). A template composed by link (`compose_link`) is the same plan without
 fragments, stored the same way: one commit adding only its `template.toml` (tests:
 `crates/library-git/src/tests/link_commit.rs`). Changing a template's description is a commit of the same shape:
 `editing-descriptions.md`.
@@ -27,8 +27,10 @@ fragments, stored the same way: one commit adding only its `template.toml` (test
   executable files and 100644 for the rest, `template.toml` included. On disk every file follows the umask; an
   executable file also gets an execute bit wherever it has the read bit (as git's checkout does), so it is 755 at
   umask 022 and 700 at umask 077. Where the platform has no executable permission (not unix) the
-  file is a plain file on disk; commit and index still carry 100755. The rule lives once, in `workdir.rs`
-  `make_executable`; the authored-template save uses it too. Other permission bits are not carried. Two
+  file is a plain file on disk; commit and index still carry 100755. The rule lives once in this adapter, in
+  `workdir.rs`
+  `make_executable`, which the authored-template save uses too (`crates/project-fs/src/mode.rs` holds the same rule
+  for project files). Other permission bits are not carried. Two
   reads of one path with different bytes or mode are `ConflictingFragment`.
 - A symlink, submodule or other non-file entry inside a fragment is refused when read or composed (`StoreError`),
   so nothing is written.

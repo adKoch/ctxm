@@ -19,7 +19,7 @@ holds: `../core/history/plans/unapply-plan.md`. The steps after planning are the
 5. The registry is read before the question only when the plan's history no longer lists the template
    (`template_left`; also for `<file>` and `--take-original` when they release the template's last file); after
    the write `Registration::remove` takes the project out. As for an apply, the summary is printed before a
-   registry error (exit 1; `registry-file.md`).
+   registry error (exit 1; `update-all/registry-file.md`).
 6. Exit 0 after a write, kept files or not; 3 unless the answer is `y`.
 
 ## The shared session (`apply/session.rs`)
@@ -33,7 +33,8 @@ command's name.
 ## Review and summary (`unapply/review.rs`; after the write `unapply/review/summary.rs`)
 - Heading per request: `unapply template <name> (commit, source)`, `unapply <file> (template <name>, ...)`, `take the
   original of <file>, discarding your edits to it (...)`.
-- Change words `restore`, `remove`, `unchanged`, `keep` (`UnapplyChange::name` in the core, `kept` reasons `KeptReason::name`); marks only on `restore`
+- Change words `restore`, `remove`, `unchanged`, `keep` (`UnapplyChange::name` in the core, `kept` reasons
+  `KeptReason::name`); marks only on `restore`
   (`unapply_marks`, as `code_running_changes` counts); the merge type is the history's. A restore that clears the
   executable bit (`UnappliedFile::clears_executable`, through `ReviewedFile::clears_executable`) shows
   `EXECUTABLE BIT REMOVED` and the porcelain mode `cleared` (TSK-045).

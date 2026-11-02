@@ -6,7 +6,7 @@ reviewed: 2026-11-01
 
 Built in TSK-074 (REQ-003 §2.3): shown rendered on the template's screen, Edit and Save, the first line in the
 library list. What the user sees: `docs/web-ui.md`, Library and compose. What a save stores and refuses:
-`../core/library/editing-descriptions.md`.
+`../core/library/writes/editing-descriptions.md`.
 
 ## The parts (`src/lib/description/`)
 | File | What it does |

@@ -4,8 +4,9 @@ reviewed: 2026-11-02
 ---
 # Git writer probes
 
-Re-probe on any change to `LibraryWriter` on `GitLibrary`: `store_copy` (`../core/library/writing-copies.md`),
-`store_description` (last section) and `store_template` (its probes: `../core/storing-authored-templates.md`,
+Re-probe on any change to `LibraryWriter` on `GitLibrary`: `store_copy` (`../core/library/writes/writing-copies.md`),
+`store_description` (last section) and `store_template` (its probes:
+`../core/library/writes/storing-authored-templates.md`,
 Tests). Setup and probe crate: `git-adapter-probes.md`. A change to a shared helper (`placement()`,
 `make_executable`, `holds_committed`) re-probes every write.
 
@@ -45,5 +46,6 @@ Tests: `crates/library-git/src/tests/describe.rs`. Each refusal leaves `HEAD`, `
 - `Unsaved`, the change kept: `template.toml` edited, staged (disk reverted too), or replaced by a symlink.
 - `UnknownTemplate`: a missing or non-canonical name, a committed symlink as `template.toml` or its folder (TSK-076).
 - No commit for the same description; a bare repository gets the commit only.
-- Probed with a scratch probe crate (`git-adapter-probes.md`; TSK-070): a held `.git/index.lock`, another handle staging, detached
+- Probed with a scratch probe crate (`git-adapter-probes.md`; TSK-070): a held `.git/index.lock`, another handle
+  staging, detached
   `HEAD`, an executable `template.toml`, `core.autocrlf=true`.

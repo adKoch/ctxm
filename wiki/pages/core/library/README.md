@@ -1,12 +1,12 @@
 ---
 covers: [crates/core/**]
-reviewed: 2026-10-11
+reviewed: 2026-11-02
 ---
 # Library model
 
 The library is a git repository of plain files holding fragments and templates (ADR-005). The core reads it through
 the `LibraryStore` port and writes it through `LibraryWriter`; templates, `template.toml`, flattening, the git adapter
-and join by copy are built. Planning a template written in ctxm (this folder is full): `../authoring.md`.
+and join by copy are built. The three writes (a copy, a description, an authored template): `writes/`.
 
 | Item | What it covers |
 |---|---|
@@ -15,7 +15,6 @@ and join by copy are built. Planning a template written in ctxm (this folder is 
 | `flattening.md` | Resolving links: entry order, overriding, variables, cycles |
 | `joining.md` | Join by link and by copy, the flattened preview |
 | `following-and-copying.md` | Composing that follows some sources and copies others; clashes; description |
-| `writing-copies.md` | How the git library stores a copy: one commit, refusals, index handling |
-| `editing-descriptions.md` | Changing a template's description: the text kept byte for byte, one commit, refusals |
+| `writes/` | The three writes: storing a copy, changing a description, planning and storing an authored template |
 | `storage-and-pins.md` | Git storage, sections, pins, subscriptions |
 | `git-dependencies.md` | The git adapter's `git2` features, the `idna_adapter` pin, vendored C licenses |

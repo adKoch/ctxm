@@ -4,6 +4,8 @@ reviewed: 2026-10-12
 ---
 # Testing
 
+How the project is verified: the tiers, golden vectors, end-to-end tests and the probes reviewers and testers use.
+
 | Item | What it covers |
 |---|---|
 | `tiers.md` | Minimal and full verification, who runs which |

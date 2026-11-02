@@ -22,6 +22,7 @@ approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "appro
 ---
 ## Must read
 ### [worker, reviewer, tester]
+- wiki/pages/server/template-editor-api.md   # the variables in a save and check: list form, a name twice is bad-request, invalid names refused
 - wiki/pages/core/library/template-toml.md   # the variables of a template.toml, their defaults and names
 - wiki/pages/web-ui/description.md   # closest model among the pages now written for an editor with Save and refusals; the page TSK-085 adds under wiki/pages/web-ui/ is the nearest once merged
 - wiki/pages/web-ui/screens/screens-0-2.md   # where the editor's screens sit

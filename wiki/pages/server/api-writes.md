@@ -4,7 +4,8 @@ reviewed: 2026-11-02
 ---
 # The API's writes and the core pieces behind them
 
-The server calls core pieces built for it (projects, compose, resolve, code marks) and a few writes, each joined to the contract. The contract itself: `api-contract.md`.
+The server calls core pieces built for it (projects, compose, resolve, code marks) and a few writes, each joined to
+the contract. The contract itself: `api-contract.md`.
 
 ## Core pieces built for the server (TSK-046)
 Listed in `docs/api/README.md` too; the server (`local-server.md`) calls them.
@@ -20,7 +21,7 @@ Listed in `docs/api/README.md` too; the server (`local-server.md`) calls them.
 ## Descriptions (TSK-072, REQ-003 §2.3)
 - `setTemplateDescription` sends `getTemplate`'s `commit` back as `readAt` for `LibraryWriter::store_description`;
   a malformed name is `invalid-name` before its other refusals (TSK-077,
-  `../core/library/editing-descriptions.md`). A description that is no JSON string (`null`, `"\ud800"`) is
+  `../core/library/writes/editing-descriptions.md`). A description that is no JSON string (`null`, `"\ud800"`) is
   `bad-request`. A new write joins the others in `docs/api/README.md` (Security, What it writes), `AppState`'s doc
   and `local-security.md`.
 

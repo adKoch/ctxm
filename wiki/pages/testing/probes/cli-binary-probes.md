@@ -4,6 +4,8 @@ reviewed: 2026-10-11
 ---
 # Probing the `ctxm` binary
 
+How to probe the built `ctxm` binary from outside: isolated runs, colours, closed pipes and exit codes.
+
 - Isolate every run: `env -i HOME=<temp> PATH=... <vars> target/debug/ctxm ...`; never the owner's HOME or XDG dirs.
 - A real terminal without a test harness: `script -qec "<command>" /dev/null | cat -v` shows the ANSI codes
   (`^[[31m`); compare with `NO_COLOR=1`, `NO_COLOR=` (empty means colour stays on) and `--porcelain`.

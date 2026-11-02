@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, docs/**]
-reviewed: 2026-10-12
+reviewed: 2026-11-02
 ---
 # CLI
 
@@ -8,10 +8,10 @@ The `ctxm` command, built with clap (ADR-002, ADR-014, REQ-001 section 4). The C
 merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`, `library init`, `config library`,
 `-C`, `--porcelain`; `status` and `diff` (TSK-030, `../core/history/status-and-diff.md`); `apply` (TSK-031,
 `apply-command.md`); `resolve` (TSK-039, `../core/history/resolve.md`); `update` and `diff --incoming` (TSK-035,
-`update-command.md`); the registry and `update --all` (TSK-016, `update-all-command.md`);
+`update-command.md`); the registry and `update --all` (TSK-016, `update-all/README.md`);
 `unapply` and `diff --original` (TSK-036, `unapply-command.md`); `serve` (TSK-018, `../server/local-server.md`:
 it resolves the library and the registry as the other commands do and hands them to `crates/server`); `template new`
-and `template add` (TSK-083, below).
+and `template add` (TSK-083, `template-command.md`).
 Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
 `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file),
 `exit.rs`. User-facing page: `docs/cli.md`. End-to-end
@@ -29,9 +29,9 @@ never touched.
 | `apply-review.md` | The apply's review and question: marks, fixed words, streams, answers, the `d` diff |
 | `update-command.md` | `ctxm update` and `diff --incoming`: up to date, conflicts, the review shared with apply |
 | `unapply-command.md` | `ctxm unapply` and `--take-original`; the session shared by apply, update and unapply |
-| `update-all-command.md` | `ctxm update --all`: the registry file, flags, git warning, stop at conflicts, summary |
-| `registry-file.md` | The registry file: location, atomic save, apply's registration, unapply's removal |
+| `update-all/` | `ctxm update --all` (flags, git warning, stop at conflicts, summary) and the registry file |
 | `porcelain.md` | The porcelain records: modules, kinds, fixed words |
+| `template-command.md` | `ctxm template new` and `template add`: the request, the refusals, the marks |
 
 ## Commands in release 0.1 (ADR-014)
 `apply <template> [--var k=v]`, `status`, `diff [--incoming | --local] [file]`, `update [--dry-run] [--all <template>]`,
@@ -47,12 +47,8 @@ never touched.
   a `--dry-run`); the review step in full: `../core/history/update-and-unapply.md`.
 - **Rule (ADR-008):** code-running changes are marked prominently in every diff.
 
-## `template new` and `template add` (TSK-083)
-`commands/template*` plan with `../core/authoring.md` and store with `read_at` = the opened `HEAD`. `add` turns
-the stored template into a request (fragments `Kept`) plus a `Written` entry from the named file. It refuses a
-write onto an existing fragment or into a folder fragment of its entries (either would change another entry).
-`new` without a description stores an empty `template.toml` (TSK-091). Records: `porcelain.md`. E2e:
-`cli_template*.rs`.
+## `template new` and `template add`
+Planned by the core and stored in one commit: `template-command.md`.
 
 Later: `promote` (local edit to library fragment) and pulling server proposals (REQ-001 section 5). The CLI and the
 web UI share one plan and porcelain format (ADR-014).

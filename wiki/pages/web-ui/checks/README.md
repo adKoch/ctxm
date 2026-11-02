@@ -4,6 +4,8 @@ reviewed: 2026-10-31
 ---
 # Testing and checking the web UI
 
+How the web UI is tested and checked: the contract stub, component tests and the browser.
+
 | Item | What it covers |
 |---|---|
 | `stub-and-tests.md` | The contract stub: its files and refusals |

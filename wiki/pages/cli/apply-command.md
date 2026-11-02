@@ -21,7 +21,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
    left changed, `../core/history/write-refusals.md`). Steps 3, 6 and 7 are `apply/session.rs`, shared with
    `update` and `unapply` (`unapply-command.md`).
 8. The project is registered under the template (`registry::Registration`: read before the question, saved after
-   the write; `update-all-command.md`). The written summary is printed whatever the save gives, then a save error
+   the write; `update-all/README.md`). The written summary is printed whatever the save gives, then a save error
    is returned (exit 1): the files are written, so the output says so.
 
 ## Decisions

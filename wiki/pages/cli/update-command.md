@@ -21,7 +21,7 @@ Built in TSK-035 (ADR-004, ADR-008, ADR-014). User-facing description: `docs/cli
    `--all` has any), dry-run hint, question, re-plan after `y`, `write_all`, summary.
 5. `Session::run` returns an `Outcome` (`update/outcome.rs`); `Outcome::exit_status` gives 3 when declined, 2 when
    written or up to date with `conflicted_files() > 0`, else 0. `Run` (library, arguments, output) makes one
-   `Session` per project, so `--all` (`update-all-command.md`) shares this flow.
+   `Session` per project, so `--all` (`update-all/README.md`) shares this flow.
 
 A library commit that changes nothing in this template is not "up to date": the pin moves, so the review lists every
 file `unchanged` and asks.

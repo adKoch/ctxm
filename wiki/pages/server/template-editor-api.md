@@ -5,7 +5,8 @@ reviewed: 2026-11-02
 # The template editor's API
 
 The server reads a local template for editing, checks a draft, and stores a new or edited one as one library commit,
-through the core's authoring plan (TSK-084, TSK-093; REQ-004, ADR-019; the plan: `../core/authoring.md`). The
+through the core's authoring plan (TSK-084, TSK-093; REQ-004, ADR-019; the plan:
+`../core/library/writes/authoring.md`). The
 contract's words for it: `docs/api/README.md`, Author.
 
 ## Operations

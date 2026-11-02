@@ -247,3 +247,19 @@
 
 # References batch for TSK-091/092 (2026-11-02)
 - cli/README.md (561 words) and core/authoring.md (594) are at/over the limit and both tasks edit them: trim or split in milestone 1 maintenance. cli/ is at 10 items.
+
+# Maintenance batch after 0.4 milestone 1, references TSK-095 and recheck TSK-085..087 (2026-11-02)
+- Moves: core/library/writes/ (README, writing-copies, editing-descriptions, authoring, storing-authored-templates; library/ is at 9);
+  cli/update-all/ (README = update-all-command, registry-file; cli/ is at 10 again, template-command.md is new). Finished tasks'
+  `wiki:` keep old paths. `crates/core/src/library/author/mod.rs` doc comment still names `wiki/pages/core/authoring.md`
+  (code: filed as a proposed correction).
+- check-wiki warnings are now 0 (one-sentence summaries added to 12 pages). Heuristic: a paragraph opening with `**` counts as a list.
+- Usage (TSK-081..094 Logs): read and useful: authoring.md, writing-copies.md, editing-descriptions.md, git-writer-probes.md,
+  cli/README.md, template-editor-api.md, server-tests.md, guard.md, local-server.md, stub-and-tests.md, scripts.md,
+  wiki-pages.md, mutation-and-mode-probes.md. Used without being assigned: working-in-worktrees.md, wiki-pages.md (TSK-083).
+  Never in a Log: tiers.md, modes.md, glossary, web-ui/screens/*.
+- The Leader extends scopes for page moves; a task that adds a page needs the target folder's count checked first (TSK-081, 083 lost time).
+- Pages near the limit: authoring.md 572, storing-authored-templates.md 561, editing-descriptions.md 557, git-writer-probes.md ~597
+  (split before the next edit), template-editor-api.md ~540.
+- TSK-085 Must read: template-editor-api.md first (max 4 per role: structure.md went to `wiki:`). TSK-086 got it too; TSK-087 needs no API page.
+  After TSK-085 merges, its editor page should lead TSK-086/087 Must read.

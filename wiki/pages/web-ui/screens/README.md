@@ -4,6 +4,8 @@ reviewed: 2026-10-31
 ---
 # Screens, shell and look
 
+The screens of the web UI, their addresses, the shell and the look.
+
 | Item | What it covers |
 |---|---|
 | `structure.md` | The `web/` layout, the screens and conventions |
@@ -17,7 +19,8 @@ reviewed: 2026-10-31
 | `shortcuts.md` | The filter of Library and Projects; the keyboard shortcuts and when they never fire |
 
 ## Where new content goes
-The folder is full (10 items): a new page needs a merge or a sub-folder. A task writes its own page and adds one line to this
+The folder is full (10 items): a new page needs a merge or a sub-folder. A task writes its own page and adds one line
+to this
 table, so concurrent tasks touch different files:
 - `shortcuts.md`: keyboard shortcuts and the filter (TSK-060).
 - `screens-0-2.md` (library side) and `screens-0-2-projects.md` (project side): notes on the restyled screens,

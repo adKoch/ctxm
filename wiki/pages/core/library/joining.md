@@ -41,7 +41,7 @@ The new template owns copies of its sources' fragments and never follows the sou
   (`PathProblem::GitFolder`, the API's `400 invalid-name`) before anything is written, not a write failure. Targets
   keep `check_relative` only: a `.git` target is a code mark (`git-folder`).
 - **Result:** a `CopyPlan` (name, `template.toml` text, `NewFragment`s, commit message). The core writes nothing;
-  `LibraryWriter::store_copy(&plan)` does; how the git library writes it: `writing-copies.md`.
+  `LibraryWriter::store_copy(&plan)` does; how the git library writes it: `writes/writing-copies.md`.
 
 ## Flattened preview
 - **Rule (ADR-003):** the flattened result of a template (everything resolved, in order) can be previewed before

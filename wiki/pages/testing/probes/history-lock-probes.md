@@ -4,6 +4,8 @@ reviewed: 2026-10-13
 ---
 # Probing the history lock, a write port and the apply plan
 
+Hostile cases to run against the history lock, the project write port and the apply plan.
+
 - A probe crate calling `parse_lock` with about 30 hand-written locks covers the hostile-lock matrix in one run
   (under a minute in release). Shapes: `.CTXM/...`, `.ctxm` bare, `a/.ctxm/x` (accepted: only the top folder is
   history), `CLAUDE.md` + `claude.md` (accepted: duplicates compare case-sensitively), `a` + `a/b` (accepted by the

@@ -16,7 +16,7 @@ History stays in each project's `.ctxm/` (`ctxm-folder/README.md`).
 Per machine, with the user's ctxm data, outside the library: `~/.local/share/ctxm/registry.toml` (or under
 `XDG_DATA_HOME`). ADR-004 says "the library keeps a registry"; the TSK-016 task item places it outside the library's
 git history so it is never committed, shared or synced (paths are only meaningful on one machine). The file adapter
-is the CLI's (`../../cli/update-all-command.md`).
+is the CLI's (`../../cli/update-all/README.md`).
 
 ## Model and format (pure, no file access)
 - `Registry`: `BTreeMap<template, BTreeSet<path>>`, so each path is listed once and both are sorted. `register`

@@ -39,13 +39,14 @@ implementation lives with the tests (`library/tests/memory_store.rs`), never in 
 `LibraryWriter` (`library/writer.rs`, TSK-022) is the write port beside it, with three writes. Each is one change
 that returns its commit id, or fails with `WriteError` and changes nothing:
 - `store_copy(&CopyPlan)` stores a new template and its fragments; composing the plan is pure core work
-  (`compose_copy`). Details: `../core/library/writing-copies.md`.
+  (`compose_copy`). Details: `../core/library/writes/writing-copies.md`.
 - `store_description(template, read_at, description)` (TSK-070) changes the description in an existing local
   template's `template.toml`; the new text is the core's (`Manifest::replace_description`). Details:
-  `../core/library/editing-descriptions.md`.
+  `../core/library/writes/editing-descriptions.md`.
 - `store_template(&AuthorPlan, read_at)` (TSK-081) stores a template written in ctxm; its default answers
-  `Failed` where an adapter does not implement it. The plan: `../core/authoring.md`; the git library's commit
-  (TSK-082): `../core/storing-authored-templates.md`.
+  `Failed` where an adapter does not implement it. The plan: `../core/library/writes/authoring.md`; the git library's
+  commit
+  (TSK-082): `../core/library/writes/storing-authored-templates.md`.
 
 `GitLibrary` implements both ports.
 

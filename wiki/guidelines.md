@@ -42,4 +42,7 @@ A finished task item (completed, failed or canceled) is history. Its `wiki:` pat
 archived or moved.
 
 ## Checks
-`scripts/check-wiki.sh` checks the limits, the front matter and that every folder has a README.
+`scripts/check-wiki.sh` checks the limits, the front matter and that every folder has a README. It also warns about
+each page that
+does not open with a one-sentence summary; in 0.4 the warning does not fail the check
+(`pages/development/wiki-pages.md`).

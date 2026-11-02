@@ -4,6 +4,8 @@ reviewed: 2026-10-31
 ---
 # What the web UI must do (the contract and release 0.1)
 
+What the web UI must do in release 0.1, from the requirements, and what stays CLI-only.
+
 ## Release 0.1 scope (REQ-001 section 4)
 Browse, compose, preview (the flattened template), status and diff, merge and resolve; the operations each side
 calls and what stays CLI-only: `screens/operations.md`.
@@ -28,7 +30,8 @@ calls and what stays CLI-only: `screens/operations.md`.
   diff lines; say so and point to `ctxm diff`. Its conflict is resolved in the CLI or the user's editor.
 - **CSP:** read the nonce from `<meta name="ctxm-csp-nonce">` and give it to CodeMirror (`EditorView.cspNonce`); use
   no inline script and no Svelte transitions (they inject styles without it). CodeMirror and its merge view set
-  their inline sizes through the CSSOM, which `style-src` does not block (`checks/browser-check.md`). The CSP stays as the
+  their inline sizes through the CSSOM, which `style-src` does not block (`checks/browser-check.md`). The CSP stays
+  as the
   contract says. The built page holds the placeholder
   `__CTXM_CSP_NONCE__` there for the server to replace; `scripts/build.sh` checks the page (`docs/web-ui.md`).
 - **Line endings:** an editor whose text is sent back as content keeps untouched lines' endings and writes every

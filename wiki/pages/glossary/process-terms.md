@@ -1,8 +1,10 @@
 ---
 covers: []
-reviewed: 2026-10-11
+reviewed: 2026-11-02
 ---
 # Process and architecture terms
+
+The process and architecture terms the project uses, with where each is defined.
 
 - **format handler** — defines a file type's unit of merge and smart operations (ADR-006).
 - **golden vector** — recorded input with expected output in `tests/vectors/<format>/` (ADR-001, ADR-006).

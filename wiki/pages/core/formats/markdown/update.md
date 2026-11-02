@@ -4,6 +4,8 @@ reviewed: 2026-10-12
 ---
 # Markdown update (3-way merge)
 
+How the Markdown handler merges an update three ways, by section when the headings match and by line otherwise.
+
 - **Update (`merge`).** When base, ours and theirs have the same headings in the same places (path of levels and
   titles), each section merges on its own with the line-based 3-way merge, so edits in neighbouring sections never
   touch and a conflict stays in its section. Otherwise (a heading was added, removed, renamed or moved) the whole text

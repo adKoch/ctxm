@@ -4,6 +4,8 @@ reviewed: 2026-10-12
 ---
 # Mutation probes and file-mode probes
 
+Probes for code that writes files: the umask, the execute bit and the mutations a reviewer applies to a write.
+
 ## On-disk modes
 - A test asserting an exact mode (`0o644`) of a file made with `OpenOptions::create_new` depends on the umask: it
   passes at 022 and fails at 002 (`0o664`) and 077 (`0o600`). Run the tests under `umask 022`, `002` and `077` (a

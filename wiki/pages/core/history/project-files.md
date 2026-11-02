@@ -19,7 +19,7 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
   **together**:
   every file changes, or none does. The adapter writes temporary files next to their targets, moves them into place,
   and if any step fails restores every file it touched, `.ctxm/` included (order and cleanup: model
-  `../library/writing-copies.md`). A removed file that is already gone is not an error. After success it removes
+  `../library/writes/writing-copies.md`). A removed file that is already gone is not an error. After success it removes
   the plan's `empty_folders` that are empty (an unapply, `created-folders.md`).
 - What `WritePlan::new` refuses before any file system access, what the adapter refuses (symlinks, folders,
   executable bit) and how it rolls back: `write-refusals.md`.

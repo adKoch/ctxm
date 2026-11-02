@@ -32,8 +32,8 @@ Approved design (ADR-005). The local library and its git adapter are built; subs
 - `git2`'s features, the `idna_adapter` pin and the licenses of the vendored C: `git-dependencies.md`.
 - Probes for the adapter: `../../testing/git-adapter-probes.md`.
 - Writing a copy (TSK-022) is `LibraryWriter` on `GitLibrary`: one commit on the checked-out branch, new files also in
-  the working tree and index, nothing else touched (`writing-copies.md`). Changing a description (TSK-070) is
-  one commit too, refused when the library moved on since it was read (`editing-descriptions.md`). Remotes and
+  the working tree and index, nothing else touched (`writes/writing-copies.md`). Changing a description (TSK-070) is
+  one commit too, refused when the library moved on since it was read (`writes/editing-descriptions.md`). Remotes and
   `sub/<name>/` come later: the section joins template identity then, and subscribed templates become read-only.
 
 - `GitLibrary::create(path)` (TSK-027) makes a new library: details in `../../cli/library-and-config.md`.

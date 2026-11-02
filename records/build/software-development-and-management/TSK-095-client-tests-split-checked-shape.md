@@ -9,12 +9,22 @@ branch: task/TSK-095-client-tests-split-checked-shape
 depends_on: [TSK-093]
 scope: [web/tests/client.test.ts, web/tests/*.test.ts, docs/api/openapi.yaml, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/server/template-editor-api.md]
 wiki:
+  - wiki/pages/web-ui/checks/ui-testing.md   # how the web tests are laid out and share helpers, for the split
+  - wiki/pages/server/server-tests.md   # the contract tests check every reply against openapi.yaml, so a schema change is observed there
+  - wiki/pages/server/api-contract.md   # how openapi.yaml, the version and check-api.sh relate
+  - wiki/pages/development/scripts.md   # check-api.sh and check.sh
+  - wiki/pages/development/web-gotchas.md   # Biome and test traps
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-093 worker
   - TSK-093 reviewer
 approved_by: standing approval (corrections)
 ---
+## Must read
+### [worker, reviewer, tester]
+- wiki/pages/web-ui/checks/stub-and-tests.md   # closest model: the stub and the client tests of the template editor, which carry the checked-template answer
+- wiki/pages/server/template-editor-api.md   # the check and the save answer one shape (`authored`); what a checked template is
+
 ## Goal
 `web/tests/client.test.ts` is 230 lines after TSK-093, over the 200-line limit of clean-code rule 11, and carries an
 exception comment whose only reason was the task's scope; a separate test file reads better. In

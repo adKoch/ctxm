@@ -1,8 +1,10 @@
 ---
 covers: []
-reviewed: 2026-10-11
+reviewed: 2026-11-02
 ---
 # Library terms
+
+The terms for fragments, templates and the library, with where each is defined and their retired names.
 
 - **fragment** — one stored unit: a file, a Markdown section or a directory such as a skill (REQ-001, ADR-003).
 - **template** — an ordered composition of fragments and other templates, defined in `template.toml`, with a
@@ -27,3 +29,7 @@ reviewed: 2026-10-11
 - **pin** — `(source, commit)`: the exact library commit a project uses (ADR-005).
 - **library** — a git repository of plain files holding fragments and templates (ADR-005); read through `git2`
   (ADR-009).
+- **own fragment** — a fragment stored under `local/fragments/<template name>/` for one template, written when the
+  template is created or edited in ctxm (ADR-019 §1).
+- **code mark** — the prominent marking of a file or change whose target can run code (a hook, `.mcp.json`, an
+  executable, a script); shown in every diff and before a template save (ADR-008 §2, ADR-019 §4).

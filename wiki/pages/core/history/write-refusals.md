@@ -10,7 +10,8 @@ Detail of `write_all` (the port: `project-files.md`; the adapter as built: `../.
   absolute, `..`, `\`), a path listed twice, a path that is both a file and a folder of another change, and paths
   that collide ignoring case.
 - The adapter refuses, before its first write, **any path that passes through a symlink**, in the project or in
-  `.ctxm/`, whether it leads outside or stays inside (`ProjectError::ThroughSymlink`; as `../library/writing-copies.md`:
+  `.ctxm/`, whether it leads outside or stays inside (`ProjectError::ThroughSymlink`; as
+  `../library/writes/writing-copies.md`:
   nothing is written through a symlink). The last component counts too: a managed file that is itself a symlink
   (`CLAUDE.md -> AGENTS.md`) is never read through or replaced, so the user's link survives. A link like
   `.ctxm -> .` or `docs -> .ctxm/base` would hide history writes among project files or overwrite a stored base.

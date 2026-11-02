@@ -5,7 +5,7 @@ reviewed: 2026-11-02
 # Storing an authored template in the git library
 
 How `LibraryWriter::store_template(&plan, read_at)` works on `GitLibrary` (TSK-082; the plan: `authoring.md`; ADR-019
-§2–3). Same shape as a description save (`library/editing-descriptions.md`): one commit on the checked-out branch.
+§2–3). Same shape as a description save (`editing-descriptions.md`): one commit on the checked-out branch.
 
 ## The commit
 - Parent = the branch's tip, which must be `read_at` (full id), else `Stale` (`409 library-changed`). Detached
@@ -16,7 +16,7 @@ How `LibraryWriter::store_template(&plan, read_at)` works on `GitLibrary` (TSK-0
   `removals` file removed. An edited `template.toml` keeps its committed mode. Message: `plan.message`.
 - The working tree and the index follow, so `status` is clean afterwards. A removal also removes the folders it
   leaves empty, up to `local/fragments` (as git does). Executable files get an execute bit wherever they have the
-  read bit, as for a copy (`library/writing-copies.md`); a file that turns plain loses all execute bits.
+  read bit, as for a copy (`writing-copies.md`); a file that turns plain loses all execute bits.
 - A bare repository gets the commit only.
 
 ## Refusals (nothing written)

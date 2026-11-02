@@ -13,7 +13,7 @@ alone: `joining.md`.
   owned entries (fragments under `<name>/`, as a copy) at its place. `forked-from` lists only the copied sources, in
   order; `[variables]` holds only what copied sources set (a followed one's come by link). `description` (any
   Markdown, `None` = no key) goes into `[template]` and reads back exactly (`Manifest::description`), written as a
-  save writes it, hidden characters escaped (`editing-descriptions.md`).
+  save writes it, hidden characters escaped (`writes/editing-descriptions.md`).
 - **Same result as linking all:** the stored template flattens to what linking every source in order gives. It holds
   because copied entries are stored as `<name>/<fragment>` (never the key of a followed one), no copied and followed key
   or variable overlaps (the clashes below), `seen` dedup in source order keeps the first place, and settings come from
@@ -31,6 +31,6 @@ alone: `joining.md`.
 - **Earlier joins:** `compose_link` and `compose_copy` are unchanged (the server still calls them). `compose` with
   every source copied gives the same plan as `compose_copy`; with every source followed the same manifest (parsed)
   and message as `compose_link`, though its text has a blank line between entries.
-- **Storing:** `LibraryWriter::store_copy` stores the plan as one commit, like a copy (`writing-copies.md`).
+- **Storing:** `LibraryWriter::store_copy` stores the plan as one commit, like a copy (`writes/writing-copies.md`).
 - Tests: `crates/core/src/library/tests/copy_modes.rs`, clashes in `copy_refusals.rs`, the equivalences in
   `linking.rs`; git: `crates/library-git/src/tests/link_commit.rs`; e2e: `tests/e2e/tests/join_mixed.rs`.
