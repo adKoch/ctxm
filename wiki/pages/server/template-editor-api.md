@@ -29,7 +29,8 @@ as a list, a name twice is `bad-request`); `api/author/entry.rs` turns the plan'
   (staleness, the core's plan), and answers `authored` with the commit checked: one marking rule and one order of
   refusals, so a check cannot answer what the save would not. It takes no write lock (the library is read at one
   pinned commit). Not found by a check: the store's `unsaved-changes` (uncommitted user work), which only
-  `store_template` sees.
+  `store_template` sees. The contract describes both answers with one schema, `Authored` (TSK-095), as the web UI
+  does (`type CheckedTemplate = Authored`): a field added to the save's answer is the check's too.
 - **Staleness first.** The writes compare `readAt` with the library's commit before planning: a plan over a
   library that moved on could refuse for a reason the page never saw (the name taken meanwhile, a kept fragment
   gone). `store_template` checks it again under the write lock.
