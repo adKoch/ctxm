@@ -1,0 +1,57 @@
+---
+id: TSK-091
+title: "Fix: a new template with nothing in it is stored"
+status: submitted
+requirement: REQ-004
+release: 0.4
+milestone: 1
+branch: task/TSK-091-empty-new-template-stored
+depends_on: [TSK-083]
+scope: [crates/core/src/library/author/**, crates/core/src/library/tests/author*.rs, crates/cli/src/commands/template.rs, tests/e2e/tests/cli_template.rs, tests/e2e/tests/cli_template_refusals.rs, docs/cli.md, wiki/pages/core/authoring.md, wiki/pages/cli/README.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-083 worker
+approved_by: within REQ-004 (owner, 2026-11-01: "approved"; `ctxm template new <name> [--description …]`), decided by the Leader 2026-11-02
+---
+## Goal
+`plan_new_template` with no description, no variables and no entries plans the `template.toml` text `""`. Its
+`manifest_changed` is `checked.manifest != stored.text` (`author/mod.rs`), and a new template's stored text is also
+`""`, so the plan `changes_nothing()`; the git library then writes nothing and returns the tip as if it had stored
+it. `AuthorPlan::manifest_changed` documents "always for a new template". A front end that reports the returned
+commit says the template was created when it was not. TSK-083 works around it: `ctxm template new <name>` without
+`--description` is refused ("an empty template cannot be stored yet"). REQ-004 §3.1 makes the description optional,
+so `ctxm template new <name>` alone must create the template.
+
+## Acceptance criteria
+```gherkin
+Scenario: an empty new template is stored
+  Given a library without the template "empty"
+  When a new template "empty" with no description, variables or entries is planned and stored
+  Then the library has one more commit holding local/templates/empty/template.toml, and ctxm templates lists it
+
+Scenario: the CLI creates it
+  When I run ctxm template new empty
+  Then it prints Created template empty at commit <c> and exits 0
+
+Scenario: the checks still hold
+  When scripts/check.sh runs
+  Then every step passes, and an edit that changes nothing still makes no commit
+```
+
+## Constraints
+- ADR-019; the core does no IO (ADR-002).
+
+## Out of scope
+- Any other authoring behaviour. The API's create (TSK-084).
+
+## Testing notes
+- Core unit tests; the CLI e2e tests for `template new`.
+
+## Release notes
+- `ctxm template new <name>` works without `--description`.
+
+## Log
+- 2026-11-02: triaged by the Leader from proposed/empty-new-template-not-stored.md (TSK-083 worker). A defect against
+  REQ-004 §3.1 (the description is optional), so a fix task within the approved requirement, not a correction.
+  Milestone 1, wave 4, before the milestone 1 test. Librarian references before dispatch.

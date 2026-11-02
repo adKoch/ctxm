@@ -1,7 +1,7 @@
 ---
 id:
 title: "Core: a new template with nothing in it is planned as no change and never stored"
-status: proposed
+status: done in TSK-091
 requirement: REQ-004
 release: 0.4
 milestone:

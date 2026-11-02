@@ -1,7 +1,7 @@
 ---
 id:
 title: "CLI: the template commands' porcelain records live outside crates/cli/src/porcelain"
-status: proposed
+status: done in TSK-092
 requirement: REQ-004
 release: 0.4
 milestone:
