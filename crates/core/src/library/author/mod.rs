@@ -100,12 +100,13 @@ impl<'a> Planner<'a> {
     fn plan(&self, stored: Stored<'_>) -> Result<AuthorPlan, AuthorError> {
         let checked = self.check(&stored)?;
         let removals = self.removing(&stored, &checked).removals()?;
-        let marking = self.marking(&checked.resolution);
+        let planned = self.planned_store(&checked.manifest, &checked.resolution);
+        let entries = Marking { store: &planned }.planned(&checked.wanted.items)?;
         Ok(AuthorPlan {
             template: self.request.name.clone(),
             kind: self.kind,
             manifest_changed: checked.manifest != stored.text,
-            entries: marking.planned(&checked.wanted.items)?,
+            entries,
             manifest: checked.manifest,
             writes: checked.writes,
             removals,
@@ -159,13 +160,22 @@ impl<'a> Planner<'a> {
 
     /// The saved template must flatten in the library as it will be.
     fn check_reads(&self, manifest: &str, resolution: &Resolution) -> Result<(), LibraryError> {
-        let planned = PlannedStore {
+        let planned = self.planned_store(manifest, resolution);
+        flatten(&planned, &self.request.name).map(|_| ())
+    }
+
+    /// The library after the save: the new `template.toml` and the written fragments.
+    fn planned_store<'b>(
+        &'b self,
+        manifest: &'b str,
+        resolution: &'b Resolution,
+    ) -> PlannedStore<'b> {
+        PlannedStore {
             inner: self.store,
             template: &self.request.name,
             manifest,
             own: &resolution.own,
-        };
-        flatten(&planned, &self.request.name).map(|_| ())
+        }
     }
 
     fn removing<'b>(&'b self, stored: &'b Stored<'_>, checked: &'b Checked) -> Removing<'b> {
@@ -175,13 +185,6 @@ impl<'a> Planner<'a> {
             current: stored.manifest,
             planned: &checked.wanted,
             usage: &checked.usage,
-        }
-    }
-
-    fn marking<'b>(&'b self, resolution: &'b Resolution) -> Marking<'b> {
-        Marking {
-            store: self.store,
-            own: &resolution.own,
         }
     }
 }

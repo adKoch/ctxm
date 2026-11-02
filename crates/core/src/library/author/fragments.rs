@@ -47,6 +47,7 @@ impl Placing<'_> {
             return Err(AuthorError::FragmentExists(path.clone()));
         }
         self.check_no_file_on_the_way(path)?;
+        self.check_not_shared(path)?;
         Ok(true)
     }
 
@@ -57,6 +58,12 @@ impl Placing<'_> {
         if self.kind == AuthorKind::New || !used_here {
             return Err(AuthorError::FragmentExists(path.to_string()));
         }
+        self.check_not_shared(path)
+    }
+
+    /// A file another template uses, or a new file inside a directory fragment another template
+    /// uses, would change that template silently (ADR-003, ADR-019 §1).
+    fn check_not_shared(&self, path: &str) -> Result<(), AuthorError> {
         match self.usage.user_of(path) {
             Some(template) => Err(AuthorError::SharedFragment {
                 path: path.to_string(),

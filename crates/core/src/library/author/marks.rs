@@ -1,16 +1,15 @@
 //! Code marks of the planned entries (ADR-008 §2, ADR-019 §4): why a file an entry puts into a
 //! project can run code, from the same `risks_of` an apply uses.
 
-use std::collections::BTreeMap;
-
+use super::overlay::PlannedStore;
 use super::PlannedEntry;
 use crate::apply::{risks_of, CodeRisk};
-use crate::library::{FragmentItem, Item, LibraryStore, NewFragment, StoreError};
+use crate::library::{FragmentItem, Item, LibraryStore, StoreError};
 
-/// The library and the fragments written by this save, which win over the library's.
+/// Marks entries over the library as it will be after the save, so written content and files
+/// written below a kept directory fragment are marked where they land.
 pub(super) struct Marking<'a> {
-    pub store: &'a dyn LibraryStore,
-    pub own: &'a BTreeMap<String, NewFragment>,
+    pub store: &'a PlannedStore<'a>,
 }
 
 impl Marking<'_> {
@@ -32,8 +31,7 @@ impl Marking<'_> {
     /// A directory fragment lands as one file per file below it, each marked on its own path.
     fn risks(&self, fragment: &FragmentItem) -> Result<Vec<CodeRisk>, StoreError> {
         let path = &fragment.fragment;
-        let is_file = self.own.contains_key(path) || self.store.read_fragment(path)?.is_some();
-        if is_file {
+        if self.store.read_fragment(path)?.is_some() {
             return self.file_risks(&fragment.target, path);
         }
         let mut risks = Vec::new();
@@ -48,11 +46,7 @@ impl Marking<'_> {
         Ok(risks)
     }
 
-    /// A file written by this save is marked by its new content and mode.
     fn file_risks(&self, target: &str, file: &str) -> Result<Vec<CodeRisk>, StoreError> {
-        if let Some(written) = self.own.get(file) {
-            return Ok(risks_of(target, &written.bytes, written.executable));
-        }
         let bytes = self.store.read_fragment(file)?.unwrap_or_default();
         Ok(risks_of(target, &bytes, self.store.is_executable(file)?))
     }

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use super::author_support::{file, kept, request, written};
+use super::author_support::{executable, file, kept, request, written};
 use super::memory_store::MemoryStore;
 use crate::library::{
     plan_new_template, AuthorError, AuthorRequest, EntryProblem, LibraryError, PathProblem,
@@ -170,4 +170,25 @@ fn a_new_template_cannot_keep_a_fragment() {
     let borrowing = request("notes", vec![file("a.md", None, kept("claude/CLAUDE.md"))]);
 
     assert!(matches!(refusal(&borrowing), AuthorError::NotKept { .. }));
+}
+
+#[test]
+fn a_new_file_inside_a_directory_fragment_of_another_template_is_refused() {
+    let hooks = "[[entry]]\nfragment = \"claude/hooks\"\ntarget = \".claude/hooks\"\n";
+    let store = MemoryStore::default()
+        .with_template("other", hooks)
+        .with_directory("claude/hooks")
+        .with_fragment_bytes("claude/hooks/a.sh", b"#!/bin/sh\n");
+    let hook = request(
+        "claude",
+        vec![file("x.sh", None, executable("hooks/x.sh", "x"))],
+    );
+
+    let error = plan_new_template(&store, &hook).unwrap_err();
+
+    let shared = AuthorError::SharedFragment {
+        path: "claude/hooks/x.sh".to_string(),
+        template: "other".to_string(),
+    };
+    assert_eq!(error, shared);
 }

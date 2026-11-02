@@ -43,8 +43,14 @@ impl LibraryStore for PlannedStore<'_> {
         }
     }
 
+    /// A file written below a directory fragment lands with it, so it is listed too.
     fn list_fragment_files(&self, directory: &str) -> Result<Vec<String>, StoreError> {
-        self.inner.list_fragment_files(directory)
+        let mut files = self.inner.list_fragment_files(directory)?;
+        let below = |written: &&String| *written != directory && covers(directory, written);
+        files.extend(self.own.keys().filter(below).cloned());
+        files.sort();
+        files.dedup();
+        Ok(files)
     }
 
     fn list_templates(&self) -> Result<Vec<String>, StoreError> {

@@ -92,3 +92,25 @@ fn a_kept_directory_is_marked_by_the_files_it_lands() {
 
     assert_eq!(plan.entries[0].risks, [CodeRisk::ClaudeSettings]);
 }
+
+#[test]
+fn a_file_written_below_a_kept_directory_marks_the_directory_entry_too() {
+    let own = "[[entry]]\nfragment = \"t/dir\"\ntarget = \".claude/hooks\"\n";
+    let store = MemoryStore::default()
+        .with_template("t", own)
+        .with_directory("t/dir")
+        .with_fragment_bytes("t/dir/README.md", b"read me");
+    let edit = request(
+        "t",
+        vec![
+            file(".claude/hooks", None, kept("t/dir")),
+            file("notes/x", None, executable("dir/x", "#!/bin/sh\n")),
+        ],
+    );
+
+    let plan = plan_template_edit(&store, &edit).unwrap();
+
+    let both = [CodeRisk::Executable, CodeRisk::Script];
+    assert_eq!(plan.entries[0].risks, both);
+    assert_eq!(plan.entries[1].risks, both);
+}
