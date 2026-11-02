@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/web-ui/contract.md   # what the contract asks of the UI (text kinds, withheld content)
   - wiki/pages/web-ui/screens/operations.md   # the operations the UI calls
   - wiki/pages/testing/e2e.md   # server e2e tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -91,3 +91,11 @@ Scenario: contract and stub agree
 - Wiki: updated wiki/pages/server/README.md, api-contract.md, api-writes.md, local-security.md, local-server.md, wiki/pages/web-ui/checks/stub-and-tests.md
 - Wiki: saved ~15 min (wiki/pages/server/local-server.md and api-writes.md: where the refusal mapping, write lock and contract-test oracle live)
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: CHANGES REQUESTED (3 blocking, clean-code limits: two contract-test refusal tables over 30 lines; stub `#store` over 30 lines; flag arguments `created: boolean` in the stub). Non-blocking: a 135-character doc line; the reviewer agrees there is no plan-only marks operation (ADR-019 §4).
+- Wiki: must-read wiki/pages/server/api-writes.md — a new write joins the others in docs/api/README.md (Security, What it writes), AppState's doc and local-security.md; I checked that all three were updated ("Five operations write").
+- Wiki: must-read wiki/pages/server/api-contract.md — the contract tests check replies against openapi.yaml with closed objects; I checked that the new reply schemas stay within the keywords schema.rs knows (the request schema's `discriminator` never passes through it).
+- Wiki: must-read wiki/pages/server/local-server.md — core errors become contract words only in api/refusal.rs and writes hold AppState::writing; I checked `refusal::authoring` and the lock order in author.rs.
+- Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — the stub refuses in the server's order and a save moves the commit; I checked author-checks.ts's order against author.rs.
+- Wiki: also used wiki/pages/core/authoring.md, wiki/pages/core/storing-authored-templates.md, wiki/pages/server/template-editor-api.md, wiki/pages/server/server-tests.md, .claude/rules/clean-code.md
+- Wiki: saved ~10 min (wiki/pages/core/authoring.md: refusal list and plan fields to compare with refusal.rs and the answer)
+- 2026-11-02: owner on API contract 0.3.0: "Hold until review" (decide after the reviewer's report). Owner on marks before saving: "API check, no save (Recommended)" → TSK-093. Back to the worker, review round 2/3.

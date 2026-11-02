@@ -66,3 +66,10 @@ Scenario: the checks still hold
   reviewer): a correction (behaviour unchanged, one worker session, serves 0.4). Standing approval. Milestone 1,
   wave 4, beside TSK-091 (no shared code). Librarian references before dispatch.
 - 2026-11-02: librarian batch d73b2df set wiki: and Must read. Dispatched to worker (worktree), milestone 1 wave 4.
+- 2026-11-02: submitted af0fa0a (build, lint, test, check-wiki ok; no test changed).
+- Wiki: must-read wiki/pages/cli/porcelain.md — every field goes through `record`, which escapes it with the core's `escaped`; the module is split by what the records describe (new `porcelain/authored.rs`, page updated)
+- Wiki: must-read wiki/pages/cli/apply-review.md — marks are the core's `CodeRisk` words, and only changes that can run code get `!! CAN RUN CODE`; template add now uses the review's own line
+- Wiki: updated wiki/pages/cli/porcelain.md (layout entry for authored.rs and code_mark; dropped the "built in commands/template/stored.rs"; tests list)
+- Wiki: updated wiki/pages/cli/README.md (records now point to porcelain.md; 561 → 558 words)
+- Wiki: saved ~5 min (wiki/pages/cli/porcelain.md) | cost ~0 min
+- 2026-11-02: to reviewer, review round 1/3.
