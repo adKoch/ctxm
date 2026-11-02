@@ -4,6 +4,8 @@
 
 use std::fmt;
 
+use super::error::LibraryError;
+
 /// Why a path is refused. Symlink escapes need the filesystem and are checked by the adapters.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PathProblem {
@@ -48,6 +50,15 @@ pub fn check_storable(path: &str) -> Result<(), PathProblem> {
         true => Err(PathProblem::GitFolder),
         false => Ok(()),
     }
+}
+
+/// `check_storable` for the name of a template the library is to store: the one name check of
+/// composing and authoring, so a composed and an authored template accept the same names.
+pub(crate) fn check_template_name(name: &str) -> Result<(), LibraryError> {
+    check_storable(name).map_err(|problem| LibraryError::InvalidName {
+        name: name.to_string(),
+        problem,
+    })
 }
 
 /// Accepts only a relative, `/`-separated path in canonical form that stays inside the folder it
