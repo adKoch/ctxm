@@ -25,9 +25,10 @@ TSK-035 review):
 ## Kinds
 `library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`; `apply` adds `plan`, `change`,
 `mark`, `warning`; `resolve` adds `resolved`; `update` adds `conflict`, `up-to-date`; `update --all` adds `project`,
-`working-tree`, `outcome`; `unapply` adds `kept`, `unapplied`; `serve` adds `serving` (address with the token, port,
-token; TSK-047), the only line `serve` prints on stdout besides `library`. Later commands add kinds; existing kinds keep
-their fields.
+`working-tree`, `outcome`; `unapply` adds `kept`, `unapplied`; `template new` and `template add` add `stored`,
+`template add` also `added` (and `mark`, with the target as path; TSK-083, built in `commands/template/stored.rs`);
+`serve` adds `serving` (address with the token, port, token; TSK-047), the only line `serve` prints on stdout besides
+`library`. Later commands add kinds; existing kinds keep their fields.
 
 - A field that classifies holds a fixed word from a `match`, never a `Display` sentence (which may be reworded):
   change kinds, `mark` reasons and `warning` kinds (TSK-037), the `working-tree` states. The `outcome` words come

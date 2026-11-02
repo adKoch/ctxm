@@ -10,7 +10,8 @@ merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`,
 `apply-command.md`); `resolve` (TSK-039, `../core/history/resolve.md`); `update` and `diff --incoming` (TSK-035,
 `update-command.md`); the registry and `update --all` (TSK-016, `update-all-command.md`);
 `unapply` and `diff --original` (TSK-036, `unapply-command.md`); `serve` (TSK-018, `../server/local-server.md`:
-it resolves the library and the registry as the other commands do and hands them to `crates/server`).
+it resolves the library and the registry as the other commands do and hands them to `crates/server`); `template new`
+and `template add` (TSK-083, below).
 Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
 `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file),
 `exit.rs`. User-facing page: `docs/cli.md`. End-to-end
@@ -45,6 +46,13 @@ never touched.
 - **Rule (ADR-008):** `apply` and `update` show the diff and ask for confirmation (or take an explicit flag after
   a `--dry-run`); the review step in full: `../core/history/update-and-unapply.md`.
 - **Rule (ADR-008):** code-running changes are marked prominently in every diff.
+
+## `template new` and `template add` (TSK-083)
+`commands/template*` plan with `../core/authoring.md` and store with `read_at` = the opened `HEAD`. `add` turns
+the stored template into a request (fragments `Kept`) plus a `Written` entry from the named file. It refuses a
+write onto an existing fragment or into a folder fragment of its entries (either would change another entry).
+`new` without a description is refused: the core plans an empty `template.toml` as no change. Records are built
+in `template/stored.rs`. E2e: `cli_template*.rs`.
 
 Later: `promote` (local edit to library fragment) and pulling server proposals (REQ-001 section 5). The CLI and the
 web UI share one plan and porcelain format (ADR-014).
