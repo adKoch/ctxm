@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-085-template-editor
 depends_on: [TSK-084, TSK-093]
-scope: [web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/src/lib/routes.ts, web/src/lib/routes-history.ts, web/src/App.svelte, web/src/lib/shell/**, web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/tests/template-editor*.test.ts, web/tests/navigation*.test.ts, web/tests/shell*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+scope: [web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/src/lib/navigation.ts, web/src/lib/routes.ts, web/src/lib/routes-history.ts, web/src/App.svelte, web/src/lib/shell/**, web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/tests/template-editor*.test.ts, web/tests/navigation*.test.ts, web/tests/shell*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
   - wiki/pages/web-ui/screens/structure.md   # layout of web/, routes, one screen per file
   - wiki/pages/core/library/writes/authoring.md   # what a plan refuses and how marks are decided, if the answer needs explaining
@@ -90,3 +90,10 @@ Scenario: narrow, dark, keyboard, hostile
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-02: depends on TSK-093 too (owner: marks before saving come from an API check of the draft).
 - 2026-11-02: librarian batch 786b1fb rechecked references (template-editor-api.md first). Dispatched to worker (worktree), milestone 2 wave 5.
+- 2026-11-02: Exception (worker, before any code): the `Screen` union in web/src/lib/navigation.ts must gain the editor's kinds so it gets its own address (REQ-002 §2.1), and the file was not in scope. Leader's decision: option 1, web/src/lib/navigation.ts added to scope (within REQ-002 §2.1 and REQ-004 §2.3; no task in flight touches it).
+- Wiki: must-read wiki/pages/server/template-editor-api.md — the check runs the save's own steps and answers marks or the refusal, but cannot see `unsaved-changes`, which only the save returns
+- Wiki: must-read wiki/pages/web-ui/description.md — `save(text)` throws, the ErrorBox shows the refusal and the editor keeps the text; send the commit from the last read or save as `readAt`
+- Wiki: must-read wiki/pages/web-ui/markdown.md — `MarkdownView` / `MarkdownFile` with `isMarkdownPath` give the `.md` Preview within ADR-018
+- Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — a second `{#await}` on one promise needs `p.catch(() => null)`; ComposeScreen moves its parts to `lib/compose/` to stay under 200 lines
+- Wiki: read wiki/pages/web-ui/screens/structure.md, wiki/pages/web-ui/screens/addresses.md, wiki/pages/web-ui/compose.md
+- Wiki: saved ~10 min (wiki/pages/web-ui/screens/addresses.md, which lists navigation.ts with the routing files and showed the scope gap at once)
