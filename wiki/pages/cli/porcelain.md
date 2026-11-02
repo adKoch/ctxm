@@ -21,12 +21,15 @@ TSK-035 review):
   `ChangeKind`, `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk` and `WarningKind`. The API's enums use the
   same methods, so the UI and the CLI cannot disagree; a new word goes into `docs/api/openapi.yaml` too.
 - `porcelain/projects.rs`: `update --all`'s `project`, `working-tree` and `outcome`.
+- `porcelain/authored.rs`: `template new`/`add`'s `stored`, and `added` with its `mark`s from `Added`
+  (`commands/template/stored.rs` builds it from the plan; TSK-092). The human `!! CAN RUN CODE` line under the
+  added file is the apply review's `code_mark` (`commands/apply/review.rs`), so the wording cannot drift.
 
 ## Kinds
 `library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`; `apply` adds `plan`, `change`,
 `mark`, `warning`; `resolve` adds `resolved`; `update` adds `conflict`, `up-to-date`; `update --all` adds `project`,
 `working-tree`, `outcome`; `unapply` adds `kept`, `unapplied`; `template new` and `template add` add `stored`,
-`template add` also `added` (and `mark`, with the target as path; TSK-083, built in `commands/template/stored.rs`);
+`template add` also `added` (and `mark`, with the target as path; TSK-083);
 `serve` adds `serving` (address with the token, port, token; TSK-047), the only line `serve` prints on stdout besides
 `library`. Later commands add kinds; existing kinds keep their fields.
 
@@ -38,4 +41,4 @@ TSK-035 review):
 - `update --all` prints each project's records after its `project` record (a skipped project has none), and the
   `outcome`s last, one per registered project in path order.
 
-Tests: `porcelain/tests.rs`, `porcelain/plan/tests.rs`.
+Tests: `porcelain/tests.rs`, `porcelain/plan/tests.rs`, `porcelain/authored/tests.rs`.
