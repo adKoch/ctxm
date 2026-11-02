@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/probes/cli-binary-probes.md   # probes of the packaged binary
   - wiki/pages/development/scripts.md   # check.sh and the release scenarios
   - wiki/pages/cli/README.md   # the area's overview and where a new command page goes
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -100,3 +100,12 @@ Scenario: the checks still hold
 - Wiki: also used wiki/pages/core/storing-authored-templates.md (via library-git `store_template`/`refuse_if_stale`), .claude/rules/clean-code.md
 - Wiki: missing a front-end note that "adding" a file can land inside the template's own directory fragment (core/authoring.md or cli/README.md)
 - Wiki: saved ~10 min (core/authoring.md) | cost ~5 min (whether a wiki line-width rule exists; none found)
+- 2026-11-02: resubmitted 99ac1c2 (review round 2/3; build, lint, test, check-wiki ok).
+- Wiki: must-read wiki/pages/core/authoring.md — "a kept directory fragment is marked per file below its target, files written into it included"; the core's `Usage` leaves out the template being authored, so the CLI must guard its own folder fragments
+- Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — the new refusal escapes its paths once with `escaped` and exits 1
+- Wiki: must-read wiki/pages/cli/porcelain.md — no new record kinds; this round only rewrapped the page
+- Wiki: must-read wiki/pages/cli/apply-command.md — the refusal is checked before anything is stored, like apply's checks before the write
+- Wiki: updated wiki/pages/cli/README.md (the guard now covers folder fragments), wiki/pages/cli/porcelain.md (rewrap)
+- Wiki: saved ~5 min (core/authoring.md) | cost ~0 min
+- Proposed: records/build/software-development-and-management/proposed/template-records-outside-porcelain.md (joined: the copied mark line, from review finding 3)
+- 2026-11-02: to reviewer, review round 2/3.
