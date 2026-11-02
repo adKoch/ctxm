@@ -9,11 +9,20 @@ branch: task/TSK-090-library-git-write-helpers
 depends_on: [TSK-082]
 scope: [crates/library-git/src/library.rs, crates/library-git/src/placement.rs, crates/library-git/src/workdir.rs, crates/library-git/src/write/**, crates/library-git/src/tests/describe.rs, crates/library-git/src/tests/author_support.rs]
 wiki:
+  - wiki/pages/core/library/editing-descriptions.md   # the description save and its refuse_if_unsaved check
+  - wiki/pages/core/library/writing-copies.md   # the copy write and the placement it builds
+  - wiki/pages/testing/probes/mutation-and-mode-probes.md   # execute-bit rule and umask 022/002/077 mode tests
+  - wiki/pages/development/rust-workspace.md   # crate layout and clean-code rules for the refactor
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-082 reviewer
 approved_by: standing approval (corrections)
 ---
+## Must read
+### [worker, reviewer, tester]
+- wiki/pages/core/storing-authored-templates.md   # closest model: the authored-template write whose copies are removed
+- wiki/pages/testing/git-writer-probes.md   # what to re-probe on any git write change (behaviour must not change)
+
 ## Goal
 TSK-082 repeats logic that the copy and the description save already have, because the originals were private or
 outside its scope (clean-code rule 17, "Don't repeat logic"):

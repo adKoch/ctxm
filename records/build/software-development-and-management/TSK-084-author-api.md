@@ -11,7 +11,9 @@ scope: [crates/server/src/api/**, crates/server/src/state.rs, crates/server/test
 wiki:
   - wiki/pages/server/guard.md   # token, Host, Origin and content-type checks the new endpoints must pass
   - wiki/pages/server/local-security.md   # what the local server may write
-  - wiki/pages/core/library/editing-descriptions.md   # the refusals and readAt of a library write
+  - wiki/pages/core/authoring.md   # the plan the endpoints build and its refusals, to map in refusal.rs
+  - wiki/pages/core/storing-authored-templates.md   # the store the endpoints call: Stale, refusals, one commit
+  - wiki/pages/core/library/editing-descriptions.md   # the sibling write: refusals and readAt
   - wiki/pages/testing/probes/server-probes.md   # probes of the running server
   - wiki/pages/web-ui/contract.md   # what the contract asks of the UI (text kinds, withheld content)
   - wiki/pages/web-ui/screens/operations.md   # the operations the UI calls

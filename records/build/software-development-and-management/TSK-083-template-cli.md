@@ -10,8 +10,8 @@ depends_on: [TSK-081, TSK-082]
 scope: [crates/cli/src/commands/template*, crates/cli/src/commands.rs, crates/cli/src/cli.rs, crates/cli/src/output.rs, crates/cli/src/porcelain/**, crates/cli/src/exit/**, docs/cli.md, tests/e2e/tests/cli_template*.rs, tests/e2e/release/scenarios.sh, wiki/pages/cli/**]
 wiki:
   - wiki/pages/cli/apply-review.md   # how apply words the code marks and their reasons
-  - wiki/pages/core/library/editing-descriptions.md   # the refusals a library write gives
-  - wiki/pages/core/library/writing-copies.md   # the store the commands call
+  - wiki/pages/core/storing-authored-templates.md   # the store the commands call: commit, refusals
+  - wiki/pages/core/library/editing-descriptions.md   # the sibling write; the Stale/refusal shape
   - wiki/pages/cli/library-and-config.md   # finding the library
   - wiki/pages/testing/probes/cli-binary-probes.md   # probes of the packaged binary
   - wiki/pages/development/scripts.md   # check.sh and the release scenarios
@@ -25,6 +25,7 @@ approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "appro
 - wiki/pages/cli/apply-command.md   # closest model: a command as built, and how CAN RUN CODE is shown
 - wiki/pages/cli/output-and-exit-codes.md   # output, exit codes and refusal wording every command follows (ADR-014)
 - wiki/pages/cli/porcelain.md   # the stable tab-separated lines the new commands add to
+- wiki/pages/core/authoring.md   # the planner the commands call: AuthorRequest, AuthorPlan, refusals, code marks
 
 ### [tester]
 - wiki/pages/testing/e2e.md   # how CLI e2e tests and the release scenarios are run
