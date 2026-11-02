@@ -67,3 +67,4 @@ Scenario: narrow, dark, keyboard
   Librarian references before dispatch.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-02: librarian recheck after TSK-085 merged: Must read now leads with wiki/pages/web-ui/template-editor.md; description.md moved to `wiki:`. Scope covers the editor's files.
+- 2026-11-02: librarian recheck 0f9fed5 (template-editor.md first). Dispatched to worker (worktree), milestone 2 wave 6.
