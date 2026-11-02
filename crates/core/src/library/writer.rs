@@ -3,11 +3,12 @@
 
 use std::fmt;
 
+use super::author::AuthorPlan;
 use super::copy::CopyPlan;
 use super::error::LibraryError;
 use super::paths::escaped;
 
-/// Stores new templates in the library and changes their descriptions.
+/// Stores new templates in the library, changes their descriptions, and stores authored ones.
 pub trait LibraryWriter {
     /// Stores the plan's template and fragments (none for a template composed by link,
     /// `compose_link`) as one change of the library, and returns its
@@ -26,6 +27,22 @@ pub trait LibraryWriter {
         read_at: &str,
         description: &str,
     ) -> Result<String, WriteError>;
+
+    /// Stores an authored template (`plan_new_template`, `plan_template_edit`) as one change and
+    /// returns its identifier (ADR-019 §2): the plan's `template.toml`, its `writes`, and its
+    /// `removals` removed. `read_at` is the library's identifier when the plan was made; a
+    /// library that has changed since is refused (`Stale`), and so is a file the change would
+    /// replace or remove that has changes of the user not committed (`Unsaved`). A plan that
+    /// `changes_nothing` writes nothing and returns the current identifier. Either everything is
+    /// stored or nothing.
+    ///
+    /// A library that cannot store one yet answers `Failed`; the git library does (TSK-082).
+    fn store_template(&self, plan: &AuthorPlan, read_at: &str) -> Result<String, WriteError> {
+        let _ = (plan, read_at);
+        Err(WriteError::Failed(
+            "this library cannot store an authored template yet".to_string(),
+        ))
+    }
 }
 
 /// Why a plan or a description was not stored.

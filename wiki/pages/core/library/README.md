@@ -6,7 +6,7 @@ reviewed: 2026-10-11
 
 The library is a git repository of plain files holding fragments and templates (ADR-005). The core reads it through
 the `LibraryStore` port and writes it through `LibraryWriter`; templates, `template.toml`, flattening, the git adapter
-and join by copy are built.
+and join by copy are built. Planning a template written in ctxm (this folder is full): `../authoring.md`.
 
 | Item | What it covers |
 |---|---|
