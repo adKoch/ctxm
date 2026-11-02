@@ -1,5 +1,6 @@
 // The API client: the token only as a Bearer header, requests only to /api/v1 on the page's origin, errors as the
 // server names them.
+// Over 200 lines (clean-code rule 11): TSK-093's scope held this file only; the split is proposed (client-test-file-size).
 
 import { describe, expect, it } from "vitest";
 import { ApiClient, ApiError } from "../src/lib/api/client.ts";
@@ -193,5 +194,37 @@ describe("the template editor on the stub", () => {
     const secret = { ...hook, target: ".env" };
     const refused = api.createTemplate({ name: "x", readAt: created.commit, variables: [], entries: [secret] });
     await expect(refused).rejects.toMatchObject({ status: 403, word: "denied-path" });
+  });
+
+  it("checks a draft with a save's marks and refusals, and stores nothing", async () => {
+    const { api, calls } = recordingClient();
+    const { commit } = await api.getLibrary();
+    const text = (body: string) => ({ encoding: "utf-8" as const, text: body });
+    const file = (path: string, body: string, executable = false) => ({
+      kind: "written" as const,
+      path,
+      content: text(body),
+      executable,
+      target: path,
+      render: false,
+    });
+    const entries = [
+      file(".claude/settings.json", '{"hooks":{}}'),
+      file("run.sh", "#!/bin/sh\n", true),
+      file("a.md", "a"),
+    ];
+    const checked = await api.checkTemplate("new", { name: "base", readAt: commit, variables: [], entries });
+
+    expect(calls.at(-1)?.url).toBe(`${ORIGIN}/api/v1/templates/check?save=new`);
+    const marks = checked.entries.map((entry) => (entry.kind === "fragment" ? entry.marks : []));
+    expect([marks, checked.commit, checked.change]).toEqual([
+      [["claude-settings"], ["executable", "script"], []],
+      commit,
+      "created",
+    ]);
+    expect((await api.getLibrary()).commit).toBe(commit);
+    await expect(api.getTemplateForEditing("base")).rejects.toMatchObject({ word: "template-not-found" });
+    const edit = api.checkTemplate("edit", { name: "base", readAt: commit, variables: [], entries });
+    await expect(edit).rejects.toMatchObject({ status: 404, word: "template-not-found" });
   });
 });

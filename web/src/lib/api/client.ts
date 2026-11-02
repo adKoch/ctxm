@@ -1,16 +1,18 @@
 // The only way the UI reaches anything: the local server's API under /api/v1 on the page's own origin
 // (docs/api/openapi.yaml). Every request carries the start token as a Bearer header and nothing else carries it.
 
+import { refusal, unreachable } from "./error";
 import type {
   Authored,
   AuthorRequest,
+  CheckedSave,
+  CheckedTemplate,
   Composed,
   ComposeRequest,
   ConflictView,
   Described,
   DescriptionRequest,
   EditableTemplate,
-  ErrorBody,
   Flattened,
   Fragment,
   Incoming,
@@ -26,20 +28,9 @@ import type {
   TemplateList,
 } from "./types";
 
+export { ApiError } from "./error";
+
 export const API_BASE = "/api/v1";
-
-/** A refusal or failure, with the server's fixed word and its (already escaped) message. */
-export class ApiError extends Error {
-  readonly status: number;
-  readonly word: string;
-
-  constructor(status: number, word: string, message: string) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.word = word;
-  }
-}
 
 export type FetchLike = (input: string, init: RequestInit) => Promise<Response>;
 
@@ -106,6 +97,11 @@ export class ApiClient {
   /** Stores an edited local template, the whole template after the edit, as one library commit. */
   saveTemplate(request: AuthorRequest): Promise<Authored> {
     return this.#request("POST", "/templates/edit", undefined, request);
+  }
+
+  /** A draft checked as its save would be, with each entry's code marks or the save's refusal; nothing is written. */
+  checkTemplate(save: CheckedSave, request: AuthorRequest): Promise<CheckedTemplate> {
+    return this.#request("POST", "/templates/check", { save }, request);
   }
 
   listProjects(): Promise<ProjectList> {
@@ -176,24 +172,4 @@ export class ApiClient {
 
 function withFile(query: Query, file: string | undefined): Query {
   return file === undefined ? query : { ...query, file };
-}
-
-function unreachable(): never {
-  throw new ApiError(0, "unreachable", "the ctxm server cannot be reached; is `ctxm serve` still running?");
-}
-
-/** The error a failed response names, or `bad-response` when it carries no error body. */
-function refusal(status: number, parsed: unknown): ApiError {
-  if (isErrorBody(parsed)) {
-    return new ApiError(status, parsed.error, parsed.message);
-  }
-  return new ApiError(status, "bad-response", `the server answered ${status} without an error body`);
-}
-
-function isErrorBody(value: unknown): value is ErrorBody {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const record = value as Record<string, unknown>;
-  return typeof record.error === "string" && typeof record.message === "string";
 }

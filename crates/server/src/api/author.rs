@@ -3,8 +3,10 @@
 //! stored as one library commit (`LibraryWriter::store_template`; REQ-004, ADR-019). Refused,
 //! with nothing written: a malformed body, a malformed name, content for a denylisted path, a
 //! library that moved on since `readAt`, whatever the core's plan refuses, and uncommitted user
-//! work on a path the save would write. No project file is touched.
+//! work on a path the save would write. No project file is touched. `checkTemplate` (`check`)
+//! takes the same steps up to the plan and stores nothing.
 
+mod check;
 mod entry;
 mod request;
 
@@ -17,8 +19,9 @@ use ctxm_core::library::{
 use ctxm_library_git::GitLibrary;
 use serde::Serialize;
 
+pub use check::check_template;
 pub use entry::{Entries, PlacedEntry, Placement};
-use request::{check_denied, AuthorBody};
+use request::{check_denied, AuthorBody, Authoring};
 
 use super::library::open_library;
 use super::request::Body;
@@ -28,7 +31,8 @@ use super::{blocking, created, ok, refusal, ApiError};
 use crate::state::AppState;
 
 /// What was stored: the entries as the plan stored them with their code marks, and the fragment
-/// files written and removed (paths below `local/fragments/`).
+/// files written and removed (paths below `local/fragments/`). A check answers what the save
+/// would store, at the commit it checked.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Authored {
@@ -79,17 +83,34 @@ fn author(
     body: AuthorBody,
     planner: Planner,
 ) -> Result<(AuthorPlan, String), ApiError> {
-    let authoring = body.authoring()?;
-    check_name(&authoring.request.name)?;
-    check_denied(&authoring.request)?;
+    let authoring = checked(body)?;
     let _writing = state.writing();
-    let library = open_library(state)?;
-    check_fresh(&library, &authoring.read_at)?;
-    let plan = planner(&library, &authoring.request).map_err(refusal::authoring)?;
+    let (library, plan) = plan(state, &authoring, planner)?;
     let commit = library
         .store_template(&plan, &authoring.read_at)
         .map_err(refusal::writing)?;
     Ok((plan, commit))
+}
+
+/// The checks that read no library: the body, the name and the denylist.
+fn checked(body: AuthorBody) -> Result<Authoring, ApiError> {
+    let authoring = body.authoring()?;
+    check_name(&authoring.request.name)?;
+    check_denied(&authoring.request)?;
+    Ok(authoring)
+}
+
+/// The library at its current commit, refused when it moved on since `readAt`, and the core's
+/// plan of the request over it.
+fn plan(
+    state: &AppState,
+    authoring: &Authoring,
+    planner: Planner,
+) -> Result<(GitLibrary, AuthorPlan), ApiError> {
+    let library = open_library(state)?;
+    check_fresh(&library, &authoring.read_at)?;
+    let plan = planner(&library, &authoring.request).map_err(refusal::authoring)?;
+    Ok((library, plan))
 }
 
 /// A plan made over a library that moved on since the page read it could refuse for a reason the

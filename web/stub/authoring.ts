@@ -1,5 +1,6 @@
-// The template editor's operations on the stub's library (getTemplateForEditing, createTemplate, saveTemplate):
-// read with contents and marks, refused in the server's order, stored as one commit that moves the library on.
+// The template editor's operations on the stub's library (getTemplateForEditing, createTemplate, saveTemplate,
+// checkTemplate): read with contents and marks, refused in the server's order, stored as one commit that moves the
+// library on, or checked with nothing stored.
 
 import type {
   Authored,
@@ -41,15 +42,29 @@ export class StubAuthoring {
 
   /** A save of `kind` (`CREATING`, `EDITING`), refused as the server refuses, in its order. */
   save(body: string | null, kind: SaveKind): StubResponse {
+    return this.#unlessRefused(body, kind, (request) => ({ status: kind.status, body: this.#store(request, kind) }));
+  }
+
+  /** `checkTemplate`: the save of `kind` refused alike or worked out with its marks, nothing stored. */
+  check(body: string | null, kind: SaveKind): StubResponse {
+    return this.#unlessRefused(body, kind, (request) => {
+      const planned = this.#planned(request, kind);
+      const drafted = new Map(planned.changed.map((fragment) => [fragment.path.raw, fragment]));
+      return { status: 200, body: this.#answer(planned, drafted) };
+    });
+  }
+
+  /** The save's refusal, or `answer` of the request read from `body`. */
+  #unlessRefused(body: string | null, kind: SaveKind, answer: (request: AuthorRequest) => StubResponse): StubResponse {
     const request = parseAuthorRequest(body);
     if (request === undefined) {
       return refusal(400, "bad-request", "the request body is not a template save");
     }
-    const refused = saveRefusal(this.#library, request, kind);
-    return refused ?? { status: kind.status, body: this.#store(request, kind) };
+    return saveRefusal(this.#library, request, kind) ?? answer(request);
   }
 
-  #editable(name: string, item: TemplateItem): EditableEntry {
+  /** `drafted`: fragments a check read from the draft, not stored, which stand in for the library's. */
+  #editable(name: string, item: TemplateItem, drafted = new Map<string, Fragment>()): EditableEntry {
     if (item.kind === "link") {
       return item;
     }
@@ -61,7 +76,7 @@ export class StubAuthoring {
       render: item.render,
       marks: [],
     };
-    const fragment = this.#library.fragment(item.fragment.raw);
+    const fragment = drafted.get(item.fragment.raw) ?? this.#library.fragment(item.fragment.raw);
     if (fragment?.kind === "directory") {
       return { ...placement, kind: "directory", files: fragment.files };
     }
@@ -112,8 +127,8 @@ export class StubAuthoring {
     }
   }
 
-  #answer({ template, changed, removed, change }: PlannedSave): Authored {
-    const entries = template.items.map((each) => this.#editable(template.name.raw, each));
+  #answer({ template, changed, removed, change }: PlannedSave, drafted?: Map<string, Fragment>): Authored {
+    const entries = template.items.map((each) => this.#editable(template.name.raw, each, drafted));
     const stored = entries.map((entry) => (entry.kind === "link" ? entry : storedFragment(entry)));
     const codeRunningEntries = stored.filter((entry) => entry.kind === "fragment" && entry.marks.length > 0).length;
     const files = { written: changed.map((fragment) => fragment.path), removed: removed.map(label) };

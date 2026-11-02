@@ -4,6 +4,8 @@
 //! library and project (REQ-001 section 4.8; `docs/api/README.md`). Needs the binary built, the
 //! UI too for the page tests (`scripts/build.sh`).
 
+mod author_check;
+mod author_check_guards;
 mod author_library_state;
 mod author_reads;
 mod author_refusals;

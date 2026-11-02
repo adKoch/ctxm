@@ -93,3 +93,9 @@ export interface Authored {
   written: Label[];
   removed: Label[];
 }
+
+/** `checkTemplate`'s answer: what the save would store, at the commit checked; nothing was written. */
+export type CheckedTemplate = Authored;
+
+/** The save a draft is checked for: `new` as `createTemplate`, `edit` as `saveTemplate`. */
+export type CheckedSave = "new" | "edit";

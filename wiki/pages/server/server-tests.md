@@ -16,6 +16,10 @@ the e2e tests send hostile requests and the writes' guards. Split from `local-se
   refusal of create and save, then `HEAD` and `git status` unchanged), `author_library_state.rs` (a fragment shared
   with another template, uncommitted user work that stays); fixtures in `author_support.rs`. The server reads the
   library at `HEAD` on each request, so a test can commit more templates after `Served::start`.
+- The draft check (TSK-093): `author_check.rs` compares a check's answer with the save's (all but `commit`) and
+  sends `author_refusals::refusals` to the check, expecting the same words; `author_check_guards.rs` is its guard
+  test (token, `Host`, `Origin`, a form), kept in this binary because the task's scope held no `tests/e2e` file. The
+  contract binary can send raw requests too: `Served::request` with `.without(...)` or `.header(...)`.
 
 ## E2e tests
 - `tests/e2e/tests/server_security.rs`, `server_ui.rs`: hostile requests (one construct each) and the page's

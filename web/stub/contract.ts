@@ -78,6 +78,8 @@ export class ContractStub {
         return this.#jsonOnly(request, "createTemplate") ?? this.#authoring.save(request.body, CREATING);
       case "POST /api/v1/templates/edit":
         return this.#jsonOnly(request, "saveTemplate") ?? this.#authoring.save(request.body, EDITING);
+      case "POST /api/v1/templates/check":
+        return this.#check(request);
       default:
         return refusal(400, "bad-request", `no operation ${shownOf(operation)}`);
     }
@@ -94,6 +96,17 @@ export class ContractStub {
     }
     const refused = this.#composeRefusal(parsed) ?? this.#library.clash(parsed.sources);
     return refused ?? { status: 201, body: this.#library.compose(parsed) };
+  }
+
+  /** `checkTemplate` for the save its `save` parameter names, `new` or `edit`. */
+  #check(request: StubRequest): StubResponse {
+    const save = new URL(request.url, "http://127.0.0.1").searchParams.get("save");
+    const kind = save === "new" ? CREATING : save === "edit" ? EDITING : undefined;
+    const form = this.#jsonOnly(request, "checkTemplate");
+    if (form !== undefined || kind === undefined) {
+      return form ?? refusal(400, "bad-request", "the `save` parameter is `new` or `edit`");
+    }
+    return this.#authoring.check(request.body, kind);
   }
 
   /** The server's 415 for a body that is not JSON. */

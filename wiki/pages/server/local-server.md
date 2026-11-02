@@ -34,10 +34,11 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
 - Malformed queries and bodies are the contract's `bad-request` (axum's own rejections are mapped in
   `request.rs`); a JSON data error is 400 here, never axum's 422. Unknown API paths and methods are `bad-request`.
 - The five writes (`composeTemplate`, `setTemplateDescription`, `createTemplate`, `saveTemplate`,
-  `resolveConflict`) hold `AppState::writing` from planning to writing.
+  `resolveConflict`) hold `AppState::writing` from planning to writing; `checkTemplate` writes nothing and takes
+  no lock.
 - A malformed template name is `400 invalid-name` from one function, `api::template::check_name`
   (`check_storable`), before the template is read: `getTemplate`, `previewTemplate`, `setTemplateDescription` and
-  the template editor's three (`template-editor-api.md`).
+  the template editor's four (`template-editor-api.md`).
   Compose checks in the core. `getFragment` keeps `check_relative` (`a/.git` is `404` there).
 
 ## Testing

@@ -7,17 +7,23 @@ use super::author_support::{authoring, kept, rules, save, written};
 use super::oracle::contract;
 
 /// An operation, a request body, and the status and word of its refusal.
-struct Refusal {
-    operation: (&'static str, &'static str),
-    body: Value,
-    status: u16,
-    word: &'static str,
+pub struct Refusal {
+    pub operation: (&'static str, &'static str),
+    pub body: Value,
+    pub status: u16,
+    pub word: &'static str,
 }
 
 const CREATE: (&str, &str) = ("createTemplate", "/templates/new");
 const SAVE: (&str, &str) = ("saveTemplate", "/templates/edit");
 const BAD_REQUEST: (u16, &str) = (400, "bad-request");
 const LIBRARY_ERROR: (u16, &str) = (422, "library-error");
+
+/// Every refusal of a save, for a library read at `head` (`author_support::authoring`); a check
+/// of the same draft refuses alike (`author_check.rs`).
+pub fn refusals(head: &str) -> Vec<Refusal> {
+    (Table { head }).all()
+}
 
 /// Builds the refusals of a library read at `head`.
 struct Table<'a> {
@@ -160,7 +166,7 @@ fn refusal(
 fn every_refused_save_answers_the_contract_and_writes_nothing() {
     let (sandbox, server) = authoring();
     let head = sandbox.library.head();
-    for refused in (Table { head: &head }).all() {
+    for refused in refusals(&head) {
         let (id, path) = refused.operation;
         let body = &refused.body;
         let reply = server.post(path, &body.to_string());
