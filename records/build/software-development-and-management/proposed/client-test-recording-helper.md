@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web tests: the recording API client helper is written twice"
-status: proposed
+status: done in TSK-096
 requirement: REQ-004
 release: 0.4
 milestone:

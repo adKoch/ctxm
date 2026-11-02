@@ -1,0 +1,60 @@
+---
+id: TSK-096
+title: "Corrections: the stub refuses invalid variable names as the server does; one recording client helper in the web tests"
+status: submitted
+requirement: REQ-004
+release: 0.4
+milestone: 2
+branch: task/TSK-096-stub-variables-and-test-helper
+depends_on: [TSK-086]
+scope: [web/stub/author-checks.ts, web/stub/author-request.ts, web/tests/helpers.ts, web/tests/client.test.ts, web/tests/client-authoring.test.ts, wiki/pages/server/template-editor-api.md, wiki/pages/web-ui/checks/stub-and-tests.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-086 worker
+  - TSK-086 reviewer
+  - TSK-095 worker
+approved_by: standing approval (corrections)
+---
+## Goal
+The contract stub answers a template save or check with an invalid variable name (`1st`, `a-b`, `project`, `true`)
+as the server does, so tests and the Vite dev server see the server's refusal. Today `saveTemplate`,
+`createTemplate` and `checkTemplate` on the stub refuse only a name given twice (`bad-request`) and store any other
+name, while the server's core refuses it (`422 library-error`, `crates/core/src/library/variables.rs`).
+
+Since TSK-095 split the client tests, `web/tests/client.test.ts` and `web/tests/client-authoring.test.ts` each hold
+the same `recordingClient` helper (clean-code rule 17), the second with an exception comment; shared test setup lives
+in `web/tests/helpers.ts`. The page's behaviour stays the same.
+
+## Acceptance criteria
+```gherkin
+Scenario: the stub refuses an invalid variable name as the server does
+  Given a template save, create or check on the stub with a variable named 1st, a-b, project or true
+  When it is answered
+  Then the answer has the server's status and word, and nothing is stored
+
+Scenario: one recording client helper
+  When the web tests are read
+  Then the recording client is written once, no test file carries an exception for it, and every client test passes
+
+Scenario: the checks still hold
+  When scripts/check.sh runs
+  Then every step passes
+```
+
+## Constraints
+- The server and the page do not change. API contract 0.3.0.
+
+## Out of scope
+- The template editor's own files (TSK-087 is in flight there).
+
+## Testing notes
+- Stub tests through the client; `scripts/check.sh`.
+
+## Release notes
+- None (internal).
+
+## Log
+- 2026-11-02: triaged by the Leader from proposed/stub-invalid-variable-names.md (TSK-086 worker, reviewer) and
+  proposed/client-test-recording-helper.md (TSK-095 worker): corrections, one worker session, serve 0.4. Standing
+  approval. Milestone 2, wave 7 beside TSK-087 (no shared code). Librarian references before dispatch.

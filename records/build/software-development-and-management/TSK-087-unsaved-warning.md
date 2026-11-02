@@ -79,3 +79,4 @@ Scenario: keyboard and checks
   Librarian references before dispatch.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-02: librarian recheck after TSK-085 merged: Must read now leads with wiki/pages/web-ui/template-editor.md; screens/structure.md moved to `wiki:` (4-page limit). Scope covers the editor's files.
+- 2026-11-02: librarian batch 53c0454 repointed Must read to wiki/pages/web-ui/template-editor/ (README, sending). Dispatched to worker (worktree), milestone 2 wave 7, beside TSK-096 (web/stub, web/tests/helpers.ts, client tests). web/src/lib/template-editor/variables.ts is left for TSK-097 after this task.

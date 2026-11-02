@@ -1,0 +1,49 @@
+---
+id: TSK-097
+title: "Fix: the template editor shows a refused variable name escaped"
+status: submitted
+requirement: REQ-004
+release: 0.4
+milestone: 2
+branch: task/TSK-097-variable-refusal-shown-escaped
+depends_on: [TSK-087]
+scope: [web/src/lib/template-editor/variables.ts, web/tests/template-editor-variables.test.ts, wiki/pages/web-ui/template-editor/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-086 reviewer
+approved_by: within REQ-004 §4 (owner, 2026-11-01: "approved"; hostile names and content shown safely), decided by the Leader 2026-11-02
+---
+## Goal
+When the template editor refuses a variable name (`variables.ts` `firstProblem`), its message holds the name as
+typed. The core's own refusal names it escaped (wiki/pages/core/library/template-toml.md), and the page shows other
+names through `Shown`/`shownOf`. A refused name with bidi or zero-width characters can be invisible or reorder the
+line in the ErrorBox. Hostile names must be shown safely (REQ-004 §4, REQ-002 §3).
+
+## Acceptance criteria
+```gherkin
+Scenario: a hostile refused name is shown escaped
+  Given a variable named with a right-to-left override, a zero-width space or a control character
+  When the editor refuses it
+  Then the field's reason and the refusal name it in the escaped form other names use, and the line reads in order
+
+Scenario: the checks still hold
+  When scripts/check.sh runs
+  Then every step passes
+```
+
+## Constraints
+- REQ-002 §3 and REQ-004 §4. No change to which names are refused.
+
+## Out of scope
+- The name rule itself.
+
+## Testing notes
+- Vitest with hostile names.
+
+## Release notes
+- None (inside the 0.4 editor).
+
+## Log
+- 2026-11-02: triaged by the Leader from TSK-086 review finding 2: a fix within REQ-004 §4. Milestone 2, wave 8 after
+  TSK-087 (same files). Librarian references before dispatch.

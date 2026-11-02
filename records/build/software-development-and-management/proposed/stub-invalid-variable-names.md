@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web stub: refuse an invalid variable name in a template save or check, as the server does"
-status: proposed
+status: done in TSK-096
 requirement: REQ-004
 release: 0.4
 milestone:
