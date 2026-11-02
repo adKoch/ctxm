@@ -80,3 +80,15 @@ Scenario: the checks still hold
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-02: dispatched to worker (worktree), milestone 1 wave 3 (TSK-081, TSK-082 merged).
 - 2026-11-02: librarian batch 3a9a02e rechecked references (authoring.md and storing-authored-templates.md).
+- 2026-11-02: submitted 361aee9 (build, lint, test, check-wiki ok; scenarios.sh TSK-083 lines ok). Worker found a core defect (an empty new template plans as no change, so nothing is stored); worked around in the CLI by refusing `template new` without a description.
+- Wiki: must-read wiki/pages/cli/apply-command.md — every core error becomes exit 1 with the core's message, which is already escaped; I mapped `AuthorError`/`WriteError` the same way
+- Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — write through `Output::line`, never `println!`; escape once (`WriteError`/`AuthorError` already escape names)
+- Wiki: must-read wiki/pages/cli/porcelain.md — every field escaped through the record grammar; a classifying field holds a fixed word (`CodeRisk::name()` for `mark`)
+- Wiki: must-read wiki/pages/core/authoring.md — an edit's request is the whole template after the save; `Kept` keeps the existing fragments; `entries[].risks` gives the marks
+- Wiki: also used wiki/pages/core/storing-authored-templates.md, wiki/pages/development/working-in-worktrees.md, wiki/pages/development/wiki-pages.md
+- Wiki: updated wiki/pages/cli/README.md (a template new/add section and decisions), wiki/pages/cli/porcelain.md (the new kinds)
+- Wiki: missing a dedicated page `cli/template-command.md`: wiki/pages/cli/ already has 10 items (the limit), so the details went into README in short form; the librarian may split the folder
+- Wiki: saved ~10 min (core/authoring.md) | cost ~5 min (where the 200-line rule and the wiki folder limit live)
+- Proposed: records/build/software-development-and-management/proposed/empty-new-template-not-stored.md
+- Proposed: records/build/software-development-and-management/proposed/template-records-outside-porcelain.md
+- 2026-11-02: to reviewer, review round 1/3.
