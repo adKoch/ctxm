@@ -1,7 +1,7 @@
 ---
 id: TSK-086
 title: "Web UI: variables and their defaults in the template editor"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/web-ui/checks/ui-testing.md   # happy-dom tests
   - wiki/pages/web-ui/checks/browser-check.md   # Chrome on a packaged ctxm serve
   - wiki/pages/development/web-gotchas.md   # Svelte and Biome traps
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -79,3 +79,11 @@ Scenario: narrow, dark, keyboard
 - Wiki: saved ~15 min (web-ui/checks/browser-drivers.md: the ready-made m1-lib.mjs driver for 400 px, dark mode and contrast) | cost ~10 min (whether the stub or server refuses invalid variable names: not documented on template-editor-api.md)
 - Proposed: records/build/software-development-and-management/proposed/stub-invalid-variable-names.md
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: PASS on d668d39 (non-blocking: a new empty row shows its refusal at once and the background check adds a refused note; the client's variable refusal shows the raw name, not escaped; TSK-087's Must read points at the moved page).
+- Wiki: must-read wiki/pages/web-ui/template-editor.md — `requestOf` sent variables "as read" (TSK-086 edits them), and the form owns the draft through `bind:draft`; I checked that VariablesCard follows the same `bind:` ownership.
+- Wiki: must-read wiki/pages/server/template-editor-api.md — variables go as a list and a name given twice is `bad-request`; I checked that the wiki's statements about server and stub answers match web/stub/author-request.ts (only names given twice are refused there).
+- Wiki: must-read wiki/pages/core/library/template-toml.md — names are `[A-Za-z_][A-Za-z0-9_]*`, not `project` or a Jinja literal, and `InvalidVariable` names the variable escaped; I compared the client's copy against crates/core/src/library/variables.rs.
+- Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — names wrap anywhere and nothing scrolls sideways at 400 px; the card's flex-wrap rows with `min-width: 0` fields fit this.
+- Wiki: also used wiki/guidelines.md (split rule, folder limit, finished tasks' `wiki:` paths), .claude/rules/clean-code.md, records/build/software-development-and-management/proposed/README.md
+- Wiki: saved ~5 min (wiki/guidelines.md: the split-to-folder rule settled whether the page move was right)
+- Proposed: records/build/software-development-and-management/proposed/stub-invalid-variable-names.md (filed by the worker; I checked it: the template format is right, and the gap is real in web/stub/author-request.ts)
