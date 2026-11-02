@@ -1,0 +1,36 @@
+---
+covers: [crates/server/tests/**, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs]
+reviewed: 2026-11-02
+---
+# Testing the local server
+
+The server is tested over HTTP: its contract tests check every reply against `docs/api/openapi.yaml` and the CLI, and
+the e2e tests send hostile requests and the writes' guards. Split from `local-server.md` (TSK-084).
+
+## Contract tests
+- `crates/server/tests/contract/` (one test binary): every operation over HTTP, each reply checked against
+  `docs/api/openapi.yaml` by `oracle.rs` and `schema.rs` (status listed, body matches; objects are closed, so a field
+  the contract lacks fails) and compared with the CLI's output for the same library and project. Here, not in
+  `tests/e2e`, for this crate's JSON and YAML parsers (`serde_json`, `serde_norway`).
+- The template editor (TSK-084): `author_reads.rs`, `author_writes.rs`, `author_refusals.rs` (one table of every
+  refusal of create and save, then `HEAD` and `git status` unchanged), `author_library_state.rs` (a fragment shared
+  with another template, uncommitted user work that stays); fixtures in `author_support.rs`. The server reads the
+  library at `HEAD` on each request, so a test can commit more templates after `Served::start`.
+
+## E2e tests
+- `tests/e2e/tests/server_security.rs`, `server_ui.rs`: hostile requests (one construct each) and the page's
+  headers, by status and error word.
+- `server_compose_follow.rs`, `server_description.rs`, `server_library_write_guards.rs` (TSK-072): follow flags,
+  clashes, description saves and their guards. Read a stored description with `Manifest::parse`: compose and
+  `replace_description` quote it differently. Send the description save before a compose, which moves `HEAD`.
+- `server_author_guards.rs` (TSK-084): create and save without the token, for a foreign `Host` or `Origin`, as a
+  form, by another method; each body is built when sent, as both writes need the current commit as `readAt`.
+
+## Fixtures
+- `ctxm_e2e::server_sandbox::Served` starts `ctxm serve --port 0` and parses the printed address
+  (`start_porcelain`: `../testing/e2e.md`); its `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin`
+  or `Content-Length`.
+- `served_machine::ServedMachine` is two registered projects, `game` conflicted and `site` with an update incoming.
+- Page tests need `web/dist/` (`scripts/build.sh` before `cargo test`).
+
+See `local-server.md`, `guard.md`, `../testing/e2e.md`.

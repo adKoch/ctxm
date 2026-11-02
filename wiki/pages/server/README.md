@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/**, docs/api/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-02
 ---
 # Server
 
@@ -25,6 +25,8 @@ pages here summarise them for the server's builders.
 | `api-writes.md` | The core pieces built for the server, the writes, what stays CLI-only |
 | `local-security.md` | How the local server keeps other web pages and origins out, and what it may write |
 | `guard.md` | The request guard as built: check order, headers, token and nonce, its tests |
-| `local-server.md` | `crates/server` as built (TSK-018): layout, what it takes from the CLI, conventions, tests |
+| `local-server.md` | `crates/server` as built (TSK-018): layout, what it takes from the CLI, conventions |
+| `server-tests.md` | The server's contract tests, e2e guard and hostile-request tests, and their fixtures |
+| `template-editor-api.md` | The template editor's read, create and save (TSK-084): order of checks, marks, the stub |
 
 See `../architecture/modes.md`, `../web-ui/README.md`, `../security/README.md`.

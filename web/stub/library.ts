@@ -35,6 +35,8 @@ export class StubLibrary {
   readonly #examples: ContractExamples;
   readonly #summaries: TemplateSummary[];
   readonly #templates = new Map<string, Template>();
+  /** Fragment files authored while the stub runs, by path; they hide a made-up fragment of the same path. */
+  readonly written = new Map<string, Fragment>();
 
   constructor(examples: ContractExamples) {
     this.#examples = examples;
@@ -53,6 +55,22 @@ export class StubLibrary {
 
   list(): TemplateList {
     return { commit: this.#commit, templates: this.#summaries };
+  }
+
+  get commit(): string {
+    return this.#commit;
+  }
+
+  /** An authored template (stub/authoring.ts), stored as one commit: listed, read and previewed from then on. */
+  store(template: Template, commit: string): void {
+    const summary = this.#summaries.find((each) => each.name.raw === template.name.raw);
+    if (summary === undefined) {
+      this.#summaries.push(summaryOf(template, false));
+    } else {
+      summary.description = template.description;
+    }
+    this.#templates.set(template.name.raw, template);
+    this.#commit = commit;
   }
 
   /** A known template, or one made up for a listed name: its own fragments and the contract's two examples. */
@@ -81,6 +99,10 @@ export class StubLibrary {
   }
 
   fragment(raw: string): Fragment | undefined {
+    const written = this.written.get(raw);
+    if (written !== undefined) {
+      return structuredClone(written);
+    }
     if (raw === "hooks/check.sh") {
       return this.#examples.of("getFragment", "200", "file") as Fragment;
     }

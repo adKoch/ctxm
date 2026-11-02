@@ -3,6 +3,7 @@
 // manual check in a browser (docs/web-ui.md). Not part of the built UI.
 
 import type { ComposeRequest, DescriptionRequest } from "../src/lib/api/types.ts";
+import { StubAuthoring } from "./authoring.ts";
 import { ContractExamples } from "./examples.ts";
 import { StubLibrary } from "./library.ts";
 import { refusal, type StubResponse, shownOf } from "./names.ts";
@@ -30,11 +31,13 @@ export class ContractStub {
   /** The registered projects; tests change them through it (`editOnDisk`, `failNextWrite`). */
   readonly projects: StubProjects;
   readonly #library: StubLibrary;
+  readonly #authoring: StubAuthoring;
   readonly #projectRoutes: ProjectRoutes;
 
   constructor(examples = new ContractExamples()) {
     this.examples = examples;
     this.#library = new StubLibrary(examples);
+    this.#authoring = new StubAuthoring(this.#library);
     this.#projectRoutes = new ProjectRoutes(examples);
     this.projects = this.#projectRoutes.projects;
   }
@@ -68,14 +71,21 @@ export class ContractStub {
         return this.#compose(request);
       case "POST /api/v1/templates/description":
         return this.#describe(request);
+      case "GET /api/v1/templates/edit":
+        return gitNameRefusal(query) ?? this.#authoring.read(query);
+      case "POST /api/v1/templates/new":
+        return this.#jsonOnly(request, "createTemplate") ?? this.#authoring.save(request.body, true);
+      case "POST /api/v1/templates/edit":
+        return this.#jsonOnly(request, "saveTemplate") ?? this.#authoring.save(request.body, false);
       default:
         return refusal(400, "bad-request", `no operation ${shownOf(operation)}`);
     }
   }
 
   #compose(request: StubRequest): StubResponse {
-    if (!(request.contentType ?? "").startsWith("application/json")) {
-      return { status: 415, body: this.examples.of("composeTemplate", "415", "form") };
+    const form = this.#jsonOnly(request, "composeTemplate");
+    if (form !== undefined) {
+      return form;
     }
     const parsed = parseCompose(request.body);
     if (parsed === undefined) {
@@ -85,9 +95,18 @@ export class ContractStub {
     return refused ?? { status: 201, body: this.#library.compose(parsed) };
   }
 
+  /** The server's 415 for a body that is not JSON. */
+  #jsonOnly(request: StubRequest, operationId: string): StubResponse | undefined {
+    if ((request.contentType ?? "").startsWith("application/json")) {
+      return undefined;
+    }
+    return { status: 415, body: this.examples.of(operationId, "415", "form") };
+  }
+
   #describe(request: StubRequest): StubResponse {
-    if (!(request.contentType ?? "").startsWith("application/json")) {
-      return { status: 415, body: this.examples.of("setTemplateDescription", "415", "form") };
+    const form = this.#jsonOnly(request, "setTemplateDescription");
+    if (form !== undefined) {
+      return form;
     }
     const parsed = parseDescription(request.body);
     return parsed === undefined

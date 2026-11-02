@@ -1,6 +1,6 @@
 ---
 covers: [docs/api/**]
-reviewed: 2026-11-01
+reviewed: 2026-11-02
 ---
 # The API contract
 
@@ -38,7 +38,7 @@ remote reference is fetched. vacuum also accepts Swagger 2.0, so the script requ
 - To see it fail, give it a broken copy (a path): rename `paths:`, point a `$ref` nowhere, put a string in an
   integer example; it exits 1.
 - Every core function named must exist: grep `fn <name>` in `crates/` outside tests.
-- The server's replies are checked against this document by its contract tests (`local-server.md`, Testing): a
+- The server's replies are checked against this document by its contract tests (`server-tests.md`): a
   changed schema or a new error word fails them until the server follows, and a keyword or pattern the checker does
   not know fails them loudly (`crates/server/tests/contract/schema.rs` then needs it).
 - A plain scalar holding `: ` is a YAML error; quote it (`description: Core: ...`).

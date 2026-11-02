@@ -2,11 +2,14 @@
 // (docs/api/openapi.yaml). Every request carries the start token as a Bearer header and nothing else carries it.
 
 import type {
+  Authored,
+  AuthorRequest,
   Composed,
   ComposeRequest,
   ConflictView,
   Described,
   DescriptionRequest,
+  EditableTemplate,
   ErrorBody,
   Flattened,
   Fragment,
@@ -88,6 +91,21 @@ export class ApiClient {
   /** Saves a local template's description as one library commit; refused (`library-changed`) when the library moved on since `readAt`. */
   setTemplateDescription(request: DescriptionRequest): Promise<Described> {
     return this.#request("POST", "/templates/description", undefined, request);
+  }
+
+  /** A local template with each fragment's content and code marks, and the commit a save sends back as `readAt`. */
+  getTemplateForEditing(name: string): Promise<EditableTemplate> {
+    return this.#request("GET", "/templates/edit", { name });
+  }
+
+  /** Stores a new template as one library commit; refused (`library-changed`) when the library moved on since `readAt`. */
+  createTemplate(request: AuthorRequest): Promise<Authored> {
+    return this.#request("POST", "/templates/new", undefined, request);
+  }
+
+  /** Stores an edited local template, the whole template after the edit, as one library commit. */
+  saveTemplate(request: AuthorRequest): Promise<Authored> {
+    return this.#request("POST", "/templates/edit", undefined, request);
   }
 
   listProjects(): Promise<ProjectList> {

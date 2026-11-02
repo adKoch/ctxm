@@ -1,6 +1,6 @@
 ---
-covers: [crates/server/**, crates/cli/src/commands/serve.rs, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs, tests/e2e/tests/cli_serve.rs]
-reviewed: 2026-10-31
+covers: [crates/server/src/**, crates/server/build.rs, crates/server/Cargo.toml, crates/cli/src/commands/serve.rs, tests/e2e/tests/cli_serve.rs]
+reviewed: 2026-11-02
 ---
 # The local server (`crates/server`)
 
@@ -33,27 +33,15 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
   server's own messages quote with `library::escaped`.
 - Malformed queries and bodies are the contract's `bad-request` (axum's own rejections are mapped in
   `request.rs`); a JSON data error is 400 here, never axum's 422. Unknown API paths and methods are `bad-request`.
-- The three writes (`composeTemplate`, `setTemplateDescription`, `resolveConflict`) hold `AppState::writing` from
-  planning to writing.
+- The five writes (`composeTemplate`, `setTemplateDescription`, `createTemplate`, `saveTemplate`,
+  `resolveConflict`) hold `AppState::writing` from planning to writing.
 - A malformed template name is `400 invalid-name` from one function, `api::template::check_name`
-  (`check_storable`), before the template is read: `getTemplate`, `previewTemplate`, `setTemplateDescription`.
+  (`check_storable`), before the template is read: `getTemplate`, `previewTemplate`, `setTemplateDescription` and
+  the template editor's three (`template-editor-api.md`).
   Compose checks in the core. `getFragment` keeps `check_relative` (`a/.git` is `404` there).
 
 ## Testing
-- `crates/server/tests/contract/` (one test binary): every operation over HTTP, each reply checked against
-  `docs/api/openapi.yaml` by `oracle.rs` and `schema.rs` (status listed, body matches; objects are closed, so a field
-  the contract lacks fails) and compared with the CLI's output for the same library and project. Here, not in
-  `tests/e2e`, for this crate's JSON and YAML parsers (`serde_json`, `serde_norway`).
-- `tests/e2e/tests/server_security.rs`, `server_ui.rs`: hostile requests (one construct each) and the page's
-  headers, by status and error word.
-- `server_compose_follow.rs`, `server_description.rs`, `server_library_write_guards.rs` (TSK-072): follow flags,
-  clashes, description saves and their guards. Read a stored description with `Manifest::parse`: compose and
-  `replace_description` quote it differently. Send the description save before a compose, which moves `HEAD`.
-- Fixtures: `ctxm_e2e::server_sandbox::Served` starts `ctxm serve --port 0` and parses the printed address
-  (`start_porcelain`: `testing/e2e.md`); its `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin` or
-  `Content-Length`.
-  `served_machine::ServedMachine` is two registered projects, `game` conflicted and `site` with an update incoming.
-- Page tests need `web/dist/` (`scripts/build.sh` before `cargo test`).
+Contract tests per operation, e2e guard and hostile-request tests, and their fixtures: `server-tests.md`.
 
 ## Gotchas
 - `build.rs` warns and embeds nothing without `web/dist/` (`cargo` alone, a clean checkout's `scripts/lint.sh`),

@@ -22,6 +22,10 @@ impl Label {
         }
     }
 
+    pub fn raw(&self) -> &str {
+        &self.raw
+    }
+
     pub fn all<'a>(texts: impl IntoIterator<Item = &'a String>) -> Vec<Self> {
         texts.into_iter().map(|text| Self::of(text)).collect()
     }
