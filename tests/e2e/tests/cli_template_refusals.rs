@@ -92,6 +92,23 @@ fn a_fragment_the_template_already_has_is_not_replaced() {
     );
 }
 
+/// A new file inside a folder fragment would be delivered by that folder's entry too.
+#[test]
+fn a_file_inside_a_folder_the_template_uses_is_refused() {
+    let sandbox = sandbox();
+    sandbox.template(
+        "skills",
+        "[[entry]]\nfragment = \"skills/all\"\ntarget = \".claude/skills\"\n",
+    );
+    sandbox.fragment("skills/all/a.md", b"# A\n");
+    sandbox.commit();
+    let arguments = ["template", "add", "skills", "CLAUDE.md", "--target", "y.sh"];
+    let options = ["--merge-type", "replace", "--as", "all/x.sh"];
+    let arguments = [&arguments[..], &options[..]].concat();
+    let reason = "would land in the folder `skills/all`";
+    assert_refused(&sandbox, &arguments, reason);
+}
+
 #[test]
 fn uncommitted_work_in_the_library_is_kept() {
     let sandbox = sandbox();

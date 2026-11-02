@@ -19,7 +19,9 @@ TSK-083's scope held `crates/cli/src/porcelain/**` but not `crates/cli/src/porce
 porcelain modules and keeps `record` private. So the `added` and `stored` records of `ctxm template add` and
 `template new` (and their `mark`) are built in `commands/template/stored.rs` with its own copy of `record`. Every
 other record is built in the porcelain module, and the porcelain page says every field goes through its `record`:
-two copies of the record grammar can drift. Behaviour stays the same.
+two copies of the record grammar can drift. The same file also copies the review's `INDENT` and the
+`!! CAN RUN CODE: <reasons>` line from `commands/apply/review.rs` (TSK-083 review), a second copy that could drift
+from apply's wording. Behaviour stays the same.
 
 ## Acceptance criteria
 ```gherkin

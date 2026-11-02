@@ -28,9 +28,10 @@ pub fn run(
     let fragment = read_named_file(arguments)?;
     let executable = fragment.executable;
     let mut request = stored_request(&library, &arguments.template);
+    let kept = kept_fragments(&request);
     request.entries.push(added_entry(arguments, fragment));
     let plan = plan_template_edit(&library, &request).map_err(refused)?;
-    refuse_replaced_fragments(&library, &plan)?;
+    refuse_changed_entries(&library, &plan, &kept)?;
     let commit = store(&library, &plan)?;
     stored::print_added(&Added::last_of(&plan, executable), &commit, output)?;
     Ok(ExitStatus::Ok)
@@ -117,16 +118,41 @@ fn added_entry(arguments: &TemplateAddArguments, fragment: WrittenFragment) -> A
     })
 }
 
-/// Adding never changes a file the template already has: an edit plan may replace the content of
-/// one of the template's own fragments, which would change another entry (out of the command's
-/// reach, REQ-004 §3.1).
-fn refuse_replaced_fragments(library: &GitLibrary, plan: &AuthorPlan) -> Result<(), CliError> {
+/// The fragment paths the template's entries use now, files and folders.
+fn kept_fragments(request: &AuthorRequest) -> Vec<String> {
+    let kept = request.entries.iter().filter_map(|entry| match entry {
+        AuthoredEntry::File(AuthoredFile {
+            fragment: FragmentSource::Kept(path),
+            ..
+        }) => Some(path.clone()),
+        _ => None,
+    });
+    kept.collect()
+}
+
+/// Adding never changes another entry (editing one is out of the command's reach, REQ-004
+/// §3.1). An edit plan may replace a file the template's entries use, or put a new file into a
+/// folder one of them uses, which that entry would then deliver too; both are refused.
+fn refuse_changed_entries(
+    library: &GitLibrary,
+    plan: &AuthorPlan,
+    kept: &[String],
+) -> Result<(), CliError> {
     for write in &plan.writes {
         if library.fragment_exists(&write.path)? {
             return Err(replaced_fragment(&write.path));
         }
+        if let Some(folder) = kept.iter().find(|folder| is_inside(&write.path, folder)) {
+            return Err(entered_folder(&write.path, folder));
+        }
     }
     Ok(())
+}
+
+fn is_inside(path: &str, folder: &str) -> bool {
+    let folder = folder.trim_end_matches('/');
+    path.strip_prefix(folder)
+        .is_some_and(|rest| rest.starts_with('/'))
 }
 
 fn replaced_fragment(path: &str) -> CliError {
@@ -136,3 +162,15 @@ fn replaced_fragment(path: &str) -> CliError {
         escaped(path)
     ))
 }
+
+fn entered_folder(path: &str, folder: &str) -> CliError {
+    CliError::Failed(format!(
+        "the fragment `{}` would land in the folder `{}`, which an entry of the template already \
+         uses; give another path with --as, nothing was written",
+        escaped(path),
+        escaped(folder)
+    ))
+}
+
+#[cfg(test)]
+mod tests;
