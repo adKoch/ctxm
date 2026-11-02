@@ -9,7 +9,7 @@ Logs and scratch files go to `.cache/` (ignored by git).
 | `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), then the web UI's tests (`vitest run`) |
 | `scripts/lint.sh` | shellcheck on scripts; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text |
 | `scripts/format.sh` | `cargo fmt` and `biome check --write` (in `web/`) in place |
-| `scripts/check-wiki.sh` | the wiki's limits, front matter and READMEs (`wiki/guidelines.md`) |
+| `scripts/check-wiki.sh` | the wiki's limits, front matter and READMEs (`wiki/guidelines.md`); a page that does not open with a one-sentence summary is a warning that does not fail the check (0.4) |
 | `scripts/check-api.sh` | validates the API contract `docs/api/openapi.yaml` as OpenAPI 3.x with vacuum (rules `docs/api/ruleset.yaml`, offline; warnings fail too) |
 | `scripts/notices.sh` | writes `THIRD-PARTY-NOTICES`: `cargo-about` for the crates, then `scripts/notices/render.mjs` for libgit2, zlib, musl, the Rust standard library and the web UI's npm packages; run it after a dependency changes (`packaging.md`) |
 | `scripts/check-notices.sh` | fails when `THIRD-PARTY-NOTICES` differs from what `scripts/notices.sh` writes from the locks: a dependency without its notice, a hand edit, or a crate license `scripts/notices/about.toml` does not accept |

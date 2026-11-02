@@ -1,6 +1,6 @@
 ---
 covers: [wiki/**, scripts/check-wiki.sh]
-reviewed: 2026-11-01
+reviewed: 2026-11-02
 ---
 # Writing wiki pages
 
@@ -10,6 +10,8 @@ The rules are `../../guidelines.md`; the librarian keeps the wiki. Summary for a
 - Front matter: `covers:` (paths or globs, planned paths allowed, may be empty) and `reviewed: YYYY-MM-DD`.
 - At most 600 words per page and 10 items per folder; a longer page becomes a folder of the same name.
 - The first sentence under the title is a one-sentence summary (guidelines); split at the limit before trimming facts.
+  The check warns, without failing (0.4), when the first paragraph under the `# ` title is missing, is a heading,
+  list, table, quote or code block, or has no sentence end (`.`, `!`, `?` before a space or line end).
 - Every folder has a `README.md` listing its items. Names: lowercase, hyphens, `.md`.
 - Link to records, `docs/` and `.claude/rules/`; never copy them.
 
@@ -21,7 +23,7 @@ The rules are `../../guidelines.md`; the librarian keeps the wiki. Summary for a
 
 ## Gaps
 A change that moves, renames or removes a function, file or module: run `grep -rn "<old name>" wiki docs`; a hit
-outside a finished task's record is stale (the check script reads front matter and limits, never names).
+outside a finished task's record is stale (the check script reads front matter, limits and the opening summary, never names).
 Workers and reviewers note a missing page as a `Wiki: missing` line in the task Log; the librarian fills it.
 
 ## Reviewing a page split
