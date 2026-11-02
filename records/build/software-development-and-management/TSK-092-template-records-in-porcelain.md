@@ -78,3 +78,5 @@ Scenario: the checks still hold
 - Wiki: must-read wiki/pages/cli/apply-review.md — only created or modified files that can run code get `!! CAN RUN CODE` (marks follow `ApplyPlan::code_running_changes`); used to confirm `code_mark` keeps the empty-risks → no line behaviour for both callers
 - Wiki: read wiki/pages/cli/README.md
 - Wiki: saved ~5 min (wiki/pages/cli/porcelain.md) | cost ~0 min
+- 2026-11-02: worker merged main (TSK-091) into the branch, 48dab74; text conflict in wiki/pages/cli/README.md resolved keeping both sides (552 words); minimal tier passes.
+- Wiki: updated wiki/pages/cli/README.md (merge resolution)
