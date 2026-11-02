@@ -1,7 +1,7 @@
 ---
 id: TSK-091
 title: "Fix: a new template with nothing in it is stored"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 1
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/library/editing-descriptions.md   # the description save the authored store copies; how an unchanged save makes no commit
   - wiki/pages/testing/e2e.md   # the CLI e2e sandbox for the `template new` tests
   - wiki/pages/cli/output-and-exit-codes.md   # the line and exit code `Created template … at commit …` must keep
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-083 worker
 approved_by: within REQ-004 (owner, 2026-11-01: "approved"; `ctxm template new <name> [--description …]`), decided by the Leader 2026-11-02
@@ -73,3 +73,8 @@ Scenario: the checks still hold
 - Wiki: read wiki/pages/cli/README.md
 - Wiki: saved ~10 min (storing-authored-templates.md)
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3 (resumed after a usage limit): PASS on b38cdc0 (one nitpick: authoring.md lost the `claude/CLAUDE.md` example in the trim).
+- Wiki: must-read wiki/pages/core/authoring.md — `changes_nothing()` is `!manifest_changed && writes and removals empty`; an unchanged edit gives the stored text byte for byte
+- Wiki: must-read wiki/pages/core/storing-authored-templates.md — a plan that `changes_nothing()` writes nothing and returns the tip (line 12), so a `New` plan that is never "nothing" gets committed
+- Wiki: read wiki/pages/cli/README.md
+- Wiki: saved ~5 min (storing-authored-templates.md)

@@ -1,7 +1,7 @@
 ---
 id: TSK-092
 title: "CLI: the template commands' records and code mark built where every other record is"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 1
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/cli/README.md   # the `template new`/`add` paragraph (says records are built in `template/stored.rs`): update it when moved
   - wiki/pages/cli/output-and-exit-codes.md   # the porcelain rules (ADR-014) the records follow
   - wiki/pages/testing/e2e.md   # the CLI e2e sandbox for the unchanged tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-083 worker
   - TSK-083 reviewer
@@ -73,3 +73,8 @@ Scenario: the checks still hold
 - Wiki: updated wiki/pages/cli/README.md (records now point to porcelain.md; 561 → 558 words)
 - Wiki: saved ~5 min (wiki/pages/cli/porcelain.md) | cost ~0 min
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3 (resumed after a usage limit): PASS on af0fa0a (non-blocking: `impl Added { last_of }` lives apart from `Added`; apply-review.md does not say template add reuses `code_mark`).
+- Wiki: must-read wiki/pages/cli/porcelain.md — every field goes through `record`, which escapes it with the core's `escaped`; the module is split by what the records describe (used to check the new `porcelain/authored.rs` and the page's layout entry)
+- Wiki: must-read wiki/pages/cli/apply-review.md — only created or modified files that can run code get `!! CAN RUN CODE` (marks follow `ApplyPlan::code_running_changes`); used to confirm `code_mark` keeps the empty-risks → no line behaviour for both callers
+- Wiki: read wiki/pages/cli/README.md
+- Wiki: saved ~5 min (wiki/pages/cli/porcelain.md) | cost ~0 min
