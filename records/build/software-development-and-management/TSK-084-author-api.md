@@ -1,7 +1,7 @@
 ---
 id: TSK-084
 title: "API: read a template for editing; create and save a template"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -110,3 +110,4 @@ Scenario: contract and stub agree
 - Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — the stub refuses in the server's order; I checked that `saveRefusal` keeps the order request, name, entries.
 - Wiki: read .claude/rules/clean-code.md (rules 1, 2 and 5 for the round-1 findings)
 - Wiki: saved ~0 min | cost ~0 min (only the round-2 diff checked)
+- 2026-11-02: owner on API contract 0.3.0: "Approve 0.3.0 (Recommended)". Merged.
