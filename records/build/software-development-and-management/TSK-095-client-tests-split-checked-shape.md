@@ -1,13 +1,13 @@
 ---
 id: TSK-095
-title: "Web tests and contract: split client.test.ts; one shape for a checked and an authored template"
+title: "Corrections: split client.test.ts; one shape for a checked and an authored template; authoring module comment names the moved page"
 status: submitted
 requirement: REQ-004
 release: 0.4
 milestone: 2
 branch: task/TSK-095-client-tests-split-checked-shape
 depends_on: [TSK-093]
-scope: [web/tests/client.test.ts, web/tests/*.test.ts, docs/api/openapi.yaml, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/server/template-editor-api.md]
+scope: [web/tests/client.test.ts, web/tests/client-*.test.ts, crates/core/src/library/author/mod.rs, docs/api/openapi.yaml, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/server/template-editor-api.md]
 wiki:
   - wiki/pages/web-ui/checks/ui-testing.md   # how the web tests are laid out and share helpers, for the split
   - wiki/pages/server/server-tests.md   # the contract tests check every reply against openapi.yaml, so a schema change is observed there
@@ -18,6 +18,7 @@ rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-093 worker
   - TSK-093 reviewer
+  - librarian (0.4 milestone 1 maintenance)
 approved_by: standing approval (corrections)
 ---
 ## Must read
@@ -30,7 +31,8 @@ approved_by: standing approval (corrections)
 exception comment whose only reason was the task's scope; a separate test file reads better. In
 `docs/api/openapi.yaml` the schema `CheckedTemplate` repeats all seven fields of `Authored`, changing only the
 descriptions, so a later change to one can miss the other (the TypeScript side already has
-`type CheckedTemplate = Authored`). Behaviour stays the same.
+`type CheckedTemplate = Authored`). The module comment of `crates/core/src/library/author/mod.rs` names
+`wiki/pages/core/authoring.md`, which moved to `wiki/pages/core/library/writes/authoring.md`. Behaviour stays the same.
 
 ## Acceptance criteria
 ```gherkin
@@ -41,6 +43,10 @@ Scenario: the client tests fit the file limit
 Scenario: one shape for a checked and an authored template
   When openapi.yaml is read
   Then a checked template's answer is described by the same shape as an authored one, and the contract tests and scripts/check-api.sh pass
+
+Scenario: the comment names an existing page
+  When the authoring module comment's wiki path is looked up
+  Then the file exists
 
 Scenario: the checks still hold
   When scripts/check.sh runs
@@ -63,3 +69,4 @@ Scenario: the checks still hold
 - 2026-11-02: triaged by the Leader from proposed/client-test-file-size.md and TSK-093 review finding 3: a
   correction (behaviour unchanged, one worker session, serves 0.4). Standing approval. Milestone 2, wave 5 beside
   TSK-085 (no shared code). Librarian references before dispatch.
+- 2026-11-02: librarian batch 786b1fb set wiki: and Must read. Leader folded in proposed/doc-comment-authoring-page-moved.md (one comment line, behaviour unchanged) and narrowed the test files to client*.test.ts (TSK-085 adds its own). Dispatched to worker (worktree), milestone 2 wave 5.

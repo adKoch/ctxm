@@ -1,7 +1,7 @@
 ---
 id:
 title: "Core: the author module's doc comment names a wiki page that moved"
-status: proposed
+status: done in TSK-095
 requirement: REQ-004
 release: 0.4
 milestone:

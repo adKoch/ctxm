@@ -89,3 +89,4 @@ Scenario: narrow, dark, keyboard, hostile
   Librarian references before dispatch.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-02: depends on TSK-093 too (owner: marks before saving come from an API check of the draft).
+- 2026-11-02: librarian batch 786b1fb rechecked references (template-editor-api.md first). Dispatched to worker (worktree), milestone 2 wave 5.
