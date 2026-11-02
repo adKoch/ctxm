@@ -1,7 +1,7 @@
 ---
 id: TSK-094
 title: "Wiki check: warn when a page does not open with a one-sentence summary"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -11,7 +11,7 @@ scope: [scripts/check-wiki.sh, docs/scripts.md, wiki/pages/development/wiki-page
 wiki:
   - wiki/pages/development/scripts.md   # when each script runs; what the wiki check is for
   - wiki/guidelines.md   # the summary rule and the other limits the check mirrors
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-02 — "Warn for 0.4 (Recommended)")
 ---
@@ -60,3 +60,9 @@ Scenario: the checks still hold
 - Wiki: saved ~5 min (wiki-pages.md)
 - Proposed: records/build/software-development-and-management/proposed/wiki-guidelines-checks-summary.md
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: PASS on 2b74107 (non-blocking: a paragraph opening with bold text (`**Term** is …`) is taken for a list item, to settle before the check becomes an error in 0.5; wiki-pages.md leaves out `)` and two warned cases; check.sh shows no warning lines).
+- Wiki: must-read wiki/pages/development/wiki-pages.md — the first sentence under the title is a one-sentence summary; the check script's scope is stated in § Gaps, and the worker updated that line.
+- Wiki: must-read wiki/guidelines.md — § Checks says the script checks the limits, the front matter and the READMEs; it does not mention the summary warning (the worker's proposed correction covers this).
+- Wiki: read wiki/pages/development/scripts.md
+- Wiki: saved ~3 min (wiki-pages.md)
+- Proposed: none filed or joined (the worker filed records/build/software-development-and-management/proposed/wiki-guidelines-checks-summary.md; it is valid and in the right form)
