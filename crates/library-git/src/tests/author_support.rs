@@ -83,7 +83,7 @@ pub fn rust_edit_plan(repository: &TestRepository) -> AuthorPlan {
     plan_template_edit(&repository.library(), &rust).expect("an edit plans")
 }
 
-/// The paths that differ between two commits, sorted.
+/// The paths that differ between two commits, sorted; the description tests use it too.
 pub fn changed_paths(repository: &TestRepository, from: &str, to: &str) -> Vec<String> {
     let tree = |id: &str| {
         let commit = repository.repository.find_commit(id.parse().unwrap());

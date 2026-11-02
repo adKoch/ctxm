@@ -36,6 +36,8 @@ commit, as composing is.
   come (ADR-005).
 - The working-tree file and the index entry must still be the committed version: same bytes and mode, a regular file
   reached through no symlink. Otherwise `Unsaved(path)` (`409 unsaved-changes`) and the user's change stays.
+  The check is `holds_committed` (`write/committed.rs`), shared with the authored-template save, which also
+  compares the execute bit on disk; the description save does not.
 - An invalid `template.toml` or a refused splice is `Template(LibraryError)` (mapped like `library` errors).
 - The same description again writes nothing and returns the tip.
 - Order, as for a copy (`writing-copies.md`): checks, blob and tree (the tip's tree with only that file
