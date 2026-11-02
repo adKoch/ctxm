@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-086-editor-variables
 depends_on: [TSK-085]
-scope: [web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+scope: [web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**, wiki/pages/server/template-editor-api.md]
 wiki:
   - wiki/pages/web-ui/description.md   # the description editor the content field reuses (Save, refusals)
   - wiki/pages/web-ui/compose.md   # variable clashes between sources, shown in a review
@@ -68,3 +68,14 @@ Scenario: narrow, dark, keyboard
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-02: librarian recheck after TSK-085 merged: Must read now leads with wiki/pages/web-ui/template-editor.md; description.md moved to `wiki:`. Scope covers the editor's files.
 - 2026-11-02: librarian recheck 0f9fed5 (template-editor.md first). Dispatched to worker (worktree), milestone 2 wave 6.
+- 2026-11-02: submitted d668d39 (build, lint, test, check-wiki ok; Vitest 311; Chrome on the stub at 400 px, light and dark, keyboard only). Scope extended by the Leader: wiki/pages/server/template-editor-api.md (one link to the split page). The worker split wiki/pages/web-ui/template-editor.md into the folder web-ui/template-editor/; TSK-087's Must read must follow (librarian).
+- Wiki: must-read wiki/pages/web-ui/template-editor.md — the form owns the draft through `bind:draft`, and requestOf sent variables "as read", which this task replaces with editable rows.
+- Wiki: must-read wiki/pages/server/template-editor-api.md — variables go as a list, and a name given twice is `bad-request` (the server's `defaults` in api/author/request.rs).
+- Wiki: must-read wiki/pages/core/library/template-toml.md — the variable name rule `[A-Za-z_][A-Za-z0-9_]*`, not `project` or a Jinja literal.
+- Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — the editor's place and Card layout; names wrap anywhere and nothing scrolls sideways at 400 px.
+- Wiki: also used wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/checks/browser-drivers.md (m1-lib.mjs driver, CONTRAST, Emulation)
+- Wiki: updated wiki/pages/web-ui/template-editor.md → created folder wiki/pages/web-ui/template-editor/ (README.md, sending.md, checked.md); updated wiki/pages/web-ui/README.md, wiki/pages/web-ui/screens/structure.md, wiki/pages/web-ui/screens/screens-0-2.md, wiki/pages/server/template-editor-api.md (links)
+- Wiki: missing — Biome's `noGlobalAssign` fires on `{@const name = …}` in Svelte (`name` is a browser global); and over the DevTools protocol, Enter on a button clicks it only when keyDown carries `text: "\r"`. I recorded both in template-editor/checked.md; they may belong in development/web-gotchas.md and checks/browser-drivers.md.
+- Wiki: saved ~15 min (web-ui/checks/browser-drivers.md: the ready-made m1-lib.mjs driver for 400 px, dark mode and contrast) | cost ~10 min (whether the stub or server refuses invalid variable names: not documented on template-editor-api.md)
+- Proposed: records/build/software-development-and-management/proposed/stub-invalid-variable-names.md
+- 2026-11-02: to reviewer, review round 1/3.
