@@ -67,7 +67,11 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
   would refuse says so with the server's word (a new template is checked once it has a name). *Save* stores the
   whole template as one library commit and opens it; a refusal (a library changed since the editor opened, a bad
   name, target or merge type, uncommitted work in the library) shows the server's word and message and keeps
-  everything typed. Variables are kept as they are; leaving the editor drops unsaved changes without a word.
+  everything typed. *Variables* lists the template's variables with their defaults, which a file with *Render* fills
+  in: *Add a variable*, change a name or a default (a default may span lines), *Remove*. A name must be letters,
+  digits and `_`, not start with a digit, not be `project` or a word like `true`, and be given once; otherwise the
+  field says why, and *Save* shows `invalid-variable`, keeps everything typed and sends nothing. Leaving the editor
+  drops unsaved changes without a word.
 - **Compose** asks for the name, the sources in order and an optional description, then shows what will be stored
   before it sends anything; a refusal shows the server's word and message and keeps the review open.
   - Order the sources by dragging a source's ⋮⋮ handle, or with the keyboard: focus the handle, Space to pick the

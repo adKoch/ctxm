@@ -1,0 +1,33 @@
+---
+covers: [web/tests/template-editor.test.ts, web/tests/template-editor-draft.test.ts, web/tests/template-editor-variables.test.ts, web/src/lib/template-editor/**]
+reviewed: 2026-11-02
+---
+# How the template editor is checked
+
+Its Vitest files against the stub, what was checked in Chrome, and the gotchas met building it (TSK-085, TSK-086).
+The parts: `README.md`.
+
+## Checked
+- `template-editor.test.ts`: create, edit (changed, added, removed), marks before the save, refusals keeping the text
+  (bad name, stale), the check's refusal, no shortcut from a field or the editor, a hostile name and Preview.
+- `template-editor-draft.test.ts`: kept or written per file.
+- `template-editor-variables.test.ts`: added, changed (to two lines) and removed, read back; a bad, a reserved and a
+  twice-given name refused with its reason, kept, nothing sent.
+- In Chrome on the Vite dev server (TSK-086): the *Variables* card at 400 px, light and dark, no sideways scroll,
+  contrast passes, keyboard only (Tab to *Add a variable*, Enter, Shift+Tab to the new name, Tab to its default and
+  *Remove*). A row's long unbroken name scrolls inside its field. Over the DevTools protocol, Enter on a button
+  clicks it only when the `keyDown` carries `text: "\r"`.
+
+## Gotchas
+- **Svelte's `ownership_invalid_mutation`:** a child changing a prop object not passed with `bind:` warns in
+  dev. The form owns the draft through `bind:draft`; `FileEntry` and `ContentField` report each change (`change`,
+  `onchange`) for the form to apply. `VariablesCard` gets `bind:variables` and binds its fields to each row
+  (`bind:value={variable.name}`), which is allowed: the array is bound, not narrowed.
+- **Biome refuses Svelte's function bindings** (`bind:x={get, set}`, `noCommaOperator`), so a binding through a
+  narrowed `{#each}` item is not available; the callbacks above avoid it.
+- **Biome's `noGlobalAssign`** flags an `{@const name = ...}` in a Svelte block (`name` is a browser global).
+- In tests, the *New template* name `Card` has `aria-label="name"`: look fields up as `:is(input, select)[aria-label]`
+  (add `textarea` for a variable's default), or by `input[name="name"]`.
+- The stub's `rust` is a link and one file; `claude-base` (made up) has an own file, a withheld `.env`, a kept
+  `hooks/check.sh` (`executable, script`) and a directory fragment. No stub template has variables: a test saves
+  one with them first.
