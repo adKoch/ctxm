@@ -23,6 +23,7 @@ approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "appro
 ## Must read
 ### [worker, reviewer, tester]
 - wiki/pages/core/library/editing-descriptions.md   # closest model: one commit, the write order, stale and unsaved refusals
+- wiki/pages/core/authoring.md   # the AuthorPlan this task stores: writes, removals, manifest, message, refusals
 - wiki/pages/testing/git-writer-probes.md   # the probes a git write must pass (index.lock, detached HEAD, modes, autocrlf)
 - wiki/pages/core/library/writing-copies.md   # store_copy on GitLibrary, the fragments it writes
 

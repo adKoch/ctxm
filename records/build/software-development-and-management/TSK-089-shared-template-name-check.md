@@ -9,12 +9,20 @@ branch: task/TSK-089-shared-template-name-check
 depends_on: [TSK-081]
 scope: [crates/core/src/library/copy/mod.rs, crates/core/src/library/author/mod.rs, crates/core/src/library/paths.rs]
 wiki:
+  - wiki/pages/testing/library-path-probes.md   # hostile names the shared check must keep refusing
+  - wiki/pages/server/api-contract.md   # which operations check names (api::template::check_name stays as is)
+  - wiki/pages/core/library/template-toml.md   # name rules of a stored template
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-081 reviewer
   - TSK-081 worker
 approved_by: standing approval (corrections)
 ---
+## Must read
+### [worker, reviewer, tester]
+- wiki/pages/core/authoring.md   # the planner's name refusals (`check_name`), one copy to merge
+- wiki/pages/core/library/joining.md   # compose's name check (`check_storable` to `InvalidName`), the other copy
+
 ## Goal
 `check_name` in `crates/core/src/library/author/mod.rs` (TSK-081) has the same body as the name check in
 `crates/core/src/library/copy/mod.rs` (`check_storable` mapped to `LibraryError::InvalidName`). Two copies of one
