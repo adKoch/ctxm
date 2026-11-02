@@ -97,3 +97,14 @@ Scenario: narrow, dark, keyboard, hostile
 - Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — a second `{#await}` on one promise needs `p.catch(() => null)`; ComposeScreen moves its parts to `lib/compose/` to stay under 200 lines
 - Wiki: read wiki/pages/web-ui/screens/structure.md, wiki/pages/web-ui/screens/addresses.md, wiki/pages/web-ui/compose.md
 - Wiki: saved ~10 min (wiki/pages/web-ui/screens/addresses.md, which lists navigation.ts with the routing files and showed the scope gap at once)
+- 2026-11-02: submitted 8c9fc72 (build, lint, test, check-wiki ok; Vitest 306). Worker's own worktree: .claude/worktrees/tsk-085. Not checked in Chrome (400 px, dark, keyboard only): the tester's full tier.
+- Wiki: must-read wiki/pages/server/template-editor-api.md — the check runs the save's own steps and answers marks or the refusal, but cannot see `unsaved-changes`, which only the save returns
+- Wiki: must-read wiki/pages/web-ui/description.md — a save throws its refusal, the ErrorBox shows it and the editor keeps the text; `DescriptionEditor` keeps line endings and lets Tab leave
+- Wiki: must-read wiki/pages/web-ui/markdown.md — `isMarkdownPath` plus `MarkdownView`, with `setMarkdownHeading` per component so a Preview's `#` sits one level below its card heading
+- Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — a screen's actions sit in its PageHeader; the 200-line limit is met by moving parts into `lib/<area>/`
+- Wiki: read wiki/pages/web-ui/screens/structure.md, wiki/pages/web-ui/screens/addresses.md, wiki/pages/web-ui/compose.md, wiki/pages/web-ui/screens/shortcuts.md, wiki/pages/web-ui/checks/ui-testing.md, wiki/pages/core/library/writes/authoring.md, wiki/pages/development/web-gotchas.md, wiki/pages/development/working-in-worktrees.md
+- Wiki: created wiki/pages/web-ui/template-editor.md
+- Wiki: updated wiki/pages/web-ui/README.md, wiki/pages/web-ui/screens/structure.md, wiki/pages/web-ui/screens/addresses.md, wiki/pages/web-ui/screens/screens-0-2.md
+- Wiki: missing — Svelte 5's `ownership_invalid_mutation` together with Biome's ban on function bindings (now recorded in template-editor.md, Gotchas; it may belong in development/web-gotchas.md, which is outside this scope)
+- Wiki: saved ~15 min (wiki/pages/server/template-editor-api.md, wiki/pages/web-ui/description.md) | cost ~10 min (which stub templates have which entries, and the Svelte prop-ownership warning)
+- 2026-11-02: to reviewer, review round 1/3.
