@@ -7,7 +7,7 @@ release: 0.4
 milestone: 1
 branch: task/TSK-082-author-store-git
 depends_on: [TSK-081]
-scope: [crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/lib.rs, crates/library-git/src/tests.rs, crates/library-git/src/tests/author*.rs, crates/server/src/api/refusal.rs, tests/e2e/tests/library_author*.rs, wiki/pages/core/library/**, wiki/pages/core/authoring.md, wiki/pages/core/README.md, wiki/pages/testing/git-writer-probes.md, wiki/pages/architecture/ports-and-adapters.md]
+scope: [crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/lib.rs, crates/library-git/src/tests.rs, crates/library-git/src/tests/author*.rs, crates/server/src/api/refusal.rs, tests/e2e/tests/library_author*.rs, wiki/pages/core/library/**, wiki/pages/core/authoring.md, wiki/pages/core/storing-authored-templates.md, wiki/pages/core/README.md, wiki/pages/testing/git-writer-probes.md, wiki/pages/architecture/ports-and-adapters.md]
 wiki:
   - wiki/pages/architecture/ports-and-adapters.md   # the port the adapter implements
   - wiki/pages/core/library/git-dependencies.md   # what the git adapter links and brings in
@@ -79,3 +79,14 @@ Scenario: the checks still hold
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-02: scope extended by the Leader: wiki/pages/core/authoring.md, wiki/pages/core/README.md (TSK-081 put the authoring page outside core/library/, which is full). Librarian asked to recheck references for authoring.md.
 - 2026-11-02: librarian references batch a2bff21: authoring.md added to Must read. Dispatched to worker (worktree), milestone 1 wave 2.
+- 2026-11-02: submitted 73386b6 (build, lint, test, check-wiki ok; 1 e2e test; author tests under umask 077/002/022).
+- 2026-11-02: scope extended by the Leader: wiki/pages/core/storing-authored-templates.md (new page; core/library/ is full).
+- Wiki: must-read wiki/pages/core/library/editing-descriptions.md — the write order (checks, tree, file, index, commit) and the Unsaved rule (index entry and disk bytes must be the committed version, no symlink), reused here.
+- Wiki: must-read wiki/pages/core/authoring.md — AuthorPlan fields: writes only differing files, removals are own files under `<name>/`, `changes_nothing()` means no commit.
+- Wiki: must-read wiki/pages/testing/git-writer-probes.md — the cached index must be re-read before each check and stage (`fresh_index`, `forget` after a failed write); run the mode tests under umask 022, 002 and 077.
+- Wiki: must-read wiki/pages/core/library/writing-copies.md — executable files get an execute bit wherever they have the read bit (umask respected); 100755 or 100644 in the commit and the index.
+- Wiki: read wiki/pages/development/rust-workspace.md, wiki/pages/testing/e2e.md, wiki/guidelines.md (folder limit: core/library is full at 10 items, so the new page went to core/)
+- Wiki: created wiki/pages/core/storing-authored-templates.md
+- Wiki: updated wiki/pages/core/README.md, wiki/pages/core/authoring.md, wiki/pages/architecture/ports-and-adapters.md, wiki/pages/testing/git-writer-probes.md
+- Wiki: saved ~15 min (editing-descriptions.md, git-writer-probes.md) | cost ~3 min (where a new page fits: core/library full, authoring.md and git-writer-probes.md near 600 words)
+- 2026-11-02: to reviewer, review round 1/3.
