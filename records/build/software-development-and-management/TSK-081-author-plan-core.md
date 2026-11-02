@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/architecture/ports-and-adapters.md   # a new port method and its adapter
   - wiki/pages/development/rust-workspace.md   # crate layout, running one crate's tests
   - wiki/pages/core/library/README.md   # the area's overview
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -92,3 +92,11 @@ Scenario: the checks still hold
 - Wiki: saved ~15 min (writing-copies.md, apply-plan.md) | cost ~5 min (the library folder's item limit and where to put the page)
 - Proposed: records/build/software-development-and-management/proposed/wiki-core-library-folder-full.md
 - 2026-11-02: to reviewer, review round 1/3.
+- 2026-11-02: review round 1/3: CHANGES REQUESTED (2 blocking: a written file inside another template's directory
+  fragment; marks and flatten check miss new files below a kept directory fragment; 3 non-blocking). Back to the worker.
+- Wiki: must-read wiki/pages/core/library/writing-copies.md — the git writer refuses a new path that is used or has a file on the way. That is the same "free path" notion the planner reuses, and it does not cover a path inside another template's directory fragment.
+- Wiki: must-read wiki/pages/core/library/template-toml.md — names and targets use the canonical form (check_relative); a stored name also has no .git segment (check_storable). Used it to confirm the name and target refusals.
+- Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — an apply flattens a directory fragment into one file per file below it, each marked by risks_of on its target. That is why the missing mark in finding 2 differs from what apply marks.
+- Wiki: read wiki/pages/core/authoring.md (new), wiki/pages/architecture/ports-and-adapters.md, records ADR-019, REQ-004
+- Wiki: missing — writing a new file below a folder that is someone's directory fragment changes that template (noted in /home/adam/projects/context-manager/agents/reviewer/library-directory-fragment-writes.md)
+- Wiki: saved ~10 min (apply-plan.md, writing-copies.md) | cost ~10 min (how to probe the core without changing the worktree)
