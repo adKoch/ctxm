@@ -1,7 +1,7 @@
 ---
 id: TSK-083
 title: "CLI: ctxm template new and ctxm template add"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 1
@@ -109,3 +109,11 @@ Scenario: the checks still hold
 - Wiki: saved ~5 min (core/authoring.md) | cost ~0 min
 - Proposed: records/build/software-development-and-management/proposed/template-records-outside-porcelain.md (joined: the copied mark line, from review finding 3)
 - 2026-11-02: to reviewer, review round 2/3.
+- 2026-11-02: review round 2/3: PASS on 99ac1c2.
+- Wiki: must-read wiki/pages/cli/apply-command.md — every refusal is exit 1 with an escaped message, checked before anything is written; the new refusal follows that
+- Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — template-supplied text is printed through the core's `escaped`; both paths in `entered_folder` are escaped once
+- Wiki: must-read wiki/pages/cli/porcelain.md — no new record kinds this round; the rewrapped paragraph keeps its meaning
+- Wiki: must-read wiki/pages/core/authoring.md — `Usage` leaves out the template being authored, so the CLI has to guard its own folder fragments, and now does
+- Wiki: read wiki/pages/cli/README.md (the updated TSK-083 section)
+- Wiki: saved ~5 min (core/authoring.md) | cost ~0 min
+- Proposed: records/build/software-development-and-management/proposed/template-records-outside-porcelain.md (joined by the worker for round 1's finding 3; nothing new from me)
