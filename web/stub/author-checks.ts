@@ -1,9 +1,11 @@
 // What the server refuses of a template save before it stores anything, in its order: the name, content for a
-// denylisted path, a library read before its commit, a taken or unknown name, then the core's entry checks the stub
-// repeats (paths, merge types, links, kept fragments, one content per path). Not repeated: a written path the
-// library uses already, inside another written path, or shared with another template.
+// denylisted path, a library read before its commit, a taken or unknown name, then the core's plan: the variable
+// names (the page's copy of the core's rule, so the two cannot differ), then the entry checks the stub repeats
+// (paths, merge types, links, kept fragments, one content per path). Not repeated: a written path the library uses
+// already, inside another written path, or shared with another template.
 
 import type { AuthoredEntry, AuthorRequest, Template } from "../src/lib/api/types.ts";
+import { problemOf } from "../src/lib/template-editor/variables.ts";
 import { decoded } from "./author-request.ts";
 import type { StubLibrary } from "./library.ts";
 import { isDenylisted, refusal, type StubResponse, shownOf } from "./names.ts";
@@ -42,7 +44,7 @@ export const EDITING: SaveKind = { status: 200, nameRefusal: unknownName, change
 
 /** The refusal of a save of `kind`, or undefined when the stub stores it. */
 export function saveRefusal(library: StubLibrary, request: AuthorRequest, kind: SaveKind): StubResponse | undefined {
-  return requestRefusal(library, request) ?? kind.nameRefusal(library, request.name) ?? entryRefusal(library, request);
+  return requestRefusal(library, request) ?? kind.nameRefusal(library, request.name) ?? planRefusal(library, request);
 }
 
 /** The fragment paths a template's entries use. */
@@ -77,6 +79,23 @@ function unknownName(library: StubLibrary, name: string): StubResponse | undefin
   return library.template(name) !== undefined
     ? undefined
     : refusal(404, "template-not-found", `template \`${shownOf(name)}\` does not exist`);
+}
+
+/** The core's plan checks the variable names first (`check_names`), in name order, then the entries. */
+function planRefusal(library: StubLibrary, request: AuthorRequest): StubResponse | undefined {
+  return variableRefusal(request) ?? entryRefusal(library, request);
+}
+
+function variableRefusal({ name, variables }: AuthorRequest): StubResponse | undefined {
+  const names = variables.map((variable) => variable.name).sort();
+  for (const variable of names) {
+    const problem = problemOf({ id: 0, name: variable, value: "" }, []);
+    if (problem !== null) {
+      const reason = `template \`${shownOf(name)}\`: variable \`${shownOf(variable)}\` is refused: ${problem}`;
+      return refusal(422, "library-error", reason);
+    }
+  }
+  return undefined;
 }
 
 function entryRefusal(library: StubLibrary, { name, entries }: AuthorRequest): StubResponse | undefined {

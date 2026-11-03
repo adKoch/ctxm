@@ -1,25 +1,7 @@
 // The API client's template editor operations on the contract stub: the read for editing, the saves and the check.
 
 import { describe, expect, it } from "vitest";
-import { ApiClient } from "../src/lib/api/client.ts";
-import { ContractStub } from "../stub/contract.ts";
-import { ORIGIN, stubFetch, TOKEN } from "./helpers.ts";
-
-// Repeats client.test.ts's helper (clean-code rule 17): helpers.ts was outside TSK-095's scope; the move to
-// helpers.ts is proposed (client-test-recording-helper).
-function recordingClient(stub = new ContractStub()) {
-  const calls: { url: string; init: RequestInit }[] = [];
-  const fetchStub = stubFetch(stub);
-  const api = new ApiClient({
-    token: TOKEN,
-    origin: ORIGIN,
-    fetch: (url, init) => {
-      calls.push({ url, init });
-      return fetchStub(url, init);
-    },
-  });
-  return { api, calls };
-}
+import { ORIGIN, recordingClient } from "./helpers.ts";
 
 describe("the template editor on the stub", () => {
   it("reads a template with contents and marks, and saves an edit read at its commit", async () => {
@@ -83,5 +65,26 @@ describe("the template editor on the stub", () => {
     await expect(api.getTemplateForEditing("base")).rejects.toMatchObject({ word: "template-not-found" });
     const edit = api.checkTemplate("edit", { name: "base", readAt: commit, variables: [], entries });
     await expect(edit).rejects.toMatchObject({ status: 404, word: "template-not-found" });
+  });
+
+  it("refuses an invalid variable name on a save, a create and a check as the server does, storing nothing", async () => {
+    const { api } = recordingClient();
+    const { commit } = await api.getLibrary();
+    const kept = [{ kind: "kept" as const, fragment: "hooks/check.sh", target: "check.sh", render: false }];
+    for (const name of ["1st", "a-b", "project", "true"]) {
+      const variables = [
+        { name: "fine", value: "" },
+        { name, value: "x" },
+      ];
+      const edit = { name: "claude-base", readAt: commit, variables, entries: kept };
+      const created = { ...edit, name: "base", entries: [] };
+      const refused = { status: 422, word: "library-error" };
+      await expect(api.saveTemplate(edit)).rejects.toMatchObject(refused);
+      await expect(api.createTemplate(created)).rejects.toMatchObject(refused);
+      await expect(api.checkTemplate("new", created)).rejects.toMatchObject(refused);
+      await expect(api.checkTemplate("edit", edit)).rejects.toMatchObject(refused);
+    }
+    expect((await api.getLibrary()).commit).toBe(commit);
+    await expect(api.getTemplateForEditing("base")).rejects.toMatchObject({ word: "template-not-found" });
   });
 });
