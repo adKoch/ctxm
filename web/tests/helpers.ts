@@ -50,9 +50,8 @@ export function mountApp(options: MountOptions = {}): Mounted {
   return reloadApp(options);
 }
 
-/** The UI loaded again in the same tab, at the address and history entry it has now: a reload or a typed address. */
-export function reloadApp(options: MountOptions = {}): Mounted {
-  const stub = options.stub ?? new ContractStub();
+/** An API client on `stub` that records every fetch it makes, with the init it passed. */
+export function recordingClient(stub = new ContractStub()): { api: ApiClient; calls: Mounted["calls"] } {
   const calls: Mounted["calls"] = [];
   const fetchStub = stubFetch(stub);
   const api = new ApiClient({
@@ -63,6 +62,13 @@ export function reloadApp(options: MountOptions = {}): Mounted {
       return fetchStub(url, init);
     },
   });
+  return { api, calls };
+}
+
+/** The UI loaded again in the same tab, at the address and history entry it has now: a reload or a typed address. */
+export function reloadApp(options: MountOptions = {}): Mounted {
+  const stub = options.stub ?? new ContractStub();
+  const { api, calls } = recordingClient(stub);
   const root = document.createElement("div");
   document.body.append(root);
   const app = mount(App, { target: root, props: { api, nonce: options.nonce } });

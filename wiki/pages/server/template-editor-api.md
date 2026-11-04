@@ -47,7 +47,8 @@ as a list, a name twice is `bad-request`); `api/author/entry.rs` turns the plan'
 
 ## The stub
 `web/stub/authoring.ts` answers the four on the stub's library; `author-checks.ts` refuses in the server's order
-and `author-request.ts` reads the body as the server does. It does not repeat `fragment-exists`,
+and `author-request.ts` reads the body as the server does. An invalid variable name is the core's `422 library-error`
+(TSK-096; rule: `../web-ui/template-editor/sending.md`). It does not repeat `fragment-exists`,
 `overlapping-fragments` or `shared-fragment`, and marks a directory fragment with none. A save moves the stub's
 commit; written content is kept in `StubLibrary.written` and read back by `getFragment` and the editor's read. A
 check works the save out alike and marks the draft's written files from the draft itself, storing nothing.

@@ -4,22 +4,8 @@
 import { describe, expect, it } from "vitest";
 import { ApiClient, ApiError } from "../src/lib/api/client.ts";
 import type { ComposeRequest } from "../src/lib/api/types.ts";
-import { ContractStub, HOSTILE } from "../stub/contract.ts";
-import { ORIGIN, stubFetch, TOKEN } from "./helpers.ts";
-
-function recordingClient(stub = new ContractStub()) {
-  const calls: { url: string; init: RequestInit }[] = [];
-  const fetchStub = stubFetch(stub);
-  const api = new ApiClient({
-    token: TOKEN,
-    origin: ORIGIN,
-    fetch: (url, init) => {
-      calls.push({ url, init });
-      return fetchStub(url, init);
-    },
-  });
-  return { api, calls };
-}
+import { HOSTILE } from "../stub/contract.ts";
+import { ORIGIN, recordingClient, TOKEN } from "./helpers.ts";
 
 describe("ApiClient", () => {
   it("sends the token as the Bearer header only, with no cookies", async () => {
