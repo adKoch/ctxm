@@ -1,6 +1,6 @@
 ---
 covers: [web/tests/**]
-reviewed: 2026-11-01
+reviewed: 2026-11-04
 ---
 # Testing the web UI with happy-dom and CodeMirror
 
@@ -29,3 +29,9 @@ Component tests mount `App` in happy-dom and click through it, and CodeMirror an
   stays an in-line character. `doc.toString()` always joins with `\n`; `state.sliceDoc()` uses the
   separator. Try a case with `state.update({ changes: { insert: "x\ny\n" } })` on a `\r\n` state, in a module outside
   `web/node_modules/` run by `nix develop -c node` (Node refuses type stripping inside `node_modules`).
+- A reviewer may not write in `web/`, and Vitest includes only `web/tests/**/*.test.ts`. To probe by hand: copy
+  `web/` (without `node_modules`, `dist`) into `agents/reviewer/tmp-task/web`, symlink its `node_modules` to the
+  worktree's and `agents/reviewer/tmp-task/docs` to the worktree's `docs/` (the stub reads
+  `../docs/api/openapi.yaml`), put the probe in `tests/`, run
+  `nix develop --command bash -c "cd <copy> && node_modules/.bin/vitest run tests/<probe>.test.ts"` (~2 s), then
+  delete the copy. `npx` is not on the host PATH.

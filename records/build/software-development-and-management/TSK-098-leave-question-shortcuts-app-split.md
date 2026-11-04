@@ -9,12 +9,23 @@ branch: task/TSK-098-leave-question-shortcuts-app-split
 depends_on: [TSK-087]
 scope: [web/src/App.svelte, web/src/lib/shell/**, web/src/lib/unsaved/**, web/tests/unsaved*.test.ts, web/tests/shell*.test.ts, docs/web-ui.md, wiki/pages/web-ui/screens/**]
 wiki:
+  - wiki/pages/web-ui/screens/shell.md   # `App.svelte` and `Frame.svelte`: what to move out to get under 200 lines
+  - wiki/pages/web-ui/screens/structure.md   # the folders under `src/lib/`, where split-out parts belong
+  - wiki/pages/web-ui/checks/ui-testing.md   # `mountApp`, `goBack`, `settle`; keys as `keydown` events in happy-dom
+  - wiki/pages/web-ui/template-editor/README.md   # the editor opened on an existing template (unchanged-draft case)
+  - wiki/pages/web-ui/compose.md   # Compose after its template is stored (the "asks nothing" case)
+  - wiki/pages/web-ui/checks/browser-check.md   # the browser check of keys with the question shown
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-087 reviewer
   - TSK-087 worker
 approved_by: within REQ-004 (owner, 2026-11-01: "approved"; keyboard use, REQ-004 §4) and standing approval for the split (corrections), decided by the Leader 2026-11-04
 ---
+## Must read
+### [worker, reviewer, tester]
+- wiki/pages/web-ui/screens/addresses.md   # closest model: the leave question, `LeaveGuard`, `holdUnsaved` (TSK-087)
+- wiki/pages/web-ui/screens/shortcuts.md   # the window's `keydown`, `?`, `f`, Esc and the list's focus
+
 ## Goal
 While the "leave without saving?" question (TSK-087) is shown, the window's keyboard shortcuts still act behind it:
 `?` toggles the shortcut list behind the modal and it stays after *Stay*; Esc closes both the question and an open

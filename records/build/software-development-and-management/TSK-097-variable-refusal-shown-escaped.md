@@ -13,6 +13,7 @@ wiki:
   - wiki/pages/web-ui/screens/wrapping.md   # `Shown`'s `typed` prop and how names wrap
   - wiki/pages/core/library/template-toml.md   # the core names a refused variable escaped
   - wiki/pages/web-ui/description.md   # how the page shows a server-escaped name (`shown`)
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub now refuses names with `problemOf` (TSK-096)
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-086 reviewer
