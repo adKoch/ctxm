@@ -158,6 +158,7 @@ describe("the edges of a move", () => {
     layOut(app);
     pointer("pointerdown", button(app.root, "move rust"), 20);
     await click(app.root, "Library");
+    await click(app.root, "Leave without saving");
 
     const errors: unknown[] = [];
     window.addEventListener("error", (event) => errors.push(event.error));

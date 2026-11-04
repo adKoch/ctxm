@@ -142,6 +142,11 @@ export function requestOf(draft: Draft): AuthorRequest {
   };
 }
 
+/** What a save would send, as one text: two drafts that send the same are the same template. */
+export function sentTextOf(draft: Draft): string {
+  return JSON.stringify(requestOf(draft));
+}
+
 function authoredEntryOf(entry: DraftEntry): AuthoredEntry {
   if (entry.kind === "link") {
     return { kind: "link", template: entry.template.raw };

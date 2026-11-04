@@ -1,6 +1,6 @@
 ---
-covers: [web/src/lib/routes.ts, web/src/lib/routes-history.ts, web/src/lib/navigation.ts, web/src/App.svelte]
-reviewed: 2026-11-02
+covers: [web/src/lib/routes.ts, web/src/lib/routes-history.ts, web/src/lib/navigation.ts, web/src/App.svelte, web/src/lib/unsaved/**]
+reviewed: 2026-11-04
 ---
 # Screen addresses (TSK-054, REQ-002 §2.1)
 
@@ -28,3 +28,15 @@ Every screen has its own address in the fragment; the forms are listed in `docs/
   set, so `location.hash` returns exactly what the UI wrote and `addressOf(screen) === location.hash` is safe.
 - The token is read before the shell mounts (`session.ts`, which leaves a `#/…` address alone); no address or
   state holds it.
+
+## Unsaved changes (TSK-087, REQ-004 §2.4)
+- `lib/unsaved/unsaved.ts`: a part with text not saved calls `holdUnsaved(isUnsaved)` while it is set up (Compose,
+  `EditableDescription`, `TemplateForm`: a draft whose `sentTextOf` differs from the one read). `hasUnsaved` asks
+  every mounted one.
+- `lib/unsaved/leave-guard.svelte.ts` (`LeaveGuard`) and `LeaveQuestion.svelte`: App's `open` (sidebar, breadcrumb,
+  shortcuts, a screen's buttons) waits for the answer; `replace` never asks, as a screen replaces itself only after
+  its save. A modal `<dialog>`, *Stay* focused, Esc stays; the focus goes back where it was.
+- Back or Forward has moved the address already, and the page cannot tell which: *Stay* pushes the screen's entry
+  again (`entryFor`, same shape), so entries after it are dropped, as by any new screen.
+- A reload or closing the tab: `beforeunload` is `preventDefault`ed (and `returnValue` set) only while
+  `hasUnsaved()`; the browser words that question.

@@ -6,6 +6,7 @@ import type { Label } from "../api/types";
 import ErrorBox from "../ErrorBox.svelte";
 import MarkdownView from "../markdown/MarkdownView.svelte";
 import Button from "../ui/Button.svelte";
+import { holdUnsaved } from "../unsaved/unsaved";
 import DescriptionEditor from "./DescriptionEditor.svelte";
 
 interface Props {
@@ -25,6 +26,8 @@ let draft: string | null = $state(null);
 let refusal: unknown = $state(null);
 let saving = $state(false);
 let host: HTMLDivElement;
+
+holdUnsaved(() => draft !== null && draft !== (stored?.raw ?? ""));
 
 function edit() {
   draft = stored?.raw ?? "";
