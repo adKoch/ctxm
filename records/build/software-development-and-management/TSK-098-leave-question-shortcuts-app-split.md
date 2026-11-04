@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-098-leave-question-shortcuts-app-split
 depends_on: [TSK-087]
-scope: [web/src/App.svelte, web/src/lib/shell/**, web/src/lib/unsaved/**, web/tests/unsaved*.test.ts, web/tests/shell*.test.ts, docs/web-ui.md, wiki/pages/web-ui/screens/**]
+scope: [web/src/App.svelte, web/src/lib/shell/**, web/src/lib/unsaved/**, web/tests/unsaved*.test.ts, web/tests/shell*.test.ts, docs/web-ui.md, wiki/pages/web-ui/screens/**, wiki/pages/web-ui/checks/ui-testing.md, wiki/pages/web-ui/checks/browser-check.md]
 wiki:
   - wiki/pages/web-ui/screens/shell.md   # `App.svelte` and `Frame.svelte`: what to move out to get under 200 lines
   - wiki/pages/web-ui/screens/structure.md   # the folders under `src/lib/`, where split-out parts belong
@@ -69,3 +69,4 @@ Scenario: the checks still hold
 ## Log
 - 2026-11-04: triaged by the Leader from TSK-087 review suggestions 1 and 2 and proposed/app-svelte-file-size.md
   (TSK-087 worker). Milestone 2, wave 8 beside TSK-097 (no shared code). Librarian references before dispatch.
+- 2026-11-04: librarian batch 73cfe8d set wiki: and Must read. Scope extended by the Leader (librarian gap): wiki/pages/web-ui/checks/ui-testing.md, checks/browser-check.md. Dispatched to worker (worktree), milestone 2 wave 8, beside TSK-097.

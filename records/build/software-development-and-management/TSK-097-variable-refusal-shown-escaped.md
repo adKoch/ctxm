@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-097-variable-refusal-shown-escaped
 depends_on: [TSK-087]
-scope: [web/src/lib/template-editor/variables.ts, web/tests/template-editor-variables.test.ts, wiki/pages/web-ui/template-editor/**]
+scope: [web/src/lib/template-editor/variables.ts, web/stub/author-checks.ts, web/tests/template-editor-variables.test.ts, web/tests/client-authoring.test.ts, wiki/pages/web-ui/template-editor/**, wiki/pages/web-ui/checks/stub-and-tests.md]
 wiki:
   - wiki/pages/web-ui/template-editor/checked.md   # the Vitest files and the hostile-name test this task extends
   - wiki/pages/web-ui/screens/wrapping.md   # `Shown`'s `typed` prop and how names wrap
@@ -60,3 +60,4 @@ Scenario: the checks still hold
 - 2026-11-02: librarian batch set wiki: and Must read. Wiki pages to update with the fix: template-editor/sending.md (Variables), checked.md.
 - 2026-11-02: librarian batch 1409b3c set wiki: and Must read; recheck after TSK-087 merges (librarian flag).
 - 2026-11-04: note from the TSK-096 review: the stub now imports `problemOf` from variables.ts, so its refusal text follows that function; splitting the name rule out of `problemOf` (the stub builds a placeholder DraftVariable) fits this task.
+- 2026-11-04: librarian recheck 73cfe8d. Scope extended by the Leader (librarian gap): web/stub/author-checks.ts, web/tests/client-authoring.test.ts, wiki/pages/web-ui/checks/stub-and-tests.md (the stub imports `problemOf`). Dispatched to worker (worktree), milestone 2 wave 8, beside TSK-098.
