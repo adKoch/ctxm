@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web UI: web/src/App.svelte is over the 200-line limit"
-status: proposed
+status: done in TSK-098
 requirement: REQ-004
 release: 0.4
 milestone:
