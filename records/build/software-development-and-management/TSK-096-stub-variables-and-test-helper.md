@@ -69,3 +69,12 @@ Scenario: the checks still hold
   approval. Milestone 2, wave 7 beside TSK-087 (no shared code). Librarian references before dispatch.
 - 2026-11-02: librarian batch set wiki: and Must read.
 - 2026-11-02: librarian batch 1409b3c set wiki: and Must read. Scope extended by the Leader with wiki/pages/web-ui/template-editor/sending.md (its Variables bullet becomes untrue; text shared with TSK-087). Dispatched to worker (worktree), milestone 2 wave 7.
+- 2026-11-03: resumed after a session end. Submitted a392392 (build, lint, test, check-wiki ok; Vitest 312). The stub now imports the page's `problemOf` from web/src/lib/template-editor/variables.ts (no second copy of the rule).
+- Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — checkTemplate on the stub refuses as the save named by `save` does, so one refusal path covers all three operations
+- Wiki: must-read wiki/pages/server/template-editor-api.md — invalid variable names come from the core's plan (`422 library-error`), after body, name, denylist and staleness
+- Wiki: also used crates/core/src/library/variables.rs, crates/core/src/library/author/mod.rs (check_names runs first in `check`), crates/core/src/library/error.rs (InvalidVariable wording)
+- Wiki: updated wiki/pages/web-ui/template-editor/sending.md (the Variables note no longer says the stub skips invalid names; the stub shares `problemOf`)
+- Wiki: updated wiki/pages/server/template-editor-api.md (The stub: invalid variable name)
+- Wiki: updated wiki/pages/web-ui/checks/stub-and-tests.md (stub variable refusal; `recordingClient` in helpers.ts)
+- Wiki: saved ~5 min (template-editor-api.md) | cost ~3 min (where the clean-code rules live: .claude/rules/clean-code.md, found through rust-workspace.md)
+- 2026-11-04: to reviewer, review round 1/3.
