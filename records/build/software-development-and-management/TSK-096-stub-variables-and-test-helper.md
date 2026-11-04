@@ -1,7 +1,7 @@
 ---
 id: TSK-096
 title: "Corrections: the stub refuses invalid variable names as the server does; one recording client helper in the web tests"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/library/template-toml.md   # the name rule (not `project`, not a Jinja literal) the stub must repeat
   - wiki/pages/web-ui/checks/ui-testing.md   # how the web tests are laid out and run
   - wiki/pages/development/web-gotchas.md   # Svelte and Biome traps
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-086 worker
   - TSK-086 reviewer
@@ -78,3 +78,8 @@ Scenario: the checks still hold
 - Wiki: updated wiki/pages/web-ui/checks/stub-and-tests.md (stub variable refusal; `recordingClient` in helpers.ts)
 - Wiki: saved ~5 min (template-editor-api.md) | cost ~3 min (where the clean-code rules live: .claude/rules/clean-code.md, found through rust-workspace.md)
 - 2026-11-04: to reviewer, review round 1/3.
+- 2026-11-04: review round 1/3: PASS on a392392 (non-blocking: the stub builds a placeholder DraftVariable to reach the name rule; splitting the rule out of `problemOf` belongs with TSK-097's variables.ts; the stub's refusal text now follows `problemOf`; JS vs byte sort order only for non-BMP names).
+- Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — checkTemplate on the stub refuses as the save named by `save` does, so one refusal path (`saveRefusal`) covers save, create and check
+- Wiki: must-read wiki/pages/server/template-editor-api.md — server order: body (`bad-request`), name, denylist, staleness, then the core's plan, where an invalid variable is `422 library-error`
+- Wiki: also used .claude/rules/clean-code.md (rules 11, 15, 17), crates/core/src/library/variables.rs, crates/core/src/library/error.rs, crates/core/src/library/author/mod.rs
+- Wiki: saved ~5 min (template-editor-api.md, order of refusals) | cost ~0 min
