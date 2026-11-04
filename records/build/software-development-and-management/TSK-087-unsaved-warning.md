@@ -1,7 +1,7 @@
 ---
 id: TSK-087
 title: "Web UI: ask before dropping unsaved changes"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/web-ui/contract.md   # CSP: no inline script
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub
   - wiki/pages/development/web-gotchas.md   # Svelte and Biome traps
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -92,3 +92,12 @@ Scenario: keyboard and checks
 - Wiki: saved ~10 min (screens/addresses.md, checks/ui-testing.md) | cost ~5 min (Biome's unused warning on an `{@attach}` function)
 - Proposed: records/build/software-development-and-management/proposed/app-svelte-file-size.md
 - 2026-11-04: to reviewer, review round 1/3.
+- 2026-11-04: review round 1/3: PASS on c9df281 (non-blocking: shortcuts still act behind the question — `?`, Esc, `f`; no tests for Forward+Stay, Compose after store, editor opened and left unchanged; App.svelte 213 lines, marked exception, split proposed).
+- Wiki: must-read wiki/pages/web-ui/template-editor/README.md — TemplateEditorScreen owns the draft and mounts TemplateForm only once it is read, so TemplateForm's `asRead` snapshot taken at setup is the read draft
+- Wiki: must-read wiki/pages/web-ui/template-editor/sending.md — after a save the screen `replace`s itself, so Back skips the editor; this is why `replace` must not ask (checked by the test "asks nothing after the template is saved")
+- Wiki: must-read wiki/pages/web-ui/screens/addresses.md — a history entry holds only its screen (`entryFor`); Stay's pushState keeps that shape
+- Wiki: must-read wiki/pages/web-ui/checks/ui-testing.md — `goBack()` fires popstate and settles; `mountApp` starts at `/` with no history entry
+- Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — `f` on a screen without a filter opens its section and then focuses the filter (source of suggestion 1)
+- Wiki: read wiki/guidelines.md (600-word page limit; addresses.md is at 511), wiki/pages/development/web-gotchas.md
+- Wiki: missing — how a reviewer runs a probe Vitest file without writing in web/ (saved in agents/reviewer/ad-hoc-vitest-probe.md)
+- Wiki: cost ~5 min (running a probe Vitest outside web/tests: npx is not on the host PATH, and the stub needs ../docs)
