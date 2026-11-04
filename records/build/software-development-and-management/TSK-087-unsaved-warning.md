@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-087-unsaved-warning
 depends_on: [TSK-086]
-scope: [web/src/lib/navigation.ts, web/src/App.svelte, web/src/lib/unsaved/**, web/src/views/ComposeScreen.svelte, web/src/lib/compose/**, web/src/lib/description/**, web/src/views/TemplateScreen.svelte, web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/tests/unsaved*.test.ts, web/tests/compose*.test.ts, web/tests/description*.test.ts, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+scope: [web/src/lib/navigation.ts, web/src/App.svelte, web/src/lib/unsaved/**, web/src/views/ComposeScreen.svelte, web/src/lib/compose/**, web/src/lib/description/**, web/src/views/TemplateScreen.svelte, web/src/views/TemplateEditorScreen.svelte, web/src/lib/template-editor/**, web/tests/unsaved*.test.ts, web/tests/compose*.test.ts, web/tests/description*.test.ts, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**, wiki/pages/development/web-gotchas.md]
 wiki:
   - wiki/pages/web-ui/screens/structure.md   # navigation.ts and how a screen is chosen
   - wiki/pages/web-ui/compose.md   # Compose's unsaved name, sources and description
@@ -80,3 +80,15 @@ Scenario: keyboard and checks
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-02: librarian recheck after TSK-085 merged: Must read now leads with wiki/pages/web-ui/template-editor.md; screens/structure.md moved to `wiki:` (4-page limit). Scope covers the editor's files.
 - 2026-11-02: librarian batch 53c0454 repointed Must read to wiki/pages/web-ui/template-editor/ (README, sending). Dispatched to worker (worktree), milestone 2 wave 7, beside TSK-096 (web/stub, web/tests/helpers.ts, client tests). web/src/lib/template-editor/variables.ts is left for TSK-097 after this task.
+- 2026-11-04: resumed twice after session ends. Submitted c9df281 (build, lint, test, check-wiki ok; Vitest 33 files, 319 tests). Scope extended by the Leader: wiki/pages/development/web-gotchas.md (two gotchas). App.svelte 213 lines with a marked exception; split proposed.
+- Wiki: must-read wiki/pages/web-ui/template-editor/README.md — TemplateForm owns the draft's form and Save, so its unsaved state is decided there
+- Wiki: must-read wiki/pages/web-ui/template-editor/sending.md — after a save the screen `replace`s itself with the template's screen, so `replace` must not ask
+- Wiki: must-read wiki/pages/web-ui/screens/addresses.md — each history entry keeps only its screen (`entryFor`), so Stay after Back pushes that same entry and adds no field
+- Wiki: must-read wiki/pages/web-ui/checks/ui-testing.md — `goBack()` fires popstate and settles; mountApp starts at `/` with no history entry
+- Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — shortcuts go through the same `open`, and keys in fields or editors never fire, so the test presses on document.body
+- Wiki: also used wiki/pages/web-ui/screens/structure.md, wiki/pages/web-ui/compose-moving.md, wiki/pages/development/web-gotchas.md
+- Wiki: updated wiki/pages/web-ui/screens/addresses.md (new section "Unsaved changes"), wiki/pages/web-ui/screens/structure.md (src/lib/unsaved/ row), wiki/pages/web-ui/compose-moving.md (mid-drag test answers the question), wiki/pages/development/web-gotchas.md (Biome does not see `{@attach}`; `bind:this` resets to null)
+- Wiki: missing — no place for a new page: wiki/pages/web-ui/ and web-ui/screens/ both hold 10 items, so the unsaved-changes notes went into addresses.md (now 510 words)
+- Wiki: saved ~10 min (screens/addresses.md, checks/ui-testing.md) | cost ~5 min (Biome's unused warning on an `{@attach}` function)
+- Proposed: records/build/software-development-and-management/proposed/app-svelte-file-size.md
+- 2026-11-04: to reviewer, review round 1/3.
