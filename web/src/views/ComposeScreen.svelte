@@ -12,6 +12,7 @@ import Shown from "../lib/Shown.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
+import { holdUnsaved } from "../lib/unsaved/unsaved";
 import TemplateScreen from "./TemplateScreen.svelte";
 
 let { context }: { context: ScreenContext } = $props();
@@ -28,6 +29,9 @@ let composed = $state<Composed | undefined>(undefined);
 const chosen = $derived(new Set(sources.map((source) => source.template.raw)));
 const ready = $derived(name !== "" && sources.length > 0);
 const described = $derived(description.trim() !== "");
+// Anything chosen or typed is unsaved until the template is stored.
+holdUnsaved(() => step !== "done" && (name !== "" || sources.length > 0 || description !== ""));
+
 const followed = $derived(
   `following ${composed?.sources.filter((source) => source.follow).length ?? 0} of ${composed?.sources.length ?? 0} sources`,
 );

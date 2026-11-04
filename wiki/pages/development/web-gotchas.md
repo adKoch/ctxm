@@ -1,6 +1,6 @@
 ---
 covers: [flake.nix, web/vite.config.ts, web/tsconfig.json, web/package.json, scripts/lib/web.sh]
-reviewed: 2026-11-02
+reviewed: 2026-11-04
 ---
 # The web toolchain: gotchas met
 
@@ -27,3 +27,6 @@ What setting up and using the web toolchain ran into; where the tools come from 
   `vite.config.ts` allows those folders by their `realpathSync` (TSK-068).
 - **Biome's `noGlobalAssign`** flags an `{@const name = ...}` in a Svelte block when `name` is a browser global
   (TSK-086): use another name.
+- **Biome and `{@attach fn}`:** Biome does not see a function used only by `{@attach}` in the markup and flags it
+  unused (TSK-087); `bind:this` and an `$effect` work instead, and `bind:this` sets the variable back to `null`
+  (not `undefined`) once the element is gone.

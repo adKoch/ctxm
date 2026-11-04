@@ -1,6 +1,7 @@
 <script lang="ts">
 // The web UI's shell: the screens of the library side (browse, preview, compose), of the project side (status,
 // diffs, resolve), each at its own address (src/lib/routes.ts), so the browser's back, forward and reload work.
+// Over 200 lines (rule 11) until the split proposed in app-svelte-file-size.md: TSK-087's scope held no other file.
 import { onMount } from "svelte";
 import type { ApiClient } from "./lib/api/client";
 import ErrorBox from "./lib/ErrorBox.svelte";
@@ -10,6 +11,8 @@ import { entryAt, entryFor } from "./lib/routes-history";
 import Shown from "./lib/Shown.svelte";
 import Frame from "./lib/shell/Frame.svelte";
 import { sectionOf, sectionTrail, trailOf } from "./lib/shell/trail";
+import LeaveQuestion from "./lib/unsaved/LeaveQuestion.svelte";
+import { LeaveGuard } from "./lib/unsaved/leave-guard.svelte";
 import ComposeScreen from "./views/ComposeScreen.svelte";
 import ConflictScreen from "./views/ConflictScreen.svelte";
 import FragmentScreen from "./views/FragmentScreen.svelte";
@@ -47,6 +50,8 @@ let view = $state.raw<View>({ kind: "looking-up", route: null });
 let shown = $state(0);
 /** Counts the lookups, so only the latest address's answer is shown. */
 let lookups = 0;
+/** Asks before a move drops unsaved changes; a screen's own `replace` (after its save) does not ask. */
+const guard = new LeaveGuard();
 
 function show(next: View) {
   lookups += 1;
@@ -55,6 +60,10 @@ function show(next: View) {
 }
 
 function open(next: Screen) {
+  guard.leave(() => openNow(next));
+}
+
+function openNow(next: Screen) {
   if (addressOf(next) === window.location.hash) {
     replace(next);
     return;
@@ -102,6 +111,10 @@ function arrived(next: Screen | Missing) {
   replace(next);
 }
 
+function popped() {
+  guard.moved(arrive, view.kind === "screen" ? view.screen : null);
+}
+
 onMount(arrive);
 
 const context: ScreenContext | null = $derived(api === null ? null : { api, nonce, open, replace });
@@ -126,7 +139,7 @@ const trail = $derived(
 );
 </script>
 
-<svelte:window onpopstate={arrive} />
+<svelte:window onpopstate={popped} />
 
 {#if context === null}
   <h1>ctxm</h1>
@@ -196,4 +209,5 @@ const trail = $derived(
       {/key}
     {/if}
   </Frame>
+  <LeaveQuestion {guard} />
 {/if}

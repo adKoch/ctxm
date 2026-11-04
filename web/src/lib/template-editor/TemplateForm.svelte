@@ -11,8 +11,9 @@ import type { ScreenContext } from "../navigation";
 import Shown from "../Shown.svelte";
 import Button from "../ui/Button.svelte";
 import Card from "../ui/Card.svelte";
+import { holdUnsaved } from "../unsaved/unsaved";
 import ContentField from "./ContentField.svelte";
-import { type Draft, newFile, requestOf } from "./draft";
+import { type Draft, newFile, requestOf, sentTextOf } from "./draft";
 import { type CheckOutcome, DraftCheck } from "./draft-check";
 import FileEntry from "./FileEntry.svelte";
 import VariablesCard from "./VariablesCard.svelte";
@@ -30,6 +31,9 @@ let { draft = $bindable(), editing, context }: Props = $props();
 let refusal: unknown = $state(null);
 let checkRefusal: unknown = $state(null);
 let saving = $state(false);
+/** The template as read, as a save would send it: a draft that sends anything else is unsaved. */
+const asRead = sentTextOf($state.snapshot(draft));
+holdUnsaved(() => sentTextOf(draft) !== asRead);
 
 const check = new DraftCheck({
   check: (request) => context.api.checkTemplate(editing === null ? "new" : "edit", request),

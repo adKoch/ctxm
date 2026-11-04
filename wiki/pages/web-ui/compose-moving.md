@@ -1,6 +1,6 @@
 ---
 covers: [web/src/lib/compose/drag.ts, web/src/lib/compose/order.ts, web/src/lib/compose/SourceList.svelte, web/tests/compose-order.test.ts]
-reviewed: 2026-11-01
+reviewed: 2026-11-04
 ---
 # Compose: moving a source by keyboard and pointer
 
@@ -13,7 +13,8 @@ A Compose source moves by a handle with the keyboard or the pointer, and the got
   `preventDefault`ed and stopped, so no shortcut fires (`screens/shortcuts.md`).
 - **Pointer:** `pointerdown` on a handle (`preventDefault`: no text selection, the handle takes the focus) starts a
   drag; the list reorders live as the pointer passes another row's middle; release drops, `pointercancel` or Escape
-  puts it back; the handle gets the focus back. Leaving the screen mid-drag removes the listeners. Keys during a
+  puts it back; the handle gets the focus back. Leaving the screen mid-drag removes the listeners (a chosen source is
+  unsaved, so the test answers *Leave without saving* first: `screens/addresses.md`). Keys during a
   drag are swallowed at the window's capture phase. `touch-action: none` on the handle.
 - No drag-and-drop library (REQ-002 §3): pointer events and the arithmetic in `order.ts` are enough.
 

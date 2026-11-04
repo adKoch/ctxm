@@ -20,6 +20,7 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 | `src/lib/markdown/` | The Markdown preview and its Original / Preview switch (`../markdown.md`) |
 | `src/lib/template-editor/` | The template editor's draft, check and form (`../template-editor/README.md`) |
 | `src/lib/shell/` | The frame every screen sits in: sidebar and breadcrumb (`shell.md`) |
+| `src/lib/unsaved/` | The question before unsaved changes are dropped (`addresses.md`) |
 | `src/lib/ui/` | The look (`look.md`): tokens and both themes, `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` |
 | `src/app.css` | Page-wide base styles on the tokens; imports `src/lib/ui/*.css` |
 | `src/views/` | One screen each: library, template, preview, template editor, fragment, compose; projects, project, local diff, incoming, conflict |
