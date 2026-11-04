@@ -58,3 +58,4 @@ Scenario: the checks still hold
   TSK-087 (same files). Librarian references before dispatch.
 - 2026-11-02: librarian batch set wiki: and Must read. Wiki pages to update with the fix: template-editor/sending.md (Variables), checked.md.
 - 2026-11-02: librarian batch 1409b3c set wiki: and Must read; recheck after TSK-087 merges (librarian flag).
+- 2026-11-04: note from the TSK-096 review: the stub now imports `problemOf` from variables.ts, so its refusal text follows that function; splitting the name rule out of `problemOf` (the stub builds a placeholder DraftVariable) fits this task.
