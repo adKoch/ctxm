@@ -70,3 +70,15 @@ Scenario: the checks still hold
 - 2026-11-04: triaged by the Leader from TSK-087 review suggestions 1 and 2 and proposed/app-svelte-file-size.md
   (TSK-087 worker). Milestone 2, wave 8 beside TSK-097 (no shared code). Librarian references before dispatch.
 - 2026-11-04: librarian batch 73cfe8d set wiki: and Must read. Scope extended by the Leader (librarian gap): wiki/pages/web-ui/checks/ui-testing.md, checks/browser-check.md. Dispatched to worker (worktree), milestone 2 wave 8, beside TSK-097.
+- 2026-11-05: resumed after a session end. Submitted 420d21f (build, lint, test, check-wiki ok; 35 files, 327 tests; headless Chrome on the stub). App.svelte 193 lines, no exception.
+- Wiki: must-read wiki/pages/web-ui/screens/addresses.md — `open` goes through `LeaveGuard.leave` and `replace` never asks; the fix keeps that and adds the `then` after the move
+- Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — Svelte 5 delegated `onkeydown` runs below the window's bubble listener and a capturing window listener runs before both, which is what the fix relies on
+- Wiki: read wiki/pages/web-ui/screens/shell.md, wiki/pages/web-ui/screens/structure.md, wiki/pages/web-ui/checks/ui-testing.md, wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/checks/browser-drivers.md
+- Wiki: updated wiki/pages/web-ui/screens/addresses.md (only the question reacts to keys; `open`'s `then`)
+- Wiki: updated wiki/pages/web-ui/screens/shortcuts.md (`f` focuses the filter only once the user leaves)
+- Wiki: updated wiki/pages/web-ui/screens/shell.md (NotFound.svelte)
+- Wiki: updated wiki/pages/web-ui/checks/ui-testing.md (Forward with no helper; send keys to document.activeElement)
+- Wiki: updated wiki/pages/web-ui/checks/browser-check.md (Chrome children found by user-data-dir; `beforeunload` makes Page.navigate hang)
+- Wiki: saved ~10 min (shortcuts.md, the order of capture, window and delegated listeners) | cost ~5 min (a CDP Page.navigate hung on the beforeunload dialog; now in browser-check.md)
+- Proposed: records/build/software-development-and-management/proposed/web-test-key-and-name-helpers.md
+- 2026-11-05: to reviewer, review round 1/3.
