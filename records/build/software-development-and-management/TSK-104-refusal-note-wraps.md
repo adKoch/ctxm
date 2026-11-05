@@ -60,3 +60,11 @@ Scenario: the checks still hold
 ## Log
 - 2026-11-05: written by the Leader from DEF-005 (final testing, verbatim in the defect record), defect round 1/3. Librarian references before dispatch.
 - 2026-11-05: librarian batch 5dbb8ff set wiki: and Must read. Scope extended by the Leader (librarian gap): web/src/lib/ErrorBox.svelte and its tests (scenario 2; ErrorBox has no overflow-wrap, and it is shared, so a long name there wraps on every screen). Dispatched to worker (worktree), defect round 1/3.
+- 2026-11-05: submitted e29e6b4 (build, lint, test, check-wiki ok; Vitest 36 files, 333 tests; the tester's m2-flow5.mjs passes "no sideways scroll 400" light and dark on this branch).
+- Wiki: must-read wiki/pages/web-ui/screens/wrapping.md — names wrap through one place each (`Shown`'s `wrap`, PageHeader for titles); I added the error-message row in the same way
+- Wiki: must-read wiki/pages/web-ui/template-editor/README.md — the check's refusal is a `role="status"` note and a save's is an `ErrorBox`; I kept that split and made both show the text through one snippet
+- Wiki: read wiki/pages/web-ui/template-editor/checked.md, wiki/pages/development/web-gotchas.md (Biome entries)
+- Wiki: updated wiki/pages/web-ui/screens/wrapping.md (error-message row, covers), wiki/pages/web-ui/template-editor/README.md (TemplateForm row), wiki/pages/web-ui/template-editor/checked.md (new test, Biome snippet gotcha)
+- Wiki: missing Biome and Svelte snippets (parameters, exported snippets) in development/web-gotchas.md; written to checked.md instead, because web-gotchas.md is out of scope; the librarian may move it
+- Wiki: cost ~10 min (finding a Biome suppression for snippet parameters; none works)
+- 2026-11-05: to reviewer, review round 1/3.
