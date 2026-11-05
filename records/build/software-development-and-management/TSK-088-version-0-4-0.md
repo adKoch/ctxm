@@ -48,3 +48,9 @@ Scenario: the program says its version
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-05: submitted by the Leader after final testing round 1 (only DEF-005 left, fixed by TSK-104); final testing round 2 retests DEF-005 and checks the 0.4.0 binary. Dispatched to worker (worktree).
 - 2026-11-05: scope extended by the Leader: wiki/pages/development/packaging.md (its Versions section says the API contract is 0.2.0 since 0.3; 0.4 raised it to 0.3.0, owner-approved).
+- 2026-11-05: submitted f6ca38c (build, lint, test, check-wiki ok; nix build: `ctxm 0.4.0`, 7,844,952 bytes; ctxm-0.4.0-source.tar.gz; scenarios.sh 31 ok).
+- Wiki: must-read wiki/pages/development/packaging.md — "Versions" lists the files that carry the version (Cargo.toml workspace.package, Cargo.lock, web/package.json and lock top + packages."", cli.rs and scenarios.sh expectations, the docs/packaging.md Size line); I changed exactly those.
+- Wiki: read wiki/pages/development/packaging-gotchas.md
+- Wiki: updated wiki/pages/development/packaging.md (Versions: API contract 0.3.0 since 0.4)
+- Wiki: saved ~5 min (development/packaging.md)
+- 2026-11-05: to reviewer, review round 1/3.
