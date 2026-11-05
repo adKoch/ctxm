@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web tests: the same key-press, name-typing and leave-question helpers in several test files"
-status: proposed
+status: done in TSK-100
 requirement: REQ-004
 release: 0.4
 milestone:
