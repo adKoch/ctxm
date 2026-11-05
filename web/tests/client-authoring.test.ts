@@ -87,4 +87,14 @@ describe("the template editor on the stub", () => {
     expect((await api.getLibrary()).commit).toBe(commit);
     await expect(api.getTemplateForEditing("base")).rejects.toMatchObject({ word: "template-not-found" });
   });
+
+  it("names a refused variable escaped, with the core's reason once", async () => {
+    const { api } = recordingClient();
+    const { commit } = await api.getLibrary();
+    const variables = [{ name: `a${String.fromCodePoint(0x202e)}b`, value: "" }];
+    const created = api.createTemplate({ name: "base", readAt: commit, variables, entries: [] });
+    const reason = "a variable name is letters, digits and `_`, not starting with a digit";
+    const message = `template \`base\`: variable \`a\\u{202e}b\` is refused: ${reason}`;
+    await expect(created).rejects.toMatchObject({ status: 422, word: "library-error", message });
+  });
 });
