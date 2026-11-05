@@ -41,6 +41,11 @@ try {
     const o = JSON.parse(await b.ev(`JSON.stringify({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth})`));
     const fs = await import("node:fs"); const full = await b.page("Page.captureScreenshot", { format: "png", captureBeyondViewport: true }); fs.writeFileSync(`${shots}/screen-${w}-${dark ? "dark" : "light"}.png`, Buffer.from(full.data, "base64"));
     assert(o.sw <= o.cw, `O: template screen no sideways scroll ${w} ${dark}`); }
+  // ---- DEF-004: the Variables card wraps a long name and default (no clipping inside the card)
+  for (const dark of [false, true]) for (const w of [400, 1280, 1900]) { await theme(dark); await b.setSize(w, 900); await sleep(300);
+    const v = JSON.parse(await b.ev(`JSON.stringify({n:document.querySelectorAll('dl.variables dt').length,bad:[...document.querySelectorAll('dl.variables dt,dl.variables dd')].filter(e=>{const r=e.getBoundingClientRect();const c=e.closest('dl').getBoundingClientRect();return r.width<100||r.right>c.right+1||r.right>document.documentElement.clientWidth+1||e.scrollWidth>e.clientWidth+1}).length,h:document.documentElement.scrollHeight})`));
+    console.log("vars", w, dark, JSON.stringify(v));
+    assert(v.n >= 2 && v.bad === 0 && v.h < 4000, `DEF-004: variables card readable ${w} ${dark ? "dark" : "light"} ${JSON.stringify(v)}`); }
   // ---- keyboard only at 400: create template
   await theme(false); await b.setSize(400, 800);
   await b.goto("#/library"); await sleep(300);
@@ -63,7 +68,7 @@ try {
   await tabTo(/render file 1/); await b.press(" ");
   await tabTo(/content of file 1/); await b.type("# kbd {{ kv }}");
   const tabs = []; for (let i = 0; i < 8; i++) { await b.press("Tab"); tabs.push(await label()); } console.log("tab order after content:", tabs.join(" -> "));
-  assert(/Preview|Write/.test(tabs.join()), "P: Write/Preview reachable by keyboard after .md content");
+  { let found = false; try { await tabTo(/^BUTTON\|(Write|Preview)/, 40, true); found = true; } catch {} assert(found, "P: Write/Preview reachable by Shift+Tab from the .md content (they sit above it)"); }
   await tabTo(/^BUTTON\|Save/, 40); await b.press("Enter"); await sleep(900);
   console.log("kbd saved:", await b.ev("location.hash"), "commits +", count() - c0);
   assert(count() === c0 + 1, "P: keyboard-only create = one commit");

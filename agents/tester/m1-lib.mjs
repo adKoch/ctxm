@@ -23,7 +23,7 @@ export async function start(root, ctxm) {
   ws.onmessage = (m) => {
     const msg = JSON.parse(m.data);
     if (msg.id && pending.has(msg.id)) { const { resolve, reject } = pending.get(msg.id); pending.delete(msg.id); msg.error ? reject(new Error(JSON.stringify(msg.error))) : resolve(msg.result); }
-    else if (msg.method) events.push(msg);
+    else if (msg.method) { events.push(msg); if (msg.method === "Page.javascriptDialogOpening") { console.log("  dialog:", msg.params.type, JSON.stringify(msg.params.message)); send("Page.handleJavaScriptDialog", { accept: true }, sessionId); } }
   };
   const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => { const i = ++id; pending.set(i, { resolve, reject }); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
   const { targetId } = await send("Target.createTarget", { url: "about:blank" });

@@ -44,7 +44,7 @@ ws.onmessage = (m) => {
     const { resolve, reject } = pending.get(msg.id);
     pending.delete(msg.id);
     msg.error ? reject(new Error(JSON.stringify(msg.error))) : resolve(msg.result);
-  } else if (msg.method) events.push(msg);
+  } else if (msg.method) { events.push(msg); if (msg.method === "Page.javascriptDialogOpening") send("Page.handleJavaScriptDialog", { accept: true }, sessionId); }
 };
 const send = (method, params = {}, sessionId) =>
   new Promise((resolve, reject) => {
@@ -75,10 +75,11 @@ const waitFor = async (expr, what) => {
   throw new Error("timeout: " + what + "\n" + (await text()));
 };
 const clickText = async (label, scope = "document") => {
-  if (label === "Back") { await ev("history.back()"); await sleep(500); return; } // 0.2: the UI has no Back button of its own
+  if (label === "Back") { await ev("history.back()"); await sleep(300); await ev("(()=>{const d=document.querySelector('dialog[open]');const b=d&&[...d.querySelectorAll('button')].find(x=>x.textContent.trim()==='Leave without saving');if(b)b.click()})()"); await sleep(300); return; } // 0.2: the UI has no Back button of its own
   const js = `(()=>{const b=[...${scope}.querySelectorAll('button,a')].find(b=>b.textContent.trim()===${JSON.stringify(label)}||b.getAttribute('aria-label')===${JSON.stringify(label)});if(!b)return false;b.click();return true})()`;
   await waitFor(js, "click " + label);
   await sleep(250);
+  await ev("(()=>{const d=document.querySelector('dialog[open]');const b=d&&[...d.querySelectorAll('button')].find(x=>x.textContent.trim()==='Leave without saving');if(b)b.click()})()"); await sleep(150); // 0.4: leaving a dirty screen asks
 };
 const key = (type, extra = {}) =>
   page("Input.dispatchKeyEvent", { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, ...extra });
