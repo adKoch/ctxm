@@ -1,7 +1,7 @@
 ---
 id: TSK-088
 title: "Release: version 0.4.0"
-status: proposed
+status: submitted
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -46,3 +46,4 @@ Scenario: the program says its version
 ## Log
 - 2026-11-01: written by the Leader with the v0.4 plan; submitted after final testing, before the RC.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
+- 2026-11-05: submitted by the Leader after final testing round 1 (only DEF-005 left, fixed by TSK-104); final testing round 2 retests DEF-005 and checks the 0.4.0 binary. Dispatched to worker (worktree).
