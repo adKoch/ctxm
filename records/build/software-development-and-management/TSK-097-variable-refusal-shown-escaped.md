@@ -61,3 +61,13 @@ Scenario: the checks still hold
 - 2026-11-02: librarian batch 1409b3c set wiki: and Must read; recheck after TSK-087 merges (librarian flag).
 - 2026-11-04: note from the TSK-096 review: the stub now imports `problemOf` from variables.ts, so its refusal text follows that function; splitting the name rule out of `problemOf` (the stub builds a placeholder DraftVariable) fits this task.
 - 2026-11-04: librarian recheck 73cfe8d. Scope extended by the Leader (librarian gap): web/stub/author-checks.ts, web/tests/client-authoring.test.ts, wiki/pages/web-ui/checks/stub-and-tests.md (the stub imports `problemOf`). Dispatched to worker (worktree), milestone 2 wave 8, beside TSK-098.
+- 2026-11-05: resumed after a session end. Submitted 3c3d5a5 (format, build, lint, test, check-wiki ok; 324 tests). The name is escaped with the page's `typedText` (as `Shown typed`), which unlike the core's `escaped` leaves `"` and `\` as they are.
+- Wiki: must-read wiki/pages/web-ui/template-editor/sending.md — a refused variable stops the save with a local ApiError `invalid-variable` shown by ErrorBox, and the stub refuses with the same rule function (TSK-096)
+- Wiki: must-read wiki/pages/security/README.md — names from templates must not be able to forge a line in errors (ADR-008); hostile names are shown escaped
+- Wiki: also used wiki/pages/web-ui/screens/wrapping.md (`Shown`'s `typed` prop → typedText), wiki/pages/web-ui/template-editor/checked.md, wiki/pages/core/library/template-toml.md (InvalidVariable names it escaped)
+- Wiki: updated wiki/pages/web-ui/template-editor/sending.md (nameProblem; refused name shown escaped, and how it differs from the core's `escaped`)
+- Wiki: updated wiki/pages/web-ui/template-editor/checked.md (hostile-name tests)
+- Wiki: updated wiki/pages/web-ui/template-editor/README.md (variables.ts exports)
+- Wiki: updated wiki/pages/web-ui/checks/stub-and-tests.md (the stub's variable refusal: nameProblem + shownOf)
+- Wiki: saved ~10 min (wiki/pages/web-ui/screens/wrapping.md pointed straight to the typed-name escaping in visible.ts)
+- 2026-11-05: to reviewer, review round 1/3.
