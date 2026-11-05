@@ -36,7 +36,7 @@ lines to stderr.
   adapter puts names into them raw, in backticks; a name escaped first comes out escaped twice (`\\\"`).
 - Writing goes through `Output::line`, which returns a result: a closed pipe (`| head`) ends the command quietly with
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never
-  `println!`, which panics (exit 101) on a closed stdout. Probes: `../../testing/probes/cli-binary-probes.md`.
+  `println!`, which panics (exit 101) on a closed stdout. Probes: `../testing/probes/cli-binary-probes.md`.
 - Porcelain records, their modules and fixed words: `porcelain.md`.
 
 ## Exit codes

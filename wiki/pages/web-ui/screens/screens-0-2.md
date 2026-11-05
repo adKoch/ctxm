@@ -21,7 +21,8 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
   `look.md`, Where a name wraps): every space is kept, and a long hostile name no longer widens the screen. The
   preview's table leaves `wrap` off, so its names stay on one line and its columns readable.
 - Variables (template, preview) are a `dl.variables` grid, `fit-content(40%) minmax(0, 1fr)`: a long name wraps at
-  40% and leaves its default the rest; `max-content` squeezed the default to 0 px (DEF-004).
+  40% and leaves its default the rest; `max-content` squeezed the default to 0 px (DEF-004),
+  clipped inside the card: a page `scrollWidth` check misses it, so look at the columns or a screenshot.
 - A template's description (TSK-074) is a *Description* card above its entries, rendered with Edit; a library
   card shows only its first line, as text (`../description.md`).
 - The fragment's viewer (`CodeView`) wraps long lines (`EditorView.lineWrapping`, display only, TSK-065): one

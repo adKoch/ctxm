@@ -10,6 +10,8 @@ How the web UI is tested and checked: the contract stub, component tests and the
 |---|---|
 | `stub-and-tests.md` | The contract stub: its files and refusals |
 | `ui-testing.md` | How the UI is tested: happy-dom, CodeMirror, the merge view |
+| `markdown-checks.md` | How the Markdown preview was tested, what to look at when reviewing it, its test traps |
 | `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
+| `browser-frame-checks.md` | The 1280 and 400 px runs, before-and-after screenshots and line-length counts for a frame or style change |
 | `browser-drivers.md` | The tester's browser scripts; lessons of the milestone 4 and 0.1 tests |
 | `browser-drivers-0-3.md` | The tester's drivers for release 0.3: fonts, Markdown preview, Compose, description |

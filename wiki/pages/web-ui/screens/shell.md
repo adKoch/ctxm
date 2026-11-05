@@ -12,7 +12,7 @@ Every screen sits in one frame (`src/lib/shell/Frame.svelte`): the sidebar besid
 | `trail.ts` | `SECTIONS` (Library, Projects, Compose), `sectionOf` (screen, route or missing name → section), `trailOf` (screen → crumbs), `sectionTrail` (while looking up, failed, "Not found"), `lastPart` |
 | `ScreenLink.svelte` | An `<a href>` at the screen's address (`addressOf`); a plain click calls `open`, a click with a modifier or another button is left to the browser |
 | `Sidebar.svelte`, `Breadcrumb.svelte`, `CrumbText.svelte` | The two navs (`aria-label` "Sections" and "Breadcrumb"); a crumb's name as text |
-| `Frame.svelte` | The grid: sidebar column and content; one column under 40rem. The page has no max-width (`app.css` `body`): it fills the window (TSK-065). Rendered Markdown caps its own prose (`markdown.md`, Layout) |
+| `Frame.svelte` | The grid: sidebar column and content; one column under 40rem. The page has no max-width (`app.css` `body`): it fills the window (TSK-065). Rendered Markdown caps its own prose (`../markdown.md`, Layout) |
 | `NotFound.svelte` | "Not found": what the address names that is missing (each name through `Shown`'s `typed`) and the ways to Library and Projects; split out of `App.svelte` for the file limit (TSK-098) |
 | `Shortcuts.svelte` | Under the sidebar's sections: the *Shortcuts* button, the list and the keys (`shortcuts.md`) |
 

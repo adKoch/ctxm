@@ -1,11 +1,11 @@
 ---
 covers: [web/**]
-reviewed: 2026-11-02
+reviewed: 2026-11-05
 ---
 # Checking the page in a real browser
 
 From TSK-020: how the merge view was checked under the page's CSP against `ctxm serve`. Setting up and stopping the
-server: `../testing/probes/server-probes.md`.
+server: `../../testing/probes/server-probes.md`.
 
 ## A conflicted project from the CLI
 In a script (the agent shell refuses a command line that sets `HOME`): `ctxm library init` on a temporary
@@ -49,12 +49,4 @@ The tester's scripts and what the milestone 4 and release 0.1 tests learned (rev
 from `Runtime.evaluate`, hostile names): `browser-drivers.md`.
 
 ## Checking a frame or style change
-- Run on the Vite dev server at 1280 and 400 px (`Emulation.setDeviceMetricsOverride` for the width): every screen,
-  the hostile project and template, no sideways scroll, Tab order Library, Projects, Compose, *Shortcuts*, the crumbs
-  (TSK-057).
-- A change that must not change the look: screenshot every screen at both widths before and after
-  (`Page.captureScreenshot`, each address loaded fresh after `about:blank`) and compare the files byte for byte
-  (TSK-061: identical). A `Page.navigate` that changes only the fragment is a `popstate` in the same page, not a load.
-- Counting characters per rendered line (TSK-080): walk the text nodes, take each character's
-  `Range.getClientRects()[0]` and group by its rounded `top`. In Geist, `80ch` held about 118 letters; `55ch` holds
-  78–86. A template's `description` in `template.toml` gives `ctxm serve` a long description to measure.
+The 1280 and 400 px runs, the before-and-after screenshots and the line-length count: `browser-frame-checks.md`.

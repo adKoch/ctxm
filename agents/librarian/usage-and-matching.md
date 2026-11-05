@@ -263,3 +263,14 @@
   (split before the next edit), template-editor-api.md ~540.
 - TSK-085 Must read: template-editor-api.md first (max 4 per role: structure.md went to `wiki:`). TSK-086 got it too; TSK-087 needs no API page.
   After TSK-085 merges, its editor page should lead TSK-086/087 Must read.
+
+# Maintenance batch and release review, release 0.4 (2026-11-05)
+- Splits: authoring.md -> + authoring-plan.md; template-editor-api.md -> + template-editor-stub.md; git-writer-probes.md -> folder
+  (README, copies, descriptions); markdown.md -> + checks/markdown-checks.md; browser-check.md -> + checks/browser-frame-checks.md.
+  New core/formats/merge-types.md (which handler offers which merge type; `check_merge_type` the one rule).
+- Full folders (10 items): web-ui/, web-ui/screens/, testing/, testing/probes/. New pages there need a nest first.
+- Pages at 560+: look.md 592, screens-0-2.md 583, cli-binary-probes 580, packaging 579, mutation-and-mode-probes 575, addresses 571.
+- A link check (backticked `*.md` resolved against the page's folder) found 8 wrong relative paths after earlier moves: run it each batch.
+- Usage (TSK-085..101 Logs): read and useful: template-editor-api.md, stub-and-tests.md, ui-testing.md, addresses.md, shortcuts.md,
+  screens-0-2.md, wrapping.md, description.md, markdown.md, template-editor/*, authoring.md, text-and-whole-file.md. Never in a Log:
+  tiers.md, modes.md, glossary, editor/merge-view.md. Reviewer/worker `Wiki: missing` lines all moved; agents/reviewer/ is empty.

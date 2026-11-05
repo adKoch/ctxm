@@ -1,6 +1,6 @@
 ---
 covers: [web/src/lib/template-editor/draft.ts, web/src/lib/template-editor/variables.ts, web/src/lib/template-editor/TemplateForm.svelte]
-reviewed: 2026-11-02
+reviewed: 2026-11-05
 ---
 # What the template editor sends
 
@@ -32,7 +32,8 @@ which variables the page refuses before anything is sent. The parts: `README.md`
   (`firstProblem`) name it in backticks through `typedText`, hidden characters as `\u{X}` as `Shown`'s `typed`
   shows a name, so a right-to-left override or a zero-width space cannot hide it or reorder the line. A blank name
   is not named (`variable 1: …`). The core escapes `"` and `\` too (`escaped`); the page's form is the one it uses
-  for every typed name.
+  for every typed name. The stub's refusals (`library-error`) name it through `shownOf` (`web/stub/names.ts`), which
+  escapes `"` and `\` as the core does, so the same name reads slightly differently in the page and in the stub.
 - The check still sends such a draft; the server answers `bad-request` (twice) or `library-error` (invalid).
 - The server and the stub read variables back in name order, not in the order typed.
 - These are the template's defaults; their precedence when it is applied is ADR-007's, unchanged

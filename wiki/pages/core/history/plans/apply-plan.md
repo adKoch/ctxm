@@ -20,7 +20,7 @@ library at (the port has no commit); they go into the history as given. `values`
    being the entry's target plus the file's path inside the directory, checked with `check_relative`. Each file's
    executable flag comes from `LibraryStore::is_executable`.
 3. **Render** all fragments with `RenderContext::new(defaults, values, built-ins)`; any failure is
-   `ApplyError::Render` with every failing fragment and no content (`../rendering/README.md`); a variable with no
+   `ApplyError::Render` with every failing fragment and no content (`../../rendering/README.md`); a variable with no
    default and no value is the strict "undefined value" error.
 4. **Combine per target**, targets in order of first appearance, fragments in template order. A target that does
    not exist gets its first fragment's bytes as they are, after `combine` onto an empty file checked its merge type.

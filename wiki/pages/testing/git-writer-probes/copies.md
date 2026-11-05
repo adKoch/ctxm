@@ -1,14 +1,10 @@
 ---
 covers: [crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/workdir.rs, crates/library-git/src/placement.rs]
-reviewed: 2026-11-02
+reviewed: 2026-11-05
 ---
-# Git writer probes
+# Probing a copy
 
-Re-probe on any change to `LibraryWriter` on `GitLibrary`: `store_copy` (`../core/library/writes/writing-copies.md`),
-`store_description` (last section) and `store_template` (its probes:
-`../core/library/writes/storing-authored-templates.md`,
-Tests). Setup and probe crate: `git-adapter-probes.md`. A change to a shared helper (`placement()`,
-`make_executable`, `holds_committed`) re-probes every write.
+How to probe `store_copy` (and the helpers every write shares) so a refusal leaves the library untouched.
 
 Build the states with `git2` and a temp dir, then compare `HEAD`, `statuses` (untracked included) and a
 listing of the working tree before and after a refused copy.
@@ -40,12 +36,3 @@ listing of the working tree before and after a refused copy.
 - Not probed: filters other than autocrlf (the blob in the commit is the raw bytes; the file on disk is raw too),
   case-insensitive filesystems, a concurrent writer.
 
-## Saving a description
-Tests: `crates/library-git/src/tests/describe.rs`. Each refusal leaves `HEAD`, `status` and the file unchanged.
-- `Stale`: a commit since `read_at`.
-- `Unsaved`, the change kept: `template.toml` edited, staged (disk reverted too), or replaced by a symlink.
-- `UnknownTemplate`: a missing or non-canonical name, a committed symlink as `template.toml` or its folder (TSK-076).
-- No commit for the same description; a bare repository gets the commit only.
-- Probed with a scratch probe crate (`git-adapter-probes.md`; TSK-070): a held `.git/index.lock`, another handle
-  staging, detached
-  `HEAD`, an executable `template.toml`, `core.autocrlf=true`.

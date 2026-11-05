@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, tests/vectors/**]
-reviewed: 2026-10-12
+reviewed: 2026-11-05
 ---
 # Format handlers
 
@@ -8,11 +8,9 @@ A format handler defines a file type's unit of merge and its smart operations (A
 extension and can be overridden per fragment. The handler interface is the core's main extension point; handlers stay
 pluggable. The interface is `FormatHandler` in `crates/core/src/handler.rs`: `combine` by merge type (content is bytes)
 and `merge` for a 3-way update, line-based by default; a format overrides `merge` to merge sections or keys.
-`check_merge_type` asks `combine` (on an empty file) whether the handler offers a merge type: the one rule an apply
-and a template save (`../library/writes/authoring.md`) use; the handler comes from `apply/format.rs::handler_for`
-(extension, then UTF-8 or not). Plain
-text, whole-file, Markdown and TOML are built. The line-based 3-way merge used on update is `diffy`,
-in the core (ADR-009).
+`check_merge_type` asks `combine` whether the handler offers a merge type: the one rule an apply and a template save
+use (`merge-types.md`). Plain text, whole-file, Markdown and TOML are built. The line-based 3-way merge used on update is
+`diffy`, in the core (ADR-009).
 
 - **Rule (ADR-006):** handlers preserve formatting and comments; an apply changes only what it must.
 - **Rule (ADR-006):** every handler change comes with golden vectors (`../../testing/golden-vectors.md`).
@@ -22,6 +20,7 @@ in the core (ADR-009).
 | `markdown/` | Heading sections, `markdown-merge`, `markdown-replace`, spacing, update, restore, front matter |
 | `toml.md` | Tables and keys, `toml-merge`, `toml-override` |
 | `toml-update.md` | The TOML update: per key, comments kept, conflicts, the line-based fallback |
+| `merge-types.md` | Which handler offers which merge type, and the one rule that refuses the others |
 | `text-and-whole-file.md` | Plain text and whole-file handlers |
 | `update-merge.md` | The default line-based 3-way merge of an update, the BOM kept first |
 | `conflict-markers.md` | The shape of a conflict `merge` writes, markers glued to a line |

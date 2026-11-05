@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/tests/**, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs]
-reviewed: 2026-11-02
+reviewed: 2026-11-05
 ---
 # Testing the local server
 
@@ -29,6 +29,8 @@ the e2e tests send hostile requests and the writes' guards. Split from `local-se
 ## E2e tests
 - `tests/e2e/tests/server_security.rs`, `server_ui.rs`: hostile requests (one construct each) and the page's
   headers, by status and error word.
+  `server_ui.rs` needs the web UI built: in a fresh worktree run `scripts/build.sh` before `scripts/test.sh`, or it
+  fails (the web scripts link `web/node_modules`: `../development/working-in-worktrees.md`).
 - `server_compose_follow.rs`, `server_description.rs`, `server_library_write_guards.rs` (TSK-072): follow flags,
   clashes, description saves and their guards. Read a stored description with `Manifest::parse`: compose and
   `replace_description` quote it differently. Send the description save before a compose, which moves `HEAD`.

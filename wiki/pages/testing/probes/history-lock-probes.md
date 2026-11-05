@@ -28,7 +28,7 @@ Hostile cases to run against the history lock, the project write port and the ap
 From the TSK-014 review; the plan is in `../../core/history/plans/apply-plan.md`.
 
 - **Quick probe:** `git archive <ref> crates Cargo.toml Cargo.lock tests` into a copy, add a `probe.rs` under
-  `crates/core/src/apply/tests/` (register `mod probe;`) and run it as `working-in-worktrees.md` says
+  `crates/core/src/apply/tests/` (register `mod probe;`) and run it as `../../development/working-in-worktrees.md` says
   (`cargo test -q -p ctxm-core probe_ -- --nocapture`). `MemoryStore` and `MemoryProject` are reachable from any core
   test module
   (`../tiers.md`, Shared unit-test doubles).

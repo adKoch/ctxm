@@ -1,6 +1,6 @@
 ---
 covers: [web/src/lib/shortcuts.ts, web/src/lib/shortcuts-focus.ts, web/src/lib/shell/Shortcuts.svelte, web/src/lib/shell/FilterBox.svelte, web/src/lib/shell/NoMatch.svelte, web/src/lib/shell/filter.ts, web/tests/find.test.ts, web/tests/shortcuts.test.ts]
-reviewed: 2026-11-01
+reviewed: 2026-11-05
 ---
 # The filter and the keyboard shortcuts (TSK-060, REQ-002 §2.3)
 
@@ -32,8 +32,8 @@ their list. The keys for users: `docs/web-ui.md`. The sidebar that holds the lis
   runs before both (what a drag uses to swallow keys).
 - `f` on a screen without a filter opens its section's list (Projects on the project side, the Library elsewhere)
   and focuses that filter after a `tick()`, in `open`'s `then`: when leaving asks first (`addresses.md`), only once
-  the user leaves. While that question is shown no shortcut acts, Esc included (TSK-098). A shortcut's `keydown` is `preventDefault`ed, or the `f` would be typed
-  into the field it just focused.
+  the user leaves. While that question is shown no shortcut acts, Esc included (TSK-098). A shortcut's `keydown` is
+  `preventDefault`ed, or the `f` would be typed into the field it just focused.
 - The list takes the focus (its *Close* button) and gives it back on Esc, `?` or *Close*; any other shortcut hides it.
 
 ## Gotchas

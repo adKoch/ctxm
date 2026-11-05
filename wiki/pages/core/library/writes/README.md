@@ -9,11 +9,12 @@ template.
 
 The core plans each write and a `LibraryWriter` stores it as one commit on the checked-out branch (ADR-005, ADR-019).
 The helpers the git side shares (refusing uncommitted work, the execute bit, occupied paths) live in
-`crates/library-git/src/write/`; a change to one re-probes all three (`../../../testing/git-writer-probes.md`).
+`crates/library-git/src/write/`; a change to one re-probes all three (`../../../testing/git-writer-probes/README.md`).
 
 | Item | What it covers |
 |---|---|
 | `writing-copies.md` | How the git library stores a copy: one commit, refusals, index handling, modes |
 | `editing-descriptions.md` | Changing a template's description: the text kept byte for byte, one commit, refusals |
-| `authoring.md` | Planning a template written in ctxm: refusals, own fragments, removals, code marks |
+| `authoring.md` | Planning a template written in ctxm: the input and the refusals |
+| `authoring-plan.md` | The plan an authoring returns: manifest, writes, removals, code marks |
 | `storing-authored-templates.md` | How the git library stores that plan: one commit, unsaved and stale refusals, undo |

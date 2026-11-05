@@ -1,6 +1,6 @@
 ---
 covers: [web/stub/**]
-reviewed: 2026-11-02
+reviewed: 2026-11-05
 ---
 # The web UI's contract stub
 
@@ -29,7 +29,8 @@ fragments hold `HOSTILE_CONTENT`. `stubServing` (`markdown-preview.test.ts`) put
 - The template editor (TSK-084): `authoring.ts` reads any stub template for editing (made-up ones: a file, a
   withheld `.env`, the executable `hooks/check.sh` marked `executable` and `script`, the `skills/review` folder),
   creates and saves in the server's order of refusals (`author-checks.ts`), and moves the commit; what it does not
-  repeat: `../../server/template-editor-api.md`. `checkTemplate` (TSK-093) refuses as the save named by `save` does
+  repeat, and that it refuses no unsupported merge type: `../../server/template-editor-stub.md`.
+  `checkTemplate` (TSK-093) refuses as the save named by `save` does
   and answers what it would store, leaving the commit. An invalid variable name (`1st`, `project`) is the server's
   `422 library-error` (TSK-096), its reason from the page's `nameProblem` (`variables.ts`, the core's rule and words)
   and the name through `shownOf` (TSK-097). `client.test.ts` tests the client itself and the library writes;

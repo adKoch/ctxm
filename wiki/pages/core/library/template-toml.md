@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/**, tests/fixtures/library/**]
-reviewed: 2026-10-31
+reviewed: 2026-11-05
 ---
 # The template.toml format
 
@@ -52,8 +52,8 @@ Unknown keys are refused, so a typo is an error.
 - `[[entry]]` tables are the template's order: `link` alone, or `fragment` plus `target`. A `link` with any other key
   is refused.
 - `fragment`, `target` and `link` use the canonical form. The merge type must be one of ADR-011's names. Whether the
-  target's handler supports it is checked only in `combine`, so the apply (TSK-014) must run `combine` for every
-  entry before the first write (ADR-011: an error before anything is written).
+  target's handler supports it is checked by `FormatHandler::check_merge_type`, at a save (TSK-101) and at an apply,
+  which runs it for every entry before the first write (ADR-011; `../formats/merge-types.md`).
 - Errors name the template, the entry and the reason.
 
 ## Variable names

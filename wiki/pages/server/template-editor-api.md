@@ -1,6 +1,6 @@
 ---
-covers: [crates/server/src/api/author.rs, crates/server/src/api/author/**, crates/server/src/api/editable.rs, web/stub/authoring.ts, web/stub/author-checks.ts, web/stub/author-request.ts, web/src/lib/api/author-types.ts]
-reviewed: 2026-11-02
+covers: [crates/server/src/api/author.rs, crates/server/src/api/author/**, crates/server/src/api/editable.rs, web/src/lib/api/author-types.ts]
+reviewed: 2026-11-05
 ---
 # The template editor's API
 
@@ -35,8 +35,10 @@ as a list, a name twice is `bad-request`); `api/author/entry.rs` turns the plan'
   library that moved on could refuse for a reason the page never saw (the name taken meanwhile, a kept fragment
   gone). `store_template` checks it again under the write lock.
 - **Order:** body (`bad-request`), `check_name` (`invalid-name`), denylist (`denied-path`), staleness, the core's
-  plan (`refusal::authoring`), the store (`refusal::writing`). The lock is taken after the checks that read no
-  library. A check's `save` query parameter is read before the body (both `bad-request`).
+  plan (`refusal::authoring`), the store (`refusal::writing`). `authoring` matches `AuthorError` exhaustively, so a
+  new variant fails to build there; an `EntryProblem` (an unsupported merge type among them, TSK-101) is part of a
+  `LibraryError` and falls into `library`'s wildcard, `422 library-error`. The lock is taken after the checks that
+  read no library. A check's `save` query parameter is read before the body (both `bad-request`).
 - **Denylist:** content is withheld on the read, and refused on a write, when either the fragment path or the
   target is denylisted. A `kept` entry carries no content, so a template with a `.env` fragment stays editable.
 - `ownPath` is the fragment path below `<name>/`; a fragment kept elsewhere (a hand-made template's) has none. The page
@@ -45,12 +47,4 @@ as a list, a name twice is `bad-request`); `api/author/entry.rs` turns the plan'
 - The answer's `written` lists only files whose bytes or mode changed (the plan's `writes`); `change: unchanged`
   answers the current commit.
 
-## The stub
-`web/stub/authoring.ts` answers the four on the stub's library; `author-checks.ts` refuses in the server's order
-and `author-request.ts` reads the body as the server does. An invalid variable name is the core's `422 library-error`
-(TSK-096; rule: `../web-ui/template-editor/sending.md`). It does not repeat `fragment-exists`,
-`overlapping-fragments` or `shared-fragment`, and marks a directory fragment with none. A save moves the stub's
-commit; written content is kept in `StubLibrary.written` and read back by `getFragment` and the editor's read. A
-check works the save out alike and marks the draft's written files from the draft itself, storing nothing.
-
-See `api-writes.md`, `server-tests.md`, `local-security.md`.
+The stub: `template-editor-stub.md`. See `api-writes.md`, `server-tests.md`, `local-security.md`.

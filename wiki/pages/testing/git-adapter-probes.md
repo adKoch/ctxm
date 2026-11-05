@@ -36,6 +36,6 @@ with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: 
   with its own `[workspace]`, path dependencies on `crates/core` and `crates/library-git`, `git2` with
   `vendored-libgit2`, `tempfile`, and a copy of the workspace `Cargo.lock`. Run it with
   `nix develop <worktree> --command bash -c "cd <probe> &&
-  CARGO_TARGET_DIR=<probe>/target cargo run -q --offline -- <worktree>"`; the first build takes minutes. Delete `target/` afterwards. Cases for any new write: `git-writer-probes.md`.
+  CARGO_TARGET_DIR=<probe>/target cargo run -q --offline -- <worktree>"`; the first build takes minutes. Delete `target/` afterwards. Cases for any new write: `git-writer-probes/README.md`.
 
-The write path: `git-writer-probes.md`.
+The write path: `git-writer-probes/README.md`.
