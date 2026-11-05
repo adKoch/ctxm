@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-088-version-0-4-0
 depends_on: [TSK-081, TSK-082, TSK-083, TSK-084, TSK-085, TSK-086, TSK-087]
-scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md]
+scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md, wiki/pages/development/packaging.md]
 wiki:
   - wiki/pages/development/packaging-gotchas.md   # traps of the source archive and the Nix build
   - wiki/pages/development/scripts.md   # check.sh and the release scenarios
@@ -47,3 +47,4 @@ Scenario: the program says its version
 - 2026-11-01: written by the Leader with the v0.4 plan; submitted after final testing, before the RC.
 - 2026-11-01: librarian batch d62a6ec set `wiki:` and Must read. Flags: no editor model page until TSK-085 (recheck TSK-086/087 Must read after it merges); web-ui/screens/ is full (10 items).
 - 2026-11-05: submitted by the Leader after final testing round 1 (only DEF-005 left, fixed by TSK-104); final testing round 2 retests DEF-005 and checks the 0.4.0 binary. Dispatched to worker (worktree).
+- 2026-11-05: scope extended by the Leader: wiki/pages/development/packaging.md (its Versions section says the API contract is 0.2.0 since 0.3; 0.4 raised it to 0.3.0, owner-approved).
