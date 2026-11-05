@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-104-refusal-note-wraps
 depends_on: [TSK-085]
-scope: [web/src/lib/template-editor/**, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/template-editor/**, wiki/pages/web-ui/screens/wrapping.md]
+scope: [web/src/lib/template-editor/**, web/src/lib/ErrorBox.svelte, web/tests/template-editor*.test.ts, web/tests/*error*.test.ts, docs/web-ui.md, wiki/pages/web-ui/template-editor/**, wiki/pages/web-ui/screens/wrapping.md]
 wiki:
   - wiki/pages/web-ui/template-editor/checked.md   # its browser checks at 400 px and the gotchas met building it
   - wiki/pages/web-ui/template-editor/sending.md   # where the refusal text comes from (check and save)
@@ -59,3 +59,4 @@ Scenario: the checks still hold
 
 ## Log
 - 2026-11-05: written by the Leader from DEF-005 (final testing, verbatim in the defect record), defect round 1/3. Librarian references before dispatch.
+- 2026-11-05: librarian batch 5dbb8ff set wiki: and Must read. Scope extended by the Leader (librarian gap): web/src/lib/ErrorBox.svelte and its tests (scenario 2; ErrorBox has no overflow-wrap, and it is shared, so a long name there wraps on every screen). Dispatched to worker (worktree), defect round 1/3.
