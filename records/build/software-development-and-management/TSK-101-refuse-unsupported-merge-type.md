@@ -9,11 +9,22 @@ branch: task/TSK-101-refuse-unsupported-merge-type
 depends_on: []
 scope: [crates/core/src/library/author/**, crates/core/src/library/tests/author*.rs, tests/e2e/tests/cli_template*.rs, docs/cli.md, wiki/pages/core/library/writes/authoring.md]
 wiki:
+  - wiki/pages/core/formats/README.md   # FormatHandler, which handler takes which merge type (the one rule apply uses)
+  - wiki/pages/core/library/template-toml.md   # flattening already refuses an unknown merge type; keep the two distinct
+  - wiki/pages/cli/template-command.md   # `template add` surface and exit 1 on refusal
+  - wiki/pages/cli/output-and-exit-codes.md   # exit code and message form of a refusal
+  - wiki/pages/server/template-editor-api.md   # the draft check runs the save's steps; no change expected
+  - wiki/pages/testing/e2e.md   # the one CLI e2e test
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - milestone 2 test 0.4 (tester)
 approved_by: adam koc (chat, 2026-11-05 — "Refuse at save (Recommended)")
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/writes/authoring.md   # the planner and its refusals (`AuthorError`); closest model, where the new refusal belongs
+- wiki/pages/core/formats/text-and-whole-file.md   # which merge types the plain handlers take (replace, text-merge)
+
 ## Goal
 A template save, from the web editor or the CLI, is refused when an entry's merge type is one its target's format
 handler cannot apply, for example `append` on a `.md` target. Today the save accepts it and `ctxm apply` fails later
