@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/author/**, crates/core/src/library/writer.rs]
-reviewed: 2026-11-02
+reviewed: 2026-11-05
 ---
 # Authoring a template
 
@@ -24,6 +24,8 @@ is the whole template after the save, not a diff: `name`, `description` (`None` 
 - Variables: the `template.toml` name rules → `Library(InvalidVariable)`.
 - The planned `template.toml` is flattened over a `PlannedStore` (the library as it will be): an unknown merge
   type, the same fragment and target twice, a missing link or a cycle is refused as flattening refuses it.
+- An own entry's merge type its target's handler lacks (`append` on `CLAUDE.md`; per file below a folder) →
+  `UnsupportedMergeType`, from `FormatHandler::check_merge_type`, which apply asks too.
 - Written fragments: two contents for one path → `ConflictingFragment`; one path inside another →
   `OverlappingFragments`. A new template may write only on free paths (no file, folder or file on the way) →
   `FragmentExists`. An edit may also change a file its own entries

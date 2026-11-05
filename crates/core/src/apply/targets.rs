@@ -101,16 +101,14 @@ impl Target {
 
     /// A new file takes the fragment as it is, but its merge type must still be one the target's
     /// handler offers (ADR-011), or the same template would be refused only where the file exists,
-    /// and the lock would record a merge type no handler can merge. Only the handler knows, so it
-    /// combines the fragment with an empty file and the result is dropped.
+    /// and the lock would record a merge type no handler can merge. A template save asks the same
+    /// handler method (`library::author`).
     fn check_supported(&self, fragment: &RenderedFragment) -> Result<(), ApplyError> {
-        let combination = Combination {
-            target: &self.path,
-            existing: &[],
-            fragment: &fragment.rendered,
-            merge_type: fragment.fragment.entry.merge_type,
+        let Some(merge_type) = fragment.fragment.entry.merge_type else {
+            return Ok(());
         };
-        handler_for(&self.path, &[], &fragment.rendered).combine(&combination)?;
+        let handler = handler_for(&self.path, &[], &fragment.rendered);
+        handler.check_merge_type(&self.path, &fragment.rendered, merge_type)?;
         Ok(())
     }
 

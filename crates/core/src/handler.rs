@@ -176,6 +176,23 @@ pub trait FormatHandler {
 
     fn combine(&self, combination: &Combination) -> Result<Combined, HandlerError>;
 
+    /// Refused when the handler lacks `merge_type` (ADR-011). Only `combine` knows, so it combines
+    /// `fragment` with an empty file and drops the result: one rule for an apply and a save.
+    fn check_merge_type(
+        &self,
+        target: &str,
+        fragment: &[u8],
+        merge_type: MergeType,
+    ) -> Result<(), HandlerError> {
+        let combination = Combination {
+            target,
+            existing: &[],
+            fragment,
+            merge_type: Some(merge_type),
+        };
+        self.combine(&combination).map(|_| ())
+    }
+
     /// 3-way merge of an update: `base` is the previous render, `ours` the current file, `theirs`
     /// the new render. The default merges lines; a format overrides it to merge its own unit. No
     /// leading byte-order mark takes part in the merge; the file's own one stays first (ADR-014).
