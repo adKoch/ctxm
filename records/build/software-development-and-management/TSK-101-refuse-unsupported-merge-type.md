@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-101-refuse-unsupported-merge-type
 depends_on: []
-scope: [crates/core/src/library/author/**, crates/core/src/handler.rs, crates/core/src/library/error.rs, crates/core/src/apply/targets.rs, crates/core/src/library/tests/author*.rs, tests/e2e/tests/cli_template*.rs, docs/cli.md, wiki/pages/core/library/writes/authoring.md, wiki/pages/core/formats/README.md]
+scope: [crates/core/src/library/author/**, crates/core/src/handler.rs, crates/core/src/library/error.rs, crates/core/src/apply/targets.rs, crates/core/src/library/tests.rs, crates/core/src/library/tests/author*.rs, tests/e2e/tests/cli_template*.rs, docs/cli.md, wiki/pages/core/library/writes/authoring.md, wiki/pages/core/formats/README.md]
 wiki:
   - wiki/pages/core/formats/README.md   # FormatHandler, which handler takes which merge type (the one rule apply uses)
   - wiki/pages/core/library/template-toml.md   # flattening already refuses an unknown merge type; keep the two distinct
@@ -70,3 +70,11 @@ Scenario: the checks still hold
   tester's observation. Beside TSK-099 and TSK-100 (no shared files). Librarian references before dispatch.
 - 2026-11-05: librarian batch 3f2c386 set wiki: and Must read. Scope extended by the Leader (librarian gap): crates/core/src/handler.rs (holds the apply-side rule), wiki/pages/core/formats/README.md (no page lists the supported pairs). authoring.md is at 572 words. Dispatched to worker (worktree), milestone 2 wave 9.
 - 2026-11-05: Exception (worker, before any commit): the refusal needs a variant outside scope. Leader's decision: option 1, crates/core/src/library/error.rs added (an EntryProblem variant; server answers 422 library-error as for an unknown merge type, no server change). crates/core/src/apply/targets.rs also added so apply calls the same handler rule in this task (one rule, constraint). handler.rs may reach ~201 lines (soft limit), noted for the reviewer.
+- 2026-11-05: submitted e491d0a (build, lint, format, test, check-wiki ok; cli_template_refusals 8 passed). The worker's first worktree was gone; it committed in agents/worker/tmp-task/wt (remove after merge). Scope extended by the Leader: crates/core/src/library/tests.rs (one `mod` line for the new test file). AC 2's "text-merge" is the Leader's slip: no such merge type exists; the test uses the real plain-text types.
+- Wiki: must-read wiki/pages/core/library/writes/authoring.md — every refusal happens in the planner's check before anything is planned, and flattening over the `PlannedStore` refuses an unknown merge type; the new check runs right after it over the same store.
+- Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — whole-file offers only replace/skip-if-exists, and plain text adds append/prepend/append-unique; a merge type a handler lacks returns `HandlerError::UnsupportedMergeType` naming the target and merge type, which the new entry problem carries.
+- Wiki: read wiki/pages/core/formats/README.md, wiki/pages/testing/e2e.md, wiki/guidelines.md
+- Wiki: updated wiki/pages/core/library/writes/authoring.md — new refusal line (now 598 of 600 words; the next addition needs a split)
+- Wiki: updated wiki/pages/core/formats/README.md — `check_merge_type` is the one rule apply and save use; the handler comes from `handler_for`
+- Wiki: saved ~5 min (wiki/pages/core/library/writes/authoring.md) | cost ~10 min (no page says AuthorError is matched exhaustively in server/api/refusal.rs, or that EntryProblem falls into the server's wildcard; that is what led to my earlier scope exception)
+- 2026-11-05: to reviewer, review round 1/3.
