@@ -1,7 +1,7 @@
 ---
 id: TSK-088
 title: "Release: version 0.4.0"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/packaging-gotchas.md   # traps of the source archive and the Nix build
   - wiki/pages/development/scripts.md   # check.sh and the release scenarios
   - wiki/pages/testing/e2e.md   # the release scenarios script
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-01 — REQ-004 "approved"; v0.4 plan "approved")
 ---
@@ -54,3 +54,7 @@ Scenario: the program says its version
 - Wiki: updated wiki/pages/development/packaging.md (Versions: API contract 0.3.0 since 0.4)
 - Wiki: saved ~5 min (development/packaging.md)
 - 2026-11-05: to reviewer, review round 1/3.
+- 2026-11-05: review round 1/3: PASS on f6ca38c (no findings; the reviewer's own nix build prints `ctxm 0.4.0`).
+- Wiki: must-read wiki/pages/development/packaging.md — "Versions" lists exactly which files carry the program version and says the API contract version is kept separately; I compared the diff against that list.
+- Wiki: read wiki/pages/development/packaging.md
+- Wiki: saved ~5 min (development/packaging.md)
