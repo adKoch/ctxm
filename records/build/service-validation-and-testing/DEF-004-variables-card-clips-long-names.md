@@ -1,7 +1,7 @@
 ---
 id: DEF-004
 title: The Variables card clips a long variable name and squeezes its default at 400 px
-status: fixed
+status: closed
 task: TSK-099
 found_by: milestone 2 test 0.4 (tester), 2026-11-05
 severity: minor
@@ -19,3 +19,4 @@ Evidence: `/tmp/claude-1000/-home-adam-projects-context-manager/d04239d1-977a-45
 ## Log
 - 2026-11-05: filed by the Leader from the 0.4 milestone 2 test report (tester, main ce69dd4; drivers merged from test/0.4-m2 f5d978d), verbatim. Fix task TSK-099, defect round 1/3. web/src/app.css was outside TSK-085's and TSK-086's scope, so the fix task's scope adds it.
 - 2026-11-05: fixed by TSK-099 (merged after review PASS); retest at the final test.
+- 2026-11-05: retest at the 0.4 final testing (1238aca) passed (dl.variables at 400/1280/1900 px, light and dark; page 2078 px tall at 400 px). Closed.
