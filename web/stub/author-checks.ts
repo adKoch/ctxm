@@ -1,8 +1,9 @@
 // What the server refuses of a template save before it stores anything, in its order: the name, content for a
 // denylisted path, a library read before its commit, a taken or unknown name, then the core's plan: the variable
 // names (the page's copy of the core's rule, so the two cannot differ), then the entry checks the stub repeats
-// (paths, merge types, links, kept fragments, one content per path). Not repeated: a written path the library uses
-// already, inside another written path, or shared with another template.
+// (paths, known merge type names, links, kept fragments, one content per path). Not repeated: a written path the
+// library uses already, inside another written path, or shared with another template, and a merge type its target's
+// format cannot use (`append` on `CLAUDE.md`, TSK-101), which only the server refuses.
 
 import type { AuthoredEntry, AuthorRequest, Template } from "../src/lib/api/types.ts";
 import { nameProblem } from "../src/lib/template-editor/variables.ts";
