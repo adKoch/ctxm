@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-101-refuse-unsupported-merge-type
 depends_on: []
-scope: [crates/core/src/library/author/**, crates/core/src/handler.rs, crates/core/src/library/tests/author*.rs, tests/e2e/tests/cli_template*.rs, docs/cli.md, wiki/pages/core/library/writes/authoring.md, wiki/pages/core/formats/README.md]
+scope: [crates/core/src/library/author/**, crates/core/src/handler.rs, crates/core/src/library/error.rs, crates/core/src/apply/targets.rs, crates/core/src/library/tests/author*.rs, tests/e2e/tests/cli_template*.rs, docs/cli.md, wiki/pages/core/library/writes/authoring.md, wiki/pages/core/formats/README.md]
 wiki:
   - wiki/pages/core/formats/README.md   # FormatHandler, which handler takes which merge type (the one rule apply uses)
   - wiki/pages/core/library/template-toml.md   # flattening already refuses an unknown merge type; keep the two distinct
@@ -69,3 +69,4 @@ Scenario: the checks still hold
 - 2026-11-05: written by the Leader from the owner's answer ("Refuse at save (Recommended)") to the milestone 2
   tester's observation. Beside TSK-099 and TSK-100 (no shared files). Librarian references before dispatch.
 - 2026-11-05: librarian batch 3f2c386 set wiki: and Must read. Scope extended by the Leader (librarian gap): crates/core/src/handler.rs (holds the apply-side rule), wiki/pages/core/formats/README.md (no page lists the supported pairs). authoring.md is at 572 words. Dispatched to worker (worktree), milestone 2 wave 9.
+- 2026-11-05: Exception (worker, before any commit): the refusal needs a variant outside scope. Leader's decision: option 1, crates/core/src/library/error.rs added (an EntryProblem variant; server answers 422 library-error as for an unknown merge type, no server change). crates/core/src/apply/targets.rs also added so apply calls the same handler rule in this task (one rule, constraint). handler.rs may reach ~201 lines (soft limit), noted for the reviewer.
