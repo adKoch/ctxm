@@ -9,11 +9,20 @@ branch: task/TSK-104-refusal-note-wraps
 depends_on: [TSK-085]
 scope: [web/src/lib/template-editor/**, web/tests/template-editor*.test.ts, docs/web-ui.md, wiki/pages/web-ui/template-editor/**, wiki/pages/web-ui/screens/wrapping.md]
 wiki:
+  - wiki/pages/web-ui/template-editor/checked.md   # its browser checks at 400 px and the gotchas met building it
+  - wiki/pages/web-ui/template-editor/sending.md   # where the refusal text comes from (check and save)
+  - wiki/pages/web-ui/screens/look.md   # building blocks, light and dark
+  - wiki/pages/web-ui/checks/browser-drivers.md   # how the 400 px per-element check is driven
 rounds: { review: 0/3, defect: 1/3 }
 found_by:
   - final testing 0.4 (tester)
 approved_by: within REQ-004 §4 (owner, 2026-11-01: "approved"; readable at 400 px), decided by the Leader 2026-11-05
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/wrapping.md   # the one rule for wrapping names (`Shown`'s `wrap`), which the fix must use
+- wiki/pages/web-ui/template-editor/README.md   # the form's parts: the check's `role="status"` note vs a save's `ErrorBox`
+
 ## Goal
 The template editor's note "Saving now would be refused: …" stays readable at 400 px however long the template or
 variable name in it is: the text wraps inside the window and nothing is cut off (DEF-005; REQ-004 §4, REQ-002 §3).
