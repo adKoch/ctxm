@@ -14,8 +14,8 @@ reads the body as the server does. An invalid variable name is the core's `422 l
   with none.
 - **Merge type:** the stub does not refuse a merge type its target's format cannot use (`append` on `CLAUDE.md`).
   The server does, at a check, a create and a save (`422 library-error`, TSK-101;
-  `../core/formats/merge-types.md`). The comment in `author-checks.ts` that claims "the server's order" is true only
-  of the checks listed there. TSK-102 (copying the rule into the stub) was canceled.
+  `../core/formats/merge-types.md`). The head comment of `author-checks.ts` names it among the checks not repeated
+  (TSK-103); the stub refuses only unknown merge type names. TSK-102 (copying the rule into the stub) was canceled.
 - A save moves the stub's commit; written content is kept in `StubLibrary.written` and read back by `getFragment`
   and the editor's read. A check works the save out alike and marks the draft's written files from the draft itself,
   storing nothing.
