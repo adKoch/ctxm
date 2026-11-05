@@ -1,7 +1,7 @@
 ---
 id: TSK-098
 title: "Fix: shortcuts rest while the leave question is shown; App.svelte back under the file limit"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/web-ui/template-editor/README.md   # the editor opened on an existing template (unchanged-draft case)
   - wiki/pages/web-ui/compose.md   # Compose after its template is stored (the "asks nothing" case)
   - wiki/pages/web-ui/checks/browser-check.md   # the browser check of keys with the question shown
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-087 reviewer
   - TSK-087 worker
@@ -82,3 +82,8 @@ Scenario: the checks still hold
 - Wiki: saved ~10 min (shortcuts.md, the order of capture, window and delegated listeners) | cost ~5 min (a CDP Page.navigate hung on the beforeunload dialog; now in browser-check.md)
 - Proposed: records/build/software-development-and-management/proposed/web-test-key-and-name-helpers.md
 - 2026-11-05: to reviewer, review round 1/3.
+- 2026-11-05: review round 1/3: PASS on 420d21f (non-blocking: two prose lines not rewrapped to 120 columns; the unchanged-editor test does not check the editor was shown before leaving).
+- Wiki: must-read wiki/pages/web-ui/screens/addresses.md — App's `open` waits for the answer through `LeaveGuard.leave` and `replace` never asks; I checked the new `then` runs only inside that go-callback, so only after Leave
+- Wiki: must-read wiki/pages/web-ui/screens/shortcuts.md — a capturing window listener runs before the window's bubble listener and Svelte's delegated handlers; the fix's `stopPropagation` at capture relies on that order
+- Wiki: read wiki/pages/web-ui/screens/shell.md, wiki/pages/web-ui/checks/ui-testing.md, wiki/pages/web-ui/checks/browser-check.md
+- Wiki: saved ~5 min (shortcuts.md, the listener order)
