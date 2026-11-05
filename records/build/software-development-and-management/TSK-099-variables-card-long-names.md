@@ -60,3 +60,10 @@ Scenario: the checks still hold
 ## Log
 - 2026-11-05: written by the Leader from DEF-004 (milestone 2 test, verbatim in the defect record), defect round 1/3. Librarian references before dispatch.
 - 2026-11-05: librarian batch 1f98ae8 set wiki: and Must read. Dispatched to worker (worktree), milestone 2 wave 9.
+- 2026-11-05: submitted 517d0f2 (build, lint, test, check-wiki ok; Vitest 331; Chrome on the stub at 400 and 1280 px, light and dark: no clipping, card 172 px tall at 400 px).
+- Wiki: must-read wiki/pages/web-ui/screens/wrapping.md — names in a body wrap through Shown's `wrap` prop and nowhere else, so the fix goes on the grid, not on a per-screen wrap
+- Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — the template and preview Variables lists use Shown `wrap="anywhere"` inside a Card; I added a bullet there on the `dl.variables` grid
+- Wiki: read wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/template-editor/checked.md
+- Wiki: updated wiki/pages/web-ui/screens/screens-0-2.md (the `dl.variables` grid and why not max-content)
+- Wiki: saved ~10 min (browser-check.md: driving Chrome over CDP with no npm packages; checked.md and template-editor-variables.test.ts: how to fill the editor's fields)
+- 2026-11-05: to reviewer, review round 1/3.
