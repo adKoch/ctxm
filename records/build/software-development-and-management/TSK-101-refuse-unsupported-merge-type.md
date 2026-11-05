@@ -1,7 +1,7 @@
 ---
 id: TSK-101
 title: "Fix: a template save refuses a merge type its target's format cannot use"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/cli/output-and-exit-codes.md   # exit code and message form of a refusal
   - wiki/pages/server/template-editor-api.md   # the draft check runs the save's steps; no change expected
   - wiki/pages/testing/e2e.md   # the one CLI e2e test
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - milestone 2 test 0.4 (tester)
 approved_by: adam koc (chat, 2026-11-05 — "Refuse at save (Recommended)")
@@ -78,3 +78,9 @@ Scenario: the checks still hold
 - Wiki: updated wiki/pages/core/formats/README.md — `check_merge_type` is the one rule apply and save use; the handler comes from `handler_for`
 - Wiki: saved ~5 min (wiki/pages/core/library/writes/authoring.md) | cost ~10 min (no page says AuthorError is matched exhaustively in server/api/refusal.rs, or that EntryProblem falls into the server's wildcard; that is what led to my earlier scope exception)
 - 2026-11-05: to reviewer, review round 1/3.
+- 2026-11-05: review round 1/3: PASS on e491d0a (non-blocking: two wiki wording points; template-toml.md:54-55 and the stub's "server's order" claim now slightly out of date — the stub does not refuse an unsupported pair).
+- Wiki: must-read wiki/pages/core/library/writes/authoring.md — every refusal happens in the planner's check before anything is planned, and flattening runs over the `PlannedStore`. I used this to confirm the new check sits in `check_reads` over the same store.
+- Wiki: must-read wiki/pages/core/formats/text-and-whole-file.md — whole-file offers only replace/skip-if-exists; plain text adds append/prepend/append-unique. I used this to check the supported and refused pairs in the tests (binary append is refused as whole-file).
+- Wiki: read wiki/pages/core/formats/README.md, wiki/pages/core/library/template-toml.md, wiki/pages/server/template-editor-api.md, wiki/pages/cli/template-command.md, .claude/rules/clean-code.md
+- Wiki: missing — no page says that every handler's `combine` refuses only on `Some(merge type)`. I had to read four handlers to confirm the apply change keeps behaviour.
+- Wiki: saved ~5 min (wiki/pages/core/library/writes/authoring.md) | cost ~5 min (whether `combine` with no merge type can refuse)
