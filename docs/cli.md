@@ -176,10 +176,10 @@ branch, made from the library as it was when the command started.
 
 Refused with exit 1 and the library unchanged: a name that is taken (`new`) or malformed, a template that is not in
 `local/` (`add`), a file that is missing or cannot be read (a folder), a target or fragment path the path rules
-refuse (inside `.git`, outside the project), an unknown merge type, a fragment path the template already has or one
-inside a folder an entry of the template uses (another entry would change; give another `--as`), a library that
-changed since the command read it, and a library file the commit would change that has uncommitted changes (they
-are kept).
+refuse (inside `.git`, outside the project), an unknown merge type or one the target's format cannot use (`append`
+on a Markdown file, which `apply` would refuse), a fragment path the template already has or one inside a folder an
+entry of the template uses (another entry would change; give another `--as`), a library that changed since the
+command read it, and a library file the commit would change that has uncommitted changes (they are kept).
 
 ### `ctxm serve`
 Starts the local server: the web UI (built into the binary) and the API it uses (`api/openapi.yaml`, prose in

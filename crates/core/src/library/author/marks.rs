@@ -1,6 +1,7 @@
 //! Code marks of the planned entries (ADR-008 §2, ADR-019 §4): why a file an entry puts into a
 //! project can run code, from the same `risks_of` an apply uses.
 
+use super::landing::{landings, Landing};
 use super::overlay::PlannedStore;
 use super::PlannedEntry;
 use crate::apply::{risks_of, CodeRisk};
@@ -30,14 +31,9 @@ impl Marking<'_> {
 
     /// A directory fragment lands as one file per file below it, each marked on its own path.
     fn risks(&self, fragment: &FragmentItem) -> Result<Vec<CodeRisk>, StoreError> {
-        let path = &fragment.fragment;
-        if self.store.read_fragment(path)?.is_some() {
-            return self.file_risks(&fragment.target, path);
-        }
         let mut risks = Vec::new();
-        for file in self.store.list_fragment_files(path)? {
-            let target = format!("{}{}", fragment.target, &file[path.len()..]);
-            for risk in self.file_risks(&target, &file)? {
+        for landing in landings(self.store, fragment)? {
+            for risk in self.file_risks(&landing)? {
                 if !risks.contains(&risk) {
                     risks.push(risk);
                 }
@@ -46,8 +42,9 @@ impl Marking<'_> {
         Ok(risks)
     }
 
-    fn file_risks(&self, target: &str, file: &str) -> Result<Vec<CodeRisk>, StoreError> {
-        let bytes = self.store.read_fragment(file)?.unwrap_or_default();
-        Ok(risks_of(target, &bytes, self.store.is_executable(file)?))
+    fn file_risks(&self, landing: &Landing) -> Result<Vec<CodeRisk>, StoreError> {
+        let bytes = self.store.read_fragment(&landing.file)?.unwrap_or_default();
+        let executable = self.store.is_executable(&landing.file)?;
+        Ok(risks_of(&landing.target, &bytes, executable))
     }
 }

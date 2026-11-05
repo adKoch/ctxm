@@ -111,3 +111,12 @@ fn uncommitted_work_in_the_library_is_kept() {
     let kept = std::fs::read(sandbox.library.path().join(manifest)).unwrap();
     assert_eq!(kept, b"# my edit\n");
 }
+
+/// Every apply would refuse the pair, so the save refuses it first (TSK-101).
+#[test]
+fn a_merge_type_the_target_cannot_use_is_refused() {
+    let sandbox = sandbox();
+    let arguments = add(["notes", "CLAUDE.md", "CLAUDE.md", "append"]);
+    let reason = "the markdown handler does not support the merge type `append`";
+    assert_refused(&sandbox, &arguments, reason);
+}

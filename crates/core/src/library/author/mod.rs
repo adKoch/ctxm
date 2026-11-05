@@ -4,12 +4,14 @@
 
 mod error;
 mod fragments;
+mod landing;
 mod marks;
 mod overlay;
 mod plan;
 mod removals;
 mod request;
 mod resolve;
+mod supported;
 mod text;
 mod usage;
 
@@ -22,13 +24,14 @@ use marks::Marking;
 use overlay::PlannedStore;
 use removals::Removing;
 use resolve::{Resolution, Resolver};
+use supported::MergeTypeCheck;
 use text::Stored;
 use usage::Usage;
 
 use super::flatten::flatten;
 use super::paths::check_template_name;
 use super::variables::check_names;
-use super::{LibraryError, LibraryStore, Manifest};
+use super::{LibraryStore, Manifest};
 
 /// Plans a new template: refused when the name is taken or malformed, or anything it holds is.
 /// Its written fragments go under `local/fragments/<name>/` on paths the library does not use.
@@ -150,10 +153,12 @@ impl<'a> Planner<'a> {
         }
     }
 
-    /// The saved template must flatten in the library as it will be.
-    fn check_reads(&self, manifest: &str, resolution: &Resolution) -> Result<(), LibraryError> {
+    /// The saved template must flatten in the library as it will be, and each own entry's merge
+    /// type be one its target's handler offers, or every apply would fail.
+    fn check_reads(&self, manifest: &str, resolution: &Resolution) -> Result<(), AuthorError> {
         let planned = self.planned_store(manifest, resolution);
-        flatten(&planned, &self.request.name).map(|_| ())
+        flatten(&planned, &self.request.name)?;
+        MergeTypeCheck::over(&planned, &self.request.name).check(&resolution.items)
     }
 
     /// The library after the save: the new `template.toml` and the written fragments.

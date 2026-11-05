@@ -6,6 +6,7 @@ use std::fmt;
 use super::paths::{escaped, escaped_keeping_lines, PathProblem};
 use super::store::StoreError;
 use super::variables::VariableProblem;
+use crate::merge_type::MergeType;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LibraryError {
@@ -57,6 +58,13 @@ pub enum EntryProblem {
     },
     /// Two entries of one template for the same fragment and target.
     Duplicate,
+    /// The handler of a file's target does not offer the entry's merge type (ADR-011), so every
+    /// apply would refuse it.
+    UnsupportedMergeType {
+        target: String,
+        handler: &'static str,
+        merge_type: MergeType,
+    },
 }
 
 impl From<StoreError> for LibraryError {
@@ -148,6 +156,15 @@ impl fmt::Display for EntryProblem {
                 problem,
             } => write!(formatter, "{field} {} is refused: {problem}", quoted(path)),
             Self::Duplicate => formatter.write_str("the same fragment and target are listed twice"),
+            Self::UnsupportedMergeType {
+                target,
+                handler,
+                merge_type,
+            } => write!(
+                formatter,
+                "target {}: the {handler} handler does not support the merge type `{merge_type}`",
+                quoted(target)
+            ),
         }
     }
 }

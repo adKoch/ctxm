@@ -7,7 +7,10 @@ reviewed: 2026-10-12
 A format handler defines a file type's unit of merge and its smart operations (ADR-006). The type comes from the
 extension and can be overridden per fragment. The handler interface is the core's main extension point; handlers stay
 pluggable. The interface is `FormatHandler` in `crates/core/src/handler.rs`: `combine` by merge type (content is bytes)
-and `merge` for a 3-way update, line-based by default; a format overrides `merge` to merge sections or keys. Plain
+and `merge` for a 3-way update, line-based by default; a format overrides `merge` to merge sections or keys.
+`check_merge_type` asks `combine` (on an empty file) whether the handler offers a merge type: the one rule an apply
+and a template save (`../library/writes/authoring.md`) use; the handler comes from `apply/format.rs::handler_for`
+(extension, then UTF-8 or not). Plain
 text, whole-file, Markdown and TOML are built. The line-based 3-way merge used on update is `diffy`,
 in the core (ADR-009).
 

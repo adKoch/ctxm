@@ -4,6 +4,7 @@ mod author;
 mod author_edit;
 mod author_edit_refusals;
 mod author_marks;
+mod author_merge_types;
 mod author_refusals;
 mod author_support;
 mod copy_modes;
