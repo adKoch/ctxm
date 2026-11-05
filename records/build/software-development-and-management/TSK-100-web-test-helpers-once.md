@@ -58,3 +58,10 @@ Scenario: the checks still hold
   (behaviour unchanged, one worker session, serves 0.4). Standing approval. Beside TSK-099 (no shared files). Librarian
   references before dispatch.
 - 2026-11-05: librarian batch 1f98ae8 set wiki: and Must read. Dispatched to worker (worktree), milestone 2 wave 9.
+- 2026-11-05: submitted d57ac26 (build, format, lint, test, check-wiki ok; Vitest 35 files, 331 tests).
+- Wiki: must-read wiki/pages/web-ui/checks/ui-testing.md — a key press is a `keydown` sent at `document.activeElement` (bubbling, cancelable), because with a modal dialog shown the focus is in it. That is why the shared `press` sends at the focus when no target is given.
+- Wiki: updated wiki/pages/web-ui/checks/ui-testing.md — names `press`, `typeName` and `leaveQuestion` in `helpers.ts` and says test files keep no copy of them
+- Wiki: read wiki/pages/web-ui/screens/shortcuts.md, wiki/pages/web-ui/compose.md — nothing in them became untrue (they don't name the moved helpers); no edit needed
+- Wiki: missing — docs/scripts.md or the web-ui pages could say that a fresh worktree has no web/node_modules and that scripts/build.sh must run before scripts/test.sh, or the server_ui e2e tests fail (cost ~3 min)
+- Wiki: saved ~5 min (ui-testing.md: the focus-target rule settled the shared default)
+- 2026-11-05: to reviewer, review round 1/3.
