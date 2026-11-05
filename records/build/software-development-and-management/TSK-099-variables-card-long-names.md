@@ -1,7 +1,7 @@
 ---
 id: TSK-099
 title: "Fix (DEF-004): a long variable name and its default wrap in the Variables card at 400 px"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # how to check a style change in Chrome at 1280 and 400 px, light and dark
   - wiki/pages/web-ui/screens/shell.md   # the frame: one column under 40rem, no page max-width
   - wiki/pages/web-ui/checks/ui-testing.md   # happy-dom has no layout: what Vitest can observe
-rounds: { review: 0/3, defect: 1/3 }
+rounds: { review: 1/3, defect: 1/3 }
 found_by:
   - milestone 2 test 0.4 (tester)
 approved_by: within REQ-004 §4 (owner, 2026-11-01: "approved"; 400 px with no sideways page scroll, readable), decided by the Leader 2026-11-05
@@ -67,3 +67,8 @@ Scenario: the checks still hold
 - Wiki: updated wiki/pages/web-ui/screens/screens-0-2.md (the `dl.variables` grid and why not max-content)
 - Wiki: saved ~10 min (browser-check.md: driving Chrome over CDP with no npm packages; checked.md and template-editor-variables.test.ts: how to fill the editor's fields)
 - 2026-11-05: to reviewer, review round 1/3.
+- 2026-11-05: review round 1/3: PASS on 517d0f2 (one nitpick: at 1280 px one long name widens the name column for every row).
+- Wiki: must-read wiki/pages/web-ui/screens/wrapping.md — a name in a body wraps only through `Shown`'s `wrap` prop. The fix leaves that alone and changes only the grid tracks.
+- Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — the template and preview Variables lists use `Shown wrap="anywhere"`. The new bullet correctly describes the `dl.variables` grid.
+- Wiki: read wiki/pages/web-ui/checks/ui-testing.md (by its rule, through the task's `wiki:`), the DEF-004 record
+- Wiki: saved ~5 min (wrapping.md)
