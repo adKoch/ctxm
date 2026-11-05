@@ -12,7 +12,9 @@ The parts: `README.md`. Svelte and Biome traps of the web code: `../../developme
   (bad name, stale), the check's refusal, no shortcut from a field or the editor, a hostile name and Preview.
 - `template-editor-draft.test.ts`: kept or written per file.
 - `template-editor-variables.test.ts`: added, changed (to two lines) and removed, read back; a bad, a reserved and a
-  twice-given name refused with its reason, kept, nothing sent.
+  twice-given name refused with its reason, kept, nothing sent; a name with a right-to-left override, a zero-width
+  space or a control character named escaped in the field and the refusal (TSK-097). `client-authoring.test.ts`
+  checks the stub names such a name escaped, with the core's reason once.
 - In Chrome on the Vite dev server (TSK-086): the *Variables* card at 400 px, light and dark, no sideways scroll,
   contrast passes, keyboard only (Tab to *Add a variable*, Enter, Shift+Tab to the new name, Tab to its default and
   *Remove*). A row's long unbroken name scrolls inside its field.

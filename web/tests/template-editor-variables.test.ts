@@ -106,4 +106,25 @@ describe("a template's variables", () => {
     expect(field(app, "default of variable 2").value).toBe("typed");
     expect(savesTo(app, "/templates/new")).toEqual([]);
   });
+
+  it.each([
+    ["a right-to-left override", `invoice${String.fromCodePoint(0x202e)}exe`, "invoice\\u{202e}exe"],
+    ["a zero-width space", `zero${String.fromCodePoint(0x200b)}width`, "zero\\u{200b}width"],
+    ["a control character", "bell\u0007", "bell\\u{7}"],
+  ])("names a refused name with %s escaped, in the field and the refusal", async (_, name, shown) => {
+    app = mountApp();
+    await settle();
+    await click(app.root, "New template");
+    await type(app, "name", "vars");
+    await addVariable(app, 1, name, "typed");
+    await click(app.root, "Save");
+
+    const reason = "a variable name is letters, digits and `_`, not starting with a digit";
+    expect(app.root.querySelector('[role="alert"] .message')?.textContent).toBe(
+      `variable 1 (\`${shown}\`): ${reason}; nothing was written`,
+    );
+    expect(app.root.querySelector('[aria-label="variables"] .problem')?.textContent).toBe(`\`${shown}\`: ${reason}`);
+    expect(field(app, "name of variable 1").value).toBe(name);
+    expect(savesTo(app, "/templates/new")).toEqual([]);
+  });
 });

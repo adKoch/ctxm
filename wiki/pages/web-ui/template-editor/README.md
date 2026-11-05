@@ -24,7 +24,7 @@ the draft while it is written, and saves the whole template as one library commi
 | `lib/template-editor/FileEntry.svelte` | One file as a `Card` (`aria-label` "file N", N its place among all entries): target, path, merge type, *Render*, content, `CodeMarks`, *Remove* |
 | `lib/template-editor/ContentField.svelte` | `DescriptionEditor` for the text (its line endings kept, Tab leaves it), *Write* / *Preview* when the target is Markdown |
 | `lib/template-editor/VariablesCard.svelte` | The *Variables* card (`aria-label` "variables", `bind:variables`): name, default (a `textarea`, so a stored line break survives), *Remove*, *Add a variable*; a refused name's reason under its row (`aria-describedby`) |
-| `lib/template-editor/variables.ts` | `DraftVariable` (an `id` keys the row while its name changes), `problemOf`, `firstProblem` |
+| `lib/template-editor/variables.ts` | `DraftVariable` (an `id` keys the row while its name changes), `problemOf` (the field's reason), `firstProblem` (the save's refusal), `nameProblem` (the core's rule alone, which the stub uses too) |
 
 ## Where its buttons are
 *New template* is the Library header's primary action (*Compose a template* became secondary). *Edit template* sits

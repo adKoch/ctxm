@@ -5,7 +5,7 @@
 // already, inside another written path, or shared with another template.
 
 import type { AuthoredEntry, AuthorRequest, Template } from "../src/lib/api/types.ts";
-import { problemOf } from "../src/lib/template-editor/variables.ts";
+import { nameProblem } from "../src/lib/template-editor/variables.ts";
 import { decoded } from "./author-request.ts";
 import type { StubLibrary } from "./library.ts";
 import { isDenylisted, refusal, type StubResponse, shownOf } from "./names.ts";
@@ -89,7 +89,7 @@ function planRefusal(library: StubLibrary, request: AuthorRequest): StubResponse
 function variableRefusal({ name, variables }: AuthorRequest): StubResponse | undefined {
   const names = variables.map((variable) => variable.name).sort();
   for (const variable of names) {
-    const problem = problemOf({ id: 0, name: variable, value: "" }, []);
+    const problem = nameProblem(variable);
     if (problem !== null) {
       const reason = `template \`${shownOf(name)}\`: variable \`${shownOf(variable)}\` is refused: ${problem}`;
       return refusal(422, "library-error", reason);
