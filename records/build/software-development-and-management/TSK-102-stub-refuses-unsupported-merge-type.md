@@ -9,11 +9,21 @@ branch: task/TSK-102-stub-refuses-unsupported-merge-type
 depends_on: [TSK-101]
 scope: [web/stub/author-checks.ts, web/stub/author-request.ts, web/tests/client-authoring.test.ts, wiki/pages/server/template-editor-api.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/core/library/template-toml.md]
 wiki:
+  - wiki/pages/web-ui/template-editor/sending.md   # how the stub's invalid-name refusal mirrors the core's library-error (TSK-096), the model for the wording
+  - wiki/pages/core/formats/README.md   # which handler takes which merge type (the rule the stub should follow)
+  - wiki/pages/web-ui/contract.md   # the stub follows docs/api/openapi.yaml; the 422 library-error answer
+  - wiki/pages/core/library/writes/authoring.md   # the server's refusal this stub copies (TSK-101)
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-101 reviewer
 approved_by: standing approval (corrections)
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/server/template-editor-api.md   # save/check order of refusals and "The stub" section (in scope); closest model
+- wiki/pages/web-ui/checks/stub-and-tests.md   # how the stub and its client tests are laid out (in scope)
+- wiki/pages/core/library/template-toml.md   # the page whose handler-support statement is corrected (in scope)
+
 ## Goal
 Since TSK-101 the server refuses a template save or check whose entry has a merge type its target's format cannot use
 (for example `append` on a `.md` target) with `422 library-error`. The contract stub still accepts it, while
