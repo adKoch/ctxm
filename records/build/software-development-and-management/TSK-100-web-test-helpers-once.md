@@ -9,11 +9,18 @@ branch: task/TSK-100-web-test-helpers-once
 depends_on: [TSK-098]
 scope: [web/tests/helpers.ts, web/tests/unsaved*.test.ts, web/tests/shortcuts.test.ts, web/tests/compose*.test.ts, wiki/pages/web-ui/checks/ui-testing.md]
 wiki:
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and the tests' shared setup
+  - wiki/pages/web-ui/screens/shortcuts.md   # what shortcuts.test.ts checks with key presses
+  - wiki/pages/web-ui/compose.md   # what the compose tests check when typing a name
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-098 worker
 approved_by: standing approval (corrections)
 ---
+## Must read
+[worker, reviewer]
+- wiki/pages/web-ui/checks/ui-testing.md   # in scope: says how a key press is sent and names the helper copies; update it to point at `helpers.ts`
+
 ## Goal
 Several web test files each define their own copy of the same small helpers: a `keydown` press
 (`shortcuts.test.ts`, `unsaved.test.ts`, `unsaved-keys.test.ts`), typing into the `name` field (`unsaved.test.ts`,

@@ -9,11 +9,20 @@ branch: task/TSK-099-variables-card-long-names
 depends_on: [TSK-086]
 scope: [web/src/app.css, web/src/views/TemplateScreen.svelte, web/src/views/PreviewScreen.svelte, web/tests/*variables*.test.ts, web/tests/*look*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/template-editor/checked.md   # how the Variables card was checked at 400 px (TSK-086), the model for the check
+  - wiki/pages/web-ui/checks/browser-check.md   # how to check a style change in Chrome at 1280 and 400 px, light and dark
+  - wiki/pages/web-ui/screens/shell.md   # the frame: one column under 40rem, no page max-width
+  - wiki/pages/web-ui/checks/ui-testing.md   # happy-dom has no layout: what Vitest can observe
 rounds: { review: 0/3, defect: 1/3 }
 found_by:
   - milestone 2 test 0.4 (tester)
 approved_by: within REQ-004 §4 (owner, 2026-11-01: "approved"; 400 px with no sideways page scroll, readable), decided by the Leader 2026-11-05
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/wrapping.md   # the one wrapping rule for names (`Shown`), which the constraint requires
+- wiki/pages/web-ui/screens/screens-0-2.md   # describes the template screen and preview with their Variables list; the page that should describe the `dl.variables` grid once it wraps (worker updates it)
+
 ## Goal
 A template's variables stay readable at 400 px however long a name or default is: on the template screen and on the
 flattened preview, the name and its default wrap inside the card, nothing is clipped, and the card is no taller than
