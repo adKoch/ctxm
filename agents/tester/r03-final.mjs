@@ -11,7 +11,7 @@ let fails = 0;
 const ok = (n, c, i = "") => { console.log((c ? "PASS " : "FAIL ") + n + (c ? "" : "  :: " + i)); if (!c) fails++; return c; };
 const git = (...a) => execFileSync("git", ["-C", root + "/lib", "-c", "user.name=t", "-c", "user.email=t@t", ...a]).toString();
 const shot = async (n) => writeFileSync(`${shots}/${n}.png`, Buffer.from((await page("Page.captureScreenshot", { format: "png" })).data, "base64"));
-const open = async (h) => { await ev(`location.hash=${JSON.stringify(h.slice(1))}`); await sleep(700); };
+const open = async (h) => { await ev(`location.hash=${JSON.stringify(h.slice(1))}`); await sleep(300); await ev("(()=>{const d=document.querySelector('dialog[open]');const b=d&&[...d.querySelectorAll('button')].find(x=>x.textContent.trim()==='Leave without saving');if(b)b.click()})()"); await sleep(500); };
 const noScroll = () => ev("document.documentElement.scrollWidth<=document.documentElement.clientWidth&&document.body.scrollWidth<=innerWidth");
 const tab = (shift = false) => key("Tab", "Tab", 9, shift ? { modifiers: 8 } : {});
 const enter = () => page("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", text: "\r", windowsVirtualKeyCode: 13 }).then(() => page("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }));

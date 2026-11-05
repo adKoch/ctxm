@@ -5,7 +5,7 @@ const b = await start(root, ctxm);
 const { ev, text, goto, page, key } = b;
 let fails = 0;
 const ok = (name, cond, info = "") => { console.log((cond ? "PASS " : "FAIL ") + name + (cond ? "" : "  :: " + info)); if (!cond) fails++; };
-const open = async (h) => { await ev(`location.hash=${JSON.stringify(h.slice(1))}`); await sleep(600); };
+const open = async (h) => { await ev(`location.hash=${JSON.stringify(h.slice(1))}`); await sleep(300); await ev("(()=>{const d=document.querySelector('dialog[open]');const b=d&&[...d.querySelectorAll('button')].find(x=>x.textContent.trim()==='Leave without saving');if(b)b.click()})()"); await sleep(400); };
 const hash = () => ev("location.hash");
 const active = () => ev("(document.activeElement.tagName+' '+(document.activeElement.textContent||document.activeElement.getAttribute('aria-label')||document.activeElement.type||'')).slice(0,60)");
 const type = async (ch) => { await key(ch, "Key" + ch.toUpperCase(), ch.toUpperCase().charCodeAt(0), { text: ch }); await sleep(250); };
