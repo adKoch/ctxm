@@ -32,7 +32,10 @@ package:
   the listener is not working.
   The Log domain then carries one "Applying inline style violates the following Content Security Policy directive"
   entry: that is this control, not a defect; any other one is.
-- Kill the Chrome process the script spawned (its handle), never by name.
+- Kill the Chrome process the script spawned (its handle), never by name; its children outlive it, so stop the PIDs
+  `pgrep -f <its --user-data-dir>` lists.
+- With unsaved changes a `Page.navigate` away hangs on the browser's `beforeunload` question: answer
+  `Page.javascriptDialogOpening` with `Page.handleJavaScriptDialog { accept: true }` (TSK-098).
 
 ## What it showed
 - The CSP header is the contract's; the merge view opened with its chunks highlighted, spacers sized and the

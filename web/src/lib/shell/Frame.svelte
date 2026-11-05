@@ -11,7 +11,8 @@ import type { Crumb, Section } from "./trail";
 interface Props {
   section: Section | null;
   trail: Crumb[];
-  open: (screen: Screen) => void;
+  /** `then` runs once the screen is shown (after the leave question, if one is asked). */
+  open: (screen: Screen, then?: () => void) => void;
   children: Snippet;
 }
 

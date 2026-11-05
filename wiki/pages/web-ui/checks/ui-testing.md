@@ -12,7 +12,12 @@ Component tests mount `App` in happy-dom and click through it, and CodeMirror an
 - The address and `history` live as long as the test file in happy-dom: `mountApp` starts a test at `/` with no
   history entry (a new tab); `reloadApp` mounts again in the same tab (a reload, or after `history.replaceState` a
   typed or bookmarked address). `history.back()`/`forward()` fire `popstate`; a `settle()` lets the screen show.
-  `goBack()` (`helpers.ts`) does both: the browser's back button, as the UI has none.
+  `goBack()` (`helpers.ts`) does both: the browser's back button, as the UI has none. Forward has no helper:
+  `history.forward()` then `settle()` (`unsaved.test.ts`).
+- A key press is a `keydown` dispatched at `document.activeElement` (bubbling, cancelable): with a modal dialog
+  shown the focus is in it, so a key sent to `document.body` would skip where the browser sends it
+  (`unsaved-keys.test.ts`). happy-dom runs `<svelte:window onkeydowncapture>` before the delegated handlers, as
+  Chrome does.
 - CodeMirror runs in happy-dom: `.cm-content`, `.cm-ctxm-hidden` and its `<style nonce>` elements can be asserted.
   style-mod mounts one `<style>` per document for the whole test file; an editor mounted without a nonce leaves the
   attribute an earlier one set. CodeMirror's `img.cm-widgetBuffer` is in every editor: assert on `script` or

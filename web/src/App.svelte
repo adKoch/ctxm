@@ -1,15 +1,14 @@
 <script lang="ts">
 // The web UI's shell: the screens of the library side (browse, preview, compose), of the project side (status,
 // diffs, resolve), each at its own address (src/lib/routes.ts), so the browser's back, forward and reload work.
-// Over 200 lines (rule 11) until the split proposed in app-svelte-file-size.md: TSK-087's scope held no other file.
 import { onMount } from "svelte";
 import type { ApiClient } from "./lib/api/client";
 import ErrorBox from "./lib/ErrorBox.svelte";
 import type { Screen, ScreenContext } from "./lib/navigation";
 import { addressOf, isMissing, type Missing, type Route, routeAt, screenOf } from "./lib/routes";
 import { entryAt, entryFor } from "./lib/routes-history";
-import Shown from "./lib/Shown.svelte";
 import Frame from "./lib/shell/Frame.svelte";
+import NotFound from "./lib/shell/NotFound.svelte";
 import { sectionOf, sectionTrail, trailOf } from "./lib/shell/trail";
 import LeaveQuestion from "./lib/unsaved/LeaveQuestion.svelte";
 import { LeaveGuard } from "./lib/unsaved/leave-guard.svelte";
@@ -59,8 +58,12 @@ function show(next: View) {
   shown += 1;
 }
 
-function open(next: Screen) {
-  guard.leave(() => openNow(next));
+/** Opens `next`; `then` runs once it is shown, after the leave question if one is asked (never if the user stays). */
+function open(next: Screen, then?: () => void) {
+  guard.leave(() => {
+    openNow(next);
+    then?.();
+  });
 }
 
 function openNow(next: Screen) {
@@ -156,30 +159,7 @@ const trail = $derived(
     {:else if view.kind === "failed"}
       <ErrorBox error={view.error} />
     {:else if view.kind === "missing"}
-      {@const missing = view.missing}
-      <section aria-labelledby="missing-title" class="missing">
-        <h2 id="missing-title">Not found</h2>
-        <p>
-          {#if missing.kind === "missing-template"}
-            The library has no template <Shown typed={missing.name} wrap="anywhere" />.
-          {:else if missing.kind === "missing-fragment"}
-            The library has no fragment <Shown typed={missing.path} wrap="anywhere" />.
-          {:else if missing.kind === "missing-project" && missing.gone}
-            The folder of the project <Shown typed={missing.project} wrap="anywhere" /> is gone from disk.
-          {:else if missing.kind === "missing-project"}
-            No project <Shown typed={missing.project} wrap="anywhere" /> is registered.
-          {:else if missing.kind === "missing-file"}
-            The project <Shown typed={missing.project} wrap="anywhere" /> has no managed file
-            <Shown typed={missing.file} wrap="anywhere" />.
-          {:else}
-            This address names no screen of ctxm.
-          {/if}
-        </p>
-        <p>
-          <button type="button" onclick={() => open({ kind: "library" })}>Go to the Library</button>
-          <button type="button" onclick={() => open({ kind: "projects" })}>Go to Projects</button>
-        </p>
-      </section>
+      <NotFound missing={view.missing} {open} />
     {:else}
       {@const current = view.screen}
       {#key shown}

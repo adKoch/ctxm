@@ -7,7 +7,7 @@ import ScreenLink from "./ScreenLink.svelte";
 import Shortcuts from "./Shortcuts.svelte";
 import { SECTIONS, type Section } from "./trail";
 
-let { current, open }: { current: Section | null; open: (screen: Screen) => void } = $props();
+let { current, open }: { current: Section | null; open: (screen: Screen, then?: () => void) => void } = $props();
 </script>
 
 <div class="sidebar">
