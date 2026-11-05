@@ -1,7 +1,7 @@
 ---
 id: TSK-103
 title: "Corrections: the stub's comment says which checks it repeats; docs/web-ui.md prose rewrapped"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -9,7 +9,7 @@ branch: task/TSK-103-stub-comment-and-docs-wrap
 depends_on: [TSK-101]
 scope: [web/stub/author-checks.ts, docs/web-ui.md, wiki/pages/server/template-editor-stub.md]
 wiki:
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - librarian (0.4 release review)
   - TSK-098 reviewer
@@ -60,3 +60,7 @@ Scenario: the checks still hold
 - Wiki: updated wiki/pages/server/template-editor-stub.md
 - Wiki: saved ~3 min (wiki/pages/server/template-editor-stub.md)
 - 2026-11-05: to reviewer, review round 1/3.
+- 2026-11-05: review round 1/3: PASS on 7635f75 (note: five other docs/web-ui.md lines were already over 120 columns; out of scope).
+- Wiki: must-read none — the task has no Must read
+- Wiki: read wiki/pages/server/template-editor-stub.md
+- Wiki: saved ~2 min (wiki/pages/server/template-editor-stub.md)
