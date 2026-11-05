@@ -16,8 +16,11 @@ Component tests mount `App` in happy-dom and click through it, and CodeMirror an
   `history.forward()` then `settle()` (`unsaved.test.ts`).
 - A key press is a `keydown` dispatched at `document.activeElement` (bubbling, cancelable): with a modal dialog
   shown the focus is in it, so a key sent to `document.body` would skip where the browser sends it
-  (`unsaved-keys.test.ts`). happy-dom runs `<svelte:window onkeydowncapture>` before the delegated handlers, as
-  Chrome does.
+  (`unsaved-keys.test.ts`). `press(key, target?, modifiers?)` (`helpers.ts`) sends one, at the focus unless a target
+  is given, and answers whether a handler took it. happy-dom runs `<svelte:window onkeydowncapture>` before the
+  delegated handlers, as Chrome does.
+- `helpers.ts` also types into the `name` field (Compose, the template editor) with `typeName`, which sets the value
+  and fires `input`, and finds the leave question with `leaveQuestion`. A test file defines no copy of these.
 - CodeMirror runs in happy-dom: `.cm-content`, `.cm-ctxm-hidden` and its `<style nonce>` elements can be asserted.
   style-mod mounts one `<style>` per document for the whole test file; an editor mounted without a nonce leaves the
   attribute an earlier one set. CodeMirror's `img.cm-widgetBuffer` is in every editor: assert on `script` or

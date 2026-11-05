@@ -4,7 +4,18 @@
 
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
-import { button, click, goBack, heading, type Mounted, mountApp, settle } from "./helpers.ts";
+import {
+  button,
+  click,
+  goBack,
+  heading,
+  leaveQuestion,
+  type Mounted,
+  mountApp,
+  press,
+  settle,
+  typeName,
+} from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -13,27 +24,8 @@ afterEach(() => {
   app = undefined;
 });
 
-function question(mounted: Mounted): HTMLDialogElement | null {
-  return mounted.root.querySelector<HTMLDialogElement>("dialog.leave-question");
-}
-
-async function typeName(mounted: Mounted, name: string): Promise<void> {
-  const input = mounted.root.querySelector<HTMLInputElement>('input[name="name"]');
-  if (input === null) {
-    throw new Error("no name field");
-  }
-  input.value = name;
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  await settle();
-}
-
 function nameTyped(mounted: Mounted): string {
   return mounted.root.querySelector<HTMLInputElement>('input[name="name"]')?.value ?? "";
-}
-
-async function press(target: Element, key: string): Promise<void> {
-  target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-  await settle();
 }
 
 /** Whether the browser would ask before the page is reloaded or closed. */
@@ -66,11 +58,11 @@ describe("leaving unsaved changes", () => {
     app = await composing();
     await click(app.root, "Library");
 
-    expect(question(app)).not.toBeNull();
+    expect(leaveQuestion(app)).not.toBeNull();
     expect(heading(app)).toContain("Compose a template");
     await click(app.root, "Stay");
 
-    expect(question(app)).toBeNull();
+    expect(leaveQuestion(app)).toBeNull();
     expect(nameTyped(app)).toBe("draft");
     expect(window.location.hash).toBe("#/compose");
   });
@@ -80,7 +72,7 @@ describe("leaving unsaved changes", () => {
     await click(app.root, "Library");
     await click(app.root, "Leave without saving");
 
-    expect(question(app)).toBeNull();
+    expect(leaveQuestion(app)).toBeNull();
     expect(heading(app)).toContain("Library");
   });
 
@@ -88,7 +80,7 @@ describe("leaving unsaved changes", () => {
     app = await writingNew();
     await goBack();
 
-    expect(question(app)).not.toBeNull();
+    expect(leaveQuestion(app)).not.toBeNull();
     await click(app.root, "Stay");
 
     expect(window.location.hash).toBe("#/new-template");
@@ -108,7 +100,7 @@ describe("leaving unsaved changes", () => {
     window.history.forward();
     await settle();
 
-    expect(question(app)).not.toBeNull();
+    expect(leaveQuestion(app)).not.toBeNull();
     await click(app.root, "Stay");
     expect(window.location.hash).toBe("#/compose");
     expect(heading(app)).toContain("Compose a template");
@@ -124,7 +116,7 @@ describe("leaving unsaved changes", () => {
     const crumbs = app.root.querySelector('nav[aria-label="Breadcrumb"]') as HTMLElement;
     await click(crumbs, "rust");
 
-    expect(question(app)).not.toBeNull();
+    expect(leaveQuestion(app)).not.toBeNull();
     await click(app.root, "Stay");
     expect(window.location.hash).toBe("#/template/rust/edit");
     expect(app.root.querySelectorAll('[aria-label^="file "]').length).toBeGreaterThan(0);
@@ -138,12 +130,12 @@ describe("leaving unsaved changes", () => {
     const view = EditorView.findFromDOM(app.root.querySelector(".cm-editor") as HTMLElement) as EditorView;
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: "changed" } });
     await settle();
-    await press(document.body, "p");
+    await press("p", document.body);
 
-    const asked = question(app);
+    const asked = leaveQuestion(app);
     expect(document.activeElement).toBe(button(app.root, "Stay"));
-    await press(asked as HTMLDialogElement, "Escape");
-    expect(question(app)).toBeNull();
+    await press("Escape", asked as HTMLDialogElement);
+    expect(leaveQuestion(app)).toBeNull();
     expect(heading(app)).toContain("rust");
     expect(view.state.doc.toString()).toBe("changed");
   });

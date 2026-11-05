@@ -2,7 +2,7 @@
 // rest behind it, and a shortcut that asked finishes only once the user leaves. Against the contract stub.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { click, heading, type Mounted, mountApp, settle } from "./helpers.ts";
+import { click, heading, leaveQuestion, type Mounted, mountApp, press, settle, typeName } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -11,19 +11,8 @@ afterEach(() => {
   app = undefined;
 });
 
-function question(mounted: Mounted): HTMLDialogElement | null {
-  return mounted.root.querySelector<HTMLDialogElement>("dialog.leave-question");
-}
-
 function shortcutList(mounted: Mounted): Element | null {
   return mounted.root.querySelector(".shortcut-list");
-}
-
-/** A `keydown` at the element with the focus, as a real key press is. */
-async function press(key: string): Promise<void> {
-  const target = document.activeElement ?? document.body;
-  target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-  await settle();
 }
 
 /** Compose, opened from the Library, with a name typed: leaving it asks. */
@@ -31,13 +20,7 @@ async function composing(): Promise<Mounted> {
   const mounted = mountApp();
   await settle();
   await click(mounted.root, "Compose a template");
-  const input = mounted.root.querySelector<HTMLInputElement>('input[name="name"]');
-  if (input === null) {
-    throw new Error("no name field");
-  }
-  input.value = "draft";
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  await settle();
+  await typeName(mounted, "draft");
   return mounted;
 }
 
@@ -52,7 +35,7 @@ describe("keys while the leave question is shown", () => {
     await press("?");
     expect(shortcutList(app)).toBeNull();
     await press("p");
-    expect(question(app)).not.toBeNull();
+    expect(leaveQuestion(app)).not.toBeNull();
     await click(app.root, "Stay");
     expect(shortcutList(app)).toBeNull();
     expect(heading(app)).toContain("Compose a template");
@@ -62,10 +45,10 @@ describe("keys while the leave question is shown", () => {
     app = await composing();
     await press("?");
     await click(app.root, "Projects");
-    expect(question(app)).not.toBeNull();
+    expect(leaveQuestion(app)).not.toBeNull();
     await press("Escape");
 
-    expect(question(app)).toBeNull();
+    expect(leaveQuestion(app)).toBeNull();
     expect(shortcutList(app)).not.toBeNull();
     expect(heading(app)).toContain("Compose a template");
   });
@@ -73,7 +56,7 @@ describe("keys while the leave question is shown", () => {
   it("focuses the Library's filter after f asked and the user leaves", async () => {
     app = await composing();
     await press("f");
-    expect(question(app)).not.toBeNull();
+    expect(leaveQuestion(app)).not.toBeNull();
     expect(filterFocused()).toBe(false);
 
     await click(app.root, "Leave without saving");

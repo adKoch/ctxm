@@ -2,7 +2,7 @@
 // contract stub.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { click, goBack, heading, type Mounted, mountApp, settle } from "./helpers.ts";
+import { click, goBack, heading, leaveQuestion, type Mounted, mountApp, settle, typeName } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -10,20 +10,6 @@ afterEach(() => {
   app?.close();
   app = undefined;
 });
-
-function question(mounted: Mounted): HTMLDialogElement | null {
-  return mounted.root.querySelector<HTMLDialogElement>("dialog.leave-question");
-}
-
-async function typeName(mounted: Mounted, name: string): Promise<void> {
-  const input = mounted.root.querySelector<HTMLInputElement>('input[name="name"]');
-  if (input === null) {
-    throw new Error("no name field");
-  }
-  input.value = name;
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  await settle();
-}
 
 /** The Library, opened in a new tab. */
 async function library(): Promise<Mounted> {
@@ -41,7 +27,7 @@ describe("leaving without changes", () => {
     await click(app.root, "Compose a template");
     await click(app.root, "Library");
 
-    expect(question(app)).toBeNull();
+    expect(leaveQuestion(app)).toBeNull();
     expect(heading(app)).toContain("Library");
     await goBack();
     expect(heading(app)).toContain("Compose a template");
@@ -53,7 +39,7 @@ describe("leaving without changes", () => {
     await click(app.root, "Edit template");
     await click(app.root, "Library");
 
-    expect(question(app)).toBeNull();
+    expect(leaveQuestion(app)).toBeNull();
     expect(heading(app)).toContain("Library");
   });
 
@@ -65,7 +51,7 @@ describe("leaving without changes", () => {
     expect(heading(app)).toContain("draft");
 
     await goBack();
-    expect(question(app)).toBeNull();
+    expect(leaveQuestion(app)).toBeNull();
     expect(heading(app)).toContain("Library");
   });
 
@@ -79,7 +65,7 @@ describe("leaving without changes", () => {
     expect(app.root.textContent).toMatch(/Stored template\s+game-art/);
 
     await click(app.root, "Library");
-    expect(question(app)).toBeNull();
+    expect(leaveQuestion(app)).toBeNull();
     expect(heading(app)).toContain("Library");
   });
 });

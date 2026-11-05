@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { dropIndex, moved } from "../src/lib/compose/order.ts";
-import { button, click, heading, type Mounted, mountApp, settle, texts } from "./helpers.ts";
+import { button, click, heading, type Mounted, mountApp, press, settle, texts, typeName } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -22,9 +22,7 @@ async function composingThree(): Promise<Mounted> {
   const mounted = mountApp();
   await settle();
   await click(mounted.root, "Compose");
-  const input = mounted.root.querySelector<HTMLInputElement>('input[name="name"]') as HTMLInputElement;
-  input.value = "game-art";
-  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await typeName(mounted, "game-art");
   for (const source of THREE) {
     await click(mounted.root, `add ${source}`);
   }
@@ -33,14 +31,6 @@ async function composingThree(): Promise<Mounted> {
 
 const order = (mounted: Mounted) => texts(mounted.root, ".sources .name");
 const announced = (mounted: Mounted) => mounted.root.querySelector(".announced")?.textContent ?? "";
-
-/** A key pressed with the focus on `target`, as the browser sends it; answers whether a handler took it. */
-async function press(target: Element, key: string): Promise<boolean> {
-  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
-  target.dispatchEvent(event);
-  await settle();
-  return event.defaultPrevented;
-}
 
 function pointer(type: string, target: EventTarget, clientY: number): void {
   target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientY }));
@@ -59,28 +49,28 @@ describe("moving a source with the keyboard", () => {
     const handle = button(app.root, "move claude-base");
     handle.focus();
 
-    await press(handle, " ");
+    await press(" ", handle);
     expect(announced(app)).toMatch(/^Moving claude-base, position 2 of 3\./);
-    await press(handle, "ArrowUp");
+    await press("ArrowUp", handle);
     expect(order(app)).toEqual(["claude-base", "rust", ZWSP]);
     expect(announced(app)).toBe("Moved claude-base, position 1 of 3.");
     expect(document.activeElement).toBe(button(app.root, "move claude-base"));
-    await press(button(app.root, "move claude-base"), " ");
+    await press(" ", button(app.root, "move claude-base"));
 
     expect(announced(app)).toBe("Dropped claude-base, position 1 of 3.");
-    await press(button(app.root, "move claude-base"), "ArrowDown");
+    await press("ArrowDown", button(app.root, "move claude-base"));
     expect(order(app)).toEqual(["claude-base", "rust", ZWSP]);
   });
 
   it("puts it back where it was on Escape", async () => {
     app = await composingThree();
     const handle = button(app.root, "move rust");
-    await press(handle, " ");
-    await press(handle, "ArrowDown");
-    await press(button(app.root, "move rust"), "ArrowDown");
+    await press(" ", handle);
+    await press("ArrowDown", handle);
+    await press("ArrowDown", button(app.root, "move rust"));
     expect(order(app)).toEqual(["claude-base", ZWSP, "rust"]);
 
-    await press(button(app.root, "move rust"), "Escape");
+    await press("Escape", button(app.root, "move rust"));
     expect(order(app)).toEqual(THREE);
     expect(announced(app)).toBe("Put back rust, position 1 of 3.");
   });
@@ -88,9 +78,9 @@ describe("moving a source with the keyboard", () => {
   it("fires no shortcut while a source moves", async () => {
     app = await composingThree();
     const handle = button(app.root, "move rust");
-    await press(handle, " ");
+    await press(" ", handle);
 
-    expect(await press(handle, "l")).toBe(true);
+    expect(await press("l", handle)).toBe(true);
     expect(heading(app)).toContain("Compose a template");
     expect(order(app)).toEqual(THREE);
   });
@@ -122,8 +112,8 @@ describe("dragging a source by its handle", () => {
     await settle();
     expect(order(app)).toEqual(["claude-base", ZWSP, "rust"]);
 
-    expect(await press(document.body, "p")).toBe(true);
-    await press(document.body, "Escape");
+    expect(await press("p", document.body)).toBe(true);
+    await press("Escape", document.body);
     pointer("pointermove", window, 10);
     await settle();
     expect(order(app)).toEqual(THREE);
@@ -135,8 +125,8 @@ describe("the edges of a move", () => {
   it("says a source is already first or last when an arrow cannot move it", async () => {
     app = await composingThree();
     const handle = button(app.root, "move rust");
-    await press(handle, " ");
-    await press(handle, "ArrowUp");
+    await press(" ", handle);
+    await press("ArrowUp", handle);
 
     expect(order(app)).toEqual(THREE);
     expect(announced(app)).toBe("rust, position 1 of 3: already the first.");
@@ -163,7 +153,7 @@ describe("the edges of a move", () => {
     const errors: unknown[] = [];
     window.addEventListener("error", (event) => errors.push(event.error));
     pointer("pointermove", window, 115);
-    await press(document.body, "p");
+    await press("p", document.body);
 
     expect(errors).toEqual([]);
     expect(heading(app)).toContain("Projects");
