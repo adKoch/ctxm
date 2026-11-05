@@ -1,7 +1,7 @@
 ---
 id:
 title: "Web stub: the comment of author-checks.ts says the stub repeats the merge-type checks, but not the target-support one"
-status: proposed
+status: done in TSK-103
 requirement: REQ-004
 release: 0.4
 milestone:
