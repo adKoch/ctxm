@@ -1,0 +1,52 @@
+---
+id: TSK-099
+title: "Fix (DEF-004): a long variable name and its default wrap in the Variables card at 400 px"
+status: submitted
+requirement: REQ-004
+release: 0.4
+milestone: 2
+branch: task/TSK-099-variables-card-long-names
+depends_on: [TSK-086]
+scope: [web/src/app.css, web/src/views/TemplateScreen.svelte, web/src/views/PreviewScreen.svelte, web/tests/*variables*.test.ts, web/tests/*look*.test.ts, docs/web-ui.md, wiki/pages/web-ui/**]
+wiki:
+rounds: { review: 0/3, defect: 1/3 }
+found_by:
+  - milestone 2 test 0.4 (tester)
+approved_by: within REQ-004 §4 (owner, 2026-11-01: "approved"; 400 px with no sideways page scroll, readable), decided by the Leader 2026-11-05
+---
+## Goal
+A template's variables stay readable at 400 px however long a name or default is: on the template screen and on the
+flattened preview, the name and its default wrap inside the card, nothing is clipped, and the card is no taller than
+its text needs (DEF-004; REQ-004 §4, REQ-002 §3).
+
+## Acceptance criteria
+```gherkin
+Scenario: a long variable name and default wrap at 400 px
+  Given a template with a variable named v1_ followed by 60 n and a default of 80 d
+  When I open its template screen and its flattened preview at 400 px, in light and dark
+  Then the name and default are fully readable and wrap inside the card, nothing is cut off, and the page does not scroll sideways
+
+Scenario: short variables look as before
+  Given a template with short variable names
+  When I open the same screens at 1280 px
+  Then the variables read as name and default side by side, as before
+
+Scenario: the checks still hold
+  When scripts/check.sh runs
+  Then every step passes
+```
+
+## Constraints
+- REQ-002 §3 and REQ-004 §4. One wrapping rule for names (wiki/pages/web-ui/screens/wrapping.md).
+
+## Out of scope
+- The editor's Variables card (TSK-086 already wraps its fields).
+
+## Testing notes
+- Vitest where layout can be observed; Chrome at 400 and 1280 px, light and dark (the tester's `m2-flow5.mjs`).
+
+## Release notes
+- None (inside the 0.4 editor).
+
+## Log
+- 2026-11-05: written by the Leader from DEF-004 (milestone 2 test, verbatim in the defect record), defect round 1/3. Librarian references before dispatch.
