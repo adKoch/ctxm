@@ -36,7 +36,15 @@ function shown(dialog: HTMLDialogElement) {
   };
 }
 
+/**
+ * While the question is shown it is the only thing a key acts on: caught before any other listener (the window's
+ * shortcuts, a screen's own keys), Esc stays and any other key does only its default (Tab, Enter on a button).
+ */
 function pressed(event: KeyboardEvent) {
+  if (guard.question === null) {
+    return;
+  }
+  event.stopPropagation();
   if (event.key === "Escape") {
     event.preventDefault();
     guard.refuse();
@@ -49,14 +57,13 @@ function cancelled(event: Event) {
 }
 </script>
 
-<svelte:window onbeforeunload={warn} />
+<svelte:window onbeforeunload={warn} onkeydowncapture={pressed} />
 
 {#if guard.question !== null}
   <dialog
     class="leave-question"
     aria-labelledby="leave-title"
     aria-describedby="leave-why"
-    onkeydown={pressed}
     oncancel={cancelled}
     bind:this={dialog}
   >

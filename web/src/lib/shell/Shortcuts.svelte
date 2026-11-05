@@ -9,7 +9,7 @@ import { focusFilterField, hasFilterField } from "../shortcuts-focus";
 import Button from "../ui/Button.svelte";
 import { SECTIONS, type Section } from "./trail";
 
-let { current, open }: { current: Section | null; open: (screen: Screen) => void } = $props();
+let { current, open }: { current: Section | null; open: (screen: Screen, then?: () => void) => void } = $props();
 
 let listShown = $state(false);
 let closeButton: HTMLButtonElement | undefined = $state();
@@ -39,24 +39,27 @@ function run(shortcut: Shortcut) {
   if (shortcut.kind === "section") {
     openSection(shortcut.section);
   } else {
-    void goToFilter();
+    goToFilter();
   }
 }
 
-function openSection(section: Section) {
+function openSection(section: Section, then?: () => void) {
   const found = SECTIONS.find((candidate) => candidate.section === section);
   if (found !== undefined) {
-    open(found.screen);
+    open(found.screen, then);
   }
 }
 
-/** The filter of the screen shown; on a screen without one, that of its section's list (Library unless Projects). */
-async function goToFilter() {
-  if (!hasFilterField()) {
-    openSection(current === "projects" ? "projects" : "library");
-    await tick();
+/**
+ * The filter of the screen shown; on a screen without one, that of its section's list (Library unless Projects), once
+ * that list is shown: not while the leave question is asked, nor after Stay.
+ */
+function goToFilter() {
+  if (hasFilterField()) {
+    focusFilterField();
+    return;
   }
-  focusFilterField();
+  openSection(current === "projects" ? "projects" : "library", () => void tick().then(focusFilterField));
 }
 
 function toggleList() {

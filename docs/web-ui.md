@@ -34,8 +34,8 @@ Keyboard shortcuts, one key each, never while the focus is in a field or an edit
 | `?` | Show or hide the list of shortcuts (also the sidebar's *Shortcuts* button); Esc hides it |
 
 Leaving Compose, a description being edited or the template editor with changes not saved asks first, whichever way
-you leave: *Stay* (focused; also Esc) keeps the screen and your changes, *Leave without saving* drops them. A reload
-or closing the tab gets the browser's own question. Nothing asks once the changes are saved or cancelled. Staying
+you leave: *Stay* (focused; also Esc) keeps the screen and your changes, *Leave without saving* drops them. While it
+asks, the shortcuts rest; `f` focuses the filter once you have left. A reload or closing the tab gets the browser's own question. Nothing asks once the changes are saved or cancelled. Staying
 after the browser's back button puts the screen's address back as a new entry.
 
 ## Library and compose

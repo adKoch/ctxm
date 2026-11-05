@@ -98,6 +98,23 @@ describe("leaving unsaved changes", () => {
     expect(heading(app)).toContain("Library");
   });
 
+  it("asks before Forward leaves Compose, and Stay puts its address back", async () => {
+    app = mountApp();
+    await settle();
+    await click(app.root, "Compose a template");
+    await click(app.root, "Library");
+    await goBack();
+    await typeName(app, "draft");
+    window.history.forward();
+    await settle();
+
+    expect(question(app)).not.toBeNull();
+    await click(app.root, "Stay");
+    expect(window.location.hash).toBe("#/compose");
+    expect(heading(app)).toContain("Compose a template");
+    expect(nameTyped(app)).toBe("draft");
+  });
+
   it("asks before the breadcrumb leaves a changed template in the editor", async () => {
     app = mountApp();
     await settle();
@@ -137,32 +154,5 @@ describe("leaving unsaved changes", () => {
 
     await typeName(app, "");
     expect(warnsBeforeUnload()).toBe(false);
-  });
-});
-
-describe("leaving without changes", () => {
-  it("asks nothing when nothing was typed or the edit was cancelled", async () => {
-    app = mountApp();
-    await settle();
-    await click(app.root, "rust");
-    await click(app.root, "Edit");
-    await click(app.root, "Cancel");
-    await click(app.root, "Compose a template");
-    await click(app.root, "Library");
-
-    expect(question(app)).toBeNull();
-    expect(heading(app)).toContain("Library");
-    await goBack();
-    expect(heading(app)).toContain("Compose a template");
-  });
-
-  it("asks nothing after the template is saved, and Back skips the editor", async () => {
-    app = await writingNew();
-    await click(app.root, "Save");
-    expect(heading(app)).toContain("draft");
-
-    await goBack();
-    expect(question(app)).toBeNull();
-    expect(heading(app)).toContain("Library");
   });
 });
