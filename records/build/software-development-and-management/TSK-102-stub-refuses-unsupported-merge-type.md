@@ -1,7 +1,7 @@
 ---
 id: TSK-102
 title: "Web stub: refuse a merge type its target's format cannot use, as the server does"
-status: submitted
+status: canceled
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -64,3 +64,4 @@ Scenario: the checks still hold
 - 2026-11-05: triaged by the Leader from TSK-101 review note 3: a correction (the page's behaviour unchanged; the
   stub follows the contract), one worker session, serves 0.4. Standing approval. Beside TSK-100 (no shared files).
   Librarian references before dispatch.
+- 2026-11-05: librarian batch 45b8ff8 flagged that the stub has no format handlers, so refusing the pair needs a stub-side table of supported merge types — a second copy of the rule TSK-101 keeps once. Leader's decision: canceled. The stub's gap stays and is documented (the page always follows the real server); the template-toml.md wording goes to the librarian's release maintenance batch.
