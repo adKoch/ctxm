@@ -1,5 +1,5 @@
 ---
-covers: [web/tests/template-editor.test.ts, web/tests/template-editor-draft.test.ts, web/tests/template-editor-variables.test.ts, web/src/lib/template-editor/**]
+covers: [web/tests/template-editor.test.ts, web/tests/template-editor-error-wrap.test.ts, web/tests/template-editor-draft.test.ts, web/tests/template-editor-variables.test.ts, web/src/lib/template-editor/**]
 reviewed: 2026-11-02
 ---
 # How the template editor is checked
@@ -15,6 +15,9 @@ The parts: `README.md`. Svelte and Biome traps of the web code: `../../developme
   twice-given name refused with its reason, kept, nothing sent; a name with a right-to-left override, a zero-width
   space or a control character named escaped in the field and the refusal (TSK-097). `client-authoring.test.ts`
   checks the stub names such a name escaped, with the core's reason once.
+- `template-editor-error-wrap.test.ts` (DEF-005): `ErrorBox`'s compiled `.message` style keeps `pre-wrap` and wraps
+  anywhere, and the check's note and a refused save's box carry that same scoped class. Happy-dom lays nothing out,
+  so the width itself is seen only in Chrome (the tester's per-element check at 400 px).
 - In Chrome on the Vite dev server (TSK-086): the *Variables* card at 400 px, light and dark, no sideways scroll,
   contrast passes, keyboard only (Tab to *Add a variable*, Enter, Shift+Tab to the new name, Tab to its default and
   *Remove*). A row's long unbroken name scrolls inside its field.
@@ -24,6 +27,11 @@ The parts: `README.md`. Svelte and Biome traps of the web code: `../../developme
   dev. The form owns the draft through `bind:draft`; `FileEntry` and `ContentField` report each change (`change`,
   `onchange`) for the form to apply. `VariablesCard` gets `bind:variables` and binds its fields to each row
   (`bind:value={variable.name}`), which is allowed: the array is bound, not narrowed.
+- **Biome and a snippet's parameter** (TSK-104, Biome 2.4): Biome flags every `{#snippet name(param)}` parameter
+  unused (it does not see the markup use it), and neither a `biome-ignore` HTML comment (`unknownRule`) nor a
+  `biome-ignore-all` in the script reaches it, so `ErrorBox`'s `errorText` names it `_error`. Its `export { errorText }`
+  from `<script module>` needs a `biome-ignore lint/style/useExportType`: `scripts/format.sh` would otherwise turn it
+  into `export type`, which drops the snippet.
 - **Biome refuses Svelte's function bindings** (`bind:x={get, set}`, `noCommaOperator`), so a binding through a
   narrowed `{#each}` item is not available; the callbacks above avoid it.
 - In tests, the *New template* name `Card` has `aria-label="name"`: look fields up as `:is(input, select)[aria-label]`

@@ -1,16 +1,33 @@
-<script lang="ts">
-// An error response: the server's fixed word and its message, already escaped and shown as they are.
+<script lang="ts" module>
+// An error response: the server's fixed word and its message, already escaped and shown as they are. `errorText` is
+// the one way an error's text is shown, so a note that quotes a refusal (the template editor's check) wraps as this
+// box does: a long unbroken name in the message breaks anywhere rather than running off a narrow window (DEF-005).
 import { ApiError } from "./api/client";
 
-let { error }: { error: unknown } = $props();
+// biome-ignore lint/style/useExportType: errorText is the markup's snippet, a value Biome cannot see; `type` would drop it.
+export { errorText };
 
-const word = $derived(error instanceof ApiError ? error.word : "error");
-const message = $derived(error instanceof Error ? error.message : String(error));
+function wordOf(error: unknown): string {
+  return error instanceof ApiError ? error.word : "error";
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 </script>
 
+<script lang="ts">
+let { error }: { error: unknown } = $props();
+</script>
+
+<!-- `_error`, not `error`: Biome does not see a snippet's parameter used in its markup, and no suppression reaches it. -->
+{#snippet errorText(_error: unknown)}
+  <strong class="word">{wordOf(_error)}</strong>
+  <span class="message">{messageOf(_error)}</span>
+{/snippet}
+
 <div class="error" role="alert">
-  <strong class="word">{word}</strong>
-  <span class="message">{message}</span>
+  {@render errorText(error)}
 </div>
 
 <style>
@@ -28,5 +45,6 @@ const message = $derived(error instanceof Error ? error.message : String(error))
 }
 .message {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 </style>
