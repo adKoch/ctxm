@@ -6,7 +6,7 @@
 import { onDestroy } from "svelte";
 import { ApiError } from "../api/client";
 import type { Authored, Label } from "../api/types";
-import ErrorBox from "../ErrorBox.svelte";
+import ErrorBox, { errorText } from "../ErrorBox.svelte";
 import type { ScreenContext } from "../navigation";
 import Shown from "../Shown.svelte";
 import Button from "../ui/Button.svelte";
@@ -66,14 +66,6 @@ function showCheck(outcome: CheckOutcome) {
       entry.marks = outcome.marks.get(entry.id) ?? [];
     }
   }
-}
-
-function wordOf(error: unknown): string {
-  return error instanceof ApiError ? error.word : "error";
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 function addFile() {
@@ -164,10 +156,7 @@ function opened(stored: Authored) {
   <p><Button onclick={addFile}>Add a file</Button></p>
 
   {#if checkRefusal !== null}
-    <p class="muted" role="status">
-      Saving now would be refused: <strong>{wordOf(checkRefusal)}</strong>
-      <span class="message">{messageOf(checkRefusal)}</span>
-    </p>
+    <p class="muted" role="status">Saving now would be refused: {@render errorText(checkRefusal)}</p>
   {/if}
   {#if refusal !== null}
     <ErrorBox error={refusal} />
