@@ -1,7 +1,7 @@
 ---
 id: DEF-005
 title: The template editor's "Saving now would be refused" line does not wrap a long name at 400 px
-status: fixed
+status: closed
 task: TSK-104
 found_by: final testing 0.4 (tester), 2026-11-05
 severity: minor
@@ -23,3 +23,4 @@ Evidence: `m2-flow5.mjs` outputs "FAIL O: no sideways scroll 400 light/dark", wi
 ## Log
 - 2026-11-05: filed by the Leader from the 0.4 final testing report (tester, main 1238aca; test branch merged), verbatim. Fix task TSK-104, defect round 1/3.
 - 2026-11-05: fixed by TSK-104 (merged after review PASS); retest at the final testing round 2.
+- 2026-11-05: retest at the 0.4 final testing round 2 (1e9f2bd) passed ("O: no sideways scroll" at 400/1280/1900 px, light and dark). Closed.
