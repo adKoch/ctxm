@@ -1,7 +1,7 @@
 ---
 id: TSK-100
 title: "Web tests: key-press, name-typing and leave-question helpers written once"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and the tests' shared setup
   - wiki/pages/web-ui/screens/shortcuts.md   # what shortcuts.test.ts checks with key presses
   - wiki/pages/web-ui/compose.md   # what the compose tests check when typing a name
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-098 worker
 approved_by: standing approval (corrections)
@@ -65,3 +65,7 @@ Scenario: the checks still hold
 - Wiki: missing — docs/scripts.md or the web-ui pages could say that a fresh worktree has no web/node_modules and that scripts/build.sh must run before scripts/test.sh, or the server_ui e2e tests fail (cost ~3 min)
 - Wiki: saved ~5 min (ui-testing.md: the focus-target rule settled the shared default)
 - 2026-11-05: to reviewer, review round 1/3.
+- 2026-11-05: review round 1/3: PASS on d57ac26 (non-blocking: one `press("Escape", …)` spells out the default; template-editor tests keep their own label-based `type` helper, which is not a copy).
+- Wiki: must-read wiki/pages/web-ui/checks/ui-testing.md — a key press is a `keydown` at `document.activeElement` (bubbling, cancelable), because with a modal dialog shown the focus is in it. I used this to confirm that the shared default target is right and that unsaved-keys.test.ts behaves as before.
+- Wiki: read wiki/guidelines.md (page front matter, word limit, rule lines), .claude/rules/clean-code.md (rule 17)
+- Wiki: saved ~3 min (ui-testing.md: the focus-target rule settled the default-target question at once)
