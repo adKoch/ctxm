@@ -132,9 +132,10 @@ table.files td {
   text-align: left;
 }
 
+/* Names as wide as the longest up to 40%, then they wrap; the default takes the rest (DEF-004). */
 dl.variables {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
   gap: var(--space-1) var(--space-4);
 }
 

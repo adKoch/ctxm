@@ -1,6 +1,6 @@
 ---
 covers: [web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/src/views/PreviewScreen.svelte, web/src/views/FragmentScreen.svelte, web/src/views/ComposeScreen.svelte, web/tests/library-look.test.ts]
-reviewed: 2026-11-02
+reviewed: 2026-11-05
 ---
 # The screens in the look of 0.2 (REQ-002 §2.2)
 
@@ -20,6 +20,8 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
 - Names in these screens wrap anywhere (`Shown` with `wrap="anywhere"`, titles by `PageHeader`; the one rule is in
   `look.md`, Where a name wraps): every space is kept, and a long hostile name no longer widens the screen. The
   preview's table leaves `wrap` off, so its names stay on one line and its columns readable.
+- Variables (template, preview) are a `dl.variables` grid, `fit-content(40%) minmax(0, 1fr)`: a long name wraps at
+  40% and leaves its default the rest; `max-content` squeezed the default to 0 px (DEF-004).
 - A template's description (TSK-074) is a *Description* card above its entries, rendered with Edit; a library
   card shows only its first line, as text (`../description.md`).
 - The fragment's viewer (`CodeView`) wraps long lines (`EditorView.lineWrapping`, display only, TSK-065): one
