@@ -142,3 +142,34 @@ export function texts(root: HTMLElement, selector: string): string[] {
 export function heading(mounted: Mounted): string {
   return mounted.root.querySelector("h2")?.textContent ?? "";
 }
+
+/**
+ * A key pressed as the browser sends it: a `keydown` (bubbling, cancelable) at `target`, by default the element with
+ * the focus. Answers whether a handler took it.
+ */
+export async function press(
+  key: string,
+  target: Element = document.activeElement ?? document.body,
+  modifiers: KeyboardEventInit = {},
+): Promise<boolean> {
+  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...modifiers });
+  target.dispatchEvent(event);
+  await settle();
+  return event.defaultPrevented;
+}
+
+/** Types `name` into the screen's `name` field (Compose, the template editor), once the UI has updated. */
+export async function typeName(mounted: Mounted, name: string): Promise<void> {
+  const input = mounted.root.querySelector<HTMLInputElement>('input[name="name"]');
+  if (input === null) {
+    throw new Error("no name field");
+  }
+  input.value = name;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await settle();
+}
+
+/** The question asked before unsaved changes are dropped, if it is shown. */
+export function leaveQuestion(mounted: Mounted): HTMLDialogElement | null {
+  return mounted.root.querySelector<HTMLDialogElement>("dialog.leave-question");
+}

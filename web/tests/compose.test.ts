@@ -2,7 +2,7 @@
 // confirms, the new template on success, the server's refusal on failure.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { click, type Mounted, mountApp, settle, texts } from "./helpers.ts";
+import { click, type Mounted, mountApp, settle, texts, typeName } from "./helpers.ts";
 
 /** The stub's hostile markup name as the server shows it: `"` escaped as `\"` (docs/api/README.md, Text). */
 const MARKUP_SHOWN = '<img src=x onerror=\\"alert(1)\\">';
@@ -19,12 +19,7 @@ async function composing(name: string, sources: string[]): Promise<Mounted> {
   const mounted = mountApp();
   await settle();
   await click(mounted.root, "Compose");
-  const input = mounted.root.querySelector<HTMLInputElement>('input[name="name"]');
-  if (input === null) {
-    throw new Error("no name field");
-  }
-  input.value = name;
-  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await typeName(mounted, name);
   for (const source of sources) {
     await click(mounted.root, `add ${source}`);
   }

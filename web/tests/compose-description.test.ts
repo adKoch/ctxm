@@ -4,7 +4,7 @@
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
 import { HOSTILE_MARKDOWN } from "../stub/examples.ts";
-import { click, type Mounted, mountApp, settle } from "./helpers.ts";
+import { click, type Mounted, mountApp, settle, typeName } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -19,9 +19,7 @@ async function composingRust(): Promise<Mounted> {
   const mounted = mountApp({ nonce: "n0nce" });
   await settle();
   await click(mounted.root, "Compose");
-  const input = mounted.root.querySelector<HTMLInputElement>('input[name="name"]') as HTMLInputElement;
-  input.value = "game-art";
-  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await typeName(mounted, "game-art");
   await click(mounted.root, "add rust");
   return mounted;
 }

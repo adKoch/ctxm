@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { type KeyPress, shortcutOf } from "../src/lib/shortcuts.ts";
 import { GAME, label } from "../stub/contract.ts";
-import { click, heading, type Mounted, mountApp, settle } from "./helpers.ts";
+import { click, heading, type Mounted, mountApp, press, settle } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -12,14 +12,6 @@ afterEach(() => {
   app?.close();
   app = undefined;
 });
-
-/** Presses `key` with the focus on `target` (the page's body unless given); whether the page took it. */
-async function press(key: string, target: Element = document.body, modifiers: KeyboardEventInit = {}) {
-  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...modifiers });
-  target.dispatchEvent(event);
-  await settle();
-  return event.defaultPrevented;
-}
 
 function shortcutList(mounted: Mounted): Element | null {
   return mounted.root.querySelector('[role="dialog"][aria-labelledby="shortcuts-title"]');
