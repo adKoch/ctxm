@@ -1,7 +1,7 @@
 ---
 id: TSK-104
 title: "Fix (DEF-005): the editor's \"Saving now would be refused\" line wraps a long name at 400 px"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/web-ui/template-editor/sending.md   # where the refusal text comes from (check and save)
   - wiki/pages/web-ui/screens/look.md   # building blocks, light and dark
   - wiki/pages/web-ui/checks/browser-drivers.md   # how the 400 px per-element check is driven
-rounds: { review: 0/3, defect: 1/3 }
+rounds: { review: 1/3, defect: 1/3 }
 found_by:
   - final testing 0.4 (tester)
 approved_by: within REQ-004 §4 (owner, 2026-11-01: "approved"; readable at 400 px), decided by the Leader 2026-11-05
@@ -68,3 +68,10 @@ Scenario: the checks still hold
 - Wiki: missing Biome and Svelte snippets (parameters, exported snippets) in development/web-gotchas.md; written to checked.md instead, because web-gotchas.md is out of scope; the librarian may move it
 - Wiki: cost ~10 min (finding a Biome suppression for snippet parameters; none works)
 - 2026-11-05: to reviewer, review round 1/3.
+- 2026-11-05: review round 1/3: PASS on e29e6b4 (notes: the error text wraps through ErrorBox's errorText, not `Shown`, with the same CSS; checked.md `reviewed:` not updated; Biome snippet gotchas belong in web-gotchas.md). Leader's decision: the ErrorBox row in wrapping.md is accepted — a server sentence is not a Label, and the page's own pattern (set once in a shared component, like PageHeader) holds.
+- Wiki: must-read wiki/pages/web-ui/screens/wrapping.md — names wrap through one place each, set once and never per screen (`Shown`'s `wrap`, `PageHeader` for titles); I judged the new ErrorBox row against that pattern
+- Wiki: must-read wiki/pages/web-ui/template-editor/README.md — the check's refusal is a `role="status"` note and a save's refusal is an `ErrorBox`; the fix keeps that split
+- Wiki: also used wiki/guidelines.md (a rule line vs a description; the `reviewed:` front matter)
+- Wiki: missing Svelte 5 snippets and Biome (exported snippets, snippet parameters) in development/web-gotchas.md
+- Wiki: saved ~5 min (wrapping.md: the PageHeader precedent settled whether a second wrapping place is allowed)
+- Dependency: none new
