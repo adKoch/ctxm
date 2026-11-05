@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-103-stub-comment-and-docs-wrap
 depends_on: [TSK-101]
-scope: [web/stub/author-checks.ts, docs/web-ui.md]
+scope: [web/stub/author-checks.ts, docs/web-ui.md, wiki/pages/server/template-editor-stub.md]
 wiki:
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
@@ -54,3 +54,9 @@ Scenario: the checks still hold
   and the TSK-098 review nitpick on docs/web-ui.md:38: a correction, comment and docs only. Standing approval.
   Runs beside final testing (no behaviour change). wiki: none needed (no page describes these lines; the librarian's
   release batch already wrote template-editor-stub.md).
+- 2026-11-05: submitted 7635f75 (check.sh pass). Scope extended by the Leader: wiki/pages/server/template-editor-stub.md (its sentence about the comment became stale).
+- Wiki: must-read none — the task has no Must read
+- Wiki: read wiki/pages/server/template-editor-stub.md
+- Wiki: updated wiki/pages/server/template-editor-stub.md
+- Wiki: saved ~3 min (wiki/pages/server/template-editor-stub.md)
+- 2026-11-05: to reviewer, review round 1/3.
