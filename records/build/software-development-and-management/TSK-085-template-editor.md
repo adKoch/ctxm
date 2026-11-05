@@ -133,3 +133,4 @@ Scenario: narrow, dark, keyboard, hostile
 - Wiki: must-read wiki/pages/web-ui/screens/screens-0-2.md — "its actions sit in the header": finding 2, pending the owner
 - Wiki: also used records/design/architecture-management/ADR-019-authoring-templates.md (§1 and §3), wiki/pages/core/library/writes/authoring.md (removals only under `<name>/`)
 - Wiki: saved ~5 min (ADR-019 §1, read in round 1)
+- 2026-11-05: owner on the placement: "Keep on Entries card". Settled.

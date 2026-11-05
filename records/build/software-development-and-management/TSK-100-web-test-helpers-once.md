@@ -57,3 +57,4 @@ Scenario: the checks still hold
 - 2026-11-05: triaged by the Leader from proposed/web-test-key-and-name-helpers.md (TSK-098 worker): a correction
   (behaviour unchanged, one worker session, serves 0.4). Standing approval. Beside TSK-099 (no shared files). Librarian
   references before dispatch.
+- 2026-11-05: librarian batch 1f98ae8 set wiki: and Must read. Dispatched to worker (worktree), milestone 2 wave 9.

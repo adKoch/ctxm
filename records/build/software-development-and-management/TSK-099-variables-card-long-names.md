@@ -59,3 +59,4 @@ Scenario: the checks still hold
 
 ## Log
 - 2026-11-05: written by the Leader from DEF-004 (milestone 2 test, verbatim in the defect record), defect round 1/3. Librarian references before dispatch.
+- 2026-11-05: librarian batch 1f98ae8 set wiki: and Must read. Dispatched to worker (worktree), milestone 2 wave 9.

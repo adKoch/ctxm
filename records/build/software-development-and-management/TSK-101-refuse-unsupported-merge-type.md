@@ -1,0 +1,59 @@
+---
+id: TSK-101
+title: "Fix: a template save refuses a merge type its target's format cannot use"
+status: submitted
+requirement: REQ-004
+release: 0.4
+milestone: 2
+branch: task/TSK-101-refuse-unsupported-merge-type
+depends_on: []
+scope: [crates/core/src/library/author/**, crates/core/src/library/tests/author*.rs, tests/e2e/tests/cli_template*.rs, docs/cli.md, wiki/pages/core/library/writes/authoring.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - milestone 2 test 0.4 (tester)
+approved_by: adam koc (chat, 2026-11-05 — "Refuse at save (Recommended)")
+---
+## Goal
+A template save, from the web editor or the CLI, is refused when an entry's merge type is one its target's format
+handler cannot apply, for example `append` on a `.md` target. Today the save accepts it and `ctxm apply` fails later
+("the markdown handler does not support the merge type `append`"). Because the editor's draft check runs the save's
+own steps, the refusal shows there before Save (owner, 2026-11-05).
+
+## Acceptance criteria
+```gherkin
+Scenario: an unsupported pair is refused when planned
+  Given a new template or an edit with an entry whose merge type its target's format does not support, such as append on CLAUDE.md
+  When it is planned
+  Then nothing is planned and the refusal names the entry, its target and the merge type
+
+Scenario: supported pairs still save
+  Given entries with markdown-merge on a .md target, toml-merge on a .toml target, replace and text-merge on any file
+  When they are planned
+  Then they are planned as before
+
+Scenario: the CLI refuses it
+  When I run ctxm template add with a merge type the file's target cannot use
+  Then it exits 1 with the reason and nothing is written
+
+Scenario: the checks still hold
+  When scripts/check.sh runs
+  Then every step passes, and templates already stored stay readable
+```
+
+## Constraints
+- The core does no IO (ADR-002). The supported pairs are the ones apply uses, from one rule (no second list).
+- The server and the web page need no change; their check and save answers follow the core.
+
+## Out of scope
+- Changing which merge types a format supports.
+
+## Testing notes
+- Core unit tests; one CLI e2e test.
+
+## Release notes
+- A template save refuses a merge type its file's format cannot use (for example `append` on a Markdown file).
+
+## Log
+- 2026-11-05: written by the Leader from the owner's answer ("Refuse at save (Recommended)") to the milestone 2
+  tester's observation. Beside TSK-099 and TSK-100 (no shared files). Librarian references before dispatch.
