@@ -7,7 +7,7 @@ release: 0.4
 milestone: 2
 branch: task/TSK-101-refuse-unsupported-merge-type
 depends_on: []
-scope: [crates/core/src/library/author/**, crates/core/src/library/tests/author*.rs, tests/e2e/tests/cli_template*.rs, docs/cli.md, wiki/pages/core/library/writes/authoring.md]
+scope: [crates/core/src/library/author/**, crates/core/src/handler.rs, crates/core/src/library/tests/author*.rs, tests/e2e/tests/cli_template*.rs, docs/cli.md, wiki/pages/core/library/writes/authoring.md, wiki/pages/core/formats/README.md]
 wiki:
   - wiki/pages/core/formats/README.md   # FormatHandler, which handler takes which merge type (the one rule apply uses)
   - wiki/pages/core/library/template-toml.md   # flattening already refuses an unknown merge type; keep the two distinct
@@ -68,3 +68,4 @@ Scenario: the checks still hold
 ## Log
 - 2026-11-05: written by the Leader from the owner's answer ("Refuse at save (Recommended)") to the milestone 2
   tester's observation. Beside TSK-099 and TSK-100 (no shared files). Librarian references before dispatch.
+- 2026-11-05: librarian batch 3f2c386 set wiki: and Must read. Scope extended by the Leader (librarian gap): crates/core/src/handler.rs (holds the apply-side rule), wiki/pages/core/formats/README.md (no page lists the supported pairs). authoring.md is at 572 words. Dispatched to worker (worktree), milestone 2 wave 9.
