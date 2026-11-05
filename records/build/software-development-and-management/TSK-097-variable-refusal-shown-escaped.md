@@ -1,7 +1,7 @@
 ---
 id: TSK-097
 title: "Fix: the template editor shows a refused variable name escaped"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.4
 milestone: 2
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/core/library/template-toml.md   # the core names a refused variable escaped
   - wiki/pages/web-ui/description.md   # how the page shows a server-escaped name (`shown`)
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub now refuses names with `problemOf` (TSK-096)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-086 reviewer
 approved_by: within REQ-004 §4 (owner, 2026-11-01: "approved"; hostile names and content shown safely), decided by the Leader 2026-11-02
@@ -71,3 +71,9 @@ Scenario: the checks still hold
 - Wiki: updated wiki/pages/web-ui/checks/stub-and-tests.md (the stub's variable refusal: nameProblem + shownOf)
 - Wiki: saved ~10 min (wiki/pages/web-ui/screens/wrapping.md pointed straight to the typed-name escaping in visible.ts)
 - 2026-11-05: to reviewer, review round 1/3.
+- 2026-11-05: review round 1/3: PASS on 3c3d5a5 (non-blocking: a backtick in a refused name closes the quote early; the page's `typedText` and the server's `escaped` read a name slightly differently — both safe, recorded in sending.md).
+- Wiki: must-read wiki/pages/web-ui/template-editor/sending.md — a refused variable stops the save with a local `invalid-variable` ApiError shown by ErrorBox, nothing sent; the stub refuses with the same rule function, so changing it changes the stub too
+- Wiki: must-read wiki/pages/security/README.md — hostile names (bidi, zero-width, control characters) must be shown escaped so they cannot hide or forge or reorder a line (REQ-004 §4, ADR-008)
+- Wiki: also used web/src/lib/visible.ts (comments on `typedText` and `is_hidden`), web/stub/names.ts `shownOf`
+- Wiki: read wiki/pages/web-ui/template-editor/checked.md, README.md, wiki/pages/web-ui/checks/stub-and-tests.md (in the diff)
+- Wiki: saved ~5 min (sending.md: which function the stub shares with the page)
