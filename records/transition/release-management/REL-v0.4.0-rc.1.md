@@ -3,8 +3,8 @@ release: v0.4.0-rc.1
 plan: records/transition/release-management/v0.4-plan.md
 requirement: REQ-004
 commit: tag v0.4.0-rc.1 (code as tested in final testing round 2 on 1e9f2bd; later commits are records only)
-status: proposed
-approved_by:
+status: accepted
+approved_by: adam koc (chat, 2026-11-06 — "ok approved")
 ---
 
 # Release candidate v0.4.0-rc.1: templates written from scratch
@@ -112,3 +112,4 @@ What it is: ctxm can now create and edit a template itself, with no source templ
 Approve → tag `v0.4.0`. Changes → fix tasks → `v0.4.0-rc.2`.
 
 ## Acceptance log
+- 2026-11-06: approved by the owner ("ok approved"); tagged `v0.4.0` on the rc.1 commit (57b21a2).

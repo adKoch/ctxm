@@ -6,7 +6,7 @@
 - Milestone 2 done: all tasks merged, milestone test passed except DEF-001 (fixed, merged 6a80ff5; retest at milestone 3).
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
-- 0.4: v0.4.0-rc.1 TAGGED (REL-v0.4.0-rc.1.md), waiting for the owner (approve → tag v0.4.0; changes → fix tasks → rc.2). All tasks done (TSK-081..101, 103, 104; 102 canceled); DEF-004, DEF-005 closed. For 0.5: summary check becomes an error (owner-approved); proposed/wiki-full-folders-0.5.md. Always git checkout main before committing records after a tester run.
+- 0.4 RELEASED: v0.4.0 tagged 2026-11-06 on 57b21a2 (owner "ok approved"). REQ-004 done, v0.4 plan closed. For 0.5 planning: summary check becomes an error (owner-approved); proposed/wiki-full-folders-0.5.md; known limits in REL-v0.4.0-rc.1.md. NEXT: wait for the owner's next requirement. Always git checkout main before committing records after a tester run.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
