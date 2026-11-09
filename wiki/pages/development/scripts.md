@@ -6,7 +6,9 @@ reviewed: 2026-11-02
 
 The table of scripts is in `docs/scripts.md`; this page says when to run which.
 
-- Every script re-enters `nix develop` by itself, so it works from a plain shell (`docs/setup.md`).
+- Every script re-enters `nix develop` by itself, so it works from a plain shell (`docs/setup.md`). Except
+  `install.sh` (TSK-110): it only calls `nix build`, which brings its own toolchain, so entering the dev shell would
+  add nothing but time.
 - Logs and scratch files go to `.cache/` (ignored by git).
 - Rust steps are skipped only in a checkout without `Cargo.toml`; with the workspace present none is skipped.
 - `.claude/rules/clean-code.md` covers shell functions and the web UI's TypeScript too (TSK-019 review): at most 20
@@ -23,6 +25,7 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 | Tests only | `scripts/test.sh` (unit tests and golden vectors) |
 | A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`packaging/README.md`) |
 | A release binary | `nix build` (`packaging/README.md`) |
+| `ctxm` on your `PATH` | `scripts/install.sh [folder]` (`packaging/README.md`) |
 
 `scripts/check.sh` writes one log per step in `.cache/check/`; its last step, `check-notices`, fails until
 `THIRD-PARTY-NOTICES` matches the locks. The full tier (end-to-end tests) is run by the

@@ -1,5 +1,5 @@
 ---
-covers: [flake.nix, Cargo.toml, web/package.json, docs/api/openapi.yaml, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/lib/notices.sh, scripts/notices/**, docs/packaging.md]
+covers: [flake.nix, Cargo.toml, web/package.json, docs/api/openapi.yaml, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/lib/notices.sh, scripts/notices/**, scripts/install.sh, docs/packaging.md]
 reviewed: 2026-11-09
 ---
 # Packaging and third-party notices
@@ -19,6 +19,14 @@ Packaging and the third-party notices were set up in TSK-021. What is built and 
   folder is links into the store) and a `.cargo/config.toml` that points cargo at `vendor/`. Its vendored crates
   carry `"files": {}` checksums, so a changed file builds.
 - `THIRD-PARTY-NOTICES` is part of the binary's source: a notices change rebuilds the binary.
+- `apps.default` (TSK-110): `nix run .#` runs `ctxm` (`lib.getExe`, from `mainProgram`).
+
+## Install (TSK-110)
+`scripts/install.sh [folder]` copies `nix build .#ctxm`'s binary (`--no-link`: no `result` link left) into the
+folder under a temporary name, runs `--version` on it, then `mv`s it over `ctxm`: a failed build or a broken binary
+leaves the old one. Its notices are the checkout's `LICENSE` and `THIRD-PARTY-NOTICES` (the script writes only into
+the folder). `nix profile add .#ctxm` names the entry `ctxm`; `.#` alone names it after the checkout folder. How to
+use each: `docs/packaging.md`, "Install".
 
 ## Notices
 - `scripts/lib/notices.sh` runs `cargo about generate --frozen --fail --format json` on `crates/cli/Cargo.toml`

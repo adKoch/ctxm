@@ -15,6 +15,24 @@ npm package named in `web/package-lock.json` by its hash, then builds offline in
 (`vite build`, as `scripts/build.sh` does) and embeds it in the binary, so `ctxm serve` serves the UI from the
 binary itself. The flake sees tracked files only: `git add` a new file before `nix build`.
 
+## Install: `ctxm` on the PATH
+Three ways, each giving the same static binary as `nix build`; all checked on 2026-11-09 (Nix 2.34).
+
+| Way | Command, from the checkout | Puts `ctxm` | Its notices |
+|---|---|---|---|
+| Script | `scripts/install.sh [folder]` (default `~/.local/bin`) | in that folder, replacing an older `ctxm` there | `LICENSE` and `THIRD-PARTY-NOTICES` in the checkout's root |
+| Nix profile | `nix profile add .#ctxm` (or `nix profile install .#ctxm`: older Nix knows only that name, newer keeps it as an alias) | in `~/.nix-profile/bin` | `~/.nix-profile/share/doc/ctxm/` |
+| No install | `nix run .# -- <arguments>`, e.g. `nix run .# -- --version` | nowhere: runs it once | as for `nix build` |
+
+- **The script** runs `nix build .#ctxm` (it needs only Nix, not the dev shell), copies the binary into the folder
+  under a temporary name, checks that it runs, then renames it to `ctxm` in one step. It says which `ctxm` it
+  replaced, where it put the new one and whether that folder is on the `PATH`. It creates the folder if missing,
+  writes nothing outside it and never edits a shell profile: add the folder to `PATH` yourself when it says the
+  folder is not there. When the build fails it exits non-zero and leaves an installed `ctxm` as it was.
+- **The profile:** naming `.#ctxm` gives the entry the name `ctxm` (`.#` alone names it after the checkout's
+  folder); after pulling a new version `nix profile upgrade ctxm`; `nix profile remove ctxm` removes it.
+- From another folder, give the checkout's path instead of `.`: `nix run ~/projects/context-manager# -- --version`.
+
 ## What the binary needs
 Nothing but a Linux kernel: it is linked statically against musl libc (`static-pie`, no dynamic section entries
 for libraries, no interpreter, no `/nix/store` path). libgit2 and zlib are compiled in; no `git`, libgit2, Node or

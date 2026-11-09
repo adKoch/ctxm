@@ -10,7 +10,7 @@ How to work on `ctxm`. Commands are in `docs/scripts.md` and `docs/setup.md`; th
 |---|---|
 | `rust-workspace.md` | Workspace and code conventions as decided |
 | `scripts.md` | Which script to run and when |
-| `packaging/README.md` | The release binary from `nix build`, the source archive, `THIRD-PARTY-NOTICES` and its check, the files that carry the version |
+| `packaging/README.md` | The release binary from `nix build`, installing it (`scripts/install.sh`, `nix profile`, `nix run`), the source archive, `THIRD-PARTY-NOTICES` and its check, the files that carry the version |
 | `packaging/versions.md` | The files that carry the program version; the API contract's own version |
 | `packaging/gotchas.md` | What packaging ran into: refused shell words, stale notices, host tools, clean-system runs |
 | `web-toolchain.md` | Node, npm packages through the flake, the web checks' tools, reviewing the lock |

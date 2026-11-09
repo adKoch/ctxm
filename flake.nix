@@ -156,6 +156,15 @@
         }
       );
 
+      # `nix run .# -- <args>` runs the released ctxm (REQ-005 §2.4; docs/packaging.md).
+      apps = forAllSystems (pkgs: {
+        default = {
+          type = "app";
+          program = lib.getExe (parts pkgs).ctxm;
+          meta.description = "ctxm, the released static binary";
+        };
+      });
+
       devShells = forAllSystems (
         pkgs:
         let

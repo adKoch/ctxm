@@ -21,3 +21,5 @@ zlib is built and linked statically too (`libz-sys` with its `static` feature), 
 
 ## Release binary
 `nix build` makes the released, statically linked `ctxm`; `packaging.md` says how and what goes with it.
+To run `ctxm` from any folder, `scripts/install.sh` builds it and puts it in `~/.local/bin` (or the folder you
+give); `nix profile add .#ctxm` and `nix run .#` are the alternatives (`packaging.md`, "Install").
