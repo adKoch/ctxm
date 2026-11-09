@@ -1,7 +1,7 @@
 ---
 id: TSK-105
 title: "Core: JSON handler — json-merge and json-override on apply"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/development/packaging/README.md   # THIRD-PARTY-NOTICES for a new dependency
   - wiki/pages/testing/probe-matrices.md   # line-ending and unreadable-content inputs to probe (reviewer)
   - wiki/pages/glossary/library-terms.md   # merge type, json-merge, json-override
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
@@ -97,3 +97,10 @@ Scenario: vectors and checks
 - 2026-11-09: worker submission 10b4e33 (on b6bf6bf); to the reviewer (round 1/3).
   Wiki: missing — wiki/pages/core/library/templates.md (the rule line on default merge types), wiki/pages/development/golden-vectors.md (list of operations) and wiki/pages/glossary/library-terms.md are out of scope and now out of date (filed as proposed)
   Proposed: records/build/software-development-and-management/proposed/json-default-merge-type-in-wiki.md
+- 2026-11-09: review round 1/3 PASS (probe crate, ~35 inputs: no panic, data loss or overlapping edits). Non-blocking: (1) number.rs:36 huge exponents saturate, so two different numbers compare equal; (2) two different lone surrogates count as one key (safe side; json/layout.md wording); (3) ADR-020 §7: replace and skip-if-exists have no JSON golden vectors; (4) openapi enums lack the JSON words until TSK-108. Merged into main. (1)–(3) → correction TSK-113 after TSK-107 (json/** is in TSK-106/107 scope).
+  Wiki: must-read wiki/pages/core/formats/toml/README.md — invalid content is an Unreadable warning (not a HandlerError) and a batch goes on; checked that JSON returns InvalidJson the same way for None, json-merge and json-override
+  Wiki: must-read wiki/pages/core/formats/merge-types.md — combine refuses only Some(other) and never None; checked json/mod.rs:51-60 and the handler table row
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — an offset-based edit plan must not let an edit land inside a replaced range; checked that a replaced value is never recursed into and that insertions sort after replacements at the same offset (probe case 1)
+  Wiki: read wiki/pages/testing/probe-matrices.md (unreadable-content loop and line-ending shapes used for the probe), wiki/pages/development/working-in-worktrees.md (probe crate recipe), records/design/architecture-management/ADR-020-json-merge.md, .claude/rules/clean-code.md, wiki/guidelines.md
+  Wiki: also used wiki/pages/core/formats/edge-shapes.md
+  Wiki: saved ~10 min (working-in-worktrees.md probe crate recipe) | cost ~2 min (whether the vector harness can check warnings: it cannot, so warnings rest on unit tests)
