@@ -1,0 +1,9 @@
+{
+    "zeta": true,
+    "mcpServers": {
+        "files": {
+            "command": "files-server"
+        }
+    },
+    "alpha": 1
+}

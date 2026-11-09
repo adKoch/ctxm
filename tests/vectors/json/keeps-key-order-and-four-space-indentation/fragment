@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "git": {
+      "command": "git-server",
+      "args": [
+        "--read-only"
+      ]
+    }
+  },
+  "omega": 2,
+  "beta": 3
+}

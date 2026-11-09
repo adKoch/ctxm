@@ -60,7 +60,7 @@ fn a_merge_type_the_handler_lacks_is_refused() {
 #[test]
 fn a_merge_type_the_handler_lacks_is_refused_for_a_new_target_too() {
     let cases = [
-        (".claude/settings.json", "toml-merge", "text"),
+        (".claude/settings.json", "toml-merge", "json"),
         ("notes.txt", "markdown-merge", "text"),
         ("Cargo.toml", "append", "toml"),
         ("A.md", "toml-merge", "markdown"),

@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/text/**, crates/core/src/markdown/**, crates/core/src/toml/**, tests/vectors/**]
+covers: [crates/core/src/text/**, crates/core/src/markdown/**, crates/core/src/toml/**, crates/core/src/json/**, tests/vectors/**]
 reviewed: 2026-10-31
 ---
 # Edge shapes every handler must survive
@@ -17,6 +17,8 @@ What reviews of the handlers found, as inputs (the ways handlers broke: `handler
 - A former replace-marker line anywhere (ordinary text since ADR-011).
 - Duplicate headings, setext headings, trailing `#`s, headings inside quotes, HTML comments and indented code.
 - Dotted keys, arrays of tables and inline tables in TOML.
+- In JSON: a container written on one line or empty (`{}`, `[]`), a file on one line, tabs or 4 spaces, a key twice,
+  equal values spelled differently (`1` and `1.0`, `"\u0041"` and `"A"`), a whitespace-only side (`json/layout.md`).
 - A conflict that cannot be shown per unit (a table or an array of tables): fall back to the line-based merge.
 
 Cases worth having as vectors: `../../testing/golden-vectors.md`; input matrices: `../../testing/probe-matrices.md`.

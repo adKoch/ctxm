@@ -1,7 +1,7 @@
 # Golden vectors
 
 Recorded inputs with their expected output, one folder per case: `tests/vectors/<format>/<case>/`
-(`<format>` is for example `markdown`, `toml`, `text`). `scripts/test.sh` runs every case and names a failing
+(`<format>` is for example `markdown`, `toml`, `json`, `text`). `scripts/test.sh` runs every case and names a failing
 case by its folder, such as `text/append-skips-duplicates` (`scripts/test.sh -- --nocapture` lists passing ones too). Why vectors exist: `wiki/pages/testing/golden-vectors.md`.
 
 ## Files of a case
@@ -20,4 +20,4 @@ binary case reports the first differing byte offset and a hex window. Inputs of 
 
 ## Adding a case
 Create the folder, add `operation`, the inputs and the expectation. The harness is
-`crates/core/tests/vectors/`; the operation names it knows are in its `operations.rs` (`combine-text`, `combine-whole-file`, `combine-markdown`, `three-way-merge`, `three-way-merge-markdown`, `combine-toml`, `three-way-merge-toml`, and for rendering `render-opted-in`, `render-not-opted-in`). A conflict is diff3-style: `<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`.
+`crates/core/tests/vectors/`; the operation names it knows are in its `operations.rs` (`combine-text`, `combine-whole-file`, `combine-markdown`, `three-way-merge`, `three-way-merge-markdown`, `combine-toml`, `three-way-merge-toml`, `combine-json`, and for rendering `render-opted-in`, `render-not-opted-in`). A conflict is diff3-style: `<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`.
