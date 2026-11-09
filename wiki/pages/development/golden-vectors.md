@@ -20,10 +20,10 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
   run shows only failing cases by name; `scripts/test.sh -- --nocapture` also prints `vector <format>/<case> ... ok`
   for every case. Unknown keys in `operation` fail the case.
 - `operations.rs` maps `operation:` to calls into the core: `combine-text`,
-  `combine-whole-file`, `combine-markdown`, `combine-toml` (inputs `existing`, `fragment`;
-  optional `merge-type:`) and `three-way-merge`, `three-way-merge-markdown`, `three-way-merge-toml` (inputs `base`,
-  `ours`, `theirs`); `restore-markdown`, the unapply's restore (`base` the render, `ours` the file on disk, `theirs`
-  the original; `../core/formats/markdown/restore.md`). Rendering: `render-opted-in` and `render-not-opted-in` (input `fragment`; optional `variables`
+  `combine-whole-file`, `combine-markdown`, `combine-toml`, `combine-json` (inputs `existing`, `fragment`;
+  optional `merge-type:`) and `three-way-merge`, `three-way-merge-markdown`, `three-way-merge-toml`,
+  `three-way-merge-json` (inputs `base`, `ours`, `theirs`); `restore-markdown`, the unapply's restore (`base` the
+  render, `ours` the file on disk, `theirs` the original; `../core/formats/markdown/restore.md`). Rendering: `render-opted-in` and `render-not-opted-in` (input `fragment`; optional `variables`
   and `project-values`, each `name=value` lines; cases in `tests/vectors/rendering/`). A new format adds its
   operations there. Warnings are not part of a case output; handler unit
   tests cover them.
@@ -35,7 +35,7 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
   `binary-*` as `binary` (no text diff). Name a binary case folder `binary-<what>` so this applies; its `operation`
   file stays a readable text diff. A new case file in a CRLF case needs no extra step.
 - `self_check.rs` tests the harness with cases built in a temporary folder. Real cases live in
-  `tests/vectors/text/`, `whole-file/`, `markdown/` and `toml/`; binary ones are `whole-file/binary-*` (a PNG for
+  `tests/vectors/text/`, `whole-file/`, `markdown/`, `toml/` and `json/`; binary ones are `whole-file/binary-*` (a PNG for
   `replace`, `skip-if-exists` and no merge type), the CRLF one `text/append-crlf-keeps-line-endings`.
 
 - **Rule (ADR-006):** every handler change comes with golden vectors in `tests/vectors/<format>/`.
