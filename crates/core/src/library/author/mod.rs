@@ -3,6 +3,7 @@
 //! The page: `wiki/pages/core/library/writes/authoring.md`.
 
 mod error;
+mod format_default;
 mod fragments;
 mod landing;
 mod marks;

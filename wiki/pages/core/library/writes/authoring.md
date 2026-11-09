@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/author/**, crates/core/src/library/writer.rs]
-reviewed: 2026-11-05
+reviewed: 2026-11-09
 ---
 # Authoring a template
 
@@ -16,6 +16,11 @@ is the whole template after the save, not a diff: `name`, `description` (`None` 
   `claude/CLAUDE.md`.
 - `Kept(fragment)`: a fragment path the stored template already uses, left where and as it is. This is how an edit
   keeps the files of a hand-made template. A new template has none.
+
+A caller that adds files without a merge type of its own (`template add <folder>`, TSK-109) asks
+`AuthoredFile::format_merge_type(target)` (`author/format_default.rs`): the merge type an apply uses for that target
+when the entry sets none (`apply/format.rs::default_merge_type`: `markdown-merge`, `toml-merge`, `json-merge`), or
+`None`. It is the same function apply uses, so the two cannot drift; the caller writes the answer into the entry.
 
 ## Refusals (`AuthorError`, nothing planned)
 - Name: `check_template_name` → `Library(InvalidName)`; taken → `TemplateExists`; an edit of a missing one →

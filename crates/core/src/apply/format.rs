@@ -32,7 +32,7 @@ pub(crate) fn handler_for(
 
 /// The merge type used when the template sets none and the target exists; `None` means the
 /// fragment is skipped with a warning (ADR-011).
-pub(super) fn default_merge_type(target: &str) -> Option<MergeType> {
+pub(crate) fn default_merge_type(target: &str) -> Option<MergeType> {
     match format_of(target) {
         Format::Markdown => Some(MergeType::MarkdownMerge),
         Format::Toml => Some(MergeType::TomlMerge),
