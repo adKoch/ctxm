@@ -1,0 +1,62 @@
+---
+id: TSK-109
+title: "CLI: ctxm template add <name> <folder> — a whole folder in one commit"
+status: submitted
+requirement: REQ-005
+release: 0.5
+milestone: 2
+branch: task/TSK-109-template-add-folder
+depends_on: [TSK-105]
+scope: [crates/cli/src/commands/template/**, crates/cli/src/commands/template.rs, crates/cli/src/cli.rs, crates/core/src/library/author/**, crates/core/src/apply/format.rs, tests/e2e/tests/cli_template*.rs, docs/cli.md, wiki/pages/cli/template-command.md, wiki/pages/core/library/writes/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
+---
+## Must read
+
+## Goal
+Moving an existing set of files into the library takes one command: `ctxm template add <name> <folder>` adds every
+file in the folder to the template as one library commit, each targeted at its path relative to the folder, with the
+merge type its format defaults to (Markdown, TOML, JSON) and `replace` for any other file (REQ-005 §2.3; owner,
+2026-11-09).
+
+## Acceptance criteria
+```gherkin
+Scenario: a folder in one commit
+  Given a folder with CLAUDE.md, .claude/settings.json, .claude/agents/worker.md and scripts/check.sh
+  When I run ctxm template add base <folder>
+  Then the library has one new commit, and ctxm show base lists each file with its relative target and merge type
+  (markdown-merge, json-merge, markdown-merge, replace), the script marked CAN RUN CODE
+
+Scenario: a merge type for the files without a default
+  When I run it with --merge-type skip-if-exists
+  Then files with no format default get skip-if-exists, the others keep their format's default
+
+Scenario: a refusal changes nothing
+  Given one file in the folder the template already has, or a target the path rules refuse
+  When I run the command
+  Then it exits 1 naming the file and the library is unchanged
+
+Scenario: one file as before
+  When I run ctxm template add with a file, as in 0.4
+  Then it behaves as before; scripts/check.sh passes
+```
+
+## Constraints
+- The same rules as a single add and as the editor's save (ADR-019): path rules (ADR-015), code marks (ADR-008),
+  stale and unsaved refusals, one commit. No second copy of those rules.
+- Symlinks are never followed (as elsewhere in ctxm); how one in the folder is reported is the worker's to propose.
+
+## Out of scope
+- A web UI folder import (REQ-005 §2.3, not chosen).
+
+## Testing notes
+- CLI e2e tests with a temporary library and folder; core unit tests if the planner changes.
+
+## Release notes
+- `ctxm template add <name> <folder>` adds a whole folder to a template in one commit.
+
+## Log
+- 2026-11-09: written by the Leader from REQ-005 and the owner's answer "replace (Recommended)". Wave 2,
+  milestone 2 (needs TSK-105's JSON default).

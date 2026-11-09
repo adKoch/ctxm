@@ -1,0 +1,52 @@
+---
+id: TSK-111
+title: "Wiki check: a page with no one-sentence summary is an error"
+status: submitted
+requirement: REQ-004
+release: 0.5
+milestone: 2
+branch: task/TSK-111-wiki-summary-error
+depends_on: []
+scope: [scripts/check-wiki.sh, docs/scripts.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (owner-approved for 0.5, REL-v0.4.0-rc.1 "For 0.5")
+---
+## Must read
+
+## Goal
+`scripts/check-wiki.sh` fails when a wiki page does not open with a one-sentence summary, instead of warning (the
+owner's decision for 0.5, REL-v0.4.0-rc.1; the rule is in `wiki/guidelines.md`).
+
+## Acceptance criteria
+```gherkin
+Scenario: a missing summary fails the check
+  Given a wiki page that opens without a one-sentence summary
+  When scripts/check-wiki.sh runs
+  Then it exits non-zero and names the page
+
+Scenario: a page opening with bold text
+  Given a page whose summary sentence starts with bold text
+  When the check runs
+  Then it is taken as a summary, not as a list (seen in 0.4, TSK-094 log)
+
+Scenario: today's wiki passes
+  When scripts/check.sh runs on main
+  Then it passes
+```
+
+## Constraints
+- The librarian's release-start batch runs first, so today's pages already have summaries.
+
+## Out of scope
+- Writing or changing wiki pages (the librarian's).
+
+## Testing notes
+- Run the check on a temporary copy of the wiki with one page changed.
+
+## Release notes
+- The wiki check now fails on a page with no summary.
+
+## Log
+- 2026-11-09: written by the Leader from REL-v0.4.0-rc.1 "For 0.5". Wave 1, after the librarian's release-start batch.

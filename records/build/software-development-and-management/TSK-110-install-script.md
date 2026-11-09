@@ -1,0 +1,58 @@
+---
+id: TSK-110
+title: "Install: a script that builds ctxm and puts it on the PATH; nix run and nix profile documented"
+status: submitted
+requirement: REQ-005
+release: 0.5
+milestone: 2
+branch: task/TSK-110-install-script
+depends_on: []
+scope: [scripts/install.sh, flake.nix, docs/packaging.md, docs/setup.md, docs/scripts.md, wiki/pages/development/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
+---
+## Must read
+
+## Goal
+The owner can run `ctxm` from any folder after one documented step: "script to build it and put it into path/bin"
+(owner, 2026-11-09), and `nix profile install` / `nix run` from the flake as documented alternatives (REQ-005 §2.4).
+
+## Acceptance criteria
+```gherkin
+Scenario: the script installs ctxm
+  Given a checkout and a bin folder on the PATH (by default ~/.local/bin)
+  When I run scripts/install.sh
+  Then it builds the release binary with the web UI and puts ctxm in that folder, and ctxm --version prints 0.5's version from another folder
+
+Scenario: another folder, and an older ctxm
+  When I run it with another target folder, or ctxm is already there
+  Then it installs there, replacing the older ctxm, and says where it put it and whether that folder is on the PATH
+
+Scenario: nix
+  When I run nix run .# -- --version, or nix profile install as docs/packaging.md says
+  Then ctxm runs
+
+Scenario: failure leaves the old one
+  Given the build fails
+  When I run the script
+  Then it exits non-zero and an installed ctxm is unchanged
+```
+
+## Constraints
+- Works from the host or inside `nix develop`, as every script does (CLAUDE.md). The installed binary is the same
+  static binary `nix build` makes (ADR-009), with its notices reachable as packaging.md describes.
+- Never writes outside the chosen folder; never edits shell profiles.
+
+## Out of scope
+- home-manager and NixOS modules (REQ-005 §2.4, not chosen).
+
+## Testing notes
+- Run the script into a temporary folder; `nix run`. A full Nix build is slow: once per check, not per scenario.
+
+## Release notes
+- `scripts/install.sh` builds ctxm and puts it on your PATH; `nix run` and `nix profile install` are documented.
+
+## Log
+- 2026-11-09: written by the Leader from REQ-005 §2.4. Wave 1, milestone 2.
