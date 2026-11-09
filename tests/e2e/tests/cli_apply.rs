@@ -87,7 +87,7 @@ fn the_review_lists_every_file_and_marks_each_change_that_can_run_code() {
         "{review}"
     );
     assert!(
-        review.contains("create     .claude/settings.json (replace)"),
+        review.contains("create     .claude/settings.json (json-merge)"),
         "{review}"
     );
     assert!(
@@ -179,7 +179,7 @@ fn the_porcelain_review_has_plan_change_and_mark_records() {
         "change\tcheck.sh\tcreate\treplace\texecutable",
         "mark\tcheck.sh\texecutable",
         "mark\tcheck.sh\tscript",
-        "change\t.claude/settings.json\tcreate\treplace\tplain",
+        "change\t.claude/settings.json\tcreate\tjson-merge\tplain",
         "mark\t.claude/settings.json\tclaude-settings",
         "change\tCLAUDE.md\tcreate\tmarkdown-merge\tplain",
     ];

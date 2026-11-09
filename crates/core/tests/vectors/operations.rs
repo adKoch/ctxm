@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 use ctxm_core::library::FlatEntry;
 use ctxm_core::rendering::{FragmentText, ProjectBuiltins, RenderContext, Renderer};
 use ctxm_core::{
-    Combination, FormatHandler, MarkdownHandler, MergeOutcome, MergeType, TextHandler, TomlHandler,
-    WholeFileHandler,
+    Combination, FormatHandler, JsonHandler, MarkdownHandler, MergeOutcome, MergeType, TextHandler,
+    TomlHandler, WholeFileHandler,
 };
 
 use crate::case::{Case, Outcome};
@@ -22,6 +22,7 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
         "restore-markdown" => restore_markdown(case),
         "combine-toml" => combine(case, &TomlHandler::new()),
         "three-way-merge-toml" => three_way_merge(case, &TomlHandler::new()),
+        "combine-json" => combine(case, &JsonHandler::new()),
         "render-opted-in" => render_opted_in(case),
         "render-not-opted-in" => render_entry(case, vector_entry()),
         other => Err(format!("unknown operation `{other}`")),
