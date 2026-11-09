@@ -1,7 +1,7 @@
 ---
 id: TSK-111
 title: "Wiki check: a page with no one-sentence summary is an error"
-status: submitted
+status: completed
 requirement: REQ-004
 release: 0.5
 milestone: 2
@@ -11,7 +11,7 @@ scope: [scripts/check-wiki.sh, docs/scripts.md, wiki/pages/development/wiki-page
 wiki:
   - wiki/pages/development/scripts.md   # which script runs when; docs/scripts.md sits beside it
   - wiki/pages/testing/tiers.md   # the minimal tier runs the wiki check
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (owner-approved for 0.5, REL-v0.4.0-rc.1 "For 0.5")
 ---
@@ -66,3 +66,9 @@ Scenario: today's wiki passes
   Wiki: saved ~5 min (wiki/pages/development/wiki-pages.md)
   Proposed: records/build/software-development-and-management/proposed/wiki-summary-check-now-fails.md
 - 2026-11-09: owner approved the rule change ("Yes, change it"): after this task merges, wiki/guidelines.md § Checks and wiki/pages/development/scripts.md say a page without a one-sentence summary fails the check. Done by the librarian with proposed/wiki-summary-check-now-fails.md (standing approval).
+- 2026-11-09: review round 1/3 PASS (a nitpick and a note, non-blocking). Merged into main.
+  Wiki: must-read wiki/pages/development/wiki-pages.md — the check took a paragraph opening with bold text for a list item and only warned (0.4); I checked that both the text and the regex changed
+  Wiki: must-read wiki/guidelines.md — § Checks still says "in 0.4 the warning does not fail the check" (line 47); the guidelines are out of this task's scope and the worker's proposal covers them
+  Wiki: read wiki/pages/development/scripts.md, wiki/pages/testing/tiers.md (via .claude/rules/verification.md)
+  Wiki: missing how to run scripts/check-wiki.sh on a temporary copy of the wiki (ensure_devshell fails on the copy; it has to run through `nix develop -c`). Saved in /home/adam/projects/context-manager/.claude/worktrees/agent-ae146628be1b62140/agents/reviewer/wiki-check-on-a-copy.md
+  Wiki: saved ~5 min (wiki/pages/development/wiki-pages.md) | cost ~3 min (running the check on a copy of the wiki)
