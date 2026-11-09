@@ -1,7 +1,7 @@
 ---
 id:
 title: "CLI: porcelain::added ends with the stored record; the wiki's porcelain and merge-type pages predate folder add"
-status: proposed
+status: became TSK-114
 requirement: REQ-005
 release: 0.5
 milestone:
