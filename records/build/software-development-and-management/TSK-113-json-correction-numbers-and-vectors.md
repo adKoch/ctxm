@@ -72,3 +72,4 @@ Scenario: vectors for every merge type
 - 2026-11-09: written by the Leader from the TSK-105 review (suggestions 1–3), standing approval. After TSK-107 (json/** is in TSK-106 and TSK-107's scope).
 - 2026-11-09: scope extended before start by crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md (the vector harness; TSK-105 and TSK-106 both stopped on it).
 - 2026-11-09: extended by the Leader with the TSK-106 round 2 review suggestion 1 (comma placement → line merge) and the json/update.md split; scope adds crates/core/src/json/update/**. A fix within ADR-020 §5 (rare conflicts become whole-file), standing approval kept.
+- 2026-11-09: dispatched to worker (worktree) on main d83af49.
