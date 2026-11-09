@@ -80,3 +80,4 @@ Scenario: a clash is shown, never lost
 - 2026-11-09: Must read: wiki/pages/core/formats/json/README.md replaces handler-pitfalls.md (moved to wiki:), as the librarian flagged after TSK-105.
 - 2026-11-09: scope extended before start by crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md (the vector harness; TSK-105 and TSK-106 both stopped on it).
 - 2026-11-09: note before dispatch: wiki/pages/core/formats/json/update.md is at 599/600 words; if this task changes it, split it into a folder first (TSK-106 review).
+- 2026-11-09: dispatched to worker (worktree), wave 3, on main a35acf7.
