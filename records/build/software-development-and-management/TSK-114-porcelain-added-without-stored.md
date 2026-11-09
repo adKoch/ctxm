@@ -1,7 +1,7 @@
 ---
 id: TSK-114
 title: "CLI: porcelain::added ends with the stored record; the wiki's porcelain and merge-type pages predate folder add"
-status: submitted
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 2
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/core/formats/README.md   # which handler owns which default, for the third-caller line
   - wiki/pages/testing/e2e.md   # the CLI e2e tests that pin the porcelain output
   - wiki/pages/development/wiki-pages.md   # editing a page: summary line, 600 words, 120 columns
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: TSK-109 worker
 approved_by: standing approval (correction, Leader triage 2026-11-09)
 ---
@@ -54,3 +54,9 @@ Scenario: one entry's records without the stored one
   Wiki: must-read wiki/pages/core/formats/merge-types.md — "One rule, two callers" lists check_merge_type's callers (`apply/targets.rs`, `library/author/supported.rs`); the "With no merge type" column is the format default
   Wiki: updated wiki/pages/cli/porcelain.md, wiki/pages/core/formats/merge-types.md
   Wiki: saved ~5 min (wiki/pages/cli/template-command.md)
+- 2026-11-09: review round 1/3 PASS (nitpick: merge-types.md "for an existing target" — the default applies to any target whose entry sets none → librarian's next batch). Merged into main.
+  Wiki: must-read wiki/pages/cli/porcelain.md — `porcelain/authored.rs` holds `template new`/`add`'s `stored` and the `added`+`mark` records built from `Added` by `commands/template/stored.rs`
+  Wiki: must-read wiki/pages/cli/template-command.md — a folder add prints each entry's `added` with its `mark`s, then one `stored` (the order I checked `print_added` against)
+  Wiki: must-read wiki/pages/core/formats/merge-types.md — "One rule, two callers" covers `check_merge_type`; the "With no merge type" column is `default_merge_type`, which the new section names
+  Wiki: read wiki/pages/cli/porcelain.md, wiki/pages/core/formats/merge-types.md
+  Wiki: saved ~3 min (wiki/pages/core/formats/merge-types.md)
