@@ -73,3 +73,10 @@ Scenario: vectors for every merge type
 - 2026-11-09: scope extended before start by crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md (the vector harness; TSK-105 and TSK-106 both stopped on it).
 - 2026-11-09: extended by the Leader with the TSK-106 round 2 review suggestion 1 (comma placement → line merge) and the json/update.md split; scope adds crates/core/src/json/update/**. A fix within ADR-020 §5 (rare conflicts become whole-file), standing approval kept.
 - 2026-11-09: dispatched to worker (worktree) on main d83af49.
+- 2026-11-09: worker submission 5496818; to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/core/formats/json/README.md — "Numbers compare as exact decimals, never as f64": the promise this fix makes true for huge exponents (now stated there)
+  Wiki: must-read wiki/pages/development/golden-vectors.md — case layout: `operation` file with `merge-type:`, inputs `existing`/`fragment`, one `expected` (followed for the replace and skip-if-exists cases, as in toml/)
+  Wiki: read wiki/pages/core/formats/json/layout.md, wiki/pages/core/formats/json/update.md, wiki/guidelines.md (page split rule)
+  Wiki: created wiki/pages/core/formats/json/update/conflicts.md
+  Wiki: updated wiki/pages/core/formats/json/update/README.md (was update.md), wiki/pages/core/formats/json/README.md, wiki/pages/core/formats/json/layout.md, wiki/pages/core/formats/json/restore.md, wiki/pages/development/golden-vectors.md, wiki/pages/core/formats/line-merge/conflict-markers.md, wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/formats/handler-pitfalls.md
+  Wiki: saved ~5 min (golden-vectors.md)

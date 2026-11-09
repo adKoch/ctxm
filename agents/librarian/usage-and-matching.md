@@ -284,3 +284,16 @@
 - References TSK-105..111 set. TSK-105 models: formats/toml/README.md, merge-types.md; TSK-106 toml/update.md; TSK-107 plans/unapply-restore.md + markdown/restore.md;
   TSK-109 cli/template-command.md; TSK-110 packaging/README.md. TSK-111 scope lacks wiki-pages.md (says "warns").
 - After TSK-105 merges: formats/README.md "Later" line (JSON) and merge-types.md table need the json row; TSK-106/107 Must read should then add the JSON page.
+
+# References TSK-114/115 and maintenance after 0.5 milestone 2 (2026-11-09)
+- TSK-114 closest model cli/porcelain.md + template-command.md; TSK-115 json/update.md (TSK-113 splits it: recheck its Must read) and
+  testing/probes/json-probes.md (new; the reproduction stays in agents/reviewer/json-silent-clean-repro/ until TSK-115 merges, then remove it
+  and the link in json-probes.md).
+- Usage (TSK-105..111 Logs): read and useful: toml/README.md, toml/update.md, merge-types.md, handler-pitfalls.md, golden-vectors.md,
+  json/README.md, line-merge/conflict-markers.md, unapply-restore.md, markdown/restore.md, template-command.md, authoring.md,
+  authoring-plan.md, packaging/README.md, scripts.md, wiki-pages.md, working-in-worktrees.md. Never in a Log: tiers.md, modes.md, glossary.
+- Split: working-in-worktrees.md (568) -> + merge-and-check-recipes.md (development/ now holds 10 items: nest before adding).
+  Reviewer notes cleared: JSON probes -> testing/probes/json-probes.md; fixed-word surfaces -> merge-types.md; folder-add probe ->
+  cli-binary-probes/more-probes.md; stub-nix probe -> packaging/gotchas.md. A TSK-111 reviewer note (wiki-check-on-a-copy.md) sits only in a
+  worktree: run check-wiki on a copy through `nix develop -c`.
+- Long lines: tables and front matter may pass 120; hand-edited bullets did (golden-vectors.md, merge-types.md): run awk each batch.

@@ -17,8 +17,8 @@ pub struct Added<'a> {
 }
 
 /// `added <fragment> <target> <merge-type> <rendered|plain> <executable|plain>`, a
-/// `mark <target> <reason>` per reason it can run code, then `stored`.
-pub fn added(added: &Added, commit: &str) -> Vec<String> {
+/// `mark <target> <reason>` per reason it can run code. One `stored` follows the step's entries.
+pub fn added(added: &Added) -> Vec<String> {
     let rendering = if added.render { "rendered" } else { "plain" };
     let mode = if added.executable {
         "executable"
@@ -35,7 +35,6 @@ pub fn added(added: &Added, commit: &str) -> Vec<String> {
     let mut lines = vec![record("added", &fields)];
     let marks = added.risks.iter();
     lines.extend(marks.map(|risk| record("mark", &[added.target, risk.name()])));
-    lines.push(stored(added.template, "changed", commit));
     lines
 }
 

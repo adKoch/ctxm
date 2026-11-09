@@ -3,7 +3,7 @@ use ctxm_core::apply::CodeRisk;
 use super::{added, stored, Added};
 
 #[test]
-fn records_escape_every_field_and_mark_each_reason_before_stored() {
+fn records_escape_every_field_and_mark_each_reason_without_stored() {
     let entry = Added {
         template: "no\ttes",
         fragment: "no\ttes/a\nb.sh",
@@ -17,9 +17,8 @@ fn records_escape_every_field_and_mark_each_reason_before_stored() {
         "added\tno\\ttes/a\\nb.sh\t.envrc\treplace\trendered\texecutable",
         "mark\t.envrc\texecutable",
         "mark\t.envrc\tenvrc",
-        "stored\tno\\ttes\tchanged\tabc",
     ];
-    assert_eq!(added(&entry, "abc"), expected);
+    assert_eq!(added(&entry), expected);
 }
 
 #[test]

@@ -56,7 +56,7 @@ pub fn print_created(plan: &AuthorPlan, commit: &str, output: &Output) -> Result
 pub fn print_added(added: &[Added], commit: &str, output: &Output) -> Result<(), CliError> {
     let mut lines = Vec::new();
     for entry in added {
-        lines.extend(entry_lines(entry, commit, output));
+        lines.extend(entry_lines(entry, output));
     }
     lines.extend(
         added
@@ -66,11 +66,9 @@ pub fn print_added(added: &[Added], commit: &str, output: &Output) -> Result<(),
     lines.iter().try_for_each(|line| output.line(line))
 }
 
-fn entry_lines(added: &Added, commit: &str, output: &Output) -> Vec<String> {
+fn entry_lines(added: &Added, output: &Output) -> Vec<String> {
     if output.is_porcelain() {
-        let mut records = porcelain::added(added, commit);
-        records.pop(); // its `stored` record: printed once, after every entry
-        return records;
+        return porcelain::added(added);
     }
     let mut lines = vec![added_summary(added)];
     lines.extend(code_mark(added.risks, output.stdout_style()));

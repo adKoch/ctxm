@@ -7,7 +7,7 @@
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
 - 0.4 RELEASED: v0.4.0 tagged 2026-11-06 on 57b21a2 (owner "ok approved"). REQ-004 done, v0.4 plan closed. For 0.5 planning: summary check becomes an error (owner-approved); proposed/wiki-full-folders-0.5.md; known limits in REL-v0.4.0-rc.1.md. Always git checkout main before committing records after a tester run.
-- 0.5 (2026-11-09): MERGED TSK-105, 106, 109, 110, 111; milestone 2 PASSED. TSK-107 working (wave 3). TSK-108 review PASS, waits for owner on API contract 0.4.0 (re-check merge-tree: docs/cli.md shared with 109). Then TSK-113 (extended: comma corners, json/update.md split), TSK-114 (needs librarian references). Milestone 1 test after TSK-105..108 + 113. Owner questions open: contract 0.4.0; proposed/install-path-shadowed-ctxm.md; proposed/template-add-missing-path-message.md. Librarian maintenance list unchanged.
+- 0.5 (2026-11-09): MERGED TSK-105, 106, 107, 109, 110, 111; milestone 2 PASSED. TSK-113 working. Librarian: references for TSK-114/115 + maintenance batch. TSK-108 review PASS, waits for owner on API contract 0.4.0 (re-check merge-tree: docs/cli.md shared with 109). Then TSK-114 (parallel to 113 once referenced), TSK-115 (after 113). Milestone 1 test after 108, 113, 115. Owner questions open: contract 0.4.0; proposed/install-path-shadowed-ctxm.md; proposed/template-add-missing-path-message.md.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note

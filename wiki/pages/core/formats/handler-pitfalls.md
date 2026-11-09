@@ -1,6 +1,6 @@
 ---
-covers: [crates/core/src/text/**, crates/core/src/markdown/**, crates/core/src/toml/**, tests/vectors/**]
-reviewed: 2026-10-11
+covers: [crates/core/src/text/**, crates/core/src/markdown/**, crates/core/src/toml/**, crates/core/src/json/**, tests/vectors/**]
+reviewed: 2026-11-09
 ---
 # Handler pitfalls
 
@@ -37,6 +37,10 @@ The inputs to try, from CRLF and BOM files to TOML dotted keys: `edge-shapes.md`
   changed; unlimited context does not overflow (TSK-050, `crates/core/src/toml/line_ending.rs`).
 - With no context lines, `HunkRange` starts are 1-based except an empty range, which names the line it follows
   (`markdown/restore.md`).
+- A 3-way line merge can align a rewritten block as new lines plus a deletion that both sides made, and then come out
+  clean with the other side's deletion dropped (TSK-107). Pure-line form: base `x ] A P }`, ours `H A1 P1 ] }`,
+  theirs `x ] }` merges clean to ours. A handler that falls back to `merge_lines` after finding a conflict of its own
+  must not return that clean result (`json/update/conflicts.md`).
 
 ## `toml_edit` 0.22
 - `DocumentMut::parse` then `to_string()` writes every line ending as `\n`; the handler restores the file's ending

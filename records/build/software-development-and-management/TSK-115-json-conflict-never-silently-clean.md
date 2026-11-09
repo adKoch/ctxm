@@ -9,12 +9,25 @@ branch: task/TSK-115-json-conflict-never-silently-clean
 depends_on: [TSK-113]
 scope: [crates/core/src/json/mod.rs, crates/core/src/json/update/**, crates/core/src/json/tests/**, crates/core/src/unapply/tests/**, crates/core/tests/vectors/operations.rs, tests/vectors/json/**, tests/vectors/README.md, wiki/pages/core/formats/json/**, wiki/pages/core/formats/handler-pitfalls.md]
 wiki:
+  - wiki/pages/core/history/plans/unapply-restore.md   # a clean merge releases the history, a conflict holds the original
+  - wiki/pages/core/formats/line-merge/conflict-markers.md   # the markers a conflict writes, each side byte for byte
+  - wiki/pages/core/formats/json/README.md   # the handler shape, values compared as JSON
+  - wiki/pages/core/formats/json/layout.md   # byte-range edits on the untouched text
+  - wiki/pages/core/formats/toml/update.md   # the per-key decision and fallback this update copies
+  - wiki/pages/development/golden-vectors.md   # the three-way-merge-json and restore-json vector operations
+  - wiki/pages/development/working-in-worktrees.md   # probe crate recipe
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-107 reviewer
 approved_by: standing approval (fix within ADR-004 and REQ-005 §3, Leader triage 2026-11-09)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/formats/json/update.md   # closest model, a page it edits: per-key decisions, the fallback and the conflict shape (TSK-113 splits it: read its pages)
+- wiki/pages/core/formats/json/restore.md   # the unapply side of the same conflict, a page it edits
+- wiki/pages/core/formats/handler-pitfalls.md   # the diffy 0.4 entry: a rewritten block can come out clean and drop a deletion
+[reviewer]
+- wiki/pages/testing/probes/json-probes.md   # the random-triple probe and the reproduction in agents/reviewer/json-silent-clean-repro/
 
 ## Goal
 When the JSON update or unapply finds a per-key conflict it cannot write as markers, it falls back to the line merge
@@ -56,3 +69,4 @@ Scenario: the wiki says what happens
 
 ## Log
 - 2026-11-09: written by the Leader from the TSK-107 review (finding 1 and suggestion 2): a fix within ADR-004, standing approval. After TSK-113 (shared json/ files). Librarian references before dispatch.
+- 2026-11-09: librarian batch c67b4a2 set wiki: and Must read. Recheck the json/update.md path after TSK-113 splits it (librarian flag).

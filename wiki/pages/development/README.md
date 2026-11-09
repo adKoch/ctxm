@@ -12,9 +12,10 @@ How to work on `ctxm`. Commands are in `docs/scripts.md` and `docs/setup.md`; th
 | `scripts.md` | Which script to run and when |
 | `packaging/README.md` | The release binary from `nix build`, installing it (`scripts/install.sh`, `nix profile`, `nix run`), the source archive, `THIRD-PARTY-NOTICES` and its check, the files that carry the version |
 | `packaging/versions.md` | The files that carry the program version; the API contract's own version |
-| `packaging/gotchas.md` | What packaging ran into: refused shell words, stale notices, host tools, clean-system runs |
+| `packaging/gotchas.md` | What packaging ran into: refused shell words, a stub `nix` failure probe, stale notices, host tools, clean-system runs |
 | `web-toolchain.md` | Node, npm packages through the flake, the web checks' tools, reviewing the lock |
 | `web-gotchas.md` | What the web toolchain ran into: read-only store, Vite and Vitest traps, invisible characters |
 | `golden-vectors.md` | Layout of `tests/vectors/<format>/` and the harness that runs it |
 | `wiki-pages.md` | Writing and changing wiki pages |
-| `working-in-worktrees.md` | Shell limits, temporary files, probe crates, checking a merged `Cargo.lock` |
+| `working-in-worktrees.md` | Shell limits, temporary files, probe crates |
+| `merge-and-check-recipes.md` | Checking a hand-merged `Cargo.lock`, replaying a merge, probing from a `git archive` copy |

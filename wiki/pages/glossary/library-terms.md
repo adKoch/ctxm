@@ -19,7 +19,7 @@ The terms for fragments, templates and the library, with where each is defined a
 - **flattened** — a template with everything resolved, in order; can be previewed (ADR-003).
 - **merge type** — the named, format-specific way a fragment is combined with an existing target: `replace`,
   `skip-if-exists`, `append`, `prepend`, `append-unique`, `markdown-merge`, `markdown-replace`, `toml-merge`,
-  `toml-override` (ADR-011); `json-merge` and `json-override` (ADR-020, planned for 0.5).
+  `toml-override` (ADR-011); `json-merge` and `json-override` (ADR-020).
   Retired: *strategy*, `section-merge`, `key-merge` and the `<!-- ctxm:replace -->` marker (ADR-011);
   the code and the vectors use only merge types.
 - **variables** — values rendered into opt-in fragments by MiniJinja (ADR-007, ADR-003); built-ins `project.name`,

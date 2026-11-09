@@ -9,8 +9,8 @@ extension and can be overridden per fragment. The handler interface is the core'
 pluggable. The interface is `FormatHandler` in `crates/core/src/handler.rs`: `combine` by merge type (content is bytes)
 and `merge` for a 3-way update, line-based by default; a format overrides `merge` to merge sections or keys.
 `check_merge_type` asks `combine` whether the handler offers a merge type: the one rule an apply and a template save
-use (`merge-types.md`). Plain text, whole-file, Markdown, TOML and JSON are built. The line-based 3-way merge used on update is
-`diffy`, in the core (ADR-009).
+use (`merge-types.md`). Plain text, whole-file, Markdown, TOML and JSON are built.
+The line-based 3-way merge used on update is `diffy`, in the core (ADR-009).
 
 - **Rule (ADR-006):** handlers preserve formatting and comments; an apply changes only what it must.
 - **Rule (ADR-006):** every handler change comes with golden vectors (`../../testing/golden-vectors.md`).
