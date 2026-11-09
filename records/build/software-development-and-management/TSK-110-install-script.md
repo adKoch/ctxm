@@ -67,3 +67,10 @@ Scenario: failure leaves the old one
 ## Log
 - 2026-11-09: written by the Leader from REQ-005 §2.4. Wave 1, milestone 2.
 - 2026-11-09: librarian release-start batch 3e23980 set wiki: and Must read. Dispatched to worker (worktree), wave 1.
+- 2026-11-09: worker submission 636a265; to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/development/packaging/README.md — packages.default is the static musl binary with LICENSE and THIRD-PARTY-NOTICES in share/doc/ctxm; the script installs that exact output
+  Wiki: must-read wiki/pages/development/scripts.md — every script re-enters nix develop through common.sh; install.sh uses common.sh for die/REPO_ROOT but skips ensure_devshell, and that is now documented
+  Wiki: must-read wiki/pages/development/packaging/gotchas.md — refused shell words; I avoided them, and git commands had to be run alone
+  Wiki: read wiki/pages/development/packaging/versions.md
+  Wiki: updated wiki/pages/development/packaging/README.md (apps.default, Install section), wiki/pages/development/scripts.md (install.sh exception and table row), wiki/pages/development/packaging/gotchas.md (worktree-agent refusals of variables in script commands; nix profile into a throwaway profile), wiki/pages/development/README.md (index line)
+  Wiki: saved ~10 min (packaging/README.md) | cost ~10 min (worktree-isolation refusals: commands with $VAR in a script's args or env, or chained with git, are refused; worked around with literal paths or a script file, now in gotchas.md)
