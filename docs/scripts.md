@@ -1,6 +1,7 @@
 # Scripts
 
-Every script works from a plain host shell (it re-enters `nix develop`) and from inside the dev shell.
+Every script works from a plain host shell (it re-enters `nix develop`; `install.sh` needs only `nix build`) and
+from inside the dev shell.
 Logs and scratch files go to `.cache/` (ignored by git).
 
 | Script | Does |
@@ -14,7 +15,9 @@ Logs and scratch files go to `.cache/` (ignored by git).
 | `scripts/notices.sh` | writes `THIRD-PARTY-NOTICES`: `cargo-about` for the crates, then `scripts/notices/render.mjs` for libgit2, zlib, musl, the Rust standard library and the web UI's npm packages; run it after a dependency changes (`packaging.md`) |
 | `scripts/check-notices.sh` | fails when `THIRD-PARTY-NOTICES` differs from what `scripts/notices.sh` writes from the locks: a dependency without its notice, a hand edit, or a crate license `scripts/notices/about.toml` does not accept |
 | `scripts/check.sh` | the minimal tier: the steps above except `format.sh` and `notices.sh`, one log per step in `.cache/check/` |
+| `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH` (`packaging.md`) |
 
-The release binary is built by `nix build`, not by a script (`packaging.md`).
+The release binary is built by `nix build`; `scripts/install.sh` calls it and needs only Nix, not the dev shell
+(`packaging.md`).
 The web steps link `web/node_modules/` to the packages the dev shell built from `web/package-lock.json`; npm never
 installs anything (`web-ui.md`).
