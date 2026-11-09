@@ -47,6 +47,6 @@ IO or process API.
 ## Toolchains
 Rust from the first task; Node arrives with the first web UI task. Both come from the flake (ADR-002).
 The released binary is built by the flake against musl and linked statically, the web UI and libgit2 inside
-(TSK-021, `../development/packaging.md`); development builds stay glibc builds through `scripts/`.
+(TSK-021, `../development/packaging/README.md`); development builds stay glibc builds through `scripts/`.
 
 See `ports-and-adapters.md`, `modes.md`, `../development/rust-workspace.md`.

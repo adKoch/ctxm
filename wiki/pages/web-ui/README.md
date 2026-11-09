@@ -1,6 +1,6 @@
 ---
 covers: [web/**]
-reviewed: 2026-11-02
+reviewed: 2026-11-09
 ---
 # Web UI
 
@@ -12,11 +12,11 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 |---|---|
 | `contract.md` | What the contract asks of the UI (text, token, resolve, withheld content, CSP, line endings); release 0.1 scope |
 | `screens/` | The `web/` layout and conventions, addresses, look and theme, API operations; where a screen, the shell or the shortcuts are written down |
-| `markdown.md` | The Markdown preview: renderer, allowlist, the Original / Preview switch, how ADR-018's limits are met |
-| `description.md` | A template's description: rendered, Edit / Save, its first line in the library list |
+| `markdown/README.md` | The Markdown preview: renderer, allowlist, the Original / Preview switch, how ADR-018's limits are met |
+| `markdown/description.md` | A template's description: rendered, Edit / Save, its first line in the library list |
 | `template-editor/` | The template editor: New template and Edit, what a draft sends (its variables too), the check before the save |
-| `compose.md` | Compose: follow per source, a description, the parts |
-| `compose-moving.md` | Compose: ordering sources by a handle (pointer and keyboard) and its gotchas |
+| `compose/README.md` | Compose: follow per source, a description, the parts |
+| `compose/moving.md` | Compose: ordering sources by a handle (pointer and keyboard) and its gotchas |
 | `editor/` | The merge view's result editor and line endings |
 | `checks/` | The contract stub, how the UI is tested, and checks in a real browser |
 

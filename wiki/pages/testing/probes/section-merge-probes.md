@@ -18,7 +18,7 @@ body-line edits.
   a clean but wrong result where the line merge conflicted or was right is a regression. Compare non-blank lines
   first, so spacing-only differences are not taken for content ones.
 - A clean unapply releases the file and deletes both stored copies, so a wrong clean result cannot be undone: check
-  `.ctxm/` after every branch (`update-probes.md`).
+  `.ctxm/` after every branch (`history/update-probes.md`).
 - Probing without touching the worktree: `rsync -a --exclude target --exclude .git --exclude agents ./
   agents/reviewer/tmp-task/probe/`, add a test module in the copy, then `CARGO_TARGET_DIR=$PWD/../target nix develop
   <worktree> --command cargo test -p ctxm-core --lib <filter>` (about 25 s the first time). Write results to a file;

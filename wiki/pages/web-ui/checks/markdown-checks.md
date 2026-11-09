@@ -4,7 +4,7 @@ reviewed: 2026-11-05
 ---
 # Checking the Markdown preview
 
-How the Markdown preview (`../markdown.md`) was tested and what to look at when reviewing a change to it.
+How the Markdown preview (`../markdown/README.md`) was tested and what to look at when reviewing a change to it.
 
 ## Checked
 - Tests: `markdown-render.test.ts` (renderer and allowlist, with the stub's samples) and `markdown-preview.test.ts`

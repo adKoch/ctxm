@@ -12,7 +12,7 @@ From the TSK-018 review. The server itself: `../../server/local-server.md`; its 
 - **Start:** `env -i PATH=$PATH HOME=... CTXM_LIBRARY=... ctxm serve --port 0 &`. The first stdout line is the address
   with the token. `setsid` forks, so `$!` is the wrong PID: find the real one with `ss -ltnp | grep <port>` and stop
   it by that PID (never by name).
-- **curl:** `--path-as-is` keeps `..` and `//` in the request target; `-H "Host:"` drops the Host header. The host has
+- **curl:** `--path-as-is` keeps `..` and `./` in the request target; `-H "Host:"` drops the Host header. The host has
   no python3: percent-encode a path with
   `printf %s "$p" | od -An -tx1 -v | tr -d ' \n' | sed 's/../%&/g'`.
 - **Snapshot around refusals:** `sha256sum` of every file of the project, the library worktree and the home, plus

@@ -42,4 +42,4 @@ Practical limits that cost earlier tasks minutes.
   commit fails in the worktree and passes once merged: report it as non-blocking with that commit (TSK-052).
 - **Probing the LGPL relink:** `nix build .#release-source` with an out-link in `tmp-task`, unpack the archive,
   change a file of the vendored libgit2 (`xdiff`), then an offline `cargo build` with an empty `CARGO_HOME`
-  (`packaging.md`, TSK-021).
+  (`packaging/README.md`, TSK-021).

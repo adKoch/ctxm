@@ -26,5 +26,5 @@ BOM file keeps the file's BOM first, and `append-unique` of a BOM line onto a BO
   merge without marks (`crates/core/src/merge/tests.rs`). Include a conflicting shape: the file's BOM must lead the
   conflict text too.
 - After a helper refactor, diff the previous round's output against the resubmission's as well: only the rows the
-  fix targets may change (`mutation-and-mode-probes.md`).
+  fix targets may change (`mutation-and-mode-probes/README.md`).
 - Text `append` or `append-unique` onto a BOM-only file gave `"\u{feff}\nb\n"`, an empty first line (fixed in TSK-029).

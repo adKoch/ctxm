@@ -274,3 +274,13 @@
 - Usage (TSK-085..101 Logs): read and useful: template-editor-api.md, stub-and-tests.md, ui-testing.md, addresses.md, shortcuts.md,
   screens-0-2.md, wrapping.md, description.md, markdown.md, template-editor/*, authoring.md, text-and-whole-file.md. Never in a Log:
   tiers.md, modes.md, glossary, editor/merge-view.md. Reviewer/worker `Wiki: missing` lines all moved; agents/reviewer/ is empty.
+
+# Release 0.5 start (2026-11-09)
+- Freed full folders by nesting (folder README = the old page): web-ui/compose/, web-ui/markdown/ (+ description.md), screens/{look,addresses,screens-0-2}/,
+  testing/library-probes/, testing/probes/{history,cli-binary-probes,mutation-and-mode-probes}/, development/packaging/ (+ versions.md, gotchas.md),
+  core/formats/{toml,line-merge}/, plans/unapply-restore.md. Finished tasks' `wiki:` keep old paths. The relink recipe (perl over backticked paths, a
+  map file of old -> new) works: run a backtick link check after every move; the noise baseline is example names (a.md, rust/CLAUDE.md).
+- Still at 10 items: core/history, cli, wiki/pages root (README + 9 areas = 10). TSK-106/107/108 may add pages there: nest first.
+- References TSK-105..111 set. TSK-105 models: formats/toml/README.md, merge-types.md; TSK-106 toml/update.md; TSK-107 plans/unapply-restore.md + markdown/restore.md;
+  TSK-109 cli/template-command.md; TSK-110 packaging/README.md. TSK-111 scope lacks wiki-pages.md (says "warns").
+- After TSK-105 merges: formats/README.md "Later" line (JSON) and merge-types.md table need the json row; TSK-106/107 Must read should then add the JSON page.

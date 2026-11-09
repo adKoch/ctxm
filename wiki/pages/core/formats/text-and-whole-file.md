@@ -47,6 +47,6 @@ For binary or unknown types. Only `replace` or `skip-if-exists`; any other merge
 `SkippedWithoutMergeType`).
 
 ## Update merge
-Both handlers use the default line-based 3-way merge, BOM kept first: `update-merge.md`.
+Both handlers use the default line-based 3-way merge, BOM kept first: `line-merge/README.md`.
 
 Golden vectors: `tests/vectors/text/` and `tests/vectors/whole-file/` (ADR-006).

@@ -9,11 +9,21 @@ branch: task/TSK-110-install-script
 depends_on: []
 scope: [scripts/install.sh, flake.nix, docs/packaging.md, docs/setup.md, docs/scripts.md, wiki/pages/development/**]
 wiki:
+  - wiki/pages/development/packaging/versions.md   # the files that carry the version the script must print
+  - wiki/pages/development/working-in-worktrees.md   # shell limits, temporary files for a script test
+  - wiki/pages/architecture/workspace.md   # ADR-009: one static binary
+  - wiki/pages/development/web-toolchain.md   # how the web UI is built into the binary
+  - wiki/pages/development/web-gotchas.md   # read-only store and Vite traps in a build
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/development/packaging/README.md   # closest model: the flake outputs, the static binary and its notices
+- wiki/pages/development/scripts.md   # how scripts run from the host or inside nix develop
+[worker, reviewer]
+- wiki/pages/development/packaging/gotchas.md   # refused shell words, host tools, clean-system runs
 
 ## Goal
 The owner can run `ctxm` from any folder after one documented step: "script to build it and put it into path/bin"

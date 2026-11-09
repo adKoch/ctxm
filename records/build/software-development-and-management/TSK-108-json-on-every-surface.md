@@ -9,11 +9,29 @@ branch: task/TSK-108-json-on-every-surface
 depends_on: [TSK-105]
 scope: [docs/cli.md, docs/api/**, crates/server/src/api/**, crates/cli/src/porcelain/**, web/src/lib/api/types.ts, web/src/lib/api/project-types.ts, web/src/lib/template-editor/draft.ts, web/stub/author-checks.ts, web/tests/**, tests/e2e/tests/cli_apply*.rs, wiki/pages/cli/**, wiki/pages/server/**, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/server/template-editor-api.md   # the editor's API: check and save, the problem kinds it returns
+  - wiki/pages/web-ui/template-editor/sending.md   # what a draft sends, merge type choice
+  - wiki/pages/web-ui/template-editor/checked.md   # the checks before a save and their warnings
+  - wiki/pages/cli/porcelain.md   # the --porcelain records and fields
+  - wiki/pages/cli/apply-review.md   # the review where a warning shows
+  - wiki/pages/cli/template-command.md   # --merge-type on template add
+  - wiki/pages/core/library/writes/authoring.md   # EntryProblem::UnsupportedMergeType
+  - wiki/pages/web-ui/checks/ui-testing.md   # how web tests run
+  - wiki/pages/server/server-tests.md   # how server tests are written
+  - wiki/pages/server/local-security.md   # hostile names shown safely (REQ-002 §3 stays)
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/formats/merge-types.md   # the merge types per handler; the list the surfaces repeat
+- wiki/pages/server/template-editor-stub.md   # the stub that lists merge types and check kinds
+[worker, reviewer]
+- wiki/pages/server/api-contract.md   # the contract and how a change to it is made and checked
+- wiki/pages/web-ui/template-editor/README.md   # the editor screen and its parts
+[tester]
+- wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and how the UI is tested against it
 
 ## Goal
 Everywhere a user picks a merge type or reads a warning, `json-merge` and `json-override` and the invalid-JSON

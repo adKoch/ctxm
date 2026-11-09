@@ -21,8 +21,8 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 | A wiki page changed | `scripts/check-wiki.sh` (its `warning:` lines do not fail it; `wiki-pages.md`) |
 | The API contract changed | `scripts/check-api.sh` (`../server/api-contract.md`) |
 | Tests only | `scripts/test.sh` (unit tests and golden vectors) |
-| A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`packaging.md`) |
-| A release binary | `nix build` (`packaging.md`) |
+| A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`packaging/README.md`) |
+| A release binary | `nix build` (`packaging/README.md`) |
 
 `scripts/check.sh` writes one log per step in `.cache/check/`; its last step, `check-notices`, fails until
 `THIRD-PARTY-NOTICES` matches the locks. The full tier (end-to-end tests) is run by the

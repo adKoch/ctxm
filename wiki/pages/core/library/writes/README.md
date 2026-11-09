@@ -9,7 +9,7 @@ template.
 
 The core plans each write and a `LibraryWriter` stores it as one commit on the checked-out branch (ADR-005, ADR-019).
 The helpers the git side shares (refusing uncommitted work, the execute bit, occupied paths) live in
-`crates/library-git/src/write/`; a change to one re-probes all three (`../../../testing/git-writer-probes/README.md`).
+`crates/library-git/src/write/`; a change to one re-probes all three (`../../../testing/library-probes/git-writer-probes/README.md`).
 
 | Item | What it covers |
 |---|---|

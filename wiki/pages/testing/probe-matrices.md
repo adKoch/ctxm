@@ -5,7 +5,7 @@ reviewed: 2026-10-12
 # Probe matrices for handlers
 
 Shapes that find what single cases miss. Each runs in a throwaway probe crate (`../development/working-in-worktrees.md`)
-in under a minute. Path inputs: `library-path-probes.md`, `git-adapter-probes.md`; rendering features:
+in under a minute. Path inputs: `library-probes/library-path-probes.md`, `library-probes/git-adapter-probes.md`; rendering features:
 `../core/rendering/sandbox.md`.
 
 ## Line endings (text and Markdown)

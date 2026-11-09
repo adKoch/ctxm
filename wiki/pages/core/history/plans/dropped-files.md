@@ -15,4 +15,4 @@ fragment is now skipped.
 - A `Keep` file that existed before the first apply stays in the history unchanged, copies included: its base is the
   only copy of the user's original (REQ-001 P1, ADR-004), which unapply restores. One the apply created is released.
 
-Probing it: `../../../testing/probes/update-probes.md`.
+Probing it: `../../../testing/probes/history/update-probes.md`.

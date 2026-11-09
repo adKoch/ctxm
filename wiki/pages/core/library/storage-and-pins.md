@@ -30,7 +30,7 @@ Approved design (ADR-005). The local library and its git adapter are built; subs
   other blob mode counts as not executable. Symlinks and submodules inside a directory fragment still refuse the copy.
 - Tests build repositories with `git2` in temp dirs and pass with `git` absent from `PATH` (`docs/setup.md`).
 - `git2`'s features, the `idna_adapter` pin and the licenses of the vendored C: `git-dependencies.md`.
-- Probes for the adapter: `../../testing/git-adapter-probes.md`.
+- Probes for the adapter: `../../testing/library-probes/git-adapter-probes.md`.
 - Writing a copy (TSK-022) is `LibraryWriter` on `GitLibrary`: one commit on the checked-out branch, new files also in
   the working tree and index, nothing else touched (`writes/writing-copies.md`). Changing a description (TSK-070) is
   one commit too, refused when the library moved on since it was read (`writes/editing-descriptions.md`). Remotes and

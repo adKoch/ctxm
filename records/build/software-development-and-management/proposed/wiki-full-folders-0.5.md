@@ -45,3 +45,4 @@ Scenario: nothing is lost
 - None (internal).
 ## Log
 - 2026-11-05: filed by the Leader from the librarian's 0.4 release review (investigation task, verbatim), for 0.5 planning.
+- 2026-11-09: done by the librarian in the 0.5 release-start batch (no worker task needed): web-ui/ 8 items, web-ui/screens/ 8, testing/ 8, testing/probes/ 7; the seven pages split (largest now 471 words). Leader: close this item.

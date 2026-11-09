@@ -26,7 +26,7 @@ Set up in TSK-019 (ADR-002: the flake's Node toolchain). Commands: `docs/web-ui.
   `scripts/lib/web.sh` links each entry of the store copy into a real `web/node_modules/` folder, and stops when the
   lock's hash differs (a shell entered before the lock changed).
 - The release build (`nix build`) builds `web/dist/` from the same store copy in the sandbox (`webDist`,
-  `packaging.md`); `scripts/build.sh` stays the way for development.
+  `packaging/README.md`); `scripts/build.sh` stays the way for development.
 
 ## npm conventions
 - No `npm install` in `web/`; change the lock with `npm install --package-lock-only` (`docs/web-ui.md`). A

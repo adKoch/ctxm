@@ -34,7 +34,7 @@ TSK-028, `crates/project-fs` (package `ctxm-project-fs`), `ProjectDir::new(root)
   in-flight check sees a new file that appeared under a second name (NFC/NFD on APFS). Linux tests simulate it with
   an injected rename that hard-links the first file.
 - The rename is a field of `ProjectDir` so that tests can inject a failing step (`with_rename`, test-only).
-  Probes: `../testing/probes/project-write-probes.md`.
+  Probes: `../testing/probes/history/project-write-probes.md`.
 - Tests that need a name the transaction takes build it with `stage::sibling` and put a file at **every** serial a
   plan can use, never one hard-coded serial: the order of `next_sibling` calls may change. Linux cannot make
   `remove_file` fail after the hard link succeeded in the same folder; `rollback.rs` gets there with an injected

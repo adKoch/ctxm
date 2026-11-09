@@ -14,4 +14,4 @@ against a library that changes between the dry run and the run.
 - In a resolution plan (`../resolve.md`) dropping the path, the lock before, the content or the write plan survives
   the same way; only the file on disk is caught alone (TSK-046 review).
 - An input derived from text already hashed (for example `clears_executable`) can be dropped without any test
-  failing: by construction, not a gap (`../../../testing/probes/mutation-and-mode-probes.md`).
+  failing: by construction, not a gap (`../../../testing/probes/mutation-and-mode-probes/README.md`).

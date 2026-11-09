@@ -9,11 +9,16 @@ branch: task/TSK-111-wiki-summary-error
 depends_on: []
 scope: [scripts/check-wiki.sh, docs/scripts.md]
 wiki:
+  - wiki/pages/development/scripts.md   # which script runs when; docs/scripts.md sits beside it
+  - wiki/pages/testing/tiers.md   # the minimal tier runs the wiki check
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (owner-approved for 0.5, REL-v0.4.0-rc.1 "For 0.5")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/development/wiki-pages.md   # how the summary check reads a page; its text says "warns" and must change with the script
+- wiki/guidelines.md   # the rule (summary first sentence) and the Checks section
 
 ## Goal
 `scripts/check-wiki.sh` fails when a wiki page does not open with a one-sentence summary, instead of warning (the

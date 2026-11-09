@@ -24,7 +24,7 @@ Detail of `write_all` (the port: `project-files.md`; the adapter as built: `../.
   execute bit goes, the other permission bits stay, and a rollback gives the bit back.
 - A rollback decides "did this path exist before" with `symlink_metadata` (lstat), never `exists()`, which follows
   links: a dangling symlink looks missing, and removing what "we created" deletes the user's link. A rollback never
-  removes a symlink (found in `library init`, TSK-027; probe: `../../testing/probes/cli-binary-probes.md`).
+  removes a symlink (found in `library init`, TSK-027; probe: `../../testing/probes/cli-binary-probes/README.md`).
 - If a step fails and the restore fails too, the error is `RollbackFailed { path, message }` and names a file left
   changed ("could not write, and could not restore `p`, which is left changed: ..."); otherwise `Failed` ("could not
   write `p`, nothing was changed: ..."). A failed **read** is `ReadFailed` ("could not read `p`: ...") and never
@@ -35,5 +35,5 @@ Detail of `write_all` (the port: `project-files.md`; the adapter as built: `../.
   a full unapply leaves no empty `.ctxm/`); folders of the project stay, and so does a `.ctxm/` holding anything the
   plan did not remove.
 
-Probe shapes: `../../testing/probes/project-write-probes.md`, `../../testing/library-path-probes.md`,
+Probe shapes: `../../testing/probes/history/project-write-probes.md`, `../../testing/library-probes/library-path-probes.md`,
 `../../testing/probing-refusals.md`.

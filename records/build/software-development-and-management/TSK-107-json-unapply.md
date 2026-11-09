@@ -9,11 +9,28 @@ branch: task/TSK-107-json-unapply
 depends_on: [TSK-106]
 scope: [crates/core/src/unapply/restore.rs, crates/core/src/unapply/tests/**, crates/core/src/json/**, tests/vectors/json/**, wiki/pages/core/history/**, wiki/pages/core/formats/**]
 wiki:
+  - wiki/pages/core/formats/README.md   # lists the JSON pages of TSK-105 and TSK-106
+  - wiki/pages/core/history/plans/unapply-plan.md   # the request, held originals and history after a restore
+  - wiki/pages/core/history/plans/original-flag.md   # the original executable flag a restore keeps
+  - wiki/pages/core/formats/toml/update.md   # the per-key merge a restore reuses as merge_file
+  - wiki/pages/core/formats/line-merge/conflict-markers.md   # a conflict at a key
+  - wiki/pages/core/history/update-and-unapply.md   # the 3-way rules of update and unapply together
+  - wiki/pages/testing/probes/section-merge-probes.md   # edits next to the template's part (reviewer)
+  - wiki/pages/cli/unapply-command.md   # what the command shows and the exit codes
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/history/plans/unapply-restore.md   # closest model: the restore merge and the table of situations
+- wiki/pages/core/formats/markdown/restore.md   # Markdown's restore section by section, the model for per key
+[worker, reviewer]
+- wiki/pages/core/formats/handler-pitfalls.md   # line endings and overlapping edits
+[worker, tester]
+- wiki/pages/development/golden-vectors.md   # vectors for unapply cases
+[tester]
+- wiki/pages/testing/probes/history/unapply-probes.md   # probing unapply: held files, snapshots
 
 ## Goal
 `ctxm unapply` of a `.json` file takes out what the template put in (keys and array entries) and keeps the project's

@@ -9,11 +9,25 @@ branch: task/TSK-105-json-handler
 depends_on: []
 scope: [crates/core/src/json/**, crates/core/src/merge_type.rs, crates/core/src/handler.rs, crates/core/src/words.rs, crates/core/src/apply/format.rs, crates/core/src/lib.rs, crates/core/Cargo.toml, Cargo.toml, Cargo.lock, THIRD-PARTY-NOTICES, tests/vectors/json/**, tests/vectors/README.md, wiki/pages/core/formats/**]
 wiki:
+  - wiki/pages/core/formats/edge-shapes.md   # inputs every handler must survive (CRLF, BOM, empty); use for the vectors
+  - wiki/pages/core/formats/text-and-whole-file.md   # how the non-structured handlers combine and warn
+  - wiki/pages/core/library/templates.md   # the default merge type per format (json-merge for .json)
+  - wiki/pages/development/rust-workspace.md   # crate layout and conventions for the new json module and dependency
+  - wiki/pages/development/packaging/README.md   # THIRD-PARTY-NOTICES for a new dependency
+  - wiki/pages/testing/probe-matrices.md   # line-ending and unreadable-content inputs to probe (reviewer)
+  - wiki/pages/glossary/library-terms.md   # merge type, json-merge, json-override
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/formats/toml/README.md   # closest model: a key-level handler with merge and override types, layout kept
+- wiki/pages/core/formats/merge-types.md   # which handler offers which merge type; the one rule to extend
+[worker, reviewer]
+- wiki/pages/core/formats/handler-pitfalls.md   # line endings, BOM, layout traps a new handler meets
+[worker, tester]
+- wiki/pages/development/golden-vectors.md   # the vector layout and harness for tests/vectors/json/
 
 ## Goal
 A `.json` target (`.claude/settings.json`, `.mcp.json`) merges with a template's fragment instead of being replaced

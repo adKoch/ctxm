@@ -7,7 +7,7 @@ reviewed: 2026-11-02
 Built in TSK-019 (library side) and TSK-020 (project side). One page, no router library: since TSK-054 each screen
 (`src/lib/navigation.ts`) has its own address in the fragment, so the browser's history is the trail of screens.
 `open` pushes a history entry, `replace` swaps the current one (after a resolution, the status). The addresses:
-`addresses.md`.
+`addresses/README.md`.
 
 | Path | What it holds |
 |---|---|
@@ -17,11 +17,11 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 | `src/lib/navigation.ts`, `routes.ts`, `routes-history.ts` | The screens; their addresses and lookup; what a history entry keeps |
 | `src/lib/visible.ts`, `editor.ts`, `line-endings.ts`, `inserted-lines.ts` | Hidden set (`\u{X}`); shared editor extensions; kept line endings; multi-line inserted text (`../editor/merge-view.md`) |
 | `src/lib/*.svelte` | `Shown`, `CodeView` (read-only), `MergeEditor`, `DiffLines`, `CodeMarks`, `WithheldNote`, `ResolutionReviewPanel`, `ErrorBox` |
-| `src/lib/markdown/` | The Markdown preview and its Original / Preview switch (`../markdown.md`) |
+| `src/lib/markdown/` | The Markdown preview and its Original / Preview switch (`../markdown/README.md`) |
 | `src/lib/template-editor/` | The template editor's draft, check and form (`../template-editor/README.md`) |
 | `src/lib/shell/` | The frame every screen sits in: sidebar and breadcrumb (`shell.md`) |
-| `src/lib/unsaved/` | The question before unsaved changes are dropped (`addresses.md`) |
-| `src/lib/ui/` | The look (`look.md`): tokens and both themes, `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` |
+| `src/lib/unsaved/` | The question before unsaved changes are dropped (`addresses/README.md`) |
+| `src/lib/ui/` | The look (`look/README.md`): tokens and both themes, `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` |
 | `src/app.css` | Page-wide base styles on the tokens; imports `src/lib/ui/*.css` |
 | `src/views/` | One screen each: library, template, preview, template editor, fragment, compose; projects, project, local diff, incoming, conflict |
 | `stub/` | The contract stub: tests and the Vite dev server use it, the build never does (`../checks/stub-and-tests.md`) |
@@ -42,7 +42,7 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
   (`../template-editor/README.md`).
 - `DiffLine`s render one element per line as text (`DiffLines`); code-running marks always go through `CodeMarks`.
 - Colours, sizes and spacing come from the tokens, buttons, cards, badges and screen headers from `src/lib/ui/`
-  (`look.md`); a component sets no literal colour.
+  (`look/README.md`); a component sets no literal colour.
 - Text a user typed is shown back through `typedText` (hidden characters as `\u{X}`), since it has no `shown` form.
 
 The contract stub and how the UI is tested: `../checks/stub-and-tests.md`.

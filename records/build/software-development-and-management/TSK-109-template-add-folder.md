@@ -9,11 +9,26 @@ branch: task/TSK-109-template-add-folder
 depends_on: [TSK-105]
 scope: [crates/cli/src/commands/template/**, crates/cli/src/commands/template.rs, crates/cli/src/cli.rs, crates/core/src/library/author/**, crates/core/src/apply/format.rs, tests/e2e/tests/cli_template*.rs, docs/cli.md, wiki/pages/cli/template-command.md, wiki/pages/core/library/writes/**]
 wiki:
+  - wiki/pages/core/library/writes/storing-authored-templates.md   # how a plan becomes one library commit
+  - wiki/pages/core/library/writes/README.md   # the writes folder, what each page covers
+  - wiki/pages/cli/output-and-exit-codes.md   # exit 1 and error lines for a refusal
+  - wiki/pages/core/library/templates.md   # default merge type per format
+  - wiki/pages/core/library/template-toml.md   # the manifest the plan writes
+  - wiki/pages/testing/e2e.md   # CLI e2e tests with a temporary library
+  - wiki/pages/testing/probes/cli-binary-probes/README.md   # running ctxm in isolation (tester, reviewer)
+  - wiki/pages/testing/library-probes/library-path-probes.md   # path inputs to probe (reviewer)
+  - wiki/pages/testing/probing-refusals.md   # probing a refused folder, one case each
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/cli/template-command.md   # closest model: template new and add, one commit
+- wiki/pages/core/library/writes/authoring.md   # the path rules, code marks and refusals the folder add must reuse
+[worker, reviewer]
+- wiki/pages/core/library/writes/authoring-plan.md   # the AuthorPlan the folder add extends to many entries
+- wiki/pages/core/formats/merge-types.md   # the default merge type of a format and what is refused
 
 ## Goal
 Moving an existing set of files into the library takes one command: `ctxm template add <name> <folder>` adds every

@@ -9,11 +9,25 @@ branch: task/TSK-106-json-update
 depends_on: [TSK-105]
 scope: [crates/core/src/json/**, tests/vectors/json/**, wiki/pages/core/formats/**, wiki/pages/core/history/**]
 wiki:
+  - wiki/pages/core/formats/README.md   # lists the JSON page TSK-105 writes; read it before TSK-106's own edits
+  - wiki/pages/core/formats/line-merge/README.md   # the default line-based merge a JSON side falls back to
+  - wiki/pages/core/formats/markdown/update.md   # the other per-unit 3-way update
+  - wiki/pages/core/history/plans/update-plan.md   # how an update plan uses a handler's merge and reports conflicts
+  - wiki/pages/core/history/resolve.md   # ctxm resolve and which markers block it
+  - wiki/pages/testing/probes/history/update-probes.md   # probing an update (reviewer, tester)
+  - wiki/pages/core/formats/edge-shapes.md   # inputs every handler must survive
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/formats/toml/update.md   # closest model: per key 3-way update, layout kept, line-based fallback
+- wiki/pages/core/formats/line-merge/conflict-markers.md   # the shape of the conflict a merge writes, own lines, line endings
+[worker, reviewer]
+- wiki/pages/core/formats/handler-pitfalls.md   # overlapping edits, line endings, diffy alignment
+[worker, tester]
+- wiki/pages/development/golden-vectors.md   # base/ours/theirs vectors with expected or expected-conflict
 
 ## Goal
 `ctxm update` of a `.json` file merges per key and per array entry, so a template change arrives and the project's

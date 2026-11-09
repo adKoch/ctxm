@@ -14,4 +14,4 @@ How `crates/library-git` (`storage-and-pins.md`) links git and what that brings 
   ASCII-only. No hostname is processed offline anyway. Lift the pin when `url` needs 1.2.
 - Licenses: `libgit2-sys` says "MIT OR Apache-2.0" in Cargo metadata, but the vendored C is GPLv2 with a linking
   exception, plus xdiff (LGPL-2.1+), PCRE2 (BSD), zlib, sha1dc and llhttp (MIT). Cargo license tools do not see this.
-  How the notices name them: `../../development/packaging.md`.
+  How the notices name them: `../../development/packaging/README.md`.

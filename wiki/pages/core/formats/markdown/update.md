@@ -11,9 +11,9 @@ How the Markdown handler merges an update three ways, by section when the headin
   touch and a conflict stays in its section. Otherwise (a heading was added, removed, renamed or moved) the whole text
   merges line by line.
 - **Markers.** Only the last section can end without a line break; its conflict still gets every marker on its own
-  line (`merge_lines`, `../conflict-markers.md`).
+  line (`merge_lines`, `../line-merge/conflict-markers.md`).
 - **Byte-order mark (ADR-014, TSK-038).** A leading BOM of base, ours or theirs never takes part in the merge: the
   three merge without it and the file's own BOM (ours) goes back in front, also of a conflict. A fragment's BOM in
   the base or the new render therefore never conflicts or reaches the middle of the file. Shared by every handler
-  (`byte_order_mark::merge_unmarked`, see `../update-merge.md`).
+  (`byte_order_mark::merge_unmarked`, see `../line-merge/README.md`).
 - Vectors: `tests/vectors/markdown/update-*`, `three-way-merge-markdown`.

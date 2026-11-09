@@ -21,7 +21,7 @@ Targets, fragment paths, link names and the template name given to `flatten` sha
 invisible or separating one (Unicode Cf, Zl, Zp, from an explicit list in `paths.rs`); no segment ending in a dot
 or a space. Symlink escapes are for the adapters. Errors and the preview print names escaped, so a name cannot
 forge a line. A name a join stores also has no `.git` segment (`check_storable`, `joining.md`). Probes:
-`../../testing/library-path-probes.md`.
+`../../testing/library-probes/library-path-probes.md`.
 
 ## Complete example
 ```toml

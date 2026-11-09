@@ -1,6 +1,6 @@
 ---
 covers: [scripts/**, docs/**, wiki/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-09
 ---
 # Development
 
@@ -10,8 +10,9 @@ How to work on `ctxm`. Commands are in `docs/scripts.md` and `docs/setup.md`; th
 |---|---|
 | `rust-workspace.md` | Workspace and code conventions as decided |
 | `scripts.md` | Which script to run and when |
-| `packaging.md` | The release binary from `nix build`, the source archive, `THIRD-PARTY-NOTICES` and its check, the files that carry the version |
-| `packaging-gotchas.md` | What packaging ran into: refused shell words, stale notices, host tools, clean-system runs |
+| `packaging/README.md` | The release binary from `nix build`, the source archive, `THIRD-PARTY-NOTICES` and its check, the files that carry the version |
+| `packaging/versions.md` | The files that carry the program version; the API contract's own version |
+| `packaging/gotchas.md` | What packaging ran into: refused shell words, stale notices, host tools, clean-system runs |
 | `web-toolchain.md` | Node, npm packages through the flake, the web checks' tools, reviewing the lock |
 | `web-gotchas.md` | What the web toolchain ran into: read-only store, Vite and Vitest traps, invisible characters |
 | `golden-vectors.md` | Layout of `tests/vectors/<format>/` and the harness that runs it |
