@@ -65,3 +65,4 @@ Scenario: today's wiki passes
   Wiki: updated wiki/pages/development/wiki-pages.md
   Wiki: saved ~5 min (wiki/pages/development/wiki-pages.md)
   Proposed: records/build/software-development-and-management/proposed/wiki-summary-check-now-fails.md
+- 2026-11-09: owner approved the rule change ("Yes, change it"): after this task merges, wiki/guidelines.md § Checks and wiki/pages/development/scripts.md say a page without a one-sentence summary fails the check. Done by the librarian with proposed/wiki-summary-check-now-fails.md (standing approval).
