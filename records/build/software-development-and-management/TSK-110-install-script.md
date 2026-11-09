@@ -1,7 +1,7 @@
 ---
 id: TSK-110
 title: "Install: a script that builds ctxm and puts it on the PATH; nix run and nix profile documented"
-status: submitted
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 2
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/architecture/workspace.md   # ADR-009: one static binary
   - wiki/pages/development/web-toolchain.md   # how the web UI is built into the binary
   - wiki/pages/development/web-gotchas.md   # read-only store and Vite traps in a build
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
@@ -74,3 +74,9 @@ Scenario: failure leaves the old one
   Wiki: read wiki/pages/development/packaging/versions.md
   Wiki: updated wiki/pages/development/packaging/README.md (apps.default, Install section), wiki/pages/development/scripts.md (install.sh exception and table row), wiki/pages/development/packaging/gotchas.md (worktree-agent refusals of variables in script commands; nix profile into a throwaway profile), wiki/pages/development/README.md (index line)
   Wiki: saved ~10 min (packaging/README.md) | cost ~10 min (worktree-isolation refusals: commands with $VAR in a script's args or env, or chained with git, are refused; worked around with literal paths or a script file, now in gotchas.md)
+- 2026-11-09: review round 1/3 PASS (three non-blocking suggestions: empty folder left after a failed build into a new folder; "is on your PATH" does not see an earlier ctxm on the PATH, e.g. ~/.nix-profile/bin/ctxm; the worktree-shell line in packaging/gotchas.md belongs in working-in-worktrees.md). Merged into main. Suggestion 2 → proposed/install-path-shadowed-ctxm.md for milestone triage; suggestion 3 → the librarian's maintenance batch.
+  Wiki: must-read wiki/pages/development/packaging/README.md — packages.default is the static musl ctxm-cli binary with LICENSE and THIRD-PARTY-NOTICES in share/doc/ctxm; I checked that the script installs exactly `nix build .#ctxm`'s bin/ctxm.
+  Wiki: must-read wiki/pages/development/scripts.md — every script re-enters `nix develop` through common.sh; I checked that install.sh's exception (only `nix build`) is written down there and in docs/scripts.md.
+  Wiki: must-read wiki/pages/development/packaging/gotchas.md — agent shells refuse some commands; I ran the failure probe from a script file with a stub `nix` instead of editing the source.
+  Wiki: read wiki/guidelines.md, wiki/pages/development/packaging/versions.md, wiki/pages/development/working-in-worktrees.md
+  Wiki: saved ~5 min (packaging/versions.md: why 0.4.0 is the expected version before the release task)
