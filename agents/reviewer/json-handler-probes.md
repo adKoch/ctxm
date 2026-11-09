@@ -22,3 +22,12 @@ needs hand-made cases.
   keeping the empty side leaves a dangling comma on the line before; keys the user reordered and the template
   removed at the end (removal indices come out of order: overlap, whole-file line merge).
 - "Keep one side → valid JSON" check: strip markers keeping one side, parse with serde_json.
+
+## Update probes, round 2 (TSK-106 review, 2026-11-09)
+Same probe plus a renderer that shuffles ours' key order (exercises out-of-order removals) and a "keep each of the
+three sections → serde_json parses" check: 20,000 triples, 1,048 per-key conflicts, every section valid, no invalid
+clean result. "Take ours section == the file" is NOT an invariant of a per-key merge (other clean changes land
+outside the block), so don't count it as data loss. What still breaks "any section is valid JSON": comma-first
+layouts (`"a": 1\n  , "b": 2` with the first member conflicting and an empty side) and a comma on its own line
+after the member before a last one (original/theirs sections drop it). Rare layouts; probe them by hand
+(`src/bin/edge.rs` in the probe crate).

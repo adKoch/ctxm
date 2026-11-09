@@ -1,7 +1,7 @@
 ---
 id: TSK-106
 title: "Core: JSON 3-way update per key and array entry"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/core/history/resolve.md   # ctxm resolve and which markers block it
   - wiki/pages/testing/probes/history/update-probes.md   # probing an update (reviewer, tester)
   - wiki/pages/core/formats/edge-shapes.md   # inputs every handler must survive
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
@@ -95,3 +95,9 @@ Scenario: layout and checks
   Wiki: must-read wiki/pages/development/golden-vectors.md — expected-conflict files are compared byte for byte, so the updated vector pins the new block exactly
   Wiki: updated wiki/pages/core/formats/json/update.md (Conflicts: the valid-JSON guarantee and how a last member keeps it; removals in the file's order)
   Wiki: saved ~5 min (json/update.md: my own conflict and fallback notes for finding the spot to change) | cost ~0 min
+- 2026-11-09: review round 2/3 PASS (20,000 probe triples: every section of 1,048 conflicts parses). Non-blocking: (1) two rare comma placements still break the "any section leaves valid JSON" promise (comma at the start of the next line; comma on its own line) — no data lost; (2) json/update.md at 599/600 words. Merged into main. Leader decision: (1) → TSK-113 (fall back to the line merge when a member's comma is not on its own line, and the page's "empty section" wording); (2) the next task editing that page splits it first.
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — a removal counts as a change, so "template removed, user changed" is a conflict; when no key lines can show a conflict, the line merge takes over (checked that the lead's overlap cases fall back)
+  Wiki: must-read wiki/pages/core/formats/line-merge/conflict-markers.md — each marker is a whole line in the file's first line ending and each side's text stays byte for byte (checked in the CRLF lead probe and with the "ours section == file" check)
+  Wiki: must-read wiki/pages/core/formats/json/README.md — edits are planned by byte range on the untouched text and overlapping edits make `applied` return None (the reason the lead's overlaps fall back safely)
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe), agents/reviewer/json-handler-probes.md (round-1 probe shapes)
+  Wiki: saved ~15 min (working-in-worktrees.md probe crate + json-handler-probes.md reusing round 1's probe) | cost ~0 min

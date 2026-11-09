@@ -1,13 +1,13 @@
 ---
 id: TSK-113
-title: "Correction: JSON numbers with huge exponents compare exactly; surrogate wording; vectors for replace and skip-if-exists"
+title: "Fix: JSON numbers with huge exponents compare exactly; conflicts with unusual comma placement fall back; wording; vectors for replace and skip-if-exists"
 status: submitted
 requirement: REQ-005
 release: 0.5
 milestone: 1
 branch: task/TSK-113-json-correction-numbers-and-vectors
 depends_on: [TSK-107]
-scope: [crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md, crates/core/src/json/number.rs, crates/core/src/json/tests/**, tests/vectors/json/**, wiki/pages/core/formats/json/**]
+scope: [crates/core/src/json/update/**, crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md, crates/core/src/json/number.rs, crates/core/src/json/tests/**, tests/vectors/json/**, wiki/pages/core/formats/json/**]
 wiki:
   - wiki/pages/core/formats/json/README.md   # "numbers compare as exact decimals"
   - wiki/pages/core/formats/json/layout.md   # the lone-surrogate sentence
@@ -29,6 +29,12 @@ entry and an override does not replace); the wiki says what happens to two diffe
 count as one key, so such a file is treated as invalid); ADR-020 §7's golden vectors cover `replace` and
 `skip-if-exists` for `.json` as `tests/vectors/toml/` does.
 
+Also (TSK-106 review round 2, Leader decision within ADR-020 §5): an update conflict where a member's comma is not on that
+member's own line (a comma at the start of the next line, or on a line of its own) falls back to the line merge, so
+keeping any one section of a per-key conflict always leaves valid JSON; json/update.md says that, and its "a side
+without the key has an empty section" no longer contradicts the next sentence. That page is at 599 of 600 words:
+split it into a folder first.
+
 ## Acceptance criteria
 ```gherkin
 Scenario: huge exponents compare exactly
@@ -40,13 +46,18 @@ Scenario: the wiki matches the code
   When I read the JSON pages
   Then they say two different lone surrogates count as one key
 
+Scenario: unusual comma placement falls back
+  Given a per-key conflict in a file whose comma sits at the start of the next line, or on a line of its own
+  When the project is updated
+  Then the whole file is merged by lines, and in every per-key conflict keeping any one section leaves valid JSON
+
 Scenario: vectors for every merge type
   When the golden vectors run
   Then tests/vectors/json/ has replace and skip-if-exists cases and every check passes
 ```
 
 ## Constraints
-- Behaviour unchanged for every number that fits today's comparison; no new dependency.
+- Behaviour unchanged for every number that fits today's comparison and every per-key update with commas at the end of member lines; no new dependency.
 
 ## Out of scope
 - Accepting different lone surrogates as different keys.
@@ -60,3 +71,4 @@ Scenario: vectors for every merge type
 ## Log
 - 2026-11-09: written by the Leader from the TSK-105 review (suggestions 1–3), standing approval. After TSK-107 (json/** is in TSK-106 and TSK-107's scope).
 - 2026-11-09: scope extended before start by crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md (the vector harness; TSK-105 and TSK-106 both stopped on it).
+- 2026-11-09: extended by the Leader with the TSK-106 round 2 review suggestion 1 (comma placement → line merge) and the json/update.md split; scope adds crates/core/src/json/update/**. A fix within ADR-020 §5 (rare conflicts become whole-file), standing approval kept.
