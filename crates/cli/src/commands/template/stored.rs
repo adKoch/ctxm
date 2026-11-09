@@ -1,6 +1,6 @@
 //! What `template new` and `template add` print once the commit is made: for people a sentence,
 //! for scripts the `added`, `mark` and `stored` records (`crate::porcelain`, `docs/cli.md`). The
-//! added entry's code marks are the core's, worded as an apply's review words them (ADR-008 §2).
+//! added entries' code marks are the core's, worded as an apply's review words them (ADR-008 §2).
 
 use ctxm_core::library::{escaped, AuthorPlan, Item, PlannedEntry};
 
@@ -11,17 +11,26 @@ use crate::porcelain;
 pub use crate::porcelain::Added;
 
 impl<'a> Added<'a> {
-    /// The plan's last entry, the one `template add` appends; `executable` is the named file's bit.
-    pub fn last_of(plan: &'a AuthorPlan, executable: bool) -> Self {
-        let Some(PlannedEntry {
+    /// The plan's last entries, the ones `template add` appends, one per executable bit given
+    /// (each added file's, in order).
+    pub fn appended(plan: &'a AuthorPlan, executables: &[bool]) -> Vec<Self> {
+        let first = plan.entries.len() - executables.len();
+        let entries = plan.entries[first..].iter().zip(executables);
+        entries
+            .map(|(entry, executable)| Self::of(&plan.template, entry, *executable))
+            .collect()
+    }
+
+    fn of(template: &'a str, entry: &'a PlannedEntry, executable: bool) -> Self {
+        let PlannedEntry {
             item: Item::Fragment(item),
             risks,
-        }) = plan.entries.last()
+        } = entry
         else {
-            unreachable!("template add appends a file entry");
+            unreachable!("template add appends file entries");
         };
         Self {
-            template: &plan.template,
+            template,
             fragment: &item.fragment,
             target: &item.target,
             merge_type: item.merge_type.as_deref().unwrap_or("default"),
@@ -43,24 +52,40 @@ pub fn print_created(plan: &AuthorPlan, commit: &str, output: &Output) -> Result
     ))
 }
 
-pub fn print_added(added: &Added, commit: &str, output: &Output) -> Result<(), CliError> {
-    let lines = if output.is_porcelain() {
-        porcelain::added(added, commit)
-    } else {
-        added_lines(added, commit, output)
-    };
+/// Each added entry with its code marks, then the commit (`added` holds one entry at least).
+pub fn print_added(added: &[Added], commit: &str, output: &Output) -> Result<(), CliError> {
+    let mut lines = Vec::new();
+    for entry in added {
+        lines.extend(entry_lines(entry, commit, output));
+    }
+    lines.extend(
+        added
+            .first()
+            .map(|entry| stored_line(entry.template, commit, output)),
+    );
     lines.iter().try_for_each(|line| output.line(line))
 }
 
-fn added_lines(added: &Added, commit: &str, output: &Output) -> Vec<String> {
+fn entry_lines(added: &Added, commit: &str, output: &Output) -> Vec<String> {
+    if output.is_porcelain() {
+        let mut records = porcelain::added(added, commit);
+        records.pop(); // its `stored` record: printed once, after every entry
+        return records;
+    }
     let mut lines = vec![added_summary(added)];
     lines.extend(code_mark(added.risks, output.stdout_style()));
-    lines.push(format!(
-        "Changed template {} at commit {}.",
-        escaped(added.template),
-        escaped(commit)
-    ));
     lines
+}
+
+fn stored_line(template: &str, commit: &str, output: &Output) -> String {
+    if output.is_porcelain() {
+        return porcelain::stored(template, "changed", commit);
+    }
+    format!(
+        "Changed template {} at commit {}.",
+        escaped(template),
+        escaped(commit)
+    )
 }
 
 /// `add        CLAUDE.md (markdown-merge, rendered, EXECUTABLE) from notes/CLAUDE.md`

@@ -146,8 +146,8 @@ pub struct UpdateArguments {
 pub enum TemplateCommand {
     /// Create a local template with no files yet.
     New(TemplateNewArguments),
-    /// Add a file to a local template, its content read from the file you name; marks it when
-    /// it can run code.
+    /// Add a file, or every file of a folder, to a local template, the content read from what you
+    /// name; marks what can run code.
     Add(TemplateAddArguments),
 }
 
@@ -164,18 +164,22 @@ pub struct TemplateNewArguments {
 pub struct TemplateAddArguments {
     /// The local template's name.
     pub template: String,
-    /// The file whose content is stored; ctxm reads no other file.
+    /// The file whose content is stored, or a folder whose every file is, each targeted at its
+    /// path in the folder; ctxm reads nothing else.
+    #[arg(value_name = "FILE|FOLDER")]
     pub file: PathBuf,
-    /// Where an apply writes the file, relative to the project.
+    /// Where an apply writes the file, relative to the project (a file only, where it is needed).
     #[arg(long, value_name = "PATH")]
-    pub target: String,
-    /// How the file merges with the project's (such as markdown-merge, toml-override, replace).
+    pub target: Option<String>,
+    /// How the file merges with the project's (such as markdown-merge, toml-override, replace);
+    /// needed for a file. For a folder: the merge type of its files whose format has no default
+    /// (replace if not given); Markdown, TOML and JSON files get their format's.
     #[arg(long, value_name = "TYPE")]
-    pub merge_type: String,
+    pub merge_type: Option<String>,
     /// Fill the template's variables in when applying.
     #[arg(long)]
     pub render: bool,
-    /// The fragment's path in the template's folder; the file's name by default.
+    /// The fragment's path in the template's folder; the file's name by default (a file only).
     #[arg(long = "as", value_name = "PATH")]
     pub fragment: Option<String>,
 }

@@ -51,8 +51,26 @@ fn a_missing_or_unreadable_file_is_refused() {
     let sandbox = sandbox();
     let missing = add(["notes", "missing.md", "a.md", "replace"]);
     assert_refused(&sandbox, &missing, "cannot read \"missing.md\"");
+}
+
+/// A folder's files keep their paths in it (TSK-109); a file needs both.
+#[test]
+fn a_folder_with_target_or_a_file_without_target_or_merge_type_is_refused() {
+    let sandbox = sandbox();
     let folder = add(["notes", ".", "a.md", "replace"]);
-    assert_refused(&sandbox, &folder, "cannot read \".\"");
+    assert_refused(&sandbox, &folder, "--target and --as place one file");
+    let no_merge_type = ["template", "add", "notes", "CLAUDE.md", "--target", "a.md"];
+    let needs = "adding a file needs --target and --merge-type";
+    assert_refused(&sandbox, &no_merge_type, needs);
+    let no_target = [
+        "template",
+        "add",
+        "notes",
+        "CLAUDE.md",
+        "--merge-type",
+        "replace",
+    ];
+    assert_refused(&sandbox, &no_target, needs);
 }
 
 #[test]
