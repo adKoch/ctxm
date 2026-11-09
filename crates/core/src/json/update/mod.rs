@@ -11,7 +11,7 @@ use super::layout::{Document, Layout, NewEntry};
 use super::syntax::{Kind, Member, Node};
 use crate::merge::{line_ending_of, MergeOutcome};
 use conflict::{ConflictingMember, Sides};
-use decision::{Decision, Versions};
+use decision::{Decision, Key, Versions};
 use removal::removals;
 
 /// `None` when the result cannot be written per key: the roots differ in kind, or a conflict
@@ -36,33 +36,6 @@ struct Update<'a> {
     sides: Sides<'a>,
     conflicts: usize,
     unmarkable: bool,
-}
-
-/// One key of an object: its three versions, where the file has it, and the file's member
-/// before it (a conflict on a last member needs that member's comma).
-struct Key<'a> {
-    base: Option<&'a Member>,
-    ours: Option<(usize, &'a Member)>,
-    theirs: Option<&'a Member>,
-    previous: Option<&'a Member>,
-}
-
-impl<'a> Key<'a> {
-    /// `members` are the base's, the file's and the new render's members of one object.
-    fn named(name: &str, members: [&'a [Member]; 3]) -> Self {
-        let [base, ours, theirs] = members;
-        let found = ours
-            .iter()
-            .enumerate()
-            .find(|(_, member)| member.key == name);
-        let before = found.and_then(|(index, _)| index.checked_sub(1));
-        Self {
-            base: Member::find(base, name),
-            ours: found,
-            theirs: Member::find(theirs, name),
-            previous: before.map(|index| &ours[index]),
-        }
-    }
 }
 
 impl<'a> Update<'a> {

@@ -11,6 +11,33 @@ pub(super) struct Versions<'a> {
     pub theirs: Option<&'a Node>,
 }
 
+/// One key of an object: its three members, where the file has it, and the file's member
+/// before it (a conflict on a last member needs that member's comma).
+pub(super) struct Key<'a> {
+    pub base: Option<&'a Member>,
+    pub ours: Option<(usize, &'a Member)>,
+    pub theirs: Option<&'a Member>,
+    pub previous: Option<&'a Member>,
+}
+
+impl<'a> Key<'a> {
+    /// `members` are the base's, the file's and the new render's members of one object.
+    pub fn named(name: &str, members: [&'a [Member]; 3]) -> Self {
+        let [base, ours, theirs] = members;
+        let found = ours
+            .iter()
+            .enumerate()
+            .find(|(_, member)| member.key == name);
+        let before = found.and_then(|(index, _)| index.checked_sub(1));
+        Self {
+            base: Member::find(base, name),
+            ours: found,
+            theirs: Member::find(theirs, name),
+            previous: before.map(|index| &ours[index]),
+        }
+    }
+}
+
 pub(super) enum Decision {
     Keep,
     TakeTheirs,
