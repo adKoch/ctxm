@@ -1,13 +1,13 @@
 ---
 id: TSK-106
 title: "Core: JSON 3-way update per key and array entry"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5
 milestone: 1
 branch: task/TSK-106-json-update
 depends_on: [TSK-105]
-scope: [crates/core/src/json/**, tests/vectors/json/**, wiki/pages/core/formats/**, wiki/pages/core/history/**]
+scope: [crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md, crates/core/src/json/**, tests/vectors/json/**, wiki/pages/core/formats/**, wiki/pages/core/history/**]
 wiki:
   - wiki/pages/core/formats/handler-pitfalls.md   # line endings, overlapping edits (moved from Must read for the JSON page)
   - wiki/pages/core/formats/json/layout.md   # layout choices of new entries (TSK-105)
@@ -76,3 +76,11 @@ Scenario: layout and checks
 - 2026-11-09: written by the Leader from REQ-005 and ADR-020. Wave 2, milestone 1.
 - 2026-11-09: librarian batch 3e23980 set wiki: and Must read. After TSK-105 merges, add its JSON page under core/formats/ to Must read (librarian flag).
 - 2026-11-09: Must read: wiki/pages/core/formats/json/README.md replaces handler-pitfalls.md (moved to wiki:), as the librarian flagged after TSK-105.
+- 2026-11-09: Exception (worker, c0ba282 + 0535d13, input-required): the golden vectors need a `three-way-merge-json` operation in crates/core/tests/vectors/operations.rs (outside scope), and the operation lists in tests/vectors/README.md and wiki/pages/development/golden-vectors.md. Leader's decision: option a, scope extended by those three files (also added to TSK-107 and TSK-113 before they start). Same branch, same worker.
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — per-key decision (one side changed takes that side, a removal counts as a change) and the line-merge fallback when no key line can show a conflict
+  Wiki: must-read wiki/pages/core/formats/line-merge/conflict-markers.md — every marker is a whole line ending in the file's first line break; each side's text stays byte for byte
+  Wiki: must-read wiki/pages/core/formats/json/README.md — values compare as JSON (`same_value`); edits are planned by byte range on the untouched text
+  Wiki: must-read wiki/pages/development/golden-vectors.md — "A new format adds its operations there" (`operations.rs`), which is outside this scope, hence this exception
+  Wiki: also used wiki/pages/core/formats/handler-pitfalls.md (overlapping offset edits), wiki/pages/core/formats/json/layout.md, wiki/pages/core/formats/edge-shapes.md (merge_unmarked for BOM)
+  Wiki: created wiki/pages/core/formats/json/update.md; updated the pages listed above
+  Wiki: saved ~15 min (toml/update.md: the decision table to copy) | cost ~5 min (finding again that the vector harness is outside the scope, as in TSK-105)

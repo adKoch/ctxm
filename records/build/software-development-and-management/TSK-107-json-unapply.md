@@ -7,7 +7,7 @@ release: 0.5
 milestone: 1
 branch: task/TSK-107-json-unapply
 depends_on: [TSK-106]
-scope: [crates/core/src/unapply/restore.rs, crates/core/src/unapply/tests/**, crates/core/src/json/**, tests/vectors/json/**, wiki/pages/core/history/**, wiki/pages/core/formats/**]
+scope: [crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md, crates/core/src/unapply/restore.rs, crates/core/src/unapply/tests/**, crates/core/src/json/**, tests/vectors/json/**, wiki/pages/core/history/**, wiki/pages/core/formats/**]
 wiki:
   - wiki/pages/core/formats/handler-pitfalls.md   # line endings, overlapping edits (moved from Must read for the JSON page)
   - wiki/pages/core/formats/json/layout.md   # layout choices of new entries (TSK-105)
@@ -78,3 +78,4 @@ Scenario: a clash is shown, never lost
 - 2026-11-09: written by the Leader from REQ-005 and ADR-020. Wave 3, milestone 1.
 - 2026-11-09: librarian batch 3e23980 set wiki: and Must read. After TSK-105 merges, add its JSON page under core/formats/ to Must read (librarian flag).
 - 2026-11-09: Must read: wiki/pages/core/formats/json/README.md replaces handler-pitfalls.md (moved to wiki:), as the librarian flagged after TSK-105.
+- 2026-11-09: scope extended before start by crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md (the vector harness; TSK-105 and TSK-106 both stopped on it).

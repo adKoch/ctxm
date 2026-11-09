@@ -7,7 +7,7 @@ release: 0.5
 milestone: 1
 branch: task/TSK-113-json-correction-numbers-and-vectors
 depends_on: [TSK-107]
-scope: [crates/core/src/json/number.rs, crates/core/src/json/tests/**, tests/vectors/json/**, wiki/pages/core/formats/json/**]
+scope: [crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md, crates/core/src/json/number.rs, crates/core/src/json/tests/**, tests/vectors/json/**, wiki/pages/core/formats/json/**]
 wiki:
   - wiki/pages/core/formats/json/README.md   # "numbers compare as exact decimals"
   - wiki/pages/core/formats/json/layout.md   # the lone-surrogate sentence
@@ -59,3 +59,4 @@ Scenario: vectors for every merge type
 
 ## Log
 - 2026-11-09: written by the Leader from the TSK-105 review (suggestions 1–3), standing approval. After TSK-107 (json/** is in TSK-106 and TSK-107's scope).
+- 2026-11-09: scope extended before start by crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md (the vector harness; TSK-105 and TSK-106 both stopped on it).
