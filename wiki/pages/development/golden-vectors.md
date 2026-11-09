@@ -1,6 +1,6 @@
 ---
 covers: [tests/vectors/**, crates/core/tests/vectors/**]
-reviewed: 2026-10-11
+reviewed: 2026-11-09
 ---
 # Golden vector layout
 
@@ -22,8 +22,8 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
 - `operations.rs` maps `operation:` to calls into the core: `combine-text`,
   `combine-whole-file`, `combine-markdown`, `combine-toml`, `combine-json` (inputs `existing`, `fragment`;
   optional `merge-type:`) and `three-way-merge`, `three-way-merge-markdown`, `three-way-merge-toml`,
-  `three-way-merge-json` (inputs `base`, `ours`, `theirs`); `restore-markdown`, the unapply's restore (`base` the
-  render, `ours` the file on disk, `theirs` the original; `../core/formats/markdown/restore.md`). Rendering: `render-opted-in` and `render-not-opted-in` (input `fragment`; optional `variables`
+  `three-way-merge-json` (inputs `base`, `ours`, `theirs`); `restore-markdown` and `restore-json`, the unapply's restore (`base` the
+  render, `ours` the file on disk, `theirs` the original; `../core/formats/markdown/restore.md`, `../core/formats/json/restore.md`). Rendering: `render-opted-in` and `render-not-opted-in` (input `fragment`; optional `variables`
   and `project-values`, each `name=value` lines; cases in `tests/vectors/rendering/`). A new format adds its
   operations there. Warnings are not part of a case output; handler unit
   tests cover them.

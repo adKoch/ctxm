@@ -10,7 +10,9 @@ in each situation. The request, the history after and the identifier: `unapply-p
 The restore (`unapply/restore.rs`) is a 3-way merge: base the stored `rendered`, ours the file on disk, theirs the
 stored **base**. Ours equal to rendered gives the base byte for byte. Markdown with both sides changed takes the
 template's sections out section by section, keeping an edit next to them (`../../formats/markdown/restore.md`);
-other files use the update's `merge_file`, where such an edit conflicts (diff3 treats touching hunks as one).
+other files use the update's `merge_file`, where such an edit conflicts (diff3 treats touching hunks as one). There
+a `.json` file merges per key and array entry, which takes the template's keys and entries out and keeps the user's
+next to them (`../../formats/json/restore.md`).
 
 | Situation | `UnapplyChange` | On disk | History |
 |---|---|---|---|

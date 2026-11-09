@@ -6,7 +6,7 @@ reviewed: 2026-11-09
 
 The JSON handler (`crates/core/src/json/`, `JsonHandler`, ADR-020) merges a fragment into a `.json` file by key and
 array entry, writing only what it adds or overrides. This page covers the combine on apply; the update is in
-`update.md`, and the unapply still uses the default line merge until TSK-107.
+`update.md`, the unapply in `restore.md`.
 
 A target ending in `.json` (letter case ignored) gets this handler; plain JSON only, no `.jsonc` (ADR-020 §1). Its
 merge types are `json-merge` (the default; the file's value stays where both have a key) and `json-override` (the
@@ -16,6 +16,7 @@ fragment's value wins); arrays take union in both (ADR-020 §3).
 |---|---|
 | `layout.md` | Where new entries go and how they are written; the parser |
 | `update.md` | The 3-way update per key and array entry, conflicts, the line-based fallback |
+| `restore.md` | The unapply: the template's keys and entries out, the user's kept, clashes held |
 
 ## Combine (`json-merge`, `json-override`)
 - Objects merge by key, all the way down. A key both have whose values are not both objects or both arrays is a

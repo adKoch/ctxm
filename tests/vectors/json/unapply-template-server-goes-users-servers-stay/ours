@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "a": {"command": "a-server"},
+    "b": {
+      "command": "b-server"
+    },
+    "c": {"command": "c-server"}
+  }
+}

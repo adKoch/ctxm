@@ -10,7 +10,7 @@ plan too (TSK-034, `plans/unapply-plan.md`); so are `ctxm update` (TSK-035, `../
 
 ## Update
 Re-render from the new pin, then 3-way merge: `rendered` is base, `current` is ours, the new render is theirs. Text
-uses a line-based 3-way merge (`diffy`, in the core; ADR-009); Markdown and TOML merge per section and key first.
+uses a line-based 3-way merge (`diffy`, in the core; ADR-009); Markdown, TOML and JSON merge per section and key first.
 `resolve` marks conflicts done.
 
 - **Rule (ADR-004):** conflicts are marked and reported, never resolved silently.

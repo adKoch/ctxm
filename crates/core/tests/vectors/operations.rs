@@ -24,6 +24,9 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
         "three-way-merge-toml" => three_way_merge(case, &TomlHandler::new()),
         "combine-json" => combine(case, &JsonHandler::new()),
         "three-way-merge-json" => three_way_merge(case, &JsonHandler::new()),
+        // The unapply restores a JSON file with the update's merge per key (TSK-107): `base` the
+        // stored render, `ours` the file on disk, `theirs` the original.
+        "restore-json" => three_way_merge(case, &JsonHandler::new()),
         "render-opted-in" => render_opted_in(case),
         "render-not-opted-in" => render_entry(case, vector_entry()),
         other => Err(format!("unknown operation `{other}`")),

@@ -1,0 +1,9 @@
+{
+<<<<<<< ours
+||||||| original
+  "model": "theirs",
+=======
+  "model": "mine",
+>>>>>>> theirs
+  "a": 1
+}
