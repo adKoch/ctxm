@@ -7,7 +7,7 @@
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
 - 0.4 RELEASED: v0.4.0 tagged 2026-11-06 on 57b21a2 (owner "ok approved"). REQ-004 done, v0.4 plan closed. For 0.5 planning: summary check becomes an error (owner-approved); proposed/wiki-full-folders-0.5.md; known limits in REL-v0.4.0-rc.1.md. Always git checkout main before committing records after a tester run.
-- 0.5 (2026-11-09): REQ-005 approved; v0.5 plan approved; ADR-020 accepted (json-merge/json-override, array union); folder add default replace. Tasks TSK-105..111 written (TSK-112 version, proposed later). NEXT: librarian release-start batch (references + wiki-full-folders), then wave 1: TSK-105, TSK-110, TSK-111.
+- 0.5 (2026-11-09): REQ-005, plan, ADR-020 approved. Librarian batch 3e23980 done (wiki-full-folders closed). Wave 1 dispatched (worktrees): TSK-105, TSK-110, TSK-111. Owner asked: guidelines "Checks" rule line (librarian proposal). After TSK-105 merges: add its JSON page to Must read of TSK-106/107; wave 2 = TSK-106, TSK-108, TSK-109.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
