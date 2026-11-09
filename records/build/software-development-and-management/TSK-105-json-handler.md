@@ -1,13 +1,13 @@
 ---
 id: TSK-105
 title: "Core: JSON handler — json-merge and json-override on apply"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5
 milestone: 1
 branch: task/TSK-105-json-handler
 depends_on: []
-scope: [crates/core/src/json/**, crates/core/src/merge_type.rs, crates/core/src/handler.rs, crates/core/src/words.rs, crates/core/src/apply/format.rs, crates/core/src/lib.rs, crates/core/Cargo.toml, Cargo.toml, Cargo.lock, THIRD-PARTY-NOTICES, tests/vectors/json/**, tests/vectors/README.md, wiki/pages/core/formats/**]
+scope: [crates/core/src/json/**, crates/core/tests/vectors/operations.rs, crates/core/src/apply/tests/refusals.rs, tests/e2e/tests/cli_apply.rs, crates/core/src/merge_type.rs, crates/core/src/handler.rs, crates/core/src/words.rs, crates/core/src/apply/format.rs, crates/core/src/lib.rs, crates/core/Cargo.toml, Cargo.toml, Cargo.lock, THIRD-PARTY-NOTICES, tests/vectors/json/**, tests/vectors/README.md, wiki/pages/core/formats/**]
 wiki:
   - wiki/pages/core/formats/edge-shapes.md   # inputs every handler must survive (CRLF, BOM, empty); use for the vectors
   - wiki/pages/core/formats/text-and-whole-file.md   # how the non-structured handlers combine and warn
@@ -84,3 +84,13 @@ Scenario: vectors and checks
 ## Log
 - 2026-11-09: written by the Leader from REQ-005 and ADR-020. Wave 1, milestone 1.
 - 2026-11-09: librarian release-start batch 3e23980 set wiki: and Must read. Dispatched to worker (worktree), wave 1.
+- 2026-11-09: Exception (worker, b6bf6bf, input-required): scripts/check.sh needs three files outside scope (vector harness `combine-json` operation; refusals test expects the "text" handler for .json; cli_apply e2e expects `replace` where the .json default is now `json-merge`). Leader's decision: option a, scope extended by crates/core/tests/vectors/operations.rs, crates/core/src/apply/tests/refusals.rs, tests/e2e/tests/cli_apply.rs (cli_apply.rs is also in TSK-108's scope; TSK-108 starts after this merge). Same branch, same worker.
+  Wiki: must-read wiki/pages/core/formats/toml/README.md — invalid content is an `Unreadable` warning, not a `HandlerError`, so a batch goes on; JSON does the same with `InvalidJson`
+  Wiki: must-read wiki/pages/core/formats/merge-types.md — `combine` refuses only on `Some(other)`, never on `None`; the JSON handler keeps that
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — the BOM stays first and new lines take the file's line ending (`line_ending.rs`)
+  Wiki: must-read wiki/pages/development/golden-vectors.md — a new format adds its operation to `operations.rs`; that file is outside the scope, hence this exception
+  Wiki: also used wiki/pages/core/formats/edge-shapes.md, wiki/pages/development/rust-workspace.md
+  Wiki: created wiki/pages/core/formats/json/README.md, wiki/pages/core/formats/json/layout.md
+  Wiki: updated wiki/pages/core/formats/README.md, wiki/pages/core/formats/merge-types.md, wiki/pages/core/formats/edge-shapes.md
+  Wiki: saved ~10 min (toml/README.md: the handler shape and invalid-content pattern to copy) | cost ~5 min (finding out that the vector harness is outside the scope)
+  Proposed: records/build/software-development-and-management/proposed/json-default-merge-type-in-wiki.md
