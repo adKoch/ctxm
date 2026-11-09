@@ -7,7 +7,7 @@
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
 - 0.4 RELEASED: v0.4.0 tagged 2026-11-06 on 57b21a2 (owner "ok approved"). REQ-004 done, v0.4 plan closed. For 0.5 planning: summary check becomes an error (owner-approved); proposed/wiki-full-folders-0.5.md; known limits in REL-v0.4.0-rc.1.md. Always git checkout main before committing records after a tester run.
-- 0.5 (2026-11-09): REQ-005, plan, ADR-020 approved. TSK-111 MERGED (1466368). TSK-110 MERGED. TSK-105 working. Guidelines Checks change done (a6f1f0e). For the next librarian maintenance batch: TSK-110 reviewer suggestion 3 (worktree-shell line from packaging/gotchas.md to working-in-worktrees.md). After TSK-105 merges: add its JSON page to Must read of TSK-106/107; wave 2 = TSK-106, TSK-108, TSK-109.
+- 0.5 (2026-11-09): MERGED TSK-105, TSK-110, TSK-111. Wave 2 working (worktrees): TSK-106, TSK-108 (API contract change → owner before merge), TSK-109. Then TSK-107, then TSK-113 (correction). Milestone 1 test after TSK-105..108 (+113); milestone 2 after TSK-109..111. Librarian maintenance: proposed/json-default-merge-type-in-wiki.md, TSK-110 suggestion 3, agents/reviewer notes (json-handler-probes.md: give to TSK-106/107 reviewers). Task items for workers: copies without Log in the session scratchpad.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
