@@ -81,3 +81,12 @@ Scenario: a clash is shown, never lost
 - 2026-11-09: scope extended before start by crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/development/golden-vectors.md (the vector harness; TSK-105 and TSK-106 both stopped on it).
 - 2026-11-09: note before dispatch: wiki/pages/core/formats/json/update.md is at 599/600 words; if this task changes it, split it into a folder first (TSK-106 review).
 - 2026-11-09: dispatched to worker (worktree), wave 3, on main a35acf7.
+- 2026-11-09: worker submission d890265 (no product logic change: the restore already uses the JSON per-key merge; tests, 14 vectors, `restore-json` operation, json/restore.md); to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/core/history/plans/unapply-restore.md — non-Markdown files use the update's merge_file (base rendered, ours disk, theirs stored base), and a conflict is Keep(Conflict) with the original held
+  Wiki: must-read wiki/pages/core/formats/markdown/restore.md — the model: template parts go, the user's parts stay, an edited template part conflicts; vectors use a restore-* operation with base render, ours disk, theirs original
+  Wiki: must-read wiki/pages/core/formats/json/README.md — said the unapply still used the line merge until TSK-107 (now corrected); equality for union is by JSON value
+  Wiki: must-read wiki/pages/development/golden-vectors.md — operations.rs maps `operation:` names; a new format adds its operations there
+  Wiki: also used wiki/pages/core/formats/json/update.md (per-key decisions, conflict shape)
+  Wiki: created wiki/pages/core/formats/json/restore.md
+  Wiki: updated wiki/pages/core/formats/json/README.md, wiki/pages/core/formats/README.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/update-and-unapply.md, wiki/pages/development/golden-vectors.md
+  Wiki: saved ~15 min (core/history/plans/unapply-restore.md — the restore goes through merge_file, so I knew the JSON merge was already used)
