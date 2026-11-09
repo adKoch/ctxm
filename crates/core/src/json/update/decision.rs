@@ -1,0 +1,65 @@
+//! What the update does with one key or value, from its three versions (ADR-004, ADR-020 §5).
+
+use crate::json::syntax::{Kind, Member, Node};
+
+/// One key's value in the base (the last render), the file (`ours`) and the new render
+/// (`theirs`). `None` means the key is absent there.
+#[derive(Clone, Copy)]
+pub(super) struct Versions<'a> {
+    pub base: Option<&'a Node>,
+    pub ours: Option<&'a Node>,
+    pub theirs: Option<&'a Node>,
+}
+
+pub(super) enum Decision {
+    Keep,
+    TakeTheirs,
+    MergeObjects,
+    MergeArrays,
+    Conflict,
+}
+
+impl<'a> Versions<'a> {
+    pub fn of_members(
+        base: Option<&'a Member>,
+        ours: Option<&'a Member>,
+        theirs: Option<&'a Member>,
+    ) -> Self {
+        let value = |member: Option<&'a Member>| member.map(|member| &member.value);
+        Self {
+            base: value(base),
+            ours: value(ours),
+            theirs: value(theirs),
+        }
+    }
+
+    /// Objects on both sides merge key by key and arrays entry by entry, unless the base had
+    /// another kind of value there. Otherwise a value changed on one side only takes that side,
+    /// and one changed differently on both is a conflict. Values compare as JSON, not as text.
+    pub fn decide(&self) -> Decision {
+        if self.both_are(|kind| matches!(kind, Kind::Object(_))) {
+            Decision::MergeObjects
+        } else if self.both_are(|kind| matches!(kind, Kind::Array(_))) {
+            Decision::MergeArrays
+        } else if same(self.theirs, self.base) || same(self.ours, self.theirs) {
+            Decision::Keep
+        } else if same(self.ours, self.base) {
+            Decision::TakeTheirs
+        } else {
+            Decision::Conflict
+        }
+    }
+
+    fn both_are(&self, is_kind: impl Fn(&Kind) -> bool) -> bool {
+        let is = |node: Option<&Node>| node.is_some_and(|node| is_kind(&node.kind));
+        is(self.ours) && is(self.theirs) && (self.base.is_none() || is(self.base))
+    }
+}
+
+fn same(left: Option<&Node>, right: Option<&Node>) -> bool {
+    match (left, right) {
+        (Some(left), Some(right)) => left.same_value(right),
+        (None, None) => true,
+        _ => false,
+    }
+}
