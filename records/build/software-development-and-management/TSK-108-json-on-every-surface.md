@@ -71,3 +71,11 @@ Scenario: the contract says so
 - 2026-11-09: written by the Leader from REQ-005. Wave 2, milestone 1, beside TSK-106 and TSK-109 (docs/cli.md is
   shared text with TSK-109: different sections).
 - 2026-11-09: librarian batch 3e23980 set wiki: and Must read. core/history/ and cli/ hold 10 items: a new page there nests first (librarian flag).
+- 2026-11-09: worker submission d80cc09 (API contract 0.3.0 → 0.4.0: owner before merge); to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/core/formats/merge-types.md — the JSON handler offers json-merge, json-override, replace, skip-if-exists; I used this list in docs/cli.md
+  Wiki: must-read wiki/pages/server/template-editor-stub.md — the stub refuses only unknown merge type names, so it needed the JSON names added to its own list
+  Wiki: must-read wiki/pages/server/api-contract.md — a new core word needs a matching value in openapi.yaml's enum and in docs/cli.md; check-api.sh validates it
+  Wiki: must-read wiki/pages/web-ui/template-editor/README.md — `draft.ts` holds `MERGE_TYPES`, which the editor's merge-type select lists
+  Wiki: read wiki/pages/web-ui/template-editor/checked.md, wiki/pages/cli/apply-review.md, wiki/pages/development/packaging/versions.md
+  Wiki: updated wiki/pages/server/api-contract.md (where a new merge type or warning word must go, and the test that pins them), wiki/pages/server/template-editor-stub.md, wiki/pages/web-ui/template-editor/checked.md, wiki/pages/cli/apply-review.md, wiki/pages/cli/apply-command.md, wiki/pages/development/packaging/versions.md
+  Wiki: saved ~10 min (api-contract.md, which lists the places a fixed word is repeated) | cost ~3 min (looking for where the contract version history is written down: development/packaging/versions.md)
