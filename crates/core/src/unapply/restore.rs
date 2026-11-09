@@ -1,6 +1,8 @@
 //! The merge that gives an original back: the update's (`update::merge::merge_file`), except
 //! that a Markdown file whose two sides both changed takes the template's sections out section by
-//! section, keeping a user edit next to them (ADR-016 decision 1).
+//! section, keeping a user edit next to them (ADR-016 decision 1). A JSON file needs no exception:
+//! the update's merge is already per key and array entry, so it takes the template's keys and
+//! entries out and keeps the user's (ADR-020 §6).
 
 use crate::apply::format::handler_for;
 use crate::handler::FormatHandler;

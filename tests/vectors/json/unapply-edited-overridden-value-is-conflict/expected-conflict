@@ -1,0 +1,10 @@
+{
+<<<<<<< ours
+  "model": "edited",
+||||||| original
+  "model": "theirs",
+=======
+  "model": "mine",
+>>>>>>> theirs
+  "theme": "dark"
+}

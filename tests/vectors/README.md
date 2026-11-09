@@ -20,4 +20,4 @@ binary case reports the first differing byte offset and a hex window. Inputs of 
 
 ## Adding a case
 Create the folder, add `operation`, the inputs and the expectation. The harness is
-`crates/core/tests/vectors/`; the operation names it knows are in its `operations.rs` (`combine-text`, `combine-whole-file`, `combine-markdown`, `three-way-merge`, `three-way-merge-markdown`, `combine-toml`, `three-way-merge-toml`, `combine-json`, `three-way-merge-json`, and for rendering `render-opted-in`, `render-not-opted-in`). A conflict is diff3-style: `<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`.
+`crates/core/tests/vectors/`; the operation names it knows are in its `operations.rs` (`combine-text`, `combine-whole-file`, `combine-markdown`, `three-way-merge`, `three-way-merge-markdown`, `combine-toml`, `three-way-merge-toml`, `combine-json`, `three-way-merge-json`, `restore-markdown`, `restore-json` (the unapply: `base` the render, `ours` the file, `theirs` the original), and for rendering `render-opted-in`, `render-not-opted-in`). A conflict is diff3-style: `<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`.

@@ -3,6 +3,7 @@
 
 mod flag;
 mod folders;
+mod json;
 mod kept;
 mod markdown;
 mod one_file;

@@ -1,0 +1,40 @@
+---
+covers: [crates/core/src/unapply/restore.rs, crates/core/src/json/update/**, tests/vectors/json/unapply-*]
+reviewed: 2026-11-09
+---
+# JSON restore (unapply)
+
+An unapply takes a template's keys and array entries out of a `.json` file with the update's per-key merge
+(`update.md`), keeping the project's own keys, entries and edits (TSK-107, ADR-020 §6, ADR-016).
+
+## How it runs
+The restore (`unapply/restore.rs`) passes a `.json` file to `merge_file`, which calls `JsonHandler::merge` with base
+the stored render, ours the file on disk and theirs the stored original
+(`../../history/plans/unapply-restore.md`). No JSON-only code was needed: the update's rules give the restore.
+
+| What the template did | What the unapply does |
+|---|---|
+| Added a key (a server in `mcpServers`, a whole `permissions` object) | Removes it with its line; the user's keys around it stay |
+| Added array entries | Removes them; the user's entries stay, in their places; an array left with none is `[]` |
+| Overrode a value (`json-override`) | Writes the original value back, in the file's layout |
+| Took keys out (`replace`) | Appends them again after the file's last key |
+
+The user's edits stay where they touch only their own keys: a reordered file keeps its order, a changed value of a
+key the template left alone keeps the change. An entry the user also had before the apply stays (the original has
+it).
+
+## Clashes
+A key the template's part set and the user then edited, or deleted while the template had overridden it, is a
+conflict at that key, as on update. The unapply never writes the marked text: the file stays as it is and the
+original is held (`Keep(Conflict)`), so nothing is lost. An edit inside a key the template added (an argument of its
+server) is such a conflict too. An array entry the user edited is a new entry to the merge, so it stays and the
+template's old one goes.
+
+## Known limits
+- An original with only whitespace (an empty file the apply filled) is not a JSON value, so the whole file merges by
+  lines: an unedited file comes back empty, an edited one is a conflict.
+- Entries have no identity but their value: an entry the user added that equals one of the template's is taken out
+  with it.
+
+Vectors: `tests/vectors/json/unapply-*`, operation `restore-json` (the handler's merge, sides as above). Unit tests:
+`unapply/tests/json.rs` (the acceptance scenarios through `plan_unapply`).
