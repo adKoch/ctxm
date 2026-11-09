@@ -15,6 +15,6 @@ The program version (SemVer) is written in these files; a release task changes a
 `docs/packaging.md`. A forgotten file fails a test or the release scenarios, not the build. Test data that only holds a
 version string stays.
 - `info.version` in `docs/api/openapi.yaml` versions the API contract on its own: `0.1.0` in 0.1 and 0.2, `0.2.0` in 0.3
-  (TSK-072: compose with a follow flag per source, description saves), `0.3.0` since 0.4 (TSK-084: read a template
-  for editing, create and save a template; owner-approved); raised by the task that changes the
-  contract. `scripts/check-api.sh` does not compare it with the program's.
+  (TSK-072: compose with a follow flag per source, description saves), `0.3.0` in 0.4 (TSK-084: read a template for
+  editing, create and save a template; owner-approved), `0.4.0` since 0.5 (TSK-108: the JSON merge types and
+  invalid-JSON warning words); raised by the task that changes the contract. `scripts/check-api.sh` does not compare it with the program's.

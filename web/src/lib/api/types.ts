@@ -26,7 +26,9 @@ export type MergeType =
   | "markdown-merge"
   | "markdown-replace"
   | "toml-merge"
-  | "toml-override";
+  | "toml-override"
+  | "json-merge"
+  | "json-override";
 
 export interface CliExit {
   code: 0 | 1 | 2 | 3;

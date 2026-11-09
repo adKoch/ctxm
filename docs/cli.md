@@ -167,8 +167,10 @@ branch, made from the library as it was when the command started.
   the template; its other entries, description and variables stay as they are. The content is `<file>` (relative
   to the current directory, or `-C <dir>`), the only file ctxm reads; it is stored at
   `local/fragments/<name>/<path>`, where `<path>` is `--as` or the file's name, executable when `<file>` is.
-  `--target` is where an apply writes it in a project, `--merge-type` how it merges (`markdown-merge`,
-  `toml-override`, `replace`, ...), `--render` fills the template's variables in. The output names the entry:
+  `--target` is where an apply writes it in a project, `--merge-type` how it merges, one its target's format
+  offers (any target: `replace`, `skip-if-exists`; plain text: `append`, `prepend`, `append-unique`; Markdown:
+  `markdown-merge`, `markdown-replace`; TOML: `toml-merge`, `toml-override`; JSON (`.json`): `json-merge`,
+  `json-override`), `--render` fills the template's variables in. The output names the entry:
   `add        <target> (<merge type>[, rendered][, EXECUTABLE]) from <fragment>`, under it a
   `!! CAN RUN CODE: <reasons>` line when the file can run code (the reasons of an apply's review: executable, a
   script, `.envrc`, `.mcp.json`, `.claude/settings.json`, anything in `.git`), then
@@ -256,7 +258,7 @@ line (notes, prompts) goes to stderr.
 | `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code; `template add`, after `added`, with the entry's target as path |
 | `added` | `added`, fragment (relative to `local/fragments/`), target, merge type, `rendered` or `plain`, `executable` or `plain` | `template add`, after `library`: the entry it appended |
 | `stored` | `stored`, template name, `created` or `changed`, commit | `template new` and `template add`, last: the library commit that holds the step |
-| `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-not-utf8`, `fragment-invalid-toml` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
+| `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-invalid-json`, `existing-not-utf8`, `fragment-invalid-toml`, `fragment-invalid-json` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 | `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update; followed only by the `conflict` records of files not resolved yet |
 | `serving` | `serving`, address (`http://127.0.0.1:<port>/#token=<64 hex digits>`), port, token | `serve`, after `library`, once it listens; the API takes the token as `Authorization: Bearer <token>` |
 | `project` | `project`, absolute path | `update --all`, first for each registered project: the records up to the next `project` or the `outcome`s are this project's (none for a skipped one) |

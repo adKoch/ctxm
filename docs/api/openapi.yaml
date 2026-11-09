@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: ctxm local server API
-  version: 0.3.0
-  summary: What `ctxm serve` offers the web UI since release 0.4 (0.2.0 served release 0.3, 0.1.0 releases 0.1 and 0.2).
+  version: 0.4.0
+  summary: What `ctxm serve` offers the web UI since release 0.5 (0.3.0 served release 0.4, 0.2.0 release 0.3, 0.1.0 releases 0.1 and 0.2).
   description: |
     The contract between the local server (`ctxm serve`) and the web UI. The prose that goes with it (which need
     each operation serves, the core function and CLI command it matches, the text rule, security and what stays
@@ -1361,6 +1361,8 @@ components:
         - markdown-replace
         - toml-merge
         - toml-override
+        - json-merge
+        - json-override
     Mark:
       type: string
       description: Why a file can run code (porcelain `mark`; ADR-008), shown prominently.
@@ -1372,8 +1374,10 @@ components:
         - exists
         - no-merge-type
         - existing-invalid-toml
+        - existing-invalid-json
         - existing-not-utf8
         - fragment-invalid-toml
+        - fragment-invalid-json
         - fragment-not-utf8
     FileState:
       type: string

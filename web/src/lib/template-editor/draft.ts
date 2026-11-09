@@ -25,6 +25,8 @@ export const MERGE_TYPES: readonly MergeType[] = [
   "markdown-replace",
   "toml-merge",
   "toml-override",
+  "json-merge",
+  "json-override",
 ];
 
 /** Why a file's content cannot be written here: it is sent back as it is stored. */
