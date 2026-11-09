@@ -117,12 +117,17 @@ fn a_file_the_template_already_has_refuses_the_whole_folder() {
 }
 
 #[test]
-fn a_path_the_rules_refuse_or_a_symbolic_link_refuses_the_whole_folder() {
+fn a_path_the_rules_refuse_refuses_the_whole_folder() {
     let sandbox = sandbox();
     sandbox.project_file("kit/.git/hooks/pre-commit", b"#!/bin/sh\n");
     let arguments = ["template", "add", "base", "kit"];
     assert_refused(&sandbox, &arguments, ".git/hooks/pre-commit");
-    std::fs::remove_dir_all(sandbox.project().join("kit/.git")).unwrap();
+}
+
+#[test]
+fn a_symbolic_link_refuses_the_whole_folder() {
+    let sandbox = sandbox();
+    let arguments = ["template", "add", "base", "kit"];
     symlink("CLAUDE.md", sandbox.project().join("kit/AGENTS.md")).unwrap();
     assert_refused(&sandbox, &arguments, "AGENTS.md\" is a symbolic link");
 }
