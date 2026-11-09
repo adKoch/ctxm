@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/testing/probes/cli-binary-probes/README.md   # running ctxm in isolation (tester, reviewer)
   - wiki/pages/testing/library-probes/library-path-probes.md   # path inputs to probe (reviewer)
   - wiki/pages/testing/probing-refusals.md   # probing a refused folder, one case each
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
@@ -85,3 +85,12 @@ Scenario: one file as before
   Wiki: updated wiki/pages/cli/template-command.md, wiki/pages/core/library/writes/authoring.md
   Wiki: saved ~10 min (template-command.md: the existing refusal and the Kept/Written model told me where folder add plugs in)
   Proposed: records/build/software-development-and-management/proposed/porcelain-added-holds-stored.md
+- 2026-11-09: review round 1/3: CHANGES REQUESTED (1 blocking: wiki template-command.md claims exit 2 → 1; clap errors already exit 1). Back to the worker, review round 2/3. Leader decisions on the notes: (3) the CAN RUN CODE mark is read from the `template add` output, as the e2e test checks (`ctxm show` prints no marks; not in scope); (2) a single file equal to an existing fragment at the same path is now refused — a fix, for the RC release notes; (6) a folder add takes every file, OS clutter included — for the release notes.
+  Wiki: must-read wiki/pages/cli/template-command.md — add turns the stored template into Kept plus Written entries and refuses a write onto an existing fragment or into a folder fragment; I checked that the folder add reuses that refusal for every added path
+  Wiki: must-read wiki/pages/core/library/writes/authoring.md — path rules, merge-type support and flattening are refused inside plan_template_edit, so one request covers every folder file (the probes confirmed the duplicate, merge-type and control-character refusals)
+  Wiki: must-read wiki/pages/core/library/writes/authoring-plan.md — plan.entries are in request order with per-entry risks, which `Added::appended`'s tail slicing relies on
+  Wiki: must-read wiki/pages/core/formats/merge-types.md — Markdown, TOML and JSON have a default by extension (case ignored); any other file is skipped with no merge type, hence the `replace` fallback
+  Wiki: also used wiki/pages/cli/output-and-exit-codes.md (clap errors exit 1), wiki/pages/testing/probes/cli-binary-probes/README.md (isolated runs)
+  Wiki: missing — merge-types.md does not list `format_merge_type` as a caller of `default_merge_type` (already in the worker's proposed item)
+  Wiki: saved ~10 min (output-and-exit-codes.md: the clap exit-1 rule made finding 1 quick to confirm)
+  Proposed: none filed (the worker's records/build/software-development-and-management/proposed/porcelain-added-holds-stored.md covers the porcelain order and the merge-types.md caller)
