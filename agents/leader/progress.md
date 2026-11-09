@@ -20,6 +20,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - (none)
 
 ## Lessons
+- Run scripts/check.sh after a merge and push only if it passes (never chain push after the check). 2026-11-09: test/0.5-m2 merged with a rustfmt diff and was pushed; fixed by the tester.
 - A format task with golden vectors needs crates/core/tests/vectors/operations.rs (the harness) and the operation lists (tests/vectors/README.md, wiki development/golden-vectors.md) in scope: TSK-105 and TSK-106 both stopped on it.
 - The tester switched the main checkout to its own branch (test/m3); later commits by others landed there. Check `git branch --show-current` before committing; tell the tester to use a worktree.
 - Relay submissions to the reviewer verbatim, `Wiki:` lines included.
