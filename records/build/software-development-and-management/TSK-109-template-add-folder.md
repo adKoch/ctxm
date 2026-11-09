@@ -76,3 +76,12 @@ Scenario: one file as before
 - 2026-11-09: written by the Leader from REQ-005 and the owner's answer "replace (Recommended)". Wave 2,
   milestone 2 (needs TSK-105's JSON default).
 - 2026-11-09: librarian batch 3e23980 set wiki: and Must read. core/history/ and cli/ hold 10 items: a new page there nests first (librarian flag).
+- 2026-11-09: worker submission 99b1a87; to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/cli/template-command.md — add turns the stored template into a request of Kept fragments plus Written entries and refuses a write onto an existing fragment or into a folder fragment; the folder add reuses exactly that
+  Wiki: must-read wiki/pages/core/library/writes/authoring.md — the path rules (check_storable), merge-type support and flattening are refused inside plan_template_edit, so putting all folder files in one request covers every file
+  Wiki: must-read wiki/pages/core/library/writes/authoring-plan.md — plan.entries carries per-entry risks in request order, so the last N entries are the added files and their code marks
+  Wiki: must-read wiki/pages/core/formats/merge-types.md — apply/format.rs picks the handler and the default by extension (md/markdown, toml, json, case ignored); any other file has no default, hence the fallback
+  Wiki: also used wiki/pages/cli/output-and-exit-codes.md (exit 1, escaped paths via `shown`)
+  Wiki: updated wiki/pages/cli/template-command.md, wiki/pages/core/library/writes/authoring.md
+  Wiki: saved ~10 min (template-command.md: the existing refusal and the Kept/Written model told me where folder add plugs in)
+  Proposed: records/build/software-development-and-management/proposed/porcelain-added-holds-stored.md
