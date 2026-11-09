@@ -1,6 +1,6 @@
 ---
 covers: [wiki/**, scripts/check-wiki.sh]
-reviewed: 2026-11-02
+reviewed: 2026-11-09
 ---
 # Writing wiki pages
 
@@ -10,11 +10,10 @@ The rules are `../../guidelines.md`; the librarian keeps the wiki. Summary for a
 - Front matter: `covers:` (paths or globs, planned paths allowed, may be empty) and `reviewed: YYYY-MM-DD`.
 - At most 600 words per page and 10 items per folder; a longer page becomes a folder of the same name.
 - The first sentence under the title is a one-sentence summary (guidelines); split at the limit before trimming facts.
-  The check warns, without failing (0.4), when the first paragraph under the `# ` title is missing, is a heading,
-  list, table, quote or code block, or has no sentence end (`.`, `!`, `?` before a space or line end). A paragraph
-  that opens with bold
-  text (`**Term** is …`) is taken for a list item: open with a plain word. `scripts/check.sh` shows one status line,
-  so run `scripts/check-wiki.sh` to see the pages named.
+  The check fails (since 0.5) when the first paragraph under the `# ` title is missing, is a heading, list, table,
+  quote or code block, or has no sentence end (`.`, `!`, `?` before a space or line end). A list item starts with
+  `-`, `*` or `+` and a space, so a paragraph opening with bold text (`**Term** is …`) counts as a summary.
+  `scripts/check.sh` shows one status line, so run `scripts/check-wiki.sh` to see the pages named.
 - Every folder has a `README.md` listing its items. Names: lowercase, hyphens, `.md`.
 - Link to records, `docs/` and `.claude/rules/`; never copy them.
 
