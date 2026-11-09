@@ -23,6 +23,7 @@ pub fn run(case: &Case) -> Result<Outcome, String> {
         "combine-toml" => combine(case, &TomlHandler::new()),
         "three-way-merge-toml" => three_way_merge(case, &TomlHandler::new()),
         "combine-json" => combine(case, &JsonHandler::new()),
+        "three-way-merge-json" => three_way_merge(case, &JsonHandler::new()),
         "render-opted-in" => render_opted_in(case),
         "render-not-opted-in" => render_entry(case, vector_entry()),
         other => Err(format!("unknown operation `{other}`")),

@@ -1,0 +1,14 @@
+{
+  "model": "opus",
+  "permissions": {
+    "allow": [
+      "Bash(ls)",
+      "Bash(make test)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {"command": "notify"}
+    ]
+  }
+}

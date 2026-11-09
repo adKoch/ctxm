@@ -3,11 +3,13 @@
 //! its order, indentation and line endings.
 
 mod combine;
+mod edits;
 mod layout;
 mod number;
 mod parse;
 mod scalar;
 mod syntax;
+mod update;
 
 #[cfg(test)]
 mod tests;
@@ -17,6 +19,7 @@ use crate::handler::{
     Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, WarningKind,
 };
 use crate::line_ending::LineEnding;
+use crate::merge::{merge_lines, MergeOutcome};
 use crate::merge_type::MergeType;
 use combine::{merge, Clash};
 use layout::Document;
@@ -60,6 +63,25 @@ impl FormatHandler for JsonHandler {
             Some(other) => Err(HandlerError::unsupported(self.name(), combination, other)),
         }
     }
+
+    fn merge(&self, base: &str, ours: &str, theirs: &str) -> MergeOutcome {
+        byte_order_mark::merge_unmarked(base, ours, theirs, merge_keys_or_lines)
+    }
+}
+
+/// Key by key when all three are JSON values, otherwise line by line, as for TOML: an update is
+/// never refused.
+fn merge_keys_or_lines(base: &str, ours: &str, theirs: &str) -> MergeOutcome {
+    let merged = match (parsed(base), parsed(ours), parsed(theirs)) {
+        (Some(base), Some(ours), Some(theirs)) => update::merge(&base, &ours, &theirs),
+        _ => None,
+    };
+    merged.unwrap_or_else(|| merge_lines(base, ours, theirs))
+}
+
+/// `None` for a side that is not one JSON value or has only whitespace.
+fn parsed(text: &str) -> Option<Document<'_>> {
+    document(text.as_bytes()).ok().flatten()
 }
 
 /// `Err` names the input that is not valid JSON: the file is then left as it is. A side with only

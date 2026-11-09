@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls)",
+      "Bash(old)",
+      "Bash(git status)",
+      "Bash(make)"
+    ]
+  }
+}

@@ -20,7 +20,7 @@ use (`merge-types.md`). Plain text, whole-file, Markdown, TOML and JSON are buil
 | `markdown/` | Heading sections, `markdown-merge`, `markdown-replace`, spacing, update, restore, front matter |
 | `toml/README.md` | Tables and keys, `toml-merge`, `toml-override` |
 | `toml/update.md` | The TOML update: per key, comments kept, conflicts, the line-based fallback |
-| `json/` | Objects by key, arrays by union, `json-merge`, `json-override`, layout kept |
+| `json/` | Objects by key, arrays by union, `json-merge`, `json-override`, layout kept; update per key and entry |
 | `merge-types.md` | Which handler offers which merge type, and the one rule that refuses the others |
 | `text-and-whole-file.md` | Plain text and whole-file handlers |
 | `line-merge/README.md` | The default line-based 3-way merge of an update, the BOM kept first |
