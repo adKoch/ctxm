@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, docs/cli.md]
-reviewed: 2026-10-13
+reviewed: 2026-11-09
 ---
 # Porcelain records
 
@@ -21,15 +21,17 @@ TSK-035 review):
   `ChangeKind`, `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk` and `WarningKind`. The API's enums use the
   same methods, so the UI and the CLI cannot disagree; a new word goes into `docs/api/openapi.yaml` too.
 - `porcelain/projects.rs`: `update --all`'s `project`, `working-tree` and `outcome`.
-- `porcelain/authored.rs`: `template new`/`add`'s `stored`, and `added` with its `mark`s from `Added`
-  (`commands/template/stored.rs` builds it from the plan; TSK-092). The human `!! CAN RUN CODE` line under the
+- `porcelain/authored.rs`: `template new`/`add`'s `stored`, and one entry's `added` with its `mark`s from `Added`
+  (`commands/template/stored.rs` builds one per appended entry from the plan; TSK-092). `added` returns no
+  `stored`: the caller prints it once, after every entry (TSK-114). The human `!! CAN RUN CODE` line under the
   added file is the apply review's `code_mark` (`commands/apply/review.rs`), so the wording cannot drift.
 
 ## Kinds
 `library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`; `apply` adds `plan`, `change`,
 `mark`, `warning`; `resolve` adds `resolved`; `update` adds `conflict`, `up-to-date`; `update --all` adds `project`,
 `working-tree`, `outcome`; `unapply` adds `kept`, `unapplied`; `template new` and `template add` add `stored`,
-`template add` also `added` (and `mark`, with the target as path; TSK-083);
+`template add` also an `added` per added entry, each followed by its `mark`s (target as path; TSK-083), and one
+`stored` last, also for a folder (TSK-109);
 `serve` adds `serving` (address with the token, port, token; TSK-047), the only line `serve` prints on stdout besides
 `library`. Later commands add kinds; existing kinds keep their fields.
 
