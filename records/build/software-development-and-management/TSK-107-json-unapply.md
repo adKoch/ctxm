@@ -1,7 +1,7 @@
 ---
 id: TSK-107
 title: "Core: JSON unapply takes the template's keys and entries out"
-status: submitted
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -19,7 +19,7 @@ wiki:
   - wiki/pages/core/history/update-and-unapply.md   # the 3-way rules of update and unapply together
   - wiki/pages/testing/probes/section-merge-probes.md   # edits next to the template's part (reviewer)
   - wiki/pages/cli/unapply-command.md   # what the command shows and the exit codes
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
@@ -90,3 +90,10 @@ Scenario: a clash is shown, never lost
   Wiki: created wiki/pages/core/formats/json/restore.md
   Wiki: updated wiki/pages/core/formats/json/README.md, wiki/pages/core/formats/README.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/update-and-unapply.md, wiki/pages/development/golden-vectors.md
   Wiki: saved ~15 min (core/history/plans/unapply-restore.md — the restore goes through merge_file, so I knew the JSON merge was already used)
+- 2026-11-09: review round 1/3 PASS (100,000 probe cases; 1 wrong clean result of ~51,000). Non-blocking: (1) a per-key conflict that cannot be marked falls back to merge_lines over the whole file, which can return Clean: the template's keys stay and the unapply reports Restore (silently resolved, against ADR-004; from TSK-106, also affects update; repro in agents/reviewer/json-silent-clean-repro/) → fix task TSK-115; (2) restore.md Known limits should mention the whole-file fallback → TSK-115; (3) the restore-json alias is fine. Merged into main.
+  Wiki: must-read wiki/pages/core/history/plans/unapply-restore.md — a clean merge is `Restore` and releases the history (both copies go); a conflict is `Keep(Conflict)` and holds the original. This is why a wrong clean result (finding 1) matters.
+  Wiki: must-read wiki/pages/core/formats/markdown/restore.md — the model: a template part only the render has goes unless the user edited it (conflict), and a part only the user has stays. The JSON page follows it.
+  Wiki: must-read wiki/pages/core/formats/json/README.md — array entries compare as JSON values. The reference merge in my probe compares them by value too.
+  Wiki: also used agents/reviewer/json-handler-probes.md (probe crate setup, TSK-106 fallback shapes), wiki/pages/development/working-in-worktrees.md (probe crates), wiki/pages/core/formats/handler-pitfalls.md (diffy 0.4)
+  Wiki: missing the diffy 0.4 3-way merge can line up a rewritten block as new lines plus a deletion both sides made, which gives a clean result that drops the other side's deletion (handler-pitfalls.md has no entry for this)
+  Wiki: saved ~20 min (agents/reviewer/json-handler-probes.md — the probe design and the reference merge came straight from it)
