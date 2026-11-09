@@ -29,3 +29,9 @@ The first probes (isolation, output, library location): `README.md`.
 - "The project changed while the question waited": `( sleep 0.5; echo edited > proj/f; echo y ) | ctxm apply t`.
 - An injected write failure that is easy to undo: `chmod 555` on a folder a target goes into (`.git/hooks`).
 - Fragments are rendered only when the entry says so; `{{ x }}` in a plain fragment is copied as is.
+
+## `template add <folder>` (TSK-109)
+- An isolated sandbox: `env -i HOME=<tmp> PATH=/usr/bin:/bin CTXM_LIBRARY=<tmp>/lib` plus the `GIT_AUTHOR_*` and
+  `GIT_COMMITTER_*` variables, then `target/debug/ctxm`: `library init`, `template new base`, and add folders holding a
+  newline in a name, a `chmod 000` file, `.`, `./x/`, `x/../y` and a dangling link.
+- `ctxm show` prints no CAN RUN CODE marks; only the add and apply output does.

@@ -1,11 +1,11 @@
 ---
-covers: [crates/core/src/handler.rs, crates/core/src/merge_type.rs, crates/core/src/apply/format.rs, crates/core/src/apply/targets.rs, crates/core/src/library/author/supported.rs]
+covers: [crates/core/src/words.rs, crates/core/src/handler.rs, crates/core/src/merge_type.rs, crates/core/src/apply/format.rs, crates/core/src/apply/targets.rs, crates/core/src/library/author/supported.rs]
 reviewed: 2026-11-09
 ---
 # Which handler supports which merge type
 
-Each handler's `combine` offers a subset of the eleven merge types (ADR-011, ADR-020), and `check_merge_type` is the one rule that
-refuses the rest, for an apply and for a template save.
+Each handler's `combine` offers a subset of the eleven merge types (ADR-011, ADR-020), and
+`check_merge_type` is the one rule that refuses the rest, for an apply and for a template save.
 
 ## The table
 `apply/format.rs::handler_for` picks the handler: Markdown, TOML and JSON by extension (letter case ignored); any other
@@ -30,3 +30,12 @@ Any other pair is `HandlerError::UnsupportedMergeType`, naming the target, the h
 - Every handler's `combine` refuses only on `Some(other)`. A fragment with no merge type is never refused, which
   is why a check with `None` is skipped. A new handler must keep that.
 - The contract stub does not repeat the rule: `../../server/template-editor-stub.md`.
+
+## Where a new merge type or warning word is repeated
+A new word in `crates/core/src/words.rs` or `merge_type.rs` also appears in `docs/api/openapi.yaml` (the `MergeType`
+and `Warning` enums), `docs/cli.md` (the porcelain table, `template add --merge-type`), `web/src/lib/api/types.ts`,
+`project-types.ts`, `web/src/lib/template-editor/draft.ts` (`MERGE_TYPES`) and `web/stub/author-checks.ts`
+(`MERGE_TYPES`). `web/tests/template-editor-json.test.ts` pins the contract enums equal to the client types, the editor
+list and the stub list; the help text in `crates/cli/src/cli.rs` ("such as ...") is not pinned. To find the places:
+`grep -rln toml-override` or `fragment-invalid-toml` outside `records/`. No web code maps a warning word to a sentence,
+so a new warning needs no UI text.

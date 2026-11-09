@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**]
-reviewed: 2026-10-11
+reviewed: 2026-11-09
 ---
 # Fragments, templates and merge types
 
@@ -23,11 +23,12 @@ format-specific (ADR-011):
 | plain text | `append`, `prepend`, `append-unique` |
 | Markdown | `markdown-merge`, `markdown-replace` |
 | TOML | `toml-merge`, `toml-override` |
+| JSON | `json-merge`, `json-override` |
 
 - **Rule (ADR-011):** a handler declares the merge types it supports; any other is an error before anything is
   written.
-- **Rule (ADR-011):** when the target exists and none is set: Markdown uses `markdown-merge`, TOML uses `toml-merge`,
-  anything else is skipped with a warning.
+- **Rule (ADR-011, ADR-020 §3):** when the target exists and none is set: Markdown uses
+  `markdown-merge`, TOML `toml-merge`, JSON `json-merge`; anything else is skipped with a warning.
 - **Rule (ADR-011):** no marker inside content selects behaviour (`<!-- ctxm:replace -->` is ordinary text). To
   append to some sections and replace others, apply two fragments to the same target, in order.
 - **Rule (ADR-011):** a new problem gets a new merge type with golden vectors, not a flag or a marker.
