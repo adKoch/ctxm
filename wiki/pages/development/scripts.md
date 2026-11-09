@@ -18,7 +18,7 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 |---|---|
 | After any change (worker) | `scripts/check.sh`, the minimal tier |
 | Only formatting wrong | `scripts/format.sh` |
-| A wiki page changed | `scripts/check-wiki.sh` (its `warning:` lines do not fail it; `wiki-pages.md`) |
+| A wiki page changed | `scripts/check-wiki.sh` (it fails on a page without a one-sentence summary; `wiki-pages.md`) |
 | The API contract changed | `scripts/check-api.sh` (`../server/api-contract.md`) |
 | Tests only | `scripts/test.sh` (unit tests and golden vectors) |
 | A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`packaging/README.md`) |

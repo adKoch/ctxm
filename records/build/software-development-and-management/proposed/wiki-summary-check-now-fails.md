@@ -1,7 +1,7 @@
 ---
 id:
 title: "Wiki texts still call the summary check a warning"
-status: proposed
+status: done   # librarian 2026-11-09
 requirement: REQ-004
 release: 0.5
 milestone:

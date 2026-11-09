@@ -36,4 +36,11 @@ Workers and reviewers note a missing page as a `Wiki: missing` line in the task 
 - After moving text out, grep the page that stays for "above" / "below": a pointer to moved text goes stale and no
   check finds it.
 
+## Checking a copy of the wiki
+- The script finds the repo root from its own path: copy `scripts/` and `wiki/` together into a temp folder.
+- Run it as `nix develop -c bash <copy>/scripts/check-wiki.sh` from the worktree; called directly, the copy's
+  devshell step tries to enter the copied flake and fails.
+- To probe the summary rule alone, extract `opens_with_summary` (`sed -n '/^opens_with_summary/,/^}/p'`) and run it
+  on sample pages.
+
 Check with `scripts/check-wiki.sh`.
