@@ -119,3 +119,29 @@ fn a_key_removed_locally_and_changed_by_the_template_is_merged_by_lines() {
 
     assert!(find_marker(result.as_bytes()).is_some());
 }
+
+/// TSK-106 review: a section without a member whose comma sits on a later line left that comma
+/// stray, so such a file merges by lines.
+#[test]
+fn a_conflict_whose_comma_is_on_a_later_line_is_merged_by_lines() {
+    let base = "{\n  \"a\": 1,\n  \"m\": 1\n}\n";
+    let shapes = [
+        ("{\n  \"a\": 2\n  , \"m\": 1\n}\n", "{\"m\": 1}"),
+        ("{\n  \"a\": 2\n  ,\n  \"m\": 1\n}\n", "{\"m\": 1}"),
+        ("{\n  \"a\": 1\n  ,\n  \"m\": 2\n}\n", "{\"a\": 1}"),
+        (
+            "{\n  \"a\": 1\n  ,\n  \"m\": 2\n}\n",
+            "{\"a\": 1, \"m\": 3}",
+        ),
+    ];
+    for (ours, theirs) in shapes {
+        let result = JsonHandler::new().merge(base, ours, theirs);
+
+        assert!(matches!(result, MergeOutcome::Conflicted(_)), "{ours}");
+        assert_eq!(
+            result,
+            crate::merge::merge_lines(base, ours, theirs),
+            "{ours}"
+        );
+    }
+}

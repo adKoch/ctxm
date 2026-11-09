@@ -35,7 +35,7 @@ required: `../testing/golden-vectors.md`. The file reference for authors is `tes
   `binary-*` as `binary` (no text diff). Name a binary case folder `binary-<what>` so this applies; its `operation`
   file stays a readable text diff. A new case file in a CRLF case needs no extra step.
 - `self_check.rs` tests the harness with cases built in a temporary folder. Real cases live in
-  `tests/vectors/text/`, `whole-file/`, `markdown/`, `toml/` and `json/`; binary ones are `whole-file/binary-*` (a PNG for
+  `tests/vectors/text/`, `whole-file/`, `markdown/`, `toml/` and `json/` (`toml/` and `json/` each with a `replace` and a `skip-if-exists` case); binary ones are `whole-file/binary-*` (a PNG for
   `replace`, `skip-if-exists` and no merge type), the CRLF one `text/append-crlf-keeps-line-endings`.
 
 - **Rule (ADR-006):** every handler change comes with golden vectors in `tests/vectors/<format>/`.

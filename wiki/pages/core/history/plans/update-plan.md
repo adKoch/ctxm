@@ -24,7 +24,7 @@ on disk. A template with no change therefore reproduces the stored `rendered` by
 - **Managed, still in the template:** 3-way merge, base `rendered`, ours the file on disk, theirs the new render
   (`update/merge.rs`). Ours equal to base or theirs gives theirs; theirs equal to base keeps ours; otherwise the
   handler's `merge` (Markdown per section, TOML and JSON per key, line fallback; `../../formats/markdown/update.md`,
-  `../../formats/json/update.md`). Conflicts come back marked diff3 style (`<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`, from `diffy`;
+  `../../formats/json/update/`). Conflicts come back marked diff3 style (`<<<<<<< ours`, `||||||| original`, `=======`, `>>>>>>> theirs`, from `diffy`;
   shapes: `../../formats/line-merge/conflict-markers.md`).
   Not UTF-8 on any side and changed on both: the user's bytes stay and the file is conflicted.
   A file the user deleted stays deleted; if the template changed it, it is conflicted (modify/delete).
