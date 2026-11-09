@@ -94,3 +94,11 @@ Scenario: one file as before
   Wiki: missing — merge-types.md does not list `format_merge_type` as a caller of `default_merge_type` (already in the worker's proposed item)
   Wiki: saved ~10 min (output-and-exit-codes.md: the clap exit-1 rule made finding 1 quick to confirm)
   Proposed: none filed (the worker's records/build/software-development-and-management/proposed/porcelain-added-holds-stored.md covers the porcelain order and the merge-types.md caller)
+- 2026-11-09: worker submission round 2 05ff62c (wiki sentence fixed; e2e test split); to the reviewer (round 2/3).
+  Wiki: must-read wiki/pages/cli/template-command.md — the page I corrected; it now matches the exit-code rule
+  Wiki: must-read wiki/pages/core/library/writes/authoring.md — unchanged this round; the path rules are still refused inside plan_template_edit
+  Wiki: must-read wiki/pages/core/library/writes/authoring-plan.md — plan.entries keep request order, which finding 4's positional match relies on
+  Wiki: must-read wiki/pages/core/formats/merge-types.md — unchanged this round
+  Wiki: also used wiki/pages/cli/output-and-exit-codes.md (a command line clap cannot parse exits 1)
+  Wiki: updated wiki/pages/cli/template-command.md
+  Wiki: cost ~5 min (I had not checked output-and-exit-codes.md for how usage errors exit before writing the claim)
