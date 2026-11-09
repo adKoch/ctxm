@@ -45,7 +45,8 @@ Scenario: today's wiki passes
 - The librarian's release-start batch runs first, so today's pages already have summaries.
 
 ## Out of scope
-- Writing or changing wiki pages (the librarian's).
+- Writing or changing wiki pages (the librarian's), except `wiki/pages/development/wiki-pages.md`, which describes the check.
+- `wiki/guidelines.md` (a rule file: the owner decides its change).
 
 ## Testing notes
 - Run the check on a temporary copy of the wiki with one page changed.
