@@ -80,3 +80,4 @@ Scenario: vectors for every merge type
   Wiki: created wiki/pages/core/formats/json/update/conflicts.md
   Wiki: updated wiki/pages/core/formats/json/update/README.md (was update.md), wiki/pages/core/formats/json/README.md, wiki/pages/core/formats/json/layout.md, wiki/pages/core/formats/json/restore.md, wiki/pages/development/golden-vectors.md, wiki/pages/core/formats/line-merge/conflict-markers.md, wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/formats/handler-pitfalls.md
   Wiki: saved ~5 min (golden-vectors.md)
+- 2026-11-09: main merged into the branch (b8b8fdc; golden-vectors.md text conflict resolved; handler-pitfalls.md link to json/update/conflicts.md); to the reviewer (round 1/3).
