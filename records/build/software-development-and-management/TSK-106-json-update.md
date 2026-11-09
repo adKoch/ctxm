@@ -9,6 +9,8 @@ branch: task/TSK-106-json-update
 depends_on: [TSK-105]
 scope: [crates/core/src/json/**, tests/vectors/json/**, wiki/pages/core/formats/**, wiki/pages/core/history/**]
 wiki:
+  - wiki/pages/core/formats/handler-pitfalls.md   # line endings, overlapping edits (moved from Must read for the JSON page)
+  - wiki/pages/core/formats/json/layout.md   # layout choices of new entries (TSK-105)
   - wiki/pages/core/formats/README.md   # lists the JSON page TSK-105 writes; read it before TSK-106's own edits
   - wiki/pages/core/formats/line-merge/README.md   # the default line-based merge a JSON side falls back to
   - wiki/pages/core/formats/markdown/update.md   # the other per-unit 3-way update
@@ -25,7 +27,7 @@ approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 - wiki/pages/core/formats/toml/update.md   # closest model: per key 3-way update, layout kept, line-based fallback
 - wiki/pages/core/formats/line-merge/conflict-markers.md   # the shape of the conflict a merge writes, own lines, line endings
 [worker, reviewer]
-- wiki/pages/core/formats/handler-pitfalls.md   # overlapping edits, line endings, diffy alignment
+- wiki/pages/core/formats/json/README.md   # the JSON handler (TSK-105): parser, edit plan by byte range, layout, equality for union
 [worker, tester]
 - wiki/pages/development/golden-vectors.md   # base/ours/theirs vectors with expected or expected-conflict
 
@@ -73,3 +75,4 @@ Scenario: layout and checks
 ## Log
 - 2026-11-09: written by the Leader from REQ-005 and ADR-020. Wave 2, milestone 1.
 - 2026-11-09: librarian batch 3e23980 set wiki: and Must read. After TSK-105 merges, add its JSON page under core/formats/ to Must read (librarian flag).
+- 2026-11-09: Must read: wiki/pages/core/formats/json/README.md replaces handler-pitfalls.md (moved to wiki:), as the librarian flagged after TSK-105.

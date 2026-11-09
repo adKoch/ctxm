@@ -9,6 +9,8 @@ branch: task/TSK-107-json-unapply
 depends_on: [TSK-106]
 scope: [crates/core/src/unapply/restore.rs, crates/core/src/unapply/tests/**, crates/core/src/json/**, tests/vectors/json/**, wiki/pages/core/history/**, wiki/pages/core/formats/**]
 wiki:
+  - wiki/pages/core/formats/handler-pitfalls.md   # line endings, overlapping edits (moved from Must read for the JSON page)
+  - wiki/pages/core/formats/json/layout.md   # layout choices of new entries (TSK-105)
   - wiki/pages/core/formats/README.md   # lists the JSON pages of TSK-105 and TSK-106
   - wiki/pages/core/history/plans/unapply-plan.md   # the request, held originals and history after a restore
   - wiki/pages/core/history/plans/original-flag.md   # the original executable flag a restore keeps
@@ -26,7 +28,7 @@ approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 - wiki/pages/core/history/plans/unapply-restore.md   # closest model: the restore merge and the table of situations
 - wiki/pages/core/formats/markdown/restore.md   # Markdown's restore section by section, the model for per key
 [worker, reviewer]
-- wiki/pages/core/formats/handler-pitfalls.md   # line endings and overlapping edits
+- wiki/pages/core/formats/json/README.md   # the JSON handler (TSK-105): parser, edit plan by byte range, layout, equality for union
 [worker, tester]
 - wiki/pages/development/golden-vectors.md   # vectors for unapply cases
 [tester]
@@ -75,3 +77,4 @@ Scenario: a clash is shown, never lost
 ## Log
 - 2026-11-09: written by the Leader from REQ-005 and ADR-020. Wave 3, milestone 1.
 - 2026-11-09: librarian batch 3e23980 set wiki: and Must read. After TSK-105 merges, add its JSON page under core/formats/ to Must read (librarian flag).
+- 2026-11-09: Must read: wiki/pages/core/formats/json/README.md replaces handler-pitfalls.md (moved to wiki:), as the librarian flagged after TSK-105.

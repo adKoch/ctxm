@@ -1,0 +1,61 @@
+---
+id: TSK-113
+title: "Correction: JSON numbers with huge exponents compare exactly; surrogate wording; vectors for replace and skip-if-exists"
+status: submitted
+requirement: REQ-005
+release: 0.5
+milestone: 1
+branch: task/TSK-113-json-correction-numbers-and-vectors
+depends_on: [TSK-107]
+scope: [crates/core/src/json/number.rs, crates/core/src/json/tests/**, tests/vectors/json/**, wiki/pages/core/formats/json/**]
+wiki:
+  - wiki/pages/core/formats/json/README.md   # "numbers compare as exact decimals"
+  - wiki/pages/core/formats/json/layout.md   # the lone-surrogate sentence
+  - wiki/pages/development/golden-vectors.md   # vector layout
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-105 reviewer
+approved_by: standing approval (correction, Leader triage 2026-11-09)
+---
+## Must read
+[worker, reviewer]
+- wiki/pages/core/formats/json/README.md   # the JSON handler and its equality rule
+- wiki/pages/development/golden-vectors.md   # vector layout
+
+## Goal
+Make the JSON handler's documented promises true (TSK-105 review): numbers compare as exact decimals even when the
+exponent does not fit in 64 bits (today `1e99999999999999999999` equals `1e99999999999999999998`, so a union drops an
+entry and an override does not replace); the wiki says what happens to two different lone surrogates as keys (they
+count as one key, so such a file is treated as invalid); ADR-020 §7's golden vectors cover `replace` and
+`skip-if-exists` for `.json` as `tests/vectors/toml/` does.
+
+## Acceptance criteria
+```gherkin
+Scenario: huge exponents compare exactly
+  Given an array with 1e99999999999999999999 and a fragment array with 1e99999999999999999998
+  When they are merged
+  Then both entries are in the result, and 1e99999999999999999999 still equals 10e99999999999999999998
+
+Scenario: the wiki matches the code
+  When I read the JSON pages
+  Then they say two different lone surrogates count as one key
+
+Scenario: vectors for every merge type
+  When the golden vectors run
+  Then tests/vectors/json/ has replace and skip-if-exists cases and every check passes
+```
+
+## Constraints
+- Behaviour unchanged for every number that fits today's comparison; no new dependency.
+
+## Out of scope
+- Accepting different lone surrogates as different keys.
+
+## Testing notes
+- Core unit tests and golden vectors.
+
+## Release notes
+- (none: correction)
+
+## Log
+- 2026-11-09: written by the Leader from the TSK-105 review (suggestions 1–3), standing approval. After TSK-107 (json/** is in TSK-106 and TSK-107's scope).
