@@ -19,7 +19,7 @@ wiki:
   - wiki/pages/web-ui/checks/ui-testing.md   # how web tests run
   - wiki/pages/server/server-tests.md   # how server tests are written
   - wiki/pages/server/local-security.md   # hostile names shown safely (REQ-002 §3 stays)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
@@ -79,3 +79,10 @@ Scenario: the contract says so
   Wiki: read wiki/pages/web-ui/template-editor/checked.md, wiki/pages/cli/apply-review.md, wiki/pages/development/packaging/versions.md
   Wiki: updated wiki/pages/server/api-contract.md (where a new merge type or warning word must go, and the test that pins them), wiki/pages/server/template-editor-stub.md, wiki/pages/web-ui/template-editor/checked.md, wiki/pages/cli/apply-review.md, wiki/pages/cli/apply-command.md, wiki/pages/development/packaging/versions.md
   Wiki: saved ~10 min (api-contract.md, which lists the places a fixed word is repeated) | cost ~3 min (looking for where the contract version history is written down: development/packaging/versions.md)
+- 2026-11-09: review round 1/3 PASS (notes: versions.md outside scope but description-only; two lines over 120 columns; cli.rs help text says "such as", left). Merge waits for the owner on API contract 0.4.0.
+  Wiki: must-read wiki/pages/core/formats/merge-types.md — JSON (by extension) offers json-merge, json-override, replace, skip-if-exists; I checked docs/cli.md's per-format list against it
+  Wiki: must-read wiki/pages/server/template-editor-stub.md — the stub refuses only unknown merge type names and does not apply the per-format rule (TSK-102 canceled), so the web save test only shows acceptance by name
+  Wiki: must-read wiki/pages/server/api-contract.md — a new core word needs a matching value in openapi.yaml's enum as in docs/cli.md; used to find every surface the words must reach
+  Wiki: must-read wiki/pages/web-ui/template-editor/README.md — draft.ts holds MERGE_TYPES, which the merge-type select lists
+  Wiki: read wiki/pages/cli/apply-review.md, wiki/pages/development/packaging/versions.md, wiki/pages/web-ui/template-editor/checked.md
+  Wiki: saved ~5 min (server/api-contract.md, which lists where fixed words are repeated) | cost ~3 min (searching for every file that repeats the merge-type and warning words; saved as a probe in /home/adam/projects/context-manager/agents/reviewer/fixed-words-surfaces.md)
