@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/words.rs, crates/core/src/handler.rs, crates/core/src/merge_type.rs, crates/core/src/apply/format.rs, crates/core/src/apply/targets.rs, crates/core/src/library/author/supported.rs]
+covers: [crates/core/src/words.rs, crates/core/src/handler.rs, crates/core/src/merge_type.rs, crates/core/src/apply/format.rs, crates/core/src/apply/targets.rs, crates/core/src/library/author/supported.rs, crates/core/src/library/author/format_default.rs]
 reviewed: 2026-11-09
 ---
 # Which handler supports which merge type
@@ -30,6 +30,12 @@ Any other pair is `HandlerError::UnsupportedMergeType`, naming the target, the h
 - Every handler's `combine` refuses only on `Some(other)`. A fragment with no merge type is never refused, which
   is why a check with `None` is skipped. A new handler must keep that.
 - The contract stub does not repeat the rule: `../../server/template-editor-stub.md`.
+
+## A third caller: the format default
+The table's last column is `apply/format.rs::default_merge_type`. An apply uses it for an existing target whose entry
+sets none (`apply/targets.rs`); `library/author/format_default.rs::AuthoredFile::format_merge_type` writes it into
+each entry of a folder `template add` (REQ-005 §2.3, TSK-109). A change to a format's default changes both what an
+apply merges and what a folder add stores.
 
 ## Where a new merge type or warning word is repeated
 A new word in `crates/core/src/words.rs` or `merge_type.rs` also appears in `docs/api/openapi.yaml` (the `MergeType`
