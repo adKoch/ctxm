@@ -11,3 +11,14 @@ json-merge and json-override, ran in about a minute. Shapes worth keeping for TS
 - nesting 128 (valid) and 129 (invalid); huge exponents (`1e99999999999999999999` saturates: equal to `...98`);
 - bad existing / bad fragment x [None, replace, skip-if-exists, append].
 Result in TSK-105: no data loss or panic; only the exponent saturation and lone-surrogate keys as odd corners.
+
+## Update probes (TSK-106 review, 2026-11-09)
+A probe over `JsonHandler::merge` with a serde_json reference merge (objects by key, arrays: drop base-only-and-not-
+theirs, append theirs-new once) and 20,000 random base/ours/theirs triples (pretty, compact, CRLF, tabs): compare a
+clean result's value with the reference; tell the per-key path from the fallback by comparing with
+`merge::merge_lines`. serde_json is in Cargo.lock (offline ok). Note: serde_json sorts keys, so key reordering
+needs hand-made cases.
+- Shapes that found something: a key removed by the template (or added on both) that is the file's last member:
+  keeping the empty side leaves a dangling comma on the line before; keys the user reordered and the template
+  removed at the end (removal indices come out of order: overlap, whole-file line merge).
+- "Keep one side → valid JSON" check: strip markers keeping one side, parse with serde_json.

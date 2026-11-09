@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/core/history/resolve.md   # ctxm resolve and which markers block it
   - wiki/pages/testing/probes/history/update-probes.md   # probing an update (reviewer, tester)
   - wiki/pages/core/formats/edge-shapes.md   # inputs every handler must survive
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
@@ -85,3 +85,9 @@ Scenario: layout and checks
   Wiki: created wiki/pages/core/formats/json/update.md; updated the pages listed above
   Wiki: saved ~15 min (toml/update.md: the decision table to copy) | cost ~5 min (finding again that the vector harness is outside the scope, as in TSK-105)
 - 2026-11-09: worker submission f386bfa (c0ba282, 0535d13, f386bfa); to the reviewer (round 1/3). Wiki: lines as in the exception entry above, plus: Wiki: updated … wiki/pages/development/golden-vectors.md
+- 2026-11-09: review round 1/3: CHANGES REQUESTED (1 blocking: json/update.md promises that keeping one conflict section leaves valid JSON; false when a section is empty after a last member — the comma before it stays; 137 of ~820 probe conflicts). Back to the worker, review round 2/3.
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — a removal counts as a change, and the line merge runs when no key line can show the conflict. The JSON update follows both (removed-locally-and-changed-by-template falls back).
+  Wiki: must-read wiki/pages/core/formats/line-merge/conflict-markers.md — every marker is a whole line in the file's first line ending, and resolve finds `<<<<<<< ours` as a whole line. Checked in the CRLF, LF, mixed and lone-CR probes.
+  Wiki: must-read wiki/pages/core/formats/json/README.md — values compare as JSON values. Checked with escaped keys and with a reformat-only template.
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe), wiki/pages/core/formats/json/update.md, wiki/pages/core/formats/handler-pitfalls.md, agents/reviewer/json-handler-probes.md
+  Wiki: saved ~10 min (working-in-worktrees.md probe crate recipe) | cost ~3 min (whether serde_json is usable offline in a probe; it is in Cargo.lock)
