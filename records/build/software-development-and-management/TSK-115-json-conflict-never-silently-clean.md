@@ -69,3 +69,4 @@ Scenario: the wiki says what happens
 
 ## Log
 - 2026-11-09: written by the Leader from the TSK-107 review (finding 1 and suggestion 2): a fix within ADR-004, standing approval. After TSK-113 (shared json/ files). Librarian references before dispatch.
+- 2026-11-09: librarian batch c67b4a2 set wiki: and Must read. Recheck the json/update.md path after TSK-113 splits it (librarian flag).

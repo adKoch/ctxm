@@ -1,7 +1,7 @@
 ---
 id:
 title: "Wiki: JSON merge types and the combine-json vector operation where the wiki lists them"
-status: proposed
+status: done by the librarian, c67b4a2
 requirement: REQ-005
 release: 0.5
 milestone:

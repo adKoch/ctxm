@@ -47,3 +47,4 @@ Scenario: one entry's records without the stored one
 
 ## Log
 - 2026-11-09: triaged by the Leader from proposed/porcelain-added-holds-stored.md (correction, behaviour unchanged, standing approval). Librarian references before dispatch.
+- 2026-11-09: librarian batch c67b4a2 set wiki: and Must read. Dispatched to worker (worktree), beside TSK-113 (no shared code).
