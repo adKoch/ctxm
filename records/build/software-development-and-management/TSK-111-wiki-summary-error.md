@@ -58,3 +58,10 @@ Scenario: today's wiki passes
 - 2026-11-09: written by the Leader from REL-v0.4.0-rc.1 "For 0.5". Wave 1, after the librarian's release-start batch.
 - 2026-11-09: scope adds wiki/pages/development/wiki-pages.md (librarian flag: it says the check warns without failing). The wiki/guidelines.md "Checks" line is a rule change: to the owner.
 - 2026-11-09: librarian release-start batch 3e23980 set wiki: and Must read. Dispatched to worker (worktree), wave 1.
+- 2026-11-09: worker submission 273adfc; to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/development/wiki-pages.md — the check treated a paragraph opening with bold text as a list item, and its text said the check "warns, without failing (0.4)"; both changed with the script
+  Wiki: must-read wiki/guidelines.md — the summary rule is REQ-004 §2.4 under Limits, and the Checks section describes the script (out of scope, so filed as a proposal)
+  Wiki: read wiki/pages/development/scripts.md
+  Wiki: updated wiki/pages/development/wiki-pages.md
+  Wiki: saved ~5 min (wiki/pages/development/wiki-pages.md)
+  Proposed: records/build/software-development-and-management/proposed/wiki-summary-check-now-fails.md
