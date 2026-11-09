@@ -83,3 +83,4 @@ Scenario: vectors and checks
 
 ## Log
 - 2026-11-09: written by the Leader from REQ-005 and ADR-020. Wave 1, milestone 1.
+- 2026-11-09: librarian release-start batch 3e23980 set wiki: and Must read. Dispatched to worker (worktree), wave 1.

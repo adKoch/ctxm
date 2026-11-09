@@ -7,7 +7,7 @@ release: 0.5
 milestone: 2
 branch: task/TSK-111-wiki-summary-error
 depends_on: []
-scope: [scripts/check-wiki.sh, docs/scripts.md]
+scope: [scripts/check-wiki.sh, docs/scripts.md, wiki/pages/development/wiki-pages.md]
 wiki:
   - wiki/pages/development/scripts.md   # which script runs when; docs/scripts.md sits beside it
   - wiki/pages/testing/tiers.md   # the minimal tier runs the wiki check
@@ -55,3 +55,5 @@ Scenario: today's wiki passes
 
 ## Log
 - 2026-11-09: written by the Leader from REL-v0.4.0-rc.1 "For 0.5". Wave 1, after the librarian's release-start batch.
+- 2026-11-09: scope adds wiki/pages/development/wiki-pages.md (librarian flag: it says the check warns without failing). The wiki/guidelines.md "Checks" line is a rule change: to the owner.
+- 2026-11-09: librarian release-start batch 3e23980 set wiki: and Must read. Dispatched to worker (worktree), wave 1.

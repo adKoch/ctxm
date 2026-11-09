@@ -72,3 +72,4 @@ Scenario: layout and checks
 
 ## Log
 - 2026-11-09: written by the Leader from REQ-005 and ADR-020. Wave 2, milestone 1.
+- 2026-11-09: librarian batch 3e23980 set wiki: and Must read. After TSK-105 merges, add its JSON page under core/formats/ to Must read (librarian flag).

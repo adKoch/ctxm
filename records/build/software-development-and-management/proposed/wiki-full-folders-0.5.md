@@ -1,7 +1,7 @@
 ---
 id:
 title: "Wiki: free the full folders and split the pages over 560 words"
-status: proposed
+status: done by the librarian, 3e23980 (0.5 release-start batch)
 requirement: REQ-004
 release: 0.5
 milestone: 1

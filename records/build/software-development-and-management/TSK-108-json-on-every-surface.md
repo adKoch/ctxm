@@ -70,3 +70,4 @@ Scenario: the contract says so
 ## Log
 - 2026-11-09: written by the Leader from REQ-005. Wave 2, milestone 1, beside TSK-106 and TSK-109 (docs/cli.md is
   shared text with TSK-109: different sections).
+- 2026-11-09: librarian batch 3e23980 set wiki: and Must read. core/history/ and cli/ hold 10 items: a new page there nests first (librarian flag).

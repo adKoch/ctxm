@@ -75,3 +75,4 @@ Scenario: one file as before
 ## Log
 - 2026-11-09: written by the Leader from REQ-005 and the owner's answer "replace (Recommended)". Wave 2,
   milestone 2 (needs TSK-105's JSON default).
+- 2026-11-09: librarian batch 3e23980 set wiki: and Must read. core/history/ and cli/ hold 10 items: a new page there nests first (librarian flag).
