@@ -48,3 +48,9 @@ Scenario: one entry's records without the stored one
 ## Log
 - 2026-11-09: triaged by the Leader from proposed/porcelain-added-holds-stored.md (correction, behaviour unchanged, standing approval). Librarian references before dispatch.
 - 2026-11-09: librarian batch c67b4a2 set wiki: and Must read. Dispatched to worker (worktree), beside TSK-113 (no shared code).
+- 2026-11-09: worker submission 28b4e4a; to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/cli/porcelain.md — `porcelain/authored.rs` holds `template new`/`add`'s `stored` and the `added`+`mark` records built from `Added` by `commands/template/stored.rs`
+  Wiki: must-read wiki/pages/cli/template-command.md — a folder add prints each new entry's code marks, then one `Changed template` line (porcelain: `added` + `mark`s per entry, one `stored`)
+  Wiki: must-read wiki/pages/core/formats/merge-types.md — "One rule, two callers" lists check_merge_type's callers (`apply/targets.rs`, `library/author/supported.rs`); the "With no merge type" column is the format default
+  Wiki: updated wiki/pages/cli/porcelain.md, wiki/pages/core/formats/merge-types.md
+  Wiki: saved ~5 min (wiki/pages/cli/template-command.md)
