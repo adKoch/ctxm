@@ -84,3 +84,4 @@ Scenario: layout and checks
   Wiki: also used wiki/pages/core/formats/handler-pitfalls.md (overlapping offset edits), wiki/pages/core/formats/json/layout.md, wiki/pages/core/formats/edge-shapes.md (merge_unmarked for BOM)
   Wiki: created wiki/pages/core/formats/json/update.md; updated the pages listed above
   Wiki: saved ~15 min (toml/update.md: the decision table to copy) | cost ~5 min (finding again that the vector harness is outside the scope, as in TSK-105)
+- 2026-11-09: worker submission f386bfa (c0ba282, 0535d13, f386bfa); to the reviewer (round 1/3). Wiki: lines as in the exception entry above, plus: Wiki: updated … wiki/pages/development/golden-vectors.md
