@@ -1,7 +1,7 @@
 ---
 id: TSK-109
 title: "CLI: ctxm template add <name> <folder> — a whole folder in one commit"
-status: submitted
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 2
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/testing/probes/cli-binary-probes/README.md   # running ctxm in isolation (tester, reviewer)
   - wiki/pages/testing/library-probes/library-path-probes.md   # path inputs to probe (reviewer)
   - wiki/pages/testing/probing-refusals.md   # probing a refused folder, one case each
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved", plan "Approved")
 ---
@@ -102,3 +102,10 @@ Scenario: one file as before
   Wiki: also used wiki/pages/cli/output-and-exit-codes.md (a command line clap cannot parse exits 1)
   Wiki: updated wiki/pages/cli/template-command.md
   Wiki: cost ~5 min (I had not checked output-and-exit-codes.md for how usage errors exit before writing the claim)
+- 2026-11-09: review round 2/3 PASS (nitpick: template-command.md:15-17 describes the change against 0.4 rather than what the code does → librarian maintenance batch). Merged into main.
+  Wiki: must-read wiki/pages/cli/template-command.md — the add bullets document the single-file and folder forms; the corrected exit-code sentence now agrees with the exit-code rule
+  Wiki: must-read wiki/pages/core/library/writes/authoring.md — plan_template_edit is pure and takes the whole template after the save, so the folder add reuses its path rules and refusals with no second copy
+  Wiki: must-read wiki/pages/core/library/writes/authoring-plan.md — AuthorPlan.entries keep request order, which the positional match of added files relies on
+  Wiki: must-read wiki/pages/core/formats/merge-types.md — handler_for picks Markdown, TOML and JSON by extension (case ignored); any other target has no format default
+  Wiki: also used wiki/pages/cli/output-and-exit-codes.md (a command line clap cannot parse exits 1)
+  Wiki: saved ~5 min (output-and-exit-codes.md, settled the exit-code claim directly)
