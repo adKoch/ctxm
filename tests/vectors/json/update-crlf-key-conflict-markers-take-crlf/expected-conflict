@@ -1,0 +1,11 @@
+{
+<<<<<<< ours
+  "model": "haiku",
+||||||| original
+  "model": "opus",
+=======
+  "model": "sonnet",
+>>>>>>> theirs
+  "a": 1,
+  "b": 2
+}

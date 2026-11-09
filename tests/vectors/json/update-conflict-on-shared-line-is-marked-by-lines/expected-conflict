@@ -1,0 +1,7 @@
+<<<<<<< ours
+{"model": "haiku", "a": 1}
+||||||| original
+{"model": "opus", "a": 1}
+=======
+{"model": "sonnet", "a": 1}
+>>>>>>> theirs
