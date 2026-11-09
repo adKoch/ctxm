@@ -94,3 +94,6 @@ Scenario: vectors and checks
   Wiki: updated wiki/pages/core/formats/README.md, wiki/pages/core/formats/merge-types.md, wiki/pages/core/formats/edge-shapes.md
   Wiki: saved ~10 min (toml/README.md: the handler shape and invalid-content pattern to copy) | cost ~5 min (finding out that the vector harness is outside the scope)
   Proposed: records/build/software-development-and-management/proposed/json-default-merge-type-in-wiki.md
+- 2026-11-09: worker submission 10b4e33 (on b6bf6bf); to the reviewer (round 1/3).
+  Wiki: missing — wiki/pages/core/library/templates.md (the rule line on default merge types), wiki/pages/development/golden-vectors.md (list of operations) and wiki/pages/glossary/library-terms.md are out of scope and now out of date (filed as proposed)
+  Proposed: records/build/software-development-and-management/proposed/json-default-merge-type-in-wiki.md
