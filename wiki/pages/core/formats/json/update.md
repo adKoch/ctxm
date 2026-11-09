@@ -18,8 +18,9 @@ in place so its key order, indentation and line endings stay (ADR-020 §4–5).
   dropped leaves the file, one the new render added that the file lacks is appended once, the file's own entries
   stay. A template entry whose value changed (a hook's command) is therefore removed and its new value appended at
   the end.
-- A removed entry goes with its comma; in a container whose entries sit on their own lines its whole lines go. A
-  container that loses every entry is written anew with only the added ones (`[]` when none).
+- A removed entry goes with its comma; in a container whose entries sit on their own lines its whole lines go.
+  Removals go in the file's order, so a file that reordered its keys still merges per key. A container that loses
+  every entry is written anew with only the added ones (`[]` when none).
 - New text and changed values are written as on apply (`layout.md`): the file's indentation step, colon spacing and
   line ending, the new render's text for a value it wrote on one line.
 
@@ -28,7 +29,9 @@ The lines of the file's member (from its key's line start to its value's line br
 the markers of `../line-merge/conflict-markers.md`: ours is those lines byte for byte; original and theirs are the
 member as that side wrote it (key to end of value), at the file's indentation, with the file's comma, every break
 in the file's line ending. A side without the key has an empty section. Markers end in the file's line ending.
-Keeping one section and deleting the markers leaves valid JSON.
+Keeping any one section and deleting the markers leaves valid JSON: when the member is its object's last (no comma
+of its own) and a side lacks the key, the block also takes in the member before it, and a section without the key
+keeps that member without its comma (TSK-106 review). Unit test: `keeping_any_one_section_leaves_valid_json`.
 
 ## Line-based fallback
 The whole file merges line by line (`merge::merge_lines`, `../line-merge/README.md`) instead when a side is not one

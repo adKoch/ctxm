@@ -122,3 +122,11 @@ fn the_files_byte_order_mark_stays_first_and_the_renders_is_dropped() {
 
     assert_eq!(result, "\u{feff}{\"a\": 3, \"b\": 2}");
 }
+
+#[test]
+fn keys_the_template_removes_go_also_from_a_file_that_reordered_them() {
+    let base = "{\n  \"c\": 3,\n  \"b\": 2,\n  \"a\": 1\n}\n";
+    let ours = "{\n  \"a\": 1,\n  \"b\": 2,\n  \"c\": 3\n}\n";
+
+    assert_eq!(clean(base, ours, "{\"a\": 1}"), "{\n  \"a\": 1\n}\n");
+}

@@ -38,11 +38,31 @@ struct Update<'a> {
     unmarkable: bool,
 }
 
-/// One key of an object: its three versions and where the file has it.
+/// One key of an object: its three versions, where the file has it, and the file's member
+/// before it (a conflict on a last member needs that member's comma).
 struct Key<'a> {
     base: Option<&'a Member>,
     ours: Option<(usize, &'a Member)>,
     theirs: Option<&'a Member>,
+    previous: Option<&'a Member>,
+}
+
+impl<'a> Key<'a> {
+    /// `members` are the base's, the file's and the new render's members of one object.
+    fn named(name: &str, members: [&'a [Member]; 3]) -> Self {
+        let [base, ours, theirs] = members;
+        let found = ours
+            .iter()
+            .enumerate()
+            .find(|(_, member)| member.key == name);
+        let before = found.and_then(|(index, _)| index.checked_sub(1));
+        Self {
+            base: Member::find(base, name),
+            ours: found,
+            theirs: Member::find(theirs, name),
+            previous: before.map(|index| &ours[index]),
+        }
+    }
 }
 
 impl<'a> Update<'a> {
@@ -77,18 +97,10 @@ impl<'a> Update<'a> {
 
     /// `members` are the base's, the file's and the new render's members of `object`.
     fn merge_members(&mut self, object: &'a Node, members: [&'a [Member]; 3]) {
-        let [base, ours, theirs] = members;
+        let [base, _, theirs] = members;
         let mut changes = Changes::default();
         for name in key_names(base, theirs) {
-            let key = Key {
-                base: Member::find(base, name),
-                ours: ours
-                    .iter()
-                    .enumerate()
-                    .find(|(_, member)| member.key == name),
-                theirs: Member::find(theirs, name),
-            };
-            self.merge_key(key, &mut changes);
+            self.merge_key(Key::named(name, members), &mut changes);
         }
         self.change(object, changes);
     }
@@ -110,6 +122,7 @@ impl<'a> Update<'a> {
                 base: key.base,
                 ours: mine,
                 theirs,
+                previous: key.previous,
             }),
             (Decision::Conflict, None, _) => self.unmarkable = true,
             _ => {}
@@ -144,14 +157,16 @@ impl<'a> Update<'a> {
         }
     }
 
-    /// A container that loses every entry is written anew with the added ones.
-    fn change(&mut self, container: &Node, changes: Changes<'a>) {
+    /// A container that loses every entry is written anew with the added ones. Removals go in
+    /// the file's order, which a file that reordered its keys does not share with the render.
+    fn change(&mut self, container: &Node, mut changes: Changes<'a>) {
         let emptied = changes.removed.len() == container.entry_spans().len();
         if !changes.removed.is_empty() && emptied {
             let edit = self.edits.filled(container, &changes.added);
             self.edits.push(edit);
             return;
         }
+        changes.removed.sort_unstable();
         for removal in removals(self.edits.text, container, &changes.removed) {
             self.edits.push(removal);
         }
