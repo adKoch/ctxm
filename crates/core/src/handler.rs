@@ -1,7 +1,7 @@
 //! The format-handler interface (ADR-006): the core's main extension point.
 //!
 //! A handler decides how a fragment lands in an existing file and what the unit of a 3-way merge
-//! is. Plain text merges lines; Markdown will merge sections and TOML keys by overriding `merge`.
+//! is. Plain text merges lines; Markdown merges sections and TOML keys by overriding `merge`.
 
 use std::fmt;
 
@@ -52,6 +52,8 @@ pub enum ContentSource {
 pub enum ContentProblem {
     /// The content does not parse as TOML.
     InvalidToml,
+    /// The content is not one valid JSON value (ADR-020 §4).
+    InvalidJson,
     /// The content is not valid UTF-8, so it has no text to merge.
     NotUtf8Text,
 }
@@ -83,6 +85,7 @@ impl fmt::Display for ContentProblem {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(match self {
             Self::InvalidToml => "is invalid TOML",
+            Self::InvalidJson => "is invalid JSON",
             Self::NotUtf8Text => "cannot be read as text (it is not valid UTF-8)",
         })
     }

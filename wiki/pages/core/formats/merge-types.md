@@ -1,14 +1,14 @@
 ---
 covers: [crates/core/src/handler.rs, crates/core/src/merge_type.rs, crates/core/src/apply/format.rs, crates/core/src/apply/targets.rs, crates/core/src/library/author/supported.rs]
-reviewed: 2026-11-05
+reviewed: 2026-11-09
 ---
 # Which handler supports which merge type
 
-Each handler's `combine` offers a subset of ADR-011's nine merge types, and `check_merge_type` is the one rule that
+Each handler's `combine` offers a subset of the eleven merge types (ADR-011, ADR-020), and `check_merge_type` is the one rule that
 refuses the rest, for an apply and for a template save.
 
 ## The table
-`apply/format.rs::handler_for` picks the handler: Markdown and TOML by extension (letter case ignored); any other
+`apply/format.rs::handler_for` picks the handler: Markdown, TOML and JSON by extension (letter case ignored); any other
 target is plain text when the existing file and the fragment are both UTF-8, whole-file otherwise.
 
 | Handler | Merge types it offers | With no merge type |
@@ -17,6 +17,7 @@ target is plain text when the existing file and the fragment are both UTF-8, who
 | whole-file | `replace`, `skip-if-exists` | skipped with a warning |
 | Markdown | `markdown-merge`, `markdown-replace`, `replace`, `skip-if-exists` | `markdown-merge` |
 | TOML | `toml-merge`, `toml-override`, `replace`, `skip-if-exists` | `toml-merge` |
+| JSON | `json-merge`, `json-override`, `replace`, `skip-if-exists` | `json-merge` |
 
 Any other pair is `HandlerError::UnsupportedMergeType`, naming the target, the handler and the merge type.
 

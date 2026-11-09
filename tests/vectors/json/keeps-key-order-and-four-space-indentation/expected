@@ -1,0 +1,17 @@
+{
+    "zeta": true,
+    "mcpServers": {
+        "files": {
+            "command": "files-server"
+        },
+        "git": {
+            "command": "git-server",
+            "args": [
+                "--read-only"
+            ]
+        }
+    },
+    "alpha": 1,
+    "omega": 2,
+    "beta": 3
+}

@@ -16,9 +16,11 @@ pub enum MergeType {
     MarkdownReplace,
     TomlMerge,
     TomlOverride,
+    JsonMerge,
+    JsonOverride,
 }
 
-const ALL: [MergeType; 9] = [
+const ALL: [MergeType; 11] = [
     MergeType::Replace,
     MergeType::SkipIfExists,
     MergeType::Append,
@@ -28,6 +30,8 @@ const ALL: [MergeType; 9] = [
     MergeType::MarkdownReplace,
     MergeType::TomlMerge,
     MergeType::TomlOverride,
+    MergeType::JsonMerge,
+    MergeType::JsonOverride,
 ];
 
 impl MergeType {
@@ -42,6 +46,8 @@ impl MergeType {
             MergeType::MarkdownReplace => "markdown-replace",
             MergeType::TomlMerge => "toml-merge",
             MergeType::TomlOverride => "toml-override",
+            MergeType::JsonMerge => "json-merge",
+            MergeType::JsonOverride => "json-override",
         }
     }
 }

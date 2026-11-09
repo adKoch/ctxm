@@ -9,6 +9,7 @@ pub mod apply;
 mod byte_order_mark;
 pub mod handler;
 pub mod history;
+pub mod json;
 pub mod library;
 mod line_ending;
 pub mod markdown;
@@ -29,6 +30,7 @@ pub use handler::{
     Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, Warning,
     WarningKind,
 };
+pub use json::JsonHandler;
 pub use markdown::MarkdownHandler;
 pub use merge::MergeOutcome;
 pub use merge_type::MergeType;

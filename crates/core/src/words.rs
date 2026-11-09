@@ -79,8 +79,10 @@ impl WarningKind {
             Self::SkippedWithoutMergeType => "no-merge-type",
             Self::Unreadable { source, problem } => match (source, problem) {
                 (ContentSource::Existing, ContentProblem::InvalidToml) => "existing-invalid-toml",
+                (ContentSource::Existing, ContentProblem::InvalidJson) => "existing-invalid-json",
                 (ContentSource::Existing, ContentProblem::NotUtf8Text) => "existing-not-utf8",
                 (ContentSource::Fragment, ContentProblem::InvalidToml) => "fragment-invalid-toml",
+                (ContentSource::Fragment, ContentProblem::InvalidJson) => "fragment-invalid-json",
                 (ContentSource::Fragment, ContentProblem::NotUtf8Text) => "fragment-not-utf8",
             },
         }

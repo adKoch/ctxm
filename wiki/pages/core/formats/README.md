@@ -9,7 +9,7 @@ extension and can be overridden per fragment. The handler interface is the core'
 pluggable. The interface is `FormatHandler` in `crates/core/src/handler.rs`: `combine` by merge type (content is bytes)
 and `merge` for a 3-way update, line-based by default; a format overrides `merge` to merge sections or keys.
 `check_merge_type` asks `combine` whether the handler offers a merge type: the one rule an apply and a template save
-use (`merge-types.md`). Plain text, whole-file, Markdown and TOML are built. The line-based 3-way merge used on update is
+use (`merge-types.md`). Plain text, whole-file, Markdown, TOML and JSON are built. The line-based 3-way merge used on update is
 `diffy`, in the core (ADR-009).
 
 - **Rule (ADR-006):** handlers preserve formatting and comments; an apply changes only what it must.
@@ -20,6 +20,7 @@ use (`merge-types.md`). Plain text, whole-file, Markdown and TOML are built. The
 | `markdown/` | Heading sections, `markdown-merge`, `markdown-replace`, spacing, update, restore, front matter |
 | `toml/README.md` | Tables and keys, `toml-merge`, `toml-override` |
 | `toml/update.md` | The TOML update: per key, comments kept, conflicts, the line-based fallback |
+| `json/` | Objects by key, arrays by union, `json-merge`, `json-override`, layout kept |
 | `merge-types.md` | Which handler offers which merge type, and the one rule that refuses the others |
 | `text-and-whole-file.md` | Plain text and whole-file handlers |
 | `line-merge/README.md` | The default line-based 3-way merge of an update, the BOM kept first |
@@ -27,5 +28,5 @@ use (`merge-types.md`). Plain text, whole-file, Markdown and TOML are built. The
 | `handler-pitfalls.md` | Line endings, BOM, overlapping edits, `diffy` alignment, `toml_edit` traps |
 | `edge-shapes.md` | The inputs every handler must survive: CRLF, BOM, empty, front matter, headings, TOML keys |
 
-Later (not 0.1): INI and properties (section/key), JSON and YAML (deep merge; arrays by union, append or replace).
+Later: INI and properties (section/key), YAML and `.jsonc` (deep merge; arrays by union, append or replace).
 Rust has no solid comment-preserving YAML parser, so those handlers will be custom (ADR-002).

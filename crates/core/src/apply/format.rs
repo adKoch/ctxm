@@ -3,12 +3,13 @@
 
 use crate::handler::FormatHandler;
 use crate::merge_type::MergeType;
-use crate::{MarkdownHandler, TextHandler, TomlHandler, WholeFileHandler};
+use crate::{JsonHandler, MarkdownHandler, TextHandler, TomlHandler, WholeFileHandler};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Format {
     Markdown,
     Toml,
+    Json,
     /// Plain text when both sides are UTF-8, whole-file otherwise, so a binary file is never
     /// treated as lines.
     Other,
@@ -23,6 +24,7 @@ pub(crate) fn handler_for(
     match format_of(target) {
         Format::Markdown => Box::new(MarkdownHandler),
         Format::Toml => Box::new(TomlHandler),
+        Format::Json => Box::new(JsonHandler),
         Format::Other if is_text(existing) && is_text(fragment) => Box::new(TextHandler),
         Format::Other => Box::new(WholeFileHandler),
     }
@@ -34,6 +36,7 @@ pub(super) fn default_merge_type(target: &str) -> Option<MergeType> {
     match format_of(target) {
         Format::Markdown => Some(MergeType::MarkdownMerge),
         Format::Toml => Some(MergeType::TomlMerge),
+        Format::Json => Some(MergeType::JsonMerge),
         Format::Other => None,
     }
 }
@@ -44,6 +47,7 @@ fn format_of(target: &str) -> Format {
     match extension.map(str::to_ascii_lowercase).as_deref() {
         Some("md" | "markdown") => Format::Markdown,
         Some("toml") => Format::Toml,
+        Some("json") => Format::Json,
         _ => Format::Other,
     }
 }
