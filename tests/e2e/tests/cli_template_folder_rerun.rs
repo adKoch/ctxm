@@ -35,7 +35,16 @@ fn a_template_made_from_a_folder_applies_every_file_to_a_project() {
     let applied = sandbox.answering("y\n", &["apply", "base"]);
     assert_eq!(exit_code(&applied), 0, "{}", stderr_of(&applied));
     let project = sandbox.project();
-    assert_eq!(std::fs::read(project.join("CLAUDE.md")).unwrap(), b"# Notes\n");
-    assert_eq!(std::fs::read(project.join("docs/conf.toml")).unwrap(), b"a = 1\n");
-    assert_eq!(std::fs::read(project.join("docs/notes.txt")).unwrap(), b"plain\n");
+    assert_eq!(
+        std::fs::read(project.join("CLAUDE.md")).unwrap(),
+        b"# Notes\n"
+    );
+    assert_eq!(
+        std::fs::read(project.join("docs/conf.toml")).unwrap(),
+        b"a = 1\n"
+    );
+    assert_eq!(
+        std::fs::read(project.join("docs/notes.txt")).unwrap(),
+        b"plain\n"
+    );
 }
