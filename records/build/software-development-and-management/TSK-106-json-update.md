@@ -91,3 +91,7 @@ Scenario: layout and checks
   Wiki: must-read wiki/pages/core/formats/json/README.md — values compare as JSON values. Checked with escaped keys and with a reformat-only template.
   Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe), wiki/pages/core/formats/json/update.md, wiki/pages/core/formats/handler-pitfalls.md, agents/reviewer/json-handler-probes.md
   Wiki: saved ~10 min (working-in-worktrees.md probe crate recipe) | cost ~3 min (whether serde_json is usable offline in a probe; it is in Cargo.lock)
+- 2026-11-09: worker submission round 2 3959f08 (050db12 fix: a last-member conflict takes the member before it into the block, so every section leaves valid JSON; removals sorted into file order; 3959f08 refactor); to the reviewer (round 2/3). json/update.md is at 599 words: the next change splits it.
+  Wiki: must-read wiki/pages/development/golden-vectors.md — expected-conflict files are compared byte for byte, so the updated vector pins the new block exactly
+  Wiki: updated wiki/pages/core/formats/json/update.md (Conflicts: the valid-JSON guarantee and how a last member keeps it; removals in the file's order)
+  Wiki: saved ~5 min (json/update.md: my own conflict and fallback notes for finding the spot to change) | cost ~0 min
