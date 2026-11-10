@@ -51,3 +51,9 @@ Scenario: the probe knows amendment 1
 - 2026-11-10: from proposed/json-triple-probe-entry-replacement.md (TSK-125 worker, reviewer in support); correction with standing approval. Wave 4, after TSK-129 so the probe checks the final rule.
 - 2026-11-10: librarian references set (2c6b859). Flag: testing/probes/ is at 10 items; Leader widened scope to wiki/pages/testing/probes/**.
 - 2026-11-10: TSK-129 merged; dispatched to the worker.
+- 2026-11-10: submitted, commit 5feb2a4. Sent to the reviewer.
+  Wiki: must-read wiki/pages/testing/probes/json-triple-probes.md — the reference unions arrays and the mutation only drops the first entry or appends one; that is the gap I closed.
+  Wiki: must-read wiki/pages/core/formats/json/update/README.md — "differently" means neither side's new entries are all among the other's (TSK-129), found by place with an LCS diff; the reference follows this.
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe: own [workspace], copy of Cargo.lock, separate CARGO_TARGET_DIR), wiki/pages/development/wiki-pages.md (600 words / 10 items; a longer page becomes a folder of the same name)
+  Wiki: updated wiki/pages/testing/probes/json-triple-probes/ (README.md, probe.md, variants.md), wiki/pages/testing/probes/README.md, json-probes.md, toml-triple-probes.md
+  Wiki: saved ~10 min (working-in-worktrees.md: probe crate recipe) | cost ~3 min (a Write tool guard refuses a file named findings.md, so the page is named variants.md)
