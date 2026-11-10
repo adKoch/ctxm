@@ -179,3 +179,75 @@ fn unapply_takes_the_templates_part_out_and_keeps_the_projects_own() {
     );
     assert_eq!(sandbox.read(SETTINGS), OWN_SETTINGS);
 }
+
+/// The owner's smoke test of v0.5.0 (TSK-124): the template adds `env.LEVEL`, then the project
+/// and the template change it differently; the conflict is resolved keeping `level`'s value.
+fn resolved_keeping(level: &str) -> ApplySandbox {
+    let sandbox = applied();
+    let with_env = FRAGMENT_V1
+        .replace("echo pre", "echo v2")
+        .replace("\"hooks\"", "\"env\": {\"LEVEL\": \"1\"},\n  \"hooks\"");
+    template_changes_to(&sandbox, &with_env);
+    let mine = sandbox
+        .read(SETTINGS)
+        .replace("\"Bash(ls)\",", "\"Bash(ls)\", \"Bash(mine)\",");
+    sandbox.project_file(SETTINGS, mine.as_bytes());
+    ok(&sandbox, &["update"]);
+    let resolved = sandbox
+        .read(SETTINGS)
+        .replace("\"1\"", &format!("\"{level}\""));
+    sandbox.project_file(
+        SETTINGS,
+        sandbox
+            .read(SETTINGS)
+            .replace("\"1\"", "\"mine\"")
+            .as_bytes(),
+    );
+    template_changes_to(&sandbox, &with_env.replace("\"1\"", "\"theirs\""));
+    assert_eq!(exit_code(&sandbox.answering("y\n", &["update"])), 2);
+    sandbox.project_file(SETTINGS, resolved.as_bytes());
+    assert_eq!(exit_code(&sandbox.run(&["resolve", SETTINGS])), 0);
+    sandbox
+}
+
+fn template_changes_to(sandbox: &ApplySandbox, settings: &str) {
+    sandbox.fragment("tools/settings.json", settings.as_bytes());
+    sandbox.commit();
+}
+
+#[test]
+fn unapply_keeps_a_file_resolved_with_the_projects_value_and_take_original_ends_it() {
+    let sandbox = resolved_keeping("mine");
+    let resolved = sandbox.read(SETTINGS);
+
+    let output = ok(&sandbox, &["unapply"]);
+
+    let reason = "kept as it is: your edits conflict with removing the template's part";
+    assert!(output.contains(reason), "{output}");
+    assert_eq!(sandbox.read(SETTINGS), resolved);
+    assert_eq!(
+        sandbox.read(&format!(".ctxm/base/{SETTINGS}")),
+        OWN_SETTINGS
+    );
+    ok(&sandbox, &["unapply", "--take-original", SETTINGS]);
+    assert_eq!(sandbox.read(SETTINGS), OWN_SETTINGS);
+}
+
+#[test]
+fn unapply_takes_out_a_key_resolved_with_the_templates_value() {
+    let sandbox = resolved_keeping("theirs");
+
+    ok(&sandbox, &["unapply"]);
+
+    let settings = sandbox.read(SETTINGS);
+    for gone in ["git status", "echo v2", "env", "LEVEL"] {
+        assert!(!settings.contains(gone), "{gone} in {settings}");
+    }
+    let flat = squeezed(&settings);
+    assert!(flat.contains("[\"Bash(ls)\",\"Bash(mine)\"]"), "{settings}");
+    assert!(
+        settings.starts_with("{\n    \"model\": \"opus\""),
+        "{settings}"
+    );
+    assert_eq!(sandbox.read(MCP), OWN_MCP);
+}
