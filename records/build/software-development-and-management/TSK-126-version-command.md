@@ -62,3 +62,9 @@ Scenario: checks
 ## Log
 - 2026-11-10: the owner: "Let's also add help command"; `ctxm help` exists, so I asked what it should add: "Add `ctxm version`".
 - 2026-11-10: librarian references set (531ee1f). Dispatched to the worker.
+- 2026-11-10: submitted, commit a9e2cf6. Sent to the reviewer.
+  Wiki: must-read wiki/pages/cli/README.md — a command goes in `cli.rs` (clap definition) plus one file in `commands/`, and the e2e tests use `ctxm_e2e::cli_sandbox` with a temporary HOME as the working folder
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — a command line clap cannot parse exits 1 and `--version` exits 0; output goes through `Output::line`, never `println!`
+  Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/output-and-exit-codes.md
+  Wiki: updated wiki/pages/cli/README.md (lists the `version` command and how it gets its line; lists `cli.rs` among the e2e tests)
+  Wiki: saved ~5 min (wiki/pages/cli/README.md)
