@@ -32,7 +32,9 @@ Three ways, each giving the same static binary as `nix build`; all checked on 20
   earlier folder is not another `ctxm`: it runs the new one. It creates the folder only after a
   successful build, writes nothing outside it and never edits a shell profile: add the folder to `PATH` yourself
   when it says the folder is not there. When the build fails it exits non-zero, leaves an installed `ctxm` as it
-  was and creates no folder.
+  was and creates no folder. `--help` or `-h` prints its usage and changes nothing; any other argument starting
+  with `-` is refused as an unknown option (exit 1, nothing built or created), so give a folder named `-x` as
+  `./-x`.
 - **The profile:** naming `.#ctxm` gives the entry the name `ctxm` (`.#` alone names it after the checkout's
   folder); after pulling a new version `nix profile upgrade ctxm`; `nix profile remove ctxm` removes it.
 - From another folder, give the checkout's path instead of `.`: `nix run ~/projects/context-manager# -- --version`.
