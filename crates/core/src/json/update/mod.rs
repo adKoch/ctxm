@@ -4,6 +4,7 @@
 
 mod conflict;
 mod decision;
+mod fallback;
 mod removal;
 
 use super::edits::Edits;
@@ -12,11 +13,12 @@ use super::syntax::{Kind, Member, Node};
 use crate::merge::{line_ending_of, MergeOutcome};
 use conflict::{ConflictingMember, Sides};
 use decision::{Decision, Key, Versions};
+use fallback::{conflicted_by_lines, merged_by_lines, WholeFile};
 use removal::removals;
 
-/// `None` when the result cannot be written per key: the roots differ in kind, or a conflict
-/// has no lines of its own in the file. The caller then merges lines.
-pub(super) fn merge(base: &Document, ours: &Document, theirs: &Document) -> Option<MergeOutcome> {
+/// Where the result cannot be written per key (`fallback`), the whole file merges by lines; a
+/// conflict found per key then stays a conflict.
+pub(super) fn merge(base: &Document, ours: &Document, theirs: &Document) -> MergeOutcome {
     let mut update = Update {
         edits: Edits::new(ours.text, Layout::of(ours, theirs)),
         sides: Sides {
@@ -31,6 +33,7 @@ pub(super) fn merge(base: &Document, ours: &Document, theirs: &Document) -> Opti
     update.outcome()
 }
 
+/// `conflicts` counts every conflict found, marked or not.
 struct Update<'a> {
     edits: Edits<'a>,
     sides: Sides<'a>,
@@ -39,13 +42,19 @@ struct Update<'a> {
 }
 
 impl<'a> Update<'a> {
-    fn outcome(self) -> Option<MergeOutcome> {
+    fn outcome(self) -> MergeOutcome {
+        let file = WholeFile {
+            base: self.sides.base,
+            ours: self.edits.text,
+            theirs: self.sides.theirs,
+        };
         let conflicted = self.conflicts > 0;
-        let text = self.edits.applied().filter(|_| !self.unmarkable)?;
-        Some(match conflicted {
-            true => MergeOutcome::Conflicted(text),
-            false => MergeOutcome::Clean(text),
-        })
+        match self.edits.applied().filter(|_| !self.unmarkable) {
+            Some(text) if conflicted => MergeOutcome::Conflicted(text),
+            Some(text) => MergeOutcome::Clean(text),
+            None if conflicted => conflicted_by_lines(&file),
+            None => merged_by_lines(&file),
+        }
     }
 
     /// Two objects merge by key, two arrays by entry; anything else cannot be merged inside.
@@ -64,6 +73,7 @@ impl<'a> Update<'a> {
                 self.merge_entries(ours, [base_entries(base_kind), entries, from])
             }
             (Decision::Keep, _, _) => {}
+            (Decision::Conflict, _, _) => self.unmarked_conflict(),
             _ => self.unmarkable = true,
         }
     }
@@ -97,7 +107,7 @@ impl<'a> Update<'a> {
                 theirs,
                 previous: key.previous,
             }),
-            (Decision::Conflict, None, _) => self.unmarkable = true,
+            (Decision::Conflict, None, _) => self.unmarked_conflict(),
             _ => {}
         }
     }
@@ -126,8 +136,14 @@ impl<'a> Update<'a> {
                 self.edits.push(edit);
                 self.conflicts += 1;
             }
-            None => self.unmarkable = true,
+            None => self.unmarked_conflict(),
         }
+    }
+
+    /// A conflict with no lines of its own in the file: the whole file merges by lines.
+    fn unmarked_conflict(&mut self) {
+        self.conflicts += 1;
+        self.unmarkable = true;
     }
 
     /// A container that loses every entry is written anew with the added ones. Removals go in

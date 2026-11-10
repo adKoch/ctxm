@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/unapply/restore.rs, crates/core/src/json/update/**, tests/vectors/json/unapply-*]
-reviewed: 2026-11-09
+reviewed: 2026-11-10
 ---
 # JSON restore (unapply)
 
@@ -26,7 +26,10 @@ it).
 ## Clashes
 A key the template's part set and the user then edited, or deleted while the template had overridden it, is a
 conflict at that key, as on update. The unapply never writes the marked text: the file stays as it is and the
-original is held (`Keep(Conflict)`), so nothing is lost. An edit inside a key the template added (an argument of its
+original is held (`Keep(Conflict)`), so nothing is lost. A conflict the per-key merge cannot mark makes the whole
+file a conflict even where the line merge alone would come out clean (`update/conflicts.md`, TSK-115; unit test
+`a_conflict_the_merge_cannot_mark_keeps_the_file_and_holds_the_original`, vector
+`unapply-unmarkable-conflict-keeps-the-file`). An edit inside a key the template added (an argument of its
 server) is such a conflict too. An array entry the user edited is a new entry to the merge, so it stays and the
 template's old one goes.
 

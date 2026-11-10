@@ -114,3 +114,42 @@ fn an_edit_inside_the_templates_server_is_a_conflict_never_dropped() {
     assert_eq!(file(&plan, ".mcp.json").change, kept);
     assert_eq!(project.text(".mcp.json").unwrap(), edited);
 }
+
+/// TSK-115: the template wrote "a" and "permissions" (`replace`) and the user edited both. The
+/// per-key merge cannot mark them, and the line merge alone would come out clean.
+#[test]
+fn a_conflict_the_merge_cannot_mark_keeps_the_file_and_holds_the_original() {
+    let library = MemoryStore::default()
+        .with_template("go", REPLACE_TEMPLATE)
+        .with_fragment_bytes("settings.json", UNMARKABLE_RENDER.as_bytes());
+    let mut project = MemoryProject::default();
+    let path = ".claude/settings.json";
+    write(&mut project, path, UNMARKABLE_ORIGINAL.as_bytes(), false);
+    let mut project = apply(&library, project);
+    write(&mut project, path, UNMARKABLE_EDITED.as_bytes(), false);
+
+    let plan = plan(&project);
+    project.write_all(plan.write_plan()).unwrap();
+
+    let kept = UnapplyChange::Keep(KeptReason::Conflict);
+    assert_eq!(file(&plan, path).change, kept);
+    assert_eq!(project.text(path).unwrap(), UNMARKABLE_EDITED);
+    let held = project.text(".ctxm/base/.claude/settings.json").unwrap();
+    assert_eq!(held, UNMARKABLE_ORIGINAL);
+}
+
+const REPLACE_TEMPLATE: &str = r#"
+[[entry]]
+fragment = "settings.json"
+target = ".claude/settings.json"
+merge-type = "replace"
+"#;
+const UNMARKABLE_RENDER: &str = include_str!(
+    "../../../../../tests/vectors/json/unapply-unmarkable-conflict-keeps-the-file/base"
+);
+const UNMARKABLE_EDITED: &str = include_str!(
+    "../../../../../tests/vectors/json/unapply-unmarkable-conflict-keeps-the-file/ours"
+);
+const UNMARKABLE_ORIGINAL: &str = include_str!(
+    "../../../../../tests/vectors/json/unapply-unmarkable-conflict-keeps-the-file/theirs"
+);

@@ -72,11 +72,10 @@ impl FormatHandler for JsonHandler {
 /// Key by key when all three are JSON values, otherwise line by line, as for TOML: an update is
 /// never refused.
 fn merge_keys_or_lines(base: &str, ours: &str, theirs: &str) -> MergeOutcome {
-    let merged = match (parsed(base), parsed(ours), parsed(theirs)) {
+    match (parsed(base), parsed(ours), parsed(theirs)) {
         (Some(base), Some(ours), Some(theirs)) => update::merge(&base, &ours, &theirs),
-        _ => None,
-    };
-    merged.unwrap_or_else(|| merge_lines(base, ours, theirs))
+        _ => merge_lines(base, ours, theirs),
+    }
 }
 
 /// `None` for a side that is not one JSON value or has only whitespace.
