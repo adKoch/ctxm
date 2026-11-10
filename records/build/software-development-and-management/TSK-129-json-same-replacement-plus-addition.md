@@ -1,7 +1,7 @@
 ---
 id: TSK-129
 title: "JSON update: the same replacement plus an extra new entry is not a conflict"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/history/update-and-unapply.md   # update semantics the vectors pin
   - wiki/pages/testing/probes/json-triple-probes.md   # random-triple probe, to check no wrong clean result
   - wiki/pages/testing/golden-vectors.md   # when vectors are required
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-125 reviewer
 approved_by: Leader decision within ADR-020 amendment 1 ("Both sides replacing it with the same value is clean"); fixes TSK-125 criterion 2
@@ -74,3 +74,8 @@ Scenario: vectors and checks
   Wiki: read wiki/pages/development/golden-vectors/runner.md (running only the vectors target), wiki/pages/testing/probes/json-triple-probes.md
   Wiki: updated wiki/pages/core/formats/json/update/README.md (what "differently" means after TSK-129, with the union and conflict examples)
   Wiki: saved ~5 min (json/update/README.md pointed straight at entries.rs and the replacement-by-place model)
+- 2026-11-10: review round 1/3 PASS (1 nitpick: containment ignores order, so ours [A] against theirs [B,A] merges clean as a union; no identity key can tell the cases apart). Merged into main.
+  Wiki: must-read wiki/pages/core/formats/json/update/README.md — a replacement is found by place, from an LCS diff per side; the change touches only the "differently" test on top of it.
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a different replacement is marked at the member that holds the array, with the whole array in each section; the new conflict vector matches this.
+  Wiki: read records/design/architecture-management/ADR-020-json-merge.md (Amendment 1), .claude/rules/clean-code.md
+  Wiki: saved ~5 min (json/update/README.md pointed straight at entries.rs)
