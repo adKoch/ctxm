@@ -9,11 +9,18 @@ branch: task/TSK-117-template-add-missing-path
 depends_on: [TSK-109]
 scope: [crates/cli/src/commands/template/add/**, tests/e2e/tests/cli_template_refusals.rs, wiki/pages/cli/template-command.md]
 wiki:
+  - wiki/pages/cli/output-and-exit-codes.md   # exit 1 and message style for usage errors
+  - wiki/pages/testing/probing-refusals.md   # how refusals are probed ("nothing written")
+  - wiki/pages/testing/e2e.md   # how the CLI e2e tests are built
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - milestone 2 test 0.5 (tester)
 approved_by: adam koc (chat, 2026-11-10 — "Yes, in 0.5 (Recommended)")
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/cli/template-command.md   # how `template add` tells a file from a folder and refuses; the model to extend
+
 ## Goal
 `ctxm template add <name> <missing path>` says "adding a file needs --target and --merge-type", which misleads when
 the path does not exist. It should say the path does not exist (exit 1 and nothing written stay as they are).

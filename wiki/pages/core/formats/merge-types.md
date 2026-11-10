@@ -32,7 +32,7 @@ Any other pair is `HandlerError::UnsupportedMergeType`, naming the target, the h
 - The contract stub does not repeat the rule: `../../server/template-editor-stub.md`.
 
 ## A third caller: the format default
-The table's last column is `apply/format.rs::default_merge_type`. An apply uses it for an existing target whose entry
+The table's last column is `apply/format.rs::default_merge_type`. An apply uses it for any target whose entry
 sets none (`apply/targets.rs`); `library/author/format_default.rs::AuthoredFile::format_merge_type` writes it into
 each entry of a folder `template add` (REQ-005 §2.3, TSK-109). A change to a format's default changes both what an
 apply merges and what a folder add stores.

@@ -9,11 +9,18 @@ branch: task/TSK-116-install-names-earlier-ctxm
 depends_on: [TSK-110]
 scope: [scripts/install.sh, docs/packaging.md, wiki/pages/development/packaging/README.md]
 wiki:
+  - wiki/pages/development/packaging/gotchas.md   # packaging pitfalls seen so far
+  - wiki/pages/development/scripts.md   # script conventions
+  - wiki/pages/testing/tiers.md   # which checks a script change needs
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-110 reviewer
 approved_by: adam koc (chat, 2026-11-10 — "Yes, in 0.5 (Recommended)")
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/development/packaging/README.md   # "Install (TSK-110)": what install.sh does and why (the model to extend)
+
 ## Goal
 `scripts/install.sh` says the target folder "is on your PATH" when the folder is listed, even if another `ctxm`
 (for example `~/.nix-profile/bin/ctxm` from the documented `nix profile` route) comes earlier and is the one that
