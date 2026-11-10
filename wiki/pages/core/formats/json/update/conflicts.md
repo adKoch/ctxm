@@ -18,6 +18,11 @@ then the block also takes in the member before it, every section starts with tha
 the key keeps it without its comma (TSK-106 review). So keeping any one section and deleting the markers leaves
 valid JSON. Unit test: `keeping_any_one_section_leaves_valid_json`.
 
+An array entry both sides replaced differently (`README.md`) is marked the same way at the member that holds the
+array: each section is the whole array as that side wrote it, so keeping one keeps one version of the entry (vector
+`update-array-entry-replaced-differently-is-conflict`, the owner's Stop-hook case). A root array has no member, so
+the whole file merges by lines and stays a conflict (below).
+
 ## Line-based fallback
 The whole file merges line by line (`merge::merge_lines`, `../../line-merge/README.md`) instead when:
 - a side is not one JSON value or holds only whitespace, or the roots differ in kind;

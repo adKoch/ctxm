@@ -1,5 +1,7 @@
 //! What the update does with one key or value, from its three versions (ADR-004, ADR-020 §5).
 
+use super::array_entries;
+use super::entries::replaced_differently;
 use crate::json::syntax::{Kind, Member, Node};
 
 /// One key's value in the base (the last render), the file (`ours`) and the new render
@@ -61,19 +63,30 @@ impl<'a> Versions<'a> {
     }
 
     /// Objects on both sides merge key by key and arrays entry by entry, unless the base had
-    /// another kind of value there. Otherwise a value changed on one side only takes that side,
-    /// and one changed differently on both is a conflict. Values compare as JSON, not as text.
+    /// another kind of value there, or both replaced one entry differently (a conflict). Otherwise a
+    /// value changed on one side only takes that side, and one changed differently on both is a
+    /// conflict. Values compare as JSON, not as text.
     pub fn decide(&self) -> Decision {
         if self.both_are(|kind| matches!(kind, Kind::Object(_))) {
             Decision::MergeObjects
         } else if self.both_are(|kind| matches!(kind, Kind::Array(_))) {
-            Decision::MergeArrays
+            self.merge_or_conflict_entries()
         } else if same(self.theirs, self.base) || same(self.ours, self.theirs) {
             Decision::Keep
         } else if same(self.ours, self.base) {
             Decision::TakeTheirs
         } else {
             Decision::Conflict
+        }
+    }
+
+    /// Arrays merge entry by entry unless both sides replaced one entry differently.
+    fn merge_or_conflict_entries(&self) -> Decision {
+        let entries = |node: Option<&'a Node>| array_entries(node.map(|node| &node.kind));
+        if replaced_differently(entries(self.base), entries(self.ours), entries(self.theirs)) {
+            Decision::Conflict
+        } else {
+            Decision::MergeArrays
         }
     }
 

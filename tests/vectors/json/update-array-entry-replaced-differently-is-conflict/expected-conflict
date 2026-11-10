@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": ["Bash(ls)"]
+  },
+  "hooks": {
+<<<<<<< ours
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "echo mine" }
+        ]
+      }
+    ],
+||||||| original
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "echo finished" }
+        ]
+      }
+    ],
+=======
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "echo theirs" }
+        ]
+      }
+    ],
+>>>>>>> theirs
+    "Notification": []
+  }
+}

@@ -31,7 +31,8 @@ file a conflict even where the line merge alone would come out clean (`update/co
 `a_conflict_the_merge_cannot_mark_keeps_the_file_and_holds_the_original`, vector
 `unapply-unmarkable-conflict-keeps-the-file`). An edit inside a key the template added (an argument of its
 server) is such a conflict too. An array entry the user edited is a new entry to the merge, so it stays and the
-template's old one goes.
+template's old one goes. Only where the original held, in that entry's place, an entry the render lacks (a
+`replace` took it out) is it an entry replaced on both sides, a conflict since TSK-125 (`update/README.md`).
 
 ## After a resolved conflict
 `ctxm resolve` stores nothing but the cleared flag (`../../history/resolve.md`), and the `rendered` copy is the
