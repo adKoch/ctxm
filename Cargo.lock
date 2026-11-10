@@ -220,7 +220,7 @@ dependencies = [
 
 [[package]]
 name = "ctxm-cli"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "clap",
  "ctxm-core",
@@ -234,7 +234,7 @@ dependencies = [
 
 [[package]]
 name = "ctxm-core"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "diffy",
  "minijinja",
@@ -248,7 +248,7 @@ dependencies = [
 
 [[package]]
 name = "ctxm-e2e"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "ctxm-core",
  "ctxm-library-git",
@@ -258,7 +258,7 @@ dependencies = [
 
 [[package]]
 name = "ctxm-library-git"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "ctxm-core",
  "git2",
@@ -269,7 +269,7 @@ dependencies = [
 
 [[package]]
 name = "ctxm-project-fs"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "ctxm-core",
  "tempfile",
@@ -277,7 +277,7 @@ dependencies = [
 
 [[package]]
 name = "ctxm-server"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "axum",
  "base64",
