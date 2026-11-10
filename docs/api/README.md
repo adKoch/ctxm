@@ -1,4 +1,4 @@
-# The local server's API (contract 0.3.0, release 0.4)
+# The local server's API (contract 0.4.0, release 0.5)
 
 `openapi.yaml` beside this page is the contract between the local server (`ctxm serve`, TSK-018) and the web UI
 (TSK-019, TSK-020): every operation with its request, response and error schemas and examples. This page holds what

@@ -68,6 +68,11 @@ fn an_unreadable_input_names_the_input_and_the_problem() {
         ),
         (
             ContentSource::Existing,
+            ContentProblem::InvalidJson,
+            "existing-invalid-json",
+        ),
+        (
+            ContentSource::Existing,
             ContentProblem::NotUtf8Text,
             "existing-not-utf8",
         ),
@@ -75,6 +80,11 @@ fn an_unreadable_input_names_the_input_and_the_problem() {
             ContentSource::Fragment,
             ContentProblem::InvalidToml,
             "fragment-invalid-toml",
+        ),
+        (
+            ContentSource::Fragment,
+            ContentProblem::InvalidJson,
+            "fragment-invalid-json",
         ),
         (
             ContentSource::Fragment,

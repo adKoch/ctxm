@@ -1,6 +1,6 @@
 ---
-covers: [web/tests/template-editor.test.ts, web/tests/template-editor-error-wrap.test.ts, web/tests/template-editor-draft.test.ts, web/tests/template-editor-variables.test.ts, web/src/lib/template-editor/**]
-reviewed: 2026-11-02
+covers: [web/tests/template-editor.test.ts, web/tests/template-editor-error-wrap.test.ts, web/tests/template-editor-draft.test.ts, web/tests/template-editor-variables.test.ts, web/tests/template-editor-json.test.ts, web/src/lib/template-editor/**]
+reviewed: 2026-11-09
 ---
 # How the template editor is checked
 
@@ -11,6 +11,9 @@ The parts: `README.md`. Svelte and Biome traps of the web code: `../../developme
 - `template-editor.test.ts`: create, edit (changed, added, removed), marks before the save, refusals keeping the text
   (bad name, stale), the check's refusal, no shortcut from a field or the editor, a hostile name and Preview.
 - `template-editor-draft.test.ts`: kept or written per file.
+- `template-editor-json.test.ts` (TSK-108): a `.claude/settings.json` target offers `json-merge` and
+  `json-override` and saves with either; the contract's `MergeType` and `Warning` enums equal the client types (a
+  `Record` over each type, so a missing word fails `svelte-check`), the editor's `MERGE_TYPES` and the stub's.
 - `template-editor-variables.test.ts`: added, changed (to two lines) and removed, read back; a bad, a reserved and a
   twice-given name refused with its reason, kept, nothing sent; a name with a right-to-left override, a zero-width
   space or a control character named escaped in the field and the refusal (TSK-097). `client-authoring.test.ts`

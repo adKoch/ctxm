@@ -10,8 +10,10 @@ export type Warning =
   | "exists"
   | "no-merge-type"
   | "existing-invalid-toml"
+  | "existing-invalid-json"
   | "existing-not-utf8"
   | "fragment-invalid-toml"
+  | "fragment-invalid-json"
   | "fragment-not-utf8";
 
 /** A managed file's state; `conflicted` wins over what is on disk. */

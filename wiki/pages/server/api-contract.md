@@ -1,6 +1,6 @@
 ---
 covers: [docs/api/**]
-reviewed: 2026-11-02
+reviewed: 2026-11-09
 ---
 # The API contract
 
@@ -20,7 +20,10 @@ The contract is `docs/api/openapi.yaml`; the table of operations, needs, core fu
   core (one server function, TSK-079: `local-server.md`): `../x` or `a/.git` is `400 invalid-name`, never 404.
 - Classifying fields are the porcelain's fixed words (`../cli/porcelain.md`): file states, change kinds, merge
   types, marks, warnings. A new word in the core needs one in `openapi.yaml`'s enum too, as it needs one in
-  `docs/cli.md`.
+  `docs/cli.md`. A new merge type or warning word also goes into the client's `MergeType` or `Warning`
+  (`web/src/lib/api/`), the editor's `MERGE_TYPES` (`draft.ts`) and the stub's (`author-checks.ts`);
+  `web/tests/template-editor-json.test.ts` fails until all of them equal the contract's enum (TSK-108, contract
+  0.4.0: `json-merge`, `json-override`, `existing-invalid-json`, `fragment-invalid-json`).
 - `cli` on project responses gives the exit code the matching command would give, with the meanings `success`,
   `error`, `conflicts-left`, `aborted` (`../cli/output-and-exit-codes.md`).
 

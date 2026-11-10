@@ -12,7 +12,8 @@ import type { StubLibrary } from "./library.ts";
 import { isDenylisted, refusal, type StubResponse, shownOf } from "./names.ts";
 import { isStorableName } from "./template-names.ts";
 
-const MERGE_TYPES = [
+/** The merge type names the stub knows: the contract's `MergeType`. */
+export const MERGE_TYPES = [
   "replace",
   "skip-if-exists",
   "append",
@@ -22,6 +23,8 @@ const MERGE_TYPES = [
   "markdown-replace",
   "toml-merge",
   "toml-override",
+  "json-merge",
+  "json-override",
 ];
 
 interface Problem {
