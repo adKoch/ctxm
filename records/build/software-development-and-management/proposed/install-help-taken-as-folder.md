@@ -1,7 +1,7 @@
 ---
 id:
 title: "scripts/install.sh takes --help as the target folder"
-status: proposed
+status: became TSK-123
 requirement: REQ-005
 release:
 milestone:

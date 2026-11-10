@@ -1,0 +1,46 @@
+---
+id: TSK-123
+title: "scripts/install.sh takes --help as the target folder"
+status: submitted
+requirement: REQ-005
+release: 0.5
+milestone: 2
+branch: task/TSK-123-install-help
+depends_on: []
+scope: [scripts/install.sh, docs/packaging.md, docs/scripts.md, wiki/pages/development/packaging/install.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - Leader (2026-11-10, while drafting REL-v0.5.0-rc.1)
+approved_by: adam koc (chat, 2026-11-10 — "Yes, in 0.5")
+---
+## Must read
+
+## Goal
+`scripts/install.sh --help` builds ctxm and installs it into a new folder named `--help` in the current folder ("installed ctxm 0.4.0: <checkout>/--help/ctxm"). Any argument that starts with `-` is taken as the folder, so a user who asks for help gets a stray folder and a binary instead. Outcome wanted: `--help` / `-h` print the usage and change nothing; another argument starting with `-` is refused with the usage, nothing built or written.
+
+## Acceptance criteria
+```gherkin
+Scenario: asking for help changes nothing
+  When I run scripts/install.sh --help (or -h)
+  Then it prints the usage, exits 0, builds nothing and creates no folder
+
+Scenario: an unknown option is refused
+  When I run scripts/install.sh --target x
+  Then it exits 1 naming the option, and creates no folder
+```
+
+## Constraints
+- The install behaviour for a folder argument stays as it is (TSK-110, TSK-116, TSK-118).
+
+## Out of scope
+- Other install options.
+
+## Testing notes
+- Run the script with `--help`, `-h` and an unknown option from a temporary folder; nothing new appears there and no build starts.
+
+## Release notes
+- `scripts/install.sh --help` prints its usage instead of installing into a folder named `--help`.
+
+## Log
+- 2026-11-10: written by the Leader from proposed/install-help-taken-as-folder.md after the owner's "Yes, in 0.5" (fix before v0.5.0-rc.1). Librarian references before dispatch.
