@@ -27,4 +27,5 @@ overwritten without a merge type" and "line endings stay as they were" are prove
 `text/append-crlf-keeps-line-endings`).
 
 The runner has no path override:
-a case outside the vector folder needs a unit test in a copy of the crate (TSK-125 review). Layout and runner: `../development/golden-vectors/README.md`. They run in the minimal tier (`scripts/test.sh`).
+a case outside the vector folder needs a unit test in a copy of the crate (TSK-125 review).
+Layout and runner: `../development/golden-vectors/README.md`. They run in the minimal tier (`scripts/test.sh`).
