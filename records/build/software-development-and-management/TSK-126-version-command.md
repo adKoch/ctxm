@@ -1,7 +1,7 @@
 ---
 id: TSK-126
 title: "CLI: `ctxm version` command"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -61,3 +61,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-10: the owner: "Let's also add help command"; `ctxm help` exists, so I asked what it should add: "Add `ctxm version`".
+- 2026-11-10: librarian references set (531ee1f). Dispatched to the worker.

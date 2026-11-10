@@ -1,7 +1,7 @@
 ---
 id: TSK-124
 title: "JSON unapply after a resolved conflict takes the template's keys out"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -82,3 +82,4 @@ Scenario: vectors and checks
 
 ## Log
 - 2026-11-10: written from proposed/json-unapply-after-resolved-conflict.md; owner "Fix in 0.5.1".
+- 2026-11-10: librarian references set (531ee1f). Gaps: no page says what `ctxm resolve` leaves as the stored render/original in the lock, in terms a JSON unapply can rely on. Dispatched to the worker.
