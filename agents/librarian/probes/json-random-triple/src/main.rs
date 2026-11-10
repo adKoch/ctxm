@@ -30,12 +30,16 @@ fn mutate(v: &mut V, r: &mut R, d: u32) {
         let i = r.r(m.len() as u64) as usize;
         match op {
             1 => { m.remove(i); }
-            2 => { if let V::O(_) = m[i].1 { mutate(&mut m[i].1, r, d + 1) } else { m[i].1 = val(r, d) } }
-            3 => { if let V::A(a) = &mut m[i].1 { if r.r(2) == 0 && !a.is_empty() { a.remove(0); } else { a.push(V::S(format!("u{}", r.r(4)))); } } else { m[i].1 = scalar(r) } }
+            2 => { match &mut m[i].1 { V::O(_) => mutate(&mut m[i].1, r, d + 1), V::A(a) if !a.is_empty() && r.r(2) == 0 => replace_entry(a, r), _ => m[i].1 = val(r, d) } }
+            3 => { if let V::A(a) = &mut m[i].1 { match r.r(3) { 0 if !a.is_empty() => { a.remove(0); }
+                1 if !a.is_empty() => replace_entry(a, r),
+                _ => a.push(V::S(format!("u{}", r.r(4)))) } } else { m[i].1 = scalar(r) } }
             _ => { if m.len() > 1 { let e = m.remove(i); m.push(e); } }
         }
     }
 }
+// ADR-020 amendment 1: replace one entry in place, so both sides often replace the same one
+fn replace_entry(a: &mut [V], r: &mut R) { let j = r.r(a.len() as u64) as usize; a[j] = V::S(format!("u{}", r.r(3))); }
 fn write(v: &V, r: &mut R, ind: &str, lvl: usize, out: &mut String) {
     match v {
         V::S(s) => out.push_str(&format!("\"{s}\"")),
@@ -65,6 +69,7 @@ fn reff(b: Option<&J>, o: Option<&J>, t: Option<&J>) -> Result<Option<J>, ()> {
     if isarr(o) && isarr(t) && (b.is_none() || isarr(b)) {
         let e = vec![]; let ba = b.and_then(|b| b.as_array()).unwrap_or(&e);
         let (oa, ta) = (o.unwrap().as_array().unwrap(), t.unwrap().as_array().unwrap());
+        if replaced_differently(ba, oa, ta) { return Err(()); }
         let mut res: Vec<J> = oa.iter().filter(|x| !(ba.contains(x) && !ta.contains(x))).cloned().collect();
         let mut added: Vec<J> = vec![];
         for x in ta { if !ba.contains(x) && !oa.contains(x) && !added.contains(x) { added.push(x.clone()); } }
@@ -74,6 +79,38 @@ fn reff(b: Option<&J>, o: Option<&J>, t: Option<&J>) -> Result<Option<J>, ()> {
     if t == b || o == t { return Ok(o.cloned()); }
     if o == b { return Ok(t.cloned()); }
     Err(())
+}
+
+// ADR-020 amendment 1 (TSK-125, TSK-129): a base entry both sides replaced is a conflict unless one
+// side's new entries are all among the other's. A replacement is found by place: per base entry,
+// the entries new to the base that a side put where it took that entry out (an LCS diff).
+fn replaced_differently(b: &[J], o: &[J], t: &[J]) -> bool {
+    let (ro, rt) = (replacements(b, o), replacements(b, t));
+    let within = |p: &Vec<J>, w: &Vec<J>| p.iter().all(|x| w.contains(x));
+    let d = ro.iter().zip(&rt).any(|(x, y)| matches!((x, y), (Some(x), Some(y)) if !within(x, y) && !within(y, x)));
+    if d { REPLACED.fetch_add(1, std::sync::atomic::Ordering::Relaxed); }
+    d
+}
+static REPLACED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+fn replacements(b: &[J], s: &[J]) -> Vec<Option<Vec<J>>> {
+    let w = s.len() + 1;
+    let mut l = vec![0usize; (b.len() + 1) * w];
+    for i in (0..b.len()).rev() { for j in (0..s.len()).rev() {
+        l[i * w + j] = if b[i] == s[j] { l[(i + 1) * w + j + 1] + 1 } else { l[(i + 1) * w + j].max(l[i * w + j + 1]) };
+    } }
+    let mut res = vec![None; b.len()];
+    let (mut i, mut j, mut taken, mut put) = (0, 0, vec![], vec![]);
+    let flush = |taken: &mut Vec<usize>, put: &mut Vec<J>, res: &mut Vec<Option<Vec<J>>>| {
+        let new: Vec<J> = put.drain(..).filter(|x| !b.contains(x)).collect();
+        for k in taken.drain(..) { if !new.is_empty() { res[k] = Some(new.clone()); } }
+    };
+    while i < b.len() || j < s.len() {
+        if i < b.len() && j < s.len() && b[i] == s[j] { flush(&mut taken, &mut put, &mut res); i += 1; j += 1; }
+        else if j == s.len() || (i < b.len() && l[(i + 1) * w + j] >= l[i * w + j + 1]) { taken.push(i); i += 1; }
+        else { put.push(s[j].clone()); j += 1; }
+    }
+    flush(&mut taken, &mut put, &mut res);
+    res
 }
 
 fn main() {
@@ -106,5 +143,5 @@ fn main() {
             }
         }
     }
-    println!("n={n} clean={clean} conflicted={conf} wrong_clean={wrong} silent_clean={silent} whole_file={whole} fallback_conflicted={fbconf} fallback_ours_differs={badours}");
+    println!("n={n} clean={clean} conflicted={conf} wrong_clean={wrong} silent_clean={silent} whole_file={whole} fallback_conflicted={fbconf} fallback_ours_differs={badours} replaced_differently={}", REPLACED.load(std::sync::atomic::Ordering::Relaxed));
 }

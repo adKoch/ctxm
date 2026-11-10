@@ -5,7 +5,7 @@ reviewed: 2026-11-10
 # Probing the JSON handler
 
 Shapes that found what single cases missed in the JSON combine (`../../core/formats/json/README.md`; TSK-105,
-TSK-106, TSK-113). Update and unapply: `json-triple-probes.md`. Probe crate recipe:
+TSK-106, TSK-113). Update and unapply: `json-triple-probes/`. Probe crate recipe:
 `../../development/working-in-worktrees.md`.
 
 ## Combine (`JsonHandler::combine`, each case under `json-merge` and `json-override`)
@@ -19,4 +19,4 @@ TSK-106, TSK-113). Update and unapply: `json-triple-probes.md`. Probe crate reci
 - A bad existing file or fragment with None, `replace`, `skip-if-exists` and `append`.
 
 ## Update and unapply
-Random-triple probe, layout sweep and number equality: `json-triple-probes.md`.
+Random-triple probe, layout sweep and number equality: `json-triple-probes/`.
