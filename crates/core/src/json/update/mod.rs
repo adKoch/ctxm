@@ -1,9 +1,11 @@
 //! The 3-way merge of an update, per key and per array entry (ADR-004, ADR-020 §5): a key or entry
-//! changed on one side only takes that side; a key changed differently on both is a conflict. The
-//! file (`ours`) is edited in place, so its order and layout stay.
+//! changed on one side only takes that side; a key changed differently on both is a conflict, and
+//! so is an array entry both sides replaced, each with something else. The file (`ours`) is
+//! edited in place, so its order and layout stay.
 
 mod conflict;
 mod decision;
+mod entries;
 mod fallback;
 mod removal;
 
@@ -70,7 +72,7 @@ impl<'a> Update<'a> {
                 self.merge_members(ours, [base_members(base_kind), members, from])
             }
             (Decision::MergeArrays, Kind::Array(entries), Kind::Array(from)) => {
-                self.merge_entries(ours, [base_entries(base_kind), entries, from])
+                self.merge_entries(ours, [array_entries(base_kind), entries, from])
             }
             (Decision::Keep, _, _) => {}
             (Decision::Conflict, _, _) => self.unmarked_conflict(),
@@ -113,7 +115,8 @@ impl<'a> Update<'a> {
     }
 
     /// An entry the new render dropped goes, one it added comes, each once; the file's own
-    /// entries stay. Array entries have no identity but their value, so they never conflict.
+    /// entries stay. Both sides replacing one entry differently was found a conflict before
+    /// (`entries`).
     fn merge_entries(&mut self, array: &'a Node, entries: [&'a [Node]; 3]) {
         let [base, ours, theirs] = entries;
         let removed = (0..ours.len())
@@ -177,8 +180,9 @@ fn base_members(base: Option<&Kind>) -> &[Member] {
     }
 }
 
-fn base_entries(base: Option<&Kind>) -> &[Node] {
-    match base {
+/// The entries of an array; none for anything else or an absent value.
+fn array_entries(value: Option<&Kind>) -> &[Node] {
+    match value {
         Some(Kind::Array(entries)) => entries,
         _ => &[],
     }

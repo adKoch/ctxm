@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/json/update/**, crates/core/src/json/edits.rs, tests/vectors/json/update-*]
-reviewed: 2026-11-09
+reviewed: 2026-11-10
 ---
 # JSON update (3-way merge)
 
@@ -18,10 +18,14 @@ in place so its key order, indentation and line endings stay (ADR-020 §4–5).
   goes after the object's last entry as on apply); the same change on both is no change; different changes (a
   removal counts) are a conflict (ADR-004, `conflicts.md`). Values compare as JSON (`1` = `1.0`, key order and
   layout do not count), so a template that only reformats changes nothing.
-- An array entry has no identity but its value, so arrays never conflict: an entry the base had and the new render
-  dropped leaves the file, one the new render added that the file lacks is appended once, the file's own entries
-  stay. A template entry whose value changed (a hook's command) is therefore removed and its new value appended at
-  the end.
+- An array entry has no identity but its value: an entry the base had and the new render dropped leaves the file,
+  one the new render added that the file lacks is appended once, the file's own entries stay. A template entry whose
+  value changed (a hook's command) is therefore removed and its new value appended at the end.
+- An entry both sides replaced, each with something else, is a conflict at the array's member (ADR-020 amendment 1,
+  TSK-125); the same replacement on both sides is kept once. `entries.rs` finds a replacement by place: a diff of
+  the base and each side (longest common subsequence of equal values) gives the base entries a side took out where
+  it put entries new to the base. An entry removed on one side, or moved, or taken out with an addition elsewhere is
+  no replacement, so one-sided changes and additions on both sides stay clean.
 - A removed entry goes with its comma; in a container whose entries sit on their own lines its whole lines go.
   Removals go in the file's order, so a file that reordered its keys still merges per key. A container that loses
   every entry is written anew with only the added ones (`[]` when none).
@@ -34,4 +38,4 @@ by offset. `applied` returns `None` when an edit starts inside an earlier one, s
 written back (`../../pitfalls/handler-pitfalls.md`); the update then falls back to lines.
 
 Vectors: `tests/vectors/json/update-*`, operation `three-way-merge-json` (ADR-020 §7). Unit tests:
-`json/tests/update.rs`, `json/tests/update_conflict.rs`.
+`json/tests/update.rs`, `json/tests/update_conflict.rs`, `json/tests/update_entries.rs`.

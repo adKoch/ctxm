@@ -5,6 +5,7 @@ mod invalid_content;
 mod layout;
 mod update;
 mod update_conflict;
+mod update_entries;
 mod values;
 
 use super::JsonHandler;

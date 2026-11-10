@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": ["Bash(ls)"]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "echo mine" }
+        ]
+      }
+    ],
+    "Notification": []
+  }
+}
