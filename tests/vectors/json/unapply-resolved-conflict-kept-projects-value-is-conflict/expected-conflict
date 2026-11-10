@@ -1,0 +1,30 @@
+{
+  "model": "opus",
+  "permissions": {
+    "allow": [
+<<<<<<< ours
+      "Bash(make)", "Bash(mine)",
+      "Bash(ls)",
+      "Bash(git status)"
+||||||| original
+      "Bash(make)",
+      "Bash(ls)",
+      "Bash(git status)"
+=======
+      "Bash(make)"
+>>>>>>> theirs
+    ]
+<<<<<<< ours
+  },
+  "hooks": {"Stop": [
+    {"hooks": [{"type": "command", "command": "echo v2"}]}
+  ]},
+  "env": {"LEVEL": "mine"}
+||||||| original
+  },
+  "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo v2"}]}]},
+  "env": {"LEVEL": "theirs"}
+=======
+  }
+>>>>>>> theirs
+}

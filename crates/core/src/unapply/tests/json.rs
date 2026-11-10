@@ -42,6 +42,18 @@ fn applied() -> MemoryProject {
 }
 
 #[test]
+fn an_unedited_file_gets_its_original_back_byte_for_byte() {
+    let mut project = applied();
+
+    let plan = plan(&project);
+    project.write_all(plan.write_plan()).unwrap();
+
+    assert_eq!(file(&plan, ".mcp.json").change, UnapplyChange::Restore);
+    assert_eq!(project.text(".mcp.json").unwrap(), MCP);
+    assert_eq!(project.text(".claude/settings.json").unwrap(), SETTINGS);
+}
+
+#[test]
 fn the_templates_server_goes_and_the_users_new_server_stays() {
     let mut project = applied();
     edit(&mut project, ".mcp.json", |text| {

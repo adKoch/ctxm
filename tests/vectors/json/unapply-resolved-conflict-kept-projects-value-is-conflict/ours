@@ -1,0 +1,14 @@
+{
+  "model": "opus",
+  "permissions": {
+    "allow": [
+      "Bash(make)", "Bash(mine)",
+      "Bash(ls)",
+      "Bash(git status)"
+    ]
+  },
+  "hooks": {"Stop": [
+    {"hooks": [{"type": "command", "command": "echo v2"}]}
+  ]},
+  "env": {"LEVEL": "mine"}
+}
