@@ -1,7 +1,7 @@
 ---
 id: TSK-119
 title: "A TOML conflict found per key is never turned into a clean line merge"
-status: submitted
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/development/golden-vectors.md   # the three-way-merge vector operations and case layout
   - wiki/pages/development/working-in-worktrees.md   # the probe crate recipe
   - wiki/pages/core/formats/edge-shapes.md   # TOML dotted keys, CRLF and BOM inputs to try
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-115 worker
 approved_by: adam koc (chat, 2026-11-10 — "Yes, in 0.5")
@@ -71,3 +71,10 @@ Scenario: an unmarkable TOML conflict is never clean
   Wiki: saved ~15 min (json-triple-probes.md: copying the probe and comparing with merge_lines)
   Proposed: records/build/software-development-and-management/proposed/toml-table-compare-skips-sub-tables.md
   Proposed: records/build/software-development-and-management/proposed/shared-whole-file-conflict.md
+- 2026-11-10: review round 1/3 PASS (seed 3, 50,000 triples: 0 silent clean via lines). Non-blocking: (1) whole-file conflict repeats JSON's (marked; proposed/shared-whole-file-conflict.md); (2) the per-key path still loses a sub-table (proposed/toml-table-compare-skips-sub-tables.md, to the owner) and case #307 lost whitespace when the other side's item was taken (`env= {`, `[model ]`; ADR-006) → proposed/toml-taken-item-loses-whitespace.md. Merged into main.
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — when a conflict was found and the line merge comes out clean, the whole file becomes one conflict, ours byte for byte, and a conflicted line merge is kept; checked the TOML copy against `json/update/fallback.rs`
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — a conflict on a table or array of tables (no key line shows it) falls back to the line merge; the new paragraph matches the code
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — diffy 0.4 can merge a rewritten block clean and drop the other side's deletion; the new vector shows it (`merge_lines` gives Clean(ours))
+  Wiki: must-read wiki/pages/testing/probes/json-triple-probes.md — tell the fallback from the per-key path by comparing with `merge::merge_lines`, not by a shape check; used to read the `*_via_lines` counts
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe), wiki/pages/testing/probes/toml-triple-probes.md (new, followed as written; it worked)
+  Wiki: saved ~15 min (toml-triple-probes.md + working-in-worktrees.md: the probe ran first time)
