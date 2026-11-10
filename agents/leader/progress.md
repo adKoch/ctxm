@@ -7,7 +7,7 @@
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
 - 0.4 RELEASED: v0.4.0 tagged 2026-11-06 on 57b21a2 (owner "ok approved"). REQ-004 done, v0.4 plan closed. For 0.5 planning: summary check becomes an error (owner-approved); proposed/wiki-full-folders-0.5.md; known limits in REL-v0.4.0-rc.1.md. Always git checkout main before committing records after a tester run.
-- 0.5 (2026-11-10): MERGED TSK-105..111, 113, 114; milestone 2 PASSED; owner approved contract 0.4.0. Working (worktrees): TSK-115 (JSON conflict never clean), TSK-116 (install fix, owner), TSK-117 (missing-path message, owner). Milestone 1 test after TSK-115 merges (tasks 105..108, 113, 115). TSK-116/117 retested at the final test. Librarian next: json-probes.md over 570 words (split after TSK-115). Then final testing, librarian release review, TSK-112 version 0.5.0, RC. No owner questions open.
+- 0.5 (2026-11-10): MERGED TSK-105..111, 113..117; milestone 2 PASSED; contract 0.4.0 approved. Running: milestone 1 test (test/0.5-m1, on 926f140), TSK-118 (install compares binaries). Owner question open: proposed/toml-conflict-never-silently-clean.md (Leader recommends in 0.5). Librarian next: json-probes.md over limit; conflict-markers.md whole-file shape; agents/reviewer notes (json-probe-mixed-indent.md, json-random-triple-probe/, stub-nix-probe-path.md); remove json-silent-clean-repro/ link (TSK-115 merged; vectors now hold it). Then final testing, librarian release review, TSK-112, RC.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
