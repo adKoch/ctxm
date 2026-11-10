@@ -1,7 +1,7 @@
 ---
 id: TSK-127
 title: "Release: version 0.5.1"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/packaging/install.md   # what `nix run` and `nix build` print, if the install paths fail
   - wiki/pages/development/packaging/gotchas.md   # known packaging traps
   - wiki/pages/development/scripts.md   # the check and release-scenario scripts
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5.1"; v0.5.1 plan)
 ---
@@ -54,5 +54,9 @@ Scenario: the install paths report it
 - 2026-11-10: all other 0.5.1 tasks merged; dispatched to the worker. Note from TSK-126 review: tests/e2e/tests/cli.rs:16 expects "ctxm 0.5.0".
 - 2026-11-10: submitted, commit 678b300. Sent to the reviewer.
   Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly these files: Cargo.toml, Cargo.lock, web/package.json and its lock, cli.rs, scenarios.sh and the docs/packaging.md Size line. The openapi info.version stays.
+  Wiki: read wiki/pages/development/packaging/versions.md
+  Wiki: saved ~10 min (wiki/pages/development/packaging/versions.md)
+- 2026-11-10: review round 1/3 PASS (no findings). Merged into main.
+  Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly Cargo.toml, Cargo.lock (workspace crates), web/package.json and its lock (top and packages.""), cli.rs, scenarios.sh and the docs/packaging.md Size line; openapi info.version is versioned on its own and stays 0.4.0.
   Wiki: read wiki/pages/development/packaging/versions.md
   Wiki: saved ~10 min (wiki/pages/development/packaging/versions.md)
