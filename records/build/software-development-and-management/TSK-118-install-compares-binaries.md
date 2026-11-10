@@ -55,3 +55,4 @@ Scenario: a different ctxm earlier on the PATH is still named
 
 ## Log
 - 2026-11-10: written by the Leader from the TSK-116 review (suggestion 1), standing approval within the owner's TSK-116 decision. References copied from TSK-116 (same area). Dispatched to worker (worktree).
+- 2026-11-10: dispatched to worker (worktree) on main 926f140.
