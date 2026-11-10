@@ -8,7 +8,7 @@ Random base, ours and theirs through the TOML update, compared with a value-base
 clean line merge of an unmarkable conflict (TSK-119). The source is `agents/worker/probes/toml-random-triple/`
 (`Cargo.toml`, `src/main.rs`; args: seed, count; `VECTOR=<dir>` instead prints `merge_lines` and the handler's result
 for that case folder's `base`, `ours`, `theirs`): copy it to `agents/<role>/tmp-task/probe/` with a copy of
-`Cargo.lock` (recipe: `../../development/working-in-worktrees.md`). The JSON one is `json-triple-probes.md`.
+`Cargo.lock` (recipe: `../../development/working-in-worktrees.md`). The JSON one is `json-triple-probes/`.
 
 ## The probe
 - Documents of keys from a set of 6 with scalars, arrays, arrays of tables and tables up to 2 levels; each table is
