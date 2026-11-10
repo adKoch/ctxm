@@ -60,3 +60,14 @@ Scenario: an unmarkable TOML conflict is never clean
 ## Log
 - 2026-11-10: written by the Leader from proposed/toml-conflict-never-silently-clean.md after the owner's "Yes, in 0.5". Librarian references before dispatch.
 - 2026-11-10: librarian batch a1e19d1 set wiki: and Must read; probe page path updated to json-triple-probes.md (librarian flag); the probe source is in agents/librarian/probes/json-random-triple/. Dispatched to worker (worktree).
+- 2026-11-10: worker submission 910622a; to the reviewer (round 1/3). Reproduction found: before the fix 174 per 50,000 random triples were clean results hiding a conflict; after, 0 in 200,000.
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a clean line merge after a conflict was found becomes one whole-file conflict, ours byte for byte, a side without a final break gets the file's line ending before the next marker; a conflicted line merge is kept
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — a conflict involving a table or array of tables (no key line shows it) falls back to the line-based 3-way merge
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — diffy 0.4 can merge a rewritten block clean and drop the other side's deletion
+  Wiki: must-read wiki/pages/testing/probes/json-triple-probes.md — the probe recipe and source (agents/librarian/probes/json-random-triple/); compare with merge::merge_lines to tell the fallback from the per-key path, rather than a shape check
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe, one command per shell call)
+  Wiki: created wiki/pages/testing/probes/toml-triple-probes.md
+  Wiki: updated wiki/pages/core/formats/toml/update.md, wiki/pages/core/formats/handler-pitfalls.md, wiki/pages/testing/probes/README.md
+  Wiki: saved ~15 min (json-triple-probes.md: copying the probe and comparing with merge_lines)
+  Proposed: records/build/software-development-and-management/proposed/toml-table-compare-skips-sub-tables.md
+  Proposed: records/build/software-development-and-management/proposed/shared-whole-file-conflict.md
