@@ -98,3 +98,12 @@ Scenario: vectors and checks
   Wiki: read records/design/architecture-management/ADR-020-json-merge.md (Amendment 1), .claude/rules/clean-code.md, wiki/pages/core/formats/json/restore.md
   Wiki: saved ~5 min (json-triple-probes.md: why the stock probe stays blind to this rule)
   Proposed: records/build/software-development-and-management/proposed/json-triple-probe-entry-replacement.md (worker's; I agree with it, joined as reviewer only in support, file unchanged)
+- 2026-11-10: final testing (main 28db50e, tests on test/0.5.1 3d0d281): all scenarios pass; new e2e tests/e2e/tests/cli_json_array_replace.rs. One reported defect (minor): a project that already had the template's exact hook before the first apply keeps "echo finished" next to the template's new "echo theirs" after update. Leader: not a defect. The new render is combined onto the stored original (update-plan.md "Theirs: the new render"), which holds that hook as the project's own entry, and ADR-020 §2 never removes the project's entries. Same as 0.5.0's design; noted for the RC record.
+  Wiki: must-read wiki/pages/core/formats/json/update/README.md — an entry the base had and the new render dropped leaves the file; replaced differently on both sides is a conflict
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a replaced entry is marked as a conflict that `ctxm resolve` ends
+  Wiki: must-read wiki/pages/core/formats/json/restore.md — unapply as built, from the TSK-124 journey tests
+  Wiki: must-read wiki/pages/core/history/resolve.md — resolve leaves the lock and stored copies in the resolved state
+  Wiki: must-read wiki/pages/cli/README.md and wiki/pages/cli/output-and-exit-codes.md — exit codes, and `--version` exits 0
+  Wiki: must-read wiki/pages/testing/e2e.md and wiki/pages/development/rust-workspace.md — e2e files share support through the library, 200-line file limit
+  Wiki: also used wiki/pages/testing/probes/json-triple-probes/ (README, probe.md, variants.md) — the page is now a folder, so the paths in the task item are stale
+  Proposed: none
