@@ -73,3 +73,13 @@ Scenario: no random triple loses a change
 ## Log
 - 2026-11-10: written by the Leader from proposed/toml-table-compare-skips-sub-tables.md after the owner's "Yes, in 0.5". Scope adds the vector harness and the probe page. Librarian references before dispatch.
 - 2026-11-10: librarian batch 1a6733c set wiki: and Must read. Dispatched to worker (worktree).
+- 2026-11-10: worker submission 5f051f5; to the reviewer (round 1/3). Probe seed 3, 50,000: silent_clean 0, wrong_clean 7 (before 254 and 141); the remaining shape is an emptied dotted table that vanishes (filed). Scenario 1 ends as the conflicted line merge (kept as is per the TSK-119 rule), not a whole-file conflict; taking ours gives ours byte for byte.
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — a conflict on a table cannot be marked per key, so the per-key merge gives up and a conflicted line merge is kept as it is (this is why scenario 1 ends as a line conflict)
+  Wiki: must-read wiki/pages/testing/probes/toml-triple-probes.md — source in agents/worker/probes/toml-random-triple/, args are seed and count, and it counts silent_clean and wrong_clean; I ran it with these settings
+  Wiki: must-read wiki/pages/development/golden-vectors.md — a case folder holds an operation file `three-way-merge-toml`, base/ours/theirs and exactly one `expected-conflict`, compared byte for byte
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe: copy into tmp-task with Cargo.lock, nix develop with its own CARGO_TARGET_DIR, --offline)
+  Wiki: updated wiki/pages/core/formats/toml/update.md (tables are compared with their sub-tables; tests and vector named)
+  Wiki: updated wiki/pages/testing/probes/toml-triple-probes.md (sub-table finding marked fixed; counts after TSK-120; the remaining wrong_clean shape; the probe prints only the first 3 WRONG CLEAN cases)
+  Wiki: saved ~10 min (testing/probes/toml-triple-probes.md: the probe was ready to run)
+  Wiki: cost ~5 min (how toml_edit displays Table and ArrayOfTables: read in the toml_edit 0.22.27 registry source, now noted in update.md)
+  Proposed: records/build/software-development-and-management/proposed/toml-emptied-dotted-table-vanishes.md
