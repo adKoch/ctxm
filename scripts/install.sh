@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the release ctxm (`nix build .#ctxm`: the static binary with the web UI, ADR-009) and puts it in a bin
-# folder, replacing an older ctxm there. Writes nothing outside that folder; edits no shell profile.
+# folder, replacing an older ctxm there. Writes nothing outside that folder and creates it only after a successful
+# build; edits no shell profile.
 # Usage: scripts/install.sh [folder]   (default: ~/.local/bin; docs/packaging.md)
 # Needs only nix: `nix build` brings the whole toolchain, so the script does not enter the dev shell.
 # shellcheck source=lib/common.sh
@@ -34,7 +35,6 @@ describe_previous() {
 # Copies the binary next to its final name, checks that it runs, then renames it over the old one in one step.
 place_binary() {
   local built="$1"
-  mkdir -p "$TARGET_DIR"
   STAGED="$(mktemp "$TARGET_DIR/.ctxm.install.XXXXXX")"
   install -m 755 "$built/bin/ctxm" "$STAGED"
   "$STAGED" --version >/dev/null || die "the built ctxm does not run; $TARGET_DIR/ctxm is unchanged"
@@ -42,19 +42,74 @@ place_binary() {
   STAGED=""
 }
 
-# Says where ctxm went, whether the folder is on PATH, and where its notices are.
+# Says where ctxm went, which ctxm runs by name, and where its notices are.
 report() {
   printf 'installed %s: %s\n' "$("$TARGET_DIR/ctxm" --version)" "$TARGET_DIR/ctxm"
-  if [[ ":$PATH:" == *":$TARGET_DIR:"* ]]; then
+  report_path
+  printf 'its license and third-party notices: LICENSE and THIRD-PARTY-NOTICES in %s\n' "$REPO_ROOT"
+}
+
+# Says whether the folder is on PATH and, when another ctxm comes first on PATH, that it is the one that runs.
+report_path() {
+  local first
+  first="$(first_other_ctxm)"
+  if [[ -n "$first" ]] && target_on_path; then
+    printf '%s is on your PATH, but %s (%s) comes earlier and runs first: remove it or put %s before it\n' \
+      "$TARGET_DIR" "$first" "$(version_of "$first")" "$TARGET_DIR"
+  elif [[ -n "$first" ]]; then
+    printf '%s is not on your PATH, and %s (%s) runs as ctxm: add the folder to PATH before it\n' \
+      "$TARGET_DIR" "$first" "$(version_of "$first")"
+  elif target_on_path; then
     printf '%s is on your PATH: run ctxm from any folder\n' "$TARGET_DIR"
   else
     printf '%s is not on your PATH: add it to PATH to run ctxm by name\n' "$TARGET_DIR"
   fi
-  printf 'its license and third-party notices: LICENSE and THIRD-PARTY-NOTICES in %s\n' "$REPO_ROOT"
 }
 
-TARGET_DIR="$(mkdir -p "$TARGET_DIR" && cd "$TARGET_DIR" && pwd)" || die "cannot use $TARGET_DIR as the folder"
+# Prints the ctxm that runs by name when it is not the one in the folder; prints nothing otherwise.
+first_other_ctxm() {
+  local first
+  first="$(type -P ctxm || true)"
+  if [[ -n "$first" && "$(physical_dir "$(dirname "$first")")" != "$TARGET_DIR" ]]; then
+    printf '%s\n' "$first"
+  fi
+}
+
+# Compares resolved folders, so a PATH entry written differently (a link, a trailing slash) still counts.
+target_on_path() {
+  local entry entries
+  IFS=':' read -ra entries <<<"$PATH"
+  for entry in "${entries[@]}"; do
+    [[ "$(physical_dir "${entry:-.}")" == "$TARGET_DIR" ]] && return 0
+  done
+  return 1
+}
+
+version_of() {
+  "$1" --version 2>/dev/null || printf 'version unknown'
+}
+
+# Prints the folder's path with links resolved; prints nothing when it is not an existing folder.
+physical_dir() {
+  (cd "$1" 2>/dev/null && pwd -P) || true
+}
+
+# Resolves the folder in place: comparing it with PATH entries and with `type -P` needs the resolved form.
+resolve_target() {
+  local resolved
+  resolved="$(physical_dir "$TARGET_DIR")"
+  [[ -n "$resolved" ]] || die "cannot use $TARGET_DIR as the folder"
+  TARGET_DIR="$resolved"
+}
+
+# An existing folder is resolved before the build (a wrong one fails early); a missing one is created only after it.
+[[ "$TARGET_DIR" == /* ]] || TARGET_DIR="$PWD/$TARGET_DIR"
+if [[ -e "$TARGET_DIR" ]]; then
+  resolve_target
+fi
 built="$(build_release)" || die "nix build failed; $TARGET_DIR/ctxm is unchanged"
+mkdir -p "$TARGET_DIR" || die "cannot create $TARGET_DIR"
+resolve_target
 describe_previous
 place_binary "$built"
 report
