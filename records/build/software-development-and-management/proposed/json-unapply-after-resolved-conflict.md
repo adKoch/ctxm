@@ -1,7 +1,7 @@
 ---
 id:
 title: "JSON unapply after a resolved conflict leaves the template's keys and array entries"
-status: proposed
+status: became TSK-124
 requirement: REQ-005
 release:
 milestone:

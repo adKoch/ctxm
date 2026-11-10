@@ -1,7 +1,7 @@
 ---
 id:
 title: "JSON array entry changed on both sides: both versions kept, no conflict"
-status: proposed
+status: became TSK-125
 requirement: REQ-005
 release:
 milestone:

@@ -1,0 +1,70 @@
+---
+id: TSK-125
+title: "JSON update: an array entry replaced differently on both sides is a conflict"
+status: submitted
+requirement: REQ-005
+release: 0.5.1
+milestone: 1
+branch: task/TSK-125-json-array-entry-conflict
+depends_on: [TSK-124]
+scope: [crates/core/src/json/**, crates/core/tests/vectors/**, tests/vectors/json/**, tests/vectors/README.md, tests/e2e/tests/cli_json_journey.rs, wiki/pages/core/formats/json/**, wiki/pages/core/formats/merge-types.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - Leader (2026-11-10, owner's install smoke test of v0.5.0)
+approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5.1")
+---
+## Must read
+
+## Goal
+On `ctxm update`, when one array entry is replaced by the project with one value and by the template with a
+different one, the file is reported as a conflict instead of keeping both new entries (ADR-020 amendment 1). For
+`.claude/settings.json` hooks this stops two versions of one hook from both ending up in the file and both running.
+
+Observed on v0.5.0: Stop hook `[{"hooks":[{"type":"command","command":"echo finished"}]}]` on both sides; the project
+changed it to `echo mine`, the template to `echo theirs`; `ctxm update` → clean, and `Stop` holds both entries.
+
+## Acceptance criteria
+```gherkin
+Scenario: the same entry replaced differently on both sides
+  Given an array entry E in the base, the project and the template
+  And the project replaced E with A, and the template replaced E with B (A differs from B)
+  When ctxm update runs
+  Then the file is marked CONFLICT, ctxm status says conflicted, and ctxm resolve works as for other conflicts
+
+Scenario: replaced the same way on both sides
+  Given both sides replaced E with the same value A
+  When ctxm update runs
+  Then the array holds A once and there is no conflict
+
+Scenario: one-sided changes stay clean
+  Given only one side replaced, removed or added entries in an array, or both sides only added different entries
+  When ctxm update runs
+  Then the result is as in 0.5.0: clean, union of additions, one side's removal taken
+
+Scenario: vectors and checks
+  When scripts/check.sh runs
+  Then golden vectors in tests/vectors/json/ cover the scenarios above, the JSON random-triple probe still gives no
+  wrong or hidden-conflict result, and every check passes
+```
+
+## Constraints
+- ADR-020 §5 and amendment 1 are the rule; ADR-002.
+- A conflict never becomes a silent clean result (the 0.5 merge-safety rule).
+- `json-merge` and `json-override` apply (2-way) behave as before; this is about the 3-way update.
+- Other formats behave exactly as before.
+
+## Out of scope
+- Matching array entries by an identity key (e.g. a hook's `matcher`); entries are compared as whole JSON values.
+- Unapply (TSK-124).
+
+## Testing notes
+- Reproduce with the CLI in a temporary HOME (the hook case above); golden vectors for the update operation;
+  `scripts/check.sh`; the JSON random-triple probe (agents/librarian/probes/json-random-triple).
+
+## Release notes
+- `ctxm update` shows a conflict when the project and the template change the same JSON array entry differently,
+  instead of keeping both.
+
+## Log
+- 2026-11-10: written from proposed/json-array-entry-edited-both-sides.md; owner "Fix in 0.5.1".

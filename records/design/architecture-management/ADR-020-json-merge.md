@@ -44,3 +44,13 @@ listed JSON as "later" with "deep merge; arrays by union, append or replace". Th
   (2026-11-09)
 - "Two types, as TOML (Recommended)": "json-merge keeps the project's value (default for .json); json-override lets
   the template's win. Arrays take union in both." (2026-11-09)
+
+## Amendment 1 (2026-11-10, release 0.5.1)
+- **Rule:** on update (§5), an array entry that the project replaced with one value and the template replaced with
+  a different one is a conflict, as a key changed on both sides is. Both sides replacing it with the same value is
+  clean. Entries are still compared as whole JSON values, with no identity key. Apply (§2) and one-sided changes are
+  unchanged.
+- **Why:** the owner's install smoke test of v0.5.0. Both sides changed one Stop hook (`echo mine` and `echo theirs`),
+  and union kept both entries with no conflict, so both commands would run.
+- **Owner's words:** "Fix in 0.5.1" (2026-11-10), on proposed/json-array-entry-edited-both-sides.md.
+- **Task:** TSK-125.
