@@ -14,7 +14,10 @@ sides merge recursively. The file's layout and comments win: comment-only change
 `toml_edit` writes a `Table` as its own keys only), so a table one side removed or wrote inline and the other
 extended with `[b.c]` is a conflict, not a clean update that drops `[b.c]` (TSK-120; unit tests
 `a_table_the_new_render_extended_and_the_file_removed_is_a_conflict` and neighbours; vector
-`update-table-removed-against-new-sub-table-is-conflict`). A conflict between plain values replaces the key's line
+`update-table-removed-against-new-sub-table-is-conflict`). A table both sides keep stays in the file even when the
+merge leaves it empty: a dotted or implicit table with no keys writes nothing in `toml_edit`, so it is then written as
+an empty `[header]` (`three_way::keep_written`, TSK-122; base and ours `c.env = "s2"`, theirs `[c]` → `[c]`; vector
+`update-dotted-table-emptied-by-new-render-is-kept`). A conflict between plain values replaces the key's line
 with a marked block (`../line-merge/conflict-markers.md`) of `key = value` lines for ours, original and theirs,
 naming the full dotted path (`serde.version`). If an input is not valid TOML, or a conflict involves a table or an
 array of tables (no key line shows it), the line-based 3-way merge runs instead: an update is never refused.

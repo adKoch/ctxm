@@ -102,7 +102,17 @@ impl Level<'_> {
                 conflicts,
             };
             child.merge_into(ours_child);
+            keep_written(ours_child);
         }
+    }
+}
+
+/// A dotted or implicit table with no keys left writes nothing, so the table would vanish from the
+/// file although both sides still have it: it is written as its own empty `[header]` instead.
+fn keep_written(table: &mut Table) {
+    if table.is_empty() {
+        table.set_dotted(false);
+        table.set_implicit(false);
     }
 }
 
