@@ -25,7 +25,9 @@ The line-based 3-way merge used on update is `diffy`, in the core (ADR-009).
 | `text-and-whole-file.md` | Plain text and whole-file handlers |
 | `line-merge/README.md` | The default line-based 3-way merge of an update, the BOM kept first |
 | `line-merge/conflict-markers.md` | The shape of a conflict `merge` writes, markers glued to a line |
-| `handler-pitfalls.md` | Line endings, BOM, overlapping edits, `diffy` alignment, `toml_edit` traps |
+| `line-merge/marker-line-endings.md` | How TOML, JSON and Markdown conflict blocks take the file's line ending |
+| `handler-pitfalls.md` | Line endings, BOM, `diffy` alignment, `toml_edit` traps |
+| `edit-plan-pitfalls.md` | Offset-based edit plans: overlapping edits, Markdown plan composition |
 | `edge-shapes.md` | The inputs every handler must survive: CRLF, BOM, empty, front matter, headings, TOML keys |
 
 Later: INI and properties (section/key), YAML and `.jsonc` (deep merge; arrays by union, append or replace).

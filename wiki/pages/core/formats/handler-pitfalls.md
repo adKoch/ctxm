@@ -18,15 +18,7 @@ an apply changes only what it must.
 - A UTF-8 BOM (`\u{feff}`) at the start of a file stays first and is not part of the first line's text or title.
 
 ## Offset-based edit plans
-A handler that plans edits (insert at, replace a range) against the untouched text and applies them in one pass, sorted
-by start, must skip an edit that lands inside a replaced range, or the cursor moves back and text the replace removed
-is written again. `markdown-replace` (ADR-011) needs the same guard. JSON's `edits.rs` reports the overlap instead
-(`applied` gives `None`), and the update then merges lines (`json/update/`).
-- The Markdown plan composes each edit against the output before it (TSK-024): several edits at one offset leave one
-  blank line between them, and a fragment preamble is always set apart by one blank line. Moving any decision from the
-  untouched text to the output changes results for other multi-edit shapes: list joining stays decided on the
-  untouched text. Diff base and branch over a file-by-fragment matrix (`../../testing/probe-matrices.md`) and group
-  the changed lines by file: a file that changes on one or two fragments is the unintended change.
+Skip an edit inside a replaced range, compose each edit against the output before it: `edit-plan-pitfalls.md`.
 
 ## Edge shapes every handler must survive
 The inputs to try, from CRLF and BOM files to TOML dotted keys: `edge-shapes.md`.

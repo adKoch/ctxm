@@ -1,6 +1,6 @@
 ---
 covers: [flake.nix, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/notices/**]
-reviewed: 2026-11-09
+reviewed: 2026-11-10
 ---
 # Packaging: gotchas met
 
@@ -18,6 +18,9 @@ What building the release binary and its notices ran into (TSK-021, TSK-051); th
   that calls `nix build` directly (`scripts/install.sh`), not one that re-enters `nix develop` (the stub breaks that).
   For the success paths, a stub that prints a folder holding `bin/ctxm` (a `#!/bin/sh` that echoes a version)
   installs that in seconds; put other fake `ctxm` folders in the test `PATH` to see which one runs first (TSK-116).
+- On this NixOS host `/usr/bin:/bin` hold no `bash`, `dirname` or `mktemp`: a stub `PATH` (`<stub>:...`) must end in
+  `/run/current-system/sw/bin`, and the script runs with `/run/current-system/sw/bin/bash`, or it exits 127. Probe
+  also a `ctxm` in another `PATH` folder that is a symlink to the target (comparing folders names it as another).
 - Agent shells also refuse variables in a script's arguments and chained `git`: `../working-in-worktrees.md`.
 - Try `nix profile` without touching your own profile: `nix profile add --profile <tmp dir>/profile .#ctxm`.
 - `file` and `readelf` are not on the host: `nix shell nixpkgs#file nixpkgs#binutils -c ...`.
