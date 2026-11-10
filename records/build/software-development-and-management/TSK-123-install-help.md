@@ -1,7 +1,7 @@
 ---
 id: TSK-123
 title: "scripts/install.sh takes --help as the target folder"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/development/scripts.md   # install.sh is the one script that skips nix develop; script conventions
   - wiki/pages/development/packaging/gotchas.md   # agent shells refuse commands with `eval`/`source` words
   - wiki/pages/testing/tiers.md   # minimal tier the worker runs; wiki check when a page changes
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - Leader (2026-11-10, while drafting REL-v0.5.0-rc.1)
 approved_by: adam koc (chat, 2026-11-10 — "Yes, in 0.5")
@@ -55,4 +55,9 @@ Scenario: an unknown option is refused
   Wiki: must-read wiki/pages/development/packaging/install.md — a failed build leaves the old ctxm and creates no folder (TSK-116), so the option check had to come before both the build and the mkdir
   Wiki: read wiki/pages/development/scripts.md, wiki/pages/development/packaging/gotchas.md
   Wiki: updated wiki/pages/development/packaging/install.md (arguments are checked before the build, TSK-123)
+  Wiki: saved ~3 min (packaging/install.md)
+- 2026-11-10: review round 1/3 PASS (scripts/check.sh ok; --help/-h exit 0, unknown options exit 1, nothing built or created). Non-blocking: install.md:16 is 160 columns (librarian). Reviewer note for the librarian: agents/reviewer/install-script-options.md. Merged into main.
+  Wiki: must-read wiki/pages/development/packaging/install.md — a failed build leaves the old ctxm and creates no folder (TSK-116), so I checked that the new option check exits before both `build_release` and `mkdir -p`
+  Wiki: read wiki/guidelines.md, .claude/rules/clean-code.md
+  Wiki: also used scripts/lib/common.sh (sourcing it creates nothing; `die` writes to stderr and exits 1)
   Wiki: saved ~3 min (packaging/install.md)
