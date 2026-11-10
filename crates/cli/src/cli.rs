@@ -68,6 +68,8 @@ pub enum Command {
     /// Show or change the user's settings.
     #[command(subcommand)]
     Config(ConfigCommand),
+    /// Print ctxm's version, as `--version` does.
+    Version,
 }
 
 #[derive(clap::Args)]
