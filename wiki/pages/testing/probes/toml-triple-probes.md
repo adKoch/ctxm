@@ -35,7 +35,8 @@ for that case folder's `base`, `ours`, `theirs`): copy it to `agents/<role>/tmp-
 - After TSK-120 (a table compared with its sub-tables): seed 3, 50,000 triples, `silent_clean=0 wrong_clean=7`;
   seeds 7 and 11, 100,000 each, `silent_clean=0`, `wrong_clean` 16 and 12. Every `wrong_clean` read is one shape: the
   file writes a table as dotted keys, the new render empties it (`[b]` alone), and the table vanishes (reference
-  `b = {}`, result no `b`); no conflict hidden. Proposed correction `toml-emptied-dotted-table-vanishes.md`.
-  The probe prints only the first 3 `WRONG CLEAN` cases; raise the `wrong < 4` limit in a copy to read them all.
+  `b = {}`, result no `b`); no conflict hidden. Fixed by TSK-122.
+- After TSK-122 (an emptied table written as `[header]`): seed 3, 50,000 triples, and seeds 7 and 11, 100,000 each:
+  `silent_clean=0 wrong_clean=0`, `*_via_lines=0`. The probe prints only the first 3 `WRONG CLEAN` cases; raise the `wrong < 4` limit in a copy to read them all.
 - Case #307 also shows a decor loss: taking the other side's item wrote `env= {` and `[model ]`, whitespace of a key or
   header lost (ADR-006): proposed correction `toml-taken-item-loses-whitespace.md`.

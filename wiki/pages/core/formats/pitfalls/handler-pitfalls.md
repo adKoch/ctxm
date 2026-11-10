@@ -43,3 +43,5 @@ The inputs to try, from CRLF and BOM files to TOML dotted keys: `edge-shapes.md`
   conflict text and messages from the full path.
 - `Item::to_string()` of a table renders its body (`k = 2`) and of an array of tables an inline array. Neither is a
   `key = value` line, so a conflict on them uses the line-based merge.
+- A dotted or implicit `Table` with no keys writes nothing: a document keeps it only as `[header]`
+  (`set_dotted(false)`, `set_implicit(false)`). The TOML update does this for a table its merge emptied (TSK-122).

@@ -101,3 +101,27 @@ fn a_table_with_unchanged_sub_tables_the_file_removed_stays_removed() {
     let outcome = merge(base, "x = 0\n", base);
     assert_eq!(outcome, MergeOutcome::Clean("x = 0\n".to_string()));
 }
+
+#[test]
+fn a_dotted_table_the_new_render_emptied_is_kept_as_an_empty_table() {
+    let outcome = merge("c.env = \"s2\"\n", "c.env = \"s2\"\n", "[c]\n");
+    assert_eq!(outcome, MergeOutcome::Clean("[c]\n".to_string()));
+}
+
+#[test]
+fn an_emptied_dotted_table_inside_a_section_is_kept() {
+    let file = "[a]\nx = 1\nc.env = 2\n\n[z]\ny = 1\n";
+    let outcome = merge(file, file, "[a]\nx = 1\n\n[a.c]\n\n[z]\ny = 1\n");
+    let MergeOutcome::Clean(text) = outcome else {
+        panic!("expected a clean update");
+    };
+    let merged: toml_edit::DocumentMut = text.parse().unwrap();
+    assert!(merged["a"]["c"].as_table().is_some_and(|c| c.is_empty()));
+}
+
+#[test]
+fn an_implicit_table_whose_sub_table_the_new_render_removed_is_kept() {
+    let file = "[c.d]\nx = 1\n";
+    let outcome = merge(file, file, "[c]\n");
+    assert_eq!(outcome, MergeOutcome::Clean("[c]\n".to_string()));
+}
