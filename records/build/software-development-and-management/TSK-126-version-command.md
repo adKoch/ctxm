@@ -1,7 +1,7 @@
 ---
 id: TSK-126
 title: "CLI: `ctxm version` command"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/cli/porcelain.md   # the output rules if the version line is printed through the shared output
   - wiki/pages/testing/probes/cli-binary-probes/README.md   # running the binary from an empty folder and temporary HOME
   - wiki/pages/cli/template-command.md   # a small command as built, if a model is needed
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-10 — "Let's also add help command"; asked what it should add: "Add `ctxm version`")
 ---
@@ -68,3 +68,8 @@ Scenario: checks
   Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/output-and-exit-codes.md
   Wiki: updated wiki/pages/cli/README.md (lists the `version` command and how it gets its line; lists `cli.rs` among the e2e tests)
   Wiki: saved ~5 min (wiki/pages/cli/README.md)
+- 2026-11-10: review round 1/3 PASS (2 non-blocking: wiki/pages/cli/README.md:19 line is 155 characters; tests/e2e/tests/cli.rs:16 still expects "ctxm 0.5.0", for TSK-127). Merged into main.
+  Wiki: must-read wiki/pages/cli/README.md — a command is a clap variant in `cli.rs` plus one file in `commands/`; e2e tests use `ctxm_e2e::cli_sandbox` with a temporary HOME as the working folder (checked the new test does)
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — `--help`/`--version` exit 0, an unparsable command line exits 1, and output goes through `Output` rather than `println!` (which panics with exit 101 on a closed stdout)
+  Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/output-and-exit-codes.md
+  Wiki: saved ~3 min (wiki/pages/cli/output-and-exit-codes.md)
