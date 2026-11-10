@@ -1,10 +1,11 @@
 ---
-covers: [flake.nix, Cargo.toml, web/package.json, docs/api/openapi.yaml, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/lib/notices.sh, scripts/notices/**, scripts/install.sh, docs/packaging.md]
+covers: [flake.nix, Cargo.toml, web/package.json, docs/api/openapi.yaml, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/lib/notices.sh, scripts/notices/**, docs/packaging.md]
 reviewed: 2026-11-10
 ---
 # Packaging and third-party notices
 
-Packaging and the third-party notices were set up in TSK-021. What is built and how it was checked: `docs/packaging.md`; scripts: `docs/scripts.md`.
+Packaging and the third-party notices were set up in TSK-021; what is built and how it was checked:
+`docs/packaging.md`; scripts: `docs/scripts.md`.
 
 ## The flake's outputs
 - `packages.default` (= `ctxm`): `pkgsStatic.rustPlatform.buildRustPackage`, a musl `static-pie` binary of the
@@ -21,13 +22,8 @@ Packaging and the third-party notices were set up in TSK-021. What is built and 
 - `THIRD-PARTY-NOTICES` is part of the binary's source: a notices change rebuilds the binary.
 - `apps.default` (TSK-110): `nix run .#` runs `ctxm` (`lib.getExe`, from `mainProgram`).
 
-## Install (TSK-110)
-`scripts/install.sh [folder]` copies `nix build .#ctxm`'s binary (`--no-link`: no `result` link left) into the
-folder under a temporary name, runs `--version` on it, then `mv`s it over `ctxm`: a failed build or a broken binary
-leaves the old one and creates no folder (TSK-116). `type -P ctxm` tells which `ctxm` runs by name; when another
-file does, the script names it (`-ef`: a link to the installed one is not another, TSK-118). Its notices: the
-checkout's `LICENSE` and `THIRD-PARTY-NOTICES`. `nix profile add .#ctxm` names the entry `ctxm`; `.#` alone names it
-after the checkout folder. How to use each: `docs/packaging.md`, "Install".
+## Install
+The install script and the `nix profile` and `nix run` entries: `install.md`.
 
 ## Notices
 - `scripts/lib/notices.sh` runs `cargo about generate --frozen --fail --format json` on `crates/cli/Cargo.toml`

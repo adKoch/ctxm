@@ -32,7 +32,8 @@ files (applying it to files is the apply command's job).
   A non-UTF-8 fragment marked for rendering gives `RenderProblem::NotUtf8` and nothing is produced.
 - No `.j2` suffix: only the `render = true` flag opts in (`j2-suffix.md`).
 - Golden vectors: `tests/vectors/rendering/`, operations `render-opted-in` and `render-not-opted-in`
-  (`../../development/golden-vectors.md`). Errors are covered by unit tests, since a vector has no error outcome.
+  (`../../development/golden-vectors/README.md`, `runner.md`). Errors are covered by unit tests, since a vector has
+  no error outcome.
 
 - **Rule (ADR-007):** rendering is opt-in per fragment (a flag in `template.toml` or a `.j2` suffix); other
   fragments are copied verbatim.

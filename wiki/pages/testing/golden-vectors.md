@@ -26,4 +26,4 @@ Binary files and CRLF files are covered by vectors too: case files are compared 
 overwritten without a merge type" and "line endings stay as they were" are proved by data (`whole-file/binary-*`,
 `text/append-crlf-keeps-line-endings`).
 
-Layout and runner: `../development/golden-vectors.md`. They run in the minimal tier (`scripts/test.sh`).
+Layout and runner: `../development/golden-vectors/README.md`. They run in the minimal tier (`scripts/test.sh`).

@@ -316,3 +316,9 @@
 # References TSK-122 and maintenance after TSK-120/121 (2026-11-10)
 - TSK-122 closest model toml/update.md + toml-triple-probes.md. Fixed now (not left to TSK-122) the "comment-only changes dropped" wording in toml/update.md. Rewrap long lines with a heredoc rewrite of the paragraph; when using `head -N` on a page, count the front matter (4 lines) so the title is not doubled.
 - Reviewer wiki notes in Logs were all non-blocking form fixes; agents/reviewer/ was empty.
+
+# Maintenance after TSK-122 and 0.5 release review (2026-11-10)
+- Reviewer note on VECTOR-mode probing cleared into toml-triple-probes.md (554 words). Split development/packaging/README.md (587) -> + install.md and development/golden-vectors.md (577) -> golden-vectors/{README,runner}.md; links relinked (grep `golden-vectors` in wiki after a move; code and docs did not name it).
+- Folders at 10 items: wiki/pages, development, cli, core/history, testing/probes (nest before adding). Pages reviewed before 2026-10-14 with covered code changed since: ~49 (list by the loop in the release-review investigation task).
+- Line width over 120 is not in the guidelines (only in my habit): ~40 hand-edited lines in ~30 pages pass it; fix a page's lines when touching it.
+- Usage (TSK-118..122 Logs): read and useful: toml/update.md, toml-triple-probes.md, handler-pitfalls.md, working-in-worktrees.md. Not read: glossary, tiers.md, modes.md.
