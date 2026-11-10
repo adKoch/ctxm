@@ -6,7 +6,7 @@ requirement: REQ-005
 release: 0.5.1
 milestone: 1
 branch: task/TSK-127-version-0-5-1
-depends_on: [TSK-124, TSK-125, TSK-126]
+depends_on: [TSK-124, TSK-125, TSK-126, TSK-128]
 scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md, wiki/pages/development/packaging/versions.md]
 wiki:
   - wiki/pages/development/packaging/install.md   # what `nix run` and `nix build` print, if the install paths fail

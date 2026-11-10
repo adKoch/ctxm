@@ -1,7 +1,7 @@
 ---
 id:
 title: "E2e tests: tests/e2e/tests/cli_json_journey.rs is over the 200-line limit"
-status: proposed
+status: became TSK-128
 requirement: REQ-005
 release: 0.5.1
 milestone:

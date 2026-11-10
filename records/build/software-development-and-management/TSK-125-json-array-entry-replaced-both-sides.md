@@ -1,7 +1,7 @@
 ---
 id: TSK-125
 title: "JSON update: an array entry replaced differently on both sides is a conflict"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -81,3 +81,4 @@ Scenario: vectors and checks
 ## Log
 - 2026-11-10: written from proposed/json-array-entry-edited-both-sides.md; owner "Fix in 0.5.1".
 - 2026-11-10: librarian references set (531ee1f). Flag: wiki/pages/core/formats/json/update/README.md line 21 says "arrays never conflict"; false after ADR-020 amendment 1; in this task's scope.
+- 2026-11-10: TSK-124 merged; dispatched to the worker.
