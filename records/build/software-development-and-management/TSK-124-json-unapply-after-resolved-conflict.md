@@ -109,3 +109,12 @@ Scenario: vectors and checks
   Wiki: also used wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/history/ctxm-folder/lock.md (originals at `.ctxm/base/<path>`), tests/vectors/README.md (`restore-json`: base = render, ours = file, theirs = original)
   Wiki: missing — no wiki page says that test builders and helpers fall under the 20-line function limit and not the 30-line test-function allowance (note saved at /home/adam/projects/context-manager/agents/reviewer/clean-code-test-builders.md)
   Wiki: saved ~10 min (resolve.md: what resolve leaves behind)
+- 2026-11-10: resubmitted, commit 5028a42 (on 62e093b). Sent to the reviewer, round 2/3.
+  Wiki: must-read wiki/pages/core/formats/json/restore.md — an edit inside a key the template added is a conflict that keeps the file and holds the original
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a conflict found per key stays a conflict even when the line merge comes out clean
+  Wiki: must-read wiki/pages/core/history/resolve.md — resolve only clears the lock's `conflicted` flag and writes no stored copy
+  Wiki: read .claude/rules/clean-code.md (rules 1, 2, 3, 11 and Exceptions), records/build/software-development-and-management/proposed/README.md
+  Wiki: updated wiki/pages/core/formats/json/restore.md (round 1; no change this round)
+  Wiki: missing — clean-code.md is not a wiki page, and no wiki page says that named test builders follow the 20-line function limit and only test functions may reach 30 (the reviewer marked it "[wiki: not covered]")
+  Wiki: cost ~5 min (looking at a sample proposal for the file-size correction format)
+  Proposed: records/build/software-development-and-management/proposed/json-journey-e2e-file-size.md
