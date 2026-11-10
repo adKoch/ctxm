@@ -38,3 +38,7 @@ Scenario: a missing path is named
 ## Log
 - 2026-11-10: written by the Leader from the proposed item after the owner's "Yes, in 0.5 (Recommended)". Librarian references before dispatch.
 - 2026-11-10: librarian batch 8e82dab set wiki: and Must read. Dispatched to worker (worktree).
+- 2026-11-10: worker submission 7b9c33e; to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/cli/template-command.md — the command chooses file or folder with `fs::metadata` and refuses a file without options with "adding a file needs --target and --merge-type", exit 1. That was the place the new check had to come before.
+  Wiki: updated wiki/pages/cli/template-command.md — new bullet: a missing path is refused first, before any option check; a path that cannot be checked goes on to the read. `reviewed:` set to 2026-11-10.
+  Wiki: saved ~5 min (wiki/pages/cli/template-command.md)
