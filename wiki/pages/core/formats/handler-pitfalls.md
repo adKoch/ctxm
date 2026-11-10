@@ -32,7 +32,9 @@ The inputs to try, from CRLF and BOM files to TOML dotted keys: `edge-shapes.md`
 - A 3-way line merge can align a rewritten block as new lines plus a deletion that both sides made, and then come out
   clean with the other side's deletion dropped (TSK-107). Pure-line form: base `x ] A P }`, ours `H A1 P1 ] }`,
   theirs `x ] }` merges clean to ours. A handler that falls back to `merge_lines` after finding a conflict of its own
-  must not return that clean result: JSON makes the whole file a conflict (`json/update/conflicts.md`, TSK-115).
+  must not return that clean result: JSON and TOML make the whole file a conflict (`json/update/conflicts.md`,
+  TSK-115; `toml/update.md`, TSK-119). TOML form: base `a = []` `env = 2`, ours `env = 2` `[a]`, theirs `env = 2`
+  merges clean to ours.
 
 ## `toml_edit` 0.22
 - `DocumentMut::parse` then `to_string()` writes every line ending as `\n`; the handler restores the file's ending

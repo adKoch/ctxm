@@ -1,0 +1,30 @@
+---
+covers: [crates/core/src/toml/**, tests/vectors/toml/**]
+reviewed: 2026-11-10
+---
+# TOML random-triple probe
+
+Random base, ours and theirs through the TOML update, compared with a value-based reference 3-way; it found the
+clean line merge of an unmarkable conflict (TSK-119). The source is `agents/worker/probes/toml-random-triple/`
+(`Cargo.toml`, `src/main.rs`; args: seed, count; `VECTOR=<dir>` instead prints `merge_lines` and the handler's result
+for that case folder's `base`, `ours`, `theirs`): copy it to `agents/<role>/tmp-task/probe/` with a copy of
+`Cargo.lock` (recipe: `../../development/working-in-worktrees.md`). The JSON one is `json-triple-probes.md`.
+
+## The probe
+- Documents of keys from a set of 6 with scalars, arrays, arrays of tables and tables up to 2 levels; each table is
+  written inline, as dotted keys or as `[header]` sections at random per side, 1 in 5 triples in CRLF. 1 to 3 edits per
+  side: add, delete, change, extend an array or array of tables, reorder.
+- Reference: `toml` 0.8 (in `Cargo.lock`, offline) values, tables merged per key, anything else compared whole.
+  `silent_clean` is a clean result where the reference sees a conflict, `wrong_clean` a clean result with another
+  value; `*_via_lines` counts those equal to `merge::merge_lines` (the line fallback). 50,000 triples take about 20 s
+  in release.
+- Noise: the handler compares a value as written, so an inline table against a `[header]` one is a change where the
+  reference sees none; read the printed cases before counting one as data loss.
+
+## Findings (TSK-119)
+- Before the fix: per 50,000 triples, 174 `silent_clean` and 64 `wrong_clean` via the line fallback (a conflict on a
+  table or array of tables merged clean by lines). After it: 0 in 200,000; vector
+  `update-unmarkable-conflict-is-a-whole-file-conflict` in `tests/vectors/toml/`.
+- Still open, on the per-key path: about 1 in 200 triples ends clean although a table changed on both sides, when only
+  its sub-tables differ (base `[b]` with `deps`, ours without `[b]`, theirs adds `[b.c]`: clean, `[b.c]` lost).
+  Filed as the proposed correction `toml-table-compare-skips-sub-tables.md`.

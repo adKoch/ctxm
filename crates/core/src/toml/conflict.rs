@@ -5,6 +5,7 @@
 use toml_edit::{Item, Key, Table};
 
 use super::items::fingerprint;
+use crate::merge::{line_ending_of, merge_lines, MergeOutcome};
 
 /// The three versions of a key. `None` means the key is absent there.
 pub(super) struct Versions<'a> {
@@ -94,6 +95,42 @@ fn entry_line(path: &str, item: Option<&Item>) -> String {
     item.map_or_else(String::new, |item| {
         format!("{path} = {}\n", fingerprint(item).trim())
     })
+}
+
+/// The per-key merge found a conflict it cannot mark (a table or an array of tables), so the whole
+/// file merges by lines. `diffy` can merge that clean and drop a side's deletion
+/// (`handler-pitfalls.md`), so a clean line merge is not used: the whole file is then one conflict
+/// (ADR-004). A conflicted line merge is kept as it is.
+pub(super) fn conflicted_by_lines(base: &str, ours: &str, theirs: &str) -> MergeOutcome {
+    match merge_lines(base, ours, theirs) {
+        MergeOutcome::Clean(_) => MergeOutcome::Conflicted(whole_file_conflict(base, ours, theirs)),
+        conflicted => conflicted,
+    }
+}
+
+/// Markers around the three whole texts, each marker on its own line in the file's line ending
+/// (`line-merge/conflict-markers.md`); ours stays byte for byte, a side without a final line
+/// break gets one before the marker after it.
+// The same shape as the JSON update's (`json/update/fallback.rs`, TSK-115): a shared copy needs
+// files outside TSK-119's scope, so it is a proposed correction.
+fn whole_file_conflict(base: &str, ours: &str, theirs: &str) -> String {
+    let line_ending = line_ending_of(ours);
+    let eol = line_ending.as_str();
+    let mut text = format!("<<<<<<< ours{eol}");
+    let sections = [
+        (ours, "||||||| original"),
+        (base, "======="),
+        (theirs, ">>>>>>> theirs"),
+    ];
+    for (side, marker) in sections {
+        text.push_str(side);
+        if !side.is_empty() && !side.ends_with('\n') {
+            text.push_str(line_ending.break_after(side.as_bytes()));
+        }
+        text.push_str(marker);
+        text.push_str(eol);
+    }
+    text
 }
 
 /// The key as the file would write it, quoted when it needs to be.

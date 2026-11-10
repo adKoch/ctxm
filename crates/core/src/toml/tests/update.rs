@@ -56,3 +56,16 @@ fn a_conflict_that_is_not_a_plain_value_is_marked_by_lines() {
     let outcome = merge("[x]\nk = 1\n", "[x]\nk = 2\n", "x = 5\n");
     assert!(matches!(outcome, MergeOutcome::Conflicted(_)));
 }
+
+#[test]
+fn a_conflict_found_per_key_never_ends_clean_by_lines() {
+    let (base, ours, theirs) = ("a = []\nenv = 2\n", "env = 2\n[a]\n", "env = 2\n");
+    let by_lines = crate::merge::merge_lines(base, ours, theirs);
+    assert_eq!(by_lines, MergeOutcome::Clean(ours.to_string()));
+    let whole_file = "<<<<<<< ours\nenv = 2\n[a]\n||||||| original\na = []\nenv = 2\n=======\n\
+                      env = 2\n>>>>>>> theirs\n";
+    assert_eq!(
+        merge(base, ours, theirs),
+        MergeOutcome::Conflicted(whole_file.to_string())
+    );
+}
