@@ -1,7 +1,7 @@
 ---
 id: TSK-130
 title: "JSON random-triple probe: reference and mutations miss entries replaced on both sides"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -50,3 +50,4 @@ Scenario: the probe knows amendment 1
 ## Log
 - 2026-11-10: from proposed/json-triple-probe-entry-replacement.md (TSK-125 worker, reviewer in support); correction with standing approval. Wave 4, after TSK-129 so the probe checks the final rule.
 - 2026-11-10: librarian references set (2c6b859). Flag: testing/probes/ is at 10 items; Leader widened scope to wiki/pages/testing/probes/**.
+- 2026-11-10: TSK-129 merged; dispatched to the worker.
