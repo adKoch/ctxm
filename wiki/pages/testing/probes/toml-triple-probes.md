@@ -27,4 +27,10 @@ for that case folder's `base`, `ours`, `theirs`): copy it to `agents/<role>/tmp-
   `update-unmarkable-conflict-is-a-whole-file-conflict` in `tests/vectors/toml/`.
 - Still open, on the per-key path: about 1 in 200 triples ends clean although a table changed on both sides, when only
   its sub-tables differ (base `[b]` with `deps`, ours without `[b]`, theirs adds `[b.c]`: clean, `[b.c]` lost).
-  Filed as the proposed correction `toml-table-compare-skips-sub-tables.md`.
+  Built as TSK-120.
+- After TSK-119, seed 3, 50,000 triples: `silent_clean=254 wrong_clean=141`, all per-key; `*_via_lines=0`.
+  The cases read
+  (#138, #307) are the sub-table class above: one side rewrites a table's layout (inline against `[header]`), the other
+  adds a sub-table, which is lost. TSK-120 owns it.
+- Case #307 also shows a decor loss: taking the other side's item wrote `env= {` and `[model ]`, whitespace of a key or
+  header lost (ADR-006): proposed correction `toml-taken-item-loses-whitespace.md`.

@@ -15,7 +15,7 @@ How `combine` changes a file; sections and matching: `README.md`.
 - **`markdown-replace`.** A matched file section, subsections included, becomes the fragment section: the file's
   heading line stays, the fragment's text and subsections follow. The fragment's subsections are not matched on
   their own. A fragment section with no match is added as in `markdown-merge`. A replaced section swallows edits
-  planned inside it (`../handler-pitfalls.md`).
+  planned inside it (`../pitfalls/handler-pitfalls.md`).
 - **Both.** Text before the fragment's first heading (the preamble) goes to the end of the file. Everything outside
   the edits stays byte-identical. The fragment is first written in the file's line ending (a mixed file keeps its
   first line break's style; a file with none takes the fragment's); inserted blocks end with a line break. A lone

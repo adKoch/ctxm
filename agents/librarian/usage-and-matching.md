@@ -306,3 +306,9 @@
 - Split: json-probes.md -> json-triple-probes.md; handler-pitfalls.md -> edit-plan-pitfalls.md (offset-based plans);
   conflict-markers.md -> line-merge/marker-line-endings.md. formats/ holds 10 items: split it into a folder before adding another page.
 - Tasks' Goal/Testing notes may still name `testing/probes/json-probes.md` for the triple probe: it is now json-triple-probes.md.
+
+# References TSK-120/121 and maintenance after TSK-118/119 (2026-11-10)
+- TSK-120 closest model toml/update.md + toml-triple-probes.md; TSK-121 json/update/conflicts.md + toml/update.md. Both edit toml/update.md (text may be shared).
+- Moved handler-pitfalls.md, edit-plan-pitfalls.md, edge-shapes.md into core/formats/pitfalls/ (formats/ now 8 items). Source comments name `handler-pitfalls.md` bare: still true.
+- Reviewer note on the TOML probe cleared into toml-triple-probes.md. Probe sources (agents/worker/probes/toml-random-triple, agents/librarian/probes/json-random-triple) stay: a permanent home (tests/probes/) is a layout proposal for the owner.
+- Usage (TSK-118/119 Logs not re-read in full): toml/update.md, toml-triple-probes.md, packaging/README.md were the pages touched.

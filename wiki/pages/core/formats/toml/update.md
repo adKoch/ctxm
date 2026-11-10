@@ -15,7 +15,7 @@ dotted path (`serde.version`). If an input is not valid TOML, or a conflict invo
 (no key line shows it), the line-based 3-way merge runs instead: an update is never refused.
 
 A conflict found per key stays a conflict: the line merge can come out clean where the per-key merge saw a conflict
-on a table, dropping a side's deletion (`../handler-pitfalls.md`, `diffy`). So when the per-key merge gives up on an
+on a table, dropping a side's deletion (`../pitfalls/handler-pitfalls.md`, `diffy`). So when the per-key merge gives up on an
 unmarkable conflict (`conflict::conflicted_by_lines`), a clean line merge is not used: the whole file becomes one
 conflict, the three whole texts between the markers, ours byte for byte, markers in the file's line ending, a side
 without a final line break given one before the next marker (ADR-004, TSK-119; the shape of the JSON update's,
@@ -27,4 +27,4 @@ vector `update-unmarkable-conflict-is-a-whole-file-conflict`. Probe: `../../../t
 - **Rule (ADR-006):** golden vectors in `tests/vectors/toml/` (include Cargo.toml- and pyproject.toml-shaped files).
 - `toml-merge` is the default merge type for existing TOML targets (ADR-003, ADR-011).
 
-`toml_edit` pitfalls (line endings, dotted keys, how an `Item` renders): `../handler-pitfalls.md`.
+`toml_edit` pitfalls (line endings, dotted keys, how an `Item` renders): `../pitfalls/handler-pitfalls.md`.

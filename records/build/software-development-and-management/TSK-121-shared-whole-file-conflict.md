@@ -9,12 +9,22 @@ branch: task/TSK-121-shared-whole-file-conflict
 depends_on: []
 scope: [crates/core/src/merge/**, crates/core/src/json/update/fallback.rs, crates/core/src/toml/conflict.rs, wiki/pages/core/formats/line-merge/conflict-markers.md, wiki/pages/core/formats/json/update/conflicts.md, wiki/pages/core/formats/toml/update.md]
 wiki:
+  - wiki/pages/core/formats/line-merge/marker-line-endings.md   # how conflict blocks take the file's line ending
+  - wiki/pages/core/formats/pitfalls/handler-pitfalls.md   # why a clean line merge must not hide a conflict (`diffy`)
+  - wiki/pages/core/formats/line-merge/README.md   # the line-based merge the shared step wraps
+  - wiki/pages/development/golden-vectors.md   # the two vectors that must keep their result
+  - wiki/pages/development/merge-and-check-recipes.md   # running the checks for a shared-module change
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-119 worker
 approved_by: standing approval (correction, behaviour unchanged; Leader triage 2026-11-10)
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/formats/json/update/conflicts.md   # closest model (TSK-115): the whole-file conflict's shape, one of the two copies
+- wiki/pages/core/formats/toml/update.md   # the other copy (TSK-119) and its unit tests
+- wiki/pages/core/formats/line-merge/conflict-markers.md   # the marker shape both copies write
 
 ## Goal
 The JSON update (`crates/core/src/json/update/fallback.rs`, TSK-115) and the TOML update

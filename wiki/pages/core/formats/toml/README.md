@@ -35,4 +35,4 @@ and writing use `toml_edit`, so everything the fragment does not touch keeps its
 
 The 3-way update (`merge`: per key, comments kept, conflicts as marked blocks): `update.md`.
 
-`toml_edit` pitfalls (line endings, dotted keys, how an `Item` renders): `../handler-pitfalls.md`.
+`toml_edit` pitfalls (line endings, dotted keys, how an `Item` renders): `../pitfalls/handler-pitfalls.md`.

@@ -17,7 +17,7 @@ changes. Examples of the approved behaviour: Markdown append into a matching hea
 adds missing keys and keeps comments; plain text `append-unique` skipping duplicate lines; whole file only replaces
 or skips. Conflict marking in 3-way merges (ADR-004) also needs vectors.
 
-Edge shapes worth a vector for any handler (list in `../core/formats/edge-shapes.md`): CRLF, a BOM, fragment
+Edge shapes worth a vector for any handler (list in `../core/formats/pitfalls/edge-shapes.md`): CRLF, a BOM, fragment
 front matter, a fragment subsection before its parent, a former replace-marker line (plain text since ADR-011),
 dotted TOML keys, and a conflict that no single unit shows. Markdown shapes already handled: setext, trailing `#`s,
 headings in quotes, HTML comments and indented code, duplicate headings, no final newline.

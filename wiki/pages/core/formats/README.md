@@ -26,9 +26,7 @@ The line-based 3-way merge used on update is `diffy`, in the core (ADR-009).
 | `line-merge/README.md` | The default line-based 3-way merge of an update, the BOM kept first |
 | `line-merge/conflict-markers.md` | The shape of a conflict `merge` writes, markers glued to a line |
 | `line-merge/marker-line-endings.md` | How TOML, JSON and Markdown conflict blocks take the file's line ending |
-| `handler-pitfalls.md` | Line endings, BOM, `diffy` alignment, `toml_edit` traps |
-| `edit-plan-pitfalls.md` | Offset-based edit plans: overlapping edits, Markdown plan composition |
-| `edge-shapes.md` | The inputs every handler must survive: CRLF, BOM, empty, front matter, headings, TOML keys |
+| `pitfalls/` | Line endings, BOM, `diffy` alignment, `toml_edit` traps; offset-based edit plans; the inputs every handler must survive |
 
 Later: INI and properties (section/key), YAML and `.jsonc` (deep merge; arrays by union, append or replace).
 Rust has no solid comment-preserving YAML parser, so those handlers will be custom (ADR-002).

@@ -33,7 +33,7 @@ An update is never refused. Unit test: `a_conflict_whose_comma_is_on_a_later_lin
 
 ## A conflict found per key stays a conflict
 The line merge can come out clean where the per-key merge saw a conflict, dropping a side's deletion
-(`../../handler-pitfalls.md`, `diffy`). So when any conflict was found (marked or not) and the whole file merges by
+(`../../pitfalls/handler-pitfalls.md`, `diffy`). So when any conflict was found (marked or not) and the whole file merges by
 lines (`update/fallback.rs`), a clean line merge is not used: the whole file becomes one conflict, the three whole
 texts between the markers, ours byte for byte; a side without a final line break gets the file's line ending before
 the next marker (ADR-004, TSK-115). A conflicted line merge is kept as it is; with no conflict found, the line merge

@@ -32,7 +32,7 @@ back to the line merge; keys from a set of 6, so deletes, re-adds and reorders c
   theirs changed): 1 in 51,000 with one style per triple, about 2 in 50,000 with mixed indents. TSK-115 fixed it: 0 in
   200,000. Kept as the vectors `update-unmarkable-conflict-is-a-whole-file-conflict` and
   `unapply-unmarkable-conflict-keeps-the-file` in `tests/vectors/json/`; the pure-line form is in
-  `../../core/formats/handler-pitfalls.md` (`diffy` 0.4).
+  `../../core/formats/pitfalls/handler-pitfalls.md` (`diffy` 0.4).
 - Pitfall: a "whole file conflict" shape check also matches `diffy`'s own output when every line differs (different
   indents), about 3.6% of triples before and after the fix; compare with `merge::merge_lines` instead.
 - `fallback_ours_differs` (ours section of a conflicted line merge differs from the file) is not data loss.

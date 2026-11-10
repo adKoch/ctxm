@@ -9,12 +9,23 @@ branch: task/TSK-120-toml-sub-table-change-kept
 depends_on: []
 scope: [crates/core/src/toml/items.rs, crates/core/src/toml/three_way.rs, crates/core/src/toml/tests/**, tests/vectors/toml/**, crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/core/formats/toml/**, wiki/pages/testing/probes/toml-triple-probes.md]
 wiki:
+  - wiki/pages/core/formats/toml/README.md   # tables, dotted keys and inline tables: what a table is to the handler
+  - wiki/pages/core/formats/pitfalls/handler-pitfalls.md   # `toml_edit` traps (how an `Item` renders, dotted keys)
+  - wiki/pages/core/formats/pitfalls/edge-shapes.md   # TOML key and table shapes every handler must survive
+  - wiki/pages/development/working-in-worktrees.md   # the probe crate recipe (copy, Cargo.lock, offline)
+  - wiki/pages/testing/golden-vectors.md   # what a vector case holds and which cases are worth having
+  - wiki/pages/core/formats/json/update/conflicts.md   # the JSON update's "never silently clean" fix, for comparison
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-119 worker
 approved_by: adam koc (chat, 2026-11-10 — "Yes, in 0.5")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/formats/toml/update.md   # closest model (TSK-119): per-key merge, conflicts, the whole-file conflict
+- wiki/pages/testing/probes/toml-triple-probes.md   # the random-triple probe: source, counters, noise, open findings
+- wiki/pages/development/golden-vectors.md   # how a vector is added and run
 
 ## Goal
 The TOML per-key update can end clean while dropping one side's change to a table (against ADR-004). Found with the

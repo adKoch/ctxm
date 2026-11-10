@@ -31,7 +31,7 @@ in place so its key order, indentation and line endings stay (ADR-020 §4–5).
 ## Edit plan
 `edits.rs` holds the plan the combine and the update share: edits against the untouched text, applied in one pass
 by offset. `applied` returns `None` when an edit starts inside an earlier one, so text one edit took out is never
-written back (`../../handler-pitfalls.md`); the update then falls back to lines.
+written back (`../../pitfalls/handler-pitfalls.md`); the update then falls back to lines.
 
 Vectors: `tests/vectors/json/update-*`, operation `three-way-merge-json` (ADR-020 §7). Unit tests:
 `json/tests/update.rs`, `json/tests/update_conflict.rs`.

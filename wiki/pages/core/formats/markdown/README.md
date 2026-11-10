@@ -36,4 +36,4 @@ of merge: the heading section (a heading and its text up to the next heading).
 - **Rule (ADR-006):** golden vectors in `tests/vectors/markdown/` (operations `combine-markdown`,
   `three-way-merge-markdown`).
 
-Edge shapes: `../edge-shapes.md`; the edit-plan guard: `../handler-pitfalls.md`.
+Edge shapes: `../pitfalls/edge-shapes.md`; the edit-plan guard: `../pitfalls/handler-pitfalls.md`.

@@ -46,7 +46,7 @@ underline.
 ## Probing
 Matrix: ours, base and theirs, each with and without a final newline, for every handler
 (`crates/core/src/merge/tests/markers_on_own_lines.rs`, every row in LF and in CRLF, plus BOM rows; Markdown rows
-need a section that loses its only break). Check the bytes of each side around the markers (`../handler-pitfalls.md`).
+need a section that loses its only break). Check the bytes of each side around the markers (`../pitfalls/handler-pitfalls.md`).
 Vectors: `tests/vectors/*/update-*without-final-break*`, `*/update-crlf-*`, `*/update-*mixed-file*`.
 When reviewing a merge change, check that existing vectors are only added to:
 `git diff --name-status main...<ref> -- tests/vectors | grep -v ^A` should be empty.

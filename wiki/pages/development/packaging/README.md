@@ -25,9 +25,9 @@ Packaging and the third-party notices were set up in TSK-021. What is built and 
 `scripts/install.sh [folder]` copies `nix build .#ctxm`'s binary (`--no-link`: no `result` link left) into the
 folder under a temporary name, runs `--version` on it, then `mv`s it over `ctxm`: a failed build or a broken binary
 leaves the old one and creates no folder (TSK-116). `type -P ctxm` tells which `ctxm` runs by name; when another
-file does, the script names it (`-ef`: a link to the installed one is not another, TSK-118). Its notices: the checkout's `LICENSE` and
-`THIRD-PARTY-NOTICES`. `nix profile add .#ctxm` names the entry `ctxm`; `.#` alone names it after the checkout folder. How to
-use each: `docs/packaging.md`, "Install".
+file does, the script names it (`-ef`: a link to the installed one is not another, TSK-118). Its notices: the
+checkout's `LICENSE` and `THIRD-PARTY-NOTICES`. `nix profile add .#ctxm` names the entry `ctxm`; `.#` alone names it
+after the checkout folder. How to use each: `docs/packaging.md`, "Install".
 
 ## Notices
 - `scripts/lib/notices.sh` runs `cargo about generate --frozen --fail --format json` on `crates/cli/Cargo.toml`
