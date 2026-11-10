@@ -90,10 +90,11 @@ ok("filter non-ASCII", (await ev("document.querySelectorAll('main section.card')
 // keyboard only: tab order and focus visible
 await open("#/project/" + encodeURIComponent(root + "/game") + "/local-diff"); await ev("document.activeElement.blur();window.scrollTo(0,0)");
 const seen = [];
-for (let i = 0; i < 7; i++) {
+for (let i = 0; i < 8; i++) {
   await key("Tab", "Tab", 9); await sleep(120);
   seen.push(await ev("(()=>{const e=document.activeElement;const cs=getComputedStyle(e);return e.tagName+':'+e.textContent.trim().slice(0,15)+' outline='+cs.outlineStyle+' '+cs.outlineWidth+' shadow='+(cs.boxShadow!=='none')})()"));
 }
+if (seen[0].startsWith("BODY:")) seen.shift(); // Chrome 157: the first Tab after blur() stops on the document itself (also on the 0.4.0 binary)
 console.log("  tab order:", JSON.stringify(seen));
 ok("focus visible on each tab stop", seen.every((s) => !/outline=none/.test(s) || /shadow=true/.test(s)), JSON.stringify(seen));
 ok("sidebar and breadcrumb reachable by Tab", ["Library", "Projects", "Compose"].every((w) => seen.some((s) => s.includes(":" + w))) && seen.some((s) => s.includes("game")), JSON.stringify(seen));
