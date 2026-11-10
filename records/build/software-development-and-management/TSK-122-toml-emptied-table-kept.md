@@ -56,9 +56,6 @@ Scenario: no random triple ends clean with another value
 
 ## Testing notes
 - A golden vector for the smallest form; core unit tests; the probe as described in the wiki page above.
-- Review note from TSK-120 (for the TOML wiki page this task may edit): a comment-only change in a sub-table of a
-  table the file removed is now a conflict, while `wiki/pages/core/formats/toml/update.md` says comment-only changes
-  in the new render are dropped.
 
 ## Release notes
 - A TOML update keeps a table the template now leaves empty, instead of dropping it.
