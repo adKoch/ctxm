@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/testing/probes/json-triple-probes.md   # random-triple probe for update and unapply
   - wiki/pages/development/golden-vectors/README.md   # how to add vectors and run them
   - wiki/pages/core/formats/json/README.md   # the handler overview and merge types
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - Leader (2026-11-10, owner's install smoke test of v0.5.0)
 approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5.1")
@@ -102,3 +102,10 @@ Scenario: vectors and checks
   Wiki: also used wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/history/plans/unapply-restore.md, tests/vectors/README.md
   Wiki: updated wiki/pages/core/formats/json/restore.md (section "After a resolved conflict")
   Wiki: saved ~15 min (resolve.md, update-plan.md: what the history keeps after a resolve)
+- 2026-11-10: review round 1/3: CHANGES REQUESTED (1 blocking: the builder `resolved_keeping` is 27 lines and mixes steps; cli_json_journey.rs grows to 253 lines with no exception comment). Back to the worker, review round 2/3.
+  Wiki: must-read wiki/pages/core/formats/json/restore.md — an edit inside a key the template added keeps the whole file with the original held; the new section "After a resolved conflict" matches what the tests pin
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a conflict found per key stays a conflict even when the line merge is clean, which explains the kept vector's `expected-conflict` through the line fallback
+  Wiki: must-read wiki/pages/core/history/resolve.md — resolve writes only the lock with the flag cleared, never a stored copy, so a resolution looks like an ordinary edit (confirms the claim in the new restore.md section)
+  Wiki: also used wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/history/ctxm-folder/lock.md (originals at `.ctxm/base/<path>`), tests/vectors/README.md (`restore-json`: base = render, ours = file, theirs = original)
+  Wiki: missing — no wiki page says that test builders and helpers fall under the 20-line function limit and not the 30-line test-function allowance (note saved at /home/adam/projects/context-manager/agents/reviewer/clean-code-test-builders.md)
+  Wiki: saved ~10 min (resolve.md: what resolve leaves behind)
