@@ -1,0 +1,47 @@
+---
+id: TSK-112
+title: "Release: version 0.5.0"
+status: submitted
+requirement: REQ-005
+release: 0.5
+milestone: 2
+branch: task/TSK-112-version-0-5-0
+depends_on: [TSK-105, TSK-106, TSK-107, TSK-108, TSK-109, TSK-110, TSK-111, TSK-113, TSK-114, TSK-115, TSK-116, TSK-117, TSK-118, TSK-119, TSK-120, TSK-121, TSK-122]
+scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md, wiki/pages/development/packaging/versions.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved"; v0.5 plan "Approved")
+---
+## Must read
+
+## Goal
+The built ctxm, its web package and its source archive say they are version 0.5.0, so `v0.5.0-rc.1` can be tagged.
+
+## Acceptance criteria
+```gherkin
+Scenario: the program says its version
+  Given ctxm built from main
+  When I run ctxm --version
+  Then it prints "ctxm 0.5.0", the source archive is named for 0.5.0, and scripts/check.sh passes
+
+Scenario: the install paths report it
+  Given the flake
+  When I run `nix run .# -- --version`
+  Then it prints "ctxm 0.5.0"
+```
+
+## Constraints
+- Only the files the wiki page on versions lists; the API contract version (0.4.0, `docs/api/`) is separate and stays.
+
+## Out of scope
+- Tags and release records.
+
+## Testing notes
+- `nix build .#ctxm`, `result/bin/ctxm --version`; `nix run .# -- --version`; the release scenarios script.
+
+## Release notes
+- ctxm reports version 0.5.0.
+
+## Log
+- 2026-11-10: written by the Leader after final testing passed (planned in the v0.5 plan as "proposed until after final testing"). Librarian references before dispatch.
