@@ -16,6 +16,8 @@ What building the release binary and its notices ran into (TSK-021, TSK-051); th
 - Probe a script's failure path without editing it: put a stub `nix` first on `PATH` (a two-line `#!/bin/sh` that prints
   and exits 1, under `agents/<role>/tmp-task/stub/`) and run the steps from a script file. This fits a script
   that calls `nix build` directly (`scripts/install.sh`), not one that re-enters `nix develop` (the stub breaks that).
+  For the success paths, a stub that prints a folder holding `bin/ctxm` (a `#!/bin/sh` that echoes a version)
+  installs that in seconds; put other fake `ctxm` folders in the test `PATH` to see which one runs first (TSK-116).
 - Agent shells also refuse variables in a script's arguments and chained `git`: `../working-in-worktrees.md`.
 - Try `nix profile` without touching your own profile: `nix profile add --profile <tmp dir>/profile .#ctxm`.
 - `file` and `readelf` are not on the host: `nix shell nixpkgs#file nixpkgs#binutils -c ...`.

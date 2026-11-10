@@ -26,9 +26,12 @@ Three ways, each giving the same static binary as `nix build`; all checked on 20
 
 - **The script** runs `nix build .#ctxm` (it needs only Nix, not the dev shell), copies the binary into the folder
   under a temporary name, checks that it runs, then renames it to `ctxm` in one step. It says which `ctxm` it
-  replaced, where it put the new one and whether that folder is on the `PATH`. It creates the folder if missing,
-  writes nothing outside it and never edits a shell profile: add the folder to `PATH` yourself when it says the
-  folder is not there. When the build fails it exits non-zero and leaves an installed `ctxm` as it was.
+  replaced, where it put the new one and whether that folder is on the `PATH`. When another `ctxm` comes earlier
+  on the `PATH` (say `~/.nix-profile/bin/ctxm` from the profile route), it names that one and its version: it is
+  the one that runs by name until you remove it or put the folder before it. It creates the folder only after a
+  successful build, writes nothing outside it and never edits a shell profile: add the folder to `PATH` yourself
+  when it says the folder is not there. When the build fails it exits non-zero, leaves an installed `ctxm` as it
+  was and creates no folder.
 - **The profile:** naming `.#ctxm` gives the entry the name `ctxm` (`.#` alone names it after the checkout's
   folder); after pulling a new version `nix profile upgrade ctxm`; `nix profile remove ctxm` removes it.
 - From another folder, give the checkout's path instead of `.`: `nix run ~/projects/context-manager# -- --version`.
