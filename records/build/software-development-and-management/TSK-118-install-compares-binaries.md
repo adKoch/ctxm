@@ -1,7 +1,7 @@
 ---
 id: TSK-118
 title: "Fix: install compares the ctxm that runs with the installed one, not folders"
-status: submitted
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 2
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/packaging/gotchas.md   # packaging pitfalls seen so far
   - wiki/pages/development/scripts.md   # script conventions
   - wiki/pages/testing/tiers.md   # which checks a script change needs
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-116 reviewer
 approved_by: standing approval (fix within the owner's TSK-116 decision, Leader triage 2026-11-10)
@@ -60,4 +60,8 @@ Scenario: a different ctxm earlier on the PATH is still named
   Wiki: must-read wiki/pages/development/packaging/README.md — "Install (TSK-110)": install.sh uses `type -P ctxm` to find which ctxm runs by name and names another one (it compared folders with `pwd -P`); I changed the check to compare files with `-ef`.
   Wiki: also used wiki/pages/development/packaging/gotchas.md (how to probe with a stub `nix`)
   Wiki: updated wiki/pages/development/packaging/README.md (now says files are compared with `-ef`, so a link is not another ctxm)
+  Wiki: saved ~10 min (packaging/gotchas.md stub-nix probe recipe)
+- 2026-11-10: review round 1/3 PASS (stub-nix probe, every case right; the new "<link> leads to the installed ctxm" message is within scope; nitpick: packaging/README.md:28 is ~130 characters → librarian). Merged into main.
+  Wiki: must-read wiki/pages/development/packaging/README.md — "Install (TSK-110)": install.sh uses `type -P ctxm` to find the ctxm that runs by name and names another one; a failed build leaves the old ctxm and creates no folder (TSK-116).
+  Wiki: also used wiki/pages/development/packaging/gotchas.md (stub-nix probe recipe for the success paths with fake ctxm folders)
   Wiki: saved ~10 min (packaging/gotchas.md stub-nix probe recipe)
