@@ -1,7 +1,7 @@
 ---
 id: TSK-120
 title: "A TOML table whose sub-tables changed is not taken for unchanged"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/development/working-in-worktrees.md   # the probe crate recipe (copy, Cargo.lock, offline)
   - wiki/pages/testing/golden-vectors.md   # what a vector case holds and which cases are worth having
   - wiki/pages/core/formats/json/update/conflicts.md   # the JSON update's "never silently clean" fix, for comparison
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-119 worker
 approved_by: adam koc (chat, 2026-11-10 — "Yes, in 0.5")
@@ -83,3 +83,9 @@ Scenario: no random triple loses a change
   Wiki: saved ~10 min (testing/probes/toml-triple-probes.md: the probe was ready to run)
   Wiki: cost ~5 min (how toml_edit displays Table and ArrayOfTables: read in the toml_edit 0.22.27 registry source, now noted in update.md)
   Proposed: records/build/software-development-and-management/proposed/toml-emptied-dotted-table-vanishes.md
+- 2026-11-10: review round 1/3 PASS (scripts/check.sh ok; probe re-run seed 3, 50,000: silent_clean 0, wrong_clean 7, all the filed emptied-dotted-table shape). Non-blocking: (1) scenario 1 ends as the conflicted line merge, not a whole-file conflict — Leader: within the criterion as meant (a conflict, taking ours gives ours byte for byte; TSK-119 rule kept); (2) items.rs:30 a comment-only change in a sub-table of a removed table is now a conflict, while update.md says comment-only changes in the new render are dropped — for the librarian / TSK-122; (3) source proposed item closed by the Leader. Merged into main.
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — a conflict on a table cannot be marked per key, so the per-key merge gives up and a conflicted line merge is kept as it is (used to check Scenario 1's expected bytes)
+  Wiki: must-read wiki/pages/testing/probes/toml-triple-probes.md — `silent_clean` is a clean result where the reference sees a conflict, `wrong_clean` is a clean result with another value (used to read Scenario 2 as silent_clean=0 and to re-run the probe)
+  Wiki: must-read wiki/pages/development/golden-vectors.md — a case holds `operation`, base/ours/theirs and exactly one `expected-conflict`, compared byte for byte (checked the new case folder)
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe), .claude/rules/clean-code.md
+  Wiki: saved ~10 min (testing/probes/toml-triple-probes.md: the probe ran as described)
