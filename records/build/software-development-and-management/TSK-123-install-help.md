@@ -1,7 +1,7 @@
 ---
 id: TSK-123
 title: "scripts/install.sh takes --help as the target folder"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5
 milestone: 2
@@ -50,3 +50,4 @@ Scenario: an unknown option is refused
 
 ## Log
 - 2026-11-10: written by the Leader from proposed/install-help-taken-as-folder.md after the owner's "Yes, in 0.5" (fix before v0.5.0-rc.1). Librarian references before dispatch.
+- 2026-11-10: librarian batch a59f7d1 set wiki: and Must read. Dispatched to worker (worktree).
