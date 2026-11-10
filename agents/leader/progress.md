@@ -7,7 +7,7 @@
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
 - 0.4 RELEASED: v0.4.0 tagged 2026-11-06 on 57b21a2 (owner "ok approved"). REQ-004 done, v0.4 plan closed. For 0.5 planning: summary check becomes an error (owner-approved); proposed/wiki-full-folders-0.5.md; known limits in REL-v0.4.0-rc.1.md. Always git checkout main before committing records after a tester run.
-- 0.5 (2026-11-10): MERGED TSK-105..111, 113..119; milestones 1 and 2 PASSED. Owner: sub-table fix "Yes, in 0.5" → TSK-120; correction TSK-121 (shared whole-file conflict), both wave 8. Librarian 1a6733c done; TSK-120 and TSK-121 workers dispatched (worktrees). Whitespace loss: owner "Later release". Probe home tests/probes/: owner "Leave as is". Then final testing, librarian release review, TSK-112, RC.
+- 0.5 (2026-11-10): MERGED TSK-105..111, 113..119; milestones 1 and 2 PASSED. Owner: sub-table fix "Yes, in 0.5" → TSK-120; correction TSK-121 (shared whole-file conflict), both wave 8. Librarian 1a6733c done; TSK-121 MERGED (f9bf0de); TSK-120 worker running (worktree agent-af8c402d72b463c0b). Librarian notes from TSK-121 review in its Log. Whitespace loss: owner "Later release". Probe home tests/probes/: owner "Leave as is". Then final testing, librarian release review, TSK-112, RC.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
