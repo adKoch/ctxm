@@ -3,8 +3,8 @@ release: v0.5.0-rc.1
 plan: records/transition/release-management/v0.5-plan.md
 requirement: REQ-005
 commit: tag v0.5.0-rc.1 on 9be63ba (final testing on 2f7d7e0; TSK-112 version and TSK-123 install option check merged after it, both reviewed; later commits are records only)
-status: proposed
-approved_by:
+status: accepted
+approved_by: adam koc (chat, 2026-11-10 — "Approve")
 ---
 
 # Release candidate v0.5.0-rc.1: ready for the owner's own projects
@@ -119,3 +119,4 @@ What it is: you can now move your own projects onto ctxm (REQ-005).
 Approve → tag `v0.5.0`. Changes → fix tasks → `v0.5.0-rc.2`.
 
 ## Acceptance log
+- 2026-11-10: the owner approved v0.5.0-rc.1 ("Approve"). Tagged `v0.5.0` on 9be63ba (the rc.1 commit) and pushed.
