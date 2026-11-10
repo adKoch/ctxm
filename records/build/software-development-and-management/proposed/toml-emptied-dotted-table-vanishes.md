@@ -1,7 +1,7 @@
 ---
 id:
 title: "TOML update: a table the new render emptied stays a table"
-status: proposed
+status: became TSK-122
 requirement: REQ-005
 release:
 milestone:
