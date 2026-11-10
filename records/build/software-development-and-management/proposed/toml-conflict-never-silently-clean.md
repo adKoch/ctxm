@@ -1,7 +1,7 @@
 ---
 id:
 title: "A TOML conflict found per key is never turned into a clean line merge"
-status: proposed
+status: became TSK-119
 requirement: REQ-005
 release:
 milestone:
