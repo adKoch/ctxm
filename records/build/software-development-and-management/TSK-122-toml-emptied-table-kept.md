@@ -63,3 +63,10 @@ Scenario: no random triple ends clean with another value
 ## Log
 - 2026-11-10: written by the Leader from proposed/toml-emptied-dotted-table-vanishes.md after the owner's "Fix in 0.5". Scope adds items.rs, the vector harness and the probe page. Librarian references before dispatch.
 - 2026-11-10: librarian batch 508eb0e set wiki: and Must read (toml/update.md comment wording fixed by the librarian). Dispatched to worker (worktree). The librarian repeated the probe-home layout proposal; the owner already declined it ("Leave as is").
+- 2026-11-10: worker submission 2b95f90; to the reviewer (round 1/3). Probe seed 3 50,000, seeds 7 and 11 100,000: silent_clean 0, wrong_clean 0. One line added to handler-pitfalls.md (outside scope; the worker cites the description rule) — for the reviewer. The proposed item was already closed (became TSK-122).
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — merge_child merges tables both sides keep key by key (TSK-120's sub-table comparison is in the same code); the fix goes in at that point
+  Wiki: must-read wiki/pages/testing/probes/toml-triple-probes.md — the copy recipe and the 7/16/12 wrong_clean baseline, which I ran again to confirm the shape is gone
+  Wiki: must-read wiki/pages/core/formats/pitfalls/handler-pitfalls.md — the key the merge sees in a dotted table is only the last segment; table rendering in toml_edit
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe, run from inside nix develop)
+  Wiki: updated wiki/pages/core/formats/toml/update.md (an emptied table is kept as [header], vector name), wiki/pages/testing/probes/toml-triple-probes.md (after-TSK-122 counts), wiki/pages/core/formats/pitfalls/handler-pitfalls.md (an empty dotted or implicit Table writes nothing)
+  Wiki: saved ~10 min (toml-triple-probes.md: the probe's arguments and the copy recipe)
