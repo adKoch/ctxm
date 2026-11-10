@@ -1,0 +1,58 @@
+---
+id: TSK-129
+title: "JSON update: the same replacement plus an extra new entry is not a conflict"
+status: submitted
+requirement: REQ-005
+release: 0.5.1
+milestone: 1
+branch: task/TSK-129-json-same-replacement-plus-addition
+depends_on: [TSK-125]
+scope: [crates/core/src/json/**, crates/core/tests/vectors/**, tests/vectors/json/**, wiki/pages/core/formats/json/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-125 reviewer
+approved_by: Leader decision within ADR-020 amendment 1 ("Both sides replacing it with the same value is clean"); fixes TSK-125 criterion 2
+---
+## Must read
+
+## Goal
+When both sides replaced an array entry with the same value, and one side also added another new entry next to
+it, `ctxm update` is clean (the union), not a conflict. ADR-020 amendment 1 makes only a replacement with
+different values a conflict. The TSK-125 reviewer, verbatim: "with base `["a","b"]`, ours `["a","X"]` and theirs
+`["a","X","Y"]`, ours replaces with `[X]` and theirs with `[X,Y]`. `same_entries` returns false, so the update
+reports a conflict, while the 0.5.0 union `["a","X","Y"]` would be correct. The same happens when the user replaced
+the entry the same way as the template and also appended an entry of their own." (traced by hand, not run)
+
+## Acceptance criteria
+```gherkin
+Scenario: same replacement, one side adds more
+  Given base ["a","b"], ours ["a","X"] and theirs ["a","X","Y"] (and the mirror case)
+  When ctxm update merges them
+  Then the result is ["a","X","Y"] and there is no conflict
+
+Scenario: different replacements stay a conflict
+  Given an entry replaced with A on one side and B on the other, A and B different, with or without extra entries
+  When ctxm update merges them
+  Then it is a conflict, as in TSK-125
+
+Scenario: vectors and checks
+  When scripts/check.sh runs
+  Then golden vectors cover both scenarios, TSK-125's vectors still pass, and every check passes
+```
+
+## Constraints
+- ADR-020 §5 and amendment 1; a conflict never becomes a silent clean result.
+- Other formats and the apply (2-way) behave as before.
+
+## Out of scope
+- The probe (its own task); matching entries by an identity key.
+
+## Testing notes
+- Golden vectors for the update; first confirm the reviewer's trace with a vector that fails on current main.
+
+## Release notes
+- (with TSK-125) A JSON array entry replaced the same way on both sides stays clean even when one side added more.
+
+## Log
+- 2026-11-10: from the TSK-125 review suggestion 1 (non-blocking); the Leader takes it into 0.5.1 as a fix within amendment 1. Wave 3, parallel with TSK-128 (no shared files).

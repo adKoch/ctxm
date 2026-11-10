@@ -1,7 +1,7 @@
 ---
 id:
 title: "JSON random-triple probe: reference and mutations miss entries replaced on both sides"
-status: proposed
+status: became TSK-130
 requirement: REQ-005
 release: 0.5.1
 milestone:

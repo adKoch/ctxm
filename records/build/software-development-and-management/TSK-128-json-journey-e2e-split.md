@@ -1,7 +1,7 @@
 ---
 id: TSK-128
 title: "E2e tests: tests/e2e/tests/cli_json_journey.rs is over the 200-line limit"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -49,3 +49,4 @@ Scenario: the JSON journey's e2e tests stay within the file limit
 ## Log
 - 2026-11-10: from proposed/json-journey-e2e-file-size.md (TSK-124 worker), triaged as a correction with standing approval. Wave 3, after TSK-125 (same file).
 - 2026-11-10: librarian references set (fd4df69). Gaps: testing/e2e.md does not mention cli_json_journey.rs (only cli_journey.rs); e2e.md is at 486 words. Leader: wiki/pages/testing/e2e.md added to scope.
+- 2026-11-10: TSK-125 merged; dispatched to the worker.
