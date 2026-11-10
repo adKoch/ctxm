@@ -1,7 +1,7 @@
 ---
 id: TSK-112
 title: "Release: version 0.5.0"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5
 milestone: 2
@@ -52,3 +52,4 @@ Scenario: the install paths report it
 
 ## Log
 - 2026-11-10: written by the Leader after final testing passed (planned in the v0.5 plan as "proposed until after final testing"). Librarian references before dispatch.
+- 2026-11-10: librarian batch d64b6bb set wiki: and Must read. Dispatched to worker (worktree).
