@@ -53,3 +53,8 @@ Scenario: the install paths report it
 ## Log
 - 2026-11-10: written by the Leader after final testing passed (planned in the v0.5 plan as "proposed until after final testing"). Librarian references before dispatch.
 - 2026-11-10: librarian batch d64b6bb set wiki: and Must read. Dispatched to worker (worktree).
+- 2026-11-10: worker submission f4f626b; to the reviewer (round 1/3). ctxm --version and nix run print 0.5.0; source archive ctxm-0.5.0-source.tar.gz; binary 7,935,064 bytes.
+  Wiki: must-read wiki/pages/development/packaging/versions.md — the exact list of files that carry the program version (Cargo.toml, Cargo.lock, web/package.json + lock top and packages."", cli.rs, scenarios.sh, the docs/packaging.md size line); openapi info.version stays separate
+  Wiki: read wiki/pages/development/packaging/install.md
+  Wiki: also used wiki/pages/development/packaging/gotchas.md (agent shells refuse the word `source`, so I built the archive through the `release-source` output name)
+  Wiki: saved ~5 min (packaging/versions.md)
