@@ -52,6 +52,19 @@ fn array_entries_compare_as_json_values_not_as_text() {
     assert_eq!(merged(existing, fragment), existing);
 }
 
+/// TSK-105 review: exponents beyond 64 bits once compared equal, so the union dropped an entry.
+#[test]
+fn an_array_keeps_entries_whose_huge_exponents_differ() {
+    let existing = "[1e99999999999999999999]";
+
+    let result = merged(
+        existing,
+        "[1e99999999999999999998, 10e99999999999999999998]",
+    );
+
+    assert_eq!(result, "[1e99999999999999999999, 1e99999999999999999998]");
+}
+
 #[test]
 fn objects_merge_by_key_all_the_way_down() {
     let existing = "{\"a\": {\"b\": {\"c\": 1}}}";

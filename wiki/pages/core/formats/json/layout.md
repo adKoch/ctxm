@@ -28,4 +28,5 @@ and new text is written in the file's style (ADR-020 §4).
 JSON is parsed by a small strict parser of our own (`parse.rs`, `scalar.rs`): it records each value's byte range,
 which no crate in the workspace does, so no dependency was added (ADR-012). It follows RFC 8259: no comments,
 trailing commas or BOM. A key twice in one object makes the text invalid (ADR-020, Consequences), and so does
-nesting deeper than 128 levels, which guards the stack. A lone `\u` surrogate is valid and compares as U+FFFD.
+nesting deeper than 128 levels, which guards the stack. A lone `\u` surrogate is valid and compares as U+FFFD, so
+two different lone surrogates are one string: as keys of one object they count as one key, and the text is invalid.

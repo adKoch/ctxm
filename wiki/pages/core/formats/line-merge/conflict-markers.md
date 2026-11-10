@@ -39,7 +39,7 @@ shared last line) is dropped, so `"a\nz"`-shaped files keep no final newline. Cl
 - TOML's per-key block writes its lines with `\n`; `toml/line_ending.rs` then gives every line it did not keep from
   ours, markers included, the file's line ending (`../toml/README.md`). The block's ours line matches ours' own line, so it
   keeps that line's ending, like a side's text in `merge_lines`.
-- JSON's per-key block (`../json/update.md`) keeps the member's own lines from ours byte for byte; markers and the
+- JSON's per-key block (`../json/update/conflicts.md`) keeps the member's own lines from ours byte for byte; markers and the
   other two versions take the file's line ending (`merge::line_ending_of`). A member always ends in a break (its
   object's `}` follows), so a file without a final newline needs no extra break.
 - Markdown merges section by section, and a section may hold no line break (a last section of only its heading), so

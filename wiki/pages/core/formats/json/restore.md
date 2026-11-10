@@ -5,7 +5,7 @@ reviewed: 2026-11-09
 # JSON restore (unapply)
 
 An unapply takes a template's keys and array entries out of a `.json` file with the update's per-key merge
-(`update.md`), keeping the project's own keys, entries and edits (TSK-107, ADR-020 §6, ADR-016).
+(`update/`), keeping the project's own keys, entries and edits (TSK-107, ADR-020 §6, ADR-016).
 
 ## How it runs
 The restore (`unapply/restore.rs`) passes a `.json` file to `merge_file`, which calls `JsonHandler::merge` with base

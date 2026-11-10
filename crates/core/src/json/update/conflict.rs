@@ -77,10 +77,12 @@ impl Sides<'_> {
 }
 
 /// The block takes in the member before only when the conflicting one is last (no comma of its
-/// own) and a section has no key; otherwise the lead is empty.
+/// own) and a section has no key; otherwise the lead is empty. `None` when the member before has
+/// its comma on a later line, the conflicting member's: no block keeps that comma right.
 fn lead(text: &str, member: &ConflictingMember, lines: &MemberLines) -> Option<Lead> {
     let empty_section = member.base.is_none() || member.theirs.is_none();
     match member.previous {
+        Some(previous) if comma_on_a_later_line(text, previous) => None,
         Some(previous) if lines.comma.is_empty() && empty_section => {
             Some(Lead::of(text, &member_lines(text, previous)?))
         }
@@ -105,25 +107,41 @@ impl Lead {
 }
 
 /// From the start of the key's line to the end of the value's line, its break included; only
-/// spaces, tabs and a comma may share those lines with the member.
+/// spaces, tabs and a comma may share those lines with the member. `None` as well when the
+/// member's comma is on a later line: a section without it would leave that comma stray.
 fn member_lines(text: &str, member: &Member) -> Option<MemberLines> {
     let start = member.key_span.start;
-    if !starts_line(text, start) {
+    if !starts_line(text, start) || comma_on_a_later_line(text, member) {
         return None;
     }
     let value_end = member.value.span.end;
-    let rest = text[value_end..].trim_start_matches([' ', '\t']);
-    let (comma, rest) = match rest.strip_prefix(',') {
-        Some(rest) => (",", rest.trim_start_matches([' ', '\t'])),
-        None => ("", rest),
-    };
-    let rest_after_break = rest
-        .strip_prefix("\r\n")
-        .or_else(|| rest.strip_prefix('\n'))?;
+    let (comma, after_lines) = comma_and_line_break(&text[value_end..])?;
     Some(MemberLines {
-        span: line_start(text, start)..text.len() - rest_after_break.len(),
+        span: line_start(text, start)..text.len() - after_lines.len(),
         value_end,
         indent: text[line_start(text, start)..start].to_string(),
         comma,
     })
+}
+
+/// The comma on the rest of the value's line, if any, and the text after that line's break;
+/// `None` when anything else shares the line.
+fn comma_and_line_break(after_value: &str) -> Option<(&'static str, &str)> {
+    let rest = after_value.trim_start_matches([' ', '\t']);
+    let (comma, rest) = match rest.strip_prefix(',') {
+        Some(rest) => (",", rest.trim_start_matches([' ', '\t'])),
+        None => ("", rest),
+    };
+    let after_break = rest
+        .strip_prefix("\r\n")
+        .or_else(|| rest.strip_prefix('\n'))?;
+    Some((comma, after_break))
+}
+
+/// A comma at the start of the next line, or on a line of its own, rather than after the value.
+fn comma_on_a_later_line(text: &str, member: &Member) -> bool {
+    let after_value = &text[member.value.span.end..];
+    let on_its_line = after_value.trim_start_matches([' ', '\t']).starts_with(',');
+    let next = after_value.trim_start_matches([' ', '\t', '\r', '\n']);
+    !on_its_line && next.starts_with(',')
 }

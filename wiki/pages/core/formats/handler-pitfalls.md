@@ -21,7 +21,7 @@ an apply changes only what it must.
 A handler that plans edits (insert at, replace a range) against the untouched text and applies them in one pass, sorted
 by start, must skip an edit that lands inside a replaced range, or the cursor moves back and text the replace removed
 is written again. `markdown-replace` (ADR-011) needs the same guard. JSON's `edits.rs` reports the overlap instead
-(`applied` gives `None`), and the update then merges lines (`json/update.md`).
+(`applied` gives `None`), and the update then merges lines (`json/update/`).
 - The Markdown plan composes each edit against the output before it (TSK-024): several edits at one offset leave one
   blank line between them, and a fragment preamble is always set apart by one blank line. Moving any decision from the
   untouched text to the output changes results for other multi-edit shapes: list joining stays decided on the
@@ -40,7 +40,7 @@ The inputs to try, from CRLF and BOM files to TOML dotted keys: `edge-shapes.md`
 - A 3-way line merge can align a rewritten block as new lines plus a deletion that both sides made, and then come out
   clean with the other side's deletion dropped (TSK-107). Pure-line form: base `x ] A P }`, ours `H A1 P1 ] }`,
   theirs `x ] }` merges clean to ours. A handler that falls back to `merge_lines` after finding a conflict of its own
-  must not return that clean result (`json/update.md`).
+  must not return that clean result (`json/update/conflicts.md`).
 
 ## `toml_edit` 0.22
 - `DocumentMut::parse` then `to_string()` writes every line ending as `\n`; the handler restores the file's ending

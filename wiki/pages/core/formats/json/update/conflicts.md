@@ -1,0 +1,32 @@
+---
+covers: [crates/core/src/json/update/conflict.rs, crates/core/src/json/update/mod.rs, tests/vectors/json/update-*]
+reviewed: 2026-11-09
+---
+# JSON update conflicts
+
+A key changed differently on both sides is marked at that key in the file, or, when no whole lines show it, the
+whole file merges by lines (ADR-004, ADR-020 §5).
+
+## Marked per key
+The lines of the file's member (from its key's line start to its value's line break, comma included) give way to
+the markers of `../../line-merge/conflict-markers.md`: ours is those lines byte for byte; original and theirs are
+the member as that side wrote it (key to end of value), at the file's indentation, with the file's comma, every
+break in the file's line ending. Markers end in the file's line ending.
+
+A side without the key has an empty section, except when the member is its object's last (no comma of its own):
+then the block also takes in the member before it, every section starts with that member, and a section without
+the key keeps it without its comma (TSK-106 review). So keeping any one section and deleting the markers leaves
+valid JSON. Unit test: `keeping_any_one_section_leaves_valid_json`.
+
+## Line-based fallback
+The whole file merges line by line (`merge::merge_lines`, `../../line-merge/README.md`) instead when:
+- a side is not one JSON value or holds only whitespace, or the roots differ in kind;
+- a conflicting member shares a line with another entry (an object on one line);
+- the conflicting member, or the member before it, has its comma on a later line (at the start of the next line,
+  or on a line of its own): a section without the member would leave that comma stray (TSK-113); a file with its
+  commas at the end of member lines is not affected;
+- the file removed a key the new render changed (no lines of the file show it);
+- two edits overlap (a conflict on the last entry of an object that also gets a new key).
+
+An update is never refused. Unit test: `a_conflict_whose_comma_is_on_a_later_line_is_merged_by_lines`; vector
+`update-comma-on-later-line-falls-back-to-lines`.
