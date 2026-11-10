@@ -1,7 +1,7 @@
 ---
 id: TSK-122
 title: "TOML update: a table the new render emptied stays a table"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -65,3 +65,4 @@ Scenario: no random triple ends clean with another value
 
 ## Log
 - 2026-11-10: written by the Leader from proposed/toml-emptied-dotted-table-vanishes.md after the owner's "Fix in 0.5". Scope adds items.rs, the vector harness and the probe page. Librarian references before dispatch.
+- 2026-11-10: librarian batch 508eb0e set wiki: and Must read (toml/update.md comment wording fixed by the librarian). Dispatched to worker (worktree). The librarian repeated the probe-home layout proposal; the owner already declined it ("Leave as is").
