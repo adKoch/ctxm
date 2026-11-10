@@ -69,3 +69,35 @@ fn a_conflict_found_per_key_never_ends_clean_by_lines() {
         MergeOutcome::Conflicted(whole_file.to_string())
     );
 }
+
+#[test]
+fn a_table_the_new_render_extended_and_the_file_removed_is_a_conflict() {
+    let (base, ours, theirs) = (
+        "x = 0\n\n[b]\ndeps = 0\n",
+        "x = 0\n",
+        "x = 0\n\n[b]\ndeps = 0\n\n[b.c]\nm = 1\n",
+    );
+    let by_lines = crate::merge::merge_lines(base, ours, theirs);
+    assert!(matches!(by_lines, MergeOutcome::Conflicted(_)));
+    assert_eq!(merge(base, ours, theirs), by_lines);
+}
+
+#[test]
+fn an_array_of_tables_added_in_a_table_the_file_removed_is_a_conflict() {
+    let outcome = merge("[b]\nd = 0\n", "", "[b]\nd = 0\n\n[[b.e]]\nn = 1\n");
+    assert!(matches!(outcome, MergeOutcome::Conflicted(_)));
+}
+
+#[test]
+fn a_sub_table_added_to_a_table_the_file_wrote_inline_is_a_conflict() {
+    let theirs = "[b]\nd = 0\n\n[b.c]\nm = 1\n";
+    let outcome = merge("[b]\nd = 0\n", "b = { d = 0 }\n", theirs);
+    assert!(matches!(outcome, MergeOutcome::Conflicted(_)));
+}
+
+#[test]
+fn a_table_with_unchanged_sub_tables_the_file_removed_stays_removed() {
+    let base = "x = 0\n\n[b]\nd = 0\n\n[b.c]\nm = 1\n";
+    let outcome = merge(base, "x = 0\n", base);
+    assert_eq!(outcome, MergeOutcome::Clean("x = 0\n".to_string()));
+}

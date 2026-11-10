@@ -1,0 +1,14 @@
+x = 0
+<<<<<<< ours
+||||||| original
+
+[b]
+deps = 0
+=======
+
+[b]
+deps = 0
+
+[b.c]
+m = 1
+>>>>>>> theirs
