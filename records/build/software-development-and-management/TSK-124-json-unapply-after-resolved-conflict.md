@@ -1,7 +1,7 @@
 ---
 id: TSK-124
 title: "JSON unapply after a resolved conflict: tests for the behaviour as built"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/testing/probes/json-triple-probes.md   # random-triple probe for update and unapply
   - wiki/pages/development/golden-vectors/README.md   # how to add vectors and run them
   - wiki/pages/core/formats/json/README.md   # the handler overview and merge types
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
   - Leader (2026-11-10, owner's install smoke test of v0.5.0)
 approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5.1")
@@ -118,3 +118,11 @@ Scenario: vectors and checks
   Wiki: missing — clean-code.md is not a wiki page, and no wiki page says that named test builders follow the 20-line function limit and only test functions may reach 30 (the reviewer marked it "[wiki: not covered]")
   Wiki: cost ~5 min (looking at a sample proposal for the file-size correction format)
   Proposed: records/build/software-development-and-management/proposed/json-journey-e2e-file-size.md
+- 2026-11-10: review round 2/3 PASS (1 non-blocking: the constants `LEVEL_1`/`LEVEL_MINE` at cli_json_journey.rs:216-217 sit between helpers). Merged into main.
+  Wiki: must-read wiki/pages/core/formats/json/restore.md — keeping the project's value inside a key the template added keeps the file and holds the original; the scenario-1 test still checks exactly that
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a conflict found per key stays a conflict even when the line merge is clean (unchanged vectors from round 1)
+  Wiki: must-read wiki/pages/core/history/resolve.md — resolve only clears the flag, so a resolution looks like an ordinary edit; the new ours-section step reproduces such a hand edit
+  Wiki: also used .claude/rules/clean-code.md (rules 1, 3 and 11, Exceptions)
+  Wiki: missing — no wiki page says that test builders follow the 20-line function limit (my note: /home/adam/projects/context-manager/agents/reviewer/clean-code-test-builders.md)
+  Wiki: saved ~5 min (resolve.md)
+  Proposed: records/build/software-development-and-management/proposed/json-journey-e2e-file-size.md (filed by the worker; I checked it and it is consistent)
