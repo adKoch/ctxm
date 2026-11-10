@@ -28,7 +28,8 @@ Three ways, each giving the same static binary as `nix build`; all checked on 20
   under a temporary name, checks that it runs, then renames it to `ctxm` in one step. It says which `ctxm` it
   replaced, where it put the new one and whether that folder is on the `PATH`. When another `ctxm` comes earlier
   on the `PATH` (say `~/.nix-profile/bin/ctxm` from the profile route), it names that one and its version: it is
-  the one that runs by name until you remove it or put the folder before it. It creates the folder only after a
+  the one that runs by name until you remove it or put the folder before it. A link to the installed `ctxm` in an
+  earlier folder is not another `ctxm`: it runs the new one. It creates the folder only after a
   successful build, writes nothing outside it and never edits a shell profile: add the folder to `PATH` yourself
   when it says the folder is not there. When the build fails it exits non-zero, leaves an installed `ctxm` as it
   was and creates no folder.
