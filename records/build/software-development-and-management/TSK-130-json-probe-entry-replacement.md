@@ -7,7 +7,7 @@ release: 0.5.1
 milestone: 1
 branch: task/TSK-130-json-probe-entry-replacement
 depends_on: [TSK-129]
-scope: [agents/librarian/probes/json-random-triple/**, wiki/pages/testing/probes/json-triple-probes.md]
+scope: [agents/librarian/probes/json-random-triple/**, wiki/pages/testing/probes/**]
 wiki:
   - wiki/pages/testing/probes/README.md   # folder is at 10 items: where a new page may go
   - wiki/pages/testing/probes/json-probes.md   # combine shapes, sibling page candidate
@@ -49,3 +49,4 @@ Scenario: the probe knows amendment 1
 
 ## Log
 - 2026-11-10: from proposed/json-triple-probe-entry-replacement.md (TSK-125 worker, reviewer in support); correction with standing approval. Wave 4, after TSK-129 so the probe checks the final rule.
+- 2026-11-10: librarian references set (2c6b859). Flag: testing/probes/ is at 10 items; Leader widened scope to wiki/pages/testing/probes/**.

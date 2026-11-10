@@ -1,7 +1,7 @@
 ---
 id: TSK-129
 title: "JSON update: the same replacement plus an extra new entry is not a conflict"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -66,3 +66,4 @@ Scenario: vectors and checks
 
 ## Log
 - 2026-11-10: from the TSK-125 review suggestion 1 (non-blocking); the Leader takes it into 0.5.1 as a fix within amendment 1. Wave 3, parallel with TSK-128 (no shared files).
+- 2026-11-10: librarian references set (2c6b859). Flag: the update README and conflicts.md describe the rule this task refines; in scope. Dispatched to the worker.
