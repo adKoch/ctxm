@@ -62,3 +62,10 @@ Scenario: checks
 ## Log
 - 2026-11-10: triaged by the Leader from proposed/shared-whole-file-conflict.md: correction (behaviour unchanged, one worker session, serves the release) → standing approval, same wave as TSK-120 (code scopes apart). Scope adds the JSON and TOML wiki pages that describe the conflict. Librarian references before dispatch.
 - 2026-11-10: librarian batch 1a6733c set wiki: and Must read. Dispatched to worker (worktree).
+- 2026-11-10: worker submission 2883598; to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — the whole-file conflict is the three whole texts, ours byte for byte, and a side without a final break gets the file's line ending before the next marker. A conflicted line merge is kept.
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — the TOML copy is `conflict::conflicted_by_lines`, covered by `a_conflict_found_per_key_never_ends_clean_by_lines` and `a_whole_file_conflict_of_a_crlf_file_has_crlf_markers`.
+  Wiki: must-read wiki/pages/core/formats/line-merge/conflict-markers.md — every marker is a whole line ending in the file's line ending (the first break of ours, `\n` without one).
+  Wiki: updated wiki/pages/core/formats/line-merge/conflict-markers.md (new section "Whole-file conflict": where the one shared copy lives and its unit test)
+  Wiki: updated wiki/pages/core/formats/json/update/conflicts.md, wiki/pages/core/formats/toml/update.md (both now point to `merge::conflicted_by_lines`)
+  Wiki: saved ~5 min (json/update/conflicts.md, toml/update.md: both pages named the two copies and their tests directly)
