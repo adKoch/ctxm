@@ -1,8 +1,8 @@
 //! Helpers for the merge-type tests: every handler, a combine that may be refused, and a CLAUDE.md.
 
 use ctxm_core::{
-    Combination, FormatHandler, HandlerError, MarkdownHandler, MergeType, TextHandler, TomlHandler,
-    WholeFileHandler,
+    Combination, FormatHandler, HandlerError, JsonHandler, MarkdownHandler, MergeType, TextHandler,
+    TomlHandler, WholeFileHandler,
 };
 
 use crate::combine_text;
@@ -28,11 +28,12 @@ pub fn try_combine(
         .map(|combined| combined.content)
 }
 
-pub fn every_handler() -> [&'static dyn FormatHandler; 4] {
+pub fn every_handler() -> [&'static dyn FormatHandler; 5] {
     [
         &TextHandler,
         &MarkdownHandler,
         &TomlHandler,
+        &JsonHandler,
         &WholeFileHandler,
     ]
 }
