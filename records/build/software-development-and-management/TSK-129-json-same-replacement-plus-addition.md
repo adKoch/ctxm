@@ -67,3 +67,10 @@ Scenario: vectors and checks
 ## Log
 - 2026-11-10: from the TSK-125 review suggestion 1 (non-blocking); the Leader takes it into 0.5.1 as a fix within amendment 1. Wave 3, parallel with TSK-128 (no shared files).
 - 2026-11-10: librarian references set (2c6b859). Flag: the update README and conflicts.md describe the rule this task refines; in scope. Dispatched to the worker.
+- 2026-11-10: submitted, commit b2d3fd4. Sent to the reviewer.
+  Wiki: must-read wiki/pages/core/formats/json/update/README.md — `entries.rs` finds a replacement by place (an LCS diff per side); I changed only the "differently" test on top of it.
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a different replacement is marked at the member that holds the array, each section the whole array; the new conflict vector pins this with an extra entry.
+  Wiki: must-read wiki/pages/development/golden-vectors/README.md — case folder with operation, base/ours/theirs and exactly one expected or expected-conflict file, compared byte for byte.
+  Wiki: read wiki/pages/development/golden-vectors/runner.md (running only the vectors target), wiki/pages/testing/probes/json-triple-probes.md
+  Wiki: updated wiki/pages/core/formats/json/update/README.md (what "differently" means after TSK-129, with the union and conflict examples)
+  Wiki: saved ~5 min (json/update/README.md pointed straight at entries.rs and the replacement-by-place model)
