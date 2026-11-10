@@ -43,7 +43,8 @@ A per-key update (JSON, TOML) that found a conflict it could not mark calls `mer
 (`merge/whole_file_conflict.rs`, TSK-121): a clean line merge would hide the conflict, so it becomes one block of the
 three whole texts in this shape, ours byte for byte, markers in the file's line ending, a side without a final break
 given one before the next marker; a conflicted line merge is kept. One copy for both updates: change it there only.
-Unit tests: `merge/tests.rs` (`a_clean_line_merge_of_a_conflict_found_per_key_is_a_whole_file_conflict`).
+Unit tests: `merge/tests.rs` (`a_clean_line_merge_of_a_conflict_found_per_key_is_a_whole_file_conflict`,
+`a_conflicted_line_merge_of_a_conflict_found_per_key_is_kept`).
 
 ## What detection relies on
 `resolve` finds `<<<<<<< ours` as a whole line and the other two markers as a line **ending** with them, so files
@@ -53,7 +54,8 @@ underline.
 ## Probing
 Matrix: ours, base and theirs, each with and without a final newline, for every handler
 (`crates/core/src/merge/tests/markers_on_own_lines.rs`, every row in LF and in CRLF, plus BOM rows; Markdown rows
-need a section that loses its only break). Check the bytes of each side around the markers (`../pitfalls/handler-pitfalls.md`).
+need a section that loses its only break). Check the bytes of each side around the markers
+(`../pitfalls/handler-pitfalls.md`).
 Vectors: `tests/vectors/*/update-*without-final-break*`, `*/update-crlf-*`, `*/update-*mixed-file*`.
 When reviewing a merge change, check that existing vectors are only added to:
 `git diff --name-status main...<ref> -- tests/vectors | grep -v ^A` should be empty.

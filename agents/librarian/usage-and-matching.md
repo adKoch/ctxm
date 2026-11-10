@@ -312,3 +312,7 @@
 - Moved handler-pitfalls.md, edit-plan-pitfalls.md, edge-shapes.md into core/formats/pitfalls/ (formats/ now 8 items). Source comments name `handler-pitfalls.md` bare: still true.
 - Reviewer note on the TOML probe cleared into toml-triple-probes.md. Probe sources (agents/worker/probes/toml-random-triple, agents/librarian/probes/json-random-triple) stay: a permanent home (tests/probes/) is a layout proposal for the owner.
 - Usage (TSK-118/119 Logs not re-read in full): toml/update.md, toml-triple-probes.md, packaging/README.md were the pages touched.
+
+# References TSK-122 and maintenance after TSK-120/121 (2026-11-10)
+- TSK-122 closest model toml/update.md + toml-triple-probes.md. Fixed now (not left to TSK-122) the "comment-only changes dropped" wording in toml/update.md. Rewrap long lines with a heredoc rewrite of the paragraph; when using `head -N` on a page, count the front matter (4 lines) so the title is not doubled.
+- Reviewer wiki notes in Logs were all non-blocking form fixes; agents/reviewer/ was empty.

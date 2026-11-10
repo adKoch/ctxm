@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/json/update/conflict.rs, crates/core/src/json/update/fallback.rs, crates/core/src/json/update/mod.rs, tests/vectors/json/update-*]
+covers: [crates/core/src/json/update/conflict.rs, crates/core/src/json/update/fallback.rs, crates/core/src/merge/whole_file_conflict.rs, crates/core/src/json/update/mod.rs, tests/vectors/json/update-*]
 reviewed: 2026-11-10
 ---
 # JSON update conflicts
@@ -33,9 +33,10 @@ An update is never refused. Unit test: `a_conflict_whose_comma_is_on_a_later_lin
 
 ## A conflict found per key stays a conflict
 The line merge can come out clean where the per-key merge saw a conflict, dropping a side's deletion
-(`../../pitfalls/handler-pitfalls.md`, `diffy`). So when any conflict was found (marked or not) and the whole file merges by
-lines (`update/fallback.rs`, the shared `merge::conflicted_by_lines` of TSK-121), a clean line merge is not used:
-the whole file becomes one conflict, the three whole texts between the markers, ours byte for byte; a side without a final line break gets the file's line ending before
+(`../../pitfalls/handler-pitfalls.md`, `diffy`). So when any conflict was found (marked or not) and the whole file
+merges by lines (`update/fallback.rs`, the shared `merge::conflicted_by_lines` of TSK-121,
+`merge/whole_file_conflict.rs`), a clean line merge is not used: the whole file becomes one conflict, the three whole
+texts between the markers, ours byte for byte; a side without a final line break gets the file's line ending before
 the next marker (ADR-004, TSK-115). A conflicted line merge is kept as it is; with no conflict found, the line merge
 decides alone. Unit test: `a_conflict_found_per_key_never_ends_clean_by_lines`; vector
 `update-unmarkable-conflict-is-a-whole-file-conflict`.

@@ -9,12 +9,22 @@ branch: task/TSK-122-toml-emptied-table-kept
 depends_on: [TSK-120]
 scope: [crates/core/src/toml/three_way.rs, crates/core/src/toml/items.rs, crates/core/src/toml/tests/**, tests/vectors/toml/**, crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/core/formats/toml/**, wiki/pages/testing/probes/toml-triple-probes.md]
 wiki:
+  - wiki/pages/core/formats/pitfalls/handler-pitfalls.md   # toml_edit dotted keys and how an empty Table renders
+  - wiki/pages/development/golden-vectors.md   # the case folder for the smallest-form vector, and the vector harness file
+  - wiki/pages/core/formats/line-merge/conflict-markers.md   # only if the fix touches how a conflict is marked
+  - wiki/pages/development/working-in-worktrees.md   # probe crate recipe for the 50,000-triple run
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-120 worker
 approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/formats/toml/update.md   # closest model (TSK-120 added the sub-table comparison in the same code); the page this task edits
+- wiki/pages/testing/probes/toml-triple-probes.md   # how to run the probe, the counts and the wrong_clean shape to confirm gone
+
+[worker, reviewer]
+- wiki/pages/core/formats/pitfalls/handler-pitfalls.md   # dotted keys and an empty Table render in toml_edit
 
 ## Goal
 The TOML random-triple probe (wiki testing/probes/toml-triple-probes.md), after TSK-120, still counts about 1 in 7,000
