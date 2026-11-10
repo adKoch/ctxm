@@ -9,7 +9,7 @@ in place so its key order, indentation and line endings stay (ADR-020 §4–5).
 
 | Item | What it covers |
 |---|---|
-| `conflicts.md` | How a conflicting key is marked, and when the whole file merges by lines instead |
+| `conflicts.md` | How a conflicting key is marked, when the whole file merges by lines instead, and why it then stays a conflict |
 
 ## Per key and per entry
 - Objects on both sides merge key by key, arrays entry by entry, unless the base had another kind of value there.

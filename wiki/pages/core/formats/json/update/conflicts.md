@@ -1,6 +1,6 @@
 ---
-covers: [crates/core/src/json/update/conflict.rs, crates/core/src/json/update/mod.rs, tests/vectors/json/update-*]
-reviewed: 2026-11-09
+covers: [crates/core/src/json/update/conflict.rs, crates/core/src/json/update/fallback.rs, crates/core/src/json/update/mod.rs, tests/vectors/json/update-*]
+reviewed: 2026-11-10
 ---
 # JSON update conflicts
 
@@ -30,3 +30,12 @@ The whole file merges line by line (`merge::merge_lines`, `../../line-merge/READ
 
 An update is never refused. Unit test: `a_conflict_whose_comma_is_on_a_later_line_is_merged_by_lines`; vector
 `update-comma-on-later-line-falls-back-to-lines`.
+
+## A conflict found per key stays a conflict
+The line merge can come out clean where the per-key merge saw a conflict, dropping a side's deletion
+(`../../handler-pitfalls.md`, `diffy`). So when any conflict was found (marked or not) and the whole file merges by
+lines (`update/fallback.rs`), a clean line merge is not used: the whole file becomes one conflict, the three whole
+texts between the markers, ours byte for byte; a side without a final line break gets the file's line ending before
+the next marker (ADR-004, TSK-115). A conflicted line merge is kept as it is; with no conflict found, the line merge
+decides alone. Unit test: `a_conflict_found_per_key_never_ends_clean_by_lines`; vector
+`update-unmarkable-conflict-is-a-whole-file-conflict`.

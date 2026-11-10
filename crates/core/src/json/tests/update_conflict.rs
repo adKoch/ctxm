@@ -145,3 +145,22 @@ fn a_conflict_whose_comma_is_on_a_later_line_is_merged_by_lines() {
         );
     }
 }
+
+/// TSK-115: "a" and "permissions" changed on both sides and cannot be marked (the last one's
+/// block takes in the one before it). The line merge alone comes out clean and drops theirs'
+/// deletion, so the whole file is a conflict, each side byte for byte.
+#[test]
+fn a_conflict_found_per_key_never_ends_clean_by_lines() {
+    let (base, ours, theirs) = (
+        include_str!("../../../../../tests/vectors/json/update-unmarkable-conflict-is-a-whole-file-conflict/base"),
+        include_str!("../../../../../tests/vectors/json/update-unmarkable-conflict-is-a-whole-file-conflict/ours"),
+        include_str!("../../../../../tests/vectors/json/update-unmarkable-conflict-is-a-whole-file-conflict/theirs"),
+    );
+    let by_lines = crate::merge::merge_lines(base, ours, theirs);
+    assert!(matches!(by_lines, MergeOutcome::Clean(_)));
+
+    let result = conflicted(base, ours, theirs);
+
+    let sections: Vec<String> = (0..3).map(|section| kept(&result, section)).collect();
+    assert_eq!(sections, [ours, base, theirs]);
+}
