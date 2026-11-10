@@ -16,8 +16,8 @@ dotted path (`serde.version`). If an input is not valid TOML, or a conflict invo
 
 A conflict found per key stays a conflict: the line merge can come out clean where the per-key merge saw a conflict
 on a table, dropping a side's deletion (`../pitfalls/handler-pitfalls.md`, `diffy`). So when the per-key merge gives up on an
-unmarkable conflict (`conflict::conflicted_by_lines`), a clean line merge is not used: the whole file becomes one
-conflict, the three whole texts between the markers, ours byte for byte, markers in the file's line ending, a side
+unmarkable conflict (`merge::conflicted_by_lines`, shared with the JSON update, TSK-121), a clean line merge is not used:
+the whole file becomes one conflict, the three whole texts between the markers, ours byte for byte, markers in the file's line ending, a side
 without a final line break given one before the next marker (ADR-004, TSK-119; the shape of the JSON update's,
 `../json/update/conflicts.md`). A conflicted line merge is kept as it is; invalid TOML still merges by lines alone.
 Unit tests: `a_conflict_found_per_key_never_ends_clean_by_lines`, `a_whole_file_conflict_of_a_crlf_file_has_crlf_markers`;

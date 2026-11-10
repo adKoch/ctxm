@@ -38,6 +38,13 @@ shared last line) is dropped, so `"a\nz"`-shaped files keep no final newline. Cl
 - Each side's text is otherwise byte for byte its own; removing the markers leaves it plus at most that break.
 - Marker endings of each handler's own conflict block (TOML, JSON, Markdown): `marker-line-endings.md`.
 
+## Whole-file conflict
+A per-key update (JSON, TOML) that found a conflict it could not mark calls `merge::conflicted_by_lines`
+(`merge/whole_file_conflict.rs`, TSK-121): a clean line merge would hide the conflict, so it becomes one block of the
+three whole texts in this shape, ours byte for byte, markers in the file's line ending, a side without a final break
+given one before the next marker; a conflicted line merge is kept. One copy for both updates: change it there only.
+Unit tests: `merge/tests.rs` (`a_clean_line_merge_of_a_conflict_found_per_key_is_a_whole_file_conflict`).
+
 ## What detection relies on
 `resolve` finds `<<<<<<< ours` as a whole line and the other two markers as a line **ending** with them, so files
 marked before TSK-041 are still seen. `=======` is never searched for: a whole line of it is also a Markdown setext

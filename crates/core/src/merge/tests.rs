@@ -14,6 +14,19 @@ fn different_edits_of_one_line_are_a_conflict_with_both_sides() {
     assert!(marked.contains("mine\n") && marked.contains("theirs\n"));
 }
 
+#[test]
+fn a_clean_line_merge_of_a_conflict_found_per_key_is_a_whole_file_conflict() {
+    let outcome = conflicted_by_lines("a\r\nb\r\n", "a\r\nb\r\n", "a\r\nc");
+    let whole = "<<<<<<< ours\r\na\r\nb\r\n||||||| original\r\na\r\nb\r\n=======\r\na\r\nc\r\n>>>>>>> theirs\r\n";
+    assert_eq!(outcome, MergeOutcome::Conflicted(whole.into()));
+}
+
+#[test]
+fn a_conflicted_line_merge_of_a_conflict_found_per_key_is_kept() {
+    let outcome = conflicted_by_lines("a\n", "mine\n", "theirs\n");
+    assert_eq!(outcome, merge_lines("a\n", "mine\n", "theirs\n"));
+}
+
 /// The BOM matrix of an update (ADR-014): every handler, a clean and a conflicting shape each.
 mod byte_order_mark {
     use crate::handler::FormatHandler;
