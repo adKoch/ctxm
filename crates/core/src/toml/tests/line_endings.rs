@@ -61,3 +61,12 @@ fn a_clean_update_of_a_crlf_first_mixed_file_keeps_unrelated_lines() {
         MergeOutcome::Clean("x = 2\r\ny = 1\nz = 3\r\n".to_string())
     );
 }
+
+/// Ours has no final break: it gets the file's ending before the next marker, and stays as it is.
+#[test]
+fn a_whole_file_conflict_of_a_crlf_file_has_crlf_markers() {
+    let outcome = merge("a = []\r\nenv = 2\r\n", "env = 2\r\n[a]", "env = 2\r\n");
+    let marked = "<<<<<<< ours\r\nenv = 2\r\n[a]\r\n||||||| original\r\na = []\r\nenv = 2\r\n\
+                  =======\r\nenv = 2\r\n>>>>>>> theirs\r\n";
+    assert_eq!(outcome, MergeOutcome::Conflicted(marked.to_string()));
+}

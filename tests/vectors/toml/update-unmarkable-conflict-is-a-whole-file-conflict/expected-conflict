@@ -1,0 +1,11 @@
+<<<<<<< ours
+edition = "2021"
+
+[features]
+default = []
+||||||| original
+features = []
+edition = "2021"
+=======
+edition = "2021"
+>>>>>>> theirs

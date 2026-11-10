@@ -5,12 +5,13 @@ use std::collections::HashSet;
 
 use toml_edit::{DocumentMut, Item, Table};
 
-use super::conflict::{marked_block, written, Conflicts, Versions};
+use super::conflict::{conflicted_by_lines, marked_block, written, Conflicts, Versions};
 use super::items::{fingerprint, place};
 use super::line_ending::restore;
 use crate::merge::MergeOutcome;
 
-/// `None` when one of the three is not valid TOML: the caller then merges lines.
+/// `None` when one of the three is not valid TOML: the caller then merges lines. A conflict no
+/// key line can show is merged by lines here, and stays a conflict (`conflicted_by_lines`).
 pub(super) fn merge(base_text: &str, ours: &str, theirs_text: &str) -> Option<MergeOutcome> {
     let base: DocumentMut = base_text.parse().ok()?;
     let mut merged: DocumentMut = ours.parse().ok()?;
@@ -24,7 +25,7 @@ pub(super) fn merge(base_text: &str, ours: &str, theirs_text: &str) -> Option<Me
     };
     root.merge_into(merged.as_table_mut());
     if conflicts.gave_up() {
-        return None;
+        return Some(conflicted_by_lines(base_text, ours, theirs_text));
     }
     Some(outcome(&conflicts, merged.to_string(), ours))
 }
