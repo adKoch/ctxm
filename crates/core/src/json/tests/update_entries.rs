@@ -62,6 +62,30 @@ fn an_entry_replaced_the_same_way_on_both_sides_is_there_once() {
     assert_eq!(clean(base, both, both), both);
 }
 
+/// The TSK-125 reviewer's case and its mirror: the union is the merge.
+#[test]
+fn the_same_replacement_with_more_new_entries_on_one_side_is_their_union() {
+    let base = "[\"a\", \"b\"]";
+    let less = "[\"a\", \"X\"]";
+    let more = "[\"a\", \"X\", \"Y\"]";
+
+    assert_eq!(clean(base, less, more), more);
+    assert_eq!(clean(base, more, less), more);
+}
+
+/// Neither side's new entries are all among the other's, so which replaced what is unknown.
+#[test]
+fn replacements_that_only_share_some_new_entries_are_a_conflict() {
+    let base = "[\"a\", \"b\"]";
+    let conflicted = |ours: &str, theirs: &str| {
+        matches!(updated(base, ours, theirs), MergeOutcome::Conflicted(_))
+    };
+
+    assert!(conflicted("[\"a\", \"A\", \"C\"]", "[\"a\", \"B\", \"C\"]"));
+    assert!(conflicted("[\"a\", \"X\", \"Y\"]", "[\"a\", \"X\", \"Z\"]"));
+    assert!(conflicted("[\"a\", \"A\"]", "[\"a\", \"B\", \"C\"]"));
+}
+
 #[test]
 fn an_entry_replaced_on_one_side_takes_that_side_and_the_others_additions() {
     let base = "{\"allow\": [\"a\", \"b\"]}";

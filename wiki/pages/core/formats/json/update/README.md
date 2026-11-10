@@ -26,6 +26,10 @@ in place so its key order, indentation and line endings stay (ADR-020 §4–5).
   the base and each side (longest common subsequence of equal values) gives the base entries a side took out where
   it put entries new to the base. An entry removed on one side, or moved, or taken out with an addition elsewhere is
   no replacement, so one-sided changes and additions on both sides stay clean.
+- "Differently" means neither side's new entries (compared by value) are all among the other's (TSK-129). So the same
+  replacement where one side also put more new entries there (base `["a","b"]`, ours `["a","X"]`, theirs
+  `["a","X","Y"]`) is the union `["a","X","Y"]`. Sides that share only some new entries (`[A,C]` and `[B,C]`, or
+  `[X,Y]` and `[X,Z]`) stay a conflict: with no identity, which entry replaced which is unknown.
 - A removed entry goes with its comma; in a container whose entries sit on their own lines its whole lines go.
   Removals go in the file's order, so a file that reordered its keys still merges per key. A container that loses
   every entry is written anew with only the added ones (`[]` when none).
