@@ -7,7 +7,7 @@
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
 - 0.4 RELEASED: v0.4.0 tagged 2026-11-06 on 57b21a2 (owner "ok approved"). REQ-004 done, v0.4 plan closed. For 0.5 planning: summary check becomes an error (owner-approved); proposed/wiki-full-folders-0.5.md; known limits in REL-v0.4.0-rc.1.md. Always git checkout main before committing records after a tester run.
-- 0.5 (2026-11-10): ALL MERGED incl. TSK-112 (35ea345, ctxm 0.5.0); final testing PASSED. Waiting on the owner: fix install.sh --help in 0.5 (proposed/install-help-taken-as-folder.md; Leader recommends yes)? Yes → TSK-123 → worker, review, merge; then tag v0.5.0-rc.1 + REL-v0.5.0-rc.1.md. Later → tag now. Known for the RC record: TSK-109 show-mark AC wording; binary 7,935,064 bytes; check.sh ~53 s; 0.6 wiki proposals.
+- 0.5 (2026-11-10): v0.5.0-rc.1 TAGGED on 9be63ba; REL-v0.5.0-rc.1.md with the owner for acceptance. Approve → tag v0.5.0 on the rc commit, status accepted, acceptance log, close the plan. Changes → fix tasks → rc.2. Pending for the librarian after acceptance: install.md:16 width, agents/reviewer/install-script-options.md.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note

@@ -2,7 +2,7 @@
 release: v0.5.0-rc.1
 plan: records/transition/release-management/v0.5-plan.md
 requirement: REQ-005
-commit: tag v0.5.0-rc.1
+commit: tag v0.5.0-rc.1 on 9be63ba (final testing on 2f7d7e0; TSK-112 version and TSK-123 install option check merged after it, both reviewed; later commits are records only)
 status: proposed
 approved_by:
 ---
