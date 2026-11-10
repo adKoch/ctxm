@@ -51,3 +51,8 @@ Scenario: an unknown option is refused
 ## Log
 - 2026-11-10: written by the Leader from proposed/install-help-taken-as-folder.md after the owner's "Yes, in 0.5" (fix before v0.5.0-rc.1). Librarian references before dispatch.
 - 2026-11-10: librarian batch a59f7d1 set wiki: and Must read. Dispatched to worker (worktree).
+- 2026-11-10: worker submission 4ddd3a9; to the reviewer (round 1/3). A bare `-` is refused too; a folder starting with `-` is given as `./-name`.
+  Wiki: must-read wiki/pages/development/packaging/install.md — a failed build leaves the old ctxm and creates no folder (TSK-116), so the option check had to come before both the build and the mkdir
+  Wiki: read wiki/pages/development/scripts.md, wiki/pages/development/packaging/gotchas.md
+  Wiki: updated wiki/pages/development/packaging/install.md (arguments are checked before the build, TSK-123)
+  Wiki: saved ~3 min (packaging/install.md)
