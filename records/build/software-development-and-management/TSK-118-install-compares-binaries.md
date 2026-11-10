@@ -56,3 +56,8 @@ Scenario: a different ctxm earlier on the PATH is still named
 ## Log
 - 2026-11-10: written by the Leader from the TSK-116 review (suggestion 1), standing approval within the owner's TSK-116 decision. References copied from TSK-116 (same area). Dispatched to worker (worktree).
 - 2026-11-10: dispatched to worker (worktree) on main 926f140.
+- 2026-11-10: worker submission 218ae4c; to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/development/packaging/README.md — "Install (TSK-110)": install.sh uses `type -P ctxm` to find which ctxm runs by name and names another one (it compared folders with `pwd -P`); I changed the check to compare files with `-ef`.
+  Wiki: also used wiki/pages/development/packaging/gotchas.md (how to probe with a stub `nix`)
+  Wiki: updated wiki/pages/development/packaging/README.md (now says files are compared with `-ef`, so a link is not another ctxm)
+  Wiki: saved ~10 min (packaging/gotchas.md stub-nix probe recipe)
