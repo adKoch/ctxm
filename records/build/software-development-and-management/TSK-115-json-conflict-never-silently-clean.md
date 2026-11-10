@@ -1,7 +1,7 @@
 ---
 id: TSK-115
 title: "Fix: a JSON conflict found per key is never turned into a clean line merge"
-status: submitted
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/formats/toml/update.md   # the per-key decision and fallback this update copies
   - wiki/pages/development/golden-vectors.md   # the three-way-merge-json and restore-json vector operations
   - wiki/pages/development/working-in-worktrees.md   # probe crate recipe
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-107 reviewer
 approved_by: standing approval (fix within ADR-004 and REQ-005 §3, Leader triage 2026-11-09)
@@ -79,3 +79,10 @@ Scenario: the wiki says what happens
   Wiki: updated wiki/pages/core/formats/json/update/conflicts.md, wiki/pages/core/formats/json/restore.md, wiki/pages/core/formats/json/update/README.md, wiki/pages/core/formats/handler-pitfalls.md
   Wiki: saved ~10 min (handler-pitfalls.md diffy entry: it named the cause and the rule straight away)
   Proposed: records/build/software-development-and-management/proposed/toml-conflict-never-silently-clean.md
+- 2026-11-10: review round 1/3 PASS (320,000 mixed-indent probe triples after the fix: 0 silent clean; pre-fix code found 2 in 50,000, also on the "ours removed, theirs changed" path). Non-blocking: (1) line-merge/conflict-markers.md lacks the whole-file conflict shape → librarian; (2) a Conflicted line merge is kept as is (the diffy pitfall could in principle touch an unmarked region; no wrong value found; on unapply nothing is written). Merged into main.
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — the line-based fallback list ("the file removed a key the new render changed", "two edits overlap"); the probe hit the first one before the fix
+  Wiki: must-read wiki/pages/core/formats/json/restore.md — the unapply never writes the marked text: a Conflicted outcome becomes Keep(Conflict) and holds the original, so the unapply test checking that is enough
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — the diffy 0.4 entry: a handler falling back to merge_lines after finding its own conflict must not return the clean result
+  Wiki: must-read wiki/pages/testing/probes/json-probes.md — the random-triple probe with a serde_json reference, telling the fallback from the per-key path by comparing with merge::merge_lines
+  Wiki: also used wiki/pages/core/formats/line-merge/conflict-markers.md, wiki/pages/development/working-in-worktrees.md (probe crate recipe)
+  Wiki: saved ~15 min (json-probes.md and working-in-worktrees.md: the probe crate recipe and the oracle design)

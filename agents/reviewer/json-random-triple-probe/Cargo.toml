@@ -1,0 +1,8 @@
+[package]
+name = "probe"
+version = "0.0.0"
+edition = "2021"
+[workspace]
+[dependencies]
+ctxm-core = { path = "../../../../crates/core" }
+serde_json = "1"
