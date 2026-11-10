@@ -9,12 +9,18 @@ branch: task/TSK-123-install-help
 depends_on: []
 scope: [scripts/install.sh, docs/packaging.md, docs/scripts.md, wiki/pages/development/packaging/install.md]
 wiki:
+  - wiki/pages/development/packaging/README.md   # the flake's outputs and where install fits
+  - wiki/pages/development/scripts.md   # install.sh is the one script that skips nix develop; script conventions
+  - wiki/pages/development/packaging/gotchas.md   # agent shells refuse commands with `eval`/`source` words
+  - wiki/pages/testing/tiers.md   # minimal tier the worker runs; wiki check when a page changes
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - Leader (2026-11-10, while drafting REL-v0.5.0-rc.1)
 approved_by: adam koc (chat, 2026-11-10 — "Yes, in 0.5")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/development/packaging/install.md   # the page this task edits: install.sh's no-broken-install behaviour (TSK-110, 116, 118) that must stay
 
 ## Goal
 `scripts/install.sh --help` builds ctxm and installs it into a new folder named `--help` in the current folder ("installed ctxm 0.4.0: <checkout>/--help/ctxm"). Any argument that starts with `-` is taken as the folder, so a user who asks for help gets a stray folder and a binary instead. Outcome wanted: `--help` / `-h` print the usage and change nothing; another argument starting with `-` is refused with the usage, nothing built or written.
