@@ -6,12 +6,14 @@ use std::ops::Range;
 
 use crate::json::syntax::Node;
 
-/// Some entry of `base` is replaced in `ours` and in `theirs`, and not by the same new entries.
+/// Some entry of `base` is replaced in `ours` and in `theirs`, and not the same way: neither
+/// side's new entries are all among the other's. One side adding more next to the same
+/// replacement (TSK-129) merges as a union; anything less certain stays a conflict.
 pub(super) fn replaced_differently(base: &[Node], ours: &[Node], theirs: &[Node]) -> bool {
     let mine = replacements(base, ours);
     let new = replacements(base, theirs);
     mine.iter().zip(&new).any(|pair| match pair {
-        (Some(mine), Some(new)) => !same_entries(mine, new),
+        (Some(mine), Some(new)) => !contained_in(mine, new) && !contained_in(new, mine),
         _ => false,
     })
 }
@@ -35,8 +37,10 @@ fn replacements<'a>(base: &[Node], side: &'a [Node]) -> Vec<Option<Vec<&'a Node>
     replaced
 }
 
-fn same_entries(left: &[&Node], right: &[&Node]) -> bool {
-    left.len() == right.len() && left.iter().zip(right).all(|(l, r)| l.same_value(r))
+/// Every entry of `part` has an equal value in `whole`.
+fn contained_in(part: &[&Node], whole: &[&Node]) -> bool {
+    part.iter()
+        .all(|entry| whole.iter().any(|other| other.same_value(entry)))
 }
 
 /// One place where a side differs from the base: the base entries taken out and the side's

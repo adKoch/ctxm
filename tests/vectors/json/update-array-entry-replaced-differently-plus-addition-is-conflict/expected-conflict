@@ -1,0 +1,21 @@
+{
+  "permissions": {
+<<<<<<< ours
+    "allow": [
+      "Bash(ls)",
+      "Bash(git status)"
+    ]
+||||||| original
+    "allow": [
+      "Bash(ls)",
+      "Bash(cat)"
+    ]
+=======
+    "allow": [
+      "Bash(ls)",
+      "Bash(git log)",
+      "Bash(git diff)"
+    ]
+>>>>>>> theirs
+  }
+}
