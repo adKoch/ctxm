@@ -95,3 +95,10 @@ Scenario: vectors and checks
   Wiki: also used wiki/pages/core/history/plans/update-plan.md (the rendered copy is always the new render), wiki/pages/core/history/plans/unapply-restore.md
   Wiki: saved ~15 min (resolve.md, update-plan.md: they showed at once that the history keeps no trace of a resolution)
 - 2026-11-10: Leader decision, within ADR-020 §6 and the wiki rule: C. The smoke test's unapply did print "kept as it is" (the Leader had hidden the output). Scenario 1 rewritten to the kept result; goal note added. Back to the worker.
+- 2026-11-10: submitted, commit 62e093b (tests, vectors and the wiki section only; no product code). Sent to the reviewer.
+  Wiki: must-read wiki/pages/core/formats/json/restore.md — an edit inside a key the template added is a conflict that keeps the file and holds the original
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a conflict found per key stays a conflict even when the line merge comes out clean (why the kept vector has an expected-conflict through the line fallback)
+  Wiki: must-read wiki/pages/core/history/resolve.md — resolve only clears the lock's `conflicted` flag and writes no stored copy, so after resolve a resolution looks like an ordinary edit
+  Wiki: also used wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/history/plans/unapply-restore.md, tests/vectors/README.md
+  Wiki: updated wiki/pages/core/formats/json/restore.md (section "After a resolved conflict")
+  Wiki: saved ~15 min (resolve.md, update-plan.md: what the history keeps after a resolve)
