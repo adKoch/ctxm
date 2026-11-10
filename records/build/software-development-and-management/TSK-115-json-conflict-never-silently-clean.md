@@ -71,3 +71,11 @@ Scenario: the wiki says what happens
 - 2026-11-09: written by the Leader from the TSK-107 review (finding 1 and suggestion 2): a fix within ADR-004, standing approval. After TSK-113 (shared json/ files). Librarian references before dispatch.
 - 2026-11-09: librarian batch c67b4a2 set wiki: and Must read. Recheck the json/update/ path after TSK-113 splits it (librarian flag).
 - 2026-11-10: paths updated after TSK-113's split (json/update/README.md, json/update/conflicts.md). Dispatched to worker (worktree) on main 9e169f1.
+- 2026-11-10: worker submission fcfe1cf; to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — the line-based fallback list, including "two edits overlap", which is the path the repro takes
+  Wiki: must-read wiki/pages/core/formats/json/restore.md — the unapply never writes the marked text: Keep(Conflict) keeps the file and holds the original, so returning Conflicted is enough
+  Wiki: must-read wiki/pages/core/formats/handler-pitfalls.md — the diffy 0.4 entry: a handler that falls back to merge_lines after finding its own conflict must not return the clean result
+  Wiki: also used wiki/pages/core/formats/line-merge/conflict-markers.md, wiki/pages/development/golden-vectors.md
+  Wiki: updated wiki/pages/core/formats/json/update/conflicts.md, wiki/pages/core/formats/json/restore.md, wiki/pages/core/formats/json/update/README.md, wiki/pages/core/formats/handler-pitfalls.md
+  Wiki: saved ~10 min (handler-pitfalls.md diffy entry: it named the cause and the rule straight away)
+  Proposed: records/build/software-development-and-management/proposed/toml-conflict-never-silently-clean.md
