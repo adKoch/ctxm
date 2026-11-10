@@ -52,3 +52,7 @@ Scenario: the install paths report it
 ## Log
 - 2026-11-10: written for the v0.5.1 plan.
 - 2026-11-10: all other 0.5.1 tasks merged; dispatched to the worker. Note from TSK-126 review: tests/e2e/tests/cli.rs:16 expects "ctxm 0.5.0".
+- 2026-11-10: submitted, commit 678b300. Sent to the reviewer.
+  Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly these files: Cargo.toml, Cargo.lock, web/package.json and its lock, cli.rs, scenarios.sh and the docs/packaging.md Size line. The openapi info.version stays.
+  Wiki: read wiki/pages/development/packaging/versions.md
+  Wiki: saved ~10 min (wiki/pages/development/packaging/versions.md)
