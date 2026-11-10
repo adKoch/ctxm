@@ -7,7 +7,7 @@
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
 - 0.4 RELEASED: v0.4.0 tagged 2026-11-06 on 57b21a2 (owner "ok approved"). REQ-004 done, v0.4 plan closed. For 0.5 planning: summary check becomes an error (owner-approved); proposed/wiki-full-folders-0.5.md; known limits in REL-v0.4.0-rc.1.md. Always git checkout main before committing records after a tester run.
-- 0.5 (2026-11-10): MERGED TSK-105..111, 113..119; milestones 1 and 2 PASSED. No task in flight. Owner asked (open): proposed/toml-table-compare-skips-sub-tables.md (Leader recommends in 0.5); also to raise: proposed/toml-taken-item-loses-whitespace.md (cosmetic, recommend later). Triage when decided: proposed/shared-whole-file-conflict.md (correction, standing approval). Librarian: maintenance after TSK-118/119 (agents/reviewer/toml-probe-per-key-findings.md; probe sources under agents/worker and agents/librarian; packaging/README.md:28 rewrap). Then final testing, librarian release review, TSK-112, RC.
+- 0.5 (2026-11-10): MERGED TSK-105..111, 113..119; milestones 1 and 2 PASSED. Owner: sub-table fix "Yes, in 0.5" → TSK-120; correction TSK-121 (shared whole-file conflict), both wave 8. Librarian references + maintenance batch running (after b89f75b); then dispatch both workers (worktrees). Still to raise with the owner: proposed/toml-taken-item-loses-whitespace.md (cosmetic, recommend later). Then final testing, librarian release review, TSK-112, RC.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note
