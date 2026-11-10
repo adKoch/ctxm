@@ -82,3 +82,12 @@ Scenario: vectors and checks
 - 2026-11-10: written from proposed/json-array-entry-edited-both-sides.md; owner "Fix in 0.5.1".
 - 2026-11-10: librarian references set (531ee1f). Flag: wiki/pages/core/formats/json/update/README.md line 21 says "arrays never conflict"; false after ADR-020 amendment 1; in this task's scope.
 - 2026-11-10: TSK-124 merged; dispatched to the worker.
+- 2026-11-10: submitted, commit 2930e2d. Sent to the reviewer.
+  Wiki: must-read wiki/pages/core/formats/json/update/README.md — it said "arrays never conflict" (entries compared as whole values, dropped entries go, new ones appended); I changed that bullet and added the replacement rule.
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a conflict is marked at the member's lines, or the whole file merges by lines and stays a conflict; I reused this unchanged for array members and root arrays.
+  Wiki: must-read wiki/pages/testing/probes/json-triple-probes.md — the probe is copied to agents/<role>/tmp-task/probe/ and run in release with args seed and count; I used this, and amended the copy's reference and mutations.
+  Wiki: read wiki/pages/core/formats/json/restore.md, wiki/pages/core/formats/merge-types.md (no array or update text there, so unchanged), wiki/pages/core/formats/json/README.md, tests/vectors/README.md, wiki/pages/development/working-in-worktrees.md (no python, probe crate recipe)
+  Wiki: updated wiki/pages/core/formats/json/update/README.md, wiki/pages/core/formats/json/update/conflicts.md, wiki/pages/core/formats/json/restore.md
+  Wiki: missing — the probe page cannot take the amendment-1 probe finding within the word and folder limits (see Proposed)
+  Wiki: saved ~15 min (json-triple-probes.md: ready probe and how to run it) | cost ~5 min (looking for how the e2e sandbox drives the CLI, for the manual reproduction)
+  Proposed: records/build/software-development-and-management/proposed/json-triple-probe-entry-replacement.md
