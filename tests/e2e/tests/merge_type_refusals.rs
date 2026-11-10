@@ -1,7 +1,8 @@
 //! Merge types outside a format are refused, a marker line is text, and fragments apply in order (TSK-005, ADR-011).
 
 use ctxm_core::{
-    FormatHandler, MarkdownHandler, MergeType, TextHandler, TomlHandler, WholeFileHandler,
+    FormatHandler, JsonHandler, MarkdownHandler, MergeType, TextHandler, TomlHandler,
+    WholeFileHandler,
 };
 use ctxm_e2e::merge_support::{markdown, try_combine, CLAUDE_MD};
 
@@ -29,8 +30,10 @@ fn every_handler_refuses_exactly_the_merge_types_outside_its_format() {
         MergeType::MarkdownReplace,
         MergeType::TomlMerge,
         MergeType::TomlOverride,
+        MergeType::JsonMerge,
+        MergeType::JsonOverride,
     ];
-    let own: [(&dyn FormatHandler, &[MergeType]); 4] = [
+    let own: [(&dyn FormatHandler, &[MergeType]); 5] = [
         (
             &TextHandler,
             &[
@@ -46,6 +49,10 @@ fn every_handler_refuses_exactly_the_merge_types_outside_its_format() {
         (
             &TomlHandler,
             &[MergeType::TomlMerge, MergeType::TomlOverride],
+        ),
+        (
+            &JsonHandler,
+            &[MergeType::JsonMerge, MergeType::JsonOverride],
         ),
         (&WholeFileHandler, &[]),
     ];

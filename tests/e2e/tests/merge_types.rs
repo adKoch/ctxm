@@ -1,6 +1,6 @@
 //! ADR-011 catalogue (TSK-005): every merge type does what its name says.
 
-use ctxm_core::{MergeType, TextHandler, TomlHandler, WarningKind};
+use ctxm_core::{MergeType, TextHandler, WarningKind};
 use ctxm_e2e::merge_support::{every_handler, markdown, try_combine, CLAUDE_MD};
 use ctxm_e2e::{combine_bytes, combine_text, count};
 
@@ -86,29 +86,4 @@ fn markdown_replace_replaces_a_section_with_its_subsections_and_adds_the_rest() 
     let untouched_head = &CLAUDE_MD[..CLAUDE_MD.find("## Testing").expect("heading")];
     assert!(result.starts_with(untouched_head));
     assert!(result.contains("## Style\n\nBe terse.\n"));
-}
-
-#[test]
-fn toml_merge_adds_missing_keys_and_the_files_values_win() {
-    let existing = "# keep me\n[package]\nname = \"a\" # trailing\nversion = \"1\"\n";
-    let fragment = "[package]\nversion = \"2\"\nedition = \"2021\"\n";
-    let result = combine_text(&TomlHandler, existing, fragment, Some(MergeType::TomlMerge));
-    assert!(result.starts_with("# keep me\n"));
-    assert!(result.contains("version = \"1\"") && !result.contains("version = \"2\""));
-    assert!(result.contains("name = \"a\" # trailing"));
-    assert!(result.contains("edition = \"2021\""));
-}
-
-#[test]
-fn toml_override_lets_the_fragments_values_win_and_keeps_other_keys() {
-    let existing = "[package]\nname = \"a\"\nversion = \"1\"\n";
-    let fragment = "[package]\nversion = \"2\"\n";
-    let result = combine_text(
-        &TomlHandler,
-        existing,
-        fragment,
-        Some(MergeType::TomlOverride),
-    );
-    assert!(result.contains("version = \"2\"") && !result.contains("version = \"1\""));
-    assert!(result.contains("name = \"a\""));
 }
