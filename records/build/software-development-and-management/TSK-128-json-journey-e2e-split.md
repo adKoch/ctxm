@@ -7,7 +7,7 @@ release: 0.5.1
 milestone: 1
 branch: task/TSK-128-json-journey-split
 depends_on: [TSK-125]
-scope: [tests/e2e/tests/cli_json_journey.rs, tests/e2e/tests/cli_json_*.rs, wiki/pages/testing/e2e.md]
+scope: [tests/e2e/tests/cli_json_journey.rs, tests/e2e/tests/cli_json_*.rs, tests/e2e/src/json_sandbox.rs, tests/e2e/src/lib.rs, wiki/pages/testing/e2e.md]
 wiki:
   - wiki/pages/testing/tiers.md   # e2e files share support through the library; none copies a fixture
   - wiki/pages/core/formats/json/restore.md   # the resolved-conflict journey the tests check (TSK-125 is editing it)
@@ -50,3 +50,4 @@ Scenario: the JSON journey's e2e tests stay within the file limit
 - 2026-11-10: from proposed/json-journey-e2e-file-size.md (TSK-124 worker), triaged as a correction with standing approval. Wave 3, after TSK-125 (same file).
 - 2026-11-10: librarian references set (fd4df69). Gaps: testing/e2e.md does not mention cli_json_journey.rs (only cli_journey.rs); e2e.md is at 486 words. Leader: wiki/pages/testing/e2e.md added to scope.
 - 2026-11-10: TSK-125 merged; dispatched to the worker.
+- 2026-11-10: worker exception (input-required): the two halves need a shared fixture; the wiki rule (e2e.md, tiers.md) puts fixtures only in the ctxm-e2e library (tests/e2e/src/), outside scope. Options A (widen scope to tests/e2e/src/json_sandbox.rs and lib.rs), B (copied fixture; against the rule), C (won't fix). Leader: A, within the rules; no concurrent task touches tests/e2e/src/.
