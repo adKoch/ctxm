@@ -9,11 +9,20 @@ branch: task/TSK-128-json-journey-split
 depends_on: [TSK-125]
 scope: [tests/e2e/tests/cli_json_journey.rs, tests/e2e/tests/cli_json_*.rs]
 wiki:
+  - wiki/pages/testing/tiers.md   # e2e files share support through the library; none copies a fixture
+  - wiki/pages/core/formats/json/restore.md   # the resolved-conflict journey the tests check (TSK-125 is editing it)
+  - wiki/pages/cli/unapply-command.md   # `unapply_sandbox` and the unapply behaviour the journey uses
+  - wiki/pages/cli/update-command.md   # `update_sandbox` and the update step of the demo
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-124 worker
 approved_by: standing approval (correction: behaviour unchanged, one worker session, serves the release)
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/testing/e2e.md   # closest model: how e2e files, sandboxes and builders are organised and shared
+- wiki/pages/development/rust-workspace.md   # the clean-code rules (200-line file limit) for test code
+
 ## Goal
 `tests/e2e/tests/cli_json_journey.rs` has 285 lines since TSK-124 (181 before), over the 200 lines of
 `.claude/rules/clean-code.md` rule 11. TSK-124's scope held only this e2e file, so its resolved-conflict journey
