@@ -1,7 +1,7 @@
 ---
 id: TSK-122
 title: "TOML update: a table the new render emptied stays a table"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/development/golden-vectors.md   # the case folder for the smallest-form vector, and the vector harness file
   - wiki/pages/core/formats/line-merge/conflict-markers.md   # only if the fix touches how a conflict is marked
   - wiki/pages/development/working-in-worktrees.md   # probe crate recipe for the 50,000-triple run
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-120 worker
 approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5")
@@ -70,3 +70,9 @@ Scenario: no random triple ends clean with another value
   Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe, run from inside nix develop)
   Wiki: updated wiki/pages/core/formats/toml/update.md (an emptied table is kept as [header], vector name), wiki/pages/testing/probes/toml-triple-probes.md (after-TSK-122 counts), wiki/pages/core/formats/pitfalls/handler-pitfalls.md (an empty dotted or implicit Table writes nothing)
   Wiki: saved ~10 min (toml-triple-probes.md: the probe's arguments and the copy recipe)
+- 2026-11-10: review round 1/3 PASS (scripts/check.sh ok; probe seed 3, 50,000: all counts 0; edge cases: nested dotted table gets `[a.c]` inside `a`, CRLF kept, a conflict inside stays). Non-blocking: toml-triple-probes.md:40 is 161 columns (librarian); the proposed item was already closed. Reviewer note for the librarian: agents/reviewer/toml-probe-vector-mode-edge-cases.md. Merged into main.
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — `merge_child` merges tables both sides keep key by key (TSK-120's sub-table comparison); I used it to confirm the fix only affects tables both sides keep
+  Wiki: must-read wiki/pages/testing/probes/toml-triple-probes.md — the copy recipe, VECTOR mode and the 7/16/12 wrong_clean baseline; I used them to run seed 3 with 50,000 triples and the hand-made edge cases
+  Wiki: must-read wiki/pages/core/formats/pitfalls/handler-pitfalls.md — the key the merge sees in a dotted table is only its last segment, and how toml_edit renders tables; I used them to judge where the empty header is placed
+  Wiki: also used wiki/pages/development/working-in-worktrees.md (probe crate recipe, own CARGO_TARGET_DIR)
+  Wiki: saved ~10 min (toml-triple-probes.md: VECTOR mode let me check edge cases without editing the worktree)
