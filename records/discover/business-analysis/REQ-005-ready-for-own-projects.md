@@ -1,7 +1,7 @@
 ---
 id: REQ-005
 title: Ready for the owner's own projects — JSON merge, folder add, install
-status: approved
+status: done
 owner: adam koc
 approved_by: adam koc (chat, 2026-11-09 — "Approved")
 release: 0.5
