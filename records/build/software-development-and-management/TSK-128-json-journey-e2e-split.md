@@ -51,3 +51,9 @@ Scenario: the JSON journey's e2e tests stay within the file limit
 - 2026-11-10: librarian references set (fd4df69). Gaps: testing/e2e.md does not mention cli_json_journey.rs (only cli_journey.rs); e2e.md is at 486 words. Leader: wiki/pages/testing/e2e.md added to scope.
 - 2026-11-10: TSK-125 merged; dispatched to the worker.
 - 2026-11-10: worker exception (input-required): the two halves need a shared fixture; the wiki rule (e2e.md, tiers.md) puts fixtures only in the ctxm-e2e library (tests/e2e/src/), outside scope. Options A (widen scope to tests/e2e/src/json_sandbox.rs and lib.rs), B (copied fixture; against the rule), C (won't fix). Leader: A, within the rules; no concurrent task touches tests/e2e/src/.
+- 2026-11-10: submitted, commit 88f1788. Sent to the reviewer.
+  Wiki: must-read wiki/pages/testing/e2e.md — fixtures and builders go in the `ctxm-e2e` library and a test file never copies one or loads one with `#[path]`; that is why the shared fixture is in `json_sandbox.rs`.
+  Wiki: must-read wiki/pages/development/rust-workspace.md — the clean-code limits apply to test code as well, so all three files, the new library module included, stay under 200 lines.
+  Wiki: read wiki/pages/testing/tiers.md
+  Wiki: updated wiki/pages/testing/e2e.md
+  Wiki: saved ~5 min (wiki/pages/testing/e2e.md) — it showed directly that the shared fixture belongs in the library, which led to the scope Exception early
