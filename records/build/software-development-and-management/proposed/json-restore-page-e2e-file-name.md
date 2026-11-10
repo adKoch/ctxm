@@ -1,7 +1,7 @@
 ---
 id:
 title: "Wiki: json/restore.md names the wrong e2e file for the resolved-conflict tests"
-status: for the librarian (Leader triage 2026-11-10: a wiki-only fix, next maintenance batch)
+status: done (librarian batch 2026-11-10)
 requirement: REQ-005
 release:
 milestone:

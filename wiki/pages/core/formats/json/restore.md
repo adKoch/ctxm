@@ -40,7 +40,7 @@ update's new render, so the unapply cannot tell a resolution from an ordinary ed
 A key resolved with the template's value equals the render and comes out as the template's; a key resolved with
 the project's value inside a key the template added is an edit there, so the file is kept with the original held,
 and `ctxm unapply --take-original <file>` gives the original back. Vectors `unapply-resolved-conflict-*` (the
-owner's v0.5.0 smoke test); e2e `cli_json_journey.rs`, `unapply_*_resolved_*`.
+owner's v0.5.0 smoke test); e2e `cli_json_resolved_journey.rs`, `unapply_*_resolved_*`.
 
 ## Known limits
 - An original with only whitespace (an empty file the apply filled) is not a JSON value, so the whole file merges by

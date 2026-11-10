@@ -33,7 +33,7 @@ since TSK-130.
   other's. It prints `replaced_differently=` (triples that reached it; a lower bound).
 - Mutations: an array value may get one entry replaced in place (`replace_entry`, values `u0`-`u2`, so the two sides
   sometimes agree), besides dropping the first entry or appending one. About 170 triples in 50,000 hit the rule.
-- 4 × 50,000 triples on main (TSK-129 merged): 0 wrong and 0 silent clean, under a second each. Against the core from
+- 4 × 50,000 triples on main (TSK-129 merged): 0 wrong and 0 silent clean (a run takes seconds once built; the first release build takes about a minute). Against the core from
   before TSK-125 the same run gives 146 silent clean in 50,000, so the probe sees the bug.
 - It checks clean results only: a conflict too many (the pre-TSK-129 core conflicted on `["a","X"]` against
   `["a","X","Y"]`) does not show; the unit tests and vectors cover that.

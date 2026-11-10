@@ -1,6 +1,6 @@
 ---
 covers: [tests/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-10
 ---
 # End-to-end tests
 
@@ -38,7 +38,8 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
   `json_sandbox::applied()` applies template `tools` (a fragment for each file) to it; the fragments, the project's
   own contents, `ok(sandbox, args)` (answers `y`, must exit 0) and `squeezed(text)` (whitespace dropped) are there
   too. `cli_json_journey.rs` is the apply/update/unapply demo, `cli_json_resolved_journey.rs` the owner's v0.5.0
-  smoke test (a conflict resolved, then `unapply`).
+  smoke test (a conflict resolved, then `unapply`); `cli_json_array_replace.rs` pins an array entry
+  replaced on one or both sides (TSK-125, TSK-129).
 
 - `cli_journey.rs` (milestone 3): one user's `CLAUDE.md` through apply, edit, update, conflict, resolve, `update --all`
   and unapply, checked against the original files; built from the sandboxes above.

@@ -299,13 +299,13 @@
 - Long lines: tables and front matter may pass 120; hand-edited bullets did (golden-vectors.md, merge-types.md): run awk each batch.
 
 # References for TSK-119 and maintenance after TSK-113..117 (2026-11-10)
-- Closest model for a handler "never silently clean" fix: json/update/conflicts.md (TSK-115); probe: testing/probes/json-triple-probes.md
+- Closest model for a handler "never silently clean" fix: json/update/conflicts.md (TSK-115); probe: testing/probes/json-triple-probes/ (a folder)
   (source in `agents/librarian/probes/json-random-triple/`, copy to a role's tmp-task/probe/; reusable, should live in tests/ or scripts/).
 - Usage (TSK-113..117 Logs): read and useful: json/update/conflicts.md, handler-pitfalls.md (diffy entry, saved ~10 min), working-in-worktrees.md
   (probe crate recipe), golden-vectors.md, cli/template-command.md, packaging/gotchas.md (stub-nix). Not read: glossary, tiers.md.
-- Split: json-probes.md -> json-triple-probes.md; handler-pitfalls.md -> edit-plan-pitfalls.md (offset-based plans);
+- Split: json-probes.md -> json-triple-probes/; handler-pitfalls.md -> edit-plan-pitfalls.md (offset-based plans);
   conflict-markers.md -> line-merge/marker-line-endings.md. formats/ holds 10 items: split it into a folder before adding another page.
-- Tasks' Goal/Testing notes may still name `testing/probes/json-probes.md` for the triple probe: it is now json-triple-probes.md.
+- Tasks' Goal/Testing notes may still name `testing/probes/json-probes.md` for the triple probe: it is now the folder json-triple-probes/.
 
 # References TSK-120/121 and maintenance after TSK-118/119 (2026-11-10)
 - TSK-120 closest model toml/update.md + toml-triple-probes.md; TSK-121 json/update/conflicts.md + toml/update.md. Both edit toml/update.md (text may be shared).
