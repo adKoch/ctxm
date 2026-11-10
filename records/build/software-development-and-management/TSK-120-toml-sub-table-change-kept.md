@@ -1,0 +1,63 @@
+---
+id: TSK-120
+title: "A TOML table whose sub-tables changed is not taken for unchanged"
+status: submitted
+requirement: REQ-005
+release: 0.5
+milestone: 1
+branch: task/TSK-120-toml-sub-table-change-kept
+depends_on: []
+scope: [crates/core/src/toml/items.rs, crates/core/src/toml/three_way.rs, crates/core/src/toml/tests/**, tests/vectors/toml/**, crates/core/tests/vectors/operations.rs, tests/vectors/README.md, wiki/pages/core/formats/toml/**, wiki/pages/testing/probes/toml-triple-probes.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-119 worker
+approved_by: adam koc (chat, 2026-11-10 — "Yes, in 0.5")
+---
+## Must read
+
+## Goal
+The TOML per-key update can end clean while dropping one side's change to a table (against ADR-004). Found with the
+TOML random-triple probe of TSK-119 (`wiki/pages/testing/probes/toml-triple-probes.md`): after TSK-119, about 1 in
+200 random triples still ends clean where a value-based reference 3-way sees a conflict, all on the per-key path, not
+the line fallback. Smallest form:
+
+- base `x = 0\n\n[b]\ndeps = 0\n`, ours `x = 0\n` (the user removed `[b]`), theirs
+  `x = 0\n\n[b]\ndeps = 0\n\n[b.c]\nm = 1\n` (the new render added `[b.c]`)
+- `TomlHandler::merge` gives `Clean("x = 0\n")`: the new `[b.c]` is lost without a conflict (the line merge of the
+  same files conflicts).
+
+It looks like the comparison of two versions of a table (`items::fingerprint`, used by `three_way::decide`) does not
+see the table's sub-tables or arrays of tables, so a table counts as unchanged when only those changed; the same
+shape shows where one side writes a table inline and the other as `[header]` sections. Outcome wanted: a table
+changed on both sides (a removal counts) ends as a conflict, never as a clean update that drops a side's change.
+
+## Acceptance criteria
+```gherkin
+Scenario: a table the new render extended and the file removed is a conflict
+  Given a base with a table, ours without it, and theirs with a new sub-table in it
+  When they are merged by the TOML update
+  Then the result is a conflict, ours byte for byte inside it
+
+Scenario: no random triple loses a change
+  Given the TOML random-triple probe of TSK-119
+  When it runs over at least 50,000 triples
+  Then no result is clean where the value-based reference sees a conflict (a style-only difference, inline vs header, is not data loss)
+```
+
+## Constraints
+- ADR-004, ADR-006. Every existing TOML vector keeps its result.
+
+## Out of scope
+- Whitespace lost in an item taken from the other side (proposed/toml-taken-item-loses-whitespace.md).
+- The shared whole-file conflict writer (TSK-121).
+
+## Testing notes
+- The TOML random-triple probe (described in `wiki/pages/testing/probes/toml-triple-probes.md`) counts
+  `silent_clean` and `wrong_clean`; a golden vector for the smallest form; core unit tests.
+
+## Release notes
+- A TOML update no longer drops a sub-table one side changed when the other side changed its table.
+
+## Log
+- 2026-11-10: written by the Leader from proposed/toml-table-compare-skips-sub-tables.md after the owner's "Yes, in 0.5". Scope adds the vector harness and the probe page. Librarian references before dispatch.

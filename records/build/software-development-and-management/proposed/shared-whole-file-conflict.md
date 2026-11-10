@@ -1,7 +1,7 @@
 ---
 id:
 title: "The whole-file conflict of the JSON and TOML updates is written once"
-status: proposed
+status: became TSK-121
 requirement: REQ-005
 release:
 milestone:

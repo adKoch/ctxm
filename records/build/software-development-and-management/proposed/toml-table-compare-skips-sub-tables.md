@@ -1,7 +1,7 @@
 ---
 id:
 title: "A TOML table whose sub-tables changed is not taken for unchanged"
-status: proposed
+status: became TSK-120
 requirement: REQ-005
 release:
 milestone:
