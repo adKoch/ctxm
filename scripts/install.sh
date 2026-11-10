@@ -51,27 +51,33 @@ report() {
 
 # Says whether the folder is on PATH and, when another ctxm comes first on PATH, that it is the one that runs.
 report_path() {
-  local first
-  first="$(first_other_ctxm)"
-  if [[ -n "$first" ]] && target_on_path; then
-    printf '%s is on your PATH, but %s (%s) comes earlier and runs first: remove it or put %s before it\n' \
-      "$TARGET_DIR" "$first" "$(version_of "$first")" "$TARGET_DIR"
-  elif [[ -n "$first" ]]; then
-    printf '%s is not on your PATH, and %s (%s) runs as ctxm: add the folder to PATH before it\n' \
-      "$TARGET_DIR" "$first" "$(version_of "$first")"
+  local runner
+  runner="$(type -P ctxm || true)"
+  if [[ -n "$runner" ]] && ! is_installed_ctxm "$runner"; then
+    report_other_ctxm "$runner"
   elif target_on_path; then
     printf '%s is on your PATH: run ctxm from any folder\n' "$TARGET_DIR"
+  elif [[ -n "$runner" ]]; then
+    printf '%s leads to the installed ctxm: run ctxm from any folder\n' "$runner"
   else
     printf '%s is not on your PATH: add it to PATH to run ctxm by name\n' "$TARGET_DIR"
   fi
 }
 
-# Prints the ctxm that runs by name when it is not the one in the folder; prints nothing otherwise.
-first_other_ctxm() {
-  local first
-  first="$(type -P ctxm || true)"
-  if [[ -n "$first" && "$(physical_dir "$(dirname "$first")")" != "$TARGET_DIR" ]]; then
-    printf '%s\n' "$first"
+# `-ef` compares the files the paths lead to, so a link to the installed ctxm (in any folder) is not another ctxm.
+is_installed_ctxm() {
+  [[ "$1" -ef "$TARGET_DIR/ctxm" ]]
+}
+
+# Names the other ctxm that runs by name and how to make the installed one run instead.
+report_other_ctxm() {
+  local other="$1"
+  if target_on_path; then
+    printf '%s is on your PATH, but %s (%s) comes earlier and runs first: remove it or put %s before it\n' \
+      "$TARGET_DIR" "$other" "$(version_of "$other")" "$TARGET_DIR"
+  else
+    printf '%s is not on your PATH, and %s (%s) runs as ctxm: add the folder to PATH before it\n' \
+      "$TARGET_DIR" "$other" "$(version_of "$other")"
   fi
 }
 
