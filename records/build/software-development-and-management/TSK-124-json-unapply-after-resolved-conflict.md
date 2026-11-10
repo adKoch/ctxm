@@ -9,6 +9,12 @@ branch: task/TSK-124-json-unapply-after-resolve
 depends_on: []
 scope: [crates/core/src/json/**, crates/core/src/unapply/**, crates/core/tests/vectors/**, tests/vectors/json/**, tests/vectors/README.md, tests/e2e/tests/cli_json_journey.rs, wiki/pages/core/formats/json/**]
 wiki:
+  - wiki/pages/core/history/resolve.md   # what `ctxm resolve` writes to the lock and the stored copies
+  - wiki/pages/core/history/update-and-unapply.md   # the unapply's merge semantics and refusals
+  - wiki/pages/core/history/ctxm-folder/lock.md   # the lock fields an unapply reads
+  - wiki/pages/testing/probes/json-triple-probes.md   # random-triple probe for update and unapply
+  - wiki/pages/development/golden-vectors/README.md   # how to add vectors and run them
+  - wiki/pages/core/formats/json/README.md   # the handler overview and merge types
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - Leader (2026-11-10, owner's install smoke test of v0.5.0)
@@ -16,6 +22,10 @@ approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5.1")
 ---
 ## Must read
 
+[worker, reviewer, tester]
+- wiki/pages/core/formats/json/restore.md   # the unapply as built (closest model; the clash rule that holds files back)
+- wiki/pages/core/formats/json/update/conflicts.md   # how conflicts are marked or left unmarkable
+- wiki/pages/core/history/resolve.md   # what the resolved state leaves in the lock and the stored copies
 ## Goal
 After a `.json` file's update conflict was resolved by hand and marked with `ctxm resolve`, `ctxm unapply` takes the
 template's keys and array entries out of it and keeps the project's own keys and local edits, as it does for a file

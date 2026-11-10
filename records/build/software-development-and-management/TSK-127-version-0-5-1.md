@@ -9,6 +9,9 @@ branch: task/TSK-127-version-0-5-1
 depends_on: [TSK-124, TSK-125, TSK-126]
 scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md, wiki/pages/development/packaging/versions.md]
 wiki:
+  - wiki/pages/development/packaging/install.md   # what `nix run` and `nix build` print, if the install paths fail
+  - wiki/pages/development/packaging/gotchas.md   # known packaging traps
+  - wiki/pages/development/scripts.md   # the check and release-scenario scripts
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5.1"; v0.5.1 plan)

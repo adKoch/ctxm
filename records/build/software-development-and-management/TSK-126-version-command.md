@@ -9,12 +9,18 @@ branch: task/TSK-126-version-command
 depends_on: []
 scope: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/**, crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, tests/e2e/tests/cli.rs, docs/cli.md, wiki/pages/cli/**]
 wiki:
+  - wiki/pages/cli/porcelain.md   # the output rules if the version line is printed through the shared output
+  - wiki/pages/testing/probes/cli-binary-probes/README.md   # running the binary from an empty folder and temporary HOME
+  - wiki/pages/cli/template-command.md   # a small command as built, if a model is needed
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-10 — "Let's also add help command"; asked what it should add: "Add `ctxm version`")
 ---
 ## Must read
 
+[worker, reviewer, tester]
+- wiki/pages/cli/README.md   # crate layout, where a command is wired, the e2e sandbox
+- wiki/pages/cli/output-and-exit-codes.md   # exit codes, refused arguments (exit 1), `--help`/`--version` exit 0
 ## Goal
 `ctxm version` prints the same as `ctxm --version`, so the version can be asked for like any other command, and it
 is listed in `ctxm help`.

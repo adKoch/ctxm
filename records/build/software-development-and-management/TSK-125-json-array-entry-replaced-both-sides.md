@@ -9,6 +9,12 @@ branch: task/TSK-125-json-array-entry-conflict
 depends_on: [TSK-124]
 scope: [crates/core/src/json/**, crates/core/tests/vectors/**, tests/vectors/json/**, tests/vectors/README.md, tests/e2e/tests/cli_json_journey.rs, wiki/pages/core/formats/json/**, wiki/pages/core/formats/merge-types.md]
 wiki:
+  - wiki/pages/core/formats/json/restore.md   # the unapply uses the update's merge: check it stays right for entries
+  - wiki/pages/core/formats/merge-types.md   # what each merge type says about arrays and conflicts
+  - wiki/pages/testing/probes/json-triple-probes.md   # the random-triple probe that must stay clean
+  - wiki/pages/testing/probes/json-probes.md   # JSON shapes already probed
+  - wiki/pages/development/golden-vectors/README.md   # how to add vectors and run them
+  - wiki/pages/core/formats/json/README.md   # entry comparison as whole JSON values
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - Leader (2026-11-10, owner's install smoke test of v0.5.0)
@@ -16,6 +22,11 @@ approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5.1")
 ---
 ## Must read
 
+[worker, reviewer, tester]
+- wiki/pages/core/formats/json/update/README.md   # the update's per-entry rules as built (states arrays never conflict: now changes)
+- wiki/pages/core/formats/json/update/conflicts.md   # how a conflict is reported and marked
+[worker, reviewer]
+- wiki/pages/testing/probes/json-triple-probes.md   # the random-triple probe the criteria require to stay clean
 ## Goal
 On `ctxm update`, when one array entry is replaced by the project with one value and by the template with a
 different one, the file is reported as a conflict instead of keeping both new entries (ADR-020 amendment 1). For
