@@ -23,6 +23,7 @@ exit codes).
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
 | `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`; without a path prints the stored one |
 | `ctxm serve [--port <n>]` | starts the local web UI and its API on `127.0.0.1` only (port 7400 by default, `0` picks a free one) and prints its address with this start's token, `http://127.0.0.1:<port>/#token=<64 hex digits>`; runs until stopped (Ctrl-C). Opens no browser (below) |
+| `ctxm version` | prints the version, exactly as `ctxm --version` (and `-V`) does; needs no library, config or project, takes no arguments and writes nothing |
 
 Global options: `-C <dir>` (act as if started in `<dir>`, like `git -C`), `--porcelain`.
 

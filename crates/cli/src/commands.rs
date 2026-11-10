@@ -12,6 +12,7 @@ mod template;
 mod templates;
 mod unapply;
 mod update;
+mod version;
 
 use ctxm_library_git::GitLibrary;
 
@@ -40,6 +41,7 @@ pub fn run(
         Command::Library(command) => library::run(command, environment, output),
         Command::Serve { port } => serve::run(*port, environment, output),
         Command::Config(command) => config::run(command, environment, output),
+        Command::Version => version::print(output),
     }
 }
 
