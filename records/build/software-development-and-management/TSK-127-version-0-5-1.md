@@ -1,7 +1,7 @@
 ---
 id: TSK-127
 title: "Release: version 0.5.1"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -51,3 +51,4 @@ Scenario: the install paths report it
 
 ## Log
 - 2026-11-10: written for the v0.5.1 plan.
+- 2026-11-10: all other 0.5.1 tasks merged; dispatched to the worker. Note from TSK-126 review: tests/e2e/tests/cli.rs:16 expects "ctxm 0.5.0".
