@@ -1,7 +1,7 @@
 ---
 id: TSK-128
 title: "E2e tests: tests/e2e/tests/cli_json_journey.rs is over the 200-line limit"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/formats/json/restore.md   # the resolved-conflict journey the tests check (TSK-125 is editing it)
   - wiki/pages/cli/unapply-command.md   # `unapply_sandbox` and the unapply behaviour the journey uses
   - wiki/pages/cli/update-command.md   # `update_sandbox` and the update step of the demo
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-124 worker
 approved_by: standing approval (correction: behaviour unchanged, one worker session, serves the release)
@@ -57,3 +57,9 @@ Scenario: the JSON journey's e2e tests stay within the file limit
   Wiki: read wiki/pages/testing/tiers.md
   Wiki: updated wiki/pages/testing/e2e.md
   Wiki: saved ~5 min (wiki/pages/testing/e2e.md) — it showed directly that the shared fixture belongs in the library, which led to the scope Exception early
+- 2026-11-10: review round 1/3 PASS (1 suggestion: wiki/pages/core/formats/json/restore.md:43 still names cli_json_journey.rs for the resolved-conflict tests; filed as a proposal). Merged into main.
+  Wiki: must-read wiki/pages/testing/e2e.md — fixtures and builders go in the `ctxm-e2e` library and a test file never copies one or loads one with `#[path]`; I checked that json_sandbox.rs is the only home of the shared fixture.
+  Wiki: must-read wiki/pages/development/rust-workspace.md — the clean-code rules (200-line limit) apply to test code too; I counted all three files, the library module included.
+  Wiki: also used wiki/pages/core/formats/json/restore.md (that is where I found the stale e2e reference)
+  Wiki: saved ~3 min (wiki/pages/testing/e2e.md)
+  Proposed: records/build/software-development-and-management/proposed/json-restore-page-e2e-file-name.md
