@@ -9,7 +9,11 @@ The 3-way `merge` of the TOML handler; the combine types are in `README.md`.
 Per key first (ADR-004): a key changed on one side only takes that side (a key removed by the new render is removed);
 equal changes are no change; different changes of the same key (a removal counts) are a conflict. Tables on both
 sides merge recursively. The file's layout and comments win: comment-only changes in the new render are dropped, and
-a value is compared as written (`[1,2]` and `[1, 2]` differ). A conflict between plain values replaces the key's line
+a value is compared as written (`[1,2]` and `[1, 2]` differ). A table is compared with its sub-tables and arrays of
+tables (`items::fingerprint`; `toml_edit` writes a `Table` as its own keys only), so a table one side removed or wrote
+inline and the other extended with `[b.c]` is a conflict, not a clean update that drops `[b.c]` (TSK-120; unit tests
+`a_table_the_new_render_extended_and_the_file_removed_is_a_conflict` and neighbours; vector
+`update-table-removed-against-new-sub-table-is-conflict`). A conflict between plain values replaces the key's line
 with a marked block (`../line-merge/conflict-markers.md`) of `key = value` lines for ours, original and theirs, naming the full
 dotted path (`serde.version`). If an input is not valid TOML, or a conflict involves a table or an array of tables
 (no key line shows it), the line-based 3-way merge runs instead: an update is never refused.

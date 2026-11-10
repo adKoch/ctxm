@@ -25,12 +25,17 @@ for that case folder's `base`, `ours`, `theirs`): copy it to `agents/<role>/tmp-
 - Before the fix: per 50,000 triples, 174 `silent_clean` and 64 `wrong_clean` via the line fallback (a conflict on a
   table or array of tables merged clean by lines). After it: 0 in 200,000; vector
   `update-unmarkable-conflict-is-a-whole-file-conflict` in `tests/vectors/toml/`.
-- Still open, on the per-key path: about 1 in 200 triples ends clean although a table changed on both sides, when only
-  its sub-tables differ (base `[b]` with `deps`, ours without `[b]`, theirs adds `[b.c]`: clean, `[b.c]` lost).
-  Built as TSK-120.
+- Was open after TSK-119, on the per-key path: about 1 in 200 triples ended clean although a table changed on both
+  sides, when only its sub-tables differ (base `[b]` with `deps`, ours without `[b]`, theirs adds `[b.c]`: clean, `[b.c]` lost).
+  Fixed by TSK-120.
 - After TSK-119, seed 3, 50,000 triples: `silent_clean=254 wrong_clean=141`, all per-key; `*_via_lines=0`.
   The cases read
   (#138, #307) are the sub-table class above: one side rewrites a table's layout (inline against `[header]`), the other
-  adds a sub-table, which is lost. TSK-120 owns it.
+  adds a sub-table, which is lost. Fixed by TSK-120.
+- After TSK-120 (a table compared with its sub-tables): seed 3, 50,000 triples, `silent_clean=0 wrong_clean=7`;
+  seeds 7 and 11, 100,000 each, `silent_clean=0`, `wrong_clean` 16 and 12. Every `wrong_clean` read is one shape: the
+  file writes a table as dotted keys, the new render empties it (`[b]` alone), and the table vanishes (reference
+  `b = {}`, result no `b`); no conflict hidden. Proposed correction `toml-emptied-dotted-table-vanishes.md`.
+  The probe prints only the first 3 `WRONG CLEAN` cases; raise the `wrong < 4` limit in a copy to read them all.
 - Case #307 also shows a decor loss: taking the other side's item wrote `env= {` and `[model ]`, whitespace of a key or
   header lost (ADR-006): proposed correction `toml-taken-item-loses-whitespace.md`.

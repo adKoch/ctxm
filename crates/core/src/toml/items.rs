@@ -3,6 +3,7 @@
 use toml_edit::{ArrayOfTables, Item, Key, Table};
 
 /// The item as a comparable text. Comments and spacing around a plain value do not count.
+/// A table counts with its sub-tables and arrays of tables, which its own text leaves out.
 pub(super) fn fingerprint(item: &Item) -> String {
     match item {
         Item::Value(value) => {
@@ -10,7 +11,33 @@ pub(super) fn fingerprint(item: &Item) -> String {
             bare.decor_mut().clear();
             bare.to_string()
         }
+        Item::Table(table) => {
+            let mut text = table.to_string();
+            add_sections(table, &[], &mut text);
+            text
+        }
         other => other.to_string(),
+    }
+}
+
+/// `toml_edit` writes a table as its own keys only (dotted ones included): each `[header]` and
+/// `[[header]]` below it is added here under its path, so a change there changes the table.
+fn add_sections(table: &Table, path: &[&str], text: &mut String) {
+    for (name, item) in table.iter() {
+        let mut child_path = path.to_vec();
+        child_path.push(name);
+        match item {
+            Item::Table(child) => {
+                if !child.is_dotted() {
+                    text.push_str(&format!("[{child_path:?}]\n{child}"));
+                }
+                add_sections(child, &child_path, text);
+            }
+            Item::ArrayOfTables(tables) => {
+                text.push_str(&format!("[[{child_path:?}]]\n{tables}\n"));
+            }
+            _ => {}
+        }
     }
 }
 
