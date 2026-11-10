@@ -3,8 +3,11 @@
 
 #[cfg(test)]
 mod tests;
+mod whole_file_conflict;
 
 use crate::line_ending::LineEnding;
+
+pub(crate) use whole_file_conflict::conflicted_by_lines;
 
 /// `Conflicted` carries the text with conflict markers around both sides.
 #[derive(Debug, PartialEq, Eq)]
