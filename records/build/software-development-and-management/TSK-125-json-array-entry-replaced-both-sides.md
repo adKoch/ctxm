@@ -1,7 +1,7 @@
 ---
 id: TSK-125
 title: "JSON update: an array entry replaced differently on both sides is a conflict"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5.1
 milestone: 1
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/testing/probes/json-probes.md   # JSON shapes already probed
   - wiki/pages/development/golden-vectors/README.md   # how to add vectors and run them
   - wiki/pages/core/formats/json/README.md   # entry comparison as whole JSON values
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - Leader (2026-11-10, owner's install smoke test of v0.5.0)
 approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5.1")
@@ -91,3 +91,10 @@ Scenario: vectors and checks
   Wiki: missing — the probe page cannot take the amendment-1 probe finding within the word and folder limits (see Proposed)
   Wiki: saved ~15 min (json-triple-probes.md: ready probe and how to run it) | cost ~5 min (looking for how the e2e sandbox drives the CLI, for the manual reproduction)
   Proposed: records/build/software-development-and-management/proposed/json-triple-probe-entry-replacement.md
+- 2026-11-10: review round 1/3 PASS (non-blocking: 1 suggestion — a replacement the same way plus an extra new entry in the same hunk is a needless conflict, e.g. base ["a","b"], ours ["a","X"], theirs ["a","X","Y"]; 2 nitpicks — `Middle::hunks` ~23 lines, `decide()` runs twice; 1 note — no e2e test, file near the limit). Merged into main.
+  Wiki: must-read wiki/pages/core/formats/json/update/README.md — the old "arrays never conflict" bullet; I checked that the new bullet describes `entries.rs` as built (LCS by place; removal, move, and removal with an addition elsewhere are no replacement).
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a conflict is marked at the member that holds it, or the whole file merges by lines and stays a conflict; the Stop vector's expected-conflict and the root-array unit test follow that.
+  Wiki: must-read wiki/pages/testing/probes/json-triple-probes.md — the reference unions arrays ("drop what only the base had and append what only theirs has"), so the unamended probe cannot see amendment 1; this confirms the worker's proposal is needed.
+  Wiki: read records/design/architecture-management/ADR-020-json-merge.md (Amendment 1), .claude/rules/clean-code.md, wiki/pages/core/formats/json/restore.md
+  Wiki: saved ~5 min (json-triple-probes.md: why the stock probe stays blind to this rule)
+  Proposed: records/build/software-development-and-management/proposed/json-triple-probe-entry-replacement.md (worker's; I agree with it, joined as reviewer only in support, file unchanged)
