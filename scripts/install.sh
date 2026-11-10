@@ -2,10 +2,29 @@
 # Builds the release ctxm (`nix build .#ctxm`: the static binary with the web UI, ADR-009) and puts it in a bin
 # folder, replacing an older ctxm there. Writes nothing outside that folder and creates it only after a successful
 # build; edits no shell profile.
-# Usage: scripts/install.sh [folder]   (default: ~/.local/bin; docs/packaging.md)
+# Usage: scripts/install.sh [folder]   (default: ~/.local/bin; docs/packaging.md); --help / -h prints the usage.
 # Needs only nix: `nix build` brings the whole toolchain, so the script does not enter the dev shell.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+
+usage() {
+  printf 'usage: scripts/install.sh [folder]\n'
+  printf '  builds ctxm with nix build and puts it in the folder (default: ~/.local/bin), replacing an older ctxm\n'
+  printf '  -h, --help  prints this usage and changes nothing\n'
+  printf '  a folder whose name starts with - is given as ./-name\n'
+}
+
+# Help and options come before any build or write: an argument starting with - is never taken as the folder.
+case "${1:-}" in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  -*)
+    usage >&2
+    die "unknown option: $1"
+    ;;
+esac
 
 TARGET_DIR="${1:-$HOME/.local/bin}"
 STAGED=""
