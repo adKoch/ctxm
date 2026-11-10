@@ -1,0 +1,57 @@
+---
+id: TSK-118
+title: "Fix: install compares the ctxm that runs with the installed one, not folders"
+status: submitted
+requirement: REQ-005
+release: 0.5
+milestone: 2
+branch: task/TSK-118-install-compares-binaries
+depends_on: [TSK-116]
+scope: [scripts/install.sh, docs/packaging.md, wiki/pages/development/packaging/README.md]
+wiki:
+  - wiki/pages/development/packaging/gotchas.md   # packaging pitfalls seen so far
+  - wiki/pages/development/scripts.md   # script conventions
+  - wiki/pages/testing/tiers.md   # which checks a script change needs
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+  - TSK-116 reviewer
+approved_by: standing approval (fix within the owner's TSK-116 decision, Leader triage 2026-11-10)
+---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/development/packaging/README.md   # "Install (TSK-110)": what install.sh does and why (the model to extend)
+
+## Goal
+`scripts/install.sh` names "another ctxm that runs first" by comparing PATH folders. When an earlier folder holds a
+link to the ctxm just installed, the script says another ctxm runs first, though the new one runs (TSK-116 review).
+The message should name another ctxm only when the ctxm that runs by name is a different file from the installed one,
+as the owner asked: "Name the other ctxm that runs first" (2026-11-10).
+
+## Acceptance criteria
+```gherkin
+Scenario: a link to the installed ctxm is not another ctxm
+  Given an earlier PATH folder holding a link to the ctxm the script installs
+  When I run scripts/install.sh
+  Then it says the installed ctxm runs from any folder and names no other ctxm
+
+Scenario: a different ctxm earlier on the PATH is still named
+  Given an earlier PATH folder with a different ctxm
+  When I run scripts/install.sh
+  Then it names that ctxm with its version, as before
+```
+
+## Constraints
+- TSK-110 and TSK-116: write only into the chosen folder, never edit shell profiles, create the folder only after a
+  successful build.
+
+## Out of scope
+- Anything else the script does.
+
+## Testing notes
+- A stub `nix` probe (wiki packaging/gotchas.md); on this NixOS host the probe PATH needs /run/current-system/sw/bin.
+
+## Release notes
+- (part of TSK-116's line)
+
+## Log
+- 2026-11-10: written by the Leader from the TSK-116 review (suggestion 1), standing approval within the owner's TSK-116 decision. References copied from TSK-116 (same area). Dispatched to worker (worktree).

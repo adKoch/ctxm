@@ -1,7 +1,7 @@
 ---
 id: TSK-116
 title: "Install: say when another ctxm comes earlier on the PATH"
-status: submitted
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 2
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/packaging/gotchas.md   # packaging pitfalls seen so far
   - wiki/pages/development/scripts.md   # script conventions
   - wiki/pages/testing/tiers.md   # which checks a script change needs
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-110 reviewer
 approved_by: adam koc (chat, 2026-11-10 — "Yes, in 0.5 (Recommended)")
@@ -51,3 +51,8 @@ Scenario: a failed build leaves nothing
   Wiki: read wiki/pages/development/packaging/gotchas.md (the stub-nix probe of the failure path)
   Wiki: updated wiki/pages/development/packaging/README.md (Install: PATH check and folder creation, TSK-116), wiki/pages/development/packaging/gotchas.md (stub for the success paths)
   Wiki: saved ~10 min (packaging/gotchas.md, the stub-nix probe technique)
+- 2026-11-10: review round 1/3 PASS (11 stub-nix probes). Non-blocking: (1) first_other_ctxm compares folders, not binaries: a link elsewhere on the PATH to the installed ctxm is reported as "another ctxm runs first" (harmless, misleading) → TSK-118; (2) gotchas.md description outside scope, allowed. Merged into main.
+  Wiki: must-read wiki/pages/development/packaging/README.md — install.sh stages the binary under a temporary name, runs `--version` on it and `mv`s it over `ctxm`, so a failed build or broken binary leaves the old one; I checked the change keeps this and adds "creates no folder".
+  Wiki: read wiki/pages/development/packaging/gotchas.md (stub-nix probe), wiki/pages/development/scripts.md (shell clean-code limits, install.sh does not enter the dev shell)
+  Wiki: missing — a probe PATH on this NixOS host must include /run/current-system/sw/bin (with /usr/bin:/bin only, the script exits 127); noted in /home/adam/projects/context-manager/agents/reviewer/stub-nix-probe-path.md for the librarian
+  Wiki: saved ~10 min (packaging/gotchas.md, stub-nix probe) | cost ~2 min (the NixOS PATH for the stub)
