@@ -9,11 +9,20 @@ branch: task/TSK-130-json-probe-entry-replacement
 depends_on: [TSK-129]
 scope: [agents/librarian/probes/json-random-triple/**, wiki/pages/testing/probes/json-triple-probes.md]
 wiki:
+  - wiki/pages/testing/probes/README.md   # folder is at 10 items: where a new page may go
+  - wiki/pages/testing/probes/json-probes.md   # combine shapes, sibling page candidate
+  - wiki/pages/development/wiki-pages.md   # page and folder limits for the split
+  - wiki/pages/development/working-in-worktrees.md   # probe crate recipe (copy, path to ctxm-core)
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-125 worker
 approved_by: standing approval (correction: product behaviour unchanged, one worker session, serves the release)
 ---
+## Must read
+[worker, reviewer]
+- wiki/pages/testing/probes/json-triple-probes.md   # the page to update (about 560 words, probes folder at 10 items)
+- wiki/pages/core/formats/json/update/README.md   # amendment 1 rule the reference must follow
+
 ## Goal
 The JSON random-triple probe (`agents/librarian/probes/json-random-triple/`) checks the update against the rule of
 ADR-020 amendment 1: its serde_json reference still unions arrays whatever both sides did, so a triple where both

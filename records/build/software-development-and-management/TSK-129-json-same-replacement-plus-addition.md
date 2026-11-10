@@ -9,12 +9,22 @@ branch: task/TSK-129-json-same-replacement-plus-addition
 depends_on: [TSK-125]
 scope: [crates/core/src/json/**, crates/core/tests/vectors/**, tests/vectors/json/**, wiki/pages/core/formats/json/**]
 wiki:
+  - wiki/pages/core/formats/pitfalls/handler-pitfalls.md   # edit-plan and diffy traps when touching merge results
+  - wiki/pages/core/history/update-and-unapply.md   # update semantics the vectors pin
+  - wiki/pages/testing/probes/json-triple-probes.md   # random-triple probe, to check no wrong clean result
+  - wiki/pages/testing/golden-vectors.md   # when vectors are required
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-125 reviewer
 approved_by: Leader decision within ADR-020 amendment 1 ("Both sides replacing it with the same value is clean"); fixes TSK-125 criterion 2
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/formats/json/update/README.md   # closest model: TSK-125's replacement-by-place rule, to be corrected
+- wiki/pages/core/formats/json/update/conflicts.md   # how a replaced entry is marked; it must stay a conflict
+
+[worker]
+- wiki/pages/development/golden-vectors/README.md   # vector layout for the new update vectors
 
 ## Goal
 When both sides replaced an array entry with the same value, and one side also added another new entry next to
