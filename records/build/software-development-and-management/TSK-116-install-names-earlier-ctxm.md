@@ -46,3 +46,8 @@ Scenario: a failed build leaves nothing
 ## Log
 - 2026-11-10: written by the Leader from the proposed item after the owner's "Yes, in 0.5 (Recommended)". Librarian references before dispatch.
 - 2026-11-10: librarian batch 8e82dab set wiki: and Must read. Dispatched to worker (worktree).
+- 2026-11-10: worker submission 7129b74; to the reviewer (round 1/3).
+  Wiki: must-read wiki/pages/development/packaging/README.md — install.sh stages the binary under a temporary name, runs --version on it, then mv's it over ctxm, so a failed build leaves the old one. I kept that model and moved the folder creation after the build.
+  Wiki: read wiki/pages/development/packaging/gotchas.md (the stub-nix probe of the failure path)
+  Wiki: updated wiki/pages/development/packaging/README.md (Install: PATH check and folder creation, TSK-116), wiki/pages/development/packaging/gotchas.md (stub for the success paths)
+  Wiki: saved ~10 min (packaging/gotchas.md, the stub-nix probe technique)
