@@ -1,7 +1,7 @@
 ---
 id: TSK-112
 title: "Release: version 0.5.0"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/development/packaging/gotchas.md   # flake build quirks (agent shells refuse `eval`/`source` words)
   - wiki/pages/development/working-in-worktrees.md   # shell limits in the task worktree
   - wiki/pages/development/scripts.md   # scripts/check.sh, the minimal tier
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved"; v0.5 plan "Approved")
 ---
@@ -57,4 +57,8 @@ Scenario: the install paths report it
   Wiki: must-read wiki/pages/development/packaging/versions.md — the exact list of files that carry the program version (Cargo.toml, Cargo.lock, web/package.json + lock top and packages."", cli.rs, scenarios.sh, the docs/packaging.md size line); openapi info.version stays separate
   Wiki: read wiki/pages/development/packaging/install.md
   Wiki: also used wiki/pages/development/packaging/gotchas.md (agent shells refuse the word `source`, so I built the archive through the `release-source` output name)
+  Wiki: saved ~5 min (packaging/versions.md)
+- 2026-11-10: review round 1/3 PASS (no findings; scripts/check.sh ok; only the versions.md files changed; API contract stays 0.4.0). Merged into main.
+  Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly Cargo.toml, Cargo.lock, web/package.json + lock (top and packages.""), cli.rs, scenarios.sh and the docs/packaging.md Size line; openapi info.version stays separate
+  Wiki: read wiki/pages/development/packaging/versions.md
   Wiki: saved ~5 min (packaging/versions.md)
