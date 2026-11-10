@@ -37,3 +37,4 @@ Scenario: a missing path is named
 
 ## Log
 - 2026-11-10: written by the Leader from the proposed item after the owner's "Yes, in 0.5 (Recommended)". Librarian references before dispatch.
+- 2026-11-10: librarian batch 8e82dab set wiki: and Must read. Dispatched to worker (worktree).

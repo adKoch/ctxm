@@ -1,7 +1,7 @@
 ---
 id: TSK-108
 title: "JSON merge types and warnings in the CLI docs, API contract and web editor"
-status: submitted
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -86,3 +86,4 @@ Scenario: the contract says so
   Wiki: must-read wiki/pages/web-ui/template-editor/README.md — draft.ts holds MERGE_TYPES, which the merge-type select lists
   Wiki: read wiki/pages/cli/apply-review.md, wiki/pages/development/packaging/versions.md, wiki/pages/web-ui/template-editor/checked.md
   Wiki: saved ~5 min (server/api-contract.md, which lists where fixed words are repeated) | cost ~3 min (searching for every file that repeats the merge-type and warning words; saved as a probe in /home/adam/projects/context-manager/agents/reviewer/fixed-words-surfaces.md)
+- 2026-11-10: owner approved API contract 0.4.0 ("Approve 0.4.0 (Recommended)", after asking for context). Merged into main.
