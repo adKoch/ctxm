@@ -21,6 +21,7 @@ approved_by: adam koc (chat, 2026-11-10 — "Let's also add help command"; asked
 [worker, reviewer, tester]
 - wiki/pages/cli/README.md   # crate layout, where a command is wired, the e2e sandbox
 - wiki/pages/cli/output-and-exit-codes.md   # exit codes, refused arguments (exit 1), `--help`/`--version` exit 0
+
 ## Goal
 `ctxm version` prints the same as `ctxm --version`, so the version can be asked for like any other command, and it
 is listed in `ctxm help`.

@@ -27,6 +27,7 @@ approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5.1")
 - wiki/pages/core/formats/json/update/conflicts.md   # how a conflict is reported and marked
 [worker, reviewer]
 - wiki/pages/testing/probes/json-triple-probes.md   # the random-triple probe the criteria require to stay clean
+
 ## Goal
 On `ctxm update`, when one array entry is replaced by the project with one value and by the template with a
 different one, the file is reported as a conflict instead of keeping both new entries (ADR-020 amendment 1). For

@@ -26,6 +26,7 @@ approved_by: adam koc (chat, 2026-11-10 — "Fix in 0.5.1")
 - wiki/pages/core/formats/json/restore.md   # the unapply as built (closest model; the clash rule that holds files back)
 - wiki/pages/core/formats/json/update/conflicts.md   # how conflicts are marked or left unmarkable
 - wiki/pages/core/history/resolve.md   # what the resolved state leaves in the lock and the stored copies
+
 ## Goal
 After a `.json` file's update conflict was resolved by hand and marked with `ctxm resolve`, `ctxm unapply` takes the
 template's keys and array entries out of it and keeps the project's own keys and local edits, as it does for a file
