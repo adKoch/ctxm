@@ -9,11 +9,18 @@ branch: task/TSK-112-version-0-5-0
 depends_on: [TSK-105, TSK-106, TSK-107, TSK-108, TSK-109, TSK-110, TSK-111, TSK-113, TSK-114, TSK-115, TSK-116, TSK-117, TSK-118, TSK-119, TSK-120, TSK-121, TSK-122]
 scope: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md, wiki/pages/development/packaging/versions.md]
 wiki:
+  - wiki/pages/development/packaging/install.md   # the --version check on the built binary and `nix run`
+  - wiki/pages/development/packaging/gotchas.md   # flake build quirks (agent shells refuse `eval`/`source` words)
+  - wiki/pages/development/working-in-worktrees.md   # shell limits in the task worktree
+  - wiki/pages/development/scripts.md   # scripts/check.sh, the minimal tier
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-09 — REQ-005 "Approved"; v0.5 plan "Approved")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/development/packaging/versions.md   # the exact files a release task changes, and the API version that stays
 
 ## Goal
 The built ctxm, its web package and its source archive say they are version 0.5.0, so `v0.5.0-rc.1` can be tagged.
