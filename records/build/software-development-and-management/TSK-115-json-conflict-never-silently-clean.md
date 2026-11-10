@@ -50,13 +50,13 @@ Scenario: clean per-key results stay clean
   Then each gives the same result as before
 
 Scenario: the wiki says what happens
-  When I read json/restore.md and json/update/
+  When I read json/restore.md and json/update/conflicts.md
   Then they say that a conflict the per-key merge cannot mark makes the whole file a conflict
 ```
 
 ## Constraints
 - ADR-004 and ADR-020 §5–6. Data is never lost: the ours side stays byte for byte.
-- json/update/ is at 599 of 600 words: if TSK-113 has not split it, split it first.
+- TSK-113 split the update page into wiki/pages/core/formats/json/update/ (README.md, conflicts.md).
 
 ## Out of scope
 - The line merge for other formats (no change to `merge_lines` itself).
@@ -70,3 +70,4 @@ Scenario: the wiki says what happens
 ## Log
 - 2026-11-09: written by the Leader from the TSK-107 review (finding 1 and suggestion 2): a fix within ADR-004, standing approval. After TSK-113 (shared json/ files). Librarian references before dispatch.
 - 2026-11-09: librarian batch c67b4a2 set wiki: and Must read. Recheck the json/update/ path after TSK-113 splits it (librarian flag).
+- 2026-11-10: paths updated after TSK-113's split (json/update/README.md, json/update/conflicts.md). Dispatched to worker (worktree) on main 9e169f1.

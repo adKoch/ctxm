@@ -1,7 +1,7 @@
 ---
 id:
 title: "CLI: template add with a missing path names the missing path"
-status: proposed
+status: became TSK-117
 requirement: REQ-005
 release: 0.5
 milestone: 2

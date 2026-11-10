@@ -1,7 +1,7 @@
 ---
 id:
 title: "Install: say when another ctxm comes earlier on the PATH"
-status: proposed
+status: became TSK-116
 requirement: REQ-005
 release: 0.5
 milestone: 2
