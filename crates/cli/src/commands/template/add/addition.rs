@@ -1,12 +1,14 @@
 //! What `template add` appends: one entry for a named file, placed by `--target` and `--as`, or
 //! one per file of a named folder, each at its path in the folder with its format's merge type.
 
+use std::path::Path;
+
 use ctxm_core::library::{AuthoredEntry, AuthoredFile, FragmentSource, WrittenFragment};
 
 use super::changed::AddedFragments;
 use super::{file, folder};
 use crate::cli::TemplateAddArguments;
-use crate::error::CliError;
+use crate::error::{shown, CliError};
 
 /// The merge type of a folder's files whose format has none, when `--merge-type` names none.
 const FOLDER_MERGE_TYPE: &str = "replace";
@@ -19,7 +21,11 @@ pub(super) struct Addition {
 
 impl Addition {
     /// Reads the named file or folder; ctxm reads nothing else (ADR-019 §5).
+    /// A path that does not exist is named before the options a file needs (TSK-117).
     pub fn read(arguments: &TemplateAddArguments) -> Result<Self, CliError> {
+        if is_missing(&arguments.file) {
+            return Err(missing(&arguments.file));
+        }
         if folder::is_folder(&arguments.file) {
             Self::of_folder(arguments)
         } else {
@@ -88,6 +94,18 @@ impl Addition {
             remedy: "",
         })
     }
+}
+
+/// Known not to exist: a path that cannot be checked is left to the read, which says why.
+fn is_missing(path: &Path) -> bool {
+    path.try_exists().is_ok_and(|exists| !exists)
+}
+
+fn missing(path: &Path) -> CliError {
+    CliError::Failed(format!(
+        "{} does not exist; nothing was written",
+        shown(path)
+    ))
 }
 
 /// Its format's merge type (Markdown, TOML, JSON), else `other`.

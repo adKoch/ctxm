@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/template.rs, crates/cli/src/commands/template/**, tests/e2e/tests/cli_template*.rs]
-reviewed: 2026-11-09
+reviewed: 2026-11-10
 ---
 # `ctxm template new` and `ctxm template add`
 
@@ -19,6 +19,9 @@ one commit (TSK-083, TSK-091, TSK-092, TSK-109; REQ-004, REQ-005 §2.3, ADR-019)
   the folder, sorted by path; fragment path and target are both the path in the folder. The merge type is
   `AuthoredFile::format_merge_type(target)` (the core's, the same default an apply uses: Markdown, TOML, JSON),
   else `--merge-type`, else `replace`; it is always written into the entry. `--target`/`--as` are refused.
+- A named path that does not exist (`Path::try_exists` is `Ok(false)`, a dangling link too) is refused first,
+  before any option check: `"./x" does not exist; nothing was written`, exit 1 (TSK-117). A path whose existence
+  cannot be checked (no permission) goes on to the read, whose error says why.
 - Which one: `fs::metadata` (follows a link) on the named path; a folder is walked with `symlink_metadata`, and a
   symbolic link or a special file inside refuses the whole folder (ctxm never follows links; the named path is the
   user's own choice). A non-UTF-8 name and an empty folder are refused too.

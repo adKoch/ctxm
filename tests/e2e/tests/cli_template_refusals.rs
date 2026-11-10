@@ -50,7 +50,15 @@ fn a_taken_or_malformed_name_is_refused() {
 fn a_missing_or_unreadable_file_is_refused() {
     let sandbox = sandbox();
     let missing = add(["notes", "missing.md", "a.md", "replace"]);
-    assert_refused(&sandbox, &missing, "cannot read \"missing.md\"");
+    assert_refused(&sandbox, &missing, "\"missing.md\" does not exist");
+}
+
+/// A missing path is named before the options a file needs (TSK-117).
+#[test]
+fn a_missing_path_is_named_whatever_the_options() {
+    let sandbox = sandbox();
+    let arguments = ["template", "add", "notes", "./no-such-thing"];
+    assert_refused(&sandbox, &arguments, "\"./no-such-thing\" does not exist");
 }
 
 /// A folder's files keep their paths in it (TSK-109); a file needs both.
