@@ -34,6 +34,11 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
 - Several projects of one home and library, for `update --all`: `update_all_sandbox::Machine::with_projects(names)`
   applies `rust` to `<home>/<name>` each (registering them); `ApplySandbox::answering_in(folder, ..)` runs `ctxm -C
   <folder>` and `apply_sandbox::snapshot_of(folder)` snapshots any folder.
+- A project with its own `.claude/settings.json` and `.mcp.json`, for the JSON journey (REQ-005):
+  `json_sandbox::applied()` applies template `tools` (a fragment for each file) to it; the fragments, the project's
+  own contents, `ok(sandbox, args)` (answers `y`, must exit 0) and `squeezed(text)` (whitespace dropped) are there
+  too. `cli_json_journey.rs` is the apply/update/unapply demo, `cli_json_resolved_journey.rs` the owner's v0.5.0
+  smoke test (a conflict resolved, then `unapply`).
 
 - `cli_journey.rs` (milestone 3): one user's `CLAUDE.md` through apply, edit, update, conflict, resolve, `update --all`
   and unapply, checked against the original files; built from the sandboxes above.
