@@ -1,7 +1,7 @@
 ---
 id: TSK-120
 title: "A TOML table whose sub-tables changed is not taken for unchanged"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -72,3 +72,4 @@ Scenario: no random triple loses a change
 
 ## Log
 - 2026-11-10: written by the Leader from proposed/toml-table-compare-skips-sub-tables.md after the owner's "Yes, in 0.5". Scope adds the vector harness and the probe page. Librarian references before dispatch.
+- 2026-11-10: librarian batch 1a6733c set wiki: and Must read. Dispatched to worker (worktree).

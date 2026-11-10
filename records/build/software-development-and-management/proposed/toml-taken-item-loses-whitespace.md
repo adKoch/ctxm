@@ -3,7 +3,7 @@ id:
 title: "TOML update: an item taken from the other side keeps its spacing"
 status: proposed
 requirement: REQ-005
-release:
+release: later (owner, 2026-11-10 — "Later release")
 milestone:
 branch:
 depends_on: []

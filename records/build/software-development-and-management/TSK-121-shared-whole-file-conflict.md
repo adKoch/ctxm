@@ -1,7 +1,7 @@
 ---
 id: TSK-121
 title: "The whole-file conflict of the JSON and TOML updates is written once"
-status: submitted
+status: working
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -61,3 +61,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-10: triaged by the Leader from proposed/shared-whole-file-conflict.md: correction (behaviour unchanged, one worker session, serves the release) → standing approval, same wave as TSK-120 (code scopes apart). Scope adds the JSON and TOML wiki pages that describe the conflict. Librarian references before dispatch.
+- 2026-11-10: librarian batch 1a6733c set wiki: and Must read. Dispatched to worker (worktree).
