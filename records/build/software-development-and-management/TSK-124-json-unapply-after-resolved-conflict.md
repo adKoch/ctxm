@@ -1,6 +1,6 @@
 ---
 id: TSK-124
-title: "JSON unapply after a resolved conflict takes the template's keys out"
+title: "JSON unapply after a resolved conflict: tests for the behaviour as built"
 status: working
 requirement: REQ-005
 release: 0.5.1
@@ -32,6 +32,11 @@ After a `.json` file's update conflict was resolved by hand and marked with `ctx
 template's keys and array entries out of it and keeps the project's own keys and local edits, as it does for a file
 with no conflict history (ADR-020 §6, REQ-005 §4). Today such a file is left unchanged by unapply.
 
+Settled 2026-11-10 by the Leader after the worker's exception (option C): the observed result is the rule as built,
+not a defect. After `ctxm resolve` the history cannot tell a resolution from an ordinary edit, and an edit inside a
+key the template added keeps the whole file with the reason printed (wiki json/restore.md). This task now pins that
+behaviour with tests: scenario 1 states the kept result, scenarios 2 and 3 the restores.
+
 Observed on v0.5.0 (sandbox home, local library):
 1. Template `base` (folder add): `.claude/settings.json` with `permissions.allow` `["Bash(ls)", "Bash(git status)"]`,
    a Stop hook and `"model"`; the project's file has its own `allow` entries and `"model"`. Apply: correct.
@@ -43,11 +48,11 @@ Observed on v0.5.0 (sandbox home, local library):
 
 ## Acceptance criteria
 ```gherkin
-Scenario: unapply after a resolved conflict
+Scenario: unapply after a resolution that kept the project's value inside a key the template added
   Given the steps above, up to and including ctxm resolve
   When the template is unapplied
-  Then "Bash(git status)" and the template's hook are gone, the project's own allow entries and "model" stay,
-  And env.LEVEL "mine" stays (a local edit)
+  Then the file is kept as it is with the line saying why (your edits conflict with removing the template's part),
+  And its original stays in .ctxm/, and ctxm unapply --take-original on that file gives the original back
 
 Scenario: a resolution that took the template's value
   Given a conflict on a key resolved by keeping the template's value for it
@@ -83,3 +88,10 @@ Scenario: vectors and checks
 ## Log
 - 2026-11-10: written from proposed/json-unapply-after-resolved-conflict.md; owner "Fix in 0.5.1".
 - 2026-11-10: librarian references set (531ee1f). Gaps: no page says what `ctxm resolve` leaves as the stored render/original in the lock, in terms a JSON unapply can rely on. Dispatched to the worker.
+- 2026-11-10: worker exception (input-required): scenario 1 conflicts with the rule in json/restore.md (an edit inside a key the template added keeps the file); after resolve the history cannot tell a resolution from an edit; scenario 2 already passes. Options A (change the rule for all JSON files), B (resolve records the resolution; resolve/history scope), C (keep the behaviour, add tests, correct scenario 1).
+  Wiki: must-read wiki/pages/core/formats/json/restore.md — an edit inside a key the template added is a conflict that keeps the file and holds the original
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — a conflict found per key stays a conflict, even where the line merge would come out clean
+  Wiki: must-read wiki/pages/core/history/resolve.md — resolve only clears the lock's `conflicted` flag; no managed file or stored copy is written
+  Wiki: also used wiki/pages/core/history/plans/update-plan.md (the rendered copy is always the new render), wiki/pages/core/history/plans/unapply-restore.md
+  Wiki: saved ~15 min (resolve.md, update-plan.md: they showed at once that the history keeps no trace of a resolution)
+- 2026-11-10: Leader decision, within ADR-020 §6 and the wiki rule: C. The smoke test's unapply did print "kept as it is" (the Leader had hidden the output). Scenario 1 rewritten to the kept result; goal note added. Back to the worker.
