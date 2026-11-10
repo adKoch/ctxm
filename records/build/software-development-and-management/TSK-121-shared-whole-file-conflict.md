@@ -1,7 +1,7 @@
 ---
 id: TSK-121
 title: "The whole-file conflict of the JSON and TOML updates is written once"
-status: working
+status: completed
 requirement: REQ-005
 release: 0.5
 milestone: 1
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/core/formats/line-merge/README.md   # the line-based merge the shared step wraps
   - wiki/pages/development/golden-vectors.md   # the two vectors that must keep their result
   - wiki/pages/development/merge-and-check-recipes.md   # running the checks for a shared-module change
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-119 worker
 approved_by: standing approval (correction, behaviour unchanged; Leader triage 2026-11-10)
@@ -69,3 +69,9 @@ Scenario: checks
   Wiki: updated wiki/pages/core/formats/line-merge/conflict-markers.md (new section "Whole-file conflict": where the one shared copy lives and its unit test)
   Wiki: updated wiki/pages/core/formats/json/update/conflicts.md, wiki/pages/core/formats/toml/update.md (both now point to `merge::conflicted_by_lines`)
   Wiki: saved ~5 min (json/update/conflicts.md, toml/update.md: both pages named the two copies and their tests directly)
+- 2026-11-10: review round 1/3 PASS (scripts/check.sh ok; behaviour unchanged; scope kept). Non-blocking, for the librarian: (1) json/update/conflicts.md:38 and toml/update.md:19–20 are over 120 columns after the rewrap; (2) conflict-markers.md "Whole-file conflict" names one of the two new unit tests (missing `a_conflicted_line_merge_of_a_conflict_found_per_key_is_kept`); json/update/conflicts.md `covers:` lacks crates/core/src/merge/whole_file_conflict.rs. Merged into main.
+  Wiki: must-read wiki/pages/core/formats/json/update/conflicts.md — the whole-file conflict is the three whole texts, ours byte for byte, and a side without a final break gets the file's line ending before the next marker; a conflicted line merge is kept. I used this to check that the moved body is unchanged.
+  Wiki: must-read wiki/pages/core/formats/toml/update.md — the TOML copy was `conflict::conflicted_by_lines`, covered by `a_conflict_found_per_key_never_ends_clean_by_lines` and `a_whole_file_conflict_of_a_crlf_file_has_crlf_markers`. Both still pass through the re-export.
+  Wiki: must-read wiki/pages/core/formats/line-merge/conflict-markers.md — every marker is a whole line in the file's line ending (the first break of ours, `\n` without one), and a vector change must only add files (`git diff --name-status main...<ref> -- tests/vectors | grep -v ^A` empty). I checked both.
+  Wiki: read wiki/pages/core/formats/line-merge/conflict-markers.md, json/update/conflicts.md, toml/update.md
+  Wiki: saved ~5 min (json/update/conflicts.md and toml/update.md named both copies and their tests)
