@@ -7,7 +7,7 @@
 - Milestone 3 (ADR-014): done (DEF-002 fixed, retest at milestone 4).
 - Milestone 4: DONE 2026-10-13 (tested; DEF-002 closed). Owner agreed to all 4 recommendations (recorded in v0.1-plan).
 - 0.4 RELEASED: v0.4.0 tagged 2026-11-06 on 57b21a2 (owner "ok approved"). REQ-004 done, v0.4 plan closed. For 0.5 planning: summary check becomes an error (owner-approved); proposed/wiki-full-folders-0.5.md; known limits in REL-v0.4.0-rc.1.md. Always git checkout main before committing records after a tester run.
-- 0.5 (2026-11-10): DONE, v0.5.0 tagged. 0.5.1 (JSON fixes from the owner smoke test, `ctxm version`): v0.5.1-rc.1 TAGGED on 43f17ee; REL-v0.5.1-rc.1.md with the owner. Approve → tag v0.5.1, status accepted, acceptance log, close the plan. Changes → fix tasks → rc.2. Lesson: the tester may switch the main checkout to a test branch; check `git branch --show-current` before committing records while it runs.
+- 0.5 / 0.5.1: DONE. v0.5.1 tagged on 43f17ee (owner "Approve", 2026-11-12). Next: 0.6 requirements with the owner (wiki proposals for 0.6, line-width rule, toml-taken-item-loses-whitespace; possible: array identity keys such as hook matcher, CLI way to change a file already in a template). Lesson: the tester may switch the main checkout to a test branch; check `git branch --show-current` before committing records while it runs.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
 
 ## Dispatching note

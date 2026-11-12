@@ -3,8 +3,8 @@ release: v0.5.1-rc.1
 plan: records/transition/release-management/v0.5.1-plan.md
 requirement: REQ-005
 commit: tag v0.5.1-rc.1 on 43f17ee (final testing on 28db50e; after it only the tester's new tests, wiki upkeep and TSK-127's version change, reviewed)
-status: proposed
-approved_by:
+status: accepted
+approved_by: adam koc (chat, 2026-11-12 — "Approve")
 ---
 
 # Release candidate v0.5.1-rc.1: JSON fixes from your first install, `ctxm version`
@@ -85,3 +85,4 @@ This release fixes what your v0.5.0 install smoke test found (2026-11-10), and a
 Approve → tag `v0.5.1`. Changes → fix tasks → `v0.5.1-rc.2`.
 
 ## Acceptance log
+- 2026-11-12: the owner approved v0.5.1-rc.1 ("Approve"). Tagged `v0.5.1` on 43f17ee (the rc.1 commit) and pushed.
