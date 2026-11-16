@@ -1,7 +1,7 @@
 ---
 id: TSK-131
 title: "API: list and template answers say what a template inherits from"
-status: working
+status: completed
 requirement: REQ-006
 release: 0.6
 milestone: 1
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/library/writes/README.md   # what writes forked-from, to build the test libraries
   - wiki/pages/development/scripts.md   # check.sh and the API description check
   - wiki/pages/development/merge-and-check-recipes.md   # worktree recipes for running the checks
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-16 — REQ-006 "Approve")
 ---
@@ -106,3 +106,10 @@ Scenario: checks
   Wiki: also used wiki/pages/core/library/flattening.md — a template is marked included only after it is walked, and cycles are checked against the stack first; the fix copies this.
   Wiki: updated wiki/pages/core/library/lineage.md — new paragraph on why listing and walking are kept apart (with the missed-cycle shape), Tests line corrected, `covers` now includes lineage_problems.rs
   Wiki: saved ~5 min (wiki/pages/core/library/flattening.md)
+- 2026-11-16: review round 2: PASS. Merged into main.
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `forked-from` is recorded and never followed; checked that fork sources are still not walked after the fix.
+  Wiki: must-read wiki/pages/server/api-contract.md — the contract tests check every reply's schema; the new `twins` and `diamond` tests read their replies through `contract().check`.
+  Wiki: must-read wiki/pages/core/library/joining.md — a diamond is included once (ADR-003); checked that `walked` keeps this, and that the shared template is listed once, reached through the first template that links it.
+  Wiki: also used crates/core/src/library/flatten.rs (`included` is set after a template is walked, and the stack is checked first) as the reference for the fix
+  Wiki: read wiki/pages/core/library/lineage.md (updated)
+  Wiki: saved ~5 min (my own note /home/adam/projects/context-manager/agents/reviewer/graph-walk-dedupe-hides-cycles.md, from round 1)
