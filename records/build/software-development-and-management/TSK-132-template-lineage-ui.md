@@ -86,3 +86,13 @@ Scenario: Readable in both themes
 
 ## Log
 - 2026-11-16: TSK-131 merged (ce69ed9). Dispatched to worker on task/TSK-132-template-lineage-ui from main.
+- 2026-11-16: submission eafb126. Sent to reviewer (round 1). Worker incident: a browser cleanup loop killed processes matching "m1chrome-" (no other agent was running a browser then).
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/README.md — Library cards are `Card`s labelled "template <name>" with the name as a `link` Button and the description's first line in the body; I added the list under it.
+  Wiki: must-read wiki/pages/web-ui/screens/look/README.md — new colours need both themes plus a contrast-test pair, so I reused the existing `--badge-<tone>-*` tones (already checked in both themes) and put the word in the badge so colour is never the only sign.
+  Wiki: must-read wiki/pages/server/api-contract.md — a field added to an answer is required in the schema; I typed `lineage` as required (`Lineage | null` on summaries, as the contract says null when template.toml cannot be read).
+  Wiki: also used wiki/pages/web-ui/checks/browser-check.md, browser-drivers.md (agents/tester/m1-lib.mjs, CONTRAST probe), screens-0-2/library-gotchas.md (200-line limit), checks/stub-and-tests.md, checks/ui-testing.md (two controls with one text), core/library/lineage.md, core/library/template-toml.md (`[template]` table holds description and forked-from)
+  Wiki: created wiki/pages/web-ui/lineage.md
+  Wiki: updated wiki/pages/web-ui/README.md, wiki/pages/web-ui/screens/structure.md, wiki/pages/web-ui/screens/screens-0-2/README.md, wiki/pages/web-ui/screens/look/README.md, wiki/pages/web-ui/checks/stub-and-tests.md
+  Wiki: missing — a Chrome `--user-data-dir` under a long path (the worktree's tmp-task) made the tester's m1-lib.mjs hang at startup; a short `TMPDIR` (mktemp under /tmp) worked. Not written down yet: no page in my scope covers the tester's drivers. The cause (socket path length) is my guess, not confirmed.
+  Wiki: saved ~15 min (browser-drivers.md: the ready-made m1-lib.mjs and CONTRAST probe) | cost ~10 min (template.toml layout: description goes in a `[template]` table; the long-path Chrome hang)
+  Proposed: records/build/software-development-and-management/proposed/template-page-copied-from-twice.md
