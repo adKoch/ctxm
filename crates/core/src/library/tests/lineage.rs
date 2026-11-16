@@ -2,21 +2,21 @@
 //! and the problems that never stop the walk.
 
 use super::memory_store::MemoryStore;
-use crate::library::{lineage, Ancestor, AncestorKind, LibraryError, Lineage, Manifest};
+use crate::library::{lineage, Ancestor, AncestorKind, Lineage, Manifest};
 
-fn linking(names: &[&str]) -> String {
+pub(super) fn linking(names: &[&str]) -> String {
     let links = names
         .iter()
         .map(|name| format!("[[entry]]\nlink = \"{name}\"\n"));
     links.collect()
 }
 
-fn lineage_of(store: &MemoryStore, name: &str, text: &str) -> Lineage {
+pub(super) fn lineage_of(store: &MemoryStore, name: &str, text: &str) -> Lineage {
     let manifest = Manifest::parse(name, text).unwrap();
     lineage(store, name, &manifest).unwrap()
 }
 
-fn ancestor(template: &str, kind: AncestorKind, in_library: bool) -> Ancestor {
+pub(super) fn ancestor(template: &str, kind: AncestorKind, in_library: bool) -> Ancestor {
     Ancestor {
         template: template.to_string(),
         kind,
@@ -24,14 +24,14 @@ fn ancestor(template: &str, kind: AncestorKind, in_library: bool) -> Ancestor {
     }
 }
 
-fn via(template: &str) -> AncestorKind {
+pub(super) fn via(template: &str) -> AncestorKind {
     AncestorKind::Indirect {
         via: template.to_string(),
     }
 }
 
 /// `game-code` → `agents-metawork` → `agents-base`.
-fn chain() -> MemoryStore {
+pub(super) fn chain() -> MemoryStore {
     MemoryStore::default()
         .with_template("agents-base", "")
         .with_template("agents-metawork", &linking(&["agents-base"]))
@@ -110,71 +110,5 @@ fn a_template_with_no_links_and_no_sources_has_an_empty_lineage() {
             ancestors: Vec::new(),
             problem: None
         }
-    );
-}
-
-#[test]
-fn a_missing_linked_template_is_listed_as_not_in_the_library_with_the_problem() {
-    let found = lineage_of(&chain(), "game", &linking(&["nothing", "agents-base"]));
-
-    assert_eq!(
-        found.ancestors[0],
-        ancestor("nothing", AncestorKind::Direct, false)
-    );
-    assert_eq!(found.ancestors.len(), 2);
-    assert_eq!(
-        found.problem.unwrap().to_string(),
-        "template `game` links `nothing`, which does not exist"
-    );
-}
-
-#[test]
-fn a_cycle_is_reported_and_the_walk_still_ends() {
-    let store = MemoryStore::default()
-        .with_template("b", &linking(&["c"]))
-        .with_template("c", &linking(&["a", "b"]));
-
-    let found = lineage_of(&store, "a", &linking(&["b"]));
-
-    assert_eq!(
-        found.ancestors,
-        [
-            ancestor("b", AncestorKind::Direct, true),
-            ancestor("c", via("b"), true),
-        ]
-    );
-    let path = ["a", "b", "c", "a"].map(str::to_string).to_vec();
-    assert_eq!(found.problem, Some(LibraryError::Cycle { path }));
-}
-
-#[test]
-fn an_unreadable_linked_template_is_listed_and_its_problem_kept() {
-    let store = MemoryStore::default().with_template("broken", "[[entry]]\nnope = 1\n");
-
-    let found = lineage_of(&store, "game", &linking(&["broken"]));
-
-    assert_eq!(
-        found.ancestors,
-        [ancestor("broken", AncestorKind::Direct, true)]
-    );
-    let problem = found.problem.unwrap().to_string();
-    assert!(
-        problem.starts_with("template `broken`: template.toml is invalid"),
-        "{problem}"
-    );
-}
-
-#[test]
-fn a_link_name_the_library_cannot_hold_is_left_out_and_refused_as_flattening_refuses_it() {
-    let found = lineage_of(&chain(), "game", &linking(&["agents-base", "../up"]));
-
-    assert_eq!(
-        found.ancestors,
-        [ancestor("agents-base", AncestorKind::Direct, true)]
-    );
-    let problem = found.problem.unwrap().to_string();
-    assert!(
-        problem.starts_with("template `game`, entry 2 (link `../up`)"),
-        "{problem}"
     );
 }

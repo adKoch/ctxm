@@ -50,6 +50,7 @@ pub fn lineage(
         store,
         stack: vec![template.to_string()],
         listed: HashSet::from([template.to_string()]),
+        walked: HashSet::new(),
         lineage: Lineage {
             ancestors: Vec::new(),
             problem: None,
@@ -67,15 +68,18 @@ struct Walk<'a> {
     store: &'a dyn LibraryStore,
     /// Templates whose links are being walked, the asked one first: a link back into one is a cycle.
     stack: Vec<String>,
-    /// Linked templates already listed, and the asked one: each is listed, and walked, once (a
-    /// diamond adds nothing).
+    /// Linked templates already listed, and the asked one: each is listed once.
     listed: HashSet<String>,
+    /// Templates whose links were walked, or are being walked: each is walked once.
+    walked: HashSet<String>,
     lineage: Lineage,
 }
 
 impl Walk<'_> {
-    /// Lists the links of `owner` not listed yet, as `kind` makes them, and returns the ones to
-    /// walk on: canonical, in the library and not closing a cycle.
+    /// Lists the links of `owner` not listed yet, as `kind` makes them, and returns every link to
+    /// walk on, listed before or not: canonical and not closing a cycle. A link to a template
+    /// listed elsewhere is still walked from here, so a cycle between two listed templates is
+    /// found on the stack, as flattening finds it.
     fn list_links(
         &mut self,
         owner: &str,
@@ -90,14 +94,18 @@ impl Walk<'_> {
             if self.listed.insert(linked.to_string()) {
                 let in_library = self.store.read_template(linked)?.is_some();
                 self.add(linked, kind(owner), in_library);
-                onward.push(linked.to_string());
             }
+            onward.push(linked.to_string());
         }
         Ok(onward)
     }
 
-    /// Lists the templates `name` links, then walks each of them in turn.
+    /// Lists the templates `name` links, then walks each of them in turn. A template walked
+    /// before (a diamond) adds nothing; one on the stack never gets here (`closes_cycle`).
     fn expand(&mut self, name: &str) -> Result<(), StoreError> {
+        if !self.walked.insert(name.to_string()) {
+            return Ok(());
+        }
         let Some(manifest) = self.load(name)? else {
             return Ok(());
         };

@@ -28,14 +28,21 @@ fn indirect(template: &str, via: &str) -> Value {
 }
 
 /// `game-code` → `agents-metawork` → `agents-base`; `both` links `agents-base` and
-/// `agents-metawork`; `plain` links nothing; `broken` cannot be read; `looping` links itself
-/// through `loop-back`; `dangling` links a missing template.
+/// `agents-metawork`; `diamond` links `agents-metawork` and `agents-review`, which both link
+/// `agents-base`; `plain` links nothing; `broken` cannot be read; `looping` links itself through
+/// `loop-back`; `twins` links `twin-b` and `twin-c`, which link each other; `dangling` links a
+/// missing template.
 fn library() -> (ApplySandbox, Served) {
     let sandbox = ApplySandbox::empty();
     sandbox.template("agents-base", "");
     sandbox.template("agents-metawork", &linking(&["agents-base"]));
+    sandbox.template("agents-review", &linking(&["agents-base"]));
     sandbox.template("game-code", &linking(&["agents-metawork"]));
     sandbox.template("both", &linking(&["agents-base", "agents-metawork"]));
+    sandbox.template("diamond", &linking(&["agents-metawork", "agents-review"]));
+    sandbox.template("twins", &linking(&["twin-b", "twin-c"]));
+    sandbox.template("twin-b", &linking(&["twin-c"]));
+    sandbox.template("twin-c", &linking(&["twin-b"]));
     sandbox.template("plain", "[template]\ndescription = \"Nothing inherited\"\n");
     sandbox.template("broken", "[[entry]]\nnope = 1\n");
     sandbox.template("looping", &linking(&["loop-back"]));
@@ -85,6 +92,29 @@ fn a_template_reached_both_ways_is_listed_once_as_direct() {
     assert_eq!(
         summary_of(&server, "both")["lineage"]["ancestors"],
         ancestors
+    );
+}
+
+#[test]
+fn a_diamond_lists_the_shared_template_once_via_the_first_link_reaching_it() {
+    let (_sandbox, server) = library();
+    let ancestors = json!([
+        direct("agents-metawork"),
+        direct("agents-review"),
+        indirect("agents-base", "agents-metawork"),
+    ]);
+    assert_eq!(lineage_of(&server, "diamond")["ancestors"], ancestors);
+}
+
+#[test]
+fn a_cycle_between_two_linked_templates_is_reported_as_the_preview_refuses_it() {
+    let (_sandbox, server) = library();
+    let cycle = "templates link in a cycle: twin-b -> twin-c -> twin-b";
+    assert_eq!(summary_of(&server, "twins")["lineage"]["problem"], cycle);
+    let preview = server.get("/templates/preview?name=twins");
+    assert_eq!(
+        contract().check("previewTemplate", &preview)["message"],
+        cycle
     );
 }
 

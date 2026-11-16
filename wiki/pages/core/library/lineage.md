@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/library/lineage.rs, crates/core/src/library/tests/lineage.rs]
+covers: [crates/core/src/library/lineage.rs, crates/core/src/library/tests/lineage.rs, crates/core/src/library/tests/lineage_problems.rs]
 reviewed: 2026-11-16
 ---
 # What a template inherits from
@@ -37,6 +37,13 @@ reports them.
 The order of discovery decides which problem is first: the direct links are checked before any is walked, so a
 refused direct link name comes before a broken template further down.
 
+**Listing and walking are kept apart.** `listed` decides that a template appears once; `walked` that its links are
+read once. Every link is still followed from each template that has it, unless that template was walked, so the
+check against the stack sees a cycle between two templates that were both listed first (`a` links `b` and `c`,
+`b` ↔ `c`: `b -> c -> b`, as `flatten` reports). Skipping a link because its template is already listed misses
+that cycle (review of TSK-131).
+
 ## Tests
-`crates/core/src/library/tests/lineage.rs` (an in-memory store) and the server's
-`crates/server/tests/contract/lineage.rs` (chain, diamond, a copy with a deleted source, empty, cycle, missing).
+`crates/core/src/library/tests/lineage.rs` (the kinds) and `lineage_problems.rs` (problems and cycles, compared with
+`flatten`), on an in-memory store; the server's `crates/server/tests/contract/lineage.rs` (chain, reached both ways,
+diamond, a copy with a deleted source, empty, cycles, missing).
