@@ -1,7 +1,7 @@
 ---
 id: TSK-132
 title: "Web UI: inherits-from list on Library cards and the template page, coloured by kind"
-status: submitted
+status: working
 requirement: REQ-006
 release: 0.6
 milestone: 1
@@ -85,3 +85,4 @@ Scenario: Readable in both themes
   template and forked-from sources, each in its own colour.
 
 ## Log
+- 2026-11-16: TSK-131 merged (ce69ed9). Dispatched to worker on task/TSK-132-template-lineage-ui from main.
