@@ -55,3 +55,8 @@ Scenario: checks
 ## Log
 - 2026-11-16: from proposed/template-page-copied-from-twice.md (found by the TSK-132 worker); owner: "Drop it".
 - 2026-11-16: references set by the librarian (1ef839e). Dispatched to worker on task/TSK-133-template-page-copied-from-once.
+- 2026-11-16: submission b4be567. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage.md — the page said the template page's Inherits from card was followed by the older Copied from card (raw `forked-from` entries), kept only because compose.test.ts read it. That told me what to remove and which test to rewrite.
+  Wiki: updated wiki/pages/web-ui/lineage.md (the template page now lists forked-from sources only in Inherits from; the Tests section says what compose.test.ts checks)
+  Wiki: read wiki/pages/web-ui/checks/stub-and-tests.md (grep only, no change needed)
+  Wiki: saved ~5 min (wiki/pages/web-ui/lineage.md)
