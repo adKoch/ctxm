@@ -1,6 +1,6 @@
 ---
 covers: [agents/tester/run-r02.sh, agents/tester/m4-*, agents/tester/m1-*, web/**]
-reviewed: 2026-11-01
+reviewed: 2026-11-16
 ---
 # Browser drivers and what the tests taught
 

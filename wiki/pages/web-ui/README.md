@@ -1,6 +1,6 @@
 ---
 covers: [web/**]
-reviewed: 2026-11-09
+reviewed: 2026-11-16
 ---
 # Web UI
 

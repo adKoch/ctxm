@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/flatten.rs, crates/core/src/library/flattened.rs, tests/fixtures/library/**]
-reviewed: 2026-10-11
+reviewed: 2026-11-16
 ---
 # Flattening a template
 
@@ -17,3 +17,7 @@ merged variables, or one error and nothing.
 - `Flattened::preview` prints the result.
 
 Rendering reads `render` and the variables: `../rendering/README.md`.
+
+A template is marked `included` only after it is walked, and the stack is checked first, so a cycle between two
+siblings (`a` links `b` and `c`; `b` ↔ `c`) is found. A walk that marks a node seen when it lists it, before it
+walks it, never meets that cycle: check any new walk against this shape (`lineage.md` does).

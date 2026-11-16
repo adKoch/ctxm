@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-09
+reviewed: 2026-11-16
 ---
 # Library terms
 
@@ -16,6 +16,9 @@ The terms for fragments, templates and the library, with where each is defined a
 - **join by copy** — fragments are copied; the template records `forked-from = ["<template>@<commit>", ...]`, one per
   source, and never follows them (ADR-003).
 - **diamond** — a source reached twice through links; included once (ADR-003).
+- **lineage** — what a template inherits from: its direct links, the templates reached through them and the sources
+  it was forked from, each ancestor told apart by kind (`direct`, `indirect`, `forked`); read, never stored
+  (REQ-006 §2a). Not the ADR-003 term for joining.
 - **flattened** — a template with everything resolved, in order; can be previewed (ADR-003).
 - **merge type** — the named, format-specific way a fragment is combined with an existing target: `replace`,
   `skip-if-exists`, `append`, `prepend`, `append-unique`, `markdown-merge`, `markdown-replace`, `toml-merge`,

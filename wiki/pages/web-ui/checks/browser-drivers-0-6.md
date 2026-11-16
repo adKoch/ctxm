@@ -1,0 +1,13 @@
+---
+covers: [agents/tester/r06m1-*, agents/tester/m1-lib.mjs]
+reviewed: 2026-11-16
+---
+# Browser drivers: release 0.6 lessons
+
+What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the drivers are in `browser-drivers.md`.
+
+- The API is under `/api/v1` and needs `Authorization: Bearer <token>`, the token from the `#token=` fragment of the
+  printed address; a raw fetch to `/templates` answers "not found".
+- Lineage names in the UI are buttons (`ul.lineage button`), not anchors.
+- A Chrome `--user-data-dir` under a long path (a worktree's `tmp-task`) hung `m1-lib.mjs` at startup; a short one
+  from `mktemp` under `/tmp` worked (cause unconfirmed, perhaps the socket path length).

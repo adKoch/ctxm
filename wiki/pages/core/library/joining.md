@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/**]
-reviewed: 2026-11-02
+reviewed: 2026-11-16
 ---
 # Joining templates
 

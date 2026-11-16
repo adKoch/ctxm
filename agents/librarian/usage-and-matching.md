@@ -322,3 +322,9 @@
 - Folders at 10 items: wiki/pages, development, cli, core/history, testing/probes (nest before adding). Pages reviewed before 2026-10-14 with covered code changed since: ~49 (list by the loop in the release-review investigation task).
 - Line width over 120 is not in the guidelines (only in my habit): ~40 hand-edited lines in ~30 pages pass it; fix a page's lines when touching it.
 - Usage (TSK-118..122 Logs): read and useful: toml/update.md, toml-triple-probes.md, handler-pitfalls.md, working-in-worktrees.md. Not read: glossary, tiers.md, modes.md.
+
+# Maintenance batch after 0.6 milestone 1 (2026-11-16)
+- TSK-131/132 read as assigned: template-toml.md, api-contract.md, joining.md, screens-0-2/README.md, look/README.md,
+  flattening.md (used, not assigned: add it for walk tasks), server-tests.md, browser-drivers.md.
+- Lineage pages: core/library/lineage.md (543 words), web-ui/lineage.md (453); split lineage.md before it grows.
+- Tester/driver notes go to web-ui/checks/browser-drivers.md (now split into browser-drivers-0-6.md).

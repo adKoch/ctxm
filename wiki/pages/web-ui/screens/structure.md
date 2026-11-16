@@ -1,6 +1,6 @@
 ---
 covers: [web/src/**, web/stub/**, web/tests/**, web/scripts/**, web/index.html, web/vite.config.ts]
-reviewed: 2026-11-02
+reviewed: 2026-11-16
 ---
 # Structure of `web/`
 
