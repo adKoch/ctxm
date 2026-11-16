@@ -1,7 +1,7 @@
 ---
 id: TSK-133
 title: "Web UI: a template's page lists forked-from sources once (drop the Copied from card)"
-status: working
+status: completed
 requirement: REQ-006
 release: 0.6
 milestone: 2
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/web-ui/screens/structure.md   # web/ layout and test conventions
   - wiki/pages/web-ui/screens/screens-0-2/library-gotchas.md   # Library card pitfalls; its made-by-copy marker stays
   - wiki/pages/web-ui/compose/README.md   # compose.test.ts: what the compose tests assert
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-132 worker
 approved_by: adam koc (chat, 2026-11-16 — asked whether to drop the old "Copied from" card: "Drop it")
@@ -60,3 +60,7 @@ Scenario: checks
   Wiki: updated wiki/pages/web-ui/lineage.md (the template page now lists forked-from sources only in Inherits from; the Tests section says what compose.test.ts checks)
   Wiki: read wiki/pages/web-ui/checks/stub-and-tests.md (grep only, no change needed)
   Wiki: saved ~5 min (wiki/pages/web-ui/lineage.md)
+- 2026-11-16: review round 1: PASS (nitpick: lineage.md lines 25-27 describe history; for the librarian). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage.md — the template page's Inherits from card has `label` "inherits from", and the older Copied from card was kept only because compose.test.ts read it. That told me which selector the new test uses and that no other reader of the card existed.
+  Wiki: read wiki/pages/web-ui/checks/stub-and-tests.md (grep only, for `forkedFrom`)
+  Wiki: saved ~3 min (wiki/pages/web-ui/lineage.md)
