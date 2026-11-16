@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/src/**, crates/server/build.rs, crates/server/Cargo.toml, crates/cli/src/commands/serve.rs, tests/e2e/tests/cli_serve.rs]
-reviewed: 2026-11-02
+reviewed: 2026-11-16
 ---
 # The local server (`crates/server`)
 
@@ -40,6 +40,9 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
   (`check_storable`), before the template is read: `getTemplate`, `previewTemplate`, `setTemplateDescription` and
   the template editor's four (`template-editor-api.md`).
   Compose checks in the core. `getFragment` keeps `check_relative` (`a/.git` is `404` there).
+- `listTemplates` and `getTemplate` both answer `lineage` (TSK-131) from one function, `api::template::lineage_answer`
+  over the core's `library::lineage` (`../core/library/lineage.md`): its `problem` is a field of the answer, never a
+  refusal, so a cycle or a missing link never fails the list.
 
 ## Testing
 Contract tests per operation, e2e guard and hostile-request tests, and their fixtures: `server-tests.md`.

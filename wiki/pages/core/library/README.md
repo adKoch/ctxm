@@ -14,6 +14,7 @@ and join by copy are built. The three writes (a copy, a description, an authored
 | `template-toml.md` | The `template.toml` format with a complete example |
 | `flattening.md` | Resolving links: entry order, overriding, variables, cycles |
 | `joining.md` | Join by link and by copy, the flattened preview |
+| `lineage.md` | What a template inherits from: direct, indirect and forked-from sources (REQ-006) |
 | `following-and-copying.md` | Composing that follows some sources and copies others; clashes; description |
 | `writes/` | The three writes: storing a copy, changing a description, planning and storing an authored template |
 | `storage-and-pins.md` | Git storage, sections, pins, subscriptions |

@@ -1,6 +1,7 @@
 //! `getTemplate`: one template as its `template.toml` writes it, links not expanded, and the
 //! library commit it was read at (the `readAt` of `setTemplateDescription`)
-//! (`LibraryStore::read_template`, `Manifest::parse`). Its reading, name and merge-type checks are
+//! (`LibraryStore::read_template`, `Manifest::parse`), with what it inherits from
+//! (`library::lineage`, shared with `listTemplates`). Its reading, name and merge-type checks are
 //! shared with the template editor's operations (`editable.rs`, `author.rs`).
 
 use std::str::FromStr;
@@ -8,9 +9,11 @@ use std::str::FromStr;
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::library::{
-    check_storable, EntryProblem, Item, LibraryError, LibraryStore, Manifest,
+    check_storable, lineage, Ancestor, AncestorKind, EntryProblem, Item, LibraryError,
+    LibraryStore, Manifest,
 };
 use ctxm_core::MergeType;
+use ctxm_library_git::GitLibrary;
 use serde::Serialize;
 
 use super::library::{open_library, variables, TemplateName, Variable};
@@ -28,6 +31,7 @@ struct Template {
     forked_from: Vec<Label>,
     variables: Vec<Variable>,
     items: Vec<TemplateItem>,
+    lineage: LineageAnswer,
 }
 
 #[derive(Serialize)]
@@ -52,7 +56,7 @@ pub async fn get_template(
     blocking(move || {
         let library = open_library(&state)?;
         let manifest = read_manifest(&library, &query.name)?;
-        ok(template(&query.name, manifest, library.commit())?)
+        ok(template(&library, &query.name, manifest)?)
     })
     .await
 }
@@ -83,18 +87,20 @@ pub(super) fn read_manifest(library: &dyn LibraryStore, name: &str) -> Result<Ma
     Manifest::parse(name, &text).map_err(refusal::library)
 }
 
-fn template(name: &str, manifest: Manifest, commit: String) -> Result<Template, ApiError> {
+/// Read at the library's commit, the one `readAt` takes.
+fn template(library: &GitLibrary, name: &str, manifest: Manifest) -> Result<Template, ApiError> {
     let items = manifest.items.iter().enumerate();
     let items = items
         .map(|(index, item)| template_item(name, index + 1, item))
         .collect::<Result<_, _>>()?;
     Ok(Template {
         name: Label::of(name),
-        commit,
+        commit: library.commit(),
         description: manifest.description.as_deref().map(Label::of),
         forked_from: Label::all(&manifest.forked_from),
         variables: variables(&manifest.variables),
         items,
+        lineage: lineage_answer(library, name, &manifest)?,
     })
 }
 
@@ -130,4 +136,59 @@ pub(super) fn unknown_merge_type(name: &str, entry: String, unknown: String) -> 
         entry,
         problem: EntryProblem::UnknownMergeType(unknown),
     })
+}
+
+/// What a template inherits from (REQ-006): `library::lineage`, for `getTemplate` and
+/// `listTemplates`.
+#[derive(Serialize)]
+pub(super) struct LineageAnswer {
+    ancestors: Vec<AncestorAnswer>,
+    problem: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AncestorAnswer {
+    #[serde(flatten)]
+    kind: KindAnswer,
+    template: Label,
+    in_library: bool,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+enum KindAnswer {
+    Direct,
+    Indirect { via: Label },
+    Forked { commit: Option<Label> },
+}
+
+/// A broken link or a cycle is the answer's `problem`, never a refusal.
+pub(super) fn lineage_answer(
+    library: &dyn LibraryStore,
+    name: &str,
+    manifest: &Manifest,
+) -> Result<LineageAnswer, ApiError> {
+    let found = lineage(library, name, manifest).map_err(refusal::store)?;
+    Ok(LineageAnswer {
+        ancestors: found.ancestors.iter().map(ancestor_answer).collect(),
+        problem: found.problem.map(|problem| problem.to_string()),
+    })
+}
+
+fn ancestor_answer(ancestor: &Ancestor) -> AncestorAnswer {
+    let kind = match &ancestor.kind {
+        AncestorKind::Direct => KindAnswer::Direct,
+        AncestorKind::Indirect { via } => KindAnswer::Indirect {
+            via: Label::of(via),
+        },
+        AncestorKind::Forked { commit } => KindAnswer::Forked {
+            commit: commit.as_deref().map(Label::of),
+        },
+    };
+    AncestorAnswer {
+        kind,
+        template: Label::of(&ancestor.template),
+        in_library: ancestor.in_library,
+    }
 }
