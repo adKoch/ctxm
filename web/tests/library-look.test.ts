@@ -46,7 +46,7 @@ describe("the library as cards", () => {
 
     expect(card(app, "claude-base").textContent).toContain("Shared Claude Code rules");
     expect(card(app, "game\\u{a0}art").textContent).toContain("No description.");
-    expect(texts(card(app, "game\\u{a0}art"), ".badge")).toEqual(["copy"]);
+    expect(texts(card(app, "game\\u{a0}art"), ".card-header .badge")).toEqual(["copy"]);
   });
 
   it("opens a template with one click on its card", async () => {
@@ -62,7 +62,7 @@ describe("the library as cards", () => {
     app = mountApp({ stub: stubWithProblem() });
     await settle();
 
-    expect(texts(card(app, "claude-base"), ".badge")).toEqual(["problem"]);
+    expect(texts(card(app, "claude-base"), ".card-header .badge")).toEqual(["problem"]);
     expect(card(app, "claude-base").querySelector(".problem")?.textContent).toBe("template.toml: expected a table");
   });
 });

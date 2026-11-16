@@ -1,6 +1,6 @@
 ---
 covers: [web/stub/**]
-reviewed: 2026-11-05
+reviewed: 2026-11-16
 ---
 # The web UI's contract stub
 
@@ -23,6 +23,9 @@ fragments hold `HOSTILE_CONTENT`. `stubServing` (`markdown-preview.test.ts`) put
   source refuse as the core does (`variable-clash`, then `entry-clash` on one fragment and target of their previews).
   Every made-up template holds `hooks/check.sh` for `.claude/hooks/check.sh`, so two always clash.
   `rust` previews as the contract example, so a followed `rust` and copied made-up ones never clash.
+- Lineage (TSK-132): `lineage.ts` walks it as the core does for every template the stub holds (examples, composed,
+  authored; `rust` lists only `claude-base`, unlike the contract's example), so a chain built through the API
+  answers direct, indirect and forked; a made-up template keeps the lineage it was listed with, and its `forkedFrom` is read from it (`game\u{a0}art` forked from the missing `art`).
 - A description save refuses in the server's order (a malformed name, `readAt`, an unknown template) and moves
   the commit (then the old one is `library-changed`); compose does not.
 - A read or preview of a `.git` name is `invalid-name` (TSK-078); that rule only, so hostile names stay readable.

@@ -17,6 +17,7 @@ import type {
 import { fragmentsOf, type SaveKind, saveRefusal } from "./author-checks.ts";
 import { marksOf, parseAuthorRequest } from "./author-request.ts";
 import type { StubLibrary } from "./library.ts";
+import { noLineage } from "./lineage.ts";
 import { isDenylisted, label, refusal, type StubResponse, shownOf } from "./names.ts";
 
 export class StubAuthoring {
@@ -162,7 +163,7 @@ function templateOf(request: AuthorRequest, forkedFrom: Label[]): Template {
     .sort((one, other) => (one.name < other.name ? -1 : 1))
     .map((variable) => ({ name: label(variable.name), value: label(variable.value) }));
   const items = request.entries.map((entry) => item(request.name, entry));
-  return { name: label(request.name), commit: "", description, forkedFrom, variables, items };
+  return { name: label(request.name), commit: "", description, forkedFrom, variables, items, lineage: noLineage() };
 }
 
 function sameTemplate(before: Template | undefined, after: Template): boolean {

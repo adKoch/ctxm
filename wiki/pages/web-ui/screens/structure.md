@@ -19,6 +19,7 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 | `src/lib/*.svelte` | `Shown`, `CodeView` (read-only), `MergeEditor`, `DiffLines`, `CodeMarks`, `WithheldNote`, `ResolutionReviewPanel`, `ErrorBox` |
 | `src/lib/markdown/` | The Markdown preview and its Original / Preview switch (`../markdown/README.md`) |
 | `src/lib/template-editor/` | The template editor's draft, check and form (`../template-editor/README.md`) |
+| `src/lib/lineage/` | What a template inherits from: the kinds' look and the list (`../lineage.md`) |
 | `src/lib/shell/` | The frame every screen sits in: sidebar and breadcrumb (`shell.md`) |
 | `src/lib/unsaved/` | The question before unsaved changes are dropped (`addresses/README.md`) |
 | `src/lib/ui/` | The look (`look/README.md`): tokens and both themes, `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader` |

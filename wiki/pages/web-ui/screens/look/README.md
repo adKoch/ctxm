@@ -1,6 +1,6 @@
 ---
 covers: [web/src/app.css, web/src/lib/ui/**, web/src/main.ts, web/tests/ui-fonts.test.ts, web/src/lib/Shown.svelte, web/tests/ui.test.ts, web/tests/ui-contrast.test.ts]
-reviewed: 2026-11-09
+reviewed: 2026-11-16
 ---
 # The look: tokens, themes and building blocks
 
@@ -24,6 +24,7 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, nothing loaded from outside 
   as children.
 - `Badge` (`tone`, word as children) and `StatusBadge` (`state`): the state's word is always the text, so colour is
   never the only sign (REQ-002 §4).
+  The ancestor kinds of a template's lineage use these tones too (`../../lineage.md`).
 - `PageHeader`: `title` snippet (rendered in the screen's `h2`, with `id` for `aria-labelledby`), optional
   `subtitle` and `actions`; actions wrap under the title in a narrow window.
 
