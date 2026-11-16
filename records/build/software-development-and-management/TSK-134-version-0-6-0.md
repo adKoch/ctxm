@@ -51,3 +51,7 @@ Scenario: the install paths report it
 
 ## Log
 - 2026-11-16: owner "Release 0.6 now". References copied from TSK-127 (same files). Dispatched to worker.
+- 2026-11-16: submission 8fd57f7. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly Cargo.toml, Cargo.lock (by cargo), web/package.json and package-lock.json (top and packages.""), cli.rs, scenarios.sh and the "Size (<version>, x86_64)" line of docs/packaging.md; openapi info.version stays
+  Wiki: updated wiki/pages/development/packaging/versions.md (API contract 0.5.0 since 0.6, TSK-131)
+  Wiki: saved ~10 min (wiki/pages/development/packaging/versions.md)
