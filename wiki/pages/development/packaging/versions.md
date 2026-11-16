@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, Cargo.lock, web/package.json, docs/api/openapi.yaml, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md]
-reviewed: 2026-11-10
+reviewed: 2026-11-16
 ---
 # Versions: the files that carry the program version
 
@@ -16,6 +16,7 @@ The program version (SemVer) is written in these files; a release task changes a
 version string stays.
 - `info.version` in `docs/api/openapi.yaml` versions the API contract on its own: `0.1.0` in 0.1 and 0.2, `0.2.0` in 0.3
   (TSK-072: compose with a follow flag per source, description saves), `0.3.0` in 0.4 (TSK-084: read a template for
-  editing, create and save a template; owner-approved), `0.4.0` since 0.5 (TSK-108: the JSON merge types and
-  invalid-JSON warning words); raised by the task that changes the contract.
+  editing, create and save a template; owner-approved), `0.4.0` in 0.5 (TSK-108: the JSON merge types and
+  invalid-JSON warning words), `0.5.0` since 0.6 (TSK-131: list and template answers say what a template inherits
+  from); raised by the task that changes the contract.
   `scripts/check-api.sh` does not compare it with the program's.
