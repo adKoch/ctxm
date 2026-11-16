@@ -7,7 +7,7 @@ release: 0.6
 milestone: 1
 branch: task/TSK-132-template-lineage-ui
 depends_on: [TSK-131]
-scope: [web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/src/lib/lineage/**, web/src/lib/api/types.ts, web/src/lib/ui/**, web/tests/library-look.test.ts, web/tests/lineage*.test.ts, web/tests/browse.test.ts, web/tests/helpers.ts, tests/e2e/**/lineage*, wiki/pages/web-ui/**]
+scope: [web/stub/**, web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/src/lib/lineage/**, web/src/lib/api/types.ts, web/src/lib/ui/**, web/tests/library-look.test.ts, web/tests/lineage*.test.ts, web/tests/browse.test.ts, web/tests/helpers.ts, tests/e2e/**/lineage*, wiki/pages/web-ui/**]
 wiki:
   - wiki/pages/web-ui/screens/look/wrapping.md   # where names wrap; long lists must not hide the description
   - wiki/pages/web-ui/screens/structure.md   # web/ layout and conventions for a new lib/lineage folder
