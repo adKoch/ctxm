@@ -1,19 +1,21 @@
 ---
-id:
-title: "Web UI: a template's page shows its forked-from sources twice (Inherits from and Copied from)"
-status: proposed
+id: TSK-133
+title: "Web UI: a template's page lists forked-from sources once (drop the Copied from card)"
+status: submitted
 requirement: REQ-006
 release: 0.6
-milestone:
-branch:
-depends_on: [TSK-132]
-scope: [web/src/views/TemplateScreen.svelte, web/tests/compose.test.ts, wiki/pages/web-ui/lineage.md]
+milestone: 2
+branch: task/TSK-133-template-page-copied-from-once
+depends_on: []
+scope: [web/src/views/TemplateScreen.svelte, web/tests/compose.test.ts, wiki/pages/web-ui/**]
 wiki:
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-132 worker
-approved_by:
+approved_by: adam koc (chat, 2026-11-16 — asked whether to drop the old "Copied from" card: "Drop it")
 ---
+## Must read
+
 ## Goal
 Since TSK-132 a template's page lists its forked-from sources in the *Inherits from* card (kind, name, commit, and
 whether the library still holds it), and the older *Copied from* card below it lists the same `forked-from` entries
@@ -26,6 +28,10 @@ Scenario: forked-from sources are shown once on a template's page
   Given a template made by joining two templates by copy
   When the owner opens its page
   Then each source appears once, in the Inherits from section, as forked
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes
 ```
 
 ## Out of scope
@@ -33,3 +39,12 @@ Scenario: forked-from sources are shown once on a template's page
 
 ## Testing notes
 - Compose a template copying two sources, open its page: no second list of the same sources.
+
+## Constraints
+- The made-by-copy marker on Library cards stays as it is.
+
+## Release notes
+- A template's page lists its forked-from sources once, under Inherits from; the old Copied from card is gone.
+
+## Log
+- 2026-11-16: from proposed/template-page-copied-from-twice.md (found by the TSK-132 worker); owner: "Drop it".
