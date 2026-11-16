@@ -1,7 +1,7 @@
 ---
 id: TSK-131
 title: "API: list and template answers say what a template inherits from"
-status: submitted
+status: working
 requirement: REQ-006
 release: 0.6
 milestone: 1
@@ -81,3 +81,4 @@ Scenario: checks
 - The local API says which templates each template links directly, through another template, or was forked from.
 
 ## Log
+- 2026-11-16: references set by the librarian (490aaa4). Dispatched to worker on task/TSK-131-template-lineage-api from e9df33a.
