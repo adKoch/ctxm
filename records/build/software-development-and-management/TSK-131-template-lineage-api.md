@@ -99,3 +99,10 @@ Scenario: checks
   Wiki: also used crates/core/src/library/flatten.rs as the reference for how cycles are found
   Wiki: missing — flattening.md does not say that a walk which dedupes nodes before recursing hides cycles; saved as /home/adam/projects/context-manager/agents/reviewer/graph-walk-dedupe-hides-cycles.md for the librarian
   Wiki: saved ~5 min (wiki/pages/core/library/joining.md: forked-from format)
+- 2026-11-16: round-1 fixes submitted, f6f5b99. Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `forked-from` is recorded and never followed, so fork sources are not walked (no change this round).
+  Wiki: must-read wiki/pages/server/api-contract.md — the contract checks each reply's schema; the new contract test checks the twins reply against `previewTemplate` the same way.
+  Wiki: must-read wiki/pages/core/library/joining.md — a diamond is included once (ADR-003); `walked` keeps that while every link is still followed so cycles can be found.
+  Wiki: also used wiki/pages/core/library/flattening.md — a template is marked included only after it is walked, and cycles are checked against the stack first; the fix copies this.
+  Wiki: updated wiki/pages/core/library/lineage.md — new paragraph on why listing and walking are kept apart (with the missed-cycle shape), Tests line corrected, `covers` now includes lineage_problems.rs
+  Wiki: saved ~5 min (wiki/pages/core/library/flattening.md)
