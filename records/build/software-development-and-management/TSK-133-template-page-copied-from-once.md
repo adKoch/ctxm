@@ -9,12 +9,18 @@ branch: task/TSK-133-template-page-copied-from-once
 depends_on: []
 scope: [web/src/views/TemplateScreen.svelte, web/tests/compose.test.ts, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/screens/screens-0-2/README.md   # the template page's cards and what they show
+  - wiki/pages/web-ui/screens/structure.md   # web/ layout and test conventions
+  - wiki/pages/web-ui/screens/screens-0-2/library-gotchas.md   # Library card pitfalls; its made-by-copy marker stays
+  - wiki/pages/web-ui/compose/README.md   # compose.test.ts: what the compose tests assert
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-132 worker
 approved_by: adam koc (chat, 2026-11-16 — asked whether to drop the old "Copied from" card: "Drop it")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/lineage.md   # the Inherits from card and the Copied from card to drop; update its text and Tests
 
 ## Goal
 Since TSK-132 a template's page lists its forked-from sources in the *Inherits from* card (kind, name, commit, and
