@@ -65,6 +65,23 @@ export function recordingClient(stub = new ContractStub()): { api: ApiClient; ca
   return { api, calls };
 }
 
+/**
+ * A stub library with templates that hold only links, created in the order given (a linked one first) or, for a
+ * template the stub already lists, saved with those links in place of its entries.
+ */
+export async function linkedStub(links: [name: string, linked: string[]][]): Promise<ContractStub> {
+  const stub = new ContractStub();
+  const { api } = recordingClient(stub);
+  for (const [name, linked] of links) {
+    const entries = linked.map((template) => ({ kind: "link" as const, template }));
+    const { commit: readAt, templates } = await api.listTemplates();
+    const listed = templates.some((template) => template.name.raw === name);
+    const request = { name, readAt, variables: [], entries };
+    await (listed ? api.saveTemplate(request) : api.createTemplate(request));
+  }
+  return stub;
+}
+
 /** The UI loaded again in the same tab, at the address and history entry it has now: a reload or a typed address. */
 export function reloadApp(options: MountOptions = {}): Mounted {
   const stub = options.stub ?? new ContractStub();

@@ -53,11 +53,47 @@ export interface TemplateSummary {
   description: Label | null;
   madeByCopy: boolean;
   problem: string | null;
+  /** Null when its `template.toml` cannot be read. */
+  lineage: Lineage | null;
 }
 
 export interface TemplateList {
   commit: string;
   templates: TemplateSummary[];
+}
+
+/**
+ * What a template inherits from (REQ-006): its direct links in order, then the templates reached through them, then
+ * its `forked-from` sources. A template reached both ways is listed once, as direct.
+ */
+export interface Lineage {
+  ancestors: Ancestor[];
+  /** The first broken link or cycle met, escaped; never a refusal of the answer. */
+  problem: string | null;
+}
+
+export type Ancestor = DirectAncestor | IndirectAncestor | ForkedAncestor;
+
+export interface DirectAncestor {
+  kind: "direct";
+  template: Label;
+  inLibrary: boolean;
+}
+
+export interface IndirectAncestor {
+  kind: "indirect";
+  template: Label;
+  /** The template whose link reaches it first. */
+  via: Label;
+  inLibrary: boolean;
+}
+
+export interface ForkedAncestor {
+  kind: "forked";
+  template: Label;
+  /** After the last `@` of the `forked-from` entry; null without one. */
+  commit: Label | null;
+  inLibrary: boolean;
 }
 
 export interface Variable {
@@ -88,6 +124,7 @@ export interface Template {
   forkedFrom: Label[];
   variables: Variable[];
   items: TemplateItem[];
+  lineage: Lineage;
 }
 
 export interface FlatEntry {

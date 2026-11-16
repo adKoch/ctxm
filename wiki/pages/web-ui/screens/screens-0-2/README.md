@@ -1,6 +1,6 @@
 ---
 covers: [web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/src/views/PreviewScreen.svelte, web/src/views/FragmentScreen.svelte, web/src/views/ComposeScreen.svelte, web/tests/library-look.test.ts]
-reviewed: 2026-11-09
+reviewed: 2026-11-16
 ---
 # The screens in the look of 0.2 (REQ-002 §2.2)
 
@@ -25,6 +25,8 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
   clipped inside the card: a page `scrollWidth` check misses it, so look at the columns or a screenshot.
 - A template's description (TSK-074) is a *Description* card above its entries, rendered with Edit; a library
   card shows only its first line, as text (`../../markdown/description.md`).
+- What a template inherits from (TSK-132) is an *Inherits from* section under a card's description and an
+  *Inherits from* card on its page (`../../lineage.md`).
 - The fragment's viewer (`CodeView`) wraps long lines (`EditorView.lineWrapping`, display only, TSK-065): one
   line number per real line, no sideways scroll. The merge view and the diffs do not wrap.
 - A Markdown fragment's file shows through `MarkdownFile` (TSK-071): an *Original* / *Preview* switch over that

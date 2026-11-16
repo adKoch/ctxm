@@ -15,6 +15,7 @@ import type {
 } from "../src/lib/api/types.ts";
 import { clash } from "./compose-clash.ts";
 import type { ContractExamples } from "./examples.ts";
+import { lineageOf } from "./lineage.ts";
 import { HOSTILE, HOSTILE_CONTENT, isDenylisted, label, refusal, type StubResponse, shownOf } from "./names.ts";
 import {
   EXAMPLE_FRAGMENTS,
@@ -22,6 +23,8 @@ import {
   MARKDOWN_TEMPLATE,
   madeUp,
   markdownSamples,
+  plainSummary,
+  storedTemplate,
   summaryOf,
 } from "./stub-templates.ts";
 import { isStorableName } from "./template-names.ts";
@@ -43,10 +46,7 @@ export class StubLibrary {
     const list = examples.of("listTemplates", "200", "two") as TemplateList;
     const linking = examples.of("getTemplate", "200", "linking") as Template;
     this.#commit = list.commit;
-    this.#summaries = [...list.templates, summaryOf(linking, false)];
-    for (const raw of Object.values(HOSTILE)) {
-      this.#summaries.push({ name: label(raw), description: null, madeByCopy: false, problem: null });
-    }
+    this.#summaries = [...list.templates, summaryOf(linking, false), ...Object.values(HOSTILE).map(plainSummary)];
     this.#templates.set(linking.name.raw, linking);
     const markdown = markdownSamples();
     this.#summaries.push(summaryOf(markdown, false));
@@ -54,7 +54,11 @@ export class StubLibrary {
   }
 
   list(): TemplateList {
-    return { commit: this.#commit, templates: this.#summaries };
+    const templates = this.#summaries.map((each) => ({
+      ...each,
+      lineage: this.template(each.name.raw)?.lineage ?? null,
+    }));
+    return { commit: this.#commit, templates };
   }
 
   get commit(): string {
@@ -73,29 +77,33 @@ export class StubLibrary {
     this.#commit = commit;
   }
 
-  /** A known template, or one made up for a listed name: its own fragments and the contract's two examples. */
+  /**
+   * A known template, or one made up for a listed name, with what it inherits from: walked over the stub's templates
+   * for one it holds, as listed for a made-up one.
+   */
   template(raw: string): Template | undefined {
-    const summary = this.#summaries.find((template) => template.name.raw === raw);
-    if (summary === undefined) {
+    const found = this.#read(raw);
+    if (found === undefined) {
       return undefined;
     }
-    return { ...(this.#templates.get(raw) ?? madeUp(summary)), commit: this.#commit };
+    const lineage = this.#templates.has(raw) ? lineageOf(found, (name) => this.#read(name)) : found.lineage;
+    return { ...found, commit: this.#commit, lineage };
+  }
+
+  /** One the stub holds, or made up for a listed name: its own fragments and the contract's two examples. */
+  #read(raw: string): Template | undefined {
+    const summary = this.#summaries.find((template) => template.name.raw === raw);
+    return summary && (this.#templates.get(raw) ?? madeUp(summary));
   }
 
   preview(raw: string): Flattened | undefined {
     if (raw === "rust") {
       return this.#examples.of("previewTemplate", "200", "rust") as Flattened;
     }
-    const template = this.template(raw);
-    if (template === undefined) {
-      return undefined;
-    }
-    return {
-      template: template.name,
-      commit: this.#commit,
-      entries: this.#flatten(template),
-      variables: template.variables,
-    };
+    const found = this.template(raw);
+    return (
+      found && { template: found.name, commit: this.#commit, entries: this.#flatten(found), variables: found.variables }
+    );
   }
 
   fragment(raw: string): Fragment | undefined {
@@ -128,14 +136,7 @@ export class StubLibrary {
         : (this.template(source.template)?.items ?? []),
     );
     const described = typeof description === "string" ? label(description) : null;
-    const template: Template = {
-      name: label(name),
-      commit: this.#commit,
-      description: described,
-      forkedFrom,
-      variables: [],
-      items,
-    };
+    const template = storedTemplate(name, { description: described, forkedFrom, items });
     this.#summaries.push(summaryOf(template, copied.length > 0));
     this.#templates.set(name, template);
     const stored = sources.map((source) => ({ template: label(source.template), follow: source.follow }));
@@ -178,7 +179,7 @@ export class StubLibrary {
         const { fragment, target, render } = item;
         return [{ fragment, target, mergeType: item.mergeType ?? "default", rendered: render, source: template.name }];
       }
-      const linked = this.template(item.template.raw);
+      const linked = this.#read(item.template.raw);
       return linked === undefined ? [] : this.#flatten(linked);
     });
   }
@@ -187,7 +188,7 @@ export class StubLibrary {
     return (
       EXAMPLE_FRAGMENTS.includes(raw) ||
       this.#summaries.some((summary) =>
-        this.template(summary.name.raw)?.items.some((item) => item.kind === "fragment" && item.fragment.raw === raw),
+        this.#read(summary.name.raw)?.items.some((item) => item.kind === "fragment" && item.fragment.raw === raw),
       )
     );
   }
