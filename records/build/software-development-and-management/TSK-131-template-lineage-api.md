@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/library/writes/README.md   # what writes forked-from, to build the test libraries
   - wiki/pages/development/scripts.md   # check.sh and the API description check
   - wiki/pages/development/merge-and-check-recipes.md   # worktree recipes for running the checks
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-16 — REQ-006 "Approve")
 ---
@@ -91,3 +91,11 @@ Scenario: checks
   Wiki: updated wiki/pages/core/library/README.md, wiki/pages/core/library/joining.md, wiki/pages/server/api-contract.md (a field added to an answer moves the minor version), wiki/pages/server/local-server.md (lineage_answer shared by both handlers)
   Wiki: missing — the glossary has no term for what a template inherits from (lineage/ancestor); outside my scope
   Wiki: saved ~10 min (wiki/pages/server/server-tests.md: closed objects and that the server reads HEAD on each request, so a test can commit after `Served::start`)
+- 2026-11-16: review round 1: CHANGES REQUESTED (1 blocking: lineage misses cycles between templates already listed). Back to worker, review round 1/3.
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `forked-from` is recorded and never followed, so the lineage correctly does not walk fork sources' links.
+  Wiki: must-read wiki/pages/server/api-contract.md — the contract tests treat objects as closed, so `lineage` had to be added to `TemplateSummary`/`Template` `required`; checked that it is.
+  Wiki: must-read wiki/pages/core/library/joining.md — forked-from is `<template>@<commit>` at the pinned commit; checked that it is split at the last `@` and that the contract test expects the HEAD from before the compose.
+  Wiki: read wiki/pages/core/library/flattening.md (via flatten.rs), wiki/pages/core/library/storage-and-pins.md, wiki/pages/server/local-server.md, wiki/guidelines.md
+  Wiki: also used crates/core/src/library/flatten.rs as the reference for how cycles are found
+  Wiki: missing — flattening.md does not say that a walk which dedupes nodes before recursing hides cycles; saved as /home/adam/projects/context-manager/agents/reviewer/graph-walk-dedupe-hides-cycles.md for the librarian
+  Wiki: saved ~5 min (wiki/pages/core/library/joining.md: forked-from format)
