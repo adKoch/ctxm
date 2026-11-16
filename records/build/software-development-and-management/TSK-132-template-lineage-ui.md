@@ -1,7 +1,7 @@
 ---
 id: TSK-132
 title: "Web UI: inherits-from list on Library cards and the template page, coloured by kind"
-status: working
+status: completed
 requirement: REQ-006
 release: 0.6
 milestone: 1
@@ -20,7 +20,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # checking light and dark themes and phone width in a browser
   - wiki/pages/web-ui/README.md   # rules of the web UI
   - wiki/pages/testing/e2e.md   # where the e2e lineage test goes
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-16 — REQ-006 "Approve")
 ---
@@ -96,3 +96,9 @@ Scenario: Readable in both themes
   Wiki: missing — a Chrome `--user-data-dir` under a long path (the worktree's tmp-task) made the tester's m1-lib.mjs hang at startup; a short `TMPDIR` (mktemp under /tmp) worked. Not written down yet: no page in my scope covers the tester's drivers. The cause (socket path length) is my guess, not confirmed.
   Wiki: saved ~15 min (browser-drivers.md: the ready-made m1-lib.mjs and CONTRAST probe) | cost ~10 min (template.toml layout: description goes in a `[template]` table; the long-path Chrome hang)
   Proposed: records/build/software-development-and-management/proposed/template-page-copied-from-twice.md
+- 2026-11-16: review round 1: PASS (non-blocking: shared tokens.css theme helper; h4 without h3 on the card; "Copied from" duplicate → proposed item; process kill by name in browser cleanup). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/README.md — Library cards are `Card`s labelled "template <name>" whose name is the only `link` Button; the new list keeps the names in it as plain text, so that still holds.
+  Wiki: must-read wiki/pages/web-ui/screens/look/README.md — a new colour needs both themes plus a contrast-test pair; the change uses only existing `--badge-<tone>-*` tones, which `TONES` puts into `ui-contrast.test.ts`, so no new pair is needed.
+  Wiki: must-read wiki/pages/server/api-contract.md — a field added to an answer is listed in `required`; `lineage` is required on both `TemplateSummary` (nullable) and `Template`, and the UI types match.
+  Wiki: also used wiki/guidelines.md (page front matter, rule lines), crates/core/src/library/lineage.rs (code, to compare the stub's walk)
+  Wiki: saved ~5 min (api-contract.md: pointed straight at the TSK-131 `lineage` schema) | cost ~0 min
