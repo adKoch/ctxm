@@ -3,7 +3,7 @@ release: v0.6.0-rc.1
 plan: records/transition/release-management/v0.6-plan.md
 requirement: REQ-006
 commit: tag v0.6.0-rc.1 on 587d3f5 (final testing on 587d3f5)
-status: awaiting acceptance
+status: changes requested (owner, 2026-11-16 — REQ-006 amendment 1, TSK-135)
 approved_by:
 ---
 
