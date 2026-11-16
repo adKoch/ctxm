@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: ctxm local server API
-  version: 0.4.0
-  summary: What `ctxm serve` offers the web UI since release 0.5 (0.3.0 served release 0.4, 0.2.0 release 0.3, 0.1.0 releases 0.1 and 0.2).
+  version: 0.5.0
+  summary: What `ctxm serve` offers the web UI since release 0.6 (0.4.0 served release 0.5, 0.3.0 release 0.4, 0.2.0 release 0.3, 0.1.0 releases 0.1 and 0.2).
   description: |
     The contract between the local server (`ctxm serve`) and the web UI. The prose that goes with it (which need
     each operation serves, the core function and CLI command it matches, the text rule, security and what stays
@@ -63,7 +63,7 @@ paths:
       operationId: listTemplates
       tags: [library]
       summary: The library's templates, sorted by name.
-      description: 'Core: `LibraryStore::list_templates`, `Manifest::parse` for the description. CLI: `ctxm templates`.'
+      description: 'Core: `LibraryStore::list_templates`, `Manifest::parse` for the description, `library::lineage` for what each inherits from. CLI: `ctxm templates`.'
       responses:
         '200':
           description: Every template; one whose `template.toml` cannot be read has a `problem` and is still listed.
@@ -80,10 +80,20 @@ paths:
                         description: { raw: Shared Claude Code rules, shown: Shared Claude Code rules }
                         madeByCopy: false
                         problem: null
+                        lineage:
+                          ancestors: []
+                          problem: null
                       - name: { raw: "game art", shown: 'game\u{a0}art' }
                         description: null
                         madeByCopy: true
                         problem: null
+                        lineage:
+                          ancestors:
+                            - kind: forked
+                              template: { raw: art, shown: art }
+                              commit: { raw: 3f2c1a9, shown: 3f2c1a9 }
+                              inLibrary: false
+                          problem: null
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -95,7 +105,7 @@ paths:
       operationId: getTemplate
       tags: [library]
       summary: One template as its `template.toml` writes it (links not expanded), and the library commit read.
-      description: 'Core: `LibraryStore::read_template`, `Manifest::parse`.'
+      description: 'Core: `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`.'
       parameters:
         - $ref: '#/components/parameters/TemplateName'
       responses:
@@ -123,6 +133,16 @@ paths:
                         target: { raw: CLAUDE.md, shown: CLAUDE.md }
                         mergeType: markdown-merge
                         render: false
+                    lineage:
+                      ancestors:
+                        - kind: direct
+                          template: { raw: claude-base, shown: claude-base }
+                          inLibrary: true
+                        - kind: indirect
+                          template: { raw: agents-base, shown: agents-base }
+                          via: { raw: claude-base, shown: claude-base }
+                          inLibrary: true
+                      problem: null
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1406,7 +1426,7 @@ components:
             $ref: '#/components/schemas/TemplateSummary'
     TemplateSummary:
       type: object
-      required: [name, description, madeByCopy, problem]
+      required: [name, description, madeByCopy, problem, lineage]
       properties:
         name:
           $ref: '#/components/schemas/Label'
@@ -1420,6 +1440,84 @@ components:
         problem:
           type: [string, 'null']
           description: Why its `template.toml` cannot be read, escaped; null when it can.
+        lineage:
+          description: What the template inherits from; null when its `template.toml` cannot be read.
+          oneOf:
+            - $ref: '#/components/schemas/Lineage'
+            - type: 'null'
+    Lineage:
+      type: object
+      description: |
+        What a template inherits from (REQ-006): its direct links in their order, then the templates reached
+        through them (each once, depth first), then its `forked-from` sources in copy order. A template reached
+        both directly and through a link is listed once, as direct.
+      required: [ancestors, problem]
+      properties:
+        ancestors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ancestor'
+        problem:
+          type: [string, 'null']
+          description: The first broken link, link cycle or unreadable linked template met, in the words a preview would refuse it with, escaped; null when there is none. Never a refusal of the answer.
+    Ancestor:
+      oneOf:
+        - $ref: '#/components/schemas/DirectAncestor'
+        - $ref: '#/components/schemas/IndirectAncestor'
+        - $ref: '#/components/schemas/ForkedAncestor'
+      discriminator:
+        propertyName: kind
+        mapping:
+          direct: '#/components/schemas/DirectAncestor'
+          indirect: '#/components/schemas/IndirectAncestor'
+          forked: '#/components/schemas/ForkedAncestor'
+    DirectAncestor:
+      type: object
+      description: A template the template links itself.
+      required: [kind, template, inLibrary]
+      properties:
+        kind:
+          type: string
+          const: direct
+        template:
+          $ref: '#/components/schemas/Label'
+        inLibrary:
+          type: boolean
+          description: Whether the library holds a template of this name.
+    IndirectAncestor:
+      type: object
+      description: A template reached only through links.
+      required: [kind, template, via, inLibrary]
+      properties:
+        kind:
+          type: string
+          const: indirect
+        template:
+          $ref: '#/components/schemas/Label'
+        via:
+          description: The template whose link reaches it first (itself direct or indirect).
+          $ref: '#/components/schemas/Label'
+        inLibrary:
+          type: boolean
+          description: Whether the library holds a template of this name.
+    ForkedAncestor:
+      type: object
+      description: A source of a join by copy (`forked-from`), recorded and never followed.
+      required: [kind, template, commit, inLibrary]
+      properties:
+        kind:
+          type: string
+          const: forked
+        template:
+          $ref: '#/components/schemas/Label'
+        commit:
+          description: The commit after the last `@` of the `forked-from` entry; null when it has no `@`.
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        inLibrary:
+          type: boolean
+          description: Whether the library still holds a template of this name; a deleted source is false.
     Variable:
       type: object
       required: [name, value]
@@ -1430,7 +1528,7 @@ components:
           $ref: '#/components/schemas/Label'
     Template:
       type: object
-      required: [name, commit, description, forkedFrom, variables, items]
+      required: [name, commit, description, forkedFrom, variables, items, lineage]
       properties:
         name:
           $ref: '#/components/schemas/Label'
@@ -1456,6 +1554,8 @@ components:
           description: The `[[entry]]` items in the template's order.
           items:
             $ref: '#/components/schemas/TemplateItem'
+        lineage:
+          $ref: '#/components/schemas/Lineage'
     TemplateItem:
       oneOf:
         - $ref: '#/components/schemas/LinkItem'

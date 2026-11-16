@@ -11,6 +11,7 @@ mod copy_modes;
 mod copy_refusals;
 mod copying;
 mod format;
+mod lineage;
 mod linking;
 pub(crate) mod memory_store;
 mod paths;

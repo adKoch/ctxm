@@ -1,6 +1,6 @@
 ---
 covers: [docs/api/**]
-reviewed: 2026-11-09
+reviewed: 2026-11-16
 ---
 # The API contract
 
@@ -24,6 +24,9 @@ The contract is `docs/api/openapi.yaml`; the table of operations, needs, core fu
   (`web/src/lib/api/`), the editor's `MERGE_TYPES` (`draft.ts`) and the stub's (`author-checks.ts`);
   `web/tests/template-editor-json.test.ts` fails until all of them equal the contract's enum (TSK-108, contract
   0.4.0: `json-merge`, `json-override`, `existing-invalid-json`, `fragment-invalid-json`).
+- A field added to an answer is listed in the schema's `required` too (the contract tests treat objects as closed)
+  and moves the minor version in `info.version`, its `summary` and `docs/api/README.md`'s title (0.5.0, TSK-131:
+  `lineage` on `listTemplates` and `getTemplate`).
 - `cli` on project responses gives the exit code the matching command would give, with the meanings `success`,
   `error`, `conflicts-left`, `aborted` (`../cli/output-and-exit-codes.md`).
 

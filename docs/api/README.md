@@ -1,4 +1,4 @@
-# The local server's API (contract 0.4.0, release 0.5)
+# The local server's API (contract 0.5.0, release 0.6)
 
 `openapi.yaml` beside this page is the contract between the local server (`ctxm serve`, TSK-018) and the web UI
 (TSK-019, TSK-020): every operation with its request, response and error schemas and examples. This page holds what
@@ -16,8 +16,8 @@ raw and percent-encoded.
 | Need (REQ-001 §4.8, §6) | Operation | Method and path | Core (`ctxm_core`) | CLI |
 |---|---|---|---|---|
 | browse | `getLibrary` | `GET /library` | the CLI's library resolution, `GitLibrary::commit` | the `library` record |
-| browse | `listTemplates` | `GET /templates` | `LibraryStore::list_templates`, `Manifest::parse` | `templates` |
-| browse | `getTemplate` | `GET /templates/detail?name=` | `LibraryStore::read_template`, `Manifest::parse` | (the `template.toml`) |
+| browse | `listTemplates` | `GET /templates` | `LibraryStore::list_templates`, `Manifest::parse`, `library::lineage` | `templates` |
+| browse | `getTemplate` | `GET /templates/detail?name=` | `LibraryStore::read_template`, `Manifest::parse`, `library::lineage` | (the `template.toml`) |
 | browse | `getFragment` | `GET /fragments?path=` | `LibraryStore::{fragment_exists, read_fragment, is_executable, list_fragment_files}` | none |
 | preview | `previewTemplate` | `GET /templates/preview?name=` | `library::flatten` (`Flattened`) | `show` |
 | compose | `composeTemplate` | `POST /templates/compose` | `library::compose` (a `follow` flag per source), then `LibraryWriter::store_copy` | none |
@@ -42,6 +42,13 @@ raw and percent-encoded.
 - **Template names** are checked alike on every template operation (read, preview, compose, describe, create,
   save, check): a malformed
   one (`../x`, `a/.git`, `.GIT/x`) is `400 invalid-name`, never `404`, as the library can never hold it.
+- **Lineage** (REQ-006, contract 0.5.0): each `listTemplates` entry and the `getTemplate` answer carry `lineage`,
+  what the template inherits from: its `direct` links, the templates reached through them (`indirect`, with the
+  template whose link reaches it first as `via`; one reached both ways is listed once, as `direct`), and its
+  `forked-from` sources (`forked`, with their commit). `inLibrary` says whether the library holds the template now
+  (a deleted copy source, a missing link). A link cycle, a missing or unreadable linked template is the lineage's
+  `problem` (the preview's words), never a refusal; a listed template whose `template.toml` cannot be read has
+  `lineage: null` beside its `problem`.
 - **Compose** takes `sources: [{ template, follow }]` in order and an optional `description` (ADR-017): a followed
   source becomes a `link` entry and follows that template's changes, a copied one's entries are copied and recorded
   in `forked-from`. A copied and a followed source that set one variable, or use one fragment for one target, are

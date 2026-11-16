@@ -1,5 +1,5 @@
 //! `getLibrary`, `listTemplates` and `previewTemplate`: the library at its current commit, read
-//! as `ctxm templates` and `ctxm show` read it.
+//! as `ctxm templates` and `ctxm show` read it; each listed template says what it inherits from.
 
 use axum::extract::State;
 use axum::response::Response;
@@ -8,7 +8,7 @@ use ctxm_library_git::GitLibrary;
 use serde::{Deserialize, Serialize};
 
 use super::request::Params;
-use super::template::check_name;
+use super::template::{check_name, lineage_answer, LineageAnswer};
 use super::text::Label;
 use super::{blocking, ok, refusal, ApiError};
 use crate::state::AppState;
@@ -63,6 +63,8 @@ struct TemplateSummary {
     description: Option<Label>,
     made_by_copy: bool,
     problem: Option<String>,
+    /// `None` when its `template.toml` cannot be read: nothing is known.
+    lineage: Option<LineageAnswer>,
 }
 
 pub async fn list_templates(State(state): State<AppState>) -> Response {
@@ -85,19 +87,29 @@ pub async fn list_templates(State(state): State<AppState>) -> Response {
 fn summary(library: &GitLibrary, name: &str) -> Result<TemplateSummary, ApiError> {
     let text = library.read_template(name).map_err(refusal::store)?;
     let parsed = Manifest::parse(name, text.as_deref().unwrap_or_default());
-    let (description, made_by_copy, problem) = match parsed {
-        Ok(manifest) => (
-            manifest.description.as_deref().map(Label::of),
-            !manifest.forked_from.is_empty(),
-            None,
-        ),
-        Err(error) => (None, false, Some(error.to_string())),
-    };
+    match parsed {
+        Ok(manifest) => readable_summary(library, name, &manifest),
+        Err(error) => Ok(TemplateSummary {
+            name: Label::of(name),
+            description: None,
+            made_by_copy: false,
+            problem: Some(error.to_string()),
+            lineage: None,
+        }),
+    }
+}
+
+fn readable_summary(
+    library: &GitLibrary,
+    name: &str,
+    manifest: &Manifest,
+) -> Result<TemplateSummary, ApiError> {
     Ok(TemplateSummary {
         name: Label::of(name),
-        description,
-        made_by_copy,
-        problem,
+        description: manifest.description.as_deref().map(Label::of),
+        made_by_copy: !manifest.forked_from.is_empty(),
+        problem: None,
+        lineage: Some(lineage_answer(library, name, manifest)?),
     })
 }
 

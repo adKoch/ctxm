@@ -15,6 +15,7 @@ mod cli;
 mod description_writes;
 mod library;
 mod library_writes;
+mod lineage;
 mod oracle;
 mod projects;
 mod resolution;
