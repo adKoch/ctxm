@@ -1,7 +1,7 @@
 ---
 id: TSK-135
 title: "Web UI: inherits directly from (open) and inherits indirectly from (closed) as collapsible sections"
-status: working
+status: completed
 requirement: REQ-006
 release: 0.6
 milestone: 4
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-check.md   # checking light and dark themes and phone width in a browser
   - wiki/pages/web-ui/checks/browser-drivers-0-6.md   # the 0.6 drivers and their pitfalls
   - wiki/pages/web-ui/README.md   # rules of the web UI
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-16 — REQ-006 amendment 1, choices as offered)
 ---
@@ -92,3 +92,9 @@ Scenario: reset on reload
   Wiki: created wiki/pages/web-ui/lineage/sections.md, wiki/pages/web-ui/lineage/tests.md
   Wiki: updated wiki/pages/web-ui/lineage/README.md (moved from lineage.md), wiki/pages/web-ui/README.md, wiki/pages/web-ui/screens/screens-0-2/README.md, wiki/pages/web-ui/screens/look/README.md, wiki/pages/web-ui/screens/structure.md
   Wiki: saved ~15 min (agents/tester/m1-lib.mjs + r06m1-setup.sh via browser-drivers pages: a ready Chrome driver and lineage library) | cost ~5 min (whether happy-dom presses a button on Enter: not written down; now in lineage/sections.md)
+- 2026-11-16: review round 1: PASS (suggestion: a problem-only lineage card on the template page has no visible title; note: page order now direct, forked, indirect). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage.md (now wiki/pages/web-ui/lineage/README.md) — the UI never works out a lineage itself and keeps the answer's order; I checked that `sectionsOf` only filters by `kind`, so a template reached both ways stays one direct line
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/README.md — the Library card shows its name as a link Button, with the lineage under the description; I checked that the card's "inherits from" aria-label and the page Card's label are kept
+  Wiki: must-read wiki/pages/web-ui/screens/look/README.md — components use only var(--...) colours from AA-checked pairs; the toggle uses --color-text-muted/--color-text and the global focus ring
+  Wiki: also used wiki/pages/core/library/lineage.md (when a problem comes with no ancestors), wiki/pages/web-ui/screens/screens-0-2/library-gotchas.md ("reviewing a restyle: compare aria-labels and texts"), wiki/pages/web-ui/screens/shortcuts.md, wiki/guidelines.md (600-word limit)
+  Wiki: saved ~5 min (core/library/lineage.md: which problems leave a link out of the list)
