@@ -22,8 +22,9 @@ as direct, because the answer lists it so.
   description is never pushed below the list. Shown only when `lineage` is not null and has ancestors.
 - **Template page:** an *Inherits from* card (`label` "inherits from") after *Description*, names opening their
   template page; a missing source stays plain text. `lineage.problem` (a broken link, a cycle) is a `.problem`
-  line in it; the card shows when there are ancestors or a problem. The older *Copied from* card (the raw
-  `forked-from` entries) still follows it: `compose.test.ts` reads it.
+  line in it; the card shows when there are ancestors or a problem. It is the page's only list of the
+  `forked-from` sources: the older *Copied from* card (the raw `<template>@<commit>` entries) was dropped (TSK-133),
+  and the page no longer reads `forkedFrom`.
 - The Library filter still matches names only (`shell/filter.ts`): a card that lists a matching ancestor is hidden.
 
 ## Colours
@@ -37,4 +38,5 @@ source and a plain template: no text under 4.5:1, no sideways scroll.
 `lineage.test.ts` builds its library with `helpers.ts` `linkedStub([[name, links]])` (templates of links only,
 created in order, or saved over a listed one) and composes through the client for forked sources. The example
 template `game\u{a0}art` (raw NBSP, the contract's) is forked from `art`, which the library lacks: the missing case.
-The stub's lineage: `checks/stub-and-tests.md`.
+The stub's lineage: `checks/stub-and-tests.md`. `compose.test.ts` checks, after a compose, that a copied source shows
+once, as a forked line of the *Inherits from* card, and that no raw `<template>@` entry is left on the page.

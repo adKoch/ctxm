@@ -77,18 +77,6 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
         {/if}
       </Card>
     {/if}
-    {#if found.forkedFrom.length > 0}
-      <Card>
-        {#snippet header()}
-          <h3>Copied from</h3>
-        {/snippet}
-        <ul class="forked">
-          {#each found.forkedFrom as source (source.raw)}
-            <li><Shown label={source} wrap="anywhere" /></li>
-          {/each}
-        </ul>
-      </Card>
-    {/if}
 
     <Card>
       {#snippet header()}
@@ -148,13 +136,11 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
 h3 {
   margin: 0;
 }
-.items,
-.forked {
+.items {
   list-style: none;
   padding: 0;
 }
-.items li,
-.forked li {
+.items li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -163,8 +149,7 @@ h3 {
   border-bottom: 1px solid var(--color-border);
   min-width: 0;
 }
-.items li:last-child,
-.forked li:last-child {
+.items li:last-child {
   border-bottom: none;
 }
 </style>
