@@ -328,3 +328,10 @@
   flattening.md (used, not assigned: add it for walk tasks), server-tests.md, browser-drivers.md.
 - Lineage pages: core/library/lineage.md (543 words), web-ui/lineage.md (453); split lineage.md before it grows.
 - Tester/driver notes go to web-ui/checks/browser-drivers.md (now split into browser-drivers-0-6.md).
+
+# Maintenance batch and release review, release 0.6 (2026-11-16)
+- Checked after TSK-133: no page still describes the *Copied from* card; web-ui/lineage.md, screens-0-2/README.md and
+  browser-drivers-0-6.md are true. Tester `Wiki: missing` lines of milestone 1 were already in browser-drivers-0-6.md.
+- Usage (TSK-131..133 Logs): read and useful: lineage pages, compose/README.md. Used without assignment: flattening.md.
+  Not read lately: glossary, tiers.md, modes.md. lineage.md pages: core 543 words, web 453 (split core before it grows).
+- development/packaging/versions.md left alone (TSK-134 owns it).
