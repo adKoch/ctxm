@@ -11,3 +11,7 @@ What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the drivers 
 - Lineage names in the UI are buttons (`ul.lineage button`), not anchors.
 - A Chrome `--user-data-dir` under a long path (a worktree's `tmp-task`) hung `m1-lib.mjs` at startup; a short one
   from `mktemp` under `/tmp` worked (cause unconfirmed, perhaps the socket path length).
+- Release 0.6 rc.2 (TSK-135): `node` is not on the host path; run drivers as `nix develop -c node <script>`. The
+  lineage sections are `section.lineage-section` with a `button.toggle` (`aria-expanded`) each; keyboard checks work
+  with `b.key("Enter", "Enter", 13, { text: "\r" })` and `b.key(" ", "Space", 32, { text: " " })` after `focus()`.
+  A card with the indirect section closed lists only its title, so open every toggle before colour and contrast checks.
