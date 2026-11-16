@@ -25,8 +25,9 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
   clipped inside the card: a page `scrollWidth` check misses it, so look at the columns or a screenshot.
 - A template's description (TSK-074) is a *Description* card above its entries, rendered with Edit; a library
   card shows only its first line, as text (`../../markdown/description.md`).
-- What a template inherits from (TSK-132) is an *Inherits from* section under a card's description and an
-  *Inherits from* card on its page (`../../lineage.md`).
+- What a template inherits from (TSK-132) is an "inherits from" section under a card's description and an
+  "inherits from" card on its page, each split into *Inherits directly from* (open) and *Inherits indirectly from*
+  (closed) that open and close on a click (TSK-135, `../../lineage/README.md`).
 - The fragment's viewer (`CodeView`) wraps long lines (`EditorView.lineWrapping`, display only, TSK-065): one
   line number per real line, no sideways scroll. The merge view and the diffs do not wrap.
 - A Markdown fragment's file shows through `MarkdownFile` (TSK-071): an *Original* / *Preview* switch over that

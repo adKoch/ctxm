@@ -17,7 +17,7 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 | `template-editor/` | The template editor: New template and Edit, what a draft sends (its variables too), the check before the save |
 | `compose/README.md` | Compose: follow per source, a description, the parts |
 | `compose/moving.md` | Compose: ordering sources by a handle (pointer and keyboard) and its gotchas |
-| `lineage.md` | What a template inherits from: the list on Library cards and the template page, its kinds' words and colours |
+| `lineage/` | What a template inherits from: the direct and indirect sections on Library cards and the template page, its kinds' words and colours |
 | `editor/` | The merge view's result editor and line endings |
 | `checks/` | The contract stub, how the UI is tested, and checks in a real browser |
 

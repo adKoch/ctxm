@@ -3,7 +3,7 @@
 import type { Label, Template } from "../lib/api/types";
 import EditableDescription from "../lib/description/EditableDescription.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
-import LineageList from "../lib/lineage/LineageList.svelte";
+import LineageSections from "../lib/lineage/LineageSections.svelte";
 import { setMarkdownHeading } from "../lib/markdown/headings";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
@@ -65,12 +65,10 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
     </Card>
     {#if found.lineage.ancestors.length > 0 || found.lineage.problem !== null}
       <Card label="inherits from">
-        {#snippet header()}
-          <h3>Inherits from</h3>
-        {/snippet}
-        <LineageList
+        <LineageSections
           ancestors={found.lineage.ancestors}
           open={(linked) => context.open({ kind: "template", name: linked })}
+          level={3}
         />
         {#if found.lineage.problem !== null}
           <p class="problem">{found.lineage.problem}</p>
