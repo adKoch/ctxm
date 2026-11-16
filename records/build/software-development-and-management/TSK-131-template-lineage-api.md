@@ -82,3 +82,12 @@ Scenario: checks
 
 ## Log
 - 2026-11-16: references set by the librarian (490aaa4). Dispatched to worker on task/TSK-131-template-lineage-api from e9df33a.
+- 2026-11-16: submission 8f7ffff. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/library/template-toml.md — `forked-from` is an array in `[template]`, recorded and never followed, and unknown keys are refused; so lineage reads the parsed `Manifest` and does not walk fork sources.
+  Wiki: must-read wiki/pages/server/api-contract.md — objects are closed in the contract tests (a field the contract lacks fails), so `lineage` had to be added to the schemas and to `required`.
+  Wiki: must-read wiki/pages/core/library/joining.md — forked-from format `<template>@<commit>`, at the pinned commit; used to split at the last `@` and to expect the pre-compose HEAD in the contract test.
+  Wiki: read wiki/pages/core/library/flattening.md, wiki/pages/core/library/storage-and-pins.md, wiki/pages/server/local-server.md, wiki/pages/server/server-tests.md, wiki/pages/development/merge-and-check-recipes.md, wiki/guidelines.md
+  Wiki: created wiki/pages/core/library/lineage.md
+  Wiki: updated wiki/pages/core/library/README.md, wiki/pages/core/library/joining.md, wiki/pages/server/api-contract.md (a field added to an answer moves the minor version), wiki/pages/server/local-server.md (lineage_answer shared by both handlers)
+  Wiki: missing — the glossary has no term for what a template inherits from (lineage/ancestor); outside my scope
+  Wiki: saved ~10 min (wiki/pages/server/server-tests.md: closed objects and that the server reads HEAD on each request, so a test can commit after `Served::start`)
