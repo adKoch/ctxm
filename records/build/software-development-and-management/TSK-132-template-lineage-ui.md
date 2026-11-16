@@ -1,0 +1,69 @@
+---
+id: TSK-132
+title: "Web UI: inherits-from list on Library cards and the template page, coloured by kind"
+status: submitted
+requirement: REQ-006
+release: 0.6
+milestone: 1
+branch: task/TSK-132-template-lineage-ui
+depends_on: [TSK-131]
+scope: [web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/src/lib/lineage/**, web/src/lib/api/types.ts, web/src/lib/ui/**, web/tests/library-look.test.ts, web/tests/lineage*.test.ts, web/tests/browse.test.ts, web/tests/helpers.ts, tests/e2e/**/lineage*, wiki/pages/web-ui/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-16 — REQ-006 "Approve")
+---
+## Must read
+
+## Goal
+The owner sees on each Library card, and in full on a template's page, which templates it inherits from, with
+direct links, indirect links and forked-from sources told apart by colour and by label.
+
+## Acceptance criteria
+```gherkin
+Scenario: Library card lists direct and indirect links in different colours
+  Given game-code links agents-metawork, and agents-metawork links agents-base
+  When the owner opens the Library
+  Then the game-code card lists agents-metawork as direct and agents-base as indirect via agents-metawork
+  And the two kinds have different colours and different text labels
+
+Scenario: Forked-from sources are a third kind
+  Given a template made by joining two templates by copy
+  When the owner opens the Library and that template's page
+  Then both sources are listed as forked, in a third colour with its own label
+
+Scenario: Template page shows the full list and names open templates
+  Given a template with direct, indirect and forked-from entries, one forked source no longer in the library
+  When the owner opens its page
+  Then an "Inherits from" section lists all of them
+  And each name opens that template's page, except the missing source, which is shown as plain text
+
+Scenario: Nothing to list
+  Given a template with no links and no forked-from sources
+  When the owner opens the Library and its page
+  Then neither shows an inherits-from section
+
+Scenario: Readable in both themes
+  When the Library is shown in the light and in the dark theme
+  Then the three kinds' colours meet the UI's contrast rules and the kind is readable without colour
+```
+
+## Constraints
+- Kind is never shown by colour alone (REQ-006 §2a.1).
+- A template reached directly and indirectly is shown once, as direct (REQ-006 §2a.3).
+- The Library filter keeps matching names only (REQ-006 §2a.5).
+- The Library cards keep their current layout at phone width; a long list must not hide the description.
+
+## Out of scope
+- API changes (TSK-131 delivers the data).
+- Filtering by lineage; a graph view.
+
+## Testing notes
+- Open the Library and the template pages for a library with a linked chain, a diamond, a fork with a deleted
+  source, and a template with nothing to list; switch light and dark themes; click the listed names.
+
+## Release notes
+- Library cards and template pages show what each template inherits from: direct links, links through another
+  template and forked-from sources, each in its own colour.
+
+## Log

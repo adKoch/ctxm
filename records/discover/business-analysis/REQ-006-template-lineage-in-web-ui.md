@@ -1,0 +1,62 @@
+---
+id: REQ-006
+title: Web UI shows what a template inherits from, coloured by kind
+status: approved
+owner: adam koc
+approved_by: adam koc (chat, 2026-11-16 — "Approve")
+release: 0.6
+---
+
+# REQ-006: What a template inherits from, in the web UI
+
+Source: the owner on 2026-11-16 (screenshot of the Library screen): "in our ui, it would be useful to have an
+aditional section with list on who given template inherits from, ideally in different colour based on type"
+
+## 1. Problem
+A Library card shows only the description. Which templates a template builds on is written in the description by
+hand ("Links agents-metawork (and through it agents-base)"), so it can be wrong or missing. The template page lists
+direct links among its entries and the forked-from sources, but it does not show templates reached through a link.
+
+## 2. Decisions [DECIDED, owner, 2026-11-16, choices as offered]
+1. **Kinds told apart by colour:** "Direct / indirect / fork (Recommended)": "Direct link in one colour, linked
+   through another template in a second, forked-from (copied) in a third. Uses data that already exists." Not
+   chosen: direct / indirect only; a new template category field in `template.toml`.
+2. **Where:** "Library cards and template page (Recommended)": "A short coloured list on each Library card, and the
+   full list on the template's own page." Not chosen: cards only, template page only.
+
+## 2a. Leader's proposals [APPROVED, owner, 2026-11-16]
+1. Kind is never shown by colour alone: each entry also carries a text or icon label, and the colours meet the
+   UI's contrast rules in light and dark themes (accessibility).
+2. An indirect entry names the template it comes through (e.g. "agents-base via agents-metawork").
+3. A template reached both directly and indirectly is listed once, as direct.
+4. Each listed name opens that template's page. A forked-from source that no longer exists in the library is shown
+   but not a link.
+5. The Library filter keeps matching names only (no filtering by lineage in this requirement).
+
+## 3. Constraints [APPROVED, owner, 2026-11-16]
+- No change to the `template.toml` format.
+- A template with nothing to list shows no empty section.
+
+## 4. Acceptance [APPROVED, owner, 2026-11-16]
+```gherkin
+Scenario: Library card lists direct and indirect links in different colours
+  Given game-code links agents-metawork, and agents-metawork links agents-base
+  When the owner opens the Library
+  Then the game-code card lists agents-metawork as direct and agents-base as indirect via agents-metawork
+  And the two kinds have different colours and different labels
+
+Scenario: Forked-from sources are listed as a third kind
+  Given a template made by joining two templates by copy
+  When the owner opens the Library and that template's page
+  Then both sources are listed as forked, in a third colour with its own label
+
+Scenario: Template page shows the full list
+  Given a template with direct, indirect and forked-from entries
+  When the owner opens its page
+  Then an "Inherits from" section lists all of them, each name opening that template's page
+
+Scenario: Nothing to list
+  Given a template with no links and no forked-from sources
+  When the owner opens the Library
+  Then its card shows no inherits-from section
+```

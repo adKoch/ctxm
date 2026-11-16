@@ -1,0 +1,68 @@
+---
+id: TSK-131
+title: "API: list and template answers say what a template inherits from"
+status: submitted
+requirement: REQ-006
+release: 0.6
+milestone: 1
+branch: task/TSK-131-template-lineage-api
+depends_on: []
+scope: [crates/core/src/library/mod.rs, crates/core/src/library/lineage.rs, crates/core/src/library/lineage/**, crates/core/src/library/tests.rs, crates/core/src/library/tests/**, crates/server/src/api/library.rs, crates/server/src/api/template.rs, crates/server/tests/contract/library.rs, crates/server/tests/contract/lineage.rs, crates/server/tests/contract/main.rs, crates/server/tests/contract/schema.rs, docs/api/openapi.yaml, docs/api/README.md, wiki/pages/core/library/**, wiki/pages/server/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-16 — REQ-006 "Approve")
+---
+## Must read
+
+## Goal
+The library list answer and the template answer of the local API say, for each template, which templates it
+inherits from and how: a direct link, an indirect link (with the template it comes through), or a forked-from source.
+This gives the web UI (TSK-132) what it needs without parsing descriptions.
+
+## Acceptance criteria
+```gherkin
+Scenario: direct and indirect links
+  Given game-code links agents-metawork, and agents-metawork links agents-base
+  When the client asks for the library list and for the template game-code
+  Then both answers list agents-metawork as direct and agents-base as indirect via agents-metawork
+
+Scenario: reached both ways
+  Given a template that links agents-base directly and also links agents-metawork, which links agents-base
+  When the client asks for it
+  Then agents-base is listed once, as direct
+
+Scenario: forked-from sources
+  Given a template made by joining two templates by copy, one of which was later deleted
+  When the client asks for it
+  Then both sources are listed as forked, and the deleted one is marked as not in the library
+
+Scenario: nothing to list, and a broken template
+  Given a template with no links and no forked-from sources, and a template whose template.toml cannot be read
+  When the client asks for the library list
+  Then the first has an empty lineage, and the second is still listed with its problem as before
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes, and the API description matches the answers
+```
+
+## Constraints
+- No change to the `template.toml` format (REQ-006 §3).
+- Existing fields of both answers keep their names and meaning; lineage is added.
+- A link cycle or a missing linked template never makes the list answer fail; it is reported as the library
+  already reports such problems.
+
+## Out of scope
+- Any web UI change (TSK-132).
+- Filtering or searching by lineage (REQ-006 §2a.5).
+- CLI output.
+
+## Testing notes
+- Observe through the local API: the library list and the template answers for a library with linked chains, a
+  diamond (reached both ways), a fork with a deleted source, and a template with nothing to list.
+
+## Release notes
+- The local API says which templates each template links directly, through another template, or was forked from.
+
+## Log
