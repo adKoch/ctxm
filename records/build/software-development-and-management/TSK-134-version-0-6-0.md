@@ -1,7 +1,7 @@
 ---
 id: TSK-134
 title: "Release: version 0.6.0"
-status: working
+status: completed
 requirement: REQ-006
 release: 0.6
 milestone: 3
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/packaging/install.md   # what `nix run` and `nix build` print, if the install paths fail
   - wiki/pages/development/packaging/gotchas.md   # known packaging traps
   - wiki/pages/development/scripts.md   # the check and release-scenario scripts
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-16 — "Release 0.6 now")
 ---
@@ -54,4 +54,8 @@ Scenario: the install paths report it
 - 2026-11-16: submission 8fd57f7. Sent to reviewer (round 1).
   Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly Cargo.toml, Cargo.lock (by cargo), web/package.json and package-lock.json (top and packages.""), cli.rs, scenarios.sh and the "Size (<version>, x86_64)" line of docs/packaging.md; openapi info.version stays
   Wiki: updated wiki/pages/development/packaging/versions.md (API contract 0.5.0 since 0.6, TSK-131)
+  Wiki: saved ~10 min (wiki/pages/development/packaging/versions.md)
+- 2026-11-16: review round 1: PASS. Merged into main.
+  Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly Cargo.toml, Cargo.lock (cargo-rewritten), web/package.json + package-lock.json (top and packages.""), cli.rs, scenarios.sh and the docs/packaging.md Size line; openapi info.version stays
+  Wiki: read wiki/pages/development/packaging/versions.md
   Wiki: saved ~10 min (wiki/pages/development/packaging/versions.md)
