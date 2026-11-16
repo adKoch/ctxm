@@ -1,7 +1,7 @@
 ---
 id: TSK-133
 title: "Web UI: a template's page lists forked-from sources once (drop the Copied from card)"
-status: submitted
+status: working
 requirement: REQ-006
 release: 0.6
 milestone: 2
@@ -54,3 +54,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-16: from proposed/template-page-copied-from-twice.md (found by the TSK-132 worker); owner: "Drop it".
+- 2026-11-16: references set by the librarian (1ef839e). Dispatched to worker on task/TSK-133-template-page-copied-from-once.
