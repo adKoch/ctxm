@@ -84,3 +84,11 @@ Scenario: reset on reload
 ## Log
 - 2026-11-16: from the owner's change request on v0.6.0-rc.1 (REQ-006 amendment 1). References adapted from TSK-132
   by the Leader. Dispatched to worker.
+- 2026-11-16: submission 03ded68. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage.md — the UI never works out a lineage itself and keeps the answer's order, so the split only groups the answer's lines by kind (a template reached both ways stays one direct line).
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/README.md — the Library card shows its name as a link Button with the lineage under the description; the template page has the lineage card after Description.
+  Wiki: must-read wiki/pages/web-ui/screens/look/README.md — components use only var(--...) colours and the contrast pairs are AA in both themes, so the toggle uses --color-text-muted / --color-text and the global focus ring.
+  Wiki: also used wiki/pages/web-ui/checks/browser-check.md, wiki/pages/web-ui/checks/browser-drivers-0-6.md, wiki/pages/web-ui/checks/ui-testing.md, wiki/guidelines.md (600-word limit, splitting into a folder)
+  Wiki: created wiki/pages/web-ui/lineage/sections.md, wiki/pages/web-ui/lineage/tests.md
+  Wiki: updated wiki/pages/web-ui/lineage/README.md (moved from lineage.md), wiki/pages/web-ui/README.md, wiki/pages/web-ui/screens/screens-0-2/README.md, wiki/pages/web-ui/screens/look/README.md, wiki/pages/web-ui/screens/structure.md
+  Wiki: saved ~15 min (agents/tester/m1-lib.mjs + r06m1-setup.sh via browser-drivers pages: a ready Chrome driver and lineage library) | cost ~5 min (whether happy-dom presses a button on Enter: not written down; now in lineage/sections.md)
