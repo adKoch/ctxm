@@ -326,12 +326,21 @@
 # Maintenance batch after 0.6 milestone 1 (2026-11-16)
 - TSK-131/132 read as assigned: template-toml.md, api-contract.md, joining.md, screens-0-2/README.md, look/README.md,
   flattening.md (used, not assigned: add it for walk tasks), server-tests.md, browser-drivers.md.
-- Lineage pages: core/library/lineage.md (543 words), web-ui/lineage.md (453); split lineage.md before it grows.
+- Lineage pages: core/library/lineage.md (543 words), web-ui/lineage/ (README, sections, tests; split by TSK-135 from lineage.md).
 - Tester/driver notes go to web-ui/checks/browser-drivers.md (now split into browser-drivers-0-6.md).
 
 # Maintenance batch and release review, release 0.6 (2026-11-16)
-- Checked after TSK-133: no page still describes the *Copied from* card; web-ui/lineage.md, screens-0-2/README.md and
+- Checked after TSK-133: no page still describes the *Copied from* card; web-ui/lineage/, screens-0-2/README.md and
   browser-drivers-0-6.md are true. Tester `Wiki: missing` lines of milestone 1 were already in browser-drivers-0-6.md.
 - Usage (TSK-131..133 Logs): read and useful: lineage pages, compose/README.md. Used without assignment: flattening.md.
-  Not read lately: glossary, tiers.md, modes.md. lineage.md pages: core 543 words, web 453 (split core before it grows).
+  Not read lately: glossary, tiers.md, modes.md. lineage.md pages: core 543 words (split core before it grows).
 - development/packaging/versions.md left alone (TSK-134 owns it).
+
+# Maintenance batch and release review after TSK-135 (2026-11-16, before rc.2)
+- TSK-135 split web-ui/lineage.md into web-ui/lineage/{README,sections,tests}.md; all wiki links were relinked and the
+  pages match web/src/lib/lineage. Task Logs of TSK-132/133/135 still name the old path (records, left as they are).
+- Usage (TSK-135 Log): must-reads read and useful: lineage (web), screens-0-2/README.md, look/README.md; used without
+  assignment: core/library/lineage.md, library-gotchas.md, shortcuts.md, browser-drivers-0-6.md, ui-testing.md. For
+  web-UI tasks assign ui-testing.md and browser-drivers-0-6.md. Not read lately: glossary, tiers.md, modes.md.
+- core/library/lineage.md is 543 words: split before the next growth. Table rows in web-ui/lineage pages pass 120
+  characters (tables cannot wrap).
