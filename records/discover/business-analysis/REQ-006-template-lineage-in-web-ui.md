@@ -60,3 +60,20 @@ Scenario: Nothing to list
   When the owner opens the Library
   Then its card shows no inherits-from section
 ```
+
+## 5. Amendment 1 [DECIDED, owner, 2026-11-16, after trying v0.6.0-rc.1]
+Source: the owner, with a screenshot of the rc.1 Library: "Can we actually make it so that we have inherits directly
+from and inherits indirectly from sections with indirect being hidden by default but can be clicked to be shown.
+direct is also clickable but is open by default"
+
+Choices as offered:
+1. **Where:** "Cards and template page (Recommended)": "The same two collapsible sections on Library cards and on
+   the template's page." Not chosen: cards only.
+2. **Forked sources:** "In the direct section (Recommended)": "Listed in 'Inherits directly from' with their
+   'forked' badge, since the template was made straight from them." Not chosen: an own third section, open or
+   closed.
+3. **Remembering:** "No, reset on reload (Recommended)": "Each section opens or closes per card; after a reload,
+   direct is open and indirect closed again." Not chosen: remember per browser; one toggle for all cards.
+
+Replaces REQ-006 §2.2's single list. §2a (labels, "via", listed once as direct, names open templates, filter) and
+§3 still hold.
