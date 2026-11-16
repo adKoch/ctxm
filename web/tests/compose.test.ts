@@ -89,7 +89,7 @@ describe("following or copying each source", () => {
     ]);
   });
 
-  it("shows the new template: the followed source linked, the copied one recorded as copied from", async () => {
+  it("shows the new template: the followed source linked, the copied one listed once, as forked", async () => {
     app = await composing("game-art", ["rust", "claude-base"]);
     await follow(app, "rust");
     await store(app);
@@ -98,8 +98,17 @@ describe("following or copying each source", () => {
       /Stored template\s+game-art\s+\(following 1 of\s+2 sources/,
     );
     expect(texts(app.root, ".items li")[0]).toMatch(/link\s+rust/);
-    expect(app.root.textContent).toContain("Copied from");
-    expect(app.root.textContent).toContain("claude-base@");
+    const inherits = app.root.querySelector<HTMLElement>('[aria-label="inherits from"]');
+    if (inherits === null) {
+      throw new Error("no inherits-from section");
+    }
+    const lines = texts(inherits, ".lineage li").map((line) => line.replace(/\s+/g, " ").trim());
+    expect(lines.filter((line) => line.startsWith("forked"))).toEqual([
+      expect.stringMatching(/^forked claude-base at \w+$/),
+    ]);
+    // The forked-from entries are not listed a second time, raw, elsewhere on the page.
+    expect(app.root.textContent).not.toContain("Copied from");
+    expect(app.root.textContent).not.toContain("claude-base@");
   });
 
   it("keeps the other sources' toggles when one is removed", async () => {
