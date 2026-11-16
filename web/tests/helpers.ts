@@ -118,22 +118,26 @@ export async function settle(): Promise<void> {
 
 /** The button whose text (or aria-label) is exactly `text`. */
 export function button(root: HTMLElement, text: string): HTMLButtonElement {
-  const found = [...root.querySelectorAll("button")].find(
-    (candidate) => candidate.textContent?.trim() === text || candidate.getAttribute("aria-label") === text,
-  );
-  if (found === undefined) {
-    throw new Error(`no button ${JSON.stringify(text)} in: ${root.textContent}`);
-  }
-  return found;
+  return named(root, "button", text);
 }
 
 /** The first button or link, in the page's order, whose text (or aria-label) is exactly `text`. */
 export function control(root: HTMLElement, text: string): HTMLElement {
-  const found = [...root.querySelectorAll<HTMLElement>("button, a[href]")].find(
+  return named(root, "button, a[href]", text);
+}
+
+/** The element labelled `label` (a card, a section), compared as text: a shown name's `\` is no CSS escape. */
+export function labelled(root: HTMLElement, label: string): HTMLElement {
+  return named(root, "[aria-label]", label);
+}
+
+/** The first element matching `selector`, in the page's order, whose text (or aria-label) is exactly `text`. */
+function named<Found extends HTMLElement>(root: HTMLElement, selector: string, text: string): Found {
+  const found = [...root.querySelectorAll<Found>(selector)].find(
     (candidate) => candidate.textContent?.trim() === text || candidate.getAttribute("aria-label") === text,
   );
   if (found === undefined) {
-    throw new Error(`no button or link ${JSON.stringify(text)} in: ${root.textContent}`);
+    throw new Error(`no ${selector} ${JSON.stringify(text)} in: ${root.textContent}`);
   }
   return found;
 }

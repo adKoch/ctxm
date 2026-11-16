@@ -1,5 +1,6 @@
 // What a template inherits from (REQ-006 §2a) on the Library cards and the template's page: direct links, links
-// through another template and forked-from sources, each with its own word and colour; names open templates.
+// through another template and forked-from sources, each with its own word and colour; names open templates. The
+// sections opening and closing (amendment 1): `lineage-sections.test.ts`.
 
 import { afterEach, describe, expect, it } from "vitest";
 import type { ContractStub } from "../stub/contract.ts";
@@ -7,6 +8,7 @@ import {
   click,
   control,
   heading,
+  labelled,
   linkedStub,
   type Mounted,
   mountApp,
@@ -34,18 +36,11 @@ async function library(stub: ContractStub): Promise<Mounted> {
   return mounted;
 }
 
-async function templatePage(stub: ContractStub, name: string): Promise<Mounted> {
-  const mounted = await library(stub);
-  await click(mounted.root, name);
-  return mounted;
-}
-
-function card(mounted: Mounted, name: string): HTMLElement {
-  const found = mounted.root.querySelector<HTMLElement>(`.templates [aria-label="template ${name}"]`);
-  if (found === null) {
-    throw new Error(`no card for ${name}`);
-  }
-  return found;
+/** A Library card with its indirect section opened, so every ancestor is listed. */
+async function openedCard(mounted: Mounted, name: string): Promise<HTMLElement> {
+  const card = labelled(mounted.root, `template ${name}`);
+  await click(card, "Inherits indirectly from");
+  return card;
 }
 
 /** Each listed ancestor's text, its whitespace made single spaces. */
@@ -57,19 +52,11 @@ function badgeClasses(root: HTMLElement): string[] {
   return [...root.querySelectorAll(".lineage .badge")].map((badge) => badge.className);
 }
 
-function inherits(mounted: Mounted): HTMLElement {
-  const found = mounted.root.querySelector<HTMLElement>('[aria-label="inherits from"]');
-  if (found === null) {
-    throw new Error("no inherits-from section");
-  }
-  return found;
-}
-
 describe("the Library cards", () => {
   it("lists direct and indirect links with different words and colours", async () => {
     app = await library(await linkedStub(CHAIN));
 
-    const gameCode = card(app, "game-code");
+    const gameCode = await openedCard(app, "game-code");
     expect(lines(gameCode)).toEqual(["direct agents-metawork", "indirect agents-base via agents-metawork"]);
     const [direct, indirect] = badgeClasses(gameCode);
     expect(direct).not.toBe(indirect);
@@ -78,10 +65,12 @@ describe("the Library cards", () => {
   it("shows a template reached directly and through a link once, as direct", async () => {
     app = await library(await linkedStub([...CHAIN, ["game-code", ["agents-metawork", "agents-base"]]]));
 
-    expect(lines(card(app, "game-code"))).toEqual(["direct agents-metawork", "direct agents-base"]);
+    const gameCode = labelled(app.root, "template game-code");
+    expect(lines(gameCode)).toEqual(["direct agents-metawork", "direct agents-base"]);
+    expect(gameCode.textContent).not.toContain("Inherits indirectly from");
   });
 
-  it("lists the sources of a join by copy as forked, in a third colour", async () => {
+  it("lists the sources of a join by copy as forked, in a third colour, in the direct section", async () => {
     const stub = await linkedStub(CHAIN);
     const sources = [
       { template: "agents-metawork", follow: true },
@@ -91,15 +80,14 @@ describe("the Library cards", () => {
     await recordingClient(stub).api.composeTemplate({ name: "joined", sources });
     app = await library(stub);
 
-    const joined = card(app, "joined");
-    expect(lines(joined)).toEqual([
+    const joined = await openedCard(app, "joined");
+    expect(lines(labelled(joined, "inherits directly from"))).toEqual([
       "direct agents-metawork",
-      "indirect agents-base via agents-metawork",
       expect.stringMatching(/^forked claude-base at \w+$/),
       expect.stringMatching(/^forked markdown at \w+$/),
     ]);
-    const classes = badgeClasses(joined);
-    expect(new Set(classes).size).toBe(3);
+    expect(lines(labelled(joined, "inherits indirectly from"))).toEqual(["indirect agents-base via agents-metawork"]);
+    expect(new Set(badgeClasses(joined)).size).toBe(3);
   });
 
   it("keeps the filter to names: a card that lists a match is not shown", async () => {
@@ -118,16 +106,18 @@ describe("the Library cards", () => {
 
 describe("a template's page", () => {
   it("lists every kind, opens a listed name and shows a missing source as plain text", async () => {
-    app = await templatePage(await linkedStub([...CHAIN, ["game\u{a0}art", ["agents-metawork"]]]), "game\\u{a0}art");
+    app = await library(await linkedStub([...CHAIN, ["game\u{a0}art", ["agents-metawork"]]]));
+    await click(app.root, "game\\u{a0}art");
+    const section = labelled(app.root, "inherits from");
+    await click(section, "Inherits indirectly from");
 
-    const section = inherits(app);
-    expect(section.querySelector("h3")?.textContent).toBe("Inherits from");
+    expect(texts(section, "h3")).toEqual(["Inherits directly from", "Inherits indirectly from"]);
     expect(lines(section)).toEqual([
       "direct agents-metawork",
-      "indirect agents-base via agents-metawork",
       "forked art at 3f2c1a9 (not in the library)",
+      "indirect agents-base via agents-metawork",
     ]);
-    expect(texts(section, "button")).toEqual(["agents-metawork", "agents-base"]);
+    expect(texts(section, ".lineage button")).toEqual(["agents-metawork", "agents-base"]);
 
     control(section, "agents-base").click();
     await settle();
@@ -138,11 +128,11 @@ describe("a template's page", () => {
 describe("a template with nothing to list", () => {
   it("shows no inherits-from section on its card or its page", async () => {
     app = await library(await linkedStub(CHAIN));
-    expect(card(app, "agents-base").querySelector(".inherits")).toBeNull();
+    expect(labelled(app.root, "template agents-base").querySelector(".inherits")).toBeNull();
 
     await click(app.root, "agents-base");
     expect(heading(app)).toBe("Template agents-base");
     expect(app.root.querySelector('[aria-label="inherits from"]')).toBeNull();
-    expect(app.root.textContent).not.toContain("Inherits from");
+    expect(app.root.textContent).not.toContain("Inherits");
   });
 });

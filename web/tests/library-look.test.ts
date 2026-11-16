@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { ContractStub, HOSTILE, label } from "../stub/contract.ts";
-import { click, heading, type Mounted, mountApp, settle, texts } from "./helpers.ts";
+import { click, heading, labelled, type Mounted, mountApp, settle, texts } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -13,13 +13,7 @@ afterEach(() => {
 });
 
 function card(mounted: Mounted, name: string): HTMLElement {
-  const found = [...mounted.root.querySelectorAll<HTMLElement>(".templates [aria-label]")].find(
-    (candidate) => candidate.getAttribute("aria-label") === `template ${name}`,
-  );
-  if (found === undefined) {
-    throw new Error(`no card for ${name}`);
-  }
-  return found;
+  return labelled(mounted.root, `template ${name}`);
 }
 
 /** A stub whose template list says the first template cannot be read. */

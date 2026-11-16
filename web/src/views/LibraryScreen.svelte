@@ -3,7 +3,7 @@
 // listTemplates).
 import { firstLine } from "../lib/description/first-line";
 import ErrorBox from "../lib/ErrorBox.svelte";
-import LineageList from "../lib/lineage/LineageList.svelte";
+import LineageSections from "../lib/lineage/LineageSections.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
 import FilterBox from "../lib/shell/FilterBox.svelte";
@@ -93,8 +93,7 @@ function clearFilter() {
               {/if}
               {#if template.lineage !== null && template.lineage.ancestors.length > 0}
                 <section class="inherits" aria-label="inherits from">
-                  <h4>Inherits from</h4>
-                  <LineageList ancestors={template.lineage.ancestors} />
+                  <LineageSections ancestors={template.lineage.ancestors} level={4} />
                 </section>
               {/if}
             </Card>
@@ -129,10 +128,5 @@ function clearFilter() {
   border-top: 1px solid var(--color-border);
   margin-top: var(--space-2);
   padding-top: var(--space-2);
-}
-.inherits h4 {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
 }
 </style>
