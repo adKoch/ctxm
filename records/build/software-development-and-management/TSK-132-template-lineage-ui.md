@@ -9,11 +9,29 @@ branch: task/TSK-132-template-lineage-ui
 depends_on: [TSK-131]
 scope: [web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/src/lib/lineage/**, web/src/lib/api/types.ts, web/src/lib/ui/**, web/tests/library-look.test.ts, web/tests/lineage*.test.ts, web/tests/browse.test.ts, web/tests/helpers.ts, tests/e2e/**/lineage*, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/screens/look/wrapping.md   # where names wrap; long lists must not hide the description
+  - wiki/pages/web-ui/screens/structure.md   # web/ layout and conventions for a new lib/lineage folder
+  - wiki/pages/web-ui/screens/shell.md   # links that open screens (names open template pages)
+  - wiki/pages/web-ui/screens/screens-0-2/library-gotchas.md   # Library card pitfalls
+  - wiki/pages/web-ui/screens/look/gotchas.md   # fonts and colour pitfalls
+  - wiki/pages/web-ui/screens/shortcuts.md   # the Library filter must keep matching names only
+  - wiki/pages/web-ui/checks/ui-testing.md   # happy-dom tests of components
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the contract stub the tests and the UI use; update it for the lineage field
+  - wiki/pages/web-ui/checks/browser-check.md   # checking light and dark themes and phone width in a browser
+  - wiki/pages/web-ui/README.md   # rules of the web UI
+  - wiki/pages/testing/e2e.md   # where the e2e lineage test goes
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-16 — REQ-006 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/web-ui/screens/screens-0-2/README.md   # the Library cards and Template page as built (closest model; scope files named in covers)
+- wiki/pages/web-ui/screens/look/README.md   # tokens, `--badge-<tone>-*` colours, light and dark, contrast rules for the three kinds
+
+[worker, reviewer]
+- wiki/pages/server/api-contract.md   # how API fields reach the UI types (the lineage field of TSK-131)
 
 ## Goal
 The owner sees on each Library card, and in full on a template's page, which templates it inherits from, with

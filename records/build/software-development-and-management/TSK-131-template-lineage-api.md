@@ -9,11 +9,26 @@ branch: task/TSK-131-template-lineage-api
 depends_on: []
 scope: [crates/core/src/library/mod.rs, crates/core/src/library/lineage.rs, crates/core/src/library/lineage/**, crates/core/src/library/tests.rs, crates/core/src/library/tests/**, crates/server/src/api/library.rs, crates/server/src/api/template.rs, crates/server/tests/contract/library.rs, crates/server/tests/contract/lineage.rs, crates/server/tests/contract/main.rs, crates/server/tests/contract/schema.rs, docs/api/openapi.yaml, docs/api/README.md, wiki/pages/core/library/**, wiki/pages/server/**]
 wiki:
+  - wiki/pages/core/library/flattening.md   # how links resolve, cycles and missing templates (indirect links, diamond)
+  - wiki/pages/core/library/storage-and-pins.md   # how the library is read; the problems the list already reports
+  - wiki/pages/server/local-server.md   # crates/server layout and conventions for the list and template handlers
+  - wiki/pages/server/server-tests.md   # contract tests and the schema check of every reply
+  - wiki/pages/core/library/writes/README.md   # what writes forked-from, to build the test libraries
+  - wiki/pages/development/scripts.md   # check.sh and the API description check
+  - wiki/pages/development/merge-and-check-recipes.md   # worktree recipes for running the checks
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-16 — REQ-006 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/library/template-toml.md   # `link` and `forked-from` as stored; the closest model for a port-level read of the manifest
+- wiki/pages/server/api-contract.md   # the contract: closed objects, adding fields, openapi checked against replies
+- wiki/pages/core/library/joining.md   # forked-from format `<template>@<commit>`, written by join by copy
+
+[tester]
+- wiki/pages/server/server-tests.md   # how replies are observed and checked over HTTP
 
 ## Goal
 The library list answer and the template answer of the local API say, for each template, which templates it
