@@ -19,7 +19,7 @@ wiki:
   - wiki/pages/web-ui/screens/look/README.md   # tokens, themes, contrast
   - wiki/pages/web-ui/lineage/sorting.md   # filter/sort conventions beside the views
   - wiki/pages/web-ui/contract.md   # CSP stays unchanged (bundled)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-008 "Approve"; ADR-021)
 ---
@@ -82,3 +82,14 @@ Scenario: dependency and checks
   Wiki: updated wiki/pages/web-ui/lineage/README.md, wiki/pages/development/web-toolchain.md
   Wiki: saved ~15 min (graph-gotchas.md, browser-drivers-0-6.md)
   Dependency: d3-force 3.0.0 (exact) with d3-dispatch 3.0.2, d3-quadtree 3.0.2, d3-timer 3.0.2 — the force simulation of the network view, as decided in ADR-021 — alternatives: a hand-written simulation (not chosen by the owner); @types/d3-force not added (local declaration instead) — 3 transitive deps, all ISC, no install scripts, registry.npmjs.org with integrity; notices regenerated; not in the bundle until TSK-147 imports the component
+- 2026-11-17: review round 1: CHANGES REQUESTED (1 blocking: LibraryNetwork.svelte 206 lines, over the 200-line limit). Back to worker, review round 1/3.
+  Dependency: d3-force 3.0.0 (exact) with d3-dispatch 3.0.2, d3-quadtree 3.0.2, d3-timer 3.0.2 — accepted — the owner chose it in ADR-021 over a hand-written simulation. It is a small module from a widely used project that changes rarely; all four packages are ISC; there are only 3 transitive packages, all the ones ADR-021 names; no install scripts; pinned in package.json and the lock with integrity; the notices are regenerated. Bundle cost is a few tens of KB, as ADR-021 says, and only once TSK-147 imports the component. Not adding @types/d3-force (a small local d3-force.d.ts instead) keeps to ADR-021 decision 1.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the model drops self-edges and repeats, one node per raw name; so networkLines never sees a zero-length self-loop and the `{#each}` keys from/to/kind are unique
+  Wiki: must-read wiki/pages/web-ui/lineage/graph-gotchas.md — no inline style (CSP): checked that boxes are placed by foreignObject x/y attributes and the SVG is sized by width/height attributes
+  Wiki: must-read wiki/pages/development/packaging/README.md — check-notices takes every non-dev lock entry; confirmed the four ISC entries appear and check-notices passes
+  Wiki: must-read wiki/pages/web-ui/checks/browser-drivers-0-6.md — a short TMPDIR for the Chrome user-data-dir; the worker's Chrome check follows it (no browser run is needed from the reviewer, minimal tier)
+  Wiki: read wiki/guidelines.md (one README line per item, at most 10 items per folder), wiki/pages/development/web-toolchain.md
+  Wiki: also used .claude/rules/clean-code.md, records/design/architecture-management/ADR-021-d3-force-for-network-view.md, proposed/app-svelte-file-size.md (precedent for the 200-line limit)
+  Wiki: missing the 200-line file limit and its exception marking in a web-ui page a Svelte worker would read (it is only in .claude/rules and in passing in library-gotchas.md)
+  Wiki: saved ~5 min (graph.md: self-edges are dropped, so no edge case to chase)
+  Proposed: records/build/software-development-and-management/proposed/lineage-legend-repeated.md
