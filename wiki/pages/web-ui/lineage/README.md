@@ -20,6 +20,7 @@ once, as direct, because the answer lists it so. It only groups the answer's lin
 | `sorting.md` | Sorting Library and Compose by name or by how many templates each inherits from (REQ-007, TSK-137) |
 | `graph.md` | The Library's graph of the whole library: links, forks, missing templates, loops (REQ-007, TSK-138) |
 | `graph-gotchas.md` | What drawing the graph ran into: no inline style, the focus ring, Enter in tests, the stub's edges |
+| `outline.md` | The Library's indented outline: bases as roots, "also under", folding, loops, the filter's paths (REQ-008, TSK-145) |
 
 ## Where it is
 | File | What it holds |
