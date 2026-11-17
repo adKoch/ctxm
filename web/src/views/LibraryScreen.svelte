@@ -1,8 +1,10 @@
 <script lang="ts">
 // Browse: where the library is and its templates as cards, each with its description's first line (getLibrary,
-// listTemplates).
+// listTemplates), or as a graph of how they link and fork (REQ-007 §2.4).
 import { firstLine } from "../lib/description/first-line";
 import ErrorBox from "../lib/ErrorBox.svelte";
+import LibraryGraph from "../lib/graph/LibraryGraph.svelte";
+import ViewSwitch, { type LibraryView } from "../lib/graph/ViewSwitch.svelte";
 import LineageSections from "../lib/lineage/LineageSections.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
@@ -26,6 +28,7 @@ const libraryOrNothing = $derived(library.catch(() => null));
 
 let filter = $state("");
 let order: SortOrder = $state("name");
+let view: LibraryView = $state("list");
 
 function clearFilter() {
   filter = "";
@@ -61,7 +64,10 @@ function clearFilter() {
 
   <h3>Templates</h3>
   <FilterBox bind:value={filter} label="Filter templates">
-    <SortChoice bind:value={order} label="Sort templates" />
+    <ViewSwitch bind:value={view} />
+    {#if view === "list"}
+      <SortChoice bind:value={order} label="Sort templates" />
+    {/if}
   </FilterBox>
   {#await templates}
     <p>Loading templates…</p>
@@ -69,6 +75,8 @@ function clearFilter() {
     {@const shown = narrowed(sortedTemplates(list.templates, order), filter, (template) => template.name.shown)}
     {#if list.templates.length === 0}
       <p>The library has no templates yet.</p>
+    {:else if view === "graph"}
+      <LibraryGraph templates={list.templates} {filter} open={(name) => context.open({ kind: "template", name })} />
     {:else if shown.length === 0}
       <NoMatch {filter} thing="template" clear={clearFilter} />
     {:else}

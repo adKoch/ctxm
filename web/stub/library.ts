@@ -77,6 +77,13 @@ export class StubLibrary {
     this.#commit = commit;
   }
 
+  /** A template deleted outside ctxm, as `rm -r` would: no longer listed or read, so a link to it is a missing one. */
+  deleteOnDisk(raw: string): void {
+    const at = this.#summaries.findIndex((each) => each.name.raw === raw);
+    this.#summaries.splice(at, at < 0 ? 0 : 1);
+    this.#templates.delete(raw);
+  }
+
   /**
    * A known template, or one made up for a listed name, with what it inherits from: walked over the stub's templates
    * for one it holds, as listed for a made-up one.
@@ -148,10 +155,7 @@ export class StubLibrary {
     return clash(this, sources);
   }
 
-  /**
-   * A description save, refused in the server's order (a malformed name, the commit, an unknown name); stored, it
-   * moves the commit.
-   */
+  /** A description save, refused in the server's order (a malformed name, the commit, an unknown name); moves the commit. */
   describe({ name, readAt, description }: DescriptionRequest): StubResponse {
     if (!isStorableName(name)) {
       return refusal(400, "invalid-name", `template name \`${shownOf(name)}\` is refused; nothing was written`);
