@@ -349,3 +349,12 @@
 - TSK-143/144 pages true against code. Reviewer notes fixed: GraphLegend.svelte added to graph-gotchas covers; look
   and compose READMEs' reviewed dates set. Rule: when a task edits a page, check its `covers:` lists every file the
   new text describes. Usage: sorting.md, graph.md, look/README.md, browser-drivers-0-6.md read as assigned.
+
+# Maintenance batch and release review, 0.6 before rc.6 (2026-11-17)
+- TSK-145..148: split outline.md into outline/{README,shape}.md (lineage/ stays at 9 items); card/page bullets moved
+  from lineage/README.md to sections.md. Code paths in wiki tables are written `src/lib/...`, never `../lineage/...`.
+- Rule line for the 200-line limit now in web-ui/README.md; d3-force facts in network-gotchas.md.
+- Over 570 words: lineage/graph.md (578), screens/shortcuts.md (590): split before the next edit. Folders at 10:
+  wiki/pages, development, cli, testing/probes, web-ui/checks, core/library, core/history (nest before adding).
+- Usage: lineage graph.md, README.md, sorting.md read by all four tasks; graph-gotchas, browser-drivers-0-6,
+  packaging/README.md by TSK-146. For web-UI view tasks assign also the 200-line rule (web-ui/README.md).
