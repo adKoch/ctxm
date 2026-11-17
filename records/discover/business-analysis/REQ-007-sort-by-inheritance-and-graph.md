@@ -83,3 +83,15 @@ Scenario: graph problems and filter
 ## 5. Leader's correction, 2026-11-17 (after approval)
 §2a.1 said the template list in Compose "has the same filter box". It does not: Compose lists templates with an Add
 button and no filter. It stays in scope as approved, with its own sort control and the same options and default.
+
+## 6. Amendment 1 [DECIDED, owner, 2026-11-17, after reading v0.6.0-rc.4]
+Source: the owner: "Lets make fewest inherited default sorting. Does it make sense to make inheritance arrows
+different colours based on type of inheritance in the graph view?"
+
+1. **Default sort:** *Fewest inherited first* replaces *Name A–Z* as the default, in the Library and in Compose
+   (replaces §2.3's default; a reload goes back to *Fewest inherited first*).
+2. **Graph colour:** "Yes, forks in accent (Recommended)": "Forks get the forked pill's accent colour, links stay
+   neutral; contrast checked in both themes. Goes into rc.5 together with the new default sort." Not chosen: line
+   style only. Dashes, arrowheads and the legend stay, so colour is never the only sign (§2a.4). The Leader's answer
+   before the choice: the graph draws only links and forks; indirect inheritance is a chain of links, so it gets no
+   colour of its own.
