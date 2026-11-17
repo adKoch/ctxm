@@ -1,7 +1,7 @@
 ---
 id: TSK-146
 title: "Web UI: a force-directed network of the library (component, d3-force)"
-status: working
+status: completed
 requirement: REQ-008
 release: 0.6
 milestone: 8
@@ -19,7 +19,7 @@ wiki:
   - wiki/pages/web-ui/screens/look/README.md   # tokens, themes, contrast
   - wiki/pages/web-ui/lineage/sorting.md   # filter/sort conventions beside the views
   - wiki/pages/web-ui/contract.md   # CSP stays unchanged (bundled)
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-008 "Approve"; ADR-021)
 ---
@@ -100,3 +100,12 @@ Scenario: dependency and checks
   Wiki: must-read wiki/pages/web-ui/checks/browser-drivers-0-6.md — the short TMPDIR under /tmp for the Chrome profile, with node run through nix develop
   Wiki: updated wiki/pages/web-ui/lineage/network.md (the file table names NetworkLines.svelte; a line saying why the SVG is not centred)
   Wiki: saved ~5 min (network.md, my own page from round 0)
+- 2026-11-17: review round 2: PASS. Merged into main.
+  Dependency: d3-force 3.0.0 (exact) with d3-dispatch 3.0.2, d3-quadtree 3.0.2, d3-timer 3.0.2 — accepted — the same as in round 1. The lock and notices did not change this round.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the network keeps the graph's marks (a neutral link arrow, a dashed accent fork with "forked"); I checked that the split left them as they were
+  Wiki: must-read wiki/pages/web-ui/lineage/graph-gotchas.md — no inline style (CSP): NetworkLines sets everything through SVG attributes and scoped CSS
+  Wiki: must-read wiki/pages/development/packaging/README.md — no change to the lock this round; check-notices stays ok
+  Wiki: must-read wiki/pages/web-ui/checks/browser-drivers-0-6.md — the worker's Chrome re-check used the short TMPDIR and stopped its processes by PID; the reviewer's tier is minimal, so I ran no browser
+  Wiki: read wiki/pages/web-ui/lineage/network.md (updated)
+  Wiki: saved ~5 min (network.md: its file table pointed straight at the moved code)
+  Proposed: records/build/software-development-and-management/proposed/lineage-legend-repeated.md (filed in round 1, still open)
