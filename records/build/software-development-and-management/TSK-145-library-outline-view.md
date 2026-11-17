@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/web-ui/screens/look/wrapping.md   # long names wrap, phone width
   - wiki/pages/core/library/lineage.md   # what the lineage answer holds (order, missing, loop problem)
   - wiki/pages/web-ui/contract.md   # the page's CSP
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-008 "Approve")
 ---
@@ -82,3 +82,10 @@ Scenario: checks
   Wiki: updated wiki/pages/web-ui/lineage/README.md
   Wiki: saved ~10 min (graph.md and sections.md: the model approach and the toggle markup were ready to reuse)
   Wiki: cost ~5 min (scoped CSS between instances of the same recursive component; Biome flagging a recursive snippet's parameter as unused; both now in outline.md's Gotchas)
+- 2026-11-17: review round 1: PASS with issue 1 (non-blocking: with a loop plus a template linking outside it, roots are re-sorted after the walk, so an "also under …" line can come before the full line; breaks scenario 1 in that edge case). Leader: fix it in this task before merging; back to worker.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the graph's model turns a missing ancestor into a node whose `inLibrary` is the ancestor's own flag, and the problem is the summary's own, else `lineage.problem`; I checked that `outlineTemplates` does the same.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — `KIND_PILLS.forked` (accent, word "forked") is the only kind pill; the outline uses it for forked lines, and the new item row follows the table's form.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — `sortedTemplates` breaks ties by `compareNames` on raw names, and `fewest` is the default; I used this to check that `ranks` follows the sort choice and to build the default-sort case in finding 1.
+  Wiki: read wiki/pages/web-ui/lineage/outline.md (new), wiki/pages/web-ui/lineage/graph.md (loop and problem rules)
+  Wiki: saved ~5 min (graph.md: the loop and problem conventions made the model easy to check)
+  Wiki: cost ~5 min (how to run a single Vitest file from the host and see its output; saved in /home/adam/projects/context-manager/agents/reviewer/vitest-probe.md)
