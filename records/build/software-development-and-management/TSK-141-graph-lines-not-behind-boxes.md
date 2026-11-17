@@ -1,7 +1,7 @@
 ---
 id: TSK-141
 title: "Fix DEF-007: in the Library graph, every line can be followed from its template to its source"
-status: working
+status: completed
 requirement: REQ-007
 release: 0.6
 milestone: 6
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/library/lineage.md   # what the lineage answer lists (the edges)
   - wiki/pages/web-ui/checks/browser-check.md   # checking the drawing in Chrome
   - wiki/pages/web-ui/checks/browser-drivers-0-6.md   # the 0.6 drivers; r06rc4-setup.sh builds the library that shows the defect
-rounds: { review: 0/3, defect: 1/3 }
+rounds: { review: 1/3, defect: 1/3 }
 found_by:
   - final testing 0.6 rc.4 (tester)
 approved_by: adam koc (chat, 2026-11-17 — REQ-007 "Approve"; defect fix)
@@ -64,3 +64,8 @@ Scenario: checks
   Wiki: updated wiki/pages/web-ui/lineage/graph.md (lanes.ts and labels.ts in the table; the "no line passes behind a box" rule replaces the old caveat)
   Wiki: updated wiki/pages/web-ui/lineage/graph-gotchas.md (labels stacking where lines leave a box together; how to run the rc.4 setup scripts and driver: they need `bash` because they are not executable)
   Wiki: cost ~3 min (how to run the r06 setup scripts and driver together: not written down in one place until now)
+- 2026-11-17: review round 1: PASS (suggestions: drawing.ts `ends` loops forever on a same-row edge, safe only while rows.ts holds; lanes.ts side gap 0 px wide at MARGIN 16 overlaps lines; parallel arrays against clean-code rule 12). Merged into main; DEF-007 retest at the next final testing. Suggestions 1–3 → TSK-142 (correction).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — boxes are drawn over curves, and in the old drawing curves spanning several rows could pass behind a box. The new "No line passes behind a box (DEF-007)" line replaces that caveat. I checked it against rows.ts and drawing.ts.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph-gotchas.md — positions are SVG attributes, never inline style (CSP). The change only alters path strings and label x/y. The new note that the setup scripts are not executable matches git (mode 100644).
+  Wiki: also used .claude/rules/clean-code.md (rule 12, function length)
+  Wiki: saved ~5 min (wiki/pages/web-ui/lineage/graph.md: the rows rules told me same-row edges cannot occur)
