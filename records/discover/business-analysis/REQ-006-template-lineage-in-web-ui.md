@@ -77,3 +77,11 @@ Choices as offered:
 
 Replaces REQ-006 §2.2's single list. §2a (labels, "via", listed once as direct, names open templates, filter) and
 §3 still hold.
+
+## 6. Amendment 2 [DECIDED, owner, 2026-11-17, after reading v0.6.0-rc.2]
+Source: the owner: "ok, but with these section there is no point to add an additional pill with direct/indirect"
+
+- Inside the two sections, direct and indirect entries carry no kind badge: the section title says the kind.
+- Forked sources keep their **forked** badge, because they share the direct section with direct links (Leader's
+  reading: only "direct/indirect" pills were named).
+- §2a.1 now reads: the kind is never shown by colour alone; the section title, or the forked badge, says it in words.
