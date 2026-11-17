@@ -1,7 +1,7 @@
 ---
 id: TSK-139
 title: "Docs: docs/web-ui.md describes the inherits sections, the sort and the graph"
-status: submitted
+status: working
 requirement: REQ-007
 release: 0.6
 milestone: 6
@@ -67,3 +67,4 @@ The "Out of scope" above no longer applies.
 
 ## Log
 - 2026-11-17: from proposed/user-docs-template-sort.md (TSK-137 worker); reviewer of TSK-138 noted the same gap. Triaged as a correction.
+- 2026-11-17: references set by the librarian (8adf9c9). Dispatched to worker.
