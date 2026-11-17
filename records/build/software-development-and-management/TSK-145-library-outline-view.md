@@ -89,3 +89,9 @@ Scenario: checks
   Wiki: read wiki/pages/web-ui/lineage/outline.md (new), wiki/pages/web-ui/lineage/graph.md (loop and problem rules)
   Wiki: saved ~5 min (graph.md: the loop and problem conventions made the model easy to check)
   Wiki: cost ~5 min (how to run a single Vitest file from the host and see its output; saved in /home/adam/projects/context-manager/agents/reviewer/vitest-probe.md)
+- 2026-11-17: round-1 fixes submitted, 095b5ad. Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the graph orders rows by walking in name order, which is where I saw that walk order and reading order can differ.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — unchanged in this round; the outline row added in ea6fec8 still holds.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — roots, loop roots included, follow `sortedTemplates`' order through `ranks`.
+  Wiki: updated wiki/pages/web-ui/lineage/outline.md (the loop paragraph now says roots are walked again in sort order and why; the table row has its path prefix)
+  Wiki: saved ~0 min | cost ~0 min
