@@ -1,5 +1,5 @@
 ---
-covers: [agents/tester/r06m1-*, agents/tester/r06rc3-*, agents/tester/m1-lib.mjs]
+covers: [agents/tester/r06m1-*, agents/tester/r06rc3-*, agents/tester/r06rc4-*, agents/tester/m1-lib.mjs]
 reviewed: 2026-11-17
 ---
 # Browser drivers: release 0.6 lessons
@@ -21,3 +21,9 @@ What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the drivers 
 - rc.3: `r06rc3-setup.sh <root>` adds to a library made by `r06m1-setup.sh` a template `forklink` forked from two
   sources and linking `agents-metawork`; `r06rc3-forklink.mjs <root> <ctxm>` checks on the library card and the template
   page that the link has no pill and each forked source has its pill and a commit.
+- rc.4 (DEF-006, TSK-140): `r06rc4-setup.sh <root>` adds chains, a diamond, a dangling link and a loop;
+  `r06rc4-wide.mjs <root> <ctxm> <shots>` prints, per width (390, 1280, 1600, 1920, 2560) and view (List, Graph), the
+  gap from the filter field to the List/Graph switch and to the sort, and whether the page scrolls sideways. Fixed:
+  16 px to the switch at every wide width; at 390 px the gaps are negative (the controls wrapped under the field).
+  The short `--user-data-dir` above: run it with `TMPDIR=$(mktemp -d /tmp/claude-1000/<name>-XXXX)` inside
+  `nix develop -c bash -c '…'` (`m1-lib.mjs` takes the profile from `os.tmpdir()`), then `pgrep -f` that folder.
