@@ -1,7 +1,7 @@
 ---
 id: TSK-138
 title: "Web UI: a graph of the whole library on the Library screen"
-status: submitted
+status: working
 requirement: REQ-007
 release: 0.6
 milestone: 6
@@ -81,3 +81,4 @@ Scenario: checks
 - The Library can show a graph of how all templates link and fork.
 
 ## Log
+- 2026-11-17: TSK-137 merged a14ae36. Dispatched to worker on task/TSK-138-library-graph.
