@@ -1,7 +1,7 @@
 ---
 id: TSK-143
 title: "Web UI: fewest inherited first is the default sort (Library and Compose)"
-status: working
+status: completed
 requirement: REQ-007
 release: 0.6
 milestone: 7
@@ -11,7 +11,7 @@ scope: [web/src/lib/sorting/**, web/src/views/LibraryScreen.svelte, web/src/view
 wiki:
   - wiki/pages/web-ui/lineage/README.md   # the lineage answer the count comes from
   - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub and helpers; tests that expect name order may need the new default
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-007 amendment 1: "Lets make fewest inherited default sorting")
 ---
@@ -65,3 +65,9 @@ Scenario: docs and checks
   Wiki: updated wiki/pages/web-ui/lineage/sorting.md (DEFAULT_SORT; the default is not the first option)
   Wiki: updated wiki/pages/web-ui/compose/README.md, wiki/pages/web-ui/screens/screens-0-2/README.md (default named)
   Wiki: saved ~5 min (lineage/sorting.md: the happy-dom select gotcha told me how the tests pick a sort)
+- 2026-11-17: review round 1: PASS (nitpick: docs/web-ui.md:29 and inherited.ts:4 run past 120 characters). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — the choice is not remembered; each screen starts at its own default (its `order` state plus SortChoice's bindable default), so all three places had to change
+  Wiki: must-read wiki/pages/web-ui/compose/README.md — Compose has its own SortChoice at the head of its Templates card; picking a sort in the Library does not carry over, which the new Compose test checks
+  Wiki: must-read wiki/pages/web-ui/checks/browser-drivers-0-6.md — r06rc4-ui.mjs is an rc.4 driver covered by this page; it checks the sort default, so its assertions had to move to fewest
+  Wiki: read wiki/pages/web-ui/screens/screens-0-2/README.md
+  Wiki: saved ~3 min (lineage/sorting.md: the "Where it is" table pointed straight at the three places the default lives)
