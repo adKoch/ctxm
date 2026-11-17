@@ -1,7 +1,7 @@
 ---
 id: TSK-149
 title: "Web UI outline: repeat branches instead of \"also under\"; names without underline (rc.6 change)"
-status: working
+status: completed
 requirement: REQ-008
 release: 0.6
 milestone: 9
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/web-ui/checks/probing-with-vitest.md   # probing a diamond; mentions "also under" and is in scope
   - wiki/pages/web-ui/lineage/tests.md   # colour checks and component tests, for the light/dark underline check
   - wiki/pages/web-ui/checks/browser-drivers-0-6.md   # driver of the Library views, for the hover/focus check
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-008 amendment 1)
 ---
@@ -90,3 +90,9 @@ Scenario: unchanged elsewhere
   Wiki: missing — no page for the shared ui/Button.svelte (as the librarian noted); I described its new `underline` prop in outline/README.md and shape.md only
   Wiki: saved ~5 min (outline/README.md gotchas)
   Wiki: cost ~0 min
+- 2026-11-17: review round 1: PASS (suggestion: docs/web-ui.md:76 says a loop is "shown once", now once per place; nitpick: outline/README.md:26 181-character line; note: repeated branches can grow in deep diamonds, out of scope). Merged into main (c478042); scripts/check.sh ok.
+  Wiki: must-read wiki/pages/web-ui/lineage/outline/shape.md — the fold toggle's `aria-controls` must name an existing (possibly empty, hidden) list; checked that per-place ids are unique and resolve to a `UL` at both places of the diamond
+  Wiki: must-read wiki/pages/web-ui/lineage/outline/README.md — scoped CSS does not reach a child component instance; confirms why the underline is a `Button` prop rather than outline CSS
+  Wiki: read wiki/pages/web-ui/lineage/README.md, wiki/pages/web-ui/checks/probing-with-vitest.md
+  Wiki: missing — page for the shared `web/src/lib/ui/Button.svelte` (variants, the new `underline` prop); currently described only inside the outline pages
+  Wiki: saved ~5 min (outline/shape.md: loop handling and fold-id rule)
