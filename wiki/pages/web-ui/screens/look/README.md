@@ -24,7 +24,8 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, nothing loaded from outside 
   as children.
 - `Badge` (`tone`, word as children) and `StatusBadge` (`state`): the state's word is always the text, so colour is
   never the only sign (REQ-002 §4).
-  The ancestor kinds of a template's lineage use these tones too (`../../lineage/README.md`).
+  A forked source in a template's lineage uses the accent tone too; direct and indirect ones have no pill
+  (`../../lineage/README.md`).
 - `PageHeader`: `title` snippet (rendered in the screen's `h2`, with `id` for `aria-labelledby`), optional
   `subtitle` and `actions`; actions wrap under the title in a narrow window.
 
