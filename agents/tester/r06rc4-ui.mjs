@@ -12,6 +12,8 @@ const shot = async (name) => { const r = await page("Page.captureScreenshot", { 
 const cards = () => ev(`[...document.querySelectorAll('main section.card')].map(c=>c.innerText.trim().split('\\n')[0])`);
 const pick = async (v, sel = "select") => { await ev(`(()=>{const s=document.querySelector(${JSON.stringify(sel)});s.value=${JSON.stringify(v)};s.dispatchEvent(new Event('change',{bubbles:true}))})()`); await sleep(300); };
 const filter = async (t) => { await ev(`(()=>{const i=document.querySelector('[role=search] input');i.value=${JSON.stringify(t)};i.dispatchEvent(new Event('input',{bubbles:true}))})()`); await sleep(300); };
+// DEF-007: every point along each line (SVG units) that lies inside a box; a line's own ends only touch their boxes' edges.
+const LINES_BEHIND_BOXES = `(()=>{const boxes=[...document.querySelectorAll('svg.graph foreignObject')].map(f=>({n:(f.querySelector('button,div')||f).innerText.trim().split('\\n')[0],x:+f.getAttribute('x'),y:+f.getAttribute('y'),w:+f.getAttribute('width'),h:+f.getAttribute('height')}));const out=[];for(const p of document.querySelectorAll('svg.graph g.edge path')){const len=p.getTotalLength();for(let s=0;s<=len;s+=2){const q=p.getPointAtLength(s);const hit=boxes.find(b=>q.x>b.x+2&&q.x<b.x+b.w-2&&q.y>b.y+2&&q.y<b.y+b.h-2);if(hit){out.push(p.getAttribute('d').slice(0,30)+' behind '+hit.n);break;}}}return out})()`;
 const cmp = (a, c) => (a < c ? -1 : a > c ? 1 : 0);
 try {
   await goto(b.address);
@@ -136,7 +138,7 @@ try {
   // themes and widths
   for (const scheme of ["light", "dark"]) {
     await b.scheme(scheme);
-    for (const [w, h] of [[1280, 900], [390, 844]]) {
+    for (const [w, h] of [[2560, 1000], [1280, 900], [390, 844]]) {
       await b.size(w, h, w < 500); await sleep(300);
       await open("#/library");
       await sleep(200);
@@ -147,6 +149,8 @@ try {
       if (w === 1280 && scheme === "dark") console.log("  wide layout dark", JSON.stringify(await ev(`(()=>{const s=document.querySelector('label.sort').getBoundingClientRect(),f=document.querySelector('[role=search] input').getBoundingClientRect();return {gap:s.left-f.right}})()`)));
       await ev(`[...document.querySelectorAll('button[aria-pressed]')].find(x=>x.textContent.trim()==='Graph').click()`); await sleep(500);
       await shot(`graph-${w}-${scheme}`);
+      const behind = await ev(LINES_BEHIND_BOXES);
+      ok(`graph lines pass behind no box ${scheme} ${w}`, behind.length === 0, JSON.stringify(behind));
       const gbad = await ev(CONTRAST);
       console.log(`  graph contrast ${scheme} ${w}: ${gbad.length} flagged`, JSON.stringify(gbad.slice(0, 6)));
       const sw = await ev(`({sw:document.documentElement.scrollWidth,iw:innerWidth,bodysw:document.body.scrollWidth})`);
