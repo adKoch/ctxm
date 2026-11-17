@@ -93,3 +93,10 @@ Scenario: dependency and checks
   Wiki: missing the 200-line file limit and its exception marking in a web-ui page a Svelte worker would read (it is only in .claude/rules and in passing in library-gotchas.md)
   Wiki: saved ~5 min (graph.md: self-edges are dropped, so no edge case to chase)
   Proposed: records/build/software-development-and-management/proposed/lineage-legend-repeated.md
+- 2026-11-17: round-1 fixes submitted, e3651ec. Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the network keeps the layered graph's marks (neutral link arrow, dashed accent fork with "forked"); the split only moved them, it did not change them
+  Wiki: must-read wiki/pages/web-ui/lineage/graph-gotchas.md — the marker colours are set where the markers are defined, and the legend's samples use those markers; that is now NetworkLines.svelte, which is why the legend's comment changed
+  Wiki: must-read wiki/pages/development/packaging/README.md — no dependency change this round, and check-notices stays ok
+  Wiki: must-read wiki/pages/web-ui/checks/browser-drivers-0-6.md — the short TMPDIR under /tmp for the Chrome profile, with node run through nix develop
+  Wiki: updated wiki/pages/web-ui/lineage/network.md (the file table names NetworkLines.svelte; a line saying why the SVG is not centred)
+  Wiki: saved ~5 min (network.md, my own page from round 0)
