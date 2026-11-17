@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Ancestor, TemplateSummary } from "../src/lib/api/types.ts";
 import { type DrawnEdge, drawing, NODE_HEIGHT, NODE_WIDTH, type PlacedNode } from "../src/lib/graph/drawing.ts";
 import { rowTop } from "../src/lib/graph/geometry.ts";
-import { libraryGraph } from "../src/lib/graph/model.ts";
+import { type GraphNode, type LibraryGraph, libraryGraph } from "../src/lib/graph/model.ts";
 import { label } from "../stub/names.ts";
 
 function template(name: string, ancestors: Ancestor[] = []): TemplateSummary {
@@ -138,4 +138,42 @@ describe("the library graph's lines", () => {
     expect(drawn.edges.flatMap((edge) => boxesBehind(edge, drawn.nodes))).toEqual([]);
     expect(new Set(crossingRowOne).size).toBe(2);
   });
+
+  it("get their own lanes beside the widest row, apart from each other, the boxes and the edge", () => {
+    const drawn = drawing(besideTheWidestRow());
+    const rowMiddle = rowTop(1) + NODE_HEIGHT / 2;
+    const forks = drawn.edges.filter((edge) => edge.kind === "fork").map((edge) => pointsAlong(edge.path));
+    const lanes = forks.map((points) => points.find((point) => Math.abs(point.y - rowMiddle) < 2)?.x ?? 0);
+    const lastBox = Math.max(...drawn.nodes.filter((node) => node.row === 1).map((node) => node.x + NODE_WIDTH));
+
+    expect(lanes).toHaveLength(2);
+    expect(Math.abs((lanes[0] ?? 0) - (lanes[1] ?? 0))).toBeGreaterThanOrEqual(8);
+    expect(Math.min(...lanes) - lastBox).toBeGreaterThanOrEqual(8);
+    expect(drawn.width - Math.max(...lanes)).toBeGreaterThanOrEqual(8);
+  });
+
+  it("join two boxes of one row without looping", () => {
+    const drawn = drawing({
+      nodes: [placedNode("a", 0, 0), placedNode("b", 0, 1)],
+      edges: [{ from: "a", to: "b", kind: "link" }],
+      columns: 2,
+      rows: 1,
+    });
+
+    expect(drawn.edges.map((edge) => edge.path.startsWith("M "))).toEqual([true]);
+  });
 });
+
+function placedNode(key: string, row: number, column: number): GraphNode {
+  return { key, name: label(key), inLibrary: true, problem: null, row, column };
+}
+
+/** Three boxes a row; the right-hand templates of rows 2 and 3 link and fork the one of row 0, the forks moved aside
+ * towards the right edge, so both cross the full row 1 beside it. */
+function besideTheWidestRow(): LibraryGraph {
+  const nodes = [0, 1, 2, 3].flatMap((row) => [0, 1, 2].map((column) => placedNode(`n${row}${column}`, row, column)));
+  const edges = ["n22", "n32"].flatMap((from) =>
+    (["link", "fork"] as const).map((kind) => ({ from, to: "n02", kind })),
+  );
+  return { nodes, edges, columns: 3, rows: 4 };
+}

@@ -17,23 +17,26 @@ export interface Curve {
   to: Point;
 }
 
-/** A label's place for each fork, given each fork's curves in order from its template; `boxes` are the boxes' corners. */
-export function labelPlaces(forks: readonly Curve[][], boxes: readonly Point[]): Point[] {
-  const taken: Point[] = [];
-  const places = new Map<number, Point>();
-  for (const index of fewestCurvesFirst(forks)) {
-    const curves = forks[index] ?? [];
-    const candidates = PLACES_ON_CURVE.flatMap((share) => curves.map((curve) => pointOn(curve, share)));
+/** A line of the drawing as its curves, in order from its template. */
+export interface Curved {
+  curves: readonly Curve[];
+}
+
+/** Each fork's label place; `boxes` are the boxes' corners. */
+export function labelPlaces<L extends Curved>(forks: readonly L[], boxes: readonly Point[]): Map<L, Point> {
+  const places = new Map<L, Point>();
+  for (const fork of fewestCurvesFirst(forks)) {
+    const candidates = PLACES_ON_CURVE.flatMap((share) => fork.curves.map((curve) => pointOn(curve, share)));
+    const taken = [...places.values()];
     const place = candidates.find((candidate) => isFree(candidate, taken, boxes)) ?? candidates[0] ?? { x: 0, y: 0 };
-    taken.push(place);
-    places.set(index, place);
+    places.set(fork, place);
   }
-  return forks.map((_, index) => places.get(index) ?? { x: 0, y: 0 });
+  return places;
 }
 
 /** A line with one curve has the fewest places to choose from, so it chooses first. */
-function fewestCurvesFirst(forks: readonly Curve[][]): number[] {
-  return forks.map((_, index) => index).sort((one, other) => (forks[one]?.length ?? 0) - (forks[other]?.length ?? 0));
+function fewestCurvesFirst<L extends Curved>(forks: readonly L[]): L[] {
+  return [...forks].sort((one, other) => one.curves.length - other.curves.length);
 }
 
 /** The cubic `M from C from.x mid, to.x mid, to` at `share` of the way. */

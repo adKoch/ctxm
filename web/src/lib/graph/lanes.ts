@@ -20,10 +20,23 @@ export interface Pass {
   exit: Point;
 }
 
-/** A free span of a row, as the x range a line may take in it. */
+/** A route with its pass through each row between its ends, in order. */
+export type Passing<R extends Route> = R & { passes: Pass[] };
+
+/** How far lanes beside the rows reach out of the drawing, each side, keeping `LANE_PAD` to its edge. */
+export interface Overhang {
+  left: number;
+  right: number;
+}
+
+/**
+ * A free span of a row, as the x range a line may take in it. Beside the row its outer end yields when the lines
+ * there need more room: beside the widest row the margin alone leaves none.
+ */
 interface Gap {
   left: number;
   right: number;
+  side: "left" | "between" | "right";
 }
 
 interface Crossing {
@@ -33,30 +46,51 @@ interface Crossing {
   x: number;
 }
 
-/** For each route, its pass through each row between its ends; `boxLefts` holds each row's box x, any order. */
-export function passesThroughRows(routes: readonly Route[], boxLefts: readonly number[][], width: number): Pass[][] {
+/** Each route with its passes; `boxLefts` holds each row's box x, any order. */
+export function passesThroughRows<R extends Route>(
+  routes: readonly R[],
+  boxLefts: readonly number[][],
+  width: number,
+): Passing<R>[] {
   const gaps = boxLefts.map((lefts) => gapsOf(lefts, width));
-  const crossings = routes.map((route) => route.between.map((row) => crossingOf(route, row)));
-  const sharing = new Map<string, Crossing[]>();
-  for (const crossing of crossings.flat()) {
-    const rowGaps = gaps[crossing.row] ?? [];
-    const gap = nearestGap(rowGaps, crossing.wanted);
-    const key = `${crossing.row}\n${gap}`;
-    sharing.set(key, [...(sharing.get(key) ?? []), crossing]);
-    crossing.x = rowGaps[gap]?.left ?? 0;
+  const lines = routes.map((route) => ({ route, crossings: route.between.map((row) => crossingOf(route, row)) }));
+  for (const [gap, inGap] of sharedGaps(
+    lines.flatMap((line) => line.crossings),
+    gaps,
+  )) {
+    putInLanes(inGap, roomFor(inGap.length, gap));
   }
-  for (const [key, inGap] of sharing) {
-    const [row, gap] = key.split("\n").map(Number);
-    putInLanes(inGap, gaps[row ?? 0]?.[gap ?? 0] ?? { left: 0, right: 0 });
-  }
-  return routes.map((route, index) => (crossings[index] ?? []).map((crossing) => passOf(route, crossing)));
+  return lines.map(({ route, crossings }) => ({
+    ...route,
+    passes: crossings.map((crossing) => passOf(route, crossing)),
+  }));
 }
 
-/** Between each two boxes, and beside the row: the margin leaves room there even beside the widest row. */
+/** How far the passes reach past `LANE_PAD` from either side of a drawing `width` wide. */
+export function overhangOf(lines: readonly Passing<Route>[], width: number): Overhang {
+  const xs = lines.flatMap((line) => line.passes.map((pass) => pass.entry.x));
+  return {
+    left: LANE_PAD - Math.min(LANE_PAD, ...xs),
+    right: Math.max(width - LANE_PAD, ...xs) - (width - LANE_PAD),
+  };
+}
+
+/** Between each two boxes, and beside the row. */
 function gapsOf(lefts: readonly number[], width: number): Gap[] {
   const sorted = [...lefts].sort((one, other) => one - other);
   const rightSides = [0, ...sorted.map((left) => left + NODE_WIDTH)];
-  return rightSides.map((after, index) => ({ left: after + LANE_PAD, right: (sorted[index] ?? width) - LANE_PAD }));
+  return rightSides.map((after, index) => ({
+    left: after + LANE_PAD,
+    right: (sorted[index] ?? width) - LANE_PAD,
+    side: sideOf(index, sorted.length),
+  }));
+}
+
+function sideOf(index: number, boxes: number): Gap["side"] {
+  if (index === 0) {
+    return "left";
+  }
+  return index === boxes ? "right" : "between";
 }
 
 function crossingOf(route: Route, row: number): Crossing {
@@ -66,13 +100,36 @@ function crossingOf(route: Route, row: number): Crossing {
   return { row, wanted, x: wanted };
 }
 
-function nearestGap(gaps: readonly Gap[], wanted: number): number {
-  const distances = gaps.map((gap) => Math.abs(clamped(wanted, gap) - wanted));
-  return distances.indexOf(Math.min(...distances));
+/** The crossings by the gap each takes: the one of its row nearest its wanted x. */
+function sharedGaps(crossings: readonly Crossing[], gaps: readonly Gap[][]): Map<Gap, Crossing[]> {
+  const sharing = new Map<Gap, Crossing[]>();
+  for (const crossing of crossings) {
+    const gap = nearestGap(gaps[crossing.row] ?? [], crossing.wanted);
+    sharing.set(gap, [...(sharing.get(gap) ?? []), crossing]);
+  }
+  return sharing;
+}
+
+function nearestGap(gaps: readonly Gap[], wanted: number): Gap {
+  const distance = (gap: Gap): number => Math.abs(clamped(wanted, gap) - wanted);
+  const nearest = gaps.reduce<Gap | undefined>(
+    (best, gap) => (best === undefined || distance(gap) < distance(best) ? gap : best),
+    undefined,
+  );
+  return nearest ?? { left: wanted, right: wanted, side: "between" };
 }
 
 function clamped(x: number, gap: Gap): number {
   return Math.min(Math.max(x, gap.left), gap.right);
+}
+
+/** A gap beside the row widened outwards until `count` lanes fit; a gap between two boxes stays as it is. */
+function roomFor(count: number, gap: Gap): Gap {
+  const short = (count - 1) * LANE_PAD - (gap.right - gap.left);
+  if (short <= 0 || gap.side === "between") {
+    return gap;
+  }
+  return gap.side === "left" ? { ...gap, left: gap.left - short } : { ...gap, right: gap.right + short };
 }
 
 /** Each as near its wanted x as the gap and its neighbours allow; spread evenly when the gap is too narrow. */

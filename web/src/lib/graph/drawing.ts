@@ -5,7 +5,7 @@
 
 import { GAP_X, GAP_Y, MARGIN, NODE_HEIGHT, NODE_WIDTH, type Point, rowTop } from "./geometry";
 import { type Curve, labelPlaces } from "./labels";
-import { type Pass, passesThroughRows, type Route } from "./lanes";
+import { overhangOf, type Passing, passesThroughRows, type Route } from "./lanes";
 import type { EdgeKind, GraphEdge, GraphNode, LibraryGraph } from "./model";
 
 export { NODE_HEIGHT, NODE_WIDTH } from "./geometry";
@@ -39,22 +39,25 @@ interface EdgeRoute extends Route {
   edge: GraphEdge;
 }
 
+/** An edge as the curves of its line. */
+interface Line {
+  edge: GraphEdge;
+  curves: Curve[];
+}
+
 export function drawing(graph: LibraryGraph): GraphDrawing {
-  const nodes = graph.nodes.map((node) => placeNode(node, graph));
-  const width = 2 * MARGIN + graph.columns * NODE_WIDTH + Math.max(0, graph.columns - 1) * GAP_X;
+  const placed = graph.nodes.map((node) => placeNode(node, graph));
+  const boxesWidth = 2 * MARGIN + graph.columns * NODE_WIDTH + Math.max(0, graph.columns - 1) * GAP_X;
   const height = 2 * MARGIN + graph.rows * NODE_HEIGHT + Math.max(0, graph.rows - 1) * GAP_Y;
-  const routes = routesOf(graph.edges, nodes);
-  const boxLefts = Array.from({ length: graph.rows }, (_, row) =>
-    nodes.filter((node) => node.row === row).map((node) => node.x),
+  const routes = passesThroughRows(routesOf(graph.edges, placed), boxLeftsOf(placed, graph.rows), boxesWidth);
+  // Lanes beside the widest row may reach past the margin: everything moves right to make room for them.
+  const overhang = overhangOf(routes, boxesWidth);
+  const nodes = placed.map((node) => ({ ...node, x: node.x + overhang.left }));
+  const edges = drawnEdges(
+    routes.map((route) => lineOf(route, overhang.left)),
+    nodes,
   );
-  const passes = passesThroughRows(routes, boxLefts, width);
-  const curves = routes.map((route, index) => curvesOf(route, passes[index] ?? []));
-  const labels = forkLabels(routes, curves, nodes);
-  const edges = routes.map((route, index) => {
-    const lineCurves = curves[index] ?? [];
-    return { ...route.edge, path: pathOf(lineCurves), middle: labels.get(index) ?? middleOf(lineCurves[0]) };
-  });
-  return { width, height, nodes, edges };
+  return { width: boxesWidth + overhang.left + overhang.right, height, nodes, edges };
 }
 
 function placeNode(node: GraphNode, graph: LibraryGraph): PlacedNode {
@@ -78,38 +81,51 @@ function routesOf(edges: readonly GraphEdge[], nodes: readonly PlacedNode[]): Ed
   });
 }
 
-/** From the edge of the inheriting box that faces the other box to the facing edge of the one inherited from. */
+/**
+ * From the edge of the inheriting box that faces the other box to the facing edge of the one inherited from; two
+ * boxes in one row (which `rows.ts` never makes today) are joined top to top.
+ */
 function ends(from: PlacedNode, to: PlacedNode, aside: number): Route {
-  const downwards = to.y > from.y;
-  const start = { x: from.x + NODE_WIDTH / 2 + aside, y: downwards ? from.y + NODE_HEIGHT : from.y };
-  const end = { x: to.x + NODE_WIDTH / 2 + aside, y: downwards ? to.y : to.y + NODE_HEIGHT };
-  const step = downwards ? 1 : -1;
-  const between: number[] = [];
-  for (let row = from.row + step; row !== to.row; row += step) {
-    between.push(row);
-  }
-  return { start, end, between };
+  const start = { x: from.x + NODE_WIDTH / 2 + aside, y: to.row > from.row ? from.y + NODE_HEIGHT : from.y };
+  const end = { x: to.x + NODE_WIDTH / 2 + aside, y: to.row < from.row ? to.y + NODE_HEIGHT : to.y };
+  return { start, end, between: rowsBetween(from.row, to.row) };
+}
+
+/** The rows strictly between two rows, from the first on: none for one row or two next to each other. */
+function rowsBetween(from: number, to: number): number[] {
+  const step = to > from ? 1 : -1;
+  return Array.from({ length: Math.max(0, Math.abs(to - from) - 1) }, (_, index) => from + step * (index + 1));
+}
+
+function boxLeftsOf(nodes: readonly PlacedNode[], rows: number): number[][] {
+  return Array.from({ length: rows }, (_, row) => nodes.filter((node) => node.row === row).map((node) => node.x));
 }
 
 /** Each curve stays in the space between two rows; between two curves the line runs straight down a gap. */
-function curvesOf(route: Route, passes: readonly Pass[]): Curve[] {
-  const starts = [route.start, ...passes.map((pass) => pass.exit)];
-  const ends = [...passes.map((pass) => pass.entry), route.end];
-  return starts.map((from, index) => ({ from, to: ends[index] ?? route.end }));
+function lineOf(route: Passing<EdgeRoute>, right: number): Line {
+  const starts = [route.start, ...route.passes.map((pass) => pass.exit)];
+  const ends = [...route.passes.map((pass) => pass.entry), route.end];
+  const curves = starts.map((from, index) => ({ from, to: ends[index] ?? route.end }));
+  return {
+    edge: route.edge,
+    curves: curves.map(({ from, to }) => ({ from: moved(from, right), to: moved(to, right) })),
+  };
 }
 
-/** Each fork's label place, by the index of its route. */
-function forkLabels(
-  routes: readonly EdgeRoute[],
-  curves: readonly Curve[][],
-  nodes: readonly PlacedNode[],
-): Map<number, Point> {
-  const forks = routes.flatMap((route, index) => (route.edge.kind === "fork" ? [index] : []));
-  const places = labelPlaces(
-    forks.map((index) => curves[index] ?? []),
+function moved(point: Point, right: number): Point {
+  return { x: point.x + right, y: point.y };
+}
+
+function drawnEdges(lines: readonly Line[], nodes: readonly PlacedNode[]): DrawnEdge[] {
+  const labels = labelPlaces(
+    lines.filter((line) => line.edge.kind === "fork"),
     nodes,
   );
-  return new Map(places.map((place, index) => [forks[index] ?? -1, place]));
+  return lines.map((line) => ({
+    ...line.edge,
+    path: pathOf(line.curves),
+    middle: labels.get(line) ?? middleOf(line.curves[0]),
+  }));
 }
 
 function pathOf(curves: readonly Curve[]): string {
