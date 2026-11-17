@@ -58,3 +58,10 @@ Scenario: docs and checks
 
 ## Log
 - 2026-11-17: from REQ-007 amendment 1 (rc.4 change request). References set by the Leader (lesson: browser-drivers-0-6 for driver work). Dispatched to worker.
+- 2026-11-17: submission f7b6ecb. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — the choice is not remembered: each screen starts at its own default, set in the screen's `order` state and in SortChoice's bindable default
+  Wiki: must-read wiki/pages/web-ui/compose/README.md — Compose's template list has its own SortChoice at the head of its card, so its default changes separately from the Library's
+  Wiki: must-read wiki/pages/web-ui/checks/browser-drivers-0-6.md — r06rc4-ui.mjs checks the default order; run drivers with `nix develop -c node` and a short TMPDIR for Chrome (not run here)
+  Wiki: updated wiki/pages/web-ui/lineage/sorting.md (DEFAULT_SORT; the default is not the first option)
+  Wiki: updated wiki/pages/web-ui/compose/README.md, wiki/pages/web-ui/screens/screens-0-2/README.md (default named)
+  Wiki: saved ~5 min (lineage/sorting.md: the happy-dom select gotcha told me how the tests pick a sort)
