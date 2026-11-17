@@ -1,9 +1,9 @@
 ---
 id: REQ-008
 title: Library outline and network views
-status: proposed
+status: approved
 owner: adam koc
-approved_by:
+approved_by: adam koc (chat, 2026-11-17 — "Approve")
 release: 0.6
 ---
 
@@ -29,7 +29,7 @@ templates show by themselves).
    the same library; dragging moves templates only until reload." Not chosen: remember dragged positions; fresh each
    time.
 
-## 2a. Leader's proposals [PROPOSED — the owner may change them]
+## 2a. Leader's proposals [APPROVED, owner, 2026-11-17]
 1. **Outline shape:** bases are the roots; each template sits under every template it links directly, so a template
    with two parents appears twice, the second time marked "also under …". Forked sources are not nesting: a forked
    template appears under its source with its "forked" pill, like on the cards. Missing templates show as "not in the
@@ -47,12 +47,12 @@ templates show by themselves).
 6. **d3-force only:** the dependency is `d3-force` with what it needs (`d3-dispatch`, `d3-quadtree`, `d3-timer`),
    pinned, with its licence in THIRD-PARTY-NOTICES; not the whole of d3.
 
-## 3. Constraints [PROPOSED]
+## 3. Constraints [APPROVED, owner, 2026-11-17]
 - No API change: both views use the lineage the API already returns. No change to `template.toml`.
 - REQ-006 and REQ-007 (with their amendments) still hold for the list, the cards, the pages and the layered graph.
 - Readable in both themes and at phone width without page sideways scroll; kind never told by colour alone.
 
-## 4. Acceptance [PROPOSED]
+## 4. Acceptance [APPROVED, owner, 2026-11-17]
 ```gherkin
 Scenario: four views
   When the owner opens the Library

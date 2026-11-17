@@ -1,0 +1,58 @@
+---
+id: TSK-146
+title: "Web UI: a force-directed network of the library (component, d3-force)"
+status: submitted
+requirement: REQ-008
+release: 0.6
+milestone: 8
+branch: task/TSK-146-library-network-view
+depends_on: []
+scope: [web/src/lib/network/**, web/package.json, web/package-lock.json, THIRD-PARTY-NOTICES, scripts/notices/**, web/tests/network*.test.ts, wiki/pages/web-ui/lineage/network*.md, wiki/pages/development/packaging/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-17 — REQ-008 "Approve"; ADR-021)
+---
+## Must read
+
+## Goal
+A component shows the library as a force-directed network, using d3-force, that opens the same way on every visit,
+ready for TSK-147 to place on the Library screen (REQ-008 §2.3–2.4, §2a.4–2a.6; ADR-021).
+
+## Acceptance criteria
+```gherkin
+Scenario: the network
+  Given the API's template list for a library with a chain, a diamond, a fork and a missing link
+  When the network is shown
+  Then every template is drawn once, links solid and neutral with an arrowhead,
+    forks dashed in the accent colour with "forked", and a legend says so in words
+
+Scenario: the same picture every time
+  When the network is shown twice for the same library
+  Then the settled positions are the same, and a dragged template moves (with its neighbours) until the next reload
+
+Scenario: opening, problems, filter, motion
+  Then clicking a template, or Tab and Enter, opens its page
+  And problems and "not in the library" are marked, and a filter dims the other templates
+  And with reduced motion asked for, the settled picture shows without animation
+
+Scenario: dependency and checks
+  Then only d3-force and the packages it needs are added, pinned, with their licences in THIRD-PARTY-NOTICES
+  And scripts/check.sh passes
+```
+
+## Constraints
+- ADR-021: d3-force only, bundled (CSP unchanged), not the rest of d3; the layered graph stays hand-written.
+- No API change. Kind never by colour alone; contrast in both themes. Fits the width; scrolls inside its own area.
+- Do not change LibraryScreen.svelte or the view switch (TSK-147 wires it in).
+
+## Out of scope
+- The outline (TSK-145); zoom and panning; remembering dragged positions.
+
+## Testing notes
+- Component tests with the stub; a browser check of both themes, drag, keyboard and reduced motion.
+
+## Release notes
+- (with TSK-147) The Library can show a force-directed network of how templates link and fork.
+
+## Log
