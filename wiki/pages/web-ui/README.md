@@ -1,6 +1,6 @@
 ---
 covers: [web/**]
-reviewed: 2026-11-16
+reviewed: 2026-11-17
 ---
 # Web UI
 
@@ -17,9 +17,13 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 | `template-editor/` | The template editor: New template and Edit, what a draft sends (its variables too), the check before the save |
 | `compose/README.md` | Compose: follow per source, a description, the parts |
 | `compose/moving.md` | Compose: ordering sources by a handle (pointer and keyboard) and its gotchas |
-| `lineage/` | What a template inherits from: the direct and indirect sections on Library cards and the template page, the forked pill; sorting templates by how much they inherit |
+| `lineage/` | What a template inherits from: the sections on Library cards and the template page, sorting, and the Library's graph, network (d3-force) and outline views |
 | `editor/` | The merge view's result editor and line endings |
 | `checks/` | The contract stub, how the UI is tested, and checks in a real browser |
+
+- **Rule (`.claude/rules/clean-code.md` 11):** a file has at most 200 lines, never more than 300; for a `.svelte` file
+  the lines of its `<style>` count too. Going over 200 needs a one-line comment in the file saying why (clean-code
+  "Exceptions"), which the reviewer checks; split the file first (a component per part, logic in a `.ts` file).
 
 Toolchain and npm conventions: `../development/web-toolchain.md`. See also `../server/README.md`,
 `../security/README.md`.

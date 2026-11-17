@@ -1,10 +1,10 @@
 ---
-covers: [web/src/lib/network/LibraryNetwork.svelte, web/src/lib/network/NetworkBox.svelte, web/src/lib/network/dragging.ts, web/tests/network-view.test.ts]
+covers: [web/src/lib/network/LibraryNetwork.svelte, web/src/lib/network/NetworkBox.svelte, web/src/lib/network/dragging.ts, web/tests/network-view.test.ts, web/src/lib/network/layout.ts, web/src/lib/network/forces.ts]
 reviewed: 2026-11-17
 ---
 # The Library network: gotchas
 
-What building the Library's network (`network.md`) ran into: pointer capture, dimming, hidden lines and the checks.
+What building the Library's network (`network.md`) ran into: pointer capture, dimming, hidden lines, the checks and d3-force.
 
 - Pointer capture on the box sent the click to the `foreignObject`, not the button, so a mouse click never opened:
   moves and releases are followed on the window instead.
@@ -22,3 +22,12 @@ What building the Library's network (`network.md`) ran into: pointer capture, di
   `Input.dispatchMouseEvent` for a drag); see `../checks/browser-drivers-0-6.md` for the short `TMPDIR`. It found
   the same positions on reload and after the animation, no sideways page scroll at 400 px in either theme, a drag
   moving every box without opening, and Tab, Enter and a click opening.
+
+## d3-force (ADR-021)
+- The package (3.0.0, exact; with `d3-dispatch`, `d3-quadtree`, `d3-timer`, ISC, no install scripts: check with
+  `grep '"\(pre\|post\)\?install"' web/node_modules/d3-*/package.json`) is the only d3 code used; notices and the
+  lock: `../../development/web-toolchain.md`.
+- It seeds its own jitter (`lcg.js`, `simulation.randomSource`) and puts unpositioned nodes on a phyllotaxis spiral,
+  so a fixed tick count gives the same layout on the same engine.
+- `forceSimulation()` starts a d3 timer at once; a `.stop()` chained in the same call stops it before any tick, and
+  `layout.ts` then ticks by hand.

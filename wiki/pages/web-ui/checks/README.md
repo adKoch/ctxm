@@ -10,6 +10,7 @@ How the web UI is tested and checked: the contract stub, component tests and the
 |---|---|
 | `stub-and-tests.md` | The contract stub: its files and refusals |
 | `ui-testing.md` | How the UI is tested: happy-dom, CodeMirror, the merge view |
+| `probing-with-vitest.md` | Trying a case with a throwaway Vitest file: how to run it, print, clean up |
 | `markdown-checks.md` | How the Markdown preview was tested, what to look at when reviewing it, its test traps |
 | `browser-check.md` | Checking the page in headless Chrome against `ctxm serve`: a conflicted project, CSP violations |
 | `browser-frame-checks.md` | The 1280 and 400 px runs, before-and-after screenshots and line-length counts for a frame or style change |

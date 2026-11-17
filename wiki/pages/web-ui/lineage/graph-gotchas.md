@@ -14,7 +14,7 @@ the lanes.
   `forked` pill's text, `../README.md`) for fork curves, their open arrowheads and "forked" labels (TSK-144),
   `--color-problem` for a problem's border. Both line colours sit on `--color-bg` (the `.graph-area`), so
   `ui-contrast.test.ts` holds both to 3:1 as lines and the accent to 4.5:1 as the label's text
-  (`../screens/look/README.md`). The legend's samples set the same tokens in `../lineage/legend/`; its arrowheads
+  (`../screens/look/README.md`). The legend's samples set the same tokens in `src/lib/lineage/legend/`; its arrowheads
   are the graph's own markers, so a marker's colour changes in `LibraryGraph.svelte` only.
 - The focus ring is drawn inside the box (`outline-offset: -3px`): the `foreignObject` clips anything outside it.
 - happy-dom does not turn Enter on a button into a click; the component test checks the boxes are focusable buttons

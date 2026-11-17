@@ -21,8 +21,8 @@ once, as direct, because the answer lists it so. It only groups the answer's lin
 | `graph.md` | The Library's graph of the whole library: links, forks, missing templates, loops (REQ-007, TSK-138) |
 | `graph-gotchas.md` | What drawing the graph ran into: no inline style, the focus ring, Enter in tests, the stub's edges |
 | `network.md` | The force-directed network of the library (d3-force): same picture every visit, dragging, less motion (REQ-008, TSK-146) |
-| `network-gotchas.md` | What building the network ran into: pointer capture, dimming over lines, hidden labels, the checks |
-| `outline.md` | The Library's indented outline: bases as roots, "also under", folding, loops, the filter's paths (REQ-008, TSK-145) |
+| `network-gotchas.md` | What building the network ran into: pointer capture, dimming over lines, hidden labels, the checks, d3-force facts |
+| `outline/` | The Library's indented outline (README, shape): bases as roots, "also under", folding, loops, the filter's paths (REQ-008, TSK-145) |
 
 ## Where it is
 | File | What it holds |
@@ -32,14 +32,6 @@ once, as direct, because the answer lists it so. It only groups the answer's lin
 | `src/lib/lineage/sections.ts`, `LineageSections.svelte` | The two sections around `LineageList` (`sections.md`) |
 | `src/lib/lineage/legend/LineageLegend.svelte` | The legend lines the graph and the network share (TSK-148); each passes its own arrowhead markers (`arrows`) and last line |
 
-- **Library card:** under the description (and the problem), a `section.inherits` (`aria-label` "inherits from")
-  holding the sections at `level` 4, names as plain text: the card's name stays its one link button (the section
-  toggles are the only other buttons), and the description is never pushed below the list. Shown only when
-  `lineage` is not null and has ancestors.
-- **Template page:** an "inherits from" card (`label`, no header) after *Description* holding the sections at
-  `level` 3, names opening their template page; a missing source stays plain text. `lineage.problem` (a broken
-  link, a cycle) is a `.problem` line in it; the card shows when there are ancestors or a problem. It is the page's
-  only list of the `forked-from` sources: the older *Copied from* card (the raw `<template>@<commit>` entries) was
-  dropped (TSK-133), and the page no longer reads `forkedFrom`.
+- The card and the page each hold the two sections (`sections.md`, "On the card and the page").
 - The Library filter still matches names only (`shell/filter.ts`): a card that lists a matching ancestor is hidden.
 - The count of a lineage's templates sorts the Library and Compose (`sorting.md`).

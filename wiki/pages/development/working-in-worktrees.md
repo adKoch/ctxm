@@ -1,6 +1,6 @@
 ---
 covers: [.gitignore, agents/**, Cargo.lock, scripts/**]
-reviewed: 2026-11-09
+reviewed: 2026-11-17
 ---
 # Working in task worktrees
 
@@ -28,3 +28,7 @@ Practical limits that cost earlier tasks minutes. Merge, lock and archive recipe
   PID (`ss -ltnp` shows it), never by name.
 - **Crate registry cache:** it may lack newer crates, so a new dependency can need network to fetch (`--offline`
   fails until the crate has been fetched once).
+- **Reviewing a branch that merged `main`:** `git diff main...HEAD` shows only the task's own changes; `git show
+  <merge> -- <file>` prints the combined diff (`diff --cc`) with two mark columns showing which side each line came
+  from, which is how a conflict's resolution is read. Count words (`wc -w`) of conflicted wiki pages after the merge:
+  both sides may have grown them (TSK-147).

@@ -17,7 +17,7 @@ reviewed: 2026-11-17
 | `motion.ts` | `NetworkMotion`: dragging, a second simulation started from the settled positions with the same forces |
 | `dragging.ts` | `BoxDrag`: a press becomes a drag past 4 px; the click ending a drag does not open |
 | `edges.ts` | Each line from box edge to box edge, the arrowhead 3 px off the box; lines between the same two templates bow apart 36 px |
-| `LibraryNetwork.svelte`, `NetworkLines.svelte`, `NetworkBox.svelte`, `NetworkLegend.svelte` | The SVG, the lines and their markers, one box, the legend (its lines shared with the graph, `../lineage/legend/`) |
+| `LibraryNetwork.svelte`, `NetworkLines.svelte`, `NetworkBox.svelte`, `NetworkLegend.svelte` | The SVG, the lines and their markers, one box, the legend (its lines shared with the graph, `src/lib/lineage/legend/`) |
 | `d3-force.d.ts` | The part of d3-force's API used: the package ships no types, and `@types/d3-force` would be one more dependency |
 
 The model is the graph's own (`../graph/model.ts`, `relations.ts`): one node per name, missing templates as nodes, a
