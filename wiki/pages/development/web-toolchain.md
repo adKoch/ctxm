@@ -18,7 +18,9 @@ Set up in TSK-019 (ADR-002: the flake's Node toolchain). Commands: `docs/web-ui.
   `@fontsource-variable/geist` and `@fontsource-variable/geist-mono` (runtime, OFL-1.1, font files only, no
   dependencies, no install scripts; ADR-018). TSK-071 added `markdown-it` (runtime, MIT; ADR-018) with
   `entities` (BSD-2-Clause), `linkify-it`, `mdurl`, `punycode.js`, `uc.micro` (MIT) and `argparse` (Python-2.0,
-  used only by markdown-it's command line, never bundled), and `@types/markdown-it` (dev).
+  used only by markdown-it's command line, never bundled), and `@types/markdown-it` (dev). TSK-146 added `d3-force`
+  3.0.0 (runtime, ISC, exact version; ADR-021) with `d3-dispatch`, `d3-quadtree`, `d3-timer` (ISC), no install
+  scripts; its types are a local declaration (`../web-ui/lineage/network.md`), not `@types/d3-force`.
 - `flake.nix` builds them with `pkgs.importNpmLock.buildNodeModules`: one Nix fetch per lock entry, checked by its
   `integrity`, then an offline `npm install` in the build sandbox. Every platform's optional binaries in the lock are
   fetched too (rolldown, lightningcss); only the host's are installed.
