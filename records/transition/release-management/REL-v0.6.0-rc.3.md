@@ -3,7 +3,7 @@ release: v0.6.0-rc.3
 plan: records/transition/release-management/v0.6-plan.md
 requirement: REQ-006 (with amendments 1 and 2)
 commit: tag v0.6.0-rc.3 on bf6a1a8 (final testing on 76ad434; after it only the tester's new driver and wiki upkeep)
-status: awaiting acceptance
+status: superseded (owner, 2026-11-17 — add REQ-007 to 0.6 as rc.4)
 approved_by:
 supersedes: REL-v0.6.0-rc.2.md (changes requested by the owner, 2026-11-17)
 ---
