@@ -1,7 +1,7 @@
 ---
 id: TSK-149
 title: "Web UI outline: repeat branches instead of \"also under\"; names without underline (rc.6 change)"
-status: submitted
+status: working
 requirement: REQ-008
 release: 0.6
 milestone: 9
@@ -80,3 +80,13 @@ Scenario: unchanged elsewhere
 ## Log
 - 2026-11-17: from REQ-008 amendment 1 (owner, after trying rc.6). Sent to librarian for references.
 - 2026-11-17: librarian references a56953c. Dispatched to worker.
+- 2026-11-17: submission 08f14a1. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/outline/shape.md — the fold toggle's `aria-controls` must name an existing (possibly empty, hidden) `ul`, so per-place ids must stay unique; kept this with `place`-based ids
+  Wiki: must-read wiki/pages/web-ui/lineage/outline/README.md — scoped CSS does not reach a child component instance, which is why the underline is a Button prop and not outline CSS
+  Wiki: must-read wiki/pages/development/web-gotchas.md — no inline style (CSP); the underline is a class rule in Button's own scoped CSS
+  Wiki: updated wiki/pages/web-ui/lineage/outline/shape.md (repeated branches, `place`, loops, the underline)
+  Wiki: updated wiki/pages/web-ui/lineage/outline/README.md (place/folding by place, tests, gotcha on restyling the shared Button)
+  Wiki: updated wiki/pages/web-ui/lineage/README.md, wiki/pages/web-ui/checks/probing-with-vitest.md ("also under" wording)
+  Wiki: missing — no page for the shared ui/Button.svelte (as the librarian noted); I described its new `underline` prop in outline/README.md and shape.md only
+  Wiki: saved ~5 min (outline/README.md gotchas)
+  Wiki: cost ~0 min
