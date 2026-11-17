@@ -45,16 +45,31 @@ class OutlineBuilder {
     }
   }
 
+  /**
+   * Walked again in the roots' sort order once they are known, so a template's first appearance in reading order is
+   * the one holding its branch, a loop's root sorted in front of a base too.
+   */
   roots(): OutlineNode[] {
+    const keys = this.#rootKeys();
+    this.#placed.clear();
+    return this.#sorted(keys.map((key) => ({ key }))).map(({ key }) => this.#rootAt(key));
+  }
+
+  /** The bases, then for what no base reaches (a loop, or under one) a template on each loop. */
+  #rootKeys(): string[] {
     const inOrder = this.#sorted([...this.#templates.values()]);
-    const roots = inOrder.filter((template) => template.parents.length === 0).map((root) => this.#rootAt(root.key));
-    // What no base reaches is in a loop, or under one: each loop is walked from a template on it.
+    const keys = inOrder.filter((template) => template.parents.length === 0).map((root) => root.key);
+    for (const key of keys) {
+      this.#rootAt(key);
+    }
     for (const template of inOrder) {
       if (!this.#placed.has(template.key)) {
-        roots.push(this.#rootAt(this.#onLoop(template.key)));
+        const key = this.#onLoop(template.key);
+        this.#rootAt(key);
+        keys.push(key);
       }
     }
-    return this.#sorted(roots);
+    return keys;
   }
 
   #rootAt(key: string): OutlineNode {

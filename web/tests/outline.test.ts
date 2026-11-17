@@ -90,6 +90,26 @@ describe("the library outline", () => {
     expect(lines(outline)).toEqual(["a [problem]", "  b [problem]", "  c [problem]"]);
   });
 
+  it("gives a template its branch at its first line in reading order when a loop sorts before a base", () => {
+    const cycle = "templates link in a cycle: a -> b -> a";
+    const outline = libraryOutline(
+      [
+        template("x", [direct("gone", false), direct("a"), indirect("b", "a")], "template `x` links `gone`"),
+        template("a", [direct("b")], cycle),
+        template("b", [direct("a")], cycle),
+      ],
+      "fewest",
+    );
+
+    expect(lines(outline)).toEqual([
+      "a [problem]",
+      "  b [problem]",
+      "  x [problem]",
+      "gone [missing]",
+      "  x [also under a, problem]",
+    ]);
+  });
+
   it("orders roots and children by the sort choice", () => {
     const library = [
       template("base"),
