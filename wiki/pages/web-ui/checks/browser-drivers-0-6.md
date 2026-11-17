@@ -1,5 +1,5 @@
 ---
-covers: [agents/tester/r06m1-*, agents/tester/m1-lib.mjs]
+covers: [agents/tester/r06m1-*, agents/tester/r06rc3-*, agents/tester/m1-lib.mjs]
 reviewed: 2026-11-17
 ---
 # Browser drivers: release 0.6 lessons
@@ -18,3 +18,6 @@ What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the drivers 
 - TSK-136: only forked lines carry a pill; `r06m1-ui.mjs` checks each `ul.lineage li`'s badges against its
   `ancestor-<kind>` class (none for direct or indirect, "forked" for forked). The card header's `copy` badge is outside
   `ul.lineage`, so it does not count.
+- rc.3: `r06rc3-setup.sh <root>` adds to a library made by `r06m1-setup.sh` a template `forklink` forked from two
+  sources and linking `agents-metawork`; `r06rc3-forklink.mjs <root> <ctxm>` checks on the library card and the template
+  page that the link has no pill and each forked source has its pill and a commit.
