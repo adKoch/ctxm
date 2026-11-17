@@ -13,8 +13,8 @@ most inherited first (REQ-007 §2.3, §2a.1–2a.3, §5; TSK-137), counted from 
 | `src/lib/sorting/inherited.ts` | `SortOrder` (`name`, `fewest`, `most`), `SORT_ORDERS` (the offered words, default first), `inheritedCount`, `compareNames`, `sortedTemplates` |
 | `src/lib/sorting/SortChoice.svelte` | A labelled native `select` ("Sort templates", `label.sort`) bound to a `SortOrder` |
 
-- **Library:** the `SortChoice` is a child of `FilterBox` (`../screens/shortcuts.md`), inside its `role="search"`
-  row, and wraps under the field at phone width. The list is sorted, then narrowed: the filter keeps the sort.
+- **Library:** the `SortChoice` is a child of `FilterBox` (`../screens/shortcuts.md`), after the List / Graph
+  switch and shown with the list only (`graph.md`), inside its `role="search"` row, and wraps under the field at phone width. The list is sorted, then narrowed: the filter keeps the sort.
 - **Compose:** the `SortChoice` heads the *Templates* card (Compose has no filter, REQ-007 §5); same words, same
   default. Its own choice: picking one on the Library does not carry over.
 - Not remembered (§2a.3): each screen starts at `name`, so a reload or a new visit goes back to name A–Z.

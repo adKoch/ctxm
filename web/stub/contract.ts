@@ -31,14 +31,15 @@ export class ContractStub {
   readonly examples: ContractExamples;
   /** The registered projects; tests change them through it (`editOnDisk`, `failNextWrite`). */
   readonly projects: StubProjects;
-  readonly #library: StubLibrary;
+  /** The templates; tests change them through it (`deleteOnDisk`). */
+  readonly library: StubLibrary;
   readonly #authoring: StubAuthoring;
   readonly #projectRoutes: ProjectRoutes;
 
   constructor(examples = new ContractExamples()) {
     this.examples = examples;
-    this.#library = new StubLibrary(examples);
-    this.#authoring = new StubAuthoring(this.#library);
+    this.library = new StubLibrary(examples);
+    this.#authoring = new StubAuthoring(this.library);
     this.#projectRoutes = new ProjectRoutes(examples);
     this.projects = this.#projectRoutes.projects;
   }
@@ -61,13 +62,13 @@ export class ContractStub {
       case "GET /api/v1/library":
         return { status: 200, body: this.examples.of("getLibrary", "200", "library") };
       case "GET /api/v1/templates":
-        return { status: 200, body: this.#library.list() };
+        return { status: 200, body: this.library.list() };
       case "GET /api/v1/templates/detail":
-        return gitNameRefusal(query) ?? found(this.#library.template(query)) ?? templateNotFound(query);
+        return gitNameRefusal(query) ?? found(this.library.template(query)) ?? templateNotFound(query);
       case "GET /api/v1/templates/preview":
-        return gitNameRefusal(query) ?? found(this.#library.preview(query)) ?? templateNotFound(query);
+        return gitNameRefusal(query) ?? found(this.library.preview(query)) ?? templateNotFound(query);
       case "GET /api/v1/fragments":
-        return found(this.#library.fragment(query)) ?? fragmentNotFound(query);
+        return found(this.library.fragment(query)) ?? fragmentNotFound(query);
       case "POST /api/v1/templates/compose":
         return this.#compose(request);
       case "POST /api/v1/templates/description":
@@ -94,8 +95,8 @@ export class ContractStub {
     if (parsed === undefined) {
       return refusal(400, "bad-request", "the request body is not a compose request");
     }
-    const refused = this.#composeRefusal(parsed) ?? this.#library.clash(parsed.sources);
-    return refused ?? { status: 201, body: this.#library.compose(parsed) };
+    const refused = this.#composeRefusal(parsed) ?? this.library.clash(parsed.sources);
+    return refused ?? { status: 201, body: this.library.compose(parsed) };
   }
 
   /** `checkTemplate` for the save its `save` parameter names, `new` or `edit`. */
@@ -125,7 +126,7 @@ export class ContractStub {
     const parsed = parseDescription(request.body);
     return parsed === undefined
       ? refusal(400, "bad-request", "the request body is not a description save")
-      : this.#library.describe(parsed);
+      : this.library.describe(parsed);
   }
 
   /** What the server refuses before storing anything, in its order: name, sources, taken name, missing source, clash. */
@@ -140,10 +141,10 @@ export class ContractStub {
     if (new Set(sources).size !== sources.length) {
       return refusal(400, "duplicate-source", "a source template is named twice");
     }
-    if (this.#library.template(name) !== undefined) {
+    if (this.library.template(name) !== undefined) {
       return refusal(409, "template-exists", `template \`${shownOf(name)}\` already exists`);
     }
-    const missing = sources.find((source) => this.#library.template(source) === undefined);
+    const missing = sources.find((source) => this.library.template(source) === undefined);
     return missing === undefined ? undefined : templateNotFound(missing);
   }
 }

@@ -18,6 +18,8 @@ once, as direct, because the answer lists it so. It only groups the answer's lin
 | `sections.md` | *Inherits directly from* (open) and *Inherits indirectly from* (closed): the split, the toggle, its state |
 | `tests.md` | The colour checks, the Chrome check and the component tests |
 | `sorting.md` | Sorting Library and Compose by name or by how many templates each inherits from (REQ-007, TSK-137) |
+| `graph.md` | The Library's graph of the whole library: links, forks, missing templates, loops (REQ-007, TSK-138) |
+| `graph-gotchas.md` | What drawing the graph ran into: no inline style, the focus ring, Enter in tests, the stub's edges |
 
 ## Where it is
 | File | What it holds |

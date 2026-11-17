@@ -30,6 +30,8 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
   (closed) that open and close on a click (TSK-135, `../../lineage/README.md`).
 - Library's cards are sorted by name A–Z, or by how much each inherits, chosen beside the filter (TSK-137,
   `../../lineage/sorting.md`).
+- *List* / *Graph* beside the filter switches the cards for a graph of the whole library; the sort shows with the
+  list only, and every visit starts on the list (TSK-138, `../../lineage/graph.md`).
 - The fragment's viewer (`CodeView`) wraps long lines (`EditorView.lineWrapping`, display only, TSK-065): one
   line number per real line, no sideways scroll. The merge view and the diffs do not wrap.
 - A Markdown fragment's file shows through `MarkdownFile` (TSK-071): an *Original* / *Preview* switch over that
