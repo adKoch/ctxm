@@ -9,12 +9,22 @@ branch: task/TSK-139-user-docs-lineage-sort-graph
 depends_on: [TSK-137, TSK-138]
 scope: [docs/web-ui.md]
 wiki:
+  - wiki/pages/web-ui/lineage/README.md   # the lineage in the UI as a whole: pill, "via", order, what each place shows
+  - wiki/pages/web-ui/compose/README.md   # Compose's template list, where the sort also appears
+  - wiki/pages/web-ui/screens/README.md   # the screens the guide walks through (Library, a template's page)
+  - wiki/pages/development/wiki-pages.md   # form of the wiki pages, if a page needs a link to the docs
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-137 worker
   - TSK-138 worker and reviewer
 approved_by: standing approval for corrections (Leader triage 2026-11-17; docs only, behaviour unchanged)
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/lineage/sorting.md   # the three choices, the default, what the count includes, not remembered
+- wiki/pages/web-ui/lineage/sections.md   # direct and indirect sections, their defaults, forked pill, "via"
+- wiki/pages/web-ui/lineage/graph.md   # List / Graph switch: links, forks, bases on top, problems, missing templates, filter
+
 ## Goal
 Since TSK-137 the Library (beside its filter) and Compose's template list have a *Sort templates* choice: name A–Z
 (the default, not remembered across reloads), fewest inherited first, most inherited first. `docs/web-ui.md`, the
