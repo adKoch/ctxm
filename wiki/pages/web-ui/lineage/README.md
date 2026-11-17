@@ -1,12 +1,13 @@
 ---
 covers: [web/src/lib/lineage/**, web/stub/lineage.ts]
-reviewed: 2026-11-16
+reviewed: 2026-11-17
 ---
 # What a template inherits from, in the UI
 
 The Library cards and a template's page list the `lineage` the API answers (REQ-006 §2a, TSK-132) in two sections
 that open and close (amendment 1, TSK-135): direct links and forked-from sources, then templates reached through a
-link, each told apart by a word and a colour.
+link. The section title says direct or indirect, so those lines carry no pill; a forked source keeps its "forked"
+pill and commit (amendment 2, TSK-136).
 
 The data and its order come from the core (`../../core/library/lineage.md`) through `listTemplates` and `getTemplate`
 (`../../server/api-contract.md`); the UI never works out a lineage itself, so a template reached both ways is shown
@@ -20,8 +21,8 @@ once, as direct, because the answer lists it so. It only groups the answer's lin
 ## Where it is
 | File | What it holds |
 |---|---|
-| `src/lib/lineage/kinds.ts` | `KIND_LOOKS`: each kind's badge tone and word. `direct` info (blue), `indirect` neutral (grey), `forked` accent (purple, as the card's `copy` badge) |
-| `src/lib/lineage/LineageList.svelte` | One line per ancestor in the answer's order: the kind's `Badge`, the name (`Shown`, wraps anywhere), `via <name>` for an indirect one, `at <commit>` for a forked one, `(not in the library)` when `inLibrary` is false. With `open`, a name the library holds is a `link` Button |
+| `src/lib/lineage/kinds.ts` | `KIND_PILLS`: the pill (badge tone and word) of each kind that has one: only `forked`, accent (purple, as the card's `copy` badge). `direct` and `indirect` have none (until TSK-136 they had info and neutral pills) |
+| `src/lib/lineage/LineageList.svelte` | One line per ancestor in the answer's order: the kind's `Badge` if it has a pill, the name (`Shown`, wraps anywhere), `via <name>` for an indirect one, `at <commit>` for a forked one, `(not in the library)` when `inLibrary` is false. With `open`, a name the library holds is a `link` Button |
 | `src/lib/lineage/sections.ts`, `LineageSections.svelte` | The two sections around `LineageList` (`sections.md`) |
 
 - **Library card:** under the description (and the problem), a `section.inherits` (`aria-label` "inherits from")

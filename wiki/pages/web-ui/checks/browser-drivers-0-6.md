@@ -1,6 +1,6 @@
 ---
 covers: [agents/tester/r06m1-*, agents/tester/m1-lib.mjs]
-reviewed: 2026-11-16
+reviewed: 2026-11-17
 ---
 # Browser drivers: release 0.6 lessons
 
@@ -15,3 +15,6 @@ What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the drivers 
   lineage sections are `section.lineage-section` with a `button.toggle` (`aria-expanded`) each; keyboard checks work
   with `b.key("Enter", "Enter", 13, { text: "\r" })` and `b.key(" ", "Space", 32, { text: " " })` after `focus()`.
   A card with the indirect section closed lists only its title, so open every toggle before colour and contrast checks.
+- TSK-136: only forked lines carry a pill; `r06m1-ui.mjs` checks each `ul.lineage li`'s badges against its
+  `ancestor-<kind>` class (none for direct or indirect, "forked" for forked). The card header's `copy` badge is outside
+  `ul.lineage`, so it does not count.

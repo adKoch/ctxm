@@ -1,4 +1,5 @@
-// Release 0.6 lineage UI (REQ-006, TSK-132/133, amended by TSK-135 in rc.2): two sections per card and page.
+// Release 0.6 lineage UI (REQ-006, TSK-132/133, amended by TSK-135 in rc.2): two sections per card and page; only
+// forked lines carry a pill (TSK-136).
 // Usage: node r06m1-ui.mjs <root made by r06m1-setup.sh> <ctxm>
 import { start, sleep, CONTRAST } from "./m1-lib.mjs";
 const [root, ctxm] = process.argv.slice(2);
@@ -57,12 +58,11 @@ try {
   ok("plain card: no section", (await secs(cardSel("plain"))).length === 0 && !/inherit|forked/i.test(card("plain").replace(/^plain/, "")), card("plain"));
   ok("metawork card: direct section only (no empty indirect)", (await secs(cardSel("agents-metawork"))).length === 1, card("agents-metawork"));
   ok("broken card: no section", (await secs(cardSel("broken"))).length === 0, card("broken"));
-  // kind colours, with every section open
+  // pills, with every section open (TSK-136: only forked lines carry one)
   await openAll();
-  const kinds = await ev(`(()=>{const m={};document.querySelectorAll('main section.card [class*=badge]').forEach(e=>{m[e.textContent.trim()]=getComputedStyle(e).backgroundColor});return m})()`);
-  console.log("  kind badges:", JSON.stringify(kinds));
-  const vals = ["direct", "indirect", "forked"].map((k) => kinds[k]);
-  ok("three kinds distinct colours and labels", vals.every(Boolean) && new Set(vals).size === 3, JSON.stringify(kinds));
+  const pills = await ev(`[...document.querySelectorAll('main ul.lineage li')].map(li=>[li.className,[...li.querySelectorAll('[class*=badge]')].map(e=>e.textContent.trim()).join(',')])`);
+  console.log("  lineage pills:", JSON.stringify(pills));
+  ok("no direct or indirect pill, every forked line has its pill", pills.length > 0 && pills.every(([k, p]) => (/forked/.test(k) ? p === "forked" : p === "")), JSON.stringify(pills));
   // pages
   for (const n of ["game-code", "forked", "plain", "both", "broken", "agents-metawork"]) {
     await open("#/template/" + n);
