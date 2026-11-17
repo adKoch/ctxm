@@ -1,7 +1,7 @@
 ---
 id: TSK-142
 title: "Graph drawing: no hang on a same-row edge, real lanes beside the widest row, one record per route"
-status: working
+status: completed
 requirement: REQ-007
 release: 0.6
 milestone: 6
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/library/lineage.md   # what the lineage answer lists (the edges)
   - wiki/pages/web-ui/checks/browser-drivers-0-6.md   # r06rc4-setup.sh and r06rc4-ui.mjs, which check that no line passes behind a box
   - .claude/rules/clean-code.md   # rule 12: data that belongs together travels in one type
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-141 reviewer
 approved_by: standing approval for corrections (Leader triage 2026-11-17; no visible change for libraries drawn today)
@@ -72,3 +72,8 @@ Scenario: checks
   Wiki: updated wiki/pages/web-ui/lineage/graph.md (margin sentence now points to gotchas; stays under the 600-word limit)
   Wiki: updated wiki/pages/web-ui/lineage/graph-gotchas.md (widening gap beside a row + overhang shift; same-row edge; one record per route and the `labels.get(line)` identity pitfall; covers now include lanes.ts and drawing.ts)
   Wiki: saved ~5 min (graph.md) | cost ~3 min (how scripts/test.sh gets node_modules: scripts/lib/web.sh links them; the server_ui e2e tests fail with 404 unless scripts/build.sh ran first, an existing message already says so)
+- 2026-11-17: review round 1: PASS (suggestion: geometry.ts:9 MARGIN comment stale; nitpicks: graph.md:33 line 129 chars, same-row test checks only "M "; note: a row with no boxes would only widen left, cannot happen today). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — lines cross a row only down a gap, 8 px from boxes, with lanes 8 px apart; I used it to check the widened gap and the lane spacing.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph-gotchas.md — the SVG's size is its width/height attributes (no inline style), so the overhang must grow `width` and shift x, which is what drawing() does.
+  Wiki: also used .claude/rules/clean-code.md (rule 12), wiki/guidelines.md (covers front matter)
+  Wiki: saved ~5 min (graph-gotchas.md; my earlier reviewer note agents/reviewer/graph-lines-routing.md)
