@@ -65,3 +65,10 @@ Scenario: checks
 
 ## Log
 - 2026-11-17: from the TSK-141 review's suggestions 1–3; triaged as a correction (standing approval). Dispatched to worker.
+- 2026-11-17: submission 84a0da5. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — lines cross a row only down a gap, 8 px from boxes, lanes 8 px apart; it said the 16 px margin leaves a gap beside the widest row (that gap was 0 px wide, now corrected)
+  Wiki: must-read wiki/pages/web-ui/lineage/graph-gotchas.md — the SVG's size is its width/height attributes (no inline style), so growing the drawing means growing `width` and moving x, not a viewBox or component change
+  Wiki: also used .claude/rules/clean-code.md (rule 12, function length)
+  Wiki: updated wiki/pages/web-ui/lineage/graph.md (margin sentence now points to gotchas; stays under the 600-word limit)
+  Wiki: updated wiki/pages/web-ui/lineage/graph-gotchas.md (widening gap beside a row + overhang shift; same-row edge; one record per route and the `labels.get(line)` identity pitfall; covers now include lanes.ts and drawing.ts)
+  Wiki: saved ~5 min (graph.md) | cost ~3 min (how scripts/test.sh gets node_modules: scripts/lib/web.sh links them; the server_ui e2e tests fail with 404 unless scripts/build.sh ran first, an existing message already says so)
