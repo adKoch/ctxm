@@ -52,6 +52,7 @@ Scenario: layout and docs
 ## Constraints
 - REQ-006/007 behaviour of the list and the layered graph is unchanged.
 - The switch is usable by keyboard and says which view is chosen (not by colour alone).
+- wiki/pages/web-ui/lineage/graph.md is over the word limit: link the new pages from elsewhere rather than growing it, or split it first.
 
 ## Out of scope
 - Changes inside the outline or network components.
@@ -63,3 +64,4 @@ Scenario: layout and docs
 - The Library offers four views: List, Outline, Graph and Network.
 
 ## Log
+- 2026-11-17: librarian flag: graph.md over the word limit; constraint added. agents/tester/r06rc6-* in scope on purpose (the switch needs a browser driver).

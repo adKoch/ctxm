@@ -1,7 +1,7 @@
 ---
 id: TSK-146
 title: "Web UI: a force-directed network of the library (component, d3-force)"
-status: submitted
+status: working
 requirement: REQ-008
 release: 0.6
 milestone: 8
@@ -71,3 +71,4 @@ Scenario: dependency and checks
 - (with TSK-147) The Library can show a force-directed network of how templates link and fork.
 
 ## Log
+- 2026-11-17: references set by the librarian (931adbc). Dispatched to worker (parallel with the other component task).

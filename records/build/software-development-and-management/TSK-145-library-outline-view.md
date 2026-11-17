@@ -1,7 +1,7 @@
 ---
 id: TSK-145
 title: "Web UI: an indented outline of the library (component)"
-status: submitted
+status: working
 requirement: REQ-008
 release: 0.6
 milestone: 8
@@ -72,3 +72,4 @@ Scenario: checks
 - (with TSK-147) The Library can show an indented outline of how templates inherit.
 
 ## Log
+- 2026-11-17: references set by the librarian (931adbc). Dispatched to worker (parallel with the other component task).
