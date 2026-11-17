@@ -30,6 +30,7 @@ once, as direct, because the answer lists it so. It only groups the answer's lin
 | `src/lib/lineage/kinds.ts` | `KIND_PILLS`: the pill (badge tone and word) of each kind that has one: only `forked`, accent (purple, as the card's `copy` badge). `direct` and `indirect` have none (until TSK-136 they had info and neutral pills) |
 | `src/lib/lineage/LineageList.svelte` | One line per ancestor in the answer's order: the kind's `Badge` if it has a pill, the name (`Shown`, wraps anywhere), `via <name>` for an indirect one, `at <commit>` for a forked one, `(not in the library)` when `inLibrary` is false. With `open`, a name the library holds is a `link` Button |
 | `src/lib/lineage/sections.ts`, `LineageSections.svelte` | The two sections around `LineageList` (`sections.md`) |
+| `src/lib/lineage/legend/LineageLegend.svelte` | The legend lines the graph and the network share (TSK-148); each passes its own arrowhead markers (`arrows`) and last line |
 
 - **Library card:** under the description (and the problem), a `section.inherits` (`aria-label` "inherits from")
   holding the sections at `level` 4, names as plain text: the card's name stays its one link button (the section
