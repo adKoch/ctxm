@@ -1,7 +1,7 @@
 ---
 id: TSK-148
 title: "Web UI: the graph's and the network's legends repeat each other"
-status: working
+status: completed
 requirement: REQ-008
 release: 0.6
 milestone: 8
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/web-ui/lineage/graph-gotchas.md   # markers are defined where the lines are; legend samples use them
   - wiki/pages/web-ui/lineage/network.md   # the network legend and its markers (NetworkLines.svelte)
   - wiki/pages/web-ui/checks/ui-testing.md   # component tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-146 reviewer
 approved_by: standing approval for corrections (Leader triage 2026-11-17; behaviour unchanged)
@@ -58,3 +58,8 @@ Scenario: one legend for both views
   Wiki: also used wiki/pages/web-ui/lineage/graph-gotchas.md (the legend samples use the view's own markers, so marker colours stay in the view)
   Wiki: updated wiki/pages/web-ui/lineage/graph.md, network.md, README.md, graph-gotchas.md
   Wiki: saved ~5 min (graph-gotchas.md, marker ownership)
+- 2026-11-17: review round 1: PASS (suggestion: graph-gotchas.md:17 `../lineage/legend/` reads as a wiki path; nitpick: NetworkLines.svelte:4 comment; note: no test checks each legend's marker id). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — its "Where it is" table lists `LibraryGraph.svelte`, `GraphLegend.svelte` as "The SVG and its legend"; the updated row points to the shared legend, and the page's other rules are untouched.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — it covers `web/src/lib/lineage/**`, so the new `legend/LineageLegend.svelte` is described there and its new "Where it is" row is the right place.
+  Wiki: also used wiki/pages/web-ui/lineage/graph-gotchas.md, wiki/pages/web-ui/lineage/network.md, .claude/rules/clean-code.md (rule 17), .claude/agents/worker.md (wiki description permission)
+  Wiki: saved ~3 min (lineage/README.md, where shared lineage pieces live)
