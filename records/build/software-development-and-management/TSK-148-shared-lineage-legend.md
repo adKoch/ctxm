@@ -1,18 +1,18 @@
 ---
-id:
+id: TSK-148
 title: "Web UI: the graph's and the network's legends repeat each other"
-status: proposed
+status: working
 requirement: REQ-008
 release: 0.6
-milestone:
-branch:
+milestone: 8
+branch: task/TSK-148-shared-lineage-legend
 depends_on: [TSK-146]
-scope: [web/src/lib/graph/GraphLegend.svelte, web/src/lib/network/NetworkLegend.svelte, wiki/pages/web-ui/lineage/graph.md, wiki/pages/web-ui/lineage/network.md]
+scope: [web/src/lib/graph/GraphLegend.svelte, web/src/lib/network/NetworkLegend.svelte, web/src/lib/lineage/legend/**, wiki/pages/web-ui/lineage/graph.md, wiki/pages/web-ui/lineage/network.md]
 wiki:
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-146 reviewer
-approved_by:
+approved_by: standing approval for corrections (Leader triage 2026-11-17; behaviour unchanged)
 ---
 ## Goal
 `web/src/lib/network/NetworkLegend.svelte` (TSK-146) is a copy of `web/src/lib/graph/GraphLegend.svelte`: the same
@@ -41,3 +41,9 @@ Scenario: one legend for both views
 
 ## Release notes
 - (none: internal clean-up)
+
+## Release notes
+- (internal) The graph and network legends share one source.
+
+## Log
+- 2026-11-17: from proposed/lineage-legend-repeated.md (TSK-146 reviewer); triaged as a correction. References set by the Leader. Dispatched to worker (parallel with TSK-147; no shared code files).

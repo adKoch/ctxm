@@ -1,7 +1,7 @@
 ---
 id: TSK-147
 title: "Web UI: the Library's switch offers List, Outline, Graph and Network"
-status: submitted
+status: working
 requirement: REQ-008
 release: 0.6
 milestone: 8
@@ -65,3 +65,4 @@ Scenario: layout and docs
 
 ## Log
 - 2026-11-17: librarian flag: graph.md over the word limit; constraint added. agents/tester/r06rc6-* in scope on purpose (the switch needs a browser driver).
+- 2026-11-17: TSK-145 (b579365) and TSK-146 (e56bfbd) merged. Dispatched to worker (parallel with TSK-148).
