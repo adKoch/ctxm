@@ -1,7 +1,7 @@
 ---
 id: TSK-140
 title: "Fix DEF-006: the Library's sort and List/Graph switch sit beside the filter in a wide window"
-status: working
+status: completed
 requirement: REQ-007
 release: 0.6
 milestone: 6
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/web-ui/screens/look/wrapping.md   # phone width without sideways scroll
   - wiki/pages/web-ui/checks/browser-check.md   # checking the layout in Chrome
   - wiki/pages/web-ui/checks/browser-drivers-0-6.md   # the 0.6 drivers; r06rc4-wide.mjs measures the gap
-rounds: { review: 0/3, defect: 1/3 }
+rounds: { review: 1/3, defect: 1/3 }
 found_by:
   - final testing 0.6 rc.4 (tester)
 approved_by: adam koc (chat, 2026-11-17 — REQ-007 "Approve"; defect fix)
@@ -62,3 +62,8 @@ Scenario: checks
   Wiki: also used wiki/pages/web-ui/checks/browser-check.md (stop Chrome by its --user-data-dir), wiki/pages/web-ui/checks/browser-drivers-0-6.md (the long --user-data-dir hang; nix develop -c node)
   Wiki: updated wiki/pages/web-ui/lineage/sorting.md (why the label doesn't grow, DEF-006, the driver), wiki/pages/web-ui/screens/shortcuts.md (FilterBox row: constant gap, wraps when narrow), wiki/pages/web-ui/checks/browser-drivers-0-6.md (rc.4 setup and wide driver, the expected numbers, how to set a short TMPDIR inside nix develop; covers now lists r06rc4-*)
   Wiki: cost ~10 min (I didn't read browser-drivers-0-6.md before my first run. Chrome hung on a profile under the worktree's tmp-task, which that page already warns about.)
+- 2026-11-17: review round 1: PASS (suggestion: browser-drivers-0-6.md:28 hard-codes this host's sandbox folder; for the librarian). Merged into main; DEF-006 retest at the next final testing.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — SortChoice is a child of FilterBox inside its role="search" row and wraps under the field at phone width; I checked the fix keeps that.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — ViewSwitch (List/Graph, aria-pressed) is in the same FilterBox row and the sort shows with the list only; this is why the driver must measure both views.
+  Wiki: also used wiki/pages/web-ui/checks/browser-drivers-0-6.md, wiki/guidelines.md, .claude/agents/worker.md (whether workers may add wiki descriptions outside scope)
+  Wiki: saved ~5 min (lineage/graph.md: which selector belongs to the switch)
