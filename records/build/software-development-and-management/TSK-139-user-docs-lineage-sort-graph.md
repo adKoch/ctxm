@@ -68,3 +68,10 @@ The "Out of scope" above no longer applies.
 ## Log
 - 2026-11-17: from proposed/user-docs-template-sort.md (TSK-137 worker); reviewer of TSK-138 noted the same gap. Triaged as a correction.
 - 2026-11-17: references set by the librarian (8adf9c9). Dispatched to worker.
+- 2026-11-17: submission 4be748f. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — an unreadable template (lineage null) counts 0 and sorts after the other 0s in both directions; each screen has its own choice, not remembered
+  Wiki: must-read wiki/pages/web-ui/lineage/sections.md — direct section open at first, indirect closed at first, empty section left out, open state per card and not kept across reload
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — a missing template sits one row above the highest template naming it; the filter dims non-matching boxes and curves
+  Wiki: also used wiki/pages/web-ui/lineage/README.md (where the sections appear on card vs page, "via", "(not in the library)", filter matches names only)
+  Wiki: read wiki/pages/web-ui/compose/README.md (sort at head of the Templates card)
+  Wiki: saved ~15 min (wiki/pages/web-ui/lineage/graph.md, sorting.md)
