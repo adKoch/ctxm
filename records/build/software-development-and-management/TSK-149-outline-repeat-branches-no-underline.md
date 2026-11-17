@@ -79,3 +79,4 @@ Scenario: unchanged elsewhere
 
 ## Log
 - 2026-11-17: from REQ-008 amendment 1 (owner, after trying rc.6). Sent to librarian for references.
+- 2026-11-17: librarian references a56953c. Dispatched to worker.
