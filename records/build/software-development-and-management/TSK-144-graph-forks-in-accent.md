@@ -1,7 +1,7 @@
 ---
 id: TSK-144
 title: "Web UI: fork lines in the Library graph use the accent colour"
-status: working
+status: completed
 requirement: REQ-007
 release: 0.6
 milestone: 7
@@ -11,7 +11,7 @@ scope: [web/src/lib/graph/**, web/tests/graph*.test.ts, web/tests/ui-contrast.te
 wiki:
   - wiki/pages/web-ui/lineage/README.md   # the forked pill's accent tone, which the fork lines should match
   - wiki/pages/web-ui/checks/browser-check.md   # checking both themes in Chrome
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-007 amendment 1: "Yes, forks in accent (Recommended)")
 ---
@@ -68,3 +68,9 @@ Scenario: docs and checks
   Wiki: updated wiki/pages/web-ui/lineage/graph-gotchas.md (which tokens colour which lines, the contrast pairs, the legend's markers are shared)
   Wiki: updated wiki/pages/web-ui/screens/look/README.md (the graph's fork lines use the accent, and the contrast test also covers the graph's lines)
   Wiki: saved ~10 min (browser-drivers-0-6.md: short TMPDIR, the order of the setup scripts, nix develop -c node)
+- 2026-11-17: review round 1: PASS (suggestion: graph-gotchas.md covers: lacks GraphLegend.svelte; nitpick: look/README.md reviewed: date). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the edges and the shared arrowhead markers are drawn in LibraryGraph.svelte and the legend reuses those markers, so a marker's colour only needs changing there
+  Wiki: must-read wiki/pages/web-ui/screens/look/README.md — a colour used for lines needs its pair in tests/ui-contrast.test.ts in both themes (3:1 for non-text, 4.5:1 for text); components use var(--...) only
+  Wiki: must-read wiki/pages/web-ui/checks/browser-drivers-0-6.md — r06rc4-ui.mjs is the rc.4 UI driver (Chrome, both themes, line behind a box, sideways scroll, CSP); I relied on the worker's run of it and did not rerun it (the full tier is the tester's)
+  Wiki: read wiki/guidelines.md (page header fields), wiki/pages/web-ui/lineage/graph-gotchas.md
+  Wiki: saved ~5 min (graph.md: the legend's arrowheads are the graph's markers, so I did not need to look for a second marker definition)
