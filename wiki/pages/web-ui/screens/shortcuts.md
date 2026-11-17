@@ -10,7 +10,7 @@ their list. The keys for users: `docs/web-ui.md`. The sidebar that holds the lis
 | File | What it holds |
 |---|---|
 | `lib/shell/filter.ts` | `showsFilter`, `narrowed`: a name's `shown` form holds the filter's text, case ignored |
-| `lib/shell/FilterBox.svelte` | The field (`role="search"`, `type="search"`), Esc clears it; keeps itself for the shortcut. Optional children (Library's List / Graph switch and sort, `../lineage/graph.md`, `../lineage/sorting.md`) sit beside it and wrap |
+| `lib/shell/FilterBox.svelte` | The field (`role="search"`, `type="search"`), Esc clears it; keeps itself for the shortcut. Optional children (Library's List / Graph switch and sort, `../lineage/graph.md`, `../lineage/sorting.md`) follow it with a constant gap at any width and wrap under it when narrow |
 | `lib/shell/NoMatch.svelte` | "No template matches …" (`role="status"`), the filter through `typedText`, *Clear the filter* |
 | `lib/shortcuts.ts` | `SHORTCUTS` (`l`, `p`, `c`, `f`, `?`) and `shortcutOf`: a key press → shortcut, or none |
 | `lib/shortcuts-focus.ts` | The filter field of the screen shown, so `f` can focus it |

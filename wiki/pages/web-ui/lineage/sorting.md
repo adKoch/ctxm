@@ -15,6 +15,9 @@ most inherited first (REQ-007 §2.3, §2a.1–2a.3, §5; TSK-137), counted from 
 
 - **Library:** the `SortChoice` is a child of `FilterBox` (`../screens/shortcuts.md`), after the List / Graph
   switch and shown with the list only (`graph.md`), inside its `role="search"` row, and wraps under the field at phone width. The list is sorted, then narrowed: the filter keeps the sort.
+  The field's `label` does not grow (`flex: 0 1 auto`, the field 24rem wide): a growing label took the whole row and
+  pushed the switch and the sort to the far right of a wide window (DEF-006). `agents/tester/r06rc4-wide.mjs`
+  measures the gaps.
 - **Compose:** the `SortChoice` heads the *Templates* card (Compose has no filter, REQ-007 §5); same words, same
   default. Its own choice: picking one on the Library does not carry over.
 - Not remembered (§2a.3): each screen starts at `name`, so a reload or a new visit goes back to name A–Z.

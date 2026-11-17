@@ -44,8 +44,10 @@ function clearOnEscape(event: KeyboardEvent) {
   align-items: center;
   gap: var(--space-2) var(--space-4);
 }
+/* The label is as wide as its words and a 24rem field, not the row: growing, it pushed the controls after it to the
+   far right of a wide window (DEF-006). In a narrow window it shrinks and the controls wrap under it. */
 label {
-  flex: 1 1 18rem;
+  flex: 0 1 auto;
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
@@ -56,6 +58,7 @@ label {
 }
 input {
   flex: 1;
+  width: 24rem;
   min-width: 0;
   max-width: 24rem;
   font-weight: normal;
