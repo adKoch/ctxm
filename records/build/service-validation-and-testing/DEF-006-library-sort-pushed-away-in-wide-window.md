@@ -18,3 +18,4 @@ Evidence: /tmp/claude-1000/-home-adam-projects-context-manager/ea4ddd34-338b-4ce
 
 ## Log
 - 2026-11-17: filed by the Leader from the 0.6 rc.4 final testing report (tester, main 91cf771), verbatim. Fix task TSK-140, defect round 1/3.
+- 2026-11-17: fixed by TSK-140 (merged after review PASS); retest at the next final testing.
