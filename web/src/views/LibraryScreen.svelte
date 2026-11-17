@@ -1,12 +1,15 @@
 <script lang="ts">
 // Browse: where the library is and its templates as cards, each with its description's first line (getLibrary,
-// listTemplates), or as a graph of how they link and fork (REQ-007 §2.4).
+// listTemplates), or as an outline, a layered graph or a network of how they link and fork (REQ-007 §2.4, REQ-008).
+import type { Label } from "../lib/api/types";
 import { firstLine } from "../lib/description/first-line";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import LibraryGraph from "../lib/graph/LibraryGraph.svelte";
-import ViewSwitch, { type LibraryView } from "../lib/graph/ViewSwitch.svelte";
+import ViewSwitch, { type LibraryView, viewSorts } from "../lib/graph/ViewSwitch.svelte";
 import LineageSections from "../lib/lineage/LineageSections.svelte";
 import type { ScreenContext } from "../lib/navigation";
+import LibraryNetwork from "../lib/network/LibraryNetwork.svelte";
+import LibraryOutline from "../lib/outline/LibraryOutline.svelte";
 import Shown from "../lib/Shown.svelte";
 import FilterBox from "../lib/shell/FilterBox.svelte";
 import { narrowed } from "../lib/shell/filter";
@@ -29,6 +32,10 @@ const libraryOrNothing = $derived(library.catch(() => null));
 let filter = $state("");
 let order: SortOrder = $state(DEFAULT_SORT);
 let view: LibraryView = $state("list");
+
+function openTemplate(name: Label) {
+  context.open({ kind: "template", name });
+}
 
 function clearFilter() {
   filter = "";
@@ -65,7 +72,7 @@ function clearFilter() {
   <h3>Templates</h3>
   <FilterBox bind:value={filter} label="Filter templates">
     <ViewSwitch bind:value={view} />
-    {#if view === "list"}
+    {#if viewSorts(view)}
       <SortChoice bind:value={order} label="Sort templates" />
     {/if}
   </FilterBox>
@@ -75,8 +82,12 @@ function clearFilter() {
     {@const shown = narrowed(sortedTemplates(list.templates, order), filter, (template) => template.name.shown)}
     {#if list.templates.length === 0}
       <p>The library has no templates yet.</p>
+    {:else if view === "outline"}
+      <LibraryOutline templates={list.templates} {order} {filter} open={openTemplate} />
     {:else if view === "graph"}
-      <LibraryGraph templates={list.templates} {filter} open={(name) => context.open({ kind: "template", name })} />
+      <LibraryGraph templates={list.templates} {filter} open={openTemplate} />
+    {:else if view === "network"}
+      <LibraryNetwork templates={list.templates} {filter} open={openTemplate} />
     {:else if shown.length === 0}
       <NoMatch {filter} thing="template" clear={clearFilter} />
     {:else}

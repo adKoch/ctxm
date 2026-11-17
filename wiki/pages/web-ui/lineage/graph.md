@@ -19,7 +19,7 @@ neutral grey), bases on top (REQ-007 §2.4, §2a.4–2a.6; TSK-138), drawn from 
 | `src/lib/graph/labels.ts` | Each "forked" label: the first place clear of labels and boxes, middles of its curves first |
 | `src/lib/graph/relations.ts` | A box's lines in words ("links a; forked from b; problem: …"), its `aria-describedby` |
 | `LibraryGraph.svelte`, `GraphLegend.svelte` | The SVG and its legend (`../lineage/legend/`) |
-| `ViewSwitch.svelte` | *List* / *Graph* (`aria-pressed`) in the `FilterBox` row; the sort shows only with the list |
+| `ViewSwitch.svelte` | The Library's four views: `../screens/library-views.md` |
 
 ## Rows and columns
 - Row 0 holds the templates that inherit from nothing in the graph; every other template sits one row below the

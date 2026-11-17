@@ -25,7 +25,7 @@ reaches every part of the sidebar and the breadcrumb, Enter opens it.
 project's path, as the name is shown (`202e` finds `invoice\u{202e}exe.md`), case ignored. When nothing matches the
 screen says so; *Clear the filter* or Esc in the box shows all again.
 
-**Library** (beside its filter) and **Compose** (at the head of its *Templates* card) each have a *Sort templates*
+**Library** (beside its filter, with *List* and *Outline*) and **Compose** (at the head of its *Templates* card) each have a *Sort templates*
 choice: *Name A–Z*, *Fewest inherited first* (the default: bases first) or *Most inherited first*. A template's count is every
 template it inherits from: its direct links, the templates it was forked from and the templates reached through a
 link, each template once. A template whose `template.toml` cannot be read counts 0 and comes after the other 0s in
@@ -63,8 +63,22 @@ screen's address back as a new entry.
   A template reached both ways is listed once, as direct; a name the library does not hold says
   `(not in the library)`. Each card opens and closes its sections on its own, and nothing is kept across a reload.
   The filter matches a template's own name only, not the names it inherits from.
-- The Library's *List* / *Graph* switch, beside its filter, shows the cards or a graph of the whole library; each
-  visit starts on *List*, and the sort shows with the list only. A legend above the graph says what it shows:
+- The Library's switch beside its filter shows the templates four ways: *List* (the cards), *Outline*, *Graph* and
+  *Network*. The chosen one is marked (and announced as pressed), Tab and Enter or Space pick one, and in a narrow
+  window the four wrap onto a second line. Each visit starts on *List*. The sort shows with *List* and *Outline*,
+  which list templates in an order, and not with *Graph* and *Network*; the filter and the sort stay as they are
+  when you switch.
+- The **outline** shows who inherits from whom as an indented list:
+  - bases (templates that inherit from nothing), missing templates and templates whose `template.toml` cannot be
+    read at the top; each template under every template it links, the first time with what is under it, then as
+    one line marked "also under <name>" (or "also at the top");
+  - a template forked from another under its source with the `forked` pill; a missing template as plain text, "not
+    in the library"; a template on a link loop shown once, with its problem;
+  - each line with templates under it has a toggle (Tab, then Enter or Space) that folds and unfolds them; all start
+    unfolded and nothing is remembered; a name (click, or Tab and Enter) opens its page;
+  - templates under one line, and the top line, follow the sort choice; the filter keeps each matching template with
+    the path from its base above it and hides the rest.
+- The **graph** draws the whole library in layers. A legend above it says what it shows:
   - a box per template; Tab reaches it, Enter or a click opens its page, and its tooltip holds the whole name and
     any problem;
   - a solid arrow from a template to each template it links, in neutral grey, and a dashed line labelled "forked" to
@@ -77,6 +91,12 @@ screen's address back as a new entry.
   - a dashed box saying "not in the library" for a template that is linked or forked from but missing, one row
     above the highest template naming it; it does not open;
   - the filter dims, rather than hides, the boxes that do not match and every line with an end that does not match.
+- The **network** draws the same templates and lines with the graph's marks, a legend above it, but placed by
+  forces instead of layers: templates joined by a line pull together, all templates push apart. It settles in a short opening
+  animation, or at once when the system asks for less motion. It opens the same way every visit for the same
+  library. Drag a box to move it; the others follow, and a reload puts everything back. A click (not a drag), or Tab
+  and Enter, opens a template's page; Tab goes through the boxes in name order. The filter dims as in the graph, and
+  a large network scrolls inside its own area.
 - A **template** lists its entries: a link to another template, or a fragment with the file it targets, its merge
   type and, when its variables are filled in, `rendered` (*Edit template* opens the editor, below); then its
   variables. *Preview flattened* and *Compose a template* are its actions. The **preview** is a table of the

@@ -14,8 +14,8 @@ from the lineage the API already answers.
 | `src/lib/sorting/inherited.ts` | `SortOrder` (`name`, `fewest`, `most`), `DEFAULT_SORT` (`fewest`), `SORT_ORDERS` (the offered words, in rc.4's order: name, fewest, most), `inheritedCount`, `compareNames`, `sortedTemplates` |
 | `src/lib/sorting/SortChoice.svelte` | A labelled native `select` ("Sort templates", `label.sort`) bound to a `SortOrder` |
 
-- **Library:** the `SortChoice` is a child of `FilterBox` (`../screens/shortcuts.md`), after the List / Graph
-  switch and shown with the list only (`graph.md`), inside its `role="search"` row, and wraps under the field at phone width. The list is sorted, then narrowed: the filter keeps the sort.
+- **Library:** the `SortChoice` is a child of `FilterBox` (`../screens/shortcuts.md`), after the view
+  switch and shown with List and Outline only (`../screens/library-views.md`), inside its `role="search"` row, and wraps under the field at phone width. The list is sorted, then narrowed: the filter keeps the sort.
   The field's `label` does not grow (`flex: 0 1 auto`, the field 24rem wide): a growing label took the whole row and
   pushed the switch and the sort to the far right of a wide window (DEF-006). `agents/tester/r06rc4-wide.mjs`
   measures the gaps.
