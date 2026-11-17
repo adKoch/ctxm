@@ -7,7 +7,7 @@ reviewed: 2026-11-17
 The Library switches between its cards and a graph of the whole library: a box per template, a solid arrow per link,
 a dashed line labelled "forked" per fork in the `forked` pill's accent colour (amendment 1.2, TSK-144; links stay
 neutral grey), bases on top (REQ-007 §2.4, §2a.4–2a.6; TSK-138), drawn from the lineages
-`listTemplates` already answers, with no library and no API change.
+`listTemplates` already answers, with no library or API change.
 
 ## Where it is
 | File | What it holds |
@@ -18,7 +18,7 @@ neutral grey), bases on top (REQ-007 §2.4, §2a.4–2a.6; TSK-138), drawn from 
 | `src/lib/graph/lanes.ts` | A line spanning several rows crosses each row between straight down the gap nearest its straight way, 8 px from boxes; lines sharing a gap get lanes 8 px apart |
 | `src/lib/graph/labels.ts` | Each "forked" label: the first place clear of labels and boxes, middles of its curves first |
 | `src/lib/graph/relations.ts` | A box's lines in words ("links a; forked from b; problem: …"), its `aria-describedby` |
-| `LibraryGraph.svelte`, `GraphLegend.svelte` | The SVG and its legend |
+| `LibraryGraph.svelte`, `GraphLegend.svelte` | The SVG and its legend (`../lineage/legend/`) |
 | `ViewSwitch.svelte` | *List* / *Graph* (`aria-pressed`) in the `FilterBox` row; the sort shows only with the list |
 
 ## Rows and columns
