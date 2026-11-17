@@ -1,7 +1,7 @@
 ---
 id: TSK-150
 title: "User guide: an outline loop shows once per place"
-status: working
+status: completed
 requirement: REQ-008
 release: 0.6
 milestone: 9
@@ -10,7 +10,7 @@ depends_on: [TSK-149]
 scope: [docs/web-ui.md, wiki/pages/web-ui/lineage/outline/README.md]
 wiki:
   - wiki/pages/web-ui/lineage/outline/shape.md   # how loops and repeated branches are shown now
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-149 reviewer
 approved_by: standing approval for corrections (Leader triage 2026-11-17; behaviour unchanged)
@@ -52,3 +52,7 @@ Scenario: the guide matches the outline
   Wiki: must-read wiki/pages/web-ui/lineage/outline/shape.md — "a loop shows once per place it is reached from"; a link back to a template on the way down is never followed, so every walk ends
   Wiki: read wiki/pages/web-ui/lineage/outline/README.md
   Wiki: saved ~5 min (shape.md)
+- 2026-11-17: review round 1: PASS, no findings. Merged into main (6d2fc8d); scripts/check.sh ok.
+  Wiki: must-read wiki/pages/web-ui/lineage/outline/shape.md — a link back to a template on the way down is never followed, so every walk ends; a loop shows once per place it is reached from, and each loop template has the problem
+  Wiki: read wiki/pages/web-ui/lineage/outline/README.md
+  Wiki: saved ~3 min (shape.md)
