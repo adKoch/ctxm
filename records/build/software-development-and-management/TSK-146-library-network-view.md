@@ -9,11 +9,27 @@ branch: task/TSK-146-library-network-view
 depends_on: []
 scope: [web/src/lib/network/**, web/package.json, web/package-lock.json, THIRD-PARTY-NOTICES, scripts/notices/**, web/tests/network*.test.ts, wiki/pages/web-ui/lineage/network*.md, wiki/pages/development/packaging/**]
 wiki:
+  - wiki/pages/development/packaging/gotchas.md   # notices go stale on merge; regenerate after adding a dependency
+  - wiki/pages/development/web-toolchain.md   # npm conventions, pinning, the lock file
+  - wiki/pages/development/web-gotchas.md   # read-only store, new tracked files before nix develop
+  - wiki/pages/web-ui/lineage/README.md   # the lineage the API answers and the forked pill
+  - wiki/pages/web-ui/checks/browser-drivers.md   # Chrome drivers for the browser check of both themes, drag, keyboard
+  - wiki/pages/web-ui/checks/ui-testing.md   # component tests in happy-dom
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub library
+  - wiki/pages/web-ui/screens/look/README.md   # tokens, themes, contrast
+  - wiki/pages/web-ui/lineage/sorting.md   # filter/sort conventions beside the views
+  - wiki/pages/web-ui/contract.md   # CSP stays unchanged (bundled)
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-008 "Approve"; ADR-021)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/lineage/graph.md   # closest model: the layered graph (data, legend, forks dashed in accent, problems, filter)
+- wiki/pages/web-ui/lineage/graph-gotchas.md   # CSP refuses inline style, focus ring, Enter in tests, the stub's edges
+- wiki/pages/development/packaging/README.md   # THIRD-PARTY-NOTICES and the notices scripts a new npm dependency must pass
+[tester]
+- wiki/pages/web-ui/checks/browser-drivers-0-6.md   # Chrome driver lessons of release 0.6 (token, user-data-dir, buttons)
 
 ## Goal
 A component shows the library as a force-directed network, using d3-force, that opens the same way on every visit,

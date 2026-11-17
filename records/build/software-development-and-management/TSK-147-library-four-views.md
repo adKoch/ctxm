@@ -9,11 +9,24 @@ branch: task/TSK-147-library-four-views
 depends_on: [TSK-145, TSK-146]
 scope: [web/src/lib/graph/ViewSwitch.svelte, web/src/views/LibraryScreen.svelte, web/tests/graph-screen.test.ts, web/tests/views*.test.ts, web/tests/library-look.test.ts, agents/tester/r06rc6-*, docs/web-ui.md, wiki/pages/web-ui/lineage/**, wiki/pages/web-ui/screens/**]
 wiki:
+  - wiki/pages/web-ui/lineage/README.md   # lineage pages index; outline and network pages from TSK-145/146 to link
+  - wiki/pages/web-ui/screens/shortcuts.md   # the Library filter and keyboard use
+  - wiki/pages/web-ui/screens/look/wrapping.md   # the switch wraps at phone width
+  - wiki/pages/web-ui/screens/look/README.md   # themes and tokens
+  - wiki/pages/web-ui/lineage/graph-gotchas.md   # focus ring, Enter in tests
+  - wiki/pages/web-ui/checks/browser-drivers.md   # Chrome drivers
+  - wiki/pages/web-ui/checks/ui-testing.md   # component tests
+  - wiki/pages/web-ui/screens/structure.md   # the web/ layout and screens
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-008 "Approve")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/lineage/graph.md   # closest model: how the graph was added to the Library with its switch (ViewSwitch, filter, sort)
+- wiki/pages/web-ui/lineage/sorting.md   # the sort shown only with List and Outline; sort and filter kept across views
+[tester]
+- wiki/pages/web-ui/checks/browser-drivers-0-6.md   # Chrome driver lessons of release 0.6 for the 390/1280 px, both-theme check
 
 ## Goal
 The Library's switch beside the filter offers List, Outline, Graph and Network, placing the outline (TSK-145) and the
