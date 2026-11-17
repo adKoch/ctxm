@@ -1,7 +1,7 @@
 ---
 id: TSK-150
 title: "User guide: an outline loop shows once per place"
-status: submitted
+status: working
 requirement: REQ-008
 release: 0.6
 milestone: 9
@@ -48,3 +48,7 @@ Scenario: the guide matches the outline
 
 ## Log
 - 2026-11-17: from the TSK-149 review suggestion and nitpick; triaged as a correction. References set by the Leader. Dispatched to worker.
+- 2026-11-17: submission 6f9eb2b. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/outline/shape.md — "a loop shows once per place it is reached from"; a link back to a template on the way down is never followed, so every walk ends
+  Wiki: read wiki/pages/web-ui/lineage/outline/README.md
+  Wiki: saved ~5 min (shape.md)
