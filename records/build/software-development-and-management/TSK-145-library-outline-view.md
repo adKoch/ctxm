@@ -73,3 +73,12 @@ Scenario: checks
 
 ## Log
 - 2026-11-17: references set by the librarian (931adbc). Dispatched to worker (parallel with the other component task).
+- 2026-11-17: submission ea6fec8. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the graph's model uses each lineage's direct and forked ancestors, and a missing ancestor becomes a node whose `inLibrary` is the ancestor's flag; I followed the same approach, and the problem is the summary's own, else `lineage.problem`.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — `KIND_PILLS.forked` (accent tone, word "forked") is the only pill; I used it for forked lines and added an outline row to the item table.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — `sortedTemplates` and `compareNames` give the order; I rank siblings by a template's index in `sortedTemplates`.
+  Wiki: read wiki/pages/web-ui/lineage/graph-gotchas.md, wiki/pages/web-ui/lineage/sections.md (toggle markup: ▸/▾ `::before` with empty alt text, aria-expanded), wiki/pages/web-ui/lineage/tests.md, wiki/pages/web-ui/checks/ui-testing.md, wiki/pages/web-ui/checks/stub-and-tests.md (deleteOnDisk for a missing link, compose copies links), wiki/pages/web-ui/screens/look/README.md, wiki/pages/web-ui/screens/look/wrapping.md, wiki/pages/core/library/lineage.md (self-links and loop back-links are left out of ancestors)
+  Wiki: created wiki/pages/web-ui/lineage/outline.md
+  Wiki: updated wiki/pages/web-ui/lineage/README.md
+  Wiki: saved ~10 min (graph.md and sections.md: the model approach and the toggle markup were ready to reuse)
+  Wiki: cost ~5 min (scoped CSS between instances of the same recursive component; Biome flagging a recursive snippet's parameter as unused; both now in outline.md's Gotchas)
