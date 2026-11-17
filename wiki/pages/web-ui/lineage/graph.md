@@ -1,5 +1,5 @@
 ---
-covers: [web/src/lib/graph/**, web/tests/graph.test.ts, web/tests/graph-screen.test.ts]
+covers: [web/src/lib/graph/**, web/tests/graph.test.ts, web/tests/graph-lines.test.ts, web/tests/graph-screen.test.ts]
 reviewed: 2026-11-17
 ---
 # The Library's graph
@@ -13,7 +13,9 @@ a dashed line labelled "forked" per fork, bases on top (REQ-007 §2.4, §2a.4–
 |---|---|
 | `src/lib/graph/model.ts` | `libraryGraph(templates)`: one node per raw name; per ancestor of each lineage one edge (direct: link, forked: fork, indirect: a link from its `via`; forks are never walked), repeats and self-edges dropped. A name no template lists becomes a node whose `inLibrary` is the ancestor's own flag |
 | `src/lib/graph/rows.ts` | `placed`: each node's row and column (below) |
-| `src/lib/graph/drawing.ts` | Pixels: fixed boxes (176 × 68), rows centred, a cubic curve per edge; a fork beside a link of the same two templates is moved aside |
+| `src/lib/graph/drawing.ts` | Pixels: fixed boxes (176 × 68, `geometry.ts`), rows centred, per edge a line of upright cubic curves, one per space between two rows; a fork beside a link of the same two templates is moved aside |
+| `src/lib/graph/lanes.ts` | A line spanning several rows crosses each row between straight down the gap nearest its straight way, 8 px from boxes; lines sharing a gap get lanes 8 px apart |
+| `src/lib/graph/labels.ts` | Each "forked" label: the first place clear of labels and boxes, middles of its curves first |
 | `src/lib/graph/relations.ts` | A box's lines in words ("links a; forked from b; problem: …"), its `aria-describedby` |
 | `LibraryGraph.svelte`, `GraphLegend.svelte` | The SVG and its legend |
 | `ViewSwitch.svelte` | *List* / *Graph* (`aria-pressed`) in the `FilterBox` row; the sort shows only with the list |
@@ -27,7 +29,8 @@ a dashed line labelled "forked" per fork, bases on top (REQ-007 §2.4, §2a.4–
   top row its curve crossed every row between and passed behind other boxes, and a fork's label then sat between two
   unrelated boxes.
 - Columns: the top row by name (`compareNames`), each row below by the mean column of its parents, then by name.
-  Curves spanning several rows can still pass behind a box; boxes are drawn over curves.
+- No line passes behind a box (DEF-007): curves stay between rows and cross a row only down a gap; the 16 px margin
+  leaves one beside the widest row. `graph-lines.test.ts` and `r06rc4-ui.mjs` sample each path against the boxes.
 
 ## What a box shows
 - A template is a native `button` (Tab, Enter, click open its page through `context.open`); its name is `Shown`

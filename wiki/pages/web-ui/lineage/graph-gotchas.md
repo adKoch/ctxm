@@ -1,5 +1,5 @@
 ---
-covers: [web/src/lib/graph/LibraryGraph.svelte, web/tests/graph-screen.test.ts]
+covers: [web/src/lib/graph/LibraryGraph.svelte, web/src/lib/graph/labels.ts, web/tests/graph-screen.test.ts]
 reviewed: 2026-11-17
 ---
 # The Library graph: gotchas
@@ -18,3 +18,9 @@ What drawing the Library's graph (`graph.md`) ran into: the CSP, colours, the fo
 - The stub's default templates already link (`rust` → `claude-base`) and fork (`game\u{a0}art` from the missing
   `art`): a test counts edges against a plain `ContractStub`'s. Copying a template copies its links, so a fork made
   by Compose also links what its source linked.
+- Two lines leaving one box together (both forks of `forklink`) start at the same point, so their labels at the
+  middle of the first curve printed over each other ("forkedd"); `labels.ts` moves a label to another curve of its
+  line. Look at the 2560 px screenshot: the unit tests check overlaps only against an estimated label size (52 × 18).
+- To check the drawing in Chrome: `r06m1-setup.sh`, `r06rc3-setup.sh`, `r06rc4-setup.sh` on one root (run them with
+  `bash`, they are not executable), then `nix develop -c node agents/tester/r06rc4-ui.mjs <root> <ctxm> <shots>`; it
+  checks at 2560, 1280 and 390 px, light and dark, that no path point lies inside a box.
