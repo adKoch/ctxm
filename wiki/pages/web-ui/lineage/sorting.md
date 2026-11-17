@@ -4,13 +4,14 @@ reviewed: 2026-11-17
 ---
 # Sorting templates by how much they inherit
 
-The Library (beside its filter) and Compose's template list sort templates by name A–Z, fewest inherited first or
-most inherited first (REQ-007 §2.3, §2a.1–2a.3, §5; TSK-137), counted from the lineage the API already answers.
+The Library (beside its filter) and Compose's template list sort templates by name A–Z, fewest inherited first (the
+default, REQ-007 amendment 1.1, TSK-143) or most inherited first (REQ-007 §2.3, §2a.1–2a.3, §5; TSK-137), counted
+from the lineage the API already answers.
 
 ## Where it is
 | File | What it holds |
 |---|---|
-| `src/lib/sorting/inherited.ts` | `SortOrder` (`name`, `fewest`, `most`), `SORT_ORDERS` (the offered words, default first), `inheritedCount`, `compareNames`, `sortedTemplates` |
+| `src/lib/sorting/inherited.ts` | `SortOrder` (`name`, `fewest`, `most`), `DEFAULT_SORT` (`fewest`), `SORT_ORDERS` (the offered words, in rc.4's order: name, fewest, most), `inheritedCount`, `compareNames`, `sortedTemplates` |
 | `src/lib/sorting/SortChoice.svelte` | A labelled native `select` ("Sort templates", `label.sort`) bound to a `SortOrder` |
 
 - **Library:** the `SortChoice` is a child of `FilterBox` (`../screens/shortcuts.md`), after the List / Graph
@@ -20,7 +21,9 @@ most inherited first (REQ-007 §2.3, §2a.1–2a.3, §5; TSK-137), counted from 
   measures the gaps.
 - **Compose:** the `SortChoice` heads the *Templates* card (Compose has no filter, REQ-007 §5); same words, same
   default. Its own choice: picking one on the Library does not carry over.
-- Not remembered (§2a.3): each screen starts at `name`, so a reload or a new visit goes back to name A–Z.
+- Not remembered (§2a.3): each screen starts at `DEFAULT_SORT`, so a reload or a new visit goes back to fewest
+  inherited first. Both screens and `SortChoice` take the default from that one constant; the default is not the
+  first option, so a check must not read "the first option" as "the default".
 
 ## The count and the order
 - `inheritedCount` is the number of distinct `template.raw` among the lineage's ancestors: direct links, forked
