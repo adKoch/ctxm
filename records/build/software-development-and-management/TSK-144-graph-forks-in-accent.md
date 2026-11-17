@@ -59,3 +59,12 @@ Scenario: docs and checks
 
 ## Log
 - 2026-11-17: from REQ-007 amendment 1 (rc.4 change request). References set by the Leader. Dispatched to worker.
+- 2026-11-17: submission b3913ad. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the edges are drawn in LibraryGraph.svelte with the arrowheads as shared markers, and the legend reuses those markers, so changing a marker's colour once covers the legend's arrowheads too
+  Wiki: must-read wiki/pages/web-ui/screens/look/README.md — a colour used for lines needs its pair in tests/ui-contrast.test.ts in both themes (3:1 for non-text, 4.5:1 for text), and components use var(--...) only
+  Wiki: must-read wiki/pages/web-ui/checks/browser-drivers-0-6.md — run the drivers as nix develop -c node with a short TMPDIR under /tmp and the setup scripts via bash; used for r06rc4-ui.mjs and r06rc4-scrolled.mjs
+  Wiki: read wiki/pages/web-ui/lineage/README.md (the forked pill is the accent tone, KIND_PILLS)
+  Wiki: updated wiki/pages/web-ui/lineage/graph.md (forks drawn in accent, links neutral)
+  Wiki: updated wiki/pages/web-ui/lineage/graph-gotchas.md (which tokens colour which lines, the contrast pairs, the legend's markers are shared)
+  Wiki: updated wiki/pages/web-ui/screens/look/README.md (the graph's fork lines use the accent, and the contrast test also covers the graph's lines)
+  Wiki: saved ~10 min (browser-drivers-0-6.md: short TMPDIR, the order of the setup scripts, nix develop -c node)
