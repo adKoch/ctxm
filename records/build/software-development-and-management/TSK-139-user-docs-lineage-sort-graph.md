@@ -1,7 +1,7 @@
 ---
 id: TSK-139
 title: "Docs: docs/web-ui.md describes the inherits sections, the sort and the graph"
-status: working
+status: completed
 requirement: REQ-007
 release: 0.6
 milestone: 6
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/web-ui/compose/README.md   # Compose's template list, where the sort also appears
   - wiki/pages/web-ui/screens/README.md   # the screens the guide walks through (Library, a template's page)
   - wiki/pages/development/wiki-pages.md   # form of the wiki pages, if a page needs a link to the docs
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
   - TSK-137 worker
   - TSK-138 worker and reviewer
@@ -75,3 +75,9 @@ The "Out of scope" above no longer applies.
   Wiki: also used wiki/pages/web-ui/lineage/README.md (where the sections appear on card vs page, "via", "(not in the library)", filter matches names only)
   Wiki: read wiki/pages/web-ui/compose/README.md (sort at head of the Templates card)
   Wiki: saved ~15 min (wiki/pages/web-ui/lineage/graph.md, sorting.md)
+- 2026-11-17: review round 1: PASS (no findings). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — `lineage: null` counts 0 and sorts after the other 0s in both directions; Compose keeps its own choice, not carried over from the Library
+  Wiki: must-read wiki/pages/web-ui/lineage/sections.md — direct section open at first, indirect closed at first; a section with nothing in it is left out; open state per card, not kept across a reload
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — a missing template (`inLibrary: false`) sits one row above the highest template naming it and is a non-focusable dashed div; the filter dims boxes and curves whose ends do not match
+  Wiki: also used wiki/pages/web-ui/lineage/README.md (card vs page placement, broken link/loop shown on the page, filter matches names only)
+  Wiki: saved ~10 min (wiki/pages/web-ui/lineage/graph.md, sorting.md)
