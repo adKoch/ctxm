@@ -27,3 +27,7 @@ What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the drivers 
   16 px to the switch at every wide width; at 390 px the gaps are negative (the controls wrapped under the field).
   The short `--user-data-dir` above: run it with `TMPDIR=$(mktemp -d /tmp/<name>-XXXX)` inside
   `nix develop -c bash -c '…'` (`m1-lib.mjs` takes the profile from `os.tmpdir()`), then `pgrep -f` that folder.
+- rc.4 round 2 (TSK-141, TSK-142): at 1280 px the graph scrolls inside its own box (the page does not), so the fork
+  lines of `forklink` are off screen; `r06rc4-scrolled.mjs <root> <ctxm> <shots>` shoots the box scrolled to the right
+  end, light and dark. `r06rc4-ui.mjs` also fails when a line's path enters a box that is not its end. The setup
+  scripts are run as `bash <script>` (the files are not executable).
