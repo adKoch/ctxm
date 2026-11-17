@@ -1,7 +1,7 @@
 ---
 id: TSK-145
 title: "Web UI: an indented outline of the library (component)"
-status: working
+status: completed
 requirement: REQ-008
 release: 0.6
 milestone: 8
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/web-ui/screens/look/wrapping.md   # long names wrap, phone width
   - wiki/pages/core/library/lineage.md   # what the lineage answer holds (order, missing, loop problem)
   - wiki/pages/web-ui/contract.md   # the page's CSP
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-008 "Approve")
 ---
@@ -73,3 +73,31 @@ Scenario: checks
 
 ## Log
 - 2026-11-17: references set by the librarian (931adbc). Dispatched to worker (parallel with the other component task).
+- 2026-11-17: submission ea6fec8. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the graph's model uses each lineage's direct and forked ancestors, and a missing ancestor becomes a node whose `inLibrary` is the ancestor's flag; I followed the same approach, and the problem is the summary's own, else `lineage.problem`.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — `KIND_PILLS.forked` (accent tone, word "forked") is the only pill; I used it for forked lines and added an outline row to the item table.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — `sortedTemplates` and `compareNames` give the order; I rank siblings by a template's index in `sortedTemplates`.
+  Wiki: read wiki/pages/web-ui/lineage/graph-gotchas.md, wiki/pages/web-ui/lineage/sections.md (toggle markup: ▸/▾ `::before` with empty alt text, aria-expanded), wiki/pages/web-ui/lineage/tests.md, wiki/pages/web-ui/checks/ui-testing.md, wiki/pages/web-ui/checks/stub-and-tests.md (deleteOnDisk for a missing link, compose copies links), wiki/pages/web-ui/screens/look/README.md, wiki/pages/web-ui/screens/look/wrapping.md, wiki/pages/core/library/lineage.md (self-links and loop back-links are left out of ancestors)
+  Wiki: created wiki/pages/web-ui/lineage/outline.md
+  Wiki: updated wiki/pages/web-ui/lineage/README.md
+  Wiki: saved ~10 min (graph.md and sections.md: the model approach and the toggle markup were ready to reuse)
+  Wiki: cost ~5 min (scoped CSS between instances of the same recursive component; Biome flagging a recursive snippet's parameter as unused; both now in outline.md's Gotchas)
+- 2026-11-17: review round 1: PASS with issue 1 (non-blocking: with a loop plus a template linking outside it, roots are re-sorted after the walk, so an "also under …" line can come before the full line; breaks scenario 1 in that edge case). Leader: fix it in this task before merging; back to worker.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the graph's model turns a missing ancestor into a node whose `inLibrary` is the ancestor's own flag, and the problem is the summary's own, else `lineage.problem`; I checked that `outlineTemplates` does the same.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — `KIND_PILLS.forked` (accent, word "forked") is the only kind pill; the outline uses it for forked lines, and the new item row follows the table's form.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — `sortedTemplates` breaks ties by `compareNames` on raw names, and `fewest` is the default; I used this to check that `ranks` follows the sort choice and to build the default-sort case in finding 1.
+  Wiki: read wiki/pages/web-ui/lineage/outline.md (new), wiki/pages/web-ui/lineage/graph.md (loop and problem rules)
+  Wiki: saved ~5 min (graph.md: the loop and problem conventions made the model easy to check)
+  Wiki: cost ~5 min (how to run a single Vitest file from the host and see its output; saved in /home/adam/projects/context-manager/agents/reviewer/vitest-probe.md)
+- 2026-11-17: round-1 fixes submitted, 095b5ad. Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the graph orders rows by walking in name order, which is where I saw that walk order and reading order can differ.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — unchanged in this round; the outline row added in ea6fec8 still holds.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — roots, loop roots included, follow `sortedTemplates`' order through `ranks`.
+  Wiki: updated wiki/pages/web-ui/lineage/outline.md (the loop paragraph now says roots are walked again in sort order and why; the table row has its path prefix)
+  Wiki: saved ~0 min | cost ~0 min
+- 2026-11-17: review round 2: PASS (no findings). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the graph's rows come from a walk in name order, where a link back to the template being walked is skipped; I used this to check the outline's loop handling against it.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — `KIND_PILLS.forked` is the only kind pill, and its outline row from ea6fec8 is unchanged and still right.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — the default sort is `fewest`. That order puts a loop's root ahead of a missing root, which is the case the new test covers.
+  Wiki: read wiki/pages/web-ui/lineage/outline.md (updated)
+  Wiki: saved ~0 min | cost ~0 min

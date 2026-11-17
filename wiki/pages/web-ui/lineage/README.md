@@ -22,6 +22,7 @@ once, as direct, because the answer lists it so. It only groups the answer's lin
 | `graph-gotchas.md` | What drawing the graph ran into: no inline style, the focus ring, Enter in tests, the stub's edges |
 | `network.md` | The force-directed network of the library (d3-force): same picture every visit, dragging, less motion (REQ-008, TSK-146) |
 | `network-gotchas.md` | What building the network ran into: pointer capture, dimming over lines, hidden labels, the checks |
+| `outline.md` | The Library's indented outline: bases as roots, "also under", folding, loops, the filter's paths (REQ-008, TSK-145) |
 
 ## Where it is
 | File | What it holds |
