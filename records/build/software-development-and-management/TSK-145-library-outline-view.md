@@ -1,7 +1,7 @@
 ---
 id: TSK-145
 title: "Web UI: an indented outline of the library (component)"
-status: working
+status: completed
 requirement: REQ-008
 release: 0.6
 milestone: 8
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/web-ui/screens/look/wrapping.md   # long names wrap, phone width
   - wiki/pages/core/library/lineage.md   # what the lineage answer holds (order, missing, loop problem)
   - wiki/pages/web-ui/contract.md   # the page's CSP
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-008 "Approve")
 ---
@@ -94,4 +94,10 @@ Scenario: checks
   Wiki: must-read wiki/pages/web-ui/lineage/README.md — unchanged in this round; the outline row added in ea6fec8 still holds.
   Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — roots, loop roots included, follow `sortedTemplates`' order through `ranks`.
   Wiki: updated wiki/pages/web-ui/lineage/outline.md (the loop paragraph now says roots are walked again in sort order and why; the table row has its path prefix)
+  Wiki: saved ~0 min | cost ~0 min
+- 2026-11-17: review round 2: PASS (no findings). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the graph's rows come from a walk in name order, where a link back to the template being walked is skipped; I used this to check the outline's loop handling against it.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — `KIND_PILLS.forked` is the only kind pill, and its outline row from ea6fec8 is unchanged and still right.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — the default sort is `fewest`. That order puts a loop's root ahead of a missing root, which is the case the new test covers.
+  Wiki: read wiki/pages/web-ui/lineage/outline.md (updated)
   Wiki: saved ~0 min | cost ~0 min
