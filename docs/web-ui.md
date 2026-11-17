@@ -25,6 +25,13 @@ reaches every part of the sidebar and the breadcrumb, Enter opens it.
 project's path, as the name is shown (`202e` finds `invoice\u{202e}exe.md`), case ignored. When nothing matches the
 screen says so; *Clear the filter* or Esc in the box shows all again.
 
+**Library** (beside its filter) and **Compose** (at the head of its *Templates* card) each have a *Sort templates*
+choice: *Name A–Z* (the default), *Fewest inherited first* or *Most inherited first*. A template's count is every
+template it inherits from: its direct links, the templates it was forked from and the templates reached through a
+link, each template once. A template whose `template.toml` cannot be read counts 0 and comes after the other 0s in
+both directions; templates with the same count are in name order. The filter keeps the sort. Each screen has its own
+choice, and neither is remembered: a reload or a new visit starts at *Name A–Z* again.
+
 Keyboard shortcuts, one key each, never while the focus is in a field or an editor and never with Ctrl, Alt or Cmd:
 
 | Key | What it does |
@@ -44,6 +51,31 @@ screen's address back as a new entry.
   first line of its description (as text), a `copy` badge for a template made by copy, and a `problem` badge with
   the reason for one whose `template.toml` cannot be read. *New template* and *Compose a template* are the screen's
   actions.
+- What a template **inherits from** shows on its Library card (under the description, names as text) and on its
+  page (a card after *Description*, each name opening that template's page; a broken link or a loop is said there).
+  It has two sections, each opened and closed by its heading (Tab, then Enter or Space); a section with nothing in
+  it is left out:
+  - *Inherits directly from*, open at first: the templates it links, and the ones it was forked from, each of those
+    with a `forked` pill and the commit it was forked at (`at <commit>`).
+  - *Inherits indirectly from*, closed at first: the templates reached through a link, each with `via <name>`, the
+    direct link it comes through.
+
+  A template reached both ways is listed once, as direct; a name the library does not hold says
+  `(not in the library)`. Each card opens and closes its sections on its own, and nothing is kept across a reload.
+  The filter matches a template's own name only, not the names it inherits from.
+- The Library's *List* / *Graph* switch, beside its filter, shows the cards or a graph of the whole library; each
+  visit starts on *List*, and the sort shows with the list only. A legend above the graph says what it shows:
+  - a box per template; Tab reaches it, Enter or a click opens its page, and its tooltip holds the whole name and
+    any problem;
+  - a solid arrow from a template to each template it links, and a dashed line labelled "forked" to each template it
+    was forked from (they differ by line and word, not by colour);
+  - bases (templates that inherit from nothing) on the top row; every other template sits below all it inherits
+    from;
+  - a red border and a `problem` badge on a template with a problem: a missing link, or a loop (every template on
+    the loop and every one linking into it);
+  - a dashed box saying "not in the library" for a template that is linked or forked from but missing, one row
+    above the highest template naming it; it does not open;
+  - the filter dims, rather than hides, the boxes that do not match and every line with an end that does not match.
 - A **template** lists its entries: a link to another template, or a fragment with the file it targets, its merge
   type and, when its variables are filled in, `rendered` (*Edit template* opens the editor, below); then its
   variables. *Preview flattened* and *Compose a template* are its actions. The **preview** is a table of the
