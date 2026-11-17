@@ -68,3 +68,10 @@ Scenario: checks
 ## Log
 - 2026-11-17: owner's change request on v0.6.0-rc.2 (REQ-006 amendment 2). References set by the Leader from
   TSK-135. The tester's driver is in scope because it checks the pills. Dispatched to worker.
+- 2026-11-17: submission 15aaf39. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — KIND_LOOKS in kinds.ts set each kind's badge tone and word, and LineageList rendered it for every line. That is the one place I changed.
+  Wiki: must-read wiki/pages/web-ui/lineage/sections.md — sectionsOf puts direct and forked in the direct section and indirect in the indirect one. Sections are found by aria-label "inherits directly from", which the reworked tests use to assert lines per section.
+  Wiki: read wiki/pages/web-ui/lineage/tests.md, wiki/pages/web-ui/checks/browser-drivers-0-6.md
+  Wiki: also used agents/tester/r06m1-setup.sh (to run the driver)
+  Wiki: updated wiki/pages/web-ui/lineage/README.md, wiki/pages/web-ui/lineage/tests.md, wiki/pages/web-ui/README.md, wiki/pages/web-ui/screens/look/README.md, wiki/pages/web-ui/checks/browser-drivers-0-6.md
+  Wiki: saved ~10 min (wiki/pages/web-ui/checks/browser-drivers-0-6.md — nix develop -c node, section selectors, open toggles before checks)
