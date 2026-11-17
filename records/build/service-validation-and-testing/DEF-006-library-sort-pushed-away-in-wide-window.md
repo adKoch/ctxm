@@ -1,7 +1,7 @@
 ---
 id: DEF-006
 title: In a wide window the Library's sort and List/Graph switch are pushed far from the filter box
-status: open
+status: closed
 task: TSK-140
 found_by: final testing 0.6 rc.4 (tester), 2026-11-17
 severity: minor
@@ -19,3 +19,4 @@ Evidence: /tmp/claude-1000/-home-adam-projects-context-manager/ea4ddd34-338b-4ce
 ## Log
 - 2026-11-17: filed by the Leader from the 0.6 rc.4 final testing report (tester, main 91cf771), verbatim. Fix task TSK-140, defect round 1/3.
 - 2026-11-17: fixed by TSK-140 (merged after review PASS); retest at the next final testing.
+- 2026-11-17: retest at 0.6 rc.4 final testing round 2 (895f318) passed. Closed.
