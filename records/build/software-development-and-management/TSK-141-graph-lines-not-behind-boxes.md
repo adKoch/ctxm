@@ -57,3 +57,10 @@ Scenario: checks
 
 ## Log
 - 2026-11-17: from DEF-007 (rc.4 final testing). Defect round 1/3. Dispatched to worker.
+- 2026-11-17: submission f845644. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — boxes are drawn over curves, and curves spanning several rows could pass behind a box (the root cause here; that line is now replaced)
+  Wiki: must-read wiki/pages/web-ui/lineage/graph-gotchas.md — no inline style: everything is positioned with SVG attributes, so the routing changes only path strings and label x/y
+  Wiki: also used wiki/pages/web-ui/checks/browser-drivers-0-6.md (run drivers with nix develop -c node)
+  Wiki: updated wiki/pages/web-ui/lineage/graph.md (lanes.ts and labels.ts in the table; the "no line passes behind a box" rule replaces the old caveat)
+  Wiki: updated wiki/pages/web-ui/lineage/graph-gotchas.md (labels stacking where lines leave a box together; how to run the rc.4 setup scripts and driver: they need `bash` because they are not executable)
+  Wiki: cost ~3 min (how to run the r06 setup scripts and driver together: not written down in one place until now)
