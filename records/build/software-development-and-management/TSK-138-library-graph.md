@@ -1,7 +1,7 @@
 ---
 id: TSK-138
 title: "Web UI: a graph of the whole library on the Library screen"
-status: working
+status: completed
 requirement: REQ-007
 release: 0.6
 milestone: 6
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/web-ui/screens/look/gotchas.md   # dark mode and stylesheet gotchas
   - wiki/pages/server/api-contract.md   # the lineage fields the graph draws (no API change)
   - wiki/pages/web-ui/checks/browser-check.md   # driving Chrome for the theme and phone-width checks
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-007 "Approve")
 ---
@@ -92,3 +92,10 @@ Scenario: checks
   Wiki: updated wiki/pages/web-ui/lineage/README.md, wiki/pages/web-ui/lineage/sorting.md, wiki/pages/web-ui/screens/screens-0-2/README.md, wiki/pages/web-ui/screens/shortcuts.md, wiki/pages/web-ui/checks/stub-and-tests.md
   Wiki: saved ~15 min (checks/browser-check.md + browser-drivers-0-6.md: the CSP control, agents/tester/m1-lib.mjs, the r06m1-setup.sh library recipe, `nix develop -c node`)
   Wiki: cost ~5 min (how to get a missing link in the stub: the stub's save refuses one, and no wiki page said so; now in stub-and-tests.md)
+- 2026-11-17: review round 1: PASS (nitpicks: stub/library.ts:158 comment meaning, :81-85 early return; suggestion: graph.md model.ts row; note: docs/web-ui.md lacks sort and graph). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — the UI never works out a lineage itself; it only groups the answer's lines. So I checked that `model.ts` takes its edges only from `ancestors` (direct, indirect via, forked).
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/README.md — the Library's sort sits beside the filter. I checked that the switch went into the same `FilterBox` row and that the sort is hidden while the graph shows.
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — tests get their client through the `helpers.ts` `linkedStub` and `recordingClient`. I checked that `graph-screen.test.ts` uses them, and checked the new `deleteOnDisk` line on that page.
+  Wiki: read wiki/pages/core/library/lineage.md, wiki/guidelines.md, .claude/rules/clean-code.md, wiki/pages/web-ui/lineage/graph.md, wiki/pages/web-ui/lineage/graph-gotchas.md, wiki/pages/web-ui/lineage/sorting.md, wiki/pages/web-ui/screens/shortcuts.md
+  Wiki: saved ~10 min (core/library/lineage.md: forks are never walked, so `via` always means a link; that settled whether the edges are correct)
+  Wiki: cost ~0 min
