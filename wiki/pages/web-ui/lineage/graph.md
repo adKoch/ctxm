@@ -29,8 +29,8 @@ a dashed line labelled "forked" per fork, bases on top (REQ-007 §2.4, §2a.4–
   top row its curve crossed every row between and passed behind other boxes, and a fork's label then sat between two
   unrelated boxes.
 - Columns: the top row by name (`compareNames`), each row below by the mean column of its parents, then by name.
-- No line passes behind a box (DEF-007): curves stay between rows and cross a row only down a gap; the 16 px margin
-  leaves one beside the widest row. `graph-lines.test.ts` and `r06rc4-ui.mjs` sample each path against the boxes.
+- No line passes behind a box (DEF-007): curves stay between rows and cross a row only down a gap; beside the widest
+  row the gap widens outwards (`graph-gotchas.md`). `graph-lines.test.ts` and `r06rc4-ui.mjs` sample each path against the boxes.
 
 ## What a box shows
 - A template is a native `button` (Tab, Enter, click open its page through `context.open`); its name is `Shown`

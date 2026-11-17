@@ -1,10 +1,11 @@
 ---
-covers: [web/src/lib/graph/LibraryGraph.svelte, web/src/lib/graph/labels.ts, web/tests/graph-screen.test.ts]
+covers: [web/src/lib/graph/LibraryGraph.svelte, web/src/lib/graph/labels.ts, web/src/lib/graph/lanes.ts, web/src/lib/graph/drawing.ts, web/tests/graph-screen.test.ts]
 reviewed: 2026-11-17
 ---
 # The Library graph: gotchas
 
-What drawing the Library's graph (`graph.md`) ran into: the CSP, colours, the focus ring, keyboard tests and the stub.
+What drawing the Library's graph (`graph.md`) ran into: the CSP, colours, the focus ring, keyboard tests, the stub and
+the lanes.
 
 - **No inline style:** the page's CSP refuses `style` attributes (`../contract.md`), so boxes are `foreignObject`s
   positioned by SVG attributes, and the SVG's size is its `width` / `height` attributes. It scrolls inside
@@ -21,6 +22,15 @@ What drawing the Library's graph (`graph.md`) ran into: the CSP, colours, the fo
 - Two lines leaving one box together (both forks of `forklink`) start at the same point, so their labels at the
   middle of the first curve printed over each other ("forkedd"); `labels.ts` moves a label to another curve of its
   line. Look at the 2560 px screenshot: the unit tests check overlaps only against an estimated label size (52 × 18).
+- Beside the widest row the margin leaves a 0 px gap (8 px from the edge, 8 px from the box), so a gap beside a row
+  widens outwards when its lines need lanes (TSK-142); `overhangOf` says how far they reach past the margin, and the
+  drawing moves everything right and grows by that much. A gap between two boxes never widens: too many lines there
+  are spread evenly, closer than 8 px.
+- Two boxes in one row are joined top to top with no pass (`rowsBetween` is empty). `rows.ts` never makes such an
+  edge, but a row walk stepping towards the other end would never stop on it.
+- Lanes, labels and lines travel as one record per route (`Passing<EdgeRoute>`, then `Line`), never as arrays matched
+  by index (clean-code rule 12); `labels.get(line)` relies on the `Line` object being the same one passed to
+  `labelPlaces`, so do not copy lines between the two.
 - To check the drawing in Chrome: `r06m1-setup.sh`, `r06rc3-setup.sh`, `r06rc4-setup.sh` on one root (run them with
   `bash`, they are not executable), then `nix develop -c node agents/tester/r06rc4-ui.mjs <root> <ctxm> <shots>`; it
   checks at 2560, 1280 and 390 px, light and dark, that no path point lies inside a box.
