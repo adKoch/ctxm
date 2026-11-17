@@ -82,3 +82,13 @@ Scenario: checks
 
 ## Log
 - 2026-11-17: TSK-137 merged a14ae36. Dispatched to worker on task/TSK-138-library-graph.
+- 2026-11-17: submission 4fc825e. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — the UI never works out a lineage itself; it only groups the answer's lines, so the graph builds its edges from the answer's direct, forked and indirect (via) lines.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/README.md — Library cards are `Card`s with the name as a link Button, and the sort sits beside the filter; the switch went into the same FilterBox row.
+  Wiki: must-read wiki/pages/web-ui/checks/stub-and-tests.md — tests get their client through helpers.ts recordingClient/linkedStub; I used linkedStub plus composeTemplate for the chain and the fork.
+  Wiki: read wiki/pages/core/library/lineage.md, wiki/pages/web-ui/lineage/sorting.md, wiki/pages/web-ui/screens/look/README.md, look/gotchas.md, look/wrapping.md, wiki/pages/web-ui/screens/shortcuts.md, wiki/pages/web-ui/checks/browser-check.md, checks/browser-drivers.md, checks/browser-drivers-0-6.md
+  Wiki: also used wiki/pages/web-ui/contract.md (no inline style under the CSP)
+  Wiki: created wiki/pages/web-ui/lineage/graph.md, wiki/pages/web-ui/lineage/graph-gotchas.md
+  Wiki: updated wiki/pages/web-ui/lineage/README.md, wiki/pages/web-ui/lineage/sorting.md, wiki/pages/web-ui/screens/screens-0-2/README.md, wiki/pages/web-ui/screens/shortcuts.md, wiki/pages/web-ui/checks/stub-and-tests.md
+  Wiki: saved ~15 min (checks/browser-check.md + browser-drivers-0-6.md: the CSP control, agents/tester/m1-lib.mjs, the r06m1-setup.sh library recipe, `nix develop -c node`)
+  Wiki: cost ~5 min (how to get a missing link in the stub: the stub's save refuses one, and no wiki page said so; now in stub-and-tests.md)
