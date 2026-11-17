@@ -1,7 +1,7 @@
 ---
 id: REQ-006
 title: Web UI shows what a template inherits from, coloured by kind
-status: approved
+status: done
 owner: adam koc
 approved_by: adam koc (chat, 2026-11-16 — "Approve")
 release: 0.6

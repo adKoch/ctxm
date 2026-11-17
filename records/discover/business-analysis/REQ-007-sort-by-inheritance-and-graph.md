@@ -1,7 +1,7 @@
 ---
 id: REQ-007
 title: Sort templates by how much they inherit; a graph of the library
-status: approved
+status: done
 owner: adam koc
 approved_by: adam koc (chat, 2026-11-17 — "Approve")
 release: 0.6

@@ -1,7 +1,7 @@
 ---
 id: REQ-008
 title: Library outline and network views
-status: approved
+status: done
 owner: adam koc
 approved_by: adam koc (chat, 2026-11-17 — "Approve")
 release: 0.6

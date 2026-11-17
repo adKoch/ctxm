@@ -3,8 +3,8 @@ release: v0.6.0-rc.7
 plan: records/transition/release-management/v0.6-plan.md
 requirement: REQ-006 (with amendments 1 and 2), REQ-007 (with amendment 1), REQ-008 (with amendment 1)
 commit: tag v0.6.0-rc.7 on d0f2e27 (final testing on ac4a3b5; after it only the tester's driver, wiki upkeep and records)
-status: awaiting acceptance
-approved_by:
+status: accepted
+approved_by: adam koc (chat, 2026-11-17 — "Approve"); tagged v0.6.0 on d0f2e27
 supersedes: REL-v0.6.0-rc.6.md (changes requested by the owner, 2026-11-17)
 ---
 
