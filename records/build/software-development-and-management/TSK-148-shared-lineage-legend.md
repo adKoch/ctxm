@@ -55,3 +55,9 @@ Scenario: one legend for both views
 
 ## Log
 - 2026-11-17: from proposed/lineage-legend-repeated.md (TSK-146 reviewer); triaged as a correction. References set by the Leader. Dispatched to worker (parallel with TSK-147; no shared code files).
+- 2026-11-17: submission cd82dee. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the "Where it is" table lists `LibraryGraph.svelte`, `GraphLegend.svelte` as "The SVG and its legend". I updated that row without growing the page past 588 words.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — shared lineage pieces live in src/lib/lineage/ and are listed in its "Where it is" table, so the new component sits under lineage/legend/ and got a row there.
+  Wiki: also used wiki/pages/web-ui/lineage/graph-gotchas.md (the legend samples use the view's own markers, so marker colours stay in the view)
+  Wiki: updated wiki/pages/web-ui/lineage/graph.md, network.md, README.md, graph-gotchas.md
+  Wiki: saved ~5 min (graph-gotchas.md, marker ownership)
