@@ -1,7 +1,7 @@
 ---
 id: TSK-147
 title: "Web UI: the Library's switch offers List, Outline, Graph and Network"
-status: working
+status: completed
 requirement: REQ-008
 release: 0.6
 milestone: 8
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/web-ui/checks/browser-drivers.md   # Chrome drivers
   - wiki/pages/web-ui/checks/ui-testing.md   # component tests
   - wiki/pages/web-ui/screens/structure.md   # the web/ layout and screens
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-008 "Approve")
 ---
@@ -73,3 +73,8 @@ Scenario: layout and docs
   Wiki: created wiki/pages/web-ui/screens/library-views.md
   Wiki: updated wiki/pages/web-ui/lineage/graph.md, wiki/pages/web-ui/lineage/sorting.md, wiki/pages/web-ui/lineage/outline.md, wiki/pages/web-ui/lineage/network.md, wiki/pages/web-ui/screens/README.md, wiki/pages/web-ui/screens/screens-0-2/README.md
   Wiki: saved ~10 min (lineage/outline.md, lineage/network.md — the component props and the test setup for less motion) | cost ~5 min (running vitest alone: I ran npm ci, which created a web/node_modules that scripts/build.sh then rejected; docs/web-ui.md says scripts/test.sh links node_modules and npm never installs. I removed it and re-ran the checks.)
+- 2026-11-17: main merged into the branch (6f991fb, graph.md conflict resolved keeping both rows; the worker's report of it did not arrive, checked by Leader and reviewer). Review round 1: PASS (nitpicks: outline.md at 599 words; two long lines in docs/web-ui.md). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the ViewSwitch row sat in graph.md's file table with `aria-pressed` in the FilterBox row; I checked that the merged page keeps both that row (now a link) and TSK-148's legend row, at 578 words.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — SortChoice is a child of FilterBox and tests pick a sort by setting the value and dispatching change; views.test.ts `sortBy` does exactly that.
+  Wiki: read wiki/guidelines.md (600-word limit, split before trim), wiki/pages/web-ui/screens/README.md, wiki/pages/web-ui/lineage/outline.md, wiki/pages/web-ui/lineage/network.md, .claude/rules/clean-code.md, records/discover/business-analysis/REQ-008-outline-and-network-views.md
+  Wiki: saved ~5 min (wiki/guidelines.md word-limit rule) | cost ~0 min
