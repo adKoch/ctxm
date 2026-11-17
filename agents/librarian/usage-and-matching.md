@@ -344,3 +344,8 @@
   web-UI tasks assign ui-testing.md and browser-drivers-0-6.md. Not read lately: glossary, tiers.md, modes.md.
 - core/library/lineage.md is 543 words: split before the next growth. Table rows in web-ui/lineage pages pass 120
   characters (tables cannot wrap).
+
+# Maintenance batch and release review, 0.6 before rc.5 (2026-11-17)
+- TSK-143/144 pages true against code. Reviewer notes fixed: GraphLegend.svelte added to graph-gotchas covers; look
+  and compose READMEs' reviewed dates set. Rule: when a task edits a page, check its `covers:` lists every file the
+  new text describes. Usage: sorting.md, graph.md, look/README.md, browser-drivers-0-6.md read as assigned.

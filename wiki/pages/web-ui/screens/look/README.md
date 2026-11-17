@@ -1,6 +1,6 @@
 ---
 covers: [web/src/app.css, web/src/lib/ui/**, web/src/main.ts, web/tests/ui-fonts.test.ts, web/src/lib/Shown.svelte, web/tests/ui.test.ts, web/tests/ui-contrast.test.ts]
-reviewed: 2026-11-16
+reviewed: 2026-11-17
 ---
 # The look: tokens, themes and building blocks
 

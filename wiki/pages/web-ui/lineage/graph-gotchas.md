@@ -1,5 +1,5 @@
 ---
-covers: [web/src/lib/graph/LibraryGraph.svelte, web/src/lib/graph/labels.ts, web/src/lib/graph/lanes.ts, web/src/lib/graph/drawing.ts, web/tests/graph-screen.test.ts]
+covers: [web/src/lib/graph/LibraryGraph.svelte, web/src/lib/graph/labels.ts, web/src/lib/graph/lanes.ts, web/src/lib/graph/drawing.ts, web/src/lib/graph/GraphLegend.svelte, web/tests/graph-screen.test.ts]
 reviewed: 2026-11-17
 ---
 # The Library graph: gotchas

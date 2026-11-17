@@ -1,6 +1,6 @@
 ---
 covers: [web/src/views/ComposeScreen.svelte, web/src/lib/compose/DescriptionDraft.svelte, web/src/lib/compose/Announcement.svelte, web/tests/compose.test.ts, web/tests/compose-description.test.ts]
-reviewed: 2026-11-01
+reviewed: 2026-11-17
 ---
 # Compose: order, follow per source, description
 
