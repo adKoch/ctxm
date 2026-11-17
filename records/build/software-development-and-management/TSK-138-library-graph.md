@@ -9,11 +9,29 @@ branch: task/TSK-138-library-graph
 depends_on: [TSK-137]
 scope: [web/src/lib/graph/**, web/src/views/LibraryScreen.svelte, web/tests/graph*.test.ts, web/tests/helpers.ts, web/stub/**, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/screens/look/README.md   # tokens, themes, contrast pairs: a new colour needs both themes and a contrast test
+  - wiki/pages/core/library/lineage.md   # missing sources, loops and the problem field the graph must show
+  - wiki/pages/web-ui/lineage/sections.md   # how the lineage kinds are told apart in text
+  - wiki/pages/web-ui/screens/shortcuts.md   # keyboard use: Tab and Enter on nodes
+  - wiki/pages/web-ui/screens/look/wrapping.md   # names wrap anywhere; phone width without sideways scroll
+  - wiki/pages/web-ui/screens/look/gotchas.md   # dark mode and stylesheet gotchas
+  - wiki/pages/server/api-contract.md   # the lineage fields the graph draws (no API change)
+  - wiki/pages/web-ui/checks/browser-check.md   # driving Chrome for the theme and phone-width checks
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-007 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/web-ui/lineage/README.md   # closest model: the lineage answer in the UI (kinds, missing sources, problems)
+- wiki/pages/web-ui/screens/screens-0-2/README.md   # the Library screen the graph is added to
+
+[worker, reviewer]
+- wiki/pages/web-ui/checks/stub-and-tests.md   # the stub (web/stub) and test helpers the graph tests use
+
+[tester]
+- wiki/pages/web-ui/checks/browser-drivers-0-6.md   # how the 0.6 library is set up and driven in Chrome
 
 ## Goal
 The Library screen can switch to a graph of all templates: each template once, arrows for links, a different and

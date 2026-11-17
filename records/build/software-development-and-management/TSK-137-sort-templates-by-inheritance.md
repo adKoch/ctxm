@@ -9,11 +9,22 @@ branch: task/TSK-137-sort-templates-by-inheritance
 depends_on: []
 scope: [web/src/lib/lineage/**, web/src/lib/sorting/**, web/src/lib/shell/FilterBox.svelte, web/src/views/LibraryScreen.svelte, web/src/views/ComposeScreen.svelte, web/tests/sort*.test.ts, web/tests/library-look.test.ts, web/tests/compose.test.ts, web/tests/find.test.ts, web/tests/helpers.ts, wiki/pages/web-ui/**]
 wiki:
+  - wiki/pages/web-ui/screens/look/README.md   # tokens, themes, Button/Badge: the sort control must be readable in both themes
+  - wiki/pages/web-ui/screens/shortcuts.md   # keyboard use of controls next to the filter
+  - wiki/pages/web-ui/screens/look/wrapping.md   # names wrap anywhere; phone width without sideways scroll
+  - wiki/pages/core/library/lineage.md   # what the lineage answer lists and in what order (the count's source)
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # stub and test helpers for the sort tests
+  - wiki/pages/web-ui/checks/browser-drivers-0-6.md   # how the 0.6 library is set up and driven in Chrome (tester)
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-007 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/web-ui/lineage/README.md   # closest model: the lineage answer in the UI, its kinds, and the Library filter (names only)
+- wiki/pages/web-ui/screens/screens-0-2/README.md   # the Library screen's cards and header, where the sort goes
+- wiki/pages/web-ui/compose/README.md   # Compose's template list, which gets the same sort
 
 ## Goal
 Next to the Library's filter, and on Compose's template list, the owner can sort templates by name (A–Z, the
