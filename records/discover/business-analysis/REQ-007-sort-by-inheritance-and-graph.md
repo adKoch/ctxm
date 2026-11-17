@@ -1,9 +1,9 @@
 ---
 id: REQ-007
 title: Sort templates by how much they inherit; a graph of the library
-status: proposed
+status: approved
 owner: adam koc
-approved_by:
+approved_by: adam koc (chat, 2026-11-17 — "Approve")
 release: 0.6
 ---
 
@@ -30,7 +30,7 @@ way to see the bases first, or to see the whole library's links at once.
    templates as nodes with arrows for links (solid) and forks (dashed), bases at the top; clicking a node opens the
    template." Not chosen: per template on its page; both.
 
-## 2a. Leader's proposals [PROPOSED — the owner may change them]
+## 2a. Leader's proposals [APPROVED, owner, 2026-11-17]
 1. **Where the sort applies:** the Library list, and the template list in Compose (it has the same filter box).
    The Projects screens list projects, not templates, so they are out.
 2. **The count** is the number of entries REQ-006 lists for the template (each template once), so it matches what
@@ -47,11 +47,11 @@ way to see the bases first, or to see the whole library's links at once.
 6. **The graph is usable** by keyboard (Tab through nodes, Enter opens) and readable in both themes and at phone
    width (it may scroll inside its own area; the page does not scroll sideways).
 
-## 3. Constraints [PROPOSED]
+## 3. Constraints [APPROVED, owner, 2026-11-17]
 - No change to `template.toml` or the API: the count and the graph come from the lineage the API already returns.
 - REQ-006 (with its amendments) still holds for cards and pages.
 
-## 4. Acceptance [PROPOSED]
+## 4. Acceptance [APPROVED, owner, 2026-11-17]
 ```gherkin
 Scenario: sort by how much a template inherits
   Given agents-base inherits from nothing, agents-metawork links agents-base,
@@ -79,3 +79,7 @@ Scenario: graph problems and filter
   Given a template linking a missing template, and the filter set to "agents"
   Then the missing template is shown as "not in the library", and templates not matching "agents" are dimmed
 ```
+
+## 5. Leader's correction, 2026-11-17 (after approval)
+§2a.1 said the template list in Compose "has the same filter box". It does not: Compose lists templates with an Add
+button and no filter. It stays in scope as approved, with its own sort control and the same options and default.
