@@ -9,11 +9,19 @@ branch: task/TSK-148-shared-lineage-legend
 depends_on: [TSK-146]
 scope: [web/src/lib/graph/GraphLegend.svelte, web/src/lib/network/NetworkLegend.svelte, web/src/lib/lineage/legend/**, wiki/pages/web-ui/lineage/graph.md, wiki/pages/web-ui/lineage/network.md]
 wiki:
+  - wiki/pages/web-ui/lineage/graph-gotchas.md   # markers are defined where the lines are; legend samples use them
+  - wiki/pages/web-ui/lineage/network.md   # the network legend and its markers (NetworkLines.svelte)
+  - wiki/pages/web-ui/checks/ui-testing.md   # component tests
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
   - TSK-146 reviewer
 approved_by: standing approval for corrections (Leader triage 2026-11-17; behaviour unchanged)
 ---
+## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/lineage/graph.md   # the graph legend as built
+- wiki/pages/web-ui/lineage/README.md   # where shared lineage pieces live
+
 ## Goal
 `web/src/lib/network/NetworkLegend.svelte` (TSK-146) is a copy of `web/src/lib/graph/GraphLegend.svelte`: the same
 markup, words and styles; only the arrowheads' marker ids and the last line differ. `.claude/rules/clean-code.md`
