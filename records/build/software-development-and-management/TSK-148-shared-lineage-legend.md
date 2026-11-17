@@ -48,9 +48,6 @@ Scenario: one legend for both views
 - The graph and network component tests; a look at both legends in both themes.
 
 ## Release notes
-- (none: internal clean-up)
-
-## Release notes
 - (internal) The graph and network legends share one source.
 
 ## Log
