@@ -11,7 +11,7 @@ a dashed line labelled "forked" per fork, bases on top (REQ-007 §2.4, §2a.4–
 ## Where it is
 | File | What it holds |
 |---|---|
-| `src/lib/graph/model.ts` | `libraryGraph(templates)`: one node per raw name, an edge per direct (link) and forked (fork) ancestor; an indirect ancestor is the link of its `via`. A name no template lists becomes a node with `inLibrary: false` |
+| `src/lib/graph/model.ts` | `libraryGraph(templates)`: one node per raw name; per ancestor of each lineage one edge (direct: link, forked: fork, indirect: a link from its `via`; forks are never walked), repeats and self-edges dropped. A name no template lists becomes a node whose `inLibrary` is the ancestor's own flag |
 | `src/lib/graph/rows.ts` | `placed`: each node's row and column (below) |
 | `src/lib/graph/drawing.ts` | Pixels: fixed boxes (176 × 68), rows centred, a cubic curve per edge; a fork beside a link of the same two templates is moved aside |
 | `src/lib/graph/relations.ts` | A box's lines in words ("links a; forked from b; problem: …"), its `aria-describedby` |

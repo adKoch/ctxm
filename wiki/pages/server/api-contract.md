@@ -1,6 +1,6 @@
 ---
 covers: [docs/api/**]
-reviewed: 2026-11-16
+reviewed: 2026-11-17
 ---
 # The API contract
 
@@ -29,6 +29,8 @@ The contract is `docs/api/openapi.yaml`; the table of operations, needs, core fu
   `lineage` on `listTemplates` and `getTemplate`).
 - `cli` on project responses gives the exit code the matching command would give, with the meanings `success`,
   `error`, `conflicts-left`, `aborted` (`../cli/output-and-exit-codes.md`).
+- `listTemplates` answers sorted by raw name (Rust `String` order, `list_templates` in `library-git`); the stub does
+  not, so a UI that shows an order sorts itself (`../web-ui/lineage/sorting.md`).
 
 ## Text
 Three kinds, each field's schema says which (ADR-014 §4):
