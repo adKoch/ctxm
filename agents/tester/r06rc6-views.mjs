@@ -60,13 +60,13 @@ try {
   ok("outline: chain agents-base > agents-metawork > coding > codefork", depthOf("agents-base").depth === 0 && depthOf("agents-metawork").depth === 1 && depthOf("coding").depth === 2 && depthOf("codefork").depth === 3);
   ok("outline: codefork has forked pill", /forked/.test(depthOf("codefork").text), depthOf("codefork").text);
   const both = lines.filter(l => l.name === "both");
-  ok("outline: 'both' (two parents) under both, second marked also under", both.length === 2 && /also under/.test(both[1].text) && !/also under/.test(both[0].text), J(both));
+  ok("outline (rc.7 changed): 'both' (two parents) under both alike, no 'also under'/'also at the top'", both.length === 2 && both.every(b => !/also (under|at)/.test(b.text)) && both[0].text === both[1].text, J(both));
   ok("outline: diamond bottom under both dia-left and dia-right", lines.filter(l => l.name === "dia-bottom").length === 2);
   ok("outline: missing template shown 'not in the library'", lines.some(l => l.name === "no-such-template" && /not in the library/.test(l.text)));
   ok("outline: dangling carries a problem", /problem/.test(depthOf("dangling").text), depthOf("dangling").text);
   const loopA = lines.filter(l => l.name === "loop-a"), loopB = lines.filter(l => l.name === "loop-b");
   console.log("  loop lines:", J(loopA), J(loopB));
-  ok("outline: loop shown once each, with its problem", loopA.length === 1 && loopB.length === 1 && /problem/.test(loopA[0].text + loopB[0].text));
+  ok("outline (rc.7 changed): loop ends (not endless), shows with its problem", loopA.length >= 1 && loopA.length <= 3 && loopB.length >= 1 && loopB.length <= 3 && /problem/.test(loopA[0].text + loopB[0].text));
   ok("outline: everything starts unfolded", await ev(`[...document.querySelectorAll('[aria-label="library outline"] button.toggle')].every(t=>t.getAttribute('aria-expanded')==='true')`));
   const fold = (name) => ev(`document.querySelector('[aria-label="templates under ${name}"]').click()`);
   const vis = (n) => ev(`[...document.querySelectorAll('[aria-label="library outline"] li')].some(li=>{const e=li.querySelector(':scope>.line');const n=e.querySelector('button:not(.toggle), .name');return n&&n.textContent.trim()===${J(n)}&&n.getClientRects().length>0})`);
