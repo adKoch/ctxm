@@ -9,11 +9,21 @@ branch: task/TSK-149-outline-repeat-no-underline
 depends_on: []
 scope: [web/src/lib/outline/**, web/src/lib/ui/Button.svelte, web/tests/outline.test.ts, web/tests/outline-view.test.ts, docs/web-ui.md, wiki/pages/web-ui/lineage/outline/**, wiki/pages/web-ui/lineage/README.md, wiki/pages/development/web-gotchas.md, wiki/pages/web-ui/checks/probing-with-vitest.md]
 wiki:
+  - wiki/pages/web-ui/lineage/sections.md   # the toggle pattern the outline's fold copies (aria-controls ids)
+  - wiki/pages/web-ui/lineage/README.md   # lists this area's pages; to update when behaviour changes
+  - wiki/pages/web-ui/checks/probing-with-vitest.md   # probing a diamond; mentions "also under" and is in scope
+  - wiki/pages/web-ui/lineage/tests.md   # colour checks and component tests, for the light/dark underline check
+  - wiki/pages/web-ui/checks/browser-drivers-0-6.md   # driver of the Library views, for the hover/focus check
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-008 amendment 1)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/web-ui/lineage/outline/shape.md   # the rules to change: "also under", loops, forks, lines, fold ids
+- wiki/pages/web-ui/lineage/outline/README.md   # model, filter and folding files, tests, recursion and CSS gotchas
+[worker]
+- wiki/pages/development/web-gotchas.md   # web pitfalls (CSP, no inline style); a page in scope
 
 ## Goal
 After trying rc.6 the owner asked (REQ-008 amendment 1): "Let's remove the "also under" mention. Can we somehow
