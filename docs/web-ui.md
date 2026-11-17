@@ -73,7 +73,8 @@ screen's address back as a new entry.
     read at the top; each template under every template it links, the same way and with everything under it each
     time (a template with two parents reads alike under both);
   - a template forked from another under its source with the `forked` pill; a missing template as plain text, "not
-    in the library"; a template on a link loop shown once, with its problem;
+    in the library"; a link loop shown once at each place it is reached from (never repeated without end), each
+    template on it with its problem;
   - each line with templates under it has a toggle (Tab, then Enter or Space) that folds and unfolds them; all start
     unfolded and nothing is remembered; a template shown at two places folds at each on its own; a name (click, or
     Tab and Enter) opens its page and is underlined only while the pointer is over it or it has focus;
