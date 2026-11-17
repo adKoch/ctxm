@@ -1,5 +1,5 @@
 ---
-covers: [agents/tester/r06m1-*, agents/tester/r06rc3-*, agents/tester/r06rc4-*, agents/tester/m1-lib.mjs]
+covers: [agents/tester/r06m1-*, agents/tester/r06rc3-*, agents/tester/r06rc4-*, agents/tester/r06rc6-*, agents/tester/m1-lib.mjs]
 reviewed: 2026-11-17
 ---
 # Browser drivers: release 0.6 lessons
@@ -31,3 +31,8 @@ What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the drivers 
   lines of `forklink` are off screen; `r06rc4-scrolled.mjs <root> <ctxm> <shots>` shoots the box scrolled to the right
   end, light and dark. `r06rc4-ui.mjs` also fails when a line's path enters a box that is not its end. The setup
   scripts are run as `bash <script>` (the files are not executable).
+- rc.6 (REQ-008): `r06rc6-views.mjs <root> <ctxm> <shots>` (library from the three setups above; makes `<shots>`) checks
+  the four views, the outline's cases, the network's reload, reduced motion, drag and keyboard, filter and sort across
+  views, both legends, the CSP and d3-force in the bundle. The network has 20 boxes there (18 templates and the
+  missing `no-such-template`, `src-gone`); wait about 2 s after choosing Network for its opening animation. The
+  older drivers (`r06rc4-*`) do not create their `<shots>` folder. `favicon.ico` answers 404 (not a CSP matter).
