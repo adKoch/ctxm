@@ -16,6 +16,14 @@ const CHAIN: [string, string[]][] = [
   ["coding", ["agents-metawork"]],
 ];
 
+/** game-code links godot and release-planning, and has a child: the owner's diamond (REQ-008 amendment 1). */
+const DIAMOND: [string, string[]][] = [
+  ["godot", []],
+  ["release-planning", []],
+  ["game-code", ["godot", "release-planning"]],
+  ["child", ["game-code"]],
+];
+
 interface Shown {
   root: HTMLElement;
   opened: Label[];
@@ -98,15 +106,30 @@ function pathsUnder(root: HTMLElement, path: string[]): string[][] {
 }
 
 describe("the library outline", () => {
-  it("nests the chain under ctxm and the fork under coding with its pill, a second parent marked", async () => {
+  it("nests the chain under ctxm and the fork under coding with its pill, and under a second parent alike", async () => {
     const { root } = await outlineOf(await chainAndFork());
     const chain = ["ctxm", "agents-base", "agents-metawork", "coding"];
-
     expect(pathTo(root, "coding")).toEqual([chain]);
     expect(texts(lineOf(root, [...chain, "my-coding"]), ".badge")).toEqual(["forked"]);
-    // A copy also copies the links of its source: so it is under agents-metawork too, the second time marked.
-    expect(pathTo(root, "my-coding")).toHaveLength(2);
-    expect(texts(root, ".also").map((text) => text.replace(/\s+/g, " ").trim())).toEqual(["also under coding"]);
+    // A copy also copies the links of its source: so it is under agents-metawork too, as a plain line.
+    const copies = ["ctxm/agents-base/agents-metawork/coding/my-coding", "ctxm/agents-base/agents-metawork/my-coding"];
+    expect(pathTo(root, "my-coding").map((path) => path.join("/"))).toEqual(copies);
+    expect(root.textContent).not.toMatch(/also (under|at the top)/);
+  });
+
+  it("repeats a branch under each parent of a diamond, and folds each place on its own", async () => {
+    const { root } = await outlineOf(await linkedStub(DIAMOND));
+    const places = ["godot/game-code/child", "release-planning/game-code/child"];
+    expect(pathTo(root, "child").map((path) => path.join("/"))).toEqual(places);
+    const toggles = [...root.querySelectorAll<HTMLButtonElement>('[aria-label="templates under game-code"]')];
+    const lists = toggles.map((toggle) => toggle.getAttribute("aria-controls") ?? "");
+    expect(new Set(lists).size).toBe(2);
+    expect(lists.map((id) => document.getElementById(id)?.tagName)).toEqual(["UL", "UL"]);
+
+    toggles[0]?.click();
+    flushSync();
+    expect(toggles.map((toggle) => toggle.getAttribute("aria-expanded"))).toEqual(["false", "true"]);
+    expect(pathTo(root, "child").map((path) => path.join("/"))).toEqual(places.slice(1));
   });
 
   it("starts unfolded, folds coding to hide what is under it, and unfolds it again", async () => {
@@ -128,6 +151,8 @@ describe("the library outline", () => {
     const outline = await outlineOf(await linkedStub(CHAIN));
     const name = button(outline.root, "agents-base");
     expect([name.type, name.tabIndex]).toEqual(["button", 0]);
+    // Underlined only on hover or focus (amendment 1): the link look's class that drops the underline otherwise.
+    expect(name.matches(".btn-link.underline-hover")).toBe(true);
     name.focus();
     expect(await press("Enter")).toBe(false);
 

@@ -1,5 +1,5 @@
 // Which outline lines are folded (REQ-008 §2a.2): all unfolded at first, kept only while the outline is shown. Keyed
-// by template: only a template's first appearance has lines under it, so a key names one toggle.
+// by place, not by template: a template with two parents folds at each place on its own (REQ-008 amendment 1).
 
 import type { Label } from "../api/types";
 
@@ -16,16 +16,16 @@ export class Folding {
     this.open = open;
   }
 
-  isUnfolded(key: string): boolean {
-    return !(this.#folded[key] ?? false);
+  isUnfolded(place: string): boolean {
+    return !(this.#folded[place] ?? false);
   }
 
-  toggle(key: string): void {
-    this.#folded[key] = this.isUnfolded(key);
+  toggle(place: string): void {
+    this.#folded[place] = this.isUnfolded(place);
   }
 
-  /** The id of the list under `key`'s line. */
-  listId(key: string): string {
-    return `${this.idPrefix}-${encodeURIComponent(key)}`;
+  /** The id of the list under the line at `place`: a place is unique and holds no space, so the id is too. */
+  listId(place: string): string {
+    return `${this.idPrefix}-${place}`;
   }
 }
