@@ -1,0 +1,38 @@
+---
+covers: [web/src/lib/sorting/**, web/tests/sort.test.ts, web/tests/sort-screens.test.ts]
+reviewed: 2026-11-17
+---
+# Sorting templates by how much they inherit
+
+The Library (beside its filter) and Compose's template list sort templates by name A–Z, fewest inherited first or
+most inherited first (REQ-007 §2.3, §2a.1–2a.3, §5; TSK-137), counted from the lineage the API already answers.
+
+## Where it is
+| File | What it holds |
+|---|---|
+| `src/lib/sorting/inherited.ts` | `SortOrder` (`name`, `fewest`, `most`), `SORT_ORDERS` (the offered words, default first), `inheritedCount`, `compareNames`, `sortedTemplates` |
+| `src/lib/sorting/SortChoice.svelte` | A labelled native `select` ("Sort templates", `label.sort`) bound to a `SortOrder` |
+
+- **Library:** the `SortChoice` is a child of `FilterBox` (`../screens/shortcuts.md`), inside its `role="search"`
+  row, and wraps under the field at phone width. The list is sorted, then narrowed: the filter keeps the sort.
+- **Compose:** the `SortChoice` heads the *Templates* card (Compose has no filter, REQ-007 §5); same words, same
+  default. Its own choice: picking one on the Library does not carry over.
+- Not remembered (§2a.3): each screen starts at `name`, so a reload or a new visit goes back to name A–Z.
+
+## The count and the order
+- `inheritedCount` is the number of distinct `template.raw` among the lineage's ancestors: direct links, forked
+  sources and indirect links, each template once. A template both linked and forked from (two lines in the
+  answer) counts once, as §2a.2 says "each template once".
+- `lineage: null` (its `template.toml` cannot be read) counts 0 and sorts after the other 0s, in both directions.
+  A lineage with a `problem` (a cycle, a missing link) still counts what it lists.
+- Ties and the name sort compare `raw` names by code point (`compareNames`), the order Rust's `String` sort gives
+  the server's `list_templates`; JavaScript's `<` compares UTF-16 units and differs above U+FFFF. The stub lists
+  templates in the order they were made, so the UI sorts by name itself rather than trusting the answer's order.
+
+## Gotchas
+- A native `select` keeps the keyboard and the shortcuts right without code: arrow keys pick, and a key typed in
+  a `select` is never a shortcut (`../screens/shortcuts.md`). Its look comes from `controls.css` in both themes.
+- **No `bind:value` on the `select`:** Svelte's binding reads the `:checked` option on `change`, and happy-dom
+  matches none, so in a component test every pick fell back to the first option. `SortChoice` sets `value` and reads
+  `currentTarget.value` in `onchange`. A test sets the `select`'s `value` and dispatches `change`
+  (`sort-screens.test.ts`).

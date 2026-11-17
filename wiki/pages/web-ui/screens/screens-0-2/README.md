@@ -28,6 +28,8 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
 - What a template inherits from (TSK-132) is an "inherits from" section under a card's description and an
   "inherits from" card on its page, each split into *Inherits directly from* (open) and *Inherits indirectly from*
   (closed) that open and close on a click (TSK-135, `../../lineage/README.md`).
+- Library's cards are sorted by name A–Z, or by how much each inherits, chosen beside the filter (TSK-137,
+  `../../lineage/sorting.md`).
 - The fragment's viewer (`CodeView`) wraps long lines (`EditorView.lineWrapping`, display only, TSK-065): one
   line number per real line, no sideways scroll. The merge view and the diffs do not wrap.
 - A Markdown fragment's file shows through `MarkdownFile` (TSK-071): an *Original* / *Preview* switch over that

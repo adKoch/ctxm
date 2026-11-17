@@ -17,6 +17,7 @@ once, as direct, because the answer lists it so. It only groups the answer's lin
 |---|---|
 | `sections.md` | *Inherits directly from* (open) and *Inherits indirectly from* (closed): the split, the toggle, its state |
 | `tests.md` | The colour checks, the Chrome check and the component tests |
+| `sorting.md` | Sorting Library and Compose by name or by how many templates each inherits from (REQ-007, TSK-137) |
 
 ## Where it is
 | File | What it holds |
@@ -35,3 +36,4 @@ once, as direct, because the answer lists it so. It only groups the answer's lin
   only list of the `forked-from` sources: the older *Copied from* card (the raw `<template>@<commit>` entries) was
   dropped (TSK-133), and the page no longer reads `forkedFrom`.
 - The Library filter still matches names only (`shell/filter.ts`): a card that lists a matching ancestor is hidden.
+- The count of a lineage's templates sorts the Library and Compose (`sorting.md`).

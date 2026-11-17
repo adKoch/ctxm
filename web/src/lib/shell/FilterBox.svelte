@@ -1,10 +1,11 @@
 <script lang="ts">
 // The filter box of Library and Projects (REQ-002 §2.3): the list below it narrows as the user types; Esc clears it.
-// Its field is the one the filter shortcut focuses (`../shortcuts-focus.ts`).
-import { onMount } from "svelte";
+// Its field is the one the filter shortcut focuses (`../shortcuts-focus.ts`). Children (the Library's sort) sit
+// beside the field and wrap under it in a narrow window.
+import { onMount, type Snippet } from "svelte";
 import { keepFilterField } from "../shortcuts-focus";
 
-let { value = $bindable(""), label }: { value: string; label: string } = $props();
+let { value = $bindable(""), label, children }: { value: string; label: string; children?: Snippet } = $props();
 
 let field: HTMLInputElement | undefined = $state();
 
@@ -32,13 +33,20 @@ function clearOnEscape(event: KeyboardEvent) {
       onkeydown={clearOnEscape}
     >
   </label>
+  {@render children?.()}
 </div>
 
 <style>
 .filter {
   margin: var(--space-3) 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
 }
 label {
+  flex: 1 1 18rem;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
