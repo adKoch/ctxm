@@ -72,3 +72,13 @@ Scenario: dependency and checks
 
 ## Log
 - 2026-11-17: references set by the librarian (931adbc). Dispatched to worker (parallel with the other component task).
+- 2026-11-17: submission 1f1f656. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — the model and marks: one node per raw name, missing templates as nodes, links neutral, forks dashed in --badge-accent-text with "forked", filter dims via showsFilter; reused libraryGraph and relationsOf as-is
+  Wiki: must-read wiki/pages/web-ui/lineage/graph-gotchas.md — no inline style (CSP), so boxes are foreignObjects placed by SVG attributes and the SVG sized by width/height attributes; focus ring outline-offset -3px; happy-dom does not turn Enter into a click, so Enter was checked in Chrome
+  Wiki: must-read wiki/pages/development/packaging/README.md — render.mjs takes every non-dev lock entry's license file from CTXM_WEB_NODE_MODULES, so scripts/notices.sh after the lock change was enough (4 ISC entries, 41→45 packages)
+  Wiki: must-read wiki/pages/web-ui/checks/browser-drivers-0-6.md — a short --user-data-dir via TMPDIR=$(mktemp -d /tmp/…) inside nix develop -c, node only through nix develop
+  Wiki: also used wiki/pages/development/web-toolchain.md, wiki/pages/development/web-gotchas.md, wiki/pages/development/packaging/gotchas.md, docs/web-ui.md (npm install --package-lock-only via nix develop)
+  Wiki: created wiki/pages/web-ui/lineage/network.md, wiki/pages/web-ui/lineage/network-gotchas.md
+  Wiki: updated wiki/pages/web-ui/lineage/README.md, wiki/pages/development/web-toolchain.md
+  Wiki: saved ~15 min (graph-gotchas.md, browser-drivers-0-6.md)
+  Dependency: d3-force 3.0.0 (exact) with d3-dispatch 3.0.2, d3-quadtree 3.0.2, d3-timer 3.0.2 — the force simulation of the network view, as decided in ADR-021 — alternatives: a hand-written simulation (not chosen by the owner); @types/d3-force not added (local declaration instead) — 3 transitive deps, all ISC, no install scripts, registry.npmjs.org with integrity; notices regenerated; not in the bundle until TSK-147 imports the component
