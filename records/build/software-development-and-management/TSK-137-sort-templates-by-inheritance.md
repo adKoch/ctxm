@@ -76,3 +76,13 @@ Scenario: checks
 
 ## Log
 - 2026-11-17: references set by the librarian (dd66ef0). Dispatched to worker on task/TSK-137-sort-templates-by-inheritance.
+- 2026-11-17: submission 13822fe. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — the UI never works out a lineage itself; it only uses the answer's ancestors, so the count is taken from `lineage.ancestors`
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/README.md — Library cards are `Card`s labelled "template <shown>" in `.templates`, with the filter above them; the sort went beside it
+  Wiki: must-read wiki/pages/web-ui/compose/README.md — Compose's template list is the "Templates" card with Add buttons (`.available`), no filter
+  Wiki: also used wiki/pages/web-ui/screens/shortcuts.md, wiki/pages/core/library/lineage.md, wiki/pages/web-ui/checks/stub-and-tests.md (linkedStub, recordingClient), wiki/pages/web-ui/screens/look/README.md
+  Wiki: created wiki/pages/web-ui/lineage/sorting.md
+  Wiki: updated wiki/pages/web-ui/lineage/README.md, wiki/pages/web-ui/README.md, wiki/pages/web-ui/compose/README.md, wiki/pages/web-ui/screens/screens-0-2/README.md, wiki/pages/web-ui/screens/shortcuts.md
+  Wiki: missing the happy-dom `:checked` / Svelte select `bind:value` gotcha (now in sorting.md)
+  Wiki: saved ~10 min (checks/stub-and-tests.md, linkedStub) | cost ~5 min (why select picks did not take effect in tests)
+  Proposed: records/build/software-development-and-management/proposed/user-docs-template-sort.md
