@@ -28,7 +28,6 @@ approved_by: adam koc (chat, 2026-11-17 — REQ-008 "Approve"; ADR-021)
 - wiki/pages/web-ui/lineage/graph.md   # closest model: the layered graph (data, legend, forks dashed in accent, problems, filter)
 - wiki/pages/web-ui/lineage/graph-gotchas.md   # CSP refuses inline style, focus ring, Enter in tests, the stub's edges
 - wiki/pages/development/packaging/README.md   # THIRD-PARTY-NOTICES and the notices scripts a new npm dependency must pass
-[tester]
 - wiki/pages/web-ui/checks/browser-drivers-0-6.md   # Chrome driver lessons of release 0.6 (token, user-data-dir, buttons)
 
 ## Goal
