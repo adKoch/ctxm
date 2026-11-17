@@ -1,7 +1,7 @@
 ---
 id: TSK-136
 title: "Web UI: no direct/indirect pills inside the inherits sections (forked keeps its pill)"
-status: working
+status: completed
 requirement: REQ-006
 release: 0.6
 milestone: 5
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/web-ui/checks/ui-testing.md   # happy-dom tests of components
   - wiki/pages/web-ui/checks/browser-check.md   # checking light and dark themes and phone width in a browser
   - wiki/pages/web-ui/checks/browser-drivers-0-6.md   # the 0.6 driver (r06m1-ui.mjs) that checks the pills today
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-006 amendment 2)
 ---
@@ -75,3 +75,8 @@ Scenario: checks
   Wiki: also used agents/tester/r06m1-setup.sh (to run the driver)
   Wiki: updated wiki/pages/web-ui/lineage/README.md, wiki/pages/web-ui/lineage/tests.md, wiki/pages/web-ui/README.md, wiki/pages/web-ui/screens/look/README.md, wiki/pages/web-ui/checks/browser-drivers-0-6.md
   Wiki: saved ~10 min (wiki/pages/web-ui/checks/browser-drivers-0-6.md — nix develop -c node, section selectors, open toggles before checks)
+- 2026-11-17: review round 1: PASS (nitpicks: a 179-character comment line in LineageList.svelte:3; an early line break in lineage.test.ts:3). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — `KIND_LOOKS` in kinds.ts set every kind's badge tone and word, and LineageList rendered it on every line. That was the one place to check for the change, and for leftover references to it.
+  Wiki: must-read wiki/pages/web-ui/lineage/sections.md — `sectionsOf` puts direct and forked in the direct section and indirect in the indirect one, and sections carry aria-label "inherits directly from". I used this to confirm the tests check the lines per section and that sections.ts did not need to change.
+  Wiki: read wiki/pages/web-ui/lineage/tests.md, wiki/pages/web-ui/checks/browser-drivers-0-6.md, wiki/guidelines.md
+  Wiki: saved ~5 min (wiki/pages/web-ui/lineage/sections.md)
