@@ -1,5 +1,6 @@
-// The outline's model (REQ-008 §2a.1–2a.3): bases as roots, each template under what it links or was forked from, a
-// second parent's line marked "also under", missing templates as roots, a loop shown once, the sort and the filter.
+// The outline's model (REQ-008 §2a.1–2a.3, amendment 1): bases as roots, each template under what it links or was
+// forked from, with its whole branch under each parent, missing templates as roots, a loop that ends, the sort and the
+// filter.
 
 import { describe, expect, it } from "vitest";
 import type { Ancestor, TemplateSummary } from "../src/lib/api/types.ts";
@@ -35,7 +36,6 @@ function marks(node: OutlineNode | ShownNode): string {
   const marked = [
     node.forked ? "forked" : "",
     node.inLibrary ? "" : "missing",
-    node.alsoUnder === null ? "" : `also under ${node.alsoUnder.under?.raw ?? "top"}`,
     node.problem === null ? "" : "problem",
     "matches" in node && !node.matches ? "path" : "",
   ].filter((mark) => mark !== "");
@@ -61,13 +61,33 @@ describe("the library outline", () => {
     ]);
   });
 
-  it("shows a template with two parents under both, the second time marked and without its branch", () => {
+  it("shows a template with two parents under both in the same way, its whole branch each time", () => {
     const outline = libraryOutline(
       [template("a"), template("b"), template("both", [direct("a"), direct("b")]), template("c", [direct("both")])],
       "name",
     );
 
-    expect(lines(outline)).toEqual(["a", "  both", "    c", "b", "  both [also under a]"]);
+    expect(lines(outline)).toEqual(["a", "  both", "    c", "b", "  both", "    c"]);
+  });
+
+  it("gives every line a place of its own, its names from the root down", () => {
+    const outline = libraryOutline(
+      [template("a"), template("b c"), template("both", [direct("a"), direct("b c")]), template("d", [direct("both")])],
+      "name",
+    );
+    const places = (nodes: readonly OutlineNode[]): string[] =>
+      nodes.flatMap((node) => [node.place, ...places(node.children)]);
+
+    expect(places(outline)).toEqual(["a", "a/both", "a/both/d", "b%20c", "b%20c/both", "b%20c/both/d"]);
+  });
+
+  it("keeps a matching template that shows twice at both places, each with its path", () => {
+    const outline = libraryOutline(
+      [template("a"), template("b"), template("both", [direct("a"), direct("b")]), template("c", [direct("both")])],
+      "name",
+    );
+
+    expect(lines(filteredOutline(outline, "both"))).toEqual(["a [path]", "  both", "b [path]", "  both"]);
   });
 
   it("puts a missing template at the top, not in the library, and keeps the problem of who links it", () => {
@@ -90,7 +110,7 @@ describe("the library outline", () => {
     expect(lines(outline)).toEqual(["a [problem]", "  b [problem]", "  c [problem]"]);
   });
 
-  it("gives a template its branch at its first line in reading order when a loop sorts before a base", () => {
+  it("sorts a loop's root among the bases, and shows what links into the loop under both its parents", () => {
     const cycle = "templates link in a cycle: a -> b -> a";
     const outline = libraryOutline(
       [
@@ -106,7 +126,7 @@ describe("the library outline", () => {
       "  b [problem]",
       "  x [problem]",
       "gone [missing]",
-      "  x [also under a, problem]",
+      "  x [problem]",
     ]);
   });
 
@@ -117,18 +137,8 @@ describe("the library outline", () => {
       template("a-two", [direct("base"), direct("z-one")]),
     ];
 
-    expect(lines(libraryOutline(library, "name"))).toEqual([
-      "base",
-      "  a-two",
-      "  z-one",
-      "    a-two [also under base]",
-    ]);
-    expect(lines(libraryOutline(library, "most"))).toEqual([
-      "base",
-      "  a-two",
-      "  z-one",
-      "    a-two [also under base]",
-    ]);
+    expect(lines(libraryOutline(library, "name"))).toEqual(["base", "  a-two", "  z-one", "    a-two"]);
+    expect(lines(libraryOutline(library, "most"))).toEqual(["base", "  a-two", "  z-one", "    a-two"]);
     expect(lines(libraryOutline(library, "fewest")).slice(1, 3)).toEqual(["  z-one", "    a-two"]);
   });
 

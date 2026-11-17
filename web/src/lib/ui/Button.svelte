@@ -1,7 +1,8 @@
 <script lang="ts">
 // A button of the UI's look: `primary` for the screen's main action, `danger` for one that cannot be taken back,
-// `secondary` for the rest, `link` for one that reads as a link. It takes a button's attributes except `class` and
-// `style` (no inline style: the page's CSP); its type is `button` unless set.
+// `secondary` for the rest, `link` for one that reads as a link. A link is underlined `always`, or on `hover`: only
+// while the pointer is over it or it has focus (the outline's names, REQ-008 amendment 1). It takes a
+// button's attributes except `class` and `style` (no inline style: the page's CSP); its type is `button` unless set.
 import type { Snippet } from "svelte";
 import type { HTMLButtonAttributes } from "svelte/elements";
 
@@ -9,13 +10,17 @@ type Variant = "primary" | "secondary" | "danger" | "link";
 
 interface Props extends Omit<HTMLButtonAttributes, "class" | "style" | "children"> {
   variant?: Variant;
+  /** When a `link` is underlined. */
+  underline?: "always" | "hover";
   children: Snippet;
 }
 
-let { variant = "secondary", type = "button", children, ...rest }: Props = $props();
+let { variant = "secondary", underline = "always", type = "button", children, ...rest }: Props = $props();
 </script>
 
-<button {...rest} {type} class={["btn", `btn-${variant}`]}>{@render children()}</button>
+<button {...rest} {type} class={["btn", `btn-${variant}`, { "underline-hover": underline === "hover" }]}>
+  {@render children()}
+</button>
 
 <style>
 .btn {
@@ -66,5 +71,8 @@ let { variant = "secondary", type = "button", children, ...rest }: Props = $prop
   font-weight: inherit;
   font-size: inherit;
   text-decoration: underline;
+}
+.btn-link.underline-hover:not(:hover, :focus) {
+  text-decoration: none;
 }
 </style>

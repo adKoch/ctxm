@@ -1,8 +1,9 @@
 <script lang="ts">
 // One level of the library outline (REQ-008 §2a.1–2a.2), and the levels under it: per template a line with its fold
 // toggle (when lines sit under it), its "forked" pill, its name opening its page (a native button: click, or Tab and
-// Enter), "not in the library", "also under …" on a later appearance, and its problem by badge and words. A folded
-// branch keeps its empty list, so the toggle's `aria-controls` names an element.
+// Enter; underlined only on hover or focus), "not in the library", and its problem by badge and words. A template with
+// two parents shows at each place in full, folding there on its own. A folded branch keeps its empty list, so the
+// toggle's `aria-controls` names an element.
 import { KIND_PILLS } from "../lineage/kinds";
 import Shown from "../Shown.svelte";
 import Badge from "../ui/Badge.svelte";
@@ -22,8 +23,8 @@ const forkedPill = KIND_PILLS.forked;
 
 <ul id={list.id} hidden={list.folded} class={["branch", { nested: list.id !== undefined }]}>
   {#if !list.folded}
-    {#each nodes as node (node.key)}
-      {@const unfolded = folding.isUnfolded(node.key)}
+    {#each nodes as node (node.place)}
+      {@const unfolded = folding.isUnfolded(node.place)}
       <li class={{ "path-only": !node.matches }}>
         <div class="line">
           {#if node.children.length > 0}
@@ -32,8 +33,8 @@ const forkedPill = KIND_PILLS.forked;
               class="toggle"
               aria-label={`templates under ${node.name.shown}`}
               aria-expanded={unfolded}
-              aria-controls={folding.listId(node.key)}
-              onclick={() => folding.toggle(node.key)}
+              aria-controls={folding.listId(node.place)}
+              onclick={() => folding.toggle(node.place)}
             ></button>
           {:else}
             <span class="leaf" aria-hidden="true"></span>
@@ -42,21 +43,12 @@ const forkedPill = KIND_PILLS.forked;
             <Badge tone={forkedPill.tone}>{forkedPill.word}</Badge>
           {/if}
           {#if node.inLibrary}
-            <Button variant="link" onclick={() => folding.open(node.name)}>
+            <Button variant="link" underline="hover" onclick={() => folding.open(node.name)}>
               <Shown label={node.name} wrap="anywhere" />
             </Button>
           {:else}
             <span class="name"><Shown label={node.name} wrap="anywhere" /></span>
             <span class="muted">not in the library</span>
-          {/if}
-          {#if node.alsoUnder !== null}
-            <span class="muted also">
-              {#if node.alsoUnder.under === null}
-                also at the top
-              {:else}
-                also under <Shown label={node.alsoUnder.under} wrap="anywhere" />
-              {/if}
-            </span>
           {/if}
           {#if node.problem !== null}
             <Badge tone="danger">problem</Badge>
@@ -64,7 +56,7 @@ const forkedPill = KIND_PILLS.forked;
           {/if}
         </div>
         {#if node.children.length > 0}
-          <OutlineBranch nodes={node.children} {folding} list={{ id: folding.listId(node.key), folded: !unfolded }} />
+          <OutlineBranch nodes={node.children} {folding} list={{ id: folding.listId(node.place), folded: !unfolded }} />
         {/if}
       </li>
     {/each}
