@@ -17,6 +17,7 @@ import { extentOf, networkLayout, type Positions } from "./layout";
 import { NetworkMotion } from "./motion";
 import NetworkBox from "./NetworkBox.svelte";
 import NetworkLegend from "./NetworkLegend.svelte";
+import NetworkLines from "./NetworkLines.svelte";
 import { type Playback, play, prefersReducedMotion } from "./playback";
 
 let {
@@ -107,49 +108,7 @@ function relationsText(node: GraphNode): string {
 <div class="network-area" role="group" aria-label="library network">
   <svg width={Math.max(layout.width, room.width)} height={Math.max(layout.height, room.height)} class="network">
     <title>How the library's templates link and fork</title>
-    <defs>
-      <marker
-        id="network-arrow-link"
-        viewBox="0 0 10 10"
-        refX="9"
-        refY="5"
-        markerWidth="8"
-        markerHeight="8"
-        orient="auto"
-      >
-        <path class="arrow-link" d="M 0 0 L 10 5 L 0 10 z" />
-      </marker>
-      <marker
-        id="network-arrow-fork"
-        viewBox="0 0 10 10"
-        refX="9"
-        refY="5"
-        markerWidth="8"
-        markerHeight="8"
-        orient="auto"
-      >
-        <path class="arrow-fork" d="M 1 1 L 9 5 L 1 9" />
-      </marker>
-    </defs>
-    <g aria-hidden="true">
-      {#each lines as line (`${line.edge.from}\n${line.edge.to}\n${line.edge.kind}`)}
-        {@const kind = line.edge.kind}
-        <g class={["edge", `edge-${kind}`, { dimmed: dimmed(line.edge.from) || dimmed(line.edge.to) }]}>
-          <path d={line.path} marker-end={`url(#network-arrow-${kind})`} />
-          {#if kind === "fork"}
-            <text
-              class="fork-label"
-              x={line.middle.x}
-              y={line.middle.y}
-              text-anchor="middle"
-              dominant-baseline="middle"
-            >
-              forked
-            </text>
-          {/if}
-        </g>
-      {/each}
-    </g>
+    <NetworkLines {lines} {dimmed} />
     {#each nodes as node, index (node.key)}
       <NetworkBox
         {node}
@@ -172,35 +131,8 @@ function relationsText(node: GraphNode): string {
   border-radius: var(--radius);
   background: var(--color-bg);
 }
+/* Not centred: a centred SVG growing under a drag would move its left edge, so the box would lag the pointer. */
 .network {
   display: block;
-  margin: 0 auto;
-}
-.edge path {
-  fill: none;
-  stroke: var(--color-text-muted);
-  stroke-width: 1.5;
-}
-.edge-fork path {
-  stroke: var(--badge-accent-text);
-  stroke-dasharray: 6 4;
-}
-.arrow-link {
-  fill: var(--color-text-muted);
-}
-.arrow-fork {
-  fill: none;
-  stroke: var(--badge-accent-text);
-  stroke-width: 1.5;
-}
-.fork-label {
-  font-size: var(--text-sm);
-  fill: var(--badge-accent-text);
-  stroke: var(--color-bg);
-  stroke-width: 4px;
-  paint-order: stroke;
-}
-.edge.dimmed {
-  opacity: 0.35;
 }
 </style>

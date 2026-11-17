@@ -1,7 +1,7 @@
 <script lang="ts">
 // What the network's lines and boxes mean (REQ-008 §2a.4), in words: a link and a fork differ by line style and word,
 // and a fork is also in the forked pill's accent colour (never colour alone). Its samples use the network's own
-// arrowheads (`LibraryNetwork.svelte`), so they look the same.
+// arrowheads (`NetworkLines.svelte`), so they look the same.
 import Badge from "../ui/Badge.svelte";
 </script>
 

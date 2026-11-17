@@ -17,7 +17,7 @@ reviewed: 2026-11-17
 | `motion.ts` | `NetworkMotion`: dragging, a second simulation started from the settled positions with the same forces |
 | `dragging.ts` | `BoxDrag`: a press becomes a drag past 4 px; the click ending a drag does not open |
 | `edges.ts` | Each line from box edge to box edge, the arrowhead 3 px off the box; lines between the same two templates bow apart 36 px |
-| `LibraryNetwork.svelte`, `NetworkBox.svelte`, `NetworkLegend.svelte` | The SVG, one box, the legend |
+| `LibraryNetwork.svelte`, `NetworkLines.svelte`, `NetworkBox.svelte`, `NetworkLegend.svelte` | The SVG, the lines and their markers, one box, the legend |
 | `d3-force.d.ts` | The part of d3-force's API used: the package ships no types, and `@types/d3-force` would be one more dependency |
 
 The model is the graph's own (`../graph/model.ts`, `relations.ts`): one node per name, missing templates as nodes, a
@@ -38,5 +38,6 @@ link per direct ancestor and its `via` for an indirect one, a fork per forked on
 - The SVG is the settled room, grown when a drag moves a box further right or down; boxes are kept inside the top
   and left margin. It scrolls inside `.network-area` (`overflow: auto`): no page scroll sideways at 400 px.
 - Colours and markers follow `graph-gotchas.md`; the markers have their own ids (`network-arrow-link`, `-fork`).
+- The SVG is not centred in its area: centred, its left edge moved as a drag grew it, and the box lagged the pointer.
 
 Gotchas (pointer capture, dimming, hidden lines, the checks): `network-gotchas.md`.
