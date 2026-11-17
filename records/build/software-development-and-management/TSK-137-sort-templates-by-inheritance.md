@@ -1,7 +1,7 @@
 ---
 id: TSK-137
 title: "Web UI: sort templates by name or by how much they inherit (Library and Compose)"
-status: submitted
+status: working
 requirement: REQ-007
 release: 0.6
 milestone: 6
@@ -75,3 +75,4 @@ Scenario: checks
 - Templates can be sorted by how much they inherit, next to the Library's filter and in Compose.
 
 ## Log
+- 2026-11-17: references set by the librarian (dd66ef0). Dispatched to worker on task/TSK-137-sort-templates-by-inheritance.
