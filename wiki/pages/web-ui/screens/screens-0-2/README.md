@@ -1,6 +1,6 @@
 ---
 covers: [web/src/views/LibraryScreen.svelte, web/src/views/TemplateScreen.svelte, web/src/views/PreviewScreen.svelte, web/src/views/FragmentScreen.svelte, web/src/views/ComposeScreen.svelte, web/tests/library-look.test.ts]
-reviewed: 2026-11-16
+reviewed: 2026-11-17
 ---
 # The screens in the look of 0.2 (REQ-002 §2.2)
 
@@ -28,8 +28,8 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
 - What a template inherits from (TSK-132) is an "inherits from" section under a card's description and an
   "inherits from" card on its page, each split into *Inherits directly from* (open) and *Inherits indirectly from*
   (closed) that open and close on a click (TSK-135, `../../lineage/README.md`).
-- Library's cards are sorted by name A–Z, or by how much each inherits, chosen beside the filter (TSK-137,
-  `../../lineage/sorting.md`).
+- Library's cards are sorted fewest inherited first (the default), most inherited first or by name A–Z, chosen
+  beside the filter (TSK-137, TSK-143, `../../lineage/sorting.md`).
 - *List* / *Graph* beside the filter switches the cards for a graph of the whole library; the sort shows with the
   list only, and every visit starts on the list (TSK-138, `../../lineage/graph.md`).
 - The fragment's viewer (`CodeView`) wraps long lines (`EditorView.lineWrapping`, display only, TSK-065): one

@@ -1,4 +1,4 @@
-// rc.4: TSK-137 sort, TSK-138 graph. Library made by r06m1-setup.sh + r06rc3-setup.sh + r06rc4-setup.sh.
+// rc.4: TSK-137 sort (default fewest inherited first since TSK-143), TSK-138 graph. Library made by r06m1-setup.sh + r06rc3-setup.sh + r06rc4-setup.sh.
 // Usage: node r06rc4-ui.mjs <root> <ctxm> <shots dir>
 import { writeFileSync } from "node:fs";
 import { start, sleep, CONTRAST } from "./m1-lib.mjs";
@@ -35,13 +35,17 @@ try {
   });
   // default
   let got = await cards();
-  ok("default order is name A-Z", JSON.stringify(got) === JSON.stringify([...names].sort(cmp)), JSON.stringify(got));
+  ok("default order is fewest inherited first (TSK-143)", JSON.stringify(got) === JSON.stringify(expect("fewest")), JSON.stringify(got));
+  ok("default choice is fewest", (await ev(`document.querySelector('label.sort select').value`)) === "fewest");
   const opts = await ev(`[...document.querySelectorAll('label.sort option')].map(o=>o.textContent.trim())`);
   console.log("  options", JSON.stringify(opts));
   ok("three options, name first", opts.length === 3 && /Name/.test(opts[0]), JSON.stringify(opts));
   const wide = await ev(`(()=>{const s=document.querySelector('label.sort').getBoundingClientRect(),f=document.querySelector('[role=search] input').getBoundingClientRect();return {sortLeft:s.left,filterRight:f.right,gap:s.left-f.right,vw:innerWidth,sortTop:s.top,filterTop:f.top}})()`);
   console.log("  wide 1280 layout", JSON.stringify(wide));
   await shot("lib-1280-light-list");
+  await pick("name");
+  got = await cards();
+  ok("library name A-Z", JSON.stringify(got) === JSON.stringify([...names].sort(cmp)), JSON.stringify(got));
   for (const dir of ["fewest", "most"]) {
     await pick(dir);
     got = await cards();
@@ -52,13 +56,13 @@ try {
   got = await cards();
   const exp = expect("most").filter((n) => n.includes("agents"));
   ok("filter keeps chosen sort (most)", JSON.stringify(got) === JSON.stringify(exp), JSON.stringify(got));
-  ok("select still on most after filter", (await ev(`document.querySelector('label.sort select').value`)) !== "name");
+  ok("select still on most after filter", (await ev(`document.querySelector('label.sort select').value`)) === "most");
   await filter("");
-  // reload goes back to name
+  // reload goes back to the default, fewest (TSK-143)
   await goto(b.address + "#/library"); await sleep(500);
-  ok("reload resets to name", (await ev(`document.querySelector('label.sort select').value`)) === (await ev(`document.querySelector('label.sort option').value`)));
+  ok("reload resets to fewest", (await ev(`document.querySelector('label.sort select').value`)) === "fewest");
   got = await cards();
-  ok("reload order name", JSON.stringify(got) === JSON.stringify([...names].sort(cmp)), JSON.stringify(got));
+  ok("reload order fewest", JSON.stringify(got) === JSON.stringify(expect("fewest")), JSON.stringify(got));
   // keyboard: focus select, f shortcut not triggered while in select
   await ev(`document.querySelector('label.sort select').focus()`);
   await key("f", "KeyF", 70, { text: "f" }); await sleep(200);
@@ -67,7 +71,10 @@ try {
   await open("#/compose");
   const comp = () => ev(`[...document.querySelectorAll('main li')].filter(l=>l.querySelector('button[aria-label^="add "]')).map(l=>l.querySelector('button').getAttribute('aria-label').slice(4))`);
   got = await comp();
-  ok("compose default name", JSON.stringify(got) === JSON.stringify([...names].sort(cmp)), JSON.stringify(got));
+  ok("compose default fewest", JSON.stringify(got) === JSON.stringify(expect("fewest")), JSON.stringify(got));
+  await pick("name");
+  got = await comp();
+  ok("compose name A-Z", JSON.stringify(got) === JSON.stringify([...names].sort(cmp)), JSON.stringify(got));
   await pick("fewest");
   got = await comp();
   const libFewest = expect("fewest");

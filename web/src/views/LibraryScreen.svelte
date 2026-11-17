@@ -12,7 +12,7 @@ import FilterBox from "../lib/shell/FilterBox.svelte";
 import { narrowed } from "../lib/shell/filter";
 import NoMatch from "../lib/shell/NoMatch.svelte";
 import { focusFilterField } from "../lib/shortcuts-focus";
-import { type SortOrder, sortedTemplates } from "../lib/sorting/inherited";
+import { DEFAULT_SORT, type SortOrder, sortedTemplates } from "../lib/sorting/inherited";
 import SortChoice from "../lib/sorting/SortChoice.svelte";
 import Badge from "../lib/ui/Badge.svelte";
 import Button from "../lib/ui/Button.svelte";
@@ -27,7 +27,7 @@ const templates = $derived(context.api.listTemplates());
 const libraryOrNothing = $derived(library.catch(() => null));
 
 let filter = $state("");
-let order: SortOrder = $state("name");
+let order: SortOrder = $state(DEFAULT_SORT);
 let view: LibraryView = $state("list");
 
 function clearFilter() {

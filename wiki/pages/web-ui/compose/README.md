@@ -24,8 +24,8 @@ server stores and refuses: `../../core/library/following-and-copying.md`. The sc
   the review says per source "follows source template changes" or "copied, not followed". "Link" and "copy" never
   show. The done line counts the followed sources.
 - A description of only spaces is not sent (no `description` key); anything else is sent as written.
-- The templates to add are sorted by name A–Z or by how much each inherits, by a sort at the head of their card
-  (TSK-137, `../lineage/sorting.md`).
+- The templates to add are sorted fewest inherited first (the default, bases first), most inherited first or by name
+  A–Z, by a sort at the head of their card (TSK-137, TSK-143, `../lineage/sorting.md`).
 - Leaving the screen drops the unsaved name, sources and description without a word (as Edit does, `../markdown/description.md`).
 
 ## Checked

@@ -26,11 +26,11 @@ project's path, as the name is shown (`202e` finds `invoice\u{202e}exe.md`), cas
 screen says so; *Clear the filter* or Esc in the box shows all again.
 
 **Library** (beside its filter) and **Compose** (at the head of its *Templates* card) each have a *Sort templates*
-choice: *Name A–Z* (the default), *Fewest inherited first* or *Most inherited first*. A template's count is every
+choice: *Name A–Z*, *Fewest inherited first* (the default: bases first) or *Most inherited first*. A template's count is every
 template it inherits from: its direct links, the templates it was forked from and the templates reached through a
 link, each template once. A template whose `template.toml` cannot be read counts 0 and comes after the other 0s in
 both directions; templates with the same count are in name order. The filter keeps the sort. Each screen has its own
-choice, and neither is remembered: a reload or a new visit starts at *Name A–Z* again.
+choice, and neither is remembered: a reload or a new visit starts at *Fewest inherited first* again.
 
 Keyboard shortcuts, one key each, never while the focus is in a field or an editor and never with Ctrl, Alt or Cmd:
 

@@ -1,5 +1,6 @@
-// The sort next to the Library's filter and on Compose's template list (REQ-007 §2.3, §2a.1, §2a.3, §5): name A–Z by
-// default and after a reload, the filter keeps the chosen sort, and Compose orders as the Library does.
+// The sort next to the Library's filter and on Compose's template list (REQ-007 §2.3, §2a.1, §2a.3, §5, amendment
+// 1.1): fewest inherited first by default and after a reload, the filter keeps the chosen sort, and Compose orders as
+// the Library does.
 
 import { afterEach, describe, expect, it } from "vitest";
 import type { ContractStub } from "../stub/contract.ts";
@@ -71,11 +72,14 @@ describe("the Library's sort", () => {
     expect(texts(sortField(app), "option")).toEqual(["Name A–Z", "Fewest inherited first", "Most inherited first"]);
   });
 
-  it("puts the fewest inherited first, and the most inherited first the other way", async () => {
+  it("sorts by name A–Z, puts the fewest inherited first, and the most inherited first the other way", async () => {
     app = await library(await linkedStub(CHAIN));
 
+    await sortBy(app, "name");
+    expect(cardNames(app).indexOf("coding")).toBeLessThan(cardNames(app).indexOf("rust"));
     await sortBy(app, "fewest");
     expect(chainOf(cardNames(app))).toEqual(["agents-base", "agents-metawork", "coding"]);
+    expect(cardNames(app).indexOf("rust")).toBeLessThan(cardNames(app).indexOf("coding"));
     await sortBy(app, "most");
     expect(chainOf(cardNames(app))).toEqual(["coding", "agents-metawork", "agents-base"]);
     expect(cardNames(app).at(-1)).not.toBe("agents-base");
@@ -95,12 +99,13 @@ describe("the Library's sort", () => {
     expect(cardNames(app).slice(0, 2)).toEqual(["joined", "coding"]);
   });
 
-  it("starts sorted by name, keeps the sort while filtering, and goes back to name on a reload", async () => {
+  it("starts fewest inherited first, keeps the sort while filtering, and goes back to fewest on a reload", async () => {
     app = await library(await linkedStub(CHAIN));
-    const byName = cardNames(app);
-    expect(sortField(app).value).toBe("name");
-    expect(chainOf(byName)).toEqual(["agents-base", "agents-metawork", "coding"]);
-    expect(byName.indexOf("claude-base")).toBeLessThan(byName.indexOf("rust"));
+    const byDefault = cardNames(app);
+    expect(sortField(app).value).toBe("fewest");
+    expect(chainOf(byDefault)).toEqual(["agents-base", "agents-metawork", "coding"]);
+    expect(byDefault.indexOf("claude-base")).toBeLessThan(byDefault.indexOf("rust"));
+    expect(byDefault.indexOf("rust")).toBeLessThan(byDefault.indexOf("coding"));
 
     await sortBy(app, "most");
     await filterBy(app, "agents");
@@ -110,21 +115,23 @@ describe("the Library's sort", () => {
     app.close();
     app = reloadApp({ stub });
     await settle();
-    expect(sortField(app).value).toBe("name");
-    expect(cardNames(app)).toEqual(byName);
+    expect(sortField(app).value).toBe("fewest");
+    expect(cardNames(app)).toEqual(byDefault);
   });
 });
 
 describe("Compose's sort", () => {
-  it("orders its template list as the Library does for the same choice", async () => {
+  it("starts fewest inherited first whatever the Library chose, and orders as the Library does", async () => {
     const stub = await linkedStub(CHAIN);
     app = await library(stub);
-    await sortBy(app, "fewest");
-    const inLibrary = cardNames(app);
+    const byDefault = cardNames(app);
+    await sortBy(app, "name");
+    const byName = cardNames(app);
 
     await click(app.root, "Compose a template");
-    expect(sortField(app).value).toBe("name");
-    await sortBy(app, "fewest");
-    expect(composeNames(app)).toEqual(inLibrary);
+    expect(sortField(app).value).toBe("fewest");
+    expect(composeNames(app)).toEqual(byDefault);
+    await sortBy(app, "name");
+    expect(composeNames(app)).toEqual(byName);
   });
 });
