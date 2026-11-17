@@ -34,3 +34,5 @@ the lanes.
 - To check the drawing in Chrome: `r06m1-setup.sh`, `r06rc3-setup.sh`, `r06rc4-setup.sh` on one root (run them with
   `bash`, they are not executable), then `nix develop -c node agents/tester/r06rc4-ui.mjs <root> <ctxm> <shots>`; it
   checks at 2560, 1280 and 390 px, light and dark, that no path point lies inside a box.
+- A refactor of lanes or labels keeps its output when three orders stay: `nearestGap` ties (first minimum), label
+  order (stable sort, fewest curves first) and `taken` insertion order.

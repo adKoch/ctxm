@@ -26,11 +26,11 @@ a dashed line labelled "forked" per fork, bases on top (REQ-007 §2.4, §2a.4–
 - A link loop cannot be ordered so: walking in name order, the link back to a template being walked is not counted
   for the rows; it is still drawn (two curves between `a` and `b`).
 - A missing template (`inLibrary: false`) is no base: it sits one row above the highest template naming it. In the
-  top row its curve crossed every row between and passed behind other boxes, and a fork's label then sat between two
-  unrelated boxes.
+  top row its curve crossed every row between, behind other boxes.
 - Columns: the top row by name (`compareNames`), each row below by the mean column of its parents, then by name.
 - No line passes behind a box (DEF-007): curves stay between rows and cross a row only down a gap; beside the widest
-  row the gap widens outwards (`graph-gotchas.md`). `graph-lines.test.ts` and `r06rc4-ui.mjs` sample each path against the boxes.
+  row the gap widens outwards (`graph-gotchas.md`). `graph-lines.test.ts` and `r06rc4-ui.mjs` sample each path
+  against the boxes.
 
 ## What a box shows
 - A template is a native `button` (Tab, Enter, click open its page through `context.open`); its name is `Shown`

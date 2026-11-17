@@ -25,5 +25,5 @@ What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the drivers 
   `r06rc4-wide.mjs <root> <ctxm> <shots>` prints, per width (390, 1280, 1600, 1920, 2560) and view (List, Graph), the
   gap from the filter field to the List/Graph switch and to the sort, and whether the page scrolls sideways. Fixed:
   16 px to the switch at every wide width; at 390 px the gaps are negative (the controls wrapped under the field).
-  The short `--user-data-dir` above: run it with `TMPDIR=$(mktemp -d /tmp/claude-1000/<name>-XXXX)` inside
+  The short `--user-data-dir` above: run it with `TMPDIR=$(mktemp -d /tmp/<name>-XXXX)` (any short folder, not this host's sandbox one) inside
   `nix develop -c bash -c '…'` (`m1-lib.mjs` takes the profile from `os.tmpdir()`), then `pgrep -f` that folder.
