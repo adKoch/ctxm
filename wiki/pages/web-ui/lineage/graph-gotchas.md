@@ -10,8 +10,12 @@ the lanes.
 - **No inline style:** the page's CSP refuses `style` attributes (`../contract.md`), so boxes are `foreignObject`s
   positioned by SVG attributes, and the SVG's size is its `width` / `height` attributes. It scrolls inside
   `.graph-area` (`overflow: auto`): at 400 px the page has no sideways scroll.
-- Colours are the existing tokens only (`--color-text-muted` for curves and arrowheads, `--color-problem` for a
-  problem's border), so no contrast pair was added (`../screens/look/README.md`).
+- Colours are existing tokens only: `--color-text-muted` for link curves and arrowheads, `--badge-accent-text` (the
+  `forked` pill's text, `../README.md`) for fork curves, their open arrowheads and "forked" labels (TSK-144),
+  `--color-problem` for a problem's border. Both line colours sit on `--color-bg` (the `.graph-area`), so
+  `ui-contrast.test.ts` holds both to 3:1 as lines and the accent to 4.5:1 as the label's text
+  (`../screens/look/README.md`). The legend's samples set the same tokens in `GraphLegend.svelte`; its arrowheads
+  are the graph's own markers, so a marker's colour changes in `LibraryGraph.svelte` only.
 - The focus ring is drawn inside the box (`outline-offset: -3px`): the `foreignObject` clips anything outside it.
 - happy-dom does not turn Enter on a button into a click; the component test checks the boxes are focusable buttons
   in reading order, and Chrome was checked by hand (Enter after `focus()` opened the page, no CSP violation, light

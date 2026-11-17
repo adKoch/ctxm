@@ -5,7 +5,8 @@ reviewed: 2026-11-17
 # The Library's graph
 
 The Library switches between its cards and a graph of the whole library: a box per template, a solid arrow per link,
-a dashed line labelled "forked" per fork, bases on top (REQ-007 §2.4, §2a.4–2a.6; TSK-138), drawn from the lineages
+a dashed line labelled "forked" per fork in the `forked` pill's accent colour (amendment 1.2, TSK-144; links stay
+neutral grey), bases on top (REQ-007 §2.4, §2a.4–2a.6; TSK-138), drawn from the lineages
 `listTemplates` already answers, with no library and no API change.
 
 ## Where it is

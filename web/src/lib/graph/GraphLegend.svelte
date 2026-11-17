@@ -1,6 +1,7 @@
 <script lang="ts">
-// What the graph's lines and boxes mean (REQ-007 §2a.5): a link and a fork differ by line style and word, not by
-// colour. Its samples use the graph's arrowheads (`LibraryGraph.svelte`), so they look the same.
+// What the graph's lines and boxes mean (REQ-007 §2a.5): a link and a fork differ by line style and word, and a fork
+// is also in the forked pill's accent colour (never colour alone). Its samples use the graph's arrowheads
+// (`LibraryGraph.svelte`), so they look the same.
 import Badge from "../ui/Badge.svelte";
 </script>
 
@@ -45,6 +46,7 @@ import Badge from "../ui/Badge.svelte";
   stroke-width: 1.5;
 }
 .fork {
+  stroke: var(--badge-accent-text);
   stroke-dasharray: 6 4;
 }
 .box {

@@ -25,13 +25,14 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, nothing loaded from outside 
 - `Badge` (`tone`, word as children) and `StatusBadge` (`state`): the state's word is always the text, so colour is
   never the only sign (REQ-002 §4).
   A forked source in a template's lineage uses the accent tone too; direct and indirect ones have no pill
-  (`../../lineage/README.md`).
+  (`../../lineage/README.md`). The graph's fork lines and "forked" labels take the same `--badge-accent-text`
+  (`../../lineage/graph-gotchas.md`).
 - `PageHeader`: `title` snippet (rendered in the screen's `h2`, with `id` for `aria-labelledby`), optional
   `subtitle` and `actions`; actions wrap under the title in a narrow window.
 
 A new colour goes into `tokens.css` in both themes as a 6-digit hex value, with its pair added to
-`tests/ui-contrast.test.ts`, which checks every text pair for 4.5:1 and the focus ring, warning bar and field
-borders for 3:1 (WCAG AA) in both themes. Components use `var(--...)` only, no literal colours.
+`tests/ui-contrast.test.ts`, which checks every text pair for 4.5:1 and the focus ring, warning bar, field borders
+and the graph's lines for 3:1 (WCAG AA) in both themes. Components use `var(--...)` only, no literal colours.
 
 ## Where a name wraps
 Once for every screen, not per screen: `wrapping.md`.

@@ -67,8 +67,9 @@ screen's address back as a new entry.
   visit starts on *List*, and the sort shows with the list only. A legend above the graph says what it shows:
   - a box per template; Tab reaches it, Enter or a click opens its page, and its tooltip holds the whole name and
     any problem;
-  - a solid arrow from a template to each template it links, and a dashed line labelled "forked" to each template it
-    was forked from (they differ by line and word, not by colour);
+  - a solid arrow from a template to each template it links, in neutral grey, and a dashed line labelled "forked" to
+    each template it was forked from, drawn with its open arrowhead and label in the accent colour of the `forked`
+    pill (they differ by line and word too, never by colour alone);
   - bases (templates that inherit from nothing) on the top row; every other template sits below all it inherits
     from;
   - a red border and a `problem` badge on a template with a problem: a missing link, or a loop (every template on
