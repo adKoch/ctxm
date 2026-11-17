@@ -81,3 +81,26 @@ Scenario: problems and the filter in both views
 Scenario: dependency and checks
   Then d3-force and its parts are pinned with their licences in THIRD-PARTY-NOTICES, and scripts/check.sh passes
 ```
+
+## 5. Amendment 1 [DECIDED, owner, 2026-11-17, after trying rc.6]
+Source: the owner, with a screenshot of the outline: "Let's remove the "also under" mention. Can we somehow remove the
+underline?"
+
+1. **No "also under …"** (replaces the second half of §2a.1): "Full entry, branch repeated (Recommended)": "It
+   appears under each parent as a normal entry; if it has children, its whole branch is shown again there too. Each
+   place reads the same." Not chosen: plain name without children.
+2. **No underline on outline names**: "Outline; underline on hover (Recommended)": "Names in the outline have no
+   underline; it appears when the pointer is over a name or it has keyboard focus, so it's still clear they open a
+   page." Not chosen: never underlined; all template names in the UI.
+
+```gherkin
+Scenario: a template with two parents (amendment 1)
+  Given game-code links godot and release-planning
+  When the owner picks Outline
+  Then game-code appears under godot and under release-planning in the same way, with no "also under" words,
+    and a template under game-code would appear under both places too
+
+Scenario: outline names (amendment 1)
+  When the owner looks at the outline
+  Then template names are not underlined, and a name is underlined while the pointer is over it or it has focus
+```
