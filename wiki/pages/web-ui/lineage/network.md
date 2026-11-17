@@ -6,7 +6,7 @@ reviewed: 2026-11-17
 
 `LibraryNetwork.svelte` draws the whole library as a force-directed network placed by d3-force (REQ-008 §2.3–2.4,
 §2a.4–2a.6; ADR-021; TSK-146), with the layered graph's marks (`graph.md`) and the same props (`templates`,
-`filter`, `open`); TSK-147 puts it on the Library screen.
+`filter`, `open`); the Library's switch shows it (TSK-147, `../screens/library-views.md`).
 
 ## Where it is
 | File | What it holds |

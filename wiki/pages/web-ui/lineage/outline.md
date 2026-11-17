@@ -5,8 +5,8 @@ reviewed: 2026-11-17
 # The Library's outline
 
 `LibraryOutline.svelte` shows the library as an indented outline of who inherits from whom (REQ-008
-§2a.1–2a.3; TSK-145) from the lineages `listTemplates` answers, no API change; TSK-147 puts it
-on the Library screen.
+§2a.1–2a.3; TSK-145) from the lineages `listTemplates` answers, no API change; the Library's
+switch shows it (TSK-147, `../screens/library-views.md`).
 
 ## Where it is
 | File | What it holds |
