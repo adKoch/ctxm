@@ -10,7 +10,7 @@ A Compose source moves by a handle with the keyboard or the pointer, and the got
 - **Keyboard:** Space or Enter on a handle lifts the source; arrows move it one place (focus stays on its handle);
   Space or Enter drops it; Escape puts the whole order back. Tab leaves and drops it. An arrow at the edge says
   "already the first/last". Only `keydown` lifts: a screen reader in browse mode sends a `click`, which does not. While lifted every other key is
-  `preventDefault`ed and stopped, so no shortcut fires (`../screens/shortcuts.md`).
+  `preventDefault`ed and stopped, so no shortcut fires (`../screens/shortcuts/keys.md`).
 - **Pointer:** `pointerdown` on a handle (`preventDefault`: no text selection, the handle takes the focus) starts a
   drag; the list reorders live as the pointer passes another row's middle; release drops, `pointercancel` or Escape
   puts it back; the handle gets the focus back. Leaving the screen mid-drag removes the listeners (a chosen source is

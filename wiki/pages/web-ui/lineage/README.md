@@ -18,7 +18,7 @@ once, as direct, because the answer lists it so. It only groups the answer's lin
 | `sections.md` | *Inherits directly from* (open) and *Inherits indirectly from* (closed): the split, the toggle, its state |
 | `tests.md` | The colour checks, the Chrome check and the component tests |
 | `sorting.md` | Sorting Library and Compose by name or by how many templates each inherits from (REQ-007, TSK-137) |
-| `graph.md` | The Library's graph of the whole library: links, forks, missing templates, loops (REQ-007, TSK-138) |
+| `graph/` | The Library's graph of the whole library (README: files, drawing; layout: rows, columns, a box) (REQ-007, TSK-138) |
 | `graph-gotchas.md` | What drawing the graph ran into: no inline style, the focus ring, Enter in tests, the stub's edges |
 | `network.md` | The force-directed network of the library (d3-force): same picture every visit, dragging, less motion (REQ-008, TSK-146) |
 | `network-gotchas.md` | What building the network ran into: pointer capture, dimming over lines, hidden labels, the checks, d3-force facts |

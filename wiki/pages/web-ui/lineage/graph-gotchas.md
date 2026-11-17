@@ -4,7 +4,7 @@ reviewed: 2026-11-17
 ---
 # The Library graph: gotchas
 
-What drawing the Library's graph (`graph.md`) ran into: the CSP, colours, the focus ring, keyboard tests, the stub and
+What drawing the Library's graph (`graph/README.md`) ran into: the CSP, colours, the focus ring, keyboard tests, the stub and
 the lanes.
 
 - **No inline style:** the page's CSP refuses `style` attributes (`../contract.md`), so boxes are `foreignObject`s

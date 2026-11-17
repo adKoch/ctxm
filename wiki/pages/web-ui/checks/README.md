@@ -1,6 +1,6 @@
 ---
 covers: [web/stub/**, web/tests/**, web/scripts/**]
-reviewed: 2026-11-16
+reviewed: 2026-11-17
 ---
 # Testing and checking the web UI
 
@@ -16,4 +16,4 @@ How the web UI is tested and checked: the contract stub, component tests and the
 | `browser-frame-checks.md` | The 1280 and 400 px runs, before-and-after screenshots and line-length counts for a frame or style change |
 | `browser-drivers.md` | The tester's browser scripts; lessons of the milestone 4 and 0.1 tests |
 | `browser-drivers-0-3.md` | The tester's drivers for release 0.3: fonts, Markdown preview, Compose, description |
-| `browser-drivers-0-6.md` | Release 0.6 test lessons: API token and path, lineage buttons, Chrome profile path, rc.3 fork-and-link driver |
+| `browser-drivers-0-6.md` | Release 0.6 test lessons: API token and path, lineage buttons, Chrome profile path, the rc.3 to rc.7 drivers |

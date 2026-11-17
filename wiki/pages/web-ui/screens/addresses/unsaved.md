@@ -17,7 +17,7 @@ question. The addresses themselves: `README.md`.
   window `keydown` `stopPropagation`s every key (shortcuts and screens never see it); Esc stays, Tab and Enter keep
   their default (Chrome-checked).
 - `open(screen, then?)`: `then` runs once the screen is shown, so after *Leave*, never after *Stay* (`f`,
-  `../shortcuts.md`). Screens get the one-argument form.
+  `../shortcuts/keys.md`). Screens get the one-argument form.
 - Back or Forward has moved the address already, and the page cannot tell which: *Stay* pushes the screen's entry
   again (`entryFor`, same shape), so entries after it are dropped, as by any new screen.
 - A reload or closing the tab: `beforeunload` is `preventDefault`ed (and `returnValue` set) only while
