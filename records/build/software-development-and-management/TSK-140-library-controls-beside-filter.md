@@ -56,3 +56,9 @@ Scenario: checks
 
 ## Log
 - 2026-11-17: from DEF-006 (rc.4 final testing). Defect round 1/3. Dispatched to worker.
+- 2026-11-17: submission 60e133c. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — the sort is a child of FilterBox inside its role="search" row and wraps under the field at phone width (the layout I had to keep)
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — ViewSwitch (List/Graph, aria-pressed) sits in the same FilterBox row, and the sort shows with the list only (the driver measures both views)
+  Wiki: also used wiki/pages/web-ui/checks/browser-check.md (stop Chrome by its --user-data-dir), wiki/pages/web-ui/checks/browser-drivers-0-6.md (the long --user-data-dir hang; nix develop -c node)
+  Wiki: updated wiki/pages/web-ui/lineage/sorting.md (why the label doesn't grow, DEF-006, the driver), wiki/pages/web-ui/screens/shortcuts.md (FilterBox row: constant gap, wraps when narrow), wiki/pages/web-ui/checks/browser-drivers-0-6.md (rc.4 setup and wide driver, the expected numbers, how to set a short TMPDIR inside nix develop; covers now lists r06rc4-*)
+  Wiki: cost ~10 min (I didn't read browser-drivers-0-6.md before my first run. Chrome hung on a profile under the worktree's tmp-task, which that page already warns about.)
