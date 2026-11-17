@@ -66,3 +66,10 @@ Scenario: layout and docs
 ## Log
 - 2026-11-17: librarian flag: graph.md over the word limit; constraint added. agents/tester/r06rc6-* in scope on purpose (the switch needs a browser driver).
 - 2026-11-17: TSK-145 (b579365) and TSK-146 (e56bfbd) merged. Dispatched to worker (parallel with TSK-148).
+- 2026-11-17: submission 6e3057a. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/web-ui/lineage/graph.md — ViewSwitch puts the List/Graph buttons (aria-pressed) in the FilterBox row, and the sort shows only with the list; I extended that to four views with the sort shown for List and Outline.
+  Wiki: must-read wiki/pages/web-ui/lineage/sorting.md — SortChoice is a child of FilterBox, and a test picks a sort by setting the select's value and dispatching change (no bind:value); views.test.ts does the same.
+  Wiki: read wiki/pages/web-ui/lineage/outline.md, wiki/pages/web-ui/lineage/network.md, wiki/pages/web-ui/lineage/README.md, wiki/pages/web-ui/screens/README.md, wiki/pages/web-ui/screens/look/wrapping.md, wiki/pages/web-ui/lineage/graph-gotchas.md, wiki/guidelines.md
+  Wiki: created wiki/pages/web-ui/screens/library-views.md
+  Wiki: updated wiki/pages/web-ui/lineage/graph.md, wiki/pages/web-ui/lineage/sorting.md, wiki/pages/web-ui/lineage/outline.md, wiki/pages/web-ui/lineage/network.md, wiki/pages/web-ui/screens/README.md, wiki/pages/web-ui/screens/screens-0-2/README.md
+  Wiki: saved ~10 min (lineage/outline.md, lineage/network.md — the component props and the test setup for less motion) | cost ~5 min (running vitest alone: I ran npm ci, which created a web/node_modules that scripts/build.sh then rejected; docs/web-ui.md says scripts/test.sh links node_modules and npm never installs. I removed it and re-ran the checks.)
