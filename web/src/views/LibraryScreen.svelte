@@ -10,6 +10,8 @@ import FilterBox from "../lib/shell/FilterBox.svelte";
 import { narrowed } from "../lib/shell/filter";
 import NoMatch from "../lib/shell/NoMatch.svelte";
 import { focusFilterField } from "../lib/shortcuts-focus";
+import { type SortOrder, sortedTemplates } from "../lib/sorting/inherited";
+import SortChoice from "../lib/sorting/SortChoice.svelte";
 import Badge from "../lib/ui/Badge.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
@@ -23,6 +25,7 @@ const templates = $derived(context.api.listTemplates());
 const libraryOrNothing = $derived(library.catch(() => null));
 
 let filter = $state("");
+let order: SortOrder = $state("name");
 
 function clearFilter() {
   filter = "";
@@ -57,11 +60,13 @@ function clearFilter() {
   {/await}
 
   <h3>Templates</h3>
-  <FilterBox bind:value={filter} label="Filter templates" />
+  <FilterBox bind:value={filter} label="Filter templates">
+    <SortChoice bind:value={order} label="Sort templates" />
+  </FilterBox>
   {#await templates}
     <p>Loading templates…</p>
   {:then list}
-    {@const shown = narrowed(list.templates, filter, (template) => template.name.shown)}
+    {@const shown = narrowed(sortedTemplates(list.templates, order), filter, (template) => template.name.shown)}
     {#if list.templates.length === 0}
       <p>The library has no templates yet.</p>
     {:else if shown.length === 0}

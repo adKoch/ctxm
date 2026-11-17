@@ -9,6 +9,8 @@ import ErrorBox from "../lib/ErrorBox.svelte";
 import MarkdownView from "../lib/markdown/MarkdownView.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
+import { type SortOrder, sortedTemplates } from "../lib/sorting/inherited";
+import SortChoice from "../lib/sorting/SortChoice.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
@@ -22,6 +24,7 @@ const templates = $derived(context.api.listTemplates());
 let name = $state("");
 let sources: SourceChoice[] = $state([]);
 let description = $state("");
+let order: SortOrder = $state("name");
 let step: "choose" | "confirm" | "sending" | "done" = $state("choose");
 let failure: unknown = $state(undefined);
 let composed = $state<Composed | undefined>(undefined);
@@ -97,11 +100,12 @@ async function confirm() {
         {#snippet header()}
           <h3>Templates</h3>
         {/snippet}
+        <SortChoice bind:value={order} label="Sort templates" />
         {#await templates}
           <p>Loading templates…</p>
         {:then list}
           <ul class="available">
-            {#each list.templates as template (template.name.raw)}
+            {#each sortedTemplates(list.templates, order) as template (template.name.raw)}
               <li>
                 <Button
                   aria-label={`add ${template.name.shown}`}
