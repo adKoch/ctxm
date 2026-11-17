@@ -1,8 +1,9 @@
 <script lang="ts">
 // The whole library as a graph (REQ-007 §2.4, §2a.4–2a.6): a box per template, a solid arrow for each link and a
-// dashed, labelled one for each fork (never colour alone, §3), bases on top. A template's box opens its page, by a
-// click or Tab and Enter; a missing template is a box that says so; templates the filter does not match are dimmed.
-// It scrolls inside its own area, so the page never scrolls sideways.
+// dashed, labelled one for each fork in the forked pill's accent colour (amendment 1.2; never colour alone, §3),
+// bases on top. A template's box opens its page, by a click or Tab and Enter; a missing template is a box that says
+// so; templates the filter does not match are dimmed. It scrolls inside its own area, so the page never scrolls
+// sideways.
 import type { Label, TemplateSummary } from "../api/types";
 import Shown from "../Shown.svelte";
 import { showsFilter } from "../shell/filter";
@@ -124,6 +125,7 @@ function hoverText(node: GraphNode): string {
   stroke-width: 1.5;
 }
 .edge-fork path {
+  stroke: var(--badge-accent-text);
   stroke-dasharray: 6 4;
 }
 .arrow-link {
@@ -131,12 +133,12 @@ function hoverText(node: GraphNode): string {
 }
 .arrow-fork {
   fill: none;
-  stroke: var(--color-text-muted);
+  stroke: var(--badge-accent-text);
   stroke-width: 1.5;
 }
 .fork-label {
   font-size: var(--text-sm);
-  fill: var(--color-text);
+  fill: var(--badge-accent-text);
   stroke: var(--color-bg);
   stroke-width: 4px;
   paint-order: stroke;

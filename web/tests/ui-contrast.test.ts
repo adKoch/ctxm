@@ -33,6 +33,7 @@ const TEXT_PAIRS: [string, string][] = [
   ["color-hidden-char", "color-bg"],
   ["color-hidden-char", "color-code-bg"],
   ["color-hunk", "color-code-bg"],
+  ["badge-accent-text", "color-bg"],
   ["color-error-text", "color-error-bg"],
   ["color-done-text", "color-done-bg"],
   ["color-code-text", "color-diff-added-bg"],
@@ -40,11 +41,13 @@ const TEXT_PAIRS: [string, string][] = [
   ...TONES.map((tone): [string, string] => [`badge-${tone}-text`, `badge-${tone}-bg`]),
 ];
 
-/** Non-text marks on the page background: the focus ring, the warning bar, a field's border. */
+/** Non-text marks on the page background: the focus ring, the warning bar, a field's border, the graph's lines. */
 const NON_TEXT_PAIRS: [string, string][] = [
   ["color-focus", "color-bg"],
   ["color-warning-border", "color-bg"],
   ["color-border-strong", "color-bg"],
+  ["color-text-muted", "color-bg"],
+  ["badge-accent-text", "color-bg"],
 ];
 
 const themes = readThemes(readFileSync(TOKENS_CSS, "utf8"));
