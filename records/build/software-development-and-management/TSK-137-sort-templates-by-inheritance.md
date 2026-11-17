@@ -1,7 +1,7 @@
 ---
 id: TSK-137
 title: "Web UI: sort templates by name or by how much they inherit (Library and Compose)"
-status: working
+status: completed
 requirement: REQ-007
 release: 0.6
 milestone: 6
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/core/library/lineage.md   # what the lineage answer lists and in what order (the count's source)
   - wiki/pages/web-ui/checks/stub-and-tests.md   # stub and test helpers for the sort tests
   - wiki/pages/web-ui/checks/browser-drivers-0-6.md   # how the 0.6 library is set up and driven in Chrome (tester)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-17 — REQ-007 "Approve")
 ---
@@ -86,3 +86,10 @@ Scenario: checks
   Wiki: missing the happy-dom `:checked` / Svelte select `bind:value` gotcha (now in sorting.md)
   Wiki: saved ~10 min (checks/stub-and-tests.md, linkedStub) | cost ~5 min (why select picks did not take effect in tests)
   Proposed: records/build/software-development-and-management/proposed/user-docs-template-sort.md
+- 2026-11-17: review round 1: PASS (suggestion: FilterBox gap between filter field and sort in a wide window; check at the milestone test). Merged into main.
+  Wiki: must-read wiki/pages/web-ui/lineage/README.md — the UI never works out a lineage itself and only groups the answer's ancestors, so the count must come from `lineage.ancestors` (verified in inherited.ts)
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/README.md — Library cards are `Card`s in `.templates` under the filter; the sort sits in the filter row and the cards keep their shape
+  Wiki: must-read wiki/pages/web-ui/compose/README.md — Compose's template list is the "Templates" card with Add buttons (`.available`) and no filter, so the sort heads that card
+  Wiki: also used wiki/pages/core/library/lineage.md (a template is listed once per kind; forked sources are recorded, not walked, so counting distinct `template.raw` is right), wiki/pages/web-ui/screens/shortcuts.md (`TYPED_IN` includes `select`)
+  Wiki: missing whether the server's `listTemplates` order is sorted, and by what (I found it in crates/library-git/src/library.rs:154; the api-contract page does not say)
+  Wiki: saved ~5 min (core/library/lineage.md) | cost ~3 min (the server's list order for templates)
