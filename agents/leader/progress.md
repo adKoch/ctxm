@@ -18,7 +18,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 (transcripts survive) after checking their worktrees.
 
 - 0.7 STARTED 2026-11-18: REQ-009 approved (0e9b881). v0.7-plan (3 milestones, TSK-151..164), ADR-022 (6be0eed).
-  Librarian references for 151/152 (24aa9eb). TSK-151 merged (f8a9a3d5), TSK-152 merged (7db11eaf). Merged: 151, 152, 153 (080378e2), 157, 165 (9b32fc0d, correction), 158 (b9c14a8e). 154 merged (90317288). **In flight**: TSK-155 (worker, unapply one), TSK-159 (worker, attribution; riskiest). Next: 156 (CLI, milestone 1 end), 160. Milestone-2 triage: TSK-157 draft leftovers, proposed/commit-id-rule-repeated.md, rename `History::sorted()`, joining.md own-entry line.
+  Librarian references for 151/152 (24aa9eb). TSK-151 merged (f8a9a3d5), TSK-152 merged (7db11eaf). Merged: 151, 152, 153 (080378e2), 157, 165 (9b32fc0d, correction), 158 (b9c14a8e). 154 (90317288), 159 (0557a10d), 155 (eb0ed481) merged. **In flight**: TSK-156 (worker, CLI update + unapply --template; split from 166). TSK-160 (draft preview) written, librarian referencing; TSK-167 (draft apply) stub. Then 166, 161, 162, 163, 164. Milestone-1 triage for the owner: held B-only file keeps B listed (TSK-155 review 1); proposals added-section-after-owners-last-line, taken-out-section-next-to-owners-edit; corrections: update↔unapply cycle and long functions (TSK-155 review 3–4), rename History::sorted. Next was: 156 (CLI, milestone 1 end), 160. Milestone-2 triage: TSK-157 draft leftovers, proposed/commit-id-rule-repeated.md, rename `History::sorted()`, joining.md own-entry line.
   Librarian gaps for later tasks: a page for the project's template list; glossary entries "list of templates", "draft".
 
 ## Open with the owner
