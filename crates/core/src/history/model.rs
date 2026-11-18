@@ -33,9 +33,12 @@ pub struct ManagedFile {
     pub conflicted: bool,
 }
 
-/// Everything the lock holds. The saved form lists templates and files in sorted order.
+/// Everything the lock holds. The saved form keeps templates in the order they were added and
+/// lists files and folders sorted.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct History {
+    /// In the order they were added, never sorted: the order the whole is flattened in
+    /// (REQ-009 §2.1, ADR-022 §1).
     pub templates: Vec<AppliedTemplate>,
     /// The project's variable values (ADR-007: they win over template defaults).
     pub values: BTreeMap<String, String>,
@@ -47,9 +50,9 @@ pub struct History {
 }
 
 impl History {
-    /// The same history with templates and files in the order the lock keeps them.
+    /// The same history in the order the lock keeps it: files and folders sorted, templates left
+    /// in the order they were added.
     pub fn sorted(mut self) -> Self {
-        self.templates.sort_by(|a, b| a.name.cmp(&b.name));
         self.files.sort_by(|a, b| a.path.cmp(&b.path));
         self.folders.sort();
         self.folders.dedup();
