@@ -1,7 +1,7 @@
 ---
 id: TSK-167
 title: "Core: apply a draft and keep the project's own layer"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/core/history/plans/apply-identifier.md   # identifier must differ when library or project moved
   - wiki/pages/core/library/flattening.md   # template order and own layer in the flattening
   - wiki/pages/core/history/created-folders.md   # folders a draft apply creates and unapply removes
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -114,3 +114,10 @@ Scenario: checks
   Wiki: must-read wiki/pages/core/history/plans/update-whole.md — every whole reads the own layer, so the broken-history check sits in `read_own_layer` and covers every plan
   Wiki: updated wiki/pages/core/history/ctxm-folder/draft-apply.md (now 566 words)
   Wiki: saved ~5 min (draft-apply.md)
+- 2026-11-18: review round 2 PASS. Merged 0311f2f5; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — the preview is `plan_draft`'s files, so the no-template refusal covers the preview too; confirmed in `preview.rs`
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — a stored draft is held only to `Draft::validate`, so it may stay empty while it is made; that is why the refusal sits in `plan_draft`
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a copy the lock promises but `.ctxm/` lacks is `MissingCopy`, never read as absent; the `.` mark now follows that rule
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — every whole reads the own layer (update, adding, taking out), so the check in `read_own_layer` covers every plan
+  Wiki: read wiki/pages/core/history/ctxm-folder/draft-apply.md
+  Wiki: saved ~10 min (draft-apply.md, my round-1 probes)
