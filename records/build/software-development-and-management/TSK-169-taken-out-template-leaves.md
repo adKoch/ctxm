@@ -21,3 +21,4 @@ update (REQ-009 §6.2).
 ## Log
 - 2026-11-18: goal written by the Leader from the owner's answer; written in full after TSK-167 (both touch core
   unapply).
+- 2026-11-18: also carries proposed/own-layer-on-unapply.md (from TSK-167): unapplying every template must leave only the own parts (REQ-009 §2a.8); both touch core unapply.

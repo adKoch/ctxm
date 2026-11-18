@@ -89,3 +89,13 @@ Scenario: checks
   `unapply --template` does (not dropped as an update drops files). Runs after TSK-168 (both touch core unapply).
 - 2026-11-18: references set by the librarian; flag: draft-preview.md, update-whole.md, lock.md, status-and-diff.md near the word limit. Dispatch after TSK-168 merges.
 - 2026-11-18: dispatched to worker (wave 8).
+- 2026-11-18: submission 6e7c82c8. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — preview runs `plan_drafted` through `plan_whole`'s steps and only skipped recording; apply had to keep that path, so the preview now is the recorded plan.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — own fragments are stored as `[[own]]` entries plus byte-for-byte contents with lenient target listing; I reused that form for `.ctxm/own.toml`.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — the version is read first and each key only from the version that added it (`check_added_keys`); the own mark follows that pattern as format 6.
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — a file keeps the templates it had that still write it, then gains new ones (`Writers::templates_of`); the own mark is added last on top of that.
+  Wiki: read wiki/pages/core/library/flattening.md, wiki/pages/core/history/plans/unapply-plan.md
+  Wiki: created wiki/pages/core/history/ctxm-folder/draft-apply.md
+  Wiki: updated wiki/pages/core/history/ctxm-folder/README.md, draft.md, draft-preview.md, lock.md, wiki/pages/core/history/plans/update-whole.md
+  Wiki: saved ~15 min (draft-preview.md, update-whole.md)
+  Proposed: records/build/software-development-and-management/proposed/own-layer-on-unapply.md
