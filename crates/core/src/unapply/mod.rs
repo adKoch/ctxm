@@ -7,12 +7,14 @@
 //! the user agrees. Taking one template out of several re-plans the others (`template.rs`);
 //! taking every template out gives every file back as above (`UnapplyRequest::Everything`).
 
+mod compose;
 mod error;
 mod file;
 mod given_back;
 mod identity;
 mod inputs;
 mod original;
+mod own;
 mod plan;
 mod remaining;
 mod restore;
@@ -29,7 +31,11 @@ pub(crate) use remaining::finish_taken_out;
 pub use template::{pin_after, plan_unapplying, TakeOut, Unapplying};
 
 use crate::history::{load_history, History, ManagedFile, ProjectFiles};
-use file::FileUnapply;
+use crate::library::OWN_LAYER;
+use crate::rendering::ProjectBuiltins;
+use compose::Unapplied;
+use file::{FileUnapply, Record};
+use own::OwnParts;
 
 /// What to unapply.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,19 +55,36 @@ pub enum UnapplyRequest<'a> {
 }
 
 impl UnapplyRequest<'_> {
-    /// The managed files the request covers, in the history's order.
+    /// The managed files the request covers, in the history's order: every one when no template
+    /// is left, the own layer's included.
     fn select<'h>(&self, history: &'h History) -> Result<Vec<&'h ManagedFile>, UnapplyError> {
+        if self.leaves_no_template(history) {
+            return Ok(history.files.iter().collect());
+        }
         match *self {
             Self::Template(name) if history.templates.iter().any(|t| t.name == name) => Ok(history
                 .files
                 .iter()
                 .filter(|f| f.belongs_to(name))
                 .collect()),
-            Self::Everything if !history.templates.is_empty() => Ok(history.files.iter().collect()),
             Self::File(path) | Self::TakeOriginal(path) if history.file(path).is_some() => {
                 Ok(history.files.iter().filter(|f| f.path == path).collect())
             }
             _ => Err(self.not_found()),
+        }
+    }
+
+    /// Whether the project has templates and the request takes every one out: ctxm then leaves
+    /// the project, the own layer too (REQ-009 §2a.8). One file does when no other file of a
+    /// template is left (a file held by an earlier unapply, then settled).
+    fn leaves_no_template(&self, history: &History) -> bool {
+        match (*self, history.templates.as_slice()) {
+            (Self::Everything, templates) => !templates.is_empty(),
+            (Self::Template(name), [only]) => only.name == name,
+            (Self::File(path) | Self::TakeOriginal(path), _) => {
+                history.file(path).is_some() && only_own_layer_besides(history, path)
+            }
+            _ => false,
         }
     }
 
@@ -75,33 +98,75 @@ impl UnapplyRequest<'_> {
         }
     }
 
-    /// What the request does to one selected file.
+    /// The own layer's parts that stay as plain text: none while a template is left.
+    fn own_parts(
+        &self,
+        project: &dyn ProjectFiles,
+        history: &History,
+        builtins: &ProjectBuiltins,
+    ) -> Result<OwnParts, UnapplyError> {
+        if self.leaves_no_template(history) {
+            OwnParts::read(project, history, builtins)
+        } else {
+            Ok(OwnParts::none())
+        }
+    }
+
+    /// What the request does to one selected file. Taking an original back gives exactly the
+    /// original (ADR-016), own part included; the own layer's other files are given back as by
+    /// any unapply.
     fn unapply(
         &self,
         project: &dyn ProjectFiles,
         managed: &ManagedFile,
+        own: &OwnParts,
     ) -> Result<FileUnapply, UnapplyError> {
-        match self {
-            Self::TakeOriginal(_) => original::take(project, managed),
-            Self::Template(_) | Self::Everything | Self::File(_) => file::unapply(project, managed),
+        match *self {
+            Self::TakeOriginal(path) if managed.path == path => original::take(project, managed),
+            _ => file::unapply_keeping(project, managed, own),
         }
     }
 }
 
-/// The plan of unapplying what `request` names, or the one reason it cannot be planned. Nothing
+/// Whether every managed file but `path` is written by the own layer alone.
+fn only_own_layer_besides(history: &History, path: &str) -> bool {
+    let others = history.files.iter().filter(|file| file.path != path);
+    others
+        .flat_map(|file| &file.templates)
+        .all(|name| name == OWN_LAYER)
+}
+
+/// The plan of unapplying what `request` names, or the one reason it cannot be planned. When no
+/// template is left, the own parts are rendered with `builtins` and stay as plain text. Nothing
 /// is written: the project is only read.
 pub fn plan_unapply(
     project: &dyn ProjectFiles,
     request: UnapplyRequest,
+    builtins: &ProjectBuiltins,
 ) -> Result<UnapplyPlan, UnapplyError> {
     let before = load_history(project)?.ok_or_else(|| request.not_found())?;
     let selected = request.select(&before)?;
     refuse_conflicted(&selected)?;
+    let own = request.own_parts(project, &before, builtins)?;
     let mut files = Vec::new();
     for managed in selected {
-        files.push(request.unapply(project, managed)?);
+        files.push(request.unapply(project, managed, &own)?);
     }
-    plan::compose(&before, request, files)
+    let own_leaving = own.leaving(project, &held_paths(&files))?;
+    let unapplied = Unapplied {
+        request,
+        files,
+        own_leaving,
+    };
+    compose::compose(&before, unapplied)
+}
+
+/// The files left with their original, which keep their own part for a later unapply.
+fn held_paths(files: &[FileUnapply]) -> Vec<&str> {
+    let held = files
+        .iter()
+        .filter(|file| matches!(file.record, Record::Held));
+    held.map(|file| file.review.file.path.as_str()).collect()
 }
 
 /// A file an update left conflicted holds markers the user has not settled: unapplying it would

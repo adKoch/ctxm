@@ -41,9 +41,11 @@ Taking template B out of [A, B] (`unapply-plan/several.md`) re-plans A as an upd
   falls back to lines once B's heading is gone.
 - **Only B wrote it:** given back by this page's table (`unapply/given_back.rs` runs `unapply/file.rs`), recorded
   flag included, and shown as an update's file: `Restore`/`Remove` → `Drop`, `Unchanged` → `Unchanged`, `Keep(_)` →
-  `Keep`, never `conflicted`. A held file keeps B listed in the lock.
+  `Keep`, never `conflicted`. Nothing is held (REQ-009 §6.2, TSK-169: `given_back::release`): a **held** row is
+  released with `Release::Keep`, so the file stays as the owner left it and B leaves the lock.
 
 ## Every template at once (TSK-168)
 `UnapplyRequest::Everything` runs this page's table on every file, shared or not: the stored `rendered` holds every
 template's part, so one restore takes them all out. Unlike taking one out, an edit touching a section is kept by
 the Markdown restore and an edit inside one is `Keep(Conflict)` (held, no markers), never a conflicted `Modify`.
+A file the own layer writes is restored onto its original with the own part on it (`../ctxm-folder/own-layer.md`).

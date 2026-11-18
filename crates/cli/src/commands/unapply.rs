@@ -4,7 +4,8 @@
 //! exactly as it was (ADR-004, ADR-014, ADR-016; REQ-001 §6, REQ-009 §2.2). The plan, its kept
 //! files and its identifier come from `plan_unapply`; the steps are `session.rs`'s, the review,
 //! the question and the write the apply's (`apply/session.rs`). No library is opened: everything
-//! comes from `.ctxm/`. Only one template of several taken out opens it, at their pin, to
+//! comes from `.ctxm/`, the own parts kept as plain text when no template is left rendered with
+//! the project's values. Only one template of several taken out opens it, at their pin, to
 //! re-plan the others (`taking_out.rs`). A template that leaves the project's history leaves the
 //! registry too (`registered.rs`).
 
@@ -17,6 +18,7 @@ mod taking_out;
 use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::unapply::{plan_unapply, UnapplyPlan, UnapplyRequest};
 
+use super::apply::project_builtins;
 use super::apply::review::dry_run_hint;
 use super::apply::session::Confirmation;
 use super::status::project;
@@ -125,7 +127,7 @@ impl Unapplying for Unapply<'_> {
     }
 
     fn plan(&self) -> Result<UnapplyPlan, CliError> {
-        plan_unapply(&project(), self.core_request())
+        plan_unapply(&project(), self.core_request(), &project_builtins()?)
             .map_err(|error| CliError::Failed(error.to_string()))
     }
 

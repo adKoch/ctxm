@@ -2,10 +2,11 @@
 //! the owner's edits kept where they merge cleanly (REQ-009 §2.2, §2a.8).
 
 use super::taking_out::setup::{edit_text, with_a, with_a_and_b};
+use super::unapplying;
 use super::{file, history_paths, plan_with_error};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, render_lock, FileChange, ProjectFiles, WritePlan};
-use crate::unapply::{plan_unapply, KeptReason, UnapplyChange, UnapplyError, UnapplyRequest};
+use crate::unapply::{KeptReason, UnapplyChange, UnapplyError, UnapplyRequest};
 
 fn names(project: &MemoryProject) -> Vec<String> {
     let history = load_history(project).unwrap().unwrap();
@@ -17,7 +18,7 @@ fn both_templates_come_out_with_the_owners_edit_kept() {
     let mut project = with_a_and_b();
     edit_text(&mut project, "CLAUDE.md", "My notes.", "My notes, edited.");
 
-    let plan = plan_unapply(&project, UnapplyRequest::Everything).unwrap();
+    let plan = unapplying(&project, UnapplyRequest::Everything).unwrap();
     project.write_all(plan.write_plan()).unwrap();
 
     assert_eq!(
@@ -37,7 +38,7 @@ fn a_clash_inside_a_section_holds_the_file_and_keeps_its_templates_listed() {
     edit_text(&mut project, "CLAUDE.md", "From b.", "From b, edited.");
     let edited = project.text("CLAUDE.md").unwrap();
 
-    let plan = plan_unapply(&project, UnapplyRequest::Everything).unwrap();
+    let plan = unapplying(&project, UnapplyRequest::Everything).unwrap();
     project.write_all(plan.write_plan()).unwrap();
 
     let claude = file(&plan, "CLAUDE.md");
@@ -56,7 +57,7 @@ fn a_file_only_one_template_holds_keeps_only_that_template_listed() {
         .write_all(&WritePlan::new(vec![FileChange::remove(".claude/rules/b.md")]).unwrap())
         .unwrap();
 
-    let plan = plan_unapply(&project, UnapplyRequest::Everything).unwrap();
+    let plan = unapplying(&project, UnapplyRequest::Everything).unwrap();
     project.write_all(plan.write_plan()).unwrap();
 
     assert_eq!(names(&project), ["b"]);
@@ -67,8 +68,8 @@ fn a_file_only_one_template_holds_keeps_only_that_template_listed() {
 fn on_one_template_the_plan_is_the_templates_but_for_its_identifier() {
     let project = with_a();
 
-    let everything = plan_unapply(&project, UnapplyRequest::Everything).unwrap();
-    let template = plan_unapply(&project, UnapplyRequest::Template("a")).unwrap();
+    let everything = unapplying(&project, UnapplyRequest::Everything).unwrap();
+    let template = unapplying(&project, UnapplyRequest::Template("a")).unwrap();
 
     assert_eq!(everything.files(), template.files());
     assert_eq!(everything.write_plan(), template.write_plan());

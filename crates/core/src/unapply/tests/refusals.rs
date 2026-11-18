@@ -1,10 +1,11 @@
 //! What an unapply refuses: a conflicted file, something not applied or managed, a broken
 //! history.
 
+use super::unapplying;
 use super::{applied, delete, plan_with_error};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, render_lock, HistoryError, ProjectFiles};
-use crate::unapply::{plan_unapply, UnapplyError, UnapplyRequest};
+use crate::unapply::{UnapplyError, UnapplyRequest};
 
 /// `applied` with CLAUDE.md recorded conflicted, as an update leaves it.
 fn conflicted() -> MemoryProject {
@@ -49,7 +50,7 @@ fn a_conflicted_file_is_refused_when_its_original_is_asked_for() {
 fn another_file_of_a_project_with_a_conflict_can_be_unapplied() {
     let project = conflicted();
 
-    let plan = plan_unapply(&project, UnapplyRequest::File("docs/notes.md"));
+    let plan = unapplying(&project, UnapplyRequest::File("docs/notes.md"));
 
     assert!(plan.is_ok());
 }

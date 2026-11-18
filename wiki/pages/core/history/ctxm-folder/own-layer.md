@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/history/own/**]
+covers: [crates/core/src/history/own/**, crates/core/src/unapply/own.rs]
 reviewed: 2026-11-18
 ---
 # The own layer once applied
@@ -20,4 +20,19 @@ ADR-022 §4); the plan that writes them: `draft-apply.md`.
   it `unchanged` until edited.
 - Every plan reads the layer (`plan_update`, `plan_added`, `plan_taken_out`), so an update keeps the own parts on
   top; `start_draft` starts with it, so an own part changes through a draft.
+
+## When no template is left (TSK-169)
+Unapplying every template (`Everything`, `Template` of the only one, or `File`/`TakeOriginal` of a template's last
+file, as a held file is finished later) leaves the own parts in the files as plain text and nothing of ctxm
+(REQ-009 §2a.8, the Leader's reading in TSK-169's Log), so a project with only its own layer never exists. `unapply/own.rs` (`OwnParts`):
+- The layer is read and rendered once, with the project's values and the caller's `ProjectBuiltins`, no template
+  variables: the library is not read. A rendered part naming a template's default the project has no value for
+  fails as a render does (`UnapplyError::Plan`).
+- A file marked `.` is restored onto `plain`, its original with the own part combined on it as an apply combines it
+  (`targets::combine`; a file the apply created: the part alone), instead of the original
+  (`../plans/unapply-restore.md`). A conflict there holds a file with an original, and keeps one without
+  (`CreatedAndEdited`). A file only the layer writes, unedited, is `Unchanged`.
+- `leaving`: `compose_own_layer` with only the fragments of files still held, so `own.toml` and `own/` go with the
+  lock, and a held file keeps its part for a later unapply. A project without a layer gets no change, so a 0.6
+  plan and its identifier stay as they were (`plain` is hashed only when present).
 

@@ -1,12 +1,14 @@
 //! TSK-155: taking one template out of a project with several re-plans the others like an
 //! update (REQ-009 §2.2, ADR-022 §2); the last one is unapplied as before.
 
+mod leaves;
 pub(super) mod setup;
 
 use setup::{edit_text, library, plan_out, with_a, with_a_and_b, Unreadable};
 
+use super::unapplying;
 use crate::history::{load_history, ProjectFiles};
-use crate::unapply::{plan_unapply, UnapplyError, UnapplyRequest, Unapplying};
+use crate::unapply::{UnapplyError, UnapplyRequest, Unapplying};
 use crate::update::{UpdateChange, UpdatePlan, UpdatedFile};
 
 fn others(unapplying: Unapplying) -> UpdatePlan {
@@ -69,12 +71,12 @@ fn a_file_the_template_created_is_removed_with_its_folder() {
 fn the_last_template_is_unapplied_as_before_without_the_library() {
     let project = with_a();
 
-    let unapplying = plan_out(&Unreadable, &project, "a").unwrap();
+    let taken = plan_out(&Unreadable, &project, "a").unwrap();
 
-    let Unapplying::Last(plan) = unapplying else {
+    let Unapplying::Last(plan) = taken else {
         panic!("not planned as the last template");
     };
-    let before = plan_unapply(&project, UnapplyRequest::Template("a")).unwrap();
+    let before = unapplying(&project, UnapplyRequest::Template("a")).unwrap();
     assert_eq!(plan.id(), before.id());
     assert_eq!(plan.write_plan(), before.write_plan());
 }
@@ -100,23 +102,6 @@ fn an_edit_inside_the_section_taken_out_is_planned_as_conflicted() {
     assert_eq!(claude.change, UpdateChange::Modify);
     assert_eq!(plan.conflicted_files(), 1);
     assert!(plan.history().file("CLAUDE.md").unwrap().conflicted);
-}
-
-#[test]
-fn a_held_original_keeps_the_template_listed() {
-    let mut project = with_a_and_b();
-    project
-        .write_all(&setup::deleting(".claude/rules/b.md"))
-        .unwrap();
-
-    let plan = others(plan_out(&library(), &project, "b").unwrap());
-    project.write_all(plan.write_plan()).unwrap();
-
-    assert_eq!(file(&plan, ".claude/rules/b.md").change, UpdateChange::Keep);
-    let history = load_history(&project).unwrap().unwrap();
-    let names: Vec<&str> = history.templates.iter().map(|t| t.name.as_str()).collect();
-    assert_eq!(names, ["a", "b"]);
-    assert_eq!(history.file(".claude/rules/b.md").unwrap().templates, ["b"]);
 }
 
 #[test]

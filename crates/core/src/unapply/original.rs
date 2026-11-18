@@ -8,6 +8,7 @@ use crate::history::{ManagedFile, ProjectFiles};
 use super::error::UnapplyError;
 use super::file::{finish, After, FileUnapply};
 use super::inputs::{read_inputs, FileInputs};
+use super::own::OwnParts;
 use super::plan::UnapplyChange;
 
 /// A file the apply created has no original to take: refused, so it is never taken for empty.
@@ -18,7 +19,7 @@ pub(super) fn take(
     if !managed.has_base {
         return Err(UnapplyError::NoOriginal(managed.path.clone()));
     }
-    let inputs = read_inputs(project, managed)?;
+    let inputs = read_inputs(project, managed, &OwnParts::none())?;
     let after = taken(&inputs);
     Ok(finish(managed, inputs, after))
 }

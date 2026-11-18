@@ -1,11 +1,12 @@
 //! An unapply plan has the review content, code-running marks and identifier rules of an apply,
 //! and planning writes nothing.
 
+use super::unapplying;
 use super::{applied, edit, file, plan, write};
 use crate::apply::CodeRisk;
 use crate::history::tests::memory_files::MemoryProject;
 use crate::merge_type::MergeType;
-use crate::unapply::{plan_unapply, UnapplyRequest};
+use crate::unapply::UnapplyRequest;
 
 fn snapshot(project: &MemoryProject) -> Vec<(String, Option<String>)> {
     let paths = project.paths().into_iter();
@@ -67,7 +68,7 @@ fn any_change_gives_another_identifier() {
         text.replace("My notes.", "Mine.")
     });
     let whole = plan(&applied());
-    let one = plan_unapply(&applied(), UnapplyRequest::File("CLAUDE.md")).unwrap();
+    let one = unapplying(&applied(), UnapplyRequest::File("CLAUDE.md")).unwrap();
 
     assert_ne!(whole.id(), plan(&edited).id());
     assert_ne!(whole.id(), one.id());

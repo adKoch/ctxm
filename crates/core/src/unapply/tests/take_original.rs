@@ -1,13 +1,14 @@
 //! TSK-036: taking a file's original back as it was, discarding the user's edits to it.
 
 use super::flag::applied_plain;
+use super::unapplying;
 use super::{applied, delete, edit, library, plan_with_error, write, CLAUDE_MD};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, ProjectFiles};
-use crate::unapply::{plan_unapply, UnapplyChange, UnapplyError, UnapplyPlan, UnapplyRequest};
+use crate::unapply::{UnapplyChange, UnapplyError, UnapplyPlan, UnapplyRequest};
 
 fn take(project: &MemoryProject, path: &str) -> UnapplyPlan {
-    plan_unapply(project, UnapplyRequest::TakeOriginal(path)).unwrap()
+    unapplying(project, UnapplyRequest::TakeOriginal(path)).unwrap()
 }
 
 fn managed_paths(project: &MemoryProject) -> Vec<String> {
@@ -96,7 +97,7 @@ fn a_file_not_managed_is_refused() {
 fn its_identifier_differs_from_unapplying_the_file() {
     let project = applied();
 
-    let unapplied = plan_unapply(&project, UnapplyRequest::File("CLAUDE.md")).unwrap();
+    let unapplied = unapplying(&project, UnapplyRequest::File("CLAUDE.md")).unwrap();
 
     assert_ne!(take(&project, "CLAUDE.md").id(), unapplied.id());
 }

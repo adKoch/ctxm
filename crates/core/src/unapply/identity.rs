@@ -54,6 +54,10 @@ fn hash_file(hash: &mut Fingerprint, file: &FileInputs) {
     hash.optional_bytes(file.base.as_deref());
     hash.flag(file.base_executable.is_some());
     hash.flag(file.base_executable == Some(true));
+    // Only an own part kept as plain text adds bytes, so a 0.6 plan keeps its identifier.
+    if let Some(plain) = &file.plain {
+        hash.bytes(plain);
+    }
 }
 
 /// The identifier of a template taken out: the update's under the unapply's tag, so it never

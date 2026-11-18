@@ -84,7 +84,7 @@ fn still_managing(history: &History, listed: &[AppliedTemplate]) -> String {
     )
 }
 
-pub(in crate::commands::unapply) fn held_line(paths: &[String]) -> String {
+fn held_line(paths: &[String]) -> String {
     format!(
         "{} kept with the original in .ctxm/: {}.",
         files(paths.len()),
@@ -92,8 +92,7 @@ pub(in crate::commands::unapply) fn held_line(paths: &[String]) -> String {
     )
 }
 
-pub(in crate::commands::unapply) const FINISH_HINT: &str =
-    "To finish: `ctxm diff --original <file>` shows the original; `ctxm \
+const FINISH_HINT: &str = "To finish: `ctxm diff --original <file>` shows the original; `ctxm \
     unapply --take-original <file>` takes it back as it was, or settle the file and run `ctxm \
     unapply <file>`.";
 

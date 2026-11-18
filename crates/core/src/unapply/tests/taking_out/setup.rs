@@ -35,7 +35,7 @@ fn entry(fragment: &str, target: &str) -> String {
     format!("[[entry]]\nfragment = \"{fragment}\"\ntarget = \"{target}\"\n")
 }
 
-fn builtins() -> ProjectBuiltins {
+pub fn builtins() -> ProjectBuiltins {
     ProjectBuiltins {
         name: "demo".to_string(),
         path: "/work/demo".to_string(),

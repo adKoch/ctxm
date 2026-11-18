@@ -27,5 +27,5 @@ template of several is `taking-out.md`.
 `None`, "no longer uses it" (`them`) when the templates left but the history stays, else how many files went and how
 many the templates a held file still lists manage (only those are named); held files are named with the
 finishing hint (`diff --original`, `--take-original`, or settle and `unapply <file>`). `held_line` and
-`FINISH_HINT` are shared with `taking-out.md`'s summary. Porcelain after the write: one `unapplied` record per
-template of the request (`template_left`).
+`FINISH_HINT` stay private to `summary.rs` (taking one of several out holds nothing since TSK-169). Porcelain after
+the write: one `unapplied` record per template of the request (`template_left`).

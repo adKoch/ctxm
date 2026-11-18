@@ -11,7 +11,7 @@ use ctxm_core::library::escaped;
 use ctxm_core::unapply::{KeptReason, UnappliedFile, UnapplyChange, UnapplyPlan};
 use ctxm_core::MergeType;
 
-pub(super) use summary::{held_line, template_left, written, FINISH_HINT};
+pub(super) use summary::{template_left, written};
 
 use super::Request;
 use crate::commands::apply::review::{code_running_count, file_lines};

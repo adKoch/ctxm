@@ -16,12 +16,17 @@ Two requests of the unapply plan beyond one template (REQ-009 §2.2, ADR-022 §2
   like an update (`../update-whole.md`), at `pin_after(history, template)` (the first other template's source and
   commit; every template shares one pin since TSK-153/154). The caller opens the library at that pin. No values
   change. Per file: `../unapply-restore.md`, "One template of several". Planning errors are `UnapplyError::Plan`.
-- History after: as an update's, then `unapply::finish_taken_out`: a template a held file still names stays listed
-  (in its old place and pin), and the recorded folders no managed file is left in go once empty.
+- **The template always leaves (REQ-009 §6.2, TSK-169):** a file only it wrote is given back with
+  `given_back::release`, which releases a file the restore would hold (`Release::Keep`: as the owner left it, no
+  longer managed), so no file names the template, it leaves the lock and a later update never plans its parts.
+  A draft's left-out file still uses `give_back`, which holds it (`../../ctxm-folder/draft-apply.md`).
+- History after: as an update's, then `unapply::finish_taken_out` (shared with a draft applied): the recorded
+  folders no managed file is left in go once empty.
 - Identifier: the update's (`ctxm update plan 2`, request = the template taken out with the pin, no values) hashed
   again under `ctxm unapply plan 3` (`taken_out_id`), so it never equals an update's or a 0.6 unapply's.
-- `plan_unapply(Template)` itself is unchanged. The CLI (TSK-156) calls `plan_unapplying` only when another
-  template is left, else `plan_unapply` (`../../../../cli/unapply-command/taking-out.md`).
+- Without an own layer `plan_unapply(Template)` plans as in 0.6 (with one: below). The CLI (TSK-156) calls
+  `plan_unapplying` only when another template is left, else `plan_unapply`
+  (`../../../../cli/unapply-command/taking-out.md`).
 
 ## Every template at once (TSK-168)
 `UnapplyRequest::Everything` (REQ-009 §2.2): the plan above over every file, no library; per file
@@ -29,5 +34,13 @@ Two requests of the unapply plan beyond one template (REQ-009 §2.2, ADR-022 §2
 Identifier: kind `everything`, empty name. On one template the plan is `Template(name)`'s but for that, so the CLI
 sends `Template` there (0.6's identifier).
 
+## No template left, an own layer (TSK-169)
+`Everything`, `Template` of the only one, or `File`/`TakeOriginal` of the last file a template writes (a held file
+finished later; `leaves_no_template`) selects every file, the own layer's included, and the own parts stay as plain
+text while the layer leaves `.ctxm/` (`unapply/own.rs`, `../../ctxm-folder/own-layer.md`). `TakeOriginal` still
+gives its file exactly the original, own part not kept. Hence `plan_unapply(project, request, &ProjectBuiltins)`:
+an own part is rendered without the library.
+
 Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_apply`, then edited);
-`tests/taking_out.rs` one template of two, `tests/everything.rs` both (with `taking_out/setup.rs`).
+`tests/taking_out.rs` one template of two, `taking_out/leaves.rs` its held files released, `tests/everything.rs`
+both (with `taking_out/setup.rs`), `tests/own_layer.rs` an own layer (applied from a draft).
