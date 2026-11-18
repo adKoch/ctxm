@@ -79,3 +79,9 @@ Scenario: checks
   Wiki: updated wiki/pages/core/history/ctxm-folder/lock.md
   Wiki: read wiki/pages/testing/probes/history/history-lock-probes.md (a hostile lock may list 100k files, so the per-file template check uses a set of the applied templates)
   Wiki: saved ~5 min (history-lock-probes.md)
+- 2026-11-18: submission 85885e04 (on dce892ab). Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a key in a version older than its own is refused as unreadable. I kept that rule for `templates` (from 5) and added the reverse for `template`.
+  Wiki: must-read wiki/pages/core/history/README.md — the history model is in crates/core/src/history/, and the apply, update and unapply plans are in their own modules. That is how I found the callers.
+  Wiki: updated wiki/pages/core/history/ctxm-folder/lock.md
+  Wiki: read wiki/pages/testing/probes/history/history-lock-probes.md
+  Wiki: saved ~5 min (history-lock-probes.md: a hostile lock may list 100k files, so the per-file check uses a set)
