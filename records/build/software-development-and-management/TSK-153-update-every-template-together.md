@@ -78,3 +78,4 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader. Open with the owner: REQ-009 §2a.4 "`ctxm update <template>` only that one"
   conflicts with one library commit per project (a shared layer such as `coding` cannot be at two versions).
+- 2026-11-18: references set by the librarian (c748011c); dispatch after TSK-152 merges. Librarian flag: lock.md says version 4 until TSK-152 merges.

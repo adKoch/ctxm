@@ -73,3 +73,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-18: written by the Leader.
+- 2026-11-18: references set by the librarian (c748011c); dispatch after TSK-152 merges. Librarian flag: lock.md says version 4 until TSK-152 merges.
