@@ -161,7 +161,8 @@ update` would: the same review (after a `project <path>` heading), question, wri
 `--dry-run` included. Before each update it checks the project:
 - a folder that no longer exists is flagged `missing` and skipped; one without `.ctxm/ctxm.lock` is flagged
   `not-managed`, and one whose history names another template (or none) `not-using`. Flags are not errors. A
-  project with several templates, this one among them, fails with an error saying to run `ctxm update` in it.
+  project with several templates, this one among them, is reached once and updated with all its templates
+  together, as `ctxm update` in it would (`update templates <a>, <b> (...)`), whichever of them `--all` names.
 - a project inside a git working tree with uncommitted changes under it (tracked files changed, or untracked files
   git could not give back) gets `warning: this project has uncommitted changes in git ...` after its review, before
   its question. Untracked files inside a `.ctxm/` folder do not count: committing `.ctxm/` is your choice.

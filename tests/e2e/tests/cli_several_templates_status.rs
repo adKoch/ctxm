@@ -1,6 +1,6 @@
-//! `ctxm status` and the registry for a project with two templates (TSK-166, REQ-009 §2a.5):
-//! status lists every template and which templates each file belongs to, and the registry lists
-//! the project under each.
+//! `ctxm status`, the registry and `ctxm update --all` for a project with two templates
+//! (TSK-166, REQ-009 §2a.4, §2a.5): status lists every template and which templates each file
+//! belongs to, the registry lists the project under each, and `update --all` plans it once.
 
 use std::fs;
 
@@ -28,6 +28,9 @@ fragment = "nix-notes.md"
 target = "nix.md"
 "#;
 
+/// The other project, beside `project`, which uses only nix.
+const NIX_ONLY: &str = "nix-only";
+
 /// A library with game-code and nix, both writing CLAUDE.md; `project` got game-code, then nix.
 fn with_game_code_then_nix() -> ApplySandbox {
     let sandbox = ApplySandbox::empty();
@@ -43,6 +46,14 @@ fn with_game_code_then_nix() -> ApplySandbox {
         assert_eq!(exit_code(&applied), 0, "{}", stderr_of(&applied));
     }
     sandbox
+}
+
+/// Applies nix alone to `<home>/nix-only`.
+fn with_a_nix_only_project(sandbox: &ApplySandbox) {
+    let folder = sandbox.home().join(NIX_ONLY);
+    fs::create_dir_all(&folder).expect("project folder");
+    let applied = sandbox.answering_in(&folder, "y\n", &["apply", "nix"]);
+    assert_eq!(exit_code(&applied), 0, "{}", stderr_of(&applied));
 }
 
 /// The absolute path the registry records (the home with symlinks resolved).
@@ -101,4 +112,31 @@ fn the_registry_lists_the_project_under_each_template_until_one_comes_out() {
     assert_eq!(exit_code(&nix_out), 0, "{}", stderr_of(&nix_out));
     let game_code_only = format!("version = 1\n\n[templates]\ngame-code = [\"{project}\"]\n");
     assert_eq!(registry(&sandbox), game_code_only);
+}
+
+#[test]
+fn update_all_plans_each_project_once_and_the_one_with_two_templates_with_both() {
+    let sandbox = with_game_code_then_nix();
+    with_a_nix_only_project(&sandbox);
+    sandbox.fragment("nix.md", b"# Nix\n\nFrom nix, v2.\n");
+    sandbox.commit();
+
+    let output = sandbox.answering_in(sandbox.home(), "", &["update", "--all", "nix", "--dry-run"]);
+
+    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
+    let review = stdout_of(&output);
+    for name in [NIX_ONLY, "project"] {
+        let heading = format!("project {}\n", registered(&sandbox, name));
+        assert_eq!(review.matches(&heading).count(), 1, "{review}");
+    }
+    assert_eq!(
+        review.matches("update templates game-code, nix (").count(),
+        1,
+        "{review}"
+    );
+    assert_eq!(
+        review.matches("update template nix (").count(),
+        1,
+        "{review}"
+    );
 }

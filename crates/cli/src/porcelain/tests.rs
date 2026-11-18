@@ -72,16 +72,13 @@ fn rust() -> AppliedTemplate {
 }
 
 #[test]
-fn an_up_to_date_update_names_the_files_still_conflicted() {
-    let lines = up_to_date(&rust(), ["a.md", "b\t.md"].into_iter());
-    assert_eq!(
-        lines,
-        [
-            "up-to-date\trust\tlocal\tb2",
-            "conflict\ta.md",
-            "conflict\tb\\t.md"
-        ]
-    );
+fn an_up_to_date_record_names_the_template_with_its_pin() {
+    assert_eq!(up_to_date(&rust()), "up-to-date\trust\tlocal\tb2");
+}
+
+#[test]
+fn a_conflict_record_escapes_the_path() {
+    assert_eq!(conflict("b\t.md"), "conflict\tb\\t.md");
 }
 
 #[test]

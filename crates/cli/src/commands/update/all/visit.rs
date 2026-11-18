@@ -37,7 +37,7 @@ fn update_project(run: &Run, template: &str, path: &str) -> Result<Ending, CliEr
     let Some(history) = load_history(&project()).map_err(broken_history)? else {
         return skip(run.output, Ending::NotManaged);
     };
-    let Some(applied) = applied_named(history, template)? else {
+    let Some(applied) = applied_named(history, template) else {
         return skip(run.output, Ending::NotUsing);
     };
     let notices = notices(run.output, path);
