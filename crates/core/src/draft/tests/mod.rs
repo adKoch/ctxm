@@ -1,0 +1,43 @@
+//! Scenarios of TSK-157: a draft stored in `.ctxm/`, on the in-memory project files.
+
+mod refusals;
+mod removal;
+mod round_trip;
+
+use crate::draft::{compose_draft, Draft, OwnFragment};
+use crate::history::tests::memory_files::MemoryProject;
+use crate::history::ProjectFiles;
+use crate::MergeType;
+
+/// Bytes a text round trip could change: a byte order mark, CRLF, a lone CR, no final newline.
+const CLAUDE_SECTION: &[u8] = b"\xEF\xBB\xBF## Project\r\nOur rules.\r\n\rlast";
+
+fn own(target: &str, content: &[u8]) -> OwnFragment {
+    OwnFragment {
+        target: target.to_string(),
+        merge_type: Some(MergeType::MarkdownMerge),
+        render: true,
+        content: content.to_vec(),
+    }
+}
+
+/// Templates in an order that is not sorted, so a round trip that sorted them would show.
+fn game_draft() -> Draft {
+    Draft {
+        templates: vec!["nix".to_string(), "game-code".to_string()],
+        values: [("engine".to_string(), "godot".to_string())].into(),
+        commit: "0123abc".to_string(),
+        own: vec![own("CLAUDE.md", CLAUDE_SECTION)],
+    }
+}
+
+fn stored(project: &mut MemoryProject, draft: &Draft) {
+    let plan = compose_draft(project, draft).unwrap();
+    project.write_all(&plan).unwrap();
+}
+
+fn project_with(draft: &Draft) -> MemoryProject {
+    let mut project = MemoryProject::default();
+    stored(&mut project, draft);
+    project
+}

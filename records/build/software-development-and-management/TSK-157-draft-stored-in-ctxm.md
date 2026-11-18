@@ -1,20 +1,20 @@
 ---
 id: TSK-157
 title: "Core: a project's draft, stored in .ctxm/"
-status: submitted
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 2
 branch: task/TSK-157-draft-store
 depends_on: [TSK-152]
-scope: [crates/core/src/draft/**, crates/core/src/history/layout.rs, crates/core/src/lib.rs, crates/project-fs/src/folders.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/README.md]
+scope: [crates/core/src/draft/**, crates/core/src/history/layout.rs, crates/core/src/history/mod.rs, crates/core/src/lib.rs, crates/project-fs/src/folders.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/README.md]
 wiki:
   - wiki/pages/core/history/write-refusals.md   # what a write inside .ctxm/ refuses and how it rolls back
   - wiki/pages/core/history/plans/apply-plan.md   # the target path rules own fragments must follow
   - wiki/pages/core/history/created-folders.md   # folders under .ctxm/ the draft may create and remove
   - wiki/pages/architecture/project-fs-adapter.md   # the real adapter behind the project files port
   - wiki/pages/testing/probes/history/project-write-probes.md   # reviewer and tester: write cases already probed
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -74,3 +74,26 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader.
 - 2026-11-18: references set by the librarian (c748011c); dispatch after TSK-152 merges. Librarian flag: lock.md says version 4 until TSK-152 merges.
+- 2026-11-18: dispatched to worker (wave 2, parallel with the other wave-2 task).
+- 2026-11-18: exception (input-required): `history/layout.rs` is private to `history/`, so the draft cannot reach the inside-.ctxm/ check or new paths without a re-export in `history/mod.rs` (outside scope). Leader decision (within the requirement; scoping slip): option 1, `crates/core/src/history/mod.rs` joins `scope:` for the existing `pub use layout::{...}` line only. Sent back to the worker.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a committed lock is outside input and is checked on read like template.toml (canonical paths, none inside .ctxm/, no duplicates); the planned draft read was going to follow this model
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/README.md — .ctxm/ holds ctxm.lock and the base/rendered copies; the README's table is where the draft page's row goes
+  Wiki: must-read wiki/pages/core/history/project-files.md — every .ctxm/ read and write goes through ProjectFiles, writes are all or nothing via WritePlan, and WritePlan::new refuses non-canonical and colliding paths
+  Wiki: read wiki/pages/core/history/write-refusals.md, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/created-folders.md
+  Wiki: cost ~5 min (checking whether any public core API exposes the inside-.ctxm/ check: none does)
+- 2026-11-18: submission 8be21b7c. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a committed lock is outside input, checked on read like template.toml (canonical paths, none inside .ctxm/ in any case, no duplicates, newer version read first); the draft's read follows that model
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/README.md — .ctxm/ holds the lock and the base/rendered copies; I added the draft's line and table row
+  Wiki: must-read wiki/pages/core/history/project-files.md — every .ctxm/ write is a WritePlan applied all or nothing by write_all, and WritePlan::new refuses non-canonical and colliding paths before any file system access (reused for the target checks)
+  Wiki: read wiki/pages/core/history/write-refusals.md, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/created-folders.md
+  Wiki: created wiki/pages/core/history/ctxm-folder/draft.md
+  Wiki: updated wiki/pages/core/history/ctxm-folder/README.md
+  Wiki: saved ~10 min (ctxm-folder/lock.md and project-files.md: the shape of the format and port code to copy)
+- 2026-11-18: review round 1 PASS (non-blocking: a draft.toml that no longer parses leaves own/ files behind on removal or replace; a case-only rename of an own target leaves an orphan on Linux; Overlap both ways; `check_commit` repeats the lock's rule). Merged a775aeb5; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a committed lock is outside input: the version is read first so a newer one with extra keys is UnsupportedVersion, paths are canonical and none is inside .ctxm/ in any case; the draft's read was checked against this
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/README.md — .ctxm/ holds the lock and base/rendered copies; checked the new draft/ line and table row
+  Wiki: must-read wiki/pages/core/history/project-files.md — every .ctxm/ write is a WritePlan applied all or nothing by write_all; used to confirm the compose_draft pattern matches compose_save
+  Wiki: read wiki/pages/core/history/write-refusals.md (Remove empties folders inside .ctxm/ only, .ctxm itself included), wiki/pages/core/history/created-folders.md
+  Wiki: also used .claude/rules/clean-code.md
+  Wiki: saved ~5 min (write-refusals.md: why folders.rs needed no change)
+  Proposed: commit-id-rule-repeated.md

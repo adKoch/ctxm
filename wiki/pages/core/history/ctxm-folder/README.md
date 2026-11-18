@@ -1,6 +1,6 @@
 ---
-covers: [crates/core/src/history/**, crates/project-fs/**]
-reviewed: 2026-10-12
+covers: [crates/core/src/history/**, crates/core/src/draft/**, crates/project-fs/**]
+reviewed: 2026-11-18
 ---
 # The .ctxm/ folder
 
@@ -11,12 +11,14 @@ is the current directory, or `-C <dir>`) holding:
   managed files.
 - Per managed file, stored copies of **base** (the file before the first apply; absent when the apply created the
   file, and the lock says so) and **rendered** (the output of the last apply).
+- `draft/`: the project's draft, when it has one (TSK-157): `draft.toml` and its own fragments' contents.
 
 **current** is the file on disk. Local edits are `diff(rendered, current)`.
 
 | Item | What it covers |
 |---|---|
 | `lock.md` | The lock: its keys and versions, where copies live, the checks on a committed lock, value names |
+| `draft.md` | The draft: what it holds, where its files live, reading, storing and removing it, its checks |
 
 Pure core code; the real file system is behind `../project-files.md`.
 

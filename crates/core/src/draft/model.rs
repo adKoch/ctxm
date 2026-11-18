@@ -1,0 +1,30 @@
+//! What a draft holds.
+
+use std::collections::BTreeMap;
+
+use crate::MergeType;
+
+/// A project's setup before it is applied: templates in the order they were added, which is the
+/// order they are flattened in (REQ-009 §2.1), and the project's own fragments on top (§2.5).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Draft {
+    pub templates: Vec<String>,
+    /// The project's variable values (ADR-007: they win over template defaults).
+    pub values: BTreeMap<String, String>,
+    /// The library commit the draft was made at; a later commit is reported (REQ-009 §2a.2).
+    pub commit: String,
+    /// The project's own layer, one fragment per target, in the order they were added.
+    pub own: Vec<OwnFragment>,
+}
+
+/// One file or section of the project's own layer (REQ-009 §2a.7), set like a template entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OwnFragment {
+    /// Canonical project path (`check_relative`), never inside `.ctxm/`.
+    pub target: String,
+    /// `None` takes the format's default, as a template entry without one does.
+    pub merge_type: Option<MergeType>,
+    /// Whether the content's variables are filled before it is merged (ADR-007).
+    pub render: bool,
+    pub content: Vec<u8>,
+}
