@@ -9,11 +9,18 @@ branch: task/TSK-151-flatten-a-list
 depends_on: []
 scope: [crates/core/src/library/flatten.rs, crates/core/src/library/flattened.rs, crates/core/src/library/copy/overlay.rs, crates/core/src/library/copy/mod.rs, crates/core/src/library/mod.rs, crates/core/src/lib.rs, crates/core/src/library/tests/linking.rs, crates/core/src/library/tests/flatten_list*.rs, crates/core/src/library/tests.rs, wiki/pages/core/library/flattening.md]
 wiki:
+  - wiki/pages/core/library/template-toml.md   # the links field and the flatten result with variables
+  - wiki/pages/core/library/lineage.md   # another walk over links; check shapes of cycles
+  - wiki/pages/development/rust-workspace.md   # crate layout and test conventions
+  - wiki/pages/development/wiki-pages.md   # the task edits flattening.md
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/flattening.md   # the page of the code being extended: order, diamonds, cycles, source
+- wiki/pages/core/library/joining.md   # which entry wins for the same fragment and target
 
 ## Goal
 Core can flatten an ordered list of templates (and, later, a project's own layer) as if one links-only template

@@ -9,11 +9,19 @@ branch: task/TSK-152-lock-format-5
 depends_on: []
 scope: [crates/core/src/history/**, crates/core/src/apply/plan.rs, crates/core/src/update/**, crates/core/src/unapply/**, crates/core/src/status/**, crates/cli/src/commands/status.rs, crates/cli/src/porcelain/projects.rs, crates/server/src/api/status.rs, crates/server/src/api/projects.rs, wiki/pages/core/history/ctxm-folder/lock.md, wiki/pages/core/history/README.md]
 wiki:
+  - wiki/pages/core/history/update-and-unapply.md   # callers of the record that change mechanically
+  - wiki/pages/core/history/status-and-diff.md   # status reads the per-file template
+  - wiki/pages/testing/probes/history/history-lock-probes.md   # earlier lock probes: round trips, refusals
+  - wiki/pages/core/history/plans/apply-plan.md   # where the apply plan records a file's template
+  - wiki/pages/development/rust-workspace.md   # crate layout and test conventions
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/history/ctxm-folder/lock.md   # the lock as built (version 4): fields, older versions read, checks on read
+- wiki/pages/core/history/README.md   # the history model and the pages around it
 
 ## Goal
 The project's history can record that a managed file belongs to several templates, in a new lock format that still
