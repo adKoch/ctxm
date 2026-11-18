@@ -1,0 +1,65 @@
+---
+id: TSK-157
+title: "Core: a project's draft, stored in .ctxm/"
+status: submitted
+requirement: REQ-009
+release: 0.7
+milestone: 2
+branch: task/TSK-157-draft-store
+depends_on: [TSK-152]
+scope: [crates/core/src/draft/**, crates/core/src/history/layout.rs, crates/core/src/lib.rs, crates/project-fs/src/folders.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/README.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
+---
+## Must read
+
+## Goal
+A project can hold one draft in its `.ctxm/` folder: the ordered templates, the variables, the library commit it was
+made at, and the project's own fragments (target, merge type, render flag, content). Core reads, writes and removes
+it, so later tasks can preview and apply it (REQ-009 §2.3, §2.5, §2a.2–2a.3, §2a.7; ADR-022 §4).
+
+## Acceptance criteria
+```gherkin
+Scenario: a draft survives a round trip
+  Given a draft with templates [game-code, nix], one variable, a library commit, and an own fragment for CLAUDE.md
+  When it is written and read back
+  Then every part equals what was written, templates in the same order, the fragment byte for byte
+
+Scenario: no draft
+  Given a project with no draft
+  When core reads its draft
+  Then it is told there is none, and nothing is written
+
+Scenario: removing a draft
+  Given a project with a draft
+  When the draft is removed
+  Then nothing of it is left in .ctxm/, and the lock and stored copies are untouched
+
+Scenario: a broken draft is refused clearly
+  Given a draft whose own fragment targets a path outside the project or inside .ctxm/, or names a template twice
+  When core reads it
+  Then it is refused with an error naming the part
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes
+```
+
+## Constraints
+- Writes only inside `.ctxm/`, through the project files port, with the same safety as history writes.
+- Path rules for own fragments' targets are the ones apply already enforces for template targets.
+- A project without a draft, and every existing lock, behave exactly as before.
+
+## Out of scope
+- Planning, previewing or applying a draft (TSK-160); the own layer in flattening (TSK-158); commands (TSK-161).
+
+## Testing notes
+- Round trips, absence, removal, refusals, on the in-memory project files.
+
+## Release notes
+- (with TSK-161) A project can keep a draft of its setup in `.ctxm/`.
+
+## Log
+- 2026-11-18: written by the Leader.

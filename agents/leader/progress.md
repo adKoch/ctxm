@@ -18,11 +18,11 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 (transcripts survive) after checking their worktrees.
 
 - 0.7 STARTED 2026-11-18: REQ-009 approved (0e9b881). v0.7-plan (3 milestones, TSK-151..164), ADR-022 (6be0eed).
-  Librarian references for 151/152 (24aa9eb). **In flight**: TSK-151 (worker, wave 1), TSK-152 (worker, wave 1).
-  Next: review each; then write wave 2 (TSK-153 after 151+152, TSK-157 after 152) and send them to the librarian.
+  Librarian references for 151/152 (24aa9eb). TSK-151 merged (f8a9a3d5). **In flight**: TSK-152 (review round 1; scope widened by an exception). Wave 2 written: TSK-153 (update together; swapped with 154), TSK-157 (draft store). Next: merge 152, librarian references for 153/157, dispatch.
   Librarian gaps for later tasks: a page for the project's template list; glossary entries "list of templates", "draft".
 
 ## Open with the owner
+- 2026-11-18 REQ-009 §2a.4 "`ctxm update <template>` only that one" vs one library commit per project (a shared layer such as coding cannot be at two versions). Leader recommends: one commit per project, `ctxm update` updates every template; drop `update <template>`. TSK-153 written for update-all only.
 - 2026-11-18 REQ-009 drafted (several templates per project; a viewable draft before apply), release 0.7. Waiting
   for approval; the owner decided §2.3 (.ctxm/), §2.4 (CLI for agents + web UI + --out) and §2.5 (project's own layer)
   on 2026-11-18. After it, in the
