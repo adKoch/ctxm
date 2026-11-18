@@ -11,7 +11,7 @@ use ctxm_core::library::escaped;
 use ctxm_core::unapply::{KeptReason, UnappliedFile, UnapplyChange, UnapplyPlan};
 use ctxm_core::MergeType;
 
-pub(super) use summary::{template_left, written};
+pub(super) use summary::{held_line, template_left, written, FINISH_HINT};
 
 use super::Request;
 use crate::commands::apply::review::{code_running_count, file_lines};
@@ -118,7 +118,7 @@ pub(super) fn heading(request: &Request, template: &AppliedTemplate) -> String {
     );
     let name = escaped(&template.name);
     match request {
-        Request::Template => format!("unapply template {name} ({pin})"),
+        Request::Everything | Request::Template(_) => format!("unapply template {name} ({pin})"),
         Request::File(path) => format!("unapply {} (template {name}, {pin})", escaped(path)),
         Request::TakeOriginal(path) => format!(
             "take the original of {}, discarding your edits to it (template {name}, {pin})",

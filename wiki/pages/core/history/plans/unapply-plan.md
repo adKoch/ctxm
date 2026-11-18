@@ -7,7 +7,7 @@ reviewed: 2026-11-18
 Built in TSK-034 (ADR-004, ADR-008, ADR-014; REQ-001 §6). `plan_unapply(project, UnapplyRequest)` works out what
 removing a template does and writes nothing; the caller runs `ProjectFiles::write_all(plan.write_plan())` after the
 review, as for an apply (`apply-plan.md`). No library is read: everything comes from `.ctxm/`. Command:
-`../../../cli/unapply-command.md`.
+`../../../cli/unapply-command/README.md`.
 
 ## Input and refusals
 `UnapplyRequest::Template(name)` (every file of it, then the template), `File(path)` (one managed file; the rest
@@ -51,7 +51,9 @@ write plan (`empty_folders` only when any). Older requests hash as before.
   (in its old place and pin), and the recorded folders no managed file is left in go once empty.
 - Identifier: the update's (`ctxm update plan 2`, request = the template taken out with the pin, no values) hashed
   again under `ctxm unapply plan 3` (`taken_out_id`), so it never equals an update's or a 0.6 unapply's.
-- `plan_unapply(Template)` itself is unchanged; the CLI moves to `plan_unapplying` in TSK-156.
+- `plan_unapply(Template)` itself is unchanged. The CLI (TSK-156) calls `plan_unapplying` only when another
+  template is left, else `plan_unapply` (`../../../cli/unapply-command/taking-out.md`). No plan takes every
+  template out at once.
 
 Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_apply`, then edited);
 `tests/taking_out.rs` for one template of two.

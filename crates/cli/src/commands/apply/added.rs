@@ -8,6 +8,7 @@ use ctxm_core::library::escaped;
 use ctxm_core::update::UpdatePlan;
 
 use super::review::{code_running_count, file_lines, heading, nothing_managed, written_line};
+use crate::commands::update::review::{conflicts, names};
 use crate::style::Style;
 
 pub fn lines(plan: &UpdatePlan, applied: &AppliedTemplate, style: Style) -> Vec<String> {
@@ -21,8 +22,7 @@ pub fn lines(plan: &UpdatePlan, applied: &AppliedTemplate, style: Style) -> Vec<
             escaped(&applied.name)
         ));
     }
-    let left = conflicts(plan, "will be left with conflicts (marked CONFLICT)");
-    lines.extend(left.map(|line| style.bold(&line)));
+    lines.extend(conflicts::to_review(plan).map(|line| style.bold(&line)));
     lines.push(code_running_count(plan.code_running_changes(), style));
     lines.push(format!("plan {}", plan.id()));
     lines
@@ -30,49 +30,16 @@ pub fn lines(plan: &UpdatePlan, applied: &AppliedTemplate, style: Style) -> Vec<
 
 /// `templates a, b, all at commit c2: each file is merged with the project's version`.
 fn joined(plan: &UpdatePlan, applied: &AppliedTemplate) -> String {
-    let names: Vec<String> = plan
-        .history()
-        .templates
-        .iter()
-        .map(|template| escaped(&template.name))
-        .collect();
     format!(
         "templates {}, all at commit {}: each file is merged with the project's version",
-        names.join(", "),
+        names(&plan.history().templates),
         escaped(&applied.commit)
     )
 }
 
 /// After the write: the apply's line, then the files left conflicted and how to resolve them.
-// Repeats update/review.rs's resolve_hint: that module is private to update.rs (TSK-154 scope).
 pub fn written(plan: &UpdatePlan, applied: &AppliedTemplate) -> Vec<String> {
     let mut lines = vec![written_line(plan.history(), applied)];
-    if let Some(line) = conflicts(plan, "left with conflicts") {
-        let them = if plan.conflicted_files() == 1 {
-            "it"
-        } else {
-            "them"
-        };
-        lines.push(format!(
-            "{line} Edit {them}, then run `ctxm resolve <file>`."
-        ));
-    }
+    lines.extend(conflicts::to_resolve(plan));
     lines
-}
-
-/// `2 files will be left with conflicts (marked CONFLICT): a.md, b.md.`; `None` without any.
-// Repeats update/review.rs's conflict_count: that module is private to update.rs (TSK-154 scope).
-fn conflicts(plan: &UpdatePlan, phrase: &str) -> Option<String> {
-    let names: Vec<String> = plan
-        .files()
-        .iter()
-        .filter(|file| file.conflicted)
-        .map(|file| escaped(&file.path))
-        .collect();
-    let files = match names.len() {
-        0 => return None,
-        1 => "1 file".to_string(),
-        count => format!("{count} files"),
-    };
-    Some(format!("{files} {phrase}: {}.", names.join(", ")))
 }

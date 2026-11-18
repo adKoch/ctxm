@@ -89,8 +89,8 @@ fn the_heading_names_both_commits_escaped() {
         ..previous.clone()
     };
     let pins = Pins {
-        previous: &previous,
-        target: &target,
+        previous: &[previous],
+        target: &[target],
     };
     assert_eq!(
         heading(&pins),
@@ -99,15 +99,18 @@ fn the_heading_names_both_commits_escaped() {
 }
 
 #[test]
-fn the_resolve_hint_says_it_for_one_file_and_them_for_several() {
-    let one = Conflicts {
-        line: "1 file left with conflicts: a.md.".to_string(),
-        one: true,
+fn the_heading_names_every_template_in_the_projects_order() {
+    let at = |name: &str, commit: &str| AppliedTemplate {
+        name: name.to_string(),
+        source: "local".to_string(),
+        commit: commit.to_string(),
     };
-    assert!(resolve_hint(one).contains(" Edit it, then"));
-    let two = Conflicts {
-        line: "2 files left with conflicts: a.md, b.md.".to_string(),
-        one: false,
+    let pins = Pins {
+        previous: &[at("game-code", "c1"), at("nix", "c1")],
+        target: &[at("game-code", "c2"), at("nix", "c2")],
     };
-    assert!(resolve_hint(two).contains(" Edit them, then"));
+    assert_eq!(
+        heading(&pins),
+        "update templates game-code, nix (commit c1 -> c2, source local)"
+    );
 }

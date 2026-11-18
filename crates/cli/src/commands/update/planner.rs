@@ -1,81 +1,75 @@
-//! Which template an update plans, and the plan itself: the project's one applied template, at
-//! the library's current commit (`plan_update`, ADR-004).
+//! Which templates an update plans, and the plan itself: every template of the project, moved
+//! together to the library's current commit (`plan_update`, ADR-004, REQ-009 §2a.4).
 
 use std::collections::BTreeMap;
 
 use ctxm_core::history::{AppliedTemplate, History};
-use ctxm_core::library::escaped;
 use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
 
+use super::review::names;
 use crate::commands::apply::project_builtins;
 use crate::commands::status::{managed_history, project};
 use crate::error::CliError;
 
-/// How the refusal of several templates names an update.
-pub const UPDATE: &str = "an update";
-
-/// The project's history before the update and the template it records.
+/// The project's history before the update and the templates it records, never none.
 pub struct AppliedProject {
     pub history: History,
-    pub template: AppliedTemplate,
+    pub templates: Vec<AppliedTemplate>,
 }
 
-/// The project's history and its one applied template (one template per project in 0.1). A
-/// project without a history is refused before the library is opened. `handled_by` names the
-/// command in the refusal of several templates ("an update").
-pub fn applied_project(handled_by: &str) -> Result<AppliedProject, CliError> {
+/// The project's history and its applied templates, in the order they were added. A project
+/// without a history, or with no template, is refused before the library is opened.
+pub fn applied_project() -> Result<AppliedProject, CliError> {
     let history = managed_history(&project())?;
-    let template = the_template(&history, handled_by)?;
-    Ok(AppliedProject { history, template })
+    if history.templates.is_empty() {
+        return Err(no_template());
+    }
+    let templates = history.templates.clone();
+    Ok(AppliedProject { history, templates })
+}
+
+fn no_template() -> CliError {
+    CliError::Failed(
+        "no template is applied to this project; use `ctxm apply <template>` first; nothing was \
+         written"
+            .to_string(),
+    )
 }
 
 /// The project's history if it names `template`, as `update --all` reaches a registered project;
-/// `None` when it names another template or none. Several are refused as `ctxm update` refuses
-/// them.
+/// `None` when it names another template or none. `update --all` still handles one template
+/// per project (TSK-166), so several are refused.
 pub fn applied_named(history: History, template: &str) -> Result<Option<AppliedProject>, CliError> {
-    if !history
-        .templates
-        .iter()
-        .any(|applied| applied.name == template)
-    {
-        return Ok(None);
-    }
-    let template = the_template(&history, UPDATE)?;
-    Ok(Some(AppliedProject { history, template }))
-}
-
-fn the_template(history: &History, handled_by: &str) -> Result<AppliedTemplate, CliError> {
     match history.templates.as_slice() {
-        [template] => Ok(template.clone()),
-        [] => Err(CliError::Failed(
-            "no template is applied to this project; use `ctxm apply <template>` first; nothing \
-             was written"
-                .to_string(),
-        )),
-        several => Err(several_templates(several, handled_by)),
+        [one] if one.name == template => {}
+        several if several.iter().any(|applied| applied.name == template) => {
+            return Err(several_templates(several));
+        }
+        _ => return Ok(None),
     }
+    let templates = history.templates.clone();
+    Ok(Some(AppliedProject { history, templates }))
 }
 
-fn several_templates(templates: &[AppliedTemplate], handled_by: &str) -> CliError {
-    let names: Vec<String> = templates.iter().map(|t| escaped(&t.name)).collect();
+fn several_templates(templates: &[AppliedTemplate]) -> CliError {
     CliError::Failed(format!(
-        "several templates are applied to this project ({}); {handled_by} handles one template \
-         per project; nothing was written",
-        names.join(", ")
+        "several templates are applied to this project ({}); `ctxm update --all` handles one \
+         template per project; nothing was written. Run `ctxm update` in the project",
+        names(templates)
     ))
 }
 
-/// Plans the update of the project's template to the library's current commit.
+/// Plans the update of the project's templates to the library's current commit.
 pub struct Planner<'a> {
     library: &'a GitLibrary,
     values: BTreeMap<String, String>,
     /// The history before the update, in the lock's order.
     before: History,
-    /// The template with the pin the history records now.
-    pub previous: AppliedTemplate,
-    /// The template with the pin the library was opened at: what the history will record.
-    pub target: AppliedTemplate,
+    /// The templates with the pin the history records now.
+    pub previous: Vec<AppliedTemplate>,
+    /// The templates with the pin the library was opened at: what the history will record.
+    pub target: Vec<AppliedTemplate>,
 }
 
 impl<'a> Planner<'a> {
@@ -84,25 +78,29 @@ impl<'a> Planner<'a> {
         applied: AppliedProject,
         values: &[(String, String)],
     ) -> Self {
-        let target = AppliedTemplate {
-            commit: library.commit(),
-            ..applied.template.clone()
-        };
+        let commit = library.commit();
+        let target = applied.templates.iter().map(|template| AppliedTemplate {
+            commit: commit.clone(),
+            ..template.clone()
+        });
         Self {
             library,
             values: values.iter().cloned().collect(),
             before: applied.history.sorted(),
-            previous: applied.template,
-            target,
+            target: target.collect(),
+            previous: applied.templates,
         }
     }
 
+    /// The core moves every template of the project to the request's pin; the first template
+    /// stands for the project's templates in the request.
     pub fn plan(&self) -> Result<UpdatePlan, CliError> {
         let builtins = project_builtins()?;
+        let first = &self.target[0];
         let request = UpdateRequest {
-            template: &self.target.name,
-            source: &self.target.source,
-            commit: &self.target.commit,
+            template: &first.name,
+            source: &first.source,
+            commit: &first.commit,
             values: &self.values,
             project: &builtins,
         };
