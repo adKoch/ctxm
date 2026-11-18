@@ -40,7 +40,8 @@ Scenario: a shared file keeps both templates' parts
 Scenario: a project with one template updates as in 0.6
   Given a project with one template
   When an update is planned
-  Then the plan, its files and its identifier equal what 0.6 planned for the same library and project
+  Then the plan and its files equal what 0.6 planned for the same library and project (the identifier differs only
+    by its new version tag)
 
 Scenario: files that leave or join the whole
   Given A's new version drops a file that only A wrote, and adds a file that B also writes
@@ -80,3 +81,4 @@ Scenario: checks
   conflicts with one library commit per project (a shared layer such as `coding` cannot be at two versions).
 - 2026-11-18: references set by the librarian (c748011c); dispatch after TSK-152 merges. Librarian flag: lock.md says version 4 until TSK-152 merges.
 - 2026-11-18: dispatched to worker (wave 2, parallel with the other wave-2 task).
+- 2026-11-18: Leader fixed a contradiction in the one-template scenario (identifier vs new version tag) before dispatch.
