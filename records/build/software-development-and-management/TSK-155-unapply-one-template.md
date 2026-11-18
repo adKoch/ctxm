@@ -1,7 +1,7 @@
 ---
 id: TSK-155
 title: "Core: unapply one template by re-planning the others"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -79,3 +79,4 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader.
 - 2026-11-18: references set by the librarian (c107683a); Leader fixed a joined heading line. Recheck Must read after TSK-154 merges (apply-plan.md). Dispatch after TSK-154 merges.
+- 2026-11-18: dispatched to worker (wave 5, parallel with the other wave-5 task).

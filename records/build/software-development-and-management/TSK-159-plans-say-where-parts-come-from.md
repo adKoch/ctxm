@@ -1,7 +1,7 @@
 ---
 id: TSK-159
 title: "Core: a planned file says where each of its lines comes from"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -83,3 +83,4 @@ Scenario: checks
 - 2026-11-18: written by the Leader. The riskiest task of 0.7 (exploration: no origin is carried through the
   handlers today); split by format if the worker finds it too big.
 - 2026-11-18: references set by the librarian (c107683a); Leader fixed a joined heading line. Recheck Must read after TSK-154 merges (apply-plan.md). Dispatch after TSK-154 merges.
+- 2026-11-18: dispatched to worker (wave 5, parallel with the other wave-5 task).
