@@ -105,7 +105,7 @@ fn applied(name: &str) -> AppliedTemplate {
 fn history_with_file_of(template: &str) -> History {
     let file = ManagedFile {
         path: "CLAUDE.md".to_string(),
-        template: template.to_string(),
+        templates: vec![template.to_string()],
         merge_type: MergeType::MarkdownMerge,
         executable: false,
         has_base: false,

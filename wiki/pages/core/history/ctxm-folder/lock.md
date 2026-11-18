@@ -1,16 +1,23 @@
 ---
 covers: [crates/core/src/history/**]
-reviewed: 2026-10-31
+reviewed: 2026-11-18
 ---
 # The lock
 
 `.ctxm/ctxm.lock` as built in TSK-013 (`crates/core/src/history/`); the folder it lives in: `README.md`.
 
-- `version = 4`, `folders` (those the apply created, only when any: `../created-folders.md`), then `[values]`,
-  `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `template`, `merge_type`, `executable`,
+- `version = 5`, `folders` (those the apply created, only when any: `../created-folders.md`), then `[values]`,
+  `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `templates`, `merge_type`, `executable`,
   `base`, `base_executable` only with a base, and `conflicted = true` only for a file an update left conflicted;
-  TSK-015). Versions 1 (no `conflicted`), 2 (no `base_executable`) and 3 (no `folders`) are still read; a key in a
-  version older than its own is refused as unreadable (code: `history/lock/`).
+  TSK-015). Versions 1 (no `conflicted`), 2 (no `base_executable`), 3 (no `folders`) and 4 are still read; a key in
+  a version older than its own is refused as unreadable (code: `history/lock/`). The next save writes version 5,
+  which 0.6 cannot read.
+- `templates` (version 5, TSK-152, ADR-022 §3) lists every template a file belongs to, in the order they were
+  applied: `ManagedFile.templates`, kept in that order (not sorted), `belongs_to(name)` asks for one. Versions 1-4
+  have one `template` per file, read as a list of one; `template` in version 5 or `templates` before it is refused.
+  A file with no template is `HistoryError::NoTemplate`, one naming a template the project lacks `UnknownTemplate`
+  (both name the file; the second also the template), one listing a template twice `Inconsistent`. Until TSK-153 a
+  project still has one template, so callers that show one template use `first_template()`.
   Templates sort by name, files by path, values by name; `render_lock` and `parse_lock` convert, and reading back
   what was saved gives the same history. Unknown keys and other versions are refused: the version is read first, so
   a newer lock with extra keys is `UnsupportedVersion`, which names no line; other parse errors name the line and are
@@ -18,8 +25,8 @@ reviewed: 2026-10-31
 - `base = false` records that the apply created the file: no base copy is stored and unapply removes it. Copies
   live at `.ctxm/base/<path>` and `.ctxm/rendered/<path>` (`copy_path`).
 - A committed lock is outside input, so reading checks it as `template.toml` is checked: canonical paths
-  (`../../library/templates.md`), none inside `.ctxm/` (any letter case), known merge types, no duplicates, a listed
-  template per file, source and commit printable ASCII.
+  (`../../library/templates.md`), none inside `.ctxm/` (any letter case), known merge types, no duplicates, one or more
+  listed templates per file, source and commit printable ASCII.
 - The executable flag is `ManagedFile.executable`, written to the file. The apply fills it from the library
   model's flag, `LibraryStore::is_executable(fragment)` (TSK-025; `../../library/README.md`); `FlatEntry` has none.
   `ManagedFile.base_executable` is the original's flag, recorded at the first apply and kept by updates; unapply

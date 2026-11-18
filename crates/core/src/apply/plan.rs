@@ -144,7 +144,7 @@ fn history_of(
 pub(crate) fn managed_file(template: &str, target: &Target) -> Option<ManagedFile> {
     Some(ManagedFile {
         path: target.path.clone(),
-        template: template.to_string(),
+        templates: vec![template.to_string()],
         merge_type: target.merge_type?,
         executable: target.executable,
         has_base: target.before.is_some(),

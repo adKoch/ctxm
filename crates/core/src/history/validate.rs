@@ -46,8 +46,9 @@ fn check_templates(templates: &[AppliedTemplate]) -> Result<(), HistoryError> {
 }
 
 fn check_files(history: &History) -> Result<(), HistoryError> {
+    let applied: BTreeSet<&str> = history.templates.iter().map(|t| t.name.as_str()).collect();
     for file in &history.files {
-        check_file(history, file)?;
+        check_file(&applied, file)?;
     }
     match find_collision(history.files.iter().map(|file| file.path.as_str())) {
         None => Ok(()),
@@ -56,7 +57,7 @@ fn check_files(history: &History) -> Result<(), HistoryError> {
     }
 }
 
-fn check_file(history: &History, file: &ManagedFile) -> Result<(), HistoryError> {
+fn check_file(applied: &BTreeSet<&str>, file: &ManagedFile) -> Result<(), HistoryError> {
     check_path(&file.path)?;
     if is_in_history_folder(&file.path) {
         return Err(HistoryError::InsideHistoryFolder(file.path.clone()));
@@ -66,14 +67,29 @@ fn check_file(history: &History, file: &ManagedFile) -> Result<(), HistoryError>
         let reason = "records the flag of a base it does not have";
         return Err(HistoryError::Inconsistent { path, reason });
     }
-    let known = history.templates.iter().any(|t| t.name == file.template);
-    if known {
-        return Ok(());
+    check_file_templates(applied, file)
+}
+
+/// A file belongs to at least one template, each applied to the project and listed once.
+fn check_file_templates(applied: &BTreeSet<&str>, file: &ManagedFile) -> Result<(), HistoryError> {
+    if file.templates.is_empty() {
+        return Err(HistoryError::NoTemplate(file.path.clone()));
     }
-    Err(HistoryError::UnknownTemplate {
-        file: file.path.clone(),
-        template: file.template.clone(),
-    })
+    let mut seen = BTreeSet::new();
+    for name in &file.templates {
+        if !applied.contains(name.as_str()) {
+            return Err(HistoryError::UnknownTemplate {
+                file: file.path.clone(),
+                template: name.clone(),
+            });
+        }
+        if !seen.insert(name.as_str()) {
+            let path = file.path.clone();
+            let reason = "lists one of its templates twice";
+            return Err(HistoryError::Inconsistent { path, reason });
+        }
+    }
+    Ok(())
 }
 
 /// The folders an apply created: canonical, outside `.ctxm/`, each once, none a managed file.

@@ -18,7 +18,7 @@ const MARKED: &str =
 fn managed(path: &str, conflicted: bool) -> ManagedFile {
     ManagedFile {
         path: path.to_string(),
-        template: "rust".to_string(),
+        templates: vec!["rust".to_string()],
         merge_type: MergeType::Replace,
         executable: false,
         has_base: false,

@@ -12,7 +12,7 @@ fn a_saved_lock_reads_back_as_the_same_history() {
     assert_eq!(parse_lock(&text).unwrap(), history);
 }
 
-const EXPECTED_LOCK: &str = r#"version = 4
+const EXPECTED_LOCK: &str = r#"version = 5
 folders = [".claude"]
 
 [values]
@@ -25,14 +25,14 @@ commit = "c0ffee1"
 
 [[files]]
 path = ".claude/settings.json"
-template = "go"
+templates = ["go"]
 merge_type = "toml-merge"
 executable = true
 base = false
 
 [[files]]
 path = "CLAUDE.md"
-template = "go"
+templates = ["go"]
 merge_type = "markdown-merge"
 executable = false
 base = true
@@ -51,11 +51,11 @@ fn the_lock_holds_template_pin_values_and_files_with_merge_type_and_executable_f
 
 #[test]
 fn a_newer_lock_that_adds_keys_is_reported_as_a_newer_version() {
-    let text = "version = 5\nnewthing = true\n";
+    let text = "version = 6\nnewthing = true\n";
 
     assert_eq!(
         parse_lock(text).unwrap_err(),
-        HistoryError::UnsupportedVersion(5)
+        HistoryError::UnsupportedVersion(6)
     );
 }
 
@@ -83,9 +83,9 @@ fn files_and_templates_are_saved_in_sorted_order() {
 fn a_lock_of_a_newer_format_version_is_refused() {
     let text = render_lock(&applied_history()).unwrap();
 
-    let error = parse_lock(&text.replace("version = 4", "version = 5")).unwrap_err();
+    let error = parse_lock(&text.replace("version = 5", "version = 6")).unwrap_err();
 
-    assert_eq!(error, HistoryError::UnsupportedVersion(5));
+    assert_eq!(error, HistoryError::UnsupportedVersion(6));
 }
 
 #[test]

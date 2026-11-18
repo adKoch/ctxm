@@ -36,6 +36,8 @@ pub enum HistoryError {
         file: String,
         template: String,
     },
+    /// A managed file the lock gives no template (lock format 5 lists them per file).
+    NoTemplate(String),
     /// The lock promises a stored copy that is not there (`copy` is `base` or `rendered`).
     MissingCopy {
         copy: &'static str,
@@ -103,6 +105,11 @@ impl fmt::Display for HistoryError {
                 "file `{}` names template `{}`, which is not applied",
                 escaped(file),
                 escaped(template)
+            ),
+            Self::NoTemplate(file) => write!(
+                formatter,
+                "file `{}` names no template it belongs to",
+                escaped(file)
             ),
             Self::InvalidField { field, value } => write!(
                 formatter,

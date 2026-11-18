@@ -181,7 +181,7 @@ pub(super) fn history_after(before: &History, request: &UpdateRequest) -> Histor
     let files = before
         .files
         .iter()
-        .filter(|f| f.template != request.template);
+        .filter(|f| !f.belongs_to(request.template));
     History {
         templates: others.cloned().chain([pinned]).collect(),
         values: values_after(before, request),

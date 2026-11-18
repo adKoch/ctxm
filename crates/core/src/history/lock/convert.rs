@@ -31,7 +31,8 @@ impl From<ManagedFile> for LockEntry {
     fn from(file: ManagedFile) -> Self {
         Self {
             path: file.path,
-            template: file.template,
+            template: None,
+            templates: file.templates,
             merge_type: file.merge_type.name().to_string(),
             executable: file.executable,
             base: file.has_base,
@@ -79,7 +80,8 @@ impl TryFrom<LockEntry> for ManagedFile {
             .map_err(|_| HistoryError::UnknownMergeType(entry.merge_type))?;
         Ok(Self {
             path: entry.path,
-            template: entry.template,
+            // After `check_version_keys` an entry has at most one of the two keys.
+            templates: entry.template.into_iter().chain(entry.templates).collect(),
             merge_type,
             executable: entry.executable,
             has_base: entry.base,

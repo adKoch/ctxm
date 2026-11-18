@@ -17,7 +17,7 @@ pub(in crate::commands::unapply) fn template_left(
     let files = history.map_or(0, |history| {
         let of_template = history.files.iter();
         of_template
-            .filter(|file| file.template == template.name)
+            .filter(|file| file.belongs_to(&template.name))
             .count()
     });
     let applied = history.is_some_and(|history| {

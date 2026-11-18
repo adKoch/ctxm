@@ -72,7 +72,10 @@ pub fn applied(template: &AppliedTemplate) -> String {
 /// (`status`); the state is `conflicted`, `unchanged`, `modified`, `missing` or `unreadable`.
 pub fn managed_file(status: &FileStatus) -> String {
     let file = &status.file;
-    record("file", &[&file.path, status.state.name(), &file.template])
+    record(
+        "file",
+        &[&file.path, status.state.name(), file.first_template()],
+    )
 }
 
 /// `resolved <path> <conflicted files left>`: a conflict marked done (`resolve`).

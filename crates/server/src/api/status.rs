@@ -82,7 +82,7 @@ fn file_status(status: &FileStatus) -> ManagedFileStatus {
     ManagedFileStatus {
         path: Label::of(&status.file.path),
         state: status.state.name(),
-        template: Label::of(&status.file.template),
+        template: Label::of(status.file.first_template()),
         reason,
     }
 }
