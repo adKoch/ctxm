@@ -82,3 +82,9 @@ Scenario: checks
   Wiki: read wiki/pages/cli/porcelain.md, wiki/pages/cli/update-all/README.md, wiki/pages/core/history/registry.md, wiki/pages/testing/e2e.md
   Wiki: updated wiki/pages/core/history/status-and-diff.md, wiki/pages/cli/porcelain.md, wiki/pages/core/history/registry.md
   Wiki: saved ~10 min (update-all/README.md and registry.md: the flow and where the registry is read and written)
+- 2026-11-18: submission 3d8f09d7 (on 19e73e2a). Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/cli/update-command.md — `applied_named` (`update --all`) refused a project with several templates until TSK-166; `Run::update` is the shared per-project flow update --all calls
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — `status` prints `template ...` lines, then `<state padded> <path>`; porcelain gives `applied` and `file` records
+  Wiki: read wiki/pages/cli/porcelain.md, wiki/pages/cli/update-all/README.md, wiki/pages/core/history/registry.md, wiki/pages/testing/e2e.md
+  Wiki: updated wiki/pages/core/history/status-and-diff.md, wiki/pages/cli/porcelain.md, wiki/pages/core/history/registry.md, wiki/pages/cli/update-all/README.md, wiki/pages/cli/update-command.md
+  Wiki: saved ~10 min (update-all/README.md and registry.md: the flow and where the registry is read and written)
