@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**]
-reviewed: 2026-10-12
+reviewed: 2026-11-18
 ---
 # Update, resolve, unapply
 
@@ -37,7 +37,9 @@ marks, warnings), the count of changes that can run code, and the plan identifie
 - **Rule (ADR-004):** unapply restores `base`, keeping local edits where they merge cleanly, and reports the rest.
 
 The plan is built (TSK-034, `plans/unapply-plan.md`): the same review content, code-running count and identifier rules
-as an apply; the command: `../../cli/unapply-command.md`.
+as an apply; the command: `../../cli/unapply-command.md`. Taking one template out of several re-plans the others as
+an update at their pin and reads the library; only the last template is unapplied without it (ADR-022 §2, TSK-155,
+`plans/unapply-plan.md`).
 
 See `ctxm-folder/README.md`, `project-files.md`, `../rendering/README.md`.
 

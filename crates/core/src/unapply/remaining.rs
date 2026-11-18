@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::history::{History, ReleasedFile};
+use crate::history::{freed_folders, AppliedTemplate, History, ReleasedFile};
 
 use super::UnapplyRequest;
 
@@ -49,4 +49,34 @@ fn remove_template_without_files(history: &mut History, name: &str) {
     if !history.files.iter().any(|file| file.belongs_to(name)) {
         history.templates.retain(|template| template.name != name);
     }
+}
+
+/// The history after a template is taken out of several (`update::plan_taken_out`) ends as an
+/// unapply's: a file held with its original still names the template, which therefore stays
+/// listed, and the recorded folders no managed file is left in are removed when empty. Returns
+/// those folders.
+pub(crate) fn finish_taken_out(before: &History, history: &mut History) -> Vec<String> {
+    history.templates = still_named(before, history);
+    let recorded = History {
+        folders: history.folders.clone(),
+        ..History::default()
+    };
+    freed_folders(&recorded, Some(history))
+}
+
+/// The templates of `history`, and those of `before` a file of `history` still names, in
+/// `before`'s order.
+fn still_named(before: &History, history: &History) -> Vec<AppliedTemplate> {
+    let listed = |name: &str| {
+        history
+            .templates
+            .iter()
+            .find(|template| template.name == name)
+    };
+    let named = |name: &str| history.files.iter().any(|file| file.belongs_to(name));
+    let kept = before.templates.iter().filter_map(|template| {
+        let name = template.name.as_str();
+        listed(name).or_else(|| named(name).then_some(template))
+    });
+    kept.cloned().collect()
 }

@@ -10,9 +10,10 @@ use crate::history::{
     compose_update, render_lock, AppliedTemplate, History, UpdatedFiles, WritePlan,
 };
 use crate::merge_type::MergeType;
+use crate::unapply::{finish_taken_out, taken_out_id};
 
 use super::error::UpdateError;
-use super::files::{FileUpdate, Record, Save};
+use super::files::{FileUpdate, Review};
 use super::identity::{identify, UpdateInputs};
 use super::UpdateRequest;
 
@@ -123,18 +124,19 @@ pub(super) struct Parts<'a> {
     pub before: History,
     pub history: History,
     pub fragments: &'a [RenderedFragment],
+    /// A template is taken out (`plan_taken_out`), not updated or added.
+    pub taking_out: bool,
 }
 
 pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePlan, UpdateError> {
     let mut history = parts.history;
-    let mut saved = UpdatedFiles::default();
-    let mut reviews = Vec::new();
-    for update in updates {
-        record(update.record, &mut history, &mut saved);
-        reviews.push(update.review);
-    }
+    let (saved, reviews) = record_all(updates, &mut history);
+    let freed = match parts.taking_out {
+        true => finish_taken_out(&parts.before, &mut history),
+        false => Vec::new(),
+    };
     let history = history.sorted();
-    let write_plan = compose_update(&history, &saved)?;
+    let write_plan = compose_update(&history, &saved)?.removing_empty_folders(freed)?;
     let id = identify(&UpdateInputs {
         request: parts.request,
         lock_before: &render_lock(&parts.before)?,
@@ -144,26 +146,26 @@ pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePl
         write_plan: &write_plan,
     });
     Ok(UpdatePlan {
-        id,
+        id: if parts.taking_out {
+            taken_out_id(&id)
+        } else {
+            id
+        },
         files: reviews.into_iter().map(|review| review.file).collect(),
         history,
         write_plan,
     })
 }
 
-fn record(record: Record, history: &mut History, saved: &mut UpdatedFiles) {
-    match record {
-        Record::Managed { managed, save } => {
-            history.files.push(managed);
-            match save {
-                Save::Written(file) => saved.written.push(file),
-                Save::Untouched(copy) => saved.untouched.push(copy),
-            }
-        }
-        Record::Held(managed) => history.files.push(managed),
-        Record::Released(file) => saved.released.push(file),
-        Record::NotManaged => {}
+/// Each file into the history and the save; their reviews in the files' order.
+fn record_all(updates: Vec<FileUpdate>, history: &mut History) -> (UpdatedFiles, Vec<Review>) {
+    let mut saved = UpdatedFiles::default();
+    let mut reviews = Vec::new();
+    for update in updates {
+        update.record.enter(history, &mut saved);
+        reviews.push(update.review);
     }
+    (saved, reviews)
 }
 
 /// `before` with `templates`, the whole's names in its order, each pinned to the request's

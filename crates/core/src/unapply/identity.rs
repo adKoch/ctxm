@@ -12,6 +12,9 @@ use super::UnapplyRequest;
 /// Bumped whenever what is hashed changes, so an old identifier never matches a new plan.
 const IDENTITY_VERSION: &[u8] = b"ctxm unapply plan 2";
 
+/// One template taken out of several, planned as the update of the others (ADR-022 §2).
+const TAKEN_OUT_VERSION: &[u8] = b"ctxm unapply plan 3";
+
 pub(super) struct UnapplyInputs<'a> {
     pub request: UnapplyRequest<'a>,
     /// The lock before the unapply, as text.
@@ -50,4 +53,13 @@ fn hash_file(hash: &mut Fingerprint, file: &FileInputs) {
     hash.optional_bytes(file.base.as_deref());
     hash.flag(file.base_executable.is_some());
     hash.flag(file.base_executable == Some(true));
+}
+
+/// The identifier of a template taken out: the update's under the unapply's tag, so it never
+/// equals an update's (ADR-014). 3: one template taken out of several (ADR-022 §2); unapplying
+/// the last one keeps tag 2.
+pub(crate) fn taken_out_id(update_id: &str) -> String {
+    let mut hash = Fingerprint::new(TAKEN_OUT_VERSION);
+    hash.text(update_id);
+    hash.finish()
 }

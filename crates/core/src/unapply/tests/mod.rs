@@ -11,6 +11,7 @@ mod refusals;
 mod restore;
 mod review;
 mod take_original;
+mod taking_out;
 
 use std::collections::BTreeMap;
 

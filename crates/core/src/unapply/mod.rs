@@ -4,22 +4,27 @@
 //! `rendered` copy is the base, the file on disk is ours, the stored base is theirs. A file that
 //! cannot be given back cleanly is left as it is and reported, and its original stays in
 //! `.ctxm/`. Pure: the project is only read, and the caller writes `UnapplyPlan::write_plan` once
-//! the user agrees.
+//! the user agrees. Taking one template out of several re-plans the others (`template.rs`).
 
 mod error;
 mod file;
+mod given_back;
 mod identity;
 mod inputs;
 mod original;
 mod plan;
 mod remaining;
 mod restore;
+mod template;
 
 #[cfg(test)]
 mod tests;
 
 pub use error::UnapplyError;
+pub(crate) use identity::taken_out_id;
 pub use plan::{KeptReason, OriginalFlag, UnappliedFile, UnapplyChange, UnapplyPlan};
+pub(crate) use remaining::finish_taken_out;
+pub use template::{pin_after, plan_unapplying, TakeOut, Unapplying};
 
 use crate::history::{load_history, History, ManagedFile, ProjectFiles};
 use file::FileUnapply;
