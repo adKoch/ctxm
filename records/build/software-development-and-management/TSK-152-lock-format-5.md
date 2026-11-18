@@ -1,0 +1,66 @@
+---
+id: TSK-152
+title: "Core: lock format 5, a managed file can belong to several templates"
+status: submitted
+requirement: REQ-009
+release: 0.7
+milestone: 1
+branch: task/TSK-152-lock-format-5
+depends_on: []
+scope: [crates/core/src/history/**, crates/core/src/apply/plan.rs, crates/core/src/update/**, crates/core/src/unapply/**, crates/core/src/status/**, crates/cli/src/commands/status.rs, crates/cli/src/porcelain/projects.rs, crates/server/src/api/status.rs, crates/server/src/api/projects.rs, wiki/pages/core/history/ctxm-folder/lock.md, wiki/pages/core/history/README.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
+---
+## Must read
+
+## Goal
+The project's history can record that a managed file belongs to several templates, in a new lock format that still
+reads every older lock, so later tasks can plan a project with several templates (ADR-022 §3, REQ-009 §3).
+
+## Acceptance criteria
+```gherkin
+Scenario: a format-4 lock reads as before
+  Given a project applied by ctxm 0.6 (lock format 4)
+  When ctxm reads its history
+  Then every file belongs to the one applied template, and status, diff, update and unapply behave as in 0.6
+
+Scenario: the next write uses format 5
+  Given a project with a format-4 lock
+  When ctxm writes its history (an update or a resolve)
+  Then the lock is format 5 and lists, for each file, the templates it belongs to
+
+Scenario: a file of several templates survives a round trip
+  Given a history where CLAUDE.md belongs to templates A and B
+  When it is saved and read back
+  Then CLAUDE.md belongs to A and B, in that order
+
+Scenario: a broken lock is refused clearly
+  Given a format-5 lock naming a file's template that the project does not have, or no template for a file
+  When ctxm reads it
+  Then it is refused with an error naming the file and the template
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes
+```
+
+## Constraints
+- Behaviour is unchanged for users: one template per project is still enforced (TSK-153 lifts it).
+- Changes outside `history/` are only what callers need to keep working with the new record (mechanical); no new
+  behaviour there.
+- A lock written by 0.7 need not be readable by 0.6; the format version says so.
+
+## Out of scope
+- Several templates in apply, update or unapply (TSK-153–155); drafts (TSK-157).
+
+## Testing notes
+- Lock round trips and version reading (format 4 and 5), refusals for inconsistent locks; the existing history and
+  CLI tests show nothing else changed.
+
+## Release notes
+- The `.ctxm/` lock moves to format 5; older projects are read as they are and upgraded on the next write.
+
+## Log
+- 2026-11-18: written by the Leader.

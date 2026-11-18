@@ -1,0 +1,64 @@
+---
+id: TSK-151
+title: "Core: flatten an ordered list of templates as one whole"
+status: submitted
+requirement: REQ-009
+release: 0.7
+milestone: 1
+branch: task/TSK-151-flatten-a-list
+depends_on: []
+scope: [crates/core/src/library/flatten.rs, crates/core/src/library/flattened.rs, crates/core/src/library/copy/overlay.rs, crates/core/src/library/copy/mod.rs, crates/core/src/library/mod.rs, crates/core/src/lib.rs, crates/core/src/library/tests/linking.rs, crates/core/src/library/tests/flatten_list*.rs, crates/core/src/library/tests.rs, wiki/pages/core/library/flattening.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
+---
+## Must read
+
+## Goal
+Core can flatten an ordered list of templates (and, later, a project's own layer) as if one links-only template
+linked them in that order, so a project with several templates is planned as one whole (REQ-009 §2.1, ADR-022 §1).
+
+## Acceptance criteria
+```gherkin
+Scenario: two templates sharing a base flatten as one whole
+  Given template A links coding, and template B links coding
+  When the list [A, B] is flattened
+  Then coding's entries appear once, A's entries come before B's, and each entry names the template it comes from
+
+Scenario: the list's order decides like links do
+  Given A and B both have an entry with the same fragment and target
+  When [A, B] and [B, A] are flattened
+  Then the result follows today's rules for two links in that order
+
+Scenario: a list of one equals the template alone
+  Given any template T
+  When [T] is flattened
+  Then the entries, variables and their order equal flattening T itself
+
+Scenario: problems are reported as for links
+  Given a list naming a template that is not in the library, or one whose links form a loop
+  When it is flattened
+  Then the same refusal as for a template linking it is returned, naming the template
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes
+```
+
+## Constraints
+- No change to `template.toml` or to how a single template flattens; existing tests and vectors stay green.
+- The whole has no name of its own in what callers see as an entry's source: sources are real template names.
+- Library code only: no change to apply, update, unapply, history, CLI or server.
+
+## Out of scope
+- Using the list anywhere (TSK-153 on); the project's own layer (TSK-158).
+
+## Testing notes
+- Unit tests on the in-memory library store: shared base, order, list of one, missing template, loop.
+
+## Release notes
+- (with TSK-156) A project can use several templates at once.
+
+## Log
+- 2026-11-18: written by the Leader.
