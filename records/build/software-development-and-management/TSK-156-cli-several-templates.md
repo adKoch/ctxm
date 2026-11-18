@@ -1,7 +1,7 @@
 ---
 id: TSK-156
 title: "CLI: update and unapply for a project with several templates"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -88,3 +88,4 @@ Scenario: checks
   this task keeps update and unapply; status, porcelain, the registry and update --all go to TSK-166 (after this
   one: update --all needs this task's planner). Note from TSK-155's review: an UpdatePlan drops the 0.6 `Keep`
   reasons for files only the removed template wrote; the review text may only say they are kept.
+- 2026-11-18: dispatched to worker (wave 6).
