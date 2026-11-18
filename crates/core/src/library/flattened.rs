@@ -1,6 +1,7 @@
-//! The flattened result: one ordered list of entries that apply and the preview both use.
+//! The flattened result: one ordered list of entries that apply and the preview both use, and
+//! how entries for the same fragment and target settle into it.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
 use super::paths::escaped;
@@ -55,4 +56,44 @@ impl FlatEntry {
             escaped(&self.source)
         )
     }
+}
+
+/// An entry on its way to the final list; `own` entries beat linked ones.
+pub(super) struct Candidate {
+    entry: FlatEntry,
+    own: bool,
+}
+
+impl Candidate {
+    pub(super) fn own(entry: FlatEntry) -> Self {
+        Self { entry, own: true }
+    }
+
+    pub(super) fn linked(entry: FlatEntry) -> Self {
+        Self { entry, own: false }
+    }
+}
+
+/// Keeps one entry per fragment and target at the place of its first appearance: an own entry
+/// beats a linked one, otherwise the later one wins.
+pub(super) fn settle(candidates: Vec<Candidate>) -> Vec<FlatEntry> {
+    let mut order: Vec<(String, String)> = Vec::new();
+    let mut winners: HashMap<(String, String), Candidate> = HashMap::new();
+    for candidate in candidates {
+        let key = (
+            candidate.entry.fragment.clone(),
+            candidate.entry.target.clone(),
+        );
+        match winners.get(&key) {
+            None => order.push(key.clone()),
+            Some(held) if held.own && !candidate.own => continue,
+            Some(_) => {}
+        }
+        winners.insert(key, candidate);
+    }
+    order
+        .into_iter()
+        .filter_map(|key| winners.remove(&key))
+        .map(|candidate| candidate.entry)
+        .collect()
 }

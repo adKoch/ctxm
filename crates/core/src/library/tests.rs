@@ -10,6 +10,7 @@ mod author_support;
 mod copy_modes;
 mod copy_refusals;
 mod copying;
+mod flatten_list;
 mod format;
 mod lineage;
 mod lineage_problems;

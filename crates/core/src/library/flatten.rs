@@ -1,11 +1,11 @@
 //! Flattening: links expanded in place, a template reached twice included once, own entries
 //! overriding linked ones (ADR-003).
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashSet};
 
 use super::entry::EntryChecker;
 use super::error::LibraryError;
-use super::flattened::{FlatEntry, Flattened};
+use super::flattened::{settle, Candidate, FlatEntry, Flattened};
 use super::manifest::{FragmentItem, Item, Manifest};
 use super::paths::check_relative;
 use super::store::LibraryStore;
@@ -16,20 +16,33 @@ use super::store::LibraryStore;
 /// Two entries with the same fragment and target are one entry: it keeps the position of its
 /// first appearance, and the outer template's settings win over a linked template's.
 pub fn flatten(store: &dyn LibraryStore, template: &str) -> Result<Flattened, LibraryError> {
-    check_relative(template).map_err(|problem| LibraryError::InvalidName {
-        name: template.to_string(),
-        problem,
-    })?;
+    flatten_list(store, &[template.to_string()])
+}
+
+/// Resolves an ordered list of templates as one whole, as if a links-only template linked them in
+/// that order (ADR-022 §1). The whole has no name of its own: every entry's `source` is a real
+/// template and `template` lists the names (`a, b`). A missing, broken or looping template is
+/// refused as when a template links it.
+pub fn flatten_list(
+    store: &dyn LibraryStore,
+    templates: &[String],
+) -> Result<Flattened, LibraryError> {
     let mut walk = Walk {
         store,
         stack: Vec::new(),
         included: HashSet::new(),
     };
-    let part = walk.include(template, None)?;
+    let mut whole = Vec::new();
+    let mut variables = BTreeMap::new();
+    for template in templates {
+        let part = walk.include_listed(template)?;
+        whole.extend(part.entries.into_iter().map(Candidate::linked));
+        variables.extend(part.variables);
+    }
     Ok(Flattened {
-        template: template.to_string(),
-        entries: part.entries,
-        variables: part.variables,
+        template: templates.join(", "),
+        entries: settle(whole),
+        variables,
     })
 }
 
@@ -47,12 +60,6 @@ struct Walk<'a> {
     included: HashSet<String>,
 }
 
-/// An entry on its way to the final list; `own` entries beat linked ones.
-struct Candidate {
-    entry: FlatEntry,
-    own: bool,
-}
-
 /// What one template contributes while its items are walked, before overrides are settled.
 struct Level<'a> {
     checker: EntryChecker<'a>,
@@ -62,6 +69,15 @@ struct Level<'a> {
 }
 
 impl Walk<'_> {
+    /// A template named by the caller, not by a link: its name is checked as `flatten`'s is.
+    fn include_listed(&mut self, name: &str) -> Result<Part, LibraryError> {
+        check_relative(name).map_err(|problem| LibraryError::InvalidName {
+            name: name.to_string(),
+            problem,
+        })?;
+        self.include(name, None)
+    }
+
     fn include(&mut self, name: &str, linked_from: Option<&str>) -> Result<Part, LibraryError> {
         if let Some(path) = self.cycle_through(name) {
             return Err(LibraryError::Cycle { path });
@@ -140,8 +156,7 @@ impl<'a> Level<'a> {
 
     fn add_linked(&mut self, linked: Part) {
         let entries = linked.entries.into_iter();
-        self.candidates
-            .extend(entries.map(|entry| Candidate { entry, own: false }));
+        self.candidates.extend(entries.map(Candidate::linked));
         self.variables.extend(linked.variables);
     }
 
@@ -151,31 +166,7 @@ impl<'a> Level<'a> {
         if !self.own_keys.insert(key) {
             return Err(self.checker.duplicate(label));
         }
-        self.candidates.push(Candidate { entry, own: true });
+        self.candidates.push(Candidate::own(entry));
         Ok(())
     }
-}
-
-/// Keeps one entry per fragment and target at the place of its first appearance: an own entry
-/// beats a linked one, otherwise the later one wins.
-fn settle(candidates: Vec<Candidate>) -> Vec<FlatEntry> {
-    let mut order: Vec<(String, String)> = Vec::new();
-    let mut winners: HashMap<(String, String), Candidate> = HashMap::new();
-    for candidate in candidates {
-        let key = (
-            candidate.entry.fragment.clone(),
-            candidate.entry.target.clone(),
-        );
-        match winners.get(&key) {
-            None => order.push(key.clone()),
-            Some(held) if held.own && !candidate.own => continue,
-            Some(_) => {}
-        }
-        winners.insert(key, candidate);
-    }
-    order
-        .into_iter()
-        .filter_map(|key| winners.remove(&key))
-        .map(|candidate| candidate.entry)
-        .collect()
 }
