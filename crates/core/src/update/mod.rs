@@ -69,14 +69,60 @@ pub fn plan_update(
     request: &UpdateRequest,
 ) -> Result<UpdatePlan, UpdateError> {
     let before = applied_history(project, request.template)?;
-    let mut history = history_after(&before, request);
-    check_value_names(&history.values)?;
     let templates = template_names(&before);
-    let rendered = render(library, request, &templates, &history.values)?;
-    let writers = Writers::read(library, &templates)?;
+    let whole = Whole {
+        before,
+        templates,
+        request,
+    };
+    plan_whole(library, project, whole)
+}
+
+/// The plan of adding `request.template` at the end of the project's templates, `before` (one
+/// or more): the new whole is planned as an update to the request's commit (ADR-022 §1–2), so
+/// the owner's edits and the other templates' parts are kept. The caller checked that the
+/// template is not listed yet.
+pub(crate) fn plan_added(
+    library: &dyn LibraryStore,
+    project: &dyn ProjectFiles,
+    added: Added,
+) -> Result<UpdatePlan, UpdateError> {
+    let mut templates = template_names(&added.before);
+    templates.push(added.request.template.to_string());
+    let whole = Whole {
+        before: added.before,
+        templates,
+        request: &added.request,
+    };
+    plan_whole(library, project, whole)
+}
+
+/// A template added to a project: the history before, and the apply's request as an update's.
+pub(crate) struct Added<'a> {
+    pub before: History,
+    pub request: UpdateRequest<'a>,
+}
+
+/// The project's templates after the plan, in the order they are flattened, and where they go.
+struct Whole<'a> {
+    before: History,
+    templates: Vec<String>,
+    request: &'a UpdateRequest<'a>,
+}
+
+fn plan_whole(
+    library: &dyn LibraryStore,
+    project: &dyn ProjectFiles,
+    whole: Whole,
+) -> Result<UpdatePlan, UpdateError> {
+    let (request, templates) = (whole.request, &whole.templates);
+    let mut history = history_after(&whole.before, templates, request);
+    check_value_names(&history.values)?;
+    let rendered = render(library, request, templates, &history.values)?;
+    let writers = Writers::read(library, templates)?;
     let reading = Before {
         project,
-        history: &before,
+        history: &whole.before,
         writers: &writers,
     };
     let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered)?;
@@ -84,7 +130,7 @@ pub fn plan_update(
     history.folders.extend(created_folders(project, &updates)?);
     let parts = Parts {
         request,
-        before: before.clone(),
+        before: whole.before,
         history,
         fragments: &rendered,
     };

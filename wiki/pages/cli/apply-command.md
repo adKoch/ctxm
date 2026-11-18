@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, crates/cli/src/environment.rs, tests/e2e/tests/cli_apply*.rs]
-reviewed: 2026-11-09
+reviewed: 2026-11-18
 ---
 # `ctxm apply`
 
@@ -9,11 +9,15 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 
 ## Flow (`commands/apply.rs`)
 1. Open the library at `HEAD` (`open_library`); the pin is `(local, library.commit())`.
-2. `Planner::plan` calls `plan_apply` with the `--var` values (a later one wins), the project
+2. `Planner::plan` calls `plan_applying` with the `--var` values (a later one wins), the project
    `ProjectDir::new(".")` after `-C`, and `ProjectBuiltins::of_folder` of the current directory (name: its last segment;
    both lossy for a non-UTF-8 path). Every `ApplyError` becomes exit 1 with the core's escaped message.
 3. `--yes <id>` is compared with `plan.id()` before anything is printed; a mismatch is exit 1.
 4. The review: `review.rs` for people, `porcelain::apply_plan` for scripts (`plan`, `change`, `mark`, `warning`).
+   A template added to a project's templates (`Applying::Added`, TSK-154) is an `UpdatePlan`: `added.rs` for
+   people (the templates of the whole, `CONFLICT`s), `porcelain::update_plan` for scripts; the written apply
+   exits 2 when it leaves conflicts, as an update. `applied.rs` (`AppliedPlan`) picks per plan; `Session::run`
+   is the same for both.
 5. `--dry-run` stops here (exit 0). Otherwise the question (`question.rs`), unless `--yes` matched.
 6. After a `y`, the plan is made again and its identifier compared: a file edited while the question waited is
    never overwritten unseen (exit 1). `--yes` skips this, as it just compared.
@@ -31,7 +35,8 @@ The review's marks and words, the question's streams and answers, and the `d` di
 Unit: `commands/apply/review/tests.rs`, `question/tests.rs` (on `PlannedFile` values: an `ApplyPlan` can only come
 from `plan_apply`), `porcelain/tests.rs`, `environment/tests.rs`. E2e: `cli_apply.rs`, `cli_apply_refusals.rs`,
 `cli_apply_json.rs` (TSK-108: `template add --merge-type json-override`, the invalid JSON warning in the review and
-porcelain) and `cli_apply_registry.rs` (a read-only registry folder; `answering_without_home`: no HOME, only `CTXM_LIBRARY` and
+porcelain), `cli_apply_adds.rs` (TSK-154: a second template joins; the added review and the plan of a whole cannot
+be built in a unit test, as an `UpdatePlan` only comes from the core) and `cli_apply_registry.rs` (a read-only registry folder; `answering_without_home`: no HOME, only `CTXM_LIBRARY` and
 `XDG_CONFIG_HOME`) use `ctxm_e2e::apply_sandbox`, which wraps `ctxm_e2e::cli_sandbox` with a temporary library
 (`LibraryRepo`) and runs `ctxm -C <project>` with piped stdin; `Sandbox::run`'s `output()` gives the binary a null
 stdin, so the question always reads end of input there.

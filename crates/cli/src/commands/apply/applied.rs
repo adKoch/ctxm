@@ -1,0 +1,64 @@
+//! What `ctxm apply` prints for its plan, whichever the core made: a project's first template
+//! (`ApplyPlan`) or one added to its templates, planned as an update of the whole (`UpdatePlan`,
+//! ADR-022 §2).
+
+use ctxm_core::apply::ApplyPlan;
+use ctxm_core::history::AppliedTemplate;
+use ctxm_core::update::UpdatePlan;
+
+use super::session::ReviewedPlan;
+use super::{added, review};
+use crate::exit::ExitStatus;
+use crate::output::Output;
+use crate::porcelain;
+
+pub trait AppliedPlan: ReviewedPlan {
+    /// The review before the question, for people or for scripts.
+    fn review(&self, applied: &AppliedTemplate, output: &Output) -> Vec<String>;
+    /// What is said after the write, for people.
+    fn written(&self, applied: &AppliedTemplate) -> Vec<String>;
+    /// Whether the write leaves conflicts to resolve (ADR-014: exit code 2).
+    fn leaves_conflicts(&self) -> bool;
+
+    fn written_status(&self) -> ExitStatus {
+        if self.leaves_conflicts() {
+            ExitStatus::Conflicts
+        } else {
+            ExitStatus::Ok
+        }
+    }
+}
+
+impl AppliedPlan for ApplyPlan {
+    fn review(&self, applied: &AppliedTemplate, output: &Output) -> Vec<String> {
+        if output.is_porcelain() {
+            return porcelain::apply_plan(self, applied);
+        }
+        review::lines(self, applied, output.stdout_style())
+    }
+
+    fn written(&self, applied: &AppliedTemplate) -> Vec<String> {
+        vec![review::written(self, applied)]
+    }
+
+    fn leaves_conflicts(&self) -> bool {
+        false
+    }
+}
+
+impl AppliedPlan for UpdatePlan {
+    fn review(&self, applied: &AppliedTemplate, output: &Output) -> Vec<String> {
+        if output.is_porcelain() {
+            return porcelain::update_plan(self, applied);
+        }
+        added::lines(self, applied, output.stdout_style())
+    }
+
+    fn written(&self, applied: &AppliedTemplate) -> Vec<String> {
+        added::written(self, applied)
+    }
+
+    fn leaves_conflicts(&self) -> bool {
+        self.conflicted_files() > 0
+    }
+}

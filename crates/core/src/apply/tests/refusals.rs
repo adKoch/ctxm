@@ -24,13 +24,13 @@ fn an_applied_template_points_to_update() {
 }
 
 #[test]
-fn a_second_different_template_is_refused() {
+fn plan_apply_plans_only_a_first_template() {
     let library = go_library().with_template("rust", super::GO_TEMPLATE);
     let no_values = values(&[]);
 
     let refused = plan_template(&library, &applied_project(), ("rust", &no_values)).unwrap_err();
 
-    let expected = ApplyError::OtherTemplateApplied {
+    let expected = ApplyError::NotFirst {
         applied: "go".to_string(),
         requested: "rust".to_string(),
     };

@@ -74,7 +74,7 @@ fn yes_is_refused_when_a_value_changed_since_the_dry_run() {
 }
 
 #[test]
-fn an_applied_template_points_to_update_and_another_one_is_refused() {
+fn an_applied_template_points_to_update() {
     let sandbox = rules_library();
     let first = sandbox.answering("y\n", &["apply", "rules"]);
     assert_eq!(exit_code(&first), 0, "{}", stderr_of(&first));
@@ -86,9 +86,6 @@ fn an_applied_template_points_to_update_and_another_one_is_refused() {
         "{}",
         stderr_of(&again)
     );
-    let other = sandbox.answering("y\n", &["apply", "other"]);
-    assert_eq!(exit_code(&other), 1);
-    assert!(stderr_of(&other).contains("template `rules` applied"));
     assert_eq!(sandbox.snapshot(), before);
 }
 

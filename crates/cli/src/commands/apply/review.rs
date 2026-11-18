@@ -29,7 +29,7 @@ pub fn lines(plan: &ApplyPlan, applied: &AppliedTemplate, style: Style) -> Vec<S
     lines
 }
 
-fn heading(applied: &AppliedTemplate) -> String {
+pub fn heading(applied: &AppliedTemplate) -> String {
     format!(
         "apply template {} (commit {}, source {})",
         escaped(&applied.name),
@@ -83,7 +83,7 @@ pub fn code_mark(risks: &[CodeRisk], style: Style) -> Option<String> {
 
 /// Whether the history the apply saves holds no file of the template: the core decides what is
 /// managed (a skipped target is left out), so the review asks the history, not the changes.
-fn nothing_managed(history: &History, applied: &AppliedTemplate) -> bool {
+pub fn nothing_managed(history: &History, applied: &AppliedTemplate) -> bool {
     !history
         .files
         .iter()
@@ -109,7 +109,12 @@ pub fn dry_run_hint(id: &str) -> String {
 
 /// After the write: the template, its commit and how many files ctxm now manages.
 pub fn written(plan: &ApplyPlan, applied: &AppliedTemplate) -> String {
-    let managed = plan.history().files.len();
+    written_line(plan.history(), applied)
+}
+
+/// `Applied template a at commit c1: 2 managed files.`, from the history after the write.
+pub fn written_line(history: &History, applied: &AppliedTemplate) -> String {
+    let managed = history.files.len();
     let files = if managed == 1 { "file" } else { "files" };
     format!(
         "Applied template {} at commit {}: {managed} managed {files}.",
