@@ -80,3 +80,13 @@ Scenario: checks
 - 2026-11-18: written by the Leader.
 - 2026-11-18: references set by the librarian (c107683a); Leader fixed a joined heading line. Recheck Must read after TSK-154 merges (apply-plan.md). Dispatch after TSK-154 merges.
 - 2026-11-18: dispatched to worker (wave 5, parallel with the other wave-5 task).
+- 2026-11-18: submission 132e4bca. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — an added template is planned with `plan_whole`, every template at the request's commit; `plan_taken_out` reuses that whole with one template removed.
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — a held file keeps its template listed and a template with no file left goes; `finish_taken_out` keeps that rule for the re-plan.
+  Wiki: must-read wiki/pages/core/history/plans/unapply-restore.md — the restore table (Restore/Remove/Unchanged/Keep, held vs released); B-only files reuse it through `given_back.rs`.
+  Wiki: also used wiki/pages/core/history/plans/original-flag.md (an update's Drop keeps the file's own flag, so B-only files use the unapply restore to get the original flag back)
+  Wiki: also used wiki/pages/core/history/created-folders.md (an update leaves dropped files' folders, so the taken-out path frees them explicitly)
+  Wiki: also used wiki/pages/core/formats/markdown/restore.md (why the update's merge conflicts on a touching edit)
+  Wiki: updated wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/update-and-unapply.md
+  Wiki: saved ~10 min (update-whole.md) | cost ~10 min (why the shared Markdown file conflicted: update.rs vs markdown/restore)
+  Proposed: records/build/software-development-and-management/proposed/taken-out-section-next-to-owners-edit.md
