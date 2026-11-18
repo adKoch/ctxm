@@ -146,3 +146,6 @@ Scenario: The library changed after drafting
 - 2026-11-18: §6.3 settled [DECIDED, owner]: "3" — neither a capture step nor a merge change in 0.7; a direct edit
   at a section boundary stays a reported conflict the owner resolves by hand. The project's own layer remains the
   way to keep project text that rebuilds cleanly.
+- 2026-11-18: §6.2 extended to drafts [DECIDED, owner]: "It should come off a draft list" — a template a draft drops
+  also always leaves the project when the draft is applied; a file only it wrote that the owner edited or deleted
+  stays as the owner left it and is no longer managed (same rule as `ctxm unapply --template`).
