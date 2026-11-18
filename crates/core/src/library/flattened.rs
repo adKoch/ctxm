@@ -9,7 +9,8 @@ use crate::merge_type::MergeType;
 
 /// One fragment going to one target path. `merge_type` is `None` when no template set one: the
 /// handler default applies (ADR-011). `render` opts the fragment into variable rendering
-/// (ADR-007; TSK-011). `source` is the template whose settings won.
+/// (ADR-007; TSK-011). `source` is the template whose settings won, or `OWN_LAYER` for the
+/// project's own fragment.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FlatEntry {
     pub fragment: String,
@@ -44,6 +45,11 @@ impl Flattened {
 }
 
 impl FlatEntry {
+    /// Whether the entry is the project's own (`OWN_LAYER`), not a template's.
+    pub fn is_own(&self) -> bool {
+        self.source == super::own::OWN_LAYER
+    }
+
     fn preview_line(&self) -> String {
         let merge_type = self
             .merge_type
