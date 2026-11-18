@@ -1,7 +1,7 @@
 ---
 id: TSK-168
 title: "Take every template out of a project in one plan"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/core/history/ctxm-folder/lock.md   # templates and files lists the take-out reads
   - wiki/pages/core/history/update-and-unapply.md   # the 3-way merge semantics of a restore
   - wiki/pages/development/scripts.md   # scripts/check.sh and the wiki check
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: TSK-156 worker
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -87,3 +87,9 @@ Scenario: checks
   Wiki: read wiki/pages/cli/unapply-command/README.md, wiki/pages/cli/unapply-command/review.md
   Wiki: updated wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/cli/unapply-command/README.md, wiki/pages/cli/unapply-command/review.md, wiki/pages/cli/unapply-command/taking-out.md
   Wiki: saved ~10 min (unapply-plan.md: knowing `remaining.rs`/`touched_templates` decides which templates leave)
+- 2026-11-18: review round 1 PASS (non-blocking: CLI trait `Unapplying` shares the core enum's name; an import out of place; no unit test of the several-templates summary wording; two facts dropped from unapply-plan.md for the word limit). Merged 244aa401; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — `plan_unapply(Template)` hashes request kind and name under `ctxm unapply plan 2`; I checked that `Everything` adds a new kind ("everything") and that the CLI sends `Template` on one template, so 0.6's identifier holds
+  Wiki: must-read wiki/pages/cli/unapply-command/taking-out.md — TakingOut repeated run/ask_and_write and exits 2 on conflicts; I checked that the shared `session.rs` keeps `written_status` per kind (TakingOut exit 2, Unapply exit 0) and the registry-before-question order
+  Wiki: must-read wiki/pages/core/history/plans/unapply-restore.md — a held file stays in the history with its templates, so they stay listed and registered; I checked `remaining.rs` and `registered.rs::gone` for the multi-template case
+  Wiki: read wiki/pages/cli/unapply-command/README.md, wiki/pages/cli/unapply-command/review.md (as diffs)
+  Wiki: saved ~5 min (unapply-plan.md: where the identifier and touched templates live)
