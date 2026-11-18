@@ -65,3 +65,10 @@ Scenario: checks
 - 2026-11-18: triaged by the Leader from proposed/lock-templates-lose-added-order.md (TSK-153 worker): a
   correction (unreleased behaviour, one session, serves 0.7), standing approval. Runs before TSK-154.
 - 2026-11-18: references set by the librarian (f96599bf); flag: lock.md must stay under the word limit. Dispatched to worker (wave 3, parallel with TSK-158).
+- 2026-11-18: submission 54485345. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — "Templates sort by name, files by path, values by name". This was the line to correct; files and values stay as they were.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — the draft keeps template names "in the order they were added (never sorted: it is the flattening order, REQ-009 §2.1)". I used the same wording in lock.md and in the code.
+  Wiki: read wiki/pages/core/history/README.md (no change needed: it says nothing about template order)
+  Wiki: read wiki/pages/core/history/update-and-unapply.md (nothing there relies on templates being sorted)
+  Wiki: updated wiki/pages/core/history/ctxm-folder/lock.md
+  Wiki: saved ~5 min (ctxm-folder/lock.md)
