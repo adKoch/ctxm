@@ -12,7 +12,7 @@ and join by copy are built. The three writes (a copy, a description, an authored
 |---|---|
 | `templates.md` | Fragments, `template.toml`, target paths, merge types |
 | `template-toml.md` | The `template.toml` format with a complete example |
-| `flattening.md` | Resolving links: entry order, overriding, variables, cycles |
+| `flattening.md` | Resolving links: entry order, overriding, variables, cycles; the project's own layer on top |
 | `joining.md` | Join by link and by copy, the flattened preview |
 | `lineage.md` | What a template inherits from: direct, indirect and forked-from sources (REQ-006) |
 | `following-and-copying.md` | Composing that follows some sources and copies others; clashes; description |

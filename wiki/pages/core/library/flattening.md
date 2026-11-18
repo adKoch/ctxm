@@ -1,6 +1,6 @@
 ---
-covers: [crates/core/src/library/flatten.rs, crates/core/src/library/flattened.rs, tests/fixtures/library/**]
-reviewed: 2026-11-16
+covers: [crates/core/src/library/flatten.rs, crates/core/src/library/flattened.rs, crates/core/src/library/own.rs, tests/fixtures/library/**]
+reviewed: 2026-11-18
 ---
 # Flattening a template
 
@@ -22,6 +22,18 @@ is a real template, `Flattened::template` is the names joined with `, `. A name 
 (`InvalidName`); a missing template is `UnknownTemplate` with no `linked_from`; a cycle has the same path as when a
 template links it. A name twice adds nothing the second time (a diamond). Overrides settle in `flattened.rs`
 (`settle`, `Candidate`).
+
+## The project's own layer
+`flatten_with_own(store, &templates, &own)` (`own.rs`; TSK-158, REQ-009 §2.5, ADR-022 §1) is `flatten_list` with a
+draft's `OwnFragment`s (`../history/ctxm-folder/draft.md`) added after every template's entries, in the draft's
+order. They skip `settle`: an own entry never overrides or moves a template's entry for the same target; both stay,
+the own one last. With no own fragments the result is `flatten_list`'s.
+- An own entry: `fragment` is where the draft keeps its content (`own_fragment_path(target)`, not a library path, so
+  read it from the draft, not the store), `target`, `merge_type` and `render` as the draft gives them.
+- `source` is `OWN_LAYER` (`.`), a name `check_relative` refuses, so no template is ever mistaken for it;
+  `FlatEntry::is_own` asks. The preview prints it as `from .`. `Flattened::template` still lists only templates.
+- Each target is checked by `check_relative` and must appear once; a refusal is `InvalidEntry` with template `.` and
+  entry `own fragment <n>`. Case clashes and `.ctxm/` targets are the draft's checks (`Draft::validate`).
 
 Rendering reads `render` and the variables: `../rendering/README.md`.
 
