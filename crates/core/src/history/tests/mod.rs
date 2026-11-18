@@ -4,6 +4,7 @@ mod collisions;
 mod copies;
 mod folders;
 mod lock;
+mod lock_order;
 mod lock_templates;
 mod lock_versions;
 pub(crate) mod memory_files;

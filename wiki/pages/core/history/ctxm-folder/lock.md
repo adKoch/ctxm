@@ -18,7 +18,8 @@ reviewed: 2026-11-18
   A file with no template is `HistoryError::NoTemplate`, one naming a template the project lacks `UnknownTemplate`
   (both name the file; the second also the template), one listing a template twice `Inconsistent`. Until TSK-153 a
   project still has one template, so callers that show one template use `first_template()`.
-  Templates sort by name, files by path, values by name; `render_lock` and `parse_lock` convert, and reading back
+  `[[templates]]` keep the order they were added (never sorted: it is the flattening order, REQ-009 §2.1; TSK-165);
+  files sort by path, values by name; `render_lock` and `parse_lock` convert, and reading back
   what was saved gives the same history. Unknown keys and other versions are refused: the version is read first, so
   a newer lock with extra keys is `UnsupportedVersion`, which names no line; other parse errors name the line and are
   printed escaped (a cloned lock is untrusted).

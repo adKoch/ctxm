@@ -12,7 +12,7 @@ fn a_saved_lock_reads_back_as_the_same_history() {
     assert_eq!(parse_lock(&text).unwrap(), history);
 }
 
-const EXPECTED_LOCK: &str = r#"version = 5
+pub(super) const EXPECTED_LOCK: &str = r#"version = 5
 folders = [".claude"]
 
 [values]
@@ -70,7 +70,7 @@ fn a_hostile_key_with_an_escape_sequence_is_printed_escaped() {
 }
 
 #[test]
-fn files_and_templates_are_saved_in_sorted_order() {
+fn files_are_saved_in_sorted_order() {
     let mut history = applied_history();
     history.files.reverse();
 

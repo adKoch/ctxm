@@ -1,5 +1,6 @@
 //! The `.ctxm/ctxm.lock` format: TOML a person can read, in a stable order, with a version
-//! number (ADR-004). Templates are sorted by name, files by path, values by name.
+//! number (ADR-004). Templates keep the order they were added (the order the whole is flattened
+//! in, REQ-009 §2.1); files are sorted by path, values by name.
 //!
 //! ```toml
 //! version = 5
@@ -108,7 +109,7 @@ pub fn render_lock(history: &History) -> Result<String, HistoryError> {
     toml::to_string(&lock).map_err(|error| HistoryError::Unreadable(error.to_string()))
 }
 
-/// The history in a lock text, checked and in sorted order.
+/// The history in a lock text, checked and in the order the lock keeps it.
 pub fn parse_lock(text: &str) -> Result<History, HistoryError> {
     check_version(text)?;
     let lock: LockFile = toml::from_str(text).map_err(|error| unreadable(text, &error))?;
