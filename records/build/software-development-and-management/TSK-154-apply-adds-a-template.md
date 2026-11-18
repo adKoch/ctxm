@@ -9,11 +9,25 @@ branch: task/TSK-154-apply-adds
 depends_on: [TSK-153, TSK-165]
 scope: [crates/core/src/apply/mod.rs, crates/core/src/apply/error.rs, crates/core/src/apply/plan.rs, crates/core/src/apply/identity.rs, crates/core/src/apply/tests/**, crates/core/src/update/mod.rs, crates/core/src/update/plan.rs, crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/plans/apply-identifier.md, wiki/pages/core/history/plans/update-whole.md]
 wiki:
+  - wiki/pages/core/history/plans/apply-identifier.md   # the plan identifier and its version tag (first apply differs only by the tag)
+  - wiki/pages/core/library/flattening.md   # flatten_list: one whole, a shared layer planned once
+  - wiki/pages/core/history/plans/update-plan.md   # the 3-way merge the new whole is planned with
+  - wiki/pages/core/history/plans/dropped-files.md   # files the whole no longer writes
+  - wiki/pages/core/history/update-and-unapply.md   # review and --yes rules the plan keeps
+  - wiki/pages/cli/apply-review.md   # code-running marks in the review
+  - wiki/pages/testing/tiers.md   # in-memory doubles for the core tests
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/history/plans/update-whole.md   # closest model: planning all templates of a project as one whole; TSK-153's tests
+- wiki/pages/core/history/plans/apply-plan.md   # the apply plan this task changes (its refusals, steps)
+
+[worker, reviewer]
+- wiki/pages/core/history/ctxm-folder/lock.md   # ManagedFile.templates order, kept as added, not sorted
+- wiki/pages/cli/apply-command.md   # the CLI flow whose refusal handling changes
 
 ## Goal
 Applying a template to a project that already has templates adds it at the end of the project's list and plans the
