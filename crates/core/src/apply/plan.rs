@@ -130,7 +130,7 @@ fn history_of(
     };
     let files = targets
         .iter()
-        .filter_map(|target| managed_file(request.template, target))
+        .filter_map(|target| managed_file(&[request.template.to_string()], target))
         .collect();
     History {
         templates: vec![template],
@@ -141,10 +141,11 @@ fn history_of(
     .sorted()
 }
 
-pub(crate) fn managed_file(template: &str, target: &Target) -> Option<ManagedFile> {
+/// The history's record of `target`, which `templates` write; `None` for a skipped target.
+pub(crate) fn managed_file(templates: &[String], target: &Target) -> Option<ManagedFile> {
     Some(ManagedFile {
         path: target.path.clone(),
-        templates: vec![template.to_string()],
+        templates: templates.to_vec(),
         merge_type: target.merge_type?,
         executable: target.executable,
         has_base: target.before.is_some(),

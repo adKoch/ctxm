@@ -6,8 +6,9 @@ use crate::apply::{applied_file, managed_file, planned_file, ChangeKind, Planned
 use super::files::{FileInputs, FileUpdate, Record, Review, Save};
 use super::plan::{UpdateChange, UpdatedFile};
 
-pub(super) fn plan(template: &str, target: Target) -> FileUpdate {
-    let record = record_of(template, &target);
+/// `templates` are the project's templates that write the target.
+pub(super) fn plan(templates: Vec<String>, target: Target) -> FileUpdate {
+    let record = record_of(&templates, &target);
     let inputs = FileInputs {
         path: target.path.clone(),
         current: target.before.clone(),
@@ -21,8 +22,8 @@ pub(super) fn plan(template: &str, target: Target) -> FileUpdate {
     }
 }
 
-fn record_of(template: &str, target: &Target) -> Record {
-    let Some(managed) = managed_file(template, target) else {
+fn record_of(templates: &[String], target: &Target) -> Record {
+    let Some(managed) = managed_file(templates, target) else {
         return Record::NotManaged;
     };
     let save = Save::Written(applied_file(target));

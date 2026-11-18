@@ -166,26 +166,18 @@ fn record(record: Record, history: &mut History, saved: &mut UpdatedFiles) {
     }
 }
 
-/// `history` with `template` pinned to the request's commit and the request's values. The
-/// template's files are left out, as each is recorded on its own.
+/// `history` with every template pinned to the request's commit and the request's values. The
+/// files are left out, as each is recorded on its own.
 pub(super) fn history_after(before: &History, request: &UpdateRequest) -> History {
-    let pinned = AppliedTemplate {
-        name: request.template.to_string(),
+    let pinned = before.templates.iter().map(|template| AppliedTemplate {
+        name: template.name.clone(),
         source: request.source.to_string(),
         commit: request.commit.to_string(),
-    };
-    let others = before
-        .templates
-        .iter()
-        .filter(|t| t.name != request.template);
-    let files = before
-        .files
-        .iter()
-        .filter(|f| !f.belongs_to(request.template));
+    });
     History {
-        templates: others.cloned().chain([pinned]).collect(),
+        templates: pinned.collect(),
         values: values_after(before, request),
-        files: files.cloned().collect(),
+        files: Vec::new(),
         folders: before.folders.clone(),
     }
 }

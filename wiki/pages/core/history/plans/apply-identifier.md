@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/apply/identity.rs, crates/core/src/apply/**]
-reviewed: 2026-10-12
+reviewed: 2026-11-18
 ---
 # The apply plan identifier
 
@@ -11,6 +11,8 @@ against a library that changes between the dry run and the run.
 
 - Update, unapply and resolve plans build their ids the same way (`apply::identity::Fingerprint`) with their own
   version tags: `update-plan.md`, `unapply-plan.md`, `../resolve.md`.
+- A tag bumped only to refuse old identifiers (0.7, ADR-022: `ctxm update plan 2`) can show that nothing else
+  moved: capture an id before the change, run the changed code with the old tag, and compare (TSK-153 did).
 - In a resolution plan (`../resolve.md`) dropping the path, the lock before, the content or the write plan survives
   the same way; only the file on disk is caught alone (TSK-046 review).
 - An input derived from text already hashed (for example `clears_executable`) can be dropped without any test

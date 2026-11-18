@@ -6,6 +6,7 @@ mod dropped_and_added;
 mod identity;
 mod merging;
 mod refusals;
+mod together;
 mod up_to_date;
 
 use std::collections::BTreeMap;
