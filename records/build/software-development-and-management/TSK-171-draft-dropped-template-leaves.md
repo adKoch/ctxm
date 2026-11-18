@@ -9,11 +9,21 @@ branch: task/TSK-171-draft-drop-leaves
 depends_on: [TSK-167, TSK-169]
 scope: [crates/core/src/draft/**, crates/core/src/update/files.rs, crates/core/src/update/whole/**, crates/core/src/unapply/given_back.rs, wiki/pages/core/history/ctxm-folder/draft-apply.md]
 wiki:
+  - wiki/pages/core/history/plans/unapply-restore.md   # the table of situations: held vs released, what release changes
+  - wiki/pages/core/history/ctxm-folder/draft-preview.md   # the preview must show the edited file as kept and no longer managed
+  - wiki/pages/core/history/update-and-unapply.md   # a held file keeps its template listed; when a template leaves the lock
+  - wiki/pages/core/history/ctxm-folder/own-layer.md   # the own layer is also a writer that can leave the setup (Before::left_out)
+  - wiki/pages/core/history/plans/update-whole.md   # plan_whole / Recording steps the draft plan reuses
+  - wiki/pages/core/history/plans/dropped-files.md   # files a kept template stopped writing stay dropped as in an update (must not change)
+  - wiki/pages/development/working-in-worktrees.md   # worktree and check routine
 rounds: { review: 0/3, defect: 0/3 }
 found_by: TSK-169 worker
 approved_by: adam koc (chat, 2026-11-18 — "It should come off a draft list")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/history/ctxm-folder/draft-apply.md   # the draft plan and its Left out rule to change (closest model; in scope)
+- wiki/pages/core/history/plans/unapply-plan/several.md   # TSK-169: given_back::release and why the template always leaves, the code path to share
 
 ## Goal
 Applying a draft that drops a template takes that template out the same way `ctxm unapply --template` does since
