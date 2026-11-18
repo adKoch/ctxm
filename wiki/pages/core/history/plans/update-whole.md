@@ -23,6 +23,13 @@ result is an `UpdatePlan`: it can leave conflicts and drop files of templates th
 update's tag with the added template as the request's. A missing template is `NotApplied` only in `plan_update`;
 `plan_applying` passes on the other errors as `ApplyError`.
 
+## A draft's whole
+`update::plan_drafted` (TSK-160) plans a draft's templates with its own layer on top through the same steps
+(`plan_files`, which `plan_whole` runs before it records the plan): `render` flattens with `flatten_with_own` and
+reads an own entry's bytes from the draft. It returns each file's `Decided` (the file and its line marks) and records
+nothing; the others pass no own layer. Its request's `template` is empty, as only an identifier reads it. Details:
+`../ctxm-folder/draft-preview.md`.
+
 ## Which templates a file belongs to
 - `update/writers.rs`: each project template is also flattened and its fragments read (`apply::fragments::read`) on
   its own, and a target belongs to every project template whose fragments target it. A whole entry's `source`

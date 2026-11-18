@@ -148,6 +148,15 @@ impl Target {
         };
     }
 
+    /// The content and its marks, kept for the file's marks after the target is merged three ways
+    /// with the file on disk (`update::merge`).
+    pub(crate) fn marked_lines(&self) -> MarkedLines {
+        MarkedLines {
+            content: self.content.clone(),
+            marks: self.marks.clone(),
+        }
+    }
+
     fn take_effect(&mut self, fragment: &RenderedFragment) {
         self.executable |= fragment.fragment.executable;
         let merge_type = self.merge_type_of(fragment);
@@ -163,6 +172,21 @@ impl Target {
             .merge_type
             .or_else(|| default_merge_type(&self.path))
             .unwrap_or(MergeType::Replace)
+    }
+}
+
+/// A target's content with one mark per line.
+pub(crate) struct MarkedLines {
+    content: Vec<u8>,
+    marks: Vec<LineMark>,
+}
+
+impl MarkedLines {
+    /// The marks of `merged`, the content merged with the file on disk: a line found in the
+    /// content keeps its mark, any other line (the owner's, or a conflict marker) was already in
+    /// the file (REQ-009 §2.4).
+    pub(crate) fn after_merge(&self, merged: &[u8]) -> Vec<LineMark> {
+        carried((&self.content, &self.marks), merged, &LineMark::Existing)
     }
 }
 

@@ -4,7 +4,8 @@
 
 use std::collections::BTreeSet;
 
-use crate::apply::targets::Target;
+use crate::apply::attribution::{marked_alike, LineMark};
+use crate::apply::targets::{MarkedLines, Target};
 use crate::apply::ApplyError;
 use crate::history::{
     missing_folders, read_base, AppliedFile, History, ManagedFile, ProjectFile, ProjectFiles,
@@ -96,22 +97,56 @@ impl Before<'_> {
     }
 }
 
-pub(super) fn decide(before: &Before, theirs: Vec<Target>) -> Result<Vec<FileUpdate>, UpdateError> {
+/// One file of the update, and where each line of its content after the update comes from.
+pub(crate) struct Decided {
+    pub update: FileUpdate,
+    /// One mark per line of the file's content after the update; none when it is absent.
+    pub marks: Vec<LineMark>,
+}
+
+impl Decided {
+    /// A file the whole writes: the marks of its content merged with the file on disk.
+    fn merged(update: FileUpdate, theirs: &MarkedLines) -> Self {
+        let content = update.review.file.content.as_deref();
+        let marks = content.map(|merged| theirs.after_merge(merged));
+        Self {
+            marks: marks.unwrap_or_default(),
+            update,
+        }
+    }
+
+    /// A file no template of the whole writes: every line was in it already.
+    fn unwritten(update: FileUpdate) -> Self {
+        let content = update.review.file.content.as_deref();
+        let marks = content.map(|kept| marked_alike(kept, &LineMark::Existing));
+        Self {
+            marks: marks.unwrap_or_default(),
+            update,
+        }
+    }
+}
+
+pub(super) fn decide(before: &Before, theirs: Vec<Target>) -> Result<Vec<Decided>, UpdateError> {
     let targets: BTreeSet<String> = theirs.iter().map(|target| target.path.clone()).collect();
-    let mut updates = Vec::new();
+    let mut decided = Vec::new();
     for target in theirs {
-        updates.push(decide_target(before, target)?);
+        decided.push(decide_target(before, target)?);
     }
     for managed in &before.history.files {
         if !targets.contains(&managed.path) {
-            updates.push(leave(before, managed)?);
+            decided.push(Decided::unwritten(leave(before, managed)?));
         }
     }
-    Ok(updates)
+    Ok(decided)
+}
+
+fn decide_target(before: &Before, target: Target) -> Result<Decided, UpdateError> {
+    let theirs = target.marked_lines();
+    Ok(Decided::merged(update_target(before, target)?, &theirs))
 }
 
 /// A managed target whose fragments all skipped now is not the whole's any more: released.
-fn decide_target(before: &Before, target: Target) -> Result<FileUpdate, UpdateError> {
+fn update_target(before: &Before, target: Target) -> Result<FileUpdate, UpdateError> {
     match before.history.file(&target.path) {
         Some(managed) if target.merge_type.is_some() => kept::update(before, managed, target),
         Some(managed) => released::release(before.project, managed, target.warnings),
@@ -148,9 +183,9 @@ pub(super) fn combined_onto(
 /// unapply removes them too (DEF-002).
 pub(super) fn created_folders(
     project: &dyn ProjectFiles,
-    updates: &[FileUpdate],
+    files: &[Decided],
 ) -> Result<Vec<String>, UpdateError> {
-    let created = updates.iter().map(|update| &update.review.file);
+    let created = files.iter().map(|decided| &decided.update.review.file);
     let created = created.filter(|file| file.change == UpdateChange::Create);
     Ok(missing_folders(
         project,
