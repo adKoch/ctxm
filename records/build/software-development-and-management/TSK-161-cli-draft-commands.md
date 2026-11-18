@@ -1,7 +1,7 @@
 ---
 id: TSK-161
 title: "CLI: ctxm draft — add, remove, add-file, remove-file, show and drop"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/core/library/flattening.md   # template order and the own layer in the flattened result
   - wiki/pages/testing/e2e.md   # `cli_sandbox`, temporary projects and a test library
   - wiki/pages/cli/README.md   # in scope: add the `draft-command/` row (537 words: trim the intro list while there)
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -107,3 +107,11 @@ Scenario: checks
   Wiki: updated wiki/pages/cli/draft-command/README.md (Tests: one refusal per branch of the `--out` guard; a failed write leaves the folders `create_dir_all` made)
   Wiki: saved ~0 min | cost ~0 min
   Proposed: records/build/software-development-and-management/proposed/shared-library-source-name.md
+- 2026-11-18: review round 2 PASS (the two new --out tests confirmed by mutation). Merged cb6c0f5d; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — `preview_draft` gives the files `--out` writes (unchanged since round 1; I rechecked only the parts round 2 changed).
+  Wiki: must-read wiki/pages/cli/porcelain.md — record kinds are unchanged in round 2; no new porcelain.
+  Wiki: must-read wiki/pages/cli/template-command.md — refusals add "nothing was written"; the new tests check exit 1 and an unchanged project for each refusal.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — the draft's edits are unchanged in round 2.
+  Wiki: read wiki/pages/cli/draft-command/README.md (Tests paragraph updated)
+  Wiki: saved ~0 min | cost ~5 min (running a mutation without touching the worktree; the steps are now in my note)
+  Proposed: records/build/software-development-and-management/proposed/shared-library-source-name.md (joined as finder)
