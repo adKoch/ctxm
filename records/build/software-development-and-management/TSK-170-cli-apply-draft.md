@@ -1,7 +1,7 @@
 ---
 id: TSK-170
 title: "CLI: ctxm apply writes a draft; the own layer shows as the project's own"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -82,3 +82,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-18: goal written by the Leader; written in full after TSK-161 merged.
+- 2026-11-18: references set by the librarian. Dispatched to worker (wave 10; TSK-169 in review in parallel).
