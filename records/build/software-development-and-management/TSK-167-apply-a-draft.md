@@ -87,3 +87,4 @@ Scenario: checks
 - 2026-11-18: written in full by the Leader after TSK-160. Leader decisions within REQ-009: a draft is the whole
   setup, so applying it sets the project's values to the draft's; a template a draft drops is given back as
   `unapply --template` does (not dropped as an update drops files). Runs after TSK-168 (both touch core unapply).
+- 2026-11-18: references set by the librarian; flag: draft-preview.md, update-whole.md, lock.md, status-and-diff.md near the word limit. Dispatch after TSK-168 merges.
