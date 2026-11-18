@@ -9,11 +9,25 @@ branch: task/TSK-160-draft-preview
 depends_on: [TSK-155, TSK-158, TSK-159]
 scope: [crates/core/src/draft/mod.rs, crates/core/src/draft/preview*.rs, crates/core/src/draft/preview/**, crates/core/src/draft/start*.rs, crates/core/src/draft/tests/mod.rs, crates/core/src/draft/tests/preview*.rs, crates/core/src/draft/tests/start*.rs, crates/core/src/update/mod.rs, crates/core/src/update/files.rs, crates/core/src/apply/targets.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/ctxm-folder/README.md]
 wiki:
+  - wiki/pages/core/history/plans/update-plan.md   # the 3-way merge per file and the update steps the preview shares
+  - wiki/pages/core/history/plans/apply-plan.md   # planning an apply: fragments, targets, combine, risks; a new folder's plan
+  - wiki/pages/core/history/ctxm-folder/lock.md   # templates and values the draft starts from, and the pin
+  - wiki/pages/core/history/plans/unapply-restore.md   # how the merge with the disk is worded, for the marks of merged files
+  - wiki/pages/core/rendering/README.md   # render of fragments and values when a draft renders
+  - wiki/pages/core/history/project-files.md   # the read-only project port, to show nothing is written
+  - wiki/pages/core/history/status-and-diff.md   # the difference to the disk, if it is shown the way status does
+  - wiki/pages/testing/tiers.md   # in-memory library and project doubles of the core tests
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/history/plans/update-whole.md   # closest model: the whole of a project's templates planned with plan_update's steps (plan_whole, plan_added)
+- wiki/pages/core/history/plans/attribution.md   # the marks, and the open gap: the 3-way merge with the disk carries no marks yet
+- wiki/pages/core/history/ctxm-folder/draft.md   # the draft this task starts and previews, and its page to extend (draft-preview.md is new)
+- wiki/pages/core/library/flattening.md   # flatten_with_own: the own layer after the templates, source `.`
 
 ## Goal
 Core can start a draft from a project (its templates, values and pin, or nothing for a new folder) and preview it:
