@@ -9,11 +9,24 @@ branch: task/TSK-168-unapply-all
 depends_on: [TSK-156]
 scope: [crates/core/src/unapply/**, crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, tests/e2e/tests/cli_several_templates_update*.rs, docs/cli.md, wiki/pages/cli/unapply-command/**, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md]
 wiki:
+  - wiki/pages/core/history/plans/update-whole.md   # the several-templates whole TSK-153 built; shared files and edits
+  - wiki/pages/cli/unapply-command/review.md   # the review, --dry-run, --yes and identifier flow the plan keeps
+  - wiki/pages/testing/probes/history/unapply-probes.md   # past unapply edge cases to cover in core tests
+  - wiki/pages/core/history/ctxm-folder/lock.md   # templates and files lists the take-out reads
+  - wiki/pages/core/history/update-and-unapply.md   # the 3-way merge semantics of a restore
+  - wiki/pages/development/scripts.md   # scripts/check.sh and the wiki check
 rounds: { review: 0/3, defect: 0/3 }
 found_by: TSK-156 worker
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/history/plans/unapply-plan.md   # closest model: the 0.6 plan whose single-template path stays equal
+- wiki/pages/cli/unapply-command/taking-out.md   # TSK-156's --template path and the interim refusal this replaces; its run/ask_and_write is shared here
+
+[worker, reviewer]
+- wiki/pages/core/history/plans/unapply-restore.md   # per-file restore of shared files, held files and the history after
 
 ## Goal
 `ctxm unapply` with no template or file takes every template out of a project in one plan, with one review, one

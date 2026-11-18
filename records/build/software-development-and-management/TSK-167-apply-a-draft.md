@@ -9,11 +9,25 @@ branch: task/TSK-167-draft-apply
 depends_on: [TSK-160, TSK-168]
 scope: [crates/core/src/draft/**, crates/core/src/update/whole.rs, crates/core/src/update/whole/**, crates/core/src/update/mod.rs, crates/core/src/update/plan.rs, crates/core/src/update/files.rs, crates/core/src/history/**, crates/core/src/unapply/given_back.rs, crates/core/src/unapply/mod.rs, crates/core/src/status/**, wiki/pages/core/history/ctxm-folder/**, wiki/pages/core/history/plans/update-whole.md, wiki/pages/core/history/status-and-diff.md]
 wiki:
+  - wiki/pages/core/history/plans/unapply-plan.md   # how a template a draft drops is given back (unapply --template)
+  - wiki/pages/core/history/plans/unapply-restore.md   # restore of a dropped template's files
+  - wiki/pages/core/history/plans/update-plan.md   # the update plan and identifier the own layer must keep through
+  - wiki/pages/core/history/status-and-diff.md   # status must report own files as unchanged
+  - wiki/pages/core/history/plans/attribution.md   # which template or layer owns each part of a file
+  - wiki/pages/core/history/plans/apply-identifier.md   # identifier must differ when library or project moved
+  - wiki/pages/core/library/flattening.md   # template order and own layer in the flattening
+  - wiki/pages/core/history/created-folders.md   # folders a draft apply creates and unapply removes
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/history/ctxm-folder/draft-preview.md   # closest model: TSK-160's planning path that apply must follow byte for byte
+- wiki/pages/core/history/ctxm-folder/draft.md   # the Draft type, its own layer and its stored form (TSK-157)
+- wiki/pages/core/history/ctxm-folder/lock.md   # the lock format and version the own layer's mark extends
+- wiki/pages/core/history/plans/update-whole.md   # the whole an applied draft is later updated through
 
 ## Goal
 Applying a draft writes exactly what its preview showed, makes the draft the project's setup (its templates in their
