@@ -100,3 +100,9 @@ Scenario: checks
   Wiki: also used .claude/rules/clean-code.md (§11 file length, Exceptions)
   Wiki: saved ~5 min (flattening.md, which `source` wins)
   Leader decision: a split of apply/plan.rs may use crates/core/src/apply/plan/** or crates/core/src/apply/plan_*.rs (added to scope).
+- 2026-11-18: round-2 submission 917eb7dc. Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — history and write plan come from `compose_save` over the applied files; the moved records code is exactly that part
+  Wiki: must-read wiki/pages/core/library/flattening.md — `source` is the template whose settings won; used for the new Limits line
+  Wiki: must-read wiki/pages/core/formats/README.md — unchanged from round 1: no handler change
+  Wiki: updated wiki/pages/core/history/plans/attribution.md (limit: a settings-only override marks lines with the linking template)
+  Wiki: saved ~0 min | cost ~0 min
