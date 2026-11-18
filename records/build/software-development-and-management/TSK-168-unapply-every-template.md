@@ -80,3 +80,10 @@ Scenario: checks
 - 2026-11-18: references set by the librarian; flag: cli/unapply-command/ pages exist after TSK-156 merges. Dispatch after TSK-156 merges.
 - 2026-11-18: also: rewrap docs/cli.md:76 (~170 columns; TSK-156 review nitpick).
 - 2026-11-18: dispatched to worker (wave 7, parallel with the other wave-7 task).
+- 2026-11-18: submission b028043a. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — `plan_unapply(Template)` is the 0.6 path whose plan and identifier (`ctxm unapply plan 2`, hashing request kind and name) must stay equal for one template
+  Wiki: must-read wiki/pages/cli/unapply-command/taking-out.md — `TakingOut::run/ask_and_write` repeated 0.6's steps; I moved them into a shared trait-driven session
+  Wiki: must-read wiki/pages/core/history/plans/unapply-restore.md — a held file (Keep Conflict/Deleted) stays in the history with its templates, so it keeps them listed
+  Wiki: read wiki/pages/cli/unapply-command/README.md, wiki/pages/cli/unapply-command/review.md
+  Wiki: updated wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/cli/unapply-command/README.md, wiki/pages/cli/unapply-command/review.md, wiki/pages/cli/unapply-command/taking-out.md
+  Wiki: saved ~10 min (unapply-plan.md: knowing `remaining.rs`/`touched_templates` decides which templates leave)
