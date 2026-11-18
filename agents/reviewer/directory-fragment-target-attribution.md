@@ -8,3 +8,4 @@
   `Plan(History(NoTemplate(path)))` even for one template (0.6 planned it fine).
 - Probe: an in-memory library with `.with_directory("skill").with_fragment_bytes("skill/SKILL.md", ..)` and an entry
   `fragment = "skill"`; apply at c1, update at c2. Existing update tests have no directory fragment.
+- Fixed in round 2 (ff5ca848) by reading each template's fragments with `apply::fragments::read` (`update/writers.rs` `targets_of`); tests in `update/tests/directories.rs`.
