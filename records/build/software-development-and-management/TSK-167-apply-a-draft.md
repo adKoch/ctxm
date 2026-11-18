@@ -107,3 +107,10 @@ Scenario: checks
   Wiki: read wiki/pages/core/history/ctxm-folder/draft-apply.md (new), records/discover/business-analysis/REQ-009 (§2.5, §2a.7–2a.8, §6.2)
   Wiki: missing — what a lock with files but no templates means (only own-layer files), and which paths treat "no templates" as "unmanaged"
   Wiki: saved ~10 min (lock.md, update-whole.md) | cost ~15 min (how `apply::plan_applying` and `unapply::remaining` treat a lock without templates)
+- 2026-11-18: round-2 submission b4ad0e98. Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — the preview runs through `plan_draft`, so the no-template refusal applies to the preview as well
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — a stored draft may have no templates (`start_draft` on a new folder), so the refusal belongs in `plan_draft`, not `Draft::validate`
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a copy the lock promises but `.ctxm/` lacks is `MissingCopy` and never read as absent; the own layer's mark now follows the same rule
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — every whole reads the own layer, so the broken-history check sits in `read_own_layer` and covers every plan
+  Wiki: updated wiki/pages/core/history/ctxm-folder/draft-apply.md (now 566 words)
+  Wiki: saved ~5 min (draft-apply.md)
