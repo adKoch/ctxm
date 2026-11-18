@@ -7,7 +7,7 @@
 //! the user agrees.
 
 mod error;
-mod files;
+pub(crate) mod files;
 mod identity;
 mod kept;
 pub(crate) mod merge;
@@ -26,13 +26,11 @@ pub use error::UpdateError;
 pub use plan::{UpdateChange, UpdatePlan, UpdatedFile};
 
 use crate::apply::{check_value_names, fragments, targets, ApplyRequest};
-use crate::history::{
-    load_history, missing_folders, read_base, History, ProjectFile, ProjectFiles,
-};
+use crate::history::{load_history, History, ProjectFiles};
 use crate::library::{flatten_list, LibraryStore};
 use crate::rendering::{ProjectBuiltins, RenderContext};
 
-use files::{decide, Before, FileUpdate};
+use files::{combined_onto, created_folders, decide, Before, GiveBack};
 use plan::{compose, history_after, Parts};
 use writers::Writers;
 
@@ -74,6 +72,7 @@ pub fn plan_update(
         before,
         templates,
         request,
+        give_back: None,
     };
     plan_whole(library, project, whole)
 }
@@ -93,6 +92,7 @@ pub(crate) fn plan_added(
         before: added.before,
         templates,
         request: &added.request,
+        give_back: None,
     };
     plan_whole(library, project, whole)
 }
@@ -103,11 +103,41 @@ pub(crate) struct Added<'a> {
     pub request: UpdateRequest<'a>,
 }
 
+/// The plan of taking `out.request.template` out of the project's templates, `out.before` (two
+/// or more): the others are planned as one whole at the request's pin (ADR-022 §2), and the
+/// files none of them writes are given back by `out.give_back`. The caller checked that the
+/// template is listed.
+pub(crate) fn plan_taken_out(
+    library: &dyn LibraryStore,
+    project: &dyn ProjectFiles,
+    out: TakenOut,
+) -> Result<UpdatePlan, UpdateError> {
+    let mut templates = template_names(&out.before);
+    templates.retain(|name| name != out.request.template);
+    let whole = Whole {
+        before: out.before,
+        templates,
+        request: &out.request,
+        give_back: Some(out.give_back),
+    };
+    plan_whole(library, project, whole)
+}
+
+/// A template taken out of a project: the history before, the request naming it with the pin
+/// of the templates left, and how a file only it wrote is given back.
+pub(crate) struct TakenOut<'a> {
+    pub before: History,
+    pub request: UpdateRequest<'a>,
+    pub give_back: GiveBack,
+}
+
 /// The project's templates after the plan, in the order they are flattened, and where they go.
 struct Whole<'a> {
     before: History,
     templates: Vec<String>,
     request: &'a UpdateRequest<'a>,
+    /// Set when a template is taken out (`plan_taken_out`).
+    give_back: Option<GiveBack>,
 }
 
 fn plan_whole(
@@ -124,6 +154,7 @@ fn plan_whole(
         project,
         history: &whole.before,
         writers: &writers,
+        give_back: whole.give_back,
     };
     let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered)?;
     let updates = decide(&reading, theirs)?;
@@ -133,6 +164,7 @@ fn plan_whole(
         before: whole.before,
         history,
         fragments: &rendered,
+        taking_out: whole.give_back.is_some(),
     };
     compose(parts, updates)
 }
@@ -160,39 +192,8 @@ fn render(
     Ok(fragments::render(fragments, &context)?)
 }
 
-/// The folders the update makes for the files it creates, recorded with the apply's, so that an
-/// unapply removes them too (DEF-002).
-fn created_folders(
-    project: &dyn ProjectFiles,
-    updates: &[FileUpdate],
-) -> Result<Vec<String>, UpdateError> {
-    let created = updates.iter().map(|update| &update.review.file);
-    let created = created.filter(|file| file.change == UpdateChange::Create);
-    Ok(missing_folders(
-        project,
-        created.map(|file| file.path.as_str()),
-    )?)
-}
-
 fn applied_history(project: &dyn ProjectFiles, template: &str) -> Result<History, UpdateError> {
     let history = load_history(project)?;
     let applied = history.filter(|history| history.templates.iter().any(|t| t.name == template));
     applied.ok_or_else(|| UpdateError::NotApplied(template.to_string()))
-}
-
-/// The new fragments go onto what an apply combined them onto: a managed file's stored base
-/// (none when the apply created it), so a template that did not change renders the stored
-/// `rendered` copy again; a new target's file on disk.
-fn combined_onto(
-    reading: &Before,
-    path: &str,
-) -> Result<Option<ProjectFile>, crate::apply::ApplyError> {
-    let Some(managed) = reading.history.file(path) else {
-        return Ok(reading.project.read(path)?);
-    };
-    let base = read_base(reading.project, managed)?;
-    Ok(base.map(|bytes| ProjectFile {
-        bytes,
-        executable: false,
-    }))
 }

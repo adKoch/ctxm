@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/unapply/file.rs, crates/core/src/unapply/restore.rs, crates/core/src/unapply/tests/**]
-reviewed: 2026-11-09
+reviewed: 2026-11-18
 ---
 # Unapply: the restore of one file
 
@@ -30,3 +30,15 @@ unapply restores it once the user settles the file.
 
 A restored file gets the original's recorded flag, even when only the flag differs, unless the user changed the flag
 after the apply (`original-flag.md`).
+
+## One template of several (TSK-155)
+Taking template B out of [A, B] (`unapply-plan.md`) re-plans A as an update, so each file is one of two kinds:
+- **Shared, still written by A:** the update's merge (`update/kept.rs`): base the stored `rendered`, ours the file on
+  disk, theirs A rendered onto the stored base. B's part goes, the owner's edits elsewhere stay, the file now lists
+  only A. An edit inside B's part, or **touching it** (the last line of the section before B's), is a clash: the
+  file is planned `Modify` with conflict markers and recorded `conflicted`, as an update plans one. The Markdown
+  restore that keeps a touching edit (`../../formats/markdown/restore.md`) is not used here: the update's merge
+  falls back to lines once B's heading is gone.
+- **Only B wrote it:** given back by this page's table (`unapply/given_back.rs` runs `unapply/file.rs`), recorded
+  flag included, and shown as an update's file: `Restore`/`Remove` → `Drop`, `Unchanged` → `Unchanged`, `Keep(_)` →
+  `Keep`, never `conflicted`. A held file keeps B listed in the lock.

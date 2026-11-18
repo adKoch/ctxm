@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/unapply/**, crates/core/src/history/save.rs]
-reviewed: 2026-11-09
+reviewed: 2026-11-18
 ---
 # Planning an unapply
 
@@ -37,4 +37,21 @@ Hex SHA-256 with the apply's `Fingerprint` under its own tag (`ctxm unapply plan
 lock text before, per file its path, the file on disk, the stored `rendered` and base and the base's flag, then the
 write plan (`empty_folders` only when any). Older requests hash as before.
 
-Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_apply`, then edited).
+## One template of several (TSK-155)
+`plan_unapplying(library, project, &TakeOut { template, project })` (`unapply/template.rs`; REQ-009 §2.2, ADR-022
+§2) takes one template out. Refusals first, as `Template`: no lock or an unlisted template is `NotApplied`, a
+`conflicted` file of it `Conflicted`.
+- **The last template:** `Unapplying::Last`, the plan of `plan_unapply(Template)` above, identifier included; the
+  library is never read.
+- **Others left:** `Unapplying::Others(UpdatePlan)`: `update::plan_taken_out` plans the templates left as one whole,
+  like an update (`update-whole.md`), at `pin_after(history, template)` (the first other template's source and
+  commit; every template shares one pin since TSK-153/154). The caller opens the library at that pin. No values
+  change. Per file: `unapply-restore.md`, "One template of several". Planning errors are `UnapplyError::Plan`.
+- History after: as an update's, then `unapply::finish_taken_out`: a template a held file still names stays listed
+  (in its old place and pin), and the recorded folders no managed file is left in go once empty.
+- Identifier: the update's (`ctxm update plan 2`, request = the template taken out with the pin, no values) hashed
+  again under `ctxm unapply plan 3` (`taken_out_id`), so it never equals an update's or a 0.6 unapply's.
+- `plan_unapply(Template)` itself is unchanged; the CLI moves to `plan_unapplying` in TSK-156.
+
+Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_apply`, then edited);
+`tests/taking_out.rs` for one template of two.

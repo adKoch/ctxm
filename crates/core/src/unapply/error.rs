@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use crate::apply::ApplyError;
 use crate::history::{HistoryError, ProjectError};
 use crate::library::escaped;
 
@@ -19,6 +20,9 @@ pub enum UnapplyError {
     Project(ProjectError),
     /// The history is broken (a missing stored copy ...) or refused the result.
     History(HistoryError),
+    /// Planning the templates left after one is taken out failed as an update can (reading the
+    /// library, rendering, combining).
+    Plan(ApplyError),
 }
 
 impl fmt::Display for UnapplyError {
@@ -47,6 +51,7 @@ impl fmt::Display for UnapplyError {
             ),
             Self::Project(error) => error.fmt(formatter),
             Self::History(error) => error.fmt(formatter),
+            Self::Plan(error) => error.fmt(formatter),
         }
     }
 }
