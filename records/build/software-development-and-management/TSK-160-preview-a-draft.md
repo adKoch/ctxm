@@ -84,3 +84,13 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader; the draft's core was split into preview (this task) and apply (TSK-167).
 - 2026-11-18: references set by the librarian (72028952). Leader: attribution.md and plans/update-whole.md join scope (their lines on marks through the merge go stale with this task). Dispatched to worker (wave 6, parallel with TSK-156).
+- 2026-11-18: submission 664264cb. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — plan_added/plan_whole plan a list of templates with update's steps; I reused plan_whole's steps (split into plan_files) for the draft's whole
+  Wiki: must-read wiki/pages/core/history/plans/attribution.md — the open gap "the 3-way merge with the disk carries no marks yet"; closed by aligning the merged result with the combined content's marks
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — Draft { templates, values, commit, own }, Draft::validate; the preview validates the draft first
+  Wiki: must-read wiki/pages/core/library/flattening.md — flatten_with_own appends own entries last in draft order with fragment = own_fragment_path (read it from the draft, not the store); I zip own entries with draft.own
+  Wiki: also used wiki/pages/core/history/status-and-diff.md (ChangeSides for the diff), wiki/pages/core/history/plans/update-plan.md
+  Wiki: created wiki/pages/core/history/ctxm-folder/draft-preview.md
+  Wiki: updated wiki/pages/core/history/ctxm-folder/README.md, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/update-whole.md
+  Wiki: saved ~15 min (flattening.md: an own entry's fragment path must be read from the draft, not the store)
+  Proposed: records/build/software-development-and-management/proposed/update-whole-planning-file.md
