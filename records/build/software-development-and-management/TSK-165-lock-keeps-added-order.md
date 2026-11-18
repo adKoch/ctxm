@@ -1,7 +1,7 @@
 ---
 id: TSK-165
 title: "Correction: the lock keeps a project's templates in the order they were added"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -64,3 +64,4 @@ Scenario: checks
 ## Log
 - 2026-11-18: triaged by the Leader from proposed/lock-templates-lose-added-order.md (TSK-153 worker): a
   correction (unreleased behaviour, one session, serves 0.7), standing approval. Runs before TSK-154.
+- 2026-11-18: references set by the librarian (f96599bf); flag: lock.md must stay under the word limit. Dispatched to worker (wave 3, parallel with TSK-158).

@@ -1,13 +1,13 @@
 ---
 id: TSK-158
 title: "Core: the project's own layer flattens on top of its templates"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 2
 branch: task/TSK-158-own-layer
 depends_on: [TSK-151, TSK-157]
-scope: [crates/core/src/library/own*.rs, crates/core/src/library/own/**, crates/core/src/library/mod.rs, crates/core/src/library/flattened.rs, crates/core/src/library/tests.rs, crates/core/src/library/tests/own_layer*.rs, wiki/pages/core/library/own-layer.md, wiki/pages/core/library/README.md]
+scope: [crates/core/src/library/own*.rs, crates/core/src/library/own/**, crates/core/src/library/mod.rs, crates/core/src/library/flattened.rs, crates/core/src/library/tests.rs, crates/core/src/library/tests/own_layer*.rs, wiki/pages/core/library/flattening.md, wiki/pages/core/library/README.md]
 wiki:
   - wiki/pages/core/library/templates.md   # entry rules an own fragment follows: merge type known for the target, path rules
   - wiki/pages/core/library/joining.md   # how the flattened result and preview are used by callers
@@ -72,3 +72,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-18: written by the Leader.
+- 2026-11-18: references set by the librarian (f96599bf). Leader: own-layer.md replaced by flattening.md in scope (core/library is full at 10 items; flattening.md has room). Dispatched to worker (wave 3, parallel with TSK-165).
