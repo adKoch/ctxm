@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/core/history/plans/apply-identifier.md   # identifier must differ when library or project moved
   - wiki/pages/core/library/flattening.md   # template order and own layer in the flattening
   - wiki/pages/core/history/created-folders.md   # folders a draft apply creates and unapply removes
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -99,3 +99,11 @@ Scenario: checks
   Wiki: updated wiki/pages/core/history/ctxm-folder/README.md, draft.md, draft-preview.md, lock.md, wiki/pages/core/history/plans/update-whole.md
   Wiki: saved ~15 min (draft-preview.md, update-whole.md)
   Proposed: records/build/software-development-and-management/proposed/own-layer-on-unapply.md
+- 2026-11-18: review round 1: CHANGES REQUESTED (blocking: a draft with no templates writes a lock that other paths treat as unmanaged). Leader decisions: (1) a draft with no templates is refused; (2) finding 2 is fixed in this round too: a lock that marks `.` with no `.ctxm/own.toml` is a broken history, as a missing content is; (3) REQ-009 §2a.8 is read as: unapplying every template leaves the own parts in the files as plain text and ctxm leaves the project (TSK-169), so a project with only the own layer never exists. Sent back to the worker (review round 2/3).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — the preview must run the same `plan_drafted` path; I confirmed `preview_draft` is now `plan_draft`'s files and `DraftPreview.id == DraftPlan.plan().id()`, and a test covers it
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — `compose_draft_removal` removes `draft.toml` and its contents while the lock and copies stay; checked that the apply's write plan adds it after the own layer's changes with no path collision
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a key is read only from the version that added it (`check_added_keys`); verified `.` is gated to version 6 and refused before it
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — a file keeps its templates that still write it (`Writers::templates_of`); checked `.` is appended last by `Before::templates_of` and that `Before::left_out` decides give-back versus drop
+  Wiki: read wiki/pages/core/history/ctxm-folder/draft-apply.md (new), records/discover/business-analysis/REQ-009 (§2.5, §2a.7–2a.8, §6.2)
+  Wiki: missing — what a lock with files but no templates means (only own-layer files), and which paths treat "no templates" as "unmanaged"
+  Wiki: saved ~10 min (lock.md, update-whole.md) | cost ~15 min (how `apply::plan_applying` and `unapply::remaining` treat a lock without templates)

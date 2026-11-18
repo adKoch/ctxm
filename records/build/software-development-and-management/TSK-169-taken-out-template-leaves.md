@@ -22,3 +22,4 @@ update (REQ-009 §6.2).
 - 2026-11-18: goal written by the Leader from the owner's answer; written in full after TSK-167 (both touch core
   unapply).
 - 2026-11-18: also carries proposed/own-layer-on-unapply.md (from TSK-167): unapplying every template must leave only the own parts (REQ-009 §2a.8); both touch core unapply.
+- 2026-11-18: Leader reading of REQ-009 §2a.8 (from TSK-167's review): unapplying every template leaves the own parts in the files as plain text, removes `.ctxm/own.toml` and `.ctxm/own/`, and ctxm leaves the project; a project with only the own layer never exists. Also from TSK-167's review: the CLI and server print the own mark `.` as a template name (porcelain.rs, status.rs, server api/status.rs) — for TSK-161/162 to word.
