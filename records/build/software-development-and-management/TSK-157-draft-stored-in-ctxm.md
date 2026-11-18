@@ -1,7 +1,7 @@
 ---
 id: TSK-157
 title: "Core: a project's draft, stored in .ctxm/"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/core/history/created-folders.md   # folders under .ctxm/ the draft may create and remove
   - wiki/pages/architecture/project-fs-adapter.md   # the real adapter behind the project files port
   - wiki/pages/testing/probes/history/project-write-probes.md   # reviewer and tester: write cases already probed
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -89,3 +89,11 @@ Scenario: checks
   Wiki: created wiki/pages/core/history/ctxm-folder/draft.md
   Wiki: updated wiki/pages/core/history/ctxm-folder/README.md
   Wiki: saved ~10 min (ctxm-folder/lock.md and project-files.md: the shape of the format and port code to copy)
+- 2026-11-18: review round 1 PASS (non-blocking: a draft.toml that no longer parses leaves own/ files behind on removal or replace; a case-only rename of an own target leaves an orphan on Linux; Overlap both ways; `check_commit` repeats the lock's rule). Merged a775aeb5; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a committed lock is outside input: the version is read first so a newer one with extra keys is UnsupportedVersion, paths are canonical and none is inside .ctxm/ in any case; the draft's read was checked against this
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/README.md — .ctxm/ holds the lock and base/rendered copies; checked the new draft/ line and table row
+  Wiki: must-read wiki/pages/core/history/project-files.md — every .ctxm/ write is a WritePlan applied all or nothing by write_all; used to confirm the compose_draft pattern matches compose_save
+  Wiki: read wiki/pages/core/history/write-refusals.md (Remove empties folders inside .ctxm/ only, .ctxm itself included), wiki/pages/core/history/created-folders.md
+  Wiki: also used .claude/rules/clean-code.md
+  Wiki: saved ~5 min (write-refusals.md: why folders.rs needed no change)
+  Proposed: commit-id-rule-repeated.md
