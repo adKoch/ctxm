@@ -91,3 +91,12 @@ Scenario: checks
   Wiki: updated wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/plans/update-whole.md (new "Adding a template" section; fixed the stale "lock sorts templates by name"), wiki/pages/core/history/plans/apply-identifier.md, wiki/pages/cli/apply-command.md
   Wiki: also used wiki/pages/core/history/plans/apply-identifier.md (old-tag comparison method), wiki/pages/core/library/flattening.md
   Wiki: saved ~10 min (apply-identifier.md, old-tag id comparison) | cost ~10 min (no page says which e2e tests assert apply refusals; found by grep)
+- 2026-11-18: submission 5814b07e (with 17bdb989, f7c889a4). Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — a managed file keeps its templates in order and gains new ones in project order, so the shared coding file becomes [a, b]
+  Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — refusals come first; `AlreadyApplied` points to `ctxm update`, and that refusal stays
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — `[[templates]]` keep the order they were added, so appending B keeps [A, B]
+  Wiki: must-read wiki/pages/cli/apply-command.md — steps 3, 6 and 7 are shared in `apply/session.rs` (`ReviewedPlan`), which made one generic flow possible
+  Wiki: updated wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/plans/update-whole.md (new "Adding a template" section; fixed the stale "lock sorts templates by name"), wiki/pages/core/history/plans/apply-identifier.md, wiki/pages/cli/apply-command.md
+  Wiki: also used wiki/pages/core/history/plans/apply-identifier.md (comparing ids with the old tag), wiki/pages/core/library/flattening.md
+  Wiki: saved ~10 min (apply-identifier.md, comparing ids with the old tag) | cost ~10 min (no page lists which e2e tests assert apply refusals; found by grep)
+  Proposed: records/build/software-development-and-management/proposed/added-section-after-owners-last-line.md
