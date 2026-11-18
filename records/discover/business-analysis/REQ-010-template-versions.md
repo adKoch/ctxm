@@ -1,9 +1,9 @@
 ---
 id: REQ-010
 title: Template versions in the library's git history, used side by side
-status: draft
+status: approved
 owner: adam koc
-approved_by:
+approved_by: adam koc (chat, 2026-11-18 — "Approve as recommended")
 release: 0.8
 ---
 
@@ -26,7 +26,7 @@ Source: the owner on 2026-11-18, answering whether one template can be updated a
 3. A template cannot keep using an older version of a template it links (e.g. `coding@2`) while another uses the
    newer one.
 
-## 2. Decisions [PROPOSED, for the owner]
+## 2. Decisions [DECIDED, owner, 2026-11-18, as recommended: §2.4 option a]
 1. **What a version is:** a whole number per template (1, 2, 3 …), stored as a git tag in the library,
    `<template>@<n>`, on the commit that released it. *(Recommended; the owner's "simple increment" and "use git".)*
 2. **Unreleased changes:** a template whose files differ from its latest version is *unversioned*; nothing changes
@@ -52,12 +52,12 @@ Source: the owner on 2026-11-18, answering whether one template can be updated a
 8. **Existing libraries:** a template with no tag counts as unversioned at version 0; the first release makes it
    version 1. Projects pinned to a commit keep working until their next update. *(Recommended.)*
 
-## 3. Constraints [PROPOSED]
+## 3. Constraints [APPROVED, owner, 2026-11-18]
 - Offline and local-first as today: versions are local git tags; pushing them is the later hosted server's.
 - A released version never changes: its tag never moves, and a release with no change is refused.
 - No change to how files merge; only which version of a template is read.
 
-## 4. Acceptance [PROPOSED]
+## 4. Acceptance [APPROVED, owner, 2026-11-18]
 ```gherkin
 Scenario: a template is released
   Given coding with changes since coding@2

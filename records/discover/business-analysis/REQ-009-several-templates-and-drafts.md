@@ -142,3 +142,4 @@ Scenario: The library changed after drafting
    could have in our template/project an order to apply changes. This would mean that manual edit was one of the
    sections and it would just reset compilation".
 4. **`ctxm unapply --template <name>` [DECIDED]:** "ok".
+- 2026-11-18: §6.1 settled by REQ-010 (approved for 0.8): until then `ctxm update` moves every template together.
