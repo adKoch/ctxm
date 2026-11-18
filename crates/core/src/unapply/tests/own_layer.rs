@@ -6,7 +6,8 @@ mod setup;
 use setup::{applied, unapplied, OWN_RULE};
 
 use super::taking_out::setup::{deleting, edit_text};
-use super::{file, history_paths};
+use super::{file, history_paths, write};
+use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, ProjectFiles, OWN_LAYER_PATH};
 use crate::unapply::{KeptReason, UnapplyChange, UnapplyRequest};
 
@@ -87,5 +88,36 @@ fn a_project_without_an_own_layer_plans_as_before() {
         .iter()
         .map(|change| &change.path);
     assert!(!changed.any(|path| path.starts_with(".ctxm/own")));
+    assert_eq!(history_paths(&project), Vec::<&str>::new());
+}
+
+/// `applied` with CLAUDE.md deleted, the last template out (CLAUDE.md held), then the owner's
+/// file put back as the apply left it: the held file is settled.
+fn held_then_settled() -> MemoryProject {
+    let mut project = applied(&["a"]);
+    let applied_claude = project.text("CLAUDE.md").unwrap();
+    project.write_all(&deleting("CLAUDE.md")).unwrap();
+    unapplied(&mut project, UnapplyRequest::Template("a"));
+    write(&mut project, "CLAUDE.md", applied_claude.as_bytes(), false);
+    project
+}
+
+#[test]
+fn a_held_file_unapplied_later_keeps_its_own_part_and_ctxm_leaves() {
+    let mut project = held_then_settled();
+
+    unapplied(&mut project, UnapplyRequest::File("CLAUDE.md"));
+
+    assert_eq!(project.text("CLAUDE.md").unwrap(), PLAIN_CLAUDE);
+    assert_eq!(history_paths(&project), Vec::<&str>::new());
+}
+
+#[test]
+fn a_held_files_original_taken_back_later_leaves_nothing_of_ctxm() {
+    let mut project = held_then_settled();
+
+    unapplied(&mut project, UnapplyRequest::TakeOriginal("CLAUDE.md"));
+
+    assert_eq!(project.text("CLAUDE.md").unwrap(), "# Mine\n\nMy notes.\n");
     assert_eq!(history_paths(&project), Vec::<&str>::new());
 }

@@ -22,9 +22,9 @@ ADR-022 §4); the plan that writes them: `draft-apply.md`.
   top; `start_draft` starts with it, so an own part changes through a draft.
 
 ## When no template is left (TSK-169)
-Unapplying every template (`Everything`, or `Template` of the only one) leaves the own parts in the files as plain
-text and nothing of ctxm (REQ-009 §2a.8, the Leader's reading in TSK-169's Log), so a project with only its own
-layer never exists. `unapply/own.rs` (`OwnParts`):
+Unapplying every template (`Everything`, `Template` of the only one, or `File`/`TakeOriginal` of a template's last
+file, as a held file is finished later) leaves the own parts in the files as plain text and nothing of ctxm
+(REQ-009 §2a.8, the Leader's reading in TSK-169's Log), so a project with only its own layer never exists. `unapply/own.rs` (`OwnParts`):
 - The layer is read and rendered once, with the project's values and the caller's `ProjectBuiltins`, no template
   variables: the library is not read. A rendered part naming a template's default the project has no value for
   fails as a render does (`UnapplyError::Plan`).
