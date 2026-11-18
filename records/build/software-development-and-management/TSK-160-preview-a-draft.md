@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/core/history/project-files.md   # the read-only project port, to show nothing is written
   - wiki/pages/core/history/status-and-diff.md   # the difference to the disk, if it is shown the way status does
   - wiki/pages/testing/tiers.md   # in-memory library and project doubles of the core tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -94,3 +94,10 @@ Scenario: checks
   Wiki: updated wiki/pages/core/history/ctxm-folder/README.md, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/update-whole.md
   Wiki: saved ~15 min (flattening.md: an own entry's fragment path must be read from the draft, not the store)
   Proposed: records/build/software-development-and-management/proposed/update-whole-planning-file.md
+- 2026-11-18: review round 1: CHANGES REQUESTED (blocking: `preview_draft`, `plan_files` and a test helper take 4 arguments; clean-code rule 4). Sent back to the worker (review round 2/3).
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — plan_added plans the whole with plan_update's steps (plan_whole), every template at the request's commit; checked that plan_drafted runs the same plan_files
+  Wiki: must-read wiki/pages/core/history/plans/attribution.md — the 3-way merge with the disk carried no marks (the gap TSK-160 closes); checked after_merge aligns with the combined content's marks
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — Draft { templates, values, commit, own }, OwnFragment has no executable flag; checked own fragments are planned non-executable
+  Wiki: must-read wiki/pages/core/library/flattening.md — an own entry's fragment is own_fragment_path, not a library path, appended last in the draft's order; checked the partition/zip in read_fragments
+  Wiki: also used wiki/pages/development/rust-workspace.md (clippy's 4-argument threshold, review catches free functions with 4), .claude/rules/clean-code.md
+  Wiki: saved ~5 min (rust-workspace.md: why clippy passed the 4-argument functions)
