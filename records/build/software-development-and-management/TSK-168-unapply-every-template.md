@@ -1,7 +1,7 @@
 ---
 id: TSK-168
 title: "Take every template out of a project in one plan"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -79,3 +79,4 @@ Scenario: checks
 - 2026-11-18: from TSK-156 review (non-blocking 2): taking_out.rs repeats unapply.rs's run/ask_and_write; this task reworks that path, so share it here.
 - 2026-11-18: references set by the librarian; flag: cli/unapply-command/ pages exist after TSK-156 merges. Dispatch after TSK-156 merges.
 - 2026-11-18: also: rewrap docs/cli.md:76 (~170 columns; TSK-156 review nitpick).
+- 2026-11-18: dispatched to worker (wave 7, parallel with the other wave-7 task).

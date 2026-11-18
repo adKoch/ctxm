@@ -1,7 +1,7 @@
 ---
 id: TSK-166
 title: "CLI: status, the registry and update --all for projects with several templates"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -75,3 +75,4 @@ Scenario: checks
 ## Log
 - 2026-11-18: split from TSK-156 by the Leader (librarian's flag: 4 areas); references taken over from TSK-156's
   batch (231d34ce).
+- 2026-11-18: dispatched to worker (wave 7, parallel with the other wave-7 task).
