@@ -26,6 +26,15 @@ fn the_same_inputs_give_the_same_plan_and_identifier() {
     assert_eq!(first.write_plan(), second.write_plan());
 }
 
+/// What 0.6 (`ctxm update plan 1`) gave for the same library and project; the plan's other
+/// bytes stay the same, only the version tag moved (ADR-022).
+const ID_IN_0_6: &str = "8a28c0446a876c07757160d15f9efc9929e7ed5a938ef42d8f5ede79c79b29ae";
+
+#[test]
+fn an_identifier_from_0_6_is_never_given_again() {
+    assert_ne!(id_of(&library_c2(), &applied_c1()), ID_IN_0_6);
+}
+
 #[test]
 fn a_changed_library_byte_changes_the_identifier() {
     assert_ne!(

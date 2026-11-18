@@ -12,6 +12,7 @@ a command shows in its review and then writes.
 | `apply-plan.md` | Planning an apply: combined content, history, write plan, code-running marks, plan identifier |
 | `apply-identifier.md` | How the apply plan identifier is built |
 | `update-plan.md` | Planning an update: new render, 3-way merge per file, conflicts, dropped files, identifier |
+| `update-whole.md` | Updating every template of a project as one whole: which templates each file belongs to |
 | `dropped-files.md` | Files an update drops: `Drop` or `Keep`, what stays in the history |
 | `unapply-plan.md` | Planning an unapply: request and refusals, history after, identifier |
 | `unapply-restore.md` | The restore of one file: the 3-way merge, the table of situations, held originals |

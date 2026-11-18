@@ -1,5 +1,5 @@
-//! What the update does to each file: targets of the new render in template order, then the
-//! managed files the template no longer has, in the history's order.
+//! What the update does to each file: targets of the new render in the whole's order, then the
+//! managed files no template writes any more, in the history's order.
 
 use std::collections::BTreeSet;
 
@@ -10,6 +10,7 @@ use crate::history::{
 
 use super::error::UpdateError;
 use super::plan::UpdatedFile;
+use super::writers::Writers;
 use super::{kept, new_target, released};
 
 /// One file of the update: what the history and the save get, and its review.
@@ -52,18 +53,18 @@ pub(super) struct FileInputs {
     pub combined_onto: Option<ProjectFile>,
 }
 
-/// The managed files of `template` in `history`, and the project, as the update reads them.
+/// The history and the project as the update reads them, and which templates write each target
+/// now. Every managed file belongs to one of the project's templates, all of which move.
 pub(super) struct Before<'a> {
     pub project: &'a dyn ProjectFiles,
     pub history: &'a History,
-    pub template: &'a str,
+    pub writers: &'a Writers,
 }
 
 impl Before<'_> {
-    /// The file `path` is when the template manages it.
-    pub fn managed(&self, path: &str) -> Option<&ManagedFile> {
-        let file = self.history.file(path)?;
-        file.belongs_to(self.template).then_some(file)
+    /// The templates `path` belongs to after the update.
+    pub fn templates_of(&self, path: &str) -> Vec<String> {
+        self.writers.templates_of(path, self.history.file(path))
     }
 }
 
@@ -74,20 +75,18 @@ pub(super) fn decide(before: &Before, theirs: Vec<Target>) -> Result<Vec<FileUpd
         updates.push(decide_target(before, target)?);
     }
     for managed in &before.history.files {
-        if before.managed(&managed.path).is_some() && !targets.contains(&managed.path) {
+        if !targets.contains(&managed.path) {
             updates.push(released::release(before.project, managed, Vec::new())?);
         }
     }
     Ok(updates)
 }
 
-/// A managed target whose fragments all skipped now is not the template's any more: released.
+/// A managed target whose fragments all skipped now is not the whole's any more: released.
 fn decide_target(before: &Before, target: Target) -> Result<FileUpdate, UpdateError> {
-    match before.managed(&target.path) {
-        Some(managed) if target.merge_type.is_some() => {
-            kept::update(before.project, managed, target)
-        }
+    match before.history.file(&target.path) {
+        Some(managed) if target.merge_type.is_some() => kept::update(before, managed, target),
         Some(managed) => released::release(before.project, managed, target.warnings),
-        None => Ok(new_target::plan(before.template, target)),
+        None => Ok(new_target::plan(before.templates_of(&target.path), target)),
     }
 }

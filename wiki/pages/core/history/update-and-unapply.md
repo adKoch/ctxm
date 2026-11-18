@@ -9,7 +9,8 @@ plan too (TSK-034, `plans/unapply-plan.md`); so are `ctxm update` (TSK-035, `../
 `ctxm resolve` (TSK-039, `resolve.md`) and `ctxm unapply` (TSK-036, `../../cli/unapply-command.md`).
 
 ## Update
-Re-render from the new pin, then 3-way merge: `rendered` is base, `current` is ours, the new render is theirs. Text
+Re-render from the new pin, then 3-way merge: `rendered` is base, `current` is ours, the new render is theirs. A
+project's templates are rendered as one whole and all move to the new pin together (ADR-022 §1–2, TSK-153). Text
 uses a line-based 3-way merge (`diffy`, in the core; ADR-009); Markdown, TOML and JSON merge per section and key first.
 `resolve` marks conflicts done.
 

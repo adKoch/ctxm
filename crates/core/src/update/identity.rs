@@ -11,7 +11,9 @@ use super::files::{FileInputs, Review};
 use super::UpdateRequest;
 
 /// Bumped whenever what is hashed changes, so an old identifier never matches a new plan.
-const IDENTITY_VERSION: &[u8] = b"ctxm update plan 1";
+/// 2: every template of the project is updated as one whole (ADR-022), so a 0.6 identifier is
+/// never accepted.
+const IDENTITY_VERSION: &[u8] = b"ctxm update plan 2";
 
 pub(super) struct UpdateInputs<'a> {
     pub request: &'a UpdateRequest<'a>,

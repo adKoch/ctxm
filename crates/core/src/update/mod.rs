@@ -1,8 +1,10 @@
-//! Planning an update: bringing a template's changes at a newer library commit into a project
-//! that applied it, keeping local edits and marking conflicts (ADR-004, ADR-007, ADR-008,
-//! ADR-014). Every managed file is re-rendered and merged three ways: the stored `rendered` copy
-//! is the base, the file on disk is ours, the new render is theirs. Pure: the library and the
-//! project are only read, and the caller writes `UpdatePlan::write_plan` once the user agrees.
+//! Planning an update: bringing the changes of every template of a project at a newer library
+//! commit into the project, keeping local edits and marking conflicts (ADR-004, ADR-007, ADR-008,
+//! ADR-014). The project's templates are flattened as one whole in the order the history keeps
+//! them (ADR-022 §1–2), and every managed file is re-rendered and merged three ways: the stored
+//! `rendered` copy is the base, the file on disk is ours, the new render is theirs. Pure: the
+//! library and the project are only read, and the caller writes `UpdatePlan::write_plan` once
+//! the user agrees.
 
 mod error;
 mod files;
@@ -13,6 +15,7 @@ mod new_target;
 mod plan;
 mod released;
 mod up_to_date;
+mod writers;
 
 #[cfg(test)]
 mod tests;
@@ -26,16 +29,18 @@ use crate::apply::{check_value_names, fragments, targets, ApplyRequest};
 use crate::history::{
     load_history, missing_folders, read_base, History, ProjectFile, ProjectFiles,
 };
-use crate::library::{flatten, LibraryStore};
+use crate::library::{flatten_list, LibraryStore};
 use crate::rendering::{ProjectBuiltins, RenderContext};
 
 use files::{decide, Before, FileUpdate};
 use plan::{compose, history_after, Parts};
+use writers::Writers;
 
-/// The template to update and the pin it goes to. `source` and `commit` pin the library the
+/// The pin every template of the project goes to. `source` and `commit` pin the library the
 /// store reads; they go into the history as they are.
 #[derive(Debug, Clone, Copy)]
 pub struct UpdateRequest<'a> {
+    /// A template the project must have applied; every template of the project is updated.
     pub template: &'a str,
     pub source: &'a str,
     pub commit: &'a str,
@@ -56,8 +61,8 @@ impl<'a> UpdateRequest<'a> {
     }
 }
 
-/// The plan of updating `request.template` in the project, or the one reason it cannot be
-/// planned. Nothing is written: the project is only read.
+/// The plan of updating every template of the project that applied `request.template`, or the
+/// one reason it cannot be planned. Nothing is written: the project is only read.
 pub fn plan_update(
     library: &dyn LibraryStore,
     project: &dyn ProjectFiles,
@@ -66,11 +71,13 @@ pub fn plan_update(
     let before = applied_history(project, request.template)?;
     let mut history = history_after(&before, request);
     check_value_names(&history.values)?;
-    let rendered = render(library, request, &history.values)?;
+    let templates = template_names(&before);
+    let rendered = render(library, request, &templates, &history.values)?;
+    let writers = Writers::read(library, &templates)?;
     let reading = Before {
         project,
         history: &before,
-        template: request.template,
+        writers: &writers,
     };
     let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered)?;
     let updates = decide(&reading, theirs)?;
@@ -84,13 +91,24 @@ pub fn plan_update(
     compose(parts, updates)
 }
 
-/// The template's fragments at the new commit, rendered with the history's values (ADR-007).
+/// The project's templates in the order the history keeps them. The whole is flattened from
+/// these names; its joined name is never recorded.
+fn template_names(history: &History) -> Vec<String> {
+    let names = history
+        .templates
+        .iter()
+        .map(|template| template.name.clone());
+    names.collect()
+}
+
+/// The whole's fragments at the new commit, rendered with the history's values (ADR-007).
 fn render(
     library: &dyn LibraryStore,
     request: &UpdateRequest,
+    templates: &[String],
     values: &BTreeMap<String, String>,
 ) -> Result<Vec<fragments::RenderedFragment>, UpdateError> {
-    let flattened = flatten(library, request.template)?;
+    let flattened = flatten_list(library, templates)?;
     let fragments = fragments::read(library, &flattened.entries)?;
     let context = RenderContext::new(&flattened.variables, values, request.project);
     Ok(fragments::render(fragments, &context)?)
@@ -123,7 +141,7 @@ fn combined_onto(
     reading: &Before,
     path: &str,
 ) -> Result<Option<ProjectFile>, crate::apply::ApplyError> {
-    let Some(managed) = reading.managed(path) else {
+    let Some(managed) = reading.history.file(path) else {
         return Ok(reading.project.read(path)?);
     };
     let base = read_base(reading.project, managed)?;

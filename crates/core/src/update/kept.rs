@@ -1,4 +1,5 @@
-//! A managed file the template still has: merged three ways and recorded with the new render.
+//! A managed file the whole still has: merged three ways and recorded with the new render and
+//! the templates that write it now.
 
 use crate::apply::code::risks_of;
 use crate::apply::targets::Target;
@@ -7,27 +8,39 @@ use crate::history::{
 };
 
 use super::error::UpdateError;
-use super::files::{FileInputs, FileUpdate, Record, Review, Save};
+use super::files::{Before, FileInputs, FileUpdate, Record, Review, Save};
 use super::merge::{merge_file, Sides};
 use super::plan::{UpdateChange, UpdatedFile};
 
 pub(super) fn update(
-    project: &dyn ProjectFiles,
+    before: &Before,
     managed: &ManagedFile,
     theirs: Target,
 ) -> Result<FileUpdate, UpdateError> {
-    let inputs = FileInputs {
-        path: managed.path.clone(),
-        current: project.read(&managed.path)?,
-        stored_rendered: Some(read_rendered(project, managed)?),
-        combined_onto: theirs.before.clone(),
-    };
+    let inputs = inputs_of(before.project, managed, &theirs)?;
     let after = After::of(managed, &inputs, &theirs);
-    let record = record_of(managed, &theirs, &after);
+    let managed_after = ManagedFile {
+        templates: before.templates_of(&managed.path),
+        ..managed.clone()
+    };
+    let record = record_of(&managed_after, &theirs, &after);
     let file = updated_file(managed, theirs, after);
     Ok(FileUpdate {
         record,
         review: Review { file, inputs },
+    })
+}
+
+fn inputs_of(
+    project: &dyn ProjectFiles,
+    managed: &ManagedFile,
+    theirs: &Target,
+) -> Result<FileInputs, UpdateError> {
+    Ok(FileInputs {
+        path: managed.path.clone(),
+        current: project.read(&managed.path)?,
+        stored_rendered: Some(read_rendered(project, managed)?),
+        combined_onto: theirs.before.clone(),
     })
 }
 

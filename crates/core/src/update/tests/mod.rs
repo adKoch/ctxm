@@ -2,10 +2,12 @@
 //! applied at the first, with local edits.
 
 mod conflicts;
+mod directories;
 mod dropped_and_added;
 mod identity;
 mod merging;
 mod refusals;
+mod together;
 mod up_to_date;
 
 use std::collections::BTreeMap;
