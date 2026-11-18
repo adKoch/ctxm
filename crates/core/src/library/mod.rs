@@ -1,4 +1,5 @@
-//! The library model: `template.toml`, flattening with join by link, what a template inherits
+//! The library model: `template.toml`, flattening with join by link (one template or an ordered
+//! list as one whole, ADR-022), what a template inherits
 //! from (REQ-006), composing a template by link, by copy or both (ADR-017), authoring one from
 //! scratch (ADR-019), and the ports that read and write the library (ADR-003, ADR-008, ADR-011).
 //! The core reads templates only through `LibraryStore`; the git adapter implements it. The
@@ -30,7 +31,7 @@ pub use copy::{
     CopyPlan, CopyRequest, LinkRequest, NewFragment,
 };
 pub use error::{EntryProblem, LibraryError};
-pub use flatten::flatten;
+pub use flatten::{flatten, flatten_list};
 pub use flattened::{FlatEntry, Flattened};
 pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
 pub use manifest::{FragmentItem, Item, Manifest};

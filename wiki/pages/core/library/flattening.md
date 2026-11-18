@@ -16,6 +16,13 @@ merged variables, or one error and nothing.
 - A link back into a template being flattened is a cycle; the error lists the path (`a -> b -> a`).
 - `Flattened::preview` prints the result.
 
+`flatten_list(store, &[names])` flattens an ordered list of templates as one whole (ADR-022 §1, TSK-151), as if a
+links-only template linked them in that order; `flatten` is the list of one. The whole has no name: every `source`
+is a real template, `Flattened::template` is the names joined with `, `. A name is checked as `flatten` checks it
+(`InvalidName`); a missing template is `UnknownTemplate` with no `linked_from`; a cycle has the same path as when a
+template links it. A name twice adds nothing the second time (a diamond). Overrides settle in `flattened.rs`
+(`settle`, `Candidate`).
+
 Rendering reads `render` and the variables: `../rendering/README.md`.
 
 A template is marked `included` only after it is walked, and the stack is checked first, so a cycle between two
