@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/e2e.md                           # e2e approach and cli_sandbox for the new tests
   - wiki/pages/cli/output-and-exit-codes.md             # exit codes that keep their meaning
   - wiki/pages/development/wiki-pages.md                # form of the wiki pages this task edits
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -100,3 +100,9 @@ Scenario: checks
   Wiki: updated links only: wiki/pages/testing/e2e.md, wiki/pages/core/history/update-and-unapply.md (they pointed to unapply-command.md)
   Wiki: missing — no page says the core lacks a plan that takes every template out at once; I noted it in unapply-plan.md
   Wiki: saved ~15 min (update-whole.md, unapply-plan.md: request semantics and `pin_after`)
+- 2026-11-18: review round 1: CHANGES REQUESTED (blocking: no e2e test of the amended scenario 3 refusal). Sent back to the worker (review round 2/3).
+  Wiki: must-read wiki/pages/cli/apply-command.md — TSK-154's `added.rs` repeated update's conflict lines; I checked that they now come from `update/review/conflicts.rs`
+  Wiki: must-read wiki/pages/cli/update-command.md — the porcelain `update_plan` reuses `plan`/`change`/`mark`/`warning` through `FileFacts`; I checked that the several-template change adds records and no fields
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — `UpdateRequest.template` only picks the project and every template moves to the request's pin, so passing the first template is correct
+  Wiki: read wiki/pages/cli/unapply-command/taking-out.md, wiki/pages/core/history/plans/unapply-plan.md, .claude/rules/clean-code.md
+  Wiki: saved ~10 min (update-whole.md: request semantics, no need to read crates/core/src/update)

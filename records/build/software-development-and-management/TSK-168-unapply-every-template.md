@@ -63,3 +63,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-18: written by the Leader from TSK-156's exception (option 1). Runs after TSK-156 merges.
+- 2026-11-18: from TSK-156 review (non-blocking 2): taking_out.rs repeats unapply.rs's run/ask_and_write; this task reworks that path, so share it here.
