@@ -1,7 +1,7 @@
 ---
 id: TSK-154
 title: "Core: apply adds a template to a project that already has one"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/history/update-and-unapply.md   # review and --yes rules the plan keeps
   - wiki/pages/cli/apply-review.md   # code-running marks in the review
   - wiki/pages/testing/tiers.md   # in-memory doubles for the core tests
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -117,3 +117,12 @@ Scenario: checks
   Wiki: must-read wiki/pages/cli/apply-command.md — steps 3, 6 and 7 are shared in `apply/session.rs`, which made one generic flow possible
   Wiki: read .claude/rules/clean-code.md (the Exceptions section's one-line comment for a broken limit)
   Wiki: saved ~0 min | cost ~0 min (no lookups needed this round)
+- 2026-11-18: review round 2 PASS. Merged 90317288; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — a managed file keeps its templates in order and gains new ones in project order (checked in round 1; nothing that depends on it changed this round)
+  Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — refusals come first, and `AlreadyApplied` points to `ctxm update`; the round-2 diff leaves that untouched
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — `[[templates]]` keep the order they were added; no change this round
+  Wiki: must-read wiki/pages/cli/apply-command.md — step 4 says `Session::run` is the same for both plan kinds, which is still true after the split
+  Wiki: also used .claude/rules/clean-code.md (Exceptions: a one-line comment saying why)
+  Wiki: saved ~0 min | cost ~0 min (nothing looked up this round)
+  Proposed: records/build/software-development-and-management/proposed/apply-added-conflict-lines-repeated.md
+  Proposed: records/build/software-development-and-management/proposed/cli-doc-apply-second-template.md
