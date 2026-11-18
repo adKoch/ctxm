@@ -5,7 +5,7 @@ reviewed: 2026-11-18
 # `ctxm update` and `ctxm diff --incoming`
 
 Built in TSK-035 (ADR-004, ADR-008, ADR-014). User-facing description: `docs/cli.md`. What the plan holds:
-`../../core/history/plans/update-plan.md`. The steps after planning are the apply's (`../apply-command.md`).
+`../../core/history/plans/update-plan.md`. The steps after planning are the apply's (`../apply-command/README.md`).
 What it shares with `apply`: `sharing.md`.
 
 ## Flow (`commands/update.rs`, `update/planner.rs`)

@@ -9,11 +9,27 @@ branch: task/TSK-161-cli-draft
 depends_on: [TSK-160, TSK-167]
 scope: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/draft.rs, crates/cli/src/commands/draft/**, crates/cli/src/porcelain/draft*.rs, crates/cli/src/porcelain.rs, tests/e2e/tests/cli_draft*.rs, docs/cli.md, wiki/pages/cli/draft-command/**, wiki/pages/cli/README.md, wiki/pages/cli/porcelain.md]
 wiki:
+  - wiki/pages/core/history/ctxm-folder/draft-apply.md   # `PreviewError::NoTemplate`, what apply will do with the draft (TSK-170 uses it); not for this task to change
+  - wiki/pages/core/history/ctxm-folder/own-layer.md   # the project's own layer a draft starts from, and how it is named
+  - wiki/pages/cli/output-and-exit-codes.md   # ADR-014 conventions: exit codes, escaping, `--porcelain` (560 words: do not add)
+  - wiki/pages/core/history/plans/attribution.md   # where a part comes from: the marks `draft show` prints
+  - wiki/pages/cli/library-and-config.md   # opening the library and the project history from a command
+  - wiki/pages/core/history/plans/update-whole.md   # the flattening/whole plan the preview shares
+  - wiki/pages/core/library/flattening.md   # template order and the own layer in the flattened result
+  - wiki/pages/testing/e2e.md   # `cli_sandbox`, temporary projects and a test library
+  - wiki/pages/cli/README.md   # in scope: add the `draft-command/` row (537 words: trim the intro list while there)
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/history/ctxm-folder/draft-preview.md   # what core returns: files, line marks, difference to the disk (`--out` and `show` print this)
+- wiki/pages/cli/porcelain.md   # record kinds and fixed words; the new `draft` kinds are added here (481 words)
+
+[worker, reviewer]
+- wiki/pages/cli/template-command.md   # closest model: a new subcommand family with a request, refusals, marks and porcelain
+- wiki/pages/core/history/ctxm-folder/draft.md   # the stored draft: add/remove, own files, targets inside `.ctxm/` refused, drop
 
 ## Goal
 From the command line the owner, and an agent, can make a draft in a project and read its result before anything is

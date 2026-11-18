@@ -23,4 +23,4 @@ a command shows in its review and then writes.
 No rule keeps the core's plan modules apart, and they lean on each other: `unapply` uses `update::merge`,
 `update::files` and `plan_taken_out`; `update/whole/recording.rs` uses `unapply::finish_taken_out` and
 `taken_out_id`; `apply` plans an added template through `update`. A change in one reaches the others. The shared
-review and write steps in the CLI are in `../../../cli/apply-command.md`.
+review and write steps in the CLI are in `../../../cli/apply-command/README.md`.

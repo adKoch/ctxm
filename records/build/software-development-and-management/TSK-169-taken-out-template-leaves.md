@@ -9,11 +9,27 @@ branch: task/TSK-169-template-leaves
 depends_on: [TSK-167]
 scope: [crates/core/src/unapply/**, crates/core/src/update/whole/recording.rs, crates/core/src/history/own/**, crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, tests/e2e/tests/cli_several_templates_update*.rs, tests/e2e/tests/cli_unapply_own*.rs, docs/cli.md, wiki/pages/cli/unapply-command/**, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/ctxm-folder/draft-apply.md]
 wiki:
+  - wiki/pages/core/history/ctxm-folder/draft-apply.md   # the plan that records templates (`Recording::finish`), the own layer's "Limits" line TSK-169 settles; 384 words
+  - wiki/pages/core/history/plans/update-whole.md   # `plan_whole` and its recording, which a released file leaves; 581 words: split before adding
+  - wiki/pages/core/history/ctxm-folder/lock.md   # a template leaving the lock, `.` in templates, managed vs not managed; 584 words: do not add
+  - wiki/pages/cli/unapply-command/README.md   # the CLI flow, registry step and tests (475 words)
+  - wiki/pages/cli/unapply-command/review.md   # the held-file notes and finishing hint the review changes for a released file
+  - wiki/pages/core/history/plans/unapply-plan/README.md   # the 0.6 plan whose held-file behaviour a single template must keep
+  - wiki/pages/testing/probes/history/unapply-probes.md   # probes of unapply in a real project, for the reviewer
 rounds: { review: 0/3, defect: 0/3 }
 found_by: TSK-155 reviewer; TSK-167 worker
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 amendment 1, "a")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/history/plans/unapply-plan/several.md   # closest model (TSK-155/168): one of several, every template, `finish_taken_out`, the held files this task releases
+
+[worker, reviewer]
+- wiki/pages/core/history/plans/unapply-restore.md   # per-file results (edited, deleted, held) and "One template of several"; 558 words
+- wiki/pages/core/history/ctxm-folder/own-layer.md   # `own.toml` and `own/` that "everything out" must remove; new page split from draft-apply.md
+
+[worker, reviewer, tester]
+- wiki/pages/cli/unapply-command/taking-out.md   # `--template` flow, review words ("held file keeps...") to change; the e2e test's page
 
 ## Goal
 When one template is taken out of several, it always leaves the project: a file only it wrote that the owner edited

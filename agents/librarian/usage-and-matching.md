@@ -369,3 +369,10 @@
 - Testers did not read their Must read pages in full: put at most 1-2 pages in a tester group and name the section.
 - Notes in agents/reviewer/ left by reviewers each time repeat what a Log says; move them in the next batch.
 - Pages named by Wiki: lines as costly to find: which e2e test asserts apply refusals (grep `cli_apply_refusals.rs`).
+
+# References TSK-169/161 (2026-11-18)
+- Split before the tasks: unapply-command/README.md -> + session.md; draft-apply.md -> + ctxm-folder/own-layer.md (new);
+  cli/apply-command.md + apply-review.md nested into cli/apply-command/{README,review}.md (cli/ 9 items; draft-command/ makes 10).
+  Finished tasks' `wiki:` keep old paths. TSK-169 scope names the old `unapply-plan.md` (now the folder unapply-plan/) and lacks own-layer.md.
+- Closest models: TSK-169 unapply-plan/several.md; TSK-161 template-command.md. Pages near the limit: lock.md 584, update-whole.md 581,
+  unapply-restore.md 558, cli/README.md 537.

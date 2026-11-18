@@ -7,12 +7,13 @@ reviewed: 2026-11-18
 Built in TSK-036 (ADR-004, ADR-014, ADR-016; REQ-001 §6); one template of several since TSK-156, every template
 of several at once since TSK-168 (REQ-009 §2.2).
 User-facing description: `docs/cli.md`. What the plan holds: `../../core/history/plans/unapply-plan/README.md`. The steps
-after planning are the apply's (`../apply-command.md`).
+after planning are the apply's (`../apply-command/README.md`).
 
 | Item | What it covers |
 |---|---|
 | `review.md` | The review, the kept files' notes and the summary after the write (0.6 requests) |
 | `taking-out.md` | `--template <name>` with other templates left: the library at their pin, review, exit 2 |
+| `session.md` | The session shared by the three commands: `ReviewedPlan`, `Confirmation`, `session::run` |
 
 ## Flow (`commands/unapply.rs`)
 1. `Request::of` (`unapply/request.rs`): `--template <name>` one template (clap refuses it with a file or
@@ -34,17 +35,8 @@ after planning are the apply's (`../apply-command.md`).
    an apply, the summary is printed before a registry error (exit 1; `../update-all/registry-file.md`).
 6. Exit 0 after a write, kept files or not; 3 unless the answer is `y`.
 
-## The shared session (`apply/session.rs`)
-`ReviewedPlan` (`id`, `files`, `write_plan`; implemented for `ApplyPlan` there, `UpdatePlan` in `update.rs`,
-`UnapplyPlan` in `unapply/review.rs`) and `Confirmation { command, inputs, yes }`: `check_same_plan` (the `--yes`
-refusal names what can change: `LIBRARY_INPUTS` for apply and update, "the project's files" for unapply),
-`agreed` (question, then the plan made again and compared) and `write`. `apply`, `update` and `unapply` all go
-through it, so a change to these steps reaches the three commands; their messages are the same words with the
-command's name. In `unapply`, `Asked` (arguments, environment, output) holds what both paths share: the
-confirmation, the dry-run hint, printing.
-
-`unapply/session.rs` runs these steps once for both paths (TSK-168): `session::run` over the trait `Unapplying`,
-implemented by `Unapply` (`UnapplyPlan`, exit 0) and `TakingOut` (`UpdatePlan`, exit 2 with conflicts).
+## The shared session
+The confirmation steps of apply, update and unapply: `session.md`.
 
 ## Tests
 Unit: `unapply/review/tests.rs` (on `UnappliedFile` values), `unapply/taking_out/review/tests.rs` (on

@@ -5,7 +5,7 @@ reviewed: 2026-11-18
 # `ctxm apply`
 
 Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`. The review step's rules:
-`../core/history/update-and-unapply.md`; what the plan holds: `../core/history/plans/apply-plan.md`.
+`../../core/history/update-and-unapply.md`; what the plan holds: `../../core/history/plans/apply-plan.md`.
 
 ## Flow (`commands/apply.rs`)
 1. Open the library at `HEAD` (`open_library`); the pin is `(local, library.commit())`.
@@ -22,14 +22,14 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 6. After a `y`, the plan is made again and its identifier compared: a file edited while the question waited is
    never overwritten unseen (exit 1). `--yes` skips this, as it just compared.
 7. `ProjectFiles::write_all(plan.write_plan())`; a `ProjectError` is printed as it is (it says whether anything was
-   left changed, `../core/history/write-refusals.md`). Steps 3, 6 and 7 are `apply/session.rs`, shared with
-   `update` and `unapply` (`unapply-command/README.md`).
+   left changed, `../../core/history/write-refusals.md`). Steps 3, 6 and 7 are `apply/session.rs`, shared with
+   `update` and `unapply` (`../unapply-command/README.md`).
 8. The project is registered under the template (`registry::Registration`: read before the question, saved after
-   the write; `update-all/README.md`). The written summary is printed whatever the save gives, then a save error
+   the write; `../update-all/README.md`). The written summary is printed whatever the save gives, then a save error
    is returned (exit 1): the files are written, so the output says so.
 
 ## Decisions
-The review's marks and words, the question's streams and answers, and the `d` diff: `apply-review.md`.
+The review's marks and words, the question's streams and answers, and the `d` diff: `review.md`.
 
 ## Tests
 Unit: `commands/apply/review/tests.rs`, `question/tests.rs` (on `PlannedFile` values: an `ApplyPlan` can only come
