@@ -12,8 +12,16 @@ whole, so a file several templates write keeps every template's parts and the ow
   project moves to the request's `source`/`commit`. Updating one template alone is not built; the CLI and the
   server still refuse a project with several (until TSK-156).
 - The templates are flattened with `flatten_list` (`../../library/flattening.md`) in the order the history keeps
-  them. The lock sorts templates by name, so that is name order, not the order they were added.
+  them, the order they were added (TSK-165).
 - The whole's joined name (`Flattened::template`, `a, b`) is never recorded or shown.
+
+## Adding a template
+`apply::plan_applying` (TSK-154, REQ-009 §2.1) on a project with templates refuses one it lists
+(`AlreadyApplied`), else returns `Applying::Added`: `update::plan_added` appends the template to the history's list
+and plans that whole with `plan_update`'s steps (`plan_whole`), every template at the request's commit. So the
+result is an `UpdatePlan`: it can leave conflicts and drop files of templates that changed. Its identifier uses the
+update's tag with the added template as the request's. A missing template is `NotApplied` only in `plan_update`;
+`plan_applying` passes on the other errors as `ApplyError`.
 
 ## Which templates a file belongs to
 - `update/writers.rs`: each project template is also flattened and its fragments read (`apply::fragments::read`) on
@@ -31,5 +39,6 @@ For one template the plan is 0.6's: with the old tag (`ctxm update plan 1`) the 
 library and project (checked in TSK-153). Only the tag moved (`ctxm update plan 2`), so 0.6 identifiers are refused.
 
 ## Tests
-`crates/core/src/update/tests/together.rs` builds a two-template project before adding a template exists (TSK-154):
-apply `a`, list `b` in the lock, plan an update at C1 and write it.
+`crates/core/src/update/tests/together.rs` builds a two-template project the way it was done before TSK-154: apply
+`a`, list `b` in the lock, plan an update at C1 and write it. `crates/core/src/apply/tests/adding.rs` adds one with
+`plan_applying` (shared layer, owner's edits, code marks).

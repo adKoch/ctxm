@@ -1,12 +1,13 @@
 ---
 covers: [crates/core/src/apply/**]
-reviewed: 2026-10-12
+reviewed: 2026-11-18
 ---
 # Planning an apply
 
-Built in TSK-014 (ADR-008, ADR-014 §3). `plan_apply(library, project, &ApplyRequest)` works
-out everything an apply does and writes nothing: the project port is only read (`&dyn ProjectFiles`). The caller
-shows the plan, then runs `ProjectFiles::write_all(plan.write_plan())`.
+Built in TSK-014 (ADR-008, ADR-014 §3). `plan_apply(library, project, &ApplyRequest)` works out everything a
+project's first template does and writes nothing: the project port is only read (`&dyn ProjectFiles`). The caller
+shows the plan, then runs `ProjectFiles::write_all(plan.write_plan())`. Callers use `plan_applying`: `First` holds
+this plan, `Added` a template joining others (`update-whole.md`).
 
 ## Input
 `ApplyRequest { template, source, commit, values, project }`. `source` and `commit` are the pin the caller opened the
@@ -14,8 +15,8 @@ library at (the port has no commit); they go into the history as given. `values`
 
 ## Steps, in order
 1. **Refusals first.** A lock listing this template gives `ApplyError::AlreadyApplied` (its text points to
-   `ctxm update`); any other applied template gives `OtherTemplateApplied` (one template per project in 0.1, Leader
-   decision 2026-10-11). A value name a fragment could not reach is `History(InvalidValue)`.
+   `ctxm update`); a project with other templates is `NotFirst`: it is `plan_applying`'s (`update-whole.md`). A
+   value name a fragment could not reach is `History(InvalidValue)`.
 2. **Flatten** (`../../library/flattening.md`). A directory fragment becomes one fragment per file below it, the target
    being the entry's target plus the file's path inside the directory, checked with `check_relative`. Each file's
    executable flag comes from `LibraryStore::is_executable`.

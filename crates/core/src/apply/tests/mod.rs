@@ -1,5 +1,6 @@
 //! Scenarios of TSK-014: planning an apply against an in-memory library and project.
 
+mod adding;
 mod applying;
 mod code_marks;
 mod identity;

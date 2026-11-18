@@ -1,9 +1,13 @@
 //! `ctxm apply <template> [--var name=value]`: plans the apply in the core, shows the review, asks,
 //! and writes the files and the history all or nothing (ADR-008, ADR-014 §3). The CLI decides
 //! nothing about content: the plan, its identifier and its code-running marks come from
-//! `plan_apply`, the write goes through the project adapter. A written apply registers the
-//! project for `ctxm update --all` (ADR-004 decision 7).
+//! `plan_applying`, the write goes through the project adapter. A template added to a project's
+//! templates is planned as an update of the whole (ADR-022 §2), so it can leave conflicts (exit
+//! code 2, as an update). A written apply registers the project for `ctxm update --all` (ADR-004
+//! decision 7).
 
+mod added;
+mod applied;
 pub(super) mod question;
 pub(super) mod review;
 pub(super) mod reviewed;
@@ -11,10 +15,13 @@ pub(super) mod session;
 
 use std::collections::BTreeMap;
 
-use ctxm_core::apply::{plan_apply, ApplyPlan, ApplyRequest};
+use ctxm_core::apply::{plan_applying, ApplyPlan, ApplyRequest, Applying};
 use ctxm_core::history::AppliedTemplate;
 use ctxm_core::rendering::ProjectBuiltins;
+use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::GitLibrary;
+
+use applied::AppliedPlan;
 
 use super::open_library;
 use super::status::project;
@@ -25,7 +32,7 @@ use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 use crate::registry::Registration;
-use session::Confirmation;
+use session::{Confirmation, ReviewedPlan};
 
 /// Where the template comes from: the `local/` section of the library (ADR-005).
 const SOURCE: &str = "local";
@@ -40,28 +47,67 @@ pub fn run(
 ) -> Result<ExitStatus, CliError> {
     let library = open_library(environment, output)?;
     let planner = Planner::new(&library, arguments);
-    let confirmation = Confirmation {
-        command: "apply",
-        inputs: LIBRARY_INPUTS,
-        yes: arguments.yes.as_deref(),
+    let session = Session {
+        planner: &planner,
+        environment,
+        output,
     };
-    let plan = planner.plan()?;
-    confirmation.check_same_plan(&plan)?;
-    print_review(&plan, &planner.applied, output)?;
-    if arguments.dry_run {
-        return print_dry_run(&plan, output);
+    match planner.plan()? {
+        Applying::First(plan) => session.run(&plan, || planner.first()),
+        Applying::Added(plan) => session.run(&plan, || planner.added()),
     }
-    let registration = Registration::prepare(&arguments.template, environment)?;
-    if !confirmation.agreed(&plan, || planner.plan(), output)? {
-        question::say_aborted();
-        return Ok(ExitStatus::Aborted);
+}
+
+/// One apply: what it plans with, where it registers the project, where it prints.
+struct Session<'a> {
+    planner: &'a Planner<'a>,
+    environment: &'a Environment,
+    output: &'a Output,
+}
+
+impl Session<'_> {
+    /// The review, then the dry run or the question, the write and the summary; `plan_again`
+    /// makes the plan again after a `y`.
+    fn run<P: AppliedPlan>(
+        &self,
+        plan: &P,
+        plan_again: impl Fn() -> Result<P, CliError>,
+    ) -> Result<ExitStatus, CliError> {
+        let (arguments, applied) = (self.planner.arguments, &self.planner.applied);
+        let confirmation = Confirmation {
+            command: "apply",
+            inputs: LIBRARY_INPUTS,
+            yes: arguments.yes.as_deref(),
+        };
+        confirmation.check_same_plan(plan)?;
+        self.print(&plan.review(applied, self.output))?;
+        if arguments.dry_run {
+            return print_dry_run(plan, self.output);
+        }
+        let registration = Registration::prepare(&arguments.template, self.environment)?;
+        if !confirmation.agreed(plan, plan_again, self.output)? {
+            question::say_aborted();
+            return Ok(ExitStatus::Aborted);
+        }
+        session::write(plan)?;
+        // The files are written: that is reported even when the registry cannot be saved.
+        let registered = registration.record();
+        self.print_written(plan)?;
+        registered?;
+        Ok(plan.written_status())
     }
-    session::write(&plan)?;
-    // The files are written: that is reported even when the registry cannot be saved.
-    let registered = registration.record();
-    print_written(&plan, &planner.applied, output)?;
-    registered?;
-    Ok(ExitStatus::Ok)
+
+    fn print_written(&self, plan: &impl AppliedPlan) -> Result<(), CliError> {
+        let applied = &self.planner.applied;
+        if self.output.is_porcelain() {
+            return self.output.line(&porcelain::applied(applied));
+        }
+        self.print(&plan.written(applied))
+    }
+
+    fn print(&self, lines: &[String]) -> Result<(), CliError> {
+        lines.iter().try_for_each(|line| self.output.line(line))
+    }
 }
 
 /// Plans the requested apply against the library at its pinned commit.
@@ -86,7 +132,8 @@ impl<'a> Planner<'a> {
         }
     }
 
-    fn plan(&self) -> Result<ApplyPlan, CliError> {
+    /// The project's first template, or one added to its templates.
+    fn plan(&self) -> Result<Applying, CliError> {
         let values: BTreeMap<String, String> = self.arguments.values.iter().cloned().collect();
         let builtins = project_builtins()?;
         let request = ApplyRequest {
@@ -96,9 +143,34 @@ impl<'a> Planner<'a> {
             values: &values,
             project: &builtins,
         };
-        plan_apply(self.library, &project(), &request)
+        plan_applying(self.library, &project(), &request)
             .map_err(|error| CliError::Failed(error.to_string()))
     }
+
+    /// The plan again after a `y`, when the first one was the project's first template.
+    fn first(&self) -> Result<ApplyPlan, CliError> {
+        match self.plan()? {
+            Applying::First(plan) => Ok(plan),
+            Applying::Added(_) => Err(changed_while_asked()),
+        }
+    }
+
+    /// The plan again after a `y`, when the first one added a template.
+    fn added(&self) -> Result<UpdatePlan, CliError> {
+        match self.plan()? {
+            Applying::Added(plan) => Ok(plan),
+            Applying::First(_) => Err(changed_while_asked()),
+        }
+    }
+}
+
+/// The project's templates changed while the question waited: the plan is another kind.
+fn changed_while_asked() -> CliError {
+    CliError::Failed(
+        "the project changed while the question was asked; nothing was written. Run `ctxm apply` \
+         again to review the new plan"
+            .to_string(),
+    )
 }
 
 /// `project.name` and `project.path`: the project folder (after `-C`) and its name.
@@ -108,33 +180,9 @@ pub(super) fn project_builtins() -> Result<ProjectBuiltins, CliError> {
     Ok(ProjectBuiltins::of_folder(&folder))
 }
 
-fn print_review(
-    plan: &ApplyPlan,
-    applied: &AppliedTemplate,
-    output: &Output,
-) -> Result<(), CliError> {
-    let lines = if output.is_porcelain() {
-        porcelain::apply_plan(plan, applied)
-    } else {
-        review::lines(plan, applied, output.stdout_style())
-    };
-    lines.iter().try_for_each(|line| output.line(line))
-}
-
-fn print_dry_run(plan: &ApplyPlan, output: &Output) -> Result<ExitStatus, CliError> {
+fn print_dry_run(plan: &impl ReviewedPlan, output: &Output) -> Result<ExitStatus, CliError> {
     if !output.is_porcelain() {
         output.line(&review::dry_run_hint(plan.id()))?;
     }
     Ok(ExitStatus::Ok)
-}
-
-fn print_written(
-    plan: &ApplyPlan,
-    applied: &AppliedTemplate,
-    output: &Output,
-) -> Result<(), CliError> {
-    if output.is_porcelain() {
-        return output.line(&porcelain::applied(applied));
-    }
-    output.line(&review::written(plan, applied))
 }

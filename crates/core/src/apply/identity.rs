@@ -15,7 +15,9 @@ use super::targets::Target;
 use super::ApplyRequest;
 
 /// Bumped whenever what is hashed changes, so an old identifier never matches a new plan.
-const IDENTITY_VERSION: &[u8] = b"ctxm apply plan 1";
+/// 2: a template can join a project's templates (ADR-022), so a 0.6 identifier is never accepted;
+/// a first apply hashes as in 1.
+const IDENTITY_VERSION: &[u8] = b"ctxm apply plan 2";
 
 pub(super) struct PlanInputs<'a> {
     pub request: &'a ApplyRequest<'a>,
