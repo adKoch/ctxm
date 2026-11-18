@@ -4,7 +4,8 @@
 //! `rendered` copy is the base, the file on disk is ours, the stored base is theirs. A file that
 //! cannot be given back cleanly is left as it is and reported, and its original stays in
 //! `.ctxm/`. Pure: the project is only read, and the caller writes `UnapplyPlan::write_plan` once
-//! the user agrees. Taking one template out of several re-plans the others (`template.rs`).
+//! the user agrees. Taking one template out of several re-plans the others (`template.rs`);
+//! taking every template out gives every file back as above (`UnapplyRequest::Everything`).
 
 mod error;
 mod file;
@@ -34,6 +35,10 @@ use file::FileUnapply;
 pub enum UnapplyRequest<'a> {
     /// Every file of the template, then the template itself.
     Template(&'a str),
+    /// Every managed file, then every template (REQ-009 §2.2): each file goes back to its
+    /// original as for `Template`, whichever templates wrote it. On a project with one template
+    /// the plan is `Template`'s but for its identifier.
+    Everything,
     /// One managed file; its template and the other files stay managed.
     File(&'a str),
     /// One managed file, given back as its original was before the first apply, content and
@@ -51,6 +56,7 @@ impl UnapplyRequest<'_> {
                 .iter()
                 .filter(|f| f.belongs_to(name))
                 .collect()),
+            Self::Everything if !history.templates.is_empty() => Ok(history.files.iter().collect()),
             Self::File(path) | Self::TakeOriginal(path) if history.file(path).is_some() => {
                 Ok(history.files.iter().filter(|f| f.path == path).collect())
             }
@@ -61,6 +67,7 @@ impl UnapplyRequest<'_> {
     fn not_found(&self) -> UnapplyError {
         match *self {
             Self::Template(name) => UnapplyError::NotApplied(name.to_string()),
+            Self::Everything => UnapplyError::NothingApplied,
             Self::File(path) | Self::TakeOriginal(path) => {
                 UnapplyError::NotManaged(path.to_string())
             }
@@ -75,7 +82,7 @@ impl UnapplyRequest<'_> {
     ) -> Result<FileUnapply, UnapplyError> {
         match self {
             Self::TakeOriginal(_) => original::take(project, managed),
-            Self::Template(_) | Self::File(_) => file::unapply(project, managed),
+            Self::Template(_) | Self::Everything | Self::File(_) => file::unapply(project, managed),
         }
     }
 }

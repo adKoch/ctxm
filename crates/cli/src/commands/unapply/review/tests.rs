@@ -74,15 +74,28 @@ fn a_removed_file_diffs_to_nothing_and_a_kept_one_has_no_diff() {
 
 #[test]
 fn the_heading_names_what_is_unapplied_escaped() {
-    let template = heading(&Request::Everything, &pin());
-    let file = heading(&Request::File("a\tb.md".to_string()), &pin());
-    let original = heading(&Request::TakeOriginal("CLAUDE.md".to_string()), &pin());
+    let template = heading(&Request::Everything, &[pin()]);
+    let file = heading(&Request::File("a\tb.md".to_string()), &[pin()]);
+    let original = heading(&Request::TakeOriginal("CLAUDE.md".to_string()), &[pin()]);
     assert_eq!(template, "unapply template rust (commit c1, source local)");
     assert_eq!(
         file,
         "unapply a\\tb.md (template rust, commit c1, source local)"
     );
     assert!(original.starts_with("take the original of CLAUDE.md, discarding your edits"));
+}
+
+#[test]
+fn the_heading_of_every_template_names_them_with_their_pin() {
+    let nix = AppliedTemplate {
+        name: "nix".to_string(),
+        ..pin()
+    };
+    let heading = heading(&Request::Everything, &[pin(), nix]);
+    assert_eq!(
+        heading,
+        "unapply templates rust, nix (commit c1, source local)"
+    );
 }
 
 #[test]

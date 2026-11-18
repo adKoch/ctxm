@@ -13,8 +13,9 @@ the core's `plan_unapplying` (`../../core/history/plans/unapply-plan.md`) and wr
    their pin, never at the library's current commit, so the plan does not move them.
 2. `plan_unapplying` with `project_builtins()`; `Unapplying::Last` here means the lock lost the other templates
    since it was read: refused, nothing written. Core errors are exit 1 with their message.
-3. `--yes`, review, dry-run hint, question, re-plan and write: the shared session with "the project's files" as
-   what can change (the library is pinned).
+3. `--yes`, review, dry-run hint, question, re-plan and write: `unapply/session.rs`'s `run`, `TakingOut`
+   implementing its `Unapplying` trait (`README.md`), with "the project's files" as what can change (the library
+   is pinned).
 4. The registry: `registered.rs` as for 0.6 requests (`README.md`), with the plan's history. A held file keeps the
    template listed, so it stays registered.
 5. Exit 2 when the written plan leaves conflicted files (ADR-014), else 0; 3 when declined.
@@ -36,5 +37,6 @@ the core's `plan_unapplying` (`../../core/history/plans/unapply-plan.md`) and wr
 ## Tests
 Unit: `taking_out/review/tests.rs`. E2e: `cli_several_templates_update.rs` builds a library with `game-code` and
 `nix` both writing `CLAUDE.md` with `ApplySandbox`, applies both through the binary, and covers update of both,
-`--template nix`, one file, the last template, the refusal of plain `unapply` on two templates, and an
+`--template nix`, one file, the last template, plain `unapply` taking both out in one plan (dry run, then `--yes`
+with the owner's edit kept; TSK-168, from `.ctxm/` alone: `../../core/history/plans/unapply-plan.md`), and an
 unknown template.

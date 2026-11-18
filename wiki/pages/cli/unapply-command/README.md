@@ -1,10 +1,11 @@
 ---
-covers: [crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/request.rs, crates/cli/src/commands/unapply/registered.rs, crates/cli/src/commands/apply/session.rs, tests/e2e/tests/cli_unapply*.rs, tests/e2e/src/unapply_sandbox.rs]
+covers: [crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/request.rs, crates/cli/src/commands/unapply/session.rs, crates/cli/src/commands/unapply/registered.rs, crates/cli/src/commands/apply/session.rs, tests/e2e/tests/cli_unapply*.rs, tests/e2e/src/unapply_sandbox.rs]
 reviewed: 2026-11-18
 ---
 # `ctxm unapply`
 
-Built in TSK-036 (ADR-004, ADR-014, ADR-016; REQ-001 §6); one template of several since TSK-156 (REQ-009 §2.2).
+Built in TSK-036 (ADR-004, ADR-014, ADR-016; REQ-001 §6); one template of several since TSK-156, every template
+of several at once since TSK-168 (REQ-009 §2.2).
 User-facing description: `docs/cli.md`. What the plan holds: `../../core/history/plans/unapply-plan.md`. The steps
 after planning are the apply's (`../apply-command.md`).
 
@@ -18,15 +19,14 @@ after planning are the apply's (`../apply-command.md`).
    `--take-original`), nothing `Everything`, `<file>` one file, `--take-original <file>` the original as it was;
    `--take-original` without a file is refused first (clap would accept it).
 2. The history is read as `update` reads it (`update::planner::applied_project`): no lock is "not managed by ctxm",
-   no template is refused. `Request::template_in` picks the template: the named one (an unlisted name is the core's
-   `NotApplied` message plus "nothing was written", before any library is opened), the only one, or a file's first
-   template (named in the heading). `Everything` on several templates is refused naming them: no core plan takes
-   every template out at once until TSK-168.
-3. `--template` with another template left (`pin_after`) goes to `taking_out.rs` (`taking-out.md`). Everything else
-   is 0.6's: `plan_unapply` with `Template`, `File` or `TakeOriginal`, no library. `--template` on the only template
-   is `ctxm unapply`: the same plan and identifier (`plan_unapplying`'s `Last` is that plan).
-4. `--yes` checked, review (`review.md`, or `porcelain::unapply_plan`), dry-run hint, question, re-plan after `y`,
-   write: the shared `apply/session.rs` (below).
+   no template is refused. `Request::templates_in` picks the templates: every one for `Everything`, the named one
+   (an unlisted name is the core's `NotApplied` message plus "nothing was written", before any library is opened),
+   or a file's first template (named in the heading).
+3. `--template` with another template left (`Request::leaves_others`) goes to `taking_out.rs` (`taking-out.md`).
+   Else `plan_unapply` from `.ctxm/` alone (`Unapply::core_request`): `Everything` on several templates is the
+   core's `Everything` (TSK-168), on one 0.6's `Template(name)` (same identifier); `--template` on the only one too.
+4. `--yes` checked, review (`review.md`, or `porcelain::unapply_plan` naming the first template), dry-run hint,
+   question, re-plan after `y`, write, registry: `unapply/session.rs` (below).
 5. The registry (`registered.rs`, `Unregistration`): the templates the history lists before and the plan's history
    no longer does (whole, or with a last file, whatever the request). When there are any the registry is loaded
    before the question, so an unreadable one refuses with nothing written; after the write each is removed with
@@ -42,6 +42,9 @@ refusal names what can change: `LIBRARY_INPUTS` for apply and update, "the proje
 through it, so a change to these steps reaches the three commands; their messages are the same words with the
 command's name. In `unapply`, `Asked` (arguments, environment, output) holds what both paths share: the
 confirmation, the dry-run hint, printing.
+
+`unapply/session.rs` runs these steps once for both paths (TSK-168): `session::run` over the trait `Unapplying`,
+implemented by `Unapply` (`UnapplyPlan`, exit 0) and `TakingOut` (`UpdatePlan`, exit 2 with conflicts).
 
 ## Tests
 Unit: `unapply/review/tests.rs` (on `UnappliedFile` values), `unapply/taking_out/review/tests.rs` (on

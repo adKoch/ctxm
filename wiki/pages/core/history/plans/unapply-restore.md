@@ -42,3 +42,8 @@ Taking template B out of [A, B] (`unapply-plan.md`) re-plans A as an update, so 
 - **Only B wrote it:** given back by this page's table (`unapply/given_back.rs` runs `unapply/file.rs`), recorded
   flag included, and shown as an update's file: `Restore`/`Remove` → `Drop`, `Unchanged` → `Unchanged`, `Keep(_)` →
   `Keep`, never `conflicted`. A held file keeps B listed in the lock.
+
+## Every template at once (TSK-168)
+`UnapplyRequest::Everything` runs this page's table on every file, shared or not: the stored `rendered` holds every
+template's part, so one restore takes them all out. Unlike taking one out, an edit touching a section is kept by
+the Markdown restore and an edit inside one is `Keep(Conflict)` (held, no markers), never a conflicted `Modify`.
