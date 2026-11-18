@@ -7,7 +7,7 @@ release: 0.7
 milestone: 2
 branch: task/TSK-159-attribution
 depends_on: [TSK-154]
-scope: [crates/core/src/apply/targets.rs, crates/core/src/apply/plan.rs, crates/core/src/apply/attribution*.rs, crates/core/src/apply/attribution/**, crates/core/src/apply/tests/attribution*.rs, crates/core/src/apply/tests/mod.rs, crates/core/src/handler.rs, crates/core/src/apply/mod.rs, wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/README.md]
+scope: [crates/core/src/apply/targets.rs, crates/core/src/apply/plan.rs, crates/core/src/apply/plan/**, crates/core/src/apply/plan_*.rs, crates/core/src/apply/attribution*.rs, crates/core/src/apply/attribution/**, crates/core/src/apply/tests/attribution*.rs, crates/core/src/apply/tests/mod.rs, crates/core/src/handler.rs, crates/core/src/apply/mod.rs, wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/README.md]
 wiki:
   - wiki/pages/core/formats/merge-types.md   # which handler offers which merge type (marks work for all)
   - wiki/pages/core/formats/pitfalls/handler-pitfalls.md   # handler edit-plan traps if a handler must change
@@ -99,3 +99,4 @@ Scenario: checks
   Wiki: read wiki/pages/core/history/plans/attribution.md (new), wiki/pages/core/history/plans/README.md
   Wiki: also used .claude/rules/clean-code.md (§11 file length, Exceptions)
   Wiki: saved ~5 min (flattening.md, which `source` wins)
+  Leader decision: a split of apply/plan.rs may use crates/core/src/apply/plan/** or crates/core/src/apply/plan_*.rs (added to scope).
