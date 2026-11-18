@@ -7,7 +7,7 @@ release: 0.7
 milestone: 2
 branch: task/TSK-157-draft-store
 depends_on: [TSK-152]
-scope: [crates/core/src/draft/**, crates/core/src/history/layout.rs, crates/core/src/lib.rs, crates/project-fs/src/folders.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/README.md]
+scope: [crates/core/src/draft/**, crates/core/src/history/layout.rs, crates/core/src/history/mod.rs, crates/core/src/lib.rs, crates/project-fs/src/folders.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/README.md]
 wiki:
   - wiki/pages/core/history/write-refusals.md   # what a write inside .ctxm/ refuses and how it rolls back
   - wiki/pages/core/history/plans/apply-plan.md   # the target path rules own fragments must follow
@@ -75,3 +75,9 @@ Scenario: checks
 - 2026-11-18: written by the Leader.
 - 2026-11-18: references set by the librarian (c748011c); dispatch after TSK-152 merges. Librarian flag: lock.md says version 4 until TSK-152 merges.
 - 2026-11-18: dispatched to worker (wave 2, parallel with the other wave-2 task).
+- 2026-11-18: exception (input-required): `history/layout.rs` is private to `history/`, so the draft cannot reach the inside-.ctxm/ check or new paths without a re-export in `history/mod.rs` (outside scope). Leader decision (within the requirement; scoping slip): option 1, `crates/core/src/history/mod.rs` joins `scope:` for the existing `pub use layout::{...}` line only. Sent back to the worker.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a committed lock is outside input and is checked on read like template.toml (canonical paths, none inside .ctxm/, no duplicates); the planned draft read was going to follow this model
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/README.md — .ctxm/ holds ctxm.lock and the base/rendered copies; the README's table is where the draft page's row goes
+  Wiki: must-read wiki/pages/core/history/project-files.md — every .ctxm/ read and write goes through ProjectFiles, writes are all or nothing via WritePlan, and WritePlan::new refuses non-canonical and colliding paths
+  Wiki: read wiki/pages/core/history/write-refusals.md, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/created-folders.md
+  Wiki: cost ~5 min (checking whether any public core API exposes the inside-.ctxm/ check: none does)
