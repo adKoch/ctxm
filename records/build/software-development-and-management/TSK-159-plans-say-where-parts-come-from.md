@@ -1,7 +1,7 @@
 ---
 id: TSK-159
 title: "Core: a planned file says where each of its lines comes from"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/core/history/plans/update-whole.md   # the whole-project plan the marks later feed (TSK-160)
   - wiki/pages/core/history/plans/README.md   # lists plan pages; the new attribution.md is added here
   - wiki/pages/development/golden-vectors/README.md   # vectors if a handler output must stay unchanged
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -106,3 +106,10 @@ Scenario: checks
   Wiki: must-read wiki/pages/core/formats/README.md — unchanged from round 1: no handler change
   Wiki: updated wiki/pages/core/history/plans/attribution.md (limit: a settings-only override marks lines with the linking template)
   Wiki: saved ~0 min | cost ~0 min
+- 2026-11-18: review round 2 PASS (non-blocking: original-flag.md `covers:` should add apply/plan/records.rs — for the librarian). Merged 0557a10d; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — history and write plan come from `compose_save` over the applied files; I checked that the moved code still feeds `compose` unchanged
+  Wiki: must-read wiki/pages/core/library/flattening.md — `source` is the template whose settings won; the new Limits line in attribution.md states this correctly
+  Wiki: must-read wiki/pages/core/formats/README.md — the handler contract is untouched in this round
+  Wiki: read wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/original-flag.md
+  Wiki: also used .claude/rules/clean-code.md (§11, 200-line file limit)
+  Wiki: saved ~0 min | cost ~2 min (which wiki pages cover the moved functions)
