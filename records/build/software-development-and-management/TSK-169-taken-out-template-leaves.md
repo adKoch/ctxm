@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/cli/unapply-command/review.md   # the held-file notes and finishing hint the review changes for a released file
   - wiki/pages/core/history/plans/unapply-plan/README.md   # the 0.6 plan whose held-file behaviour a single template must keep
   - wiki/pages/testing/probes/history/unapply-probes.md   # probes of unapply in a real project, for the reviewer
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: TSK-155 reviewer; TSK-167 worker
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 amendment 1, "a")
 ---
@@ -99,3 +99,11 @@ Scenario: checks
   Wiki: saved ~10 min (unapply-plan/several.md) | cost ~10 min (how the own layer is rendered and combined: read update/whole.rs, apply/targets.rs, library/own.rs)
   Proposed: records/build/software-development-and-management/proposed/draft-left-out-template-held.md
   Proposed: records/build/software-development-and-management/proposed/own-part-render-without-template-defaults.md
+- 2026-11-18: review round 1: CHANGES REQUESTED (blocking: `unapply <file>` / `--take-original` of a held own-marked file restores onto the bare base and leaves own.toml behind). Sent back to the worker (review round 2/3).
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan/several.md — `finish_taken_out` kept a template listed while a held file named it; checked that `release` leaves no held file on the `--template` path, so B leaves the lock
+  Wiki: must-read wiki/pages/core/history/plans/unapply-restore.md — the held rows (`Keep(Conflict)`, `Keep(Deleted)`) keep the base as the only copy of the original; used to check what `release` drops, and that it matches §6.2
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/own-layer.md — `compose_own_layer` removes `own.toml` only when given an empty list; this led to finding 1 (the `File` path never calls it)
+  Wiki: must-read wiki/pages/cli/unapply-command/taking-out.md — the review's `Keep` note and held-file summary; checked the new single wording and the registry step
+  Wiki: read wiki/pages/cli/unapply-command/review.md, wiki/pages/core/history/ctxm-folder/draft-apply.md, wiki/pages/core/history/plans/unapply-plan/README.md
+  Wiki: missing what `unapply <file>` / `--take-original` do with an own-marked file (no page says it)
+  Wiki: saved ~10 min (unapply-restore.md) | cost ~5 min (where `.ctxm/` empty folders are pruned: project-fs/src/folders.rs)
