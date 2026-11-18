@@ -1,7 +1,7 @@
 ---
 id: TSK-156
 title: "CLI: update and unapply for a project with several templates"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/e2e.md                           # e2e approach and cli_sandbox for the new tests
   - wiki/pages/cli/output-and-exit-codes.md             # exit codes that keep their meaning
   - wiki/pages/development/wiki-pages.md                # form of the wiki pages this task edits
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -113,3 +113,10 @@ Scenario: checks
   Wiki: updated wiki/pages/cli/unapply-command/README.md, wiki/pages/cli/unapply-command/taking-out.md
   Wiki: saved ~5 min (unapply-command/taking-out.md: test layout to extend)
   Proposed: records/build/software-development-and-management/proposed/porcelain-up-to-date-conflicted-unused.md
+- 2026-11-18: review round 2 PASS (nitpick: docs/cli.md:76 still ~170 columns). Merged 3c2f7565; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/cli/apply-command.md — added.rs takes its conflict lines from update/review/conflicts.rs (unchanged this round)
+  Wiki: must-read wiki/pages/cli/update-command.md — porcelain record kinds keep their fields; this round changes only the update.rs module doc
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — the CLI passes the first template and the core moves all; TSK-160's edit to this page merges cleanly with this branch
+  Wiki: read wiki/pages/cli/unapply-command/README.md, wiki/pages/cli/unapply-command/taking-out.md (round-2 edits)
+  Wiki: saved ~3 min (taking-out.md: test list to compare with the e2e file)
+  Proposed: records/build/software-development-and-management/proposed/porcelain-up-to-date-conflicted-unused.md (joined: filed by the worker from my round-1 finding 3)
