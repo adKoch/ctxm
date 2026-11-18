@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+use ctxm_core::history::ManagedFile;
+use ctxm_core::status::FileState;
 use ctxm_core::MergeType;
 
 use super::*;
@@ -70,16 +72,13 @@ fn rust() -> AppliedTemplate {
 }
 
 #[test]
-fn an_up_to_date_update_names_the_files_still_conflicted() {
-    let lines = up_to_date(&rust(), ["a.md", "b\t.md"].into_iter());
-    assert_eq!(
-        lines,
-        [
-            "up-to-date\trust\tlocal\tb2",
-            "conflict\ta.md",
-            "conflict\tb\\t.md"
-        ]
-    );
+fn an_up_to_date_record_names_the_template_with_its_pin() {
+    assert_eq!(up_to_date(&rust()), "up-to-date\trust\tlocal\tb2");
+}
+
+#[test]
+fn a_conflict_record_escapes_the_path() {
+    assert_eq!(conflict("b\t.md"), "conflict\tb\\t.md");
 }
 
 #[test]
@@ -107,4 +106,36 @@ fn update_all_records_escape_the_project_path() {
     assert_eq!(project("/p\n1"), "project\t/p\\n1");
     assert_eq!(uncommitted("/p"), "working-tree\t/p\tuncommitted");
     assert_eq!(outcome("/p", "not-done"), "outcome\t/p\tnot-done");
+}
+
+fn modified_file_of(templates: &[&str]) -> FileStatus {
+    let file = ManagedFile {
+        path: "CLAUDE.md".to_string(),
+        templates: templates.iter().map(ToString::to_string).collect(),
+        merge_type: MergeType::MarkdownMerge,
+        executable: false,
+        has_base: true,
+        base_executable: None,
+        conflicted: false,
+    };
+    FileStatus {
+        file,
+        state: FileState::Modified,
+    }
+}
+
+#[test]
+fn a_file_record_of_one_template_keeps_its_three_fields() {
+    assert_eq!(
+        managed_file(&modified_file_of(&["rust"])),
+        "file\tCLAUDE.md\tmodified\trust"
+    );
+}
+
+#[test]
+fn a_file_record_lists_its_other_templates_in_trailing_fields() {
+    assert_eq!(
+        managed_file(&modified_file_of(&["game-code", "nix"])),
+        "file\tCLAUDE.md\tmodified\tgame-code\tnix"
+    );
 }

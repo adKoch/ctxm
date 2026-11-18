@@ -2,7 +2,7 @@
 //! wrote them (ADR-014 §2). Reads only; the project is the current directory (after `-C`).
 //! Exits 2 while a conflict is left.
 
-use ctxm_core::history::{load_history, AppliedTemplate, History, HistoryError};
+use ctxm_core::history::{load_history, AppliedTemplate, History, HistoryError, ManagedFile};
 use ctxm_core::library::escaped;
 use ctxm_core::status::{project_status, FileState, FileStatus, ProjectStatus};
 use ctxm_project_fs::ProjectDir;
@@ -70,8 +70,14 @@ fn print_summary(status: &ProjectStatus, output: &Output) -> Result<(), CliError
     for template in &status.templates {
         output.line(&output.stdout_style().bold(&applied(template)))?;
     }
+    let several = status.templates.len() > 1;
     for file in &status.files {
-        output.line(&summary_line(file))?;
+        let shown = if several {
+            path_with_templates(&file.file)
+        } else {
+            escaped(&file.file.path)
+        };
+        output.line(&summary_line(file, &shown))?;
     }
     Ok(())
 }
@@ -85,9 +91,16 @@ fn applied(template: &AppliedTemplate) -> String {
     )
 }
 
-/// `modified   CLAUDE.md`; an unreadable file also says why.
-fn summary_line(file: &FileStatus) -> String {
-    let line = format!("{:<10} {}", file.state.name(), escaped(&file.file.path));
+/// `CLAUDE.md (game-code, nix)`: in a project with several templates, the ones the file belongs
+/// to, in the order they were applied (REQ-009 §2a.5).
+fn path_with_templates(file: &ManagedFile) -> String {
+    let names: Vec<String> = file.templates.iter().map(|name| escaped(name)).collect();
+    format!("{} ({})", escaped(&file.path), names.join(", "))
+}
+
+/// `modified   CLAUDE.md`, with the path as `shown`; an unreadable file also says why.
+fn summary_line(file: &FileStatus, shown: &str) -> String {
+    let line = format!("{:<10} {shown}", file.state.name());
     match &file.state {
         FileState::Unreadable(problem) => format!("{line}: {problem}"),
         _ => line,

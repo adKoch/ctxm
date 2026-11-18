@@ -163,10 +163,7 @@ impl Session<'_> {
 
 /// An `up-to-date` record per template, then a `conflict` record per file still conflicted.
 fn up_to_date_records(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> {
-    let mut records: Vec<String> = target
-        .iter()
-        .flat_map(|template| porcelain::up_to_date(template, std::iter::empty()))
-        .collect();
+    let mut records: Vec<String> = target.iter().map(porcelain::up_to_date).collect();
     let conflicted = plan.files().iter().filter(|file| file.conflicted);
     records.extend(conflicted.map(|file| porcelain::conflict(&file.path)));
     records

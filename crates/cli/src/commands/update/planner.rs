@@ -7,7 +7,6 @@ use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
 
-use super::review::names;
 use crate::commands::apply::project_builtins;
 use crate::commands::status::{managed_history, project};
 use crate::error::CliError;
@@ -38,26 +37,18 @@ fn no_template() -> CliError {
 }
 
 /// The project's history if it names `template`, as `update --all` reaches a registered project;
-/// `None` when it names another template or none. `update --all` still handles one template
-/// per project (TSK-166), so several are refused.
-pub fn applied_named(history: History, template: &str) -> Result<Option<AppliedProject>, CliError> {
-    match history.templates.as_slice() {
-        [one] if one.name == template => {}
-        several if several.iter().any(|applied| applied.name == template) => {
-            return Err(several_templates(several));
-        }
-        _ => return Ok(None),
+/// `None` when it names another template or none. A project with several templates, this one
+/// among them, is updated with all of them, as `ctxm update` in it would (REQ-009 §2a.4).
+pub fn applied_named(history: History, template: &str) -> Option<AppliedProject> {
+    if !history
+        .templates
+        .iter()
+        .any(|applied| applied.name == template)
+    {
+        return None;
     }
     let templates = history.templates.clone();
-    Ok(Some(AppliedProject { history, templates }))
-}
-
-fn several_templates(templates: &[AppliedTemplate]) -> CliError {
-    CliError::Failed(format!(
-        "several templates are applied to this project ({}); `ctxm update --all` handles one \
-         template per project; nothing was written. Run `ctxm update` in the project",
-        names(templates)
-    ))
+    Some(AppliedProject { history, templates })
 }
 
 /// Plans the update of the project's templates to the library's current commit.

@@ -38,7 +38,10 @@ TSK-035 review):
 - A field that classifies holds a fixed word from a `match`, never a `Display` sentence (which may be reworded):
   change kinds, `mark` reasons and `warning` kinds (TSK-037), the `working-tree` states. The `outcome` words come
   from `Ending::word` in `commands/update/all/summary.rs`, a `match` too.
-- An up-to-date `update` prints `up-to-date` and then a `conflict` per file still conflicted, as the human output
+- A trailing field is how a record grows (TSK-166): `file` gives a file's templates after the third field, which
+  stays the first one, so a project with one template prints 0.6's records.
+- An up-to-date `update` prints `up-to-date` (one per template; `porcelain::up_to_date` gives only that record,
+  `commands/update.rs` adds the conflicts) and then a `conflict` per file still conflicted, as the human output
   names them (TSK-016); before, scripts had to ask `status`.
 - `update --all` prints each project's records after its `project` record (a skipped project has none), and the
   `outcome`s last, one per registered project in path order.

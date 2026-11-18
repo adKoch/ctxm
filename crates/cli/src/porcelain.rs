@@ -68,14 +68,20 @@ pub fn applied(template: &AppliedTemplate) -> String {
     record("applied", &fields.map(String::as_str))
 }
 
-/// `file <path> <state> <template>`: a managed file and how it compares with what ctxm wrote
-/// (`status`); the state is `conflicted`, `unchanged`, `modified`, `missing` or `unreadable`.
+/// `file <path> <state> <template> [<template>]...`: a managed file and how it compares with what
+/// ctxm wrote (`status`); the state is `conflicted`, `unchanged`, `modified`, `missing` or
+/// `unreadable`. The file's templates follow in the order they were applied: the first in the
+/// field 0.6 had, the others in trailing fields (ADR-014), so a file of one template keeps its
+/// record.
 pub fn managed_file(status: &FileStatus) -> String {
     let file = &status.file;
-    record(
-        "file",
-        &[&file.path, status.state.name(), file.first_template()],
-    )
+    let mut fields = vec![
+        file.path.as_str(),
+        status.state.name(),
+        file.first_template(),
+    ];
+    fields.extend(file.templates.iter().skip(1).map(String::as_str));
+    record("file", &fields)
 }
 
 /// `resolved <path> <conflicted files left>`: a conflict marked done (`resolve`).
@@ -83,16 +89,12 @@ pub fn resolved(path: &str, conflicts_left: usize) -> String {
     record("resolved", &[path, &conflicts_left.to_string()])
 }
 
-/// `up-to-date <name> <source> <commit>`: an update found nothing to change and wrote nothing;
-/// then a `conflict <path>` per file still conflicted, as the review names them.
-pub fn up_to_date<'a>(
-    template: &AppliedTemplate,
-    conflicted: impl Iterator<Item = &'a str>,
-) -> Vec<String> {
+/// `up-to-date <name> <source> <commit>`: an update found nothing to change in the template and
+/// wrote nothing. The caller adds a `conflict` record per file still conflicted, once for all
+/// the project's templates.
+pub fn up_to_date(template: &AppliedTemplate) -> String {
     let fields = [&template.name, &template.source, &template.commit];
-    let mut lines = vec![record("up-to-date", &fields.map(String::as_str))];
-    lines.extend(conflicted.map(conflict));
-    lines
+    record("up-to-date", &fields.map(String::as_str))
 }
 
 /// `unapplied <name> <source> <commit> <files of the template still managed> <removed|applied>`:
