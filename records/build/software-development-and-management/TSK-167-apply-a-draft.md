@@ -1,21 +1,75 @@
 ---
 id: TSK-167
 title: "Core: apply a draft and keep the project's own layer"
-status: proposed
+status: submitted
 requirement: REQ-009
 release: 0.7
 milestone: 2
 branch: task/TSK-167-draft-apply
-depends_on: [TSK-160]
-scope: [to be set when written]
+depends_on: [TSK-160, TSK-168]
+scope: [crates/core/src/draft/**, crates/core/src/update/whole.rs, crates/core/src/update/whole/**, crates/core/src/update/mod.rs, crates/core/src/update/plan.rs, crates/core/src/update/files.rs, crates/core/src/history/**, crates/core/src/unapply/given_back.rs, crates/core/src/unapply/mod.rs, crates/core/src/status/**, wiki/pages/core/history/ctxm-folder/**, wiki/pages/core/history/plans/update-whole.md, wiki/pages/core/history/status-and-diff.md]
 wiki:
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
+## Must read
+
 ## Goal
-Applying a draft writes exactly what its preview showed, records the own layer as managed (kept in `.ctxm/`, applied
-on top at every later plan, `unchanged` in status), and removes the draft (REQ-009 §2.6, §2a.8; ADR-022 §2, §4).
+Applying a draft writes exactly what its preview showed, makes the draft the project's setup (its templates in their
+order, its values, its own layer), keeps the own layer's fragments in `.ctxm/` as a managed part of the project, and
+removes the draft (REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-022 §2, §4).
+
+## Acceptance criteria
+```gherkin
+Scenario: a new project from a draft
+  Given an empty folder with a draft of [game-code, nix] and an own fragment for CLAUDE.md and one for
+    .claude/rules/project.md
+  When the draft is applied
+  Then the written files equal the preview's files, the lock lists game-code and nix and the own layer, and the
+    draft is gone
+
+Scenario: the own layer stays managed
+  Given that project, and a newer game-code in the library
+  When the project is updated, and when its status is read
+  Then the own parts stay on top of game-code's in CLAUDE.md, .claude/rules/project.md is unchanged, and status
+    reports the own files as unchanged
+
+Scenario: a draft that changes an applied project
+  Given a project with [game-code, nix] applied, and a draft started from it that removes nix and changes a value
+  When the draft is applied
+  Then nix's files are given back as unapply --template gives them back, the value is the draft's, and the lock
+    lists only game-code
+
+Scenario: the library moved on, or the project changed
+  Given a draft previewed at one library commit or one state of the project
+  When the draft is applied after either changed
+  Then the plan says so and its identifier differs from the preview's, so nothing is written without a new review
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes
+```
+
+## Constraints
+- The draft is the whole setup: values the draft does not have are not kept (Leader decision within REQ-009, Log).
+- A file only the own layer writes is managed like any other; the lock records the own layer by its mark, which no
+  template can be named (TSK-158). A lock with the own layer may need a new format version; older locks read as
+  before.
+- Same planning path as the preview (TSK-160), so applying writes byte for byte what the preview showed.
+- No CLI change (TSK-161).
+
+## Out of scope
+- Commands and the web UI (TSK-161–163).
+
+## Testing notes
+- Core tests on an in-memory library and project: new folder, update after apply with the own layer, applied
+  project changed by a draft, moved library and moved project.
+
+## Release notes
+- (with TSK-161) `ctxm apply` writes a draft into the project; the project's own parts stay managed.
 
 ## Log
-- 2026-11-18: goal written by the Leader; the item is written in full when TSK-160 is merged.
+- 2026-11-18: written in full by the Leader after TSK-160. Leader decisions within REQ-009: a draft is the whole
+  setup, so applying it sets the project's values to the draft's; a template a draft drops is given back as
+  `unapply --template` does (not dropped as an update drops files). Runs after TSK-168 (both touch core unapply).
