@@ -1,7 +1,7 @@
 ---
 id: TSK-153
 title: "Core: update plans every template of a project together"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/core/history/plans/apply-plan.md   # the plan shape and write plan that update shares with apply
   - wiki/pages/core/history/ctxm-folder/lock.md   # the lock (format 5 after TSK-152): templates list, per-file template
   - wiki/pages/testing/probes/history/update-probes.md   # reviewer and tester: update cases already probed
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -105,3 +105,9 @@ Scenario: checks
   Wiki: read wiki/pages/core/history/plans/apply-plan.md (a directory fragment becomes one fragment per file)
   Wiki: updated wiki/pages/core/history/plans/update-whole.md
   Wiki: cost ~3 min (where directory fragments are expanded into files: apply/fragments.rs, not flatten)
+- 2026-11-18: review round 2 PASS. Merged 080378e2; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/plans/update-plan.md — a managed file's new render is combined onto its stored base; checked that the directory file's update is a plain `Modify` with the new content.
+  Wiki: must-read wiki/pages/core/library/flattening.md — flatten returns entries, and a directory entry's target is the folder until the fragments are read; this is the gap the fix closes.
+  Wiki: must-read wiki/pages/core/history/plans/apply-identifier.md — update ids keep the tag `ctxm update plan 2`, unchanged in this round.
+  Wiki: read wiki/pages/core/history/plans/update-whole.md, wiki/pages/core/history/plans/apply-plan.md
+  Wiki: saved ~5 min (apply-plan.md — where directory fragments are expanded into files)
