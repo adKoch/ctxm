@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/core/history/plans/update-whole.md   # the whole-project plan the marks later feed (TSK-160)
   - wiki/pages/core/history/plans/README.md   # lists plan pages; the new attribution.md is added here
   - wiki/pages/development/golden-vectors/README.md   # vectors if a handler output must stay unchanged
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -92,3 +92,10 @@ Scenario: checks
   Wiki: created wiki/pages/core/history/plans/attribution.md
   Wiki: updated wiki/pages/core/history/plans/README.md
   Wiki: saved ~10 min (handler-pitfalls.md, diffy full-alignment recipe)
+- 2026-11-18: review round 1: CHANGES REQUESTED (blocking: apply/plan.rs 201 → 212 lines, over the 200-line limit without an exception comment). Sent back to the worker (review round 2/3).
+  Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — a new target takes its first fragment as is; I checked that `Target::add` marks every line of such a file as that fragment's
+  Wiki: must-read wiki/pages/core/library/flattening.md — `source` is the template whose settings won, and own entries have `source` = `OWN_LAYER` "."; this is behind suggestion 2 and the `is_own` check
+  Wiki: must-read wiki/pages/core/formats/README.md — `combine` returns only content and warnings, and a handler warns only when it left the content unchanged (`Combined::unchanged`), so leaving the marks unchanged after a warning is correct
+  Wiki: read wiki/pages/core/history/plans/attribution.md (new), wiki/pages/core/history/plans/README.md
+  Wiki: also used .claude/rules/clean-code.md (§11 file length, Exceptions)
+  Wiki: saved ~5 min (flattening.md, which `source` wins)
