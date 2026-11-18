@@ -81,3 +81,11 @@ Scenario: checks
   Wiki: must-read wiki/pages/core/history/project-files.md — every .ctxm/ read and write goes through ProjectFiles, writes are all or nothing via WritePlan, and WritePlan::new refuses non-canonical and colliding paths
   Wiki: read wiki/pages/core/history/write-refusals.md, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/created-folders.md
   Wiki: cost ~5 min (checking whether any public core API exposes the inside-.ctxm/ check: none does)
+- 2026-11-18: submission 8be21b7c. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a committed lock is outside input, checked on read like template.toml (canonical paths, none inside .ctxm/ in any case, no duplicates, newer version read first); the draft's read follows that model
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/README.md — .ctxm/ holds the lock and the base/rendered copies; I added the draft's line and table row
+  Wiki: must-read wiki/pages/core/history/project-files.md — every .ctxm/ write is a WritePlan applied all or nothing by write_all, and WritePlan::new refuses non-canonical and colliding paths before any file system access (reused for the target checks)
+  Wiki: read wiki/pages/core/history/write-refusals.md, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/created-folders.md
+  Wiki: created wiki/pages/core/history/ctxm-folder/draft.md
+  Wiki: updated wiki/pages/core/history/ctxm-folder/README.md
+  Wiki: saved ~10 min (ctxm-folder/lock.md and project-files.md: the shape of the format and port code to copy)
