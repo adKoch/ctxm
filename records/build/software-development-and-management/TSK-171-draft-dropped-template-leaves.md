@@ -1,13 +1,13 @@
 ---
 id: TSK-171
 title: "Correction: a template a draft drops always leaves the project"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 2
 branch: task/TSK-171-draft-drop-leaves
 depends_on: [TSK-167, TSK-169]
-scope: [crates/core/src/draft/**, crates/core/src/update/files.rs, crates/core/src/update/whole/**, crates/core/src/unapply/given_back.rs, wiki/pages/core/history/ctxm-folder/draft-apply.md]
+scope: [crates/core/src/draft/**, crates/core/src/update/files.rs, crates/core/src/update/whole/**, crates/core/src/unapply/given_back.rs, wiki/pages/core/history/ctxm-folder/draft-apply.md, wiki/pages/core/history/plans/unapply-plan/several.md]
 wiki:
   - wiki/pages/core/history/plans/unapply-restore.md   # the table of situations: held vs released, what release changes
   - wiki/pages/core/history/ctxm-folder/draft-preview.md   # the preview must show the edited file as kept and no longer managed
@@ -76,3 +76,4 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader from the owner's decision; closes proposed/draft-left-out-template-held.md
   (TSK-169 worker). Correction with the owner's approval.
+- 2026-11-18: references set by the librarian (690fd95d); unapply-plan/several.md added to scope. Dispatched to worker (parallel with TSK-170).
