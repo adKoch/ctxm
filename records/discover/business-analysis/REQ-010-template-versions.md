@@ -1,0 +1,90 @@
+---
+id: REQ-010
+title: Template versions in the library's git history, used side by side
+status: draft
+owner: adam koc
+approved_by:
+release: 0.8
+---
+
+# REQ-010: Template versions
+
+Source: the owner on 2026-11-18, answering whether one template can be updated alone (REQ-009 §6.1):
+- "Wouldn't that call for versioning? We could have our templates have a history with versioning being just a simple
+  increment like 6. When we would introduce changes it would make it into an unversioned snapshot which we would have
+  to make into a version manually. We would probably need some library status command to print status and warning
+  that some templates have unversioned changes."
+- "since we already use git, can't we use it also for our template versions? We would be able to keep using e.g.
+  coding@3 and coding@2 in parallel. Our status should also print if a template is inheriting from not the most
+  recent versioned. We also need our webui to have a version selector and show the latest version by default"
+
+## 1. Problem
+1. A template has no version of its own: a project pins the whole library at one commit (ADR-005), so every template
+   of a project moves together and one template cannot be updated alone (REQ-009 §2a.4, held open).
+2. A change to a template reaches every project on its next update, finished or not; nothing marks a template as
+   released.
+3. A template cannot keep using an older version of a template it links (e.g. `coding@2`) while another uses the
+   newer one.
+
+## 2. Decisions [PROPOSED, for the owner]
+1. **What a version is:** a whole number per template (1, 2, 3 …), stored as a git tag in the library,
+   `<template>@<n>`, on the commit that released it. *(Recommended; the owner's "simple increment" and "use git".)*
+2. **Unreleased changes:** a template whose files differ from its latest version is *unversioned*; nothing changes
+   for projects until it is released. Releasing is explicit: `ctxm template release <name>` tags the next number,
+   after showing what changed since the last version. *(Recommended.)*
+3. **A link names a version:** `link = "coding@3"`. A link without a version means the latest version at the time
+   the linking template is released, written into its released `template.toml` so a version never moves.
+   *(Recommended.)* Not proposed: links that always follow the newest version.
+4. **Two versions of one template in one project** (a project using `godot-game-dev`, which links `coding@3`, and
+   `python`, which links `coding@2`):
+   - a. both are flattened as separate layers in link order; where they write the same entry, the later one wins, as
+     two different templates do today *(Recommended: "in parallel" as asked; status warns, see 5)*;
+   - b. refused until the templates agree on one version;
+   - c. the newer version is used for both.
+5. **Status warnings:** `ctxm library status` lists templates with unversioned changes and links to a version that is
+   not the latest; `ctxm status` in a project says when a template it uses, or one they link, has a newer version.
+   *(Recommended.)*
+6. **Projects pin versions:** a project records each template's version instead of one library commit;
+   `ctxm update` moves every template to its latest version, `ctxm update <template>` only that one (closes REQ-009
+   §2a.4). *(Recommended.)*
+7. **Web UI:** a version selector on a template's page, showing the latest version by default; earlier versions are
+   read-only. *(Recommended; the owner's words.)*
+8. **Existing libraries:** a template with no tag counts as unversioned at version 0; the first release makes it
+   version 1. Projects pinned to a commit keep working until their next update. *(Recommended.)*
+
+## 3. Constraints [PROPOSED]
+- Offline and local-first as today: versions are local git tags; pushing them is the later hosted server's.
+- A released version never changes: its tag never moves, and a release with no change is refused.
+- No change to how files merge; only which version of a template is read.
+
+## 4. Acceptance [PROPOSED]
+```gherkin
+Scenario: a template is released
+  Given coding with changes since coding@2
+  When the owner runs ctxm template release coding
+  Then the review shows the changes since coding@2, and coding@3 is tagged
+
+Scenario: library status warns
+  Given coding with unreleased changes, and python linking coding@2 while coding@3 exists
+  When the owner runs ctxm library status
+  Then coding is listed as unversioned and python as linking an older coding
+
+Scenario: two versions side by side
+  Given godot-game-dev linking coding@3 and python linking coding@2, both applied to a project
+  When the project is planned
+  Then both versions are read, the later one wins where they write the same entry, and ctxm status names the older
+    link
+
+Scenario: one template updated alone
+  Given a project with game-code@4 and nix@2, and nix@3 released
+  When the owner runs ctxm update nix
+  Then only nix moves to version 3
+
+Scenario: the web UI shows the latest version
+  When the owner opens a template's page
+  Then the latest version is shown, and a selector lists every version
+```
+
+## 5. Out of scope
+- Pushing tags to a hosted server, and version ranges (`coding@>=2`).
+- Branches per template.
