@@ -3,6 +3,7 @@
 //! project are read through their ports, and the caller writes `ApplyPlan::write_plan` with
 //! `ProjectFiles::write_all` once the user agrees.
 
+pub(crate) mod attribution;
 pub(crate) mod code;
 mod error;
 pub(crate) mod format;
@@ -16,6 +17,7 @@ mod tests;
 
 use std::collections::BTreeMap;
 
+pub use attribution::{FileMarks, LineMark};
 pub use code::{risks_of, CodeRisk};
 pub use error::ApplyError;
 pub(crate) use plan::{applied_file, managed_file, planned_file};
