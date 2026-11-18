@@ -1,7 +1,7 @@
 ---
 id: TSK-155
 title: "Core: unapply one template by re-planning the others"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/testing/probes/history/unapply-probes.md   # reviewer/tester probes of unapply
   - wiki/pages/core/history/created-folders.md   # folders freed when a template's only files are removed
   - wiki/pages/core/library/flattening.md   # the flatten order and own layer the re-plan reads
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -90,3 +90,10 @@ Scenario: checks
   Wiki: updated wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/update-and-unapply.md
   Wiki: saved ~10 min (update-whole.md) | cost ~10 min (why the shared Markdown file conflicted: update.rs vs markdown/restore)
   Proposed: records/build/software-development-and-management/proposed/taken-out-section-next-to-owners-edit.md
+- 2026-11-18: review round 1 PASS (non-blocking: 1. a held B-only file keeps B listed, so the next update brings B's parts back into shared files — owner question at milestone triage; 2. `Keep` reasons are lost in the UpdatePlan — for TSK-156's review text; 3. update ↔ unapply now depend on each other and `Parts.taking_out` acts as a flag; 4. `compose`, `plan_whole`, `plan_unapplying` over 20 lines — corrections for triage). Merged eb0ed481; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — an added template is planned through `plan_whole` with every template at the request's pin; I checked that `plan_taken_out` reuses it with the template removed and `give_back` set.
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan.md — a template with no file left goes from the lock and a held file keeps it listed; `finish_taken_out` keeps that rule (finding 1).
+  Wiki: must-read wiki/pages/core/history/plans/unapply-restore.md — the restore table (Restore/Remove/Unchanged/Keep, held vs released); I checked the mapping in `given_back.rs` against it, including Keep(CreatedAndEdited) → released.
+  Wiki: also used wiki/pages/testing/probes/history/unapply-probes.md (a template still listed means an update plans it all again, the basis of finding 1), wiki/pages/core/history/created-folders.md, records/design/architecture-management/ADR-022-several-templates-per-project.md §2, .claude/rules/clean-code.md
+  Wiki: missing — no page says whether core modules (update ↔ unapply) may depend on each other
+  Wiki: saved ~10 min (unapply-probes.md: held file keeps the template listed, so an update re-plans it) | cost ~5 min (whether intra-core module cycles are allowed)
