@@ -1,7 +1,7 @@
 ---
 id: TSK-153
 title: "Core: update plans every template of a project together"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -79,3 +79,4 @@ Scenario: checks
 - 2026-11-18: written by the Leader. Open with the owner: REQ-009 §2a.4 "`ctxm update <template>` only that one"
   conflicts with one library commit per project (a shared layer such as `coding` cannot be at two versions).
 - 2026-11-18: references set by the librarian (c748011c); dispatch after TSK-152 merges. Librarian flag: lock.md says version 4 until TSK-152 merges.
+- 2026-11-18: dispatched to worker (wave 2, parallel with the other wave-2 task).
