@@ -70,3 +70,9 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader.
 - 2026-11-18: references set by the librarian (24aa9eb). Dispatched to worker (wave 1, parallel with the other wave-1 task).
+- 2026-11-18: submission e9ac6e60. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/library/flattening.md — a template is marked included only after it is walked, and the stack is checked first (sibling cycles); the list walk reuses `include` so that shape still holds
+  Wiki: must-read wiki/pages/core/library/joining.md — for the same fragment and target the later link wins and keeps the first position; this is the rule the [A, B] / [B, A] test checks
+  Wiki: read wiki/pages/development/wiki-pages.md
+  Wiki: updated wiki/pages/core/library/flattening.md (flatten_list paragraph: naming, refusals, where settle lives; left `reviewed:` for the librarian)
+  Wiki: saved ~5 min (flattening.md)
