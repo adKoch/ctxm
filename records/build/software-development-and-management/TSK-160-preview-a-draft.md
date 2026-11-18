@@ -1,7 +1,7 @@
 ---
 id: TSK-160
 title: "Core: preview a draft — every resulting file, with its marks and its difference to the disk"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/core/history/project-files.md   # the read-only project port, to show nothing is written
   - wiki/pages/core/history/status-and-diff.md   # the difference to the disk, if it is shown the way status does
   - wiki/pages/testing/tiers.md   # in-memory library and project doubles of the core tests
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -111,3 +111,11 @@ Scenario: checks
   Wiki: updated wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/plans/update-whole.md, wiki/pages/core/history/created-folders.md
   Wiki: saved ~0 min | cost ~0 min (round 2 needed no lookups)
   Proposed: records/build/software-development-and-management/proposed/update-error-mapping-repeated.md
+- 2026-11-18: review round 2 PASS. Merged 06d82d48; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — plan_added plans the whole with plan_whole's steps; checked plan_drafted still runs the same plan_files, now in update/whole.rs
+  Wiki: must-read wiki/pages/core/history/plans/attribution.md — after the 3-way merge, lines the combined content lacks are Existing; unchanged in this round
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — Draft::validate runs before planning; still the first step of preview_draft
+  Wiki: must-read wiki/pages/core/library/flattening.md — own entries come last in the draft's order with fragment = own_fragment_path; read_fragments moved unchanged
+  Wiki: also used wiki/pages/development/rust-workspace.md (rule 4: review checks free functions for 4 arguments), wiki/pages/core/history/created-folders.md
+  Wiki: saved ~0 min | cost ~0 min (round 2 needed no lookups)
+  Proposed: records/build/software-development-and-management/proposed/update-error-mapping-repeated.md (joined as finder; filed by the worker)
