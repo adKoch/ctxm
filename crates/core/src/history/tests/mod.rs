@@ -9,6 +9,7 @@ mod lock_templates;
 mod lock_versions;
 pub(crate) mod memory_files;
 mod messages;
+mod own_layer;
 mod plan;
 mod refusals;
 mod save;
@@ -55,6 +56,6 @@ fn applied_history() -> History {
 fn older_lock(version: u32) -> String {
     render_lock(&applied_history())
         .unwrap()
-        .replace("version = 5", &format!("version = {version}"))
+        .replace("version = 6", &format!("version = {version}"))
         .replace("templates = [\"go\"]", "template = \"go\"")
 }

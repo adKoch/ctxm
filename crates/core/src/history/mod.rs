@@ -8,6 +8,7 @@ mod folders;
 mod layout;
 mod lock;
 mod model;
+pub(crate) mod own;
 mod plan;
 mod port;
 mod save;
@@ -21,10 +22,12 @@ pub(crate) mod tests;
 pub use error::HistoryError;
 pub use folders::{freed_folders, missing_folders};
 pub use layout::{
-    copy_path, is_in_history_folder, own_fragment_path, CopyKind, DRAFT_PATH, LOCK_PATH,
+    copy_path, is_in_history_folder, own_fragment_path, own_layer_content_path, CopyKind,
+    DRAFT_PATH, LOCK_PATH, OWN_LAYER_PATH,
 };
 pub use lock::{parse_lock, render_lock};
 pub use model::{AppliedTemplate, History, ManagedFile};
+pub use own::{compose_own_layer, read_own_layer};
 pub use plan::{FileAction, FileChange, WritePlan};
 pub use port::{ProjectError, ProjectFile, ProjectFiles};
 pub use save::{

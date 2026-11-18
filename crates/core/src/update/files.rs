@@ -1,19 +1,21 @@
 //! What the update does to each file: targets of the new render in the whole's order, then the
-//! managed files no template writes any more, in the history's order. Taking a template out
-//! gives those back as an unapply does (`GiveBack`).
+//! managed files no part of the whole writes any more, in the history's order. Taking a template
+//! out or applying a draft gives back those a left-out template or own fragment wrote, as an
+//! unapply does (`GiveBack`).
 
 use std::collections::BTreeSet;
 
 use crate::apply::attribution::{marked_alike, LineMark};
 use crate::apply::targets::{MarkedLines, Target};
-use crate::apply::ApplyError;
+use crate::draft::OwnFragment;
 use crate::history::{
-    missing_folders, read_base, AppliedFile, History, ManagedFile, ProjectFile, ProjectFiles,
-    ReleasedFile, RenderedCopy, UpdatedFiles,
+    AppliedFile, History, ManagedFile, ProjectFile, ProjectFiles, ReleasedFile, RenderedCopy,
+    UpdatedFiles,
 };
+use crate::library::OWN_LAYER;
 
 use super::error::UpdateError;
-use super::plan::{UpdateChange, UpdatedFile};
+use super::plan::UpdatedFile;
 use super::writers::Writers;
 use super::{kept, new_target, released};
 
@@ -86,14 +88,30 @@ pub(super) struct Before<'a> {
     pub project: &'a dyn ProjectFiles,
     pub history: &'a History,
     pub writers: &'a Writers,
-    /// Set when a template is taken out; an update drops such a file instead (`released.rs`).
+    /// The whole's templates and own layer after the plan.
+    pub templates: &'a [String],
+    pub own: &'a [OwnFragment],
+    /// Set when a template is taken out or a draft applied; an update drops such a file instead
+    /// (`released.rs`).
     pub give_back: Option<GiveBack>,
 }
 
 impl Before<'_> {
-    /// The templates `path` belongs to after the update.
+    /// The templates `path` belongs to after the update, then the own layer's mark when it
+    /// writes `path` (lock format 6): it is on top of every template.
     pub fn templates_of(&self, path: &str) -> Vec<String> {
-        self.writers.templates_of(path, self.history.file(path))
+        let mut names = self.writers.templates_of(path, self.history.file(path));
+        if self.own.iter().any(|fragment| fragment.target == path) {
+            names.push(OWN_LAYER.to_string());
+        }
+        names
+    }
+
+    /// Whether a managed file no part of the whole writes any more lost one of its writers
+    /// with the setup (a template or own fragment left out), not only by a template's change.
+    fn left_out(&self, managed: &ManagedFile) -> bool {
+        let gone = |name: &String| name == OWN_LAYER || !self.templates.contains(name);
+        managed.templates.iter().any(gone)
     }
 }
 
@@ -154,41 +172,11 @@ fn update_target(before: &Before, target: Target) -> Result<FileUpdate, UpdateEr
     }
 }
 
-/// A managed file no template of the whole writes any more.
+/// A managed file no part of the whole writes any more: given back when one of its writers was
+/// left out (as `unapply --template` gives it back), else dropped as an update drops it.
 fn leave(before: &Before, managed: &ManagedFile) -> Result<FileUpdate, UpdateError> {
     match before.give_back {
-        Some(give_back) => give_back(before.project, managed),
-        None => released::release(before.project, managed, Vec::new()),
+        Some(give_back) if before.left_out(managed) => give_back(before.project, managed),
+        _ => released::release(before.project, managed, Vec::new()),
     }
-}
-
-/// The new fragments go onto what an apply combined them onto: a managed file's stored base
-/// (none when the apply created it), so a template that did not change renders the stored
-/// `rendered` copy again; a new target's file on disk.
-pub(super) fn combined_onto(
-    reading: &Before,
-    path: &str,
-) -> Result<Option<ProjectFile>, ApplyError> {
-    let Some(managed) = reading.history.file(path) else {
-        return Ok(reading.project.read(path)?);
-    };
-    let base = read_base(reading.project, managed)?;
-    Ok(base.map(|bytes| ProjectFile {
-        bytes,
-        executable: false,
-    }))
-}
-
-/// The folders the update makes for the files it creates, recorded with the apply's, so that an
-/// unapply removes them too (DEF-002).
-pub(super) fn created_folders(
-    project: &dyn ProjectFiles,
-    files: &[Decided],
-) -> Result<Vec<String>, UpdateError> {
-    let created = files.iter().map(|decided| &decided.update.review.file);
-    let created = created.filter(|file| file.change == UpdateChange::Create);
-    Ok(missing_folders(
-        project,
-        created.map(|file| file.path.as_str()),
-    )?)
 }

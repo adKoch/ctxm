@@ -4,6 +4,9 @@ const HISTORY_FOLDER: &str = ".ctxm";
 pub const LOCK_PATH: &str = ".ctxm/ctxm.lock";
 /// The project's draft (REQ-009 §2.3, ADR-022 §4); its own fragments are stored beside it.
 pub const DRAFT_PATH: &str = ".ctxm/draft/draft.toml";
+/// The project's own layer once a draft is applied (REQ-009 §2a.7–2a.8); each fragment's content
+/// is stored at `own_layer_content_path`.
+pub const OWN_LAYER_PATH: &str = ".ctxm/own.toml";
 
 /// The two stored copies kept per managed file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,6 +29,11 @@ pub fn copy_path(kind: CopyKind, path: &str) -> String {
 /// The project path where the draft stores the content of its own fragment for `target`.
 pub fn own_fragment_path(target: &str) -> String {
     format!("{HISTORY_FOLDER}/draft/own/{target}")
+}
+
+/// The project path where the applied own layer stores the content of its fragment for `target`.
+pub fn own_layer_content_path(target: &str) -> String {
+    format!("{HISTORY_FOLDER}/own/{target}")
 }
 
 /// Whether a project path is inside `.ctxm/`. A managed file or a draft's target there could

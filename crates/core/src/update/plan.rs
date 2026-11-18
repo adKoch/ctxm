@@ -1,20 +1,16 @@
 //! The plan of an update: what happens to each file, the history that records it, and the write
 //! plan the caller runs once the user agrees (ADR-004, ADR-008, ADR-014 §3).
 
-use std::collections::BTreeMap;
-
 use crate::apply::fragments::RenderedFragment;
 use crate::apply::CodeRisk;
 use crate::handler::Warning;
-use crate::history::{
-    compose_update, render_lock, AppliedTemplate, History, UpdatedFiles, WritePlan,
-};
+use crate::history::{compose_update, render_lock, History, UpdatedFiles, WritePlan};
 use crate::merge_type::MergeType;
-use crate::unapply::{finish_taken_out, taken_out_id};
 
 use super::error::UpdateError;
 use super::files::{FileUpdate, Review};
 use super::identity::{identify, UpdateInputs};
+use super::whole::Recording;
 use super::UpdateRequest;
 
 /// What the update does to one file.
@@ -77,6 +73,11 @@ impl UpdatePlan {
         &self.files
     }
 
+    /// The files, taken out of the plan (a draft's preview shows them without the plan).
+    pub(crate) fn into_files(self) -> Vec<UpdatedFile> {
+        self.files
+    }
+
     /// The history after the update.
     pub fn history(&self) -> &History {
         &self.history
@@ -124,19 +125,17 @@ pub(super) struct Parts<'a> {
     pub before: History,
     pub history: History,
     pub fragments: &'a [RenderedFragment],
-    /// A template is taken out (`plan_taken_out`), not updated or added.
-    pub taking_out: bool,
+    pub recording: Recording,
 }
 
 pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePlan, UpdateError> {
     let mut history = parts.history;
     let (saved, reviews) = record_all(updates, &mut history);
-    let freed = match parts.taking_out {
-        true => finish_taken_out(&parts.before, &mut history),
-        false => Vec::new(),
-    };
+    let freed = parts.recording.finish(&parts.before, &mut history);
     let history = history.sorted();
-    let write_plan = compose_update(&history, &saved)?.removing_empty_folders(freed)?;
+    let write_plan = compose_update(&history, &saved)?
+        .removing_empty_folders(freed)?
+        .adding(parts.recording.changes())?;
     let id = identify(&UpdateInputs {
         request: parts.request,
         lock_before: &render_lock(&parts.before)?,
@@ -146,11 +145,7 @@ pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePl
         write_plan: &write_plan,
     });
     Ok(UpdatePlan {
-        id: if parts.taking_out {
-            taken_out_id(&id)
-        } else {
-            id
-        },
+        id: parts.recording.identifier(id),
         files: reviews.into_iter().map(|review| review.file).collect(),
         history,
         write_plan,
@@ -166,31 +161,4 @@ fn record_all(updates: Vec<FileUpdate>, history: &mut History) -> (UpdatedFiles,
         reviews.push(update.review);
     }
     (saved, reviews)
-}
-
-/// `before` with `templates`, the whole's names in its order, each pinned to the request's
-/// commit, and the request's values. The files are left out, as each is recorded on its own.
-pub(super) fn history_after(
-    before: &History,
-    templates: &[String],
-    request: &UpdateRequest,
-) -> History {
-    let pinned = templates.iter().map(|name| AppliedTemplate {
-        name: name.clone(),
-        source: request.source.to_string(),
-        commit: request.commit.to_string(),
-    });
-    History {
-        templates: pinned.collect(),
-        values: values_after(before, request),
-        files: Vec::new(),
-        folders: before.folders.clone(),
-    }
-}
-
-/// The history's project values, overridden by the request's (ADR-007).
-fn values_after(before: &History, request: &UpdateRequest) -> BTreeMap<String, String> {
-    let mut values = before.values.clone();
-    values.extend(request.values.clone());
-    values
 }

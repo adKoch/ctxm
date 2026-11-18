@@ -1,20 +1,28 @@
 //! Planning a whole (ADR-022 §1–2, §4): the project's templates after the plan, in the order they
 //! are flattened, with the own layer on top, rendered, combined onto each file and merged three
-//! ways with the disk. Every plan takes these steps: update, adding or taking out a template,
-//! and a draft's preview, which stops before the plan is recorded.
+//! ways with the disk, then recorded. Every plan takes these steps: update, adding or taking out
+//! a template, and applying or previewing a draft.
+
+mod disk;
+mod recording;
+
+pub(crate) use recording::{Drafting, Recording};
+
+use disk::{combined_onto, created_folders};
 
 use std::collections::BTreeMap;
 
+use crate::apply::attribution::LineMark;
 use crate::apply::fragments::{Fragment, RenderedFragment};
 use crate::apply::{check_value_names, fragments, targets, ApplyError};
 use crate::draft::OwnFragment;
-use crate::history::{History, ProjectFiles};
+use crate::history::{AppliedTemplate, History, ProjectFiles};
 use crate::library::{flatten_with_own, FlatEntry, LibraryStore};
 use crate::rendering::RenderContext;
 
 use super::error::UpdateError;
-use super::files::{combined_onto, created_folders, decide, Before, Decided, GiveBack};
-use super::plan::{compose, history_after, Parts};
+use super::files::{decide, Before, Decided, FileUpdate};
+use super::plan::{compose, Parts};
 use super::writers::Writers;
 use super::{UpdatePlan, UpdateRequest};
 
@@ -22,11 +30,16 @@ use super::{UpdatePlan, UpdateRequest};
 pub(super) struct Whole<'a> {
     pub before: History,
     pub templates: Vec<String>,
-    /// The project's own layer, on top of every template; only a draft has one so far.
+    /// The project's own layer after the plan, on top of every template.
     pub own: &'a [OwnFragment],
     pub request: &'a UpdateRequest<'a>,
-    /// Set when a template is taken out (`plan_taken_out`).
-    pub give_back: Option<GiveBack>,
+    pub recording: Recording,
+}
+
+/// A recorded plan, and where each line of each file after it comes from, by path.
+pub(crate) struct MarkedPlan {
+    pub plan: UpdatePlan,
+    pub marks: BTreeMap<String, Vec<LineMark>>,
 }
 
 /// The plan of the whole, recorded: history, stored copies and identifier.
@@ -35,31 +48,51 @@ pub(super) fn plan_whole(
     project: &dyn ProjectFiles,
     whole: Whole,
 ) -> Result<UpdatePlan, UpdateError> {
+    Ok(plan_marked(library, project, whole)?.plan)
+}
+
+/// `plan_whole` with the marks of every file's lines (REQ-009 §2.4).
+pub(super) fn plan_marked(
+    library: &dyn LibraryStore,
+    project: &dyn ProjectFiles,
+    whole: Whole,
+) -> Result<MarkedPlan, UpdateError> {
     let planned = plan_files(library, project, &whole)?;
+    let (updates, marks) = split_marks(planned.files);
     let parts = Parts {
         request: whole.request,
         before: whole.before,
         history: planned.history,
         fragments: &planned.rendered,
-        taking_out: whole.give_back.is_some(),
+        recording: whole.recording,
     };
-    let updates = planned.files.into_iter().map(|file| file.update).collect();
-    compose(parts, updates)
+    let plan = compose(parts, updates)?;
+    Ok(MarkedPlan { plan, marks })
+}
+
+fn split_marks(files: Vec<Decided>) -> (Vec<FileUpdate>, BTreeMap<String, Vec<LineMark>>) {
+    let mut marks = BTreeMap::new();
+    let updates = files.into_iter().map(|decided| {
+        let path = decided.update.review.file.path.clone();
+        marks.insert(path, decided.marks);
+        decided.update
+    });
+    (updates.collect(), marks)
 }
 
 /// Every file of a whole, before the plan records them.
-pub(super) struct Planned {
-    pub history: History,
-    pub rendered: Vec<RenderedFragment>,
-    pub files: Vec<Decided>,
+struct Planned {
+    history: History,
+    rendered: Vec<RenderedFragment>,
+    files: Vec<Decided>,
 }
 
-pub(super) fn plan_files(
+fn plan_files(
     library: &dyn LibraryStore,
     project: &dyn ProjectFiles,
     whole: &Whole,
 ) -> Result<Planned, UpdateError> {
-    let mut history = history_after(&whole.before, &whole.templates, whole.request);
+    let mut history = history_after(whole);
     check_value_names(&history.values)?;
     let rendered = render(library, whole, &history.values)?;
     let writers = Writers::read(library, &whole.templates)?;
@@ -67,7 +100,9 @@ pub(super) fn plan_files(
         project,
         history: &whole.before,
         writers: &writers,
-        give_back: whole.give_back,
+        templates: &whole.templates,
+        own: whole.own,
+        give_back: whole.recording.give_back(),
     };
     let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered)?;
     let files = decide(&reading, theirs)?;
@@ -77,6 +112,23 @@ pub(super) fn plan_files(
         rendered,
         files,
     })
+}
+
+/// The history before with the whole's templates in its order, each pinned to the request's
+/// commit, and the values after. The files are left out, as each is recorded on its own.
+fn history_after(whole: &Whole) -> History {
+    let request = whole.request;
+    let pinned = whole.templates.iter().map(|name| AppliedTemplate {
+        name: name.clone(),
+        source: request.source.to_string(),
+        commit: request.commit.to_string(),
+    });
+    History {
+        templates: pinned.collect(),
+        values: whole.recording.values_after(&whole.before, request),
+        files: Vec::new(),
+        folders: whole.before.folders.clone(),
+    }
 }
 
 /// The whole's fragments at the new commit, rendered with the history's values (ADR-007).
@@ -91,8 +143,8 @@ fn render(
     Ok(fragments::render(fragments, &context)?)
 }
 
-/// A template's fragments come from the library; the own layer's, last and in the draft's order
-/// (`flatten_with_own`), from the draft. An own fragment is never executable.
+/// A template's fragments come from the library; the own layer's, last and in its order
+/// (`flatten_with_own`), from the draft or `.ctxm/own/`. An own fragment is never executable.
 fn read_fragments(
     library: &dyn LibraryStore,
     entries: Vec<FlatEntry>,

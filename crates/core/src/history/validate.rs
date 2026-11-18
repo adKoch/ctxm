@@ -7,7 +7,7 @@ use super::collision::{find_collision, Collision};
 use super::error::HistoryError;
 use super::layout::is_in_history_folder;
 use super::model::{AppliedTemplate, History, ManagedFile};
-use crate::library::{check_relative, problem_with};
+use crate::library::{check_relative, problem_with, OWN_LAYER};
 
 impl History {
     pub fn validate(&self) -> Result<(), HistoryError> {
@@ -45,8 +45,11 @@ fn check_templates(templates: &[AppliedTemplate]) -> Result<(), HistoryError> {
     Ok(())
 }
 
+/// A file names the templates it belongs to, or the own layer by its mark (`OWN_LAYER`), which no
+/// template can be named.
 fn check_files(history: &History) -> Result<(), HistoryError> {
-    let applied: BTreeSet<&str> = history.templates.iter().map(|t| t.name.as_str()).collect();
+    let mut applied: BTreeSet<&str> = history.templates.iter().map(|t| t.name.as_str()).collect();
+    applied.insert(OWN_LAYER);
     for file in &history.files {
         check_file(&applied, file)?;
     }
@@ -88,6 +91,17 @@ fn check_file_templates(applied: &BTreeSet<&str>, file: &ManagedFile) -> Result<
             let reason = "lists one of its templates twice";
             return Err(HistoryError::Inconsistent { path, reason });
         }
+    }
+    check_own_layer_last(file)
+}
+
+/// The own layer is flattened on top of every template, so it comes last.
+fn check_own_layer_last(file: &ManagedFile) -> Result<(), HistoryError> {
+    let before_last = &file.templates[..file.templates.len() - 1];
+    if before_last.iter().any(|name| name == OWN_LAYER) {
+        let path = file.path.clone();
+        let reason = "lists the own layer before a template";
+        return Err(HistoryError::Inconsistent { path, reason });
     }
     Ok(())
 }

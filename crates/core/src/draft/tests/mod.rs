@@ -1,6 +1,11 @@
 //! Scenarios of TSK-157: a draft stored in `.ctxm/`, on the in-memory project files; of TSK-160:
-//! a draft started from a project and previewed on an in-memory library.
+//! a draft started from a project and previewed on an in-memory library; of TSK-167: a draft
+//! applied, its own layer kept.
 
+mod applying;
+mod applying_kept;
+mod applying_refusals;
+mod applying_setup;
 mod preview;
 mod preview_library;
 mod preview_marks;

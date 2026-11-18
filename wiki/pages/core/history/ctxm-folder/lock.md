@@ -6,15 +6,17 @@ reviewed: 2026-11-18
 
 `.ctxm/ctxm.lock` as built in TSK-013 (`crates/core/src/history/`); the folder it lives in: `README.md`.
 
-- `version = 5`, `folders` (those the apply created, only when any: `../created-folders.md`), then `[values]`,
+- `version = 6`, `folders` (those the apply created, only when any: `../created-folders.md`), then `[values]`,
   `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `templates`, `merge_type`, `executable`,
   `base`, `base_executable` only with a base, and `conflicted = true` only for a file an update left conflicted;
-  TSK-015). Versions 1 (no `conflicted`), 2 (no `base_executable`), 3 (no `folders`) and 4 are still read; a key in
-  a version older than its own is refused as unreadable (code: `history/lock/`). The next save writes version 5,
-  which 0.6 cannot read.
+  TSK-015). Versions 1 (no `conflicted`), 2 (no `base_executable`), 3 (no `folders`), 4 and 5 (no own layer) are
+  still read; a key in a version older than its own is refused as unreadable (code: `history/lock/`). The next save
+  writes version 6, which 0.6 cannot read.
+- Version 6 (TSK-167): a file lists the own layer's mark `.` (`OWN_LAYER`) last in `templates`; before a template it
+  is `Inconsistent`. The layer itself is in `own.toml` (`draft-apply.md`).
 - `templates` (version 5, TSK-152, ADR-022 §3) lists every template a file belongs to, in the order they were
   applied: `ManagedFile.templates`, kept in that order (not sorted), `belongs_to(name)` asks for one. Versions 1-4
-  have one `template` per file, read as a list of one; `template` in version 5 or `templates` before it is refused.
+  have one `template` per file, read as a list of one; `template` from version 5 or `templates` before it is refused.
   A file with no template is `HistoryError::NoTemplate`, one naming a template the project lacks `UnknownTemplate`
   (both name the file; the second also the template), one listing a template twice `Inconsistent`. Until TSK-153 a
   project still has one template, so callers that show one template use `first_template()`.

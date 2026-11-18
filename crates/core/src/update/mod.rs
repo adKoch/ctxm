@@ -29,13 +29,13 @@ pub use plan::{UpdateChange, UpdatePlan, UpdatedFile};
 
 use crate::apply::{ApplyError, ApplyRequest};
 use crate::draft::OwnFragment;
-use crate::history::{load_history, History, ProjectFiles};
+use crate::history::{load_history, read_own_layer, History, ProjectFiles};
 use crate::library::LibraryStore;
 use crate::rendering::ProjectBuiltins;
 
-pub(crate) use files::Decided;
-use files::GiveBack;
-use whole::{plan_files, plan_whole, Whole};
+pub(crate) use files::GiveBack;
+use whole::{plan_marked, plan_whole, Recording, Whole};
+pub(crate) use whole::{Drafting, MarkedPlan};
 
 /// The pin every template of the project goes to. `source` and `commit` pin the library the
 /// store reads; they go into the history as they are.
@@ -71,12 +71,13 @@ pub fn plan_update(
 ) -> Result<UpdatePlan, UpdateError> {
     let before = applied_history(project, request.template)?;
     let templates = template_names(&before);
+    let own = read_own_layer(project, &before)?;
     let whole = Whole {
         before,
         templates,
-        own: &[],
+        own: &own,
         request,
-        give_back: None,
+        recording: Recording::Update,
     };
     plan_whole(library, project, whole)
 }
@@ -92,12 +93,13 @@ pub(crate) fn plan_added(
 ) -> Result<UpdatePlan, UpdateError> {
     let mut templates = template_names(&added.before);
     templates.push(added.request.template.to_string());
+    let own = read_own_layer(project, &added.before)?;
     let whole = Whole {
         before: added.before,
         templates,
-        own: &[],
+        own: &own,
         request: &added.request,
-        give_back: None,
+        recording: Recording::Update,
     };
     plan_whole(library, project, whole)
 }
@@ -119,12 +121,13 @@ pub(crate) fn plan_taken_out(
 ) -> Result<UpdatePlan, UpdateError> {
     let mut templates = template_names(&out.before);
     templates.retain(|name| name != out.request.template);
+    let own = read_own_layer(project, &out.before)?;
     let whole = Whole {
         before: out.before,
         templates,
-        own: &[],
+        own: &own,
         request: &out.request,
-        give_back: Some(out.give_back),
+        recording: Recording::TakenOut(out.give_back),
     };
     plan_whole(library, project, whole)
 }
@@ -143,25 +146,26 @@ pub(crate) struct Drafted<'a> {
     pub before: History,
     pub templates: Vec<String>,
     pub own: &'a [OwnFragment],
-    /// Its `template` names none of the draft's: only a plan's identifier would read it.
+    /// Its `template` names none of the draft's: only a plan's identifier reads it.
     pub request: UpdateRequest<'a>,
+    pub drafting: Drafting,
 }
 
-/// Every file of a draft's whole, planned with the steps of every other plan, and the marks of
-/// its lines. Nothing is recorded: a preview shows the files (REQ-009 §2.4, §3).
+/// The plan of making a draft the project's setup, planned with the steps of every other plan,
+/// and the marks of each file's lines (REQ-009 §2.4, §2.6, §3). Nothing is written.
 pub(crate) fn plan_drafted(
     library: &dyn LibraryStore,
     project: &dyn ProjectFiles,
     drafted: Drafted,
-) -> Result<Vec<Decided>, UpdateError> {
+) -> Result<MarkedPlan, UpdateError> {
     let whole = Whole {
         before: drafted.before,
         templates: drafted.templates,
         own: drafted.own,
         request: &drafted.request,
-        give_back: None,
+        recording: Recording::Drafted(drafted.drafting),
     };
-    Ok(plan_files(library, project, &whole)?.files)
+    plan_marked(library, project, whole)
 }
 
 /// The project's templates in the order the history keeps them. The whole is flattened from
