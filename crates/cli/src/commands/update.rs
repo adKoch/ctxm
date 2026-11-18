@@ -1,8 +1,8 @@
 //! `ctxm update [--var name=value] [--dry-run | --yes <identifier>]`: brings the library's current
 //! commit of every template of the project into it, together (REQ-009 §2a.4), keeping local
-//! edits and marking conflicts (ADR-004, ADR-008, ADR-014). The plan, its conflicts and its identifier come from
-//! `plan_update`; the review and the question are the apply's; the write goes through the project
-//! adapter. Exit code 2 when the update leaves conflicts. `--all <template>` repeats the same
+//! edits and marking conflicts (ADR-004, ADR-008, ADR-014). The plan, its conflicts and its
+//! identifier come from `plan_update`; the review and the question are the apply's; the write
+//! goes through the project adapter. Exit code 2 when the update leaves conflicts. `--all <template>` repeats the same
 //! update for every registered project (`all.rs`).
 
 mod all;

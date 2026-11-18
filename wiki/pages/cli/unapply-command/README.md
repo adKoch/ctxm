@@ -21,7 +21,7 @@ after planning are the apply's (`../apply-command.md`).
    no template is refused. `Request::template_in` picks the template: the named one (an unlisted name is the core's
    `NotApplied` message plus "nothing was written", before any library is opened), the only one, or a file's first
    template (named in the heading). `Everything` on several templates is refused naming them: no core plan takes
-   every template out at once (TSK-156).
+   every template out at once until TSK-168.
 3. `--template` with another template left (`pin_after`) goes to `taking_out.rs` (`taking-out.md`). Everything else
    is 0.6's: `plan_unapply` with `Template`, `File` or `TakeOriginal`, no library. `--template` on the only template
    is `ctxm unapply`: the same plan and identifier (`plan_unapplying`'s `Last` is that plan).

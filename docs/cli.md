@@ -72,8 +72,8 @@ the write, `Applied template <name> at commit <c>: <n> managed files.`, then the
 
 ### `ctxm update`
 Updates the templates applied to the project in the current directory (or `-C <dir>`) to the library's current
-commit, all of them together: it takes no template name. Each managed file is merged three ways: what ctxm wrote last time is the base, the file on disk is yours, the
-new render is the template's. Your edits stay; the template's changes arrive; where both changed the same lines the
+commit, all of them together: it takes no template name. Each managed file is merged three ways: what ctxm wrote
+last time is the base, the file on disk is yours, the new render is the template's. Your edits stay; the template's changes arrive; where both changed the same lines the
 file gets both sides between `<<<<<<< ours`, `||||||| original`, `=======` and `>>>>>>> theirs`. `--var name=value`
 overrides a value the project recorded, and is kept for later updates.
 1. **Review**, on stdout, as an apply's: `update template <name> (commit <old> -> <new>, source local)` (with

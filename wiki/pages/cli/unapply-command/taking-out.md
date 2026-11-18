@@ -36,4 +36,5 @@ the core's `plan_unapplying` (`../../core/history/plans/unapply-plan.md`) and wr
 ## Tests
 Unit: `taking_out/review/tests.rs`. E2e: `cli_several_templates_update.rs` builds a library with `game-code` and
 `nix` both writing `CLAUDE.md` with `ApplySandbox`, applies both through the binary, and covers update of both,
-`--template nix`, one file, the last template, and an unknown template.
+`--template nix`, one file, the last template, the refusal of plain `unapply` on two templates, and an
+unknown template.

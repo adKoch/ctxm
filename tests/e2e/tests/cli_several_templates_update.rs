@@ -148,6 +148,21 @@ fn the_last_template_comes_out_with_everything_as_in_0_6() {
 }
 
 #[test]
+fn taking_out_everything_from_several_templates_is_refused_naming_them() {
+    let sandbox = with_game_code_and_nix();
+    let before = sandbox.snapshot();
+
+    let refused = sandbox.answering("y\n", &["unapply"]);
+
+    assert_eq!(exit_code(&refused), 1);
+    let error = stderr_of(&refused);
+    assert!(error.contains("game-code, nix"), "{error}");
+    assert!(error.contains("--template <name>"), "{error}");
+    assert!(error.contains("nothing was written"), "{error}");
+    assert_eq!(sandbox.snapshot(), before);
+}
+
+#[test]
 fn a_template_the_project_does_not_have_is_refused_naming_it() {
     let sandbox = with_game_code_and_nix();
     let before = sandbox.snapshot();
