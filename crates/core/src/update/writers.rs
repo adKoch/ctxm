@@ -1,21 +1,24 @@
 //! Which of the project's templates write each target (lock format 5, ADR-022 §3). The whole's
 //! entries name the template whose settings won, which can be a linked one, so each project
-//! template is flattened on its own: a file belongs to every project template that targets it.
+//! template is flattened and its fragments read on its own: a file belongs to every project
+//! template whose fragments target it. Reading the fragments, not only the entries, expands a
+//! directory fragment into its files, as the apply does.
 
 use std::collections::BTreeMap;
 
+use crate::apply::{fragments, ApplyError};
 use crate::history::ManagedFile;
-use crate::library::{flatten, LibraryError, LibraryStore};
+use crate::library::{flatten, LibraryStore};
 
 /// The project templates that target each path, in the project's order.
 pub(super) struct Writers(BTreeMap<String, Vec<String>>);
 
 impl Writers {
-    pub fn read(library: &dyn LibraryStore, templates: &[String]) -> Result<Self, LibraryError> {
+    pub fn read(library: &dyn LibraryStore, templates: &[String]) -> Result<Self, ApplyError> {
         let mut writers: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for template in templates {
-            for entry in flatten(library, template)?.entries {
-                let names = writers.entry(entry.target).or_default();
+            for target in targets_of(library, template)? {
+                let names = writers.entry(target).or_default();
                 if names.last() != Some(template) {
                     names.push(template.clone());
                 }
@@ -34,4 +37,11 @@ impl Writers {
         let joined = writing.iter().filter(|name| !before.contains(name));
         kept.chain(joined).cloned().collect()
     }
+}
+
+/// Every target file of `template`'s fragments, a directory fragment's files included.
+fn targets_of(library: &dyn LibraryStore, template: &str) -> Result<Vec<String>, ApplyError> {
+    let entries = flatten(library, template)?.entries;
+    let files = fragments::read(library, &entries)?;
+    Ok(files.into_iter().map(|file| file.entry.target).collect())
 }

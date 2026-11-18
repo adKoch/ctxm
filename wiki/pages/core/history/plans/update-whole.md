@@ -16,9 +16,11 @@ whole, so a file several templates write keeps every template's parts and the ow
 - The whole's joined name (`Flattened::template`, `a, b`) is never recorded or shown.
 
 ## Which templates a file belongs to
-- `update/writers.rs`: each project template is also flattened on its own, and a target belongs to every project
-  template whose flattening targets it. A whole entry's `source` cannot tell: it can name a linked template, and a
-  diamond keeps one entry for two templates.
+- `update/writers.rs`: each project template is also flattened and its fragments read (`apply::fragments::read`) on
+  its own, and a target belongs to every project template whose fragments target it. A whole entry's `source`
+  cannot tell: it can name a linked template, and a diamond keeps one entry for two templates. Entries alone are not
+  enough either: a directory fragment's entry targets the folder, its files only appear when the fragments are read
+  (TSK-153 review; `apply-plan.md`).
 - A managed file keeps the templates it had that still write it, in their order, then gains the new ones in project
   order (`ManagedFile.templates`, `../ctxm-folder/lock.md`): B's file that A joins lists `[b, a]`.
 - A file one template drops but another still writes is not dropped: it is merged without the dropping template's
