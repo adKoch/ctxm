@@ -7,7 +7,7 @@ release: 0.7
 milestone: 2
 branch: task/TSK-159-attribution
 depends_on: [TSK-154]
-scope: [crates/core/src/apply/targets.rs, crates/core/src/apply/plan.rs, crates/core/src/apply/attribution*.rs, crates/core/src/apply/attribution/**, crates/core/src/apply/tests/attribution*.rs, crates/core/src/apply/tests/mod.rs, crates/core/src/handler.rs, wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/README.md]
+scope: [crates/core/src/apply/targets.rs, crates/core/src/apply/plan.rs, crates/core/src/apply/attribution*.rs, crates/core/src/apply/attribution/**, crates/core/src/apply/tests/attribution*.rs, crates/core/src/apply/tests/mod.rs, crates/core/src/handler.rs, crates/core/src/apply/mod.rs, wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/README.md]
 wiki:
   - wiki/pages/core/formats/merge-types.md   # which handler offers which merge type (marks work for all)
   - wiki/pages/core/formats/pitfalls/handler-pitfalls.md   # handler edit-plan traps if a handler must change
@@ -84,3 +84,11 @@ Scenario: checks
   handlers today); split by format if the worker finds it too big.
 - 2026-11-18: references set by the librarian (c107683a); Leader fixed a joined heading line. Recheck Must read after TSK-154 merges (apply-plan.md). Dispatch after TSK-154 merges.
 - 2026-11-18: dispatched to worker (wave 5, parallel with the other wave-5 task).
+- 2026-11-18: submission 47889358. Leader decision: `crates/core/src/apply/mod.rs` joins `scope:` (module declaration and re-export only; no task in flight touches it). Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — targets combine per target in template order; a new target takes its first fragment as is, which became the "all lines marked as that fragment" rule
+  Wiki: must-read wiki/pages/core/library/flattening.md — own entries have `source` = OWN_LAYER "." and a winning entry's `source` is the template whose settings won, so marks use `FlatEntry::source`
+  Wiki: must-read wiki/pages/core/formats/README.md — `combine` returns only bytes and warnings, so marks are worked out from before/after content instead of changing the handler contract
+  Wiki: read wiki/pages/core/formats/pitfalls/handler-pitfalls.md (diffy unlimited-context alignment idiom), wiki/pages/core/formats/merge-types.md, wiki/pages/core/formats/text-and-whole-file.md (BOM and line-ending behaviour of append/prepend)
+  Wiki: created wiki/pages/core/history/plans/attribution.md
+  Wiki: updated wiki/pages/core/history/plans/README.md
+  Wiki: saved ~10 min (handler-pitfalls.md, diffy full-alignment recipe)
