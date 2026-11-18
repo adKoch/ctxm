@@ -106,3 +106,10 @@ Scenario: checks
   Wiki: must-read wiki/pages/core/history/plans/update-whole.md — `UpdateRequest.template` only picks the project and every template moves to the request's pin, so passing the first template is correct
   Wiki: read wiki/pages/cli/unapply-command/taking-out.md, wiki/pages/core/history/plans/unapply-plan.md, .claude/rules/clean-code.md
   Wiki: saved ~10 min (update-whole.md: request semantics, no need to read crates/core/src/update)
+- 2026-11-18: round-2 submission 577eda80. Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/cli/apply-command.md — added.rs takes its conflict lines from update/review/conflicts.rs
+  Wiki: must-read wiki/pages/cli/update-command.md — porcelain record kinds keep their fields; `up-to-date` is printed once per template
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — every template moves to the request's pin, so the CLI passes the first template
+  Wiki: updated wiki/pages/cli/unapply-command/README.md, wiki/pages/cli/unapply-command/taking-out.md
+  Wiki: saved ~5 min (unapply-command/taking-out.md: test layout to extend)
+  Proposed: records/build/software-development-and-management/proposed/porcelain-up-to-date-conflicted-unused.md
