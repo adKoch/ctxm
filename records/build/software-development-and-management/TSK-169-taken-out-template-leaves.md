@@ -107,3 +107,7 @@ Scenario: checks
   Wiki: read wiki/pages/cli/unapply-command/review.md, wiki/pages/core/history/ctxm-folder/draft-apply.md, wiki/pages/core/history/plans/unapply-plan/README.md
   Wiki: missing what `unapply <file>` / `--take-original` do with an own-marked file (no page says it)
   Wiki: saved ~10 min (unapply-restore.md) | cost ~5 min (where `.ctxm/` empty folders are pruned: project-fs/src/folders.rs)
+- 2026-11-18: round-2 submission 2b63d290. Sent to reviewer (round 2).
+  Wiki: updated wiki/pages/core/history/plans/unapply-plan/several.md
+  Wiki: updated wiki/pages/core/history/ctxm-folder/own-layer.md
+  Wiki: saved ~5 min (reviewer note agents/reviewer/own-layer-held-file-later-unapply.md gave the reproduction) | cost ~0 min
