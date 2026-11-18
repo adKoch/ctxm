@@ -7,7 +7,7 @@ release: 0.7
 milestone: 2
 branch: task/TSK-160-draft-preview
 depends_on: [TSK-155, TSK-158, TSK-159]
-scope: [crates/core/src/draft/mod.rs, crates/core/src/draft/preview*.rs, crates/core/src/draft/preview/**, crates/core/src/draft/start*.rs, crates/core/src/draft/tests/mod.rs, crates/core/src/draft/tests/preview*.rs, crates/core/src/draft/tests/start*.rs, crates/core/src/update/mod.rs, crates/core/src/update/files.rs, crates/core/src/apply/targets.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/ctxm-folder/README.md, wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/update-whole.md]
+scope: [crates/core/src/draft/mod.rs, crates/core/src/draft/preview*.rs, crates/core/src/draft/preview/**, crates/core/src/draft/start*.rs, crates/core/src/draft/tests/mod.rs, crates/core/src/draft/tests/preview*.rs, crates/core/src/draft/tests/start*.rs, crates/core/src/update/mod.rs, crates/core/src/update/files.rs, crates/core/src/update/whole.rs, crates/core/src/update/whole/**, crates/core/src/apply/targets.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/ctxm-folder/README.md, wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/update-whole.md]
 wiki:
   - wiki/pages/core/history/plans/update-plan.md   # the 3-way merge per file and the update steps the preview shares
   - wiki/pages/core/history/plans/apply-plan.md   # planning an apply: fragments, targets, combine, risks; a new folder's plan
@@ -101,3 +101,4 @@ Scenario: checks
   Wiki: must-read wiki/pages/core/library/flattening.md — an own entry's fragment is own_fragment_path, not a library path, appended last in the draft's order; checked the partition/zip in read_fragments
   Wiki: also used wiki/pages/development/rust-workspace.md (clippy's 4-argument threshold, review catches free functions with 4), .claude/rules/clean-code.md
   Wiki: saved ~5 min (rust-workspace.md: why clippy passed the 4-argument functions)
+  Leader decision: proposed/update-whole-planning-file.md triaged into this task (correction, standing approval): crates/core/src/update/whole.rs and update/whole/** join scope so the planning code can leave update/mod.rs.
