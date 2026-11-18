@@ -2,19 +2,18 @@
 //! core plans the templates left as one whole at their pin (`plan_unapplying`), so the library
 //! is opened at that pin, never at its current commit. Files only the template wrote get their
 //! originals back; shared files keep the others' parts and the owner's edits, or are left
-//! conflicted as an update leaves them (exit 2). The review, the question and the write are the
-//! apply's (`apply/session.rs`).
+//! conflicted as an update leaves them (exit 2). The steps are every unapply's (`session.rs`).
 
 mod review;
 
 use ctxm_core::history::{AppliedTemplate, History};
-use ctxm_core::unapply::{pin_after, plan_unapplying, TakeOut, Unapplying};
+use ctxm_core::unapply::{self, pin_after, plan_unapplying, TakeOut};
 use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::GitLibrary;
 
-use super::registered::Unregistration;
+use super::session::{self, Unapplying};
 use super::Asked;
-use crate::commands::apply::{project_builtins, question, session};
+use crate::commands::apply::project_builtins;
 use crate::commands::ensure_exists;
 use crate::commands::status::project;
 use crate::error::CliError;
@@ -36,7 +35,7 @@ pub(super) fn run(
         before,
         asked,
     };
-    taking_out.run()
+    session::run(&taking_out)
 }
 
 /// Finds the library, says which one, and opens it at the commit the templates left are
@@ -57,15 +56,15 @@ struct TakingOut<'a> {
     asked: &'a Asked<'a>,
 }
 
-impl TakingOut<'_> {
-    fn run(&self) -> Result<ExitStatus, CliError> {
-        let plan = self.plan()?;
-        self.asked.confirmation().check_same_plan(&plan)?;
-        self.print_review(&plan)?;
-        if self.asked.arguments.dry_run {
-            return self.asked.print_dry_run(plan.id());
-        }
-        self.ask_and_write(&plan)
+impl Unapplying for TakingOut<'_> {
+    type Plan = UpdatePlan;
+
+    fn asked(&self) -> &Asked<'_> {
+        self.asked
+    }
+
+    fn before(&self) -> &History {
+        &self.before
     }
 
     fn plan(&self) -> Result<UpdatePlan, CliError> {
@@ -75,8 +74,8 @@ impl TakingOut<'_> {
             project: &builtins,
         };
         match plan_unapplying(self.library, &project(), &request) {
-            Ok(Unapplying::Others(plan)) => Ok(plan),
-            Ok(Unapplying::Last(_)) => Err(templates_changed()),
+            Ok(unapply::Unapplying::Others(plan)) => Ok(plan),
+            Ok(unapply::Unapplying::Last(_)) => Err(templates_changed()),
             Err(error) => Err(CliError::Failed(error.to_string())),
         }
     }
@@ -95,25 +94,8 @@ impl TakingOut<'_> {
         self.asked.print(&review::lines(plan, &taken_out, style))
     }
 
-    /// The question (unless `--yes` matched), then the write and the registry.
-    fn ask_and_write(&self, plan: &UpdatePlan) -> Result<ExitStatus, CliError> {
-        let environment = self.asked.environment;
-        let after = Some(plan.history());
-        let unregistration = Unregistration::prepare(&self.before, after, environment)?;
-        let output = self.asked.output;
-        if !self
-            .asked
-            .confirmation()
-            .agreed(plan, || self.plan(), output)?
-        {
-            question::say_aborted();
-            return Ok(ExitStatus::Aborted);
-        }
-        session::write(plan)?;
-        let unregistered = unregistration.remove(environment);
-        self.print_written(plan)?;
-        unregistered?;
-        Ok(written_status(plan))
+    fn history_after(plan: &UpdatePlan) -> Option<&History> {
+        Some(plan.history())
     }
 
     fn print_written(&self, plan: &UpdatePlan) -> Result<(), CliError> {
@@ -123,6 +105,15 @@ impl TakingOut<'_> {
             return self.asked.output.line(&record);
         }
         self.asked.print(&review::written(plan, &self.template))
+    }
+
+    /// ADR-014: 2 while the write leaves conflicts to resolve.
+    fn written_status(plan: &UpdatePlan) -> ExitStatus {
+        if plan.conflicted_files() > 0 {
+            ExitStatus::Conflicts
+        } else {
+            ExitStatus::Ok
+        }
     }
 }
 
@@ -146,14 +137,5 @@ fn template_left(plan: &UpdatePlan, template: &AppliedTemplate) -> TemplateLeft 
     TemplateLeft {
         files: of_template.count(),
         applied: history.templates.iter().any(|t| t.name == template.name),
-    }
-}
-
-/// ADR-014: 2 while the write leaves conflicts to resolve.
-fn written_status(plan: &UpdatePlan) -> ExitStatus {
-    if plan.conflicted_files() > 0 {
-        ExitStatus::Conflicts
-    } else {
-        ExitStatus::Ok
     }
 }

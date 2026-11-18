@@ -4,12 +4,11 @@ use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::unapply::{pin_after, UnapplyError};
 
 use crate::cli::UnapplyArguments;
-use crate::commands::update::review::names;
 use crate::error::CliError;
 
 /// What the user asked to unapply.
 pub(super) enum Request {
-    /// Every template of the project, every file of it: 0.6's one template.
+    /// Every template of the project, every file of it, in one plan (REQ-009 §2.2).
     Everything,
     /// One template; the others stay.
     Template(String),
@@ -30,26 +29,32 @@ impl Request {
         }
     }
 
-    /// The template the request names in `before`: the one asked for, the project's only one,
-    /// or the file's first template.
-    pub(super) fn template_in(&self, before: &History) -> Result<AppliedTemplate, CliError> {
+    /// The templates the request names in `before`: every one, the one asked for, or the file's
+    /// first template.
+    pub(super) fn templates_in(&self, before: &History) -> Result<Vec<AppliedTemplate>, CliError> {
         let templates = before.templates.as_slice();
         let named = |name: &str| templates.iter().find(|template| template.name == name);
         let found = match self {
-            Self::Everything if templates.len() > 1 => return Err(several_templates(templates)),
-            Self::Everything => templates.first(),
+            Self::Everything => return Ok(templates.to_vec()),
             Self::Template(name) => Some(named(name).ok_or_else(|| not_applied(name))?),
             Self::File(path) | Self::TakeOriginal(path) => before
                 .file(path)
                 .and_then(|file| named(file.first_template()))
                 .or(templates.first()),
         };
-        Ok(found.expect("a project's history lists a template").clone())
+        Ok(vec![found
+            .expect("a project's history lists a template")
+            .clone()])
     }
 
-    /// Whether the request takes one template out and leaves others in the project.
-    pub(super) fn leaves_others(&self, before: &History) -> bool {
-        matches!(self, Self::Template(name) if pin_after(before, name).is_some())
+    /// The template the request takes out when it leaves others in the project.
+    pub(super) fn leaves_others(&self, before: &History) -> Option<AppliedTemplate> {
+        let Self::Template(name) = self else {
+            return None;
+        };
+        pin_after(before, name)?;
+        let mut templates = before.templates.iter();
+        templates.find(|template| &template.name == name).cloned()
     }
 }
 
@@ -64,13 +69,4 @@ fn no_file_to_take() -> CliError {
 fn not_applied(name: &str) -> CliError {
     let refusal = UnapplyError::NotApplied(name.to_string());
     CliError::Failed(format!("{refusal}; nothing was written"))
-}
-
-/// Taking every template out at once is not planned yet: one at a time is.
-fn several_templates(templates: &[AppliedTemplate]) -> CliError {
-    CliError::Failed(format!(
-        "several templates are applied to this project ({}); take them out one at a time with \
-         `ctxm unapply --template <name>`; nothing was written",
-        names(templates)
-    ))
 }

@@ -17,6 +17,7 @@ use super::Request;
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
 use crate::commands::apply::session::ReviewedPlan;
+use crate::commands::update::review::templates_named;
 use crate::porcelain::unapply_marks;
 use crate::style::Style;
 
@@ -109,8 +110,10 @@ impl ReviewedPlan for UnapplyPlan {
     }
 }
 
-/// `unapply template rust (commit c1, source local)`, or the file the request names.
-pub(super) fn heading(request: &Request, template: &AppliedTemplate) -> String {
+/// `unapply template rust (commit c1, source local)` (`templates a, b` for every template of
+/// several, with their one pin), or the file the request names.
+pub(super) fn heading(request: &Request, templates: &[AppliedTemplate]) -> String {
+    let template = &templates[0];
     let pin = format!(
         "commit {}, source {}",
         escaped(&template.commit),
@@ -118,7 +121,9 @@ pub(super) fn heading(request: &Request, template: &AppliedTemplate) -> String {
     );
     let name = escaped(&template.name);
     match request {
-        Request::Everything | Request::Template(_) => format!("unapply template {name} ({pin})"),
+        Request::Everything | Request::Template(_) => {
+            format!("unapply {} ({pin})", templates_named(templates))
+        }
         Request::File(path) => format!("unapply {} (template {name}, {pin})", escaped(path)),
         Request::TakeOriginal(path) => format!(
             "take the original of {}, discarding your edits to it (template {name}, {pin})",

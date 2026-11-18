@@ -27,7 +27,7 @@ pub(super) fn history_after(
     (!history.templates.is_empty()).then_some(history)
 }
 
-/// The templates the unapply may have emptied: the requested one, and those of released files.
+/// The templates the unapply may have emptied: the requested ones, and those of released files.
 fn touched_templates(
     before: &History,
     request: UnapplyRequest,
@@ -38,10 +38,17 @@ fn touched_templates(
         .iter()
         .filter(|file| gone.contains(file.path.as_str()));
     let mut names: BTreeSet<String> = released.flat_map(|file| file.templates.clone()).collect();
-    if let UnapplyRequest::Template(name) = request {
-        names.insert(name.to_string());
-    }
+    names.extend(requested_templates(before, request));
     names
+}
+
+/// The templates the request takes out as a whole: none for a file.
+fn requested_templates(before: &History, request: UnapplyRequest) -> Vec<String> {
+    match request {
+        UnapplyRequest::Template(name) => vec![name.to_string()],
+        UnapplyRequest::Everything => before.templates.iter().map(|t| t.name.clone()).collect(),
+        UnapplyRequest::File(_) | UnapplyRequest::TakeOriginal(_) => Vec::new(),
+    }
 }
 
 /// A held file still names its template, which therefore stays listed.

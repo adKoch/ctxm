@@ -1,6 +1,7 @@
-//! `ctxm update` and `ctxm unapply` on a project with two templates (TSK-156, REQ-009 §2.1,
-//! §2.2, §2a.4): every template moves together, one comes out while the other stays, and a file
-//! or a template the project does not have behave as in 0.6.
+//! `ctxm update` and `ctxm unapply` on a project with two templates (TSK-156, TSK-168, REQ-009
+//! §2.1, §2.2, §2a.4, §2a.8): every template moves together, one comes out while the other
+//! stays, every one comes out in one plan, and a file or a template the project does not have
+//! behave as in 0.6.
 
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
@@ -148,18 +149,29 @@ fn the_last_template_comes_out_with_everything_as_in_0_6() {
 }
 
 #[test]
-fn taking_out_everything_from_several_templates_is_refused_naming_them() {
+fn every_template_comes_out_in_one_plan_keeping_the_owners_edit() {
     let sandbox = with_game_code_and_nix();
+    let edited = sandbox
+        .read("CLAUDE.md")
+        .replace("My notes.", "My notes, edited.");
+    sandbox.project_file("CLAUDE.md", edited.as_bytes());
     let before = sandbox.snapshot();
 
-    let refused = sandbox.answering("y\n", &["unapply"]);
+    let reviewed = sandbox.run(&["unapply", "--dry-run"]);
+    let unwritten = sandbox.snapshot();
+    let written = sandbox.run(&["unapply", "--yes", &identifier_of(&reviewed)]);
 
-    assert_eq!(exit_code(&refused), 1);
-    let error = stderr_of(&refused);
-    assert!(error.contains("game-code, nix"), "{error}");
-    assert!(error.contains("--template <name>"), "{error}");
-    assert!(error.contains("nothing was written"), "{error}");
-    assert_eq!(sandbox.snapshot(), before);
+    assert_eq!(exit_code(&reviewed), 0, "{}", stderr_of(&reviewed));
+    assert_eq!(unwritten, before);
+    let review = stdout_of(&reviewed);
+    let heading = "unapply templates game-code, nix (commit ";
+    assert!(review.contains(heading), "{review}");
+    assert_eq!(exit_code(&written), 0, "{}", stderr_of(&written));
+    assert!(stdout_of(&written).contains("nothing of ctxm is left"));
+    assert_eq!(sandbox.read("CLAUDE.md"), "# Mine\n\nMy notes, edited.\n");
+    assert_eq!(sandbox.read("README.md"), MY_README);
+    assert!(!sandbox.project().join(".claude").exists());
+    assert!(!sandbox.project().join(".ctxm").exists());
 }
 
 #[test]

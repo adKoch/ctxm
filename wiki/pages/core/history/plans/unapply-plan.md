@@ -10,12 +10,12 @@ review, as for an apply (`apply-plan.md`). No library is read: everything comes 
 `../../../cli/unapply-command/README.md`.
 
 ## Input and refusals
-`UnapplyRequest::Template(name)` (every file of it, then the template), `File(path)` (one managed file; the rest
-stays managed) or `TakeOriginal(path)` (TSK-036, `unapply/original.rs`: that file's base byte for byte with the
-recorded flag, edits discarded, `Restore` or `Unchanged`, released; a file without base is `NoOriginal`). No lock or
-an unlisted template is `UnapplyError::NotApplied`; an unlisted path `NotManaged`; a selected `conflicted` file
-`Conflicted(path)` (pointing to `ctxm resolve`); other files still unapply one by one. A missing stored copy is
-`History(MissingCopy)`, so a lost base is never taken for "the apply created it".
+`UnapplyRequest::Template(name)` (its files, then it), `Everything` (below), `File(path)` (one file; the rest stays
+managed) or `TakeOriginal(path)` (TSK-036, `unapply/original.rs`: the base byte for byte with the recorded flag,
+edits discarded, released; without base `NoOriginal`). No lock or an unlisted template is
+`UnapplyError::NotApplied` (`NothingApplied` for `Everything`); an unlisted path `NotManaged`; a selected
+`conflicted` file `Conflicted(path)` (pointing to `ctxm resolve`). A missing stored copy is `History(MissingCopy)`,
+so a lost base is never taken for "the apply created it".
 
 ## Per file (`unapply/file.rs`)
 Each file's restore is a 3-way merge with a table of situations (restore, keep, remove; held originals): `unapply-restore.md`.
@@ -52,8 +52,13 @@ write plan (`empty_folders` only when any). Older requests hash as before.
 - Identifier: the update's (`ctxm update plan 2`, request = the template taken out with the pin, no values) hashed
   again under `ctxm unapply plan 3` (`taken_out_id`), so it never equals an update's or a 0.6 unapply's.
 - `plan_unapply(Template)` itself is unchanged. The CLI (TSK-156) calls `plan_unapplying` only when another
-  template is left, else `plan_unapply` (`../../../cli/unapply-command/taking-out.md`). No plan takes every
-  template out at once.
+  template is left, else `plan_unapply` (`../../../cli/unapply-command/taking-out.md`).
+
+## Every template at once (TSK-168)
+`UnapplyRequest::Everything` (REQ-009 §2.2): the plan above over every file, no library; per file
+`unapply-restore.md`. Every template counts as touched (`remaining.rs`), so each goes once no held file names it.
+Identifier: kind `everything`, empty name. On one template the plan is `Template(name)`'s but for that, so the CLI
+sends `Template` there (0.6's identifier).
 
 Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_apply`, then edited);
-`tests/taking_out.rs` for one template of two.
+`tests/taking_out.rs` one template of two, `tests/everything.rs` both (with `taking_out/setup.rs`).

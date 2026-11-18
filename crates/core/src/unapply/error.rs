@@ -10,6 +10,8 @@ use crate::library::escaped;
 pub enum UnapplyError {
     /// The project has no history of the template.
     NotApplied(String),
+    /// The project has no history: there is no template to take out.
+    NothingApplied,
     /// The history lists no such file.
     NotManaged(String),
     /// An update left the file conflicted: the user settles it and runs `ctxm resolve` first.
@@ -33,6 +35,7 @@ impl fmt::Display for UnapplyError {
                 "template `{}` is not applied to this project",
                 escaped(template)
             ),
+            Self::NothingApplied => formatter.write_str("no template is applied to this project"),
             Self::NotManaged(path) => write!(
                 formatter,
                 "`{}` is not a file ctxm manages; `ctxm status` lists them",
