@@ -1,0 +1,69 @@
+---
+id: TSK-154
+title: "Core: apply adds a template to a project that already has one"
+status: submitted
+requirement: REQ-009
+release: 0.7
+milestone: 1
+branch: task/TSK-154-apply-adds
+depends_on: [TSK-153, TSK-165]
+scope: [crates/core/src/apply/mod.rs, crates/core/src/apply/error.rs, crates/core/src/apply/plan.rs, crates/core/src/apply/identity.rs, crates/core/src/apply/tests/**, crates/core/src/update/mod.rs, crates/core/src/update/plan.rs, crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/plans/apply-identifier.md, wiki/pages/core/history/plans/update-whole.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
+---
+## Must read
+
+## Goal
+Applying a template to a project that already has templates adds it at the end of the project's list and plans the
+new whole like an update: every template at the given library commit, onto each file's stored original, merged three
+ways with the file on disk, so the owner's edits and the other templates' parts are kept (REQ-009 §2.1, §2.6;
+ADR-022 §1–2).
+
+## Acceptance criteria
+```gherkin
+Scenario: a second template joins
+  Given a project with template A applied, and a template B that adds a section to CLAUDE.md and a rule file
+  When B is applied
+  Then the project's templates are [A, B], CLAUDE.md has A's and B's sections and the owner's edits, and B's rule
+    file is created
+
+Scenario: a shared layer is written once
+  Given A and B both link coding
+  When B is applied to a project with A
+  Then coding's files are planned once and list the templates that write them
+
+Scenario: applying a template already in the list
+  Given a project with A and B applied
+  When A is applied again
+  Then it is refused, pointing to ctxm update, as in 0.6
+
+Scenario: a first apply is unchanged
+  Given a project with no template
+  When a template is applied
+  Then the plan and its files equal 0.6's (the identifier differs only by its version tag)
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes
+```
+
+## Constraints
+- The refusal of a second, different template is gone; the refusal of a template already applied stays.
+- The CLI's apply keeps its review, confirmation and `--dry-run` / `--yes` flow; only its handling of the removed
+  refusal changes. Status, update, unapply and the registry for several templates are TSK-156's.
+- Code-running files of the added template are marked in the review as for any apply.
+
+## Out of scope
+- Unapplying one template (TSK-155); drafts and the own layer (TSK-160); attribution inside files (TSK-159).
+
+## Testing notes
+- Core tests on an in-memory library and project: second template, shared layer, already applied, first apply.
+- One CLI test that applies a second template to a temporary project.
+
+## Release notes
+- (with TSK-156) `ctxm apply <template>` adds a template to a project that already has one.
+
+## Log
+- 2026-11-18: written by the Leader.
