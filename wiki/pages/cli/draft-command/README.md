@@ -34,4 +34,6 @@ The subcommands that make a project's draft and read its result before anything 
 
 ## Tests
 Unit: `commands/draft/tests.rs` (lines, origins, the existing part of `--out`). E2e: `cli_draft.rs` (the
-scenarios), `cli_draft_refusals.rs`, on `apply_sandbox::ApplySandbox`.
+scenarios), `cli_draft_refusals.rs`, on `apply_sandbox::ApplySandbox`. The `--out` guard has a refusal per branch: a
+link from outside into the project with a missing folder below it (only `canonicalize` catches it), a `..` below the
+existing folders, `.`/a relative folder, a folder in use. A failed write leaves the folders `create_dir_all` made.

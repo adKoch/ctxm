@@ -253,7 +253,8 @@ empty in a new folder. Each step prints the draft: `Draft at library commit <c>:
   that is not text, or absent after the apply, has no lines and says so on its first line.
 - `draft show --out <dir>` writes every file present after the apply, with its content and executable flag, into
   `<dir>` (relative to the project), and nothing in the project: `Wrote <n> files of the draft's result to <dir>;
-  the project is unchanged.`
+  the project is unchanged.` The files are written all or nothing; when writing them fails, the folder (and any
+  missing folders above it) that `--out` created stays behind, empty.
 - `draft drop` removes `.ctxm/draft/` (and `.ctxm/` when nothing else is in it).
 
 Refused with exit 1 and nothing written: a template the library does not have (named in the message), one already in

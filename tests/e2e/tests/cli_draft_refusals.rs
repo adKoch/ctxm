@@ -105,3 +105,49 @@ fn removing_what_the_draft_does_not_hold_is_refused() {
     );
     refused(&sandbox, &["draft", "drop"], "there is no draft");
 }
+
+/// A link outside the project that leads into it is followed before the check: the folder below
+/// it would be in the project, so it is refused.
+#[cfg(unix)]
+#[test]
+fn a_folder_below_a_link_into_the_project_is_refused() {
+    let sandbox = with_nix_drafted();
+    let link = sandbox.home().join("link");
+    std::os::unix::fs::symlink(sandbox.project(), &link).expect("link");
+    let folder = link.join("result");
+
+    refused(
+        &sandbox,
+        &["draft", "show", "--out", text(&folder)],
+        "inside the project",
+    );
+
+    assert!(!sandbox.project().join("result").exists());
+}
+
+/// Below a folder that does not exist a `..` cannot be resolved, so it is refused.
+#[test]
+fn a_parent_step_below_the_existing_folders_is_refused() {
+    let sandbox = with_nix_drafted();
+    let folder = sandbox.home().join("missing").join("..").join("result");
+
+    refused(
+        &sandbox,
+        &["draft", "show", "--out", text(&folder)],
+        "`..` below",
+    );
+
+    assert!(!sandbox.home().join("missing").exists());
+    assert!(!sandbox.home().join("result").exists());
+}
+
+fn with_nix_drafted() -> ApplySandbox {
+    let sandbox = sandbox();
+    let added = sandbox.run(&["draft", "add", "nix"]);
+    assert_eq!(exit_code(&added), 0, "{}", stderr_of(&added));
+    sandbox
+}
+
+fn text(path: &std::path::Path) -> &str {
+    path.to_str().expect("a UTF-8 path")
+}
