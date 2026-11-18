@@ -57,7 +57,7 @@ fn history(paths: &[&str]) -> History {
     };
     let managed = |path: &&str| ManagedFile {
         path: path.to_string(),
-        template: TEMPLATE.to_string(),
+        templates: vec![TEMPLATE.to_string()],
         merge_type: MergeType::Replace,
         executable: false,
         has_base: false,

@@ -87,7 +87,7 @@ fn nothing_managed(history: &History, applied: &AppliedTemplate) -> bool {
     !history
         .files
         .iter()
-        .any(|file| file.template == applied.name)
+        .any(|file| file.belongs_to(&applied.name))
 }
 
 /// How many changes can run code, painted when any can.
