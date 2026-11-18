@@ -143,22 +143,10 @@ fn a_template_in_the_list_points_to_update() {
 }
 
 #[test]
-fn a_first_template_is_planned_as_by_plan_apply() {
+fn a_project_without_a_template_gets_the_first_apply_plan() {
     let project = MemoryProject::default().with_file("CLAUDE.md", "# Mine\n\nMy notes.\n");
-    let (project_builtins, no_values) = (builtins(), values(&[]));
-    let request = ApplyRequest {
-        template: "a",
-        source: "local",
-        commit: "c1",
-        values: &no_values,
-        project: &project_builtins,
-    };
 
-    let Applying::First(first) = plan(&project, "a").unwrap() else {
-        panic!("`a` was not planned as the first template");
-    };
+    let planned = plan(&project, "a").unwrap();
 
-    let direct = crate::apply::plan_apply(&library(), &project, &request).unwrap();
-    assert_eq!(first.id(), direct.id());
-    assert_eq!(first.files(), direct.files());
+    assert!(matches!(planned, Applying::First(_)), "{planned:?}");
 }

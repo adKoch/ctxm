@@ -28,7 +28,7 @@ pub fn lines(plan: &UpdatePlan, applied: &AppliedTemplate, style: Style) -> Vec<
     lines
 }
 
-/// `templates a, b, all at commit c2: the project's files are merged with them`.
+/// `templates a, b, all at commit c2: each file is merged with the project's version`.
 fn joined(plan: &UpdatePlan, applied: &AppliedTemplate) -> String {
     let names: Vec<String> = plan
         .history()
@@ -44,6 +44,7 @@ fn joined(plan: &UpdatePlan, applied: &AppliedTemplate) -> String {
 }
 
 /// After the write: the apply's line, then the files left conflicted and how to resolve them.
+// Repeats update/review.rs's resolve_hint: that module is private to update.rs (TSK-154 scope).
 pub fn written(plan: &UpdatePlan, applied: &AppliedTemplate) -> Vec<String> {
     let mut lines = vec![written_line(plan.history(), applied)];
     if let Some(line) = conflicts(plan, "left with conflicts") {
@@ -60,6 +61,7 @@ pub fn written(plan: &UpdatePlan, applied: &AppliedTemplate) -> Vec<String> {
 }
 
 /// `2 files will be left with conflicts (marked CONFLICT): a.md, b.md.`; `None` without any.
+// Repeats update/review.rs's conflict_count: that module is private to update.rs (TSK-154 scope).
 fn conflicts(plan: &UpdatePlan, phrase: &str) -> Option<String> {
     let names: Vec<String> = plan
         .files()

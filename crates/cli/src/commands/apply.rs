@@ -73,14 +73,10 @@ impl Session<'_> {
         plan: &P,
         plan_again: impl Fn() -> Result<P, CliError>,
     ) -> Result<ExitStatus, CliError> {
-        let (arguments, applied) = (self.planner.arguments, &self.planner.applied);
-        let confirmation = Confirmation {
-            command: "apply",
-            inputs: LIBRARY_INPUTS,
-            yes: arguments.yes.as_deref(),
-        };
+        let arguments = self.planner.arguments;
+        let confirmation = self.confirmation();
         confirmation.check_same_plan(plan)?;
-        self.print(&plan.review(applied, self.output))?;
+        self.print(&plan.review(&self.planner.applied, self.output))?;
         if arguments.dry_run {
             return print_dry_run(plan, self.output);
         }
@@ -89,6 +85,23 @@ impl Session<'_> {
             question::say_aborted();
             return Ok(ExitStatus::Aborted);
         }
+        self.write(plan, registration)
+    }
+
+    fn confirmation(&self) -> Confirmation<'_> {
+        Confirmation {
+            command: "apply",
+            inputs: LIBRARY_INPUTS,
+            yes: self.planner.arguments.yes.as_deref(),
+        }
+    }
+
+    /// Writes the plan, registers the project and says what was written.
+    fn write(
+        &self,
+        plan: &impl AppliedPlan,
+        registration: Registration,
+    ) -> Result<ExitStatus, CliError> {
         session::write(plan)?;
         // The files are written: that is reported even when the registry cannot be saved.
         let registered = registration.record();
