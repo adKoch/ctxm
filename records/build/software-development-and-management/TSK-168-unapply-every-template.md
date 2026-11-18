@@ -1,0 +1,65 @@
+---
+id: TSK-168
+title: "Take every template out of a project in one plan"
+status: submitted
+requirement: REQ-009
+release: 0.7
+milestone: 1
+branch: task/TSK-168-unapply-all
+depends_on: [TSK-156]
+scope: [crates/core/src/unapply/**, crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, tests/e2e/tests/cli_several_templates_update*.rs, docs/cli.md, wiki/pages/cli/unapply-command/**, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: TSK-156 worker
+approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
+---
+## Must read
+
+## Goal
+`ctxm unapply` with no template or file takes every template out of a project in one plan, with one review, one
+`--dry-run` and one `--yes`, as it does for one template in 0.6: every managed file gets its original back with the
+owner's edits kept where they merge cleanly (REQ-009 §2.2, §2a.8).
+
+## Acceptance criteria
+```gherkin
+Scenario: two templates come out together
+  Given a project with templates game-code and nix, both writing CLAUDE.md, and the owner's edit in CLAUDE.md
+  When the owner runs ctxm unapply --dry-run, then ctxm unapply --yes <id>
+  Then every file of both templates gets its original back (or is removed if created), CLAUDE.md is the original
+    with the owner's edit kept, and nothing of ctxm is left in the project
+
+Scenario: a clash is reported, not lost
+  Given the owner edited lines inside a template's section of CLAUDE.md
+  When everything is unapplied
+  Then the file is kept and reported as 0.6 reports a held file, and its template stays listed
+
+Scenario: one template is unchanged
+  Given a project with one template
+  When ctxm unapply runs
+  Then the plan and its identifier equal 0.6's
+
+Scenario: the interim refusal is gone
+  Given a project with several templates
+  When ctxm unapply runs with no template or file
+  Then it plans the whole take-out instead of refusing
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes, and docs/cli.md no longer describes the refusal
+```
+
+## Constraints
+- No library is needed: taking everything out works from `.ctxm/` alone, as in 0.6.
+- `--template <name>` and `<file>` keep their behaviour.
+
+## Out of scope
+- The own layer (TSK-167 decides how it leaves a project).
+
+## Testing notes
+- Core tests with two templates sharing CLAUDE.md; one CLI e2e test of the dry run and the write.
+
+## Release notes
+- `ctxm unapply` takes every template out of a project at once.
+
+## Log
+- 2026-11-18: written by the Leader from TSK-156's exception (option 1). Runs after TSK-156 merges.

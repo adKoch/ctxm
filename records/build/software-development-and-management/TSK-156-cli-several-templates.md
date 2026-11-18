@@ -48,8 +48,9 @@ Scenario: one template is taken out
 
 Scenario: everything still comes out, and one file still comes out
   Given the same project
-  When the owner runs ctxm unapply (no template or file), or ctxm unapply <file>
-  Then they behave as in 0.6: every template is taken out, or only that file
+  When the owner runs ctxm unapply <file>, or ctxm unapply (no template or file) on a project with one template
+  Then they behave as in 0.6; plain ctxm unapply on a project with several templates is refused, naming them and
+    pointing to --template, until TSK-168
 
 Scenario: a template the project does not have
   When the owner runs ctxm unapply --template rust
@@ -89,3 +90,13 @@ Scenario: checks
   one: update --all needs this task's planner). Note from TSK-155's review: an UpdatePlan drops the 0.6 `Keep`
   reasons for files only the removed template wrote; the review text may only say they are kept.
 - 2026-11-18: dispatched to worker (wave 6).
+- 2026-11-18: exception (input-required): the core has no plan taking out every template at once, so plain `ctxm unapply` on several templates cannot meet scenario 3 within scope; work committed d5502e09 with an interim refusal. Leader decision (within REQ-009 §2.2, §2a.8): option 1 as a separate core task, TSK-168 (take out every template in one plan, and wire plain `ctxm unapply` to it); scenario 3 of this task amended to the interim refusal. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/cli/apply-command.md — added.rs repeated update's conflict lines; they now live in update/review/conflicts.rs and both use them
+  Wiki: must-read wiki/pages/cli/update-command.md — Session/Run flow and `ReviewedFile` sharing; the porcelain `update_plan` record kinds keep their fields
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — `UpdateRequest.template` only picks the project and every template moves to the request's pin, so the CLI passes the first template
+  Wiki: read wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/development/wiki-pages.md
+  Wiki: updated wiki/pages/cli/unapply-command.md, split into the folder wiki/pages/cli/unapply-command/ (README.md, review.md, and the new taking-out.md)
+  Wiki: updated wiki/pages/cli/update-command.md, wiki/pages/cli/apply-command.md, wiki/pages/cli/README.md, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/update-whole.md
+  Wiki: updated links only: wiki/pages/testing/e2e.md, wiki/pages/core/history/update-and-unapply.md (they pointed to unapply-command.md)
+  Wiki: missing — no page says the core lacks a plan that takes every template out at once; I noted it in unapply-plan.md
+  Wiki: saved ~15 min (update-whole.md, unapply-plan.md: request semantics and `pin_after`)
