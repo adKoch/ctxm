@@ -9,13 +9,26 @@ branch: task/TSK-159-attribution
 depends_on: [TSK-154]
 scope: [crates/core/src/apply/targets.rs, crates/core/src/apply/plan.rs, crates/core/src/apply/attribution*.rs, crates/core/src/apply/attribution/**, crates/core/src/apply/tests/attribution*.rs, crates/core/src/apply/tests/mod.rs, crates/core/src/handler.rs, wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/README.md]
 wiki:
+  - wiki/pages/core/formats/merge-types.md   # which handler offers which merge type (marks work for all)
+  - wiki/pages/core/formats/pitfalls/handler-pitfalls.md   # handler edit-plan traps if a handler must change
+  - wiki/pages/core/formats/pitfalls/edit-plan-pitfalls.md   # offset-based plans: where a line's origin can be lost
+  - wiki/pages/core/formats/markdown/merge-and-replace.md   # Markdown sections: replaced lines and their marks
+  - wiki/pages/core/formats/text-and-whole-file.md   # text and whole-file handlers (own layer replaces a whole file)
+  - wiki/pages/core/history/plans/update-whole.md   # the whole-project plan the marks later feed (TSK-160)
+  - wiki/pages/core/history/plans/README.md   # lists plan pages; the new attribution.md is added here
+  - wiki/pages/development/golden-vectors/README.md   # vectors if a handler output must stay unchanged
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
 
-## Goal
+[worker, reviewer, tester]
+- wiki/pages/core/history/plans/apply-plan.md   # closest model: how an apply combines fragments per file (targets, plan)
+- wiki/pages/core/library/flattening.md   # entry order, overriding, the own layer's mark and linked templates' names
+
+[worker, reviewer]
+- wiki/pages/core/formats/README.md   # the handler contract `combine` that has to carry the marks## Goal
 When core combines fragments into a file, the result says for every line which template, or the project's own layer,
 it comes from, or that it was already in the file, so the CLI, the API and the web UI can show the same marks
 (REQ-009 §2.4, §2.5; ADR-022 §5).

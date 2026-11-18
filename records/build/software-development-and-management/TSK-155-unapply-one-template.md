@@ -9,13 +9,23 @@ branch: task/TSK-155-unapply-one
 depends_on: [TSK-154]
 scope: [crates/core/src/unapply/**, crates/core/src/update/mod.rs, crates/core/src/update/plan.rs, crates/core/src/update/files.rs, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/update-and-unapply.md]
 wiki:
+  - wiki/pages/core/history/update-and-unapply.md   # merge semantics of an update and an unapply (3-way, clash)
+  - wiki/pages/core/history/ctxm-folder/lock.md   # the lock: order of templates, what leaves it when one is unapplied
+  - wiki/pages/core/history/plans/original-flag.md   # restored flag when the rule file gets its original back
+  - wiki/pages/core/history/plans/update-plan.md   # how a clash is planned as conflicted, identifier and review flow
+  - wiki/pages/testing/probes/history/unapply-probes.md   # reviewer/tester probes of unapply
+  - wiki/pages/core/history/created-folders.md   # folders freed when a template's only files are removed
+  - wiki/pages/core/library/flattening.md   # the flatten order and own layer the re-plan reads
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
 
-## Goal
+[worker, reviewer, tester]
+- wiki/pages/core/history/plans/update-whole.md   # closest model: the whole project's templates planned together (TSK-153)
+- wiki/pages/core/history/plans/unapply-plan.md   # the 0.6 unapply plan this task extends (request, refusals, history after, identifier)
+- wiki/pages/core/history/plans/unapply-restore.md   # the restore table of one file: shared files, B-only files, clash## Goal
 Taking one template out of a project with several plans the remaining templates as one whole, like an update: files
 only that template wrote get their originals back, files it shares keep the other templates' parts and the owner's
 edits, and the lock no longer lists it. Taking out the last template works as in 0.6 (REQ-009 §2.2; ADR-022 §2).
