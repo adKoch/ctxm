@@ -15,7 +15,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 3. `--yes <id>` is compared with `plan.id()` before anything is printed; a mismatch is exit 1.
 4. The review: `review.rs` for people, `porcelain::apply_plan` for scripts (`plan`, `change`, `mark`, `warning`).
    A template added to a project's templates (`Applying::Added`, TSK-154) is an `UpdatePlan`: `added.rs` for
-   people (the templates of the whole, `CONFLICT`s), `porcelain::update_plan` for scripts; the written apply
+   people (the templates of the whole, `CONFLICT`s; the conflict lines are `update/review/conflicts.rs`'s), `porcelain::update_plan` for scripts; the written apply
    exits 2 when it leaves conflicts, as an update. `applied.rs` (`AppliedPlan`) picks per plan; `Session::run`
    is the same for both.
 5. `--dry-run` stops here (exit 0). Otherwise the question (`question.rs`), unless `--yes` matched.
@@ -23,7 +23,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
    never overwritten unseen (exit 1). `--yes` skips this, as it just compared.
 7. `ProjectFiles::write_all(plan.write_plan())`; a `ProjectError` is printed as it is (it says whether anything was
    left changed, `../core/history/write-refusals.md`). Steps 3, 6 and 7 are `apply/session.rs`, shared with
-   `update` and `unapply` (`unapply-command.md`).
+   `update` and `unapply` (`unapply-command/README.md`).
 8. The project is registered under the template (`registry::Registration`: read before the question, saved after
    the write; `update-all/README.md`). The written summary is printed whatever the save gives, then a save error
    is returned (exit 1): the files are written, so the output says so.

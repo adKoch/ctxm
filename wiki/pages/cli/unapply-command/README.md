@@ -1,0 +1,54 @@
+---
+covers: [crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/request.rs, crates/cli/src/commands/unapply/registered.rs, crates/cli/src/commands/apply/session.rs, tests/e2e/tests/cli_unapply*.rs, tests/e2e/src/unapply_sandbox.rs]
+reviewed: 2026-11-18
+---
+# `ctxm unapply`
+
+Built in TSK-036 (ADR-004, ADR-014, ADR-016; REQ-001 §6); one template of several since TSK-156 (REQ-009 §2.2).
+User-facing description: `docs/cli.md`. What the plan holds: `../../core/history/plans/unapply-plan.md`. The steps
+after planning are the apply's (`../apply-command.md`).
+
+| Item | What it covers |
+|---|---|
+| `review.md` | The review, the kept files' notes and the summary after the write (0.6 requests) |
+| `taking-out.md` | `--template <name>` with other templates left: the library at their pin, review, exit 2 |
+
+## Flow (`commands/unapply.rs`)
+1. `Request::of` (`unapply/request.rs`): `--template <name>` one template (clap refuses it with a file or
+   `--take-original`), nothing `Everything`, `<file>` one file, `--take-original <file>` the original as it was;
+   `--take-original` without a file is refused first (clap would accept it).
+2. The history is read as `update` reads it (`update::planner::applied_project`): no lock is "not managed by ctxm",
+   no template is refused. `Request::template_in` picks the template: the named one (an unlisted name is the core's
+   `NotApplied` message plus "nothing was written", before any library is opened), the only one, or a file's first
+   template (named in the heading). `Everything` on several templates is refused naming them: no core plan takes
+   every template out at once (TSK-156).
+3. `--template` with another template left (`pin_after`) goes to `taking_out.rs` (`taking-out.md`). Everything else
+   is 0.6's: `plan_unapply` with `Template`, `File` or `TakeOriginal`, no library. `--template` on the only template
+   is `ctxm unapply`: the same plan and identifier (`plan_unapplying`'s `Last` is that plan).
+4. `--yes` checked, review (`review.md`, or `porcelain::unapply_plan`), dry-run hint, question, re-plan after `y`,
+   write: the shared `apply/session.rs` (below).
+5. The registry (`registered.rs`, `Unregistration`): the templates the history lists before and the plan's history
+   no longer does (whole, or with a last file, whatever the request). When there are any the registry is loaded
+   before the question, so an unreadable one refuses with nothing written; after the write each is removed with
+   its own `Registration::prepare` + `remove`, one after the other, so one save never overwrites another. As for
+   an apply, the summary is printed before a registry error (exit 1; `../update-all/registry-file.md`).
+6. Exit 0 after a write, kept files or not; 3 unless the answer is `y`.
+
+## The shared session (`apply/session.rs`)
+`ReviewedPlan` (`id`, `files`, `write_plan`; implemented for `ApplyPlan` there, `UpdatePlan` in `update.rs`,
+`UnapplyPlan` in `unapply/review.rs`) and `Confirmation { command, inputs, yes }`: `check_same_plan` (the `--yes`
+refusal names what can change: `LIBRARY_INPUTS` for apply and update, "the project's files" for unapply),
+`agreed` (question, then the plan made again and compared) and `write`. `apply`, `update` and `unapply` all go
+through it, so a change to these steps reaches the three commands; their messages are the same words with the
+command's name. In `unapply`, `Asked` (arguments, environment, output) holds what both paths share: the
+confirmation, the dry-run hint, printing.
+
+## Tests
+Unit: `unapply/review/tests.rs` (on `UnappliedFile` values), `unapply/taking_out/review/tests.rs` (on
+`UpdatedFile` values), `porcelain/plan/tests.rs`, `porcelain/tests.rs`. E2e: `cli_unapply.rs` (full unapply, one
+file, the last file, `--take-original`, porcelain), `cli_unapply_review.rs` (dry run, marks, kept file finished with
+`--take-original`, `--yes`, `d`, end of input), `cli_unapply_refusals.rs` (each refusal, a registry that cannot be
+saved), `cli_unapply_folders.rs` (the user's folders stay, the cleared bit in the review; own builders). They share
+`ctxm_e2e::unapply_sandbox::applied_team`: the user's `CLAUDE.md` and executable `run.sh`, then template `team` (a
+Markdown section, `run.sh` replaced, `notes.md` created) applied through the binary; the conflicted case uses
+`update_sandbox`. Two templates: `cli_several_templates_update.rs` (`taking-out.md`).

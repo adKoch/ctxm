@@ -1,6 +1,9 @@
 //! The review people read before an update: the apply's (ADR-014 §3), with the pin the template
 //! moves from and to, the files the template dropped (`drop`, `keep`), and the files the update
-//! leaves conflicted (`CONFLICT`). Every name from the template is escaped.
+//! leaves conflicted (`CONFLICT`). A project's templates move together (REQ-009 §2a.4), so the
+//! review names them all. Every name from the template is escaped.
+
+pub mod conflicts;
 
 use ctxm_core::apply::CodeRisk;
 use ctxm_core::handler::Warning;
@@ -14,10 +17,11 @@ use crate::commands::apply::reviewed::{ReviewedFile, Sides};
 use crate::porcelain::update_marks;
 use crate::style::Style;
 
-/// The pin the history records now and the one the update records.
+/// The project's templates (never none) with the pin the history records now, and with the one
+/// the update records. They share one pin (ADR-022 §2), so the first one's is shown.
 pub struct Pins<'a> {
-    pub previous: &'a AppliedTemplate,
-    pub target: &'a AppliedTemplate,
+    pub previous: &'a [AppliedTemplate],
+    pub target: &'a [AppliedTemplate],
 }
 
 impl ReviewedFile for UpdatedFile {
@@ -81,81 +85,63 @@ pub fn lines(plan: &UpdatePlan, pins: &Pins, style: Style) -> Vec<String> {
     for file in plan.files() {
         lines.extend(file_lines(file, style));
     }
-    if let Some(conflicts) = conflict_count(plan, "will be left with conflicts (marked CONFLICT)") {
-        lines.push(style.bold(&conflicts.line));
-    }
+    lines.extend(conflicts::to_review(plan).map(|line| style.bold(&line)));
     lines.push(code_running_count(plan.code_running_changes(), style));
     lines.push(format!("plan {}", plan.id()));
     lines
 }
 
-/// `update template rust (commit a1 -> b2, source local)`.
+/// `update template rust (commit a1 -> b2, source local)`, `update templates a, b (...)`.
 fn heading(pins: &Pins) -> String {
+    let (previous, target) = (&pins.previous[0], &pins.target[0]);
     format!(
-        "update template {} (commit {} -> {}, source {})",
-        escaped(&pins.target.name),
-        escaped(&pins.previous.commit),
-        escaped(&pins.target.commit),
-        escaped(&pins.target.source)
+        "update {} (commit {} -> {}, source {})",
+        templates_named(pins.target),
+        escaped(&previous.commit),
+        escaped(&target.commit),
+        escaped(&target.source)
     )
 }
 
-/// `2 files will be left with conflicts (marked CONFLICT): a.md, b.md.`; `None` without any.
-fn conflict_count(plan: &UpdatePlan, phrase: &str) -> Option<Conflicts> {
-    let names: Vec<String> = plan
-        .files()
-        .iter()
-        .filter(|file| file.conflicted)
-        .map(|file| escaped(&file.path))
-        .collect();
-    let files = match names.len() {
-        0 => return None,
-        1 => "1 file".to_string(),
-        count => format!("{count} files"),
+/// `template rust`, or `templates a, b` in the project's order.
+pub fn templates_named(templates: &[AppliedTemplate]) -> String {
+    match templates {
+        [one] => format!("template {}", escaped(&one.name)),
+        several => format!("templates {}", names(several)),
+    }
+}
+
+/// `a, b`: the templates' names in the project's order.
+pub fn names(templates: &[AppliedTemplate]) -> String {
+    let names: Vec<String> = templates.iter().map(|t| escaped(&t.name)).collect();
+    names.join(", ")
+}
+
+/// Nothing new in the library for the templates; conflicts not resolved yet are named.
+pub fn up_to_date(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> {
+    let named = match target {
+        [one] => format!("Template {} is", escaped(&one.name)),
+        several => format!("Templates {} are", names(several)),
     };
-    let line = format!("{files} {phrase}: {}.", names.join(", "));
-    Some(Conflicts {
-        line,
-        one: names.len() == 1,
-    })
-}
-
-/// The line naming the conflicted files, and whether it names only one.
-struct Conflicts {
-    line: String,
-    one: bool,
-}
-
-/// Nothing new in the library for the template; conflicts not resolved yet are named.
-pub fn up_to_date(plan: &UpdatePlan, target: &AppliedTemplate) -> Vec<String> {
     let mut lines = vec![format!(
-        "Template {} is up to date at commit {}: nothing was written.",
-        escaped(&target.name),
-        escaped(&target.commit)
+        "{named} up to date at commit {}: nothing was written.",
+        escaped(&target[0].commit)
     )];
-    lines.extend(conflict_count(plan, "with conflicts not resolved yet").map(resolve_hint));
+    lines.extend(conflicts::not_resolved_yet(plan));
     lines
 }
 
-/// After the write: the template, its new commit, how many files ctxm manages, the conflicts.
-pub fn written(plan: &UpdatePlan, target: &AppliedTemplate) -> Vec<String> {
+/// After the write: the templates, their new commit, how many files ctxm manages, the conflicts.
+pub fn written(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> {
     let managed = plan.history().files.len();
     let files = if managed == 1 { "file" } else { "files" };
     let mut lines = vec![format!(
-        "Updated template {} to commit {}: {managed} managed {files}.",
-        escaped(&target.name),
-        escaped(&target.commit)
+        "Updated {} to commit {}: {managed} managed {files}.",
+        templates_named(target),
+        escaped(&target[0].commit)
     )];
-    lines.extend(conflict_count(plan, "left with conflicts").map(resolve_hint));
+    lines.extend(conflicts::to_resolve(plan));
     lines
-}
-
-fn resolve_hint(conflicts: Conflicts) -> String {
-    let them = if conflicts.one { "it" } else { "them" };
-    format!(
-        "{} Edit {them}, then run `ctxm resolve <file>`.",
-        conflicts.line
-    )
 }
 
 #[cfg(test)]

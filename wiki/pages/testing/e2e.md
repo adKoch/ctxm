@@ -24,7 +24,7 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
 - A project applied through the binary, for `update` and `diff --incoming`: `update_sandbox::applied_rust()`
   (`../cli/update-command.md`); change the library after it and commit again.
 - A project with the user's own files under a template, for `unapply` and `diff --original`:
-  `unapply_sandbox::applied_team()` (`../cli/unapply-command.md`); `registry(&sandbox)` reads the home's registry,
+  `unapply_sandbox::applied_team()` (`../cli/unapply-command/README.md`); `registry(&sandbox)` reads the home's registry,
   `make_plain`/`make_executable`/`is_executable` handle the flag.
 - The local server: `server_sandbox::Served` starts `ctxm serve --port 0` and sends raw HTTP;
   `Served::start_porcelain` runs `ctxm --porcelain serve` and returns its `library` and `serving` records too

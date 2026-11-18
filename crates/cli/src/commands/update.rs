@@ -1,6 +1,6 @@
 //! `ctxm update [--var name=value] [--dry-run | --yes <identifier>]`: brings the library's current
-//! commit of the project's template into the project, keeping local edits and marking conflicts
-//! (ADR-004, ADR-008, ADR-014). The plan, its conflicts and its identifier come from
+//! commit of every template of the project into it, together (REQ-009 §2a.4), keeping local
+//! edits and marking conflicts (ADR-004, ADR-008, ADR-014). The plan, its conflicts and its identifier come from
 //! `plan_update`; the review and the question are the apply's; the write goes through the project
 //! adapter. Exit code 2 when the update leaves conflicts. `--all <template>` repeats the same
 //! update for every registered project (`all.rs`).
@@ -8,10 +8,10 @@
 mod all;
 mod outcome;
 pub(super) mod planner;
-mod review;
+pub(super) mod review;
 mod working_tree;
 
-use ctxm_core::history::WritePlan;
+use ctxm_core::history::{AppliedTemplate, WritePlan};
 use ctxm_core::update::{UpdatePlan, UpdatedFile};
 use ctxm_library_git::GitLibrary;
 
@@ -25,7 +25,7 @@ use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 use outcome::{Finish, Outcome};
-use planner::{applied_project, AppliedProject, Planner, UPDATE};
+use planner::{applied_project, AppliedProject, Planner};
 
 pub fn run(
     arguments: &UpdateArguments,
@@ -35,7 +35,7 @@ pub fn run(
     if let Some(template) = &arguments.all {
         return all::run(template, arguments, environment, output);
     }
-    let applied = applied_project(UPDATE)?;
+    let applied = applied_project()?;
     let library = open_library(environment, output)?;
     let run = Run {
         library: &library,
@@ -47,7 +47,7 @@ pub fn run(
 
 /// What `ctxm diff --incoming` shows: the update's plan, made as `ctxm update` makes it.
 pub(super) fn incoming(environment: &Environment, output: &Output) -> Result<UpdatePlan, CliError> {
-    let applied = applied_project(UPDATE)?;
+    let applied = applied_project()?;
     let library = open_library(environment, output)?;
     Planner::new(&library, applied, &[]).plan()
 }
@@ -97,9 +97,7 @@ impl Session<'_> {
     fn print_up_to_date(&self, plan: &UpdatePlan) -> Result<(), CliError> {
         let target = &self.planner.target;
         if self.output.is_porcelain() {
-            let conflicted = plan.files().iter().filter(|file| file.conflicted);
-            let paths = conflicted.map(|file| file.path.as_str());
-            return self.print(&porcelain::up_to_date(target, paths));
+            return self.print(&up_to_date_records(plan, target));
         }
         self.print(&review::up_to_date(plan, target))
     }
@@ -124,7 +122,7 @@ impl Session<'_> {
 
     fn print_review(&self, plan: &UpdatePlan) -> Result<(), CliError> {
         if self.output.is_porcelain() {
-            return self.print(&porcelain::update_plan(plan, &self.planner.target));
+            return self.print(&porcelain::update_plan(plan, &self.planner.target[0]));
         }
         let pins = review::Pins {
             previous: &self.planner.previous,
@@ -152,7 +150,8 @@ impl Session<'_> {
     fn print_written(&self, plan: &UpdatePlan) -> Result<(), CliError> {
         let target = &self.planner.target;
         if self.output.is_porcelain() {
-            return self.output.line(&porcelain::applied(target));
+            let records: Vec<String> = target.iter().map(porcelain::applied).collect();
+            return self.print(&records);
         }
         self.print(&review::written(plan, target))
     }
@@ -160,6 +159,17 @@ impl Session<'_> {
     fn print(&self, lines: &[String]) -> Result<(), CliError> {
         lines.iter().try_for_each(|line| self.output.line(line))
     }
+}
+
+/// An `up-to-date` record per template, then a `conflict` record per file still conflicted.
+fn up_to_date_records(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> {
+    let mut records: Vec<String> = target
+        .iter()
+        .flat_map(|template| porcelain::up_to_date(template, std::iter::empty()))
+        .collect();
+    let conflicted = plan.files().iter().filter(|file| file.conflicted);
+    records.extend(conflicted.map(|file| porcelain::conflict(&file.path)));
+    records
 }
 
 impl ReviewedPlan for UpdatePlan {

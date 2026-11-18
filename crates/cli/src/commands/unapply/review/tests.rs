@@ -74,7 +74,7 @@ fn a_removed_file_diffs_to_nothing_and_a_kept_one_has_no_diff() {
 
 #[test]
 fn the_heading_names_what_is_unapplied_escaped() {
-    let template = heading(&Request::Template, &pin());
+    let template = heading(&Request::Everything, &pin());
     let file = heading(&Request::File("a\tb.md".to_string()), &pin());
     let original = heading(&Request::TakeOriginal("CLAUDE.md".to_string()), &pin());
     assert_eq!(template, "unapply template rust (commit c1, source local)");
