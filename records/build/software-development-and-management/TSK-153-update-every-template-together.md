@@ -9,11 +9,21 @@ branch: task/TSK-153-update-together
 depends_on: [TSK-151, TSK-152]
 scope: [crates/core/src/update/**, crates/core/src/apply/plan.rs, crates/core/src/apply/identity.rs, crates/core/src/unapply/identity.rs, wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/history/plans/apply-identifier.md, wiki/pages/core/history/update-and-unapply.md]
 wiki:
+  - wiki/pages/core/history/update-and-unapply.md   # the three-way merge semantics the whole update keeps
+  - wiki/pages/core/history/plans/dropped-files.md   # a file that leaves the whole is planned as 0.6 plans it
+  - wiki/pages/core/history/plans/apply-plan.md   # the plan shape and write plan that update shares with apply
+  - wiki/pages/core/history/ctxm-folder/lock.md   # the lock (format 5 after TSK-152): templates list, per-file template
+  - wiki/pages/testing/probes/history/update-probes.md   # reviewer and tester: update cases already probed
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/history/plans/update-plan.md   # closest model: plan_update as built; this task changes it
+- wiki/pages/core/library/flattening.md   # flattening an ordered list of templates as one whole (TSK-151)
+- wiki/pages/core/history/plans/apply-identifier.md   # plan identifiers and their version tag
 
 ## Goal
 Core plans an update of a project with several templates as one whole: every template's current version, flattened in

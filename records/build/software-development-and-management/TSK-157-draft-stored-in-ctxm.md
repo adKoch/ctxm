@@ -9,11 +9,21 @@ branch: task/TSK-157-draft-store
 depends_on: [TSK-152]
 scope: [crates/core/src/draft/**, crates/core/src/history/layout.rs, crates/core/src/lib.rs, crates/project-fs/src/folders.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/README.md]
 wiki:
+  - wiki/pages/core/history/write-refusals.md   # what a write inside .ctxm/ refuses and how it rolls back
+  - wiki/pages/core/history/plans/apply-plan.md   # the target path rules own fragments must follow
+  - wiki/pages/core/history/created-folders.md   # folders under .ctxm/ the draft may create and remove
+  - wiki/pages/architecture/project-fs-adapter.md   # the real adapter behind the project files port
+  - wiki/pages/testing/probes/history/project-write-probes.md   # reviewer and tester: write cases already probed
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/core/history/ctxm-folder/lock.md   # closest model: a stored TOML file, its reads and checks
+- wiki/pages/core/history/ctxm-folder/README.md   # what .ctxm/ holds; this task adds the draft page and a row here
+- wiki/pages/core/history/project-files.md   # the port every .ctxm/ read and write goes through
 
 ## Goal
 A project can hold one draft in its `.ctxm/` folder: the ordered templates, the variables, the library commit it was
