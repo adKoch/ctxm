@@ -9,11 +9,27 @@ branch: task/TSK-170-cli-apply-draft
 depends_on: [TSK-161]
 scope: [crates/cli/src/cli.rs, crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, crates/cli/src/commands/status.rs, crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, tests/e2e/tests/cli_apply_draft*.rs, tests/e2e/tests/cli_status.rs, docs/cli.md, wiki/pages/cli/apply-command/**, wiki/pages/cli/porcelain.md, wiki/pages/core/history/status-and-diff/**]
 wiki:
+  - wiki/pages/cli/apply-command/review.md   # the review's marks and words, the question and the `d` diff that the draft review reuses
+  - wiki/pages/cli/porcelain.md   # record kinds and the `.` own-layer field (ADR-014: existing kinds keep their fields)
+  - wiki/pages/core/history/ctxm-folder/own-layer.md   # what .ctxm/own.toml holds and how the lock names the own layer
+  - wiki/pages/core/history/ctxm-folder/draft-preview.md   # what `draft show` showed, which apply must write byte for byte
+  - wiki/pages/core/history/plans/apply-identifier.md   # how the plan identifier is made and compared
+  - wiki/pages/core/history/update-and-unapply.md   # review step rules shared by every apply
+  - wiki/pages/testing/e2e.md   # e2e sandbox and test conventions
+  - wiki/pages/cli/output-and-exit-codes.md   # exit 1 for refusals, exit codes keep their meaning
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/cli/draft-command/README.md   # closest model: the finished `ctxm draft show` (preview, words for the own layer, `printed::OWN`, e2e on ApplySandbox)
+- wiki/pages/core/history/ctxm-folder/draft-apply.md   # `plan_draft`, `DraftPlan` (id, marks, library_changed): the only planning path
+- wiki/pages/cli/apply-command/README.md   # the flow a draft apply joins (identifier check, session, write, registration)
+
+[worker, reviewer]
+- wiki/pages/core/history/status-and-diff/README.md   # `ctxm status` rows the own layer must show by name
 
 ## Goal
 `ctxm apply` with no template name applies the project's draft with the review, `--dry-run` and `--yes` of every
