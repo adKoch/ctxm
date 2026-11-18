@@ -1,7 +1,7 @@
 ---
 id: TSK-166
 title: "CLI: status, the registry and update --all for projects with several templates"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/core/history/status-and-diff.md          # status core and CLI side, per-template listing
   - wiki/pages/testing/e2e.md                           # e2e approach and cli_sandbox for the new tests
   - wiki/pages/cli/output-and-exit-codes.md             # exit codes that keep their meaning
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -88,3 +88,10 @@ Scenario: checks
   Wiki: read wiki/pages/cli/porcelain.md, wiki/pages/cli/update-all/README.md, wiki/pages/core/history/registry.md, wiki/pages/testing/e2e.md
   Wiki: updated wiki/pages/core/history/status-and-diff.md, wiki/pages/cli/porcelain.md, wiki/pages/core/history/registry.md, wiki/pages/cli/update-all/README.md, wiki/pages/cli/update-command.md
   Wiki: saved ~10 min (update-all/README.md and registry.md: the flow and where the registry is read and written)
+- 2026-11-18: review round 1 PASS (non-blocking: e2e order equals name order; two lines over 120 columns; server incoming.rs comment stale, filed as proposed). Merged e3eab153; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/cli/update-command.md — `Run::update` is the shared per-project flow that `update --all` calls, and `applied_named` refused a project with several templates until this task.
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — `status` prints `template ...` lines and then `<state padded> <path>`; porcelain gives `applied` and `file` records.
+  Wiki: read wiki/pages/cli/porcelain.md, wiki/pages/cli/update-all/README.md, wiki/pages/core/history/registry.md, wiki/guidelines.md
+  Wiki: also used crates/core/src/history/model.rs doc comments (the template order)
+  Wiki: saved ~5 min (update-all/README.md: where `applied_named` sits in a turn)
+  Proposed: records/build/software-development-and-management/proposed/server-incoming-comment-says-update-refuses.md
