@@ -1,7 +1,7 @@
 ---
 id: TSK-169
 title: "A template taken out always leaves the project; taking everything out leaves only plain files"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/cli/unapply-command/review.md   # the held-file notes and finishing hint the review changes for a released file
   - wiki/pages/core/history/plans/unapply-plan/README.md   # the 0.6 plan whose held-file behaviour a single template must keep
   - wiki/pages/testing/probes/history/unapply-probes.md   # probes of unapply in a real project, for the reviewer
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by: TSK-155 reviewer; TSK-167 worker
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 amendment 1, "a")
 ---
@@ -111,3 +111,10 @@ Scenario: checks
   Wiki: updated wiki/pages/core/history/plans/unapply-plan/several.md
   Wiki: updated wiki/pages/core/history/ctxm-folder/own-layer.md
   Wiki: saved ~5 min (reviewer note agents/reviewer/own-layer-held-file-later-unapply.md gave the reproduction) | cost ~0 min
+- 2026-11-18: review round 2 PASS (non-blocking: docs/cli.md does not say a last-file unapply with an own layer also lists the own files; one long wiki line). Merged 8672563f; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan/several.md — `finish_taken_out` and the "no template left" section; checked that the new `File`/`TakeOriginal` row matches `leaves_no_template`
+  Wiki: must-read wiki/pages/core/history/plans/unapply-restore.md — held rows keep the base as the only copy of the original; checked that `original::take` still gives the named file exactly its original
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/own-layer.md — `compose_own_layer` removes `own.toml` only when given an empty list; now reached from the later `File`/`TakeOriginal` unapply
+  Wiki: must-read wiki/pages/cli/unapply-command/taking-out.md — the 0.6 finishing hint (`unapply <file>`, `--take-original`) is the path the fix now covers
+  Wiki: also used agents/reviewer/own-layer-held-file-later-unapply.md (my round-1 note)
+  Wiki: saved ~5 min (own-layer-held-file-later-unapply.md) | cost ~0 min
