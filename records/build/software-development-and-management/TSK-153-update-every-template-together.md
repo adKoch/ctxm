@@ -82,3 +82,12 @@ Scenario: checks
 - 2026-11-18: references set by the librarian (c748011c); dispatch after TSK-152 merges. Librarian flag: lock.md says version 4 until TSK-152 merges.
 - 2026-11-18: dispatched to worker (wave 2, parallel with the other wave-2 task).
 - 2026-11-18: Leader fixed a contradiction in the one-template scenario (identifier vs new version tag) before dispatch.
+- 2026-11-18: submission 60fcfc4f. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/plans/update-plan.md — a managed file's new render is combined onto its stored base, so an unchanged whole reproduces `rendered` byte for byte
+  Wiki: must-read wiki/pages/core/library/flattening.md — `flatten_list` flattens an ordered list as one whole; `Flattened::template` is only the joined names and `source` can be a linked template
+  Wiki: must-read wiki/pages/core/history/plans/apply-identifier.md — update ids use the shared `Fingerprint` under their own version tag
+  Wiki: read wiki/pages/core/history/ctxm-folder/lock.md, wiki/pages/core/history/plans/dropped-files.md, wiki/pages/core/history/update-and-unapply.md, wiki/guidelines.md (word limit and how to split)
+  Wiki: created wiki/pages/core/history/plans/update-whole.md
+  Wiki: updated wiki/pages/core/history/plans/update-plan.md, wiki/pages/core/history/plans/apply-identifier.md (how to show a tag bump changed nothing else), wiki/pages/core/history/plans/README.md, wiki/pages/core/history/update-and-unapply.md
+  Wiki: saved ~10 min (update-plan.md)
+  Proposed: records/build/software-development-and-management/proposed/lock-templates-lose-added-order.md
