@@ -71,7 +71,7 @@ pub fn plan_update(
 ) -> Result<UpdatePlan, UpdateError> {
     let before = applied_history(project, request.template)?;
     let templates = template_names(&before);
-    let own = read_own_layer(project)?;
+    let own = read_own_layer(project, &before)?;
     let whole = Whole {
         before,
         templates,
@@ -93,7 +93,7 @@ pub(crate) fn plan_added(
 ) -> Result<UpdatePlan, UpdateError> {
     let mut templates = template_names(&added.before);
     templates.push(added.request.template.to_string());
-    let own = read_own_layer(project)?;
+    let own = read_own_layer(project, &added.before)?;
     let whole = Whole {
         before: added.before,
         templates,
@@ -121,7 +121,7 @@ pub(crate) fn plan_taken_out(
 ) -> Result<UpdatePlan, UpdateError> {
     let mut templates = template_names(&out.before);
     templates.retain(|name| name != out.request.template);
-    let own = read_own_layer(project)?;
+    let own = read_own_layer(project, &out.before)?;
     let whole = Whole {
         before: out.before,
         templates,

@@ -4,6 +4,7 @@
 
 mod applying;
 mod applying_kept;
+mod applying_refusals;
 mod applying_setup;
 mod preview;
 mod preview_library;

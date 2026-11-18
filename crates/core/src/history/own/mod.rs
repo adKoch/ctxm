@@ -23,21 +23,49 @@ use std::collections::BTreeSet;
 
 use super::error::HistoryError;
 use super::layout::{own_layer_content_path, OWN_LAYER_PATH};
+use super::model::History;
 use super::plan::FileChange;
 use super::port::ProjectFiles;
 use crate::draft::OwnFragment;
+use crate::library::OWN_LAYER;
 use format::{parse_own_layer, render_own_layer};
 
-/// The project's own layer, contents read; empty when it has none. Reading writes nothing.
-pub fn read_own_layer(files: &dyn ProjectFiles) -> Result<Vec<OwnFragment>, HistoryError> {
-    let Some(file) = files.read(OWN_LAYER_PATH)? else {
-        return Ok(Vec::new());
+/// The own layer of the project whose history is `history`, contents read; empty when it has
+/// none. A file the lock marks with `OWN_LAYER` whose fragment the layer lacks (or with no
+/// `own.toml` at all) is a broken history, as a missing content is: the own part is in no stored
+/// copy, so planning without it would lose it. Reading writes nothing.
+pub fn read_own_layer(
+    files: &dyn ProjectFiles,
+    history: &History,
+) -> Result<Vec<OwnFragment>, HistoryError> {
+    let own = match files.read(OWN_LAYER_PATH)? {
+        Some(file) => parse_own_layer(&file.bytes)?,
+        None => Vec::new(),
     };
-    let mut own = parse_own_layer(&file.bytes)?;
-    for fragment in &mut own {
-        fragment.content = read_content(files, &fragment.target)?;
+    check_marked_files_listed(history, &own)?;
+    own.into_iter()
+        .map(|fragment| with_content(files, fragment))
+        .collect()
+}
+
+fn check_marked_files_listed(history: &History, own: &[OwnFragment]) -> Result<(), HistoryError> {
+    let marked = history
+        .files
+        .iter()
+        .filter(|file| file.belongs_to(OWN_LAYER));
+    let mut unlisted = marked.filter(|file| own.iter().all(|f| f.target != file.path));
+    match unlisted.next() {
+        Some(file) => Err(missing_own(&file.path)),
+        None => Ok(()),
     }
-    Ok(own)
+}
+
+fn with_content(
+    files: &dyn ProjectFiles,
+    mut fragment: OwnFragment,
+) -> Result<OwnFragment, HistoryError> {
+    fragment.content = read_content(files, &fragment.target)?;
+    Ok(fragment)
 }
 
 /// The changes that make `own` the project's own layer: `own.toml` (removed when `own` is empty),
@@ -75,9 +103,13 @@ fn content_write(fragment: &OwnFragment) -> FileChange {
 fn read_content(files: &dyn ProjectFiles, target: &str) -> Result<Vec<u8>, HistoryError> {
     match files.read(&own_layer_content_path(target))? {
         Some(content) => Ok(content.bytes),
-        None => Err(HistoryError::MissingCopy {
-            copy: "own",
-            path: target.to_string(),
-        }),
+        None => Err(missing_own(target)),
+    }
+}
+
+fn missing_own(target: &str) -> HistoryError {
+    HistoryError::MissingCopy {
+        copy: "own",
+        path: target.to_string(),
     }
 }

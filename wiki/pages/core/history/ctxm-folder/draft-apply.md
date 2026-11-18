@@ -9,6 +9,9 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
 ## The plan
 `plan_draft(library, project, &PreviewRequest)` returns a `DraftPlan`: `plan()` (an `UpdatePlan`: files, history,
 `write_plan`, `id`), `marks(path)`, `library_changed()`. The caller writes `plan().write_plan()` once the owner agrees.
+- **At least one template (TSK-167 review):** a draft without templates is `PreviewError::NoTemplate` ("a draft
+  needs at least one template"), in the preview too; a stored draft may still be empty while it is made. A lock
+  without templates is an unmanaged project to every other plan, so a project with only its own layer never exists.
 - **One plan (REQ-009 §3):** `preview_draft` is `plan_draft`'s files and marks, and `DraftPreview.id` is the plan's
   identifier, so applying writes byte for byte what the preview showed. Both run `update::plan_drafted`, the steps
   of `plan_whole` (`../plans/update-whole.md`) with `Recording::Drafted` (`update/whole/recording.rs`).
@@ -26,9 +29,10 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
 - `.ctxm/own.toml` (`OWN_LAYER_PATH`): `version = 1`, then `[[own]]` (`target`, `merge_type` only when set,
   `render`), in the draft's order; the TOML entry is shared with `draft.toml` (`history/own/entry.rs`). Each
   content, byte for byte, at `.ctxm/own/<target>` (`own_layer_content_path`).
-- `read_own_layer(files)` (empty without `own.toml`) checks targets as the draft does (write-plan rules, none inside
-  `.ctxm/`), merge types, the version (`OwnLayerUnreadable`); a listed content that is missing is
-  `MissingCopy { copy: "own" }`. `compose_own_layer(files, own)` writes it, removes contents it no longer lists
+- `read_own_layer(files, &history)` (empty without `own.toml`) checks targets as the draft does (write-plan rules,
+  none inside `.ctxm/`), merge types, the version (`OwnLayerUnreadable`). A listed content that is missing, or a
+  file the lock marks `.` that the layer does not list (also with no `own.toml`), is `MissingCopy { copy: "own" }`:
+  the own part is in no stored copy, so planning on would lose it. `compose_own_layer(files, own)` writes it, removes contents it no longer lists
   (case ignored, read leniently with `listed_targets`) and `own.toml` itself when `own` is empty.
 - **Managed (REQ-009 §2a.8):** a file the layer writes lists `.` (`OWN_LAYER`) last in its lock `templates`
   (`lock.md`, format 6); a file only it writes lists `["."]`. Its copies are kept like any file's, so status reports
@@ -39,6 +43,8 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
 ## Limits
 - An own entry's flattened `fragment` still names the draft's path (`own_fragment_path`), also after apply; only
   its content is read, from the layer.
-- Unapplying the last template, or every template, does not keep the own layer yet (REQ-009 §6.2 task).
+- Unapplying the last template, or every template, still leaves `own.toml` and `.ctxm/own/` behind. TSK-169
+  settles it: the own parts stay in the files as plain text and ctxm leaves the project.
 
-Tests: `crates/core/src/draft/tests/applying.rs`, `applying_kept.rs`; `history/tests/own_layer.rs`.
+Tests: `crates/core/src/draft/tests/applying.rs`, `applying_kept.rs`, `applying_refusals.rs`;
+`history/tests/own_layer.rs`.

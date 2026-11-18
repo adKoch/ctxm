@@ -70,7 +70,7 @@ fn an_own_layer_reads_back_byte_for_byte_in_its_order() {
 
     let project = stored(&own);
 
-    assert_eq!(read_own_layer(&project).unwrap(), own);
+    assert_eq!(read_own_layer(&project, &History::default()).unwrap(), own);
 }
 
 #[test]
@@ -81,7 +81,7 @@ fn an_own_fragment_whose_content_is_missing_is_a_broken_history() {
         .write_all(&WritePlan::new(removal).unwrap())
         .unwrap();
 
-    let error = read_own_layer(&project).unwrap_err();
+    let error = read_own_layer(&project, &History::default()).unwrap_err();
 
     assert!(matches!(
         error,
@@ -97,7 +97,10 @@ fn an_own_layer_of_another_version_or_inside_ctxm_is_refused() {
     for text in [newer, inside] {
         let project = MemoryProject::default().with_file(OWN_LAYER_PATH, text);
 
-        assert!(read_own_layer(&project).is_err(), "{text}");
+        assert!(
+            read_own_layer(&project, &History::default()).is_err(),
+            "{text}"
+        );
     }
 }
 

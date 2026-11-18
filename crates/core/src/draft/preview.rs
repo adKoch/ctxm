@@ -100,6 +100,9 @@ pub fn preview_draft(
 pub enum PreviewError {
     /// The draft breaks a rule a stored one is held to.
     Draft(DraftError),
+    /// The draft lists no template: a project with only its own layer is not managed by ctxm
+    /// (TSK-167 review), so such a draft is never previewed or applied.
+    NoTemplate,
     /// Reading the library or the project, rendering, combining or recording failed as in an
     /// apply.
     Plan(ApplyError),
@@ -109,6 +112,7 @@ impl fmt::Display for PreviewError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Draft(error) => error.fmt(formatter),
+            Self::NoTemplate => write!(formatter, "a draft needs at least one template"),
             Self::Plan(error) => error.fmt(formatter),
         }
     }

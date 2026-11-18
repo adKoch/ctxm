@@ -13,6 +13,7 @@ use crate::library::LibraryStore;
 use crate::unapply::give_back;
 use crate::update::{plan_drafted, planning_failure, Drafted, Drafting, UpdatePlan, UpdateRequest};
 
+use super::model::Draft;
 use super::preview::{PreviewError, PreviewRequest};
 use super::store::compose_draft_removal;
 
@@ -59,7 +60,7 @@ pub fn plan_draft(
     request: &PreviewRequest,
 ) -> Result<DraftPlan, PreviewError> {
     let draft = request.draft;
-    draft.validate().map_err(PreviewError::Draft)?;
+    check_applicable(draft)?;
     let changes = setup_changes(project, request)?;
     let drafted = drafted(project, request, changes).map_err(PreviewError::Plan)?;
     let marked = plan_drafted(library, project, drafted).map_err(planning_failure);
@@ -70,6 +71,17 @@ pub fn plan_draft(
         plan: marked.plan,
         marks: marked.marks,
     })
+}
+
+/// The rules of a stored draft, and at least one template: a lock without templates is an
+/// unmanaged project to every other plan, so its own-only files could be neither updated nor
+/// unapplied. A stored draft may still be empty while it is being made.
+fn check_applicable(draft: &Draft) -> Result<(), PreviewError> {
+    draft.validate().map_err(PreviewError::Draft)?;
+    match draft.templates.is_empty() {
+        true => Err(PreviewError::NoTemplate),
+        false => Ok(()),
+    }
 }
 
 /// The draft's own layer stored as the project's, and the draft removed.

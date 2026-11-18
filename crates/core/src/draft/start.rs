@@ -16,11 +16,12 @@ pub fn start_draft(
 ) -> Result<Draft, HistoryError> {
     let history = load_history(project)?.unwrap_or_default();
     let commit = pinned_commit(&history).unwrap_or(library_commit);
+    let own = read_own_layer(project, &history)?;
     Ok(Draft {
         templates: template_names(&history),
         commit: commit.to_string(),
         values: history.values,
-        own: read_own_layer(project)?,
+        own,
     })
 }
 

@@ -43,7 +43,10 @@ fn the_lock_marks_the_own_layers_files_and_its_fragments_stay_in_ctxm() {
     assert_eq!(claude, &["game-code", "nix", "."]);
     let rule = &history.file(".claude/rules/project.md").unwrap().templates;
     assert_eq!(rule, &["."]);
-    assert_eq!(read_own_layer(&project).unwrap(), game_setup().own);
+    assert_eq!(
+        read_own_layer(&project, &history_of(&project)).unwrap(),
+        game_setup().own
+    );
     assert_eq!(start_draft(&project, C1).unwrap().own, game_setup().own);
 }
 
@@ -130,7 +133,10 @@ fn an_own_fragment_the_draft_left_out_is_given_back_and_its_content_removed() {
     assert_eq!(project.text(rule), None);
     assert_eq!(project.text(&own_layer_content_path(rule)), None);
     assert!(history_of(&project).file(rule).is_none());
-    assert_eq!(read_own_layer(&project).unwrap(), draft.own);
+    assert_eq!(
+        read_own_layer(&project, &history_of(&project)).unwrap(),
+        draft.own
+    );
 }
 
 #[test]
