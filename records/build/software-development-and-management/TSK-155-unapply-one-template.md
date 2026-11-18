@@ -1,0 +1,68 @@
+---
+id: TSK-155
+title: "Core: unapply one template by re-planning the others"
+status: submitted
+requirement: REQ-009
+release: 0.7
+milestone: 1
+branch: task/TSK-155-unapply-one
+depends_on: [TSK-154]
+scope: [crates/core/src/unapply/**, crates/core/src/update/mod.rs, crates/core/src/update/plan.rs, crates/core/src/update/files.rs, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/update-and-unapply.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by:
+approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
+---
+## Must read
+
+## Goal
+Taking one template out of a project with several plans the remaining templates as one whole, like an update: files
+only that template wrote get their originals back, files it shares keep the other templates' parts and the owner's
+edits, and the lock no longer lists it. Taking out the last template works as in 0.6 (REQ-009 §2.2; ADR-022 §2).
+
+## Acceptance criteria
+```gherkin
+Scenario: one of two templates is taken out
+  Given a project with templates [A, B]: both add a section to CLAUDE.md, only B writes a rule file, and the owner
+    edited A's section
+  When B is unapplied
+  Then the rule file gets its original back (or is removed if B created it), CLAUDE.md keeps A's section with the
+    owner's edit and loses B's section, and the project's templates are [A]
+
+Scenario: the last template is taken out
+  Given a project with one template
+  When it is unapplied
+  Then the plan equals 0.6's, and no library is read
+
+Scenario: a template the project does not have
+  Given a project with templates [A, B]
+  When C is unapplied
+  Then it is refused, naming C
+
+Scenario: the owner's edit clashes with what is taken out
+  Given the owner edited lines inside B's section of CLAUDE.md
+  When B is unapplied
+  Then CLAUDE.md is planned as conflicted, as an update plans a clash
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes
+```
+
+## Constraints
+- Unapplying one file (`ctxm unapply <file>`) and `--take-original` keep their 0.6 behaviour.
+- No CLI or server change (TSK-156); the plan keeps its review and identifier flow, with a new version tag if its
+  inputs change.
+
+## Out of scope
+- Drafts and the own layer (TSK-160).
+
+## Testing notes
+- Core tests on an in-memory library and project: shared file, B-only file created and replaced, last template,
+  unknown template, clash.
+
+## Release notes
+- (with TSK-156) `ctxm unapply <template>` takes one template out and keeps the others.
+
+## Log
+- 2026-11-18: written by the Leader.
