@@ -103,3 +103,7 @@ Scenario: checks
   Wiki: also used .claude/rules/clean-code.md, crates/project-fs (transaction and validation behaviour of `write_all`)
   Wiki: missing — guidance on which cases a "write only outside the project" guard must test (symlinks, `..`, dangling links); I put a note in agents/reviewer/output-folder-outside-project-checks.md
   Wiki: saved ~10 min (draft.md: removal and validation behaviour in one read) | cost ~10 min (how `ProjectDir::write_all` behaves at a root that is not a project)
+- 2026-11-18: round-2 submission 108f5a5e. Sent to reviewer (round 2).
+  Wiki: updated wiki/pages/cli/draft-command/README.md (Tests: one refusal per branch of the `--out` guard; a failed write leaves the folders `create_dir_all` made)
+  Wiki: saved ~0 min | cost ~0 min
+  Proposed: records/build/software-development-and-management/proposed/shared-library-source-name.md
