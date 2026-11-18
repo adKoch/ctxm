@@ -1,7 +1,7 @@
 ---
 id: TSK-154
 title: "Core: apply adds a template to a project that already has one"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -82,3 +82,4 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader.
 - 2026-11-18: references set by the librarian (1efcee86); gap: the project-level template order is undocumented until TSK-165 merges. Dispatch after TSK-165 merges.
+- 2026-11-18: dispatched to worker (wave 4).
