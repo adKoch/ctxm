@@ -73,3 +73,9 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader.
 - 2026-11-18: references set by the librarian (f96599bf). Leader: own-layer.md replaced by flattening.md in scope (core/library is full at 10 items; flattening.md has room). Dispatched to worker (wave 3, parallel with TSK-165).
+- 2026-11-18: submission 0d600af2. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/library/flattening.md — entries settle by (fragment, target), and an own entry beats a linked one while keeping the first position. That is why own-layer entries skip settle: otherwise they would take a template entry's position.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — OwnFragment { target, merge_type: Option<MergeType>, render, content }, with content at own_fragment_path(target). I used that path as the own entry's fragment.
+  Wiki: read wiki/pages/core/library/templates.md, wiki/pages/core/library/README.md, wiki/pages/core/library/lineage.md (lineage does not read FlatEntry.source; nothing to change)
+  Wiki: updated wiki/pages/core/library/flattening.md (new section "The project's own layer"; covers adds own.rs), wiki/pages/core/library/README.md (index row)
+  Wiki: saved ~10 min (flattening.md: the settle rules showed at once why own entries must stay out of settle)
