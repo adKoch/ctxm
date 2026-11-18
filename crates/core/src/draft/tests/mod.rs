@@ -1,8 +1,13 @@
-//! Scenarios of TSK-157: a draft stored in `.ctxm/`, on the in-memory project files.
+//! Scenarios of TSK-157: a draft stored in `.ctxm/`, on the in-memory project files; of TSK-160:
+//! a draft started from a project and previewed on an in-memory library.
 
+mod preview;
+mod preview_library;
+mod preview_marks;
 mod refusals;
 mod removal;
 mod round_trip;
+mod start;
 
 use crate::draft::{compose_draft, Draft, OwnFragment};
 use crate::history::tests::memory_files::MemoryProject;

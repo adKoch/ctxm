@@ -19,6 +19,7 @@ is the current directory, or `-C <dir>`) holding:
 |---|---|
 | `lock.md` | The lock: its keys and versions, where copies live, the checks on a committed lock, value names |
 | `draft.md` | The draft: what it holds, where its files live, reading, storing and removing it, its checks |
+| `draft-preview.md` | Starting a draft from a project and previewing it: files, line marks, difference to the disk |
 
 Pure core code; the real file system is behind `../project-files.md`.
 
