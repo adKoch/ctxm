@@ -1,7 +1,7 @@
 ---
 id: TSK-158
 title: "Core: the project's own layer flattens on top of its templates"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/core/library/template-toml.md   # a template entry's fields (merge type, render) to match on an own entry
   - wiki/pages/core/library/README.md   # index to update; core/library has 10 items, so the new page needs a sub-folder or a merge
   - wiki/pages/core/library/lineage.md   # another walk over flattened sources: check it still reads `source` right
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -79,3 +79,8 @@ Scenario: checks
   Wiki: read wiki/pages/core/library/templates.md, wiki/pages/core/library/README.md, wiki/pages/core/library/lineage.md (lineage does not read FlatEntry.source; nothing to change)
   Wiki: updated wiki/pages/core/library/flattening.md (new section "The project's own layer"; covers adds own.rs), wiki/pages/core/library/README.md (index row)
   Wiki: saved ~10 min (flattening.md: the settle rules showed at once why own entries must stay out of settle)
+- 2026-11-18: review round 1 PASS (non-blocking: joining.md does not say own entries print as `from .`; one refusal test accepts either error). Merged b9c14a8e; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/library/flattening.md — overrides settle by (fragment, target) in `settle`; I checked that own entries are appended after it, so no template entry moves or loses its settings.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — `Draft::validate` already refuses case-insensitive duplicate targets and `.ctxm/` targets, so the exact-match uniqueness check in own.rs is enough.
+  Wiki: also used wiki/pages/core/library/templates.md (ADR-011: merge type support is checked before writing, not at flattening), wiki/pages/architecture/workspace.md (core depends on no adapters)
+  Wiki: saved ~5 min (draft.md: its Checks section settled at once which own-target checks belong to the draft)

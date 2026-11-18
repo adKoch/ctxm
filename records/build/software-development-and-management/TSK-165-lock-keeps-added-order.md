@@ -1,7 +1,7 @@
 ---
 id: TSK-165
 title: "Correction: the lock keeps a project's templates in the order they were added"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/history/README.md   # the page the scope asks to keep true (index of history pages)
   - wiki/pages/testing/probes/history/history-lock-probes.md   # lock round-trip and refusal probes the new tests sit beside
   - wiki/pages/core/history/update-and-unapply.md   # callers that read the templates order (check none sorts again)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: TSK-153 worker
 approved_by: standing approval (correction; proposed/lock-templates-lose-added-order.md)
 ---
@@ -71,4 +71,10 @@ Scenario: checks
   Wiki: read wiki/pages/core/history/README.md (no change needed: it says nothing about template order)
   Wiki: read wiki/pages/core/history/update-and-unapply.md (nothing there relies on templates being sorted)
   Wiki: updated wiki/pages/core/history/ctxm-folder/lock.md
+  Wiki: saved ~5 min (ctxm-folder/lock.md)
+- 2026-11-18: review round 1 PASS (non-blocking: `History::sorted()` is now a misleading name; renaming touches update, apply, CLI). Merged 9b32fc0d; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — the line "Templates sort by name, files by path, values by name" was the rule to correct. Files and values still sort, and folders are still sorted and deduplicated.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — the draft keeps template names "in the order they were added (never sorted: it is the flattening order, REQ-009 §2.1)". The new lock.md line uses the same words.
+  Wiki: read wiki/pages/core/history/README.md, wiki/pages/testing/probes/history/history-lock-probes.md
+  Wiki: also used wiki/pages/core/history/update-and-unapply.md (to check that callers do not re-sort)
   Wiki: saved ~5 min (ctxm-folder/lock.md)
