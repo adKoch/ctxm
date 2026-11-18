@@ -16,7 +16,8 @@ const DRAFTED_VERSION: &[u8] = b"ctxm apply draft 1";
 pub(crate) enum Recording {
     /// An update, or a template added.
     Update,
-    /// A template taken out (ADR-022 §2): its files go as `GiveBack` says.
+    /// A template taken out (ADR-022 §2): its files go as `GiveBack` says, which releases every
+    /// one (REQ-009 §6.2), so the template always leaves.
     TakenOut(GiveBack),
     /// A draft applied (ADR-022 §4).
     Drafted(Drafting),
@@ -41,8 +42,8 @@ impl Recording {
     }
 
     /// Ends the history after the plan as an unapply ends it, when templates may have left: a
-    /// file held with its original still names its template, which stays listed after the
-    /// whole's. Returns the recorded folders to remove when empty.
+    /// file held with its original (only a draft holds one) still names its template, which stays
+    /// listed after the whole's. Returns the recorded folders to remove when empty.
     pub fn finish(&self, before: &History, history: &mut History) -> Vec<String> {
         match self {
             Self::Update => Vec::new(),

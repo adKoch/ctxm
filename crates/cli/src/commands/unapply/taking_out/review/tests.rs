@@ -1,7 +1,5 @@
 use super::*;
 
-use ctxm_core::history::ManagedFile;
-
 fn plain() -> Style {
     Style::for_stream(false, false, false)
 }
@@ -28,22 +26,6 @@ fn applied(name: &str) -> AppliedTemplate {
     }
 }
 
-fn managing_nix_md() -> History {
-    let file = ManagedFile {
-        path: "nix.md".to_string(),
-        templates: vec!["nix".to_string()],
-        merge_type: MergeType::Replace,
-        executable: false,
-        has_base: true,
-        base_executable: Some(false),
-        conflicted: false,
-    };
-    History {
-        files: vec![file],
-        ..History::default()
-    }
-}
-
 #[test]
 fn a_file_given_back_is_restored_or_removed_as_an_unapply_says() {
     let restored = updated(UpdateChange::Drop);
@@ -51,23 +33,17 @@ fn a_file_given_back_is_restored_or_removed_as_an_unapply_says() {
         content: None,
         ..updated(UpdateChange::Drop)
     };
-    let after = History::default();
-    assert_eq!(told(&restored, &after).change_word(), "restore");
-    assert_eq!(told(&removed, &after).change_word(), "remove");
+    assert_eq!(TakenOutFile { file: &restored }.change_word(), "restore");
+    assert_eq!(TakenOutFile { file: &removed }.change_word(), "remove");
     let modified = updated(UpdateChange::Modify);
-    assert_eq!(told(&modified, &after).change_word(), "modify");
+    assert_eq!(TakenOutFile { file: &modified }.change_word(), "modify");
 }
 
 #[test]
-fn a_kept_file_says_whether_its_original_stays() {
+fn a_kept_file_is_no_longer_managed() {
     let kept = updated(UpdateChange::Keep);
-    let held = file_lines(&told(&kept, &managing_nix_md()), plain());
-    let released = file_lines(&told(&kept, &History::default()), plain());
-    assert_eq!(
-        held[1].trim(),
-        "kept as it is; its original stays in .ctxm/"
-    );
-    assert_eq!(released[1].trim(), "kept as it is; no longer managed");
+    let lines = file_lines(&TakenOutFile { file: &kept }, plain());
+    assert_eq!(lines[1].trim(), "kept as it is; no longer managed");
 }
 
 #[test]

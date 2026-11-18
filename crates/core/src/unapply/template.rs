@@ -1,7 +1,8 @@
 //! Taking one template out of a project (REQ-009 §2.2, ADR-022 §2). With other templates left,
 //! they are planned as one whole like an update, at their pin: files only the template wrote get
-//! their originals back, shared files keep the others' parts and the owner's edits. The last
-//! template is unapplied as before, without the library.
+//! their originals back, or stay as the owner left them and are no longer managed (REQ-009 §6.2:
+//! the template always leaves), shared files keep the others' parts and the owner's edits. The
+//! last template is unapplied as before, without the library.
 
 use std::collections::BTreeMap;
 
@@ -11,7 +12,7 @@ use crate::rendering::ProjectBuiltins;
 use crate::update::{plan_taken_out, TakenOut, UpdateError, UpdatePlan, UpdateRequest};
 
 use super::error::UnapplyError;
-use super::given_back::give_back;
+use super::given_back::release;
 use super::plan::UnapplyPlan;
 use super::{plan_unapply, refuse_conflicted, UnapplyRequest};
 
@@ -44,7 +45,11 @@ pub fn plan_unapplying(
     let unapply = UnapplyRequest::Template(request.template);
     let before = unappliable_history(project, unapply)?;
     let Some(pin) = pin_after(&before, request.template).cloned() else {
-        return Ok(Unapplying::Last(plan_unapply(project, unapply)?));
+        return Ok(Unapplying::Last(plan_unapply(
+            project,
+            unapply,
+            request.project,
+        )?));
     };
     let values = BTreeMap::new();
     let update = UpdateRequest {
@@ -57,7 +62,7 @@ pub fn plan_unapplying(
     let out = TakenOut {
         before,
         request: update,
-        give_back,
+        give_back: release,
     };
     let plan = plan_taken_out(library, project, out).map_err(planning_error)?;
     Ok(Unapplying::Others(plan))

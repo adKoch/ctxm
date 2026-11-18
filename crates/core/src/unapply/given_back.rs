@@ -1,8 +1,10 @@
 //! A file only the template taken out wrote (ADR-022 §2): given back as an unapply gives back one
 //! file (`file.rs`: the restore table, the original's flag included), and told as an update's
-//! file, so it joins the plan of the templates left (`update::plan_taken_out`).
+//! file, so it joins the plan of the templates left (`update::plan_taken_out`). A template taken
+//! out of several always leaves (REQ-009 §6.2: `release`); a file a draft left out is held as an
+//! unapply holds it (`give_back`).
 
-use crate::history::{ManagedFile, ProjectFile, ProjectFiles};
+use crate::history::{ManagedFile, ProjectFile, ProjectFiles, Release, ReleasedFile};
 use crate::update::files::{self, FileUpdate};
 use crate::update::{UpdateChange, UpdateError, UpdatedFile};
 
@@ -11,7 +13,8 @@ use super::file::{self as unapplied, FileUnapply};
 use super::inputs::FileInputs;
 use super::plan::{UnappliedFile, UnapplyChange};
 
-/// `update::files::GiveBack`.
+/// `update::files::GiveBack` of a draft applied: a file whose original cannot be given back is
+/// held, the original kept in `.ctxm/`.
 pub(crate) fn give_back(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
@@ -22,11 +25,35 @@ pub(crate) fn give_back(
         unapplied::Record::Released(file) => files::Record::Released(file),
         unapplied::Record::Held => files::Record::Held(managed.clone()),
     };
+    Ok(told(record, review))
+}
+
+/// `update::files::GiveBack` of a template taken out of several (REQ-009 §6.2): a file whose
+/// original cannot be given back (edited into a conflict, or deleted) stays as the owner left it
+/// and is no longer managed, so the template leaves the lock and never comes back.
+pub(super) fn release(
+    project: &dyn ProjectFiles,
+    managed: &ManagedFile,
+) -> Result<FileUpdate, UpdateError> {
+    let FileUnapply { record, review } =
+        unapplied::unapply(project, managed).map_err(reading_error)?;
+    let file = match record {
+        unapplied::Record::Released(file) => file,
+        unapplied::Record::Held => ReleasedFile {
+            path: managed.path.clone(),
+            file: Release::Keep,
+        },
+    };
+    Ok(told(files::Record::Released(file), review))
+}
+
+/// The file in an update's words, with what it was worked out from.
+fn told(record: files::Record, review: unapplied::Review) -> FileUpdate {
     let review = files::Review {
         file: updated_file(review.file),
         inputs: update_inputs(review.inputs),
     };
-    Ok(FileUpdate { record, review })
+    FileUpdate { record, review }
 }
 
 /// Working out one file's unapply only reads the project and the history.

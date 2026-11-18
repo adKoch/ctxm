@@ -17,10 +17,11 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
   of `plan_whole` (`../plans/update-whole.md`) with `Recording::Drafted` (`update/whole/recording.rs`).
 - **The draft is the whole setup (TSK-167 Log):** the history gets the draft's templates in its order and only the
   draft's values; a value the draft does not have is gone.
-- **Left out:** a managed file no part of the draft writes is given back as `unapply --template` gives it back
+- **Left out:** a managed file no part of the draft writes is given back by the restore table
   (`unapply::give_back`, `../plans/unapply-restore.md`) when one of its writers left the setup (a template, or the
   own layer: `Before::left_out`); a file only a kept template stopped writing is dropped as an update drops it.
-  A file held with its original keeps its template listed, after the draft's (`Recording::finish`).
+  A file held with its original keeps its template listed, after the draft's (`Recording::finish`). Unlike
+  `unapply --template` since TSK-169, which releases such a file (`../plans/unapply-plan/several.md`).
 - The write plan also stores the own layer (`compose_own_layer`) and removes the draft (`compose_draft_removal`).
 - **Moved on:** planned at another commit than the draft's, `library_changed()` says so; the library's fragments and
   every file read are hashed, so a moved library or project gives another identifier (tag `ctxm apply draft 1`).
@@ -31,8 +32,8 @@ Its files, how plans read it and what it makes managed: `own-layer.md`.
 ## Limits
 - An own entry's flattened `fragment` still names the draft's path (`own_fragment_path`), also after apply; only
   its content is read, from the layer.
-- Unapplying the last template, or every template, still leaves `own.toml` and `.ctxm/own/` behind. TSK-169
-  settles it: the own parts stay in the files as plain text and ctxm leaves the project.
+- Unapplying the last template, or every template, leaves the own parts in the files as plain text and removes
+  `own.toml` and `.ctxm/own/` with the lock (TSK-169, `own-layer.md`).
 
 Tests: `crates/core/src/draft/tests/applying.rs`, `applying_kept.rs`, `applying_refusals.rs`;
 `history/tests/own_layer.rs`.

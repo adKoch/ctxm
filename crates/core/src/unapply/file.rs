@@ -1,10 +1,11 @@
 //! What the unapply does to one managed file. A file the apply created is removed when the user
 //! never edited it. One that existed before goes back to its stored base, merged with the user's
 //! edits (base `rendered`, ours the file on disk, theirs the stored base; `restore.rs`), with the
-//! executable flag the history recorded for it unless the user changed the flag (ADR-016).
-//! Whatever cannot be given back cleanly is left on
-//! disk as it is; a file whose original could not be restored stays managed, so that original
-//! stays in `.ctxm/` (ADR-004, REQ-001 P1).
+//! executable flag the history recorded for it unless the user changed the flag (ADR-016). When
+//! no template is left, a file the own layer writes goes back to its original with the own part
+//! on it instead (`own.rs`). Whatever cannot be given back cleanly is left on disk as it is; a
+//! file whose original could not be restored stays managed, so that original stays in `.ctxm/`
+//! (ADR-004, REQ-001 P1).
 
 use crate::apply::code::risks_of;
 use crate::history::{ManagedFile, ProjectFile, ProjectFiles, Release, ReleasedFile};
@@ -12,6 +13,7 @@ use crate::update::merge::Sides;
 
 use super::error::UnapplyError;
 use super::inputs::{read_inputs, FileInputs};
+use super::own::OwnParts;
 use super::plan::{KeptReason, OriginalFlag, UnappliedFile, UnapplyChange};
 use super::restore::restore;
 
@@ -38,7 +40,16 @@ pub(super) fn unapply(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
 ) -> Result<FileUnapply, UnapplyError> {
-    let inputs = read_inputs(project, managed)?;
+    unapply_keeping(project, managed, &OwnParts::none())
+}
+
+/// `unapply`, keeping the own part `own` has for the file as plain text.
+pub(super) fn unapply_keeping(
+    project: &dyn ProjectFiles,
+    managed: &ManagedFile,
+    own: &OwnParts,
+) -> Result<FileUnapply, UnapplyError> {
+    let inputs = read_inputs(project, managed, own)?;
     let after = After::of(&inputs);
     Ok(finish(managed, inputs, after))
 }
@@ -68,9 +79,10 @@ impl After {
         let Some(current) = &inputs.current else {
             return Self::deleted(inputs);
         };
-        match &inputs.base {
-            Some(base) => Self::restored(inputs, current, base),
-            None => Self::created(inputs, current),
+        match (&inputs.plain, &inputs.base) {
+            (Some(plain), _) => Self::restored(inputs, current, plain),
+            (None, Some(base)) => Self::restored(inputs, current, base),
+            (None, None) => Self::created(inputs, current),
         }
     }
 
@@ -100,16 +112,17 @@ impl After {
     }
 
     /// No conflict markers are ever planned: a conflicted merge leaves the file as it is. Bytes
-    /// that are back already are still restored when the flag is not.
-    fn restored(inputs: &FileInputs, current: &ProjectFile, base: &[u8]) -> Self {
+    /// that are back already are still restored when the flag is not. `back` is the original, or
+    /// the plain text of the own part on it (a file the apply created: the own part alone).
+    fn restored(inputs: &FileInputs, current: &ProjectFile, back: &[u8]) -> Self {
         let merged = restore(&Sides {
             path: &inputs.path,
             base: &inputs.rendered,
             ours: Some(&current.bytes),
-            theirs: base,
+            theirs: back,
         });
         if merged.conflicted {
-            return Self::left(current, UnapplyChange::Keep(KeptReason::Conflict));
+            return Self::left(current, UnapplyChange::Keep(conflict_reason(inputs)));
         }
         let executable = restored_flag(inputs, current.executable);
         match merged.content {
@@ -128,6 +141,14 @@ impl After {
             content: Some(current.bytes.clone()),
             executable: current.executable,
         }
+    }
+}
+
+/// Only an original is held for a later unapply: a file the apply created has none to keep.
+fn conflict_reason(inputs: &FileInputs) -> KeptReason {
+    match inputs.base {
+        Some(_) => KeptReason::Conflict,
+        None => KeptReason::CreatedAndEdited,
     }
 }
 

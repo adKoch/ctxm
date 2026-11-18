@@ -8,6 +8,7 @@ mod json;
 mod kept;
 mod markdown;
 mod one_file;
+mod own_layer;
 mod refusals;
 mod restore;
 mod review;
@@ -109,12 +110,20 @@ fn delete(project: &mut MemoryProject, path: &str) {
     project.write_all(&plan).unwrap();
 }
 
+/// `plan_unapply` in the project `builtins` names.
+fn unapplying(
+    project: &MemoryProject,
+    request: UnapplyRequest,
+) -> Result<UnapplyPlan, UnapplyError> {
+    plan_unapply(project, request, &builtins())
+}
+
 fn plan(project: &MemoryProject) -> UnapplyPlan {
-    plan_unapply(project, UnapplyRequest::Template("go")).unwrap()
+    unapplying(project, UnapplyRequest::Template("go")).unwrap()
 }
 
 fn plan_with_error(project: &MemoryProject, request: UnapplyRequest) -> UnapplyError {
-    plan_unapply(project, request).unwrap_err()
+    unapplying(project, request).unwrap_err()
 }
 
 fn file<'a>(plan: &'a UnapplyPlan, path: &str) -> &'a UnappliedFile {

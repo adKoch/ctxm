@@ -4,8 +4,9 @@ reviewed: 2026-11-18
 ---
 # Planning an unapply
 
-Built in TSK-034 (ADR-004, ADR-008, ADR-014; REQ-001 §6). `plan_unapply(project, UnapplyRequest)` works out what
-removing a template does and writes nothing; the caller runs `ProjectFiles::write_all(plan.write_plan())` after the
+Built in TSK-034 (ADR-004, ADR-008, ADR-014; REQ-001 §6). `plan_unapply(project, UnapplyRequest,
+&ProjectBuiltins)` (the built-ins render an own layer's parts, TSK-169: `several.md`) works out what removing a
+template does and writes nothing; the caller runs `ProjectFiles::write_all(plan.write_plan())` after the
 review, as for an apply (`../apply-plan.md`). No library is read: everything comes from `.ctxm/`. Command:
 `../../../../cli/unapply-command/README.md`.
 

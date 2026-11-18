@@ -123,8 +123,10 @@ managed file is given back (by any request): then the template leaves the projec
    folder you had, or put a file of your own into, stays (a history written before ctxm recorded folders, lock
    version 3 or older, leaves every folder). When the templates leave the history (no file of them is left
    managed), `Unapplied template <name>: nothing of ctxm is left in the project.` (`Unapplied templates <a>, <b>:
-   ...`): the lock, the stored copies and the `.ctxm/` folder are gone, and the project is taken out of the
-   registry. Otherwise `Unapplied <n> files; template <name> still manages <m> files.`, naming the templates a kept
+   ...`): the lock, the stored copies, the project's own layer and the `.ctxm/` folder are gone, and the project
+   is taken out of the registry. The project's own parts (applied from a draft) stay in their files as plain text:
+   a file they write is given back to its original with the own part on it, a file only they write stays as it
+   is. Otherwise `Unapplied <n> files; template <name> still manages <m> files.`, naming the templates a kept
    file still lists (`templates <a>, <b> still manage ...`); the project leaves the registry under the others. A
    file kept with its
    original is named (`<n> file kept with the original in .ctxm/: <files>.`) with how to finish it: `ctxm diff
@@ -140,13 +142,14 @@ it when it was the last managed file).
 **Taking one template out.** `ctxm unapply --template <name>` takes only that template out of a project with
 several; the others stay. The library is opened at the commit the others are pinned to (not its current one), and
 they are joined again without it, as an update joins them: a file only that template wrote gets its original back
-(`restore`, `remove`, `unchanged` or `keep`, as above; a kept file's line only says it is kept and whether its
-original stays in `.ctxm/`), a file another template also writes keeps that template's parts and your edits
+(`restore`, `remove`, `unchanged` or `keep`, as above; a file you edited so its original cannot come back, or
+deleted, is kept as you left it and is no longer managed: its line says `kept as it is; no longer managed`, and the
+template's part in it stays as plain text), a file another template also writes keeps that template's parts and your edits
 (`modify`, or `CONFLICT` where your edits touch the part taken out, as an update leaves it). The review starts with
 `unapply template <name> (commit <c>, source local), keeping template <other>`; the question, `--dry-run` and
 `--yes <identifier>` are as above. After the write, `Unapplied template <name>: the project no longer uses it;
-<n> managed files left.` (a file kept with its original keeps the template listed, and is named as above), then
-the conflicted files with a pointer to `ctxm resolve`; **exit code 2** when any is left. The project leaves the
+<n> managed files left.`, then the conflicted files with a pointer to `ctxm resolve`; **exit code 2** when any is
+left. The template always leaves the lock, so a later update never writes its parts again. The project leaves the
 registry under that template. On the project's only template, `--template` is the same as `ctxm unapply`.
 `ctxm unapply <file>` gives the file back as above whichever templates write it; a template left without a managed
 file leaves the project.

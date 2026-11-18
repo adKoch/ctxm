@@ -26,6 +26,7 @@ after planning are the apply's (`../apply-command/README.md`).
 3. `--template` with another template left (`Request::leaves_others`) goes to `taking_out.rs` (`taking-out.md`).
    Else `plan_unapply` from `.ctxm/` alone (`Unapply::core_request`): `Everything` on several templates is the
    core's `Everything` (TSK-168), on one 0.6's `Template(name)` (same identifier); `--template` on the only one too.
+   The project's built-ins (`apply::project_builtins`) go with it for an own layer's parts (TSK-169).
 4. `--yes` checked, review (`review.md`, or `porcelain::unapply_plan` naming the first template), dry-run hint,
    question, re-plan after `y`, write, registry: `unapply/session.rs` (below).
 5. The registry (`registered.rs`, `Unregistration`): the templates the history lists before and the plan's history
