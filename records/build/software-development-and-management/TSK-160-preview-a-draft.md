@@ -1,13 +1,13 @@
 ---
 id: TSK-160
 title: "Core: preview a draft — every resulting file, with its marks and its difference to the disk"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 2
 branch: task/TSK-160-draft-preview
 depends_on: [TSK-155, TSK-158, TSK-159]
-scope: [crates/core/src/draft/mod.rs, crates/core/src/draft/preview*.rs, crates/core/src/draft/preview/**, crates/core/src/draft/start*.rs, crates/core/src/draft/tests/mod.rs, crates/core/src/draft/tests/preview*.rs, crates/core/src/draft/tests/start*.rs, crates/core/src/update/mod.rs, crates/core/src/update/files.rs, crates/core/src/apply/targets.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/ctxm-folder/README.md]
+scope: [crates/core/src/draft/mod.rs, crates/core/src/draft/preview*.rs, crates/core/src/draft/preview/**, crates/core/src/draft/start*.rs, crates/core/src/draft/tests/mod.rs, crates/core/src/draft/tests/preview*.rs, crates/core/src/draft/tests/start*.rs, crates/core/src/update/mod.rs, crates/core/src/update/files.rs, crates/core/src/apply/targets.rs, wiki/pages/core/history/ctxm-folder/draft.md, wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/ctxm-folder/README.md, wiki/pages/core/history/plans/attribution.md, wiki/pages/core/history/plans/update-whole.md]
 wiki:
   - wiki/pages/core/history/plans/update-plan.md   # the 3-way merge per file and the update steps the preview shares
   - wiki/pages/core/history/plans/apply-plan.md   # planning an apply: fragments, targets, combine, risks; a new folder's plan
@@ -83,3 +83,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-18: written by the Leader; the draft's core was split into preview (this task) and apply (TSK-167).
+- 2026-11-18: references set by the librarian (72028952). Leader: attribution.md and plans/update-whole.md join scope (their lines on marks through the merge go stale with this task). Dispatched to worker (wave 6, parallel with TSK-156).
