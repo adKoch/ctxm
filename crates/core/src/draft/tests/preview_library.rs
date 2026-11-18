@@ -4,7 +4,9 @@
 use std::collections::BTreeMap;
 
 use crate::apply::{plan_applying, ApplyRequest, Applying, LineMark};
-use crate::draft::{preview_draft, Draft, DraftPreview, PreviewFile, PreviewRequest};
+use crate::draft::{
+    plan_draft, preview_draft, Draft, DraftPlan, DraftPreview, PreviewFile, PreviewRequest,
+};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{FileChange, ProjectFiles, WritePlan};
 use crate::library::tests::memory_store::MemoryStore;
@@ -47,7 +49,7 @@ fn rule(fragment: &str, name: &str) -> String {
     format!("[[entry]]\nfragment = \"{fragment}\"\ntarget = \".claude/rules/{name}.md\"\n")
 }
 
-fn builtins() -> ProjectBuiltins {
+pub(super) fn builtins() -> ProjectBuiltins {
     ProjectBuiltins {
         name: "demo".to_string(),
         path: "/work/demo".to_string(),
@@ -87,19 +89,37 @@ pub(super) fn game_code_edited_by_owner() -> MemoryProject {
 
 /// The preview of `draft` on the library at `commit`, `C1` or `C2`.
 pub(super) fn preview_at(project: &MemoryProject, draft: &Draft, commit: &str) -> DraftPreview {
-    let library = match commit {
+    let project_builtins = builtins();
+    let request = request_at(draft, commit, &project_builtins);
+    preview_draft(&library_at(commit), project, &request).unwrap()
+}
+
+/// The plan of applying `draft` on the library at `commit`, `C1` or `C2`.
+pub(super) fn planned_at(project: &MemoryProject, draft: &Draft, commit: &str) -> DraftPlan {
+    let project_builtins = builtins();
+    let request = request_at(draft, commit, &project_builtins);
+    plan_draft(&library_at(commit), project, &request).unwrap()
+}
+
+pub(super) fn library_at(commit: &str) -> MemoryStore {
+    match commit {
         C1 => library(),
         C2 => library_moved_on(),
         other => panic!("no library at commit {other}"),
-    };
-    let project_builtins = builtins();
-    let request = PreviewRequest {
+    }
+}
+
+fn request_at<'a>(
+    draft: &'a Draft,
+    commit: &'a str,
+    project: &'a ProjectBuiltins,
+) -> PreviewRequest<'a> {
+    PreviewRequest {
         draft,
         source: "local",
         commit,
-        project: &project_builtins,
-    };
-    preview_draft(&library, project, &request).unwrap()
+        project,
+    }
 }
 
 pub(super) fn previewed<'a>(preview: &'a DraftPreview, path: &str) -> &'a PreviewFile {

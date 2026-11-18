@@ -29,12 +29,13 @@ fn templates_read_back_in_the_order_they_were_added() {
 }
 
 #[test]
-fn a_lock_of_one_template_saves_unchanged_from_format_4_and_5() {
+fn a_lock_of_one_template_saves_unchanged_from_formats_4_to_6() {
     let format_4 = EXPECTED_LOCK
-        .replace("version = 5", "version = 4")
+        .replace("version = 6", "version = 4")
         .replace("templates = [\"go\"]", "template = \"go\"");
+    let format_5 = EXPECTED_LOCK.replace("version = 6", "version = 5");
 
-    for text in [EXPECTED_LOCK.to_string(), format_4] {
+    for text in [EXPECTED_LOCK.to_string(), format_4, format_5] {
         let saved = render_lock(&parse_lock(&text).unwrap()).unwrap();
 
         assert_eq!(saved, EXPECTED_LOCK);

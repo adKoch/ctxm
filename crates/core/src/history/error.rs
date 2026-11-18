@@ -11,6 +11,9 @@ pub enum HistoryError {
     Project(ProjectError),
     /// The lock is not valid TOML or does not follow the format.
     Unreadable(String),
+    /// `.ctxm/own.toml`, the applied own layer, is not valid TOML, of another version, or does
+    /// not follow the format.
+    OwnLayerUnreadable(String),
     UnsupportedVersion(u32),
     /// A project value name a template could not reach, or a reserved one: the rule and the
     /// problem are those of template variables (`library::variables`).
@@ -67,6 +70,9 @@ impl fmt::Display for HistoryError {
         match self {
             Self::Project(error) => error.fmt(formatter),
             Self::Unreadable(message) => write!(formatter, "ctxm.lock is invalid: {message}"),
+            Self::OwnLayerUnreadable(message) => {
+                write!(formatter, "own.toml is invalid: {message}")
+            }
             Self::UnsupportedVersion(found) => write!(
                 formatter,
                 "ctxm.lock has format version {found}, which this ctxm cannot read"

@@ -12,7 +12,7 @@ use super::inputs::FileInputs;
 use super::plan::{UnappliedFile, UnapplyChange};
 
 /// `update::files::GiveBack`.
-pub(super) fn give_back(
+pub(crate) fn give_back(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
 ) -> Result<FileUpdate, UpdateError> {

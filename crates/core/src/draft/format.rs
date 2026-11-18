@@ -23,8 +23,8 @@ use serde::{Deserialize, Serialize};
 
 use super::error::DraftError;
 use super::model::{Draft, OwnFragment};
+use crate::history::own::OwnEntry;
 use crate::library::escaped_keeping_lines;
-use crate::MergeType;
 
 /// The one version written and read.
 const FORMAT_VERSION: u32 = 1;
@@ -40,16 +40,6 @@ struct DraftFile {
     values: BTreeMap<String, String>,
     #[serde(default)]
     own: Vec<OwnEntry>,
-}
-
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct OwnEntry {
-    target: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    merge_type: Option<String>,
-    #[serde(default)]
-    render: bool,
 }
 
 /// The `draft.toml` text of a draft, after the checks a read applies. Contents are not in it.
@@ -100,23 +90,11 @@ impl From<&Draft> for DraftFile {
     }
 }
 
-impl From<&OwnFragment> for OwnEntry {
-    fn from(fragment: &OwnFragment) -> Self {
-        Self {
-            target: fragment.target.clone(),
-            merge_type: fragment
-                .merge_type
-                .map(|merge_type| merge_type.name().to_string()),
-            render: fragment.render,
-        }
-    }
-}
-
 impl TryFrom<DraftFile> for Draft {
     type Error = DraftError;
 
     fn try_from(file: DraftFile) -> Result<Self, DraftError> {
-        let own = file.own.into_iter().map(OwnFragment::try_from);
+        let own = file.own.into_iter().map(fragment_of);
         Ok(Self {
             templates: file.templates,
             values: file.values,
@@ -126,27 +104,9 @@ impl TryFrom<DraftFile> for Draft {
     }
 }
 
-impl TryFrom<OwnEntry> for OwnFragment {
-    type Error = DraftError;
-
-    fn try_from(entry: OwnEntry) -> Result<Self, DraftError> {
-        Ok(Self {
-            merge_type: parse_merge_type(&entry)?,
-            target: entry.target,
-            render: entry.render,
-            content: Vec::new(),
-        })
-    }
-}
-
-fn parse_merge_type(entry: &OwnEntry) -> Result<Option<MergeType>, DraftError> {
-    let Some(name) = &entry.merge_type else {
-        return Ok(None);
-    };
-    name.parse()
-        .map(Some)
-        .map_err(|_| DraftError::UnknownMergeType {
-            target: entry.target.clone(),
-            merge_type: name.clone(),
-        })
+fn fragment_of(entry: OwnEntry) -> Result<OwnFragment, DraftError> {
+    let target = entry.target.clone();
+    entry
+        .into_fragment()
+        .map_err(|merge_type| DraftError::UnknownMergeType { target, merge_type })
 }

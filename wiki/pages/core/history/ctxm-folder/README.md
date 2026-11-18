@@ -12,6 +12,8 @@ is the current directory, or `-C <dir>`) holding:
 - Per managed file, stored copies of **base** (the file before the first apply; absent when the apply created the
   file, and the lock says so) and **rendered** (the output of the last apply).
 - `draft/`: the project's draft, when it has one (TSK-157): `draft.toml` and its own fragments' contents.
+- `own.toml` and `own/`: the project's own layer once a draft is applied (TSK-167): its fragments' settings and
+  contents.
 
 **current** is the file on disk. Local edits are `diff(rendered, current)`.
 
@@ -20,6 +22,7 @@ is the current directory, or `-C <dir>`) holding:
 | `lock.md` | The lock: its keys and versions, where copies live, the checks on a committed lock, value names |
 | `draft.md` | The draft: what it holds, where its files live, reading, storing and removing it, its checks |
 | `draft-preview.md` | Starting a draft from a project and previewing it: files, line marks, difference to the disk |
+| `draft-apply.md` | Applying a draft: the plan, what is given back, the own layer kept in `.ctxm/` and marked in the lock |
 
 Pure core code; the real file system is behind `../project-files.md`.
 

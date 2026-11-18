@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/update/mod.rs, crates/core/src/update/whole.rs, crates/core/src/update/writers.rs, crates/core/src/update/files.rs]
+covers: [crates/core/src/update/mod.rs, crates/core/src/update/whole.rs, crates/core/src/update/whole/**, crates/core/src/update/writers.rs, crates/core/src/update/files.rs]
 reviewed: 2026-11-18
 ---
 # Updating every template together
@@ -24,14 +24,16 @@ result is an `UpdatePlan`: it can leave conflicts and drop files of templates th
 update's tag with the added template as the request's. A missing template is `NotApplied` only in `plan_update`;
 `plan_applying` passes on the other errors as `ApplyError`.
 
-## A draft's whole
-`update::plan_drafted` (TSK-160) plans a draft's templates with its own layer on top through the same steps
-(`update/whole.rs`: `plan_files`, which `plan_whole` runs before it records the plan): `render` flattens with
-`flatten_with_own` and reads an own entry's bytes from the draft. It returns each file's `Decided` (the file and its
-line marks) and records nothing; the others pass no own layer. Its request's `template` is empty, as only an
-identifier reads it. A plan that looks up no applied template maps its `UpdateError` back with
-`update::planning_failure` (the preview; `apply` and `unapply` still keep their own copies). Details:
-`../ctxm-folder/draft-preview.md`.
+## The own layer and a draft's whole
+- Every whole has the project's own layer on top: `render` flattens with `flatten_with_own` and reads an own
+  entry's bytes from the layer. Update, adding and taking out read it from `.ctxm/own.toml` (`read_own_layer`), so
+  it stays on top; a file it writes lists `.` last (`Before::templates_of`).
+- `Whole.recording` (`update/whole/recording.rs`) says what the plan records: `Update`, `TakenOut` (give back,
+  unapply's tag) or `Drafted` (TSK-167: the draft's values only, give back, own layer stored and draft removed in the
+  write plan, tag `ctxm apply draft 1`).
+- `update::plan_drafted` returns a `MarkedPlan` (the plan and each file's line marks by path); its request's
+  `template` is empty, as only an identifier reads it. A plan that looks up no applied template maps its
+  `UpdateError` back with `update::planning_failure`. Details: `../ctxm-folder/draft-apply.md`.
 
 ## Which templates a file belongs to
 - `update/writers.rs`: each project template is also flattened and its fragments read (`apply::fragments::read`) on

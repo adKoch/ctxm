@@ -87,6 +87,16 @@ impl WritePlan {
         Ok(self)
     }
 
+    /// The same plan with `changes` after its own, held to the checks of `new`.
+    pub fn adding(mut self, changes: Vec<FileChange>) -> Result<Self, ProjectError> {
+        for change in &changes {
+            check_path(&change.path)?;
+        }
+        self.changes.extend(changes);
+        check_no_collision(&self.changes)?;
+        Ok(self)
+    }
+
     pub fn changes(&self) -> &[FileChange] {
         &self.changes
     }

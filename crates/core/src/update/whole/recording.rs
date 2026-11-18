@@ -1,0 +1,103 @@
+//! What a plan of a whole records besides its files: the values after it, how a managed file the
+//! whole no longer writes leaves, the changes it adds to the write plan and its identifier's tag.
+
+use std::collections::BTreeMap;
+
+use crate::apply::identity::Fingerprint;
+use crate::history::{FileChange, History};
+use crate::unapply::{finish_taken_out, taken_out_id};
+
+use super::super::files::GiveBack;
+use super::super::UpdateRequest;
+
+/// Bumped whenever what is hashed changes; never equal to an update's or an unapply's tag.
+const DRAFTED_VERSION: &[u8] = b"ctxm apply draft 1";
+
+pub(crate) enum Recording {
+    /// An update, or a template added.
+    Update,
+    /// A template taken out (ADR-022 §2): its files go as `GiveBack` says.
+    TakenOut(GiveBack),
+    /// A draft applied (ADR-022 §4).
+    Drafted(Drafting),
+}
+
+/// A draft applied: the draft is the whole setup (REQ-009 §2a.8, TSK-167).
+pub(crate) struct Drafting {
+    /// How a file of a template or own fragment the draft left out is given back.
+    pub give_back: GiveBack,
+    /// The own layer stored and the draft removed, written with the plan.
+    pub changes: Vec<FileChange>,
+}
+
+impl Recording {
+    /// How a managed file of a template left out is given back; `None` drops it as an update.
+    pub fn give_back(&self) -> Option<GiveBack> {
+        match self {
+            Self::Update => None,
+            Self::TakenOut(give_back) => Some(*give_back),
+            Self::Drafted(drafting) => Some(drafting.give_back),
+        }
+    }
+
+    /// Ends the history after the plan as an unapply ends it, when templates may have left: a
+    /// file held with its original still names its template, which stays listed after the
+    /// whole's. Returns the recorded folders to remove when empty.
+    pub fn finish(&self, before: &History, history: &mut History) -> Vec<String> {
+        match self {
+            Self::Update => Vec::new(),
+            Self::TakenOut(_) => finish_taken_out(before, history),
+            Self::Drafted(_) => finish_taken_out(&listed_first(before, history), history),
+        }
+    }
+
+    /// The history's values overridden by the request's (ADR-007); a draft's replace them, as
+    /// a value the draft does not have is not the project's any more.
+    pub fn values_after(
+        &self,
+        before: &History,
+        request: &UpdateRequest,
+    ) -> BTreeMap<String, String> {
+        let mut values = match self {
+            Self::Drafted(_) => BTreeMap::new(),
+            Self::Update | Self::TakenOut(_) => before.values.clone(),
+        };
+        values.extend(request.values.clone());
+        values
+    }
+
+    /// The changes the plan writes besides the files, their copies and the lock.
+    pub fn changes(&self) -> Vec<FileChange> {
+        match self {
+            Self::Drafted(drafting) => drafting.changes.clone(),
+            Self::Update | Self::TakenOut(_) => Vec::new(),
+        }
+    }
+
+    /// The plan's identifier from the update's, under the tag of what it does (ADR-014).
+    pub fn identifier(&self, update_id: String) -> String {
+        match self {
+            Self::Update => update_id,
+            Self::TakenOut(_) => taken_out_id(&update_id),
+            Self::Drafted(_) => drafted_id(&update_id),
+        }
+    }
+}
+
+/// The templates of `history` in its order, then those of `before` it left out: a draft adds
+/// templates, so `finish_taken_out` keeps the draft's and finds the held ones among the others.
+fn listed_first(before: &History, history: &History) -> History {
+    let listed = |name: &str| history.templates.iter().any(|t| t.name == name);
+    let left_out = before.templates.iter().filter(|t| !listed(&t.name));
+    let templates = history.templates.iter().chain(left_out).cloned();
+    History {
+        templates: templates.collect(),
+        ..History::default()
+    }
+}
+
+fn drafted_id(update_id: &str) -> String {
+    let mut hash = Fingerprint::new(DRAFTED_VERSION);
+    hash.text(update_id);
+    hash.finish()
+}

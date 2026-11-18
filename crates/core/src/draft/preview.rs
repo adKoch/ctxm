@@ -1,22 +1,22 @@
-//! Previewing a draft (REQ-009 §2.4–2.6, §2a.2; ADR-022 §4–5): every file the draft would write,
-//! planned with the steps every plan takes (`update::plan_drafted`) at the library's current
-//! commit, with each line's mark and the file's difference to the file on disk. Pure: the library
-//! and the project are only read.
+//! Previewing a draft (REQ-009 §2.4–2.6, §2a.2; ADR-022 §4–5): every file applying the draft
+//! would write, from the very plan an apply runs (`plan_draft`), with each line's mark and the
+//! file's difference to the file on disk. Pure: the library and the project are only read.
 
 use std::fmt;
 
 use crate::apply::{ApplyError, LineMark};
-use crate::history::{load_history, ProjectFiles};
+use crate::history::ProjectFiles;
 use crate::library::LibraryStore;
 use crate::rendering::ProjectBuiltins;
 use crate::status::ChangeSides;
-use crate::update::{plan_drafted, planning_failure, Decided, Drafted, UpdateRequest, UpdatedFile};
+use crate::update::UpdatedFile;
 
+use super::apply::plan_draft;
 use super::error::DraftError;
 use super::model::Draft;
 
-/// The draft to preview and the library it is previewed at: the store's source and commit,
-/// which may be later than the draft's.
+/// The draft to preview or apply and the library it is planned at: the store's source and
+/// commit, which may be later than the draft's.
 #[derive(Debug, Clone, Copy)]
 pub struct PreviewRequest<'a> {
     pub draft: &'a Draft,
@@ -32,6 +32,9 @@ pub struct DraftPreview {
     pub draft_commit: String,
     /// The commit it was planned at.
     pub commit: String,
+    /// The identifier of the plan applying the draft would run (`DraftPlan`, ADR-014): it
+    /// differs once the library or the project moved.
+    pub id: String,
     /// The targets in the whole's order, then the managed files no template writes any more.
     pub files: Vec<PreviewFile>,
 }
@@ -58,13 +61,6 @@ pub struct PreviewFile {
 }
 
 impl PreviewFile {
-    fn of(decided: Decided) -> Self {
-        Self {
-            file: decided.update.review.file,
-            marks: decided.marks,
-        }
-    }
-
     /// The difference to the file on disk, as every review shows a change (`ChangeSides`).
     pub fn diff(&self) -> Vec<String> {
         let sides = ChangeSides {
@@ -83,45 +79,29 @@ pub fn preview_draft(
     project: &dyn ProjectFiles,
     request: &PreviewRequest,
 ) -> Result<DraftPreview, PreviewError> {
-    let draft = request.draft;
-    draft.validate().map_err(PreviewError::Draft)?;
-    let files = plan_files(library, project, request).map_err(PreviewError::Plan)?;
+    let planned = plan_draft(library, project, request)?;
+    let (draft_commit, commit) = (planned.draft_commit.clone(), planned.commit.clone());
+    let (plan, mut marks) = planned.into_parts();
+    let id = plan.id().to_string();
+    let files = plan.into_files().into_iter().map(|file| PreviewFile {
+        marks: marks.remove(&file.path).unwrap_or_default(),
+        file,
+    });
     Ok(DraftPreview {
-        draft_commit: draft.commit.clone(),
-        commit: request.commit.to_string(),
-        files: files.into_iter().map(PreviewFile::of).collect(),
+        draft_commit,
+        commit,
+        id,
+        files: files.collect(),
     })
 }
 
-/// The draft's templates and own layer as one whole onto the project's history, the draft's
-/// values winning over the history's as a request's do (ADR-007).
-fn plan_files(
-    library: &dyn LibraryStore,
-    project: &dyn ProjectFiles,
-    request: &PreviewRequest,
-) -> Result<Vec<Decided>, ApplyError> {
-    let draft = request.draft;
-    let drafted = Drafted {
-        before: load_history(project)?.unwrap_or_default(),
-        templates: draft.templates.clone(),
-        own: &draft.own,
-        request: UpdateRequest {
-            template: "",
-            source: request.source,
-            commit: request.commit,
-            values: &draft.values,
-            project: request.project,
-        },
-    };
-    plan_drafted(library, project, drafted).map_err(planning_failure)
-}
-
-/// Why a draft cannot be previewed.
+/// Why a draft cannot be previewed or applied.
 #[derive(Debug, PartialEq, Eq)]
 pub enum PreviewError {
     /// The draft breaks a rule a stored one is held to.
     Draft(DraftError),
-    /// Reading the library or the project, rendering or combining failed as in an apply.
+    /// Reading the library or the project, rendering, combining or recording failed as in an
+    /// apply.
     Plan(ApplyError),
 }
 

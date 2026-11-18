@@ -5,6 +5,7 @@
 //! `own_fragment_path(target)`. A draft starts from the project (`start_draft`) and is previewed
 //! with the planning every apply uses (`preview_draft`).
 
+mod apply;
 mod error;
 mod format;
 mod model;
@@ -16,6 +17,7 @@ mod validate;
 #[cfg(test)]
 mod tests;
 
+pub use apply::{plan_draft, DraftPlan};
 pub use error::DraftError;
 pub use model::{Draft, OwnFragment};
 pub use preview::{preview_draft, DraftPreview, PreviewError, PreviewFile, PreviewRequest};

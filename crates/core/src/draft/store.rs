@@ -3,13 +3,13 @@
 
 use std::collections::BTreeSet;
 
-use serde::Deserialize;
-
 use super::error::DraftError;
 use super::format::{parse_draft, render_draft};
 use super::model::{Draft, OwnFragment};
-use crate::history::{own_fragment_path, FileChange, ProjectFiles, WritePlan, DRAFT_PATH};
-use crate::library::check_relative;
+use crate::history::own::{folded, listed_targets};
+use crate::history::{
+    own_fragment_path, FileChange, ProjectError, ProjectFiles, WritePlan, DRAFT_PATH,
+};
 
 /// The project's draft, or `None` when it has none. Reading writes nothing.
 pub fn read_draft(files: &dyn ProjectFiles) -> Result<Option<Draft>, DraftError> {
@@ -63,33 +63,7 @@ fn content_removal(target: &str) -> FileChange {
     FileChange::remove(&own_fragment_path(target))
 }
 
-/// The targets the stored `draft.toml` lists, read without its checks: a draft that does not
-/// read must still be replaceable and removable. Only canonical targets are kept, each once with
-/// case ignored, since no other could have been stored.
-fn stored_targets(files: &dyn ProjectFiles) -> Result<Vec<String>, DraftError> {
-    let Some(file) = files.read(DRAFT_PATH)? else {
-        return Ok(Vec::new());
-    };
-    let text = String::from_utf8(file.bytes).unwrap_or_default();
-    let listed: StoredTargets = toml::from_str(&text).unwrap_or_default();
-    let mut seen = BTreeSet::new();
-    let targets = listed.own.into_iter().map(|entry| entry.target);
-    let storable = |target: &String| check_relative(target).is_ok() && seen.insert(folded(target));
-    Ok(targets.filter(storable).collect())
-}
-
-/// Case ignored, as on macOS and Windows file systems, where these name one file.
-fn folded(target: &str) -> String {
-    target.to_lowercase()
-}
-
-#[derive(Deserialize, Default)]
-struct StoredTargets {
-    #[serde(default)]
-    own: Vec<StoredTarget>,
-}
-
-#[derive(Deserialize)]
-struct StoredTarget {
-    target: String,
+/// The targets the stored `draft.toml` lists, read leniently (`listed_targets`).
+fn stored_targets(files: &dyn ProjectFiles) -> Result<Vec<String>, ProjectError> {
+    listed_targets(files, DRAFT_PATH)
 }

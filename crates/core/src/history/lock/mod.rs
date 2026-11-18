@@ -3,7 +3,7 @@
 //! in, REQ-009 §2.1); files are sorted by path, values by name.
 //!
 //! ```toml
-//! version = 5
+//! version = 6
 //! folders = [".claude"]
 //!
 //! [values]
@@ -21,7 +21,7 @@
 //!
 //! [[files]]
 //! path = "CLAUDE.md"
-//! templates = ["rust", "docs"]
+//! templates = ["rust", "docs", "."]
 //! merge_type = "markdown-merge"
 //! executable = false
 //! base = true
@@ -35,7 +35,9 @@
 //! added `folders`, the project folders the apply created, written only when there are some; an
 //! older lock reads as having none, so its unapply leaves folders as they are. Version 5 replaced
 //! `template` with `templates`, every template the file belongs to in the order they were applied
-//! (ADR-022 §3); an older lock reads its one `template` as that list.
+//! (ADR-022 §3); an older lock reads its one `template` as that list. Version 6 lets a file name
+//! the project's own layer by its mark, `.` (`OWN_LAYER`, REQ-009 §2a.8), always after its
+//! templates; the layer itself is in `.ctxm/own.toml` (`history/own/`).
 
 mod convert;
 
@@ -45,13 +47,14 @@ use serde::{Deserialize, Serialize};
 
 use super::error::HistoryError;
 use super::model::History;
-use crate::library::escaped_keeping_lines;
+use crate::library::{escaped_keeping_lines, OWN_LAYER};
 
 /// The version written.
-const FORMAT_VERSION: u32 = 5;
+const FORMAT_VERSION: u32 = 6;
 /// Every version read: version 1 has no `conflicted` key, versions 1 and 2 no `base_executable`,
-/// versions 1 to 3 no `folders`, versions 1 to 4 have `template` where 5 has `templates`.
-const READ_VERSIONS: [u32; 5] = [1, 2, 3, 4, FORMAT_VERSION];
+/// versions 1 to 3 no `folders`, versions 1 to 4 have `template` where 5 has `templates`,
+/// versions 1 to 5 no own layer.
+const READ_VERSIONS: [u32; 6] = [1, 2, 3, 4, 5, FORMAT_VERSION];
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -140,9 +143,10 @@ fn check_version_keys(lock: &LockFile) -> Result<(), HistoryError> {
 }
 
 /// A key is read only from the version that added it: `conflicted` from 2, `base_executable`
-/// from 3, `folders` from 4, `templates` from 5.
+/// from 3, `folders` from 4, `templates` from 5, the own layer's mark from 6.
 fn check_added_keys(lock: &LockFile) -> Result<(), HistoryError> {
     let any_file = |has: fn(&LockEntry) -> bool| lock.files.iter().any(has);
+    let own_layer = |entry: &LockEntry| entry.templates.iter().any(|name| name == OWN_LAYER);
     let added = [
         ("conflicted", 2, any_file(|entry| entry.conflicted)),
         (
@@ -156,6 +160,7 @@ fn check_added_keys(lock: &LockFile) -> Result<(), HistoryError> {
             5,
             any_file(|entry| !entry.templates.is_empty()),
         ),
+        (OWN_LAYER, 6, lock.files.iter().any(own_layer)),
     ];
     let early = added
         .into_iter()

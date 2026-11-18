@@ -21,12 +21,12 @@ fn a_format_4_lock_reads_each_file_as_belonging_to_its_one_template() {
 }
 
 #[test]
-fn a_history_read_from_a_format_4_lock_is_written_as_format_5() {
+fn a_history_read_from_a_format_4_lock_is_written_as_the_current_format() {
     let history = parse_lock(&older_lock(4)).unwrap();
 
     let text = render_lock(&history).unwrap();
 
-    assert!(text.starts_with("version = 5\n"), "{text}");
+    assert!(text.starts_with("version = 6\n"), "{text}");
     assert!(text.contains("\ntemplates = [\"go\"]\n"), "{text}");
     assert!(!text.contains("\ntemplate = "), "{text}");
 }
@@ -107,7 +107,7 @@ fn each_template_key_is_read_only_in_its_own_format_versions() {
     let single_in_5 = older_lock(4).replace("version = 4", "version = 5");
     let list_in_4 = render_lock(&applied_history())
         .unwrap()
-        .replace("version = 5", "version = 4");
+        .replace("version = 6", "version = 4");
 
     let single = parse_lock(&single_in_5).unwrap_err();
     let list = parse_lock(&list_in_4).unwrap_err();
