@@ -123,7 +123,7 @@ fn a_file_listed_twice_is_refused() {
 #[test]
 fn a_file_of_a_template_that_is_not_applied_is_refused() {
     let mut history = applied_history();
-    history.files[1].template = "rust".to_string();
+    history.files[1].templates = vec!["rust".to_string()];
 
     let error = render_lock(&history).unwrap_err();
 

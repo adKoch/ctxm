@@ -1,7 +1,7 @@
 //! The folders an apply created (DEF-002): what the lock may say of them, how an older lock
 //! reads, which folders are missing before a write and which an unapply frees.
 
-use super::{applied_history, file};
+use super::{applied_history, file, older_lock};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{freed_folders, missing_folders, parse_lock, render_lock, HistoryError};
 use crate::MergeType;
@@ -32,8 +32,7 @@ fn a_folder_inside_ctxm_a_duplicate_or_a_managed_file_is_refused() {
 
 #[test]
 fn a_version_3_lock_reads_without_folders_and_may_not_name_any() {
-    let text = render_lock(&applied_history()).unwrap();
-    let old = text.replace("version = 4", "version = 3");
+    let old = older_lock(3);
 
     let without = old.replace("folders = [\".claude\"]\n", "");
 

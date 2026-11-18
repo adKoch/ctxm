@@ -84,7 +84,7 @@ fn a_plan_with_a_hundred_thousand_files_is_checked_quickly() {
 fn managed(path: &str) -> ManagedFile {
     ManagedFile {
         path: path.to_string(),
-        template: "go".to_string(),
+        templates: vec!["go".to_string()],
         merge_type: MergeType::Replace,
         executable: false,
         has_base: false,

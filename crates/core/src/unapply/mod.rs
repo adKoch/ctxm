@@ -44,7 +44,7 @@ impl UnapplyRequest<'_> {
             Self::Template(name) if history.templates.iter().any(|t| t.name == name) => Ok(history
                 .files
                 .iter()
-                .filter(|f| f.template == name)
+                .filter(|f| f.belongs_to(name))
                 .collect()),
             Self::File(path) | Self::TakeOriginal(path) if history.file(path).is_some() => {
                 Ok(history.files.iter().filter(|f| f.path == path).collect())

@@ -63,7 +63,7 @@ impl Before<'_> {
     /// The file `path` is when the template manages it.
     pub fn managed(&self, path: &str) -> Option<&ManagedFile> {
         let file = self.history.file(path)?;
-        (file.template == self.template).then_some(file)
+        file.belongs_to(self.template).then_some(file)
     }
 }
 

@@ -18,8 +18,9 @@ pub struct AppliedTemplate {
 pub struct ManagedFile {
     /// Canonical path relative to the project (`check_relative`), never inside `.ctxm/`.
     pub path: String,
-    /// The template whose entry produced the file.
-    pub template: String,
+    /// The templates the file belongs to, in the order they were applied (lock format 5,
+    /// ADR-022 §3). Never empty, each one of the history's templates; one from an older lock.
+    pub templates: Vec<String>,
     pub merge_type: MergeType,
     /// Set from the library model's executable flag (TSK-025); the file is written with it.
     pub executable: bool,
@@ -57,5 +58,18 @@ impl History {
 
     pub fn file(&self, path: &str) -> Option<&ManagedFile> {
         self.files.iter().find(|file| file.path == path)
+    }
+}
+
+impl ManagedFile {
+    /// Whether `template` is one of the templates the file belongs to.
+    pub fn belongs_to(&self, template: &str) -> bool {
+        self.templates.iter().any(|name| name == template)
+    }
+
+    /// The template the file was first applied with: while a project has one template (until
+    /// TSK-153), the only one.
+    pub fn first_template(&self) -> &str {
+        self.templates.first().map_or("", String::as_str)
     }
 }

@@ -11,7 +11,7 @@ use crate::MergeType;
 fn managed(path: &str) -> ManagedFile {
     ManagedFile {
         path: path.to_string(),
-        template: "rust".to_string(),
+        templates: vec!["rust".to_string()],
         merge_type: MergeType::Replace,
         executable: false,
         has_base: false,

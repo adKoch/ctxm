@@ -2,11 +2,16 @@
 //! number (ADR-004). Templates are sorted by name, files by path, values by name.
 //!
 //! ```toml
-//! version = 4
+//! version = 5
 //! folders = [".claude"]
 //!
 //! [values]
 //! lang = "go"
+//!
+//! [[templates]]
+//! name = "docs"
+//! source = "local"
+//! commit = "0123abc"
 //!
 //! [[templates]]
 //! name = "rust"
@@ -15,7 +20,7 @@
 //!
 //! [[files]]
 //! path = "CLAUDE.md"
-//! template = "rust"
+//! templates = ["rust", "docs"]
 //! merge_type = "markdown-merge"
 //! executable = false
 //! base = true
@@ -27,7 +32,9 @@
 //! conflicted file, is still read. Version 3 added `base_executable`, the flag of the file before
 //! the first apply, written only with a base; a version 1 or 2 lock reads it as unknown. Version 4
 //! added `folders`, the project folders the apply created, written only when there are some; an
-//! older lock reads as having none, so its unapply leaves folders as they are.
+//! older lock reads as having none, so its unapply leaves folders as they are. Version 5 replaced
+//! `template` with `templates`, every template the file belongs to in the order they were applied
+//! (ADR-022 §3); an older lock reads its one `template` as that list.
 
 mod convert;
 
@@ -40,10 +47,10 @@ use super::model::History;
 use crate::library::escaped_keeping_lines;
 
 /// The version written.
-const FORMAT_VERSION: u32 = 4;
+const FORMAT_VERSION: u32 = 5;
 /// Every version read: version 1 has no `conflicted` key, versions 1 and 2 no `base_executable`,
-/// versions 1 to 3 no `folders`.
-const READ_VERSIONS: [u32; 4] = [1, 2, 3, FORMAT_VERSION];
+/// versions 1 to 3 no `folders`, versions 1 to 4 have `template` where 5 has `templates`.
+const READ_VERSIONS: [u32; 5] = [1, 2, 3, 4, FORMAT_VERSION];
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -72,7 +79,12 @@ struct LockTemplate {
 #[serde(deny_unknown_fields)]
 struct LockEntry {
     path: String,
-    template: String,
+    /// Versions 1 to 4: the one template of the file. Never written.
+    #[serde(default, skip_serializing)]
+    template: Option<String>,
+    /// Version 5: the templates of the file, in the order they were applied.
+    #[serde(default)]
+    templates: Vec<String>,
     merge_type: String,
     executable: bool,
     /// False when the apply created the file: there is no `base` copy.
@@ -120,22 +132,46 @@ fn check_version(text: &str) -> Result<(), HistoryError> {
     Err(HistoryError::UnsupportedVersion(found.version))
 }
 
-/// A key is read only from the version that added it: `conflicted` from 2, `base_executable`
-/// from 3, `folders` from 4.
+/// Each key is read only from the versions that have it.
 fn check_version_keys(lock: &LockFile) -> Result<(), HistoryError> {
-    let conflicted = lock.files.iter().any(|entry| entry.conflicted);
-    if lock.version < 2 && conflicted {
-        return Err(needs_version("conflicted", 2));
+    check_added_keys(lock)?;
+    check_replaced_template(lock)
+}
+
+/// A key is read only from the version that added it: `conflicted` from 2, `base_executable`
+/// from 3, `folders` from 4, `templates` from 5.
+fn check_added_keys(lock: &LockFile) -> Result<(), HistoryError> {
+    let any_file = |has: fn(&LockEntry) -> bool| lock.files.iter().any(has);
+    let added = [
+        ("conflicted", 2, any_file(|entry| entry.conflicted)),
+        (
+            "base_executable",
+            3,
+            any_file(|entry| entry.base_executable.is_some()),
+        ),
+        ("folders", 4, !lock.folders.is_empty()),
+        (
+            "templates",
+            5,
+            any_file(|entry| !entry.templates.is_empty()),
+        ),
+    ];
+    let early = added
+        .into_iter()
+        .find(|&(_, since, present)| present && lock.version < since);
+    match early {
+        Some((key, since, _)) => Err(needs_version(key, since)),
+        None => Ok(()),
     }
-    let flagged = lock
-        .files
-        .iter()
-        .any(|entry| entry.base_executable.is_some());
-    if lock.version < 3 && flagged {
-        return Err(needs_version("base_executable", 3));
-    }
-    if lock.version < 4 && !lock.folders.is_empty() {
-        return Err(needs_version("folders", 4));
+}
+
+/// Version 5 lists a file's templates in `templates`; the single `template` of older versions
+/// is not read beside it, so a file never has two answers.
+fn check_replaced_template(lock: &LockFile) -> Result<(), HistoryError> {
+    let single = lock.files.iter().any(|entry| entry.template.is_some());
+    if lock.version >= 5 && single {
+        let message = "`template` is replaced by `templates` from format version 5";
+        return Err(HistoryError::Unreadable(message.to_string()));
     }
     Ok(())
 }

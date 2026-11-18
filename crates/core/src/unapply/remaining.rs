@@ -37,7 +37,7 @@ fn touched_templates(
         .files
         .iter()
         .filter(|file| gone.contains(file.path.as_str()));
-    let mut names: BTreeSet<String> = released.map(|file| file.template.clone()).collect();
+    let mut names: BTreeSet<String> = released.flat_map(|file| file.templates.clone()).collect();
     if let UnapplyRequest::Template(name) = request {
         names.insert(name.to_string());
     }
@@ -46,7 +46,7 @@ fn touched_templates(
 
 /// A held file still names its template, which therefore stays listed.
 fn remove_template_without_files(history: &mut History, name: &str) {
-    if !history.files.iter().any(|file| file.template == name) {
+    if !history.files.iter().any(|file| file.belongs_to(name)) {
         history.templates.retain(|template| template.name != name);
     }
 }

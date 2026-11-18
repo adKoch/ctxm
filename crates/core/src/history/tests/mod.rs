@@ -4,6 +4,7 @@ mod collisions;
 mod copies;
 mod folders;
 mod lock;
+mod lock_templates;
 mod lock_versions;
 pub(crate) mod memory_files;
 mod messages;
@@ -12,7 +13,7 @@ mod refusals;
 mod save;
 mod update_save;
 
-use crate::history::{AppliedTemplate, History, ManagedFile};
+use crate::history::{render_lock, AppliedTemplate, History, ManagedFile};
 use crate::MergeType;
 
 fn template(name: &str) -> AppliedTemplate {
@@ -26,7 +27,7 @@ fn template(name: &str) -> AppliedTemplate {
 fn file(path: &str, merge_type: MergeType, has_base: bool) -> ManagedFile {
     ManagedFile {
         path: path.to_string(),
-        template: "go".to_string(),
+        templates: vec!["go".to_string()],
         merge_type,
         executable: false,
         has_base,
@@ -47,4 +48,12 @@ fn applied_history() -> History {
         ],
         folders: vec![".claude".to_string()],
     }
+}
+
+/// The lock of `applied_history` as an older format version wrote it: one `template` per file.
+fn older_lock(version: u32) -> String {
+    render_lock(&applied_history())
+        .unwrap()
+        .replace("version = 5", &format!("version = {version}"))
+        .replace("templates = [\"go\"]", "template = \"go\"")
 }
