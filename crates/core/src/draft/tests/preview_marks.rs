@@ -1,8 +1,6 @@
 //! TSK-160: the marks of a file merged three ways with the file on disk follow the merged lines.
 
-use super::preview_library::{
-    applied, layer, library_moved_on, mark_of, preview_at, previewed, C2,
-};
+use super::preview_library::{applied, layer, mark_of, preview_at, previewed, C2};
 use crate::apply::LineMark;
 use crate::draft::start_draft;
 use crate::history::tests::memory_files::MemoryProject;
@@ -29,7 +27,7 @@ fn a_conflicts_markers_and_the_owners_side_are_marked_as_in_the_file() {
     let project = edited_where_the_library_changed();
     let draft = start_draft(&project, C2).unwrap();
 
-    let preview = preview_at(&library_moved_on(), &project, &draft, C2);
+    let preview = preview_at(&project, &draft, C2);
 
     let claude = previewed(&preview, "CLAUDE.md");
     assert!(claude.file.conflicted);

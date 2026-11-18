@@ -7,8 +7,6 @@
 //! the user agrees. A draft's whole, with the project's own layer on top, is planned with the
 //! same steps (`plan_drafted`, ADR-022 §4).
 
-// Over 200 lines: the whole's planning moves to its own file outside TSK-160's scope
-// (proposed: update-whole-planning-file.md).
 mod error;
 pub(crate) mod files;
 mod identity;
@@ -18,6 +16,7 @@ mod new_target;
 mod plan;
 mod released;
 mod up_to_date;
+mod whole;
 mod writers;
 
 #[cfg(test)]
@@ -28,17 +27,15 @@ use std::collections::BTreeMap;
 pub use error::UpdateError;
 pub use plan::{UpdateChange, UpdatePlan, UpdatedFile};
 
-use crate::apply::fragments::{Fragment, RenderedFragment};
-use crate::apply::{check_value_names, fragments, targets, ApplyError, ApplyRequest};
+use crate::apply::{ApplyError, ApplyRequest};
 use crate::draft::OwnFragment;
 use crate::history::{load_history, History, ProjectFiles};
-use crate::library::{flatten_with_own, FlatEntry, LibraryStore};
-use crate::rendering::{ProjectBuiltins, RenderContext};
+use crate::library::LibraryStore;
+use crate::rendering::ProjectBuiltins;
 
 pub(crate) use files::Decided;
-use files::{combined_onto, created_folders, decide, Before, GiveBack};
-use plan::{compose, history_after, Parts};
-use writers::Writers;
+use files::GiveBack;
+use whole::{plan_files, plan_whole, Whole};
 
 /// The pin every template of the project goes to. `source` and `commit` pin the library the
 /// store reads; they go into the history as they are.
@@ -167,68 +164,6 @@ pub(crate) fn plan_drafted(
     Ok(plan_files(library, project, &whole)?.files)
 }
 
-/// The project's templates after the plan, in the order they are flattened, and where they go.
-struct Whole<'a> {
-    before: History,
-    templates: Vec<String>,
-    /// The project's own layer, on top of every template; only a draft has one so far.
-    own: &'a [OwnFragment],
-    request: &'a UpdateRequest<'a>,
-    /// Set when a template is taken out (`plan_taken_out`).
-    give_back: Option<GiveBack>,
-}
-
-fn plan_whole(
-    library: &dyn LibraryStore,
-    project: &dyn ProjectFiles,
-    whole: Whole,
-) -> Result<UpdatePlan, UpdateError> {
-    let planned = plan_files(library, project, &whole)?;
-    let parts = Parts {
-        request: whole.request,
-        before: whole.before,
-        history: planned.history,
-        fragments: &planned.rendered,
-        taking_out: whole.give_back.is_some(),
-    };
-    compose(
-        parts,
-        planned.files.into_iter().map(|file| file.update).collect(),
-    )
-}
-
-/// Every file of a whole, before the plan records them.
-struct Planned {
-    history: History,
-    rendered: Vec<RenderedFragment>,
-    files: Vec<Decided>,
-}
-
-fn plan_files(
-    library: &dyn LibraryStore,
-    project: &dyn ProjectFiles,
-    whole: &Whole,
-) -> Result<Planned, UpdateError> {
-    let mut history = history_after(&whole.before, &whole.templates, whole.request);
-    check_value_names(&history.values)?;
-    let rendered = render(library, whole, &history.values)?;
-    let writers = Writers::read(library, &whole.templates)?;
-    let reading = Before {
-        project,
-        history: &whole.before,
-        writers: &writers,
-        give_back: whole.give_back,
-    };
-    let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered)?;
-    let files = decide(&reading, theirs)?;
-    history.folders.extend(created_folders(project, &files)?);
-    Ok(Planned {
-        history,
-        rendered,
-        files,
-    })
-}
-
 /// The project's templates in the order the history keeps them. The whole is flattened from
 /// these names; its joined name is never recorded.
 pub(crate) fn template_names(history: &History) -> Vec<String> {
@@ -239,38 +174,15 @@ pub(crate) fn template_names(history: &History) -> Vec<String> {
     names.collect()
 }
 
-/// The whole's fragments at the new commit, rendered with the history's values (ADR-007).
-fn render(
-    library: &dyn LibraryStore,
-    whole: &Whole,
-    values: &BTreeMap<String, String>,
-) -> Result<Vec<RenderedFragment>, UpdateError> {
-    let flattened = flatten_with_own(library, &whole.templates, whole.own)?;
-    let fragments = read_fragments(library, flattened.entries, whole.own)?;
-    let context = RenderContext::new(&flattened.variables, values, whole.request.project);
-    Ok(fragments::render(fragments, &context)?)
-}
-
-/// A template's fragments come from the library; the own layer's, last and in the draft's order
-/// (`flatten_with_own`), from the draft. An own fragment is never executable.
-fn read_fragments(
-    library: &dyn LibraryStore,
-    entries: Vec<FlatEntry>,
-    own: &[OwnFragment],
-) -> Result<Vec<Fragment>, ApplyError> {
-    let (own_entries, template_entries): (Vec<_>, Vec<_>) =
-        entries.into_iter().partition(FlatEntry::is_own);
-    let mut fragments = fragments::read(library, &template_entries)?;
-    let own_fragments = own_entries
-        .into_iter()
-        .zip(own)
-        .map(|(entry, fragment)| Fragment {
-            entry,
-            bytes: fragment.content.clone(),
-            executable: false,
-        });
-    fragments.extend(own_fragments);
-    Ok(fragments)
+/// The failure of a plan that looks up no applied template (adding one, previewing a draft):
+/// only the planning itself can fail, as in an apply.
+pub(crate) fn planning_failure(error: UpdateError) -> ApplyError {
+    match error {
+        UpdateError::Plan(error) => error,
+        UpdateError::NotApplied(template) => {
+            unreachable!("no applied template `{template}` is looked up")
+        }
+    }
 }
 
 fn applied_history(project: &dyn ProjectFiles, template: &str) -> Result<History, UpdateError> {

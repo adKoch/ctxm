@@ -1,7 +1,7 @@
 ---
 id:
 title: "Core: crates/core/src/update/mod.rs is over the 200-line limit"
-status: proposed
+status: done in TSK-160
 requirement: REQ-009
 release: 0.7
 milestone:

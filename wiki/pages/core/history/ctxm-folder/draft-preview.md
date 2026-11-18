@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/draft/start.rs, crates/core/src/draft/preview.rs, crates/core/src/update/mod.rs, crates/core/src/update/files.rs]
+covers: [crates/core/src/draft/start.rs, crates/core/src/draft/preview.rs, crates/core/src/update/mod.rs, crates/core/src/update/whole.rs, crates/core/src/update/files.rs]
 reviewed: 2026-11-18
 ---
 # Starting and previewing a draft
@@ -16,7 +16,7 @@ its difference to the file on disk, written nowhere (TSK-160; REQ-009 §2.4–2.
 - No own fragments yet: a project keeps no own layer before TSK-167.
 
 ## Previewing
-`preview_draft(library, project, &draft, &PreviewRequest { source, commit, project })` checks the draft
+`preview_draft(library, project, &PreviewRequest { draft, source, commit, project })` checks the draft
 (`Draft::validate`, `PreviewError::Draft`), then plans it with `update::plan_drafted` (`PreviewError::Plan`, an
 `ApplyError`).
 - **One planning path (REQ-009 §3):** `plan_drafted` runs the steps of `plan_whole` (`../plans/update-whole.md`): the

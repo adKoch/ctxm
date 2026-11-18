@@ -85,20 +85,21 @@ pub(super) fn game_code_edited_by_owner() -> MemoryProject {
     project
 }
 
-/// The preview of `draft` on `library` at `commit`.
-pub(super) fn preview_at(
-    library: &MemoryStore,
-    project: &MemoryProject,
-    draft: &Draft,
-    commit: &str,
-) -> DraftPreview {
+/// The preview of `draft` on the library at `commit`, `C1` or `C2`.
+pub(super) fn preview_at(project: &MemoryProject, draft: &Draft, commit: &str) -> DraftPreview {
+    let library = match commit {
+        C1 => library(),
+        C2 => library_moved_on(),
+        other => panic!("no library at commit {other}"),
+    };
     let project_builtins = builtins();
     let request = PreviewRequest {
+        draft,
         source: "local",
         commit,
         project: &project_builtins,
     };
-    preview_draft(library, project, draft, &request).unwrap()
+    preview_draft(&library, project, &request).unwrap()
 }
 
 pub(super) fn previewed<'a>(preview: &'a DraftPreview, path: &str) -> &'a PreviewFile {

@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/update/mod.rs, crates/core/src/update/writers.rs, crates/core/src/update/files.rs]
+covers: [crates/core/src/update/mod.rs, crates/core/src/update/whole.rs, crates/core/src/update/writers.rs, crates/core/src/update/files.rs]
 reviewed: 2026-11-18
 ---
 # Updating every template together
@@ -25,9 +25,11 @@ update's tag with the added template as the request's. A missing template is `No
 
 ## A draft's whole
 `update::plan_drafted` (TSK-160) plans a draft's templates with its own layer on top through the same steps
-(`plan_files`, which `plan_whole` runs before it records the plan): `render` flattens with `flatten_with_own` and
-reads an own entry's bytes from the draft. It returns each file's `Decided` (the file and its line marks) and records
-nothing; the others pass no own layer. Its request's `template` is empty, as only an identifier reads it. Details:
+(`update/whole.rs`: `plan_files`, which `plan_whole` runs before it records the plan): `render` flattens with
+`flatten_with_own` and reads an own entry's bytes from the draft. It returns each file's `Decided` (the file and its
+line marks) and records nothing; the others pass no own layer. Its request's `template` is empty, as only an
+identifier reads it. A plan that looks up no applied template maps its `UpdateError` back with
+`update::planning_failure` (the preview; `apply` and `unapply` still keep their own copies). Details:
 `../ctxm-folder/draft-preview.md`.
 
 ## Which templates a file belongs to

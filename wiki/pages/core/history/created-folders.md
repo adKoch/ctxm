@@ -13,7 +13,7 @@ before the first apply, folders included. A folder the user had, or filled since
 - `missing_folders(project, created_paths)` asks the port's `is_folder` (`project-files.md`) for each folder on the
   way to a file the write creates, outermost first; a missing folder means every folder below it is missing too.
   The apply records them for its `Create` targets (`apply/mod.rs`); the update adds those of its `Create` files to
-  the ones it keeps (`update/mod.rs`). A folder that exists at planning time is the user's and is never recorded.
+  the ones it keeps (`update/whole.rs`). A folder that exists at planning time is the user's and is never recorded.
 - Reading checks them like file paths (`validate.rs`): canonical, outside `.ctxm/`, listed once, none a managed
   file path. A version 1 to 3 lock has none; `folders` in one of them is refused as unreadable.
 

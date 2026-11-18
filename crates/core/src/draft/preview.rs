@@ -10,15 +10,16 @@ use crate::history::{load_history, ProjectFiles};
 use crate::library::LibraryStore;
 use crate::rendering::ProjectBuiltins;
 use crate::status::ChangeSides;
-use crate::update::{plan_drafted, Decided, Drafted, UpdateError, UpdateRequest, UpdatedFile};
+use crate::update::{plan_drafted, planning_failure, Decided, Drafted, UpdateRequest, UpdatedFile};
 
 use super::error::DraftError;
 use super::model::Draft;
 
-/// The library a draft is previewed at: the store's source and commit, which may be later than
-/// the draft's.
+/// The draft to preview and the library it is previewed at: the store's source and commit,
+/// which may be later than the draft's.
 #[derive(Debug, Clone, Copy)]
 pub struct PreviewRequest<'a> {
+    pub draft: &'a Draft,
     pub source: &'a str,
     pub commit: &'a str,
     pub project: &'a ProjectBuiltins,
@@ -75,16 +76,16 @@ impl PreviewFile {
     }
 }
 
-/// The preview of `draft` on the project, planned at `request`'s commit, or the one reason it
-/// cannot be planned. Nothing is written.
+/// The preview of `request.draft` on the project, planned at `request`'s commit, or the one
+/// reason it cannot be planned. Nothing is written.
 pub fn preview_draft(
     library: &dyn LibraryStore,
     project: &dyn ProjectFiles,
-    draft: &Draft,
     request: &PreviewRequest,
 ) -> Result<DraftPreview, PreviewError> {
+    let draft = request.draft;
     draft.validate().map_err(PreviewError::Draft)?;
-    let files = plan_files(library, project, draft, request).map_err(PreviewError::Plan)?;
+    let files = plan_files(library, project, request).map_err(PreviewError::Plan)?;
     Ok(DraftPreview {
         draft_commit: draft.commit.clone(),
         commit: request.commit.to_string(),
@@ -97,9 +98,9 @@ pub fn preview_draft(
 fn plan_files(
     library: &dyn LibraryStore,
     project: &dyn ProjectFiles,
-    draft: &Draft,
     request: &PreviewRequest,
 ) -> Result<Vec<Decided>, ApplyError> {
+    let draft = request.draft;
     let drafted = Drafted {
         before: load_history(project)?.unwrap_or_default(),
         templates: draft.templates.clone(),
@@ -112,17 +113,7 @@ fn plan_files(
             project: request.project,
         },
     };
-    plan_drafted(library, project, drafted).map_err(planning_error)
-}
-
-/// A draft's plan looks up no applied template, so only a failure of the plan itself comes back.
-fn planning_error(error: UpdateError) -> ApplyError {
-    match error {
-        UpdateError::Plan(error) => error,
-        UpdateError::NotApplied(template) => {
-            unreachable!("no applied template `{template}` is looked up")
-        }
-    }
+    plan_drafted(library, project, drafted).map_err(planning_failure)
 }
 
 /// Why a draft cannot be previewed.

@@ -4,8 +4,7 @@
 use std::collections::BTreeMap;
 
 use super::preview_library::{
-    game_code_edited_by_owner, layer, library, library_moved_on, mark_of, plan_template,
-    preview_at, previewed, C1, C2,
+    game_code_edited_by_owner, layer, mark_of, plan_template, preview_at, previewed, C1, C2,
 };
 use super::{own, stored};
 use crate::apply::{Applying, LineMark};
@@ -31,7 +30,7 @@ fn adding_nix(project: &MemoryProject) -> Draft {
 
 #[test]
 fn a_new_projects_draft_lists_every_file_with_its_content() {
-    let preview = preview_at(&library(), &MemoryProject::default(), &new_game_draft(), C1);
+    let preview = preview_at(&MemoryProject::default(), &new_game_draft(), C1);
 
     let paths: Vec<&str> = preview
         .files
@@ -58,7 +57,7 @@ fn a_new_projects_draft_lists_every_file_with_its_content() {
 
 #[test]
 fn a_new_projects_lines_are_marked_by_template_and_own_layer() {
-    let preview = preview_at(&library(), &MemoryProject::default(), &new_game_draft(), C1);
+    let preview = preview_at(&MemoryProject::default(), &new_game_draft(), C1);
 
     let claude = previewed(&preview, "CLAUDE.md");
     assert_eq!(mark_of(claude, "Use ECS."), &layer("game-code"));
@@ -70,13 +69,38 @@ fn a_new_projects_lines_are_marked_by_template_and_own_layer() {
 }
 
 #[test]
+fn a_new_folders_draft_previews_what_a_first_apply_writes() {
+    let project = MemoryProject::default().with_file("CLAUDE.md", "# Mine\n\nMy notes.\n");
+    let Applying::First(applying) = plan_template(&project, "game-code") else {
+        panic!("game-code was not planned as the first template");
+    };
+    let draft = Draft {
+        templates: vec!["game-code".to_string()],
+        own: Vec::new(),
+        ..new_game_draft()
+    };
+
+    let preview = preview_at(&project, &draft, C1);
+
+    assert_eq!(preview.files.len(), applying.files().len());
+    for (shown, applied) in preview.files.iter().zip(applying.files()) {
+        let shown = &shown.file;
+        assert_eq!(shown.path, applied.path);
+        assert_eq!(shown.content.as_ref(), Some(&applied.content));
+        assert_eq!(shown.before, applied.before);
+        assert_eq!(shown.merge_type, applied.merge_type);
+        assert_eq!(shown.executable, applied.executable);
+    }
+}
+
+#[test]
 fn adding_to_an_applied_project_previews_what_applying_writes_today() {
     let project = game_code_edited_by_owner();
     let Applying::Added(applying) = plan_template(&project, "nix") else {
         panic!("nix was not planned as an added template");
     };
 
-    let preview = preview_at(&library(), &project, &adding_nix(&project), C1);
+    let preview = preview_at(&project, &adding_nix(&project), C1);
 
     assert_eq!(preview.files.len(), applying.files().len());
     for (shown, applied) in preview.files.iter().zip(applying.files()) {
@@ -88,7 +112,7 @@ fn adding_to_an_applied_project_previews_what_applying_writes_today() {
 fn adding_to_an_applied_project_keeps_the_owners_lines_marked_as_in_the_file() {
     let project = game_code_edited_by_owner();
 
-    let preview = preview_at(&library(), &project, &adding_nix(&project), C1);
+    let preview = preview_at(&project, &adding_nix(&project), C1);
 
     let claude = previewed(&preview, "CLAUDE.md");
     assert_eq!(mark_of(claude, "My notes."), &LineMark::Existing);
@@ -108,7 +132,7 @@ fn adding_to_an_applied_project_keeps_the_owners_lines_marked_as_in_the_file() {
 fn each_file_shows_its_difference_to_the_file_on_disk() {
     let project = game_code_edited_by_owner();
 
-    let preview = preview_at(&library(), &project, &adding_nix(&project), C1);
+    let preview = preview_at(&project, &adding_nix(&project), C1);
 
     let claude = previewed(&preview, "CLAUDE.md").diff();
     assert!(claude.contains(&"+# Nix".to_string()), "{claude:?}");
@@ -123,7 +147,7 @@ fn each_file_shows_its_difference_to_the_file_on_disk() {
 fn a_draft_is_planned_at_the_current_commit_and_says_the_library_changed() {
     let draft = new_game_draft();
 
-    let preview = preview_at(&library_moved_on(), &MemoryProject::default(), &draft, C2);
+    let preview = preview_at(&MemoryProject::default(), &draft, C2);
 
     assert!(preview.library_changed());
     let claude = previewed(&preview, "CLAUDE.md")
@@ -134,7 +158,7 @@ fn a_draft_is_planned_at_the_current_commit_and_says_the_library_changed() {
     assert!(String::from_utf8(claude)
         .unwrap()
         .contains("Use ECS and tests."));
-    let same = preview_at(&library(), &MemoryProject::default(), &draft, C1);
+    let same = preview_at(&MemoryProject::default(), &draft, C1);
     assert!(!same.library_changed());
 }
 
@@ -145,7 +169,7 @@ fn a_preview_writes_nothing() {
     stored(&mut project, &draft);
     let before = snapshot(&project);
 
-    preview_at(&library_moved_on(), &project, &draft, C2);
+    preview_at(&project, &draft, C2);
 
     assert_eq!(snapshot(&project), before);
 }
