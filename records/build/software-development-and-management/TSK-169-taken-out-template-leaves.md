@@ -88,3 +88,14 @@ Scenario: checks
   in the files as plain text, removes `.ctxm/own.toml` and `.ctxm/own/`, and ctxm leaves the project; a project with
   only the own layer never exists.
 - 2026-11-18: references set by the librarian (d5b60060); scope fixed (unapply-plan/**, ctxm-folder/own-layer.md). Dispatched to worker (wave 9, parallel with TSK-161).
+- 2026-11-18: submission b9928e8d. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan/several.md — `finish_taken_out` keeps a template listed while a held file names it; releasing held files in taken-out makes it drop B
+  Wiki: must-read wiki/pages/core/history/plans/unapply-restore.md — the held rows (`Keep(Conflict)`, `Keep(Deleted)`) are the ones `release` turns into `Release::Keep`
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/own-layer.md — `compose_own_layer(files, own)` removes contents no longer listed and own.toml when empty; used for "everything out"
+  Wiki: must-read wiki/pages/cli/unapply-command/taking-out.md — the review's `Keep` note and the held-file summary that this task simplifies
+  Wiki: read wiki/pages/core/history/ctxm-folder/draft-apply.md, wiki/pages/cli/unapply-command/README.md, wiki/pages/cli/unapply-command/review.md, wiki/pages/core/history/plans/unapply-plan/README.md
+  Wiki: updated wiki/pages/core/history/plans/unapply-plan/several.md (release, the no-template-left section, tests), wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/ctxm-folder/own-layer.md (new section "When no template is left"), wiki/pages/core/history/ctxm-folder/draft-apply.md (Limits line rewritten, the draft still holds), wiki/pages/cli/unapply-command/taking-out.md, wiki/pages/cli/unapply-command/review.md, wiki/pages/cli/unapply-command/README.md, wiki/pages/core/history/plans/unapply-plan/README.md
+  Wiki: missing nothing found to say how to render an own fragment outside `plan_whole` (no library, no template variables); now noted in own-layer.md
+  Wiki: saved ~10 min (unapply-plan/several.md) | cost ~10 min (how the own layer is rendered and combined: read update/whole.rs, apply/targets.rs, library/own.rs)
+  Proposed: records/build/software-development-and-management/proposed/draft-left-out-template-held.md
+  Proposed: records/build/software-development-and-management/proposed/own-part-render-without-template-defaults.md
