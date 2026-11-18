@@ -18,7 +18,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 (transcripts survive) after checking their worktrees.
 
 - 0.7 STARTED 2026-11-18: REQ-009 approved (0e9b881). v0.7-plan (3 milestones, TSK-151..164), ADR-022 (6be0eed).
-  Librarian references for 151/152 (24aa9eb). TSK-151 merged (f8a9a3d5), TSK-152 merged (7db11eaf). **In flight**: TSK-153 (worker, update together; swapped with 154), TSK-157 (worker, draft store), both wave 2, referenced c748011c. Next: review them; write wave 3 (TSK-154 apply adds a template, TSK-158 own layer).
+  Librarian references for 151/152 (24aa9eb). TSK-151 merged (f8a9a3d5), TSK-152 merged (7db11eaf). TSK-157 merged (a775aeb5). **In flight** (3 workers): TSK-153 (worker, review round 2/3: directory fragments), TSK-165 (correction: lock keeps added order; from TSK-153's proposal), TSK-158 (own layer). Next: TSK-154 after 153+165; TSK-159 after 154 (apply/targets.rs); milestone-2 triage of TSK-157 draft leftovers and proposed/commit-id-rule-repeated.md.
   Librarian gaps for later tasks: a page for the project's template list; glossary entries "list of templates", "draft".
 
 ## Open with the owner
