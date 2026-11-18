@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-02
+reviewed: 2026-11-18
 ---
 # Process and architecture terms
 

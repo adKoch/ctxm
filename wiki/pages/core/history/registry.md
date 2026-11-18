@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/registry/**]
-reviewed: 2026-10-12
+reviewed: 2026-11-18
 ---
 # Registry
 

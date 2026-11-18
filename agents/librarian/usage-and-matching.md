@@ -358,3 +358,14 @@
   wiki/pages, development, cli, testing/probes, web-ui/checks, core/library, core/history (nest before adding).
 - Usage: lineage graph.md, README.md, sorting.md read by all four tasks; graph-gotchas, browser-drivers-0-6,
   packaging/README.md by TSK-146. For web-UI view tasks assign also the 200-line rule (web-ui/README.md).
+
+# Maintenance batch after 0.7 milestone 2 core (2026-11-18)
+- Splits: update-command.md, status-and-diff.md, unapply-plan.md are folders now (links updated, finished tasks'
+  `wiki:` left alone). Still 560-590 words: update-whole.md, apply-plan.md, lock.md (584), unapply-command/README.md,
+  draft-apply.md, attribution.md; split before the next task edits them. core/history/ is at 10 items.
+- Most read (Logs): plans/update-whole.md, update-plan.md, apply-plan.md, apply-identifier.md, ctxm-folder/lock.md,
+  library/flattening.md, cli/apply-command.md, unapply-restore.md. Assign update-whole.md and lock.md to any
+  several-templates task; draft tasks: draft*.md, attribution.md, flattening.md.
+- Testers did not read their Must read pages in full: put at most 1-2 pages in a tester group and name the section.
+- Notes in agents/reviewer/ left by reviewers each time repeat what a Log says; move them in the next batch.
+- Pages named by Wiki: lines as costly to find: which e2e test asserts apply refusals (grep `cli_apply_refusals.rs`).

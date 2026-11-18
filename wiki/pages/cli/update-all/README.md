@@ -5,7 +5,7 @@ reviewed: 2026-10-12
 # `ctxm update --all <template>`
 
 Built in TSK-016 (ADR-004 decisions 7-8). User-facing description: `docs/cli.md`. The registry it reads:
-`../../core/history/registry.md`. The per-project flow is `../update-command.md`'s, shared, not copied.
+`../../core/history/registry.md`. The per-project flow is `../update-command/README.md`'s, shared, not copied.
 
 ## Flow (`commands/update/all.rs`)
 1. Refusals first, nothing written: `--yes` (a plan identifier names one plan); then the library is opened and the

@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, crates/core/src/history/**, tests/e2e/tests/cli_*.rs]
-reviewed: 2026-11-09
+reviewed: 2026-11-18
 ---
 # Probing `ctxm`: rollback, escaping, history by hand and questions
 
@@ -18,9 +18,10 @@ The first probes (isolation, output, library location): `README.md`.
   the functions into a small `main.rs`, loop over `0..=0x10FFFF` (seconds).
 
 - **Managed project by hand:** to probe a command that reads history without `apply`, write `.ctxm/ctxm.lock`
-  (`version = 4`, `[values]`, `[[templates]]` name/source/commit, `[[files]]` path/template/merge_type/executable/
-  base=false, and `conflicted = true` for a file an update left conflicted; version 1 has no `conflicted`, versions
-  1 and 2 no `base_executable`, the original's flag written with `base = true`; 1 to 3 no `folders`)
+  (`version = 6`, `[values]`, `[[templates]]` name/source/commit, `[[files]]` path/templates (a list)/merge_type/
+  executable/base=false, and `conflicted = true` for a file an update left conflicted; version 1 has no `conflicted`,
+  versions 1 and 2 no `base_executable`, the original's flag written with `base = true`; 1 to 3 no `folders`, 1 to 4
+  `template` not `templates`: `../../../core/history/ctxm-folder/lock.md`)
   and `.ctxm/rendered/<path>` copies; then edit, delete, `chmod 000` or symlink files and run with `-C`.
 
 - **Commands that ask (`ctxm apply`):** the agent's Bash leaves stdin open, so without a redirect the question

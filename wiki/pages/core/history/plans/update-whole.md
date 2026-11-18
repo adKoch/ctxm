@@ -10,7 +10,7 @@ whole, so a file several templates write keeps every template's parts and the ow
 ## The whole
 - `UpdateRequest.template` only picks the project (it must be listed, else `NotApplied`); **every** template of the
   project moves to the request's `source`/`commit`. Updating one template alone is not built. `ctxm update`
-  passes the first template (TSK-156, `../../../cli/update-command.md`); the server and `update --all` still refuse
+  passes the first template (TSK-156, `../../../cli/update-command/README.md`); the server and `update --all` still refuse
   a project with several.
 - The templates are flattened with `flatten_list` (`../../library/flattening.md`) in the order the history keeps
   them, the order they were added (TSK-165).

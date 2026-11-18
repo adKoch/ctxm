@@ -1,6 +1,6 @@
 ---
-covers: [crates/core/src/history/**, crates/core/src/apply/plan.rs, crates/core/src/update/**, crates/core/src/unapply/**]
-reviewed: 2026-10-12
+covers: [crates/core/src/history/**, crates/core/src/apply/plan.rs, crates/core/src/apply/plan/records.rs, crates/core/src/update/**, crates/core/src/unapply/**]
+reviewed: 2026-11-18
 ---
 # The original's executable flag
 
@@ -10,10 +10,11 @@ with the executable flag it had then.
 ## Where it is kept
 - `ManagedFile.base_executable: Option<bool>`, lock key `base_executable` (format version 3,
   `../ctxm-folder/lock.md`). Written only with `base = true`; with `base = false` it is `Inconsistent` on save and read.
-- **Apply** (`apply::plan::managed_file`): the flag of the file before the apply, for every target that existed.
-- **Update:** a managed file keeps the first apply's value (`..managed.clone()` in `update/kept.rs`), as it keeps the
-  base copy; a new target records it as an apply does. An update's `Drop` restore keeps the file's own flag
-  (`exact_flag: false`): only an unapply gives the original's back.
+- **Apply** (`apply/plan/records.rs`, `managed_file`): the flag of the file before the apply, for every target
+  that existed.
+- **Update:** a managed file keeps the first apply's value (`..managed.clone()` in `update/kept.rs`, which sets only
+  its `templates`), as it keeps the base copy; a new target records it as an apply
+  does. An update's `Drop` restore keeps the file's own flag (`exact_flag: false`): only an unapply gives the original's back.
 - **Older locks** (versions 1, 2) read with `None`: unknown.
 
 ## The unapply (`unapply/file.rs`)

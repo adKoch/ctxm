@@ -6,9 +6,9 @@ reviewed: 2026-11-18
 
 The `ctxm` command, built with clap (ADR-002, ADR-014, REQ-001 section 4). The CLI only wires adapters to the core: no
 merge or library logic lives in it. Built so far (TSK-027): `templates`, `show`, `library init`, `config library`,
-`-C`, `--porcelain`; `status` and `diff` (TSK-030, `../core/history/status-and-diff.md`); `apply` (TSK-031,
+`-C`, `--porcelain`; `status` and `diff` (TSK-030, `../core/history/status-and-diff/README.md`); `apply` (TSK-031,
 `apply-command.md`); `resolve` (TSK-039, `../core/history/resolve.md`); `update` and `diff --incoming` (TSK-035,
-`update-command.md`; every template of a project together since TSK-156); the registry and `update --all` (TSK-016, `update-all/README.md`);
+`update-command/README.md`; every template of a project together since TSK-156); the registry and `update --all` (TSK-016, `update-all/README.md`);
 `unapply` and `diff --original` (TSK-036, `unapply-command/README.md`; `--template` TSK-156); `serve` (TSK-018, `../server/local-server.md`:
 it resolves the library and the registry as the other commands do and hands them to `crates/server`); `template new`
 and `template add` (TSK-083, `template-command.md`); `version` (TSK-126: `commands/version.rs` prints clap's
@@ -29,7 +29,7 @@ never touched.
 | `output-and-exit-codes.md` | Colours, `--porcelain`, escaping, exit codes |
 | `apply-command.md` | `ctxm apply`: the flow from plan to write, `--dry-run`/`--yes`, tests |
 | `apply-review.md` | The apply's review and question: marks, fixed words, streams, answers, the `d` diff |
-| `update-command.md` | `ctxm update` and `diff --incoming`: up to date, conflicts, the review shared with apply |
+| `update-command/` | `ctxm update` and `diff --incoming`: up to date, conflicts; `sharing.md`: what it takes from apply |
 | `unapply-command/` | `ctxm unapply`, `--take-original`, `--template`; the session shared by apply, update and unapply |
 | `update-all/` | `ctxm update --all` (flags, git warning, stop at conflicts, summary) and the registry file |
 | `porcelain.md` | The porcelain records: modules, kinds, fixed words |

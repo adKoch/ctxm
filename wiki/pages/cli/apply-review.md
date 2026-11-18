@@ -7,7 +7,7 @@ reviewed: 2026-11-09
 Decisions on the review and the question of `ctxm apply` (the flow: `apply-command.md`).
 
 - The review and the question work on any `ReviewedFile` (`apply/reviewed.rs`), so `update` shares them
-  (`update-command.md`); the words stay the apply's.
+  (`update-command/README.md`); the words stay the apply's.
 - Marks follow `ApplyPlan::code_running_changes`: only created or modified files get `!! CAN RUN CODE`, so the
   marks and the count agree. An unchanged file with a risk is not marked (nothing about it changes).
 - Words for the change kinds and risk reasons are the core's `ChangeKind::name` and `CodeRisk::name`

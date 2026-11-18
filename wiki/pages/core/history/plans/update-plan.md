@@ -7,7 +7,7 @@ reviewed: 2026-11-18
 Built in TSK-015 (ADR-004, ADR-007, ADR-008, ADR-014), for every template of a project together since TSK-153
 (`update-whole.md`). `plan_update(library, project, &UpdateRequest)` works out everything an update to a newer pin
 does and writes nothing; the caller runs `ProjectFiles::write_all(plan.write_plan())` after the review, as for an
-apply (`apply-plan.md`). Command: `../../../cli/update-command.md`.
+apply (`apply-plan.md`). Command: `../../../cli/update-command/README.md`.
 
 ## Input
 `UpdateRequest { template, source, commit, values, project }`, the fields of `ApplyRequest`. The library port is

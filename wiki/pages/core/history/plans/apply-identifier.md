@@ -10,7 +10,7 @@ id on any build; any change gives another. Cryptographic, so the `--yes` rule (`
 against a library that changes between the dry run and the run.
 
 - Update, unapply and resolve plans build their ids the same way (`apply::identity::Fingerprint`) with their own
-  version tags: `update-plan.md`, `unapply-plan.md`, `../resolve.md`.
+  version tags: `update-plan.md`, `unapply-plan/README.md`, `../resolve.md`.
 - A tag bumped only to refuse old identifiers (0.7, ADR-022: `ctxm update plan 2`, `ctxm apply plan 2`) can show
   that nothing else moved: capture an id before the change, run the changed code with the old tag, and compare
   (TSK-153 and TSK-154 did; a first apply hashes as with tag 1).

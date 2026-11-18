@@ -47,6 +47,6 @@ test (`cli_templates.rs`) compares them. A command line clap cannot parse exits 
 conflicts); `--help` and `--version` exit 0. `apply`, `update` and `unapply` exit 3 unless the answer is yes. 2:
 `status`
 while the lock records a conflicted file, `resolve` while others are left (TSK-039,
-`commands/status.rs::conflicts_status`), and `update` when files are left conflicted (`update-command.md`).
+`commands/status.rs::conflicts_status`), and `update` when files are left conflicted (`update-command/README.md`).
 `update --all` ends with the worst of its projects: 1 after a failure, 2 when stopped at conflicts, 3 when one was
 declined (`update-all/README.md`).

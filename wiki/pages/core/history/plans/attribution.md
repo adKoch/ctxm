@@ -34,6 +34,8 @@ handler that adds a missing final break, writes the file's line-break style, put
 adds the comma before a new JSON member leaves the file's line its earlier mark.
 
 ## Limits to know
+- A whole-file reset of the marks happens only for an entry with an explicit `merge_type = replace`; a default merge
+  type never resets them.
 - The marks follow lines, not meaning: a line a later fragment rewrites (a `toml-override` value, a
   `markdown-replace` line) is the later fragment's; an identical line it rewrites keeps the earlier mark.
 - A mark names the entry's `source`, the template whose settings won: a linking template that only overrides the

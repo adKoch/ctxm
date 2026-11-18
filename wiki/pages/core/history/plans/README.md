@@ -1,6 +1,6 @@
 ---
-covers: [crates/core/src/apply/**, crates/core/src/update/**, crates/core/src/unapply/**]
-reviewed: 2026-11-09
+covers: [crates/core/src/apply/**, crates/core/src/update/**, crates/core/src/unapply/**, crates/core/src/draft/**]
+reviewed: 2026-11-18
 ---
 # Plans
 
@@ -15,6 +15,12 @@ a command shows in its review and then writes.
 | `update-plan.md` | Planning an update: new render, 3-way merge per file, conflicts, dropped files, identifier |
 | `update-whole.md` | Updating every template of a project as one whole: which templates each file belongs to |
 | `dropped-files.md` | Files an update drops: `Drop` or `Keep`, what stays in the history |
-| `unapply-plan.md` | Planning an unapply: request and refusals, history after, identifier |
+| `unapply-plan/` | Planning an unapply: request and refusals, history after, identifier; `several.md`: one template of several, every template |
 | `unapply-restore.md` | The restore of one file: the 3-way merge, the table of situations, held originals |
 | `original-flag.md` | The original executable flag: recorded at the first apply, kept by updates, restored by unapply |
+
+## Module dependencies
+No rule keeps the core's plan modules apart, and they lean on each other: `unapply` uses `update::merge`,
+`update::files` and `plan_taken_out`; `update/whole/recording.rs` uses `unapply::finish_taken_out` and
+`taken_out_id`; `apply` plans an added template through `update`. A change in one reaches the others. The shared
+review and write steps in the CLI are in `../../../cli/apply-command.md`.

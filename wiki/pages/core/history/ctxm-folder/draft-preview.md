@@ -32,7 +32,7 @@ marks (`draft-apply.md`): it checks the draft (`Draft::validate`, `PreviewError:
   that commit.
 - Each `PreviewFile` holds the `UpdatedFile` an update reports (`change`, `before` = the file on disk, `content`,
   `conflicted`, risks, warnings) and `marks`, one `LineMark` per content line. `diff()` is `ChangeSides`'s diff
-  (`../status-and-diff.md`).
+  (`../status-and-diff/local-diff.md`).
 - So the preview of a draft that adds a template equals `plan_applying`'s `Added` plan file for file.
 
 ## Marks of a merged file

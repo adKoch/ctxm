@@ -5,7 +5,7 @@ reviewed: 2026-11-18
 # Unapply: the restore of one file
 
 How `plan_unapply` restores each file: a 3-way merge of the stored copies, and what happens to the file and the history
-in each situation. The request, the history after and the identifier: `unapply-plan.md`.
+in each situation. The request, the history after and the identifier: `unapply-plan/README.md`.
 
 The restore (`unapply/restore.rs`) is a 3-way merge: base the stored `rendered`, ours the file on disk, theirs the
 stored **base**. Ours equal to rendered gives the base byte for byte. Markdown with both sides changed takes the
@@ -32,7 +32,7 @@ A restored file gets the original's recorded flag, even when only the flag diffe
 after the apply (`original-flag.md`).
 
 ## One template of several (TSK-155)
-Taking template B out of [A, B] (`unapply-plan.md`) re-plans A as an update, so each file is one of two kinds:
+Taking template B out of [A, B] (`unapply-plan/several.md`) re-plans A as an update, so each file is one of two kinds:
 - **Shared, still written by A:** the update's merge (`update/kept.rs`): base the stored `rendered`, ours the file on
   disk, theirs A rendered onto the stored base. B's part goes, the owner's edits elsewhere stay, the file now lists
   only A. An edit inside B's part, or **touching it** (the last line of the section before B's), is a clash: the

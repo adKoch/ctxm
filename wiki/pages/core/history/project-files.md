@@ -36,7 +36,7 @@ its `.ctxm/` folder (`../../architecture/ports-and-adapters.md` has the signatur
   clears an existing executable bit (`exact_flag`, TSK-040): `plans/original-flag.md`. A released file the history
   still lists, or an untouched one it does not, is `Inconsistent`.
 - `compose_unapply(after, released, freed)` (TSK-034): the lock written as `after`, or removed when `after` is
-  `None`, the released files as in an update (`plans/unapply-plan.md`), and the `freed` folders to remove when
+  `None`, the released files as in an update (`plans/unapply-plan/README.md`), and the `freed` folders to remove when
   empty (TSK-045).
 - Tests use `MemoryProject` (`history/tests/memory_files.rs`: snapshot, rollback, read-only and symlink injection);
   the adapter uses temporary project folders and injected failures (`../../architecture/project-fs-adapter.md`).

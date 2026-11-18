@@ -5,7 +5,7 @@ reviewed: 2026-11-18
 # Taking one template out of several
 
 `ctxm unapply --template <name>` on a project with other templates (TSK-156, REQ-009 §2.2, ADR-022 §2) plans with
-the core's `plan_unapplying` (`../../core/history/plans/unapply-plan.md`) and writes an `UpdatePlan`.
+the core's `plan_unapplying` (`../../core/history/plans/unapply-plan/several.md`) and writes an `UpdatePlan`.
 
 ## Flow (`unapply/taking_out.rs`)
 1. The library is opened at `pin_after(history, name)`'s commit with `GitLibrary::open_at`, after the usual
@@ -38,5 +38,5 @@ the core's `plan_unapplying` (`../../core/history/plans/unapply-plan.md`) and wr
 Unit: `taking_out/review/tests.rs`. E2e: `cli_several_templates_update.rs` builds a library with `game-code` and
 `nix` both writing `CLAUDE.md` with `ApplySandbox`, applies both through the binary, and covers update of both,
 `--template nix`, one file, the last template, plain `unapply` taking both out in one plan (dry run, then `--yes`
-with the owner's edit kept; TSK-168, from `.ctxm/` alone: `../../core/history/plans/unapply-plan.md`), and an
+with the owner's edit kept; TSK-168, from `.ctxm/` alone: `../../core/history/plans/unapply-plan/several.md`), and an
 unknown template.

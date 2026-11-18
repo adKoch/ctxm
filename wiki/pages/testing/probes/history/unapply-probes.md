@@ -5,7 +5,7 @@ reviewed: 2026-10-12
 # Probing `ctxm unapply`
 
 Learned in the TSK-036 review. Setup for isolated runs: `../cli-binary-probes/README.md`. Rules of the history after an unapply:
-`../../../core/history/plans/unapply-plan.md`.
+`../../../core/history/plans/unapply-plan/README.md`.
 
 - Probe a request that releases a template's last file in each form (`unapply`, `unapply <file>`, `--take-original
   <file>`), then check `ctxm status`, the registry and `ctxm update --dry-run` against a newer library commit: the

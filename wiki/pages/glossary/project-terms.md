@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-02
+reviewed: 2026-11-18
 ---
 # Project terms
 
@@ -22,6 +22,15 @@ The terms for a project's history and its `.ctxm/` folder, with where each is de
 - **unapply** — restores base, keeping cleanly merging local edits (ADR-004); a file it cannot restore cleanly is
   **held**, with its stored copies, until settled; `--take-original` gives back the base and drops the edits (REQ-001
   §6, TSK-036).
+- **list of templates** — a project holds an ordered list of applied templates, flattened and planned as one whole;
+  the lock keeps it in the order added (REQ-009 §2.1, ADR-022 §1, §3). Retired: "the project's template" (one only).
+- **draft** — a setup made and previewed before it is applied: the list of templates, variables, library commit and
+  the own layer's fragments, stored in `.ctxm/draft/`; writes nothing outside `.ctxm/` until `ctxm apply` (REQ-009
+  §2.3-2.6, ADR-022 §4).
+- **own layer** — the project's own fragments, on top of every template; managed after apply, marked `.` in the lock
+  (REQ-009 §2.5, §2a.8, ADR-022 §1).
+- **line marks** — which template, or the own layer, each line of a planned file comes from (REQ-009 §2a.3, ADR-022
+  §5).
 - **registry** — the library's list of project paths per template, for `update --all` (ADR-004).
 - **dry run** — `--dry-run`: show what update would do without writing (ADR-004).
 - **proposal** — a conflict resolution made in the hosted web UI, applied only by the CLI after review (ADR-008).

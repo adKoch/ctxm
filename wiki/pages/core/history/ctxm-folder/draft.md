@@ -33,7 +33,9 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
   (`../write-refusals.md`). With no draft the plan only removes an absent file, which is no error.
 - Both compose calls read the stored target list leniently (no checks, only canonical targets, each once with case
   ignored), so a draft that no longer reads can still be replaced or dropped. Limit: a content file the list does not
-  name (a hand-made file under `own/`) is not removed, as the port cannot list a folder.
+  name (a hand-made file under `own/`) is not removed, as the port cannot list a folder. A stored list that is not
+  TOML at all (git conflict markers) reads as empty, so its files stay; a case-only rename keeps the old file on a
+  case-sensitive file system. Both need an owner decision, not a quick fix.
 
 ## Checks (`Draft::validate`, on store and on read)
 - Template names `check_relative`, each once (`DuplicateTemplate`); commit printable ASCII, not empty (as the lock's).

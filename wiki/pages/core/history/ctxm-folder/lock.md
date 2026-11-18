@@ -18,8 +18,9 @@ reviewed: 2026-11-18
   applied: `ManagedFile.templates`, kept in that order (not sorted), `belongs_to(name)` asks for one. Versions 1-4
   have one `template` per file, read as a list of one; `template` from version 5 or `templates` before it is refused.
   A file with no template is `HistoryError::NoTemplate`, one naming a template the project lacks `UnknownTemplate`
-  (both name the file; the second also the template), one listing a template twice `Inconsistent`. Until TSK-153 a
-  project still has one template, so callers that show one template use `first_template()`.
+  (both name the file; the second also the template), one listing a template twice `Inconsistent`.
+  The server's status and the porcelain `file` record show `first_template()`. A lock with files but no
+  `[[templates]]` counts as unmanaged for apply, update and unapply (`draft-apply.md`).
   `[[templates]]` keep the order they were added (never sorted: it is the flattening order, REQ-009 §2.1; TSK-165);
   files sort by path, values by name; `render_lock` and `parse_lock` convert, and reading back
   what was saved gives the same history. Unknown keys and other versions are refused: the version is read first, so

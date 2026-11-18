@@ -22,7 +22,7 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
   extends it there. `write_conflicted_project(project, &ConflictedFiles { paths, conflicted, content })` records some of
   them as conflicted, as an update leaves them; the test writes the markers into the file (`cli_resolve.rs`).
 - A project applied through the binary, for `update` and `diff --incoming`: `update_sandbox::applied_rust()`
-  (`../cli/update-command.md`); change the library after it and commit again.
+  (`../cli/update-command/README.md`); change the library after it and commit again.
 - A project with the user's own files under a template, for `unapply` and `diff --original`:
   `unapply_sandbox::applied_team()` (`../cli/unapply-command/README.md`); `registry(&sandbox)` reads the home's registry,
   `make_plain`/`make_executable`/`is_executable` handle the flag.
