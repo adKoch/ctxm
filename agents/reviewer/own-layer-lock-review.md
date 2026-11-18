@@ -11,3 +11,6 @@
   `tmp-task/`. `nix develop` on that copy fails (flake not tracked by git); run the worktree's shell instead:
   `nix develop <worktree> --command bash -c "cd <copy> && cargo test ..."`. Plain `cargo test --workspace` fails
   `tests/e2e/tests/server_ui.rs` without the web build (use `scripts/check.sh`, or ignore those three).
+- Settled in round 2 (b4ad0e98): `plan_draft` refuses a draft without templates (`PreviewError::NoTemplate`; a
+  stored draft may still be empty), and `read_own_layer(files, &history)` makes a `.`-marked file the layer does
+  not list `MissingCopy { copy: "own" }`. A plan that reads the own layer without the history skips that check.
