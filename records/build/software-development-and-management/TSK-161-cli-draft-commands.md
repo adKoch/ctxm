@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/core/library/flattening.md   # template order and the own layer in the flattened result
   - wiki/pages/testing/e2e.md   # `cli_sandbox`, temporary projects and a test library
   - wiki/pages/cli/README.md   # in scope: add the `draft-command/` row (537 words: trim the intro list while there)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -95,3 +95,11 @@ Scenario: checks
   Wiki: missing — nothing says `escaped_keeping_lines` is `pub(crate)` and not available to the CLI; it is now noted in draft-command/README.md
   Wiki: saved ~15 min (draft.md and draft-preview.md: the API in one read) | cost ~5 min (looking for a public content-escaping function)
   Proposed: records/build/software-development-and-management/proposed/draft-show-content-escaping.md
+- 2026-11-18: review round 1: CHANGES REQUESTED (blocking: no test of `--out`'s symlink and `..` refusals). Sent back to the worker (review round 2/3).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — `preview_draft` returns `DraftPreview` with one `LineMark` per content line and `library_changed()`; I checked that `marked_lines` and `origins` map these the same way in plain text and porcelain.
+  Wiki: must-read wiki/pages/cli/porcelain.md — new kinds go in a module under `porcelain/` through `record` (tab-separated, escaped) and in docs/cli.md; I checked `porcelain/draft.rs` and the seven rows in docs/cli.md.
+  Wiki: must-read wiki/pages/cli/template-command.md — the core plans and refuses, and the CLI reads only the named file and adds "nothing was written"; `edit.rs` follows this (`compose_draft` refuses, `refused()` adds the suffix).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — `compose_draft` returns a WritePlan the caller runs with `write_all` and refuses targets inside `.ctxm/`; `compose_draft_removal` drops a draft that no longer reads, which `drop_draft` relies on by checking only for the file.
+  Wiki: also used .claude/rules/clean-code.md, crates/project-fs (transaction and validation behaviour of `write_all`)
+  Wiki: missing — guidance on which cases a "write only outside the project" guard must test (symlinks, `..`, dangling links); I put a note in agents/reviewer/output-folder-outside-project-checks.md
+  Wiki: saved ~10 min (draft.md: removal and validation behaviour in one read) | cost ~10 min (how `ProjectDir::write_all` behaves at a root that is not a project)
