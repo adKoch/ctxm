@@ -143,3 +143,6 @@ Scenario: The library changed after drafting
    sections and it would just reset compilation".
 4. **`ctxm unapply --template <name>` [DECIDED]:** "ok".
 - 2026-11-18: §6.1 settled by REQ-010 (approved for 0.8): until then `ctxm update` moves every template together.
+- 2026-11-18: §6.3 settled [DECIDED, owner]: "3" — neither a capture step nor a merge change in 0.7; a direct edit
+  at a section boundary stays a reported conflict the owner resolves by hand. The project's own layer remains the
+  way to keep project text that rebuilds cleanly.

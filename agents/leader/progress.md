@@ -22,7 +22,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   Librarian gaps for later tasks: a page for the project's template list; glossary entries "list of templates", "draft".
 
 ## Open with the owner
-- 2026-11-18 REQ-010 (template versions in git tags) APPROVED for 0.8 ("Approve as recommended"); plan it after 0.7 is released. Also open: whether "capture direct edits into the own layer" is what the owner meant by application order (REQ-009 §6.3).
+- 2026-11-18 REQ-010 (template versions in git tags) APPROVED for 0.8 ("Approve as recommended"); plan it after 0.7 is released.
 - 2026-11-18 REQ-009 §2a.4 "`ctxm update <template>` only that one" vs one library commit per project (a shared layer such as coding cannot be at two versions). Leader recommends: one commit per project, `ctxm update` updates every template; drop `update <template>`. TSK-153 written for update-all only.
 - 2026-11-18 REQ-009 drafted (several templates per project; a viewable draft before apply), release 0.7. Waiting
   for approval; the owner decided §2.3 (.ctxm/), §2.4 (CLI for agents + web UI + --out) and §2.5 (project's own layer)
