@@ -7,7 +7,7 @@ release: 0.7
 milestone: 1
 branch: task/TSK-152-lock-format-5
 depends_on: []
-scope: [crates/core/src/history/**, crates/core/src/apply/plan.rs, crates/core/src/update/**, crates/core/src/unapply/**, crates/core/src/status/**, crates/cli/src/commands/status.rs, crates/cli/src/porcelain/projects.rs, crates/server/src/api/status.rs, crates/server/src/api/projects.rs, wiki/pages/core/history/ctxm-folder/lock.md, wiki/pages/core/history/README.md]
+scope: [crates/core/src/history/**, crates/core/src/apply/plan.rs, crates/core/src/update/**, crates/core/src/unapply/**, crates/core/src/status/**, crates/cli/src/commands/status.rs, crates/cli/src/porcelain/projects.rs, crates/server/src/api/status.rs, crates/server/src/api/projects.rs, crates/cli/src/commands/apply/review.rs, crates/cli/src/commands/apply/review/tests.rs, crates/cli/src/commands/unapply/review/summary.rs, crates/cli/src/porcelain.rs, crates/core/src/resolve/tests.rs, tests/e2e/src/managed_project.rs, wiki/pages/core/history/ctxm-folder/lock.md, wiki/pages/core/history/README.md]
 wiki:
   - wiki/pages/core/history/update-and-unapply.md   # callers of the record that change mechanically
   - wiki/pages/core/history/status-and-diff.md   # status reads the per-file template
@@ -73,3 +73,9 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader.
 - 2026-11-18: references set by the librarian (24aa9eb). Dispatched to worker (wave 1, parallel with the other wave-1 task).
+- 2026-11-18: exception (input-required): six callers outside scope still use the old field (one line each); the branch (dce892ab) does not build without them. Leader decision (within the requirement; scoping slip): the six files join `scope:` — crates/cli/src/commands/apply/review.rs, crates/cli/src/commands/apply/review/tests.rs, crates/cli/src/commands/unapply/review/summary.rs, crates/cli/src/porcelain.rs, crates/core/src/resolve/tests.rs, tests/e2e/src/managed_project.rs. Sent back to the worker.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — older versions are read, and a key in a version older than its own is refused as unreadable. I kept that rule for `templates`.
+  Wiki: must-read wiki/pages/core/history/README.md — the history model lives in `crates/core/src/history/`, and the apply, update and unapply plans in their own modules. That is how I found the callers.
+  Wiki: updated wiki/pages/core/history/ctxm-folder/lock.md
+  Wiki: read wiki/pages/testing/probes/history/history-lock-probes.md (a hostile lock may list 100k files, so the per-file template check uses a set of the applied templates)
+  Wiki: saved ~5 min (history-lock-probes.md)
