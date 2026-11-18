@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/history/update-and-unapply.md   # review and --yes rules the plan keeps
   - wiki/pages/cli/apply-review.md   # code-running marks in the review
   - wiki/pages/testing/tiers.md   # in-memory doubles for the core tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -100,3 +100,13 @@ Scenario: checks
   Wiki: also used wiki/pages/core/history/plans/apply-identifier.md (comparing ids with the old tag), wiki/pages/core/library/flattening.md
   Wiki: saved ~10 min (apply-identifier.md, comparing ids with the old tag) | cost ~10 min (no page lists which e2e tests assert apply refusals; found by grep)
   Proposed: records/build/software-development-and-management/proposed/added-section-after-owners-last-line.md
+- 2026-11-18: review round 1: CHANGES REQUESTED (blocking: repeated conflict-count/resolve-hint lines in apply/added.rs lack the clean-code rule 17 exception comment). Sent back to the worker (review round 2/3).
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — a managed file keeps the templates it had, then gains new ones in project order; I used this to check `Writers::read` over the appended list, which gives `[a, b]` for the shared coding file
+  Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — refusals come first, and `AlreadyApplied` points to `ctxm update`; checked that `plan_applying` refuses a listed template before planning anything
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — `[[templates]]` keep the order they were added, never sorted; checked against the e2e lock assertion (a before b)
+  Wiki: must-read wiki/pages/cli/apply-command.md — step 6, the plan is made again after `y` and compared; checked that `Planner::first`/`added` refuse a plan of the other kind
+  Wiki: also used wiki/pages/core/history/plans/apply-identifier.md, crates/core/src/update/identity.rs (what the update id hashes)
+  Wiki: missing — no page says which user doc (docs/cli.md) describes apply's refusals, so a task changing them can leave it out of scope
+  Wiki: saved ~5 min (update-whole.md) | cost ~5 min (searched for where the user-facing text of the removed refusal lives)
+  Proposed: records/build/software-development-and-management/proposed/apply-added-conflict-lines-repeated.md
+  Proposed: records/build/software-development-and-management/proposed/cli-doc-apply-second-template.md
