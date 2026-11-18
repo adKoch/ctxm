@@ -1,25 +1,73 @@
 ---
 id: TSK-169
-title: "A template taken out always leaves the project"
-status: proposed
+title: "A template taken out always leaves the project; taking everything out leaves only plain files"
+status: submitted
 requirement: REQ-009
 release: 0.7
 milestone: 2
 branch: task/TSK-169-template-leaves
 depends_on: [TSK-167]
-scope: [to be set when written: core unapply (remaining, given_back), cli unapply review wording, docs, wiki]
+scope: [crates/core/src/unapply/**, crates/core/src/update/whole/recording.rs, crates/core/src/history/own/**, crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, tests/e2e/tests/cli_several_templates_update*.rs, tests/e2e/tests/cli_unapply_own*.rs, docs/cli.md, wiki/pages/cli/unapply-command/**, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/ctxm-folder/draft-apply.md]
 wiki:
 rounds: { review: 0/3, defect: 0/3 }
-found_by: TSK-155 reviewer
+found_by: TSK-155 reviewer; TSK-167 worker
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 amendment 1, "a")
 ---
+## Must read
+
 ## Goal
 When one template is taken out of several, it always leaves the project: a file only it wrote that the owner edited
 or deleted stays as the owner left it and is no longer managed, and the template's parts never come back on a later
-update (REQ-009 §6.2).
+update (REQ-009 §6.2). When every template is taken out, the project's own parts stay in the files as plain text and
+nothing of ctxm is left, the own layer included (REQ-009 §2a.8, Leader's reading in the Log).
+
+## Acceptance criteria
+```gherkin
+Scenario: a template whose file the owner edited still leaves
+  Given a project with templates [A, B], where the owner edited a rule file only B wrote
+  When the owner runs ctxm unapply --template B
+  Then the rule file stays as the owner edited it, is no longer managed, the lock lists only A, and the review
+    says the file is left as it is and no longer managed
+
+Scenario: it does not come back
+  Given that project after B was taken out, and a newer A in the library
+  When the project is updated
+  Then nothing of B is planned or written
+
+Scenario: a deleted file stays deleted
+  Given a project with [A, B], where the owner deleted a file only B wrote
+  When B is taken out
+  Then the file stays deleted and B leaves the lock
+
+Scenario: everything out leaves plain files
+  Given a project applied from a draft with [A] and an own fragment in CLAUDE.md
+  When the owner runs ctxm unapply and confirms
+  Then CLAUDE.md keeps the own part as plain text, .ctxm/ is gone, and nothing of ctxm is left
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes
+```
+
+## Constraints
+- A project with one template, unapplied, keeps 0.6's behaviour for a held file (its plan and review unchanged).
+- Nothing the owner wrote is lost: a released file is never overwritten or removed.
+
+## Out of scope
+- Drafts' commands (TSK-161, TSK-170).
+
+## Testing notes
+- Core tests for the released file (edited, deleted), the later update, and everything out with an own layer; one
+  CLI e2e test of `--template` with an edited B-only file.
+
+## Release notes
+- Taking a template out of several always removes it; your edited files stay as you left them.
 
 ## Log
 - 2026-11-18: goal written by the Leader from the owner's answer; written in full after TSK-167 (both touch core
   unapply).
-- 2026-11-18: also carries proposed/own-layer-on-unapply.md (from TSK-167): unapplying every template must leave only the own parts (REQ-009 §2a.8); both touch core unapply.
-- 2026-11-18: Leader reading of REQ-009 §2a.8 (from TSK-167's review): unapplying every template leaves the own parts in the files as plain text, removes `.ctxm/own.toml` and `.ctxm/own/`, and ctxm leaves the project; a project with only the own layer never exists. Also from TSK-167's review: the CLI and server print the own mark `.` as a template name (porcelain.rs, status.rs, server api/status.rs) — for TSK-161/162 to word.
+- 2026-11-18: also carries proposed/own-layer-on-unapply.md (from TSK-167): unapplying every template must leave only
+  the own parts (REQ-009 §2a.8); both touch core unapply.
+- 2026-11-18: Leader reading of REQ-009 §2a.8 (from TSK-167's review): unapplying every template leaves the own parts
+  in the files as plain text, removes `.ctxm/own.toml` and `.ctxm/own/`, and ctxm leaves the project; a project with
+  only the own layer never exists.
