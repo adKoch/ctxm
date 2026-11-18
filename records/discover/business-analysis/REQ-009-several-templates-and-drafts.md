@@ -127,3 +127,18 @@ Scenario: The library changed after drafting
   and moving the owner's projects onto them: the owner's next step after this requirement, in their own projects.
 - A project template that a draft can be saved as (a draft turned into a library template): later, if needed.
 - Drafts shared between machines or users (the hosted server).
+
+## 6. Amendment 1 [owner, 2026-11-18, answers to the Leader's milestone-1 questions]
+1. **Updating one template alone (§2a.4): open.** The owner: "Wouldn't that call for versioning? We could have our
+   templates have a history with versioning being just a simple increment like 6. When we would introduce changes it
+   would make it into an unversioned snapshot which we would have to make into a version manually. We would probably
+   need some library status command to print status and warning that some templates have unversioned changes."
+   Until this is settled, `ctxm update` moves every template together (as built).
+2. **A held file of a template taken out [DECIDED]:** "a" — the template always leaves the project; a file only it
+   wrote that the owner edited or deleted stays as the owner left it and is no longer managed; the template's parts
+   never come back on a later update. Replaces 0.6's "a held file keeps its template listed" for taking one template
+   out of several.
+3. **Conflicts at a section boundary: open.** The owner: "Don't we have application order? I would imagine that we
+   could have in our template/project an order to apply changes. This would mean that manual edit was one of the
+   sections and it would just reset compilation".
+4. **`ctxm unapply --template <name>` [DECIDED]:** "ok".
