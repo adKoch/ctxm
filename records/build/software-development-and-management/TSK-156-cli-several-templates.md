@@ -9,11 +9,29 @@ branch: task/TSK-156-cli-several
 depends_on: [TSK-153, TSK-154, TSK-155]
 scope: [crates/cli/src/cli.rs, crates/cli/src/commands/status.rs, crates/cli/src/commands/update.rs, crates/cli/src/commands/update/**, crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, crates/cli/src/commands/apply/added.rs, crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, crates/cli/src/registry.rs, crates/cli/src/registry/**, tests/e2e/tests/cli_several_templates*.rs, tests/e2e/tests/cli_status.rs, docs/cli.md, wiki/pages/cli/**]
 wiki:
+  - wiki/pages/cli/unapply-command.md                 # flow of unapply to extend with --template (564 words: trim or split before editing)
+  - wiki/pages/core/history/plans/unapply-plan.md       # plan_unapplying (TSK-155) and the plan unapply shows
+  - wiki/pages/cli/porcelain.md                         # existing record kinds and how new fields are added (ADR-014)
+  - wiki/pages/cli/update-all/README.md                 # update --all flow to plan a project once per template
+  - wiki/pages/core/history/registry.md                 # registry keyed by template: one project under several
+  - wiki/pages/core/history/status-and-diff.md          # status core and CLI side, per-template listing
+  - wiki/pages/cli/apply-review.md                      # review words and marks shared by apply and update
+  - wiki/pages/core/history/update-and-unapply.md       # review step and merge semantics
+  - wiki/pages/testing/e2e.md                           # e2e approach and cli_sandbox for the new tests
+  - wiki/pages/cli/output-and-exit-codes.md             # exit codes that keep their meaning
+  - wiki/pages/development/wiki-pages.md                # form of the wiki pages this task edits
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+
+[worker, reviewer, tester]
+- wiki/pages/cli/apply-command.md   # closest model: TSK-154 made apply add a template (added.rs, the conflict lines to share, cli_apply_adds.rs)
+- wiki/pages/cli/update-command.md   # the update flow and review this task changes for several templates
+
+[worker, reviewer]
+- wiki/pages/core/history/plans/update-whole.md   # core update over several templates; names TSK-156 as the lifting of the single-template refusal
 
 ## Goal
 From the command line, a project with several templates is as easy to read and change as one with a single
