@@ -9,6 +9,7 @@ use crate::history::{
 };
 use crate::merge_type::MergeType;
 
+use super::attribution::{FileMarks, LineMark};
 use super::code::{risks_of, CodeRisk};
 use super::error::ApplyError;
 use super::fragments::RenderedFragment;
@@ -49,6 +50,7 @@ pub struct PlannedFile {
 pub struct ApplyPlan {
     id: String,
     files: Vec<PlannedFile>,
+    marks: Vec<FileMarks>,
     history: History,
     write_plan: WritePlan,
 }
@@ -74,6 +76,13 @@ impl ApplyPlan {
     /// Managed files, stored copies and the lock, for `ProjectFiles::write_all`.
     pub fn write_plan(&self) -> &WritePlan {
         &self.write_plan
+    }
+
+    /// Where each line of the file at `path` comes from, one mark per line of its planned
+    /// content (REQ-009 §2.4); `None` for a path the plan does not touch.
+    pub fn marks(&self, path: &str) -> Option<&[LineMark]> {
+        let file = self.marks.iter().find(|file| file.path == path)?;
+        Some(&file.lines)
     }
 
     /// Every handler warning, file by file (skipped fragments, unreadable inputs).
@@ -109,10 +118,12 @@ pub(super) fn compose(
         write_plan: &write_plan,
     };
     let id = identify(&inputs);
+    let marks = targets.iter().map(FileMarks::of).collect();
     let files = targets.into_iter().map(planned_file).collect();
     Ok(ApplyPlan {
         id,
         files,
+        marks,
         history,
         write_plan,
     })

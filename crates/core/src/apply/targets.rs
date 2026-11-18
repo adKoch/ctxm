@@ -7,6 +7,7 @@ use crate::handler::{Combination, Warning};
 use crate::history::ProjectFile;
 use crate::merge_type::MergeType;
 
+use super::attribution::{carried, marked_alike, LineMark};
 use super::error::ApplyError;
 use super::format::{default_merge_type, handler_for};
 use super::fragments::RenderedFragment;
@@ -25,6 +26,8 @@ pub(crate) struct Target {
     /// clears the bit of a user's script.
     pub executable: bool,
     pub warnings: Vec<Warning>,
+    /// Where each line of `content` comes from, one mark per line.
+    pub marks: Vec<LineMark>,
 }
 
 /// Gives the file a target's fragments are combined onto: for an apply the file on disk, for an
@@ -76,12 +79,14 @@ fn combine_target(read_before: &ReadBefore, group: Group) -> Result<Target, Appl
 
 impl Target {
     fn new(path: &str, before: Option<ProjectFile>) -> Self {
+        let content: Vec<u8> = before
+            .as_ref()
+            .map(|file| file.bytes.clone())
+            .unwrap_or_default();
         Self {
             path: path.to_string(),
-            content: before
-                .as_ref()
-                .map(|file| file.bytes.clone())
-                .unwrap_or_default(),
+            marks: marked_alike(&content, &LineMark::Existing),
+            content,
             executable: before.as_ref().is_some_and(|file| file.executable),
             before,
             merge_type: None,
@@ -93,6 +98,7 @@ impl Target {
         if self.before.is_none() && self.merge_type.is_none() {
             self.check_supported(fragment)?;
             self.content = fragment.rendered.clone();
+            self.marks = marked_alike(&self.content, &mark_of(fragment));
             self.take_effect(fragment);
             return Ok(());
         }
@@ -123,12 +129,23 @@ impl Target {
         };
         let handler = handler_for(&self.path, &self.content, &fragment.rendered);
         let combined = handler.combine(&combination)?;
-        self.content = combined.content;
         if combined.warnings.is_empty() {
+            self.mark_lines(fragment, &combined.content);
             self.take_effect(fragment);
         }
+        self.content = combined.content;
         self.warnings.extend(combined.warnings);
         Ok(())
+    }
+
+    /// A `replace` makes the fragment the whole file, so every line is its own, even one the file
+    /// had too; any other merge type keeps the marks of the lines it kept.
+    fn mark_lines(&mut self, fragment: &RenderedFragment, combined: &[u8]) {
+        let mark = mark_of(fragment);
+        self.marks = match fragment.fragment.entry.merge_type {
+            Some(MergeType::Replace) => marked_alike(combined, &mark),
+            _ => carried((&self.content, &self.marks), combined, &mark),
+        };
     }
 
     fn take_effect(&mut self, fragment: &RenderedFragment) {
@@ -147,4 +164,9 @@ impl Target {
             .or_else(|| default_merge_type(&self.path))
             .unwrap_or(MergeType::Replace)
     }
+}
+
+/// The mark of the lines `fragment` adds: its entry's source, a template or the own layer.
+fn mark_of(fragment: &RenderedFragment) -> LineMark {
+    LineMark::Layer(fragment.fragment.entry.source.clone())
 }

@@ -2,6 +2,8 @@
 
 mod adding;
 mod applying;
+mod attribution;
+mod attribution_merge_types;
 mod code_marks;
 mod identity;
 mod refusals;
