@@ -1,0 +1,116 @@
+//! Why a draft cannot be stored or read. A committed draft is input from outside (a cloned
+//! project), so every name in a message is printed escaped (ADR-008).
+
+use std::fmt;
+
+use crate::history::ProjectError;
+use crate::library::{escaped, PathProblem, VariableProblem};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DraftError {
+    Project(ProjectError),
+    /// `draft.toml` is not valid TOML or does not follow the format.
+    Unreadable(String),
+    UnsupportedVersion(u32),
+    InvalidTemplate {
+        name: String,
+        problem: PathProblem,
+    },
+    DuplicateTemplate(String),
+    /// A commit that is empty or has characters a commit id never has.
+    InvalidCommit(String),
+    /// A value name a template could not reach, or a reserved one (`library::variables`).
+    InvalidValue {
+        name: String,
+        problem: VariableProblem,
+    },
+    UnsafeTarget {
+        target: String,
+        problem: PathProblem,
+    },
+    /// A target inside `.ctxm/` could overwrite the history.
+    TargetInsideHistoryFolder(String),
+    /// Two own fragments name one file (case ignored, as on macOS and Windows).
+    DuplicateTarget(String),
+    /// An own fragment's target is the folder of another one's.
+    TargetIsFolder(String),
+    UnknownMergeType {
+        target: String,
+        merge_type: String,
+    },
+    /// `draft.toml` lists an own fragment whose content is not stored.
+    MissingContent(String),
+}
+
+impl From<ProjectError> for DraftError {
+    fn from(error: ProjectError) -> Self {
+        Self::Project(error)
+    }
+}
+
+impl fmt::Display for DraftError {
+    // One match over every variant reads better than splitting it (clean-code, Exceptions).
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Project(error) => error.fmt(formatter),
+            Self::Unreadable(message) => write!(formatter, "draft.toml is invalid: {message}"),
+            Self::UnsupportedVersion(found) => write!(
+                formatter,
+                "draft.toml has format version {found}, which this ctxm cannot read"
+            ),
+            Self::InvalidTemplate { name, problem } => write!(
+                formatter,
+                "draft template `{}` is refused: {problem}",
+                escaped(name)
+            ),
+            Self::DuplicateTemplate(name) => write!(
+                formatter,
+                "draft template `{}` is listed twice",
+                escaped(name)
+            ),
+            Self::InvalidCommit(commit) => write!(
+                formatter,
+                "draft commit `{}` is empty or has unusable characters",
+                escaped(commit)
+            ),
+            Self::InvalidValue { name, problem } => write!(
+                formatter,
+                "draft value `{}` is refused: {problem}",
+                escaped(name)
+            ),
+            Self::UnsafeTarget { target, problem } => write!(
+                formatter,
+                "own fragment target `{}` is refused: {problem}",
+                escaped(target)
+            ),
+            Self::TargetInsideHistoryFolder(target) => write!(
+                formatter,
+                "own fragment target `{}` is inside .ctxm/, which only ctxm writes",
+                escaped(target)
+            ),
+            Self::DuplicateTarget(target) => write!(
+                formatter,
+                "own fragment target `{}` is listed twice",
+                escaped(target)
+            ),
+            Self::TargetIsFolder(target) => write!(
+                formatter,
+                "own fragment target `{}` is also the folder of another one",
+                escaped(target)
+            ),
+            Self::UnknownMergeType { target, merge_type } => write!(
+                formatter,
+                "own fragment `{}` has unknown merge type `{}`",
+                escaped(target),
+                escaped(merge_type)
+            ),
+            Self::MissingContent(target) => write!(
+                formatter,
+                "own fragment `{}` is listed in draft.toml but its content is missing from .ctxm/",
+                escaped(target)
+            ),
+        }
+    }
+}
+
+impl std::error::Error for DraftError {}

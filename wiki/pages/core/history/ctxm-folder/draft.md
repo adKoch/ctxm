@@ -1,0 +1,47 @@
+---
+covers: [crates/core/src/draft/**, crates/core/src/history/layout.rs]
+reviewed: 2026-11-18
+---
+# The draft
+
+A project's one draft is stored in `.ctxm/draft/` and read, written and removed by core (TSK-157,
+`crates/core/src/draft/`; REQ-009 §2.3, §2a.2–2a.3, §2a.7; ADR-022 §4).
+
+## What it holds
+- `Draft { templates, values, commit, own }`: template names in the order they were added (never sorted: it is the
+  flattening order, REQ-009 §2.1), the project values, the library commit it was made at, and the own layer.
+- `OwnFragment { target, merge_type: Option<MergeType>, render, content }`: one per target, set like a template
+  entry (`None` takes the format's default). There is no executable flag.
+
+## Where it lives
+- `.ctxm/draft/draft.toml` (`DRAFT_PATH`): `version = 1`, `commit`, `templates`, `[values]`, `[[own]]` (`target`,
+  `merge_type` only when set, `render`). Contents are not in it.
+- Each own fragment's content, byte for byte, at `.ctxm/draft/own/<target>` (`own_fragment_path`), so a BOM, CRLF or
+  non-UTF-8 bytes survive and a git diff of the project shows it as a file.
+- Paths come from `history/layout.rs`, exported by `history` with `is_in_history_folder`.
+
+## Calls
+- `read_draft(files)`: `None` when there is no `draft.toml` (nothing is written); else the checked draft with every
+  content read. A listed content that is missing is `DraftError::MissingContent(target)`.
+- `compose_draft(files, &draft)` returns the `WritePlan` storing it: `draft.toml`, each content, and removals of the
+  contents the stored draft lists and this one does not (case ignored). The caller runs `write_all`, as with
+  `compose_save` (`../project-files.md`), so writes are all or nothing and stay inside `.ctxm/`.
+- `compose_draft_removal(files)` removes `draft.toml` and every content it lists; the lock and stored copies stay.
+  The adapter removes the folders that empties inside `.ctxm/`, `.ctxm/` itself when nothing else is in it
+  (`../write-refusals.md`). With no draft the plan only removes an absent file, which is no error.
+- Both compose calls read the stored target list leniently (no checks, only canonical targets, each once with case
+  ignored), so a draft that no longer reads can still be replaced or dropped. Limit: a content file the list does not
+  name (a hand-made file under `own/`) is not removed, as the port cannot list a folder.
+
+## Checks (`Draft::validate`, on store and on read)
+- Template names `check_relative`, each once (`DuplicateTemplate`); commit printable ASCII, not empty (as the lock's).
+- Value names by the template variable rule (`InvalidValue`, `../../rendering/README.md`).
+- Own targets: the rules apply holds template targets to, by building a `WritePlan` of them (`UnsafeTarget` with its
+  `PathProblem`, `DuplicateTarget` with case ignored, `TargetIsFolder`), then none inside `.ctxm/` in any letter case
+  (`TargetInsideHistoryFolder`). An unknown merge type is `UnknownMergeType { target, merge_type }`.
+- Other versions are `UnsupportedVersion` (read first, leniently), unknown keys `Unreadable`; every message names the
+  part, escaped (ADR-008).
+
+## Tests
+`crates/core/src/draft/tests/` on `MemoryProject`: round trips (`round_trip.rs`), refusals on store and read
+(`refusals.rs`), removal (`removal.rs`).

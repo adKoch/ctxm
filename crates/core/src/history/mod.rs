@@ -20,7 +20,9 @@ pub(crate) mod tests;
 
 pub use error::HistoryError;
 pub use folders::{freed_folders, missing_folders};
-pub use layout::{copy_path, CopyKind, LOCK_PATH};
+pub use layout::{
+    copy_path, is_in_history_folder, own_fragment_path, CopyKind, DRAFT_PATH, LOCK_PATH,
+};
 pub use lock::{parse_lock, render_lock};
 pub use model::{AppliedTemplate, History, ManagedFile};
 pub use plan::{FileAction, FileChange, WritePlan};
