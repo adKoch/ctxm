@@ -84,3 +84,14 @@ Scenario: checks
 - 2026-11-18: written by the Leader; split from the first TSK-161 (draft commands here, apply and own-layer display in
   TSK-170).
 - 2026-11-18: references set by the librarian (d5b60060). Dispatched to worker (wave 9, parallel with TSK-169).
+- 2026-11-18: submission 7ffa4152. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — `preview_draft` returns `DraftPreview { draft_commit, commit, id, files }` with one `LineMark` per content line and `library_changed()`; `show`, `show <file>` and `--out` print this.
+  Wiki: must-read wiki/pages/cli/porcelain.md — records go through `record` (escaped), kinds are split into modules under `porcelain/`, and new kinds are added there and in docs/cli.md; I added `porcelain/draft.rs`.
+  Wiki: must-read wiki/pages/cli/template-command.md — model for a subcommand family: the core plans and refuses, and the CLI reads only the named file and adds "nothing was written" to refusals.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — `compose_draft` returns a WritePlan the caller runs with `write_all`, its checks refuse targets inside `.ctxm/`, and `compose_draft_removal` can drop a draft that no longer reads.
+  Wiki: read wiki/pages/core/history/ctxm-folder/draft-apply.md (`PreviewError::NoTemplate`), own-layer.md, wiki/pages/cli/output-and-exit-codes.md, wiki/pages/core/history/plans/attribution.md, wiki/pages/testing/e2e.md
+  Wiki: created wiki/pages/cli/draft-command/README.md
+  Wiki: updated wiki/pages/cli/README.md (new `draft-command/` row; the intro list is trimmed to the commands without a page, 537 → 480 words), wiki/pages/cli/porcelain.md (draft module and kinds)
+  Wiki: missing — nothing says `escaped_keeping_lines` is `pub(crate)` and not available to the CLI; it is now noted in draft-command/README.md
+  Wiki: saved ~15 min (draft.md and draft-preview.md: the API in one read) | cost ~5 min (looking for a public content-escaping function)
+  Proposed: records/build/software-development-and-management/proposed/draft-show-content-escaping.md
