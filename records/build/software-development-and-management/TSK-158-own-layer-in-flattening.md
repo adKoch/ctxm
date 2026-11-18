@@ -9,11 +9,19 @@ branch: task/TSK-158-own-layer
 depends_on: [TSK-151, TSK-157]
 scope: [crates/core/src/library/own*.rs, crates/core/src/library/own/**, crates/core/src/library/mod.rs, crates/core/src/library/flattened.rs, crates/core/src/library/tests.rs, crates/core/src/library/tests/own_layer*.rs, wiki/pages/core/library/own-layer.md, wiki/pages/core/library/README.md]
 wiki:
+  - wiki/pages/core/library/templates.md   # entry rules an own fragment follows: merge type known for the target, path rules
+  - wiki/pages/core/library/joining.md   # how the flattened result and preview are used by callers
+  - wiki/pages/core/library/template-toml.md   # a template entry's fields (merge type, render) to match on an own entry
+  - wiki/pages/core/library/README.md   # index to update; core/library has 10 items, so the new page needs a sub-folder or a merge
+  - wiki/pages/core/library/lineage.md   # another walk over flattened sources: check it still reads `source` right
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/library/flattening.md   # closest model: flatten_list, entry identity, settle and `source` that the own layer extends
+- wiki/pages/core/history/ctxm-folder/draft.md   # the own fragments this task flattens: OwnFragment fields, validation, the draft owns storage
 
 ## Goal
 Core flattens a list of templates together with a draft's own fragments as the last layer, on top of every template,

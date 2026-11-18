@@ -9,11 +9,18 @@ branch: task/TSK-165-lock-added-order
 depends_on: [TSK-152]
 scope: [crates/core/src/history/**, wiki/pages/core/history/ctxm-folder/lock.md, wiki/pages/core/history/README.md]
 wiki:
+  - wiki/pages/core/history/ctxm-folder/README.md   # the folder the lock lives in; what else is stored beside it
+  - wiki/pages/core/history/README.md   # the page the scope asks to keep true (index of history pages)
+  - wiki/pages/testing/probes/history/history-lock-probes.md   # lock round-trip and refusal probes the new tests sit beside
+  - wiki/pages/core/history/update-and-unapply.md   # callers that read the templates order (check none sorts again)
 rounds: { review: 0/3, defect: 0/3 }
 found_by: TSK-153 worker
 approved_by: standing approval (correction; proposed/lock-templates-lose-added-order.md)
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/core/history/ctxm-folder/lock.md   # closest model and the page to correct: templates list, sorting, refusals, version 4 and 5
+- wiki/pages/core/history/ctxm-folder/draft.md   # the draft already keeps template names in added order, never sorted (same rule, same words)
 
 ## Goal
 A project's templates keep the order they were added through every save and read of the lock, so the whole is
