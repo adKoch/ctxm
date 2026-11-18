@@ -1,13 +1,13 @@
 ---
 id: TSK-169
 title: "A template taken out always leaves the project; taking everything out leaves only plain files"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 2
 branch: task/TSK-169-template-leaves
 depends_on: [TSK-167]
-scope: [crates/core/src/unapply/**, crates/core/src/update/whole/recording.rs, crates/core/src/history/own/**, crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, tests/e2e/tests/cli_several_templates_update*.rs, tests/e2e/tests/cli_unapply_own*.rs, docs/cli.md, wiki/pages/cli/unapply-command/**, wiki/pages/core/history/plans/unapply-plan.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/ctxm-folder/draft-apply.md]
+scope: [crates/core/src/unapply/**, crates/core/src/update/whole/recording.rs, crates/core/src/history/own/**, crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/**, tests/e2e/tests/cli_several_templates_update*.rs, tests/e2e/tests/cli_unapply_own*.rs, docs/cli.md, wiki/pages/cli/unapply-command/**, wiki/pages/core/history/plans/unapply-plan/**, wiki/pages/core/history/ctxm-folder/own-layer.md, wiki/pages/core/history/plans/unapply-restore.md, wiki/pages/core/history/ctxm-folder/draft-apply.md]
 wiki:
   - wiki/pages/core/history/ctxm-folder/draft-apply.md   # the plan that records templates (`Recording::finish`), the own layer's "Limits" line TSK-169 settles; 384 words
   - wiki/pages/core/history/plans/update-whole.md   # `plan_whole` and its recording, which a released file leaves; 581 words: split before adding
@@ -87,3 +87,4 @@ Scenario: checks
 - 2026-11-18: Leader reading of REQ-009 §2a.8 (from TSK-167's review): unapplying every template leaves the own parts
   in the files as plain text, removes `.ctxm/own.toml` and `.ctxm/own/`, and ctxm leaves the project; a project with
   only the own layer never exists.
+- 2026-11-18: references set by the librarian (d5b60060); scope fixed (unapply-plan/**, ctxm-folder/own-layer.md). Dispatched to worker (wave 9, parallel with TSK-161).

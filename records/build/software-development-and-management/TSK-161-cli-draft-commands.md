@@ -1,7 +1,7 @@
 ---
 id: TSK-161
 title: "CLI: ctxm draft — add, remove, add-file, remove-file, show and drop"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -83,3 +83,4 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader; split from the first TSK-161 (draft commands here, apply and own-layer display in
   TSK-170).
+- 2026-11-18: references set by the librarian (d5b60060). Dispatched to worker (wave 9, parallel with TSK-169).
