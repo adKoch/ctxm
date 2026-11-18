@@ -1,0 +1,60 @@
+//! What `ctxm draft` accepts (ADR-014). Kept beside the command so `cli.rs` stays one screen of
+//! the other commands.
+
+use std::path::PathBuf;
+
+use clap::Subcommand;
+
+#[derive(Subcommand)]
+pub enum DraftCommand {
+    /// Add a template at the end of the draft's templates; starts a draft from the project when
+    /// there is none.
+    Add {
+        /// The template's name.
+        template: String,
+    },
+    /// Take a template out of the draft.
+    Remove {
+        /// The template's name.
+        template: String,
+    },
+    /// Add a file of the project's own to the draft, its content read from the file you name; it
+    /// goes on top of the templates' parts. A target the draft already has gets the new content.
+    AddFile(DraftAddFileArguments),
+    /// Take one of the project's own files out of the draft.
+    RemoveFile {
+        /// The target, as `draft add-file` named it.
+        target: String,
+    },
+    /// List every file applying the draft would write, or show one with each line marked by where
+    /// it comes from; or write them into a folder. Writes nothing in the project.
+    Show(DraftShowArguments),
+    /// Throw the draft away; the project and its applied setup stay as they are.
+    Drop,
+}
+
+#[derive(clap::Args)]
+pub struct DraftAddFileArguments {
+    /// The file whose content is stored in the draft; ctxm reads nothing else.
+    pub file: PathBuf,
+    /// Where an apply writes it, relative to the project (never inside .ctxm/).
+    #[arg(long, value_name = "PATH")]
+    pub target: String,
+    /// How it merges with the templates' parts and the file on disk (such as markdown-merge,
+    /// replace); the format's default if not given.
+    #[arg(long, value_name = "TYPE")]
+    pub merge_type: Option<String>,
+    /// Fill the project's values in when applying.
+    #[arg(long)]
+    pub render: bool,
+}
+
+#[derive(clap::Args)]
+pub struct DraftShowArguments {
+    /// Only this resulting file, every line marked by where it comes from.
+    #[arg(conflicts_with = "out")]
+    pub file: Option<String>,
+    /// Write every resulting file into this folder (new or empty, outside the project) instead.
+    #[arg(long, value_name = "DIR")]
+    pub out: Option<PathBuf>,
+}

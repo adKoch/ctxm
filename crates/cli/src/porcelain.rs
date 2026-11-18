@@ -4,6 +4,7 @@
 //! commands add kinds of record; existing kinds keep their fields.
 
 mod authored;
+mod draft;
 mod plan;
 mod projects;
 
@@ -12,6 +13,9 @@ use ctxm_core::library::{escaped, FlatEntry, Flattened};
 use ctxm_core::status::FileStatus;
 
 pub use authored::{added, stored, Added};
+pub use draft::{
+    draft_dropped, draft_file, draft_line, draft_out, draft_preview, draft_setup, DraftLine,
+};
 pub use plan::{
     apply_plan, conflict, marks, unapply_marks, unapply_plan, update_marks, update_plan,
 };

@@ -20,6 +20,10 @@ exit codes).
 | `ctxm template new <name> [--description <text>]` | creates a local template with no files yet, as one library commit (below) |
 | `ctxm template add <name> <file> --target <path> --merge-type <type> [--render] [--as <path>]` | adds a file to a local template, its content read from `<file>`, as one library commit; marks it when it can run code (below) |
 | `ctxm template add <name> <folder> [--merge-type <type>] [--render]` | adds every file of `<folder>` to a local template, each targeted at its path in the folder with its format's merge type, as one library commit; marks what can run code (below) |
+| `ctxm draft add <template>`, `draft remove <template>` | adds a template at the end of the project's draft, or takes one out; starts the draft from the project's setup when there is none. Writes only `.ctxm/draft/` (below) |
+| `ctxm draft add-file <file> --target <path> [--merge-type <type>] [--render]`, `draft remove-file <path>` | adds a file of the project's own to the draft, its content read from `<file>`, or takes one out (below) |
+| `ctxm draft show [<file> \| --out <dir>]` | lists every file applying the draft would write, or shows `<file>` with each line marked by where it comes from, or writes the result into `<dir>`; writes nothing in the project (below) |
+| `ctxm draft drop` | throws the draft away; the project and its applied setup stay as they are |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
 | `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`; without a path prints the stored one |
 | `ctxm serve [--port <n>]` | starts the local web UI and its API on `127.0.0.1` only (port 7400 by default, `0` picks a free one) and prints its address with this start's token, `http://127.0.0.1:<port>/#token=<64 hex digits>`; runs until stopped (Ctrl-C). Opens no browser (below) |
@@ -227,6 +231,38 @@ change that has uncommitted changes (they are kept). A folder is refused as a wh
 the file; so is a folder with no files, or one holding a symbolic link (ctxm never follows one; the folder you name
 may itself be one) or anything that is neither a file nor a folder.
 
+### `ctxm draft`
+A draft is the setup the project is to have, made and read before anything is written: templates in the order they
+are added (the order they are combined in, the last on top) and the project's own files on top of them. It lives in
+`.ctxm/draft/` (`draft.toml`, and each own file's content under `own/`), so it can be committed; there is one per
+project. The first step that changes it starts it from the project's applied templates, values and own files, or
+empty in a new folder. Each step prints the draft: `Draft at library commit <c>:`, then `  templates: <names>` and
+`  the project's own: <path> (<merge type or default>[, rendered])...`.
+- `draft add <template>` puts a template the library has at the end; `draft remove <template>` takes it out.
+- `draft add-file <file> --target <path> [--merge-type <type>] [--render]` stores `<file>`'s content (relative to the
+  current directory, or `-C <dir>`; the only file ctxm reads) as the project's own part of `<path>`; without
+  `--merge-type` the format's default applies, as for a template entry. A target the draft already has gets the
+  new content and settings. `draft remove-file <path>` takes it out.
+- `draft show` previews the draft with the planning an apply uses, at the library's current commit: the draft, a
+  `The library changed since the draft was made: planned at commit <c>.` line when the commit moved, then
+  `Applying it would write:` and one line per file, `  <change> <path>  (<sources>)` (`conflicted` after it when it
+  would be), the change being one of `update`'s (`create`, `modify`, `unchanged`, `skip`, `drop`, `keep`) and the
+  sources the templates of its lines, `the project's own`, and `already in the file`, in the order they first occur.
+- `draft show <file>` prints `<path>: <change>`, then every line of the result as `  <source> | <text>`: the template
+  that put it there, `the project's own`, or `already in the file`. The text is escaped as names are (Output). A file
+  that is not text, or absent after the apply, has no lines and says so on its first line.
+- `draft show --out <dir>` writes every file present after the apply, with its content and executable flag, into
+  `<dir>` (relative to the project), and nothing in the project: `Wrote <n> files of the draft's result to <dir>;
+  the project is unchanged.`
+- `draft drop` removes `.ctxm/draft/` (and `.ctxm/` when nothing else is in it).
+
+Refused with exit 1 and nothing written: a template the library does not have (named in the message), one already in
+the draft, removing a template or own file the draft does not hold, an own target inside `.ctxm/` or one the path
+rules refuse, an unknown merge type, a `<file>` that cannot be read; `show` and `drop` without a draft, `show` of a
+draft without templates (a project is never managed by its own files alone), `show <file>` of a file the draft does
+not write; `--out` into the project (or a folder whose real path is in it), into a folder that is not empty or is a
+file, or with `..` below its existing folders.
+
 ### `ctxm serve`
 Starts the local server: the web UI (built into the binary) and the API it uses (`api/openapi.yaml`, prose in
 `api/README.md`). The library is found once, at the start, as every command finds it (below; the note or the
@@ -304,6 +340,13 @@ line (notes, prompts) goes to stderr.
 | `stored` | `stored`, template name, `created` or `changed`, commit | `template new` and `template add`, last: the library commit that holds the step |
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-invalid-json`, `existing-not-utf8`, `fragment-invalid-toml`, `fragment-invalid-json` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 | `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update, one per template of the project in their order; followed only by the `conflict` records of files not resolved yet |
+| `draft` | `draft`, commit the draft was made at, commit it is planned at (another one when the library changed), plan identifier | `draft show` without a file, first after `library` |
+| `draft-template` | `draft-template`, template name | `draft add`, `remove`, `add-file`, `remove-file`, after `library`, one per template of the draft in its order; `draft show` without a file, after `draft` |
+| `draft-own` | `draft-own`, target, merge type (`default` when none is set), `rendered` or `plain` | after the `draft-template` records, one per own file of the draft in the order added |
+| `draft-file` | `draft-file`, path, change (as `update`'s), `conflicted` or `clean`, then one trailing field per source of its lines in the order they first occur: a template name, or `.` for the project's own | `draft show` without a file, last, one per file in the plan's order; `draft show <file>`, first after `library` |
+| `draft-line` | `draft-line`, path, line number (from 1), source (a template name, `.` for the project's own, empty for a line already in the file), the line's text without its line break | `draft show <file>`, after `draft-file`, one per line; none for a file that is not text or absent after |
+| `draft-out` | `draft-out`, folder, number of files written | `draft show --out`, after `library` |
+| `draft-dropped` | `draft-dropped` | `draft drop` |
 | `serving` | `serving`, address (`http://127.0.0.1:<port>/#token=<64 hex digits>`), port, token | `serve`, after `library`, once it listens; the API takes the token as `Authorization: Bearer <token>` |
 | `project` | `project`, absolute path | `update --all`, first for each registered project: the records up to the next `project` or the `outcome`s are this project's (none for a skipped one) |
 | `working-tree` | `working-tree`, project path, `uncommitted` (files under the project changed or untracked, not committed; untracked files in a `.ctxm/` aside) or `unknown` (git could not tell) | `update --all`, after the project's review, before its question |

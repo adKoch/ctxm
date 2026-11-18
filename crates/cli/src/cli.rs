@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
+use crate::commands::DraftCommand;
 use crate::exit;
 
 /// A library of combinable project files applied with format-aware merging.
@@ -46,6 +47,10 @@ pub enum Command {
     /// Take the project's template out (or, with a file, only that file): gives the original files
     /// back with your edits kept where they merge cleanly; shows what changes and asks first.
     Unapply(UnapplyArguments),
+    /// Make a draft of the project's setup (templates and the project's own files) and see its
+    /// result before anything is written; the draft lives in .ctxm/draft/.
+    #[command(subcommand)]
+    Draft(DraftCommand),
     /// Mark a conflicted file done, once you removed the conflict markers ctxm wrote.
     Resolve {
         /// The conflicted file, as a path relative to the project.
