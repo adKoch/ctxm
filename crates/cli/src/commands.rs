@@ -4,6 +4,7 @@
 mod apply;
 mod config;
 mod diff;
+mod draft;
 mod library;
 mod resolve;
 mod serve;
@@ -15,6 +16,8 @@ mod update;
 mod version;
 
 use ctxm_library_git::GitLibrary;
+
+pub use draft::DraftCommand;
 
 use crate::cli::Command;
 use crate::environment::Environment;
@@ -36,6 +39,7 @@ pub fn run(
         Command::Diff(arguments) => diff::show(arguments, environment, output),
         Command::Update(arguments) => update::run(arguments, environment, output),
         Command::Unapply(arguments) => unapply::run(arguments, environment, output),
+        Command::Draft(command) => draft::run(command, environment, output),
         Command::Resolve { file } => resolve::run(file, output),
         Command::Template(command) => template::run(command, environment, output),
         Command::Library(command) => library::run(command, environment, output),

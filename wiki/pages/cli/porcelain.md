@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, docs/cli.md]
-reviewed: 2026-11-09
+reviewed: 2026-11-18
 ---
 # Porcelain records
 
@@ -20,6 +20,8 @@ TSK-035 review):
 - The fixed words of classifying fields are the core's (`crates/core/src/words.rs`, TSK-047): `name()` on
   `ChangeKind`, `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk` and `WarningKind`. The API's enums use the
   same methods, so the UI and the CLI cannot disagree; a new word goes into `docs/api/openapi.yaml` too.
+- `porcelain/draft.rs`: `draft`'s records (TSK-161); the source field of `draft-file`/`draft-line` comes from
+  `commands/draft/lines.rs` (`Origin::source`).
 - `porcelain/projects.rs`: `update --all`'s `project`, `working-tree` and `outcome`.
 - `porcelain/authored.rs`: `template new`/`add`'s `stored`, and one entry's `added` with its `mark`s from `Added`
   (`commands/template/stored.rs` builds one per appended entry from the plan; TSK-092). `added` returns no
@@ -32,6 +34,8 @@ TSK-035 review):
 `working-tree`, `outcome`; `unapply` adds `kept`, `unapplied`; `template new` and `template add` add `stored`,
 `template add` also an `added` per added entry, each followed by its `mark`s (target as path; TSK-083), and one
 `stored` last, also for a folder (TSK-109);
+`draft` adds `draft`, `draft-template`, `draft-own`, `draft-file`, `draft-line` (source: template, `.` for the
+project's own, empty for a line on disk), `draft-out`, `draft-dropped`;
 `serve` adds `serving` (address with the token, port, token; TSK-047), the only line `serve` prints on stdout besides
 `library`. Later commands add kinds; existing kinds keep their fields.
 

@@ -1,0 +1,129 @@
+//! What `ctxm draft` prints for people and, with `--porcelain`, for scripts: the draft after each
+//! edit, the preview's list of files, and the drop. Every name and path is escaped; the
+//! project's own layer is named "the project's own", never by the lock's `.`.
+
+use ctxm_core::draft::{Draft, DraftPreview, OwnFragment, PreviewFile};
+use ctxm_core::library::escaped;
+
+use super::lines::{origins, Origin};
+use crate::error::CliError;
+use crate::output::Output;
+use crate::porcelain;
+
+/// The project's own layer, for people (REQ-009 §2a.7).
+pub const OWN: &str = "the project's own";
+/// A line that was in the file on disk already.
+pub const EXISTING: &str = "already in the file";
+
+/// The draft as stored after an edit.
+pub fn draft(draft: &Draft, output: &Output) -> Result<(), CliError> {
+    if output.is_porcelain() {
+        return print(&porcelain::draft_setup(draft), output);
+    }
+    print(&setup(draft), output)
+}
+
+/// The draft's templates in their order and its own files: the lines under a heading.
+fn setup(draft: &Draft) -> Vec<String> {
+    let mut lines = vec![format!(
+        "Draft at library commit {}:",
+        escaped(&draft.commit)
+    )];
+    lines.push(format!("  templates: {}", templates(draft)));
+    if !draft.own.is_empty() {
+        let own = draft.own.iter().map(own_file).collect::<Vec<_>>();
+        lines.push(format!("  {OWN}: {}", own.join(", ")));
+    }
+    lines
+}
+
+fn templates(draft: &Draft) -> String {
+    if draft.templates.is_empty() {
+        return "none yet (add one with `ctxm draft add <template>`)".to_string();
+    }
+    let names = draft.templates.iter().map(|name| escaped(name));
+    names.collect::<Vec<_>>().join(", ")
+}
+
+fn own_file(fragment: &OwnFragment) -> String {
+    let merge_type = fragment.merge_type.map_or("default", |kind| kind.name());
+    let rendering = if fragment.render { ", rendered" } else { "" };
+    format!("{} ({merge_type}{rendering})", escaped(&fragment.target))
+}
+
+/// The preview: the draft, then every file applying it would write with where its lines come
+/// from.
+pub fn preview(preview: &DraftPreview, draft: &Draft, output: &Output) -> Result<(), CliError> {
+    if output.is_porcelain() {
+        let mut lines = vec![porcelain::draft_preview(preview)];
+        lines.extend(porcelain::draft_setup(draft));
+        lines.extend(preview.files.iter().map(file_record));
+        return print(&lines, output);
+    }
+    let mut lines = setup(draft);
+    lines.extend(library_changed(preview));
+    lines.push("Applying it would write:".to_string());
+    lines.extend(preview.files.iter().map(file_line));
+    print(&lines, output)
+}
+
+/// The `draft-file` record, its sources without the lines already in the file.
+pub fn file_record(file: &PreviewFile) -> String {
+    let found = origins(&file.marks);
+    let sources = found.iter().filter(|origin| **origin != Origin::Existing);
+    let sources: Vec<&str> = sources.map(|origin| origin.source()).collect();
+    porcelain::draft_file(file, &sources)
+}
+
+/// REQ-009 §2a.2: a draft made at an older commit is planned at the current one, and says so.
+fn library_changed(preview: &DraftPreview) -> Option<String> {
+    preview.library_changed().then(|| {
+        format!(
+            "The library changed since the draft was made: planned at commit {}.",
+            escaped(&preview.commit)
+        )
+    })
+}
+
+/// `  create     CLAUDE.md  (game-code, the project's own)`, and `conflicted` when it would be.
+fn file_line(file: &PreviewFile) -> String {
+    let updated = &file.file;
+    let conflicted = if updated.conflicted {
+        " conflicted"
+    } else {
+        ""
+    };
+    let path = escaped(&updated.path);
+    let change = updated.change.name();
+    format!("  {change:<9} {path}{}{conflicted}", sources(file))
+}
+
+/// `  (game-code, the project's own)`; nothing for a file absent after.
+fn sources(file: &PreviewFile) -> String {
+    let named = origins(&file.marks).into_iter().map(named);
+    let named = named.collect::<Vec<_>>();
+    if named.is_empty() {
+        return String::new();
+    }
+    format!("  ({})", named.join(", "))
+}
+
+/// An origin for people.
+pub fn named(origin: Origin) -> String {
+    match origin {
+        Origin::Template(name) => escaped(name),
+        Origin::Own => OWN.to_string(),
+        Origin::Existing => EXISTING.to_string(),
+    }
+}
+
+pub fn dropped(output: &Output) -> Result<(), CliError> {
+    if output.is_porcelain() {
+        return output.line(&porcelain::draft_dropped());
+    }
+    output.line("Dropped the draft; the project and its applied setup are as they were.")
+}
+
+pub fn print(lines: &[String], output: &Output) -> Result<(), CliError> {
+    lines.iter().try_for_each(|line| output.line(line))
+}
