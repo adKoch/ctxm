@@ -1,7 +1,7 @@
 ---
 id: TSK-151
 title: "Core: flatten an ordered list of templates as one whole"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -69,3 +69,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-18: written by the Leader.
+- 2026-11-18: references set by the librarian (24aa9eb). Dispatched to worker (wave 1, parallel with the other wave-1 task).
