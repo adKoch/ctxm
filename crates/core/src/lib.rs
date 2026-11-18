@@ -4,9 +4,11 @@
 //! Format handlers combine a fragment with an existing file by merge type and merge updates three
 //! ways (ADR-006, ADR-004). The library model reads `template.toml` through the `LibraryStore`
 //! port and flattens links (ADR-003). Rendering fills a fragment's variables (ADR-007).
+//! A project's draft is stored in `.ctxm/` beside its history (ADR-022 §4).
 
 pub mod apply;
 mod byte_order_mark;
+pub mod draft;
 pub mod handler;
 pub mod history;
 pub mod json;

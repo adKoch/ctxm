@@ -1,0 +1,75 @@
+//! Checks a draft before it is stored and after it is read: a committed draft is input from
+//! outside the program, so it gets the checks a lock does (ADR-008).
+
+use std::collections::BTreeSet;
+
+use super::error::DraftError;
+use super::model::Draft;
+use crate::history::{is_in_history_folder, FileChange, ProjectError, WritePlan};
+use crate::library::{check_relative, problem_with};
+
+impl Draft {
+    pub fn validate(&self) -> Result<(), DraftError> {
+        check_templates(&self.templates)?;
+        check_commit(&self.commit)?;
+        check_values(self)?;
+        check_targets(self)
+    }
+}
+
+/// Template names follow the lock's rule (`check_relative`); each is added once.
+fn check_templates(templates: &[String]) -> Result<(), DraftError> {
+    let mut seen = BTreeSet::new();
+    for name in templates {
+        check_relative(name).map_err(|problem| DraftError::InvalidTemplate {
+            name: name.clone(),
+            problem,
+        })?;
+        if !seen.insert(name.as_str()) {
+            return Err(DraftError::DuplicateTemplate(name.clone()));
+        }
+    }
+    Ok(())
+}
+
+/// A commit id as the lock pins it: printable ASCII without spaces, so it fits one line.
+fn check_commit(commit: &str) -> Result<(), DraftError> {
+    if !commit.is_empty() && commit.chars().all(|c| c.is_ascii_graphic()) {
+        return Ok(());
+    }
+    Err(DraftError::InvalidCommit(commit.to_string()))
+}
+
+fn check_values(draft: &Draft) -> Result<(), DraftError> {
+    for name in draft.values.keys() {
+        if let Some(problem) = problem_with(name) {
+            let name = name.clone();
+            return Err(DraftError::InvalidValue { name, problem });
+        }
+    }
+    Ok(())
+}
+
+/// The rules apply holds a template's targets to: a write plan's (canonical, distinct files with
+/// case ignored, none the folder of another) and none inside `.ctxm/` (`compose_save`).
+fn check_targets(draft: &Draft) -> Result<(), DraftError> {
+    let mut targets = draft.own.iter().map(|fragment| fragment.target.as_str());
+    let changes = targets.clone().map(FileChange::remove).collect();
+    WritePlan::new(changes).map_err(refused_target)?;
+    match targets.find(|target| is_in_history_folder(target)) {
+        Some(target) => Err(DraftError::TargetInsideHistoryFolder(target.to_string())),
+        None => Ok(()),
+    }
+}
+
+fn refused_target(error: ProjectError) -> DraftError {
+    match error {
+        ProjectError::UnsafePath { path, problem } => DraftError::UnsafeTarget {
+            target: path,
+            problem,
+        },
+        ProjectError::DuplicatePath(path) => DraftError::DuplicateTarget(path),
+        ProjectError::Overlap(path) => DraftError::TargetIsFolder(path),
+        other => DraftError::Project(other),
+    }
+}
