@@ -1,12 +1,12 @@
 //! The plan of an apply: what happens to each target file, the history that records it, and the
 //! write plan the caller runs once the user agrees (ADR-008, ADR-014 §3).
 
-use std::collections::BTreeMap;
+mod records;
+
+pub(crate) use records::{applied_file, managed_file};
 
 use crate::handler::Warning;
-use crate::history::{
-    compose_save, AppliedFile, AppliedTemplate, BaseCopy, History, ManagedFile, WritePlan,
-};
+use crate::history::{compose_save, History, WritePlan};
 use crate::merge_type::MergeType;
 
 use super::attribution::{FileMarks, LineMark};
@@ -16,6 +16,7 @@ use super::fragments::RenderedFragment;
 use super::identity::{identify, PlanInputs};
 use super::targets::Target;
 use super::{ApplyRequest, ProjectAfter};
+use records::{applied_files, history_of};
 
 /// What the apply does to one file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -127,60 +128,6 @@ pub(super) fn compose(
         history,
         write_plan,
     })
-}
-
-fn history_of(
-    request: &ApplyRequest,
-    values: BTreeMap<String, String>,
-    targets: &[Target],
-) -> History {
-    let template = AppliedTemplate {
-        name: request.template.to_string(),
-        source: request.source.to_string(),
-        commit: request.commit.to_string(),
-    };
-    let files = targets
-        .iter()
-        .filter_map(|target| managed_file(&[request.template.to_string()], target))
-        .collect();
-    History {
-        templates: vec![template],
-        values,
-        files,
-        folders: Vec::new(),
-    }
-    .sorted()
-}
-
-/// The history's record of `target`, which `templates` write; `None` for a skipped target.
-pub(crate) fn managed_file(templates: &[String], target: &Target) -> Option<ManagedFile> {
-    Some(ManagedFile {
-        path: target.path.clone(),
-        templates: templates.to_vec(),
-        merge_type: target.merge_type?,
-        executable: target.executable,
-        has_base: target.before.is_some(),
-        base_executable: target.before.as_ref().map(|file| file.executable),
-        conflicted: false,
-    })
-}
-
-fn applied_files(targets: &[Target]) -> Vec<AppliedFile> {
-    let managed = targets.iter().filter(|target| target.merge_type.is_some());
-    managed.map(applied_file).collect()
-}
-
-/// An apply's output has no local edits yet, so what goes on disk is the rendered copy too.
-pub(crate) fn applied_file(target: &Target) -> AppliedFile {
-    AppliedFile {
-        path: target.path.clone(),
-        merged: target.content.clone(),
-        base: match &target.before {
-            Some(file) => BaseCopy::Store(file.bytes.clone()),
-            None => BaseCopy::None,
-        },
-        rendered: target.content.clone(),
-    }
 }
 
 pub(crate) fn planned_file(target: Target) -> PlannedFile {

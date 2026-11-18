@@ -36,6 +36,8 @@ adds the comma before a new JSON member leaves the file's line its earlier mark.
 ## Limits to know
 - The marks follow lines, not meaning: a line a later fragment rewrites (a `toml-override` value, a
   `markdown-replace` line) is the later fragment's; an identical line it rewrites keeps the earlier mark.
+- A mark names the entry's `source`, the template whose settings won: a linking template that only overrides the
+  settings of a linked template's entry (same fragment and target) marks that fragment's lines as its own.
 - The alignment can pair a blank line of a new section with an existing blank line; that blank line keeps the
   earlier mark.
 - An update's `targets::combine` onto the stored base marks base lines `Existing`; the 3-way merge with the file on
