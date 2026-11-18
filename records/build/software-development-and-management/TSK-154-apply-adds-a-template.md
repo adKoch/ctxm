@@ -7,7 +7,7 @@ release: 0.7
 milestone: 1
 branch: task/TSK-154-apply-adds
 depends_on: [TSK-153, TSK-165]
-scope: [crates/core/src/apply/mod.rs, crates/core/src/apply/error.rs, crates/core/src/apply/plan.rs, crates/core/src/apply/identity.rs, crates/core/src/apply/tests/**, crates/core/src/update/mod.rs, crates/core/src/update/plan.rs, crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/plans/apply-identifier.md, wiki/pages/core/history/plans/update-whole.md]
+scope: [crates/core/src/apply/mod.rs, crates/core/src/apply/error.rs, crates/core/src/apply/plan.rs, crates/core/src/apply/identity.rs, crates/core/src/apply/tests/**, crates/core/src/update/mod.rs, crates/core/src/update/plan.rs, crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/plans/apply-identifier.md, wiki/pages/core/history/plans/update-whole.md, wiki/pages/cli/apply-command.md, tests/e2e/tests/cli_apply_refusals.rs, tests/e2e/tests/cli_apply_adds.rs]
 wiki:
   - wiki/pages/core/history/plans/apply-identifier.md   # the plan identifier and its version tag (first apply differs only by the tag)
   - wiki/pages/core/library/flattening.md   # flatten_list: one whole, a shared layer planned once
@@ -83,3 +83,11 @@ Scenario: checks
 - 2026-11-18: written by the Leader.
 - 2026-11-18: references set by the librarian (1efcee86); gap: the project-level template order is undocumented until TSK-165 merges. Dispatch after TSK-165 merges.
 - 2026-11-18: dispatched to worker (wave 4).
+- 2026-11-18: exception (input-required): e2e test cli_apply_refusals.rs asserts the removed refusal, and the required CLI test needs an e2e file; both outside scope. Work committed at 17bdb989, f7c889a4. Leader decision (within the requirement; scoping slip): option 1, `tests/e2e/tests/cli_apply_refusals.rs` (the "another one is refused" part only) and a new `tests/e2e/tests/cli_apply_adds.rs` join `scope:`, plus wiki/pages/cli/apply-command.md (already edited). Design (`plan_applying`, `Applying::{First, Added}`) left to the worker and review. Sent back.
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — a file keeps its templates in their order and gains new ones in project order (`[a]` + b → `[a, b]` for the shared coding file)
+  Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — refusals come first; `AlreadyApplied` points to `ctxm update`, and that stays
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — `[[templates]]` keep the order they were added, so appending B keeps [A, B]
+  Wiki: must-read wiki/pages/cli/apply-command.md — steps 3, 6 and 7 are shared in `apply/session.rs` (`ReviewedPlan`), which made one generic flow for both plan kinds possible
+  Wiki: updated wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/plans/update-whole.md (new "Adding a template" section; fixed the stale "lock sorts templates by name"), wiki/pages/core/history/plans/apply-identifier.md, wiki/pages/cli/apply-command.md
+  Wiki: also used wiki/pages/core/history/plans/apply-identifier.md (old-tag comparison method), wiki/pages/core/library/flattening.md
+  Wiki: saved ~10 min (apply-identifier.md, old-tag id comparison) | cost ~10 min (no page says which e2e tests assert apply refusals; found by grep)
