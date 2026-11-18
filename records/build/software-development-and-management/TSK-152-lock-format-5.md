@@ -1,7 +1,7 @@
 ---
 id: TSK-152
 title: "Core: lock format 5, a managed file can belong to several templates"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -14,7 +14,7 @@ wiki:
   - wiki/pages/testing/probes/history/history-lock-probes.md   # earlier lock probes: round trips, refusals
   - wiki/pages/core/history/plans/apply-plan.md   # where the apply plan records a file's template
   - wiki/pages/development/rust-workspace.md   # crate layout and test conventions
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -85,3 +85,9 @@ Scenario: checks
   Wiki: updated wiki/pages/core/history/ctxm-folder/lock.md
   Wiki: read wiki/pages/testing/probes/history/history-lock-probes.md
   Wiki: saved ~5 min (history-lock-probes.md: a hostile lock may list 100k files, so the per-file check uses a set)
+- 2026-11-18: review round 1 PASS (non-blocking: the worker's status note can be dropped; branch was cut from 81fd7ff9, merge keeps records; a stale lock recipe in cli-binary-probes/more-probes.md, note in agents/reviewer/lock-format-5-stale-pages.md; `templates = []` in a v1–4 lock not refused as a newer key, same as `folders`). Merged 7db11eaf; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — a key in a version older than its own is refused as unreadable; I checked that `check_added_keys` keeps this for `templates` (from 5) and that `check_replaced_template` adds the reverse for `template`.
+  Wiki: must-read wiki/pages/core/history/README.md — the history model lives in crates/core/src/history/ and the apply/update/unapply plans are separate modules; I used this to check that every caller of `ManagedFile.template` was converted.
+  Wiki: read wiki/pages/core/history/status-and-diff.md, wiki/pages/core/history/update-and-unapply.md, wiki/pages/core/history/plans/apply-plan.md, .claude/rules/clean-code.md
+  Wiki: also used wiki/pages/testing/probes/cli-binary-probes/more-probes.md (found a stale lock recipe there)
+  Wiki: saved ~5 min (lock.md: version-key rule made the refusal checks quick to verify)
