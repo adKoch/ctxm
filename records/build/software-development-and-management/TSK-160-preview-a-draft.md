@@ -102,3 +102,12 @@ Scenario: checks
   Wiki: also used wiki/pages/development/rust-workspace.md (clippy's 4-argument threshold, review catches free functions with 4), .claude/rules/clean-code.md
   Wiki: saved ~5 min (rust-workspace.md: why clippy passed the 4-argument functions)
   Leader decision: proposed/update-whole-planning-file.md triaged into this task (correction, standing approval): crates/core/src/update/whole.rs and update/whole/** join scope so the planning code can leave update/mod.rs.
+- 2026-11-18: round-2 submission 892db2ef. Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — plan_whole's steps are what the draft runs; they now live in update/whole.rs
+  Wiki: must-read wiki/pages/core/history/plans/attribution.md — marks follow lines via the diffy alignment; reused unchanged for the merged result
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft.md — Draft::validate runs before planning (PreviewError::Draft)
+  Wiki: must-read wiki/pages/core/library/flattening.md — own entries come last in draft order, bytes read from the draft
+  Wiki: also used wiki/pages/development/rust-workspace.md (cited by the reviewer: clippy's argument threshold is 4, so review catches 4-argument functions)
+  Wiki: updated wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/plans/update-whole.md, wiki/pages/core/history/created-folders.md
+  Wiki: saved ~0 min | cost ~0 min (round 2 needed no lookups)
+  Proposed: records/build/software-development-and-management/proposed/update-error-mapping-repeated.md
