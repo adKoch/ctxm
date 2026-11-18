@@ -68,14 +68,20 @@ pub fn applied(template: &AppliedTemplate) -> String {
     record("applied", &fields.map(String::as_str))
 }
 
-/// `file <path> <state> <template>`: a managed file and how it compares with what ctxm wrote
-/// (`status`); the state is `conflicted`, `unchanged`, `modified`, `missing` or `unreadable`.
+/// `file <path> <state> <template> [<template>]...`: a managed file and how it compares with what
+/// ctxm wrote (`status`); the state is `conflicted`, `unchanged`, `modified`, `missing` or
+/// `unreadable`. The file's templates follow in the order they were applied: the first in the
+/// field 0.6 had, the others in trailing fields (ADR-014), so a file of one template keeps its
+/// record.
 pub fn managed_file(status: &FileStatus) -> String {
     let file = &status.file;
-    record(
-        "file",
-        &[&file.path, status.state.name(), file.first_template()],
-    )
+    let mut fields = vec![
+        file.path.as_str(),
+        status.state.name(),
+        file.first_template(),
+    ];
+    fields.extend(file.templates.iter().skip(1).map(String::as_str));
+    record("file", &fields)
 }
 
 /// `resolved <path> <conflicted files left>`: a conflict marked done (`resolve`).

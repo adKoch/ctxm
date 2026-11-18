@@ -36,6 +36,8 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030. Local edits are `diff(
 - `status` prints `template <name> (commit <c>, source <s>)` (bold on a terminal) then `<state padded> <path>`, with
   `: <reason>` for unreadable files; it exits 0 even then, and 2 while any file is `conflicted`. Porcelain: `applied`
   and `file` records (`docs/cli.md`).
+- Several templates (TSK-166): templates in the order added; each file line ends with ` (<its templates>)`, and
+  the `file` record gives the file's other templates as trailing fields. One template prints 0.6's output.
 - `diff` reads all comparisons before printing; `<file>` must be a path the lock lists, exactly. It prints the
   readable files' diffs, then fails naming every unreadable one. `--incoming` prints the diff of the update's
   plan instead (`../../cli/update-command.md`); `--local` and `--incoming` conflict in clap. Porcelain prints the
@@ -49,4 +51,5 @@ Clearing the flag: `resolve.md`.
 Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (over the shared `MemoryProject`,
 `crate::history::tests::memory_files`); e2e `tests/e2e/tests/cli_status.rs`, `cli_diff.rs` and `cli_resolve.rs` build
 their project with the shared `ctxm_e2e::managed_project::write_managed_project` (or `write_conflicted_project`;
-`../../testing/e2e.md`), written before `apply` existed; `apply` then `status`: `cli_apply.rs`.
+`../../testing/e2e.md`), written before `apply` existed; `apply` then `status`: `cli_apply.rs`; two templates:
+`cli_several_templates_status.rs`.

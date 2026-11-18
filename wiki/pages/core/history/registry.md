@@ -30,3 +30,6 @@ is the CLI's (`../../cli/update-all/README.md`).
 - `every_project()` (TSK-046, the API's `listProjects`) gives each path once as a `RegisteredProject { path,
   templates }`, in path order with its templates in name order; an empty registry gives none.
 - A project that applies the template again after its `.ctxm/` was removed is not listed twice.
+- A project with several templates (REQ-009) is listed under each: `apply` of an added template registers it under
+  that one, `unapply --template` unregisters it from the one taken out only
+  (`crates/cli/src/commands/unapply/registered.rs`); pinned by `cli_several_templates_status.rs` (TSK-166).
