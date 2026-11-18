@@ -25,7 +25,9 @@ approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 [worker, reviewer, tester]
 - wiki/pages/core/history/plans/update-whole.md   # closest model: the whole project's templates planned together (TSK-153)
 - wiki/pages/core/history/plans/unapply-plan.md   # the 0.6 unapply plan this task extends (request, refusals, history after, identifier)
-- wiki/pages/core/history/plans/unapply-restore.md   # the restore table of one file: shared files, B-only files, clash## Goal
+- wiki/pages/core/history/plans/unapply-restore.md   # the restore table of one file: shared files, B-only files, clash
+
+## Goal
 Taking one template out of a project with several plans the remaining templates as one whole, like an update: files
 only that template wrote get their originals back, files it shares keep the other templates' parts and the owner's
 edits, and the lock no longer lists it. Taking out the last template works as in 0.6 (REQ-009 §2.2; ADR-022 §2).
@@ -76,3 +78,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-18: written by the Leader.
+- 2026-11-18: references set by the librarian (c107683a); Leader fixed a joined heading line. Recheck Must read after TSK-154 merges (apply-plan.md). Dispatch after TSK-154 merges.

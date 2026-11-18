@@ -28,7 +28,9 @@ approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 - wiki/pages/core/library/flattening.md   # entry order, overriding, the own layer's mark and linked templates' names
 
 [worker, reviewer]
-- wiki/pages/core/formats/README.md   # the handler contract `combine` that has to carry the marks## Goal
+- wiki/pages/core/formats/README.md   # the handler contract `combine` that has to carry the marks
+
+## Goal
 When core combines fragments into a file, the result says for every line which template, or the project's own layer,
 it comes from, or that it was already in the file, so the CLI, the API and the web UI can show the same marks
 (REQ-009 §2.4, §2.5; ADR-022 §5).
@@ -80,3 +82,4 @@ Scenario: checks
 ## Log
 - 2026-11-18: written by the Leader. The riskiest task of 0.7 (exploration: no origin is carried through the
   handlers today); split by format if the worker finds it too big.
+- 2026-11-18: references set by the librarian (c107683a); Leader fixed a joined heading line. Recheck Must read after TSK-154 merges (apply-plan.md). Dispatch after TSK-154 merges.
