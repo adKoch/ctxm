@@ -98,3 +98,10 @@ Scenario: checks
   Wiki: read wiki/pages/core/history/ctxm-folder/lock.md, wiki/pages/core/history/plans/apply-plan.md, wiki/pages/core/history/plans/update-whole.md
   Wiki: also used crates/core/src/apply/fragments.rs (directory expansion), to confirm finding 1
   Wiki: saved ~10 min (apply-plan.md — directory fragment expansion pointed straight at the gap)
+- 2026-11-18: round-2 submission ff5ca848 (on 95160cf4, main merged in). Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/core/history/plans/update-plan.md — a managed file's new render goes onto its stored base, so a whole with no change reproduces `rendered`
+  Wiki: must-read wiki/pages/core/library/flattening.md — flatten returns entries, and a directory entry's target is the folder until the fragments are read
+  Wiki: must-read wiki/pages/core/history/plans/apply-identifier.md — update ids use `Fingerprint` with their own tag (`ctxm update plan 2`)
+  Wiki: read wiki/pages/core/history/plans/apply-plan.md (a directory fragment becomes one fragment per file)
+  Wiki: updated wiki/pages/core/history/plans/update-whole.md
+  Wiki: cost ~3 min (where directory fragments are expanded into files: apply/fragments.rs, not flatten)
