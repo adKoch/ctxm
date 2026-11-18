@@ -18,7 +18,10 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 (transcripts survive) after checking their worktrees.
 
 ## Open with the owner
-- (none)
+- 2026-11-18 REQ-009 drafted (several templates per project; a viewable draft before apply), release 0.7. Waiting
+  for approval; the owner decided §2.3 (.ctxm/), §2.4 (CLI for agents + web UI + --out) and §2.5 (project's own layer)
+  on 2026-11-18. After it, in the
+  owner's own projects: clean up the agent templates and migrate projects (sling-defender first, after its v0.11.0).
 
 ## Lessons
 - Any task that runs a Chrome driver: put wiki/pages/web-ui/checks/browser-drivers-0-6.md in its Must read (TSK-140 lost ~10 min without it). Tell browser-running agents: stop own processes by PID, short TMPDIR.
