@@ -7,7 +7,7 @@ release: 0.7
 milestone: 1
 branch: task/TSK-166-cli-status-registry
 depends_on: [TSK-156]
-scope: [crates/cli/src/commands/status.rs, crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, crates/cli/src/registry.rs, crates/cli/src/registry/**, crates/cli/src/commands/update/all.rs, crates/cli/src/commands/update/all/**, tests/e2e/tests/cli_status.rs, tests/e2e/tests/cli_several_templates_status*.rs, docs/cli.md, wiki/pages/cli/porcelain.md, wiki/pages/cli/update-all/**, wiki/pages/cli/status*.md, wiki/pages/core/history/registry.md, wiki/pages/core/history/status-and-diff.md]
+scope: [crates/cli/src/commands/status.rs, crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, crates/cli/src/registry.rs, crates/cli/src/registry/**, crates/cli/src/commands/update/all.rs, crates/cli/src/commands/update/all/**, crates/cli/src/commands/update/planner.rs, crates/cli/src/commands/update.rs, tests/e2e/tests/cli_status.rs, tests/e2e/tests/cli_several_templates_status*.rs, docs/cli.md, wiki/pages/cli/porcelain.md, wiki/pages/cli/update-all/**, wiki/pages/cli/status*.md, wiki/pages/core/history/registry.md, wiki/pages/core/history/status-and-diff.md]
 wiki:
   - wiki/pages/cli/porcelain.md                         # existing record kinds and how new fields are added (ADR-014)
   - wiki/pages/cli/update-all/README.md                 # update --all flow to plan a project once per template
@@ -76,3 +76,9 @@ Scenario: checks
 - 2026-11-18: split from TSK-156 by the Leader (librarian's flag: 4 areas); references taken over from TSK-156's
   batch (231d34ce).
 - 2026-11-18: dispatched to worker (wave 7, parallel with the other wave-7 task).
+- 2026-11-18: exception (input-required): update --all's refusal of several templates lives in update/planner.rs (outside scope); partial work committed 19e73e2a. Leader decision (scoping slip; no task in flight touches them): option 3, crates/cli/src/commands/update/planner.rs and crates/cli/src/commands/update.rs join `scope:`, and proposed/porcelain-up-to-date-conflicted-unused.md is folded in. Sent back to the worker.
+  Wiki: must-read wiki/pages/cli/update-command.md — `applied_named` (`update --all`) still refuses a project with several templates, waiting for TSK-166; that is the blocker.
+  Wiki: must-read wiki/pages/core/history/status-and-diff.md — `status` prints `template ...` lines, then `<state padded> <path>`; porcelain gives `applied` and `file` records. I extended both.
+  Wiki: read wiki/pages/cli/porcelain.md, wiki/pages/cli/update-all/README.md, wiki/pages/core/history/registry.md, wiki/pages/testing/e2e.md
+  Wiki: updated wiki/pages/core/history/status-and-diff.md, wiki/pages/cli/porcelain.md, wiki/pages/core/history/registry.md
+  Wiki: saved ~10 min (update-all/README.md and registry.md: the flow and where the registry is read and written)
