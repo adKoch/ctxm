@@ -1,7 +1,7 @@
 ---
 id: TSK-151
 title: "Core: flatten an ordered list of templates as one whole"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 1
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/core/library/lineage.md   # another walk over links; check shapes of cycles
   - wiki/pages/development/rust-workspace.md   # crate layout and test conventions
   - wiki/pages/development/wiki-pages.md   # the task edits flattening.md
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -75,4 +75,9 @@ Scenario: checks
   Wiki: must-read wiki/pages/core/library/joining.md — for the same fragment and target the later link wins and keeps the first position; this is the rule the [A, B] / [B, A] test checks
   Wiki: read wiki/pages/development/wiki-pages.md
   Wiki: updated wiki/pages/core/library/flattening.md (flatten_list paragraph: naming, refusals, where settle lives; left `reviewed:` for the librarian)
+  Wiki: saved ~5 min (flattening.md)
+- 2026-11-18: review round 1 PASS (two non-blocking: `Flattened::template` is a display string for a list, TSK-153 decides whether callers may read it as a name; no test for a name listed twice). Merged f8a9a3d5; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/library/flattening.md — a template is marked included only after its walk and the stack is checked first, so cycles keep the same path; the list walk calls the same `include`, so the loop test's path matches a linker's
+  Wiki: must-read wiki/pages/core/library/joining.md — compose_copy already flattens "a virtual template that links the sources in order"; flatten_list matches that model (later link wins, keeps first position)
+  Wiki: also used .claude/rules/clean-code.md (function and file length limits)
   Wiki: saved ~5 min (flattening.md)

@@ -17,6 +17,11 @@ submissions verbatim. Pair concurrent tasks only when their files don't overlap;
 both items; the second to merge brings main in. After a quota stop, resume interrupted agents with SendMessage
 (transcripts survive) after checking their worktrees.
 
+- 0.7 STARTED 2026-11-18: REQ-009 approved (0e9b881). v0.7-plan (3 milestones, TSK-151..164), ADR-022 (6be0eed).
+  Librarian references for 151/152 (24aa9eb). **In flight**: TSK-151 (worker, wave 1), TSK-152 (worker, wave 1).
+  Next: review each; then write wave 2 (TSK-153 after 151+152, TSK-157 after 152) and send them to the librarian.
+  Librarian gaps for later tasks: a page for the project's template list; glossary entries "list of templates", "draft".
+
 ## Open with the owner
 - 2026-11-18 REQ-009 drafted (several templates per project; a viewable draft before apply), release 0.7. Waiting
   for approval; the owner decided §2.3 (.ctxm/), §2.4 (CLI for agents + web UI + --out) and §2.5 (project's own layer)
