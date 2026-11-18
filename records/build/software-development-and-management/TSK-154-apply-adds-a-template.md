@@ -110,3 +110,10 @@ Scenario: checks
   Wiki: saved ~5 min (update-whole.md) | cost ~5 min (searched for where the user-facing text of the removed refusal lives)
   Proposed: records/build/software-development-and-management/proposed/apply-added-conflict-lines-repeated.md
   Proposed: records/build/software-development-and-management/proposed/cli-doc-apply-second-template.md
+- 2026-11-18: round-2 submission ebfbb56d. Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — a managed file keeps its templates in their order and gains new ones in project order, so the shared coding file lists [a, b]
+  Wiki: must-read wiki/pages/core/history/plans/apply-plan.md — refusals come first; `AlreadyApplied` points to `ctxm update` and stays
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — `[[templates]]` keep the order they were added, so appending B keeps [A, B]
+  Wiki: must-read wiki/pages/cli/apply-command.md — steps 3, 6 and 7 are shared in `apply/session.rs`, which made one generic flow possible
+  Wiki: read .claude/rules/clean-code.md (the Exceptions section's one-line comment for a broken limit)
+  Wiki: saved ~0 min | cost ~0 min (no lookups needed this round)
