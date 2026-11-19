@@ -84,3 +84,14 @@ Scenario: checks
 - 2026-11-18: goal written by the Leader; written in full after TSK-161 merged.
 - 2026-11-18: references set by the librarian. Dispatched to worker (wave 10; TSK-169 in review in parallel).
 - 2026-11-19: the session restarted mid-task; uncommitted work found intact in the worktree; worker resumed. Leader: keep the draft-apply.md edit to the CLI side (TSK-171 owns that page).
+- 2026-11-19: submission 28ee1e22. Leader accepts the one-sentence CLI pointer in ctxm-folder/draft-apply.md. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/cli/draft-command/README.md — the own layer is "the project's own" for people (`printed::OWN`) and `.` only in porcelain; `draft show` plans with source `local` and `apply::project_builtins`, which I reused so the identifiers match
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-apply.md — `plan_draft` returns `DraftPlan` with `plan()`/`library_changed()`, and the caller writes `plan().write_plan()`; it is the only planning path
+  Wiki: must-read wiki/pages/cli/apply-command/README.md — steps 3, 6 and 7 (identifier check, plan made again after `y`, write) are `apply/session.rs` and shared, so the draft flow reuses `Confirmation` and `session::write`
+  Wiki: must-read wiki/pages/core/history/status-and-diff/README.md — status shows ` (<its templates>)` only with several templates; I extended that rule to projects with the own layer
+  Wiki: read wiki/pages/cli/apply-command/review.md, wiki/pages/cli/porcelain.md, wiki/pages/core/history/ctxm-folder/own-layer.md, wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/testing/e2e.md, wiki/pages/cli/output-and-exit-codes.md
+  Wiki: created wiki/pages/cli/apply-command/draft.md
+  Wiki: updated wiki/pages/cli/apply-command/README.md, wiki/pages/cli/porcelain.md, wiki/pages/core/history/status-and-diff/README.md, wiki/pages/core/history/ctxm-folder/draft-apply.md (one sentence, CLI pointer only)
+  Wiki: missing — TSK-167's review findings 3–4, which the Goal cites, are not written down anywhere I could find; I worked from the Goal's wording
+  Wiki: saved ~20 min (draft-command/README.md, apply-command/README.md) | cost ~10 min (TSK-167 review findings 3–4)
+  Proposed: records/build/software-development-and-management/proposed/own-layer-word-shared.md
