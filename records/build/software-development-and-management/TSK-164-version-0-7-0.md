@@ -1,7 +1,7 @@
 ---
 id: TSK-164
 title: "Release: version 0.7.0"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 4
@@ -52,3 +52,4 @@ Scenario: the install paths report it
 
 ## Log
 - 2026-11-19: written by the Leader; references copied from TSK-134 (same files). Dispatch after the milestone-3 test.
+- 2026-11-19: dispatched to worker (milestone 3 tested).
