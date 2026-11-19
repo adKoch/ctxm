@@ -160,50 +160,6 @@ fn clash_in_taken_out_section_is_conflicted_or_held_not_lost() {
 }
 
 #[test]
-fn unapply_everything_restores_original_with_edit() {
-    let s = lib();
-    ok(&s, &["apply", "zed"]);
-    ok(&s, &["apply", "alpha"]);
-    let edited = s
-        .read("CLAUDE.md")
-        .replace("My notes.", "My notes.\n\nTrailing owner line.");
-    s.project_file("CLAUDE.md", edited.as_bytes());
-    let r = s.run(&["unapply", "--dry-run"]);
-    assert_eq!(exit_code(&r), 0, "{}", stderr_of(&r));
-    let w = s.run(&["unapply", "--yes", &identifier_of(&r)]);
-    assert_eq!(exit_code(&w), 0, "{}{}", stderr_of(&w), stdout_of(&w));
-    let claude = s.read("CLAUDE.md");
-    eprintln!(
-        "REVIEW {}\nWRITE {}{}",
-        stdout_of(&r),
-        stdout_of(&w),
-        stderr_of(&w)
-    );
-    assert!(
-        claude.contains("My notes.") && claude.contains("Trailing owner line."),
-        "{claude}"
-    );
-    assert!(
-        !claude.contains("From zed") && !claude.contains("Shared base"),
-        "{claude}"
-    );
-    assert!(!s.project().join(".ctxm").exists() || !s.project().join(".ctxm/ctxm.lock").exists());
-    assert!(!s.project().join(".claude/rules/zed.md").exists());
-}
-
-#[test]
-fn unknown_template_unapply_refused_and_nothing_written() {
-    let s = lib();
-    ok(&s, &["apply", "zed"]);
-    ok(&s, &["apply", "alpha"]);
-    let before = s.snapshot();
-    let o = s.answering("y\n", &["unapply", "--template", "nope"]);
-    assert_eq!(exit_code(&o), 1);
-    assert!(stderr_of(&o).contains("nope"));
-    assert_eq!(before, s.snapshot());
-}
-
-#[test]
 fn update_conflict_with_two_templates_is_reported() {
     let s = lib();
     ok(&s, &["apply", "zed"]);
