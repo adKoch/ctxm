@@ -121,8 +121,13 @@ pub fn update_plan(plan: &UpdatePlan, template: &AppliedTemplate) -> Vec<String>
         plan.id(),
         plan.code_running_changes(),
     )];
-    lines.extend(plan.files().iter().flat_map(updated_records));
+    lines.extend(update_files(plan));
     lines
+}
+
+/// The update's records after its `plan` record, file by file; applying a draft prints them too.
+pub(super) fn update_files(plan: &UpdatePlan) -> Vec<String> {
+    plan.files().iter().flat_map(updated_records).collect()
 }
 
 fn updated_records(file: &UpdatedFile) -> Vec<String> {

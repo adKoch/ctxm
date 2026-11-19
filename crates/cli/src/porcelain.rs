@@ -14,7 +14,8 @@ use ctxm_core::status::FileStatus;
 
 pub use authored::{added, stored, Added};
 pub use draft::{
-    draft_dropped, draft_file, draft_line, draft_out, draft_preview, draft_setup, DraftLine,
+    draft_apply_plan, draft_dropped, draft_file, draft_line, draft_out, draft_preview, draft_setup,
+    DraftLine,
 };
 pub use plan::{
     apply_plan, conflict, marks, unapply_marks, unapply_plan, update_marks, update_plan,

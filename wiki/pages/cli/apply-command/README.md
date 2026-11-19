@@ -18,7 +18,8 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
    people (the templates of the whole, `CONFLICT`s; the conflict lines are `update/review/conflicts.rs`'s), `porcelain::update_plan` for scripts; the written apply
    exits 2 when it leaves conflicts, as an update. `applied.rs` (`AppliedPlan`) picks per plan; `Session::run`
    is the same for both.
-5. `--dry-run` stops here (exit 0). Otherwise the question (`question.rs`), unless `--yes` matched.
+5. `--dry-run` stops here (exit 0; `session::print_dry_run`, shared with the draft's apply). Otherwise the
+   question (`question.rs`), unless `--yes` matched.
 6. After a `y`, the plan is made again and its identifier compared: a file edited while the question waited is
    never overwritten unseen (exit 1). `--yes` skips this, as it just compared.
 7. `ProjectFiles::write_all(plan.write_plan())`; a `ProjectError` is printed as it is (it says whether anything was
@@ -29,7 +30,8 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
    is returned (exit 1): the files are written, so the output says so.
 
 ## Decisions
-The review's marks and words, the question's streams and answers, and the `d` diff: `review.md`.
+The review's marks and words, the question's streams and answers, and the `d` diff: `review.md`. `ctxm apply` with
+no template (the project's draft): `draft.md`.
 
 ## Tests
 Unit: `commands/apply/review/tests.rs`, `question/tests.rs` (on `PlannedFile` values: an `ApplyPlan` can only come
