@@ -28,7 +28,7 @@ The contract is `docs/api/openapi.yaml`; the table of operations, needs, core fu
   and moves the minor version in `info.version`, its `summary` and `docs/api/README.md`'s title (0.5.0, TSK-131:
   `lineage` on `listTemplates` and `getTemplate`).
 - `cli` on project responses gives the exit code the matching command would give, with the meanings `success`,
-  `error`, `conflicts-left`, `aborted` (`../cli/output-and-exit-codes.md`).
+  `error`, `conflicts-left`, `aborted` (`../cli/output-and-exit-codes/README.md`).
 - `listTemplates` answers sorted by raw name (Rust `String` order, `list_templates` in `library-git`); the stub does
   not, so a UI that shows an order sorts itself (`../web-ui/lineage/sorting.md`).
 

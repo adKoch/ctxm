@@ -4,7 +4,7 @@ reviewed: 2026-11-19
 ---
 # Porcelain records
 
-Split from `output-and-exit-codes.md` (TSK-016). The rules (ADR-014) are there; the format for users is
+Split from `output-and-exit-codes/README.md` (TSK-016). The rules (ADR-014) are there; the format for users is
 `docs/cli.md` (`--porcelain` format), which lists every record and its fields.
 
 ## Layout (`crates/cli/src/porcelain.rs`)

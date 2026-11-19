@@ -14,7 +14,7 @@ one commit (TSK-083, TSK-091, TSK-092, TSK-109; REQ-004, REQ-005 §2.3, ADR-019)
   command reads; its execute bit is kept). The fragment path is `--as`, or the file's name. `--target` and
   `--merge-type` are optional for clap (a folder needs neither), so the command itself refuses a file without them:
   "adding a file needs --target and --merge-type; nothing was written", exit code 1 as for every usage error
-  (`output-and-exit-codes.md`).
+  (`output-and-exit-codes/README.md`).
 - `template add <template> <folder> [--merge-type TYPE] [--render]` (TSK-109) appends one `Written` entry per file of
   the folder, sorted by path; fragment path and target are both the path in the folder. The merge type is
   `AuthoredFile::format_merge_type(target)` (the core's, the same default an apply uses: Markdown, TOML, JSON),

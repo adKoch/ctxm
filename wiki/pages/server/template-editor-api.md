@@ -47,4 +47,4 @@ as a list, a name twice is `bad-request`); `api/author/entry.rs` turns the plan'
 - The answer's `written` lists only files whose bytes or mode changed (the plan's `writes`); `change: unchanged`
   answers the current commit.
 
-The stub: `template-editor-stub.md`. See `api-writes.md`, `server-tests.md`, `local-security.md`.
+The stub: `template-editor-stub.md`. See `api-writes.md`, `server-tests.md`, `local-security/README.md`.

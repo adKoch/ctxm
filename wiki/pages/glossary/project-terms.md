@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-18
+reviewed: 2026-11-19
 ---
 # Project terms
 
@@ -29,6 +29,9 @@ The terms for a project's history and its `.ctxm/` folder, with where each is de
   §2.3-2.6, ADR-022 §4).
 - **own layer** — the project's own fragments, on top of every template; managed after apply, marked `.` in the lock
   (REQ-009 §2.5, §2a.8, ADR-022 §1).
+- **kept, no longer managed** — a file a dropped template wrote, which the owner edited or deleted: it stays as the owner
+  left it and leaves the lock (REQ-009 §6.2, same rule as `ctxm unapply --template`; TSK-171). Not the same as
+  **held**, which stays in the lock until settled.
 - **line marks** — which template, or the own layer, each line of a planned file comes from (REQ-009 §2a.3, ADR-022
   §5).
 - **registry** — the library's list of project paths per template, for `update --all` (ADR-004).

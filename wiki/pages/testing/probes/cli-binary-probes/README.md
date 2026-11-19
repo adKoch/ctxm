@@ -12,7 +12,7 @@ How to probe the built `ctxm` binary from outside: isolated runs, colours, close
 - **Output errors:** every command must end quietly or with a plain `error:` line when stdout cannot be written. Run
   `ctxm templates | head -1` against a library with a few thousand templates (closed pipe) and `ctxm ... >/dev/full`
   (disk full). A command that prints with `println!` panics in both and exits 101, outside the fixed codes 0-3
-  (ADR-014); output goes through `Output::line` (`../../../cli/output-and-exit-codes.md`).
+  (ADR-014); output goes through `Output::line` (`../../../cli/output-and-exit-codes/README.md`).
 - **Hostile names:** the git adapter drops template folders whose names hold control characters, and the core refuses
   such fragment, target and variable names with an escaped error, so the CLI's own escaping is reached only by
   variable values and combining marks. Test the porcelain and the preview with the same value: they can disagree

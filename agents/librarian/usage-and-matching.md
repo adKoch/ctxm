@@ -376,3 +376,22 @@
   Finished tasks' `wiki:` keep old paths. TSK-169 scope names the old `unapply-plan.md` (now the folder unapply-plan/) and lacks own-layer.md.
 - Closest models: TSK-169 unapply-plan/several.md; TSK-161 template-command.md. Pages near the limit: lock.md 584, update-whole.md 581,
   unapply-restore.md 558, cli/README.md 537.
+
+# Maintenance batch and release review, 0.7 before rc.1 (2026-11-19)
+- Splits: cli/output-and-exit-codes.md -> folder (README + escaping.md); server/local-security.md -> folder (README +
+  writes.md). Folders now at 10: pages root, cli, server, development, core/library, core/history, core/history/plans,
+  testing/probes, web-ui/checks, web-ui/screens. Nest before adding to any.
+- Pages at 579-595 words (split before the next edit): browser-drivers-0-6, unapply-restore, screens/structure,
+  porcelain, lock, update-whole, apply-plan. Assign none of them to a task whose scope edits them without a split first.
+- Reviewer notes of 0.7 moved: draft/own-layer notes -> draft-apply.md, own-layer.md; CLI module visibility ->
+  cli/README.md; guard walk-through -> testing/probing-refusals.md; mutation check -> merge-and-check-recipes.md;
+  phone/dark checks -> browser-frame-checks.md; denylist test rule -> server/local-security/writes.md; list-item
+  hazard -> development/wiki-pages.md. "Which files match on a new case": rust-workspace.md (variants) and
+  web-ui/screens/addresses/README.md (screen kind). Put these two first in Must read of tasks adding a kind/word.
+- Usage (0.7 Logs): most read draft-preview.md (6 of 9 tasks), cli/draft-command/README.md, unapply-plan/several.md,
+  own-layer.md, draft-apply.md, porcelain.md, packaging/versions.md. Assigned, not read: none seen. Not read lately:
+  architecture/*, security/README.md, glossary, testing/tiers.md.
+- Testers open Must read pages only when the dispatch quotes the section; keep a tester group to 1-2 pages and name the
+  heading in the reason.
+- Staleness check by `covers:` dates is noise (crate-wide globs). Check named files exist instead (script in this batch:
+  backticked `*.rs|ts|svelte|sh|md` of the new pages against `git ls-files`).

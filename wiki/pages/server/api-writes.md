@@ -23,7 +23,7 @@ Listed in `docs/api/README.md` too; the server (`local-server.md`) calls them.
   a malformed name is `invalid-name` before its other refusals (TSK-077,
   `../core/library/writes/editing-descriptions.md`). A description that is no JSON string (`null`, `"\ud800"`) is
   `bad-request`. A new write joins the others in `docs/api/README.md` (Security, What it writes), `AppState`'s doc
-  and `local-security.md`.
+  and `local-security/README.md`.
 
 ## Authored templates (TSK-084, REQ-004)
 `createTemplate` and `saveTemplate` plan with `library::plan_new_template` or `plan_template_edit` and store with

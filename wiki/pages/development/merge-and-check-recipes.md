@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.lock, scripts/**, flake.nix]
-reviewed: 2026-11-09
+reviewed: 2026-11-19
 ---
 # Checking merges and builds from a worktree
 
@@ -20,6 +20,9 @@ shell limits and probe crates are in `working-in-worktrees.md`.
 - **Probe from a `git archive` copy inside a worktree:** `nix develop` refuses the copy's untracked `flake.nix`; run
   `nix develop -c bash -c "cd <copy> && cargo test ..."` from the worktree root instead. Add
   `CARGO_TARGET_DIR=<worktree>/target` to reuse the build cache (seconds).
+  A mutation check on a reviewed commit: `git archive <commit> | tar -x -C <scratchpad>/x`, edit there with `sed` (the
+  host has no python3), then `nix develop <worktree> -c env CARGO_TARGET_DIR=<worktree>/target cargo test -p <crate>
+  --test <file>` from `x` (about a minute). Outside the scripts, `cargo` runs only inside `nix develop -c`.
 - **A check fails where the diff cannot reach (`check-notices` on a test-only change):** compare the branch base with
   `main`: `git log --oneline <base>..main`, `git merge-base --is-ancestor <fix> <base>`. A base without the fixing
   commit fails in the worktree and passes once merged: report it as non-blocking with that commit (TSK-052).

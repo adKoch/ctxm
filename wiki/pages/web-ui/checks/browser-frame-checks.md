@@ -1,6 +1,6 @@
 ---
 covers: [web/**]
-reviewed: 2026-11-05
+reviewed: 2026-11-19
 ---
 # Checking a frame or style change in Chrome
 
@@ -16,3 +16,15 @@ in `browser-check.md`.
 - Counting characters per rendered line (TSK-080): walk the text nodes, take each character's
   `Range.getClientRects()[0]` and group by its rounded `top`. In Geist, `80ch` held about 118 letters; `55ch` holds
   78–86. A template's `description` in `template.toml` gives `ctxm serve` a long description to measure.
+
+## Phone width and dark theme on the stub (TSK-163)
+No Playwright package is installed, but Node (`nix develop`) has a global `WebSocket` and `fetch`, so Chrome is driven
+over DevTools as in `browser-check.md`:
+- Start the stub with `nix develop -c bash -c 'cd web && exec node_modules/.bin/vite --port 5199 --strictPort'` in
+  the background (`exec` makes the saved PID the vite process; stop it by that PID).
+- `Emulation.setDeviceMetricsOverride` (375, `mobile: true`) and `Emulation.setEmulatedMedia` (`prefers-color-scheme`
+  `dark` or `light`); `Page.navigate` to `http://localhost:5199/#token=<64 a>`, set `location.hash` per screen, click
+  by `aria-label`, `Page.captureScreenshot` with `captureBeyondViewport: true`; read the PNGs.
+- Sideways scroll: `document.documentElement.scrollWidth` against `innerWidth`.
+- Against the real server instead of the stub: build the UI first (`scripts/build.sh`), then
+  `../../testing/probes/server-probes.md` for the setup and the address with the token.

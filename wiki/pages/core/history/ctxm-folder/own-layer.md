@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/own/**, crates/core/src/unapply/own.rs]
-reviewed: 2026-11-18
+reviewed: 2026-11-19
 ---
 # The own layer once applied
 
@@ -35,4 +35,8 @@ file, as a held file is finished later) leaves the own parts in the files as pla
 - `leaving`: `compose_own_layer` with only the fragments of files still held, so `own.toml` and `own/` go with the
   lock, and a held file keeps its part for a later unapply. A project without a layer gets no change, so a 0.6
   plan and its identifier stay as they were (`plain` is hashed only when present).
+- `plan_unapply` reads the layer only when the request leaves no template (`UnapplyRequest::leaves_no_template`);
+  `File` and `TakeOriginal` get `OwnParts::none()` unless that finishes the last held file. Empty `.ctxm/` folders are
+  pruned by the filesystem adapter (`project-fs/src/folders.rs`), so a `MemoryProject` test with no `.ctxm/` path
+  is enough for "`.ctxm/` is gone".
 

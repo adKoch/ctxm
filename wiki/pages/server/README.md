@@ -24,7 +24,7 @@ pages here summarise them for the server's builders.
 | `api-contract.md` | The contract: shape, text kinds, how it is checked |
 | `api-writes.md` | The core pieces built for the server, the writes, what stays CLI-only |
 | `draft-api.md` | Several templates, the own layer and the draft's preview in the answers (contract 0.6.0, TSK-162) |
-| `local-security.md` | How the local server keeps other web pages and origins out, and what it may write |
+| `local-security/` | How the local server keeps other web pages and origins out (`README.md`); what it may write and send, the denylist (`writes.md`) |
 | `guard.md` | The request guard as built: check order, headers, token and nonce, its tests |
 | `local-server.md` | `crates/server` as built (TSK-018): layout, what it takes from the CLI, conventions |
 | `server-tests.md` | The server's contract tests, e2e guard and hostile-request tests, and their fixtures |

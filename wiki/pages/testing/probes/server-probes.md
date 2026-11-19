@@ -4,7 +4,7 @@ reviewed: 2026-10-13
 ---
 # Probing `ctxm serve`
 
-From the TSK-018 review. The server itself: `../../server/local-server.md`; its guard: `../../server/local-security.md`.
+From the TSK-018 review. The server itself: `../../server/local-server.md`; its guard: `../../server/local-security/README.md`.
 
 - **Setup without the e2e crate:** `ctxm library init` on a temporary `CTXM_LIBRARY`; write
   `local/templates/<t>/template.toml` and `local/fragments/...`; commit; `apply` in a temporary project with `HOME` set

@@ -27,7 +27,7 @@ uses a line-based 3-way merge (`diffy`, in the core; ADR-009); Markdown, TOML an
   `Apply? [y/N/d=show diff]`: always, default No.
 - **Rule (ADR-014):** `--dry-run` never writes; `--yes` skips the question only for the same plan a `--dry-run`
   showed (the dry run prints an identifier of the plan, for example a hash).
-- **Rule (ADR-014):** the exit code is 2 when conflicts are left (`../../cli/output-and-exit-codes.md`).
+- **Rule (ADR-014):** the exit code is 2 when conflicts are left (`../../cli/output-and-exit-codes/README.md`).
 
 For an apply, the core gives the summary's content (per file: path, merge type, change, executable flag, code-running
 marks, warnings), the count of changes that can run code, and the plan identifier, a SHA-256 hash:

@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/**, rustfmt.toml, clippy.toml, .claude/rules/clean-code.md]
-reviewed: 2026-11-10
+reviewed: 2026-11-19
 ---
 # Rust workspace conventions
 
@@ -33,6 +33,13 @@ goes before its `#[test]`, as in the rest of the codebase (TSK-052). Merging par
 ## Branches and tasks
 - **Rule (ADR-001):** work happens on `task/TSK-nnn-<slug>`; releases have no branches until there is a usable one.
 - **Rule (ADR-001):** every merge and format handler change comes with golden vectors; see `golden-vectors/README.md`.
+
+## Adding a variant, field or kind
+The compiler finds the exhaustive `match`es; it does not find the places that match on a word. After adding an error
+variant, a porcelain kind, a record field or an API word, `grep -rn "<name>" crates tests docs web` and compare with a
+finished case: porcelain kinds also go in `docs/cli.md` (`../cli/porcelain.md`), API words in
+`crates/server/src/api/refusal.rs`, `docs/api/` and `web/stub/`, a web screen kind in
+`../web-ui/screens/addresses/README.md`. Put each such file in the task's `scope:`.
 
 ## Reproducibility
 - **Rule (REQ-001, P6):** every step works through `nix develop` plus a script or doc. Setup: `docs/setup.md`.

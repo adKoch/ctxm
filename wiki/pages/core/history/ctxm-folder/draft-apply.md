@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/draft/apply.rs, crates/core/src/update/whole/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-19
 ---
 # Applying a draft and the own layer
 
@@ -25,11 +25,16 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
   conflict, or deleted) stays as the owner left it and is no longer managed, so a dropped template always leaves the
   lock and never comes back on an update. A file only a kept template stopped writing is dropped as an update drops
   it (`../plans/dropped-files.md`: held when it has an original).
+  `Recording::finish` of a draft still runs `listed_first` and `finish_taken_out`: a dropped template stays listed
+  only when a file of the history after still names it (a writer that stayed). Check that path when
+  `Before::left_out` changes. `PreviewFile::managed` is the only way to tell "kept, no longer managed" from "held".
 - **Preview of a kept file:** `PreviewFile::managed` says whether the lock names the file after the apply; a kept
   (`UpdateChange::Keep`) file of a dropped template is not managed, one a kept template held is. Tests:
   `draft/tests/applying_dropped.rs`.
 - The write plan also stores the own layer (`compose_own_layer`) and removes the draft (`compose_draft_removal`).
-- **Moved on:** planned at another commit than the draft's, `library_changed()` says so; the library's fragments and
+- **Moved on:** planned at another commit than the draft's, `library_changed()` says so; it
+  compares with the draft's commit, so a draft made at c1 and shown at c2 keeps saying so, even when only a project
+  file changed (read refusal wording against that); the library's fragments and
   every file read are hashed, so a moved library or project gives another identifier (tag `ctxm apply draft 1`).
 
 ## The own layer once applied

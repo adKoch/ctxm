@@ -4,7 +4,7 @@ reviewed: 2026-11-02
 ---
 # The request guard (as built)
 
-The rules are in `local-security.md` (ADR-008); this page is how TSK-018 built them.
+The rules are in `local-security/README.md` (ADR-008); this page is how TSK-018 built them.
 
 - One middleware in front of the API and the UI checks, in this order: `Host`, `Origin` (both compared lowercase
   against `127.0.0.1:<port>` and `localhost:<port>`), `OPTIONS` on any path, the token on `/api/` paths (compared

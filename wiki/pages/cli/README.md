@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, docs/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-19
 ---
 # CLI
 
@@ -19,10 +19,17 @@ all use `ctxm_e2e::cli_sandbox` (`tests/e2e/src/cli_sandbox.rs`), which builds t
 empty environment holding only a temporary HOME (and the variables a test sets), so the owner's real directories are
 never touched.
 
+Module visibility: `commands.rs` declares `mod status;` privately and `porcelain.rs` re-exports `draft` through an explicit
+`pub use` list, so a helper in `commands/status.rs` is unreachable from `porcelain/**`, a new `pub fn` in
+`porcelain/draft.rs` is unreachable from `commands/**`, and `commands/draft/printed` is private to `draft/`. A rule
+both plain text and porcelain need puts `porcelain.rs` (or `commands/draft.rs`) in the task's scope; without it a
+one-line predicate is copied (TSK-172: `kept_unmanaged`). `PreviewFile::managed` comes from the core
+(`draft/preview.rs`); the apply review of a draft recomputes `history.file(path).is_some()`.
+
 | Item | What it covers |
 |---|---|
 | `library-and-config.md` | Where the library and the project history live; `library init`, `config` |
-| `output-and-exit-codes.md` | Colours, `--porcelain`, escaping, exit codes |
+| `output-and-exit-codes/` | Colours, `--porcelain`, writing, exit codes (`README.md`); escaping and its grammars (`escaping.md`) |
 | `apply-command/` | `ctxm apply`: the flow, `--dry-run`/`--yes`, tests; `review.md`: the review and question |
 | `update-command/` | `ctxm update` and `diff --incoming`: up to date, conflicts; `sharing.md`: what it takes from apply |
 | `unapply-command/` | `ctxm unapply`, `--take-original`, `--template`; the session shared by apply, update and unapply |

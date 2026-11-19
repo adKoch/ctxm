@@ -1,6 +1,6 @@
 ---
 covers: [wiki/**, scripts/check-wiki.sh]
-reviewed: 2026-11-09
+reviewed: 2026-11-19
 ---
 # Writing wiki pages
 
@@ -28,6 +28,10 @@ A change that moves, renames or removes a function, file or module: run `grep -r
 outside a finished task's record is stale (the check script reads front matter, limits and the opening summary, never
 names).
 Workers and reviewers note a missing page as a `Wiki: missing` line in the task Log; the librarian fills it.
+
+## Reviewing a list item added to a page
+Read the whole list after the change, not only the hunk: a bullet inserted above the indented last line of the previous
+bullet takes that line over and changes what its "it" means (TSK-164). The check script does not see this.
 
 ## Reviewing a page split
 - Rule lines unchanged: `git grep -h '\*\*Rule' <rev> -- wiki | sed 's/^ *//' | sort` at base and head, then `diff`.

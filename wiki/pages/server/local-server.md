@@ -12,7 +12,7 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
 | Path | What it holds |
 |---|---|
 | `lib.rs` | `Settings` (library place, `RegistryReader`, port), `Server::bind`/`address`/`port`/`token`/`run`, `ServeError` |
-| `guard.rs` | The router and the middleware every request passes (`local-security.md`) |
+| `guard.rs` | The router and the middleware every request passes (`local-security/README.md`) |
 | `web_ui.rs`, `build.rs` | The UI embedded from `web/dist/` at compile time; the page with its nonce and CSP |
 | `api/` | One file per operation group, `refusal.rs` (core error to contract word), `text.rs` (`Label`, `Content`), `request.rs` (extractors) |
 | `state.rs`, `secret.rs`, `denylist.rs` | Shared state and the write lock, token and nonce, the denylist |
@@ -52,4 +52,4 @@ Contract tests per operation, e2e guard and hostile-request tests, and their fix
   so the build never needs Node; the page then answers 404 and `ctxm serve` says so.
 - axum's `DefaultBodyLimit` stops a chunked body over 16 MiB when it is read.
 
-See `api-contract.md`, `local-security.md`, `guard.md`, `../web-ui/screens/structure.md`.
+See `api-contract.md`, `local-security/README.md`, `guard.md`, `../web-ui/screens/structure.md`.
