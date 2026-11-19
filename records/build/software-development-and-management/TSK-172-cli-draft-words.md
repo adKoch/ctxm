@@ -78,3 +78,12 @@ Scenario: checks
   own-layer-word-shared.md, and the TSK-171 review note (the CLI does not read `PreviewFile::managed`); corrections
   with standing approval.
 - 2026-11-19: references set by the librarian (5e047982). Dispatched to worker (parallel with TSK-162 and the other correction).
+- 2026-11-19: submission f9255cfd. Leader accepts the wiki text edits outside scope (cli/porcelain.md, cli/output-and-exit-codes.md). Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/cli/draft-command/README.md — the Words section said line text used `escaped` only because `escaped_keeping_lines` was pub(crate); I made it public in the core and switched to it
+  Wiki: must-read wiki/pages/cli/apply-command/draft.md — the draft review uses `file_lines` from the apply review on `UpdatedFile`, so the note needed a ReviewedFile wrapper
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — `PreviewFile::managed` is false for a dropped template's kept file; the plan's history after the apply is where that comes from
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — one escaping function per grammar: reuse the core's, never a copy
+  Wiki: also used wiki/pages/cli/porcelain.md, wiki/pages/core/history/plans/dropped-files.md
+  Wiki: updated wiki/pages/cli/draft-command/README.md, wiki/pages/cli/apply-command/draft.md, wiki/pages/cli/porcelain.md, wiki/pages/cli/output-and-exit-codes.md
+  Wiki: saved ~10 min (wiki/pages/cli/apply-command/draft.md — it pointed to where the review lines and porcelain are built)
+  Proposed: records/build/software-development-and-management/proposed/porcelain-kept-unmanaged.md
