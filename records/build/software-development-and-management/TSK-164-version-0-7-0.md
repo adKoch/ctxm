@@ -1,7 +1,7 @@
 ---
 id: TSK-164
 title: "Release: version 0.7.0"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 4
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/packaging/install.md   # what `nix run` and `nix build` print, if the install paths fail
   - wiki/pages/development/packaging/gotchas.md   # known packaging traps
   - wiki/pages/development/scripts.md   # the check and release-scenario scripts
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve"; the version task is part of the approved 0.7 plan)
 ---
@@ -65,3 +65,7 @@ Scenario: the install paths report it
   Wiki: must-read wiki/pages/development/packaging/versions.md — the API contract version in openapi.yaml stays separate from the program version and is not compared by check-api.sh. That is the sentence I moved back.
   Wiki: updated wiki/pages/development/packaging/versions.md (bullet order fixed)
   Wiki: saved ~0 min | cost ~0 min
+- 2026-11-19: review round 2 PASS. Merged 09e1400a; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly Cargo.toml, Cargo.lock, web/package.json + package-lock.json, cli.rs, scenarios.sh and the docs/packaging.md Size line; the API contract version in openapi.yaml stays separate and check-api.sh does not compare it with the program's
+  Wiki: read wiki/pages/development/packaging/versions.md
+  Wiki: saved ~1 min (versions.md) | cost ~0 min
