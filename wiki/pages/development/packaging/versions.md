@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, Cargo.lock, web/package.json, docs/api/openapi.yaml, tests/e2e/tests/cli.rs, tests/e2e/release/scenarios.sh, docs/packaging.md]
-reviewed: 2026-11-16
+reviewed: 2026-11-19
 ---
 # Versions: the files that carry the program version
 
@@ -18,5 +18,9 @@ version string stays.
   (TSK-072: compose with a follow flag per source, description saves), `0.3.0` in 0.4 (TSK-084: read a template for
   editing, create and save a template; owner-approved), `0.4.0` in 0.5 (TSK-108: the JSON merge types and
   invalid-JSON warning words), `0.5.0` since 0.6 (TSK-131: list and template answers say what a template inherits
-  from); raised by the task that changes the contract.
+  from), `0.6.0` since 0.7 (TSK-162: several templates, own layer and draft preview); raised by the task that changes
+  the contract.
+- The "Size" line of `docs/packaging.md` is measured, not guessed: `nix build .#ctxm`, then
+  `stat -L -c %s result/bin/ctxm`. The source archive is the flake output `release-source` (not `source`):
+  `nix build .#release-source` gives `ctxm-<version>-source.tar.gz`.
   `scripts/check-api.sh` does not compare it with the program's.
