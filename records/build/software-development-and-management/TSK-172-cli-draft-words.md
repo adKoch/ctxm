@@ -9,11 +9,27 @@ branch: task/TSK-172-cli-draft-words
 depends_on: [TSK-170, TSK-171]
 scope: [crates/cli/src/commands/draft.rs, crates/cli/src/commands/draft/**, crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/drafted.rs, crates/cli/src/commands/apply/drafted/**, crates/cli/src/commands/status.rs, crates/cli/src/porcelain/draft.rs, crates/core/src/library/mod.rs, crates/core/src/lib.rs, tests/e2e/tests/cli_draft*.rs, tests/e2e/tests/cli_apply_draft*.rs, docs/cli.md, wiki/pages/cli/draft-command/**, wiki/pages/cli/apply-command/draft.md]
 wiki:
+  - wiki/pages/cli/apply-command/review.md   # the apply review the draft shares; where the kept/managed mark shows
+  - wiki/pages/cli/porcelain.md   # fixed porcelain kinds and fields (ADR-014): new information only at the end
+  - wiki/pages/core/history/ctxm-folder/own-layer.md   # the own layer and its words
+  - wiki/pages/cli/library-and-config.md   # the library section name the CLI should define once
+  - wiki/pages/core/history/ctxm-folder/draft.md   # what the draft holds and shows
+  - wiki/pages/core/history/plans/dropped-files.md   # what happens to a file a dropped template leaves behind
+  - wiki/pages/testing/e2e.md   # extending the draft and apply e2e tests
 rounds: { review: 0/3, defect: 0/3 }
 found_by: TSK-171 worker and reviewer; TSK-161 worker and reviewer; TSK-170 worker and reviewer
 approved_by: standing approval (corrections: draft-show-content-escaping, shared-library-source-name, own-layer-word-shared; the "no longer managed" wording)
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/cli/draft-command/README.md   # closest model: the draft commands, their "Words" section and the escaping note
+- wiki/pages/cli/apply-command/draft.md   # the draft apply review that must show the same mark
+- wiki/pages/core/history/ctxm-folder/draft-preview.md   # `PreviewFile::managed` and the marks of a merged file
+- wiki/pages/cli/output-and-exit-codes.md   # one escaping function (ADR-014), shared with `diff`
+
+[tester]
+- wiki/pages/cli/draft-command/README.md   # read only the "Words" section: the wording the output must use
 
 ## Goal
 The draft commands say what the core already knows and say it one way: a file a dropped template leaves behind is

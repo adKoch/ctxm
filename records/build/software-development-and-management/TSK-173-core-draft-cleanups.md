@@ -9,11 +9,26 @@ branch: task/TSK-173-core-cleanups
 depends_on: [TSK-171]
 scope: [crates/core/src/history/validate.rs, crates/core/src/draft/validate.rs, crates/core/src/apply/mod.rs, crates/core/src/unapply/template.rs, crates/core/src/unapply/remaining.rs, crates/core/src/unapply/given_back.rs, crates/core/src/unapply/mod.rs, crates/core/src/draft/apply.rs, crates/core/src/update/mod.rs, wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/plans/unapply-plan/several.md]
 wiki:
+  - wiki/pages/core/history/ctxm-folder/draft-apply.md   # draft apply, the UpdateError mapping and give_back
+  - wiki/pages/core/history/plans/update-whole.md   # `update::planning_failure`, the mapping seen from update
+  - wiki/pages/core/history/plans/update-plan.md   # UpdateError variants
+  - wiki/pages/core/history/plans/unapply-plan/README.md   # unapply plan and plan identifiers that must not change
+  - wiki/pages/core/history/ctxm-folder/draft.md   # the draft file and its commit id
+  - wiki/pages/core/history/ctxm-folder/own-layer.md   # unapply own-layer code in scope
+  - wiki/pages/development/wiki-pages.md   # editing wiki pages, length and line rules
 rounds: { review: 0/3, defect: 0/3 }
 found_by: TSK-157, TSK-160, TSK-171 workers and reviewers
 approved_by: standing approval (corrections: commit-id-rule-repeated, update-error-mapping-repeated, draft-held-file-comment)
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/core/history/ctxm-folder/draft-preview.md   # the page to correct, and `PreviewFile::managed`
+- wiki/pages/core/history/plans/unapply-plan/several.md   # the other page to correct; the left-out file wording
+- wiki/pages/core/history/ctxm-folder/lock.md   # the lock side of the commit-id rule
+
+[tester]
+- wiki/pages/testing/tiers.md   # read only the opening table (before "Shared unit-test doubles"): this correction changes no behaviour, run the minimal tier
 
 ## Goal
 The core says each rule once and its words match its behaviour: the lock and the draft share one check for a commit
