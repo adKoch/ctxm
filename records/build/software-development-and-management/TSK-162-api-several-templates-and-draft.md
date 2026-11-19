@@ -7,7 +7,7 @@ release: 0.7
 milestone: 3
 branch: task/TSK-162-api-draft
 depends_on: [TSK-166, TSK-170, TSK-171]
-scope: [crates/server/src/api/mod.rs, crates/server/src/api/status.rs, crates/server/src/api/projects.rs, crates/server/src/api/incoming.rs, crates/server/src/api/incoming/**, crates/server/src/api/draft.rs, crates/server/src/api/draft/**, crates/server/src/api/refusal.rs, crates/server/tests/**, docs/api/openapi.yaml, wiki/pages/server/api-contract.md, wiki/pages/server/README.md, wiki/pages/server/draft-api.md]
+scope: [crates/server/src/api/mod.rs, crates/server/src/api/status.rs, crates/server/src/api/projects.rs, crates/server/src/api/incoming.rs, crates/server/src/api/incoming/**, crates/server/src/api/draft.rs, crates/server/src/api/draft/**, crates/server/src/api/refusal.rs, crates/server/tests/**, docs/api/openapi.yaml, docs/api/README.md, wiki/pages/server/api-contract.md, wiki/pages/server/README.md, wiki/pages/server/draft-api.md]
 wiki:
   - wiki/pages/core/history/plans/attribution.md   # line marks (template, own, already in the file) the preview returns
   - wiki/pages/core/history/ctxm-folder/draft.md   # the draft's shape, and what a missing draft is
@@ -87,3 +87,13 @@ Scenario: checks
 - 2026-11-19: written by the Leader. Carries proposed/server-incoming-comment-says-update-refuses.md (TSK-166 review).
 - 2026-11-19: references set by the librarian (dab09827); notes: draft-api.md is new; api-contract.md at the word limit. Dispatch after TSK-171 merges.
 - 2026-11-19: dispatched to worker (milestone 3; the milestone-2 test runs in parallel on its own branch).
+- 2026-11-19: submission 14f81c94 (contract 0.6.0). Leader: docs/api/README.md joins `scope:` (its proposal api-readme-contract-0-6 folded in); sent back to the worker to update it before review.
+  Wiki: must-read wiki/pages/server/api-contract.md — a field added to an answer is listed in `required` too and moves the minor `info.version` and its summary (done: 0.6.0); objects are closed in contract tests
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — `DraftPreview { draft_commit, commit, id, files }`, `library_changed()`, `PreviewFile::diff()` and marks per content line; the library is opened at the commit planned
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — `UpdateRequest.template` only picks the project; every template moves to the request's commit, so the server passes the first template like the CLI
+  Wiki: must-read wiki/pages/server/local-server.md — handlers run the core via `api::blocking`, check the registry first (`Project::registered`), map core errors only in `api/refusal.rs`
+  Wiki: read wiki/pages/core/history/ctxm-folder/draft.md, own-layer.md, plans/attribution.md, status-and-diff/README.md, cli/draft-command/README.md, cli/update-command/README.md, server/server-tests.md, server/api-writes.md, web-ui/contract.md
+  Wiki: created wiki/pages/server/draft-api.md
+  Wiki: updated wiki/pages/server/README.md, wiki/pages/server/server-tests.md, wiki/pages/core/history/plans/update-whole.md (stale "the server ... still refuse a project with several")
+  Wiki: saved ~15 min (cli/draft-command/README.md + docs/cli.md porcelain table: the `draft`/`draft-line` records to use as the contract-test oracle)
+  Proposed: records/build/software-development-and-management/proposed/api-readme-contract-0-6.md
