@@ -15,7 +15,8 @@ token, compose refusals in the core's order, unknown body fields `bad-request`).
 (templates, composed ones, the description save), `stub-templates.ts` (made-up ones, the Markdown samples),
 `compose-clash.ts`, `template-names.ts` (the server's name rules). The project side: `project-routes.ts` (routes,
 closed bodies), `projects.ts` (the operations in the server's order: registry, denylist, lock, flag),
-`project-cases.ts` (the example projects, a hostile one), `resolution.ts` (review, markers, plan identifier, diff
+`project-cases.ts` (the example projects, a hostile one), `draft-cases.ts` (`/home/me/shooter`: several templates,
+own files, the only draft; `../screens/draft.md`), `resolution.ts` (review, markers, plan identifier, diff
 lines). Tests use `stub.projects.editOnDisk` (then `plan-changed`) and `failNextWrite` (a refusal). The template
 `markdown` holds the Markdown samples of `examples.ts` (`MARKDOWN_FILE`, `HOSTILE_MARKDOWN`, TSK-071); other file
 fragments hold `HOSTILE_CONTENT`. `stubServing` (`markdown-preview.test.ts`) puts a sample into `rust/CLAUDE.md`.

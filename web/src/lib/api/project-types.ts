@@ -1,5 +1,6 @@
 // The project side of the API contract, docs/api/openapi.yaml (components/schemas): listProjects, getProjectStatus,
-// getLocalDiff, getIncoming, getConflict, planResolution, resolveConflict. Re-exported by `types.ts`.
+// getLocalDiff, getIncoming, getConflict, planResolution, resolveConflict. Re-exported by `types.ts`; the
+// draft's preview is in `draft-types.ts`.
 
 import type { CliExit, Content, Label, MergeType } from "./types";
 
@@ -41,7 +42,12 @@ export interface AppliedTemplate {
 export interface FileStatus {
   path: Label;
   state: FileState;
+  /** Deprecated for display since contract 0.6.0 (`.` for an own file): screens show `templates` and `own`. */
   template: Label;
+  /** Every template writing the file, in the lock's order; never the project's own layer. */
+  templates: Label[];
+  /** The project's own layer writes the file too. */
+  own: boolean;
   reason: string | null;
 }
 
@@ -87,7 +93,10 @@ export interface ReviewedFile {
 
 export interface Incoming {
   project: Label;
+  /** The first template, as the CLI's `plan` record names it. */
   template: Label;
+  /** Every template of the project in the order they were added; the update moves them together. */
+  templates: Label[];
   source: string;
   fromCommit: string;
   toCommit: string;

@@ -2,7 +2,7 @@
 // both is a link that opens its screen (REQ-002 §2.1).
 
 import { afterEach, describe, expect, it } from "vitest";
-import { GAME, label } from "../stub/contract.ts";
+import { GAME, label, SEVERAL } from "../stub/contract.ts";
 import { click, heading, type Mounted, openAddress, settle } from "./helpers.ts";
 
 let app: Mounted | undefined;
@@ -13,6 +13,7 @@ afterEach(() => {
 });
 
 const CONFLICT = `#/project/${encodeURIComponent(GAME)}/conflict/CLAUDE.md`;
+const DRAFT = `#/project/${encodeURIComponent(SEVERAL)}/draft`;
 
 function sidebar(mounted: Mounted): HTMLAnchorElement[] {
   return [...mounted.root.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Sections"] a')];
@@ -40,6 +41,7 @@ describe("the sidebar", () => {
     [`#/project/${encodeURIComponent(GAME)}`, "Projects"],
     [`#/project/${encodeURIComponent(GAME)}/local-diff`, "Projects"],
     [`#/project/${encodeURIComponent(GAME)}/incoming`, "Projects"],
+    [DRAFT, "Projects"],
     [CONFLICT, "Projects"],
     ["#/template/gone", "Library"],
   ];
@@ -81,6 +83,13 @@ describe("the breadcrumb", () => {
     ]);
     expect(crumbs(app).at(-1)?.getAttribute("aria-current")).toBe("page");
     expect(crumbs(app)[1]?.getAttribute("title")).toBe(GAME);
+  });
+
+  it("reads Projects › shooter › Draft on the draft screen", async () => {
+    app = await openAddress(DRAFT);
+
+    expect(crumbs(app).map((crumb) => crumb.textContent?.trim())).toEqual(["Projects", "shooter", "Draft"]);
+    expect(crumbs(app).at(-1)?.getAttribute("aria-current")).toBe("page");
   });
 
   it("opens the project from its part", async () => {

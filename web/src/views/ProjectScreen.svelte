@@ -1,7 +1,10 @@
 <script lang="ts">
-// One project's status: its applied templates and every managed file's state as its badge, conflicted files first
-// (getProjectStatus); from here its diffs and the resolution of a conflicted file.
+// One project's status: its applied templates in their order and every managed file's state as its badge, with what
+// writes it (its templates and the project's own layer, in words), conflicted files first (getProjectStatus); from
+// here its diffs, its draft when it has one, and the resolution of a conflicted file.
 import type { FileStatus, Label, Resolved } from "../lib/api/types";
+import { hasDraft, isLayered } from "../lib/draft/project-parts";
+import WrittenBy from "../lib/draft/WrittenBy.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
@@ -14,6 +17,7 @@ let { context, project, resolved }: { context: ScreenContext; project: Label; re
   $props();
 
 const status = $derived(context.api.getProjectStatus(project.raw));
+const draft = $derived(hasDraft(context.api, project.raw));
 
 /** Conflicted files first, each group in the server's order. */
 function conflictedFirst(files: FileStatus[]): FileStatus[] {
@@ -30,6 +34,11 @@ function conflictedFirst(files: FileStatus[]): FileStatus[] {
     {#snippet actions()}
       <Button onclick={() => context.open({ kind: "local-diff", project })}>Local diff</Button>
       <Button onclick={() => context.open({ kind: "incoming", project })}>Incoming changes</Button>
+      {#await draft then shown}
+        {#if shown}
+          <Button onclick={() => context.open({ kind: "draft", project })}>Draft</Button>
+        {/if}
+      {/await}
     {/snippet}
   </PageHeader>
   {#if resolved}
@@ -42,10 +51,14 @@ function conflictedFirst(files: FileStatus[]): FileStatus[] {
   {#await status}
     <p>Loading the status…</p>
   {:then found}
+    {@const layered = isLayered(found)}
     <Card label="Applied templates">
       {#snippet header()}
         Applied templates
       {/snippet}
+      {#if found.templates.length > 1}
+        <p class="muted">In the order they apply: a later template's parts come after an earlier one's.</p>
+      {/if}
       <ul class="applied">
         {#each found.templates as template (template.name.raw)}
           <li>
@@ -63,12 +76,12 @@ function conflictedFirst(files: FileStatus[]): FileStatus[] {
         could not merge {found.conflictedFiles === 1 ? "it" : "them"}; resolve each before the next update.
       </p>
     {/if}
-    <table class="files">
+    <table class={["files", layered && "layered"]}>
       <thead>
         <tr>
           <th>File</th>
           <th>State</th>
-          <th>Template</th>
+          <th>{layered ? "Written by" : "Template"}</th>
           <th></th>
         </tr>
       </thead>
@@ -84,7 +97,7 @@ function conflictedFirst(files: FileStatus[]): FileStatus[] {
                 {/if}
               </span>
             </td>
-            <td class="template"><Shown label={file.template} /></td>
+            <td class="template"><WrittenBy templates={file.templates} own={file.own} /></td>
             <td class="action">
               {#if file.state === "conflicted"}
                 <Button
@@ -167,6 +180,9 @@ function conflictedFirst(files: FileStatus[]): FileStatus[] {
   .files .template::before {
     content: "template ";
     color: var(--color-text-muted);
+  }
+  .layered .template::before {
+    content: "written by ";
   }
   .files .action {
     margin-left: auto;

@@ -54,6 +54,17 @@ describe("ApiClient", () => {
     expect(urls[2]?.searchParams.get("file")).toBe("?file=x#y");
   });
 
+  it("reads a draft's preview with a GET of the project's raw path, refused by its word without a draft", async () => {
+    const { api, calls } = recordingClient();
+    const refusal = await api.getDraftPreview("/home/me/game").catch((error: unknown) => error);
+
+    expect(calls.map(({ url, init }) => `${init.method} ${new URL(url).pathname}`)).toEqual([
+      "GET /api/v1/projects/draft",
+    ]);
+    expect(new URL(calls[0]?.url ?? "").searchParams.get("project")).toBe("/home/me/game");
+    expect(refusal).toMatchObject({ status: 409, word: "no-draft" });
+  });
+
   it("posts a resolution as JSON with the token, to the resolution operations only", async () => {
     const { api, calls } = recordingClient();
     const request = { project: "/home/me/game", file: "CLAUDE.md" };

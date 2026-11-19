@@ -46,6 +46,18 @@ export class StubProjects {
     );
   }
 
+  draftPreview(raw: string): StubResponse {
+    return this.#present(raw, (project) =>
+      project.draft === undefined
+        ? refusal(
+            409,
+            "no-draft",
+            `there is no draft in \`${shownOf(raw)}\`; start one with \`ctxm draft add <template>\``,
+          )
+        : { status: 200, body: project.draft },
+    );
+  }
+
   conflict(raw: string, path: string): StubResponse {
     return this.#present(raw, (project) => this.#denied(path) ?? this.#conflicted(project, path, viewOf(raw, path)));
   }
@@ -153,7 +165,9 @@ function statusOf(raw: string, project: StubProject): ProjectStatus {
     .map(([path, file]) => ({
       path: label(path),
       state: file.conflicted ? ("conflicted" as const) : file.state,
-      template: label(file.template),
+      template: label(file.templates[0] ?? "."),
+      templates: file.templates.map(label),
+      own: file.own,
       reason: file.reason,
     }));
   const templates = project.templates.map((name) => ({ name: label(name), source: "local", commit: COMMIT }));

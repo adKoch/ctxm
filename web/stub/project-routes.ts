@@ -32,6 +32,8 @@ export class ProjectRoutes {
         return this.projects.localDiff(project);
       case "GET /api/v1/projects/incoming":
         return this.projects.incoming(project);
+      case "GET /api/v1/projects/draft":
+        return this.projects.draftPreview(project);
       case "GET /api/v1/projects/conflict":
         return this.projects.conflict(project, file);
       case "POST /api/v1/projects/resolution/plan":

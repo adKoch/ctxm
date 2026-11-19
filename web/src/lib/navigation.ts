@@ -17,6 +17,8 @@ export type Screen =
   | { kind: "project"; project: Label; resolved?: Resolved }
   | { kind: "local-diff"; project: Label }
   | { kind: "incoming"; project: Label }
+  /** What applying the project's draft would write, read-only (REQ-009 §2.4). */
+  | { kind: "draft"; project: Label }
   | { kind: "conflict"; project: Label; file: Label };
 
 /** What every screen gets from the app. */

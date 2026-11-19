@@ -1,7 +1,9 @@
 // The stub's registered projects: `/home/me/game` and `/home/me/old-poc` as the contract's examples show them, and a
 // project of the stub's own with a hostile path holding the cases the examples lack: hostile file names and content,
-// a denylisted conflicted file, and a modify/delete conflict of a script.
+// a denylisted conflicted file, and a modify/delete conflict of a script. The project with several templates and a
+// draft: `draft-cases.ts`.
 
+import type { DraftPreview } from "../src/lib/api/draft-types.ts";
 import type {
   ConflictView,
   FileState,
@@ -12,6 +14,7 @@ import type {
   ProjectStatus,
   ReviewedFile,
 } from "../src/lib/api/types.ts";
+import { SEVERAL, severalTemplatesProject } from "./draft-cases.ts";
 import type { ContractExamples } from "./examples.ts";
 import { HOSTILE_CONTENT, label } from "./names.ts";
 import { diffLines } from "./resolution.ts";
@@ -39,7 +42,10 @@ export const LF_RENDERED = "# Rules\ntheirs\na lone\rcarriage return\n";
 
 /** A managed file as the stub keeps it. */
 export interface StubFile {
-  template: string;
+  /** Every template writing the file, in the lock's order. */
+  templates: string[];
+  /** The project's own layer writes it too. */
+  own: boolean;
   state: FileState;
   reason: string | null;
   /** The file on disk; null when it is missing. */
@@ -58,6 +64,7 @@ export interface StubProject {
   files: Map<string, StubFile>;
   localDiff?: LocalDiff;
   incoming?: Incoming;
+  draft?: DraftPreview;
 }
 
 /** Every project the stub registers, by raw path. */
@@ -74,6 +81,7 @@ export function stubProjects(examples: ContractExamples): Map<string, StubProjec
   }
   projects.set(GAME, { ...game, ...gameFromExamples(examples) });
   projects.set(HOSTILE_PROJECT, hostileProject());
+  projects.set(SEVERAL, severalTemplatesProject(examples));
   return projects;
 }
 
@@ -83,7 +91,8 @@ function gameFromExamples(examples: ContractExamples): Pick<StubProject, "files"
   const view = examples.of("getConflict", "200", "markers") as ConflictView;
   const files = new Map<string, StubFile>();
   for (const file of status.files) {
-    const base = { ...plainFile(), template: file.template.raw, state: file.state, reason: file.reason };
+    const templates = file.templates.map((template) => template.raw);
+    const base = { ...plainFile(), templates, own: file.own, state: file.state, reason: file.reason };
     const conflicted = file.state === "conflicted";
     const sides = { onDisk: view.current?.text ?? null, rendered: view.rendered.text, executable: view.executable };
     files.set(file.path.raw, conflicted ? { ...base, ...sides, conflicted, marks: view.marks } : base);
@@ -128,6 +137,7 @@ function hostileIncoming(): Incoming {
   return {
     project: label(HOSTILE_PROJECT),
     template: label("rust"),
+    templates: [label("rust")],
     source: "local",
     fromCommit: COMMIT,
     toCommit: COMMIT,
@@ -147,7 +157,8 @@ function hostileIncoming(): Incoming {
 
 function plainFile(): StubFile {
   return {
-    template: "rust",
+    templates: ["rust"],
+    own: false,
     state: "unchanged",
     reason: null,
     onDisk: "",

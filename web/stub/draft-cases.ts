@@ -1,0 +1,84 @@
+// The stub's project with several templates and the project's own layer (REQ-009, contract 0.6.0): its status, update
+// and draft are the contract's `severalTemplates` and `addingNix` examples, under a path of the stub's own, plus the
+// draft's cases the example lacks: a line of a linked template not in the draft's list, hostile content, a withheld
+// file.
+
+import type { DraftPreview, PreviewedFile } from "../src/lib/api/draft-types.ts";
+import type { Incoming, ProjectStatus } from "../src/lib/api/types.ts";
+import type { ContractExamples } from "./examples.ts";
+import { HOSTILE_CONTENT, label } from "./names.ts";
+import type { StubFile, StubProject } from "./project-cases.ts";
+import { diffLines } from "./resolution.ts";
+
+/** A registered project with game-code and nix, own files and a draft. */
+export const SEVERAL = "/home/me/shooter";
+/** A file of the stub's draft: a linked template's heading, then the project's own hostile lines. */
+export const DRAFT_HOSTILE_FILE = "rules.md";
+/** The template `game-code` links to; it writes a line of the draft but is not one of its templates. */
+export const LINKED_TEMPLATE = "claude-base";
+
+export function severalTemplatesProject(examples: ContractExamples): StubProject {
+  const status = examples.of("getProjectStatus", "200", "severalTemplates") as ProjectStatus;
+  const incoming = examples.of("getIncoming", "200", "severalTemplates") as Incoming;
+  return {
+    presence: "present",
+    templates: status.templates.map((template) => template.name.raw),
+    files: new Map(status.files.map((file) => [file.path.raw, stubFile(file)])),
+    incoming: { ...incoming, project: label(SEVERAL) },
+    draft: draftOf(examples),
+  };
+}
+
+function stubFile(file: ProjectStatus["files"][number]): StubFile {
+  return {
+    templates: file.templates.map((template) => template.raw),
+    own: file.own,
+    state: file.state,
+    reason: file.reason,
+    onDisk: "",
+    rendered: "",
+    conflicted: false,
+    executable: false,
+    marks: [],
+  };
+}
+
+function draftOf(examples: ContractExamples): DraftPreview {
+  const draft = examples.of("getDraftPreview", "200", "addingNix") as DraftPreview;
+  return { ...draft, project: label(SEVERAL), files: [...draft.files, hostileFile(), withheldFile()] };
+}
+
+function hostileFile(): PreviewedFile {
+  const text = `# Linked\n${HOSTILE_CONTENT}`;
+  const ownLines = HOSTILE_CONTENT.split("\n").slice(0, -1).length;
+  return {
+    ...createdFile(DRAFT_HOSTILE_FILE),
+    content: { encoding: "utf-8", text },
+    lineSources: [
+      { origin: "template", template: label(LINKED_TEMPLATE) },
+      ...Array.from({ length: ownLines }, () => ({ origin: "own" as const })),
+    ],
+    diff: diffLines(DRAFT_HOSTILE_FILE, null, text),
+  };
+}
+
+function withheldFile(): PreviewedFile {
+  return { ...createdFile(".env"), withheld: true };
+}
+
+function createdFile(path: string): PreviewedFile {
+  return {
+    path: label(path),
+    change: "create",
+    mergeType: "replace",
+    executable: false,
+    conflicted: false,
+    marks: [],
+    warnings: [],
+    withheld: false,
+    managed: true,
+    content: null,
+    lineSources: [],
+    diff: [],
+  };
+}

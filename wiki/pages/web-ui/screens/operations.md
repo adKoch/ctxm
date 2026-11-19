@@ -18,5 +18,7 @@ status and diff, merge and resolve.
   in `author-types.ts`. `ApiError` and the refusal helpers live in `error.ts`, re-exported by `client.ts`.
 - TSK-020 built the project side: `listProjects`, `getProjectStatus`, `getLocalDiff`, `getIncoming`, `getConflict`,
   `planResolution`, `resolveConflict`.
+- TSK-163 (0.7, contract 0.6.0): `getDraftPreview` (`draft-types.ts`, not re-exported by `types.ts`); the status's
+  and incoming's `templates` and the status's `own` are read, the status's `template` never shown (`draft.md`).
 - Apply, update, unapply and `update --all` are CLI-only in 0.1 (`../../server/api-writes.md`). An update is shown
   read-only (`getIncoming`), with the command `ctxm update --yes <planId>` that applies exactly what was shown.

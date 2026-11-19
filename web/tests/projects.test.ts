@@ -2,7 +2,7 @@
 // incoming changes, read-only.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { HOSTILE_FILE, HOSTILE_PROJECT, label } from "../stub/contract.ts";
+import { HOSTILE_FILE, HOSTILE_PROJECT, label, SEVERAL } from "../stub/contract.ts";
 import { click, goBack, type Mounted, mountApp, settle, texts } from "./helpers.ts";
 
 const HOSTILE_PATH_SHOWN = label(HOSTILE_PROJECT).shown;
@@ -34,6 +34,7 @@ describe("the projects view", () => {
     expect(texts(app.root, ".projects li .card-header .shown")).toEqual([
       "/home/me/game",
       "/home/me/old-poc",
+      SEVERAL,
       HOSTILE_PATH_SHOWN,
     ]);
     expect(HOSTILE_PATH_SHOWN).toBe("/home/me/zero\\u{200b}width\\u{a0}pro\\u{202e}ject");
@@ -47,9 +48,9 @@ describe("the projects view", () => {
     const summaries = [...app.root.querySelectorAll(".projects li")].map((card) =>
       texts(card as HTMLElement, ".badge"),
     );
-    expect(summaries).toEqual([["1 conflicted", "1 unreadable"], ["missing"], ["4 conflicted"]]);
+    expect(summaries).toEqual([["1 conflicted", "1 unreadable"], ["missing"], ["1 modified"], ["4 conflicted"]]);
     const asked = app.calls.map((call) => new URL(call.url)).filter((url) => url.pathname.endsWith("/status"));
-    expect(asked.map((url) => url.searchParams.get("project"))).toEqual(["/home/me/game", HOSTILE_PROJECT]);
+    expect(asked.map((url) => url.searchParams.get("project"))).toEqual(["/home/me/game", SEVERAL, HOSTILE_PROJECT]);
   });
 
   it("shows a project's templates and every file's state, conflicted files standing out", async () => {

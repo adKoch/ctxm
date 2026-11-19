@@ -1,4 +1,4 @@
-// Every screen's address, in the fragment (`#/project/<path>/local-diff`): the server serves the page only at `/`,
+// Every screen's address, in the fragment (`#/project/<path>/local-diff`, `/incoming`, `/draft`): the server serves the page only at `/`,
 // so a reload of any screen asks it for the same page (REQ-002 §2.1). An address holds raw names only, each one
 // segment (`encodeURIComponent`, so a `/` in a name is `%2F`); the Labels a screen shows are the server's, looked up
 // again when an address is opened (`screenOf`), never taken from the address. The token is never part of one.
@@ -20,6 +20,7 @@ export type Route =
   | { kind: "project"; project: string }
   | { kind: "local-diff"; project: string }
   | { kind: "incoming"; project: string }
+  | { kind: "draft"; project: string }
   | { kind: "conflict"; project: string; file: string };
 
 /** What an address names that is not there (any more), by raw strings, for the UI to say. */
@@ -55,6 +56,7 @@ export function addressOf(screen: Screen | Route): string {
       return `#/project/${segment(screen.project)}`;
     case "local-diff":
     case "incoming":
+    case "draft":
       return `#/project/${segment(screen.project)}/${screen.kind}`;
     case "conflict":
       return `#/project/${segment(screen.project)}/conflict/${segment(screen.file)}`;
@@ -119,7 +121,12 @@ function projectRoute(project: string, rest: string | undefined, file: string | 
   if (rest === "conflict") {
     return file === undefined ? null : { kind: "conflict", project, file };
   }
-  return file === undefined && (rest === "local-diff" || rest === "incoming") ? { kind: rest, project } : null;
+  return file === undefined && isProjectPart(rest) ? { kind: rest, project } : null;
+}
+
+/** A project's screen whose address adds one fixed word to the project's. */
+function isProjectPart(rest: string): rest is "local-diff" | "incoming" | "draft" {
+  return rest === "local-diff" || rest === "incoming" || rest === "draft";
 }
 
 /**

@@ -16,9 +16,10 @@ The screens of the web UI, their addresses, the shell and the look.
 | `screens-0-2/` | The library screens in the look of 0.2 (layout, wrapping names, `screens-0-2/library-gotchas.md`) and `screens-0-2/projects.md`: the project screens and merge view (cards, badges, diffs, narrow windows) |
 | `shortcuts/` | The filter of Library and Projects (README); the keyboard shortcuts and when they never fire (keys) |
 | `library-views.md` | The Library's switch between List, Outline, Graph and Network; filter and sort across views |
+| `draft.md` | A project's templates and own layer on its page; the draft screen with each line marked by where it comes from |
 
 ## Where new content goes
-The folder holds 8 items besides this page: a new page is a file here, or one inside the folder of its topic. A task
+The folder holds 9 items besides this page, its limit: a new page goes inside the folder of its topic. A task
 writes its own page and adds one line to this table, so concurrent tasks touch different files:
 - `shortcuts/`: keyboard shortcuts and the filter (TSK-060).
 - `screens-0-2/README.md` (library side) and `screens-0-2/projects.md` (project side): notes on the restyled screens.

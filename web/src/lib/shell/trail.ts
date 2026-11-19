@@ -44,6 +44,7 @@ export function sectionOf(at: Screen | Route | Missing | null): Section | null {
     case "project":
     case "local-diff":
     case "incoming":
+    case "draft":
     case "conflict":
     case "missing-project":
     case "missing-file":
@@ -105,6 +106,8 @@ export function trailOf(screen: Screen): Crumb[] {
       return [projects, projectCrumb(screen.project), word("Local diff", screen)];
     case "incoming":
       return [projects, projectCrumb(screen.project), word("Incoming changes", screen)];
+    case "draft":
+      return [projects, projectCrumb(screen.project), word("Draft", screen)];
     case "conflict":
       return [projects, projectCrumb(screen.project), named(screen.file, screen)];
   }

@@ -1,14 +1,14 @@
 <script lang="ts">
 // What an update would bring, read-only (getIncoming): the review `ctxm update --dry-run` prints, with every
-// code-running mark, and the diff `ctxm diff --incoming` prints. Updating stays with the CLI in 0.1; the screen names
-// the command that applies exactly this plan.
+// code-running mark, and the diff `ctxm diff --incoming` prints. Every template of the project moves together, in its
+// order. Updating stays with the CLI; the screen names the command that applies exactly this plan.
 import type { Label } from "../lib/api/types";
-import CodeMarks from "../lib/CodeMarks.svelte";
 import DiffLines from "../lib/DiffLines.svelte";
+import ReviewNotes from "../lib/draft/ReviewNotes.svelte";
+import WrittenBy from "../lib/draft/WrittenBy.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
-import Badge from "../lib/ui/Badge.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
 import WithheldNote from "../lib/WithheldNote.svelte";
@@ -31,7 +31,10 @@ const incoming = $derived(context.api.getIncoming(project.raw));
     <p>Loading what an update would bring…</p>
   {:then found}
     <p>
-      Template <Shown label={found.template} /> ({found.source}): commit <code>{found.fromCommit.slice(0, 12)}</code>
+      {found.templates.length > 1 ? "Templates" : "Template"}
+      <WrittenBy templates={found.templates} own={false} />
+      ({found.source}): commit
+      <code>{found.fromCommit.slice(0, 12)}</code>
       → <code>{found.toCommit.slice(0, 12)}</code>
     </p>
     {#if found.upToDate}
@@ -55,21 +58,7 @@ const incoming = $derived(context.api.getIncoming(project.raw));
                   <td class="change">{file.change}</td>
                   <td class="path"><Shown label={file.path} wrap="words" /></td>
                   <td class="merge-type">{file.mergeType}</td>
-                  <td class="notes">
-                    {#if file.executable}
-                      <strong class="mark">EXECUTABLE</strong>
-                    {/if}
-                    {#if file.conflicted}
-                      <span class="conflict"><Badge tone="danger">CONFLICT</Badge></span>
-                    {/if}
-                    <CodeMarks marks={file.marks} />
-                    {#each file.warnings as warning (warning)}
-                      <span class="warning"><Badge tone="warning">warning: {warning}</Badge></span>
-                    {/each}
-                    {#if file.withheld}
-                      <span class="withheld-tag"><Badge tone="neutral">content withheld</Badge></span>
-                    {/if}
-                  </td>
+                  <td class="notes"><ReviewNotes {file} /></td>
                 </tr>
               {/each}
             </tbody>
@@ -127,9 +116,6 @@ const incoming = $derived(context.api.getIncoming(project.raw));
 }
 .runs-code td:first-child {
   box-shadow: inset 4px 0 var(--color-danger);
-}
-.notes > * {
-  margin-right: var(--space-1);
 }
 .command {
   overflow-wrap: anywhere;

@@ -34,6 +34,8 @@ function statusOf(project: string, states: FileState[]): ProjectStatus {
     path: label(`${state}.md`),
     state,
     template: label("rust"),
+    templates: [label("rust")],
+    own: false,
     reason: state === "unreadable" ? "not UTF-8" : null,
   }));
   const conflictedFiles = states.filter((state) => state === "conflicted").length;

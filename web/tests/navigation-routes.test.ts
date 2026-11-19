@@ -29,6 +29,7 @@ function everyRoute(name: string): Route[] {
     { kind: "project", project: name },
     { kind: "local-diff", project: name },
     { kind: "incoming", project: name },
+    { kind: "draft", project: name },
     { kind: "conflict", project: name, file: HOSTILE_FILE },
   ];
 }

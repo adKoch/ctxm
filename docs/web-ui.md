@@ -4,6 +4,7 @@ The web UI in `web/` is a Svelte 5 + CodeMirror 6 single page, a client of the l
 (`api/openapi.yaml`, prose in `api/README.md`). Release 0.1: browse the library, open a template and its
 fragments, preview the flattened template, compose a new template (since 0.3: following or copying each source); list the registered projects,
 open a project's status, its local diff and its incoming changes, and resolve a conflicted file in a merge view.
+Since 0.7: a project's templates and own layer, and its draft with each line marked by where it comes from.
 
 ## Look
 The page follows the system's light or dark setting (`prefers-color-scheme`); there is no switch in the page. Text,
@@ -147,9 +148,21 @@ screen's address back as a new entry.
 ## Projects and resolving
 - **Projects** shows every registered project as a card with its path, its templates and a summary of its files'
   states (`1 conflicted`, `clean`, ...); a folder that is gone is marked `missing` and does not open. A project
-  shows its applied templates and every managed file's state as a coloured badge with its word (`conflicted`,
-  `unchanged`, `modified`, `missing`, `unreadable` with its reason); conflicted files come first, are counted and
-  stand out, each with a *Resolve* button. Diffs mark added and removed lines with a green or red bar as well as a
+  shows its applied templates in the order they apply and every managed file's state as a coloured badge with its
+  word (`conflicted`, `unchanged`, `modified`, `missing`, `unreadable` with its reason); conflicted files come first,
+  are counted and stand out, each with a *Resolve* button. Each file says what writes it: with several templates or
+  an own part, under *Written by*, its templates in order and "the project's own" when the project's own layer writes
+  it too (`game-code, nix, the project's own`); a project with one template and no own part shows that template under
+  *Template*, as before.
+- **Draft** (since 0.7) is offered on a project's page when the project has a draft (`ctxm draft`). Read-only, it
+  shows what `ctxm draft show` shows: the draft's templates in order and its own files, a note when the library
+  changed since the draft was made (with both commits), and every file applying it would write, with its change,
+  `EXECUTABLE`, `CONFLICT`, the code-running marks and "kept as it is; no longer managed" for a file a dropped
+  template or own part leaves behind. *Show* opens a file: each line with where it comes from in words (a template's
+  name, "the project's own", or "already in the file"; a tinted badge, never colour alone), then its difference to
+  the file on disk. A denylisted file's content stays withheld. The screen names the command that applies exactly
+  this plan (`ctxm apply --yes <plan>`); making, changing and applying a draft stay with the CLI. Opened for a
+  project without a draft, it says so. Diffs mark added and removed lines with a green or red bar as well as a
   tint, in light and dark.
 - **Local diff** and **Incoming changes** are read-only: the diff lines as `ctxm diff` and `ctxm diff --incoming`
   print them, the update's review with `EXECUTABLE`, `CONFLICT` and every code-running mark (`!! CAN RUN CODE: ...`),
@@ -167,7 +180,7 @@ screen's address back as a new entry.
   when the file changed since the review) is shown by its word; nothing is written, and *Review again* makes a new
   review. A file deleted here while the template changed it can be written again or kept deleted. A denylisted or
   non-UTF-8 file is resolved in the user's editor and `ctxm resolve`.
-- Apply, update and unapply stay with the CLI in 0.1; the UI sends no other write.
+- Apply, update, unapply and drafts stay with the CLI; the UI sends no other write.
 
 ## Build output (for the server)
 `scripts/build.sh` builds it before the Rust workspace, into `web/dist/`:
@@ -199,7 +212,7 @@ What the server (`ctxm serve`, `crates/server`) does with them (its CSP is in `a
   `/api/v1` request; it makes no other request (`web/scripts/check-dist.mjs` checks the build for this).
 - Every screen has its own address in the fragment, so the server still serves only `/`: `#/library`, `#/compose`,
   `#/new-template`, `#/projects`, `#/template/<name>` (`/preview`, `/edit`), `#/fragment/<path>`, `#/project/<path>`
-  (`/local-diff`, `/incoming`, `/conflict/<file>`). Each name is one percent-encoded segment (`/` is `%2F`). Back,
+  (`/local-diff`, `/incoming`, `/draft`, `/conflict/<file>`). Each name is one percent-encoded segment (`/` is `%2F`). Back,
   forward, reload and bookmarks keep the screen while the server and the tab are the same; the token is never part
   of an address.
   The UI has no Back button of its own: the ways back are the browser's back button, the sidebar and the breadcrumb.
@@ -236,7 +249,9 @@ To add or update a package:
 `web/stub/` answers every operation from the examples in `api/openapi.yaml`, plus its own cases: hostile
 names (an RLO, a zero-width space, markup), a fragment with an RLO, ZWSP, NBSP and NUL in its content, a withheld
 `.env` fragment, and refusals for compose. On the project side: `/home/me/game` (a conflicted `CLAUDE.md`, an
-update incoming) and `/home/me/old-poc` (missing) as the examples show them, and a project whose path holds a ZWSP,
+update incoming) and `/home/me/old-poc` (missing) as the examples show them, `/home/me/shooter` (game-code and nix,
+own files, and a draft whose library moved since: the contract's `severalTemplates` and `addingNix` examples, plus a
+line of a linked template, hostile content and a withheld `.env`), and a project whose path holds a ZWSP,
 an NBSP and an RLO with four conflicted files: one with an RLO in its name and hostile content, a denylisted
 `.env`, a deleted `check.sh` the template changed, and `crlf.md` (CRLF lines, LF marker lines as the core wrote
 them before TSK-048, a lone CR; an LF template). Resolutions are reviewed and written in memory, with the server's refusals

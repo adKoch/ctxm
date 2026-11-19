@@ -1,6 +1,7 @@
 // The only way the UI reaches anything: the local server's API under /api/v1 on the page's own origin
 // (docs/api/openapi.yaml). Every request carries the start token as a Bearer header and nothing else carries it.
 
+import type { DraftPreview } from "./draft-types";
 import { refusal, unreachable } from "./error";
 import type {
   Authored,
@@ -119,6 +120,11 @@ export class ApiClient {
 
   getIncoming(project: string, file?: string): Promise<Incoming> {
     return this.#request("GET", "/projects/incoming", withFile({ project }, file));
+  }
+
+  /** What applying the project's draft would write, read-only; refused (`no-draft`) when the project has none. */
+  getDraftPreview(project: string): Promise<DraftPreview> {
+    return this.#request("GET", "/projects/draft", { project });
   }
 
   getConflict(project: string, file: string): Promise<ConflictView> {

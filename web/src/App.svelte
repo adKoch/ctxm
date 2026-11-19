@@ -1,6 +1,6 @@
 <script lang="ts">
 // The web UI's shell: the screens of the library side (browse, preview, compose), of the project side (status,
-// diffs, resolve), each at its own address (src/lib/routes.ts), so the browser's back, forward and reload work.
+// diffs, draft, resolve), each at its own address (src/lib/routes.ts), so the browser's back, forward and reload work.
 import { onMount } from "svelte";
 import type { ApiClient } from "./lib/api/client";
 import ErrorBox from "./lib/ErrorBox.svelte";
@@ -14,6 +14,7 @@ import LeaveQuestion from "./lib/unsaved/LeaveQuestion.svelte";
 import { LeaveGuard } from "./lib/unsaved/leave-guard.svelte";
 import ComposeScreen from "./views/ComposeScreen.svelte";
 import ConflictScreen from "./views/ConflictScreen.svelte";
+import DraftScreen from "./views/DraftScreen.svelte";
 import FragmentScreen from "./views/FragmentScreen.svelte";
 import IncomingScreen from "./views/IncomingScreen.svelte";
 import LibraryScreen from "./views/LibraryScreen.svelte";
@@ -183,6 +184,8 @@ const trail = $derived(
           <LocalDiffScreen {context} project={current.project} />
         {:else if current.kind === "incoming"}
           <IncomingScreen {context} project={current.project} />
+        {:else if current.kind === "draft"}
+          <DraftScreen {context} project={current.project} />
         {:else}
           <ConflictScreen {context} project={current.project} file={current.file} />
         {/if}
