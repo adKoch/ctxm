@@ -24,11 +24,6 @@ use crate::output::Output;
 
 pub use arguments::DraftCommand;
 
-/// Where a draft's templates come from: the `local/` section of the library (ADR-005), as for
-/// `ctxm apply`.
-// Repeats `apply.rs`'s private `SOURCE`, outside this task's scope (proposed: shared-library-source-name.md).
-const SOURCE: &str = "local";
-
 pub fn run(
     command: &DraftCommand,
     environment: &Environment,

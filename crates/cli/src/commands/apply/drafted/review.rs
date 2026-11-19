@@ -8,6 +8,7 @@ use ctxm_core::library::escaped;
 use super::super::added::{joined_setup, setup_named};
 use super::super::review::{code_running_count, file_lines};
 use super::super::SOURCE;
+use super::reviewed::DraftedFile;
 use crate::commands::update::review::conflicts;
 use crate::output::Output;
 use crate::porcelain;
@@ -23,8 +24,9 @@ pub fn lines(plan: &DraftPlan, draft: &Draft, output: &Output) -> Vec<String> {
     let mut lines = vec![style.bold(&heading(plan))];
     lines.push(joined_setup(whole.history(), &plan.commit));
     lines.extend(library_moved(plan));
+    let after = whole.history();
     for file in whole.files() {
-        lines.extend(file_lines(file, style));
+        lines.extend(file_lines(&DraftedFile { file, after }, style));
     }
     lines.extend(conflicts::to_review(whole).map(|line| style.bold(&line)));
     lines.push(code_running_count(whole.code_running_changes(), style));

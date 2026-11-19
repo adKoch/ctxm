@@ -24,6 +24,9 @@ lines to stderr.
   template names and error paths; `Flattened::preview` (names and variable values) and `RenderError`'s message
   call it too and are printed as is, so `show` and `--porcelain show` never disagree. To change the grammar, change it
   there and in `docs/cli.md`.
+- File content has its own grammar beside it, `ctxm_core::library::escaped_keeping_lines` (public since TSK-172;
+  quotes and backslashes stay, control and invisible characters become `\u{X}`): `diff` (in the core) and
+  `draft show <file>`'s line text use it, never a copy.
 - Error messages use it too, never Rust's `{:?}` (TSK-032; for `&str` the output is the same today, but a grammar
   change would not reach `{:?}`). The git library's errors call `quoted`/`quoted_path` (`library-git/src/error.rs`:
   double quotes around `escaped`); the CLI's `shown` (`cli/src/error.rs`) does the same. A **path that is not UTF-8**

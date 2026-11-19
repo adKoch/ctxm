@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, docs/cli.md]
-reviewed: 2026-11-18
+reviewed: 2026-11-19
 ---
 # Porcelain records
 
@@ -35,8 +35,10 @@ TSK-035 review):
 `template add` also an `added` per added entry, each followed by its `mark`s (target as path; TSK-083), and one
 `stored` last, also for a folder (TSK-109);
 `draft` adds `draft`, `draft-template`, `draft-own`, `draft-file`, `draft-line` (source: template, `.` for the
-project's own, empty for a line on disk), `draft-out`, `draft-dropped`; `apply` of the draft adds none: `draft`
-and the setup's records, then an update's (`draft_apply_plan`, `plan::update_files`; no `plan` record, TSK-170);
+project's own, empty for a line on disk), `draft-out`, `draft-dropped`, `no-longer-managed` (path; a `keep` file the
+lock no longer names after the draft: after its `draft-file` in `draft show`, after every file's records in `apply`
+of the draft; TSK-172); `apply` of the draft adds no other: `draft` and the setup's records, then an update's
+(`draft_apply_plan`, `plan::update_files`; no `plan` record, TSK-170);
 `serve` adds `serving` (address with the token, port, token; TSK-047), the only line `serve` prints on stdout besides
 `library`. Later commands add kinds; existing kinds keep their fields.
 

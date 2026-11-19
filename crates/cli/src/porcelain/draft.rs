@@ -2,6 +2,7 @@
 //! file, and one file's lines with where each comes from; and the review of applying it (TSK-170).
 
 use ctxm_core::draft::{Draft, DraftPlan, DraftPreview, OwnFragment, PreviewFile};
+use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 
 use super::plan::update_files;
 use super::record;
@@ -31,19 +32,30 @@ pub fn draft_preview(preview: &DraftPreview) -> String {
 }
 
 /// The review of applying the draft (`apply` with no template): the `draft` record and the
-/// draft's setup, as `draft show` prints them, then an update's records file by file.
+/// draft's setup, as `draft show` prints them, then an update's records file by file, then a
+/// `no-longer-managed` record per file kept as it is that the lock no longer names.
 pub fn draft_apply_plan(plan: &DraftPlan, draft: &Draft) -> Vec<String> {
-    let fields = [&plan.draft_commit, &plan.commit, plan.plan().id()];
+    let whole = plan.plan();
+    let fields = [&plan.draft_commit, &plan.commit, whole.id()];
     let mut lines = vec![record("draft", &fields)];
     lines.extend(draft_setup(draft));
-    lines.extend(update_files(plan.plan()));
+    lines.extend(update_files(whole));
+    lines.extend(no_longer_managed_files(whole));
     lines
+}
+
+fn no_longer_managed_files(plan: &UpdatePlan) -> impl Iterator<Item = String> + '_ {
+    let history = plan.history();
+    let files = plan.files().iter();
+    let left = files.filter(|file| kept_unmanaged(file, history.file(&file.path).is_some()));
+    left.map(|file| no_longer_managed(&file.path))
 }
 
 /// `draft-file <path> <change> <conflicted|clean> [<source>]...`: one file applying the draft
 /// would write, with the sources of its lines in the order they first occur (a template's name,
-/// `.` for the project's own).
-pub fn draft_file(file: &PreviewFile, sources: &[&str]) -> String {
+/// `.` for the project's own); then `no-longer-managed <path>` when it is kept as it is and the
+/// lock no longer names it (`PreviewFile::managed`).
+pub fn draft_file(file: &PreviewFile, sources: &[&str]) -> Vec<String> {
     let updated = &file.file;
     let state = if updated.conflicted {
         "conflicted"
@@ -52,7 +64,22 @@ pub fn draft_file(file: &PreviewFile, sources: &[&str]) -> String {
     };
     let mut fields = vec![updated.path.as_str(), updated.change.name(), state];
     fields.extend(sources);
-    record("draft-file", &fields)
+    let mut lines = vec![record("draft-file", &fields)];
+    let left = kept_unmanaged(updated, file.managed);
+    lines.extend(left.then(|| no_longer_managed(&updated.path)));
+    lines
+}
+
+/// `no-longer-managed <path>`: a file a dropped template or own part leaves behind, kept as it
+/// is (TSK-171).
+fn no_longer_managed(path: &str) -> String {
+    record("no-longer-managed", &[path])
+}
+
+/// `commands::status::kept_unmanaged`, which this module cannot reach: `porcelain.rs`, outside
+/// TSK-172's scope, would have to export one for both (proposed: porcelain-kept-unmanaged.md).
+fn kept_unmanaged(file: &UpdatedFile, managed: bool) -> bool {
+    file.change == UpdateChange::Keep && !managed
 }
 
 /// One line of a previewed file.
