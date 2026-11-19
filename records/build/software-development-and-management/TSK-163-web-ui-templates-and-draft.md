@@ -1,7 +1,7 @@
 ---
 id: TSK-163
 title: "Web UI: a project's templates and own layer, and a draft screen with marked lines"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 3
@@ -93,3 +93,4 @@ Scenario: checks
 ## Log
 - 2026-11-19: written by the Leader; starts after TSK-162 merges.
 - 2026-11-19: references set by the librarian (67636f9c). Leader widened scope on its flags: web/src/lib/navigation.ts, routes-history.ts, web/stub/**, web/tests/client.test.ts, wiki/pages/web-ui/checks/stub-and-tests.md. Dispatch after TSK-162 merges (draft-api.md exists only on its branch).
+- 2026-11-19: dispatched to worker (TSK-162 merged 332ad442).
