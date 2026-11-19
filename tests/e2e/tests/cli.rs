@@ -15,7 +15,7 @@ fn run(arguments: &[&str]) -> Output {
 fn version_prints_the_workspace_version() {
     let output = run(&["--version"]);
     assert!(output.status.success());
-    assert_eq!(stdout_of(&output).trim(), "ctxm 0.6.0");
+    assert_eq!(stdout_of(&output).trim(), "ctxm 0.7.0");
 }
 
 #[test]
