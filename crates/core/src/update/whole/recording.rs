@@ -25,7 +25,8 @@ pub(crate) enum Recording {
 
 /// A draft applied: the draft is the whole setup (REQ-009 §2a.8, TSK-167).
 pub(crate) struct Drafting {
-    /// How a file of a template or own fragment the draft left out is given back.
+    /// How a file of a template or own fragment the draft left out is given back: released, as
+    /// a template taken out (TSK-171).
     pub give_back: GiveBack,
     /// The own layer stored and the draft removed, written with the plan.
     pub changes: Vec<FileChange>,
@@ -42,8 +43,8 @@ impl Recording {
     }
 
     /// Ends the history after the plan as an unapply ends it, when templates may have left: a
-    /// file held with its original (only a draft holds one) still names its template, which stays
-    /// listed after the whole's. Returns the recorded folders to remove when empty.
+    /// template taken out or dropped by a draft leaves, as none of its files is held (REQ-009
+    /// §6.2, TSK-171). Returns the recorded folders to remove when empty.
     pub fn finish(&self, before: &History, history: &mut History) -> Vec<String> {
         match self {
             Self::Update => Vec::new(),
@@ -86,7 +87,7 @@ impl Recording {
 }
 
 /// The templates of `history` in its order, then those of `before` it left out: a draft adds
-/// templates, so `finish_taken_out` keeps the draft's and finds the held ones among the others.
+/// templates, and `finish_taken_out` keeps only templates of its `before`.
 fn listed_first(before: &History, history: &History) -> History {
     let listed = |name: &str| history.templates.iter().any(|t| t.name == name);
     let left_out = before.templates.iter().filter(|t| !listed(&t.name));

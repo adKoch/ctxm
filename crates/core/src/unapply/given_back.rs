@@ -1,8 +1,8 @@
 //! A file only the template taken out wrote (ADR-022 §2): given back as an unapply gives back one
 //! file (`file.rs`: the restore table, the original's flag included), and told as an update's
 //! file, so it joins the plan of the templates left (`update::plan_taken_out`). A template taken
-//! out of several always leaves (REQ-009 §6.2: `release`); a file a draft left out is held as an
-//! unapply holds it (`give_back`).
+//! out of several, or dropped by a draft, always leaves (REQ-009 §6.2: `release`): none of its
+//! files is held.
 
 use crate::history::{ManagedFile, ProjectFile, ProjectFiles, Release, ReleasedFile};
 use crate::update::files::{self, FileUpdate};
@@ -13,19 +13,14 @@ use super::file::{self as unapplied, FileUnapply};
 use super::inputs::FileInputs;
 use super::plan::{UnappliedFile, UnapplyChange};
 
-/// `update::files::GiveBack` of a draft applied: a file whose original cannot be given back is
-/// held, the original kept in `.ctxm/`.
+/// `update::files::GiveBack` of a draft applied: a template or own fragment the draft drops
+/// leaves as a template taken out of several leaves (`release`; REQ-009 §6.2, extended to drafts
+/// by the owner, TSK-171).
 pub(crate) fn give_back(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
 ) -> Result<FileUpdate, UpdateError> {
-    let FileUnapply { record, review } =
-        unapplied::unapply(project, managed).map_err(reading_error)?;
-    let record = match record {
-        unapplied::Record::Released(file) => files::Record::Released(file),
-        unapplied::Record::Held => files::Record::Held(managed.clone()),
-    };
-    Ok(told(record, review))
+    release(project, managed)
 }
 
 /// `update::files::GiveBack` of a template taken out of several (REQ-009 §6.2): a file whose

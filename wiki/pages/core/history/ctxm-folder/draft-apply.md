@@ -18,11 +18,16 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
   of `plan_whole` (`../plans/update-whole.md`) with `Recording::Drafted` (`update/whole/recording.rs`).
 - **The draft is the whole setup (TSK-167 Log):** the history gets the draft's templates in its order and only the
   draft's values; a value the draft does not have is gone.
-- **Left out:** a managed file no part of the draft writes is given back by the restore table
-  (`unapply::give_back`, `../plans/unapply-restore.md`) when one of its writers left the setup (a template, or the
-  own layer: `Before::left_out`); a file only a kept template stopped writing is dropped as an update drops it.
-  A file held with its original keeps its template listed, after the draft's (`Recording::finish`). Unlike
-  `unapply --template` since TSK-169, which releases such a file (`../plans/unapply-plan/several.md`).
+- **Left out (TSK-171; REQ-009 §6.2, extended to drafts by the owner):** a managed file no part of the draft writes
+  is given back by the restore table (`../plans/unapply-restore.md`) when one of its writers left the setup (a
+  template, or the own layer: `Before::left_out`), on `unapply --template`'s code path: `unapply::give_back` is
+  `given_back::release` (`../plans/unapply-plan/several.md`). A file the restore would hold (edited into a
+  conflict, or deleted) stays as the owner left it and is no longer managed, so a dropped template always leaves the
+  lock and never comes back on an update. A file only a kept template stopped writing is dropped as an update drops
+  it (`../plans/dropped-files.md`: held when it has an original).
+- **Preview of a kept file:** `PreviewFile::managed` says whether the lock names the file after the apply; a kept
+  (`UpdateChange::Keep`) file of a dropped template is not managed, one a kept template held is. Tests:
+  `draft/tests/applying_dropped.rs`.
 - The write plan also stores the own layer (`compose_own_layer`) and removes the draft (`compose_draft_removal`).
 - **Moved on:** planned at another commit than the draft's, `library_changed()` says so; the library's fragments and
   every file read are hashed, so a moved library or project gives another identifier (tag `ctxm apply draft 1`).

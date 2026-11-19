@@ -61,7 +61,7 @@ fn a_preview_and_the_plan_applying_it_have_one_identifier() {
 }
 
 /// The applied project's draft without nix, with another value.
-fn without_nix(project: &MemoryProject) -> Draft {
+pub(super) fn without_nix(project: &MemoryProject) -> Draft {
     let mut draft = start_draft(project, C1).unwrap();
     draft.templates.retain(|name| name != "nix");
     draft.values = [("engine".to_string(), "godot".to_string())].into();
