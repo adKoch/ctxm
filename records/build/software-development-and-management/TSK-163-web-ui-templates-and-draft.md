@@ -1,7 +1,7 @@
 ---
 id: TSK-163
 title: "Web UI: a project's templates and own layer, and a draft screen with marked lines"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 3
@@ -21,7 +21,7 @@ wiki:
   - wiki/pages/web-ui/contract.md   # ADR-008: code-running changes marked prominently
   - wiki/pages/development/web-gotchas.md   # Vite and Vitest traps
   - wiki/pages/glossary/project-terms.md   # draft, own layer, managed
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -113,3 +113,10 @@ Scenario: checks
   Wiki: created wiki/pages/web-ui/screens/draft.md (includes: a new screen kind also needs cases in lib/shell/trail.ts)
   Wiki: updated wiki/pages/web-ui/screens/README.md, structure.md, operations.md, screens-0-2/projects.md, wiki/pages/web-ui/checks/stub-and-tests.md
   Wiki: saved ~10 min (cli/draft-command/README.md) | cost ~5 min (whether a new screen kind needs files beyond routes/navigation/App)
+- 2026-11-19: review round 1 PASS (checked in headless Chrome at 375 px light/dark and 1280 px; non-blocking: no screen test of one file with templates and the own layer; `markedLines` drops a line without a source; a docs sentence now sits under the Draft bullet). Squash-merged 874bbed4 (ebb909ed alone failed lint); scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/web-ui/screens/look/README.md — components use `var(--...)` tokens only, and a new colour needs both themes plus a contrast-test pair. The change adds no colour: it reuses `--color-warning-border` and `--badge-warning-*`, and its Badge tones carry words, so colour is never the only sign.
+  Wiki: must-read wiki/pages/server/draft-api.md — `lineSources` has one entry per content line, and a template line can name a linked template that is not in `templates`. I checked `markedLines` and the stub's `claude-base` line against it.
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/projects.md — the incoming table's narrow-window block layout and its danger bar for rows that run code, which DraftFileTable reuses.
+  Wiki: also used docs/api/openapi.yaml (addingNix example, Incoming.required), wiki/guidelines.md (folder limit of 10 items, for the screens/README change), wiki/pages/web-ui/screens/draft.md (new page; it matches the code)
+  Wiki: missing — how to check phone width and dark mode in a real browser without Playwright. I wrote this down in agents/reviewer/web-look-check-headless-chrome.md for the librarian.
+  Wiki: cost ~10 min (driving headless Chrome over CDP for the phone and dark screenshots)
