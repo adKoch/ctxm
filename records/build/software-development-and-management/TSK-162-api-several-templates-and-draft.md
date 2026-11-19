@@ -7,7 +7,7 @@ release: 0.7
 milestone: 3
 branch: task/TSK-162-api-draft
 depends_on: [TSK-166, TSK-170, TSK-171]
-scope: [crates/server/src/api/mod.rs, crates/server/src/api/status.rs, crates/server/src/api/projects.rs, crates/server/src/api/incoming.rs, crates/server/src/api/incoming/**, crates/server/src/api/draft.rs, crates/server/src/api/draft/**, crates/server/src/api/refusal.rs, crates/server/tests/**, docs/api/openapi.yaml, docs/api/README.md, wiki/pages/server/api-contract.md, wiki/pages/server/README.md, wiki/pages/server/draft-api.md]
+scope: [crates/server/src/api/mod.rs, crates/server/src/api/status.rs, crates/server/src/api/projects.rs, crates/server/src/api/incoming.rs, crates/server/src/api/incoming/**, crates/server/src/api/draft.rs, crates/server/src/api/draft/**, crates/server/src/api/refusal.rs, crates/server/tests/**, docs/api/openapi.yaml, docs/api/README.md, wiki/pages/server/api-contract.md, wiki/pages/server/README.md, wiki/pages/server/draft-api.md, wiki/pages/server/server-tests.md, wiki/pages/core/history/plans/update-whole.md]
 wiki:
   - wiki/pages/core/history/plans/attribution.md   # line marks (template, own, already in the file) the preview returns
   - wiki/pages/core/history/ctxm-folder/draft.md   # the draft's shape, and what a missing draft is
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/cli/draft-command/README.md   # the CLI's preview, the same planning path to match
   - wiki/pages/core/history/plans/update-plan.md   # plan identifier and refusals of the incoming update
   - wiki/pages/web-ui/contract.md   # how the UI reads the answers (TSK-163 consumes them)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -98,3 +98,11 @@ Scenario: checks
   Wiki: saved ~15 min (cli/draft-command/README.md + docs/cli.md porcelain table: the `draft`/`draft-line` records to use as the contract-test oracle)
   Proposed: records/build/software-development-and-management/proposed/api-readme-contract-0-6.md
 - 2026-11-19: README resubmission be61e512 (on 14f81c94). Sent to reviewer (round 1, both commits).
+- 2026-11-19: review round 1: CHANGES REQUESTED (blocking: no test of the preview route's denylist branch). Leader decisions: (2) server-tests.md and plans/update-whole.md join `scope:` (edits kept); (3) FileStatus.`template` keeps its 0.5.0 value for compatibility; TSK-163 must read `templates`/`own` and never display `template`; (5) the worker adds the linked-template clause to TemplateLine in openapi.yaml. Sent back to the worker (review round 2/3).
+  Wiki: must-read wiki/pages/server/api-contract.md — a field added to an answer is listed in `required` and moves `info.version`, its summary and the README title (all three checked: 0.6.0)
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — `DraftPreview { draft_commit, commit, id, files }` with `library_changed()`, the library opened at the commit planned (checked: HEAD, `library.commit()`)
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — `UpdateRequest.template` only picks the project, every template moves to the request's commit (checked that the server passes `target[0]`)
+  Wiki: must-read wiki/pages/server/local-server.md — check the registry before any project file is read; core errors mapped only in `api/refusal.rs` (both checked)
+  Wiki: read wiki/pages/server/local-security.md, wiki/pages/core/history/plans/attribution.md, wiki/pages/server/server-tests.md, wiki/pages/server/draft-api.md (new)
+  Wiki: missing — a rule that every content-sending server route has a denylist (withheld) test; noted in /home/adam/projects/context-manager/agents/reviewer/server-content-route-denylist-test.md for the librarian
+  Wiki: saved ~10 min (local-server.md conventions: registry-then-read order and refusal.rs as the only mapping point)
