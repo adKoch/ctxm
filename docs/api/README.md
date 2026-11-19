@@ -1,4 +1,4 @@
-# The local server's API (contract 0.5.0, release 0.6)
+# The local server's API (contract 0.6.0, release 0.7)
 
 `openapi.yaml` beside this page is the contract between the local server (`ctxm serve`, TSK-018) and the web UI
 (TSK-019, TSK-020): every operation with its request, response and error schemas and examples. This page holds what
@@ -6,7 +6,8 @@ the schemas cannot: which need each operation serves, the core function and the 
 escaped, how the server keeps other web pages out, and what stays CLI-only. `scripts/check-api.sh` validates the
 document as OpenAPI 3.x (it runs in `scripts/check.sh`).
 
-Sources: REQ-001 §4.8 and §6, REQ-003 §2.3, REQ-004, ADR-002, ADR-008, ADR-014, ADR-017. The CLI's behaviour
+Sources: REQ-001 §4.8 and §6, REQ-003 §2.3, REQ-004, REQ-009 §2.4, §2a.4, §2a.7, ADR-002, ADR-008, ADR-014, ADR-017,
+ADR-022. The CLI's behaviour
 (`../cli.md`) is the reference: an operation answers what the matching command prints, in the same words.
 
 ## Operations
@@ -30,6 +31,7 @@ raw and percent-encoded.
 | status | `getProjectStatus` | `GET /projects/status?project=` | `status::project_status` | `status` |
 | diff | `getLocalDiff` | `GET /projects/diff?project=[&file=]` | `status::compare`, `status::local_diff` | `diff` |
 | diff | `getIncoming` | `GET /projects/incoming?project=[&file=]` | `update::plan_update` (no values) | `update --dry-run`, `diff --incoming` |
+| preview (REQ-009 §2.4) | `getDraftPreview` | `GET /projects/draft?project=` | `draft::read_draft`, `draft::preview_draft` | `draft show`, `draft show <file>` |
 | merge | `getConflict` | `GET /projects/conflict?project=&file=` | `history::read_rendered` and the file on disk, `resolve::find_marker`, `apply::risks_of` | (the file and `.ctxm/`) |
 | resolve | `planResolution` | `POST /projects/resolution/plan` | `resolve::plan_resolve_with_content`, or `plan_resolve` without content (below) | `resolve` (its checks) |
 | resolve | `resolveConflict` | `POST /projects/resolution` | the same plan, then `ProjectFiles::write_all` | `resolve` |
@@ -76,6 +78,21 @@ raw and percent-encoded.
   answer is the save's with the commit checked, and nothing is written. Any other `save` is `400 bad-request`.
 - **Incoming** makes the plan `ctxm -C <project> update --dry-run` makes (no `--var`, the same project built-ins),
   so `planId` is the identifier the CLI prints and `ctxm update --yes <planId>` applies exactly what the UI showed.
+  Every template of the project moves together, as `ctxm update` moves them (REQ-009 §2a.4): since contract 0.6.0 a
+  project with several templates is planned, never refused; `templates` lists them in order, `template` and
+  `fromCommit` are the first one's, as the `plan` record names it.
+- **Several templates and the own layer** (contract 0.6.0): each `getProjectStatus` file names every template that
+  writes it (`templates`, lock order) and whether the project's own layer does (`own`). The own layer is never a
+  template name in an answer; the UI words it, as the CLI says "the project's own". `template` keeps its 0.5.0
+  meaning, the porcelain `file` record's first writer (`.` for a file only the own layer writes).
+- **Draft preview** (`getDraftPreview`, contract 0.6.0): the project's draft previewed by `preview_draft` at the
+  library's current commit with source `local`, the plan `ctxm apply` of the draft runs, so `planId` is the one
+  `ctxm draft show --porcelain` prints and `ctxm apply --yes <planId>` applies. It lists the draft's `templates`
+  and own targets (`own`), `draftCommit`, `commit`, `libraryChanged`, and every file: its review (as
+  `getIncoming`'s), `managed` (false for a file the applied draft no longer manages), `content`, one `lineSources`
+  entry per line (`template` with its name, `own`, or `existing`: already in the file) and `diff` against the file
+  on disk. Reading only: the UI never writes a draft. No draft is `409 no-draft`; a stored draft that does not read
+  `409 draft-unreadable`; a draft without templates, or one that cannot be planned, `422 plan-refused`.
 - **Resolve** with `content` writes that content to the conflicted file and clears its flag in one all-or-nothing
   `write_all`: the refusals are `plan_resolve`'s, checked against the content as if it were on disk (no marker may
   be left). Without `content` it is `ctxm resolve`: the file on disk is checked and only the lock changes. Either way
@@ -173,7 +190,8 @@ not be able to drive it.
   mark, the same as the `d` diff and marks of `ctxm apply`), named by its `planId`; a file edited since is
   `409 plan-changed`, nothing written. Apply, update and unapply stay with the CLI and its question (below).
 - **Only managed files.** File content goes to or comes from the server only for a path the project's lock lists
-  (and fragments of the library). Nothing leaves the machine: secret detection belongs with uploads to a hosted
+  (and fragments of the library), or, read-only, for a file the project's draft would write (`getDraftPreview`:
+  the result planned from the library and the project's own files). Nothing leaves the machine: secret detection belongs with uploads to a hosted
   server (later, ADR-008).
 - **Denylist.** A path whose last segment is `.env`, `.env.*`, `*.key`, `*.pem`, `*.p12`, `*.pfx`, `id_rsa`,
   `id_dsa`, `id_ecdsa` or `id_ed25519` (case ignored) is denylisted. Its content is never sent or accepted; the file
@@ -184,6 +202,7 @@ not be able to drive it.
   | `getProjectStatus` | listed as any file (no content is sent) |
   | `getLocalDiff` | listed with its state, `withheld: true` and no `lines`; also when asked for with `file=` |
   | `getIncoming` | its `ReviewedFile` has `withheld: true`; `lines` hold no line of its diff |
+  | `getDraftPreview` | its file has `withheld: true`, `content: null`, no `lineSources` and no `diff` |
   | `getFragment` | `withheld: true`, `content: null` (a directory's file list is names only and stays) |
   | `getConflict` | `403 denied-path` |
   | `planResolution`, `resolveConflict` | with `content`: `403 denied-path`; without: allowed (only the lock changes), `lines` empty |
@@ -200,6 +219,8 @@ not be able to drive it.
   update or unapply cannot be made to, whatever page reaches it.
 - `update` is shown, read-only: `getIncoming` returns its review and diff with the plan identifier, and the UI names
   the command (`ctxm update --yes <planId>`) that applies exactly that plan.
+- Drafts (REQ-009) are made, applied and dropped with the CLI; `getDraftPreview` only shows the draft's result, read
+  the same way.
 - `unapply` decides per file what to keep and holds originals in `.ctxm/` (kept reasons `conflict`, `deleted`,
   `created-and-edited`); `update --all` walks the registry interactively, warns about uncommitted git changes and
   stops at the first conflict. Both are long, multi-project or multi-step reviews the CLI already gives.
@@ -213,7 +234,7 @@ An error is `{ "error": <word>, "message": <escaped text>, "cli": {"code": 1, "m
 | 401 | `unauthorized` |
 | 403 | `forbidden`, `denied-path` |
 | 404 | `template-not-found`, `fragment-not-found`, `not-registered`, `not-listed` |
-| 409 | `missing`, `not-managed`, `not-applied`, `not-conflicted`, `markers-left`, `unreadable`, `template-exists`, `fragment-exists`, `conflicting-fragment`, `variable-clash`, `entry-clash`, `not-kept`, `overlapping-fragments`, `shared-fragment`, `occupied`, `detached-head`, `plan-changed`, `library-changed`, `unsaved-changes` |
+| 409 | `missing`, `not-managed`, `not-applied`, `not-conflicted`, `markers-left`, `unreadable`, `template-exists`, `fragment-exists`, `conflicting-fragment`, `variable-clash`, `entry-clash`, `not-kept`, `overlapping-fragments`, `shared-fragment`, `occupied`, `detached-head`, `plan-changed`, `library-changed`, `unsaved-changes`, `no-draft`, `draft-unreadable` |
 | 413, 415 | `too-large`, `unsupported-media-type` |
 | 422 | `library-error`, `nothing-to-copy`, `plan-refused` |
 | 500 | `history-broken`, `registry-unreadable`, `library-unreadable`, `write-failed` |
