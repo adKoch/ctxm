@@ -35,7 +35,8 @@ TSK-035 review):
 `template add` also an `added` per added entry, each followed by its `mark`s (target as path; TSK-083), and one
 `stored` last, also for a folder (TSK-109);
 `draft` adds `draft`, `draft-template`, `draft-own`, `draft-file`, `draft-line` (source: template, `.` for the
-project's own, empty for a line on disk), `draft-out`, `draft-dropped`;
+project's own, empty for a line on disk), `draft-out`, `draft-dropped`; `apply` of the draft adds none: `draft`
+and the setup's records, then an update's (`draft_apply_plan`, `plan::update_files`; no `plan` record, TSK-170);
 `serve` adds `serving` (address with the token, port, token; TSK-047), the only line `serve` prints on stdout besides
 `library`. Later commands add kinds; existing kinds keep their fields.
 
@@ -43,7 +44,8 @@ project's own, empty for a line on disk), `draft-out`, `draft-dropped`;
   change kinds, `mark` reasons and `warning` kinds (TSK-037), the `working-tree` states. The `outcome` words come
   from `Ending::word` in `commands/update/all/summary.rs`, a `match` too.
 - A trailing field is how a record grows (TSK-166): `file` gives a file's templates after the third field, which
-  stays the first one, so a project with one template prints 0.6's records.
+  stays the first one, so a project with one template prints 0.6's records. The own layer is `.` there, last
+  (alone for a file only it writes), as in the lock.
 - An up-to-date `update` prints `up-to-date` (one per template; `porcelain::up_to_date` gives only that record,
   `commands/update.rs` adds the conflicts) and then a `conflict` per file still conflicted, as the human output
   names them (TSK-016); before, scripts had to ask `status`.

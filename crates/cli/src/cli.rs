@@ -25,7 +25,8 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// Apply a template to the project: shows what changes, marks what can run code, asks first.
+    /// Apply a template to the project, or without one its draft: shows what changes, marks what
+    /// can run code, asks first.
     Apply(ApplyArguments),
     /// List the templates of the library.
     Templates,
@@ -79,10 +80,11 @@ pub enum Command {
 
 #[derive(clap::Args)]
 pub struct ApplyArguments {
-    /// The template's name.
-    pub template: String,
+    /// The template's name; without one, the project's draft (`ctxm draft`) is applied.
+    pub template: Option<String>,
     /// A value for one of the template's variables; repeat for more (a later one wins).
     #[arg(long = "var", value_name = "NAME=VALUE", value_parser = variable_value)]
+    #[arg(requires = "template")]
     pub values: Vec<(String, String)>,
     /// Show the plan and its identifier; write nothing.
     #[arg(long, conflicts_with = "yes")]

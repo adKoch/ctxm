@@ -7,10 +7,11 @@ use ctxm_core::apply::ApplyPlan;
 use ctxm_core::history::{ProjectFiles, WritePlan};
 use ctxm_core::library::escaped;
 
-use super::question;
 use super::reviewed::ReviewedFile;
+use super::{question, review};
 use crate::commands::status::project;
 use crate::error::CliError;
+use crate::exit::ExitStatus;
 use crate::output::Output;
 
 /// What the shared steps need of a plan, whichever command made it.
@@ -107,4 +108,12 @@ pub fn write(plan: &impl ReviewedPlan) -> Result<(), CliError> {
     project
         .write_all(plan.write_plan())
         .map_err(|error| CliError::Failed(error.to_string()))
+}
+
+/// After the review of a dry run: how to write exactly this plan (for people only).
+pub fn print_dry_run(plan: &impl ReviewedPlan, output: &Output) -> Result<ExitStatus, CliError> {
+    if !output.is_porcelain() {
+        output.line(&review::dry_run_hint(plan.id()))?;
+    }
+    Ok(ExitStatus::Ok)
 }

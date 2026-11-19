@@ -30,6 +30,9 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030 (`ctxm status`). Local 
   and `file` records (`docs/cli.md`).
 - Several templates (TSK-166): templates in the order added; each file line ends with ` (<its templates>)`, and
   the `file` record gives the file's other templates as trailing fields. One template prints 0.6's output.
+- The own layer (TSK-170): a project with a file the own layer (`.`) writes lists every file's templates too, the
+  own layer last as "the project's own" (`writer_named`, `OWN`; REQ-009 §2a.7); the `file` record keeps `.`.
+  E2e: `cli_apply_draft.rs` (a project made by applying a draft).
 
 Clearing the flag: `../resolve.md`.
 

@@ -1,13 +1,15 @@
-//! `ctxm apply <template> [--var name=value]`: plans the apply in the core, shows the review, asks,
-//! and writes the files and the history all or nothing (ADR-008, ADR-014 §3). The CLI decides
-//! nothing about content: the plan, its identifier and its code-running marks come from
+//! `ctxm apply [<template>] [--var name=value]`: plans the apply in the core, shows the review,
+//! asks, and writes the files and the history all or nothing (ADR-008, ADR-014 §3). The CLI
+//! decides nothing about content: the plan, its identifier and its code-running marks come from
 //! `plan_applying`, the write goes through the project adapter. A template added to a project's
 //! templates is planned as an update of the whole (ADR-022 §2), so it can leave conflicts (exit
-//! code 2, as an update). A written apply registers the project for `ctxm update --all` (ADR-004
-//! decision 7).
+//! code 2, as an update); so is the project's draft, applied when no template is named
+//! (`drafted`, REQ-009 §2.6). A written apply registers the project for `ctxm update --all`
+//! (ADR-004 decision 7).
 
 mod added;
 mod applied;
+mod drafted;
 pub(super) mod question;
 pub(super) mod review;
 pub(super) mod reviewed;
@@ -32,7 +34,7 @@ use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 use crate::registry::Registration;
-use session::{Confirmation, ReviewedPlan};
+use session::{print_dry_run, Confirmation};
 
 /// Where the template comes from: the `local/` section of the library (ADR-005).
 const SOURCE: &str = "local";
@@ -45,8 +47,11 @@ pub fn run(
     environment: &Environment,
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
+    let Some(template) = &arguments.template else {
+        return drafted::run(arguments, environment, output);
+    };
     let library = open_library(environment, output)?;
-    let planner = Planner::new(&library, arguments);
+    let planner = Planner::new(&library, template, arguments);
     let session = Session {
         planner: &planner,
         environment,
@@ -80,7 +85,7 @@ impl Session<'_> {
         if arguments.dry_run {
             return print_dry_run(plan, self.output);
         }
-        let registration = Registration::prepare(&arguments.template, self.environment)?;
+        let registration = Registration::prepare(&self.planner.applied.name, self.environment)?;
         if !confirmation.agreed(plan, plan_again, self.output)? {
             question::say_aborted();
             return Ok(ExitStatus::Aborted);
@@ -132,9 +137,9 @@ struct Planner<'a> {
 }
 
 impl<'a> Planner<'a> {
-    fn new(library: &'a GitLibrary, arguments: &'a ApplyArguments) -> Self {
+    fn new(library: &'a GitLibrary, template: &str, arguments: &'a ApplyArguments) -> Self {
         let applied = AppliedTemplate {
-            name: arguments.template.clone(),
+            name: template.to_string(),
             source: SOURCE.to_string(),
             commit: library.commit(),
         };
@@ -191,11 +196,4 @@ pub(super) fn project_builtins() -> Result<ProjectBuiltins, CliError> {
     let folder = std::env::current_dir()
         .map_err(|error| CliError::Failed(format!("cannot find the project folder: {error}")))?;
     Ok(ProjectBuiltins::of_folder(&folder))
-}
-
-fn print_dry_run(plan: &impl ReviewedPlan, output: &Output) -> Result<ExitStatus, CliError> {
-    if !output.is_porcelain() {
-        output.line(&review::dry_run_hint(plan.id()))?;
-    }
-    Ok(ExitStatus::Ok)
 }

@@ -3,12 +3,13 @@
 //! conflicted (`CONFLICT`), as an update's review shows them. Every name from the template is
 //! escaped.
 
-use ctxm_core::history::AppliedTemplate;
+use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::escaped;
 use ctxm_core::update::UpdatePlan;
 
 use super::review::{code_running_count, file_lines, heading, nothing_managed, written_line};
-use crate::commands::update::review::{conflicts, names};
+use crate::commands::status::{has_own_layer, OWN};
+use crate::commands::update::review::{conflicts, templates_named};
 use crate::style::Style;
 
 pub fn lines(plan: &UpdatePlan, applied: &AppliedTemplate, style: Style) -> Vec<String> {
@@ -30,11 +31,27 @@ pub fn lines(plan: &UpdatePlan, applied: &AppliedTemplate, style: Style) -> Vec<
 
 /// `templates a, b, all at commit c2: each file is merged with the project's version`.
 fn joined(plan: &UpdatePlan, applied: &AppliedTemplate) -> String {
+    joined_setup(plan.history(), &applied.commit)
+}
+
+/// The setup a whole is planned with and its one commit: `templates a, b, then the project's
+/// own, all at commit c2: each file is merged with the project's version`.
+pub(super) fn joined_setup(history: &History, commit: &str) -> String {
     format!(
-        "templates {}, all at commit {}: each file is merged with the project's version",
-        names(&plan.history().templates),
-        escaped(&applied.commit)
+        "{}, all at commit {}: each file is merged with the project's version",
+        setup_named(history),
+        escaped(commit)
     )
+}
+
+/// `templates a, b` (or `template a`), with `, then the project's own` when its own layer writes a
+/// file.
+pub(super) fn setup_named(history: &History) -> String {
+    let templates = templates_named(&history.templates);
+    match has_own_layer(history.files.iter()) {
+        true => format!("{templates}, then {OWN}"),
+        false => templates,
+    }
 }
 
 /// After the write: the apply's line, then the files left conflicted and how to resolve them.

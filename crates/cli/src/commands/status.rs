@@ -3,7 +3,7 @@
 //! Exits 2 while a conflict is left.
 
 use ctxm_core::history::{load_history, AppliedTemplate, History, HistoryError, ManagedFile};
-use ctxm_core::library::escaped;
+use ctxm_core::library::{escaped, OWN_LAYER};
 use ctxm_core::status::{project_status, FileState, FileStatus, ProjectStatus};
 use ctxm_project_fs::ProjectDir;
 
@@ -11,6 +11,11 @@ use crate::error::{shown, CliError};
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
+
+/// The project's own layer, for people (REQ-009 §2a.7); the lock and porcelain write `.`.
+// `ctxm draft`'s `printed::OWN` repeats it, outside this task's scope (proposed:
+// own-layer-word-shared.md).
+pub(super) const OWN: &str = "the project's own";
 
 pub fn show(output: &Output) -> Result<ExitStatus, CliError> {
     let status = project_status(&project()).map_err(broken_history)?;
@@ -70,7 +75,8 @@ fn print_summary(status: &ProjectStatus, output: &Output) -> Result<(), CliError
     for template in &status.templates {
         output.line(&output.stdout_style().bold(&applied(template)))?;
     }
-    let several = status.templates.len() > 1;
+    let files = status.files.iter().map(|file| &file.file);
+    let several = status.templates.len() > 1 || has_own_layer(files);
     for file in &status.files {
         let shown = if several {
             path_with_templates(&file.file)
@@ -91,11 +97,30 @@ fn applied(template: &AppliedTemplate) -> String {
     )
 }
 
-/// `CLAUDE.md (game-code, nix)`: in a project with several templates, the ones the file belongs
-/// to, in the order they were applied (REQ-009 §2a.5).
+/// `CLAUDE.md (game-code, nix)`: in a project with several templates, or with its own layer, the
+/// ones the file belongs to, in the order they were applied, and the project's own last
+/// (REQ-009 §2a.5, §2a.7).
 fn path_with_templates(file: &ManagedFile) -> String {
-    let names: Vec<String> = file.templates.iter().map(|name| escaped(name)).collect();
+    let names: Vec<String> = file
+        .templates
+        .iter()
+        .map(|name| writer_named(name))
+        .collect();
     format!("{} ({})", escaped(&file.path), names.join(", "))
+}
+
+/// Whether any of the files is written by the project's own layer.
+pub(super) fn has_own_layer<'a>(mut files: impl Iterator<Item = &'a ManagedFile>) -> bool {
+    files.any(|file| file.belongs_to(OWN_LAYER))
+}
+
+/// One writer of a file for people: a template's name, escaped, or the project's own layer in
+/// words, never the lock's `.` (REQ-009 §2a.7).
+pub(super) fn writer_named(name: &str) -> String {
+    if name == OWN_LAYER {
+        return OWN.to_string();
+    }
+    escaped(name)
 }
 
 /// `modified   CLAUDE.md`, with the path as `shown`; an unreadable file also says why.

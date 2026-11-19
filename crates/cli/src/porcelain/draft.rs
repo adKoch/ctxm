@@ -1,8 +1,9 @@
 //! The records of `ctxm draft` (TSK-161): the draft's setup after each edit, its preview file by
-//! file, and one file's lines with where each comes from.
+//! file, and one file's lines with where each comes from; and the review of applying it (TSK-170).
 
-use ctxm_core::draft::{Draft, DraftPreview, OwnFragment, PreviewFile};
+use ctxm_core::draft::{Draft, DraftPlan, DraftPreview, OwnFragment, PreviewFile};
 
+use super::plan::update_files;
 use super::record;
 
 /// `draft-template <name>` per template in the draft's order, then `draft-own <target>
@@ -27,6 +28,16 @@ fn own(fragment: &OwnFragment) -> String {
 pub fn draft_preview(preview: &DraftPreview) -> String {
     let fields = [&preview.draft_commit, &preview.commit, &preview.id];
     record("draft", &fields.map(String::as_str))
+}
+
+/// The review of applying the draft (`apply` with no template): the `draft` record and the
+/// draft's setup, as `draft show` prints them, then an update's records file by file.
+pub fn draft_apply_plan(plan: &DraftPlan, draft: &Draft) -> Vec<String> {
+    let fields = [&plan.draft_commit, &plan.commit, plan.plan().id()];
+    let mut lines = vec![record("draft", &fields)];
+    lines.extend(draft_setup(draft));
+    lines.extend(update_files(plan.plan()));
+    lines
 }
 
 /// `draft-file <path> <change> <conflicted|clean> [<source>]...`: one file applying the draft

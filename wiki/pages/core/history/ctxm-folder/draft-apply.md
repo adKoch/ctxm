@@ -4,7 +4,8 @@ reviewed: 2026-11-18
 ---
 # Applying a draft and the own layer
 
-Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-022 §2, §4); the CLI command is TSK-161.
+Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-022 §2, §4); the CLI command is
+`ctxm apply` with no template (TSK-170, `../../../cli/apply-command/draft.md`).
 
 ## The plan
 `plan_draft(library, project, &PreviewRequest)` returns a `DraftPlan`: `plan()` (an `UpdatePlan`: files, history,
