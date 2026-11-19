@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/development/packaging/install.md   # what `nix run` and `nix build` print, if the install paths fail
   - wiki/pages/development/packaging/gotchas.md   # known packaging traps
   - wiki/pages/development/scripts.md   # the check and release-scenario scripts
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve"; the version task is part of the approved 0.7 plan)
 ---
@@ -57,3 +57,7 @@ Scenario: the install paths report it
   Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly Cargo.toml, Cargo.lock, web/package.json + package-lock.json, cli.rs, scenarios.sh and the docs/packaging.md Size line. The API contract version (openapi.yaml) stays.
   Wiki: updated wiki/pages/development/packaging/versions.md — added API contract 0.6.0 since 0.7 (TSK-162); how the Size line is measured; the source archive is the flake output `release-source`, not `source`; reviewed date set to 2026-11-19
   Wiki: saved ~5 min (versions.md) | cost ~2 min (the name of the source archive's flake output)
+- 2026-11-19: review round 1: CHANGES REQUESTED (blocking: the Size bullet split the info.version bullet in versions.md, so its check-api line now reads wrong). Sent back to the worker (review round 2/3).
+  Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly Cargo.toml, Cargo.lock, web/package.json + package-lock.json (top and packages.""), cli.rs, scenarios.sh and the docs/packaging.md Size line; openapi.yaml's info.version is separate and stays
+  Wiki: read wiki/pages/development/packaging/versions.md
+  Wiki: saved ~5 min (versions.md: the file list made the scope check direct)
