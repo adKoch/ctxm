@@ -3,8 +3,8 @@ release: v0.7.0-rc.1
 plan: records/transition/release-management/v0.7-plan.md
 requirement: REQ-009 (with amendment 1 and its later lines)
 commit: tag v0.7.0-rc.1 (final testing on d58db964; after it only the tester's scope review, wiki upkeep and records)
-status: awaiting owner acceptance
-approved_by:
+status: accepted
+approved_by: adam koc (chat, 2026-11-19 — "ok, release approved"); tagged v0.7.0 on the rc.1 commit
 ---
 
 # Release candidate v0.7.0-rc.1: several templates per project, and drafts you read before applying

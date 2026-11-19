@@ -1,7 +1,7 @@
 ---
 id: REQ-009
 title: Several templates per project, and a viewable draft before applying
-status: approved
+status: done
 owner: adam koc
 approved_by: adam koc (chat, 2026-11-18 — "Approve")
 release: 0.7
