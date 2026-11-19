@@ -1,7 +1,7 @@
 ---
 id: TSK-173
 title: "Correction: one commit-id rule, one UpdateError mapping, and stale words about held draft files"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 3
@@ -71,3 +71,4 @@ Scenario: checks
 ## Log
 - 2026-11-19: triaged by the Leader from proposed/commit-id-rule-repeated.md, update-error-mapping-repeated.md,
   draft-held-file-comment.md and the TSK-171 review (give_back wrapper); corrections with standing approval.
+- 2026-11-19: references set by the librarian (5e047982). Dispatched to worker (parallel with TSK-162 and the other correction).

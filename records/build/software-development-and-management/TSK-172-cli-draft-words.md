@@ -1,7 +1,7 @@
 ---
 id: TSK-172
 title: "Correction: the CLI says when a kept file is no longer managed, prints draft content like diff, and names shared words once"
-status: submitted
+status: working
 requirement: REQ-009
 release: 0.7
 milestone: 3
@@ -77,3 +77,4 @@ Scenario: checks
 - 2026-11-19: triaged by the Leader from proposed/draft-show-content-escaping.md, shared-library-source-name.md,
   own-layer-word-shared.md, and the TSK-171 review note (the CLI does not read `PreviewFile::managed`); corrections
   with standing approval.
+- 2026-11-19: references set by the librarian (5e047982). Dispatched to worker (parallel with TSK-162 and the other correction).
