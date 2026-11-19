@@ -20,7 +20,7 @@ version string stays.
   invalid-JSON warning words), `0.5.0` since 0.6 (TSK-131: list and template answers say what a template inherits
   from), `0.6.0` since 0.7 (TSK-162: several templates, own layer and draft preview); raised by the task that changes
   the contract.
+  `scripts/check-api.sh` does not compare it with the program's.
 - The "Size" line of `docs/packaging.md` is measured, not guessed: `nix build .#ctxm`, then
   `stat -L -c %s result/bin/ctxm`. The source archive is the flake output `release-source` (not `source`):
   `nix build .#release-source` gives `ctxm-<version>-source.tar.gz`.
-  `scripts/check-api.sh` does not compare it with the program's.
