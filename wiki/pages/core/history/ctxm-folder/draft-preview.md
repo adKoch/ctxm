@@ -31,8 +31,9 @@ marks (`draft-apply.md`): it checks the draft (`Draft::validate`, `PreviewError:
   `library_changed()` says when the draft was made at another (REQ-009 §2a.2). The library store must be opened at
   that commit.
 - Each `PreviewFile` holds the `UpdatedFile` an update reports (`change`, `before` = the file on disk, `content`,
-  `conflicted`, risks, warnings) and `marks`, one `LineMark` per content line. `diff()` is `ChangeSides`'s diff
-  (`../status-and-diff/local-diff.md`).
+  `conflicted`, risks, warnings), `marks`, one `LineMark` per content line, and `managed`: whether the lock names
+  the file after the apply (a left-out file is released, never held; `draft-apply.md`). `diff()` is `ChangeSides`'s
+  diff (`../status-and-diff/local-diff.md`).
 - So the preview of a draft that adds a template equals `plan_applying`'s `Added` plan file for file.
 
 ## Marks of a merged file

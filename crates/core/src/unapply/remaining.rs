@@ -59,9 +59,9 @@ fn remove_template_without_files(history: &mut History, name: &str) {
 }
 
 /// The history after a template is taken out of several (`update::plan_taken_out`) or a draft
-/// applied ends as an unapply's: a file held with its original (a draft's; a template taken out
-/// holds none, REQ-009 §6.2) still names the template, which therefore stays listed, and the
-/// recorded folders no managed file is left in are removed when empty. Returns those folders.
+/// applied ends as an unapply's: a template a file still names stays listed (neither holds a file
+/// of the template it leaves out: each is released, REQ-009 §6.2, TSK-171), and the recorded
+/// folders no managed file is left in are removed when empty. Returns those folders.
 pub(crate) fn finish_taken_out(before: &History, history: &mut History) -> Vec<String> {
     history.templates = still_named(before, history);
     let recorded = History {

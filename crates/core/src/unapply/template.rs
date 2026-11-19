@@ -9,7 +9,9 @@ use std::collections::BTreeMap;
 use crate::history::{load_history, AppliedTemplate, History, ProjectFiles};
 use crate::library::LibraryStore;
 use crate::rendering::ProjectBuiltins;
-use crate::update::{plan_taken_out, TakenOut, UpdateError, UpdatePlan, UpdateRequest};
+use crate::update::{
+    plan_taken_out, planning_failure, TakenOut, UpdateError, UpdatePlan, UpdateRequest,
+};
 
 use super::error::UnapplyError;
 use super::given_back::release;
@@ -89,10 +91,5 @@ pub fn pin_after<'h>(history: &'h History, template: &str) -> Option<&'h Applied
 
 /// `plan_taken_out` looks up no template, so only a failure of the plan itself comes back.
 fn planning_error(error: UpdateError) -> UnapplyError {
-    match error {
-        UpdateError::Plan(error) => UnapplyError::Plan(error),
-        UpdateError::NotApplied(template) => {
-            unreachable!("no applied template `{template}` is looked up")
-        }
-    }
+    UnapplyError::Plan(planning_failure(error))
 }

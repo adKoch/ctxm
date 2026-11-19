@@ -178,8 +178,8 @@ pub(crate) fn template_names(history: &History) -> Vec<String> {
     names.collect()
 }
 
-/// The failure of a plan that looks up no applied template (adding one, previewing a draft):
-/// only the planning itself can fail, as in an apply.
+/// The failure of a plan that looks up no applied template (adding one, taking one out of
+/// several, previewing or applying a draft): only the planning itself can fail, as in an apply.
 pub(crate) fn planning_failure(error: UpdateError) -> ApplyError {
     match error {
         UpdateError::Plan(error) => error,

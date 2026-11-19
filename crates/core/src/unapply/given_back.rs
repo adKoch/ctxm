@@ -13,20 +13,11 @@ use super::file::{self as unapplied, FileUnapply};
 use super::inputs::FileInputs;
 use super::plan::{UnappliedFile, UnapplyChange};
 
-/// `update::files::GiveBack` of a draft applied: a template or own fragment the draft drops
-/// leaves as a template taken out of several leaves (`release`; REQ-009 §6.2, extended to drafts
-/// by the owner, TSK-171).
-pub(crate) fn give_back(
-    project: &dyn ProjectFiles,
-    managed: &ManagedFile,
-) -> Result<FileUpdate, UpdateError> {
-    release(project, managed)
-}
-
-/// `update::files::GiveBack` of a template taken out of several (REQ-009 §6.2): a file whose
-/// original cannot be given back (edited into a conflict, or deleted) stays as the owner left it
-/// and is no longer managed, so the template leaves the lock and never comes back.
-pub(super) fn release(
+/// `update::files::GiveBack` of a template taken out of several (REQ-009 §6.2) and of a draft
+/// applied (a template or own fragment the draft drops; extended to drafts by the owner, TSK-171):
+/// a file whose original cannot be given back (edited into a conflict, or deleted) stays as the
+/// owner left it and is no longer managed, so the template leaves the lock and never comes back.
+pub(crate) fn release(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
 ) -> Result<FileUpdate, UpdateError> {

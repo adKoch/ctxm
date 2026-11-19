@@ -20,8 +20,8 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
   draft's values; a value the draft does not have is gone.
 - **Left out (TSK-171; REQ-009 §6.2, extended to drafts by the owner):** a managed file no part of the draft writes
   is given back by the restore table (`../plans/unapply-restore.md`) when one of its writers left the setup (a
-  template, or the own layer: `Before::left_out`), on `unapply --template`'s code path: `unapply::give_back` is
-  `given_back::release` (`../plans/unapply-plan/several.md`). A file the restore would hold (edited into a
+  template, or the own layer: `Before::left_out`), on `unapply --template`'s code path: its `GiveBack` is
+  `unapply::release` (`../plans/unapply-plan/several.md`). A file the restore would hold (edited into a
   conflict, or deleted) stays as the owner left it and is no longer managed, so a dropped template always leaves the
   lock and never comes back on an update. A file only a kept template stopped writing is dropped as an update drops
   it (`../plans/dropped-files.md`: held when it has an original).

@@ -24,7 +24,7 @@ mod template;
 mod tests;
 
 pub use error::UnapplyError;
-pub(crate) use given_back::give_back;
+pub(crate) use given_back::release;
 pub(crate) use identity::taken_out_id;
 pub use plan::{KeptReason, OriginalFlag, UnappliedFile, UnapplyChange, UnapplyPlan};
 pub(crate) use remaining::finish_taken_out;

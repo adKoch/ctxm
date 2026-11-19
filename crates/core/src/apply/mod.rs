@@ -26,7 +26,7 @@ pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 use crate::history::{load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles};
 use crate::library::{flatten, problem_with, LibraryStore};
 use crate::rendering::{ProjectBuiltins, RenderContext};
-use crate::update::{plan_added, Added, UpdateError, UpdatePlan, UpdateRequest};
+use crate::update::{plan_added, planning_failure, Added, UpdatePlan, UpdateRequest};
 
 /// What to apply and with which values. `source` and `commit` pin the library the store reads
 /// (the adapter chose the commit when it was opened); they go into the history as they are.
@@ -67,7 +67,7 @@ pub fn plan_applying(
         before,
         request: as_update(request),
     };
-    let plan = plan_added(library, project, added).map_err(added_error)?;
+    let plan = plan_added(library, project, added).map_err(planning_failure)?;
     Ok(Applying::Added(plan))
 }
 
@@ -79,16 +79,6 @@ fn as_update<'a>(request: &ApplyRequest<'a>) -> UpdateRequest<'a> {
         commit: request.commit,
         values: request.values,
         project: request.project,
-    }
-}
-
-/// Only `plan_update` asks for a template the project lists; adding one fails as an apply does.
-fn added_error(error: UpdateError) -> ApplyError {
-    match error {
-        UpdateError::Plan(error) => error,
-        UpdateError::NotApplied(template) => {
-            unreachable!("no applied template `{template}` is looked up")
-        }
     }
 }
 
