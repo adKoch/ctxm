@@ -5,13 +5,13 @@
 use ctxm_core::draft::{
     preview_draft, read_draft, Draft, DraftPreview, PreviewFile, PreviewRequest,
 };
-use ctxm_core::library::escaped;
+use ctxm_core::library::{escaped, escaped_keeping_lines};
 
 use super::arguments::DraftShowArguments;
 use super::lines::{marked_lines, MarkedLine};
-use super::printed::{self, named, print};
-use super::{failed, no_draft, out, SOURCE};
-use crate::commands::apply::project_builtins;
+use super::printed::{self, left_behind, named, print};
+use super::{failed, no_draft, out};
+use crate::commands::apply::{project_builtins, SOURCE};
 use crate::commands::open_library;
 use crate::commands::status::project;
 use crate::environment::Environment;
@@ -96,17 +96,21 @@ fn print_records(
             text: line.text,
         })
     });
-    let mut printed = vec![printed::file_record(file)];
+    let mut printed = printed::file_records(file);
     printed.extend(records);
     print(&printed, output)
 }
 
-/// `CLAUDE.md: create`, with what keeps its lines from being shown.
+/// `CLAUDE.md: create`, `notes.md: keep, kept as it is; no longer managed`, with what keeps its
+/// lines from being shown.
 fn heading(file: &PreviewFile, not_text: bool) -> String {
     let updated = &file.file;
     let mut heading = format!("{}: {}", escaped(&updated.path), updated.change.name());
     if updated.conflicted {
         heading.push_str(", conflicted");
+    }
+    if let Some(words) = left_behind(file) {
+        heading.push_str(&format!(", {words}"));
     }
     match (&updated.content, not_text) {
         (None, _) => heading.push_str(" (absent after applying the draft)"),
@@ -122,7 +126,7 @@ fn label_width(lines: &[MarkedLine]) -> usize {
     widths.max().unwrap_or(0)
 }
 
-/// `  game-code          | # A`: the text escaped as every template-supplied text is (ADR-014);
+/// `  game-code          | # A`: the text escaped as `ctxm diff` escapes file content (ADR-014);
 /// an empty line ends at the bar.
 fn marked(line: &MarkedLine, width: usize) -> String {
     let label = named(line.origin);
@@ -130,5 +134,5 @@ fn marked(line: &MarkedLine, width: usize) -> String {
     if line.text.is_empty() {
         return marked;
     }
-    format!("{marked} {}", escaped(line.text))
+    format!("{marked} {}", escaped_keeping_lines(line.text))
 }

@@ -36,8 +36,9 @@ use crate::porcelain;
 use crate::registry::Registration;
 use session::{print_dry_run, Confirmation};
 
-/// Where the template comes from: the `local/` section of the library (ADR-005).
-const SOURCE: &str = "local";
+/// Where the template comes from: the `local/` section of the library (ADR-005). The one name
+/// `apply` and `draft` use.
+pub(super) const SOURCE: &str = "local";
 
 /// What can change an apply's or an update's plan between a dry run and `--yes`.
 pub(super) const LIBRARY_INPUTS: &str = "the library, the project's files or the values";

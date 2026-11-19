@@ -5,6 +5,7 @@
 use ctxm_core::history::{load_history, AppliedTemplate, History, HistoryError, ManagedFile};
 use ctxm_core::library::{escaped, OWN_LAYER};
 use ctxm_core::status::{project_status, FileState, FileStatus, ProjectStatus};
+use ctxm_core::update::{UpdateChange, UpdatedFile};
 use ctxm_project_fs::ProjectDir;
 
 use crate::error::{shown, CliError};
@@ -12,10 +13,19 @@ use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 
-/// The project's own layer, for people (REQ-009 §2a.7); the lock and porcelain write `.`.
-// `ctxm draft`'s `printed::OWN` repeats it, outside this task's scope (proposed:
-// own-layer-word-shared.md).
+/// The project's own layer, for people (REQ-009 §2a.7); the lock and porcelain write `.`. The
+/// one name `status`, `apply` and `draft` use.
 pub(super) const OWN: &str = "the project's own";
+
+/// What a plan says of a file it keeps as it is that the lock no longer names after it: one a
+/// dropped template or own part leaves behind (TSK-171, `dropped-files.md`).
+pub(super) const KEPT_UNMANAGED: &str = "kept as it is; no longer managed";
+
+/// Whether a planned file is kept as it is and not managed after the plan (`managed`: the
+/// history after it names the file).
+pub(super) fn kept_unmanaged(file: &UpdatedFile, managed: bool) -> bool {
+    file.change == UpdateChange::Keep && !managed
+}
 
 pub fn show(output: &Output) -> Result<ExitStatus, CliError> {
     let status = project_status(&project()).map_err(broken_history)?;

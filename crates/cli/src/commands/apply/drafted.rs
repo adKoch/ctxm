@@ -6,6 +6,7 @@
 
 mod registered;
 mod review;
+mod reviewed;
 
 use ctxm_core::draft::{plan_draft, read_draft, Draft, DraftPlan, PreviewRequest};
 use ctxm_core::history::WritePlan;

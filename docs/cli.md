@@ -83,7 +83,8 @@ byte the ones it showed. The review: `apply the draft (commit <c>, source local)
 <a>, <b>`, followed by `, then the project's own` when the draft has own files, `, all at commit <c>: each file is
 merged with the project's version`; `The library changed since the draft was made at commit <old>: planned at commit
 <c>.` when the library moved since; then the files, marks, conflicts, count and `plan <identifier>` as when adding a
-template. The question, `--dry-run` and `--yes <identifier>` are an apply's; the identifier `draft show --porcelain`
+template (a file a dropped template or own file leaves behind has the line `kept as it is; no longer managed`, as in
+`ctxm draft show`). The question, `--dry-run` and `--yes <identifier>` are an apply's; the identifier `draft show --porcelain`
 prints in its `draft` record is the same one. A `--yes` identifier whose plan changed since it was shown (the library,
 a project file or the draft moved) is refused with exit 1 and nothing written, saying `the plan changed since ...`
 and, when the library moved since the draft was made, the commit it is planned at now. After the write the draft is
@@ -271,9 +272,12 @@ empty in a new folder. Each step prints the draft: `Draft at library commit <c>:
   `Applying it would write:` and one line per file, `  <change> <path>  (<sources>)` (`conflicted` after it when it
   would be), the change being one of `update`'s (`create`, `modify`, `unchanged`, `skip`, `drop`, `keep`) and the
   sources the templates of its lines, `the project's own`, and `already in the file`, in the order they first occur.
-- `draft show <file>` prints `<path>: <change>`, then every line of the result as `  <source> | <text>`: the template
-  that put it there, `the project's own`, or `already in the file`. The text is escaped as names are (Output). A file
-  that is not text, or absent after the apply, has no lines and says so on its first line.
+  A file a template or own file the draft drops leaves behind (you edited or deleted it) ends with `; kept as it is;
+  no longer managed`: applying the draft leaves it as it is and the lock no longer names it.
+- `draft show <file>` prints `<path>: <change>` (`, kept as it is; no longer managed` after it for a file left
+  behind), then every line of the result as `  <source> | <text>`: the template that put it there, `the project's
+  own`, or `already in the file`. The text is escaped as `diff` escapes file content (Output). A file that is not
+  text, or absent after the apply, has no lines and says so on its first line.
 - `draft show --out <dir>` writes every file present after the apply, with its content and executable flag, into
   `<dir>` (relative to the project), and nothing in the project: `Wrote <n> files of the draft's result to <dir>;
   the project is unchanged.` The files are written all or nothing; when writing them fails, the folder (and any
@@ -368,6 +372,7 @@ line (notes, prompts) goes to stderr.
 | `draft-template` | `draft-template`, template name | `draft add`, `remove`, `add-file`, `remove-file`, after `library`, one per template of the draft in its order; `draft show` without a file and `apply` with no template, after `draft` |
 | `draft-own` | `draft-own`, target, merge type (`default` when none is set), `rendered` or `plain` | after the `draft-template` records, one per own file of the draft in the order added |
 | `draft-file` | `draft-file`, path, change (as `update`'s), `conflicted` or `clean`, then one trailing field per source of its lines in the order they first occur: a template name, or `.` for the project's own | `draft show` without a file, last, one per file in the plan's order; `draft show <file>`, first after `library` |
+| `no-longer-managed` | `no-longer-managed`, path: a file the draft keeps as it is (`keep`) that the lock no longer names after applying it, left behind by a template or own file the draft drops | `draft show` (with or without a file), right after the file's `draft-file`; `apply` with no template, after the records of every file, one per such file in the plan's order |
 | `draft-line` | `draft-line`, path, line number (from 1), source (a template name, `.` for the project's own, empty for a line already in the file), the line's text without its line break | `draft show <file>`, after `draft-file`, one per line; none for a file that is not text or absent after |
 | `draft-out` | `draft-out`, folder, number of files written | `draft show --out`, after `library` |
 | `draft-dropped` | `draft-dropped` | `draft drop` |

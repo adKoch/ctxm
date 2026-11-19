@@ -6,12 +6,11 @@ use ctxm_core::draft::{Draft, DraftPreview, OwnFragment, PreviewFile};
 use ctxm_core::library::escaped;
 
 use super::lines::{origins, Origin};
+use crate::commands::status::{kept_unmanaged, KEPT_UNMANAGED, OWN};
 use crate::error::CliError;
 use crate::output::Output;
 use crate::porcelain;
 
-/// The project's own layer, for people (REQ-009 §2a.7).
-pub const OWN: &str = "the project's own";
 /// A line that was in the file on disk already.
 pub const EXISTING: &str = "already in the file";
 
@@ -57,7 +56,7 @@ pub fn preview(preview: &DraftPreview, draft: &Draft, output: &Output) -> Result
     if output.is_porcelain() {
         let mut lines = vec![porcelain::draft_preview(preview)];
         lines.extend(porcelain::draft_setup(draft));
-        lines.extend(preview.files.iter().map(file_record));
+        lines.extend(preview.files.iter().flat_map(file_records));
         return print(&lines, output);
     }
     let mut lines = setup(draft);
@@ -67,8 +66,9 @@ pub fn preview(preview: &DraftPreview, draft: &Draft, output: &Output) -> Result
     print(&lines, output)
 }
 
-/// The `draft-file` record, its sources without the lines already in the file.
-pub fn file_record(file: &PreviewFile) -> String {
+/// The `draft-file` record, its sources without the lines already in the file, and
+/// `no-longer-managed` when the file is left behind.
+pub fn file_records(file: &PreviewFile) -> Vec<String> {
     let found = origins(&file.marks);
     let sources = found.iter().filter(|origin| **origin != Origin::Existing);
     let sources: Vec<&str> = sources.map(|origin| origin.source()).collect();
@@ -85,7 +85,8 @@ fn library_changed(preview: &DraftPreview) -> Option<String> {
     })
 }
 
-/// `  create     CLAUDE.md  (game-code, the project's own)`, and `conflicted` when it would be.
+/// `  create     CLAUDE.md  (game-code, the project's own)`, `conflicted` when it would be, and
+/// `kept as it is; no longer managed` for a file a dropped template or own part leaves behind.
 fn file_line(file: &PreviewFile) -> String {
     let updated = &file.file;
     let conflicted = if updated.conflicted {
@@ -95,7 +96,16 @@ fn file_line(file: &PreviewFile) -> String {
     };
     let path = escaped(&updated.path);
     let change = updated.change.name();
-    format!("  {change:<9} {path}{}{conflicted}", sources(file))
+    let line = format!("  {change:<9} {path}{}{conflicted}", sources(file));
+    match left_behind(file) {
+        Some(words) => format!("{line}; {words}"),
+        None => line,
+    }
+}
+
+/// `kept as it is; no longer managed` when the draft leaves the file behind (TSK-171).
+pub fn left_behind(file: &PreviewFile) -> Option<&'static str> {
+    kept_unmanaged(&file.file, file.managed).then_some(KEPT_UNMANAGED)
 }
 
 /// `  (game-code, the project's own)`; nothing for a file absent after.

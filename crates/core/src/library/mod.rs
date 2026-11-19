@@ -37,9 +37,15 @@ pub use flattened::{FlatEntry, Flattened};
 pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
 pub use manifest::{FragmentItem, Item, Manifest};
 pub use own::{flatten_with_own, OWN_LAYER};
-pub(crate) use paths::escaped_keeping_lines;
 pub use paths::{check_relative, check_storable, escaped, PathProblem};
 pub use store::{LibraryStore, StoreError};
 pub(crate) use variables::problem_with;
 pub use variables::VariableProblem;
 pub use writer::{LibraryWriter, WriteError};
+
+/// Like `escaped`, but keeps line breaks and prints quotes and backslashes as they are: the
+/// grammar of file content (`ctxm diff`, `ctxm draft show <file>`) and of messages that have
+/// lines of their own. Public so the CLI reuses it instead of repeating it (ADR-014).
+pub fn escaped_keeping_lines(text: &str) -> String {
+    paths::escaped_keeping_lines(text)
+}
