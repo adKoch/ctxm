@@ -78,3 +78,11 @@ Scenario: checks
   (TSK-169 worker). Correction with the owner's approval.
 - 2026-11-18: references set by the librarian (690fd95d); unapply-plan/several.md added to scope. Dispatched to worker (parallel with TSK-170).
 - 2026-11-19: the session restarted mid-task; uncommitted work found intact in the worktree; worker resumed.
+- 2026-11-19: submission cdfeb289. Sent to reviewer (round 1). Note: the new `PreviewFile::managed` is not shown by the CLI yet (follow-up for the draft show/apply review wording).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-apply.md — the draft plan reaches left-out files through `Before::left_out` → `GiveBack` from `Recording::Drafted`, so swapping the GiveBack is the whole behavioural change
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan/several.md — `given_back::release` turns a held file into `Release::Keep` (no longer managed), so the template leaves the lock; that is the path shared
+  Wiki: updated wiki/pages/core/history/ctxm-folder/draft-apply.md (only the "Left out" bullet, plus a new "Preview of a kept file" bullet right after it)
+  Wiki: updated wiki/pages/core/history/plans/unapply-plan/several.md
+  Wiki: also used wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/plans/dropped-files.md (via update/released.rs)
+  Wiki: saved ~15 min (unapply-plan/several.md) | cost ~5 min (how the preview could express "no longer managed"; UpdateChange::Keep's doc says files with originals stay managed)
+  Proposed: records/build/software-development-and-management/proposed/draft-held-file-comment.md
