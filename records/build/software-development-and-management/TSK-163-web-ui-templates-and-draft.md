@@ -7,7 +7,7 @@ release: 0.7
 milestone: 3
 branch: task/TSK-163-web-draft
 depends_on: [TSK-162]
-scope: [web/src/views/ProjectScreen.svelte, web/src/views/DraftScreen.svelte, web/src/views/IncomingScreen.svelte, web/src/lib/draft/**, web/src/lib/routes.ts, web/src/lib/navigation.ts, web/src/lib/routes-history.ts, web/stub/**, web/tests/client.test.ts, web/src/lib/api/client.ts, web/src/lib/api/project-types.ts, web/src/lib/api/draft-types.ts, web/src/lib/CodeMarks.svelte, web/src/lib/CodeView.svelte, web/src/App.svelte, web/tests/project*.test.ts, web/tests/draft*.test.ts, web/tests/helpers.ts, web/tests/navigation-routes.test.ts, docs/web-ui.md, wiki/pages/web-ui/screens/**, wiki/pages/web-ui/README.md, wiki/pages/web-ui/checks/stub-and-tests.md]
+scope: [web/src/views/ProjectScreen.svelte, web/src/views/DraftScreen.svelte, web/src/views/IncomingScreen.svelte, web/src/lib/draft/**, web/src/lib/routes.ts, web/src/lib/navigation.ts, web/src/lib/routes-history.ts, web/stub/**, web/tests/client.test.ts, web/src/lib/api/client.ts, web/src/lib/api/project-types.ts, web/src/lib/api/draft-types.ts, web/src/lib/CodeMarks.svelte, web/src/lib/CodeView.svelte, web/src/App.svelte, web/src/lib/shell/trail.ts, web/tests/shell.test.ts, web/tests/project*.test.ts, web/tests/draft*.test.ts, web/tests/helpers.ts, web/tests/navigation-routes.test.ts, docs/web-ui.md, wiki/pages/web-ui/screens/**, wiki/pages/web-ui/README.md, wiki/pages/web-ui/checks/stub-and-tests.md]
 wiki:
   - wiki/pages/core/history/ctxm-folder/draft-preview.md   # what a mark, "managed" and "libraryChanged" mean in the core
   - wiki/pages/core/history/plans/attribution.md   # where a line comes from: template, own, already in the file
@@ -94,3 +94,13 @@ Scenario: checks
 - 2026-11-19: written by the Leader; starts after TSK-162 merges.
 - 2026-11-19: references set by the librarian (67636f9c). Leader widened scope on its flags: web/src/lib/navigation.ts, routes-history.ts, web/stub/**, web/tests/client.test.ts, wiki/pages/web-ui/checks/stub-and-tests.md. Dispatch after TSK-162 merges (draft-api.md exists only on its branch).
 - 2026-11-19: dispatched to worker (TSK-162 merged 332ad442).
+- 2026-11-19: exception (input-required): a new screen kind needs a case in web/src/lib/shell/trail.ts (outside scope); work committed ebb909ed. Leader decision (scoping slip): option 1, web/src/lib/shell/trail.ts and web/tests/shell.test.ts join `scope:`. Sent back to the worker.
+  Wiki: must-read wiki/pages/server/draft-api.md — each previewed file has `managed`, `content`, `lineSources` (`template` / `own` / `existing`) and `diff`, and a line's template can be a linked one not in `templates`
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/projects.md — the incoming table's narrow-width layout and its danger bar for code-running rows, reused for the draft's file table
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — a screen loads with `{#await}` on a `$derived` client call, and errors go to `ErrorBox`
+  Wiki: must-read wiki/pages/web-ui/screens/addresses/README.md — addresses hold raw names, one segment each, and Labels are looked up again (`screenOf`)
+  Wiki: also used wiki/pages/cli/draft-command/README.md (the words "the project's own", "already in the file", "kept as it is; no longer managed"), wiki/pages/web-ui/screens/look/README.md, wiki/pages/web-ui/checks/ui-testing.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/core/history/ctxm-folder/draft-preview.md
+  Wiki: created wiki/pages/web-ui/screens/draft.md
+  Wiki: updated wiki/pages/web-ui/screens/README.md, structure.md, operations.md, screens-0-2/projects.md, wiki/pages/web-ui/checks/stub-and-tests.md
+  Wiki: missing — no page says that adding a screen kind also needs `web/src/lib/shell/trail.ts` (its `covers` is in `shell.md`, not in `addresses/README.md`), so the task's scope left it out
+  Wiki: saved ~10 min (cli/draft-command/README.md) | cost ~5 min (whether a new screen kind needs other files beyond routes/navigation/App)
