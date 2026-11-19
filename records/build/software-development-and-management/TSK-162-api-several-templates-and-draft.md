@@ -9,11 +9,30 @@ branch: task/TSK-162-api-draft
 depends_on: [TSK-166, TSK-170, TSK-171]
 scope: [crates/server/src/api/mod.rs, crates/server/src/api/status.rs, crates/server/src/api/projects.rs, crates/server/src/api/incoming.rs, crates/server/src/api/incoming/**, crates/server/src/api/draft.rs, crates/server/src/api/draft/**, crates/server/src/api/refusal.rs, crates/server/tests/**, docs/api/openapi.yaml, wiki/pages/server/api-contract.md, wiki/pages/server/README.md, wiki/pages/server/draft-api.md]
 wiki:
+  - wiki/pages/core/history/plans/attribution.md   # line marks (template, own, already in the file) the preview returns
+  - wiki/pages/core/history/ctxm-folder/draft.md   # the draft's shape, and what a missing draft is
+  - wiki/pages/core/history/ctxm-folder/own-layer.md   # the own layer and how plans name it
+  - wiki/pages/core/history/status-and-diff/README.md   # status of managed files, which template writes each file
+  - wiki/pages/server/local-security.md   # token, local address and CSP hold for the new routes
+  - wiki/pages/server/api-writes.md   # core pieces the server calls, and how routes join the contract
+  - wiki/pages/cli/draft-command/README.md   # the CLI's preview, the same planning path to match
+  - wiki/pages/core/history/plans/update-plan.md   # plan identifier and refusals of the incoming update
+  - wiki/pages/web-ui/contract.md   # how the UI reads the answers (TSK-163 consumes them)
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/server/api-contract.md   # closest model: how a new answer joins openapi.yaml, its minor version and checks
+- wiki/pages/core/history/ctxm-folder/draft-preview.md   # `preview_draft`: the files, marks and differences the route returns
+- wiki/pages/core/history/plans/update-whole.md   # `plan_update` over the whole: several templates, no refusal
+
+[worker, reviewer]
+- wiki/pages/server/local-server.md   # where routes live in crates/server and how they call the blocking core
+
+[tester]
+- wiki/pages/server/server-tests.md   # how the contract tests are built and what they check
 
 ## Goal
 The local server answers what the web UI needs for projects with several templates and drafts: a project's templates
