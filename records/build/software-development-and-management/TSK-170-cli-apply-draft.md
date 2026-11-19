@@ -1,7 +1,7 @@
 ---
 id: TSK-170
 title: "CLI: ctxm apply writes a draft; the own layer shows as the project's own"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -17,7 +17,7 @@ wiki:
   - wiki/pages/core/history/update-and-unapply.md   # review step rules shared by every apply
   - wiki/pages/testing/e2e.md   # e2e sandbox and test conventions
   - wiki/pages/cli/output-and-exit-codes.md   # exit 1 for refusals, exit codes keep their meaning
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -95,3 +95,11 @@ Scenario: checks
   Wiki: missing — TSK-167's review findings 3–4, which the Goal cites, are not written down anywhere I could find; I worked from the Goal's wording
   Wiki: saved ~20 min (draft-command/README.md, apply-command/README.md) | cost ~10 min (TSK-167 review findings 3–4)
   Proposed: records/build/software-development-and-management/proposed/own-layer-word-shared.md
+- 2026-11-19: review round 1 PASS (non-blocking: "the library moved" note compares with the draft's own commit, not the commit shown; no e2e test of the registry after a draft apply, and its `gone` logic repeats unapply's; a reviewed date). Merged b74ce88e; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/cli/draft-command/README.md — the own layer is "the project's own" for people (`printed::OWN`) and `.` only in porcelain; `draft show` plans with source `local` and `project_builtins`. I checked that `drafted::Planner` builds the same request, so the identifiers match.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-apply.md — the write plan also stores the own layer and removes the draft (`compose_draft_removal`), so the CLI needs no step of its own for "the draft is gone"; `library_changed()` compares against the draft's commit (finding 1).
+  Wiki: must-read wiki/pages/cli/apply-command/README.md — after a `y` the plan is made again and compared; `--yes` skips this because it just compared. The draft flow keeps that through `Confirmation`, after its own `check_named_plan`.
+  Wiki: must-read wiki/pages/core/history/status-and-diff/README.md — status shows ` (<its templates>)` only with several templates, and one template prints 0.6's output; the change extends this only when the own layer writes a file.
+  Wiki: read wiki/pages/core/history/ctxm-folder/draft-apply.md, docs/cli.md, .claude/rules/clean-code.md, records/discover/business-analysis/REQ-009-several-templates-and-drafts.md (§2a.2, §2a.7, §4)
+  Wiki: missing — TSK-167's review findings 3–4 (the Goal cites them) are not written in any wiki page; the Leader's dispatch message gave their wording
+  Wiki: saved ~10 min (draft-apply.md: draft removal is in the core write plan) | cost ~5 min (whether `printed::OWN` was reachable from status.rs)
