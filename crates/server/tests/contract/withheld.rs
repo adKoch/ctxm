@@ -1,5 +1,5 @@
 //! A denylisted managed file (`.env`) is listed with its state, its content and diff withheld
-//! (`docs/api/README.md`, Denylist), while `ctxm diff` still shows it.
+//! (`docs/api/README.md`, Denylist), in a draft's preview too, while `ctxm diff` still shows it.
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
@@ -75,4 +75,36 @@ fn a_denylisted_files_incoming_diff_is_withheld() {
             .any(|line| line.contains(".env") || line.contains("KEY")),
         "{shown:?}"
     );
+}
+
+#[test]
+fn a_denylisted_files_draft_preview_withholds_its_content_lines_and_diff() {
+    let (sandbox, server) = secrets_applied();
+    sandbox.project_file("notes.md", b"# Notes\n");
+    let own = ["draft", "add-file", "notes.md", "--target", "NOTES.md"];
+    let drafted = sandbox.run(&own);
+    assert_eq!(exit_code(&drafted), 0, "{}", stderr_of(&drafted));
+
+    let reply = server.get(&format!("/projects/draft{}", project_query(&sandbox)));
+
+    let body = contract().check("getDraftPreview", &reply);
+    let files = body["files"].as_array().unwrap();
+    let file = |path: &str| files.iter().find(|file| file["path"]["raw"] == path);
+    let env = file(".env").expect("listed");
+    let withheld = [
+        &env["withheld"],
+        &env["content"],
+        &env["lineSources"],
+        &env["diff"],
+    ];
+    assert_eq!(
+        withheld,
+        [&json!(true), &json!(null), &json!([]), &json!([])]
+    );
+    let readme = file("README.md").expect("listed");
+    assert_eq!(
+        (&readme["withheld"], &readme["content"]["encoding"]),
+        (&json!(false), &json!("utf-8"))
+    );
+    assert!(!reply.text().contains("KEY"), "{}", reply.text());
 }
