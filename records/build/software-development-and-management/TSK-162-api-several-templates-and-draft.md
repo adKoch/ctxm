@@ -1,7 +1,7 @@
 ---
 id: TSK-162
 title: "API: a project's templates and own layer, its incoming update, and its draft's preview"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 3
@@ -18,7 +18,7 @@ wiki:
   - wiki/pages/cli/draft-command/README.md   # the CLI's preview, the same planning path to match
   - wiki/pages/core/history/plans/update-plan.md   # plan identifier and refusals of the incoming update
   - wiki/pages/web-ui/contract.md   # how the UI reads the answers (TSK-163 consumes them)
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
@@ -108,3 +108,10 @@ Scenario: checks
   Wiki: saved ~10 min (local-server.md conventions: registry-then-read order and refusal.rs as the only mapping point)
 - 2026-11-19: round-2 submission d36d59e2 (withheld test confirmed by mutation; openapi examples for the stub). Sent to reviewer (round 2).
   Wiki: updated wiki/pages/server/draft-api.md
+- 2026-11-19: review round 2 PASS. Merged 332ad442; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/server/api-contract.md — examples are validated against their schemas by vacuum; a mismatch fails as a warning (`--fail-severity warn`), checked: check-api ok
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — a managed file no template writes any more is marked `Existing` throughout (matches the new `docs.md` keep example)
+  Wiki: must-read wiki/pages/core/history/plans/update-whole.md — every template moves to the request's commit (the new incoming example shows one `fromCommit`/`toCommit` for both)
+  Wiki: must-read wiki/pages/server/local-server.md — registry check before any project file is read (unchanged, still holds)
+  Wiki: read wiki/pages/server/draft-api.md (updated)
+  Wiki: saved ~5 min (agents/reviewer/server-content-route-denylist-test.md from round 1: pointed straight at withheld.rs and its fixture)
