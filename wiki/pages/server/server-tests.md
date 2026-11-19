@@ -20,6 +20,8 @@ the e2e tests send hostile requests and the writes' guards. Split from `local-se
   sends `author_refusals::refusals` to the check, expecting the same words; `author_check_guards.rs` is its guard
   test (token, `Host`, `Origin`, a form), kept in this binary because the task's scope held no `tests/e2e` file. The
   contract binary can send raw requests too: `Served::request` with `.without(...)` or `.header(...)`.
+- Several templates, the own layer and the draft's preview (TSK-162): `several_templates.rs`, `drafts.rs` on
+  `draft_support.rs` (`draft-api.md`).
 - Reviewing: the contract tests check replies only, so a request schema (`AuthorRequest` and its `discriminator`) is
   compared by hand with the serde structs (`api/author/request.rs`) and the stub's `author-request.ts`. A refusal
   table in a test is a long data file, not a long function: build it from small functions (30 lines).

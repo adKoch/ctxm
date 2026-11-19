@@ -1,9 +1,9 @@
 //! `getIncoming`: what `ctxm update` would change, read-only. The plan is the one
-//! `ctxm -C <project> update --dry-run` makes (`update::plan_update`, no values, the same project
-//! built-ins), so its identifier is the one `ctxm update --yes <planId>` applies. Nothing is
-//! written.
+//! `ctxm -C <project> update --dry-run` makes (`update::plan_update` over every template of the
+//! project, no values, the same project built-ins), so its identifier is the one
+//! `ctxm update --yes <planId>` applies. Nothing is written.
 
-mod reviewed;
+pub mod reviewed;
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -11,7 +11,6 @@ use std::path::Path;
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::history::{AppliedTemplate, History};
-use ctxm_core::library::escaped;
 use ctxm_core::rendering::ProjectBuiltins;
 use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
@@ -31,6 +30,7 @@ use reviewed::{diff_lines, ReviewedFile, Selection};
 struct Incoming {
     project: Label,
     template: Label,
+    templates: Vec<Label>,
     source: String,
     from_commit: String,
     to_commit: String,
@@ -49,41 +49,38 @@ pub async fn get_incoming(
     blocking(move || {
         let project = Project::registered(&state, &query.project)?;
         let history = project.history()?;
-        let previous = the_template(&history)?;
+        let previous = the_templates(&history)?;
         let library = open_library(&state)?;
-        let update = Update::planned(&library, &project, &previous)?;
+        let update = Update::planned(&library, &project, previous)?;
         let selection = Selection::of(&update.plan, query.file.as_deref())?;
         ok(update.incoming(&project, &history, &selection))
     })
     .await
 }
 
-/// One template per project in 0.1, as `ctxm update` refuses others.
-fn the_template(history: &History) -> Result<AppliedTemplate, ApiError> {
-    match history.templates.as_slice() {
-        [template] => Ok(template.clone()),
-        [] => Err(ApiError::new(
-            axum::http::StatusCode::CONFLICT,
-            "not-applied",
-            "no template is applied to this project; use `ctxm apply <template>` first".into(),
-        )),
-        several => Err(several_templates(several)),
+/// The project's templates in the order they were added, never none: they move together, as
+/// `ctxm update` moves them (REQ-009 §2a.4).
+fn the_templates(history: &History) -> Result<Vec<AppliedTemplate>, ApiError> {
+    if history.templates.is_empty() {
+        return Err(not_applied());
     }
+    Ok(history.templates.clone())
 }
 
-fn several_templates(templates: &[AppliedTemplate]) -> ApiError {
-    let names: Vec<String> = templates.iter().map(|t| escaped(&t.name)).collect();
-    refusal::plan_refused(format!(
-        "several templates are applied to this project ({}); an update handles one template \
-         per project",
-        names.join(", ")
-    ))
+fn not_applied() -> ApiError {
+    ApiError::new(
+        axum::http::StatusCode::CONFLICT,
+        "not-applied",
+        "no template is applied to this project; use `ctxm apply <template>` first".into(),
+    )
 }
 
-/// The update's plan, from the pin the history records to the library's current commit.
+/// The update's plan, from the pins the history records to the library's current commit. The
+/// first template stands for the project's templates in the request and in the answer's
+/// `template`, as in `ctxm update`'s `plan` record.
 struct Update {
-    previous: AppliedTemplate,
-    target: AppliedTemplate,
+    previous: Vec<AppliedTemplate>,
+    target: Vec<AppliedTemplate>,
     plan: UpdatePlan,
 }
 
@@ -91,15 +88,19 @@ impl Update {
     fn planned(
         library: &GitLibrary,
         project: &Project,
-        previous: &AppliedTemplate,
+        previous: Vec<AppliedTemplate>,
     ) -> Result<Self, ApiError> {
-        let target = AppliedTemplate {
-            commit: library.commit(),
-            ..previous.clone()
-        };
-        let plan = plan(library, project, &target)?;
+        let commit = library.commit();
+        let target: Vec<AppliedTemplate> = previous
+            .iter()
+            .map(|template| AppliedTemplate {
+                commit: commit.clone(),
+                ..template.clone()
+            })
+            .collect();
+        let plan = plan(library, project, &target[0])?;
         Ok(Self {
-            previous: previous.clone(),
+            previous,
             target,
             plan,
         })
@@ -107,12 +108,14 @@ impl Update {
 
     fn incoming(&self, project: &Project, history: &History, selection: &Selection) -> Incoming {
         let up_to_date = self.plan.is_up_to_date(history);
+        let (previous, first) = (&self.previous[0], &self.target[0]);
         Incoming {
             project: Label::of(&project.path),
-            template: Label::of(&self.target.name),
-            source: self.target.source.clone(),
-            from_commit: self.previous.commit.clone(),
-            to_commit: self.target.commit.clone(),
+            template: Label::of(&first.name),
+            templates: self.target.iter().map(|t| Label::of(&t.name)).collect(),
+            source: first.source.clone(),
+            from_commit: previous.commit.clone(),
+            to_commit: first.commit.clone(),
             up_to_date,
             plan_id: self.plan.id().to_string(),
             code_running_changes: self.plan.code_running_changes(),
@@ -133,13 +136,13 @@ impl Update {
 fn plan(
     library: &GitLibrary,
     project: &Project,
-    target: &AppliedTemplate,
+    first: &AppliedTemplate,
 ) -> Result<UpdatePlan, ApiError> {
     let builtins = ProjectBuiltins::of_folder(Path::new(&project.path));
     let request = UpdateRequest {
-        template: &target.name,
-        source: &target.source,
-        commit: &target.commit,
+        template: &first.name,
+        source: &first.source,
+        commit: &first.commit,
         values: &BTreeMap::new(),
         project: &builtins,
     };

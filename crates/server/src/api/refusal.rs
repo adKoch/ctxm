@@ -2,6 +2,7 @@
 //! (`docs/api/README.md`, Errors) and keeps the core's message, which is already escaped.
 
 use axum::http::StatusCode;
+use ctxm_core::draft::{DraftError, PreviewError};
 use ctxm_core::history::HistoryError;
 use ctxm_core::library::{
     escaped, AuthorError, ComposeError, CopyError, LibraryError, StoreError, WriteError,
@@ -123,6 +124,20 @@ pub fn resolve(error: ResolveError) -> ApiError {
 /// An update that cannot be planned (`plan_update`'s refusal), as `ctxm update --dry-run` fails.
 pub fn plan_refused(message: String) -> ApiError {
     ApiError::new(UNPROCESSABLE, "plan-refused", message)
+}
+
+/// A stored draft that does not read, or breaks a rule a draft is held to: a state of the
+/// project the preview cannot plan from, as `ctxm draft show` refuses it.
+pub fn draft(error: DraftError) -> ApiError {
+    ApiError::new(CONFLICT, "draft-unreadable", error.to_string())
+}
+
+/// A draft that cannot be previewed: unreadable, without templates, or not planned.
+pub fn preview(error: PreviewError) -> ApiError {
+    match error {
+        PreviewError::Draft(error) => draft(error),
+        other => plan_refused(other.to_string()),
+    }
 }
 
 /// A denylisted path's content is never sent or accepted (`docs/api/README.md`, Denylist).

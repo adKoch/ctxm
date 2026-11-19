@@ -58,8 +58,9 @@ impl<'a> Selection<'a> {
     }
 }
 
-/// `none` for a skipped file's merge type, as porcelain prints it.
-fn reviewed(file: &UpdatedFile) -> ReviewedFile {
+/// `none` for a skipped file's merge type, as porcelain prints it. A draft's preview reviews its
+/// files alike.
+pub fn reviewed(file: &UpdatedFile) -> ReviewedFile {
     ReviewedFile {
         path: Label::of(&file.path),
         change: file.change.name(),

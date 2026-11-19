@@ -7,6 +7,7 @@ mod compose;
 mod conflict;
 mod description;
 mod diff;
+mod draft;
 mod editable;
 mod error;
 mod fragment;
@@ -70,6 +71,7 @@ fn project_routes() -> Router<AppState> {
         .route("/projects/status", get(status::get_project_status))
         .route("/projects/diff", get(diff::get_local_diff))
         .route("/projects/incoming", get(incoming::get_incoming))
+        .route("/projects/draft", get(draft::get_draft_preview))
         .route("/projects/conflict", get(conflict::get_conflict))
         .route(
             "/projects/resolution/plan",

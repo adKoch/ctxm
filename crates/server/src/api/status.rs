@@ -4,6 +4,7 @@
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::history::AppliedTemplate;
+use ctxm_core::library::OWN_LAYER;
 use ctxm_core::status::{project_status, FileState, FileStatus};
 use serde::{Deserialize, Serialize};
 
@@ -42,6 +43,11 @@ struct ManagedFileStatus {
     path: Label,
     state: &'static str,
     template: Label,
+    /// Every template that writes the file, in the lock's order; never the own layer.
+    templates: Vec<Label>,
+    /// The project's own layer writes the file too (REQ-009 §2a.7): its own marker, never a
+    /// template name, so the UI words it.
+    own: bool,
     reason: Option<String>,
 }
 
@@ -79,10 +85,14 @@ fn file_status(status: &FileStatus) -> ManagedFileStatus {
         FileState::Unreadable(problem) => Some(problem.to_string()),
         _ => None,
     };
+    let writers = &status.file.templates;
+    let templates = writers.iter().filter(|name| *name != OWN_LAYER);
     ManagedFileStatus {
         path: Label::of(&status.file.path),
         state: status.state.name(),
         template: Label::of(status.file.first_template()),
+        templates: Label::all(templates),
+        own: writers.iter().any(|name| name == OWN_LAYER),
         reason,
     }
 }

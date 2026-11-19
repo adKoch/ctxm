@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: ctxm local server API
-  version: 0.5.0
-  summary: What `ctxm serve` offers the web UI since release 0.6 (0.4.0 served release 0.5, 0.3.0 release 0.4, 0.2.0 release 0.3, 0.1.0 releases 0.1 and 0.2).
+  version: 0.6.0
+  summary: What `ctxm serve` offers the web UI since release 0.7 (0.5.0 served release 0.6, 0.4.0 release 0.5, 0.3.0 release 0.4, 0.2.0 release 0.3, 0.1.0 releases 0.1 and 0.2).
   description: |
     The contract between the local server (`ctxm serve`) and the web UI. The prose that goes with it (which need
     each operation serves, the core function and CLI command it matches, the text rule, security and what stays
@@ -727,7 +727,7 @@ paths:
       operationId: getProjectStatus
       tags: [projects]
       summary: The applied templates and every managed file's state (REQ-001 section 6).
-      description: 'Core: `status::project_status`. CLI: `ctxm status` (records `applied`, `file`; exit 2 while conflicted).'
+      description: 'Core: `status::project_status`. CLI: `ctxm status` (records `applied`, `file`; exit 2 while conflicted). Since 0.6.0 each file names every template that writes it (`templates`) and whether the project''s own layer does (`own`).'
       parameters:
         - $ref: '#/components/parameters/Project'
       responses:
@@ -749,13 +749,48 @@ paths:
                       - path: { raw: CLAUDE.md, shown: CLAUDE.md }
                         state: conflicted
                         template: { raw: rust, shown: rust }
+                        templates: [{ raw: rust, shown: rust }]
+                        own: false
                         reason: null
                       - path: { raw: check.sh, shown: check.sh }
                         state: unreadable
                         template: { raw: rust, shown: rust }
+                        templates: [{ raw: rust, shown: rust }]
+                        own: false
                         reason: path `check.sh` passes through a symlink, which ctxm never follows
                     conflictedFiles: 1
                     cli: { code: 2, meaning: conflicts-left }
+                severalTemplates:
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    templates:
+                      - name: { raw: game-code, shown: game-code }
+                        source: local
+                        commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                      - name: { raw: nix, shown: nix }
+                        source: local
+                        commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    files:
+                      - path: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        state: unchanged
+                        template: { raw: game-code, shown: game-code }
+                        templates: [{ raw: game-code, shown: game-code }, { raw: nix, shown: nix }]
+                        own: false
+                        reason: null
+                      - path: { raw: NOTES.md, shown: NOTES.md }
+                        state: modified
+                        template: { raw: ., shown: . }
+                        templates: []
+                        own: true
+                        reason: null
+                      - path: { raw: flake.nix, shown: flake.nix }
+                        state: unchanged
+                        template: { raw: nix, shown: nix }
+                        templates: [{ raw: nix, shown: nix }]
+                        own: true
+                        reason: null
+                    conflictedFiles: 0
+                    cli: { code: 0, meaning: success }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -824,7 +859,9 @@ paths:
       description: |
         Core: `update::plan_update` without values, as `ctxm -C <project> update --dry-run` (records `plan`,
         `change`, `mark`, `warning`, `conflict`, `up-to-date`) and `ctxm diff --incoming [<file>]` (the lines).
-        `ctxm update --yes <planId>` then applies exactly this plan. Nothing is written.
+        `ctxm update --yes <planId>` then applies exactly this plan. Nothing is written. Every template of the
+        project moves together to the library's commit (since 0.6.0 a project with several is planned, never
+        refused); `templates` lists them in order, `template` and `fromCommit` are the first one's.
       parameters:
         - $ref: '#/components/parameters/Project'
         - $ref: '#/components/parameters/OptionalFile'
@@ -840,6 +877,7 @@ paths:
                   value:
                     project: { raw: /home/me/game, shown: /home/me/game }
                     template: { raw: rust, shown: rust }
+                    templates: [{ raw: rust, shown: rust }]
                     source: local
                     fromCommit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
                     toCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
@@ -879,6 +917,124 @@ paths:
                       - ' #!/bin/sh'
                       - '-cargo test'
                       - '+cargo test --workspace'
+                severalTemplates:
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    template: { raw: game-code, shown: game-code }
+                    templates: [{ raw: game-code, shown: game-code }, { raw: nix, shown: nix }]
+                    source: local
+                    fromCommit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    toCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    upToDate: false
+                    planId: 7d2e1f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566
+                    codeRunningChanges: 0
+                    conflictedFiles: 0
+                    files:
+                      - path: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        change: modify
+                        mergeType: markdown-merge
+                        executable: false
+                        conflicted: false
+                        marks: []
+                        warnings: []
+                        withheld: false
+                    lines:
+                      - '--- a/CLAUDE.md'
+                      - '+++ b/CLAUDE.md'
+                      - '@@ -1,6 +1,6 @@'
+                      - ' # Game'
+                      - ' '
+                      - '-Game rules.'
+                      - '+Game rules, newer.'
+                      - ' # Nix'
+                      - ' '
+                      - '-Use nix.'
+                      - '+Use nix, newer.'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /projects/draft:
+    get:
+      operationId: getDraftPreview
+      tags: [projects]
+      summary: What applying the project's draft would write, read-only (REQ-009 sections 2.4, 2a.2, 2a.7).
+      description: |
+        Core: `draft::read_draft`, then `draft::preview_draft` at the library's current commit (source `local`),
+        the plan `ctxm apply` of the draft runs, as `ctxm -C <project> draft show` (records `draft`, `draft-file`,
+        `draft-line`). `ctxm apply --yes <planId>` then applies exactly this plan. The web UI never writes a
+        draft; nothing is written. A project without a draft is `409 no-draft`; a stored draft that does not read
+        is `409 draft-unreadable`; a draft without templates, or one that cannot be planned, is
+        `422 plan-refused`.
+      parameters:
+        - $ref: '#/components/parameters/Project'
+      responses:
+        '200':
+          description: The draft and every file applying it would write.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftPreview'
+              examples:
+                addingNix:
+                  summary: A draft of a project with game-code and docs that adds nix and an own part of CLAUDE.md and takes docs out; the library moved since.
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    templates: [{ raw: game-code, shown: game-code }, { raw: nix, shown: nix }]
+                    own: [{ raw: CLAUDE.md, shown: CLAUDE.md }]
+                    draftCommit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    libraryChanged: true
+                    planId: 5c1d0e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff001122334455
+                    files:
+                      - path: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        change: modify
+                        mergeType: markdown-merge
+                        executable: false
+                        conflicted: false
+                        marks: []
+                        warnings: []
+                        withheld: false
+                        managed: true
+                        content: { encoding: utf-8, text: "# Game\nGame rules.\n# Nix\nUse nix.\nOurs.\n" }
+                        lineSources:
+                          - { origin: template, template: { raw: game-code, shown: game-code } }
+                          - { origin: template, template: { raw: game-code, shown: game-code } }
+                          - { origin: template, template: { raw: nix, shown: nix } }
+                          - { origin: template, template: { raw: nix, shown: nix } }
+                          - { origin: own }
+                        diff:
+                          - '--- a/CLAUDE.md'
+                          - '+++ b/CLAUDE.md'
+                          - '@@ -1,2 +1,5 @@'
+                          - ' # Game'
+                          - ' Game rules.'
+                          - '+# Nix'
+                          - '+Use nix.'
+                          - '+Ours.'
+                      - path: { raw: docs.md, shown: docs.md }
+                        change: keep
+                        mergeType: replace
+                        executable: false
+                        conflicted: false
+                        marks: []
+                        warnings: []
+                        withheld: false
+                        managed: false
+                        content: { encoding: utf-8, text: "# Docs\n" }
+                        lineSources:
+                          - { origin: existing }
+                        diff: []
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1184,6 +1340,11 @@ components:
                 error: markers-left
                 message: '`CLAUDE.md` still holds the conflict marker `<<<<<<< ours` on line 2; fix the conflict and remove its markers, then run `ctxm resolve` again'
                 cli: { code: 1, meaning: error }
+            noDraft:
+              value:
+                error: no-draft
+                message: 'there is no draft in `/home/me/game`; start one with `ctxm draft add <template>`'
+                cli: { code: 1, meaning: error }
             planChanged:
               value:
                 error: plan-changed
@@ -1359,6 +1520,8 @@ components:
             - library-error
             - nothing-to-copy
             - plan-refused
+            - no-draft
+            - draft-unreadable
             - history-broken
             - registry-unreadable
             - library-unreadable
@@ -2043,14 +2206,23 @@ components:
     FileStatus:
       type: object
       description: Porcelain `file`.
-      required: [path, state, template, reason]
+      required: [path, state, template, templates, own, reason]
       properties:
         path:
           $ref: '#/components/schemas/Label'
         state:
           $ref: '#/components/schemas/FileState'
         template:
+          description: Deprecated for display since 0.6.0, kept with its 0.5.0 value for compatibility. The `file` record's template, the first the lock lists for the file (`.` for a file only the project's own layer writes, which is no template name); the UI reads and shows `templates` and `own` instead, never this field.
           $ref: '#/components/schemas/Label'
+        templates:
+          type: array
+          description: Since 0.6.0. Every template that writes the file, in the lock's order; never the project's own layer.
+          items:
+            $ref: '#/components/schemas/Label'
+        own:
+          type: boolean
+          description: Since 0.6.0. The project's own layer writes the file too (REQ-009 section 2a.7); the UI words it, as `ctxm status` says "the project's own".
         reason:
           type: [string, 'null']
           description: Why an `unreadable` file cannot be read, escaped; null otherwise.
@@ -2150,12 +2322,18 @@ components:
           description: The path is denylisted; `Incoming.lines` hold no line of its diff (`docs/api/README.md`, Denylist).
     Incoming:
       type: object
-      required: [project, template, source, fromCommit, toCommit, upToDate, planId, codeRunningChanges, conflictedFiles, files, lines]
+      required: [project, template, templates, source, fromCommit, toCommit, upToDate, planId, codeRunningChanges, conflictedFiles, files, lines]
       properties:
         project:
           $ref: '#/components/schemas/Label'
         template:
+          description: The project's first template, as the `plan` record names it.
           $ref: '#/components/schemas/Label'
+        templates:
+          type: array
+          description: Since 0.6.0. Every template of the project in the order they were added; the update moves them together.
+          items:
+            $ref: '#/components/schemas/Label'
         source:
           type: string
         fromCommit:
@@ -2183,6 +2361,124 @@ components:
           description: The diff `ctxm diff --incoming` prints, conflict markers included.
           items:
             $ref: '#/components/schemas/DiffLine'
+    DraftPreview:
+      type: object
+      description: Since 0.6.0. Porcelain `draft`, `draft-template` and `draft-own`, then one file per `draft-file`.
+      required: [project, templates, own, draftCommit, commit, libraryChanged, planId, files]
+      properties:
+        project:
+          $ref: '#/components/schemas/Label'
+        templates:
+          type: array
+          description: The draft's templates in its order, the order they are flattened in.
+          items:
+            $ref: '#/components/schemas/Label'
+        own:
+          type: array
+          description: The targets of the draft's own files (the project's own layer), in the order added.
+          items:
+            $ref: '#/components/schemas/Label'
+        draftCommit:
+          type: string
+          description: The library commit the draft was made at, as `draft.toml` holds it.
+        commit:
+          $ref: '#/components/schemas/CommitId'
+        libraryChanged:
+          type: boolean
+          description: The library moved since the draft was made; the preview is planned at `commit` (REQ-009 section 2a.2).
+        planId:
+          $ref: '#/components/schemas/PlanId'
+        files:
+          type: array
+          description: The targets in the draft's order, then the managed files no part of it writes any more.
+          items:
+            $ref: '#/components/schemas/PreviewedFile'
+    PreviewedFile:
+      type: object
+      description: |
+        A `ReviewedFile` (its `marks` are the code marks) with what the draft's result holds: whether the file stays
+        managed, its content, where each line comes from and its difference to the file on disk. A `withheld` file
+        has no content, line sources or difference.
+      required: [path, change, mergeType, executable, conflicted, marks, warnings, withheld, managed, content, lineSources, diff]
+      properties:
+        path:
+          $ref: '#/components/schemas/Label'
+        change:
+          type: string
+          enum: [create, modify, unchanged, skip, drop, keep]
+        mergeType:
+          description: '`none` for a skipped file, as porcelain prints it.'
+          oneOf:
+            - $ref: '#/components/schemas/MergeType'
+            - type: string
+              const: none
+        executable:
+          type: boolean
+        conflicted:
+          type: boolean
+          description: Applying the draft leaves the file conflicted.
+        marks:
+          type: array
+          description: Only for a created, modified or dropped (restored) file, as the CLI marks it.
+          items:
+            $ref: '#/components/schemas/Mark'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warning'
+        withheld:
+          type: boolean
+          description: The path is denylisted (`docs/api/README.md`, Denylist).
+        managed:
+          type: boolean
+          description: ctxm still manages the file after the draft is applied; false for a file it no longer manages (a kept file of a template or own file the draft drops).
+        content:
+          description: The file after applying the draft; null when it is absent then, or withheld.
+          oneOf:
+            - $ref: '#/components/schemas/Content'
+            - type: 'null'
+        lineSources:
+          type: array
+          description: One per line of `content` (split after each line feed; a last line without one counts); empty when `content` is null.
+          items:
+            $ref: '#/components/schemas/LineSource'
+        diff:
+          type: array
+          description: The difference from the file on disk to `content`, as every review shows a change.
+          items:
+            $ref: '#/components/schemas/DiffLine'
+    LineSource:
+      description: Where a line of a previewed file comes from (REQ-009 section 2.4); the project's own layer is `own`, never a template name.
+      oneOf:
+        - $ref: '#/components/schemas/TemplateLine'
+        - $ref: '#/components/schemas/OwnLine'
+        - $ref: '#/components/schemas/ExistingLine'
+    TemplateLine:
+      type: object
+      description: A template's fragment put the line there. `template` is the template whose entry it is, which can be a template another one links to (its own name), so it need not be one of `DraftPreview.templates`.
+      required: [origin, template]
+      properties:
+        origin:
+          type: string
+          const: template
+        template:
+          $ref: '#/components/schemas/Label'
+    OwnLine:
+      type: object
+      description: The project's own layer put the line there.
+      required: [origin]
+      properties:
+        origin:
+          type: string
+          const: own
+    ExistingLine:
+      type: object
+      description: The line is in the file on disk already.
+      required: [origin]
+      properties:
+        origin:
+          type: string
+          const: existing
     Marker:
       type: object
       description: The first conflict marker, as `ctxm resolve` would name it.
