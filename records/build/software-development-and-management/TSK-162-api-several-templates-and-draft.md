@@ -97,3 +97,4 @@ Scenario: checks
   Wiki: updated wiki/pages/server/README.md, wiki/pages/server/server-tests.md, wiki/pages/core/history/plans/update-whole.md (stale "the server ... still refuse a project with several")
   Wiki: saved ~15 min (cli/draft-command/README.md + docs/cli.md porcelain table: the `draft`/`draft-line` records to use as the contract-test oracle)
   Proposed: records/build/software-development-and-management/proposed/api-readme-contract-0-6.md
+- 2026-11-19: README resubmission be61e512 (on 14f81c94). Sent to reviewer (round 1, both commits).
