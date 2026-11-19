@@ -104,3 +104,12 @@ Scenario: checks
   Wiki: updated wiki/pages/web-ui/screens/README.md, structure.md, operations.md, screens-0-2/projects.md, wiki/pages/web-ui/checks/stub-and-tests.md
   Wiki: missing — no page says that adding a screen kind also needs `web/src/lib/shell/trail.ts` (its `covers` is in `shell.md`, not in `addresses/README.md`), so the task's scope left it out
   Wiki: saved ~10 min (cli/draft-command/README.md) | cost ~5 min (whether a new screen kind needs other files beyond routes/navigation/App)
+- 2026-11-19: submission 838fb7d9 (on ebb909ed). Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/server/draft-api.md — each previewed file has `managed`, `content`, `lineSources` (`template` / `own` / `existing`) and `diff`, and a line's template can be a linked one not in `templates`
+  Wiki: must-read wiki/pages/web-ui/screens/screens-0-2/projects.md — the incoming table's narrow-window layout and its danger bar for rows that run code, reused for the draft's file table
+  Wiki: must-read wiki/pages/web-ui/screens/structure.md — a screen loads with `{#await}` on a `$derived` call of the client; errors go to `ErrorBox`
+  Wiki: must-read wiki/pages/web-ui/screens/addresses/README.md — addresses hold raw names, one segment each, and Labels are looked up again (`screenOf`)
+  Wiki: also used wiki/pages/cli/draft-command/README.md, wiki/pages/web-ui/screens/look/README.md, wiki/pages/web-ui/checks/ui-testing.md, wiki/pages/web-ui/checks/stub-and-tests.md, wiki/pages/core/history/ctxm-folder/draft-preview.md
+  Wiki: created wiki/pages/web-ui/screens/draft.md (includes: a new screen kind also needs cases in lib/shell/trail.ts)
+  Wiki: updated wiki/pages/web-ui/screens/README.md, structure.md, operations.md, screens-0-2/projects.md, wiki/pages/web-ui/checks/stub-and-tests.md
+  Wiki: saved ~10 min (cli/draft-command/README.md) | cost ~5 min (whether a new screen kind needs files beyond routes/navigation/App)
