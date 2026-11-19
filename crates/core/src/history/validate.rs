@@ -9,6 +9,14 @@ use super::layout::is_in_history_folder;
 use super::model::{AppliedTemplate, History, ManagedFile};
 use crate::library::{check_relative, problem_with, OWN_LAYER};
 
+impl AppliedTemplate {
+    /// A source name or commit id, of the lock or a draft: printable ASCII without spaces, not
+    /// empty, so it fits one TOML string and one line of a preview.
+    pub(crate) fn is_pin_field(value: &str) -> bool {
+        !value.is_empty() && value.chars().all(|c| c.is_ascii_graphic())
+    }
+}
+
 impl History {
     pub fn validate(&self) -> Result<(), HistoryError> {
         check_values(self)?;
@@ -138,10 +146,8 @@ fn check_path(path: &str) -> Result<(), HistoryError> {
     })
 }
 
-/// A source name or commit id: printable ASCII without spaces, so it fits one TOML string and
-/// one line of a preview.
 fn check_field(field: &'static str, value: &str) -> Result<(), HistoryError> {
-    if !value.is_empty() && value.chars().all(|c| c.is_ascii_graphic()) {
+    if AppliedTemplate::is_pin_field(value) {
         return Ok(());
     }
     let value = value.to_string();

@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use crate::apply::{ApplyError, LineMark};
 use crate::history::{compose_own_layer, load_history, FileChange, ProjectFiles};
 use crate::library::LibraryStore;
-use crate::unapply::give_back;
+use crate::unapply::release;
 use crate::update::{plan_drafted, planning_failure, Drafted, Drafting, UpdatePlan, UpdateRequest};
 
 use super::model::Draft;
@@ -115,6 +115,9 @@ fn drafted<'a>(
             values: &draft.values,
             project: request.project,
         },
-        drafting: Drafting { give_back, changes },
+        drafting: Drafting {
+            give_back: release,
+            changes,
+        },
     })
 }

@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use super::error::DraftError;
 use super::model::Draft;
-use crate::history::{is_in_history_folder, FileChange, ProjectError, WritePlan};
+use crate::history::{is_in_history_folder, AppliedTemplate, FileChange, ProjectError, WritePlan};
 use crate::library::{check_relative, problem_with};
 
 impl Draft {
@@ -32,9 +32,9 @@ fn check_templates(templates: &[String]) -> Result<(), DraftError> {
     Ok(())
 }
 
-/// A commit id as the lock pins it: printable ASCII without spaces, so it fits one line.
+/// A commit id as the lock pins it (`AppliedTemplate::is_pin_field`).
 fn check_commit(commit: &str) -> Result<(), DraftError> {
-    if !commit.is_empty() && commit.chars().all(|c| c.is_ascii_graphic()) {
+    if AppliedTemplate::is_pin_field(commit) {
         return Ok(());
     }
     Err(DraftError::InvalidCommit(commit.to_string()))

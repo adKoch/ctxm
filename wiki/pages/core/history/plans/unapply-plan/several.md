@@ -19,7 +19,7 @@ Two requests of the unapply plan beyond one template (REQ-009 §2.2, ADR-022 §2
 - **The template always leaves (REQ-009 §6.2, TSK-169):** a file only it wrote is given back with
   `given_back::release`, which releases a file the restore would hold (`Release::Keep`: as the owner left it, no
   longer managed), so no file names the template, it leaves the lock and a later update never plans its parts.
-  A draft that drops a template releases its files the same way (`give_back` calls `release`, TSK-171;
+  A draft that drops a template releases its files the same way (its `GiveBack` is `release` too, TSK-171;
   `../../ctxm-folder/draft-apply.md`).
 - History after: as an update's, then `unapply::finish_taken_out` (shared with a draft applied): the recorded
   folders no managed file is left in go once empty.
