@@ -72,3 +72,10 @@ Scenario: checks
 - 2026-11-19: triaged by the Leader from proposed/commit-id-rule-repeated.md, update-error-mapping-repeated.md,
   draft-held-file-comment.md and the TSK-171 review (give_back wrapper); corrections with standing approval.
 - 2026-11-19: references set by the librarian (5e047982). Dispatched to worker (parallel with TSK-162 and the other correction).
+- 2026-11-19: submission b2ceada1. Leader accepts the one-line description edit in ctxm-folder/draft-apply.md (it named the removed wrapper). Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — `PreviewFile` listed `UpdatedFile` and `marks` but not `managed`; I added `managed`.
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan/several.md — a template taken out of several gives back its files with `given_back::release`, which releases a file the restore would hold (`Release::Keep`); drafts use the same function.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/lock.md — the lock checks source and commit as one field rule; I kept that rule word for word and did not edit the page.
+  Wiki: also used wiki/pages/development/wiki-pages.md
+  Wiki: updated wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/plans/unapply-plan/several.md, wiki/pages/core/history/ctxm-folder/draft-apply.md (description only, outside scope:)
+  Wiki: saved ~5 min (wiki/pages/core/history/plans/unapply-plan/several.md) | cost ~3 min (finding the proposal texts, already moved out of proposed/ in b0d7d3ce)
