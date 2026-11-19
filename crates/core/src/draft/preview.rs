@@ -2,6 +2,7 @@
 //! would write, from the very plan an apply runs (`plan_draft`), with each line's mark and the
 //! file's difference to the file on disk. Pure: the library and the project are only read.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::apply::{ApplyError, LineMark};
@@ -9,7 +10,7 @@ use crate::history::ProjectFiles;
 use crate::library::LibraryStore;
 use crate::rendering::ProjectBuiltins;
 use crate::status::ChangeSides;
-use crate::update::UpdatedFile;
+use crate::update::{UpdatePlan, UpdatedFile};
 
 use super::apply::plan_draft;
 use super::error::DraftError;
@@ -58,6 +59,10 @@ pub struct PreviewFile {
     pub file: UpdatedFile,
     /// Where each line of `file.content` comes from; empty when the file is absent after.
     pub marks: Vec<LineMark>,
+    /// The lock names the file after the apply. A kept file (`UpdateChange::Keep`) of a
+    /// template or own fragment the draft drops is not (TSK-171); one a kept template stopped
+    /// writing stays managed when it has a stored original (`dropped-files.md`).
+    pub managed: bool,
 }
 
 impl PreviewFile {
@@ -81,18 +86,30 @@ pub fn preview_draft(
 ) -> Result<DraftPreview, PreviewError> {
     let planned = plan_draft(library, project, request)?;
     let (draft_commit, commit) = (planned.draft_commit.clone(), planned.commit.clone());
-    let (plan, mut marks) = planned.into_parts();
+    let (plan, marks) = planned.into_parts();
     let id = plan.id().to_string();
-    let files = plan.into_files().into_iter().map(|file| PreviewFile {
-        marks: marks.remove(&file.path).unwrap_or_default(),
-        file,
-    });
     Ok(DraftPreview {
         draft_commit,
         commit,
         id,
-        files: files.collect(),
+        files: preview_files(plan, marks),
     })
+}
+
+/// Each planned file with its marks, and whether the history after the plan still manages it.
+fn preview_files(plan: UpdatePlan, mut marks: BTreeMap<String, Vec<LineMark>>) -> Vec<PreviewFile> {
+    let managed: BTreeSet<String> = plan
+        .history()
+        .files
+        .iter()
+        .map(|file| file.path.clone())
+        .collect();
+    let files = plan.into_files().into_iter().map(|file| PreviewFile {
+        marks: marks.remove(&file.path).unwrap_or_default(),
+        managed: managed.contains(&file.path),
+        file,
+    });
+    files.collect()
 }
 
 /// Why a draft cannot be previewed or applied.

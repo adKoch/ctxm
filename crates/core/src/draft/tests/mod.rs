@@ -3,6 +3,7 @@
 //! applied, its own layer kept.
 
 mod applying;
+mod applying_dropped;
 mod applying_kept;
 mod applying_refusals;
 mod applying_setup;

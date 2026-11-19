@@ -12,7 +12,7 @@ use crate::update::{plan_update, UpdateChange, UpdatePlan, UpdateRequest};
 
 const RULE: &str = ".claude/rules/project.md";
 
-fn update_to_c2(project: &MemoryProject) -> UpdatePlan {
+pub(super) fn update_to_c2(project: &MemoryProject) -> UpdatePlan {
     let (project_builtins, no_values) = (builtins(), BTreeMap::new());
     let request = UpdateRequest {
         template: "game-code",
