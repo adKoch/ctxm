@@ -53,3 +53,7 @@ Scenario: the install paths report it
 ## Log
 - 2026-11-19: written by the Leader; references copied from TSK-134 (same files). Dispatch after the milestone-3 test.
 - 2026-11-19: dispatched to worker (milestone 3 tested).
+- 2026-11-19: submission cb60ed4e. Sent to reviewer (round 1).
+  Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly Cargo.toml, Cargo.lock, web/package.json + package-lock.json, cli.rs, scenarios.sh and the docs/packaging.md Size line. The API contract version (openapi.yaml) stays.
+  Wiki: updated wiki/pages/development/packaging/versions.md — added API contract 0.6.0 since 0.7 (TSK-162); how the Size line is measured; the source archive is the flake output `release-source`, not `source`; reviewed date set to 2026-11-19
+  Wiki: saved ~5 min (versions.md) | cost ~2 min (the name of the source archive's flake output)
