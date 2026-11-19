@@ -106,3 +106,5 @@ Scenario: checks
   Wiki: read wiki/pages/server/local-security.md, wiki/pages/core/history/plans/attribution.md, wiki/pages/server/server-tests.md, wiki/pages/server/draft-api.md (new)
   Wiki: missing — a rule that every content-sending server route has a denylist (withheld) test; noted in /home/adam/projects/context-manager/agents/reviewer/server-content-route-denylist-test.md for the librarian
   Wiki: saved ~10 min (local-server.md conventions: registry-then-read order and refusal.rs as the only mapping point)
+- 2026-11-19: round-2 submission d36d59e2 (withheld test confirmed by mutation; openapi examples for the stub). Sent to reviewer (round 2).
+  Wiki: updated wiki/pages/server/draft-api.md
