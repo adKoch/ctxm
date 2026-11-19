@@ -22,6 +22,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   Librarian gaps for later tasks: a page for the project's template list; glossary entries "list of templates", "draft".
 
 ## Open with the owner
+- 2026-11-19 the librarian moved 8 reviewer notes into the wiki; its `git rm agents/reviewer/*.md` was denied by the permission check. Owner to decide whether they may be deleted (Leader did not delete them on the agent's behalf). Also: two wiki housekeeping tasks proposed for 0.8 (proposed/wiki-split-limit-pages-0-8.md, wiki-browser-drivers-one-page.md).
 - 2026-11-19 own-part render limit: owner "Keep for 0.7" — list it in the RC record's known limits; fix in 0.8.
 - 2026-11-18 REQ-010 (template versions in git tags) APPROVED for 0.8 ("Approve as recommended"); plan it after 0.7 is released.
 - 2026-11-18 REQ-009 §2a.4 "`ctxm update <template>` only that one" vs one library commit per project (a shared layer such as coding cannot be at two versions). Leader recommends: one commit per project, `ctxm update` updates every template; drop `update <template>`. TSK-153 written for update-all only.
