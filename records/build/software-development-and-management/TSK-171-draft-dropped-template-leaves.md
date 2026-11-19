@@ -1,7 +1,7 @@
 ---
 id: TSK-171
 title: "Correction: a template a draft drops always leaves the project"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 2
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/history/plans/update-whole.md   # plan_whole / Recording steps the draft plan reuses
   - wiki/pages/core/history/plans/dropped-files.md   # files a kept template stopped writing stay dropped as in an update (must not change)
   - wiki/pages/development/working-in-worktrees.md   # worktree and check routine
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: TSK-169 worker
 approved_by: adam koc (chat, 2026-11-18 — "It should come off a draft list")
 ---
@@ -86,3 +86,8 @@ Scenario: checks
   Wiki: also used wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/plans/dropped-files.md (via update/released.rs)
   Wiki: saved ~15 min (unapply-plan/several.md) | cost ~5 min (how the preview could express "no longer managed"; UpdateChange::Keep's doc says files with originals stay managed)
   Proposed: records/build/software-development-and-management/proposed/draft-held-file-comment.md
+- 2026-11-19: review round 1 PASS (non-blocking: `give_back` is now a thin wrapper of `release`; the CLI does not read `PreviewFile::managed` yet; `remaining.rs` doc and draft-preview.md still describe the old hold). Merged 826c63e5; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-apply.md — a draft reaches left-out files through `Before::left_out` → the `GiveBack` from `Recording::Drafted`; the updated "Left out" bullet now names `given_back::release` and matches the code.
+  Wiki: must-read wiki/pages/core/history/plans/unapply-plan/several.md — `given_back::release` turns a held file into `Release::Keep`, so the template leaves the lock; the edited bullet now says a draft shares it.
+  Wiki: also used wiki/pages/core/history/plans/dropped-files.md (a file a kept template stopped writing stays held: unchanged by this diff)
+  Wiki: saved ~10 min (unapply-plan/several.md)
