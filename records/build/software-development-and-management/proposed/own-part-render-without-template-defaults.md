@@ -1,7 +1,7 @@
 ---
 id:
 title: "Core: unapplying every template fails on an own part that uses a template's default value"
-status: proposed
+status: deferred to 0.8 (owner, 2026-11-19, "Keep for 0.7")
 requirement: REQ-009
 release: 0.7
 milestone:

@@ -149,3 +149,6 @@ Scenario: The library changed after drafting
 - 2026-11-18: §6.2 extended to drafts [DECIDED, owner]: "It should come off a draft list" — a template a draft drops
   also always leaves the project when the draft is applied; a file only it wrote that the owner edited or deleted
   stays as the owner left it and is no longer managed (same rule as `ctxm unapply --template`).
+- 2026-11-19: known limit kept for 0.7 [DECIDED, owner, "Keep for 0.7"]: unapplying every template stops safely
+  (nothing written) when a rendered own part uses a template's default value the project never set; the RC record
+  names it, and 0.8 (REQ-010, versions) fixes it.
