@@ -61,3 +61,7 @@ Scenario: the install paths report it
   Wiki: must-read wiki/pages/development/packaging/versions.md — a release task changes exactly Cargo.toml, Cargo.lock, web/package.json + package-lock.json (top and packages.""), cli.rs, scenarios.sh and the docs/packaging.md Size line; openapi.yaml's info.version is separate and stays
   Wiki: read wiki/pages/development/packaging/versions.md
   Wiki: saved ~5 min (versions.md: the file list made the scope check direct)
+- 2026-11-19: round-2 submission 5d063eb2 (versions.md bullet order). Sent to reviewer (round 2).
+  Wiki: must-read wiki/pages/development/packaging/versions.md — the API contract version in openapi.yaml stays separate from the program version and is not compared by check-api.sh. That is the sentence I moved back.
+  Wiki: updated wiki/pages/development/packaging/versions.md (bullet order fixed)
+  Wiki: saved ~0 min | cost ~0 min
