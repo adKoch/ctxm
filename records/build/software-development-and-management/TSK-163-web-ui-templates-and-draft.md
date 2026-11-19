@@ -7,7 +7,7 @@ release: 0.7
 milestone: 3
 branch: task/TSK-163-web-draft
 depends_on: [TSK-162]
-scope: [web/src/views/ProjectScreen.svelte, web/src/views/DraftScreen.svelte, web/src/views/IncomingScreen.svelte, web/src/lib/draft/**, web/src/lib/routes.ts, web/src/lib/api/client.ts, web/src/lib/api/project-types.ts, web/src/lib/api/draft-types.ts, web/src/lib/CodeMarks.svelte, web/src/lib/CodeView.svelte, web/src/App.svelte, web/tests/project*.test.ts, web/tests/draft*.test.ts, web/tests/helpers.ts, web/tests/navigation-routes.test.ts, docs/web-ui.md, wiki/pages/web-ui/screens/**, wiki/pages/web-ui/README.md]
+scope: [web/src/views/ProjectScreen.svelte, web/src/views/DraftScreen.svelte, web/src/views/IncomingScreen.svelte, web/src/lib/draft/**, web/src/lib/routes.ts, web/src/lib/navigation.ts, web/src/lib/routes-history.ts, web/stub/**, web/tests/client.test.ts, web/src/lib/api/client.ts, web/src/lib/api/project-types.ts, web/src/lib/api/draft-types.ts, web/src/lib/CodeMarks.svelte, web/src/lib/CodeView.svelte, web/src/App.svelte, web/tests/project*.test.ts, web/tests/draft*.test.ts, web/tests/helpers.ts, web/tests/navigation-routes.test.ts, docs/web-ui.md, wiki/pages/web-ui/screens/**, wiki/pages/web-ui/README.md, wiki/pages/web-ui/checks/stub-and-tests.md]
 wiki:
   - wiki/pages/core/history/ctxm-folder/draft-preview.md   # what a mark, "managed" and "libraryChanged" mean in the core
   - wiki/pages/core/history/plans/attribution.md   # where a line comes from: template, own, already in the file
@@ -92,3 +92,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-19: written by the Leader; starts after TSK-162 merges.
+- 2026-11-19: references set by the librarian (67636f9c). Leader widened scope on its flags: web/src/lib/navigation.ts, routes-history.ts, web/stub/**, web/tests/client.test.ts, wiki/pages/web-ui/checks/stub-and-tests.md. Dispatch after TSK-162 merges (draft-api.md exists only on its branch).
