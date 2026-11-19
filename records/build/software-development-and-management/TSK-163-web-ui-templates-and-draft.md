@@ -9,11 +9,33 @@ branch: task/TSK-163-web-draft
 depends_on: [TSK-162]
 scope: [web/src/views/ProjectScreen.svelte, web/src/views/DraftScreen.svelte, web/src/views/IncomingScreen.svelte, web/src/lib/draft/**, web/src/lib/routes.ts, web/src/lib/api/client.ts, web/src/lib/api/project-types.ts, web/src/lib/api/draft-types.ts, web/src/lib/CodeMarks.svelte, web/src/lib/CodeView.svelte, web/src/App.svelte, web/tests/project*.test.ts, web/tests/draft*.test.ts, web/tests/helpers.ts, web/tests/navigation-routes.test.ts, docs/web-ui.md, wiki/pages/web-ui/screens/**, wiki/pages/web-ui/README.md]
 wiki:
+  - wiki/pages/core/history/ctxm-folder/draft-preview.md   # what a mark, "managed" and "libraryChanged" mean in the core
+  - wiki/pages/core/history/plans/attribution.md   # where a line comes from: template, own, already in the file
+  - wiki/pages/core/history/plans/dropped-files.md   # which files are no longer managed and why
+  - wiki/pages/cli/draft-command/README.md   # the words the CLI uses ("the project's own"), to match in the UI
+  - wiki/pages/web-ui/screens/look/README.md   # tokens, badges, both themes; kind never by colour alone
+  - wiki/pages/web-ui/screens/look/wrapping.md   # long paths and names at phone width
+  - wiki/pages/web-ui/checks/stub-and-tests.md   # the stub needs a draft route and examples; how tests use it
+  - wiki/pages/web-ui/checks/ui-testing.md   # clicking through App in happy-dom, address and history helpers
+  - wiki/pages/web-ui/screens/operations.md   # the operations list to extend with getDraftPreview
+  - wiki/pages/web-ui/contract.md   # ADR-008: code-running changes marked prominently
+  - wiki/pages/development/web-gotchas.md   # Vite and Vitest traps
+  - wiki/pages/glossary/project-terms.md   # draft, own layer, managed
 rounds: { review: 0/3, defect: 0/3 }
 found_by:
 approved_by: adam koc (chat, 2026-11-18 — REQ-009 "Approve")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/server/draft-api.md   # what the three answers carry (new in TSK-162); tester: read section "Draft preview (`getDraftPreview`...)" and "Status"
+- wiki/pages/web-ui/screens/screens-0-2/projects.md   # closest model: the project page and Incoming review, marks and diffs never by colour alone; tester: read the "Diffs" and "Project" bullets
+
+[worker]
+- wiki/pages/web-ui/screens/structure.md   # where a screen, its view and lib folder go; conventions
+- wiki/pages/web-ui/screens/addresses/README.md   # the new draft screen needs an address in the fragment
+
+[reviewer]
+- wiki/pages/web-ui/screens/look/README.md   # theme tokens and contrast the new screen must keep
 
 ## Goal
 In the web UI the owner sees a project's templates in their order and, for every file, which templates and whether
