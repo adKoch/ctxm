@@ -1,0 +1,63 @@
+---
+id: TSK-172
+title: "Correction: the CLI says when a kept file is no longer managed, prints draft content like diff, and names shared words once"
+status: submitted
+requirement: REQ-009
+release: 0.7
+milestone: 3
+branch: task/TSK-172-cli-draft-words
+depends_on: [TSK-170, TSK-171]
+scope: [crates/cli/src/commands/draft.rs, crates/cli/src/commands/draft/**, crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/drafted.rs, crates/cli/src/commands/apply/drafted/**, crates/cli/src/commands/status.rs, crates/cli/src/porcelain/draft.rs, crates/core/src/library/mod.rs, crates/core/src/lib.rs, tests/e2e/tests/cli_draft*.rs, tests/e2e/tests/cli_apply_draft*.rs, docs/cli.md, wiki/pages/cli/draft-command/**, wiki/pages/cli/apply-command/draft.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: TSK-171 worker and reviewer; TSK-161 worker and reviewer; TSK-170 worker and reviewer
+approved_by: standing approval (corrections: draft-show-content-escaping, shared-library-source-name, own-layer-word-shared; the "no longer managed" wording)
+---
+## Must read
+
+## Goal
+The draft commands say what the core already knows and say it one way: a file a dropped template leaves behind is
+shown as "kept as it is; no longer managed" in `ctxm draft show` and the draft's apply review (`PreviewFile::managed`,
+TSK-171); `ctxm draft show <file>` prints content with the same escaping `ctxm diff` uses; the library section name
+and the own layer's words are defined once in the CLI. Behaviour is otherwise unchanged.
+
+## Acceptance criteria
+```gherkin
+Scenario: a dropped template's kept file
+  Given a project with [game-code, nix], the owner's edit in a file only nix wrote, and a draft that removes nix
+  When the owner runs ctxm draft show, and ctxm apply --dry-run
+  Then the file is listed as kept as it is and no longer managed, in plain words and in porcelain as docs/cli.md
+    describes
+
+Scenario: content escaping as in diff
+  Given an own fragment whose text has quotes, a backslash and a tab
+  When the owner runs ctxm draft show CLAUDE.md
+  Then the text prints as ctxm diff prints the same content
+
+Scenario: one name each
+  When the code is read
+  Then the library section name and the own layer's words exist once in the CLI, used by draft, apply and status
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes, and the existing draft and apply e2e tests pass unchanged except for the new wording
+```
+
+## Constraints
+- ADR-014: porcelain record kinds keep their fields; new information only as new fields at the end or new kinds,
+  documented in docs/cli.md.
+- One escaping function (ADR-014): the core's content escaping is reused, not repeated.
+
+## Out of scope
+- The server and web UI.
+
+## Testing notes
+- Extend the existing draft and apply e2e tests; one new case for the dropped template's kept file.
+
+## Release notes
+- `ctxm draft show` and the draft's review say when a file is no longer managed.
+
+## Log
+- 2026-11-19: triaged by the Leader from proposed/draft-show-content-escaping.md, shared-library-source-name.md,
+  own-layer-word-shared.md, and the TSK-171 review note (the CLI does not read `PreviewFile::managed`); corrections
+  with standing approval.

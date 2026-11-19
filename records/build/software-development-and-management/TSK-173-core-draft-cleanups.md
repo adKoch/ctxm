@@ -1,0 +1,58 @@
+---
+id: TSK-173
+title: "Correction: one commit-id rule, one UpdateError mapping, and stale words about held draft files"
+status: submitted
+requirement: REQ-009
+release: 0.7
+milestone: 3
+branch: task/TSK-173-core-cleanups
+depends_on: [TSK-171]
+scope: [crates/core/src/history/validate.rs, crates/core/src/draft/validate.rs, crates/core/src/apply/mod.rs, crates/core/src/unapply/template.rs, crates/core/src/unapply/remaining.rs, crates/core/src/unapply/given_back.rs, crates/core/src/unapply/mod.rs, crates/core/src/draft/apply.rs, crates/core/src/update/mod.rs, wiki/pages/core/history/ctxm-folder/draft-preview.md, wiki/pages/core/history/plans/unapply-plan/several.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+found_by: TSK-157, TSK-160, TSK-171 workers and reviewers
+approved_by: standing approval (corrections: commit-id-rule-repeated, update-error-mapping-repeated, draft-held-file-comment)
+---
+## Must read
+
+## Goal
+The core says each rule once and its words match its behaviour: the lock and the draft share one check for a commit
+id; the `UpdateError` to `ApplyError` mapping exists once; a draft's left-out files call `given_back::release`
+directly (no wrapper named `give_back`); and comments and the draft-preview page no longer say a draft holds a
+left-out file. No behaviour changes.
+
+## Acceptance criteria
+```gherkin
+Scenario: one rule each
+  When the code is read
+  Then the commit-id check and the UpdateError mapping each exist once, and the give_back wrapper is gone
+
+Scenario: words match behaviour
+  When unapply/remaining.rs and wiki/pages/core/history/ctxm-folder/draft-preview.md are read
+  Then neither says a draft holds a left-out file, and draft-preview.md names `PreviewFile::managed`
+
+Scenario: nothing changes for users
+  Given the existing core, CLI and e2e tests
+  When they run
+  Then they pass unchanged, and plan identifiers are unchanged
+
+Scenario: checks
+  When scripts/check.sh runs
+  Then every check passes
+```
+
+## Constraints
+- No behaviour change, no new error message text for users.
+
+## Out of scope
+- Renaming `History::sorted()` (touches CLI callers; later).
+
+## Testing notes
+- The existing tests are the check; no new behaviour to test.
+
+## Release notes
+- (none: internal)
+
+## Log
+- 2026-11-19: triaged by the Leader from proposed/commit-id-rule-repeated.md, update-error-mapping-repeated.md,
+  draft-held-file-comment.md and the TSK-171 review (give_back wrapper); corrections with standing approval.
