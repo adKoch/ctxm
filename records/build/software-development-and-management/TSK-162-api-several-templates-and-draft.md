@@ -85,3 +85,4 @@ Scenario: checks
 
 ## Log
 - 2026-11-19: written by the Leader. Carries proposed/server-incoming-comment-says-update-refuses.md (TSK-166 review).
+- 2026-11-19: references set by the librarian (dab09827); notes: draft-api.md is new; api-contract.md at the word limit. Dispatch after TSK-171 merges.
