@@ -1,7 +1,7 @@
 ---
 id: TSK-172
 title: "Correction: the CLI says when a kept file is no longer managed, prints draft content like diff, and names shared words once"
-status: working
+status: completed
 requirement: REQ-009
 release: 0.7
 milestone: 3
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/core/history/ctxm-folder/draft.md   # what the draft holds and shows
   - wiki/pages/core/history/plans/dropped-files.md   # what happens to a file a dropped template leaves behind
   - wiki/pages/testing/e2e.md   # extending the draft and apply e2e tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 found_by: TSK-171 worker and reviewer; TSK-161 worker and reviewer; TSK-170 worker and reviewer
 approved_by: standing approval (corrections: draft-show-content-escaping, shared-library-source-name, own-layer-word-shared; the "no longer managed" wording)
 ---
@@ -87,3 +87,11 @@ Scenario: checks
   Wiki: updated wiki/pages/cli/draft-command/README.md, wiki/pages/cli/apply-command/draft.md, wiki/pages/cli/porcelain.md, wiki/pages/cli/output-and-exit-codes.md
   Wiki: saved ~10 min (wiki/pages/cli/apply-command/draft.md — it pointed to where the review lines and porcelain are built)
   Proposed: records/build/software-development-and-management/proposed/porcelain-kept-unmanaged.md
+- 2026-11-19: review round 1 PASS (non-blocking: "still managed" is worked out in three places — widen proposal porcelain-kept-unmanaged to a core query on UpdatePlan; an output-and-exit-codes.md bullet order makes "only escaping function" contradictory; paths.rs doc comment; apply.rs at exactly 200 lines). Merged 20bded93; scripts/check.sh passed on main.
+  Wiki: must-read wiki/pages/cli/draft-command/README.md — the "Words" section said line text used `escaped` only because `escaped_keeping_lines` was pub(crate); I checked that the change switches `draft show <file>` to the content grammar and updates the section
+  Wiki: must-read wiki/pages/cli/apply-command/draft.md — the draft review builds lines with the apply review's `file_lines`, so the note had to come from a `ReviewedFile` wrapper; I checked `DraftedFile` delegates every method except `note`
+  Wiki: must-read wiki/pages/core/history/ctxm-folder/draft-preview.md — a managed file no template writes any more is marked `Existing` throughout, which matches the e2e expectation "(already in the file); kept as it is; no longer managed"
+  Wiki: must-read wiki/pages/cli/output-and-exit-codes.md — one escaping function per grammar, the core's, never a copy; I checked the wrapper delegates to `paths::escaped_keeping_lines` and `diff` uses the same function
+  Wiki: also used wiki/pages/cli/porcelain.md (new kinds only, existing fields kept), .claude/rules/clean-code.md (rules 11, 17, exceptions)
+  Wiki: missing — no page says which CLI modules can see each other (`commands::status` is private and `porcelain.rs` re-exports through an explicit list), which is what forced the predicate copy; noted for the librarian in agents/reviewer/cli-commands-porcelain-visibility.md
+  Wiki: saved ~5 min (wiki/pages/core/history/ctxm-folder/draft-preview.md — it points to where `managed` is computed)
