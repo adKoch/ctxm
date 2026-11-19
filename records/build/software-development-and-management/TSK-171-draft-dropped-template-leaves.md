@@ -77,3 +77,4 @@ Scenario: checks
 - 2026-11-18: written by the Leader from the owner's decision; closes proposed/draft-left-out-template-held.md
   (TSK-169 worker). Correction with the owner's approval.
 - 2026-11-18: references set by the librarian (690fd95d); unapply-plan/several.md added to scope. Dispatched to worker (parallel with TSK-170).
+- 2026-11-19: the session restarted mid-task; uncommitted work found intact in the worktree; worker resumed.

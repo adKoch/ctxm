@@ -83,3 +83,4 @@ Scenario: checks
 ## Log
 - 2026-11-18: goal written by the Leader; written in full after TSK-161 merged.
 - 2026-11-18: references set by the librarian. Dispatched to worker (wave 10; TSK-169 in review in parallel).
+- 2026-11-19: the session restarted mid-task; uncommitted work found intact in the worktree; worker resumed. Leader: keep the draft-apply.md edit to the CLI side (TSK-171 owns that page).
