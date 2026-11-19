@@ -22,6 +22,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   Librarian gaps for later tasks: a page for the project's template list; glossary entries "list of templates", "draft".
 
 ## Open with the owner
+- 2026-11-19 proposal own-part-render-without-template-defaults (TSK-169): unapplying every template fails (safely, nothing written) when a rendered own part uses a template default the project never set. Leader recommends: keep as a known limit for 0.7, note it in the RC record; fix in 0.8 with versions (the library is opened per version there).
 - 2026-11-18 REQ-010 (template versions in git tags) APPROVED for 0.8 ("Approve as recommended"); plan it after 0.7 is released.
 - 2026-11-18 REQ-009 §2a.4 "`ctxm update <template>` only that one" vs one library commit per project (a shared layer such as coding cannot be at two versions). Leader recommends: one commit per project, `ctxm update` updates every template; drop `update <template>`. TSK-153 written for update-all only.
 - 2026-11-18 REQ-009 drafted (several templates per project; a viewable draft before apply), release 0.7. Waiting
