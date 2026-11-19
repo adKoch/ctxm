@@ -1,6 +1,6 @@
 //! Tester's milestone 3 probes for release 0.7 (REQ-009 §2.4, §2a.4, §2a.7): the API's draft
-//! preview against `ctxm draft show`, a denylisted file withheld, the "kept as it is; no longer
-//! managed" words and the escaping of content as `ctxm diff` prints it.
+//! preview against `ctxm draft show` and a denylisted file withheld; the "kept as it is" words and
+//! the escaping are pinned by `cli_draft_kept.rs`.
 
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
@@ -9,7 +9,6 @@ use ctxm_e2e::server_sandbox::{encoded, Served};
 const GAME: &str =
     "[[entry]]\nfragment = \"game.md\"\ntarget = \"CLAUDE.md\"\nmerge-type = \"markdown-merge\"\n";
 const NIX: &str = "[[entry]]\nfragment = \"nix.md\"\ntarget = \"CLAUDE.md\"\nmerge-type = \"markdown-merge\"\n\n[[entry]]\nfragment = \"flake.nix\"\ntarget = \"flake.nix\"\nmerge-type = \"replace\"\n";
-const KEPT: &str = "kept as it is; no longer managed";
 
 fn ok(s: &ApplySandbox, args: &[&str]) -> String {
     let o = s.run(args);
@@ -50,22 +49,6 @@ fn project() -> ApplySandbox {
     s.fragment("game.md", b"# Game\n\nGame rules v2.\n");
     s.commit();
     s
-}
-
-#[test]
-fn words_and_escaping_in_draft_show_and_apply_review() {
-    let s = project();
-    let list = ok(&s, &["draft", "show"]);
-    assert!(list.contains("flake.nix") && list.contains(KEPT), "{list}");
-    let file = ok(&s, &["draft", "show", "CLAUDE.md"]);
-    eprintln!("{file}");
-    assert!(file.contains("\\u{9}"), "tab escaped: {file}");
-    assert!(file.contains("\"hi\" \\ there"), "{file}");
-    assert!(!file.contains('\t'), "raw tab: {file:?}");
-    let review = stdout_of(&s.run(&["apply", "--dry-run"]));
-    assert!(review.contains(KEPT), "{review}");
-    let por = ok(&s, &["--porcelain", "draft", "show"]);
-    assert!(por.contains("no-longer-managed"), "{por}");
 }
 
 #[test]
