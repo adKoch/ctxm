@@ -7,6 +7,7 @@
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
+refuse_budget_inside_budget
 
 readonly LOG_DIR="$CACHE_DIR/check"
 readonly STEPS=(build lint test check-wiki check-api check-notices)
@@ -17,16 +18,19 @@ readonly RUN_BUDGET STEP_BUDGET
 failed=0
 
 run_step() {
-  local step=$1 log="$LOG_DIR/$1.log" allowed started=$SECONDS status=0 timing
+  local step=$1 allowed started=$SECONDS status=0
   allowed="$(seconds_allowed)"
-  ((allowed > 0)) || stop_run_before "$step"
-  run_within_budget "$allowed" "$REPO_ROOT/scripts/$step.sh" >"$log" 2>&1 || status=$?
-  timing="$((SECONDS - started))s of ${allowed}s"
-  case "$status" in
-    0) print_step "$step" ok "$timing" ;;
-    "$OVER_BUDGET") report_stopped_step "$step" "$timing (${log#"$REPO_ROOT"/})" ;;
-    *) report_failed_step "$step" "$timing (${log#"$REPO_ROOT"/})" ;;
-  esac
+  if ((allowed <= 0)); then
+    print_step "$step" 'not run'
+    end_run_over_budget
+  fi
+  run_within_budget "$allowed" "$REPO_ROOT/scripts/$step.sh" >"$LOG_DIR/$step.log" 2>&1 || status=$?
+  print_step_result "$step" "$status" "$((SECONDS - started))s of ${allowed}s"
+  ((status == 0)) || failed=$((failed + 1))
+  if ((status == OVER_BUDGET)); then
+    ((SECONDS < RUN_BUDGET)) || end_run_over_budget
+    print_step_stop_line "$step"
+  fi
 }
 
 # SECONDS counts from the start of this shell, so it is the time the run has used. A step never gets more than the
@@ -36,29 +40,25 @@ seconds_allowed() {
   printf '%s\n' "$((left < STEP_BUDGET ? left : STEP_BUDGET))"
 }
 
-stop_run_before() {
-  printf '%-14s not run\n' "$1"
-  stop_run
+print_step_result() {
+  local step=$1 status=$2 timing=$3 log="${LOG_DIR#"$REPO_ROOT"/}/$1.log"
+  case "$status" in
+    0) print_step "$step" ok "$timing" ;;
+    "$OVER_BUDGET") print_step "$step" STOPPED "$timing ($log)" ;;
+    *) print_step "$step" FAILED "$timing ($log)" ;;
+  esac
 }
 
 print_step() {
   printf '%-14s %-8s %s\n' "$@"
 }
 
-# A stop that used up the run's budget ends the run; a stop over the step's own budget is one failed step.
-report_stopped_step() {
-  print_step "$1" STOPPED "$2"
-  ((SECONDS < RUN_BUDGET)) || stop_run
+# A step stopped over its own budget is a failed step; the run goes on.
+print_step_stop_line() {
   printf 'error: %s\n' "$(stop_message "step $1" "$STEP_BUDGET" "$STEP_BUDGET_VARIABLE")" >&2
-  failed=$((failed + 1))
 }
 
-report_failed_step() {
-  print_step "$1" FAILED "$2"
-  failed=$((failed + 1))
-}
-
-stop_run() {
+end_run_over_budget() {
   die "$(stop_message scripts/check.sh "$RUN_BUDGET" "$BUDGET_VARIABLE")"
 }
 

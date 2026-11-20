@@ -36,8 +36,8 @@ tester; see `../testing/tiers.md`.
   `tests/e2e/tests/cli_templates.rs` fails when `docs/cli.md` lacks one of them. Change both together.
 
 ## Helpers, exit codes, budgets
-- Shared helpers are in `scripts/lib/`: `common.sh` (`ensure_devshell`, `die`, `CACHE_DIR`), `budget.sh` (`ensure_budget`, `run_within_budget`), `web.sh` (the web steps), `notices.sh`.
-- A script ends 0 on success and 1 through `die` (`error: ...` on stderr); a failing tool's own code passes through. `check.sh` counts failed steps and exits 1 (`docs/scripts.md`, Exit codes).
+- Shared helpers are in `scripts/lib/`: `common.sh` (`ensure_devshell`, `die`, `CACHE_DIR`), `budget.sh` (`ensure_budget`, `run_within_budget`) with `budget-run.sh` (the first process of a budgeted run), `web.sh` (the web steps), `notices.sh`.
+- A script ends 0 on success and 1 through `die` (`error: ...` on stderr); a failing tool's own code passes through, except 124, which becomes 1. `check.sh` counts failed steps and exits 1 (`docs/scripts.md`, Exit codes).
 - Every script except `install.sh` has a time budget, 300 s by default (`CTXM_BUDGET_SECONDS`); over it, the script is stopped with everything it started and exits 1. How it works: `script-budgets/README.md`; how a new script gets its budget and what must not change: `script-budgets/extending.md`.
 - `check.sh` has one group, the whole tree: it does not select steps by changed files (`../testing/tiers.md`).
 

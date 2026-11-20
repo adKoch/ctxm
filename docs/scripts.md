@@ -27,8 +27,8 @@ installs anything (`web-ui.md`).
 | Code | Means |
 |---|---|
 | 0 | done |
-| 1 | a check found a problem, the script refused its input, or it was stopped over its time budget; an `error: …` line on stderr says which |
-| other | the code of the tool that failed (for example `cargo`'s), passed on unchanged |
+| 1 | a check found a problem (the tool's own output says what), the script refused its input, or it was stopped over its time budget; a refusal and a stop print an `error: …` line on stderr |
+| other | the code of the tool that failed (for example `cargo`'s), passed on unchanged; only 124 comes back as 1, as the budget uses it to mark a stop. A script ended by a signal ends with 128 plus the signal's number (Ctrl-C: 130) |
 
 ## Time budgets
 Every script except `install.sh` runs within a time budget, counted from the moment it is inside the dev shell
@@ -42,12 +42,21 @@ Every script except `install.sh` runs within a time budget, counted from the mom
 - Set one for a run: `CTXM_BUDGET_SECONDS=600 scripts/check.sh`. A value is a whole number of seconds from 1 to
   99999; any other value is refused before anything runs (exit 1).
 - A script over its budget is stopped with every process it started: they are asked to end, and what is left after
-  5 seconds is killed. It prints one line on stderr and exits 1:
-  `error: scripts/build.sh stopped: over its budget of 300s (set by CTXM_BUDGET_SECONDS)`
-- A script called by another script runs inside the caller's budget.
-- Ctrl-C, or a TERM or HUP signal to the script, stops every process it started in the same way. KILL cannot be
-  passed on: after it the processes go on until they end or their budget stops them.
-- A script within a budget gets no input: its standard input is empty.
+  5 seconds is killed. It prints one line on stderr and exits 1. The line says where the budget came from:
+  `error: scripts/build.sh stopped: over its budget of 300s (the default; CTXM_BUDGET_SECONDS sets it)`, or
+  `(set by CTXM_BUDGET_SECONDS)` when the variable is set.
+- A script called by another script runs inside the caller's budget. `scripts/check.sh` refuses to run inside
+  another script's budget (exit 1).
+- Ctrl-C or Ctrl-\, or a TERM, HUP or QUIT signal to the script, stops every process it started in the same way;
+  the script then ends by that signal. Ctrl-Z suspends the script with every process it started, and `fg` or `bg`
+  continues them; the budget's time goes on while they are suspended.
+- If the script's shell is killed without a chance to stop them (KILL, or a kill of its process group, as a command
+  runner may do), the processes it started are stopped the same way within about a second.
+- A script within a budget gets no input: its standard input is empty, and a read from the terminal fails instead of
+  waiting.
+- The processes a script starts are not the terminal's foreground job, but still write to it and change its settings
+  without being stopped. Under `stty tostop` (off by default), the Node tools of `build.sh`, `lint.sh` and `test.sh`
+  are stopped by the terminal: Node gives back the signals the budget ignores for them.
 - `scripts/install.sh` has no budget: it runs outside the dev shell, and its time is `nix build`'s.
 
 ### In `scripts/check.sh`
@@ -68,6 +77,6 @@ total                   51s of 300s
 - A step over its own budget is `STOPPED` and counts as a failed step; the next steps still run. Stderr gets
   `error: step test stopped: over its budget of 20s (set by CTXM_STEP_BUDGET_SECONDS)`.
 - The step that uses up the run's budget is `STOPPED` and ends the run; the steps after it do not run. Stderr gets
-  `error: scripts/check.sh stopped: over its budget of 300s (set by CTXM_BUDGET_SECONDS)`.
+  `error: scripts/check.sh stopped: over its budget of 300s (the default; CTXM_BUDGET_SECONDS sets it)`.
 - A stopped step's time includes ending what it had started; its log holds what it printed until the stop.
 - With a failed or stopped step the run exits 1, ending with `error: <n> step(s) failed`.

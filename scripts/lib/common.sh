@@ -32,6 +32,13 @@ script_path() {
   printf '%s/%s\n' "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")"
 }
 
+# Prints the calling script's path for a message: from the repository root when it is inside, otherwise absolute.
+shown_script_path() {
+  local path
+  path="$(script_path)"
+  printf '%s\n' "${path#"$REPO_ROOT"/}"
+}
+
 # The Rust workspace appears with the first code task; until then Rust steps are skipped.
 has_rust_workspace() {
   [[ -f "$REPO_ROOT/Cargo.toml" ]]
