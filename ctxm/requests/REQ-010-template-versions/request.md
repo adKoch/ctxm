@@ -1,7 +1,7 @@
 ---
 id: REQ-010
 title: Template versions in the library's git history, used side by side
-status: approved; amendment 1 drafted (2026-11-20), waiting for the owner's approval
+status: approved (amendment 1 approved 2026-11-20)
 owner: adam koc
 approved_by: adam koc (chat, 2026-11-18 — "Approve as recommended")
 release: 0.8
@@ -99,7 +99,7 @@ linking an older version of another, and nothing reaches projects before it is r
   must keep working until their next update (§2.8).
 - Feel: the owner reads versions as small numbers (`coding@3`); every message names them that way.
 
-## Amendment 1 (drafted 2026-11-20, waiting for the owner's approval)
+## Amendment 1 (approved by the owner 2026-11-20: "Approve")
 Source: the owner's answers to the REQ-010 doc map's questions, `ctxm/discussions/2026-11-20-migration-and-0-8.md`.
 Replaces the parts of §2 named below; the rest of §2-5 stands.
 

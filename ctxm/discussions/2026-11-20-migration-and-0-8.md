@@ -72,3 +72,4 @@ one to determine version and make it so that versions cannot have it".
 Names ending in a version-shaped `@`-part (e.g. `team@2.0`): allowed. Owner: "I would allow them, because I would
 imagine there is a case where it's needed for some stupid reason and just common sense should be enough to have
 sensible naming, but would not block any unexpected stupid situations".
+Amendment 1 approved (owner, 2026-11-20): "Approve".
