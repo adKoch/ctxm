@@ -5,8 +5,12 @@
 - Scope approved (owner "All those approved. Let's begin", 43cb7138): REQ-010, REQ-011, REQ-012, the correction
   `porcelain-kept-unmanaged`, librarian wiki batches (the six wiki proposals). Record:
   `ctxm/discussions/2026-11-20-migration-and-0-8.md`.
-- In flight: librarian map batches `REQ-010-map`, `REQ-011-map`, `REQ-012-map` (doc maps into `ctxm/requests/<REQ>/`).
-- Waits on the owner: nothing yet. REQ-012 will bring the flake tools and the audit's data source.
+- Done: doc maps for REQ-010, 011, 012 (2330bc1c). In flight: nothing.
+- Waits on the owner: the maps' questions (REQ-010: name syntax with `@`, update to a named version, same entry from
+  two versions, exit code for an empty release, lock forms; REQ-011: `apply --var` on a draft stored or not;
+  REQ-012: audit data source, audit in check.sh or review only, budget-stop exit code, flake tools).
+- main decided within REQ-012: moving the archive's browser driver scripts to a live place is part of req 3; the
+  wiki-browser-drivers-one-page proposal runs before REQ-012's doc update.
 
 ## Next steps (release 0.8)
 1. When the three maps are back: `planner` (task `v0.8-plan`) with the three sets, their doc
