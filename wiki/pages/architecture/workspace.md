@@ -33,7 +33,7 @@ The accepted crates, their features and who decides: `dependencies.md`. `diffy` 
   `git` binary (including `git merge-file`).
 
 ## Toolchains
-Rust and Node come from the flake (ADR-002; `toolchain.md`).
+Rust and Node come from the flake (ADR-002; `toolchain/README.md`).
 The released binary is built by the flake against musl and linked statically, the web UI and libgit2 inside
 (TSK-021, `../development/packaging/README.md`); development builds stay glibc builds through `scripts/`.
 

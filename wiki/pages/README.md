@@ -22,7 +22,7 @@ The index of the wiki: every folder below has a `README.md` that lists each of i
 | Question | Page |
 |---|---|
 | Which script, how long, where do logs go | `development/scripts.md`, `development/git-work/worktrees.md` |
-| What does the flake pin, how is it updated | `architecture/toolchain.md` |
+| What does the flake pin, how is it updated | `architecture/toolchain/README.md` |
 | Crates, features, error types, shared words | `architecture/dependencies.md`, `architecture/error-types.md`, `architecture/shared-words.md` |
 | Which tests run where, tags, probes | `testing/tests-and-tags.md`, `testing/helper-tools.md`, `testing/tiers.md` |
 | Domains and behaviours | `glossary/behaviours.md` |
