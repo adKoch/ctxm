@@ -11,13 +11,17 @@
 - In flight (round 1 each; worktrees in `../context-manager-wt/<task>`, branch = task name):
   - `REQ-012-1A-script-budgets`: reviewer PASS r1; inspector r1 nothing blocking, 11 nits + 6 decisions (main's in the
     discussion file). Round 2: problem-solver fixing before merge (terminal stop, KILL reach). install.sh: exception (owner).
-  - `REQ-012-1B-flake-audit-chromium` (boundary): submitted 0f9639cf, reviewer PASS round 1; inspector: 1 blocking + 13 nits. Owner approved jq + zip (c978a05c). Round 2 fix 5a9d79fd; inspector re-reading the fix. The saved default-shell check is wired into check.sh after 1A merges. Merge waits on the
-    owner: jq + zip as build inputs of the npm database (alternative: Node instead of jq). Owner also told: today's
-    locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); proposal
-    audit-date-from-data.
-- Waits on the owner, blocks nothing: wiki root at 10 items (keep proposal, cut, or accept).
+- Merged: `REQ-012-1B-flake-audit-chromium` (b8c31009, 2 rounds; inspector r2 nothing blocking, nits N1-N8 in its
+  report, kept in main's chat only: summary in proposals default-shell-check-eval-reads, refresh-prints-record-count).
+- Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
+  lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
+- Waits on the owner, blocks nothing: wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
+  call); proposal audit-date-from-data.
 
 ## Next steps (release 0.8)
+0. When 1A merges: problem-solver small request `REQ-012-1B-followup`: wire `scripts/check-default-shell.sh` into
+   `check.sh` (STEPS, `ensure_budget`, `docs/scripts.md` row; inspector r2 N4) and fix r2 nits N2, N3, N5, N6 inside
+   the flake/check; then the inspector looks at it.
 1. Each submission: inspector ∥ reviewer (from 1C's merge on, the reviewer also runs `scripts/audit.sh`).
 2. Wave 3 when 1A and 1B are merged: 1C ∥ 1D ∥ 1E (1E needs only 1A). Then follow "Parallel waves" in the plan.
 3. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
