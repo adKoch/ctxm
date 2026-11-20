@@ -108,3 +108,14 @@ The owner, asked whether the npm advisory database may be built with `pkgs.jq` 1
 inside the `npmAdvisories` sandbox) or with Node instead of jq: "Yes, jq and zip".
 main on 1B inspection finding 2: network-security rule 13 wins over the plan's "probes" wording; 1B gets a saved check
 that the default shell stays light (proposal `default-shell-light-check` placed into 1B).
+
+## 1A inspection, main's decisions (2026-11-20)
+- Entering the dev shell stays outside the budget (first downloads are large; documented), decision 3.
+- `CTXM_STEP_BUDGET_SECONDS` kept: one value for all steps, as the acceptance needs, decision 4.
+- A step over its budget may print its stop line and then `check.sh`'s existing `error: <n> step(s) failed`
+  summary, decision 5.
+- The 300 s default for a whole `check.sh` run stays (nix rule 7's default); a run that keeps hitting it goes to the
+  owner, decision 6.
+- Decision 2 (a KILL or group kill not reaching the run) and findings 1-11 go to problem-solver as round 2 before
+  merge, because finding 1 (scripts stopped on a terminal) and decision 2 affect every daily run.
+- Decision 1 (`install.sh` budget) goes to the owner.
