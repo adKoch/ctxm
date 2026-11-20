@@ -36,3 +36,15 @@ approved on 2026-11-18.
   REQ-012, the porcelain-kept-unmanaged correction and the wiki housekeeping.
 - The owner: "All those approved. Let's begin". REQ-011 and REQ-012 approved; 0.8 scope is REQ-010, REQ-011, REQ-012,
   the correction and the librarian's wiki batches.
+
+## Answers to the doc maps' questions (2026-11-20)
+main's numbering (the four questions relayed after the REQ-012 map):
+1. `apply --var` on a draft: "saved back into draft" (the value is stored in `draft.toml`).
+2. The audit's advisory data: "for now offline".
+3. Audit in `check.sh` or review only, and the budget-stop exit code: "No opinion, you decide". main: the audit is its
+   own script, run by the reviewer at every review and by the milestone and final tests, not part of `check.sh`
+   (rule 12 places it at review; the minimal check stays quick). The exit code for a budget stop is the planner's to
+   propose from the scripts' existing codes.
+4. The new flake tools: "Why do we need those?" (main explained; open).
+Still open: the REQ-010 map's questions (name syntax with `@`, updating to a named version, one entry or two from two
+versions, exit code for an empty release, the lock's two forms).
