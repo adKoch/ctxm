@@ -116,7 +116,7 @@ Replaces the parts of §2 named below; the rest of §2-5 stands.
 4. **Pinning to a commit (extends §2.8).** A project may pin a template to a library commit instead of a version
    ("just in case"); status names such a pin as a commit, not a version. Projects pinned to one commit by 0.7 move to
    per-template versions on their next update.
-5. **Release with no change (main, as the owner asked).** Refused with exit code 2.
+5. **Release with no change (main, as the owner asked).** Refused with exit code 1 (an error: nothing written, one `error:` line saying there is nothing to release). Changed from 2 on 2026-11-20: code 2 means "finished, conflicts left to resolve" in the CLI and the API contract (`conflicts-left`), which a refusal is not.
 
 ### Acceptance added
 ```gherkin

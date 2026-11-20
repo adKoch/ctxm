@@ -75,3 +75,11 @@ sensible naming, but would not block any unexpected stupid situations".
 Amendment 1 approved (owner, 2026-11-20): "Approve".
 After the REQ-010 re-map (owner's choices): never-released template shows "unreleased"; a version and a commit pin
 clashing: "Same as versions"; a downgrade: "Risk mark in the plan". Recorded as REQ-010 items f-h.
+
+## The 0.8 plan (`ctxm/plans/v0.8.md`, planner run v0.8-plan)
+main's decisions within the sets (main keeps them):
+- D5/Q7: a release with no change exits 1, not 2; exit 2 keeps its one meaning ("conflicts left", contract word
+  `conflicts-left`). REQ-010 A1.5 updated.
+- D8/Q3: the draft holds per-template pins (`draft add coding@2.1-a`, `--commit`), as "applying" includes the draft.
+- D8/Q4: the version list is `ctxm show <template>`, one version `ctxm show <template>@<version>`.
+Waiting for the owner: D1 (flake pins), D2, D3/Q6, D4, D6/Q2, D7/Q1, Q5.
