@@ -45,6 +45,7 @@ main's numbering (the four questions relayed after the REQ-012 map):
    own script, run by the reviewer at every review and by the milestone and final tests, not part of `check.sh`
    (rule 12 places it at review; the minimal check stays quick). The exit code for a budget stop is the planner's to
    propose from the scripts' existing codes.
-4. The new flake tools: "Why do we need those?" (main explained; open).
+4. The new flake tools: "Why do we need those?"; after main explained: "ok adding those tools to flake sounds good"
+   (audit tool with an offline advisory database, and Chromium, approved; the plan names exact tools and pins).
 Still open: the REQ-010 map's questions (name syntax with `@`, updating to a named version, one entry or two from two
 versions, exit code for an empty release, the lock's two forms).
