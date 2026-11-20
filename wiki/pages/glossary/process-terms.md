@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-18
+reviewed: 2026-11-20
 ---
 # Process and architecture terms
 
@@ -14,8 +14,12 @@ The process and architecture terms the project uses, with where each is defined.
 - **local mode / hosted mode** — local server with local storage, or a separate hosted server; hosted is later
   (ADR-002, ADR-005).
 - **minimal tier / full tier** — verification levels in `.claude/rules/verification.md` (ADR-001).
-- **Leader** — the main session that plans and dispatches, never writes code (ADR-001).
-- **worker, reviewer, tester, librarian** — the subagent roles (ADR-001).
-- **record** — REQ or ADR file under `records/` (ADR-001).
+- **main** — the session that talks to the owner, writes request sets and dispatches the agents; it never writes
+  code (`ctxm/README.md`). Before 2026-11-20 it was the **Leader** (ADR-001).
+- **planner, foundation-worker, standard-worker, inspector, problem-solver, reviewer, release-tester, librarian** —
+  the agents of the ctxm templates (`.claude/agents/`). Retired names: **worker** (now foundation-worker and
+  standard-worker), **tester** (now release-tester).
+- **record** — a REQ, ADR, TSK, DEF or release file under `records/`, the archive up to release 0.7; new work is
+  recorded in `ctxm/` (request sets, plans, releases).
 - **MVP / release 0.1** — the scope in REQ-001 section 4.
 - **MiniJinja** — the templating engine (ADR-007).

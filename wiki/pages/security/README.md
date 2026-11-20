@@ -1,10 +1,10 @@
 ---
 covers: [crates/**, web/**]
-reviewed: 2026-10-12
+reviewed: 2026-11-20
 ---
 # Security
 
-Approved design (ADR-008, ADR-005). Managed files can run code (Claude Code hooks, `.mcp.json`, scripts, `.envrc`),
+The security rules and design of `ctxm` (ADR-008, ADR-005); the local server and the review of code-running changes are built, the hosted server is later. Managed files can run code (Claude Code hooks, `.mcp.json`, scripts, `.envrc`),
 so a compromised server or subscribed source must not get code running unreviewed.
 
 ## Review
@@ -37,3 +37,15 @@ so a compromised server or subscribed source must not get code running unreviewe
   header, `Host` and `Origin` checks, no CORS, and writes limited to a library compose and a reviewed resolution of
   one conflicted file; how and why: `../server/local-security/README.md`. Web uploads stay local in 0.1 (only managed
   files, denylisted paths refused); secret detection comes with the hosted server.
+
+## Pages
+| Item | What it covers |
+|---|---|
+| `trust-boundaries.md` | Where outside input enters, where it is checked, the refusal kinds, where the guard lives |
+| `verification.md` | What counts as a boundary change, the abuse cases and their tests, what the release-tester tries |
+| `dependencies.md` | Approval, pinning, licences, notices and the missing audit command |
+
+Secrets: no credential is stored by 0.7 (the hosted server and its tokens are later), so the keyring rule (ADR-005)
+has no code yet; the denylist and what the local server withholds are in `../server/local-security/writes.md`;
+secret detection is not built. Servers: `../server/local-security/README.md`, `../server/guard.md`. Paths and
+writes: `../core/history/write-refusals.md`, `../architecture/project-fs-adapter.md`.

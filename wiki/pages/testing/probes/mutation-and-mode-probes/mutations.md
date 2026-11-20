@@ -9,7 +9,7 @@ On-disk modes and umasks: `README.md`.
 
 ## Mutation probes
 - When the base commit cannot compile the new tests ("each new test fails on the base" cannot be run), mutate
-  instead: `git archive <commit> | tar -x -C agents/reviewer/tmp-task/mut`, one `sed -i` undo per case, its own
+  instead: `git archive <commit> | tar -x -C ctxm/tmp/<task-name>/mut`, one `sed -i` undo per case, its own
   `CARGO_TARGET_DIR`, `cargo test -p <crates> --offline`, grep `FAILED`. Five mutations took about 3 minutes.
 - **Stale crate:** `git archive` gives every file the commit's mtime, so with one shared target dir a file restored
   by the next fresh copy is older than the last build and cargo keeps the previous mutant (a core mutant leaked into

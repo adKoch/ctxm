@@ -1,6 +1,6 @@
 ---
 covers: [scripts/**, docs/scripts.md]
-reviewed: 2026-11-02
+reviewed: 2026-11-20
 ---
 # Scripts
 
@@ -33,6 +33,11 @@ tester; see `../testing/tiers.md`.
 
 - `--help` and `docs/cli.md` must agree: the exit-code lines come from one table in `crates/cli/src/exit.rs`, and
   `tests/e2e/tests/cli_templates.rs` fails when `docs/cli.md` lacks one of them. Change both together.
+
+## Helpers, exit codes, budgets
+- Shared helpers are in `scripts/lib/`: `common.sh` (`ensure_devshell`, `die`, `CACHE_DIR`), `web.sh` (the web steps), `notices.sh`. A script ends 0 on success and 1 through `die` (`error: ...` on stderr); `check.sh` counts failed steps and exits 1.
+- No script has a time budget and none stops itself for running over: the 5-minute default (`.claude/rules/verification.md`) is kept by the size of the suites, not enforced; there is no budget exit code (reported as a gap).
+- `check.sh` has one group, the whole tree: it does not select steps by changed files (`../testing/tiers.md`).
 
 - **Rule (ADR-001):** commands are `scripts/*.sh` inside the Nix flake dev shell; `scripts/check.sh` runs the
   minimal tier.

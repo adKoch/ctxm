@@ -30,7 +30,7 @@ one-line predicate is copied (TSK-172: `kept_unmanaged`). `PreviewFile::managed`
 |---|---|
 | `library-and-config.md` | Where the library and the project history live; `library init`, `config` |
 | `output-and-exit-codes/` | Colours, `--porcelain`, writing, exit codes (`README.md`); escaping and its grammars (`escaping.md`) |
-| `apply-command/` | `ctxm apply`: the flow, `--dry-run`/`--yes`, tests; `review.md`: the review and question |
+| `apply-command/` | `ctxm apply`: the flow, `--dry-run`/`--yes`, tests; `review.md`: the review and question; `plans-and-questions.md`: where plans, identifiers, questions, stale plans and risky marks are described |
 | `update-command/` | `ctxm update` and `diff --incoming`: up to date, conflicts; `sharing.md`: what it takes from apply |
 | `unapply-command/` | `ctxm unapply`, `--take-original`, `--template`; the session shared by apply, update and unapply |
 | `update-all/` | `ctxm update --all` (flags, git warning, stop at conflicts, summary) and the registry file |

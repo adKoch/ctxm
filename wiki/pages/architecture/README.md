@@ -1,11 +1,11 @@
 ---
-covers: [crates/**]
-reviewed: 2026-10-11
+covers: [crates/**, flake.nix]
+reviewed: 2026-11-20
 ---
 # Architecture
 
-Cross-cutting design of `ctxm`, a Rust workspace (ADR-002). Product areas have their own folders; this one says how
-they fit together. Nothing is built yet: these pages describe the approved design.
+Cross-cutting design of `ctxm`, a Rust workspace (ADR-002): how the crates fit together, what they depend on and how
+errors and shared words cross them. Product areas have their own folders.
 
 | Item | What it covers |
 |---|---|
@@ -13,3 +13,7 @@ they fit together. Nothing is built yet: these pages describe the approved desig
 | `ports-and-adapters.md` | The two ports and their adapters |
 | `project-fs-adapter.md` | The project files adapter: order of steps, rollback, modes, second names |
 | `modes.md` | Local and hosted operation, where apply runs |
+| `dependencies.md` | The accepted crates, their features, what is heavy and who decides |
+| `error-types.md` | The error types of each crate, how errors are printed, escaping |
+| `shared-words.md` | The fixed words that cross crates and the places a new one changes |
+| `toolchain.md` | What the flake pins, the dev shell's tools and variables, updating, setup |

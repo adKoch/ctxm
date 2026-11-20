@@ -1,6 +1,6 @@
 ---
 covers: [tests/**, scripts/test.sh, scripts/check.sh, wiki/pages/testing/**]
-reviewed: 2026-11-09
+reviewed: 2026-11-20
 ---
 # Testing
 
@@ -9,6 +9,8 @@ How the project is verified: the tiers, golden vectors, end-to-end tests and the
 | Item | What it covers |
 |---|---|
 | `tiers.md` | Minimal and full verification, who runs which |
+| `tests-and-tags.md` | The test layers and their places; tags and failure history (none yet) |
+| `helper-tools.md` | Sandboxes, stub and probe crates; writing a probe; from probe to test |
 | `golden-vectors.md` | What golden vectors are and when they are required |
 | `e2e.md` | End-to-end tests of the CLI, server and web UI |
 | `probe-matrices.md` | Line-ending, unreadable-content and front-matter inputs to probe in handlers |

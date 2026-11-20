@@ -26,6 +26,6 @@ shell limits and probe crates are in `working-in-worktrees.md`.
 - **A check fails where the diff cannot reach (`check-notices` on a test-only change):** compare the branch base with
   `main`: `git log --oneline <base>..main`, `git merge-base --is-ancestor <fix> <base>`. A base without the fixing
   commit fails in the worktree and passes once merged: report it as non-blocking with that commit (TSK-052).
-- **Probing the LGPL relink:** `nix build .#release-source` with an out-link in `tmp-task`, unpack the archive,
+- **Probing the LGPL relink:** `nix build .#release-source` with an out-link in `ctxm/tmp/<task-name>/`, unpack the archive,
   change a file of the vendored libgit2 (`xdiff`), then an offline `cargo build` with an empty `CARGO_HOME`
   (`packaging/README.md`, TSK-021).

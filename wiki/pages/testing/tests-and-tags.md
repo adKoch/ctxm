@@ -1,0 +1,31 @@
+---
+covers: [crates/**/tests.rs, crates/core/tests/**, crates/server/tests/**, tests/**, web/tests/**, scripts/test.sh]
+reviewed: 2026-11-20
+---
+# Tests, tags and failure history
+
+The layers of tests, where each lives and when it runs; the project has no test tags and no failure history yet.
+
+## Layers
+| Layer | Place | Runs in |
+|---|---|---|
+| Unit | `mod tests;` in each Rust module, in `<module>/tests.rs` (`.claude/rules/ctxm-project.md` rule 3); shared doubles `MemoryProject`, `MemoryStore` (`tiers.md`) | `scripts/test.sh`, minimal tier |
+| Golden vectors | `tests/vectors/<format>/<case>/`, harness `crates/core/tests/vectors/` (`../development/golden-vectors/README.md`) | `scripts/test.sh` |
+| Contract | `crates/server/tests/contract/`: the server's replies against `docs/api/openapi.yaml` (`../server/server-tests.md`) | `scripts/test.sh` |
+| Web UI | `web/tests/*.test.ts` on Vitest with an emulated DOM (`../web-ui/checks/ui-testing.md`) | `scripts/test.sh` |
+| End to end | the `tests/e2e` member: `tests/e2e/tests/cli_*.rs`, `server_*.rs` and files per core area (`library_*`, `merge_*`, `copy_*`, `git_*`, `join_*`, `markdown*`, `toml.rs`); scripted journeys in `tests/e2e/release/` (`e2e.md`) | full tier, the tester |
+| Browser | a real Chrome driven by scripts, at milestones (`../web-ui/checks/browser-check.md`) | the tester |
+
+A test's domain is read from its path: the Rust module path for unit tests (`core::history::...`), the file prefix
+for e2e (`cli_`, `server_`), the folder for vectors (the format).
+
+## Tags
+- No tagging command exists, and no test carries a `behaviour:`, `def:` or `rule:` tag. Every test runs; none is
+  dormant. Tags, the four-question gate, the `catches:` line, the dormant cleanup and the listing of dormant tests
+  are left out until a tagging command exists.
+- A test is found by the wiki page that names it, or by the file and path layout above.
+- Benchmarks: none exist.
+
+## Failure history
+`scripts/check.sh` keeps one log per step in `.cache/check/`, overwritten at each run and local. Nothing records
+failures by test, branch or domain, and no counts are committed.

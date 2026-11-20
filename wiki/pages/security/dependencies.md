@@ -1,0 +1,22 @@
+---
+covers: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, scripts/notices/**, scripts/check-notices.sh, THIRD-PARTY-NOTICES]
+reviewed: 2026-11-20
+---
+# Dependencies and licences
+
+How a dependency is approved, pinned and noticed; the crates themselves are in `../architecture/dependencies.md`.
+
+- **Approval:** the task that needs a crate or npm package proposes it with purpose, alternatives, transitive size,
+  licence and build impact; the reviewer decides, the owner when it is impactful (ADR-012,
+  `../architecture/dependencies.md`).
+- **Pinning:** crates are locked in `Cargo.lock`, shared versions in `[workspace.dependencies]`; npm packages in
+  `web/package-lock.json`, which Nix fetches by integrity hash (`../development/web-toolchain.md`). Nothing is
+  installed outside the locks.
+- **Licences:** permissive only. `scripts/notices/about.toml` lists the accepted ones in preference order; a crate
+  under another licence fails the notices check and goes to the owner (`../development/packaging/README.md`).
+- **Notices:** `scripts/notices.sh` writes `THIRD-PARTY-NOTICES` from the locks; `scripts/check-notices.sh`, the last
+  step of `scripts/check.sh`, fails when the file differs. Run `notices.sh` and commit the file after any lock
+  change (`../development/scripts.md`).
+- **Audit:** the project has no vulnerability-audit command (no `cargo audit`, no `npm audit` step), so nothing in
+  `scripts/check.sh` blocks a merge for a known-vulnerable dependency. This is a gap against
+  `.claude/rules/network-security.md` rule 12, reported to the owner.

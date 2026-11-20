@@ -38,8 +38,8 @@ Component tests mount `App` in happy-dom and click through it, and CodeMirror an
   separator. Try a case with `state.update({ changes: { insert: "x\ny\n" } })` on a `\r\n` state, in a module outside
   `web/node_modules/` run by `nix develop -c node` (Node refuses type stripping inside `node_modules`).
 - A reviewer may not write in `web/`, and Vitest includes only `web/tests/**/*.test.ts`. To probe by hand: copy
-  `web/` (without `node_modules`, `dist`) into `agents/reviewer/tmp-task/web`, symlink its `node_modules` to the
-  worktree's and `agents/reviewer/tmp-task/docs` to the worktree's `docs/` (the stub reads
+  `web/` (without `node_modules`, `dist`) into `ctxm/tmp/<task-name>/web`, symlink its `node_modules` to the
+  worktree's and `ctxm/tmp/<task-name>/docs` to the worktree's `docs/` (the stub reads
   `../docs/api/openapi.yaml`), put the probe in `tests/`, run
   `nix develop --command bash -c "cd <copy> && node_modules/.bin/vitest run tests/<probe>.test.ts"` (~2 s), then
   delete the copy. `npx` is not on the host PATH.

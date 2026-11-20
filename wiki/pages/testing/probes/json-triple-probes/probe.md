@@ -7,7 +7,7 @@ reviewed: 2026-11-10
 Random base, ours and theirs through the JSON update and unapply; it found what single cases missed
 (`../json-probes.md` holds the combine shapes; TSK-105, TSK-106, TSK-107, TSK-113, TSK-115). Probe crate recipe:
 `../../../development/working-in-worktrees.md`. The source is `agents/librarian/probes/json-random-triple/`
-(`Cargo.toml`, `src/main.rs`; args: seed, count): copy it to `agents/<role>/tmp-task/probe/` and keep the path to
+(`Cargo.toml`, `src/main.rs`; args: seed, count): copy it to `ctxm/tmp/<task-name>/probe/` and keep the path to
 `ctxm-core`. Variants and their findings: `variants.md`.
 
 ## The probe

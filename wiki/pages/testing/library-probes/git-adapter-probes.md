@@ -31,8 +31,8 @@ with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: 
   `readelf -d <test binary> | grep NEEDED` for no `libz.so`. To test with pkg-config visible, put a
   `pkg-config-wrapper` from `/nix/store` first on `PATH`, set `PKG_CONFIG_PATH` to a `zlib-*-dev/lib/pkgconfig`, and
   build into a separate `CARGO_TARGET_DIR`. An older commit builds from `git archive <ref> | tar -x -C
-  tmp-task/<dir>` without touching the worktree.
-- **Probing a write without adding tests** (a reviewer): a throwaway binary crate in `tmp-task/probe/` (git-ignored)
+  ctxm/tmp/<task-name>/<dir>` without touching the worktree.
+- **Probing a write without adding tests** (a reviewer): a throwaway binary crate in `ctxm/tmp/<task-name>/probe/` (git-ignored)
   with its own `[workspace]`, path dependencies on `crates/core` and `crates/library-git`, `git2` with
   `vendored-libgit2`, `tempfile`, and a copy of the workspace `Cargo.lock`. Run it with
   `nix develop <worktree> --command bash -c "cd <probe> &&

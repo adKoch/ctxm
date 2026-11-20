@@ -32,6 +32,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 ## Decisions
 The review's marks and words, the question's streams and answers, and the `d` diff: `review.md`. `ctxm apply` with
 no template (the project's draft): `draft.md`.
+A map of where plans, identifiers, stale plans and risky marks are described: `plans-and-questions.md`.
 
 ## Tests
 Unit: `commands/apply/review/tests.rs`, `question/tests.rs` (on `PlannedFile` values: an `ApplyPlan` can only come

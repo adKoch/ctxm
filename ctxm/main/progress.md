@@ -10,8 +10,15 @@
   draft-variable-values). New requests go to `ctxm/requests/` as REQ-011 on.
 - 2026-11-20 owner "yes, delete them": the 8 reviewer notes in `agents/reviewer/` deleted (switch-over commit
   9956404f). Nothing waits on the owner.
-- First librarian batch under the templates: a seed batch against `ctxm/outlines/` (the wiki is `wiki/`, index
-  `wiki/pages/README.md`, 600 words).
+- 2026-11-20 librarian seed batch (task `seed`) done and committed on the owner's "Yes, commit and push": 11 pages
+  added, 23 changed, wiki check ok. Proposals saved: `ctxm/proposals/audit-and-check-budget.md`,
+  `test-tags-or-out-of-scope.md`.
+- Waiting on the owner (main's recommendations given 2026-11-20): `wiki/guidelines.md` brought to the new setup
+  (rule change: owner); tags and failure history out of scope for now; audit step + check time budget as the first
+  request after 0.8 is planned or inside 0.8; host Chrome and contract major/patch versioning left as known gaps.
+  main settles within the rules: keep the folder-README tree as the index (librarian adds the missing line for
+  `core/formats/line-merge/marker-line-endings.md`), split full folders only when a page needs room, leave the
+  archive `agents/` script references.
 
 ## History (the Leader's notes, before the templates)
 

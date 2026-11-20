@@ -7,7 +7,7 @@ reviewed: 2026-11-10
 Random base, ours and theirs through the TOML update, compared with a value-based reference 3-way; it found the
 clean line merge of an unmarkable conflict (TSK-119). The source is `agents/worker/probes/toml-random-triple/`
 (`Cargo.toml`, `src/main.rs`; args: seed, count; `VECTOR=<dir>` instead prints `merge_lines` and the handler's result
-for that case folder's `base`, `ours`, `theirs`): copy it to `agents/<role>/tmp-task/probe/` with a copy of
+for that case folder's `base`, `ours`, `theirs`): copy it to `ctxm/tmp/<task-name>/probe/` with a copy of
 `Cargo.lock` (recipe: `../../development/working-in-worktrees.md`). The JSON one is `json-triple-probes/`.
 
 ## The probe
@@ -39,7 +39,7 @@ for that case folder's `base`, `ours`, `theirs`): copy it to `agents/<role>/tmp-
 - After TSK-122 (an emptied table written as `[header]`): seed 3, 50,000 triples, and seeds 7 and 11, 100,000 each:
   `silent_clean=0 wrong_clean=0`, `*_via_lines=0`.
 - The probe prints only the first 3 `WRONG CLEAN` cases; raise the `wrong < 4` limit in a copy to read them all.
-- Hand-made triples (reviewer, TSK-122): in `agents/<role>/tmp-task/cases/<name>/` write `base`, `ours`, `theirs` with
+- Hand-made triples (reviewer, TSK-122): in `ctxm/tmp/<task-name>/cases/<name>/` write `base`, `ours`, `theirs` with
   `printf`, run the copied probe with `VECTOR=../cases/<name>` (first build about a minute, then seconds per case).
   Shapes worth trying for a table change: a dotted table inside a `[section]` followed by another section, a conflict
   inside the emptied table, a CRLF file, an implicit parent table (`[c.d]` only).

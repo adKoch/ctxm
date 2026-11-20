@@ -14,7 +14,7 @@ What building the release binary and its notices ran into (TSK-021, TSK-051); th
   check) merges into main in the meantime, the merged result fails. After merging a dependency change, run
   `scripts/notices.sh` on the result and commit `THIRD-PARTY-NOTICES` (TSK-051).
 - Probe a script's failure path without editing it: put a stub `nix` first on `PATH` (a two-line `#!/bin/sh` that prints
-  and exits 1, under `agents/<role>/tmp-task/stub/`) and run the steps from a script file. This fits a script
+  and exits 1, under `ctxm/tmp/<task-name>/stub/`) and run the steps from a script file. This fits a script
   that calls `nix build` directly (`scripts/install.sh`), not one that re-enters `nix develop` (the stub breaks that).
   For the success paths, a stub that prints a folder holding `bin/ctxm` (a `#!/bin/sh` that echoes a version)
   installs that in seconds; put other fake `ctxm` folders in the test `PATH` to see which one runs first (TSK-116).
