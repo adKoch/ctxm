@@ -16,4 +16,4 @@ errors and shared words cross them. Product areas have their own folders.
 | `dependencies.md` | The accepted crates, their features, what is heavy and who decides |
 | `error-types.md` | The error types of each crate, how errors are printed, escaping |
 | `shared-words.md` | The fixed words that cross crates and the places a new one changes |
-| `toolchain.md` | What the flake pins, the dev shell's tools and variables, updating, setup |
+| `toolchain/` | What the flake pins, the default shell and the shells for large downloads, updating, setup |

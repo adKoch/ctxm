@@ -1,5 +1,37 @@
 {
   "nodes": {
+    "advisories-github": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795167367,
+        "narHash": "sha256-od585m3d8KOsqWAhrcxz4qcNMB5jmeBOs4jQ81M7IAg=",
+        "owner": "github",
+        "repo": "advisory-database",
+        "rev": "c78fe6d60e5109faac472af9244f43e7ade37cba",
+        "type": "github"
+      },
+      "original": {
+        "owner": "github",
+        "repo": "advisory-database",
+        "type": "github"
+      }
+    },
+    "advisories-rustsec": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795106107,
+        "narHash": "sha256-pVIOP5QGXP/+C/4Jx47Wi4dEMpw6YHvfXtg02fnLxzw=",
+        "owner": "rustsec",
+        "repo": "advisory-db",
+        "rev": "074ea9a7ed619f511b5b7374c7a97e98d1e98be4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rustsec",
+        "repo": "advisory-db",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1791662279,
@@ -18,6 +50,8 @@
     },
     "root": {
       "inputs": {
+        "advisories-github": "advisories-github",
+        "advisories-rustsec": "advisories-rustsec",
         "nixpkgs": "nixpkgs"
       }
     }
