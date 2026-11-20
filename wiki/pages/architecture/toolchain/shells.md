@@ -10,12 +10,8 @@ what each holds, when it downloads, and how to add another.
 - **Rule (REQ-012; owner, 2026-11-20, D1 in `ctxm/discussions/2026-11-20-migration-and-0-8.md`):** Chromium and
   the advisory data stay out of the default shell, so `nix develop` and `scripts/check.sh` never fetch them.
 
-`scripts/check-default-shell.sh`, a step of `scripts/check.sh`, checks the rule for the default shell, the released
-`ctxm` and its source archive, on both systems, from the derivations alone: it builds nothing. Each advisory input is
-replaced by a stand-in folder while it evaluates, so it fetches no advisory data even on a tree that breaks the rule;
-a use of an input shows as its stand-in, a read of an advisory file while evaluating fails. A read that only tests for
-a file (`pathExists`, `readDir`) is not seen. The audit and browser shells are its controls: if one stops showing its
-packages or the stand-ins, the check fails instead of going blind.
+`scripts/check-default-shell.sh`, a step of `scripts/check.sh`, checks the rule without fetching anything
+(`default-shell-check.md`).
 
 ## When they download
 Nix fetches an input when an evaluated output reads it: entering its shell, `nix flake check`, or a plain

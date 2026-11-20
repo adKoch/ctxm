@@ -1,5 +1,5 @@
 ---
-covers: [scripts/lib/budget.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh]
+covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh]
 reviewed: 2026-11-20
 ---
 # Limits of the script budgets
@@ -16,6 +16,8 @@ What the time budgets of `scripts/` do not cover, and where they behave in a way
 - A script in one of the flake's other shells stays in it while `CTXM_SHELL` names it: a shell entered before
   `flake.nix` or `flake.lock` changed is used as it is (leave it and enter again), and a `CTXM_SHELL` exported on the
   host is taken at its word.
+- A stop that arrives while `budget-run.sh` forks the watch (TERM is ignored there for one fork) is not heard by
+  the command: it runs until the holder's KILL at the end of the grace.
 - The budget is wall-clock time: it goes on while a script is suspended (Ctrl-Z).
 - Under `stty tostop`, Node tools (the web steps of `build.sh`, `lint.sh`, `test.sh`) are stopped by the terminal:
   Node sets every signal back to its default when it starts, TTOU included. With the terminal's default settings

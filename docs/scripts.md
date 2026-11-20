@@ -15,7 +15,7 @@ notices scripts `.cache/notices/`.
 | `scripts/check-api.sh` | validates the API contract `docs/api/openapi.yaml` as OpenAPI 3.x with vacuum (rules `docs/api/ruleset.yaml`, offline; warnings fail too) |
 | `scripts/notices.sh` | writes `THIRD-PARTY-NOTICES`: `cargo-about` for the crates, then `scripts/notices/render.mjs` for libgit2, zlib, musl, the Rust standard library and the web UI's npm packages; run it after a dependency changes (`packaging.md`) |
 | `scripts/check-notices.sh` | fails when `THIRD-PARTY-NOTICES` differs from what `scripts/notices.sh` writes from the locks: a dependency without its notice, a hand edit, or a crate license `scripts/notices/about.toml` does not accept |
-| `scripts/check-default-shell.sh` | fails when the default dev shell, the released `ctxm` or its source archive would pull Chromium, the audit's tools or the advisory data (`flake.nix`'s `audit` and `browser` shells); each advisory input is replaced by a stand-in while evaluating, so it fetches and builds nothing; prints each checked derivation |
+| `scripts/check-default-shell.sh` | fails when the default dev shell, the released `ctxm` or its source archive would pull Chromium, the audit's tools or the advisory data (`flake.nix`'s `audit` and `browser` shells); each advisory input is replaced by a stand-in while evaluating, twice with two different sets, so it fetches and builds nothing and sees any use of an input that changes a checked derivation; also fails when a named shell's `CTXM_SHELL` is not its name; prints each checked derivation |
 | `scripts/check.sh` | the minimal tier: the steps above except `format.sh` and `notices.sh`, one log per step in `.cache/check/`; the summary gives each step's result, time and allowed time (Time budgets) |
 | `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH`; `--help` / `-h` prints the usage (`packaging.md`) |
 
@@ -59,6 +59,8 @@ the flake shell it needs (entering a shell, which may download, is not counted).
 - If the budget's clock ends early by itself (it was killed), the script is stopped the same way and fails (exit 1)
   with one line on stderr, also for a step of `scripts/check.sh` (whose step is then `FAILED`):
   `error: scripts/build.sh: the clock of the time budget ended early (status <n>); the run was stopped, run it again`.
+  A wait for the run that ends with neither the run nor the clock (it should not happen) is answered the same way:
+  `error: scripts/build.sh: the wait for the run ended with no answer (status <n>); the run was stopped, run it again`.
 - A script that needs one of the flake's other shells (`audit`, `browser`) enters it before its budget starts, and
   refuses to be called from inside another script's budget (exit 1): entering may download.
 - A script within a budget gets no input: its standard input is empty, and a read from the terminal fails instead of

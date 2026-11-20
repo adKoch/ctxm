@@ -29,7 +29,7 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 | `ctxm` on your `PATH` | `scripts/install.sh [folder]` (`packaging/README.md`) |
 
 `scripts/check.sh` writes one log per step in `.cache/check/` and prints each step's time and the time it was
-allowed; its last step, `check-notices`, fails until
+allowed; its step `check-notices` fails until
 `THIRD-PARTY-NOTICES` matches the locks. The full tier (end-to-end tests) is run by the
 tester; see `../testing/tiers.md`.
 

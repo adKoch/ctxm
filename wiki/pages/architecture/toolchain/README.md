@@ -10,6 +10,7 @@ What `flake.nix` pins, the default dev shell's tools and variables, and how a pi
 | Item | What it covers |
 |---|---|
 | `shells.md` | The `audit` and `browser` shells, what they download and when, the npm advisory data, adding one |
+| `default-shell-check.md` | How `scripts/check-default-shell.sh` keeps them out of the default shell, and what it does not see |
 
 ## What is pinned
 - `nixpkgs` on the release channel `nixos-26.05`: every tool, at the version that revision carries.

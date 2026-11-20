@@ -1,5 +1,5 @@
 ---
-covers: [scripts/lib/budget.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/*.sh]
+covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/*.sh, flake.nix]
 reviewed: 2026-11-20
 ---
 # Giving a script its budget

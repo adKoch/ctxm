@@ -50,24 +50,28 @@ stop_own_group() {
   kill -TERM 0 2>/dev/null || true
 }
 
-# After a TERM: ends the watch once it is the last of its group, and kills what is left when the grace is over and
-# the holder is gone. A holder still running after its grace and its KILL did not stop the run: the watch goes back
-# to watching it.
+# After a TERM: ends the watch once it is the last of its group. A holder still running after its grace and its KILL
+# did not stop the run: the watch goes back to watching it. The times count from the latest TERM, which the trap
+# may move while this waits.
 back_up_the_stop() {
-  local grace_ends=$((TERM_AT + STOP_GRACE_SECONDS)) watch_ends=$((TERM_AT + STOP_WATCH_SECONDS))
   # A look at the group reads every process's stat, so the grace is timed by the clock, not by a count of looks.
   # SECONDS counts whole seconds, so this grace is 5 to 6 s: never shorter than the holder's. (EPOCHREALTIME is not
   # used: its decimal sign follows the locale.)
-  while others_in_group && ((SECONDS <= watch_ends)); do
-    if ((SECONDS > grace_ends)) && ! holder_is_running; then
-      kill -KILL 0
-    fi
+  while others_in_group && ((SECONDS <= TERM_AT + STOP_WATCH_SECONDS)); do
+    kill_the_rest_without_holder
     sleep 0.1 || true
   done
   if ! others_in_group; then
     exit 0
   fi
   TERM_AT=''
+}
+
+# Kills the whole group, the watch with it, once the grace after the latest TERM is over and no holder is left to.
+kill_the_rest_without_holder() {
+  if ((SECONDS > TERM_AT + STOP_GRACE_SECONDS)) && ! holder_is_running; then
+    kill -KILL 0
+  fi
 }
 
 # Whether a live process other than the watch is in the watch's process group.

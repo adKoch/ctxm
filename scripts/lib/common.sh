@@ -22,6 +22,7 @@ die() {
 # so every script works the same from a plain host shell and from `nix develop`.
 ensure_devshell() {
   if [[ "${CTXM_DEVSHELL:-}" == "1" ]]; then
+    unset CTXM_ENTERED_SHELL
     return
   fi
   enter_flake_shell default "$@"
@@ -35,21 +36,31 @@ ensure_named_shell() {
   local name=$1
   shift
   if [[ "${CTXM_SHELL:-}" == "$name" ]]; then
+    unset CTXM_ENTERED_SHELL
     return
   fi
   enter_flake_shell "$name" "$@"
 }
 
 # Entering a shell may download (a first entry, or one after a garbage collection), so it happens before a budget is
-# taken and never inside one.
+# taken and never inside one. CTXM_ENTERED_SHELL marks the entry, so a shell that does not say it was entered is
+# refused instead of entered again without end.
 enter_flake_shell() {
   local name=$1
   shift
+  refuse_shell_entry "$name"
+  export CTXM_ENTERED_SHELL=$name
+  exec nix develop "$REPO_ROOT#$name" --command "$(script_path)" "$@"
+}
+
+refuse_shell_entry() {
+  if [[ "${CTXM_ENTERED_SHELL:-}" == "$1" ]]; then
+    die "the $1 shell was entered but does not say so; set its CTXM_SHELL (CTXM_DEVSHELL for default) in flake.nix"
+  fi
   if [[ -n "${CTXM_WITHIN_BUDGET:-}" ]]; then
-    die "$(shown_script_path) cannot enter the $name shell inside another script's budget; run it by itself"
+    die "$(shown_script_path) cannot enter the $1 shell inside another script's budget; run it by itself"
   fi
   command -v nix >/dev/null || die "nix not found; install Nix with flakes enabled (docs/setup.md)"
-  exec nix develop "$REPO_ROOT#$name" --command "$(script_path)" "$@"
 }
 
 # Prints the calling script's absolute path, for running it again.
