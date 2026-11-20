@@ -1,24 +1,29 @@
 # main: resume point
 
-## Now (2026-11-20)
-- ctxm runs on its templates since 2026-11-20 (owner "Yes, switch over"): release-planning, rust, cli,
-  multi-component, network-security, nix, web-ui, then the project's own (`CLAUDE.md` Project section,
-  `.claude/rules/ctxm-project.md`); library commit 907e900. Old setup removed (Leader `CLAUDE.md`, agents worker,
-  reviewer, tester, librarian; rules clean-code, verification). `records/` and `agents/` are the archive up to 0.7.
-- In flight: nothing. Released: 0.7.0. Next: 0.8 planning when the owner asks (REQ-010 template versions; own-part
-  default-value fix; proposals in `records/build/software-development-and-management/proposed/`, among them
-  draft-variable-values). New requests go to `ctxm/requests/` as REQ-011 on.
-- 2026-11-20 owner "yes, delete them": the 8 reviewer notes in `agents/reviewer/` deleted (switch-over commit
-  9956404f). Nothing waits on the owner.
-- 2026-11-20 librarian seed batch (task `seed`) done and committed on the owner's "Yes, commit and push": 11 pages
-  added, 23 changed, wiki check ok. Proposals saved: `ctxm/proposals/audit-and-check-budget.md`,
-  `test-tags-or-out-of-scope.md`.
-- Waiting on the owner (main's recommendations given 2026-11-20): `wiki/guidelines.md` brought to the new setup
-  (rule change: owner); tags and failure history out of scope for now; audit step + check time budget as the first
-  request after 0.8 is planned or inside 0.8; host Chrome and contract major/patch versioning left as known gaps.
-  main settles within the rules: keep the folder-README tree as the index (librarian adds the missing line for
-  `core/formats/line-merge/marker-line-endings.md`), split full folders only when a page needs room, leave the
-  archive `agents/` script references.
+## Now (2026-11-20): ready to start release 0.8 in a fresh session
+- ctxm runs on its templates (release-planning, rust, cli, multi-component, network-security, nix, web-ui, then the
+  project's own); library commit 907e900. `records/` and `agents/` are the archive up to 0.7.0 (released).
+- Owner decisions of 2026-11-20: `ctxm/discussions/2026-11-20-migration-and-0-8.md` (0.8 scope as main proposed,
+  Chromium from the flake included; guidelines updated; tags and failure history out of scope).
+- Request sets for 0.8 in `ctxm/requests/`:
+  - REQ-010 template versions: approved 2026-11-18 (moved from the archive).
+  - REQ-011 draft values and own-part defaults: drafted, needs the owner's approval.
+  - REQ-012 rule tooling (audit, time budget, Chromium from the flake): drafted, needs the owner's approval.
+- Proposals waiting: `ctxm/proposals/README.md` (where each would go; `porcelain-kept-unmanaged` is a 0.8
+  correction item; the six wiki ones go to librarian maintenance batches).
+- In flight: nothing. The `wiki/guidelines.md` update ran as librarian task `guidelines-new-setup`.
+
+## Next steps (release 0.8)
+1. Show the owner REQ-011 and REQ-012; on approval, set `approved_by` with their words.
+2. Librarian **map** batch per request set (task `<REQ>-map`), REQ-010 first; doc maps in `ctxm/requests/<REQ>/`.
+3. `planner` with every approved set and its doc map, plus the correction `porcelain-kept-unmanaged`: one plan for
+   the release, saved as `ctxm/plans/v0.8.md`. REQ-012's audit and time budget first, so later reviews use them.
+4. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
+   `ctxm/releases/`).
+
+## Known gaps (from the seed batch, left as they are)
+- Contract versioning has no rule for major or patch bumps; the behaviour glossary is empty; wiki folders do not
+  mirror the code folders one to one.
 
 ## History (the Leader's notes, before the templates)
 

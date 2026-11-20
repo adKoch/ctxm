@@ -11,3 +11,5 @@ and JSON override `merge` to merge their own unit, and fall back to it.
 - **Byte-order mark (ADR-014, TSK-038):** every `merge` runs in `byte_order_mark::merge_unmarked`: the three merge
   without a leading BOM and the file's own (ours) goes back in front, also of a conflict. A render's BOM never
   reaches the file. An overriding `merge` wraps the same way. Vectors: `update-*-bom-*`; matrix: `merge/tests.rs`.
+- `conflict-markers.md`: how the diff3 conflict markers are written, each on its own line.
+- `marker-line-endings.md`: which line ending each handler gives its conflict markers.

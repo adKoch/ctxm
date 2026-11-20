@@ -1,8 +1,10 @@
 # Wiki guidelines
 
 The wiki holds the project's current engineering rules and knowledge: what code must do, how it is built, and how to
-work on it. Requirements and decisions, with their reasons, stay in `records/` (REQ, ADR); commands stay in `docs/`
-and `scripts/`. Pages link to them, never copy them. The librarian keeps the wiki (`.claude/agents/librarian.md`).
+work on it. Requests, plans and releases live in `ctxm/` (`ctxm/README.md`); `records/` and `agents/` are the archive up to
+release 0.7: read them, cite their REQ- and ADR- ids, add nothing. Commands stay in `docs/` and `scripts/`. Pages
+link to them, never copy them. The librarian keeps the wiki (`.claude/agents/librarian.md`); the roles are in
+`CLAUDE.md`.
 
 ## Layout
 - `wiki/guidelines.md` is this page, `wiki/pages/` the wiki, and `wiki/archive.md` the list of pages taken out.
@@ -10,7 +12,8 @@ and `scripts/`. Pages link to them, never copy them. The librarian keeps the wik
   `development/` and `testing/`. Each area of the product (for example the core's format handlers, the history, the
   CLI, the server, the web UI) gets a folder once a task builds it.
 - `pages/glossary/` holds the project's terms and their retired names.
-- Every folder has a `README.md`: what the folder covers, and one line per item in it.
+- Every folder has a `README.md`: what the folder covers, and one line per item in it. The folder READMEs are the
+  wiki's index and `wiki/pages/README.md` is its top.
 - Names: lowercase words joined by hyphens, `.md`.
 
 ## Limits
@@ -34,12 +37,16 @@ reviewed: YYYY-MM-DD
   `- **Rule (ADR-003):** an apply never overwrites a file with local edits without a 3-way merge.`
   Everything else is description.
 - A rule is added, changed or removed only with the owner's approval (a requirement, an ADR, or the owner's word in
-  a task's Log), and its source names it. Moving or rewording a rule without changing what it requires is fine.
+  a recorded discussion in `ctxm/discussions/`), and its source names it. Moving or rewording a rule without changing what it requires is fine.
 - The reviewer changes no page; the wiki is never evidence that a change works.
 
-## Finished tasks
-A finished task item (completed, failed or canceled) is history. Its `wiki:` paths are not edited when a page is
-archived or moved.
+## Doc maps
+Before a request set is planned, the librarian writes its doc map (`ctxm/requests/<REQ>/doc-map.md`): the pages
+that matter per requirement, what is missing, and the pages the work will create. Finished requests and their doc
+maps are history and are not edited when a page is archived or moved.
+
+## Splitting
+A full folder is split only when a page needs the room. References to the old `agents/` scripts stay as they are.
 
 ## Checks
 `scripts/check-wiki.sh` checks the limits, the front matter and that every folder has a README. A page that does not
