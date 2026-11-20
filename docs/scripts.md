@@ -51,7 +51,10 @@ Every script except `install.sh` runs within a time budget, counted from the mom
   the script then ends by that signal. Ctrl-Z suspends the script with every process it started, and `fg` or `bg`
   continues them; the budget's time goes on while they are suspended.
 - If the script's shell is killed without a chance to stop them (KILL, or a kill of its process group, as a command
-  runner may do), the processes it started are stopped the same way within about a second.
+  runner may do), the processes it started are stopped the same way: the stop starts within a second and takes up
+  to the 5 seconds of grace. This holds too when the shell is killed in the middle of a stop or while suspended.
+- If the budget's clock ends early by itself (it was killed), the script is stopped the same way and fails (exit
+  1) with `error: the clock of the time budget ended early (status <n>); the run was stopped`.
 - A script within a budget gets no input: its standard input is empty, and a read from the terminal fails instead of
   waiting.
 - The processes a script starts are not the terminal's foreground job, but still write to it and change its settings

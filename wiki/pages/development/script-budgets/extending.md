@@ -4,7 +4,7 @@ reviewed: 2026-11-20
 ---
 # Giving a script its budget
 
-How a new script, a new step of `check.sh` or a script with parts gets its time budget, and what a change to the budget code must keep; how the budget works is in `README.md`.
+How a new script, a new step of `check.sh` or a script with parts gets its time budget, and what a change to the budget code must keep; how the budget works is in `how-it-works.md`, its limits in `limits.md`.
 
 ## Adding a script
 - A new script starts with the three entry lines in the header of `scripts/lib/common.sh`. That gives it the default
@@ -25,22 +25,13 @@ How a new script, a new step of `check.sh` or a script with parts gets its time 
 - The stop line comes from `stop_message` and the exit code stays 1.
 - A script reads no input: a budgeted run's standard input is `/dev/null`, so a tool that asks a question gets the
   end of input instead of waiting.
-- `env` in `budget-run.sh` stays: bash starts a background command with INT and QUIT ignored, and every child
-  inherits that; the run gets their defaults back, and TTOU and TTIN ignored, so the terminal does not stop it.
+- `env` in `start_run` stays, with `bash` as its command: bash starts a background command with INT and QUIT
+  ignored, and every child inherits that. No path goes to `env` as its command: a path with `=` would be taken for an
+  assignment, and `env` would print the environment and exit 0. Every child gets INT and QUIT back at their
+  defaults; TTOU and TTIN are ignored, so the terminal does not stop it.
 - The watch in `budget-run.sh` is forked twice and has no output, so no script's `wait` waits for it and it never
-  holds the run's output open.
+  holds the run's output open. On TERM it stays until it is the last of the group, and kills what is left after the
+  grace (timed with `SECONDS`, never `EPOCHREALTIME`, whose decimal sign follows the locale): a holder that dies in
+  the middle of a stop must still leave nothing. It ignores HUP, which a suspended run gets when its holder dies.
 - A script still stops by PID what it started and leaves in the background (`.claude/rules/ctxm-project.md` rule 4);
   the budget kills leftovers only at a stop.
-
-## Limits
-- `install.sh` has no budget: outside the dev shell, `timeout` would come from the host.
-- A stopped step's time includes ending what it had started, so it can be up to 5 s above the time allowed.
-- After the holder is killed, the run goes on for up to a second, until the watch looks, and then gets the grace.
-- The budget is wall-clock time: it goes on while a script is suspended (Ctrl-Z).
-- Under `stty tostop`, Node tools (the web steps of `build.sh`, `lint.sh`, `test.sh`) are stopped by the terminal:
-  Node sets every signal back to its default when it starts, TTOU included. With the terminal's default settings
-  nothing is stopped.
-- A stop is not a rollback: a script stopped while writing (`format.sh`, a build) leaves what it had written.
-- The scripts have no saved tests. A change to `budget.sh` is probed with a scratch copy of `scripts/` whose steps
-  are replaced by fakes, run as `nix develop <worktree> --command bash <copy>/scripts/check.sh` (`../wiki-pages.md`,
-  Checking a copy of the wiki, is the same recipe).

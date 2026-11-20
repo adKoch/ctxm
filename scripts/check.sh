@@ -59,7 +59,7 @@ print_step_stop_line() {
 }
 
 end_run_over_budget() {
-  die "$(stop_message scripts/check.sh "$RUN_BUDGET" "$BUDGET_VARIABLE")"
+  die "$(stop_message "$(shown_script_path)" "$RUN_BUDGET" "$BUDGET_VARIABLE")"
 }
 
 mkdir -p "$LOG_DIR"
