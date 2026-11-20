@@ -10,7 +10,7 @@
 - W0 done (e3e4b6b2). Owner decided the plan ("Take suggestions", 45e4a180); behaviours in REQ-010, REQ-011.
 - In flight (round 1 each; worktrees in `../context-manager-wt/<task>`, branch = task name):
   - `REQ-012-1A-script-budgets`: reviewer PASS r1; inspector r1 nothing blocking, 11 nits + 6 decisions (main's in the
-    discussion file). Round 2: problem-solver fixing before merge (terminal stop, KILL reach). install.sh: exception (owner).
+    discussion file). Round 2 fix 79e92db3 (budget.sh redesigned); inspector re-reading the fix. install.sh: exception (owner).
 - Merged: `REQ-012-1B-flake-audit-chromium` (b8c31009, 2 rounds; inspector r2 nothing blocking, nits N1-N8 in
   `ctxm/tmp/REQ-012-1B-flake-audit-chromium/inspection-round-2-summary.md`; keep that folder until the follow-up).
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
