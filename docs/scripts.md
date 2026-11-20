@@ -2,7 +2,8 @@
 
 Every script works from a plain host shell (it re-enters `nix develop`; `install.sh` needs only `nix build`) and
 from inside the dev shell.
-Logs and scratch files go to `.cache/` (ignored by git).
+Logs and scratch files go to `.cache/` (ignored by git): `scripts/check.sh` writes `.cache/check/<step>.log`, the
+notices scripts `.cache/notices/`.
 
 | Script | Does |
 |---|---|
@@ -14,10 +15,59 @@ Logs and scratch files go to `.cache/` (ignored by git).
 | `scripts/check-api.sh` | validates the API contract `docs/api/openapi.yaml` as OpenAPI 3.x with vacuum (rules `docs/api/ruleset.yaml`, offline; warnings fail too) |
 | `scripts/notices.sh` | writes `THIRD-PARTY-NOTICES`: `cargo-about` for the crates, then `scripts/notices/render.mjs` for libgit2, zlib, musl, the Rust standard library and the web UI's npm packages; run it after a dependency changes (`packaging.md`) |
 | `scripts/check-notices.sh` | fails when `THIRD-PARTY-NOTICES` differs from what `scripts/notices.sh` writes from the locks: a dependency without its notice, a hand edit, or a crate license `scripts/notices/about.toml` does not accept |
-| `scripts/check.sh` | the minimal tier: the steps above except `format.sh` and `notices.sh`, one log per step in `.cache/check/` |
+| `scripts/check.sh` | the minimal tier: the steps above except `format.sh` and `notices.sh`, one log per step in `.cache/check/`; the summary gives each step's result, time and allowed time (Time budgets) |
 | `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH`; `--help` / `-h` prints the usage (`packaging.md`) |
 
 The release binary is built by `nix build`; `scripts/install.sh` calls it and needs only Nix, not the dev shell
 (`packaging.md`).
 The web steps link `web/node_modules/` to the packages the dev shell built from `web/package-lock.json`; npm never
 installs anything (`web-ui.md`).
+
+## Exit codes
+| Code | Means |
+|---|---|
+| 0 | done |
+| 1 | a check found a problem, the script refused its input, or it was stopped over its time budget; an `error: …` line on stderr says which |
+| other | the code of the tool that failed (for example `cargo`'s), passed on unchanged |
+
+## Time budgets
+Every script except `install.sh` runs within a time budget, counted from the moment it is inside the dev shell
+(entering the shell is not counted).
+
+| Variable | Sets | Default |
+|---|---|---|
+| `CTXM_BUDGET_SECONDS` | the budget of the script you start, for this run | 300 |
+| `CTXM_STEP_BUDGET_SECONDS` | in `scripts/check.sh`, the budget of each step | the run's budget |
+
+- Set one for a run: `CTXM_BUDGET_SECONDS=600 scripts/check.sh`. A value is a whole number of seconds from 1 to
+  99999; any other value is refused before anything runs (exit 1).
+- A script over its budget is stopped with every process it started: they are asked to end, and what is left after
+  5 seconds is killed. It prints one line on stderr and exits 1:
+  `error: scripts/build.sh stopped: over its budget of 300s (set by CTXM_BUDGET_SECONDS)`
+- A script called by another script runs inside the caller's budget.
+- Ctrl-C, or a TERM or HUP signal to the script, stops every process it started in the same way. KILL cannot be
+  passed on: after it the processes go on until they end or their budget stops them.
+- A script within a budget gets no input: its standard input is empty.
+- `scripts/install.sh` has no budget: it runs outside the dev shell, and its time is `nix build`'s.
+
+### In `scripts/check.sh`
+The summary has one line per step: its result, the time it took and the time it was allowed. A run with
+`CTXM_STEP_BUDGET_SECONDS=20`:
+
+```
+build          ok       16s of 20s
+lint           FAILED   8s of 20s (.cache/check/lint.log)
+test           STOPPED  20s of 20s (.cache/check/test.log)
+check-wiki     ok       3s of 20s
+check-api      ok       0s of 20s
+check-notices  ok       4s of 20s
+total                   51s of 300s
+```
+
+- A step is allowed its own budget or what is left of the run's, whichever is less.
+- A step over its own budget is `STOPPED` and counts as a failed step; the next steps still run. Stderr gets
+  `error: step test stopped: over its budget of 20s (set by CTXM_STEP_BUDGET_SECONDS)`.
+- The step that uses up the run's budget is `STOPPED` and ends the run; the steps after it do not run. Stderr gets
+  `error: scripts/check.sh stopped: over its budget of 300s (set by CTXM_BUDGET_SECONDS)`.
+- A stopped step's time includes ending what it had started; its log holds what it printed until the stop.
+- With a failed or stopped step the run exits 1, ending with `error: <n> step(s) failed`.

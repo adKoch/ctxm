@@ -6,9 +6,9 @@ reviewed: 2026-11-20
 
 The table of scripts is in `docs/scripts.md`; this page says when to run which.
 
-- Every script re-enters `nix develop` by itself, so it works from a plain shell (`docs/setup.md`). Except
-  `install.sh` (TSK-110): it only calls `nix build`, which brings its own toolchain, so entering the dev shell would
-  add nothing but time.
+- Every script re-enters `nix develop` by itself, so it works from a plain shell (`docs/setup.md`), then takes its
+  time budget (`script-budgets/README.md`). Except `install.sh` (TSK-110): it only calls `nix build`, which brings its own
+  toolchain, so entering the dev shell would add nothing but time; it has no budget.
 - Logs and scratch files go to `.cache/` (ignored by git).
 - Rust steps are skipped only in a checkout without `Cargo.toml`; with the workspace present none is skipped.
 - `.claude/rules/clean-code.md` covers shell functions and the web UI's TypeScript too (TSK-019 review): at most 20
@@ -27,7 +27,8 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 | A release binary | `nix build` (`packaging/README.md`) |
 | `ctxm` on your `PATH` | `scripts/install.sh [folder]` (`packaging/README.md`) |
 
-`scripts/check.sh` writes one log per step in `.cache/check/`; its last step, `check-notices`, fails until
+`scripts/check.sh` writes one log per step in `.cache/check/` and prints each step's time and the time it was
+allowed; its last step, `check-notices`, fails until
 `THIRD-PARTY-NOTICES` matches the locks. The full tier (end-to-end tests) is run by the
 tester; see `../testing/tiers.md`.
 
@@ -35,8 +36,9 @@ tester; see `../testing/tiers.md`.
   `tests/e2e/tests/cli_templates.rs` fails when `docs/cli.md` lacks one of them. Change both together.
 
 ## Helpers, exit codes, budgets
-- Shared helpers are in `scripts/lib/`: `common.sh` (`ensure_devshell`, `die`, `CACHE_DIR`), `web.sh` (the web steps), `notices.sh`. A script ends 0 on success and 1 through `die` (`error: ...` on stderr); `check.sh` counts failed steps and exits 1.
-- No script has a time budget and none stops itself for running over: the 5-minute default (`.claude/rules/nix.md` rule 7) is kept by the size of the suites, not enforced; there is no budget exit code (reported as a gap).
+- Shared helpers are in `scripts/lib/`: `common.sh` (`ensure_devshell`, `die`, `CACHE_DIR`), `budget.sh` (`ensure_budget`, `run_within_budget`), `web.sh` (the web steps), `notices.sh`.
+- A script ends 0 on success and 1 through `die` (`error: ...` on stderr); a failing tool's own code passes through. `check.sh` counts failed steps and exits 1 (`docs/scripts.md`, Exit codes).
+- Every script except `install.sh` has a time budget, 300 s by default (`CTXM_BUDGET_SECONDS`); over it, the script is stopped with everything it started and exits 1. How it works: `script-budgets/README.md`; how a new script gets its budget and what must not change: `script-budgets/extending.md`.
 - `check.sh` has one group, the whole tree: it does not select steps by changed files (`../testing/tiers.md`).
 
 - **Rule (ADR-001):** commands are `scripts/*.sh` inside the Nix flake dev shell; `scripts/check.sh` runs the

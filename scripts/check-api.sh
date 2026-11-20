@@ -5,6 +5,7 @@
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
+ensure_budget "$@"
 
 readonly SPEC="${1:-$REPO_ROOT/docs/api/openapi.yaml}"
 readonly RULESET="$REPO_ROOT/docs/api/ruleset.yaml"

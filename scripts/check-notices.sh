@@ -4,6 +4,7 @@
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
+ensure_budget "$@"
 # shellcheck source=lib/notices.sh
 source "$REPO_ROOT/scripts/lib/notices.sh"
 
