@@ -1,5 +1,5 @@
 ---
-covers: [scripts/check.sh, scripts/test.sh, CLAUDE.md, .claude/rules/nix.md, crates/core/src/history/tests/memory_files.rs, crates/core/src/library/tests/memory_store.rs]
+covers: [scripts/check.sh, scripts/check-default-shell.sh, scripts/test.sh, CLAUDE.md, .claude/rules/nix.md, crates/core/src/history/tests/memory_files.rs, crates/core/src/library/tests/memory_store.rs]
 reviewed: 2026-11-20
 ---
 # Verification tiers
@@ -8,7 +8,7 @@ Source: the Verification section of `CLAUDE.md` and rule 7 of `.claude/rules/nix
 
 | Tier | Contents | Who, when |
 |---|---|---|
-| minimal | build, lint, format, unit tests, golden vectors, wiki check | worker each change; reviewer once |
+| minimal | build, lint, format, unit tests, golden vectors, wiki check, API contract check, notices check, default-shell check | worker each change; reviewer once |
 | full | minimal plus end-to-end tests of CLI, server and web UI | tester at each milestone and the release end |
 
 - The minimal tier is `scripts/check.sh`. Once `web/package.json` exists it includes the web checks (TSK-019): type
@@ -16,7 +16,8 @@ Source: the Verification section of `CLAUDE.md` and rule 7 of `.claude/rules/nix
   (`../development/scripts.md`, `../development/web/README.md`).
 - A task merges after review PASS and is tested at the next milestone.
 - A worker runs only the minimal tier; one e2e test to understand a failure is fine.
-- A check run should stay under 5 minutes: shared fixtures, temporary projects, no repeated runs.
+- A check run stays under 5 minutes: `scripts/check.sh` stops at its time budget, 300 s by default
+  (`../development/script-budgets/README.md`). Keep it so with shared fixtures, temporary projects, no repeated runs.
 - Final testing starts with a scope review of existing tests.
 
 Rules for tiers are owner rules in `CLAUDE.md` (Verification); they are not repeated as rule lines here.

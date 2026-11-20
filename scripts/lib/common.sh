@@ -4,7 +4,8 @@
 #   ensure_devshell "$@"
 #   ensure_budget "$@"
 # Two do not take the last line: check.sh gives each of its steps a budget itself, and install.sh runs outside the
-# dev shell.
+# dev shell. A script that needs another of the flake's shells has `ensure_named_shell <name> "$@"` in place of the
+# second line, so the shell is entered before the budget is taken.
 
 set -euo pipefail
 
@@ -23,8 +24,32 @@ ensure_devshell() {
   if [[ "${CTXM_DEVSHELL:-}" == "1" ]]; then
     return
   fi
+  enter_flake_shell default "$@"
+}
+
+# Re-runs the calling script inside the flake's shell of that name (`audit`, `browser`) unless already there. Only
+# CTXM_SHELL, which each of those shells sets to its own name, says so: a value a shell exports (CTXM_CHROMIUM, the
+# advisory paths) is never taken for it, so one exported on the host does not stand in for the shell. Every such
+# shell sets CTXM_DEVSHELL=1, so ensure_devshell would stop in whichever shell the caller is in.
+ensure_named_shell() {
+  local name=$1
+  shift
+  if [[ "${CTXM_SHELL:-}" == "$name" ]]; then
+    return
+  fi
+  enter_flake_shell "$name" "$@"
+}
+
+# Entering a shell may download (a first entry, or one after a garbage collection), so it happens before a budget is
+# taken and never inside one.
+enter_flake_shell() {
+  local name=$1
+  shift
+  if [[ -n "${CTXM_WITHIN_BUDGET:-}" ]]; then
+    die "$(shown_script_path) cannot enter the $name shell inside another script's budget; run it by itself"
+  fi
   command -v nix >/dev/null || die "nix not found; install Nix with flakes enabled (docs/setup.md)"
-  exec nix develop "$REPO_ROOT" --command "$(script_path)" "$@"
+  exec nix develop "$REPO_ROOT#$name" --command "$(script_path)" "$@"
 }
 
 # Prints the calling script's absolute path, for running it again.

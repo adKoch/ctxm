@@ -1,5 +1,5 @@
 ---
-covers: [scripts/lib/budget.sh, scripts/lib/budget-run.sh, scripts/check.sh, scripts/install.sh]
+covers: [scripts/lib/budget.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh]
 reviewed: 2026-11-20
 ---
 # Limits of the script budgets
@@ -11,6 +11,11 @@ What the time budgets of `scripts/` do not cover, and where they behave in a way
 - After the holder is killed, the run goes on for up to a second, until the watch looks, and then gets the grace.
 - `check.sh` measures the run's own budget with `SECONDS`, wall-clock time: a clock set back during a run gives it
   more time (bash has no monotonic clock; each step's clock is monotonic).
+- The watch in the run times its grace with `SECONDS` too: a clock set forward during a stop cuts the watch's grace
+  short (it only acts when the holder is gone), one set back lengthens it.
+- A script in one of the flake's other shells stays in it while `CTXM_SHELL` names it: a shell entered before
+  `flake.nix` or `flake.lock` changed is used as it is (leave it and enter again), and a `CTXM_SHELL` exported on the
+  host is taken at its word.
 - The budget is wall-clock time: it goes on while a script is suspended (Ctrl-Z).
 - Under `stty tostop`, Node tools (the web steps of `build.sh`, `lint.sh`, `test.sh`) are stopped by the terminal:
   Node sets every signal back to its default when it starts, TTOU included. With the terminal's default settings

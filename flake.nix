@@ -64,10 +64,12 @@
       pinnedDay = input: lib.concatStringsSep "-" (builtins.match "(....)(..)(..).*" input.lastModifiedDate);
 
       # osv-scanner's offline database for npm, in the layout its `--local-db-path` reads (osv-scanner/npm/all.zip):
-      # every advisory of advisories-github that names an npm package, unchanged. It fails closed, so a source that
-      # changed shape never becomes a database that finds less: every `.json` is a plain-named regular file holding
-      # one JSON object, each is classified, each selected one is zipped (`-MM`; a repeated name fails), and a
-      # selection of none fails. jq and zip only build it (owner, ctxm/discussions/2026-11-20-migration-and-0-8.md).
+      # every advisory of advisories-github that names an npm package, unchanged. The build fails when a `.json` is
+      # not a plain-named regular file, is not JSON or does not hold exactly one object (naming the file, or with jq's
+      # message), when a selected file is not zipped (`-MM`; a repeated name too), and when none is selected. It cannot
+      # tell an npm advisory whose fields moved from an advisory of another ecosystem: such a record is left out
+      # without a sign. Text from the source is printed only after the name allowlist, or with others shown as `?`.
+      # jq and zip only build it (owner, ctxm/discussions/2026-11-20-migration-and-0-8.md).
       npmAdvisories =
         pkgs:
         pkgs.runCommand "npm-advisories"
@@ -80,13 +82,19 @@
           ''
             cd ${advisories-github}/advisories
             odd=$(find . -name '*.json' \( ! -type f -o ! -regex '\./[A-Za-z0-9._/-]*' \) -print -quit)
-            [ -z "$odd" ] || { echo "not a plain advisory file: $odd" >&2; exit 1; }
+            [ -z "$odd" ] || { printf 'not a plain advisory file: %s\n' \
+              "$(printf '%s' "$odd" | LC_ALL=C tr -c 'A-Za-z0-9._/-' '?')" >&2; exit 1; }
             find . -name '*.json' | LC_ALL=C sort > "$TMPDIR/files"
             xargs jq -r 'if type != "object" then error("\(input_filename): not an advisory record")
               else "\(any(.affected[]?; .package.ecosystem == "npm")) \(input_filename)" end' \
-              < "$TMPDIR/files" > "$TMPDIR/classified"
-            [ "$(wc -l < "$TMPDIR/classified")" = "$(wc -l < "$TMPDIR/files")" ] \
-              || { echo "an advisory file holds no JSON value, or more than one" >&2; exit 1; }
+              < "$TMPDIR/files" > "$TMPDIR/classified" 2> "$TMPDIR/jq-errors" || true
+            # jq can exit 0 after an error in an earlier file, so any message of its fails the build.
+            [ ! -s "$TMPDIR/jq-errors" ] || { printf '%s\n' \
+              "$(head -n 1 "$TMPDIR/jq-errors" | LC_ALL=C tr -c 'A-Za-z0-9._/:(), \n-' '?')" >&2; exit 1; }
+            # One line per value, in the files' order: the names must be the file list itself, one line each.
+            cut -d ' ' -f 2- "$TMPDIR/classified" > "$TMPDIR/names"
+            cmp -s "$TMPDIR/names" "$TMPDIR/files" || { printf '%s holds no JSON value, or more than one\n' \
+              "$(diff "$TMPDIR/files" "$TMPDIR/names" | sed -n 's/^[<>] //p' | head -n 1 || true)" >&2; exit 1; }
             sed -n 's/^true //p' "$TMPDIR/classified" > "$TMPDIR/selected"
             [ -s "$TMPDIR/selected" ] || { echo "no npm advisory in ${advisories-github}" >&2; exit 1; }
             mkdir -p "$out/osv-scanner/npm"
@@ -263,8 +271,9 @@
 
           # Large downloads stay out of the default shell, so `nix develop` and scripts/check.sh never fetch them
           # (scripts/check-default-shell.sh). Each gets a shell of its own, the default shell plus what one script
-          # needs, entered with `nix develop .#<name>`. ensure_devshell (scripts/lib/common.sh) enters only `default`
-          # and stops at CTXM_DEVSHELL=1, which every shell sets: a script needing another shell enters it itself.
+          # needs, entered with `nix develop .#<name>`. Every shell sets CTXM_DEVSHELL=1, so ensure_devshell
+          # (scripts/lib/common.sh) stops in any of them; a script needing one of these enters it with
+          # `ensure_named_shell <name>`, which trusts only CTXM_SHELL, the shell's name, never a value it exports.
 
           # The dependency audit (network-security rule 12): the two tools, and the advisory data they read offline.
           audit = default.overrideAttrs (shell: {
@@ -272,6 +281,7 @@
               pkgs.cargo-audit # Cargo.lock against CTXM_RUSTSEC_ADVISORIES
               pkgs.osv-scanner # web/package-lock.json against CTXM_NPM_ADVISORIES
             ];
+            CTXM_SHELL = "audit";
             CTXM_RUSTSEC_ADVISORIES = "${advisories-rustsec}";
             CTXM_RUSTSEC_ADVISORIES_DAY = pinnedDay advisories-rustsec;
             CTXM_NPM_ADVISORIES = "${npmAdvisories pkgs}";
@@ -281,6 +291,7 @@
           # The real-browser check. Chromium is named by its path and is not on PATH, so nothing finds it by name;
           # the host's PATH stays, so a driver must start CTXM_CHROMIUM itself to never start a host browser.
           browser = default.overrideAttrs {
+            CTXM_SHELL = "browser";
             CTXM_CHROMIUM = lib.getExe pkgs.chromium;
           };
         }

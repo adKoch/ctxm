@@ -10,6 +10,10 @@ How a new script, a new step of `check.sh` or a script with parts gets its time 
 - A new script starts with the three entry lines in the header of `scripts/lib/common.sh`. That gives it the default
   budget and the override; add its row to `docs/scripts.md`.
 - A new step of `check.sh` is such a script, with its name added to `STEPS`.
+- A script that needs one of the flake's other shells (`audit`, `browser`) has `ensure_named_shell <name> "$@"` in
+  place of `ensure_devshell "$@"`, before `ensure_budget "$@"`: the shell is entered first, outside the budget, and
+  never from inside another budget. Only `CTXM_SHELL` (the shell's name) says the script is in it, never a value the
+  shell exports. A new shell sets `CTXM_SHELL` to its name (`../../architecture/toolchain/shells.md`).
 - A script that budgets its own parts copies `check.sh`: no `ensure_budget`, `refuse_budget_inside_budget` after
   `ensure_devshell`, one `run_within_budget` per part, the part's variable read with `budget_seconds`, the stop
   printed with `stop_message`. Its own traps for INT, TERM, HUP, QUIT and TSTP are back after each part.
@@ -30,8 +34,10 @@ How a new script, a new step of `check.sh` or a script with parts gets its time 
   assignment, and `env` would print the environment and exit 0. Every child gets INT and QUIT back at their
   defaults; TTOU and TTIN are ignored, so the terminal does not stop it.
 - The watch in `budget-run.sh` is forked twice and has no output, so no script's `wait` waits for it and it never
-  holds the run's output open. On TERM it stays until it is the last of the group, and kills what is left after the
-  grace (timed with `SECONDS`, never `EPOCHREALTIME`, whose decimal sign follows the locale): a holder that dies in
-  the middle of a stop must still leave nothing. It ignores HUP, which a suspended run gets when its holder dies.
+  holds the run's output open. TERM is ignored from before the fork until its trap is set. On TERM it stays a little
+  past the grace (timed with `SECONDS`, never `EPOCHREALTIME`, whose decimal sign follows the locale) and kills what
+  is left only if the holder is gone by then: a holder that dies in the middle of a stop must still leave nothing,
+  and a live holder is the only one that stops the run. It ignores HUP, which a suspended run gets when its holder
+  dies.
 - A script still stops by PID what it started and leaves in the background (`.claude/rules/ctxm-project.md` rule 4);
   the budget kills leftovers only at a stop.

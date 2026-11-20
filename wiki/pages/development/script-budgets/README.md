@@ -1,5 +1,5 @@
 ---
-covers: [scripts/lib/budget.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, docs/scripts.md]
+covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, docs/scripts.md]
 reviewed: 2026-11-20
 ---
 # Script time budgets
@@ -22,7 +22,7 @@ Every script except `install.sh` runs within a time budget and is stopped, with 
 
 ## Reading the code
 1. `scripts/build.sh`, its first lines: the entry every script has.
-2. `scripts/lib/budget.sh`, top to bottom: `ensure_budget`, `run_within_budget`, the traps, `start_run`,
-   `finish_run`, `stop_run`.
+2. `scripts/lib/budget.sh`, top to bottom: `ensure_budget`, `run_within_budget`, `start_run`,
+   `finish_run`, `stop_run`; `scripts/lib/budget-signals.sh`: the traps.
 3. `scripts/lib/budget-run.sh`: the watch.
 4. `scripts/check.sh`: `run_step` and `seconds_allowed`, the second use of `run_within_budget`.

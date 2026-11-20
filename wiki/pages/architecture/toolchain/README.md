@@ -1,5 +1,5 @@
 ---
-covers: [flake.nix, flake.lock, .envrc, scripts/lib/common.sh, scripts/lib/web.sh]
+covers: [flake.nix, flake.lock, .envrc, scripts/lib/common.sh, scripts/lib/web.sh, scripts/lib/budget.sh]
 reviewed: 2026-11-20
 ---
 # The flake and the dev shells
@@ -31,6 +31,9 @@ What `flake.nix` pins, the default dev shell's tools and variables, and how a pi
 | `git` | 3-way merges and the library repository; the product itself never calls it (ADR-009) |
 | `vacuum-go` | validates `docs/api/openapi.yaml` (`scripts/check-api.sh`) |
 | `nodejs`, `biome` | Vite, svelte-check, Vitest; web lint and format |
+
+Every shell also has what `mkShell` brings (bash, coreutils, findutils, grep, sed): the time budgets' `timeout`,
+`tail`, `env` and `sleep` come from there, never from the host (`../../development/script-budgets/how-it-works.md`).
 
 Variables: `CTXM_DEVSHELL=1` (scripts re-enter the shell unless it is set), `CTXM_WEB_NODE_MODULES` (the store's
 `node_modules`), `CTXM_WEB_LOCK_SHA256` (notices a lock changed after the shell was entered),

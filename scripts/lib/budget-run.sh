@@ -2,28 +2,37 @@
 # The first process of a budgeted run, started by run_within_budget (budget.sh) as the first member of the run's
 # process group, with INT and QUIT at their defaults:
 #   bash budget-run.sh <holder pid> <command> [argument ...]
-# It leaves a watch in the group, then becomes the command. The watch backs the holder up:
+# It leaves a watch in the group, then becomes the command. The watch backs the holder up, and never stops the run
+# while the holder lives:
 # - a KILL of the holder, or a kill of the holder's process group, does not reach this group and leaves no holder to
 #   stop it; the watch then stops the group itself;
-# - when the group is told to end (TERM), the watch stays until the rest of it has ended and kills what is left after
-#   the grace, so a holder that dies during the grace leaves nothing behind.
+# - when the group gets TERM, the watch stays a little past the holder's grace. If the holder is gone at the end of
+#   the grace, it kills what is left, so a holder that dies in the middle of its stop leaves nothing behind. A TERM
+#   the holder did not send (a `kill 0` inside the run, or one to the watch alone) ends nothing more.
 set -euo pipefail
 # shellcheck source=budget.sh
 source "$(dirname "${BASH_SOURCE[0]}")/budget.sh"
 readonly HOLDER=$1
 shift
+# How long the watch stays after a TERM: past the holder's grace and its KILL, which comes a little after the grace.
+readonly STOP_WATCH_SECONDS=$((STOP_GRACE_SECONDS + 2))
 
-# Looks once a second, while the command runs, whether the holder is still there. HUP is ignored: it is what the
-# kernel sends a suspended group whose holder was killed, and the watch must outlive it to stop the group.
+# Looks once a second, while the command runs or a TERM is being seen through, whether the holder is still there.
+# HUP is ignored: it is what the kernel sends a suspended group whose holder was killed, and the watch must outlive it
+# to stop the group. A `sleep` ended by the group's TERM is no failure.
 watch_holder() {
   local command_pid=$$
+  TERM_AT=''
   trap '' HUP
-  trap see_the_stop_through TERM
-  while kill -0 "$command_pid" 2>/dev/null; do
-    if ! holder_is_running; then
+  trap 'TERM_AT=$SECONDS' TERM
+  while kill -0 "$command_pid" 2>/dev/null || [[ -n "$TERM_AT" ]]; do
+    if [[ -n "$TERM_AT" ]]; then
+      back_up_the_stop
+    elif ! holder_is_running; then
       stop_own_group
+    else
+      sleep 1 || true
     fi
-    sleep 1
   done
 }
 
@@ -35,27 +44,30 @@ holder_is_running() {
   [[ "${stat%% *}" != Z ]]
 }
 
-# Ends the group as the holder would: TERM, then KILL for what is left after the grace.
+# Starts the stop the holder no longer can; back_up_the_stop ends it.
 stop_own_group() {
-  trap '' TERM
+  TERM_AT=$SECONDS
   kill -TERM 0 2>/dev/null || true
-  see_the_stop_through
 }
 
-# Waits, up to the grace, until the watch is the last of its group, then ends; kills what is left after the grace.
-see_the_stop_through() {
-  local grace_ends=$((SECONDS + STOP_GRACE_SECONDS))
-  trap '' TERM
+# After a TERM: ends the watch once it is the last of its group, and kills what is left when the grace is over and
+# the holder is gone. A holder still running after its grace and its KILL did not stop the run: the watch goes back
+# to watching it.
+back_up_the_stop() {
+  local grace_ends=$((TERM_AT + STOP_GRACE_SECONDS)) watch_ends=$((TERM_AT + STOP_WATCH_SECONDS))
   # A look at the group reads every process's stat, so the grace is timed by the clock, not by a count of looks.
   # SECONDS counts whole seconds, so this grace is 5 to 6 s: never shorter than the holder's. (EPOCHREALTIME is not
   # used: its decimal sign follows the locale.)
-  while others_in_group && ((SECONDS <= grace_ends)); do
-    sleep 0.1
+  while others_in_group && ((SECONDS <= watch_ends)); do
+    if ((SECONDS > grace_ends)) && ! holder_is_running; then
+      kill -KILL 0
+    fi
+    sleep 0.1 || true
   done
-  if others_in_group; then
-    kill -KILL 0
+  if ! others_in_group; then
+    exit 0
   fi
-  exit 0
+  TERM_AT=''
 }
 
 # Whether a live process other than the watch is in the watch's process group.
@@ -74,8 +86,11 @@ others_in_group() {
 }
 
 # Two forks, so the watch is no child of the command (a `wait` in it must not wait for the watch); no output, so it
-# never holds the run's output open.
+# never holds the run's output open. TERM is ignored from before the fork until the watch has its trap, so a TERM in
+# between cannot end the watch; the command gets TERM back at its default.
+trap '' TERM
 (watch_holder </dev/null >/dev/null 2>&1 &)
+trap - TERM
 # The run is not the terminal's foreground group: with TTOU and TTIN ignored, it writes to the terminal and changes
 # its settings without being stopped (also under `stty tostop`), and a read from the terminal fails instead of
 # waiting. `exec` takes the command as it is, also a path with `=` in it.
