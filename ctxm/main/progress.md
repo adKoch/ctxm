@@ -10,7 +10,7 @@
 - W0 done (e3e4b6b2). Owner decided the plan ("Take suggestions", 45e4a180); behaviours in REQ-010, REQ-011.
 - In flight (round 1 each; worktrees in `../context-manager-wt/<task>`, branch = task name):
   - `REQ-012-1A-script-budgets` (foundation-worker)
-  - `REQ-012-1B-flake-audit-chromium` (boundary): submitted 0f9639cf, inspector ∥ reviewer round 1. Merge waits on the
+  - `REQ-012-1B-flake-audit-chromium` (boundary): submitted 0f9639cf, reviewer PASS round 1, inspector pending. Merge waits on the
     owner: jq + zip as build inputs of the npm database (alternative: Node instead of jq). Owner also told: today's
     locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); proposal
     audit-date-from-data.
