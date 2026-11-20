@@ -1,24 +1,17 @@
 # main: resume point
 
-## Now (2026-11-20): ready to start release 0.8 in a fresh session
-- ctxm runs on its templates (release-planning, rust, cli, multi-component, network-security, nix, web-ui, then the
-  project's own); library commit 907e900. `records/` and `agents/` are the archive up to 0.7.0 (released).
-- Owner decisions of 2026-11-20: `ctxm/discussions/2026-11-20-migration-and-0-8.md` (0.8 scope as main proposed,
-  Chromium from the flake included; guidelines updated; tags and failure history out of scope).
-- Request sets for 0.8 in `ctxm/requests/`:
-  - REQ-010 template versions: approved 2026-11-18 (moved from the archive).
-  - REQ-011 draft values and own-part defaults: drafted, needs the owner's approval.
-  - REQ-012 rule tooling (audit, time budget, Chromium from the flake): drafted, needs the owner's approval.
-- Proposals waiting: `ctxm/proposals/README.md` (where each would go; `porcelain-kept-unmanaged` is a 0.8
-  correction item; the six wiki ones go to librarian maintenance batches).
-- In flight: nothing. The `wiki/guidelines.md` update ran as librarian task `guidelines-new-setup`.
+## Now (2026-11-20): release 0.8 started
+- ctxm runs on its templates (library commit 907e900). `records/` and `agents/` are the archive up to 0.7.0.
+- Scope approved (owner "All those approved. Let's begin", 43cb7138): REQ-010, REQ-011, REQ-012, the correction
+  `porcelain-kept-unmanaged`, librarian wiki batches (the six wiki proposals). Record:
+  `ctxm/discussions/2026-11-20-migration-and-0-8.md`.
+- In flight: librarian map batches `REQ-010-map`, `REQ-011-map`, `REQ-012-map` (doc maps into `ctxm/requests/<REQ>/`).
+- Waits on the owner: nothing yet. REQ-012 will bring the flake tools and the audit's data source.
 
 ## Next steps (release 0.8)
-1. Show the owner REQ-011 and REQ-012; on approval, set `approved_by` with their words.
-2. Librarian **map** batch per request set (task `<REQ>-map`), REQ-010 first; doc maps in `ctxm/requests/<REQ>/`.
-3. `planner` with every approved set and its doc map, plus the correction `porcelain-kept-unmanaged`: one plan for
-   the release, saved as `ctxm/plans/v0.8.md`. REQ-012's audit and time budget first, so later reviews use them.
-4. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
+1. When the three maps are back: `planner` (task `v0.8-plan`) with the three sets, their doc
+   maps and the correction; save as `ctxm/plans/v0.8.md`. REQ-012's audit and time budget first.
+2. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
    `ctxm/releases/`).
 
 ## Known gaps (from the seed batch, left as they are)
