@@ -3,10 +3,32 @@
 
   # Every tool used to build, lint, test and run the project comes from here.
   # Versions are pinned by flake.lock; update deliberately with `nix flake update`.
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  # Longer than 200 lines on purpose: the pins, the product and the shells are read together, top to bottom.
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+
+    # Advisory data for the dependency audit. Neither is a flake and neither has releases to match to a tool: each
+    # is pinned by commit in flake.lock, on its default branch, in the format its reader takes. Only the audit shell
+    # below reads them, so nothing else fetches them.
+    # Read by cargo-audit (`--db`, `--no-fetch`): RustSec's advisories, one TOML-headed file per advisory.
+    advisories-rustsec = {
+      url = "github:rustsec/advisory-db";
+      flake = false;
+    };
+    # Read by osv-scanner through npmAdvisories below: GitHub's advisories, one OSV JSON file per advisory.
+    advisories-github = {
+      url = "github:github/advisory-database";
+      flake = false;
+    };
+  };
 
   outputs =
-    { nixpkgs, ... }:
+    {
+      nixpkgs,
+      advisories-rustsec,
+      advisories-github,
+      ...
+    }:
     let
       lib = nixpkgs.lib;
       systems = [
@@ -35,6 +57,31 @@
           ./THIRD-PARTY-NOTICES
         ];
       };
+
+      # The day (UTC, YYYY-MM-DD) an advisory input's pinned commit was made: the date the audit prints.
+      pinnedDay = input: lib.concatStringsSep "-" (builtins.match "(....)(..)(..).*" input.lastModifiedDate);
+
+      # osv-scanner's offline database for npm, in the layout its `--local-db-path` reads (osv-scanner/npm/all.zip):
+      # every advisory of advisories-github that names an npm package, unchanged. A file that is not JSON, or a
+      # selection of none, fails the build: a source that changed shape never becomes a database that finds nothing.
+      npmAdvisories =
+        pkgs:
+        pkgs.runCommand "npm-advisories"
+          {
+            nativeBuildInputs = [
+              pkgs.jq
+              pkgs.zip
+            ];
+          }
+          ''
+            cd ${advisories-github}/advisories
+            find . -name '*.json' -print0 | sort -z \
+              | xargs -0 jq -r 'select(any(.affected[]?; .package.ecosystem == "npm")) | input_filename' \
+              > "$TMPDIR/selected"
+            [ -s "$TMPDIR/selected" ] || { echo "no npm advisory in ${advisories-github}" >&2; exit 1; }
+            mkdir -p "$out/osv-scanner/npm"
+            zip -q -X -j "$out/osv-scanner/npm/all.zip" -@ < "$TMPDIR/selected"
+          '';
 
       # What the dev shell and the release build share, for one system's package set.
       parts =
@@ -170,7 +217,7 @@
         let
           built = parts pkgs;
         in
-        {
+        rec {
           default = pkgs.mkShell {
             packages = [
               # Rust workspace
@@ -202,6 +249,28 @@
             CTXM_DEVSHELL = "1";
             # Lets rust-analyzer find the standard library sources.
             RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+          };
+
+          # Large downloads stay out of the default shell, so `nix develop` and scripts/check.sh never fetch them.
+          # Each gets a shell of its own: the default shell plus what one script needs. That script enters it
+          # unless the shell's variable is already set.
+
+          # The dependency audit (network-security rule 12): the two tools, and the advisory data they read offline.
+          audit = default.overrideAttrs (shell: {
+            nativeBuildInputs = shell.nativeBuildInputs ++ [
+              pkgs.cargo-audit # Cargo.lock against CTXM_RUSTSEC_ADVISORIES
+              pkgs.osv-scanner # web/package-lock.json against CTXM_NPM_ADVISORIES
+            ];
+            CTXM_RUSTSEC_ADVISORIES = "${advisories-rustsec}";
+            CTXM_RUSTSEC_ADVISORIES_DAY = pinnedDay advisories-rustsec;
+            CTXM_NPM_ADVISORIES = "${npmAdvisories pkgs}";
+            CTXM_NPM_ADVISORIES_DAY = pinnedDay advisories-github;
+          });
+
+          # The real-browser check. The browser is named by its path and is not on PATH, so a driver starts this
+          # one or none: never a browser of the host.
+          browser = default.overrideAttrs {
+            CTXM_CHROMIUM = lib.getExe pkgs.chromium;
           };
         }
       );
