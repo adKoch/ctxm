@@ -81,3 +81,68 @@ Same as: none.
    state the user must act on", which does not clearly fit.
 5. Question: R8 "projects pinned to a commit keep working": must a version-0 lock be written back as version pins on
    the next update, or may the lock hold both forms?
+
+## Amendment 1 (map re-run, `REQ-010-map`, 2026-11-20)
+Changes to the map above, for the amendment only. Where it conflicts with a row or line above, this section wins.
+New R-numbers: R9 version form and name grammar (A1.1), R10 order (A1.2), R11 named version in `apply`/`update`
+(A1.3), R12 pin to a commit (A1.4), R13 release with no change (A1.5), R14 clash warning (decided d).
+
+### Pages: changed reading
+| Page | Change from the amendment |
+|---|---|
+| `core/library/storage-and-pins.md` | R9: tags are `<template>@<version>` with `x.y[.z][-suffix]`, not `<n>`. R12: a pin is now a version or a commit; the commit form is the existing `open_at` rule; the "branch or tag is refused" rule stays for a commit pin. Needs the tag-lookup read to list tags by prefix and release time (R10 needs the tag's creation time) |
+| `core/library/template-toml.md` | R9: `link = "coding@2.1-a"` and an unversioned link; `forked-from = ["name@commit"]` shares `@`. Last-`@` rule means `team@2.0@1.1` is name `team@2.0`, version `1.1`. `check_relative` must allow `@` in names (it refused it: answers the old gap 1) |
+| `core/library/flattening.md`, `two-versions.md` (new) | R14: two layers, later wins, no change to "equal fragment and target is one entry" for flatten itself; the warning is a separate result, not a flatten effect |
+| `core/history/ctxm-folder/lock.md`, `version-pins.md` (new) | R12: `[[templates]]` holds a version or a commit per template (both forms in one lock); a 0.7 commit lock moves to versions at the next update |
+| `cli/update-command/README.md`, `cli/apply-command/*` | R11: the argument `name@version`, parsed by the last `@`; `update coding@2.0` may move to an older version (the plan marks it a downgrade, a risk mark per CLI rule 7); R12 command form for a commit pin is proposed by the planner (decided e) |
+| `cli/output-and-exit-codes/*` | R13: exit code 2 for a release with no change (table row exists: "a state the user must act on"); R14 adds a porcelain kind for the clash warning |
+| `core/history/status-and-diff/README.md` | R12: a commit pin is shown as a commit; R14: the clash warning with entry, both versions and the newer release that removes it |
+| `web-ui/screens/library-views.md`, `server/api-contract.md` | R10: the version list is in the ordered form, latest first; a version string with `.` and `-` crosses the API (a pattern, not an enum, in the contract; the contract must also carry a pin that is a commit) |
+| `security/trust-boundaries.md` | R9: a version suffix is outside input into a git tag name: the allowed characters (letters, digits, `-`, `.`) are a boundary check; the contract's refusal for others needs an abuse-case test. Add `..`-like suffixes (`.`, `..`) to the abuse cases |
+| `glossary/library-terms.md` | `version` (new term: `x.y[.z][-suffix]`), `latest` (first in the order), `pin` (version or commit), see Behaviours |
+
+### Missing
+- Nothing new. The version order and the last-`@` rule are not in any page; they go into `template-versions.md`.
+
+### New spaces: changes
+| Page | Change |
+|---|---|
+| `core/library/template-versions.md` | Now: version grammar and the suffix charset, the owner names it at release, the tag `<template>@<version>`, the order (numbers as numbers with a missing third number as 0, then release time newest first; no suffix is ordered like the rest), "latest", the last-`@` rule and the `team@2.0@1.1` example. Drops "version 0 for an untagged template" and "tags the next number". An untagged template has no version: the doc must say what status shows for it (see question 6) |
+| `cli/template-release.md` | Now: `ctxm template release <name> <version>`, refusal of an existing version, refusal with exit code 2 when nothing changed, a malformed version refused |
+| `core/library/two-versions.md` | Now also: the warning (entry, both versions, newer release of the linker that removes the clash) and where it shows (the plan and `ctxm status`) |
+| `core/history/version-pins.md` | Now also: the commit pin and the pin form in the lock; the command to pin to a commit is not named yet |
+| `cli/library-status.md` | Unchanged except the order: versions listed latest first |
+| `web-ui/screens/template-versions.md` | The selector lists versions in the order, latest first; a commit pin of a project is not a library version (not a selector entry) |
+Folder counts unchanged.
+
+### Behaviours
+New: `pin-template-to-commit` (the owner pins one template of a project to a library commit; status names it as a
+commit; domains: cli, core, library-git). Changed: `release-template` (the owner names the version and the release is
+refused if nothing changed or the version exists; same name, wider meaning); `update-one-template` (also to a named
+or older version: `update coding@2.0`; same name); new use for `use-two-versions` (adds the warning; no new name).
+`apply` with a named version is part of the existing apply flow; no behaviour reused or added.
+Retired: none. Same as: none.
+
+### Earlier questions
+1. Answered (names may contain `@`; last `@` separates; `team@2.0@1.1`). The wiki still needs the allowed set for
+   other characters of a name and the version suffix charset is given (decided b), so the boundary gap closes except
+   for the name's other characters, which are unchanged.
+2. Partly answered: `update coding@2.0` names a version for one project; `update --all <template>` is still not
+   said (latest, or a named version?). Still open.
+3. Answered (decided d: two layers, later wins, a warning). Open detail: "same entry" means the same fragment and
+   target, as `flattening.md` says; confirm.
+4. Answered (A1.5: exit code 2).
+5. Answered (A1.4: commit pins and version pins both exist; a 0.7 lock moves to versions at the next update).
+
+### New questions
+6. What do `status` and `library status` show for a template with no release yet (version 0 was dropped)? Is it
+   applied at the library's current commit?
+7. A link with no version is written at release as the latest then: does the "latest" take the release time into account
+   at the moment (a version released later with the same `x.y` becomes the latest and the old link stays on the old one)?
+8. Warning (d): a clash between a version and a commit pin: is it reported? Which layer is "later"?
+9. Downgrade (`update coding@2.0` to an older version): is a confirmation or a risk mark wanted beyond the plan's
+   normal question?
+
+Gaps: the name's other characters (beyond `@`) in the `check_relative` rule are not stated; the pin-to-commit command form is for the planner (decided e).
+Questions: 2, 3 (confirm), 6, 7, 8, 9 above.
+Proposed: none.
