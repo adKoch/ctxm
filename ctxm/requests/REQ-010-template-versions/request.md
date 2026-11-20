@@ -106,7 +106,7 @@ Replaces the parts of §2 named below; the rest of §2-5 stands.
 1. **Version form (replaces §2.1, §2.2's "tags the next number", §2.8's "version 0").** A version is `x.y` with an
    optional suffix: `2.0`, `2.1-a`, `2.1-b`. It is stored as the git tag `<template>@<version>` on the commit that
    released it. The owner names the version when releasing (`ctxm template release coding 2.1-b`); a version that
-   exists is refused. A template name may contain `@`; in `<name>@<version>` only the last `@` separates the version, and a version never contains `@` (owner, 2026-11-20, replacing "as suggested" on map question 1).
+   exists is refused. A template name may contain `@`; in `<name>@<version>` only the last `@` separates the version, and a version never contains `@` (owner, 2026-11-20, replacing "as suggested" on map question 1). A name whose last `@`-part looks like a version is allowed; such a template is then always written with its version (`team@2.0@1.1`), since `team@2.0` reads as `team` at 2.0.
 2. **Order (new).** Versions are ordered by `x.y` as numbers, highest first; versions with the same `x.y` are ordered
    by when they were released, newest first. Example from the owner: 2.0 released last, 2.1-a first, 2.1-b between
    → order 2.1-b, 2.1-a, 2.0. The first in this order is the *latest*. Every view and status message uses this order.
