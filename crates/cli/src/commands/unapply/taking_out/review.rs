@@ -14,6 +14,7 @@ use ctxm_core::MergeType;
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
 use crate::commands::update::review::{conflicts, templates_named};
+use crate::porcelain::{kept_unmanaged, KEPT_UNMANAGED};
 use crate::style::Style;
 
 /// The template taken out, with its pin, and the history before.
@@ -88,8 +89,7 @@ impl ReviewedFile for TakenOutFile<'_> {
     }
 
     fn note(&self) -> Option<String> {
-        let kept = self.file.change == UpdateChange::Keep;
-        kept.then(|| "kept as it is; no longer managed".to_string())
+        kept_unmanaged(self.file, false).then(|| KEPT_UNMANAGED.to_string())
     }
 
     fn conflicted(&self) -> bool {
