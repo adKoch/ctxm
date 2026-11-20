@@ -76,9 +76,14 @@ fn no_longer_managed(path: &str) -> String {
     record("no-longer-managed", &[path])
 }
 
-/// `commands::status::kept_unmanaged`, which this module cannot reach: `porcelain.rs`, outside
-/// TSK-172's scope, would have to export one for both (proposed: porcelain-kept-unmanaged.md).
-fn kept_unmanaged(file: &UpdatedFile, managed: bool) -> bool {
+/// What a plan says of a file it keeps as it is that the lock no longer names after it: one a
+/// dropped template or own part leaves behind (TSK-171, `dropped-files.md`). The one wording
+/// `draft show`, the apply review and `unapply --template` use.
+pub const KEPT_UNMANAGED: &str = "kept as it is; no longer managed";
+
+/// Whether a planned file is kept as it is and not managed after the plan (`managed`: the
+/// history after it names the file). The one test behind `KEPT_UNMANAGED` and `no-longer-managed`.
+pub fn kept_unmanaged(file: &UpdatedFile, managed: bool) -> bool {
     file.change == UpdateChange::Keep && !managed
 }
 
