@@ -168,3 +168,8 @@ main, within the set:
 - j. `ctxm update` with no version goes to the latest; with one named, to that one (item 3).
 - k. "The same entry" is the same fragment and target, as files merge today (§3).
 - l. A link written as a version at release stays on it when a later release becomes the latest (§2.3, §3).
+
+## Behaviours (owner, 2026-11-20: "Take suggestions", from the doc map)
+`release-template` (cli, core, library-git), `check-library-versions` (cli, core, library-git),
+`check-project-versions` (cli, core), `use-two-versions` (core), `update-one-template` (cli, core, library-git),
+`choose-template-version` (web, server, core), `pin-template-to-commit` (cli, core, library-git).

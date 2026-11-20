@@ -53,3 +53,12 @@ Scenario: an own part using a template default survives unapplying everything
 - Data safety: the unapply fix must not write anything the owner did not see in the plan.
 - The command's name and form are the planner's and workers' to propose; it follows the CLI rules (dry run, plan
   identifier).
+
+## Decisions (owner, 2026-11-20)
+- `apply --var` on a draft: "saved back into draft"; read as (owner "Take suggestions"): the values join the draft's
+  values for the plan, its identifier and the lock; `apply` never writes `draft.toml`.
+- Commands: `ctxm draft set-var <name>=<value>`, `ctxm draft remove-var <name>`, like the other draft edits.
+
+## Behaviours (owner, 2026-11-20: "Take suggestions", from the doc map)
+set a draft's value (cli, core); apply the draft with a value (cli, core); unapply every template keeping an own part
+(cli, core).

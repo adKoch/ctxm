@@ -8,8 +8,7 @@
 - Done: doc maps (2330bc1c, REQ-010 re-map ba76ce96); REQ-010 amendment 1 approved with f-l (850c2d3d); plan
   saved `ctxm/plans/v0.8.md` (19d8baf0). main decided D5 (no-change release exits 1), D8 (draft pins, `ctxm show`).
 - W0 done (wiki moves; plan `read:` paths rewritten). In flight: nothing.
-- Waits on the owner: plan decisions D1 (flake pins), D2, D3/Q6, D4, D6/Q2, D7/Q1, Q5; and the behaviours list
-  (CLAUDE.md: behaviours enter only with an approved set; add them to the sets, then W0 or W1 writes the glossary).
+- Owner decided the plan ("Take suggestions"); behaviours added to REQ-010, REQ-011. Open, blocks nothing: wiki root at 10 items.
 - main decided within REQ-012: moving the archive's browser driver scripts to a live place is part of req 3.
 
 ## Next steps (release 0.8)

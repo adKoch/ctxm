@@ -83,3 +83,22 @@ main's decisions within the sets (main keeps them):
 - D8/Q3: the draft holds per-template pins (`draft add coding@2.1-a`, `--commit`), as "applying" includes the draft.
 - D8/Q4: the version list is `ctxm show <template>`, one version `ctxm show <template>@<version>`.
 Waiting for the owner: D1 (flake pins), D2, D3/Q6, D4, D6/Q2, D7/Q1, Q5.
+The owner on the plan's open decisions and the behaviour names: "Take suggestions". Recorded as:
+- D1: cargo-audit 0.22.1 (`--no-fetch`), osv-scanner 2.3.3 offline for npm; advisory data `rustsec/advisory-db` and
+  `github/advisory-database` as `flake = false` inputs pinned in `flake.lock`; refresh only by
+  `scripts/update-advisories.sh` at each release start and before each RC; `pkgs.chromium` 155.0.8059.39
+  (x86_64-linux, aarch64-linux); Chromium and the advisory data outside the default dev shell. An old database does
+  not fail the audit (no threshold was suggested); the audit prints its date.
+- D2: a budget stop exits 1 with `error: <script/step> stopped: over its budget of <n>s`.
+- D3/Q6: `ctxm draft set-var <name>=<value>`, `ctxm draft remove-var <name>`, a `values:` line, porcelain kind
+  `draft-value`; they behave like the other draft edits (no `--dry-run`, no identifier; no suggestion was made, main
+  took the siblings' form the planner's D3 copies).
+- D4: the porcelain kinds and words as listed in the plan; `library status` exits 0 when it read the library.
+- Q2: releasing a template whose versionless link names a never-released template is refused, naming it.
+- Q1/D7: `apply` and `draft add` of a never-released template refuse, naming `ctxm template release` and
+  `--commit <id>`; a 0.7 lock's first update pins such templates to the current library commit; the commit pin is
+  `--commit <id>` on apply, update and draft add.
+- Q5: `--var` values join the draft's values for the plan, its identifier and the lock; `apply` never writes
+  `draft.toml`.
+- Behaviours: the doc maps' proposed names approved, added to REQ-010 and REQ-011.
+Open: the `wiki/pages/` root at 10 items (not answered; blocks nothing).
