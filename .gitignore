@@ -18,3 +18,4 @@
 
 # Agent worktrees (created by Claude Code for task branches)
 /.claude/worktrees/
+ctxm/tmp/

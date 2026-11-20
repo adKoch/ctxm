@@ -1,0 +1,21 @@
+# Nix / direnv
+/result
+/.direnv/
+
+# Script logs and scratch files
+/.cache/
+
+# Rust
+/target/
+
+# Web UI
+/web/node_modules/
+/web/dist/
+/web/.svelte-kit/
+
+# Agents' temporary folders
+/agents/*/tmp-task/
+
+# Agent worktrees (created by Claude Code for task branches)
+/.claude/worktrees/
+ctxm/tmp/

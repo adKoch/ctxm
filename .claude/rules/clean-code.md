@@ -1,56 +1,49 @@
----
-paths:
-  - "crates/**/*.rs"
-  - "web/src/**/*.ts"
-  - "web/src/**/*.svelte"
-  - "tests/**/*.rs"
-  - "scripts/**/*.sh"
----
-# Clean code (owner rule, 2026-10-11, adopted from gamedev playground)
+# Clean code
+Write code that reads top to bottom like prose. These rules cover product code, test code and scripts. Numbers are
+defaults; a language template may tighten them, never loosen them.
 
-Write code the owner can read top to bottom like prose: "make Uncle Bob proud" (Robert C. Martin, *Clean Code*).
-These rules apply to product code and test code alike.
+## Functions: one purpose, no secondary effects
+1. A function has one main purpose, named by its verb. If it also does something else (writes a file, logs, caches,
+   changes an argument, touches global state), that is a second function. The name must predict every effect.
+2. One level of detail per function: it either decides and delegates, or does one concrete step, never both. A
+   comment separating sections means each section is a function named after that comment.
+3. Command-query separation: change state or answer a question, never both. No hidden writes inside a getter,
+   validator or formatter.
+4. At most 20 lines (hard 30), at most 3 parameters; more parameters mean a missing type. No flag parameters: a bool
+   that picks behaviour becomes two functions.
+5. Step-down order: the public function first, then what it calls, in call order.
+6. Error handling is its own function, apart from the happy path.
 
-## Functions
-1. Small: at most 20 lines, never more than 30.
-2. One thing, at one level of detail. If a function needs a comment to separate its sections, each section becomes a
-   function named after that comment.
-3. Step-down order: a public function first, then the functions it calls, in the order they are called.
-4. At most 3 arguments; the receiver (`self`) does not count. More means a missing type: group them.
-5. No flag arguments: a `bool` that picks behaviour becomes two functions.
-6. Command–query separation: a function changes state or answers a question, not both.
-7. Error handling is its own function, apart from the happy path.
+## Effects
+7. Pure logic in the middle, effects (files, network, clock, randomness, terminal) at the edges, passed in. Logic is
+   testable without them.
+8. Dependencies point inward: the core never knows the adapters.
+9. No test-mode branches in product code.
 
 ## Names
-8. Names say why the thing exists. No abbreviations (`tmp`, `cfg`, `ctx` outside the product name) and no noise words
-   (`data`, `info`, `manager`).
-9. Types are nouns, functions are verbs. One word per concept across the code base; the glossary
-   (`wiki/pages/glossary/`) names the concepts.
+10. A name says why the thing exists. No abbreviations, no noise words (`data`, `info`, `manager`, `util`). Types are
+    nouns, functions are verbs, one word per concept; the glossary names the concepts.
+11. A value is named once. No variable that only restates an expression or its source under the same name; no
+    wrapper that only renames.
 
 ## Types and modules
-10. One responsibility per module or component: one reason to change. Test and demo support never lives in product
-    code.
-11. At most 200 lines per file, never more than 300 — product and test files alike. Rust unit tests live in a child
-    module in its own file (`mod tests;` → `<module>/tests.rs`), never inline. Test functions may reach 30 lines;
-    long setups become named builders. Data files (golden vectors, fixtures) are exempt.
-12. Data that belongs together travels in a type, not in parallel arrays or vectors indexed alike.
-13. Dependencies point inward: the core (model, format handlers, rendering, merging, history) never knows the
-    adapters (filesystem, git, HTTP, terminal, web UI). See the wiki's architecture pages.
+12. One reason to change per module. Test and demo support never lives in product code.
+13. At most 200 lines per file (hard 300), tests included; data files (fixtures, vectors) are exempt.
+14. Data that belongs together travels in a type, not in parallel lists.
+15. Don't repeat logic, and don't add an abstraction for a single use.
 
 ## Comments
-14. Comments say why, never what. Code that needs a "what" comment gets a better name or its own function. Keep doc
-    comments on public items, links to requirement sections (`REQ-001 §3`), and reasons for non-obvious choices.
+16. Comments say why, never what. No comment that repeats the code, no task-number or changelog comments, no
+    commented-out code. Keep doc comments on public items and the reason for a non-obvious choice.
 
 ## Tests
-15. F.I.R.S.T.: fast, independent, repeatable, self-validating, timely. One concept per test. Test names are
-    sentences.
+17. Tests are fast, independent, repeatable and self-validating. One concept per test; names are sentences.
+18. Most checking is a probe: a scenario run with the project's helper tools and not saved. A test is saved only for a
+    break that can be named and could plausibly happen (the project's testing pages).
+19. Never edit a test, expected value or fixture to make it pass.
 
-## Habits
-16. Leave the campground cleaner than you found it: whatever you touch you leave a little better. Two limits: only
-    inside your task's scope, and never a change in behaviour. A clean-up that needs more becomes a proposed
-    correction item, not an edit.
-17. Don't repeat logic.
-
-## Exceptions
-A limit may be broken only where the alternative reads worse (for example one `match` over every error variant).
-Mark it in the code with a one-line comment saying why; the reviewer checks it.
+## Workflow
+20. Work through the project's scripts, never ad-hoc commands; add a script before repeating a command by hand.
+21. Leave touched code a little better, only inside your item's scope and never changing behaviour; more goes to main
+    as a proposal.
+22. A limit may be broken only where the alternative reads worse; mark it with a one-line reason the reviewer checks.

@@ -1,0 +1,253 @@
+version = 6
+folders = [".claude/agents", ".claude/hooks", ".claude/rules", ".claude/skills", ".claude/skills/ctxm", "ctxm", "ctxm/outlines"]
+
+[values]
+wiki_index = "wiki/pages/README.md"
+wiki_page_words = "600"
+wiki_path = "wiki"
+
+[[templates]]
+name = "release-planning"
+source = "local"
+commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+
+[[templates]]
+name = "rust"
+source = "local"
+commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+
+[[templates]]
+name = "cli"
+source = "local"
+commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+
+[[templates]]
+name = "multi-component"
+source = "local"
+commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+
+[[templates]]
+name = "network-security"
+source = "local"
+commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+
+[[templates]]
+name = "nix"
+source = "local"
+commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+
+[[templates]]
+name = "web-ui"
+source = "local"
+commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+
+[[files]]
+path = ".claude/agents/foundation-worker.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/agents/inspector.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/agents/librarian.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/agents/planner.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/agents/problem-solver.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/agents/release-tester.md"
+templates = ["release-planning"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/agents/reviewer.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/agents/standard-worker.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/hooks/ctxm-guard.sh"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "replace"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/rules/clean-code.md"
+templates = ["rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/rules/cli.md"
+templates = ["cli"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/rules/ctxm-project.md"
+templates = ["."]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/rules/multi-component.md"
+templates = ["multi-component"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/rules/network-security.md"
+templates = ["network-security"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/rules/nix.md"
+templates = ["nix"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/rules/rust.md"
+templates = ["rust"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/rules/web-ui.md"
+templates = ["web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/settings.json"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "json-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".claude/skills/ctxm/SKILL.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".gitignore"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "append-unique"
+executable = false
+base = true
+base_executable = false
+
+[[files]]
+path = "CLAUDE.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui", "."]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = "ctxm/README.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = "ctxm/outlines/cli.md"
+templates = ["cli"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = "ctxm/outlines/coding.md"
+templates = ["rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = "ctxm/outlines/multi-component.md"
+templates = ["multi-component"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = "ctxm/outlines/network-security.md"
+templates = ["network-security"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = "ctxm/outlines/nix.md"
+templates = ["nix"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = "ctxm/outlines/rust.md"
+templates = ["rust"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = "ctxm/outlines/web-ui.md"
+templates = ["web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = "ctxm/planner-guide.md"
+templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+merge_type = "markdown-merge"
+executable = false
+base = false
