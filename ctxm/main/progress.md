@@ -6,9 +6,7 @@
   `porcelain-kept-unmanaged`, librarian wiki batches (the six wiki proposals). Record:
   `ctxm/discussions/2026-11-20-migration-and-0-8.md`.
 - Done: doc maps for REQ-010, 011, 012 (2330bc1c). In flight: nothing.
-- Waits on the owner: the maps' questions (REQ-010: name syntax with `@`, update to a named version, same entry from
-  two versions, exit code for an empty release, lock forms; REQ-011: `apply --var` on a draft stored or not;
-  REQ-012: audit data source, audit in check.sh or review only, budget-stop exit code, flake tools).
+- Waits on the owner: approval of REQ-010 amendment 1 (46422ce0: versions `x.y-suffix`, order, named versions, commit pins) and its open points a-d. Answered: REQ-011 and REQ-012 questions, flake tools approved (discussion file).
 - main decided within REQ-012: moving the archive's browser driver scripts to a live place is part of req 3; the
   wiki-browser-drivers-one-page proposal runs before REQ-012's doc update.
 

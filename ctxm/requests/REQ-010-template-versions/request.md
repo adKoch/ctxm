@@ -141,4 +141,4 @@ Scenario: a template pinned to a commit
 - c. Does `2.1` (no suffix) sort like any other `2.1-…` by release time, or always above or below them?
 - d. Two versions of one template writing one entry (map question 3): two layers, the later wins (§2.4a as approved),
   or one?
-- e. The command form for pinning to a commit.
+- e. The command form for pinning to a commit is the planner's and workers' to propose (CLI rules apply).
