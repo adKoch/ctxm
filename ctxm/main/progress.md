@@ -8,7 +8,8 @@
 - In flight: nothing. Released: 0.7.0. Next: 0.8 planning when the owner asks (REQ-010 template versions; own-part
   default-value fix; proposals in `records/build/software-development-and-management/proposed/`, among them
   draft-variable-values). New requests go to `ctxm/requests/` as REQ-011 on.
-- Waiting on the owner: may the 8 notes in `agents/reviewer/` be deleted (librarian moved them into the wiki)?
+- 2026-11-20 owner "yes, delete them": the 8 reviewer notes in `agents/reviewer/` deleted (switch-over commit
+  9956404f). Nothing waits on the owner.
 - First librarian batch under the templates: a seed batch against `ctxm/outlines/` (the wiki is `wiki/`, index
   `wiki/pages/README.md`, 600 words).
 
