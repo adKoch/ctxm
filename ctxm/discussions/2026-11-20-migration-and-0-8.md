@@ -49,3 +49,18 @@ main's numbering (the four questions relayed after the REQ-012 map):
    (audit tool with an offline advisory database, and Chromium, approved; the plan names exact tools and pins).
 Still open: the REQ-010 map's questions (name syntax with `@`, updating to a named version, one entry or two from two
 versions, exit code for an empty release, the lock's two forms).
+
+## Answers to the REQ-010 map's questions (2026-11-20)
+1. Names and `@`: "as suggested" (no `@` in a template name; a version is written `<name>@<version>`, nested names
+   included).
+2. Updating to a named version: "we should eb able to choose specific version".
+3. Two versions writing one entry: the owner changed the version form instead: "Let's actually make is so that
+   versions are x.y-some-thing with proper sorting in views. We can apply any version to template, but by default we
+   apply the highest one, we sort by first version without suffix and then by recently updated, so if we have 2.0,
+   2.1-a and 2.1-b where 2.0 was most recently updated then 2.1-b and 2.1-a is the oldest, the order would be 2.1-b is
+   the latest, then 2.1-a, then 2.0"
+4. Exit code for a release with no change: "You decide and maintain this". main: exit 2 (a state the user must act
+   on); main keeps this decision.
+5. Locks pinned to a commit: "let's migrate to full versions, but let's also allow pinning to specific hashes just in
+   case"
+These change REQ-010's approved §2.1, §2.6 and §2.8: drafted as REQ-010 amendment 1 for the owner's approval.

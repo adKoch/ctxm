@@ -1,7 +1,7 @@
 ---
 id: REQ-010
 title: Template versions in the library's git history, used side by side
-status: approved
+status: approved; amendment 1 drafted (2026-11-20), waiting for the owner's approval
 owner: adam koc
 approved_by: adam koc (chat, 2026-11-18 — "Approve as recommended")
 release: 0.8
@@ -98,3 +98,47 @@ linking an older version of another, and nothing reaches projects before it is r
 - Risk: the lock and the registry change shape (versions per template instead of one commit); projects made by 0.7
   must keep working until their next update (§2.8).
 - Feel: the owner reads versions as small numbers (`coding@3`); every message names them that way.
+
+## Amendment 1 (drafted 2026-11-20, waiting for the owner's approval)
+Source: the owner's answers to the REQ-010 doc map's questions, `ctxm/discussions/2026-11-20-migration-and-0-8.md`.
+Replaces the parts of §2 named below; the rest of §2-5 stands.
+
+1. **Version form (replaces §2.1, §2.2's "tags the next number", §2.8's "version 0").** A version is `x.y` with an
+   optional suffix: `2.0`, `2.1-a`, `2.1-b`. It is stored as the git tag `<template>@<version>` on the commit that
+   released it. The owner names the version when releasing (`ctxm template release coding 2.1-b`); a version that
+   exists is refused. A template name never contains `@` (map question 1, "as suggested").
+2. **Order (new).** Versions are ordered by `x.y` as numbers, highest first; versions with the same `x.y` are ordered
+   by when they were released, newest first. Example from the owner: 2.0 released last, 2.1-a first, 2.1-b between
+   → order 2.1-b, 2.1-a, 2.0. The first in this order is the *latest*. Every view and status message uses this order.
+3. **Choosing a version (extends §2.6).** Applying or updating a template uses the latest version unless one is named:
+   `ctxm apply coding@2.1-a`, `ctxm update coding@2.0` (also to an older one). A link without a version means the
+   latest at the time the linking template is released (§2.3 unchanged in meaning).
+4. **Pinning to a commit (extends §2.8).** A project may pin a template to a library commit instead of a version
+   ("just in case"); status names such a pin as a commit, not a version. Projects pinned to one commit by 0.7 move to
+   per-template versions on their next update.
+5. **Release with no change (main, as the owner asked).** Refused with exit code 2.
+
+### Acceptance added
+```gherkin
+Scenario: versions are ordered by number, then by release time
+  Given coding@2.1-a released first, coding@2.1-b next, coding@2.0 last
+  When the owner lists coding's versions
+  Then the order is 2.1-b, 2.1-a, 2.0, and 2.1-b is the latest
+
+Scenario: a named version is applied
+  Given coding@2.1-b is the latest
+  When the owner runs ctxm update coding@2.0
+  Then the project's coding moves to 2.0
+
+Scenario: a template pinned to a commit
+  When the owner pins nix to a library commit
+  Then ctxm status names nix's pin as that commit, not a version
+```
+
+### Open in this amendment
+- a. `x.y` exactly, or also `x.y.z`?
+- b. What may a suffix hold (letters, digits, `-`, `.`)?
+- c. Does `2.1` (no suffix) sort like any other `2.1-…` by release time, or always above or below them?
+- d. Two versions of one template writing one entry (map question 3): two layers, the later wins (§2.4a as approved),
+  or one?
+- e. The command form for pinning to a commit.
