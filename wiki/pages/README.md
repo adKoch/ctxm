@@ -21,14 +21,14 @@ The index of the wiki: every folder below has a `README.md` that lists each of i
 ## Where to look first
 | Question | Page |
 |---|---|
-| Which script, how long, where do logs go | `development/scripts.md`, `development/working-in-worktrees.md` |
+| Which script, how long, where do logs go | `development/scripts.md`, `development/git-work/worktrees.md` |
 | What does the flake pin, how is it updated | `architecture/toolchain.md` |
 | Crates, features, error types, shared words | `architecture/dependencies.md`, `architecture/error-types.md`, `architecture/shared-words.md` |
 | Which tests run where, tags, probes | `testing/tests-and-tags.md`, `testing/helper-tools.md`, `testing/tiers.md` |
 | Domains and behaviours | `glossary/behaviours.md` |
-| A command, its output and exit codes | `cli/README.md`, `cli/output-and-exit-codes/README.md`, `cli/porcelain.md` |
+| A command, its output and exit codes | `cli/README.md`, `cli/output-and-exit-codes/README.md`, `cli/output-and-exit-codes/porcelain.md` |
 | Plans, the question, a stale plan | `cli/apply-command/plans-and-questions.md` |
-| Where the library and config live | `cli/library-and-config.md` |
-| The API contract and the guard | `server/api-contract.md`, `server/guard.md` |
+| Where the library and config live | `cli/library-commands/README.md` |
+| The API contract and the guard | `server/api-contract.md`, `server/local-security/guard.md` |
 | Trust boundaries, abuse tests, dependencies | `security/README.md` |
 | The web UI: screens, look, security, tests | `web-ui/README.md` |

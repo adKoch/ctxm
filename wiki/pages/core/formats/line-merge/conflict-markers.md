@@ -5,7 +5,7 @@ reviewed: 2026-11-10
 # Conflict markers
 
 Every handler's `merge` falls back to the line-based 3-way merge of `diffy` 0.4.2 (ADR-009) and writes a conflict
-diff3 style (`../../history/plans/update-plan.md`). `ctxm resolve` refuses a file while a marker is left
+diff3 style (`../../history/plans/update/README.md`). `ctxm resolve` refuses a file while a marker is left
 (`../../history/resolve.md`).
 
 ## Shape

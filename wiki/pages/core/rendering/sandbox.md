@@ -23,7 +23,7 @@ and an output budget (before subscriptions).
 
 ## Names that shadow
 - `true`, `false`, `none`, `True`, `False`, `None` parse as literals and `not` is a syntax error, so a variable with
-  such a name is unreachable (refused when `template.toml` is read, `../library/template-toml.md`).
+  such a name is unreachable (refused when `template.toml` is read, `../library/templates/template-toml.md`).
 - `in`, `is`, `and`, `if`, `range`, `loop`, `self` and `namespace` do reach the variable, as a context variable
   shadows a global function.
 - `{{ test-command }}` is a subtraction, so only identifiers work as names.

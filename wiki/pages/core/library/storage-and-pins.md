@@ -36,7 +36,7 @@ Approved design (ADR-005). The local library and its git adapter are built; subs
   one commit too, refused when the library moved on since it was read (`writes/editing-descriptions.md`). Remotes and
   `sub/<name>/` come later: the section joins template identity then, and subscribed templates become read-only.
 
-- `GitLibrary::create(path)` (TSK-027) makes a new library: details in `../../cli/library-and-config.md`.
+- `GitLibrary::create(path)` (TSK-027) makes a new library: details in `../../cli/library-commands/README.md`.
 
 ## Later
 - Hosted server: git remote plus UI and API; two conflicting offline machines get a rejected push, then pull and

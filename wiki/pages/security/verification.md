@@ -18,9 +18,9 @@ environment variable read. Such a change comes with the test of its abuse case.
 | Writes without the token or from a foreign origin | `server_refused_writes.rs`, `server_library_write_guards.rs` |
 | Denylisted path (`.env`, `*.key`, case variants): withheld, never sent or accepted | `crates/server/tests/contract/withheld.rs`, one test per route that sends content (`../server/local-security/writes.md`) |
 | A stale plan: library or file changed since the review | `crates/server/tests/contract/resolution.rs` (`plan-changed`), `author_refusals.rs` and `description_writes.rs` (`library-changed`); the CLI side: `../core/history/update-and-unapply.md` |
-| `..`, absolute and symlinked paths, case-colliding names | core and adapter unit tests (`../core/history/write-refusals.md`), probes in `../testing/probes/history/` |
+| `..`, absolute and symlinked paths, case-colliding names | core and adapter unit tests (`../core/history/project-files/write-refusals.md`), probes in `../testing/probes/history/` |
 | Hostile names and control sequences in output | `../testing/probes/cli-binary-probes/README.md`, `../cli/output-and-exit-codes/escaping.md` |
-| A refusal that still wrote something | the refusal tests of the core and e2e suites check the files after it (`../testing/probing-refusals.md` for the rendering refusals) |
+| A refusal that still wrote something | the refusal tests of the core and e2e suites check the files after it (`../testing/method/probing-refusals.md` for the rendering refusals) |
 
 Abuse tests are ordinary tests in the folders above; nothing tags them as security tests (`../testing/tests-and-tags.md`).
 The only test of a refusal is never deleted: the tester's scope review (`../testing/tiers.md`) keeps it.

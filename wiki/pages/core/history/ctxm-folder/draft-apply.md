@@ -15,16 +15,16 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
   without templates is an unmanaged project to every other plan, so a project with only its own layer never exists.
 - **One plan (REQ-009 §3):** `preview_draft` is `plan_draft`'s files and marks, and `DraftPreview.id` is the plan's
   identifier, so applying writes byte for byte what the preview showed. Both run `update::plan_drafted`, the steps
-  of `plan_whole` (`../plans/update-whole.md`) with `Recording::Drafted` (`update/whole/recording.rs`).
+  of `plan_whole` (`../plans/update/whole.md`) with `Recording::Drafted` (`update/whole/recording.rs`).
 - **The draft is the whole setup (TSK-167 Log):** the history gets the draft's templates in its order and only the
   draft's values; a value the draft does not have is gone.
 - **Left out (TSK-171; REQ-009 §6.2, extended to drafts by the owner):** a managed file no part of the draft writes
-  is given back by the restore table (`../plans/unapply-restore.md`) when one of its writers left the setup (a
+  is given back by the restore table (`../plans/unapply-plan/restore.md`) when one of its writers left the setup (a
   template, or the own layer: `Before::left_out`), on `unapply --template`'s code path: its `GiveBack` is
   `unapply::release` (`../plans/unapply-plan/several.md`). A file the restore would hold (edited into a
   conflict, or deleted) stays as the owner left it and is no longer managed, so a dropped template always leaves the
   lock and never comes back on an update. A file only a kept template stopped writing is dropped as an update drops
-  it (`../plans/dropped-files.md`: held when it has an original).
+  it (`../plans/update/dropped-files.md`: held when it has an original).
   `Recording::finish` of a draft still runs `listed_first` and `finish_taken_out`: a dropped template stays listed
   only when a file of the history after still names it (a writer that stayed). Check that path when
   `Before::left_out` changes. `PreviewFile::managed` is the only way to tell "kept, no longer managed" from "held".

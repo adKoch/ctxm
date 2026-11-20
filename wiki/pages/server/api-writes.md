@@ -29,7 +29,7 @@ Listed in `docs/api/README.md` too; the server (`local-server.md`) calls them.
 `createTemplate` and `saveTemplate` plan with `library::plan_new_template` or `plan_template_edit` and store with
 `LibraryWriter::store_template`; `getTemplateForEditing` reads a template with its contents and marks;
 `checkTemplate` (TSK-093) plans a draft as either save would and stores nothing, so it is no write. How they are
-built: `template-editor-api.md`.
+built: `template-editor/README.md`.
 
 ## CLI-only in 0.1
 `apply`, `update`, `unapply` and `update --all`: the UI offers none (REQ-001 §4.8; review flow:

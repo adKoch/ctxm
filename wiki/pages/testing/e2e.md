@@ -8,7 +8,7 @@ Part of the full tier (`tiers.md`), run by the tester at milestones and release 
 
 ## Approach
 Each test builds a temporary project (a throwaway directory with a temporary library), runs the real `ctxm`
-binary or server against it, and checks files on disk. Shared fixtures keep runs fast (`.claude/rules/verification.md`).
+binary or server against it, and checks files on disk. Shared fixtures keep runs fast (`.claude/rules/clean-code.md` rule 17).
 
 ## Shared support
 - Fixtures and builders live in the `ctxm-e2e` library (`tests/e2e/src/`), used as `ctxm_e2e::<module>`; a test

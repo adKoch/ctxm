@@ -34,6 +34,6 @@ The core's own code calls no IO, terminal or process API.
 - Crates come from crates.io only; versions are set once in the root `Cargo.toml`'s `[workspace.dependencies]`, and a
   member says `.workspace = true`. Default features are off unless needed.
 - Allowed licences, notices and the audit gap: `../security/dependencies.md`. npm packages:
-  `../development/web-toolchain.md`.
+  `../development/web/README.md`.
 
 See `workspace.md`.

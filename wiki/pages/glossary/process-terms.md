@@ -13,7 +13,7 @@ The process and architecture terms the project uses, with where each is defined.
 - **hexagonal** — core with ports, no adapter knowledge (ADR-002).
 - **local mode / hosted mode** — local server with local storage, or a separate hosted server; hosted is later
   (ADR-002, ADR-005).
-- **minimal tier / full tier** — verification levels in `.claude/rules/verification.md` (ADR-001).
+- **minimal tier / full tier** — verification levels in `CLAUDE.md` (Verification, ADR-001).
 - **main** — the session that talks to the owner, writes request sets and dispatches the agents; it never writes
   code (`ctxm/README.md`). Before 2026-11-20 it was the **Leader** (ADR-001).
 - **planner, foundation-worker, standard-worker, inspector, problem-solver, reviewer, release-tester, librarian** —

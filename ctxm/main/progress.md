@@ -7,13 +7,13 @@
   `ctxm/discussions/2026-11-20-migration-and-0-8.md`.
 - Done: doc maps (2330bc1c, REQ-010 re-map ba76ce96); REQ-010 amendment 1 approved with f-l (850c2d3d); plan
   saved `ctxm/plans/v0.8.md` (19d8baf0). main decided D5 (no-change release exits 1), D8 (draft pins, `ctxm show`).
-- In flight: librarian W0 (`v0.8-W0`: the four folder/driver wiki proposals, verification.md links; no behaviours).
+- W0 done (wiki moves; plan `read:` paths rewritten). In flight: nothing.
 - Waits on the owner: plan decisions D1 (flake pins), D2, D3/Q6, D4, D6/Q2, D7/Q1, Q5; and the behaviours list
   (CLAUDE.md: behaviours enter only with an approved set; add them to the sets, then W0 or W1 writes the glossary).
 - main decided within REQ-012: moving the archive's browser driver scripts to a live place is part of req 3.
 
 ## Next steps (release 0.8)
-1. After W0: commit it, delete the done proposals, update the plan's `read:` paths from its moves.
+1. Owner: plan decisions and behaviours; wiki root at 10 items (keep proposal, cut, or accept).
 2. Start wave 2: 1A (merge waits on D2) ∥ 1B (after D1). Then follow "Parallel waves" in the plan.
 3. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
    `ctxm/releases/`).

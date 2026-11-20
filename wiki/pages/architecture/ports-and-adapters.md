@@ -52,7 +52,7 @@ that returns its commit id, or fails with `WriteError` and changes nothing:
 
 The git adapter is `GitLibrary` in `crates/library-git` (package `ctxm-library-git`, TSK-012): see
 `../core/library/storage-and-pins.md` for its layout, pinning and symlink rule.
-`ProjectFiles` (`crates/core/src/history/port.rs`, TSK-013; `../core/history/project-files.md`) has two methods:
+`ProjectFiles` (`crates/core/src/history/port.rs`, TSK-013; `../core/history/project-files/README.md`) has two methods:
 `read(&self, path) -> Result<Option<ProjectFile>, ProjectError>` (`ProjectFile { bytes, executable }`) and
 `write_all(&mut self, &WritePlan) -> Result<(), ProjectError>`, all or nothing. A `WritePlan` is a list of
 `FileChange { path, action: Write { bytes, executable } | Remove }` (plus `clears_executable()`, TSK-040), already

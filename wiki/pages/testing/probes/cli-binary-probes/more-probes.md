@@ -11,7 +11,7 @@ The first probes (isolation, output, library location): `README.md`.
   missing; a rollback that then runs `remove_dir_all` on it deletes the user's symlink (TSK-027, round 2). Probe
   `ln -s nowhere lib; CTXM_LIBRARY=lib ctxm library init; ls -la lib`. Decide "existed before" with
   `symlink_metadata` and never remove a symlink; the same holds for the project files adapter
-  (`../../../core/history/write-refusals.md`).
+  (`../../../core/history/project-files/write-refusals.md`).
 - **Escaping equivalence:** for every char alone and after a letter, `format!("{s:?}")` equals `char::escape_debug`
   except `'` (Debug leaves it, `escape_debug` writes `\'`); both already write the core's hidden list (Cf,
   U+2028/2029, BOM) as `\u{..}`. `str::escape_debug` escapes grapheme-extending chars only at the start. Probe: copy

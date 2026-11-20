@@ -6,7 +6,7 @@ reviewed: 2026-11-16
 
 The stub answers as the server does, from the examples in `docs/api/openapi.yaml`; tests and the Vite dev server use it. How the UI is tested: `ui-testing.md`.
 
-The layout is in `../screens/structure.md`.
+The layout is in `../screens/structure/README.md`.
 
 ## The stub
 `stub/examples.ts` reads `docs/api/openapi.yaml` and returns its examples by operation and status, so a changed
@@ -16,7 +16,7 @@ token, compose refusals in the core's order, unknown body fields `bad-request`).
 `compose-clash.ts`, `template-names.ts` (the server's name rules). The project side: `project-routes.ts` (routes,
 closed bodies), `projects.ts` (the operations in the server's order: registry, denylist, lock, flag),
 `project-cases.ts` (the example projects, a hostile one), `draft-cases.ts` (`/home/me/shooter`: several templates,
-own files, the only draft; `../screens/draft.md`), `resolution.ts` (review, markers, plan identifier, diff
+own files, the only draft; `../screens/views/draft.md`), `resolution.ts` (review, markers, plan identifier, diff
 lines). Tests use `stub.projects.editOnDisk` (then `plan-changed`) and `failNextWrite` (a refusal). The template
 `markdown` holds the Markdown samples of `examples.ts` (`MARKDOWN_FILE`, `HOSTILE_MARKDOWN`, TSK-071); other file
 fragments hold `HOSTILE_CONTENT`. `stubServing` (`markdown-preview.test.ts`) puts a sample into `rust/CLAUDE.md`.
@@ -34,7 +34,7 @@ fragments hold `HOSTILE_CONTENT`. `stubServing` (`markdown-preview.test.ts`) put
 - The template editor (TSK-084): `authoring.ts` reads any stub template for editing (made-up ones: a file, a
   withheld `.env`, the executable `hooks/check.sh` marked `executable` and `script`, the `skills/review` folder),
   creates and saves in the server's order of refusals (`author-checks.ts`), and moves the commit; what it does not
-  repeat, and that it refuses no unsupported merge type: `../../server/template-editor-stub.md`.
+  repeat, and that it refuses no unsupported merge type: `../../server/template-editor/stub.md`.
   `checkTemplate` (TSK-093) refuses as the save named by `save` does
   and answers what it would store, leaving the commit. An invalid variable name (`1st`, `project`) is the server's
   `422 library-error` (TSK-096), its reason from the page's `nameProblem` (`variables.ts`, the core's rule and words)

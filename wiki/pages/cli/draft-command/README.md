@@ -31,7 +31,7 @@ The subcommands that make a project's draft and read its result before anything 
   never the lock's `.`; porcelain uses `.` (a template name never is one). A line already on disk is "already in
   the file", and an empty source field in `draft-line`.
 - A `keep` file the lock no longer names after the draft (`PreviewFile::managed` false: a dropped template's or own
-  part's file you edited or deleted, `../../core/history/plans/dropped-files.md`) is "kept as it is; no longer
+  part's file you edited or deleted, `../../core/history/plans/update/dropped-files.md`) is "kept as it is; no longer
   managed" (`status::KEPT_UNMANAGED`, decided by `status::kept_unmanaged`, TSK-172): after the list line, in
   `show <file>`'s heading, in the apply review (`apply-command/draft.md`), and `no-longer-managed` in porcelain.
   `porcelain/draft.rs` repeats the one-line test, as `porcelain.rs` (outside TSK-172) does not export one.

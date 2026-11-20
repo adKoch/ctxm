@@ -13,7 +13,7 @@ The review, question and write that `ctxm update` takes from `apply`, and the re
   question with its re-plan and the write are `apply/session.rs` (`../unapply-command/README.md`).
 - The diff of a removed file goes to `/dev/null` (`Current::Missing`), a created one from `/dev/null`.
 - Porcelain: `update_plan` reuses the `plan`, `change`, `mark` and `warning` records through a private `FileFacts`
-  (`porcelain/plan.rs`, `../porcelain.md`);
+  (`porcelain/plan.rs`, `../output-and-exit-codes/porcelain.md`);
   new are the words `drop`/`keep`, the `conflict` record and `up-to-date`. `update_marks` follows
   `UpdatePlan::code_running_changes` (create, modify, drop). Several templates: `plan` names the first; `applied`
   and `up-to-date` come once per template.

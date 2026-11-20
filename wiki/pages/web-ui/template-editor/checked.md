@@ -5,7 +5,7 @@ reviewed: 2026-11-09
 # How the template editor is checked
 
 Its Vitest files against the stub, what was checked in Chrome, and the gotchas met building it (TSK-085, TSK-086).
-The parts: `README.md`. Svelte and Biome traps of the web code: `../../development/web-gotchas.md`.
+The parts: `README.md`. Svelte and Biome traps of the web code: `../../development/web/gotchas.md`.
 
 ## Checked
 - `template-editor.test.ts`: create, edit (changed, added, removed), marks before the save, refusals keeping the text

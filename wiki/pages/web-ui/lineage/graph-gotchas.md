@@ -7,7 +7,7 @@ reviewed: 2026-11-17
 What drawing the Library's graph (`graph/README.md`) ran into: the CSP, colours, the focus ring, keyboard tests, the stub and
 the lanes.
 
-- **No inline style:** the page's CSP refuses `style` attributes (`../contract.md`), so boxes are `foreignObject`s
+- **No inline style:** the page's CSP refuses `style` attributes (`../client/README.md`), so boxes are `foreignObject`s
   positioned by SVG attributes, and the SVG's size is its `width` / `height` attributes. It scrolls inside
   `.graph-area` (`overflow: auto`): at 400 px the page has no sideways scroll.
 - Colours are existing tokens only: `--color-text-muted` for link curves and arrowheads, `--badge-accent-text` (the

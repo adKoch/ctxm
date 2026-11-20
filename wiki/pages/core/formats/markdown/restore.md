@@ -7,7 +7,7 @@ reviewed: 2026-10-12
 Built in TSK-042 (ADR-016 decision 1). `MarkdownHandler::restore(rendered, current, original)` takes the template's
 part out of a Markdown file and keeps the user's edits, also one right next to that part. The unapply calls it
 (`unapply/restore.rs`) for a `.md`/`.markdown` file when disk, render and original all differ and are UTF-8;
-otherwise `merge_file` decides (`../../history/plans/unapply-restore.md`). The update's merge (`update.md`) is
+otherwise `merge_file` decides (`../../history/plans/unapply-plan/restore.md`). The update's merge (`update.md`) is
 unchanged: there an edit next to a change still conflicts.
 
 ## Section by section (`restore/sections.rs`, `restore/parts.rs`)
@@ -43,4 +43,4 @@ line merge sees the move as the user's insert; the update's merge does the same)
 Vectors: `tests/vectors/markdown/unapply-*` (operation `restore-markdown`). Unit tests: `markdown/tests/restore.rs`,
 `unapply/tests/markdown.rs`.
 
-Probes (TSK-042): `../../../testing/probes/section-merge-probes.md`.
+Probes (TSK-042): `../../../testing/probes/formats/section-merge-probes.md`.

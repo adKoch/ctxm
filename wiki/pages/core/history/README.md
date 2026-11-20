@@ -12,9 +12,7 @@ the commands that use them follow.
 | Item | What it covers |
 |---|---|
 | `ctxm-folder/` | `.ctxm/`: lock, base, rendered, current; what the lock holds |
-| `project-files.md` | The `ProjectFiles` port: all-or-nothing writes, paths that stay inside the project |
-| `write-refusals.md` | What a write refuses (symlinks, folders) and how it rolls back |
-| `created-folders.md` | The folders an apply created: recorded in the lock, removed by an unapply once empty |
+| `project-files/` | The `ProjectFiles` port: all-or-nothing writes, paths that stay inside the project (`README.md`); what a write refuses and how it rolls back (`write-refusals.md`); the folders an apply created (`created-folders.md`) |
 | `plans/` | Planning an apply, an update, an unapply: what each plan holds and refuses |
 | `update-and-unapply.md` | The 3-way update, resolve, unapply, dry runs, the review step |
 | `registry.md` | Which projects use which template |

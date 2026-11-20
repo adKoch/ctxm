@@ -21,7 +21,7 @@ the code marks (the input and the refusals: `authoring.md`).
   a file when its text contains the file's path or one of its folders below `<name>` (which every link names).
   Gap: one using the whole `<name>` folder does not keep it.
 - `entries`: each `Item` with `risks: Vec<CodeRisk>` from `apply::risks_of(target, content, executable)`, as an apply
-  marks it (ADR-008 §2, `../../history/plans/apply-plan.md`), read over the `PlannedStore`: a kept directory fragment
+  marks it (ADR-008 §2, `../../history/plans/apply/README.md`), read over the `PlannedStore`: a kept directory fragment
   is marked per file below its target, written files included. `code_running_entries()` counts marked ones.
 - `message`: `Create template <name>` or `Change template <name>`.
 

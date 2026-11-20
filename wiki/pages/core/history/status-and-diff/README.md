@@ -9,10 +9,10 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030 (`ctxm status`). Local 
 
 ## Core (`crates/core/src/status/`, pure)
 - `compare(files, managed)` reads the stored `rendered` copy first, then the file on disk, both through the
-  `ProjectFiles` port (`../project-files.md`). A `rendered` copy that is missing or unreadable is a `HistoryError`
+  `ProjectFiles` port (`../project-files/README.md`). A `rendered` copy that is missing or unreadable is a `HistoryError`
   (`MissingCopy`, or `Project(...)` for a symlink in `.ctxm/`): a broken history is an error, never a state.
 - The file on disk is `Current::Bytes`, `Missing`, or `Unreadable(ProjectError)`: a managed file that is a symlink
-  (or a folder) is reported with the adapter's reason, never read through (`../write-refusals.md`).
+  (or a folder) is reported with the adapter's reason, never read through (`../project-files/write-refusals.md`).
 - `FileState` (`unchanged`, `modified`, `missing`, `unreadable`) compares bytes only. The executable bit is left out
   on purpose: an apply never strips an existing `x`, so a file that had one before the apply would look modified
   right after it, and a non-unix adapter reports none.

@@ -28,14 +28,12 @@ one-line predicate is copied (TSK-172: `kept_unmanaged`). `PreviewFile::managed`
 
 | Item | What it covers |
 |---|---|
-| `library-and-config.md` | Where the library and the project history live; `library init`, `config` |
-| `output-and-exit-codes/` | Colours, `--porcelain`, writing, exit codes (`README.md`); escaping and its grammars (`escaping.md`) |
+| `library-commands/` | Where the library and the project history live, `library init`, `config` (`README.md`); `ctxm template new` and `template add` (`template-command.md`) |
+| `output-and-exit-codes/` | Colours, `--porcelain`, writing, exit codes (`README.md`); escaping and its grammars (`escaping.md`); the porcelain records, their modules and kinds (`porcelain.md`, `porcelain-kinds.md`) |
 | `apply-command/` | `ctxm apply`: the flow, `--dry-run`/`--yes`, tests; `review.md`: the review and question; `plans-and-questions.md`: where plans, identifiers, questions, stale plans and risky marks are described |
 | `update-command/` | `ctxm update` and `diff --incoming`: up to date, conflicts; `sharing.md`: what it takes from apply |
 | `unapply-command/` | `ctxm unapply`, `--take-original`, `--template`; the session shared by apply, update and unapply |
 | `update-all/` | `ctxm update --all` (flags, git warning, stop at conflicts, summary) and the registry file |
-| `porcelain.md` | The porcelain records: modules, kinds, fixed words |
-| `template-command.md` | `ctxm template new` and `template add`: the request, the refusals, the marks |
 | `draft-command/` | `ctxm draft`: edits, the preview with line marks, `--out`, drop |
 
 ## Commands in release 0.1 (ADR-014)
@@ -53,7 +51,7 @@ one-line predicate is copied (TSK-172: `kept_unmanaged`). `PreviewFile::managed`
 - **Rule (ADR-008):** code-running changes are marked prominently in every diff.
 
 ## `template new` and `template add`
-Planned by the core and stored in one commit: `template-command.md`.
+Planned by the core and stored in one commit: `library-commands/template-command.md`.
 
 Later: `promote` (local edit to library fragment) and pulling server proposals (REQ-001 section 5). The CLI and the
 web UI share one plan and porcelain format (ADR-014).

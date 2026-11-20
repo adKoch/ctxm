@@ -29,7 +29,7 @@ Any other pair is `HandlerError::UnsupportedMergeType`, naming the target, the h
   `../library/writes/authoring.md`). A change to a handler's list changes both.
 - Every handler's `combine` refuses only on `Some(other)`. A fragment with no merge type is never refused, which
   is why a check with `None` is skipped. A new handler must keep that.
-- The contract stub does not repeat the rule: `../../server/template-editor-stub.md`.
+- The contract stub does not repeat the rule: `../../server/template-editor/stub.md`.
 
 ## A third caller: the format default
 The table's last column is `apply/format.rs::default_merge_type`. An apply uses it for any target whose entry

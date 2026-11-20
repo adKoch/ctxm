@@ -4,7 +4,7 @@ reviewed: 2026-10-12
 ---
 # Probing the project files adapter
 
-How `crates/project-fs` is tested (design: `../../../core/history/project-files.md`) and what a reviewer can re-run.
+How `crates/project-fs` is tested (design: `../../../core/history/project-files/README.md`) and what a reviewer can re-run.
 
 - **Snapshot compare:** every failure test takes a snapshot of the whole temporary project (path, bytes, mode, link
   target, folders) before and after and asserts equality. That also proves no temporary `.ctxm-tmp` or `.ctxm-bak`

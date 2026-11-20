@@ -25,12 +25,12 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
   content read. A listed content that is missing is `DraftError::MissingContent(target)`.
 - `compose_draft(files, &draft)` returns the `WritePlan` storing it: `draft.toml`, each content, and removals of the
   contents the stored draft lists and this one does not (case ignored). The caller runs `write_all`, as with
-  `compose_save` (`../project-files.md`), so writes are all or nothing and stay inside `.ctxm/`.
+  `compose_save` (`../project-files/README.md`), so writes are all or nothing and stay inside `.ctxm/`.
 - `start_draft` and `preview_draft` (TSK-160): `draft-preview.md`; `plan_draft`, applying it (TSK-167):
   `draft-apply.md`.
 - `compose_draft_removal(files)` removes `draft.toml` and every content it lists; the lock and stored copies stay.
   The adapter removes the folders that empties inside `.ctxm/`, `.ctxm/` itself when nothing else is in it
-  (`../write-refusals.md`). With no draft the plan only removes an absent file, which is no error.
+  (`../project-files/write-refusals.md`). With no draft the plan only removes an absent file, which is no error.
 - Both compose calls read the stored target list leniently (no checks, only canonical targets, each once with case
   ignored), so a draft that no longer reads can still be replaced or dropped. Limit: a content file the list does not
   name (a hand-made file under `own/`) is not removed, as the port cannot list a folder. A stored list that is not

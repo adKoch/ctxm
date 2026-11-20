@@ -19,13 +19,14 @@ is the current directory, or `-C <dir>`) holding:
 
 | Item | What it covers |
 |---|---|
-| `lock.md` | The lock: its keys and versions, where copies live, the checks on a committed lock, value names |
+| `lock.md` | The lock: its keys and versions, what the templates and files lists mean |
+| `lock-checks.md` | The checks on a committed lock, the executable flags, missing copies, value names |
 | `draft.md` | The draft: what it holds, where its files live, reading, storing and removing it, its checks |
 | `draft-preview.md` | Starting a draft from a project and previewing it: files, line marks, difference to the disk |
 | `draft-apply.md` | Applying a draft: the plan, what is given back, the own layer kept in `.ctxm/` and marked in the lock |
 | `own-layer.md` | The own layer once applied: `own.toml`, `own/`, how plans read it, managed as `.` |
 
-Pure core code; the real file system is behind `../project-files.md`.
+Pure core code; the real file system is behind `../project-files/README.md`.
 
 ## Rules
 - **Rule (ADR-004):** local edits stay in the project.

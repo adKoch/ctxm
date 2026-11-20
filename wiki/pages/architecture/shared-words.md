@@ -11,7 +11,7 @@ The fixed words that cross a boundary, where each is defined and every place tha
 |---|---|
 | Change kinds, update and unapply changes, kept reasons, code-risk marks, warning kinds | `crates/core/src/words.rs`: a `name()` from a `match` on `ChangeKind`, `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk`, `WarningKind`; a new variant fails to compile until it has a word |
 | Merge types (eleven, ADR-011, ADR-020) | `crates/core/src/merge_type.rs` (`../core/formats/merge-types.md`) |
-| Porcelain record kinds and their fields | `crates/cli/src/porcelain*` (`../cli/porcelain.md`) |
+| Porcelain record kinds and their fields | `crates/cli/src/porcelain*` (`../cli/output-and-exit-codes/porcelain.md`) |
 | File states (`status`) | the core's status types, tones in `web/src/lib/ui/status.ts` |
 | API error words | `crates/server/src/api/refusal.rs` |
 | Exit codes (0 ok, 1 error, 2 conflicts left, 3 aborted) | `crates/cli/src/exit.rs`; the API reports them as `success`, `error`, `conflicts-left`, `aborted` |

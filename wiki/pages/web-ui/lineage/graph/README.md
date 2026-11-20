@@ -19,7 +19,7 @@ neutral grey), bases on top (REQ-007 §2.4, §2a.4–2a.6; TSK-138), drawn from 
 | `src/lib/graph/labels.ts` | Each "forked" label: the first place clear of labels and boxes, middles of its curves first |
 | `src/lib/graph/relations.ts` | A box's lines in words ("links a; forked from b; problem: …"), its `aria-describedby` |
 | `LibraryGraph.svelte`, `GraphLegend.svelte` | The SVG and its legend (`src/lib/lineage/legend/`) |
-| `ViewSwitch.svelte` | The Library's four views: `../../screens/library-views.md` |
+| `ViewSwitch.svelte` | The Library's four views: `../../screens/views/library.md` |
 
 Rows and columns, and what a box shows: `layout.md`. Gotchas (no inline style, colours, the focus ring, keyboard
 tests, the stub): `../graph-gotchas.md`.

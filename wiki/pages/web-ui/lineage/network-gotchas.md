@@ -19,14 +19,14 @@ What building the Library's network (`network.md`) ran into: pointer capture, di
   waits the 1.5 s out with `vi.waitFor`.
 - Chrome check (TSK-146): a throwaway page mounting the component on the Vite dev server with hand-made templates,
   driven through the DevTools protocol (`Emulation.setEmulatedMedia` for `prefers-reduced-motion`,
-  `Input.dispatchMouseEvent` for a drag); see `../checks/browser-drivers-0-6.md` for the short `TMPDIR`. It found
+  `Input.dispatchMouseEvent` for a drag); see `../checks/browser-drivers/lineage.md` for the short `TMPDIR`. It found
   the same positions on reload and after the animation, no sideways page scroll at 400 px in either theme, a drag
   moving every box without opening, and Tab, Enter and a click opening.
 
 ## d3-force (ADR-021)
 - The package (3.0.0, exact; with `d3-dispatch`, `d3-quadtree`, `d3-timer`, ISC, no install scripts: check with
   `grep '"\(pre\|post\)\?install"' web/node_modules/d3-*/package.json`) is the only d3 code used; notices and the
-  lock: `../../development/web-toolchain.md`.
+  lock: `../../development/web/README.md`.
 - It seeds its own jitter (`lcg.js`, `simulation.randomSource`) and puts unpositioned nodes on a phyllotaxis spiral,
   so a fixed tick count gives the same layout on the same engine.
 - `forceSimulation()` starts a d3 timer at once; a `.stop()` chained in the same call stops it before any tick, and

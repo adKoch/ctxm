@@ -5,7 +5,7 @@ reviewed: 2026-11-16
 # Joining templates
 
 Approved design (ADR-003). Join by link and the flattened preview are built (TSK-010; details and the position of
-overridden entries in `flattening.md`); join by copy is built (TSK-022); composing a new template by link is built
+overridden entries in `templates/flattening.md`); join by copy is built (TSK-022); composing a new template by link is built
 (TSK-046); composing that follows some sources and copies others is built (TSK-069, ADR-017:
 `following-and-copying.md`). Joining makes a new template from others.
 

@@ -17,7 +17,7 @@ layer and their draft, read-only: the web UI never writes a draft (TSK-163 reads
 
 ## Incoming update (`getIncoming`)
 - Every template moves together to the library's commit, as `ctxm update` plans it (`update::plan_update` with the
-  first template as the request's, `../core/history/plans/update-whole.md`); several templates are no refusal any
+  first template as the request's, `../core/history/plans/update/whole.md`); several templates are no refusal any
   more. A project with none is `409 not-applied`.
 - `templates` lists them in order; `template` and `fromCommit` are the first one's, as the CLI's `plan` record.
 

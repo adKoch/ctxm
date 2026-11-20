@@ -21,14 +21,14 @@ Hostile cases to run against the history lock, the project write port and the ap
 - Questions for any write port: a managed path through an in-project symlink (`.ctxm/` or `.ctxm/rendered` itself a
   link) is no escape but still redirects writes; a managed file that is itself a link (`CLAUDE.md -> AGENTS.md`):
   refused, followed or replaced?; what the error says when the rollback itself fails; whether a missing stored copy
-  can be told from an absent one. Answers: `../../../core/history/project-files.md`.
+  can be told from an absent one. Answers: `../../../core/history/project-files/README.md`.
 
 ## Probing `plan_apply`
 
-From the TSK-014 review; the plan is in `../../../core/history/plans/apply-plan.md`.
+From the TSK-014 review; the plan is in `../../../core/history/plans/apply/README.md`.
 
 - **Quick probe:** `git archive <ref> crates Cargo.toml Cargo.lock tests` into a copy, add a `probe.rs` under
-  `crates/core/src/apply/tests/` (register `mod probe;`) and run it as `../../../development/working-in-worktrees.md` says
+  `crates/core/src/apply/tests/` (register `mod probe;`) and run it as `../../../development/git-work/worktrees.md` says
   (`cargo test -q -p ctxm-core probe_ -- --nocapture`). `MemoryStore` and `MemoryProject` are reachable from any core
   test module
   (`../../tiers.md`, Shared unit-test doubles).

@@ -46,7 +46,7 @@ package:
 
 ## Ready-made drivers
 The tester's scripts and what the milestone 4 and release 0.1 tests learned (revert arrows on `mousedown`, DOM nodes
-from `Runtime.evaluate`, hostile names): `browser-drivers.md`.
+from `Runtime.evaluate`, hostile names): `browser-drivers/README.md`.
 
 ## Checking a frame or style change
 The 1280 and 400 px runs, the before-and-after screenshots and the line-length count: `browser-frame-checks.md`.

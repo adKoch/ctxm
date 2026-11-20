@@ -28,7 +28,7 @@ Format with `scripts/format.sh` (`rustfmt.toml`: edition 2021, `max_width` 100);
 and 3 arguments pass (rule 4). The lint therefore does not catch a free function with 4 arguments; review does
 (threshold 3 would reject compliant methods). Doc comments sit above the attributes they describe: a test's `./`
 goes before its `#[test]`, as in the rest of the codebase (TSK-052). Merging parallel tasks that both touch
-`Cargo.lock`: `working-in-worktrees.md`.
+`Cargo.lock`: `git-work/worktrees.md`.
 
 ## Branches and tasks
 - **Rule (ADR-001):** work happens on `task/TSK-nnn-<slug>`; releases have no branches until there is a usable one.
@@ -37,7 +37,7 @@ goes before its `#[test]`, as in the rest of the codebase (TSK-052). Merging par
 ## Adding a variant, field or kind
 The compiler finds the exhaustive `match`es; it does not find the places that match on a word. After adding an error
 variant, a porcelain kind, a record field or an API word, `grep -rn "<name>" crates tests docs web` and compare with a
-finished case: porcelain kinds also go in `docs/cli.md` (`../cli/porcelain.md`), API words in
+finished case: porcelain kinds also go in `docs/cli.md` (`../cli/output-and-exit-codes/porcelain.md`), API words in
 `crates/server/src/api/refusal.rs`, `docs/api/` and `web/stub/`, a web screen kind in
 `../web-ui/screens/addresses/README.md`. Put each such file in the task's `scope:`.
 

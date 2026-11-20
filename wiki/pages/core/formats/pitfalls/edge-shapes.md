@@ -22,4 +22,4 @@ What reviews of the handlers found, as inputs (the ways handlers broke: `handler
 - A conflict that cannot be shown per unit (a table or an array of tables): fall back to the line-based merge.
 
 Cases worth having as vectors: `../../../testing/golden-vectors.md`;
-input matrices: `../../../testing/probe-matrices.md`.
+input matrices: `../../../testing/method/probe-matrices.md`.

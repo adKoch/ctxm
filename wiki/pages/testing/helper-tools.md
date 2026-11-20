@@ -15,16 +15,16 @@ The tools that build a scenario to check, how a probe is written and where it go
 | `tests/e2e/release/journey.sh`, `scenarios.sh` | scripted journeys against a release binary |
 | Golden vectors | a merge case as files (`../development/golden-vectors/README.md`) |
 | The contract stub, `web/stub/` | the API from the contract's examples, for the UI (`../web-ui/checks/stub-and-tests.md`) |
-| Probe crate | a throwaway binary crate on `ctxm-core` for one function (`../development/working-in-worktrees.md`) |
+| Probe crate | a throwaway binary crate on `ctxm-core` for one function (`../development/git-work/worktrees.md`) |
 
-What each does in detail: `e2e.md`. Browser drivers: `../web-ui/checks/browser-drivers.md`. There are no state
+What each does in detail: `e2e.md`. Browser drivers: `../web-ui/checks/browser-drivers/README.md`. There are no state
 dump or diff tools beyond the sandboxes' snapshots and `ctxm diff`.
 
 ## Writing and running a probe
 - A probe is a script, a probe crate or an e2e-style test written for one question. Its script and output go in the
   task's folder `ctxm/tmp/<task-name>/` (git ignores it); the shell limits and the probe-crate recipe are in
-  `../development/working-in-worktrees.md`.
-- What to try per area: `probes/README.md`, `probe-matrices.md`, `probing-refusals.md`, `library-probes/`.
+  `../development/git-work/worktrees.md`.
+- What to try per area: `probes/README.md`, `method/probe-matrices.md`, `method/probing-refusals.md`, `library-probes/`.
 - Stop what you started by its PID, never by name (`.claude/rules/ctxm-project.md` rule 4).
 
 ## From probe to test

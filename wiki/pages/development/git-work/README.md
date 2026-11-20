@@ -1,0 +1,12 @@
+---
+covers: [scripts/**, docs/**]
+reviewed: 2026-11-20
+---
+# Working with git and worktrees
+
+Shell limits, temporary files and probe crates when working in worktrees, and recipes for checking a merge.
+
+| Item | What it covers |
+|---|---|
+| `worktrees.md` | Shell limits, temporary files, probe crates |
+| `recipes.md` | Checking a hand-merged `Cargo.lock`, replaying a merge, probing from a `git archive` copy |

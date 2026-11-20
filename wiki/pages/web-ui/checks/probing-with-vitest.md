@@ -8,7 +8,7 @@ How to try a case against a model or component without keeping a test (TSK-145);
 copy of `web/` is in `ui-testing.md`.
 
 - `npx` is not on the host: from `web/` run `node_modules/.bin/vitest run tests/<file>.test.ts` (the folder exists
-  once `scripts/test.sh` has linked it; never `npm ci`, `../../development/working-in-worktrees.md`).
+  once `scripts/test.sh` has linked it; never `npm ci`, `../../development/git-work/worktrees.md`).
 - `console.log` output does not show in the run's log: print a value through a failing
   `expect(value).toEqual([])`.
 - Put the file in `web/tests/` (the include glob), delete it right after, and check `git status --short` is clean.

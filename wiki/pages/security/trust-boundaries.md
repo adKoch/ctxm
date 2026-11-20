@@ -9,13 +9,13 @@ Where outside data or authority enters `ctxm`, where each input is checked and h
 ## The boundaries
 | Boundary | Input | Checked in |
 |---|---|---|
-| Local server port | Requests from the web UI, other web pages, other local processes | `crates/server/src/guard.rs`, one middleware before every route (`../server/guard.md`) |
+| Local server port | Requests from the web UI, other web pages, other local processes | `crates/server/src/guard.rs`, one middleware before every route (`../server/local-security/guard.md`) |
 | Server request bodies | JSON bodies, names, paths, content | the API's request types in `crates/server/src/api/`, then the core's checks below |
-| Library | Template and fragment names, paths and text; a library may hold files from other sources | `check_storable` and `escaped` in `crates/core/src/library/paths.rs` (`../core/library/templates.md`) |
-| Project folder | Paths a template or plan wants to write | `WritePlan::new` in the core, then `crates/project-fs` (`../core/history/write-refusals.md`, `../architecture/project-fs-adapter.md`) |
-| Command line, environment, stdin | Arguments, `CTXM_LIBRARY`, `HOME`, the answer to a question | clap, `crates/cli/src/environment.rs` (`../cli/library-and-config.md`); an answer other than yes is No |
+| Library | Template and fragment names, paths and text; a library may hold files from other sources | `check_storable` and `escaped` in `crates/core/src/library/paths.rs` (`../core/library/templates/README.md`) |
+| Project folder | Paths a template or plan wants to write | `WritePlan::new` in the core, then `crates/project-fs` (`../core/history/project-files/write-refusals.md`, `../architecture/project-fs-adapter.md`) |
+| Command line, environment, stdin | Arguments, `CTXM_LIBRARY`, `HOME`, the answer to a question | clap, `crates/cli/src/environment.rs` (`../cli/library-commands/README.md`); an answer other than yes is No |
 | Terminal | Template text printed to the user | one escaping function (`../cli/output-and-exit-codes/escaping.md`) |
-| Browser page | Text from templates and the library | `Shown.svelte`, the Markdown allowlist (`../web-ui/contract.md`, `../web-ui/markdown/README.md`) |
+| Browser page | Text from templates and the library | `Shown.svelte`, the Markdown allowlist (`../web-ui/client/README.md`, `../web-ui/markdown/README.md`) |
 
 There is no hosted server yet (`../architecture/modes.md`); every boundary above is local.
 

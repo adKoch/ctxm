@@ -4,7 +4,7 @@ reviewed: 2026-10-12
 ---
 # Probing an update
 
-From the TSK-015 review. How the update plan treats files it stops managing: `../../../core/history/plans/update-plan.md`.
+From the TSK-015 review. How the update plan treats files it stops managing: `../../../core/history/plans/update/README.md`.
 
 - **A file the template drops:** check every branch for its `.ctxm/base/<path>` copy. It is the user's file from
   before the first apply and the only copy ctxm has (REQ-001 P1: the original is recoverable).

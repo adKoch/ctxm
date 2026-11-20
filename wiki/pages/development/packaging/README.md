@@ -50,4 +50,4 @@ xdiff and wildmatch notices: `gotchas.md`.
 What this serves: ADR-009 (one binary, no `git` or libgit2 at run time; its rule is in
 `../../architecture/workspace.md`) and ADR-013 decision 3 (notices with every binary, the LGPL settled).
 
-See `../scripts.md`, `../web-toolchain.md`, `../../architecture/workspace.md`.
+See `../scripts.md`, `../web/README.md`, `../../architecture/workspace.md`.

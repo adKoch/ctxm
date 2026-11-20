@@ -13,9 +13,9 @@ Two requests of the unapply plan beyond one template (REQ-009 §2.2, ADR-022 §2
 - **The last template:** `Unapplying::Last`, the plan of `plan_unapply(Template)` above, identifier included; the
   library is never read.
 - **Others left:** `Unapplying::Others(UpdatePlan)`: `update::plan_taken_out` plans the templates left as one whole,
-  like an update (`../update-whole.md`), at `pin_after(history, template)` (the first other template's source and
+  like an update (`../update/whole.md`), at `pin_after(history, template)` (the first other template's source and
   commit; every template shares one pin since TSK-153/154). The caller opens the library at that pin. No values
-  change. Per file: `../unapply-restore.md`, "One template of several". Planning errors are `UnapplyError::Plan`.
+  change. Per file: `restore.md`, "One template of several". Planning errors are `UnapplyError::Plan`.
 - **The template always leaves (REQ-009 §6.2, TSK-169):** a file only it wrote is given back with
   `given_back::release`, which releases a file the restore would hold (`Release::Keep`: as the owner left it, no
   longer managed), so no file names the template, it leaves the lock and a later update never plans its parts.
@@ -31,7 +31,7 @@ Two requests of the unapply plan beyond one template (REQ-009 §2.2, ADR-022 §2
 
 ## Every template at once (TSK-168)
 `UnapplyRequest::Everything` (REQ-009 §2.2): the plan above over every file, no library; per file
-`../unapply-restore.md`. Every template counts as touched (`remaining.rs`), so each goes once no held file names it.
+`restore.md`. Every template counts as touched (`remaining.rs`), so each goes once no held file names it.
 Identifier: kind `everything`, empty name. On one template the plan is `Template(name)`'s but for that, so the CLI
 sends `Template` there (0.6's identifier).
 

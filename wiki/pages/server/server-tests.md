@@ -32,7 +32,7 @@ the e2e tests send hostile requests and the writes' guards. Split from `local-se
 - `tests/e2e/tests/server_security.rs`, `server_ui.rs`: hostile requests (one construct each) and the page's
   headers, by status and error word.
   `server_ui.rs` needs the web UI built: in a fresh worktree run `scripts/build.sh` before `scripts/test.sh`, or it
-  fails (the web scripts link `web/node_modules`: `../development/working-in-worktrees.md`).
+  fails (the web scripts link `web/node_modules`: `../development/git-work/worktrees.md`).
 - `server_compose_follow.rs`, `server_description.rs`, `server_library_write_guards.rs` (TSK-072): follow flags,
   clashes, description saves and their guards. Read a stored description with `Manifest::parse`: compose and
   `replace_description` quote it differently. Send the description save before a compose, which moves `HEAD`.
@@ -46,4 +46,4 @@ the e2e tests send hostile requests and the writes' guards. Split from `local-se
 - `served_machine::ServedMachine` is two registered projects, `game` conflicted and `site` with an update incoming.
 - Page tests need `web/dist/` (`scripts/build.sh` before `cargo test`).
 
-See `local-server.md`, `guard.md`, `../testing/e2e.md`.
+See `local-server.md`, `local-security/guard.md`, `../testing/e2e.md`.

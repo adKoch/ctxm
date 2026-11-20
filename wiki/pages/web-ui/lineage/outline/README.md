@@ -6,7 +6,7 @@ reviewed: 2026-11-17
 
 `LibraryOutline.svelte` shows the library as an indented outline of who inherits from whom (REQ-008
 §2a.1–2a.3; TSK-145) from the lineages `listTemplates` answers, no API change; the Library's
-switch shows it (TSK-147, `../../screens/library-views.md`).
+switch shows it (TSK-147, `../../screens/views/library.md`).
 
 What the outline shows and why (roots, repeated branches, loops, the lines): `shape.md`.
 
@@ -23,7 +23,7 @@ What the outline shows and why (roots, repeated branches, loops, the lines): `sh
 `outline.test.ts` checks the model as indented lines (chain and fork, two parents, places, missing, loop, sort,
 filter); `outline-view.test.ts` mounts the component on `linkedStub` libraries (chain, Compose fork, a diamond folded
 at one place, fold, open and the name's `underline-hover` class, missing, loop, sort, filter). The underline itself
-is CSS jsdom does not apply: check hover and focus in a browser (`../../checks/browser-drivers-0-6.md`). Lines are
+is CSS jsdom does not apply: check hover and focus in a browser (`../../checks/browser-drivers/lineage.md`). Lines are
 found by their path of names (`linePaths`): a name may show twice.
 
 ## Gotchas

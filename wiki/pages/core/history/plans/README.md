@@ -9,14 +9,9 @@ a command shows in its review and then writes.
 
 | Item | What it covers |
 |---|---|
-| `apply-plan.md` | Planning an apply: combined content, history, write plan, code-running marks, plan identifier |
-| `attribution.md` | Line marks: which template, the own layer or the file before each planned line comes from |
-| `apply-identifier.md` | How the apply plan identifier is built |
-| `update-plan.md` | Planning an update: new render, 3-way merge per file, conflicts, dropped files, identifier |
-| `update-whole.md` | Updating every template of a project as one whole: which templates each file belongs to |
-| `dropped-files.md` | Files an update drops: `Drop` or `Keep`, what stays in the history |
-| `unapply-plan/` | Planning an unapply: request and refusals, history after, identifier; `several.md`: one template of several, every template |
-| `unapply-restore.md` | The restore of one file: the 3-way merge, the table of situations, held originals |
+| `apply/` | Planning an apply (`README.md`); what a planned file says (`planned-file.md`); line marks (`attribution.md`); the plan identifier (`identifier.md`) |
+| `update/` | Planning an update (`README.md`); updating every template as one whole (`whole.md`); adding a template, the own layer, a draft (`adding-and-own-layer.md`); files an update drops (`dropped-files.md`) |
+| `unapply-plan/` | Planning an unapply: request and refusals, history after, identifier (`README.md`); the restore of one file (`restore.md`) and with several templates (`restore-several.md`); one template of several, every template (`several.md`) |
 | `original-flag.md` | The original executable flag: recorded at the first apply, kept by updates, restored by unapply |
 
 ## Module dependencies

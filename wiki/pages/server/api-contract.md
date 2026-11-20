@@ -18,7 +18,7 @@ The contract is `docs/api/openapi.yaml`; the table of operations, needs, core fu
   the same core functions, so the UI and the CLI cannot disagree.
 - A template name is checked with `check_storable` on every template operation except compose, which checks in the
   core (one server function, TSK-079: `local-server.md`): `../x` or `a/.git` is `400 invalid-name`, never 404.
-- Classifying fields are the porcelain's fixed words (`../cli/porcelain.md`): file states, change kinds, merge
+- Classifying fields are the porcelain's fixed words (`../cli/output-and-exit-codes/porcelain.md`): file states, change kinds, merge
   types, marks, warnings. A new word in the core needs one in `openapi.yaml`'s enum too, as it needs one in
   `docs/cli.md`. A new merge type or warning word also goes into the client's `MergeType` or `Warning`
   (`web/src/lib/api/`), the editor's `MERGE_TYPES` (`draft.ts`) and the stub's (`author-checks.ts`);

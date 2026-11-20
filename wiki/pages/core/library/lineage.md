@@ -8,7 +8,7 @@ reviewed: 2026-11-16
 was forked from, read from the `template.toml`s as stored and never failing on a broken link.
 
 Built in TSK-131 (REQ-006) for the API's `listTemplates` and `getTemplate` (`../../server/api-contract.md`); the web
-UI shows it (TSK-132). The format is unchanged (REQ-006 §3): `link` entries and `forked-from` as `template-toml.md`
+UI shows it (TSK-132). The format is unchanged (REQ-006 §3): `link` entries and `forked-from` as `templates/template-toml.md`
 writes them.
 
 ## The answer

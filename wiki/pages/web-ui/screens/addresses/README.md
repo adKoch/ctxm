@@ -5,7 +5,7 @@ reviewed: 2026-11-19
 # Screen addresses (TSK-054, REQ-002 §2.1)
 
 Every screen has its own address in the fragment; the forms are listed in `docs/web-ui.md`. The layout is in
-`../structure.md`, testing with history in happy-dom in `../../checks/ui-testing.md`.
+`../structure/README.md`, testing with history in happy-dom in `../../checks/ui-testing.md`.
 
 - The server serves the page only at `/` and `/index.html` (`crates/server/src/web_ui.rs`): a path address would
   404 on reload, so addresses live in the fragment, which never reaches the server.
@@ -37,4 +37,4 @@ Unsaved changes and the question before leaving a screen: `unsaved.md`.
 without it), `App.svelte` (the case that renders it) and the address list in `docs/web-ui.md`. A task's `scope:` must
 name all of them; `grep -rn '"<kind>"' web/src` after the change shows any that was missed. A new refusal word of the
 API likewise: `crates/server/src/api/refusal.rs`, `docs/api/openapi.yaml` and its README table, `web/stub/*.ts`, and
-the screen that shows it (`../draft.md`: `no-draft` is a note, not an error box).
+the screen that shows it (`../views/draft.md`: `no-draft` is a note, not an error box).

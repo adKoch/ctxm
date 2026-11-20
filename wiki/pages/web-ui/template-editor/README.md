@@ -7,7 +7,7 @@ reviewed: 2026-11-02
 The template editor screen writes a new template from scratch or changes a local one, its variables included, checks
 the draft while it is written, and saves the whole template as one library commit (TSK-085, TSK-086; REQ-004
 §2.1–2.3, §3.2, ADR-019). User view: `docs/web-ui.md`, Library and compose; API:
-`../../server/template-editor-api.md`.
+`../../server/template-editor/README.md`.
 
 | Item | What it covers |
 |---|---|

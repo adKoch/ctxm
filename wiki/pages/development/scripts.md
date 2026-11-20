@@ -14,7 +14,7 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 - `.claude/rules/clean-code.md` covers shell functions and the web UI's TypeScript too (TSK-019 review): at most 20
   lines, one function per commented section, error handling apart from the happy path.
 - Web steps (TSK-019) live in `scripts/lib/web.sh` and run when `web/package.json` exists: build before the Rust
-  build (the server serves `web/dist/`), lint and tests after the Rust ones (`web-toolchain.md`, `docs/web-ui.md`).
+  build (the server serves `web/dist/`), lint and tests after the Rust ones (`web/README.md`, `docs/web-ui.md`).
 
 | When | Run |
 |---|---|
@@ -36,10 +36,10 @@ tester; see `../testing/tiers.md`.
 
 ## Helpers, exit codes, budgets
 - Shared helpers are in `scripts/lib/`: `common.sh` (`ensure_devshell`, `die`, `CACHE_DIR`), `web.sh` (the web steps), `notices.sh`. A script ends 0 on success and 1 through `die` (`error: ...` on stderr); `check.sh` counts failed steps and exits 1.
-- No script has a time budget and none stops itself for running over: the 5-minute default (`.claude/rules/verification.md`) is kept by the size of the suites, not enforced; there is no budget exit code (reported as a gap).
+- No script has a time budget and none stops itself for running over: the 5-minute default (`.claude/rules/nix.md` rule 7) is kept by the size of the suites, not enforced; there is no budget exit code (reported as a gap).
 - `check.sh` has one group, the whole tree: it does not select steps by changed files (`../testing/tiers.md`).
 
 - **Rule (ADR-001):** commands are `scripts/*.sh` inside the Nix flake dev shell; `scripts/check.sh` runs the
   minimal tier.
 
-See `.claude/rules/verification.md`.
+See `.claude/rules/nix.md`.

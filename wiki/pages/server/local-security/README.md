@@ -7,7 +7,7 @@ reviewed: 2026-11-19
 Contract written in TSK-017 (ADR-008; `docs/api/README.md`, Security). The local server runs on the user's machine
 and can write the library and project files; any web page the user opens can send requests to `127.0.0.1`, so the
 server must tell its own UI from everything else. The rules it builds on: `../../security/README.md`.
-How it is built: `../guard.md`.
+How it is built: `guard.md`.
 
 ## Keeping other pages out
 - Binds `127.0.0.1` only (ADR-008); no option to bind another address in 0.1.

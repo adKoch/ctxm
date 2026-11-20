@@ -10,8 +10,7 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
 
 | Item | What it covers |
 |---|---|
-| `security-in-the-page.md` | Where the CSP, outside text, the Markdown allowlist and the address rules are described and checked |
-| `contract.md` | What the contract asks of the UI (text, token, resolve, withheld content, CSP, line endings); release 0.1 scope |
+| `client/` | What the contract asks of the UI (text, token, resolve, withheld content, CSP, line endings; `README.md`); where the page's safety rules are checked (`security-in-the-page.md`) |
 | `screens/` | The `web/` layout and conventions, addresses, look and theme, API operations; where a screen, the shell or the shortcuts are written down |
 | `markdown/README.md` | The Markdown preview: renderer, allowlist, the Original / Preview switch, how ADR-018's limits are met |
 | `markdown/description.md` | A template's description: rendered, Edit / Save, its first line in the library list |
@@ -26,5 +25,5 @@ serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml
   the lines of its `<style>` count too. Going over 200 needs a one-line comment in the file saying why (clean-code
   "Exceptions"), which the reviewer checks; split the file first (a component per part, logic in a `.ts` file).
 
-Toolchain and npm conventions: `../development/web-toolchain.md`. See also `../server/README.md`,
+Toolchain and npm conventions: `../development/web/README.md`. See also `../server/README.md`,
 `../security/README.md`.

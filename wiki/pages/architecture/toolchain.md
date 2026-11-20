@@ -10,7 +10,7 @@ What `flake.nix` pins, the tools of the dev shell and why, the variables it sets
 - One input, `nixpkgs` on the release channel `nixos-26.05`, locked in `flake.lock`. No non-flake input exists, so no
   tool needs a matched version.
 - Platforms: `x86_64-linux` and `aarch64-linux`. Only x86_64 is built and checked (`../development/packaging/README.md`).
-- The web UI's npm packages are fetched by Nix from `web/package-lock.json` (`../development/web-toolchain.md`).
+- The web UI's npm packages are fetched by Nix from `web/package-lock.json` (`../development/web/README.md`).
 
 ## The dev shell
 | Tool | Why |
@@ -29,7 +29,7 @@ Variables: `CTXM_DEVSHELL=1` (scripts re-enter the shell unless it is set), `CTX
 ## Updating
 `nix flake update` in a change of its own, then `scripts/check.sh`; a commit that edits `flake.nix` carries its
 `flake.lock`. A new tool or a version bump is the owner's decision. Nix sees tracked files only: `git add` a new file
-before a step that needs it (`../development/web-gotchas.md`).
+before a step that needs it (`../development/web/gotchas.md`).
 
 ## Setup
 `docs/setup.md`: Nix with flakes, then any script; `.envrc` (`use flake`) is optional for direnv. The real-browser check (milestones only) uses `google-chrome` from the host, which the flake does not provide: `../web-ui/checks/browser-check.md`.

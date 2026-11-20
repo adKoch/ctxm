@@ -10,7 +10,7 @@ How a dependency is approved, pinned and noticed; the crates themselves are in `
   licence and build impact; the reviewer decides, the owner when it is impactful (ADR-012,
   `../architecture/dependencies.md`).
 - **Pinning:** crates are locked in `Cargo.lock`, shared versions in `[workspace.dependencies]`; npm packages in
-  `web/package-lock.json`, which Nix fetches by integrity hash (`../development/web-toolchain.md`). Nothing is
+  `web/package-lock.json`, which Nix fetches by integrity hash (`../development/web/README.md`). Nothing is
   installed outside the locks.
 - **Licences:** permissive only. `scripts/notices/about.toml` lists the accepted ones in preference order; a crate
   under another licence fails the notices check and goes to the owner (`../development/packaging/README.md`).

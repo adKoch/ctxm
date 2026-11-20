@@ -28,3 +28,11 @@ over DevTools as in `browser-check.md`:
 - Sideways scroll: `document.documentElement.scrollWidth` against `innerWidth`.
 - Against the real server instead of the stub: build the UI first (`scripts/build.sh`), then
   `../../testing/probes/server-probes.md` for the setup and the address with the token.
+
+## Proving a CSS clean-up changed nothing (TSK-062)
+On the Vite dev server with the stub (`docs/web-ui.md`; start it with `--port <n> --strictPort`, another agent may
+hold 5173), list every screen's address from the stub's API (`fetch` with the Bearer token: templates, their items'
+fragments, projects, their conflicted files), then for light/dark × 1280/400 px load each one (via `about:blank`)
+and collect `getComputedStyle` plus `getBoundingClientRect` of the elements concerned. Run it before and after the
+change and diff the JSON: identical boxes and colours on 42 screens × 4 took about a minute. Key elements by tag and
+class without `svelte-*` hashes or classes the change adds, or every element shows as changed.

@@ -10,7 +10,7 @@ An unapply takes a template's keys and array entries out of a `.json` file with 
 ## How it runs
 The restore (`unapply/restore.rs`) passes a `.json` file to `merge_file`, which calls `JsonHandler::merge` with base
 the stored render, ours the file on disk and theirs the stored original
-(`../../history/plans/unapply-restore.md`). No JSON-only code was needed: the update's rules give the restore.
+(`../../history/plans/unapply-plan/restore.md`). No JSON-only code was needed: the update's rules give the restore.
 
 | What the template did | What the unapply does |
 |---|---|

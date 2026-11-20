@@ -38,7 +38,7 @@ starts. axum 0.8 on a current-thread tokio runtime; every operation runs the syn
   no lock.
 - A malformed template name is `400 invalid-name` from one function, `api::template::check_name`
   (`check_storable`), before the template is read: `getTemplate`, `previewTemplate`, `setTemplateDescription` and
-  the template editor's four (`template-editor-api.md`).
+  the template editor's four (`template-editor/README.md`).
   Compose checks in the core. `getFragment` keeps `check_relative` (`a/.git` is `404` there).
 - `listTemplates` and `getTemplate` both answer `lineage` (TSK-131) from one function, `api::template::lineage_answer`
   over the core's `library::lineage` (`../core/library/lineage.md`): its `problem` is a field of the answer, never a
@@ -52,4 +52,4 @@ Contract tests per operation, e2e guard and hostile-request tests, and their fix
   so the build never needs Node; the page then answers 404 and `ctxm serve` says so.
 - axum's `DefaultBodyLimit` stops a chunked body over 16 MiB when it is read.
 
-See `api-contract.md`, `local-security/README.md`, `guard.md`, `../web-ui/screens/structure.md`.
+See `api-contract.md`, `local-security/README.md`, `local-security/guard.md`, `../web-ui/screens/structure/README.md`.

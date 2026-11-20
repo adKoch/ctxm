@@ -1,0 +1,76 @@
+---
+covers: [crates/core/src/library/**, tests/fixtures/library/**]
+reviewed: 2026-11-05
+---
+# The template.toml format
+
+Built in TSK-010 (ADR-003, ADR-007, ADR-011). Code: `crates/core/src/library/` (`Manifest` reads, `flatten`
+resolves). Fixtures: `tests/fixtures/library/`.
+
+## Library layout the core expects
+The `LibraryStore` port (`store.rs`) answers: the text of a template's `template.toml` by name, whether a fragment
+exists at a path, a fragment's bytes, a directory fragment's files, and the template names. `link` names and `fragment`
+paths resolve relative to
+the referring template's own library section (`local/` now, `sub/<name>/` later). The fixture library uses
+`templates/<name>/template.toml` and `fragments/<path>`; the git adapter's layout: `../storage-and-pins.md`.
+
+## Canonical paths
+Targets, fragment paths, link names and the template name given to `flatten` share one form, checked by
+`check_relative` and refused, never normalised, so a path has one spelling: `/`-separated; not empty, absolute
+(`/x`, `C:`) or containing `..`; no `\`, no empty or `.` segment, no trailing `/`; no control character and no
+invisible or separating one (Unicode Cf, Zl, Zp, from an explicit list in `paths.rs`); no segment ending in a dot
+or a space. Symlink escapes are for the adapters. Errors and the preview print names escaped, so a name cannot
+forge a line. A name a join stores also has no `.git` segment (`check_storable`, `../joining.md`). Probes:
+`../../../testing/library-probes/library-path-probes.md`.
+
+## Complete example
+```toml
+[template]
+description = "Rust project: the base workflow plus Rust conventions"
+forked-from = ["claude-base@0123abc"]   # set by join by copy (TSK-022); recorded, never followed
+
+[variables]                           # defaults, strings only
+test_command = "cargo test"
+
+[[entry]]                             # a link: the linked template's entries land here
+link = "claude-base"
+
+[[entry]]                             # a fragment with its target and merge type
+fragment = "rust/CLAUDE.md"
+target = "CLAUDE.md"
+merge-type = "markdown-merge"         # optional; absent means the handler default (ADR-011)
+render = true                         # optional, default false: fill in variables (ADR-007; TSK-011)
+
+[[entry]]
+fragment = "rust/rustfmt.toml"
+target = "rustfmt.toml"
+merge-type = "toml-merge"
+```
+Unknown keys are refused, so a typo is an error.
+
+## Entries
+- `[[entry]]` tables are the template's order: `link` alone, or `fragment` plus `target`. A `link` with any other key
+  is refused.
+- `fragment`, `target` and `link` use the canonical form. The merge type must be one of ADR-011's names. Whether the
+  target's handler supports it is checked by `FormatHandler::check_merge_type`, at a save (TSK-101) and at an apply,
+  which runs it for every entry before the first write (ADR-011; `../../formats/merge-types.md`).
+- Errors name the template, the entry and the reason.
+
+## Variable names
+A name must match `[A-Za-z_][A-Za-z0-9_]*` and not be `project` or a Jinja literal (`true`, `false`, `none`, `True`,
+`False`, `None`, `not`). Otherwise `InvalidVariable` names it, escaped. Project values, which the lock holds since
+TSK-013, too.
+
+## Flattening
+Entries, overriding, variables and cycles: `flattening.md`.
+
+## Room left
+- Template identity and the override key are bare strings, right while only `local/` exists. With `sub/<name>/` they
+  must carry the section, or `base` in two sections collides.
+- Join by copy (TSK-022) writes `forked-from` (an array), which flattening ignores: `../joining.md`. `compose`
+  (TSK-069) writes `description` too, any Markdown text, kept exactly.
+- A description may span several lines (a multi-line string, REQ-003 §2.3). `Manifest::replace_description` changes
+  it and keeps every other byte: `../writes/editing-descriptions.md`.
+- Rendering reads `render` and the variables.
+
+See `../joining.md`, `README.md`, `../../rendering/README.md`.

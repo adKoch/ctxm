@@ -19,4 +19,4 @@ Probed on pulldown-cmark 0.13; the handler asks the parser (`strip_front_matter`
   runs on to the next real closer and swallows the lines between.
 - A BOM is not skipped by the parser; callers strip it first.
 
-Probing it: `../../../testing/probe-matrices.md`.
+Probing it: `../../../testing/method/probe-matrices.md`.

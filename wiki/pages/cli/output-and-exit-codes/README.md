@@ -22,7 +22,7 @@ lines to stderr.
 - Writing goes through `Output::line`, which returns a result: a closed pipe (`| head`) ends the command quietly with
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never
   `println!`, which panics (exit 101) on a closed stdout. Probes: `../../testing/probes/cli-binary-probes/README.md`.
-- Porcelain records, their modules and fixed words: `../porcelain.md`.
+- Porcelain records, their modules and fixed words: `porcelain.md`.
 
 ## Exit codes
 - **Rule (ADR-014):** 0 ok, 1 error, 2 conflicts left, 3 aborted by the user.
@@ -35,3 +35,10 @@ while the lock records a conflicted file, `resolve` while others are left (TSK-0
 `commands/status.rs::conflicts_status`), and `update` when files are left conflicted (`../update-command/README.md`).
 `update --all` ends with the worst of its projects: 1 after a failure, 2 when stopped at conflicts, 3 when one was
 declined (`../update-all/README.md`).
+
+## Pages here
+| Item | What it covers |
+|---|---|
+| `escaping.md` | Escaping and its grammars: one function per grammar, escape once, error messages |
+| `porcelain.md` | The porcelain records: the code's layout and modules |
+| `porcelain-kinds.md` | The record kinds each command prints and the rules for their fields |

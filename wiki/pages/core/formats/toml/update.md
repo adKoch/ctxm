@@ -30,7 +30,7 @@ is not used: the whole file becomes one conflict, the three whole texts between 
 `../json/update/conflicts.md`). A conflicted line merge is kept as it is; invalid TOML still merges by lines alone.
 Unit tests: `a_conflict_found_per_key_never_ends_clean_by_lines`,
 `a_whole_file_conflict_of_a_crlf_file_has_crlf_markers`; vector `update-unmarkable-conflict-is-a-whole-file-conflict`.
-Probe: `../../../testing/probes/toml-triple-probes.md`.
+Probe: `../../../testing/probes/formats/toml-triple-probes.md`.
 
 - **Rule (ADR-006):** comments and formatting are preserved.
 - **Rule (ADR-006):** golden vectors in `tests/vectors/toml/` (include Cargo.toml- and pyproject.toml-shaped files).

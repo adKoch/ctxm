@@ -5,7 +5,7 @@ reviewed: 2026-11-18
 # `ctxm update` and `ctxm diff --incoming`
 
 Built in TSK-035 (ADR-004, ADR-008, ADR-014). User-facing description: `docs/cli.md`. What the plan holds:
-`../../core/history/plans/update-plan.md`. The steps after planning are the apply's (`../apply-command/README.md`).
+`../../core/history/plans/update/README.md`. The steps after planning are the apply's (`../apply-command/README.md`).
 What it shares with `apply`: `sharing.md`.
 
 ## Flow (`commands/update.rs`, `update/planner.rs`)
@@ -14,7 +14,7 @@ What it shares with `apply`: `sharing.md`.
    REQ-009 §2a.4): every template moves together (TSK-156).
 2. `Planner` pins every template of the history (name, source) to `library.commit()` (`previous`, `target`: lists
    in the lock's order) and calls `plan_update` with the first one as the request's and the `--var` values; the
-   core moves them all (`../../core/history/plans/update-whole.md`). Every `UpdateError` is exit 1 with the core's
+   core moves them all (`../../core/history/plans/update/whole.md`). Every `UpdateError` is exit 1 with the core's
    message. `applied_named` (`update --all`) gives a project with several templates whole, too (TSK-166).
 3. `--yes <id>` is compared before anything is printed, then **up to date** is checked (`UpdatePlan::is_up_to_date`,
    which the API's `getIncoming` uses too): the plan's history equals

@@ -1,0 +1,27 @@
+---
+covers: [crates/core/src/update/whole/**, crates/core/src/update/mod.rs, crates/core/src/apply/**]
+reviewed: 2026-11-20
+---
+# Updating together: adding a template and the own layer
+
+How a whole (`whole.md`) takes in a template added later, and how it keeps the project's own layer and a draft's values.
+
+## Adding a template
+`apply::plan_applying` (TSK-154, REQ-009 §2.1) on a project with templates refuses one it lists
+(`AlreadyApplied`), else returns `Applying::Added`: `update::plan_added` appends the template to the history's list
+and plans that whole with `plan_update`'s steps (`plan_whole`), every template at the request's commit. So the
+result is an `UpdatePlan`: it can leave conflicts and drop files of templates that changed. Its identifier uses the
+update's tag with the added template as the request's. A missing template is `NotApplied` only in `plan_update`;
+`plan_applying` passes on the other errors as `ApplyError`.
+
+## The own layer and a draft's whole
+- Every whole has the project's own layer on top: `render` flattens with `flatten_with_own` and reads an own
+  entry's bytes from the layer. Update, adding and taking out read it from `.ctxm/own.toml` (`read_own_layer`), so
+  it stays on top; a file it writes lists `.` last (`Before::templates_of`).
+- `Whole.recording` (`update/whole/recording.rs`) says what the plan records: `Update`, `TakenOut` (give back,
+  unapply's tag) or `Drafted` (TSK-167: the draft's values only, give back, own layer stored and draft removed in the
+  write plan, tag `ctxm apply draft 1`).
+- `update::plan_drafted` returns a `MarkedPlan` (the plan and each file's line marks by path); its request's
+  `template` is empty, as only an identifier reads it. A plan that looks up no applied template maps its
+  `UpdateError` back with `update::planning_failure`. Details: `../../ctxm-folder/draft-apply.md`.
+

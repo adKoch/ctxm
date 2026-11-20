@@ -30,7 +30,7 @@ file, as a held file is finished later) leaves the own parts in the files as pla
   fails as a render does (`UnapplyError::Plan`).
 - A file marked `.` is restored onto `plain`, its original with the own part combined on it as an apply combines it
   (`targets::combine`; a file the apply created: the part alone), instead of the original
-  (`../plans/unapply-restore.md`). A conflict there holds a file with an original, and keeps one without
+  (`../plans/unapply-plan/restore.md`). A conflict there holds a file with an original, and keeps one without
   (`CreatedAndEdited`). A file only the layer writes, unedited, is `Unchanged`.
 - `leaving`: `compose_own_layer` with only the fragments of files still held, so `own.toml` and `own/` go with the
   lock, and a held file keeps its part for a later unapply. A project without a layer gets no change, so a 0.6
