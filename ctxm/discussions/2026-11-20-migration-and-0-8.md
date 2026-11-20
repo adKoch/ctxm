@@ -30,3 +30,9 @@ Taken as the owner's yes to main's recommendations of 2026-11-20:
   to old `agents/` scripts stay.
 The new request sets REQ-011 and REQ-012 are drafted for the owner's approval in the new session; REQ-010 was
 approved on 2026-11-18.
+
+## Starting 0.8 (new session)
+- The owner asked: "I thought this release is mainly about versioning. What else is there?" main listed REQ-011,
+  REQ-012, the porcelain-kept-unmanaged correction and the wiki housekeeping.
+- The owner: "All those approved. Let's begin". REQ-011 and REQ-012 approved; 0.8 scope is REQ-010, REQ-011, REQ-012,
+  the correction and the librarian's wiki batches.

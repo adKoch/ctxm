@@ -1,10 +1,10 @@
 ---
 id: REQ-012
 title: Tooling the templates' rules expect - a dependency audit, a time budget for the checks, Chromium from the flake
-status: drafted (2026-11-20), waiting for the owner's approval
+status: approved
 owner: adam koc
-approved_by:
-release: 0.8 (proposed)
+approved_by: adam koc (chat, 2026-11-20 — "All those approved. Let's begin")
+release: 0.8
 source: ctxm/discussions/2026-11-20-migration-and-0-8.md; librarian seed batch gaps (2026-11-20);
   ctxm/proposals/audit-and-check-budget.md
 ---
