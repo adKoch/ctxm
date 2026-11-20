@@ -5,15 +5,17 @@
 - Scope approved (owner "All those approved. Let's begin", 43cb7138): REQ-010, REQ-011, REQ-012, the correction
   `porcelain-kept-unmanaged`, librarian wiki batches (the six wiki proposals). Record:
   `ctxm/discussions/2026-11-20-migration-and-0-8.md`.
-- Done: doc maps for REQ-010, 011, 012 (2330bc1c). In flight: nothing.
-- Waits on the owner: approval of REQ-010 amendment 1 (46422ce0: versions `x.y-suffix`, order, named versions, commit pins) and its open points a-d. Answered: REQ-011 and REQ-012 questions, flake tools approved (discussion file).
-- main decided within REQ-012: moving the archive's browser driver scripts to a live place is part of req 3; the
-  wiki-browser-drivers-one-page proposal runs before REQ-012's doc update.
+- Done: doc maps (2330bc1c, REQ-010 re-map ba76ce96); REQ-010 amendment 1 approved with f-l (850c2d3d); plan
+  saved `ctxm/plans/v0.8.md` (19d8baf0). main decided D5 (no-change release exits 1), D8 (draft pins, `ctxm show`).
+- In flight: librarian W0 (`v0.8-W0`: the four folder/driver wiki proposals, verification.md links; no behaviours).
+- Waits on the owner: plan decisions D1 (flake pins), D2, D3/Q6, D4, D6/Q2, D7/Q1, Q5; and the behaviours list
+  (CLAUDE.md: behaviours enter only with an approved set; add them to the sets, then W0 or W1 writes the glossary).
+- main decided within REQ-012: moving the archive's browser driver scripts to a live place is part of req 3.
 
 ## Next steps (release 0.8)
-1. When the three maps are back: `planner` (task `v0.8-plan`) with the three sets, their doc
-   maps and the correction; save as `ctxm/plans/v0.8.md`. REQ-012's audit and time budget first.
-2. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
+1. After W0: commit it, delete the done proposals, update the plan's `read:` paths from its moves.
+2. Start wave 2: 1A (merge waits on D2) ∥ 1B (after D1). Then follow "Parallel waves" in the plan.
+3. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
    `ctxm/releases/`).
 
 ## Known gaps (from the seed batch, left as they are)
