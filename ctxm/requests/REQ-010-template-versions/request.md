@@ -154,3 +154,17 @@ Scenario: two versions write one entry
   Then the later layer's entry is used, and a warning names the entry, both versions, and any newer released
     version that would remove the clash
 ```
+
+### Decided after the re-map (2026-11-20)
+Owner:
+- f. A template never released shows as "unreleased" in `ctxm status` and `ctxm library status`; a project uses it
+  only through a commit pin.
+- g. A version and a commit pin of one template writing one entry: warned the same way as two versions; the later
+  layer (link order) wins.
+- h. Updating to an older version: the plan marks the template's line as a downgrade; the normal question stays the
+  only confirmation.
+main, within the set:
+- i. Template names keep today's character rules; only `@` is newly allowed.
+- j. `ctxm update` with no version goes to the latest; with one named, to that one (item 3).
+- k. "The same entry" is the same fragment and target, as files merge today (§3).
+- l. A link written as a version at release stays on it when a later release becomes the latest (§2.3, §3).

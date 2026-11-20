@@ -73,3 +73,5 @@ Names ending in a version-shaped `@`-part (e.g. `team@2.0`): allowed. Owner: "I 
 imagine there is a case where it's needed for some stupid reason and just common sense should be enough to have
 sensible naming, but would not block any unexpected stupid situations".
 Amendment 1 approved (owner, 2026-11-20): "Approve".
+After the REQ-010 re-map (owner's choices): never-released template shows "unreleased"; a version and a commit pin
+clashing: "Same as versions"; a downgrade: "Risk mark in the plan". Recorded as REQ-010 items f-h.
