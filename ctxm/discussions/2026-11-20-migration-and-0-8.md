@@ -67,3 +67,5 @@ These change REQ-010's approved §2.1, §2.6 and §2.8: drafted as REQ-010 amend
 Amendment 1's open points (owner's choices): a "x.y or x.y.z"; b "Letters, digits, - and ."; c "Like the others";
 d "later wins, but we need to report a warning about the situation, ideally we also check if some newer version of
 this dependency solves this dependency issue and mention that".
+Change to amendment 1 (owner, 2026-11-20): "let's actually make it so that names can have @ and we only use the last
+one to determine version and make it so that versions cannot have it".
