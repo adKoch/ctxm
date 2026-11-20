@@ -7,13 +7,15 @@
   `ctxm/discussions/2026-11-20-migration-and-0-8.md`.
 - Done: doc maps (2330bc1c, REQ-010 re-map ba76ce96); REQ-010 amendment 1 approved with f-l (850c2d3d); plan
   saved `ctxm/plans/v0.8.md` (19d8baf0). main decided D5 (no-change release exits 1), D8 (draft pins, `ctxm show`).
-- W0 done (wiki moves; plan `read:` paths rewritten). In flight: nothing.
-- Owner decided the plan ("Take suggestions"); behaviours added to REQ-010, REQ-011. Open, blocks nothing: wiki root at 10 items.
-- main decided within REQ-012: moving the archive's browser driver scripts to a live place is part of req 3.
+- W0 done (e3e4b6b2). Owner decided the plan ("Take suggestions", 45e4a180); behaviours in REQ-010, REQ-011.
+- In flight (round 1 each; worktrees in `../context-manager-wt/<task>`, branch = task name):
+  - `REQ-012-1A-script-budgets` (foundation-worker)
+  - `REQ-012-1B-flake-audit-chromium` (foundation-worker, boundary)
+- Waits on the owner, blocks nothing: wiki root at 10 items (keep proposal, cut, or accept).
 
 ## Next steps (release 0.8)
-1. Owner: plan decisions and behaviours; wiki root at 10 items (keep proposal, cut, or accept).
-2. Start wave 2: 1A (merge waits on D2) ∥ 1B (after D1). Then follow "Parallel waves" in the plan.
+1. Each submission: inspector ∥ reviewer (from 1C's merge on, the reviewer also runs `scripts/audit.sh`).
+2. Wave 3 when 1A and 1B are merged: 1C ∥ 1D ∥ 1E (1E needs only 1A). Then follow "Parallel waves" in the plan.
 3. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
    `ctxm/releases/`).
 
