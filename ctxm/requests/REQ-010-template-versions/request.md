@@ -135,10 +135,22 @@ Scenario: a template pinned to a commit
   Then ctxm status names nix's pin as that commit, not a version
 ```
 
-### Open in this amendment
-- a. `x.y` exactly, or also `x.y.z`?
-- b. What may a suffix hold (letters, digits, `-`, `.`)?
-- c. Does `2.1` (no suffix) sort like any other `2.1-…` by release time, or always above or below them?
-- d. Two versions of one template writing one entry (map question 3): two layers, the later wins (§2.4a as approved),
-  or one?
+### Decided in this amendment (owner, 2026-11-20)
+- a. Numbers: `x.y` or `x.y.z` ("x.y or x.y.z"); ordering compares every number (a missing third number counts as 0).
+- b. A suffix holds letters, digits, `-` and `.` ("Letters, digits, - and ."); anything else is refused.
+- c. A version without a suffix is ordered like the others: same numbers by release time, newest first ("Like the
+  others").
+- d. Two versions of one template writing one entry: "later wins, but we need to report a warning about the
+  situation, ideally we also check if some newer version of this dependency solves this dependency issue and
+  mention that". So: two layers, the later wins (§2.4a); the plan and `ctxm status` warn, naming the entry and both
+  versions; and, where a newer version of the older-linked template's linker would remove the clash, the warning
+  says which.
 - e. The command form for pinning to a commit is the planner's and workers' to propose (CLI rules apply).
+
+```gherkin
+Scenario: two versions write one entry
+  Given godot-game-dev linking coding@3 and python linking coding@2, both writing the same entry
+  When the project is planned
+  Then the later layer's entry is used, and a warning names the entry, both versions, and any newer released
+    version that would remove the clash
+```
