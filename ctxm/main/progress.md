@@ -8,22 +8,20 @@
 - Done: doc maps (2330bc1c, REQ-010 re-map ba76ce96); REQ-010 amendment 1 approved with f-l (850c2d3d); plan
   saved `ctxm/plans/v0.8.md` (19d8baf0). main decided D5 (no-change release exits 1), D8 (draft pins, `ctxm show`).
 - W0 done (e3e4b6b2). Owner decided the plan ("Take suggestions", 45e4a180); behaviours in REQ-010, REQ-011.
-- In flight (round 1 each; worktrees in `../context-manager-wt/<task>`, branch = task name):
-  - `REQ-012-1A-script-budgets`: reviewer PASS r1; inspector r1 nothing blocking, 11 nits + 6 decisions (main's in the
-    discussion file). Round 2 fix 79e92db3; inspector r2: 1 blocking (N1, env and "=" in the path) + 4 nits. Round 3 fix f4790532 (N1 fixed, probed); inspector re-reading (last round). install.sh: exception (owner).
-- Merged: `REQ-012-1B-flake-audit-chromium` (b8c31009, 2 rounds; inspector r2 nothing blocking, nits N1-N8 in
-  `ctxm/tmp/REQ-012-1B-flake-audit-chromium/inspection-round-2-summary.md`; keep that folder until the follow-up).
+- Merged: `REQ-012-1B-flake-audit-chromium` (b8c31009, 2 rounds); `REQ-012-1A-script-budgets` (00955f0a, 3 rounds;
+  inspector r3 nothing blocking, F1-F6 left). Keep both task folders until 1G is merged (its sources).
+- In flight (worktrees in `../context-manager-wt/<task>`, branch = task name):
+  - `REQ-012-1G-checks-followup` (problem-solver, out-of-plan small request, boundary): wire check-default-shell,
+    shell-entry helper (proposal placed), 1B r2 nits, 1A r3 F1-F6. Brief: `ctxm/tmp/<task>/briefing.md`. Then inspector.
+  - `REQ-009-1E-kept-unmanaged-once` (standard-worker), round 1.
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
 - Waits on the owner, blocks nothing: wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
   call); proposal audit-date-from-data.
 
 ## Next steps (release 0.8)
-0. When 1A merges: problem-solver small request `REQ-012-1B-followup`: wire `scripts/check-default-shell.sh` into
-   `check.sh` (STEPS, `ensure_budget`, `docs/scripts.md` row; inspector r2 N4) and fix r2 nits N2, N3, N5, N6 inside
-   the flake/check; then the inspector looks at it.
 1. Each submission: inspector ∥ reviewer (from 1C's merge on, the reviewer also runs `scripts/audit.sh`).
-2. Wave 3 when 1A and 1B are merged: 1C ∥ 1D ∥ 1E (1E needs only 1A). Then follow "Parallel waves" in the plan.
+2. When 1G is merged: 1C ∥ 1D (they use 1G's shell-entry helper; tell them). Then T-1, W1, and "Parallel waves".
 3. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
    `ctxm/releases/`).
 
