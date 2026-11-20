@@ -49,3 +49,8 @@ Scenario: the browser check needs nothing on the host
 ## Notes on feel and risk
 - Every new tool or version in the flake is the owner's decision (nix rule 3): the plan lists them for approval.
 - The audit must not make the minimal check depend on the network by surprise.
+
+## Decisions (owner, 2026-11-20)
+- `scripts/install.sh` has no time budget: "Keep it an exception" (it runs outside the dev shell; a cold first
+  `nix build` may take longer than 300 s). Requirement 2 and the final test's "every script within its budget" cover
+  the other scripts. Documented in `docs/scripts.md` and the wiki's script-budgets page.

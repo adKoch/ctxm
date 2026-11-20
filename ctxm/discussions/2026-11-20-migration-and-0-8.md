@@ -119,3 +119,4 @@ that the default shell stays light (proposal `default-shell-light-check` placed 
 - Decision 2 (a KILL or group kill not reaching the run) and findings 1-11 go to problem-solver as round 2 before
   merge, because finding 1 (scripts stopped on a terminal) and decision 2 affect every daily run.
 - Decision 1 (`install.sh` budget) goes to the owner.
+1A decision 1: `install.sh` budget: owner "Keep it an exception" (recorded in REQ-012).

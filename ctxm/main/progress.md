@@ -10,7 +10,7 @@
 - W0 done (e3e4b6b2). Owner decided the plan ("Take suggestions", 45e4a180); behaviours in REQ-010, REQ-011.
 - In flight (round 1 each; worktrees in `../context-manager-wt/<task>`, branch = task name):
   - `REQ-012-1A-script-budgets`: reviewer PASS r1; inspector r1 nothing blocking, 11 nits + 6 decisions (main's in the
-    discussion file). Round 2: problem-solver fixing before merge (terminal stop, KILL reach). Owner: install.sh budget.
+    discussion file). Round 2: problem-solver fixing before merge (terminal stop, KILL reach). install.sh: exception (owner).
   - `REQ-012-1B-flake-audit-chromium` (boundary): submitted 0f9639cf, reviewer PASS round 1; inspector: 1 blocking + 13 nits. Owner approved jq + zip (c978a05c). Round 2: problem-solver fixing; then the inspector re-reads the fix. The saved default-shell check is wired into check.sh after 1A merges. Merge waits on the
     owner: jq + zip as build inputs of the npm database (alternative: Node instead of jq). Owner also told: today's
     locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); proposal
