@@ -2,6 +2,9 @@
 # Shared helpers for scripts/. Every script starts with:
 #   source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 #   ensure_devshell "$@"
+#   ensure_budget "$@"
+# Two do not take the last line: check.sh gives each of its steps a budget itself, and install.sh runs outside the
+# dev shell.
 
 set -euo pipefail
 
@@ -21,9 +24,19 @@ ensure_devshell() {
     return
   fi
   command -v nix >/dev/null || die "nix not found; install Nix with flakes enabled (docs/setup.md)"
-  local script
-  script="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
-  exec nix develop "$REPO_ROOT" --command "$script" "$@"
+  exec nix develop "$REPO_ROOT" --command "$(script_path)" "$@"
+}
+
+# Prints the calling script's absolute path, for running it again.
+script_path() {
+  printf '%s/%s\n' "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")"
+}
+
+# Prints the calling script's path for a message: from the repository root when it is inside, otherwise absolute.
+shown_script_path() {
+  local path
+  path="$(script_path)"
+  printf '%s\n' "${path#"$REPO_ROOT"/}"
 }
 
 # The Rust workspace appears with the first code task; until then Rust steps are skipped.
@@ -37,3 +50,6 @@ skip_without_rust() {
     exit 0
   fi
 }
+
+# shellcheck source=budget.sh
+source "$REPO_ROOT/scripts/lib/budget.sh"

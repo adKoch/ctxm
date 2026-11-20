@@ -1,0 +1,28 @@
+---
+covers: [scripts/lib/budget.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, docs/scripts.md]
+reviewed: 2026-11-20
+---
+# Script time budgets
+
+Every script except `install.sh` runs within a time budget and is stopped, with everything it started, when it runs over; the variables, messages and the summary of `check.sh` are in `docs/scripts.md` (Time budgets).
+
+| Item | What it covers |
+|---|---|
+| `how-it-works.md` | How the holder runs, times and stops a run, and how the watch in the run backs it up |
+| `extending.md` | How a new script, step or part gets its budget, and what must not change |
+| `limits.md` | What the budgets do not cover |
+
+- **Rule (REQ-012 §2, `.claude/rules/nix.md` rule 7):** a script runs within a time budget, 5 minutes by default; over
+  it, it stops what it started and says which budget it hit. `scripts/check.sh` reports how long each step took.
+- **Rule (owner, 2026-11-20; plan v0.8, D2):** a budget stop exits 1 with one line
+  `error: <script or step> stopped: over its budget of <n>s`, naming the variable that sets the budget. There is no
+  exit code of its own.
+- In short: 300 s by default; `CTXM_BUDGET_SECONDS=<n>` for one run, `CTXM_STEP_BUDGET_SECONDS=<n>` for each step of
+  `check.sh`; logs in `.cache/check/<step>.log`, also for a stopped step.
+
+## Reading the code
+1. `scripts/build.sh`, its first lines: the entry every script has.
+2. `scripts/lib/budget.sh`, top to bottom: `ensure_budget`, `run_within_budget`, the traps, `start_run`,
+   `finish_run`, `stop_run`.
+3. `scripts/lib/budget-run.sh`: the watch.
+4. `scripts/check.sh`: `run_step` and `seconds_allowed`, the second use of `run_within_budget`.

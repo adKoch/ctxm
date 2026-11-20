@@ -5,6 +5,7 @@
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
+ensure_budget "$@"
 
 readonly PAGES="$REPO_ROOT/wiki/pages"
 readonly MAX_WORDS=600
