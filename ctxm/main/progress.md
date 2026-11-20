@@ -11,8 +11,8 @@
 - In flight (round 1 each; worktrees in `../context-manager-wt/<task>`, branch = task name):
   - `REQ-012-1A-script-budgets`: reviewer PASS r1; inspector r1 nothing blocking, 11 nits + 6 decisions (main's in the
     discussion file). Round 2: problem-solver fixing before merge (terminal stop, KILL reach). install.sh: exception (owner).
-- Merged: `REQ-012-1B-flake-audit-chromium` (b8c31009, 2 rounds; inspector r2 nothing blocking, nits N1-N8 in its
-  report, kept in main's chat only: summary in proposals default-shell-check-eval-reads, refresh-prints-record-count).
+- Merged: `REQ-012-1B-flake-audit-chromium` (b8c31009, 2 rounds; inspector r2 nothing blocking, nits N1-N8 in
+  `ctxm/tmp/REQ-012-1B-flake-audit-chromium/inspection-round-2-summary.md`; keep that folder until the follow-up).
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
 - Waits on the owner, blocks nothing: wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
