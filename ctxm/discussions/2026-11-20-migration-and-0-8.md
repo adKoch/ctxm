@@ -102,3 +102,9 @@ The owner on the plan's open decisions and the behaviour names: "Take suggestion
   `draft.toml`.
 - Behaviours: the doc maps' proposed names approved, added to REQ-010 and REQ-011.
 Open: the `wiki/pages/` root at 10 items (not answered; blocks nothing).
+
+## 1B build tools (2026-11-20)
+The owner, asked whether the npm advisory database may be built with `pkgs.jq` 1.8.2 and `pkgs.zip` 3.0 (build-only,
+inside the `npmAdvisories` sandbox) or with Node instead of jq: "Yes, jq and zip".
+main on 1B inspection finding 2: network-security rule 13 wins over the plan's "probes" wording; 1B gets a saved check
+that the default shell stays light (proposal `default-shell-light-check` placed into 1B).
