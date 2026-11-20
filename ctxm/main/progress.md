@@ -12,7 +12,7 @@
   inspector r3 nothing blocking, F1-F6 left). Keep both task folders until 1G is merged (its sources).
 - In flight (worktrees in `../context-manager-wt/<task>`, branch = task name):
   - `REQ-012-1G-checks-followup` (problem-solver, out-of-plan small request, boundary): wire check-default-shell,
-    shell-entry helper, 1B r2 nits, 1A r3 F1-F6. Submitted cc0e51c9; inspector ∥ reviewer round 1.
+    shell-entry helper, 1B r2 nits, 1A r3 F1-F6. Submitted cc0e51c9; reviewer PASS r1; inspector r1: 1 blocking (N1 _DAY read unseen) + 12. Round 2: problem-solver fixing.
 - Merged: `REQ-009-1E-kept-unmanaged-once` (6574425c, 1 round; correction done, proposal deleted).
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
