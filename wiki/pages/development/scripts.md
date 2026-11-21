@@ -22,13 +22,14 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 | Only formatting wrong | `scripts/format.sh` |
 | A wiki page changed | `scripts/check-wiki.sh` (it fails on a page without a one-sentence summary; `wiki-pages.md`) |
 | The API contract changed | `scripts/check-api.sh` (`../server/api-contract.md`) |
+| `flake.nix` or `flake.lock` changed | `scripts/check-default-shell.sh`, also a step of `check.sh` (`../architecture/toolchain/shells.md`) |
 | Tests only | `scripts/test.sh` (unit tests and golden vectors) |
 | A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`packaging/README.md`) |
 | A release binary | `nix build` (`packaging/README.md`) |
 | `ctxm` on your `PATH` | `scripts/install.sh [folder]` (`packaging/README.md`) |
 
 `scripts/check.sh` writes one log per step in `.cache/check/` and prints each step's time and the time it was
-allowed; its last step, `check-notices`, fails until
+allowed; its step `check-notices` fails until
 `THIRD-PARTY-NOTICES` matches the locks. The full tier (end-to-end tests) is run by the
 tester; see `../testing/tiers.md`.
 
@@ -36,9 +37,9 @@ tester; see `../testing/tiers.md`.
   `tests/e2e/tests/cli_templates.rs` fails when `docs/cli.md` lacks one of them. Change both together.
 
 ## Helpers, exit codes, budgets
-- Shared helpers are in `scripts/lib/`: `common.sh` (`ensure_devshell`, `die`, `CACHE_DIR`), `budget.sh` (`ensure_budget`, `run_within_budget`) with `budget-run.sh` (the first process of a budgeted run), `web.sh` (the web steps), `notices.sh`.
+- Shared helpers are in `scripts/lib/`: `common.sh` (`ensure_devshell`, `ensure_named_shell` for the `audit` and `browser` shells, `die`, `CACHE_DIR`), `budget.sh` (`ensure_budget`, `run_within_budget`) with `budget-signals.sh` (its traps) and `budget-run.sh` (the first process of a budgeted run), `web.sh` (the web steps), `notices.sh`.
 - A script ends 0 on success and 1 through `die` (`error: ...` on stderr); a failing tool's own code passes through, except 124, which becomes 1. `check.sh` counts failed steps and exits 1 (`docs/scripts.md`, Exit codes).
-- Every script except `install.sh` has a time budget, 300 s by default (`CTXM_BUDGET_SECONDS`); over it, the script is stopped with everything it started and exits 1. How it works: `script-budgets/README.md`; how a new script gets its budget and what must not change: `script-budgets/extending.md`.
+- Every script except `install.sh` has a time budget, 300 s by default (`CTXM_BUDGET_SECONDS`); over it, the script is stopped with everything it started and exits 1. How it works: `script-budgets/how-it-works.md`; how a new script gets its budget and what must not change: `script-budgets/extending.md`.
 - `check.sh` has one group, the whole tree: it does not select steps by changed files (`../testing/tiers.md`).
 
 - **Rule (ADR-001):** commands are `scripts/*.sh` inside the Nix flake dev shell; `scripts/check.sh` runs the

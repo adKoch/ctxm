@@ -15,6 +15,7 @@ notices scripts `.cache/notices/`.
 | `scripts/check-api.sh` | validates the API contract `docs/api/openapi.yaml` as OpenAPI 3.x with vacuum (rules `docs/api/ruleset.yaml`, offline; warnings fail too) |
 | `scripts/notices.sh` | writes `THIRD-PARTY-NOTICES`: `cargo-about` for the crates, then `scripts/notices/render.mjs` for libgit2, zlib, musl, the Rust standard library and the web UI's npm packages; run it after a dependency changes (`packaging.md`) |
 | `scripts/check-notices.sh` | fails when `THIRD-PARTY-NOTICES` differs from what `scripts/notices.sh` writes from the locks: a dependency without its notice, a hand edit, or a crate license `scripts/notices/about.toml` does not accept |
+| `scripts/check-default-shell.sh` | fails when the default dev shell, the released `ctxm` or its source archive would pull Chromium, the audit's tools or the advisory data (`flake.nix`'s `audit` and `browser` shells); each advisory input is replaced by a stand-in while evaluating, twice with two different sets, so it fetches and builds nothing and sees any use of an input that changes a checked derivation; also fails when a named shell's `CTXM_SHELL` is not its name; prints each checked derivation |
 | `scripts/check.sh` | the minimal tier: the steps above except `format.sh` and `notices.sh`, one log per step in `.cache/check/`; the summary gives each step's result, time and allowed time (Time budgets) |
 | `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH`; `--help` / `-h` prints the usage (`packaging.md`) |
 
@@ -31,8 +32,8 @@ installs anything (`web-ui.md`).
 | other | the code of the tool that failed (for example `cargo`'s), passed on unchanged; only 124 comes back as 1, as the budget uses it to mark a stop. A script ended by a signal ends with 128 plus the signal's number (Ctrl-C: 130) |
 
 ## Time budgets
-Every script except `install.sh` runs within a time budget, counted from the moment it is inside the dev shell
-(entering the shell is not counted).
+Every script except `install.sh` runs within a time budget, counted from the moment it is inside the dev shell, or
+the flake shell it needs (entering a shell, which may download, is not counted).
 
 | Variable | Sets | Default |
 |---|---|---|
@@ -51,10 +52,17 @@ Every script except `install.sh` runs within a time budget, counted from the mom
   the script then ends by that signal. Ctrl-Z suspends the script with every process it started, and `fg` or `bg`
   continues them; the budget's time goes on while they are suspended.
 - If the script's shell is killed without a chance to stop them (KILL, or a kill of its process group, as a command
-  runner may do), the processes it started are stopped the same way: the stop starts within a second and takes up
-  to the 5 seconds of grace. This holds too when the shell is killed in the middle of a stop or while suspended.
-- If the budget's clock ends early by itself (it was killed), the script is stopped the same way and fails (exit
-  1) with `error: the clock of the time budget ended early (status <n>); the run was stopped`.
+  runner may do), the processes it started are stopped the same way: the stop starts within a second, and what is
+  left 5 to 6 seconds later is killed. This holds too when the shell is killed in the middle of a stop or while
+  suspended. A TERM sent to a script's processes by anything else (one of them signalling its own group) stops nothing
+  more while the script's shell lives.
+- If the budget's clock ends early by itself (it was killed), the script is stopped the same way and fails (exit 1)
+  with one line on stderr, also for a step of `scripts/check.sh` (whose step is then `FAILED`):
+  `error: scripts/build.sh: the clock of the time budget ended early (status <n>); the run was stopped, run it again`.
+  A wait for the run that ends with neither the run nor the clock (it should not happen) is answered the same way:
+  `error: scripts/build.sh: the wait for the run ended with no answer (status <n>); the run was stopped, run it again`.
+- A script that needs one of the flake's other shells (`audit`, `browser`) enters it before its budget starts, and
+  refuses to be called from inside another script's budget (exit 1): entering may download.
 - A script within a budget gets no input: its standard input is empty, and a read from the terminal fails instead of
   waiting.
 - The processes a script starts are not the terminal's foreground job, but still write to it and change its settings
@@ -67,13 +75,14 @@ The summary has one line per step: its result, the time it took and the time it 
 `CTXM_STEP_BUDGET_SECONDS=20`:
 
 ```
-build          ok       16s of 20s
-lint           FAILED   8s of 20s (.cache/check/lint.log)
-test           STOPPED  20s of 20s (.cache/check/test.log)
-check-wiki     ok       3s of 20s
-check-api      ok       0s of 20s
-check-notices  ok       4s of 20s
-total                   51s of 300s
+build                ok       16s of 20s
+lint                 FAILED   8s of 20s (.cache/check/lint.log)
+test                 STOPPED  20s of 20s (.cache/check/test.log)
+check-wiki           ok       3s of 20s
+check-api            ok       0s of 20s
+check-notices        ok       4s of 20s
+check-default-shell  ok       9s of 20s
+total                         60s of 300s
 ```
 
 - A step is allowed its own budget or what is left of the run's, whichever is less.

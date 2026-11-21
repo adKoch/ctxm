@@ -1,12 +1,12 @@
 # shellcheck shell=bash
-# The time budget of scripts/ (.claude/rules/nix.md rule 7; docs/scripts.md, "Time budgets"). Sourced by common.sh,
-# and by budget-run.sh for its grace.
+# The time budget of scripts/ (.claude/rules/nix.md rule 7; docs/scripts.md, "Time budgets"); the holder's answers to
+# signals are in budget-signals.sh. Sourced by common.sh, and by budget-run.sh for its grace.
 # A script takes its budget with one line after it entered the dev shell:
 #   ensure_budget "$@"
 # The shell that holds the budget (the holder) keeps the clock and starts the run in a process group of its own, so
 # stopping the group stops everything the run started. The holder stops the run: over the budget, or when a signal
-# ends the holder. A watch inside the group (budget-run.sh) stops it when the holder died without doing so, and
-# finishes a stop the holder began.
+# ends the holder. A watch inside the group (budget-run.sh) stops it when the holder died without doing so, also in
+# the middle of a stop the holder began; it never stops the run while the holder lives.
 # Nothing inside a budgeted run may leave that group: no `setsid`, no `set -m`, and `timeout` only with `--foreground`.
 
 readonly BUDGET_VARIABLE=CTXM_BUDGET_SECONDS
@@ -21,6 +21,8 @@ readonly CLOCK_TIMED_OUT=124
 readonly ENDING_SIGNALS=(INT TERM HUP QUIT)
 BUDGET_RUN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/budget-run.sh"
 readonly BUDGET_RUN
+# shellcheck source=budget-signals.sh
+source "$(dirname "${BASH_SOURCE[0]}")/budget-signals.sh"
 
 # Re-runs the calling script within its budget and ends with its result, unless a budget already covers this run
 # (a script called by a budgeted script runs inside the caller's budget).
@@ -68,36 +70,6 @@ refuse_budget_inside_budget() {
   fi
 }
 
-# A signal reaches only the holder (the run is another group). An ending signal stops the run, then ends the holder
-# by the same signal; Ctrl-Z suspends the run with the holder. The traps look the run up when they fire: a signal
-# before the run has started stops what there is, and the watch in the run's group stops the rest.
-stop_run_when_signalled() {
-  local signal
-  for signal in "${ENDING_SIGNALS[@]}"; do
-    # shellcheck disable=SC2064 # the signal is fixed now
-    trap "end_by_signal $signal" "$signal"
-  done
-  trap suspend_with_run TSTP
-}
-
-# Ends the holder by the signal, so a caller sees what ended it; bash always ignores QUIT, which ends with its code.
-end_by_signal() {
-  stop_clock
-  stop_run
-  trap - "$1"
-  kill -"$1" "$$"
-  exit $((128 + $(kill -l "$1")))
-}
-
-# Stops the run, then the holder; when the holder is continued (fg, bg), continues the run.
-suspend_with_run() {
-  signal_run TSTP
-  trap - TSTP
-  kill -TSTP "$$"
-  trap suspend_with_run TSTP
-  signal_run CONT
-}
-
 # Starts the clock, then the run. The clock is a child of the holder that ends at the budget, or within a second
 # once the holder is gone. It is a process group of its own, so the keys of the holder's terminal (Ctrl-C, Ctrl-\,
 # Ctrl-Z) do not reach it. `timeout 0` sets no time: it only makes the run's process group, numbered by its PID.
@@ -114,29 +86,59 @@ start_run() {
   RUN_GROUP=$!
 }
 
-# Waits for the run within its clock and returns the run's status (its own 124 as 1), after stopping the clock. When
-# the clock ends first the run is stopped: at the budget the status is OVER_BUDGET; when the clock ended early (it
-# was killed, or `tail` failed), it is 1, with a line saying so. A trap that returns (Ctrl-Z) breaks the wait off
-# (status above 128, `ended` unset); the wait goes on.
+# Waits for the run within its clock and returns the run's status (its own 124 as 1), or OVER_BUDGET when the budget
+# ended first and the run was stopped. Any other end (the clock ended early, the wait gave no answer) stops the run
+# too and returns 1: a run is never left without its clock.
 finish_run() {
-  local ended status
+  local status=0
+  wait_for_first_end || status=$?
+  case "${FIRST_ENDED:-}" in
+    "$RUN_GROUP") end_clock_after_run "$status" ;;
+    "$RUN_CLOCK") end_run_after_clock "$status" ;;
+    *) end_run_after_unanswered_wait "$status" ;;
+  esac
+}
+
+# Waits until the run or the clock ends, sets FIRST_ENDED to the one that did and returns its status. A trap that
+# returns (Ctrl-Z) breaks the wait off (status above 128, nothing ended); the wait goes on.
+wait_for_first_end() {
+  local status
   while :; do
     status=0
-    wait -n -p ended "$RUN_GROUP" "$RUN_CLOCK" 2>/dev/null || status=$?
-    if [[ -n "${ended:-}" ]] || ((status <= 128)); then
-      break
+    wait -n -p FIRST_ENDED "$RUN_GROUP" "$RUN_CLOCK" 2>/dev/null || status=$?
+    if [[ -n "${FIRST_ENDED:-}" ]] || ((status <= 128)); then
+      return "$status"
     fi
   done
-  if [[ "${ended:-}" != "$RUN_CLOCK" ]]; then
-    stop_clock
-    return "$((status == OVER_BUDGET ? 1 : status))"
-  fi
+}
+
+end_clock_after_run() {
+  stop_clock
+  return "$(($1 == OVER_BUDGET ? 1 : $1))"
+}
+
+# The clock is collected: it is forgotten first, so no later signal (an ending signal during the stop) reaches its
+# number. At the budget the clock ends with CLOCK_TIMED_OUT; any other status means it ended early.
+end_run_after_clock() {
+  unset RUN_CLOCK
   stop_run
-  if ((status != CLOCK_TIMED_OUT)); then
-    printf 'error: the clock of the time budget ended early (status %s); the run was stopped\n' "$status" >&2
+  if (($1 != CLOCK_TIMED_OUT)); then
+    report_stopped_run "the clock of the time budget ended early (status $1)"
     return 1
   fi
   return "$OVER_BUDGET"
+}
+
+end_run_after_unanswered_wait() {
+  stop_run
+  stop_clock
+  report_stopped_run "the wait for the run ended with no answer (status $1)"
+  return 1
+}
+
+# A run stopped for a reason other than its budget: what happened, and what to do.
+report_stopped_run() {
+  printf 'error: %s: %s; the run was stopped, run it again\n' "$(shown_script_path)" "$1" >&2
 }
 
 # Ends every process of the run's group: TERM first, then KILL for what is left when the grace is over.
@@ -161,8 +163,8 @@ stop_clock() {
 # Waits for the ended run and clock, so bash adds no job line ("Killed") to the output, and forgets them, so a later
 # signal does not reach a group that is gone.
 collect_run() {
-  wait "$RUN_GROUP" "$RUN_CLOCK" 2>/dev/null || true
-  unset RUN_GROUP RUN_CLOCK
+  wait "$RUN_GROUP" ${RUN_CLOCK:+"$RUN_CLOCK"} 2>/dev/null || true
+  unset RUN_GROUP RUN_CLOCK FIRST_ENDED
 }
 
 signal_run() {
