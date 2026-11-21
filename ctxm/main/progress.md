@@ -13,7 +13,7 @@
 - In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), round 1 each, from 92f2950e:
   - `REQ-012-1C-audit-script` (boundary): submitted 2a9e2540; inspector ∥ reviewer r1. Owner asked: the 5 advisories
     (owner: "Upgrade all three"), unsound warnings fail or not, an accepted-advisory list or not. r1 reviewer: 1
-    blocking (no saved test). Inspector r1: 2 blocking (false-pass path; no saved test) + 8 nits, caselist for T-1 in ctxm/tmp/<task>/inspection-round-1.md. Round 2 fix 69b6ca94 (41 saved node tests in scripts/test.sh); inspector ∥ reviewer re-check.
+    blocking (no saved test). Inspector r1: 2 blocking (false-pass path; no saved test) + 8 nits, caselist for T-1 in ctxm/tmp/<task>/inspection-round-1.md. Round 2 fix 69b6ca94: reviewer PASS; inspector r2: audit.sh's own rules still untested (blocking, rule 13). Round 3 (last): problem-solver.
 - Merged: `REQ-012-1H-advisory-upgrades` (d3807840, 1 round): libz-sys 1.1.33, pulldown-cmark 0.13.6, happy-dom 21.0.4;
   0 known vulnerabilities (4 unsound warnings remain, owner open).
   - `REQ-012-1D-browser-drivers` (boundary): submitted 221141cf; reviewer PASS r1; inspector r1: 2 blocking (raw hostile
