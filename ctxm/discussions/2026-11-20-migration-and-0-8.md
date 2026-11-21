@@ -120,3 +120,10 @@ that the default shell stays light (proposal `default-shell-light-check` placed 
   merge, because finding 1 (scripts stopped on a terminal) and decision 2 affect every daily run.
 - Decision 1 (`install.sh` budget) goes to the owner.
 1A decision 1: `install.sh` budget: owner "Keep it an exception" (recorded in REQ-012).
+
+## Migrating sling-defender and turn-defender (2026-11-21)
+- The owner: "Are we ready to migrate sling-defender and turn-defender?" main: sling-defender ready (v0.11.0
+  tagged, clean); turn-defender mid-0.9 with uncommitted files; the game templates not yet checked against either.
+- The owner: "Draft both". main made a draft in each (`game-code`, `nix`, own `CLAUDE.md` Project section with an
+  archive line), at library commit 907e900. Setting the wiki values by hand in `.ctxm/draft/draft.toml` was refused
+  by the permission check; the drafts use the template defaults (`ctxm/wiki`) until the owner decides.

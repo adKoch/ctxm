@@ -15,7 +15,13 @@
   - `REQ-012-1D-browser-drivers` (foundation-worker, boundary).
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
-- Waits on the owner, blocks nothing: wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
+- 2026-11-21 game migrations: drafts (game-code, nix, own CLAUDE.md Project section) in sling-defender and
+  turn-defender `.ctxm/draft/`, uncommitted, nothing applied; clean previews in `reports/game-migration-drafts/`.
+  Waits on the owner: wiki values (hand edit of draft.toml refused), branch model (release/<x.y>), where the
+  game-specific rules the templates lack go (two comparison reports, 39 and 31 items).
+- Waits on the owner, blocks nothing: metrics for comparing template setups (proposal in
+  `ctxm/discussions/2026-11-21-template-metrics.md`; owner "In the templates": draft request set
+  ai-directives `main/requests/REQ-009-setup-metrics`; timing "With 0.8, back-fill"; waits for approval); wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
   call); proposal audit-date-from-data.
 
 ## Next steps (release 0.8)
