@@ -26,12 +26,12 @@ export async function browse(place) {
 /**
  * Serves the fixture root with `ctxm serve`, then starts a browser for it.
  * @param {{ binary: string, cacheFolder: string, folder: string }} place
- * @param {string} ctxm @param {string} root
+ * @param {string} ctxm the binary to serve with @param {NodeJS.ProcessEnv} environment the fixture root's
  * @returns {Promise<{ page: Page, product: string, address: string, close: () => void }>} `address` holds the
  *   server's token: load it, never log it (server.mjs's withoutToken)
  */
-export async function browseServedRoot(place, ctxm, root) {
-  const server = await startServer(ctxm, root);
+export async function browseServedRoot(place, ctxm, environment) {
+  const server = await startServer(ctxm, environment);
   try {
     const browsing = await browse(place);
     return { ...browsing, address: server.address, close: () => closeBoth(browsing, server) };
@@ -41,9 +41,13 @@ export async function browseServedRoot(place, ctxm, root) {
   }
 }
 
+/** The stops report and never throw (at-exit.mjs); the `finally` keeps the server's stop even if one did. */
 function closeBoth(browsing, server) {
-  browsing.close();
-  server.stop();
+  try {
+    browsing.close();
+  } finally {
+    server.stop();
+  }
 }
 
 /** What a driver gets: the page, the address to load, its fixture root, and where its evidence goes. */

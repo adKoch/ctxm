@@ -2,16 +2,19 @@
 // Usage: node check.mjs [driver ...]   Without a name it runs the default drivers (drivers/index.mjs), all at once.
 // Reads CTXM_CHROMIUM (the `browser` shell's) and CTXM_BINARY (the ctxm to check; default target/debug/ctxm).
 // Everything it writes is in .cache/browser-check/<run>/: a log per driver, its screenshots and its fixture root.
-// Exit: 0 when every driver passed, 1 when one failed or the check refused to start.
+// Exit: 0 when every driver passed and everything it started was stopped; 1 when a driver failed, a stop could not
+// finish, or the check refused to start.
 
 import { accessSync, constants, mkdirSync, mkdtempSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DRIVERS } from "./drivers/index.mjs";
+import { unfinishedStops } from "./lib/at-exit.mjs";
 import { flakeBrowser } from "./lib/chromium.mjs";
 import { runDriver } from "./lib/driver-run.mjs";
 import { Refusal } from "./lib/guards.mjs";
 import { chosenDrivers, failedDrivers, summaryLine } from "./lib/run-plan.mjs";
+import { escaped, printError } from "./lib/terminal.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const CACHE_FOLDER = join(REPO_ROOT, ".cache");
@@ -19,9 +22,9 @@ const ENDING_SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGTERM: 15 };
 
 endAsExitOnSignals();
 main().then(
-  (failed) => process.exit(failed === 0 ? 0 : 1),
+  (failed) => process.exit(failed === 0 && unfinishedStops() === 0 ? 0 : 1),
   (error) => {
-    console.error(`error: ${error.message}`);
+    printError(error.message);
     process.exit(1);
   },
 );
@@ -32,7 +35,7 @@ async function main() {
   const results = await Promise.all(drivers.map((driver) => runDriver(driver, run)));
   printSummary(results, run.binary);
   const failed = failedDrivers(results);
-  if (failed > 0) console.error(`error: ${failed} driver(s) failed`);
+  if (failed > 0) printError(`${failed} driver(s) failed`);
   return failed;
 }
 
@@ -60,9 +63,9 @@ function makeRunFolder() {
 
 function printSummary(results, binary) {
   const product = results.find((result) => result.product)?.product ?? "not started";
-  console.log(`${"browser".padEnd(20)} ${product} (${binary})`);
+  console.log(`${"browser".padEnd(20)} ${escaped(product)} (${escaped(binary)})`);
   for (const result of results) {
-    console.log(summaryLine({ ...result, log: shown(result.log) }));
+    console.log(summaryLine({ ...result, log: escaped(shown(result.log)) }));
   }
 }
 

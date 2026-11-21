@@ -7,7 +7,7 @@ import {
   loopbackDevToolsPort,
   processesOfBrowser,
   Refusal,
-  refuseBrowserOutsideStore,
+  refuseBrowserNotTheFlakes,
   refuseListenerBeyondLoopback,
   refuseProfileOutsideCache,
 } from "../lib/guards.mjs";
@@ -79,9 +79,9 @@ test("a profile folder outside the cache folder is refused", () => {
 
 // catches: a browser of the host's (google-chrome on PATH, a path outside the store) is started.
 test("a browser that is not in the Nix store is refused", () => {
-  refuseBrowserOutsideStore("/nix/store/d7gmjb7cxfhkrjzml53ncja1li0amhc2-chromium-155.0.8059.39/bin/chromium");
+  refuseBrowserNotTheFlakes("/nix/store/d7gmjb7cxfhkrjzml53ncja1li0amhc2-chromium-155.0.8059.39/bin/chromium");
   for (const path of [undefined, "", "google-chrome", "/usr/bin/google-chrome", "/nix/store/../../usr/bin/chromium"]) {
-    assert.throws(() => refuseBrowserOutsideStore(path), Refusal, String(path));
+    assert.throws(() => refuseBrowserNotTheFlakes(path), Refusal, String(path));
   }
 });
 
@@ -109,4 +109,32 @@ test("only processes started for this run's browser are stopped", () => {
     { pid: 31, args: ["google-chrome"] },
   ];
   assert.deepEqual(processesOfBrowser(processes, { profile, home }), [10, 11, 12, 13]);
+});
+
+// catches: any program in the store, such as a host's own google-chrome or a shell, is started as the browser.
+test("a program in the store that is not the flake's Chromium is refused", () => {
+  const hash = "d7gmjb7cxfhkrjzml53ncja1li0amhc2";
+  for (const path of [
+    `/nix/store/${hash}-google-chrome-130.0.6723.58/bin/google-chrome-stable`,
+    `/nix/store/${hash}-bash-interactive-5.2/bin/bash`,
+    `/nix/store/${hash}-chromium-155.0.8059.39/bin/chromium-browser`,
+    `/nix/store/${hash}-chromium-155.0.8059.39/bin/../../${hash}-bash-5.2/bin/bash`,
+    `/nix/store/${hash}-chromium-155.0.8059.39/bin/chromium\n`,
+  ]) {
+    assert.throws(() => refuseBrowserNotTheFlakes(path), Refusal, path);
+  }
+});
+
+// catches: a stop kills a shell or a search of this user's whose command line only mentions the run's profile switch.
+test("a process of another program that names this run's profile switch is not stopped", () => {
+  const profile = "/repo/.cache/browser-check/run-a/merge/profile";
+  const home = "/repo/.cache/browser-check/run-a/merge/browser-home";
+  const processes = [
+    { pid: 10, args: [`/nix/store/x-chromium-unwrapped-1/libexec/chromium/chromium --user-data-dir=${profile} --x`] },
+    { pid: 30, args: ["bash", "-c", `sleep 100 --user-data-dir=${profile} `] },
+    { pid: 31, args: ["pgrep", "-f", `--user-data-dir=${profile}`] },
+    { pid: 32, args: ["/usr/bin/env", "chromium", `--user-data-dir=${profile}`] },
+    { pid: 33, args: ["sleep", `--database=${home}/x`] },
+  ];
+  assert.deepEqual(processesOfBrowser(processes, { profile, home }), [10]);
 });

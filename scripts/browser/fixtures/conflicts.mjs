@@ -32,6 +32,7 @@ export function conflictedProjects(root) {
   writeFragments(root, FIRST);
   root.commit("first");
   for (const project of ["game", "site", "gone"]) {
+    root.makeProject(project);
     root.ctxm(project, ["apply", "rust"]);
   }
   for (const [file, content] of Object.entries(LOCAL)) {

@@ -1,7 +1,5 @@
 // The CSP checks every driver can make: the control that proves violations are seen at all, and the final count.
 
-import { sleep } from "../../lib/page.mjs";
-
 const CONTROL_DIRECTIVE = "style-src-attr";
 
 /**
@@ -10,7 +8,7 @@ const CONTROL_DIRECTIVE = "style-src-attr";
  */
 export async function expectTheControlViolation({ page, report }) {
   await page.evaluate("document.body.setAttribute('style','color:red')");
-  await sleep(200);
+  await page.reportsCspViolations(1);
   const reported = await page.cspViolations();
   report.log("CONTROL (expects one style-src-attr):", JSON.stringify(reported));
   report.expect(

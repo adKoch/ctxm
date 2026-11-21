@@ -7,17 +7,22 @@ import { isAbsolute, relative, sep } from "node:path";
 /** A check that said no. The caller starts nothing, or stops what it started, and reports the message. */
 export class Refusal extends Error {}
 
-const NIX_STORE = "/nix/store/";
+// What the `browser` shell exports (flake.nix, `lib.getExe pkgs.chromium`): Chromium's own path in the store.
+const FLAKE_CHROMIUM = /^\/nix\/store\/[0-9a-z]{32}-chromium-[0-9][^/]*\/bin\/chromium$/;
 const DEVTOOLS_URL = /^ws:\/\/127\.0\.0\.1:([1-9][0-9]{0,4})\/devtools\/browser\/[0-9a-f-]+$/;
+// The programs the browser runs as (`libexec/chromium/` of the store): a process of another program, say a shell whose
+// command line only mentions this run's profile, is never a browser process.
+const BROWSER_PROGRAMS = new Set(["chromium", "chrome_crashpad_handler"]);
 
 /**
- * The browser is the flake's or none: a path the `browser` shell exported, inside the Nix store.
+ * The browser is the flake's or none: a path of the form the `browser` shell exports, `/nix/store/<hash>-chromium-
+ * <version>/bin/chromium`. Another program in the store, or a host browser that a store path names, is refused.
  * @param {string | undefined} path the value of CTXM_CHROMIUM
  */
-export function refuseBrowserOutsideStore(path) {
-  if (!path?.startsWith(NIX_STORE) || path.split("/").includes("..")) {
+export function refuseBrowserNotTheFlakes(path) {
+  if (!FLAKE_CHROMIUM.test(path ?? "")) {
     throw new Refusal(
-      "CTXM_CHROMIUM does not name a browser in the Nix store; run scripts/browser-check.sh, which enters the flake's browser shell",
+      "the browser is not the flake's Chromium (/nix/store/<hash>-chromium-<version>/bin/chromium); run scripts/browser-check.sh, which enters the flake's browser shell",
     );
   }
 }
@@ -52,7 +57,9 @@ export function loopbackDevToolsPort(url) {
  */
 export function refuseListenerBeyondLoopback(addresses) {
   if (addresses.length === 0 || !addresses.every(isLoopback)) {
-    throw new Refusal("the browser's DevTools port does not listen on loopback only; it was stopped");
+    throw new Refusal(
+      "a listener on the DevTools port's number is not on loopback (the browser's, or another process's on that number), or none is; the browser was stopped",
+    );
   }
 }
 
@@ -62,9 +69,10 @@ export function isLoopback(address) {
 }
 
 /**
- * The processes a stop may signal: only those started for this run's browser. Its own processes carry its profile as
- * a whole argument (the children show their arguments as one text joined by spaces, so it is looked for between
- * spaces); its crash handler carries a database inside its home.
+ * The processes a stop may signal: only those started for this run's browser. They run one of BROWSER_PROGRAMS (the
+ * first word of their first argument). Its own processes carry its profile as a whole argument (the children show
+ * their arguments as one text joined by spaces, so it is looked for between spaces); its crash handler carries a
+ * database inside its home.
  * @param {{ pid: number, args: string[] }[]} processes
  * @param {{ profile: string, home: string }} folders the browser's throwaway folders
  * @returns {number[]} their PIDs
@@ -73,6 +81,12 @@ export function processesOfBrowser(processes, { profile, home }) {
   const ownProfile = ` --user-data-dir=${profile} `;
   const ownDatabase = `--database=${home}/`;
   return processes
+    .filter(({ args }) => BROWSER_PROGRAMS.has(programOf(args)))
     .filter(({ args }) => args.some((arg) => ` ${arg} `.includes(ownProfile) || arg.startsWith(ownDatabase)))
     .map(({ pid }) => pid);
+}
+
+/** @param {string[]} args @returns {string} the file name of the program, from the first word of the first argument */
+function programOf(args) {
+  return (args[0] ?? "").split(" ")[0].split("/").at(-1) ?? "";
 }

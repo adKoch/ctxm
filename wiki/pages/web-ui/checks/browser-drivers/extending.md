@@ -20,7 +20,8 @@ it is: `boundary.md`.
 - **Ports** (effects): `lib/chromium.mjs`, `lib/server.mjs`, `lib/devtools.mjs`, `lib/listeners.mjs`. Each hands its
   stop to `lib/at-exit.mjs`.
 - **Decisions** (pure, no browser needed): `lib/guards.mjs`, `lib/run-plan.mjs`. The guards' abuse cases are
-  `tests/guards.test.mjs` (`node --test`), run by the entry script before any browser starts.
+  `tests/guards.test.mjs`, their calls in the start `tests/start.test.mjs` (`node --test`), run by the entry script
+  before any browser starts.
 - **Page helpers**: `Page` (read, wait, click, load), `input.mjs` (keys, text, fields), `look.mjs` (size, colour
   scheme, contrast). They know nothing of ctxm.
 - **Screen steps**: `lib/screens.mjs` knows ctxm's screens; `drivers/steps/` holds checks drivers share (the CSP
@@ -31,14 +32,17 @@ it is: `boundary.md`.
 ## A new driver
 1. Write `drivers/<name>.mjs` exporting that object and add it to `DRIVERS` in `drivers/index.mjs`.
 2. List its fixtures in order; a new one is a function in `fixtures/` using `root.writeLibrary`, `root.commit` and
-   `root.ctxm(project, args, expected status)`. A driver changes its root, so it never shares one.
+   `root.makeProject(project)` and `root.ctxm(project, args, expected status)`. A driver changes its root, so it
+   never shares one.
 3. `drive(visit)` gets `visit.page`, `visit.address` (load it with `openApp`), `visit.root`, `visit.show(title)` (the
    screen's text into the log), `visit.shot(name)` and `visit.report`. State what must hold with
-   `visit.report.expect(held, what)`; an error (a control that never came) fails the driver too.
+   `visit.report.expect(held, what)`, reading what can come late with `page.shows(words)` or `page.becomes(expression)`,
+   never after a fixed sleep; a refusal is checked on disk too (`visit.root.read`). An error fails the driver too.
 4. A step a second driver needs moves to `lib/screens.mjs`; a missing page helper goes into `lib/`.
 5. Try it alone: `scripts/browser-check.sh <name>`. A probe that is not a driver imports `lib/visit.mjs`
    (`browseServedRoot`, or `browse` and `page.load` for an address somebody else serves, such as the Vite dev server
-   with the stub) and gives it a folder under `.cache/`.
+   with the stub) and gives it a folder under `.cache/` and the browser of `flakeBrowser(process.env)`; the start
+   refuses any other.
 
 ## Porting an archive driver
 | Archive (`m1-lib`, `m2-lib`, `probe-lib`) | Now |

@@ -3,6 +3,7 @@
 // screens.mjs.
 
 import { writeFileSync } from "node:fs";
+import { CSP_VIOLATIONS } from "./devtools.mjs";
 
 const POLL_MS = 100;
 const WAIT_MS = 10_000;
@@ -44,11 +45,26 @@ export class Page {
 
   /** Waits until the expression is true in the page; fails with what was awaited and the page's text. */
   async waitFor(expression, awaited) {
+    if (!(await this.becomes(expression))) {
+      throw new Error(`timeout: ${awaited}\n${(await this.text()).slice(0, 500)}`);
+    }
+  }
+
+  /**
+   * Whether the expression becomes true in the page before the wait is over: for a verdict, so a slow moment of
+   * the host is waited for and never read as a FAIL.
+   */
+  async becomes(expression) {
     for (let waited = 0; waited < WAIT_MS; waited += POLL_MS) {
-      if (await this.evaluate(expression)) return;
+      if (await this.evaluate(expression)) return true;
       await sleep(POLL_MS);
     }
-    throw new Error(`timeout: ${awaited}\n${(await this.text()).slice(0, 500)}`);
+    return false;
+  }
+
+  /** Whether the page's text comes to hold the words. */
+  shows(words) {
+    return this.becomes(`document.body.innerText.includes(${JSON.stringify(words)})`);
   }
 
   /** Clicks the button or link with this text or `aria-label`, as a user finds it; waits until it is there. */
@@ -85,11 +101,16 @@ export class Page {
 
   /** @returns {Promise<string[]>} `directive | blocked address | sample` per CSP violation since the document loaded */
   cspViolations() {
-    return this.evaluate("window.__csp");
+    return this.evaluate(CSP_VIOLATIONS);
+  }
+
+  /** Whether the collector comes to hold at least this many violations. */
+  reportsCspViolations(count) {
+    return this.becomes(`${CSP_VIOLATIONS}.length>=${Number(count)}`);
   }
 
   async forgetCspViolations() {
-    await this.evaluate("window.__csp.length=0");
+    await this.evaluate(`${CSP_VIOLATIONS}.length=0`);
   }
 
   /** @returns {string[]} `source/level: text address` per entry of the browser's Log domain since the tab opened */

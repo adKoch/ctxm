@@ -4,18 +4,19 @@
 // The decisions are in guards.mjs; this file only reads, starts and stops.
 
 import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { stoppedAtExit } from "./at-exit.mjs";
 import {
   loopbackDevToolsPort,
   processesOfBrowser,
   Refusal,
-  refuseBrowserOutsideStore,
+  refuseBrowserNotTheFlakes,
   refuseListenerBeyondLoopback,
   refuseProfileOutsideCache,
 } from "./guards.mjs";
 import { listenersOn } from "./listeners.mjs";
+import { killIfAlive, pause, runningProcesses } from "./processes.mjs";
 
 const START_TIMEOUT_MS = 20_000;
 const STOP_WAIT_MS = 3_000;
@@ -39,28 +40,41 @@ const ARGUMENTS = [
   "--disable-component-update",
   "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
 ];
+/** What the start reaches outside through: the real ones here, doubles in tests/start.test.mjs. */
+const THIS_HOST = { spawnBrowser, listenersOn };
 
 /**
  * The browser the `browser` shell provides, or a refusal: never one found by name on the host's PATH.
  * @param {NodeJS.ProcessEnv} environment @returns {string} its path
  */
 export function flakeBrowser(environment) {
-  refuseBrowserOutsideStore(environment.CTXM_CHROMIUM);
+  refuseBrowserNotTheFlakes(environment.CTXM_CHROMIUM);
   return /** @type {string} */ (environment.CTXM_CHROMIUM);
 }
 
 /**
  * Starts the browser with a fresh profile inside `folder` and waits until DevTools listens on loopback.
- * @param {{ binary: string, cacheFolder: string, folder: string }} place `folder` exists, inside `cacheFolder`
+ * @param {{ binary: string, cacheFolder: string, folder: string }} place `binary` the flake's (flakeBrowser);
+ *   `folder` exists, inside `cacheFolder`
  * @returns {Promise<{ devToolsUrl: string, stop: () => void }>} `stop` may be called twice
  */
-export async function startBrowser({ binary, cacheFolder, folder }) {
+export function startBrowser(place) {
+  return startBrowserOn(place, THIS_HOST);
+}
+
+/**
+ * startBrowser through the given ports. Every guard of the start is here, so a test with doubles sees each one.
+ * @param {{ binary: string, cacheFolder: string, folder: string }} place
+ * @param {typeof THIS_HOST} host
+ */
+export async function startBrowserOn({ binary, cacheFolder, folder }, host) {
+  refuseBrowserNotTheFlakes(binary);
   const folders = makeThrowawayFolders(cacheFolder, folder);
-  const browser = spawnBrowser(binary, folders);
-  const stop = stoppedAtExit(() => stopBrowser(browser, folders));
+  const browser = host.spawnBrowser(binary, folders);
+  const stop = stoppedAtExit("the browser", () => stopBrowser(browser, folders));
   try {
     const devToolsUrl = await announcedDevToolsUrl(browser);
-    refuseListenerBeyondLoopback(listenersOn(loopbackDevToolsPort(devToolsUrl)));
+    refuseListenerBeyondLoopback(host.listenersOn(loopbackDevToolsPort(devToolsUrl)));
     return { devToolsUrl, stop };
   } catch (error) {
     stop();
@@ -84,25 +98,34 @@ function spawnBrowser(binary, { profile, home, temporary }) {
   });
 }
 
-/** Resolves with the address on the browser's "DevTools listening on" line; rejects when it ends or stays silent. */
+/**
+ * Resolves with the address on the browser's "DevTools listening on" line; rejects when it ends or stays silent.
+ * Once settled it stops listening, and only drains the rest of stderr so the browser never blocks on a full pipe.
+ */
 function announcedDevToolsUrl(browser) {
   let said = "";
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => refuse("the browser did not open DevTools in time"), START_TIMEOUT_MS);
-    const refuse = (why) => {
+    const settle = () => {
       clearTimeout(timer);
+      browser.off("error", onError).off("exit", onExit);
+      browser.stderr.off("data", onData).resume();
+    };
+    const refuse = (why) => {
+      settle();
       reject(new Refusal(`${why}; it said: ${lastLines(said)}`));
     };
-    browser.once("error", (error) => refuse(`the browser could not be started (${error.code})`));
-    browser.once("exit", () => refuse("the browser ended before it opened DevTools"));
-    browser.stderr.on("data", (chunk) => {
+    const onError = (error) => refuse(`the browser could not be started (${error.code})`);
+    const onExit = () => refuse("the browser ended before it opened DevTools");
+    const onData = (chunk) => {
       said += chunk;
       const announced = DEVTOOLS_LINE.exec(said);
-      if (announced) {
-        clearTimeout(timer);
-        resolve(announced[1]);
-      }
-    });
+      if (!announced) return;
+      settle();
+      resolve(announced[1]);
+    };
+    const timer = setTimeout(refuse, START_TIMEOUT_MS, "the browser did not open DevTools in time");
+    browser.once("error", onError).once("exit", onExit);
+    browser.stderr.on("data", onData);
   });
 }
 
@@ -113,48 +136,26 @@ function lastLines(text) {
 /**
  * Stops by PID only: the process this file started, then what it left running. That is its children, and its crash
  * handler, which the browser starts in a session of its own and which no switch turns off (with
- * --disable-crashpad-for-testing no page loads).
+ * --disable-crashpad-for-testing no page loads). The folders go only once nothing of it runs.
  */
-function stopBrowser(browser, { profile, home, temporary }) {
+function stopBrowser(browser, folders) {
   browser.kill("SIGKILL");
-  killUntilGone({ profile, home });
-  for (const folder of [profile, home, temporary]) {
+  killUntilGone(folders);
+  for (const folder of Object.values(folders)) {
     rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 }
 
-/**
- * They end a moment after the browser; one still running would write into its folder after the removal.
- * Synchronous, as a stop runs at exit too.
- */
+/** They end a moment after the browser; one still running would write into its folder after the removal. */
 function killUntilGone(folders) {
-  for (let waited = 0; waited < STOP_WAIT_MS; waited += STOP_POLL_MS) {
+  for (let waited = 0; waited <= STOP_WAIT_MS; waited += STOP_POLL_MS) {
     const left = processesOfBrowser(runningProcesses(), folders);
     if (left.length === 0) return;
-    left.forEach(killIfAlive);
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, STOP_POLL_MS);
+    for (const pid of left) killIfAlive(pid, "SIGKILL");
+    pause(STOP_POLL_MS);
   }
-}
-
-/** @returns {{ pid: number, args: string[] }[]} every process whose arguments this user may read */
-function runningProcesses() {
-  return readdirSync("/proc")
-    .filter((entry) => /^\d+$/.test(entry))
-    .map((entry) => ({ pid: Number(entry), args: argumentsOf(entry) }));
-}
-
-function argumentsOf(pid) {
-  try {
-    return readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0");
-  } catch {
-    return [];
-  }
-}
-
-function killIfAlive(pid) {
-  try {
-    process.kill(pid, "SIGKILL");
-  } catch {
-    // it ended between the listing and the signal
-  }
+  const left = processesOfBrowser(runningProcesses(), folders).join(", ");
+  throw new Error(
+    `its processes still run after ${STOP_WAIT_MS / 1000} s (PIDs ${left}); stop them by PID, then remove ${Object.values(folders).join(", ")}`,
+  );
 }

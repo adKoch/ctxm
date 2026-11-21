@@ -5,9 +5,9 @@
 import { join } from "node:path";
 import { CONFLICTS_LEFT } from "./root.mjs";
 
-const RLO = "‮";
-const ZWSP = "​";
-const NBSP = " ";
+const RLO = "\u202E";
+const ZWSP = "\u200B";
+const NBSP = "\u00A0";
 /** The hostile project's folder and its managed file, as they are on disk. */
 export const HOSTILE_PROJECT = `ho${RLO}st${ZWSP}d${NBSP}ir`;
 export const HOSTILE_FILE = `ev${NBSP}il.txt`;
@@ -20,6 +20,7 @@ export function hostileProject(root) {
   );
   root.writeLibrary("fragments/hostile/f.txt", `line\nbase${RLO}base\n`);
   root.commit("hostile-first");
+  root.makeProject(HOSTILE_PROJECT);
   root.ctxm(HOSTILE_PROJECT, ["apply", "hostile"]);
   root.write(join(HOSTILE_PROJECT, HOSTILE_FILE), `line\nlocal${ZWSP}${NBSP}local\n`);
   root.writeLibrary("fragments/hostile/f.txt", `line\nlib${NBSP}${RLO}lib\n`);

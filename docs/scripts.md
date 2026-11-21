@@ -108,16 +108,17 @@ flake's `browser` shell (a first entry downloads Chromium, about 1.9 GB) and sta
 |---|---|
 | `merge-conflicts` | the library and the projects, then resolves three conflicts in the merge view: typed (a CRLF file), by the revert arrows, and after a review that went stale; the page's CSP with a control violation |
 | `hostile-names` | preview and Compose (by link, by copy, with refused names), then a project whose folder, file and content hold RLO, ZWSP and NBSP: none may show raw |
-| `merge-insertion` | not in the default run: with `INSERT` (`text`, `paste` or `native`) and `REPEAT=<n>` it repeats a three-line insertion into the merge view and reads it back |
+| `merge-insertion` | not in the default run: with `INSERT` (`text`, `paste` or `native`) and `REPEAT=<n>` (1 to 100) it repeats a three-line insertion into the merge view and reads it back; another value is refused |
 
 - Each run writes a folder `.cache/browser-check/run-<id>/`: `<driver>.log` (the text of every screen, `PASS` and
   `FAIL` lines), `<driver>/shots/` (screenshots; `failed.png` after an error) and `<driver>/root/` (the fixture's
   home, library and projects). Two runs at once share nothing. Delete the folders when they are not needed.
 - The summary names the browser and gives one line per driver: `ok` or `FAILED`, its time and its log. A driver
   fails by a `FAIL` line or by an error (a `FAILED` line: a control that never came, a server that did not start).
-- Exit 0 when every driver passed; 1 when one failed (`error: <n> driver(s) failed`) or the check refused to start
+- Exit 0 when every driver passed and all it started was stopped; 1 when one failed (`error: <n> driver(s)
+  failed`), a stop could not finish (`error: could not stop …`, with the PIDs to stop) or the check refused to start
   (`error: …`: no `ctxm`, an unknown driver, a browser that is not the flake's, a DevTools port that is not on
-  loopback only, a failing guard test).
+  loopback only, a failing or missing guard test). Text from outside in these lines is escaped (`\u{…}`).
 - Everything the browser writes is thrown away at the end: its profile and home inside the run's folder, a
   temporary folder in `/tmp`. A stop (the budget, Ctrl-C, TERM) stops the servers and browsers it started, by PID.
 - Adding a driver, and what must not change: `wiki/pages/web-ui/checks/browser-drivers/`.

@@ -6,6 +6,8 @@ import { sleep } from "./page.mjs";
 
 const MERGE_RESULT = ".cm-merge-a .cm-content";
 const LEAVE_UNSAVED = `(()=>{const d=document.querySelector('dialog[open]');const b=d&&[...d.querySelectorAll('button')].find(x=>x.textContent.trim()==='Leave without saving');if(b)b.click()})()`;
+/** The lines of the merge view's result as the editor shows them, as an expression of the page. */
+export const MERGE_RESULT_LINES = "[...document.querySelectorAll('.cm-merge-a .cm-line')].map(l=>l.textContent)";
 const PROJECT_LINKS = `[...document.querySelectorAll('main section.card button, main section.card a')].map(b=>b.textContent.trim())`;
 
 /** Loads the app at the address `ctxm serve` printed and waits for its navigation. */
@@ -63,5 +65,5 @@ export async function selectMergeResult(page) {
 
 /** @returns {Promise<string[]>} the lines of the merge view's result as the editor shows them */
 export function mergeResultLines(page) {
-  return page.evaluate("[...document.querySelectorAll('.cm-merge-a .cm-line')].map(l=>l.textContent)");
+  return page.evaluate(MERGE_RESULT_LINES);
 }

@@ -12,6 +12,9 @@ export const mergeConflicts = { name: "merge-conflicts", inDefaultRun: true, fix
 
 const MERGE_VIEW_LAYOUT = `(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect();return [Math.round(b.x),Math.round(b.y),Math.round(b.width),Math.round(b.height)]};return {merge:r('.merge'),a:r('.cm-merge-a'),b:r('.cm-merge-b'),gutterA:r('.cm-merge-a .cm-gutters'),changed:document.querySelectorAll('.cm-changedLine').length,revert:document.querySelectorAll('.cm-merge-revert button').length,tab:getComputedStyle(document.querySelector('.cm-merge-a .cm-content')).tabSize,textA:document.querySelector('.cm-merge-a .cm-content').innerText,textB:document.querySelector('.cm-merge-b .cm-content').innerText}})()`;
 const PRESS_REVERT_ARROWS = `(()=>{const bs=[...document.querySelectorAll('.cm-merge-revert button')];bs.reverse().forEach(b=>b.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0})));return bs.length})()`;
+const MERGE_RESULT_TEXT = "document.querySelector('.cm-merge-a .cm-content').innerText";
+const TEMPLATE_SIDE_OF_TABS = "a\n\tb LIB\n\t\tc\n";
+const CHANGED_BEHIND_THE_PAGE = "changed behind the page\n";
 const RESPONSE_HEADERS = `fetch(location.pathname).then(r=>[...r.headers].map(h=>h.join(': ')).join('\\n'))`;
 
 /** @param {import("../lib/visit.mjs").Visit} visit */
@@ -79,9 +82,11 @@ async function resolveByTyping(visit) {
 async function resolveByRevertArrows(visit) {
   await openConflict(visit.page, "resolve tabs.txt");
   const arrows = await visit.page.evaluate(PRESS_REVERT_ARROWS);
-  await sleep(300);
-  const result = await visit.page.evaluate("document.querySelector('.cm-merge-a .cm-content').innerText");
-  visit.report.expect(result.startsWith("a\n\tb LIB\n\t\tc\n"), `${arrows} revert arrows gave the template's side`);
+  const reverted = await visit.page.becomes(
+    `${MERGE_RESULT_TEXT}.startsWith(${JSON.stringify(TEMPLATE_SIDE_OF_TABS)})`,
+  );
+  visit.report.log("merge result after the arrows:", JSON.stringify(await visit.page.evaluate(MERGE_RESULT_TEXT)));
+  visit.report.expect(reverted, `${arrows} revert arrows gave the template's side`);
   await visit.shot("06-merge-tabs-reverted");
   await reviewAndConfirm(visit, "tabs.txt");
   await expectText(visit, "Resolved tabs.txt; 1 conflict left.");
@@ -93,11 +98,15 @@ async function resolveAfterStaleReview(visit) {
   await typeMergeResult(visit.page, ["# Rules", "", "Be merged.", ""]);
   await sleep(200);
   await clickLeaving(visit.page, "Review the resolution");
-  visit.root.write(join("game", "CLAUDE.md"), "changed behind the page\n");
+  visit.root.write(join("game", "CLAUDE.md"), CHANGED_BEHIND_THE_PAGE);
   await clickLeaving(visit.page, "Confirm and resolve");
+  await expectText(visit, "nothing was written");
   await visit.show("stale confirm (file changed after review)");
   await visit.shot("07-stale");
-  await expectText(visit, "nothing was written");
+  visit.report.expect(
+    visit.root.read(join("game", "CLAUDE.md")) === CHANGED_BEHIND_THE_PAGE,
+    "the refused confirmation left the file as it was changed",
+  );
   await clickLeaving(visit.page, "Review again");
   await confirmShownReview(visit, "CLAUDE.md");
   await expectText(visit, "Resolved CLAUDE.md; 0 conflicts left.");
@@ -115,7 +124,7 @@ async function confirmShownReview(visit, file) {
 }
 
 async function expectText(visit, words) {
-  visit.report.expect((await visit.page.text()).includes(words), `the page says "${words}"`);
+  visit.report.expect(await visit.page.shows(words), `the page says "${words}"`);
 }
 
 /** The resolutions reached the project: `ctxm status` ends with 0 only when no file is conflicted. */

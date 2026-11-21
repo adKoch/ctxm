@@ -3,7 +3,9 @@
 // What the steps are and why: wiki/pages/web-ui/checks/browser-check.md.
 
 const ANSWER_TIMEOUT_MS = 30_000;
-const CSP_COLLECTOR = `window.__csp=[];document.addEventListener('securitypolicyviolation',e=>window.__csp.push(e.violatedDirective+' | '+e.blockedURI+' | '+(e.sample||'')));`;
+/** Where the collector keeps the violations in the page; page.mjs reads it. */
+export const CSP_VIOLATIONS = "window.__csp";
+const CSP_COLLECTOR = `${CSP_VIOLATIONS}=[];document.addEventListener('securitypolicyviolation',e=>${CSP_VIOLATIONS}.push(e.violatedDirective+' | '+e.blockedURI+' | '+(e.sample||'')));`;
 
 /**
  * @typedef {object} DevTools

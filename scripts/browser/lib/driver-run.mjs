@@ -42,7 +42,8 @@ async function driveReporting(driver, run, { place, report }) {
   let browsing;
   try {
     const root = fixtureRoot(driver, place.root, run.ctxm);
-    browsing = await browseServedRoot({ ...run, folder: place.folder }, run.ctxm, root.folder);
+    const browserPlace = { binary: run.binary, cacheFolder: run.cacheFolder, folder: place.folder };
+    browsing = await browseServedRoot(browserPlace, run.ctxm, root.environment());
     report.log("BROWSER", browsing.product, run.binary);
     report.log("SERVER", withoutToken(browsing.address));
     await driver.drive(new Visit({ ...browsing, root, report, shots: place.shots }));

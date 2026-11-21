@@ -18,7 +18,7 @@ const NAMED_KEYS = {
 const SHIFT = 8;
 
 /**
- * Presses and releases one key: a name of NAMED_KEYS or a single character.
+ * Presses and releases one key: a name of NAMED_KEYS, a letter or a digit.
  * @param {import("./page.mjs").Page} page @param {string} key @param {{ shift?: boolean }} [held]
  */
 export async function press(page, key, { shift = false } = {}) {
@@ -28,9 +28,16 @@ export async function press(page, key, { shift = false } = {}) {
   await sleep(60);
 }
 
+/** A letter or a digit, whose `code` and key code follow from it; any other character has its own, not known here. */
 function characterKey(character, shift) {
   const upper = character.toUpperCase();
-  return { code: `Key${upper}`, windowsVirtualKeyCode: upper.charCodeAt(0), text: shift ? upper : character };
+  if (/^[A-Z]$/.test(upper)) {
+    return { code: `Key${upper}`, windowsVirtualKeyCode: upper.charCodeAt(0), text: shift ? upper : character };
+  }
+  if (/^[0-9]$/.test(character) && !shift) {
+    return { code: `Digit${character}`, windowsVirtualKeyCode: character.charCodeAt(0), text: character };
+  }
+  throw new Error(`press knows letters, digits and the keys of NAMED_KEYS, not ${JSON.stringify(character)}`);
 }
 
 /** Inserts text at the selection in one go, as an input method does. */

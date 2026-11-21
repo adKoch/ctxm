@@ -2,7 +2,7 @@
 // shell's `git`. Nothing of the host's is read: the home is the root's own, and so are the library and the registry.
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const COMMITTER = {
@@ -15,11 +15,6 @@ const OK = 0;
 /** `ctxm update` ends with 2 when it left conflicts, which is what a conflict fixture wants. */
 export const CONFLICTS_LEFT = 2;
 
-/** The environment of every command on the root, `ctxm serve` included. */
-export function rootEnvironment(root) {
-  return { PATH: process.env.PATH, HOME: join(root, "home"), CTXM_LIBRARY: join(root, "lib"), ...COMMITTER };
-}
-
 /** Makes a new folder into a root: only its home; the first fixture makes the library. */
 export function makeRoot(folder, ctxm) {
   mkdirSync(join(folder, "home"), { recursive: true });
@@ -30,7 +25,17 @@ export class Root {
   /** @param {string} folder @param {string} ctxm the binary under test */
   constructor(folder, ctxm) {
     this.folder = folder;
-    this.binary = ctxm;
+    this.ctxmPath = ctxm;
+  }
+
+  /** The environment of every command on the root, `ctxm serve` included. */
+  environment() {
+    return {
+      PATH: process.env.PATH,
+      HOME: join(this.folder, "home"),
+      CTXM_LIBRARY: join(this.folder, "lib"),
+      ...COMMITTER,
+    };
   }
 
   /** Writes a file under the root, making its folders. */
@@ -39,15 +44,24 @@ export class Root {
     writeFileSync(join(this.folder, path), content);
   }
 
+  /** @returns {string} the content of a file under the root */
+  read(path) {
+    return readFileSync(join(this.folder, path), "utf8");
+  }
+
   /** Writes a file of the library; `commit` records it. */
   writeLibrary(path, content) {
     this.write(join("lib", "local", path), content);
   }
 
-  /** Runs `ctxm` in a project of the root, answering its question with yes; fails on a status not expected. */
-  ctxm(project, args, expected = OK) {
+  /** Makes a project's folder under the root, for a `ctxm apply` to it. */
+  makeProject(project) {
     mkdirSync(join(this.folder, project), { recursive: true });
-    return this.#run(this.binary, ["-C", join(this.folder, project), ...args], expected);
+  }
+
+  /** Runs `ctxm` in a folder of the root, answering its question with yes; fails on a status not expected. */
+  ctxm(project, args, expected = OK) {
+    return this.#run(this.ctxmPath, ["-C", join(this.folder, project), ...args], expected);
   }
 
   /** Runs `git` in the library's repository and returns what it printed. */
@@ -62,7 +76,7 @@ export class Root {
   }
 
   #run(command, args, expected) {
-    const run = spawnSync(command, args, { env: rootEnvironment(this.folder), input: "y\n", encoding: "utf8" });
+    const run = spawnSync(command, args, { env: this.environment(), input: "y\n", encoding: "utf8" });
     if (run.status !== expected) {
       throw new Error(`fixture: ${command} ${args.join(" ")} ended with ${run.status}, not ${expected}: ${run.stderr}`);
     }
