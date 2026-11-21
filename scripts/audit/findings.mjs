@@ -1,8 +1,8 @@
 // Reads the JSON report of an audit tool into findings, each a line safe to print (scripts/audit.sh). Pure: no file
-// and no output; scripts/audit/report.mjs is the edge around it.
-// A report that does not answer (an unexpected shape, an ignored advisory, a lock without packages) throws: the audit
-// treats no answer as a failure, never as "nothing found".
-// Every text of a lock or an advisory goes through `shown`, here and nowhere else.
+// and no output; scripts/audit/answer.mjs decides the answer from them and report.mjs is the edge around both.
+// A report that does not answer (an unexpected shape, a setting that hides advisories, a lock without packages)
+// throws: the audit treats no answer as a failure, never as "nothing found".
+// Every text of a lock or an advisory goes through `escapeField`, here and nowhere else.
 
 /**
  * @typedef {{ vulnerable: string[], warnings: string[] }} Findings
@@ -28,19 +28,31 @@ const NAMED_ESCAPES = new Map([
  * @returns {Findings}
  */
 export function crateFindings(report) {
-  requireAnswer(list(report?.settings?.ignore).length === 0, "an advisory is ignored by a configuration");
-  requireAnswer(report?.lockfile?.["dependency-count"] > 0, "the lock lists no package");
+  requireNothingHidden(report?.settings);
+  requireAnswer(isCount(report?.lockfile?.["dependency-count"]), "the lock lists no package");
   return {
-    vulnerable: list(report?.vulnerabilities?.list).map((found) => crateLine("vulnerable", found)),
-    warnings: Object.entries(record(report?.warnings)).flatMap(([kind, found]) =>
-      list(found).map((warning) => crateLine(`warning ${shown(kind)}`, warning)),
+    vulnerable: requireList(report?.vulnerabilities?.list).map((found) => formatCrateLine("vulnerable", found)),
+    warnings: Object.entries(requireRecord(report?.warnings)).flatMap(([kind, found]) =>
+      requireList(found).map((warning) => formatCrateLine(`warning ${escapeField(kind)}`, warning)),
     ),
   };
 }
 
+// cargo-audit leaves out what an ignore, a severity threshold or a target filter of a configuration hides, and says
+// so only in these settings.
+/** @param {unknown} settings */
+function requireNothingHidden(settings) {
+  const chosen = requireRecord(settings);
+  requireAnswer(requireList(chosen.ignore).length === 0, "an advisory is ignored by a configuration");
+  requireAnswer(chosen.severity === null, "a configuration sets a severity threshold");
+  requireAnswer(requireList(chosen.target_arch).length === 0, "a configuration filters by target architecture");
+  requireAnswer(requireList(chosen.target_os).length === 0, "a configuration filters by target system");
+}
+
 /** @param {string} label @param {any} found */
-function crateLine(label, found) {
-  return line(label, [found?.package?.name, found?.package?.version, found?.advisory?.id, found?.advisory?.title]);
+function formatCrateLine(label, found) {
+  const { package: crate, advisory } = found ?? {};
+  return formatLine(label, [crate?.name, crate?.version, advisory?.id, advisory?.title]);
 }
 
 /**
@@ -49,20 +61,20 @@ function crateLine(label, found) {
  * @returns {Findings}
  */
 export function npmFindings(report) {
-  const packages = list(report?.results).flatMap((result) => list(result?.packages));
-  return { vulnerable: packages.flatMap(npmLines), warnings: [] };
+  const packages = requireList(report?.results).flatMap((result) => requireList(result?.packages));
+  return { vulnerable: packages.flatMap(formatNpmLines), warnings: [] };
 }
 
 /** @param {any} found */
-function npmLines(found) {
-  return list(found?.vulnerabilities).map((advisory) =>
-    line("vulnerable", [found?.package?.name, found?.package?.version, advisory?.id, advisory?.summary ?? ""]),
+function formatNpmLines(found) {
+  return requireList(found?.vulnerabilities).map((advisory) =>
+    formatLine("vulnerable", [found?.package?.name, found?.package?.version, advisory?.id, advisory?.summary ?? ""]),
   );
 }
 
 /** @param {string} label @param {unknown[]} fields package, version, advisory, title */
-function line(label, fields) {
-  return [label, ...fields.map(shown)].join(" ");
+function formatLine(label, fields) {
+  return [label, ...fields.map(escapeField)].join(" ");
 }
 
 /**
@@ -70,41 +82,50 @@ function line(label, fields) {
  * of a lock or an advisory can end the line, start a field or reach the terminal as a control sequence.
  * @param {unknown} text
  */
-export function shown(text) {
+export function escapeField(text) {
   requireAnswer(typeof text === "string", "a field of a finding is not text");
   const characters = Array.from(/** @type {string} */ (text));
   if (characters.length <= LONGEST_FIELD && PLAIN_FIELD.test(/** @type {string} */ (text))) {
     return /** @type {string} */ (text);
   }
   const cut = characters.length > LONGEST_FIELD ? "..." : "";
-  return `"${escaped(characters.slice(0, LONGEST_FIELD).join(""))}"${cut}`;
+  return `"${escapeUnsafeCharacters(characters.slice(0, LONGEST_FIELD).join(""))}"${cut}`;
 }
 
 /** @param {string} text */
-function escaped(text) {
-  return text.replace(UNSAFE_CHARACTER, escapeOf);
+function escapeUnsafeCharacters(text) {
+  return text.replace(UNSAFE_CHARACTER, escapeCharacter);
 }
 
 /** @param {string} character */
-function escapeOf(character) {
+function escapeCharacter(character) {
   return NAMED_ESCAPES.get(character) ?? `\\u{${/** @type {number} */ (character.codePointAt(0)).toString(16)}}`;
 }
 
 /** @param {unknown} value */
-function list(value) {
+function isCount(value) {
+  return Number.isSafeInteger(value) && /** @type {number} */ (value) > 0;
+}
+
+/** @param {unknown} value */
+function requireList(value) {
   requireAnswer(Array.isArray(value), "a list of the report is missing");
   return /** @type {any[]} */ (value);
 }
 
 /** @param {unknown} value */
-function record(value) {
+function requireRecord(value) {
   const isRecord = typeof value === "object" && value !== null && !Array.isArray(value);
   requireAnswer(isRecord, "a part of the report is missing");
   return /** @type {Record<string, unknown>} */ (value);
 }
 
-/** @param {boolean} holds @param {string} problem */
-function requireAnswer(holds, problem) {
+/**
+ * Throws the audit's "no answer" unless the condition holds.
+ * @param {boolean} holds
+ * @param {string} problem
+ */
+export function requireAnswer(holds, problem) {
   if (!holds) {
     throw new Error(`the report gives no answer: ${problem}`);
   }

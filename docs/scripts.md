@@ -8,7 +8,7 @@ notices scripts `.cache/notices/`.
 | Script | Does |
 |---|---|
 | `scripts/build.sh` | the web UI into `web/dist/` (`vite build`, then a check of the page against the server's CSP), then `cargo build` of the workspace |
-| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), then the web UI's tests (`vitest run`) |
+| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of the scripts' Node modules (`node --test` on `scripts/**/tests/*.test.mjs`), then the web UI's tests (`vitest run`) |
 | `scripts/lint.sh` | shellcheck on scripts; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text |
 | `scripts/format.sh` | `cargo fmt` and `biome check --write` (in `web/`) in place |
 | `scripts/check-wiki.sh` | the wiki's limits, front matter and READMEs (`wiki/guidelines.md`) and that every page opens with a one-sentence summary under its title; any of these failing fails the check |
@@ -98,7 +98,10 @@ total                         60s of 300s
 ## The dependency audit
 `scripts/audit.sh` is run at every review and at the milestone and final tests, not by `scripts/check.sh`: a
 known-vulnerable dependency blocks a merge (`.claude/rules/network-security.md` rule 12). It enters the flake's
-`audit` shell, whose first entry downloads the advisory data (about 800 MB) before the time budget starts.
+`audit` shell before the time budget starts. Entering it downloads the advisory data (about 800 MB) when the store
+lacks it: the first time, after a garbage collection, and after a refresh made on another machine. After a change to
+`web/package-lock.json` the entry also rebuilds the web packages, which may fetch new ones; without a network that
+entry fails with Nix's own error, never with a pass.
 
 ```
 advisory data: crates 2026-11-19 (RustSec), npm 2026-11-20 (GitHub): the days flake.lock records
@@ -126,17 +129,25 @@ error: the locked dependencies have known vulnerabilities (1, listed above); one
   - the shell holds other data than `flake.lock` pins, as one entered before a refresh does: leave it and run again;
   - a control fails: each tool must first find a known advisory in a seeded lock (`scripts/audit/controls/`), so
     missing, empty or cut data cannot pass;
-  - a tool fails, its report cannot be read, a lock is missing or lists no package, or the tool's exit code and its
-    report disagree. The line names the log in `.cache/audit/`.
+  - a tool fails, its report cannot be read or hides advisories by a setting, a lock is missing or lists no package,
+    the tool's exit code and its report disagree, or the findings counted do not match that answer. The line names
+    the log in the run's folder, `.cache/audit/run.*/`.
 - **Configuration.** The tools run with an empty home, no environment but `PATH`, and their own configuration in
-  `.cache/audit/`: an `audit.toml` or `osv-scanner.toml` of the repository or the home is not read, so none can
+  the run's folder: an `audit.toml` or `osv-scanner.toml` of the repository or the home is not read, so none can
   ignore an advisory. There is no list of accepted advisories.
-- It writes only in `.cache/audit/`: the tools' reports and logs of the last run.
+- **The tools are not checked.** `cargo-audit`, `osv-scanner` and `node` are the first on `PATH`, which in the audit
+  shell are its own. The shell check compares the data only: variables set by hand to the flake's exact values pass
+  it with whatever tools are on `PATH`.
+- It writes only in a folder of its own under `.cache/audit/`, one per run, so two audits in one checkout do not
+  meet. The folder is removed when the audit answered (found vulnerabilities or none) and kept after no answer, for
+  the log its error line names.
 
 ### Refreshing the advisory data
-`scripts/update-advisories.sh` runs `nix flake update advisories-rustsec advisories-github` into a lock of its own in
-`.cache/update-advisories/`, builds the audit shell from it, and only then replaces `flake.lock`; a refresh that
-fails or is stopped leaves `flake.lock` as it was. Never refresh with a plain `nix flake update`: it moves the tools
+`scripts/update-advisories.sh` runs `nix flake update advisories-rustsec advisories-github` into a lock of its own in a
+folder of the run under `.cache/update-advisories/`, based on a copy of `flake.lock` taken at its start; it builds the
+audit shell from it, counts, and only then replaces `flake.lock` by renaming a staged copy over it. A refresh that
+fails or is stopped leaves `flake.lock` as it was, and one that finds `flake.lock` changed since its start (a checkout,
+a merge) refuses and leaves it as it is now: run it again. Never refresh with a plain `nix flake update`: it moves the tools
 too.
 
 ```
@@ -147,7 +158,8 @@ flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock by it
 
 - When: at the start of each release and before each release candidate.
 - Compare the counts: no lower bound is set, so a sharp drop is the only sign of data that finds less. `before` is
-  not counted when the data pinned now is no longer in the store (it is not fetched again for a count).
+  not counted when the data pinned now is no longer in the store (it is not fetched again for a count) or cannot be
+  counted; new data that cannot be counted is not installed.
 - The download (about 800 MB) counts in the time budget; on a slow connection give it more:
   `CTXM_BUDGET_SECONDS=1500 scripts/update-advisories.sh`.
 - Then run `scripts/audit.sh` from a plain shell and commit `flake.lock` as a change of its own

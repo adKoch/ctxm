@@ -23,7 +23,7 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 | A wiki page changed | `scripts/check-wiki.sh` (it fails on a page without a one-sentence summary; `wiki-pages.md`) |
 | The API contract changed | `scripts/check-api.sh` (`../server/api-contract.md`) |
 | `flake.nix` or `flake.lock` changed | `scripts/check-default-shell.sh`, also a step of `check.sh` (`../architecture/toolchain/shells.md`) |
-| Tests only | `scripts/test.sh` (unit tests and golden vectors) |
+| Tests only | `scripts/test.sh` (unit tests, golden vectors, the scripts' Node tests, the web UI's tests) |
 | A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`packaging/README.md`); then `scripts/audit.sh` |
 | A review, a milestone test, the final test | `scripts/audit.sh`, the dependency audit; not a step of `check.sh` (`../security/audit/README.md`) |
 | The advisory data is old (the start of a release, before a release candidate) | `scripts/update-advisories.sh`, then `scripts/audit.sh`, then commit `flake.lock` by itself |
