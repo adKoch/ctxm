@@ -12,13 +12,13 @@
   0.8 + AD-REQ-009 interleaved; dated chain 1I → AD-C1 → AD-A3 → AD-A5 → AD-D1 → AD-D3 (D3 by 2026-12-08, owner's go).
   Owner questions Q-O1..Q-O9 open (end of the plan); main answered Q-M1..Q-M5 in the plan.
   - `REQ-012-1I-flake-split` (foundation-worker, boundary): started from 5ecc90f2.
-  - `REQ-009-1L-kept-unmanaged-one-path`: submitted d8cf8ac9+8efd7c84; inspector ∥ reviewer r1.
-  - `AD-REQ-009-A6-template-text` (library repo, worktree `../ai-directives-wt/<task>`, from c29281a): started.
+  - `REQ-009-1L-kept-unmanaged-one-path`: submitted d8cf8ac9+8efd7c84; reviewer PASS r1; inspector pending.
+  - `AD-REQ-009-A6-template-text` (library repo, worktree `../ai-directives-wt/<task>`): submitted 5afa788; AD-A7 reviewer running.
     Library note: its REQ-009 request set is untracked in ai-directives main; not committed by this session.
 - Merged: 1B (b8c31009, 2 rounds), 1A (00955f0a, 3 rounds), 1E (6574425c, 1 round), 1G follow-up (9f129fa7, 2
   rounds). `check.sh` has 7 steps (64 s on main).
 - In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), from 92f2950e:
-  - `REQ-012-1C-audit-script` (boundary): submitted 2a9e2540; inspector ∥ reviewer r1. Owner asked: the 5 advisories
+- Merged: `REQ-012-1C-audit-script` (5208be70, 3 rounds): audit on main 0 vulnerabilities, exit 0.
     (owner: "Upgrade all three"), unsound warnings fail or not, an accepted-advisory list or not. r1 reviewer: 1
     blocking (no saved test). Inspector r1: 2 blocking (false-pass path; no saved test) + 8 nits, caselist for T-1 in ctxm/tmp/<task>/inspection-round-1.md. Round 2 fix 69b6ca94: reviewer PASS; inspector r2: audit.sh's own rules still untested (blocking, rule 13). Round 3 fix cff558bd (audit.sh rules tested on stand-ins; 62 node tests); inspector re-reading (last round).
 - Merged: `REQ-012-1H-advisory-upgrades` (d3807840, 1 round): libz-sys 1.1.33, pulldown-cmark 0.13.6, happy-dom 21.0.4;
