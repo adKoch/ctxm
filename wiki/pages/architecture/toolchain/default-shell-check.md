@@ -16,7 +16,8 @@ see, and what the flake's files are handed beside it.
   shell (by store name) or a stand-in, when its derivation differs between the sets (it uses an input's path, hash
   or date, as `pinnedDay` does), or when evaluating it reads an advisory file.
 - Not seen: a use that changes no derivation, such as an input only forced or a `pathExists` with the same answer on
-  both sets. In the real flake that use would still fetch the input.
+  both sets. In the real flake that use would still fetch the input. Nor an input a file fetches by itself from the
+  lock (`builtins.fetchTree`): no stand-in replaces it, so the check passes.
 - Controls keep it from going blind: the audit shell must show its packages and every stand-in, and differ between
   the sets; the browser shell must show its package; each stand-in must be where the check computes it.
 - It fails when a named shell's `CTXM_SHELL` is not its attribute name, since `ensure_named_shell` enters a shell
