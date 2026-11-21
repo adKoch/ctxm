@@ -17,6 +17,8 @@ notices scripts `.cache/notices/`.
 | `scripts/check-notices.sh` | fails when `THIRD-PARTY-NOTICES` differs from what `scripts/notices.sh` writes from the locks: a dependency without its notice, a hand edit, or a crate license `scripts/notices/about.toml` does not accept |
 | `scripts/check-default-shell.sh` | fails when the default dev shell, the released `ctxm` or its source archive would pull Chromium, the audit's tools or the advisory data (`flake.nix`'s `audit` and `browser` shells); each advisory input is replaced by a stand-in while evaluating, twice with two different sets, so it fetches and builds nothing and sees any use of an input that changes a checked derivation; also fails when a named shell's `CTXM_SHELL` is not its name; prints each checked derivation |
 | `scripts/check.sh` | the minimal tier: the steps above except `format.sh` and `notices.sh`, one log per step in `.cache/check/`; the summary gives each step's result, time and allowed time (Time budgets) |
+| `scripts/audit.sh` | the dependency audit: fails when `Cargo.lock` or `web/package-lock.json` pins a package with a known vulnerability, naming the package, its version and the advisory; offline, against the advisory data `flake.lock` pins, whose days it prints; not a step of `check.sh` (The dependency audit) |
+| `scripts/update-advisories.sh` | refreshes that advisory data: moves the two advisory inputs of `flake.lock`, and only those, to their newest commits; the only script that fetches advisory data; prints the day and the number of records before and after (The dependency audit) |
 | `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH`; `--help` / `-h` prints the usage (`packaging.md`) |
 
 The release binary is built by `nix build`; `scripts/install.sh` calls it and needs only Nix, not the dev shell
@@ -92,3 +94,62 @@ total                         60s of 300s
   `error: scripts/check.sh stopped: over its budget of 300s (the default; CTXM_BUDGET_SECONDS sets it)`.
 - A stopped step's time includes ending what it had started; its log holds what it printed until the stop.
 - With a failed or stopped step the run exits 1, ending with `error: <n> step(s) failed`.
+
+## The dependency audit
+`scripts/audit.sh` is run at every review and at the milestone and final tests, not by `scripts/check.sh`: a
+known-vulnerable dependency blocks a merge (`.claude/rules/network-security.md` rule 12). It enters the flake's
+`audit` shell, whose first entry downloads the advisory data (about 800 MB) before the time budget starts.
+
+```
+advisory data: crates 2026-11-19 (RustSec), npm 2026-11-20 (GitHub): the days flake.lock records
+control: the crates data finds time 0.1.43 RUSTSEC-2020-0071
+control: the npm data finds lodash 4.17.20 GHSA-35jh-r3h4-6jhm
+Cargo.lock: vulnerable libz-sys 1.1.29 RUSTSEC-2026-0544 "libs-sys: heap buffer overflow"
+Cargo.lock: warning unsound tokio 1.53.2 RUSTSEC-2026-0386 "`AsyncFd::new` and related constructors violate I/O safety"
+Cargo.lock: known vulnerabilities: 1
+web/package-lock.json: known vulnerabilities: 0
+error: the locked dependencies have known vulnerabilities (1, listed above); one blocks a merge, and changing a dependency is the owner's decision
+```
+
+- **What it reads.** `Cargo.lock` with `cargo-audit` against RustSec's advisories, and `web/package-lock.json`
+  (development packages too) with `osv-scanner` against GitHub's advisories for npm. Both are the copies `flake.lock`
+  pins: the audit never fetches, and gives the same answer without a network.
+- **The days** are the days `flake.lock` records for the two sources' commits. There is no age limit: read the days,
+  and refresh when they are old.
+- **A finding** is one line on stdout: the lock, `vulnerable`, the package, its version, the advisory and its title.
+  A field that is not a plain word is quoted and escaped (`\n`, `\"`, `\\`, `\u{1b}`) and cut after 200 characters
+  (`"…"...`), so advisory text cannot forge a line or reach the terminal as a control sequence.
+- **A warning** (`warning <kind>`: `unsound`, `unmaintained`, `notice`) is an advisory that names no vulnerability. It
+  is printed and does not fail the audit. Yanked crates are not checked: that asks crates.io.
+- **Exit codes.** 0: no known vulnerability. 1: a known vulnerability (the `error:` line counts them), or no answer.
+- **No answer is never a pass.** The audit fails (exit 1, one `error:` line on stderr) when
+  - the shell holds other data than `flake.lock` pins, as one entered before a refresh does: leave it and run again;
+  - a control fails: each tool must first find a known advisory in a seeded lock (`scripts/audit/controls/`), so
+    missing, empty or cut data cannot pass;
+  - a tool fails, its report cannot be read, a lock is missing or lists no package, or the tool's exit code and its
+    report disagree. The line names the log in `.cache/audit/`.
+- **Configuration.** The tools run with an empty home, no environment but `PATH`, and their own configuration in
+  `.cache/audit/`: an `audit.toml` or `osv-scanner.toml` of the repository or the home is not read, so none can
+  ignore an advisory. There is no list of accepted advisories.
+- It writes only in `.cache/audit/`: the tools' reports and logs of the last run.
+
+### Refreshing the advisory data
+`scripts/update-advisories.sh` runs `nix flake update advisories-rustsec advisories-github` into a lock of its own in
+`.cache/update-advisories/`, builds the audit shell from it, and only then replaces `flake.lock`; a refresh that
+fails or is stopped leaves `flake.lock` as it was. Never refresh with a plain `nix flake update`: it moves the tools
+too.
+
+```
+before: crates 2026-11-19, 1550 advisories (RustSec); npm 2026-11-20, 8174 records (GitHub)
+after:  crates 2026-11-21, 1556 advisories (RustSec); npm 2026-11-21, 8180 records (GitHub)
+flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock by itself
+```
+
+- When: at the start of each release and before each release candidate.
+- Compare the counts: no lower bound is set, so a sharp drop is the only sign of data that finds less. `before` is
+  not counted when the data pinned now is no longer in the store (it is not fetched again for a count).
+- The download (about 800 MB) counts in the time budget; on a slow connection give it more:
+  `CTXM_BUDGET_SECONDS=1500 scripts/update-advisories.sh`.
+- Then run `scripts/audit.sh` from a plain shell and commit `flake.lock` as a change of its own
+  (`.claude/rules/nix.md` rule 3). Each refresh leaves the old data in the Nix store (3.3 GB) until a garbage
+  collection.

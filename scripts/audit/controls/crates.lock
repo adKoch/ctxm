@@ -1,0 +1,16 @@
+# A control of scripts/audit.sh, not a lock of the project: `time` 0.1.43 has the advisory RUSTSEC-2020-0071, which
+# the crates advisory data must find. Named so that no other tool takes it for a Cargo.lock.
+version = 3
+
+[[package]]
+name = "audit-control"
+version = "0.0.0"
+dependencies = [
+ "time",
+]
+
+[[package]]
+name = "time"
+version = "0.1.43"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ca8a50ef2360fbd1eeb0ecd46795a87a19024eb4b53c5dc916ca1fd95fe62438"
