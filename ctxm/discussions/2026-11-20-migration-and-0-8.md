@@ -154,3 +154,9 @@ beside 1D is accepted (a new file, no shared file edited).
   800-word limit updated; a short `ctxm/wiki/README.md` added); the own Project sections updated to the new path,
   which changed the plan identifiers (sling 3bddb94b…, turn 8209893f…); both applied (22 managed files each); the
   wiki group passes in both. Committed: sling-defender 42af9aff, turn-defender 0d106026 (no remotes).
+
+## Replan (owner, 2026-11-21)
+After main relayed the hand-over of AD-REQ-009 from the "Template metrics tracking setup" session and asked whether
+this session should run it ahead of 0.8 items, the owner: "Let's do whole replanning based on all the stuff that
+joined recently". main: planner run `v0.8-replan` over the v0.8 plan's state, AD-REQ-009 (its plan and decisions),
+the merged follow-ups (1G, 1H) and the saved proposals; REQ-013 stays parked. 1C and 1D finish their reviews meanwhile.
