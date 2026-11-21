@@ -150,3 +150,7 @@ happy-dom 21.0.1 -> 21.0.4, `web/package.json` range `^21.0.4`): the owner, "App
 1C inspection round 1 (main): findings 1 and 2 blocking; finding 5 (refresh not all-or-nothing, not bound to the lock
 read) fixed in round 2 too (network-security rule 11, CLI rule 10); finding 10: the new `scripts/lib/advisories.sh`
 beside 1D is accepted (a new file, no shared file edited).
+- The owner: "Yes, move and apply". Each game's wiki moved to `ctxm/wiki/` (references, the wiki check and its
+  800-word limit updated; a short `ctxm/wiki/README.md` added); the own Project sections updated to the new path,
+  which changed the plan identifiers (sling 3bddb94b…, turn 8209893f…); both applied (22 managed files each); the
+  wiki group passes in both. Committed: sling-defender 42af9aff, turn-defender 0d106026 (no remotes).

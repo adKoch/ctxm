@@ -19,15 +19,15 @@
   - `REQ-012-1D-browser-drivers` (foundation-worker, boundary).
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
-- 2026-11-21 game migrations: drafts (game-code, nix, own CLAUDE.md Project section) in sling-defender and
-  turn-defender `.ctxm/draft/`, uncommitted, nothing applied; clean previews in `reports/game-migration-drafts/`.
-  Owner: 800 words, main workflow (games now on `main`), old setup to `agents/pre-templates/` (git mv done,
-  uncommitted). Waits on the owner: the wiki path (0.7 has no `--var` for a draft: move `wiki/` to `ctxm/wiki/` or
-  wait for 0.8), then a yes on plans 61f743f8 (sling) and 8892c702 (turn); then commit in each game.
+- 2026-11-21 game migrations DONE: sling-defender 42af9aff, turn-defender 0d106026 on `main` (game-code, nix, own
+  Project section; old setup in `agents/pre-templates/`; wiki in `ctxm/wiki/`, 800 words). Left for each game's own
+  session (owner's call): its resume point `agents/leader/progress.md` → `ctxm/main/progress.md`, the librarian seed
+  batch; turn-defender's untracked `.codex/`, `AGENTS.md`, `diff.out`, `agents/leader/for-0.9.md`; the full
+  selective check (turn-defender's hit the 300 s budget; one e2e timing failure, `test_v05_pause_frame_timing`).
 - Waits on the owner, blocks nothing: metrics for comparing template setups (proposal in
   `ctxm/discussions/2026-11-21-template-metrics.md`; owner "In the templates": draft request set
   ai-directives `main/requests/REQ-009-setup-metrics`; timing "With 0.8, back-fill"; APPROVED ("Approve"); map done; outline topic later with a new librarian version; planner
-  `AD-REQ-009-plan`; open with the owner: back-fill of 0.1-0.7, collector tooling); wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
+  `AD-REQ-009-plan` done, plan `ctxm/plans/AD-REQ-009.md`; main decided M1 yes, M2-M5 as read; owner answered O1-O4, O6 (no library flake: tools a listed requirement); replan `AD-REQ-009-plan` running; O7 open); wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
   call); proposal audit-date-from-data.
 
 - 2026-11-21 learning from sightings (`ctxm/discussions/2026-11-21-learning-from-sightings.md`): owner "Draft
