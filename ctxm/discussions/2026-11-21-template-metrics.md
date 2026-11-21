@@ -69,3 +69,15 @@ The owner: "In the templates". Drafted as the library's request set
 
 ### Timing (owner, 2026-11-21)
 The owner: "With 0.8, back-fill". Recorded in the library's REQ-009; the request set itself still waits for approval.
+
+### Approval (owner, 2026-11-21)
+The owner: "Approve". REQ-009 in the library is approved, with its two open points (back-fill of 0.1-0.7, the
+collector's tooling) left for the owner. Task names use the prefix `AD-` (`AD-REQ-009-…`) so they do not collide
+with this project's archived REQ-009.
+
+### Doc map (2026-11-21)
+Librarian `AD-REQ-009-map`: `ai-directives/main/requests/REQ-009-setup-metrics/doc-map.md`; four questions for the
+owner (outline topic, collector tooling, compaction-summary tokens, no library outline yet); proposal saved as
+`ctxm/proposals/process-outline-topic.md`.
+- Outline topic: "Let's add it for later actually so that it could be added to new version of librarian". Out of
+  scope for REQ-009; kept as a proposal for the librarian's next version.

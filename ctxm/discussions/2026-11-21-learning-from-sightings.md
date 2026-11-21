@@ -13,3 +13,13 @@ and try to avoid it without external help?"
 - A sighting can reach the wiki as description through the librarian; it becomes a rule, or a change to a rule or role
   file, only through the owner. So the loop closes only with the owner, by design.
 - Open question to the owner: whether to change any of this.
+
+## Owner, 2026-11-21
+"Draft request set" → REQ-013 (draft): `ctxm/requests/REQ-013-learning-from-sightings/request.md`.
+
+## Owner, 2026-11-21 (after the doc map)
+"I didn't mean to stop specifically this situation. I was wondering whether we could actually develop an improvement
+to our methodlogy which could in general be able to handle those problems"
+
+main: REQ-013 rewritten as a general learning loop for any problem an agent meets while working; the pkill case is
+kept only as the worked example. Librarian map re-run on the changes.

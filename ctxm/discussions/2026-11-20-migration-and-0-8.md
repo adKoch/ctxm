@@ -138,3 +138,10 @@ Asked how to handle libz-sys 1.1.29 (RUSTSEC-2026-0544, -0418), pulldown-cmark 0
 happy-dom 21.0.1 (dev; GHSA-834v-8h66-3h79), the owner: "Upgrade all three". main: one task
 `REQ-012-1H-advisory-upgrades`, one commit per package; the exact versions go to the owner before merge.
 Open, later: whether `unsound` warnings fail the audit; whether an accepted-advisory list is wanted.
+- The owner on main's three points: "1. lets accept 800 2. We can leave old branches with releases and switch to main
+  workflow 3. let's save those changes into some fallback place and use only the fresh one".
+  main: both games now on `main` (turn-defender's `main` fast-forwarded to `release/0.9`, 4 commits; the release
+  branches stay as they are); the old CLAUDE.md, agents and rules moved with `git mv` to `agents/pre-templates/`
+  with a README (uncommitted). ctxm 0.7 cannot give `--var` to a draft apply, so the wiki path is still the default
+  `ctxm/wiki/`; dry runs: sling-defender plan 61f743f8…, turn-defender plan 8892c702…, each with 2 code-running
+  changes (the guard hook, `.claude/settings.json`).

@@ -21,12 +21,21 @@
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
 - 2026-11-21 game migrations: drafts (game-code, nix, own CLAUDE.md Project section) in sling-defender and
   turn-defender `.ctxm/draft/`, uncommitted, nothing applied; clean previews in `reports/game-migration-drafts/`.
-  Waits on the owner: wiki values (hand edit of draft.toml refused), branch model (release/<x.y>), where the
-  game-specific rules the templates lack go (two comparison reports, 39 and 31 items).
+  Owner: 800 words, main workflow (games now on `main`), old setup to `agents/pre-templates/` (git mv done,
+  uncommitted). Waits on the owner: the wiki path (0.7 has no `--var` for a draft: move `wiki/` to `ctxm/wiki/` or
+  wait for 0.8), then a yes on plans 61f743f8 (sling) and 8892c702 (turn); then commit in each game.
 - Waits on the owner, blocks nothing: metrics for comparing template setups (proposal in
   `ctxm/discussions/2026-11-21-template-metrics.md`; owner "In the templates": draft request set
-  ai-directives `main/requests/REQ-009-setup-metrics`; timing "With 0.8, back-fill"; waits for approval); wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
+  ai-directives `main/requests/REQ-009-setup-metrics`; timing "With 0.8, back-fill"; APPROVED ("Approve"); map done; outline topic later with a new librarian version; planner
+  `AD-REQ-009-plan`; open with the owner: back-fill of 0.1-0.7, collector tooling); wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
   call); proposal audit-date-from-data.
+
+- 2026-11-21 learning from sightings (`ctxm/discussions/2026-11-21-learning-from-sightings.md`): owner "Draft
+  request set" → REQ-013 draft `ctxm/requests/REQ-013-learning-from-sightings/` (no release). Librarian map
+  `REQ-013-map` done (proposal `known-hazards-page-timing`). Owner: "I didn't mean to stop specifically this
+  situation" → REQ-013 rewritten as a general learning loop (pkill = worked example); re-map `REQ-013-map` done (no pages written; 3 gaps to the owner).
+  Waits on the owner: approval and the set's 3 questions (template library or project-only; the without/with-owner
+  split; apply the pkill prevention now or wait).
 
 ## Next steps (release 0.8)
 1. Each submission: inspector ∥ reviewer (from 1C's merge on, the reviewer also runs `scripts/audit.sh`).
