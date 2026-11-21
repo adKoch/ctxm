@@ -15,7 +15,7 @@
     (owner: "Upgrade all three"), unsound warnings fail or not, an accepted-advisory list or not. r1 reviewer: 1
     blocking (no saved test). Inspector r1: 2 blocking (false-pass path; no saved test) + 8 nits, caselist for T-1 in ctxm/tmp/<task>/inspection-round-1.md. Round 2: problem-solver fixing.
   - `REQ-012-1H-advisory-upgrades` (problem-solver, boundary): libz-sys, pulldown-cmark, happy-dom; one commit each;
-    submitted (4dc5c0d3, 36d44a0b, 53abad0a); owner "Approve versions"; inspector ∥ reviewer r1.
+    submitted (4dc5c0d3, 36d44a0b, 53abad0a); owner "Approve versions" (zlib 1.4 included); inspector r1 nothing blocking; reviewer pending.
   - `REQ-012-1D-browser-drivers` (foundation-worker, boundary).
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
@@ -34,8 +34,10 @@
   request set" → REQ-013 draft `ctxm/requests/REQ-013-learning-from-sightings/` (no release). Librarian map
   `REQ-013-map` done (proposal `known-hazards-page-timing`). Owner: "I didn't mean to stop specifically this
   situation" → REQ-013 rewritten as a general learning loop (pkill = worked example); re-map `REQ-013-map` done (no pages written; 3 gaps to the owner).
-  Waits on the owner: approval and the set's 3 questions (template library or project-only; the without/with-owner
-  split; apply the pkill prevention now or wait).
+  PARKED (owner "let's add it for potential changes for after current release is done so that it could be put into
+  new librarian version"): blocks nothing in 0.8. After 0.8: take it to the template library as input for a new
+  librarian version; then its open questions (without/with-owner split; pkill prevention now or with the loop) and
+  the librarian's gaps (outline topic, which agent loads which rule) go to the owner.
 
 ## Next steps (release 0.8)
 1. Each submission: inspector ∥ reviewer (from 1C's merge on, the reviewer also runs `scripts/audit.sh`).
@@ -60,6 +62,7 @@
 - 0.5 / 0.5.1: DONE. v0.5.1 tagged on 43f17ee (owner "Approve", 2026-11-12). Next: 0.6 requirements with the owner (wiki proposals for 0.6, line-width rule, toml-taken-item-loses-whitespace; possible: array identity keys such as hook matcher, CLI way to change a file already in a template). Lesson: the tester may switch the main checkout to a test branch; check `git branch --show-current` before committing records while it runs.
 - 0.6 STARTED 2026-11-16: REQ-006 approved (inherits-from list in web UI, coloured direct/indirect/fork). v0.6-plan milestone 1: TSK-131 (API lineage, wave 1) → TSK-132 (UI, wave 2). TSK-131 merged ce69ed9, TSK-132 merged f479151 (both PASS). Milestone 1 tested (pass), librarian batch done (93d210c). Owner "Drop it" → TSK-133 (milestone 2) merged 77ae781, tested pass. REQ-006 fully delivered. Owner "Release 0.6 now": TSK-134 version 0.6.0 merged 587d3f5, final test PASS, tagged v0.6.0-rc.1; owner requested change (REQ-006 amendment 1: direct open / indirect closed sections) → TSK-135 merged f34efe4, final test PASS, tagged v0.6.0-rc.2; owner change (amendment 2: no direct/indirect pills) → TSK-136 merged 76ad434, final PASS, tagged v0.6.0-rc.3 on bf6a1a8 (pushed), REL-v0.6.0-rc.3.md awaiting owner acceptance → then tag v0.6.0 on bf6a1a8, close plan, REQ-006 done. "ok, but …" from the owner = change request, not approval. 2026-11-17: owner added REQ-007 (sort by inheritance + library graph) to 0.6 → rc.3 superseded; TSK-137..142 merged; DEF-006/007 found and closed; final test round 2 PASS on 895f318; tagged rc.4; owner changes (REQ-007 amendment 1) → TSK-143/144; rc.5 superseded by REQ-008 (outline + network, ADR-021 d3-force) → TSK-145..148; tagged rc.6; owner changes (REQ-008 amendment 1: no "also under", hover-only underline) → TSK-149, TSK-150 (correction); final PASS on ac4a3b5; tagged v0.6.0-rc.7; owner accepted 2026-11-17 → v0.6.0 tagged on d0f2e27 (pushed); plan and REQ-006/007/008 done. 0.6 RELEASED. The earlier 0.6 candidates move to 0.7 planning.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
+- After 0.8: REQ-013 (learning from sightings) → template library, new librarian version (owner 2026-11-21).
 
 ## Dispatching note
 Since 2026-10-12 the project agent types (`worker`, `reviewer`, `tester`, `librarian`) load directly. Relay
