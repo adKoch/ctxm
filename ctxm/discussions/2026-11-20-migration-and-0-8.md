@@ -160,3 +160,6 @@ After main relayed the hand-over of AD-REQ-009 from the "Template metrics tracki
 this session should run it ahead of 0.8 items, the owner: "Let's do whole replanning based on all the stuff that
 joined recently". main: planner run `v0.8-replan` over the v0.8 plan's state, AD-REQ-009 (its plan and decisions),
 the merged follow-ups (1G, 1H) and the saved proposals; REQ-013 stays parked. 1C and 1D finish their reviews meanwhile.
+1C inspection round 2 (main): the rest of finding 2 (no saved test for `scripts/audit.sh`'s own rules: tool
+isolation, the controls, the shell check, the two no-answer refusals) stays blocking under rule 13 and goes into 1C's
+round 3 (the last), not a separate item. N8 (scope reaches `scripts/test.sh` and `tests-and-tags.md`) is accepted.
