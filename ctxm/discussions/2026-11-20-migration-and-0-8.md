@@ -165,3 +165,10 @@ isolation, the controls, the shell check, the two no-answer refusals) stays bloc
 round 3 (the last), not a separate item. N8 (scope reaches `scripts/test.sh` and `tests-and-tags.md`) is accepted.
 Replan saved as `ctxm/plans/v0.8.md` (planner run `v0.8-replan`); main answered Q-M1 to Q-M5 in the plan. Placed
 proposals deleted (13); the rest wait in `ctxm/proposals/` with the plan's questions Q-O1 to Q-O9 for the owner.
+
+## 1L inspection (main, 2026-11-21)
+The inspector found that `unapply --template`'s review can say "kept as it is; no longer managed" for a file a
+template that stays still holds (a case 0.7 already had). main: a defect against REQ-009 (the review says something
+false); 1L's round 2 (problem-solver) first reproduces it end to end; if it reproduces, the review reads the history
+after the plan, as the draft's apply review does, with a saved regression test. If it does not reproduce, only the
+false comment goes.
