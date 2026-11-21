@@ -140,15 +140,18 @@ error: the locked dependencies have known vulnerabilities (1, listed above); one
   it with whatever tools are on `PATH`.
 - It writes only in a folder of its own under `.cache/audit/`, one per run, so two audits in one checkout do not
   meet. The folder is removed when the audit answered (found vulnerabilities or none) and kept after no answer, for
-  the log its error line names.
+  the log its error line names; a later run removes kept folders older than the longest time budget (28 hours).
+- Its rules (the isolation, the controls, the shell check, the no-answer refusals) have saved tests on stand-in tools
+  in `scripts/audit/tests/`, run by `scripts/test.sh`.
 
 ### Refreshing the advisory data
 `scripts/update-advisories.sh` runs `nix flake update advisories-rustsec advisories-github` into a lock of its own in a
 folder of the run under `.cache/update-advisories/`, based on a copy of `flake.lock` taken at its start; it builds the
-audit shell from it, counts, and only then replaces `flake.lock` by renaming a staged copy over it. A refresh that
-fails or is stopped leaves `flake.lock` as it was, and one that finds `flake.lock` changed since its start (a checkout,
-a merge) refuses and leaves it as it is now: run it again. Never refresh with a plain `nix flake update`: it moves the tools
-too.
+audit shell from it, counts, and only then renames the new lock from that folder over `flake.lock`, so nothing is
+staged outside `.cache/`. A refresh that fails or is stopped leaves `flake.lock` as it was, and one that finds
+`flake.lock` changed since its start (a checkout, a merge) refuses and leaves it as it is now: run it again. The run's
+folder is kept after a failure or a `before:` line naming its log, and removed by a later run once older than 28
+hours. Never refresh with a plain `nix flake update`: it moves the tools too.
 
 ```
 before: crates 2026-11-19, 1550 advisories (RustSec); npm 2026-11-20, 8174 records (GitHub)

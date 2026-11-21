@@ -32,8 +32,8 @@ Advisory records (two remote repositories) and the two locks come from outside. 
 | A fetch | never: `--no-fetch`, `--offline`, the yanked check off | `scan_crates`, `scan_npm` |
 
 A refusal is exit 1 with one `error:` line; tool output stays in the run's folder. Saved tests in
-`scripts/audit/tests/` (`../../testing/tests-and-tags.md`) cover the escaping, the readers' refusals and the
-agreement rule; the shell's parts are probed.
+`scripts/audit/tests/` (`../../testing/tests-and-tags.md`) cover the escaping, the readers' refusals, the
+agreement rule and `audit.sh`'s rules, on stand-in tools that read configuration as the real ones do.
 
 ## Parts, in reading order
 - `scripts/audit.sh`: its header, then `main`: the order (shell check, controls, the two locks) and the effects.
@@ -42,7 +42,7 @@ agreement rule; the shell's parts are probed.
 - `scripts/audit/answer.mjs`: pure, the agreement rule; the answer is the last line. `report.mjs` is the edge: exit 0
   answered, any other exit (Node's own failures too) no answer.
 - `scripts/audit/controls/`: seeded locks with one long-known advisory each, named so that no tool takes them for
-  the project's locks.
+  project locks.
 - `scripts/lib/advisories.sh`: `print_flake_advisories`, the flake's values for the data, shared with the refresh
   (`scripts/update-advisories.sh`; `extending.md`).
 

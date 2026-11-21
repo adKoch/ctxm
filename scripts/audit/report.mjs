@@ -7,14 +7,14 @@
 // answer is only ever in the last line.
 
 import { readFileSync } from "node:fs";
-import { answerLines } from "./answer.mjs";
+import { decideAnswer } from "./answer.mjs";
 import { escapeField } from "./findings.mjs";
 
 const NO_ANSWER = 2;
 
 try {
   const [ecosystem, reportPath, toolStatus] = process.argv.slice(2);
-  const lines = answerLines({ ecosystem, reportText: readFileSync(reportPath ?? "", "utf8"), toolStatus });
+  const lines = decideAnswer({ ecosystem, reportText: readFileSync(reportPath ?? "", "utf8"), toolStatus });
   process.stdout.write(lines.map((line) => `${line}\n`).join(""));
 } catch (error) {
   // A parse error quotes the report, which holds advisory text.

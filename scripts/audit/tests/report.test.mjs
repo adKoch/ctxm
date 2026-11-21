@@ -1,17 +1,16 @@
 // report.mjs is the edge scripts/audit.sh runs: exit 0 only with an answer, and no raw outside text on stderr.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { after, test } from "node:test";
+import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { RAW_CONTROL, crateAdvisory, crateReport } from "./reports.mjs";
+import { makeScratchDir } from "./scratch.mjs";
 
 const REPORT_SCRIPT = fileURLToPath(new URL("../report.mjs", import.meta.url));
 const NO_ANSWER = 2;
-const REPORTS_DIR = mkdtempSync(join(tmpdir(), "audit-report-test-"));
-after(() => rmSync(REPORTS_DIR, { recursive: true, force: true }));
+const REPORTS_DIR = makeScratchDir("report");
 
 /**
  * Runs report.mjs on a report written to a file of its own, as audit.sh does.
@@ -52,7 +51,7 @@ test("a missing tool exit code exits with no answer", () => {
 });
 
 test("a parse error that quotes hostile report text prints it escaped on one line", () => {
-  const run = runReport("npm", '\u001b[2J\u0007\nerror: forged‮ "', "0");
+  const run = runReport("npm", '\u001b[2J\u0007\nerror: forged\u202e "', "0");
   assert.equal(run.status, NO_ANSWER);
   assert.equal(run.stderr.split("\n").length, 2);
   assert.doesNotMatch(run.stderr.trimEnd(), RAW_CONTROL);

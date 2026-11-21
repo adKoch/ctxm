@@ -20,22 +20,29 @@ readonly LOCK="$REPO_ROOT/flake.lock"
 readonly ADVISORY_INPUTS=(advisories-rustsec advisories-github)
 WORK_DIR=""
 SHOWN_WORK_DIR=""
-STAGED_LOCK=""
 FINISHED=""
+KEEP_WORK_DIR=""
 
 main() {
   prepare_work_dir
   trap clean_up EXIT
   describe_pinned_data
   write_new_lock
-  if cmp -s "$WORK_DIR/new.lock" "$WORK_DIR/read.lock"; then
-    FINISHED=1
+  if new_lock_moves_nothing; then
     printf 'the advisory data is already the newest; flake.lock is unchanged\n'
-    return
+  else
+    install_new_data
   fi
+  FINISHED=1
+}
+
+new_lock_moves_nothing() {
+  cmp -s "$WORK_DIR/new.lock" "$WORK_DIR/read.lock"
+}
+
+install_new_data() {
   describe_new_data
   replace_lock
-  FINISHED=1
   printf 'flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock by itself\n'
 }
 
@@ -43,6 +50,7 @@ main() {
 # is based on.
 prepare_work_dir() {
   mkdir -p "$REFRESHES_DIR"
+  remove_stale_runs "$REFRESHES_DIR"
   WORK_DIR="$(mktemp -d "$REFRESHES_DIR/run.XXXXXX")"
   SHOWN_WORK_DIR="${WORK_DIR#"$REPO_ROOT"/}"
   cp "$LOCK" "$WORK_DIR/read.lock"
@@ -52,10 +60,16 @@ prepare_work_dir() {
 describe_pinned_data() {
   if ! print_flake_advisories --offline --reference-lock-file "$WORK_DIR/read.lock" \
     >"$WORK_DIR/before" 2>"$WORK_DIR/before.log"; then
-    printf 'before: the data pinned now is not in the store, so it is not counted (%s/before.log)\n' "$SHOWN_WORK_DIR"
+    note_before_not_counted "the data pinned now is not in the store, so it is not counted"
   elif ! print_counts before; then
-    printf 'before: the data pinned now cannot be counted (%s/before.log)\n' "$SHOWN_WORK_DIR"
+    note_before_not_counted "the data pinned now cannot be counted"
   fi
+}
+
+# The line names its log, so the run's folder is kept for it (remove_stale_runs removes it later).
+note_before_not_counted() {
+  KEEP_WORK_DIR=1
+  printf 'before: %s (%s/before.log)\n' "$1" "$SHOWN_WORK_DIR"
 }
 
 # Writes the lock with only the advisory inputs moved; nix writes nothing when they are already the newest.
@@ -90,24 +104,22 @@ count_rustsec_advisories() {
   find "$1/crates" "$1/rust" -type f -name '*.md' | wc -l
 }
 
-# Stages the new lock next to flake.lock and renames it over flake.lock in one step, so an interrupted refresh leaves
-# the old one whole. A flake.lock that changed since it was read (a checkout, a merge) is left as it is.
+# Renames the new lock from the run's folder over flake.lock in one step, so an interrupted refresh leaves the old one
+# whole and stages nothing outside the ignored .cache/. A rename is one step only within one file system, so another
+# one under .cache/ is refused. A flake.lock that changed since it was read (a checkout, a merge) is left as it is.
 replace_lock() {
-  STAGED_LOCK="$(mktemp "$REPO_ROOT/.flake.lock.XXXXXX")"
-  cp "$WORK_DIR/new.lock" "$STAGED_LOCK"
-  chmod --reference="$LOCK" "$STAGED_LOCK"
+  [[ "$(stat -c %d "$WORK_DIR")" == "$(stat -c %d "$REPO_ROOT")" ]] \
+    || die "$SHOWN_WORK_DIR is on another file system than flake.lock, so the lock cannot be replaced in one step;" \
+      "flake.lock is unchanged; keep .cache/ inside the checkout's file system"
+  chmod --reference="$LOCK" "$WORK_DIR/new.lock"
   cmp -s "$WORK_DIR/read.lock" "$LOCK" \
     || die "flake.lock changed while the refresh ran; it is left as it is now; run $(shown_script_path) again"
-  mv -f "$STAGED_LOCK" "$LOCK"
-  STAGED_LOCK=""
+  mv -f "$WORK_DIR/new.lock" "$LOCK"
 }
 
-# A staged lock never stays behind; the run's folder stays only when the refresh failed, for the log its line names.
+# The run's folder stays when the refresh failed or a line named a log there, for that log.
 clean_up() {
-  if [[ -n "$STAGED_LOCK" ]]; then
-    rm -f "$STAGED_LOCK"
-  fi
-  if [[ -n "$FINISHED" ]]; then
+  if [[ -n "$FINISHED" && -z "$KEEP_WORK_DIR" ]]; then
     rm -rf "$WORK_DIR"
   fi
 }

@@ -44,6 +44,7 @@ main() {
 # the repository is read, so none can ignore an advisory, and nothing can be planted in the folder before the run.
 prepare_work_dir() {
   mkdir -p "$AUDITS_DIR"
+  remove_stale_runs "$AUDITS_DIR"
   WORK_DIR="$(mktemp -d "$AUDITS_DIR/run.XXXXXX")"
   SHOWN_WORK_DIR="${WORK_DIR#"$REPO_ROOT"/}"
   mkdir -p "$WORK_DIR/home" "$WORK_DIR/cargo-home"

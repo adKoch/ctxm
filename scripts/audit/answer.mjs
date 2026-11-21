@@ -27,7 +27,7 @@ const ANSWER_OF_TOOL_STATUS = new Map([
  * @param {Scan} scan
  * @returns {string[]}
  */
-export function answerLines({ ecosystem, reportText, toolStatus }) {
+export function decideAnswer({ ecosystem, reportText, toolStatus }) {
   const findings = selectReader(ecosystem)(JSON.parse(reportText));
   const answer = findings.vulnerable.length > 0 ? "vulnerable" : "none";
   requireAnswer(
