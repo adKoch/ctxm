@@ -11,7 +11,10 @@
 - REPLANNED 2026-11-21 (owner "Let's do whole replanning…"): `ctxm/plans/v0.8.md` from run `v0.8-replan` (5ecc90f2),
   0.8 + AD-REQ-009 interleaved; dated chain 1I → AD-C1 → AD-A3 → AD-A5 → AD-D1 → AD-D3 (D3 by 2026-12-08, owner's go).
   Owner questions Q-O1..Q-O9 open (end of the plan); main answered Q-M1..Q-M5 in the plan.
-  - `REQ-012-1I-flake-split` (foundation-worker, boundary): started from 5ecc90f2. Next free slot: 1L, AD-A6.
+  - `REQ-012-1I-flake-split` (foundation-worker, boundary): started from 5ecc90f2.
+  - `REQ-009-1L-kept-unmanaged-one-path`: submitted d8cf8ac9+8efd7c84; inspector ∥ reviewer r1.
+  - `AD-REQ-009-A6-template-text` (library repo, worktree `../ai-directives-wt/<task>`, from c29281a): started.
+    Library note: its REQ-009 request set is untracked in ai-directives main; not committed by this session.
 - Merged: 1B (b8c31009, 2 rounds), 1A (00955f0a, 3 rounds), 1E (6574425c, 1 round), 1G follow-up (9f129fa7, 2
   rounds). `check.sh` has 7 steps (64 s on main).
 - In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), from 92f2950e:
