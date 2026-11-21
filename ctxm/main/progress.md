@@ -16,7 +16,7 @@
     blocking (no saved test). Inspector r1: 2 blocking (false-pass path; no saved test) + 8 nits, caselist for T-1 in ctxm/tmp/<task>/inspection-round-1.md. Round 2: problem-solver fixing.
 - Merged: `REQ-012-1H-advisory-upgrades` (d3807840, 1 round): libz-sys 1.1.33, pulldown-cmark 0.13.6, happy-dom 21.0.4;
   0 known vulnerabilities (4 unsound warnings remain, owner open).
-  - `REQ-012-1D-browser-drivers` (foundation-worker, boundary).
+  - `REQ-012-1D-browser-drivers` (boundary): submitted 221141cf; inspector ∥ reviewer r1.
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
 - 2026-11-21 game migrations DONE: sling-defender 42af9aff, turn-defender 0d106026 on `main` (game-code, nix, own

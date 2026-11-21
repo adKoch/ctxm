@@ -81,3 +81,11 @@ owner (outline topic, collector tooling, compaction-summary tokens, no library o
 `ctxm/proposals/process-outline-topic.md`.
 - Outline topic: "Let's add it for later actually so that it could be added to new version of librarian". Out of
   scope for REQ-009; kept as a proposal for the librarian's next version.
+
+### Plan decisions (owner, 2026-11-21)
+- O1, the collector's language: "bash + jq".
+- O2, a flake for the library: "It's ok to skip where to take it from and just make it listed as a requirement that
+  needs to be taken care of".
+- O3, jq in context-manager's dev shell: "Yes, add jq" (coreutils not added with it).
+- O4, the Leader baseline: "Records + transcripts".
+- O6, main's own sessions: "Yes, record them".
