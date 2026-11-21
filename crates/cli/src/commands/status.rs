@@ -16,8 +16,6 @@ use crate::porcelain;
 /// one name `status`, `apply` and `draft` use.
 pub(super) const OWN: &str = "the project's own";
 
-pub(super) use crate::porcelain::{kept_unmanaged, KEPT_UNMANAGED};
-
 pub fn show(output: &Output) -> Result<ExitStatus, CliError> {
     let status = project_status(&project()).map_err(broken_history)?;
     let status = status.ok_or_else(not_managed)?;

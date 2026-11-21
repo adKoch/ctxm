@@ -89,6 +89,7 @@ impl ReviewedFile for TakenOutFile<'_> {
     }
 
     fn note(&self) -> Option<String> {
+        // A template taken out always leaves (`release`): a kept file is never managed after it.
         kept_unmanaged(self.file, false).then(|| KEPT_UNMANAGED.to_string())
     }
 
