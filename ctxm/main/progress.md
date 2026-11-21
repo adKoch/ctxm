@@ -8,9 +8,13 @@
 - Done: doc maps (2330bc1c, REQ-010 re-map ba76ce96); REQ-010 amendment 1 approved with f-l (850c2d3d); plan
   saved `ctxm/plans/v0.8.md` (19d8baf0). main decided D5 (no-change release exits 1), D8 (draft pins, `ctxm show`).
 - W0 done (e3e4b6b2). Owner decided the plan ("Take suggestions", 45e4a180); behaviours in REQ-010, REQ-011.
+- REPLANNED 2026-11-21 (owner "Let's do whole replanning…"): `ctxm/plans/v0.8.md` from run `v0.8-replan` (5ecc90f2),
+  0.8 + AD-REQ-009 interleaved; dated chain 1I → AD-C1 → AD-A3 → AD-A5 → AD-D1 → AD-D3 (D3 by 2026-12-08, owner's go).
+  Owner questions Q-O1..Q-O9 open (end of the plan); main answered Q-M1..Q-M5 in the plan.
+  - `REQ-012-1I-flake-split` (foundation-worker, boundary): started from 5ecc90f2. Next free slot: 1L, AD-A6.
 - Merged: 1B (b8c31009, 2 rounds), 1A (00955f0a, 3 rounds), 1E (6574425c, 1 round), 1G follow-up (9f129fa7, 2
-  rounds; its r2 nits in proposal budget-and-check-nits-1g). `check.sh` has 7 steps (64 s on main).
-- In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), round 1 each, from 92f2950e:
+  rounds). `check.sh` has 7 steps (64 s on main).
+- In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), from 92f2950e:
   - `REQ-012-1C-audit-script` (boundary): submitted 2a9e2540; inspector ∥ reviewer r1. Owner asked: the 5 advisories
     (owner: "Upgrade all three"), unsound warnings fail or not, an accepted-advisory list or not. r1 reviewer: 1
     blocking (no saved test). Inspector r1: 2 blocking (false-pass path; no saved test) + 8 nits, caselist for T-1 in ctxm/tmp/<task>/inspection-round-1.md. Round 2 fix 69b6ca94: reviewer PASS; inspector r2: audit.sh's own rules still untested (blocking, rule 13). Round 3 (last): problem-solver.
