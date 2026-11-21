@@ -12,7 +12,10 @@
   rounds; its r2 nits in proposal budget-and-check-nits-1g). `check.sh` has 7 steps (64 s on main).
 - In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), round 1 each, from 92f2950e:
   - `REQ-012-1C-audit-script` (boundary): submitted 2a9e2540; inspector ∥ reviewer r1. Owner asked: the 5 advisories
-    (dependency items?), unsound warnings fail or not, an accepted-advisory list or not.
+    (owner: "Upgrade all three"), unsound warnings fail or not, an accepted-advisory list or not. r1 reviewer: 1
+    blocking (no saved test; main: rule 13, blocking). Waiting for the inspector, then round 2.
+  - `REQ-012-1H-advisory-upgrades` (problem-solver, boundary): libz-sys, pulldown-cmark, happy-dom; one commit each;
+    exact versions to the owner before merge.
   - `REQ-012-1D-browser-drivers` (foundation-worker, boundary).
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
