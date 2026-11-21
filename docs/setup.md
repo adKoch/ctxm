@@ -4,6 +4,18 @@
 2. Run any script (`scripts/check.sh`); it enters the pinned dev shell by itself. Or run `nix develop`, or
    `direnv allow` once to load the shell on `cd`.
 
+## The audit and browser shells
+`nix develop` enters the default shell, which is all `scripts/check.sh` needs. Two large downloads stay out of it,
+each in a shell of its own (`nix/named-shells.nix`):
+
+| Shell | Enter | Brings | The first entry downloads |
+|---|---|---|---|
+| `audit` | `nix develop .#audit` | `cargo-audit`, `osv-scanner` and the advisory data they read offline | the advisory data: 800 MB, 3.3 GB in the store |
+| `browser` | `nix develop .#browser` | Chromium, at `$CTXM_CHROMIUM` and not on the `PATH` | Chromium: 1.9 GB |
+
+A script that needs one enters it by itself, before its time budget starts (`scripts.md`, "Time budgets"); entering
+needs the network again after a garbage collection removed the download. `direnv` loads only the default shell.
+
 ## Web UI packages
 The dev shell brings Node and Biome, and builds the web UI's npm packages from `web/package-lock.json` (Nix fetches
 each package the lock names, checked against its integrity hash; nothing else is fetched). The first entry into the

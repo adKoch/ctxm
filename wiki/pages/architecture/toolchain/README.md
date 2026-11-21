@@ -1,16 +1,16 @@
 ---
-covers: [flake.nix, flake.lock, .envrc, scripts/lib/common.sh, scripts/lib/web.sh, scripts/lib/budget.sh]
-reviewed: 2026-11-20
+covers: [flake.nix, flake.lock, nix/**, .envrc, scripts/lib/common.sh, scripts/lib/web.sh, scripts/lib/budget.sh]
+reviewed: 2026-11-21
 ---
 # The flake and the dev shells
 
-What `flake.nix` pins, the default dev shell's tools and variables, and how a pin is updated; the rule is
-`.claude/rules/nix.md`.
+What `flake.nix` pins, the files of `nix/` it reads, the default dev shell's tools and variables, and how a pin is
+updated; the rule is `.claude/rules/nix.md`.
 
 | Item | What it covers |
 |---|---|
-| `shells.md` | The `audit` and `browser` shells, what they download and when, the npm advisory data, adding one |
-| `default-shell-check.md` | How `scripts/check-default-shell.sh` keeps them out of the default shell, and what it does not see |
+| `shells.md` | The `audit` and `browser` shells, what they download and when, the npm advisory data, adding a tool, a shell or an input |
+| `default-shell-check.md` | How `scripts/check-default-shell.sh` keeps them out of the default shell, what it does not see, what each file is handed |
 
 ## What is pinned
 - `nixpkgs` on the release channel `nixos-26.05`: every tool, at the version that revision carries.
@@ -22,6 +22,17 @@ What `flake.nix` pins, the default dev shell's tools and variables, and how a pi
 - Platforms: `x86_64-linux` and `aarch64-linux`. Only x86_64 is built and checked
   (`../../development/packaging/README.md`).
 - The web UI's npm packages are fetched by Nix from `web/package-lock.json` (`../../development/web/README.md`).
+
+## The files
+`flake.nix` holds the inputs and the outputs, and imports each part by name. A part is
+`{ what the flake hands it }: pkgs: …`, under 200 lines.
+- `nix/product.nix`: the released `ctxm`, the web UI's packages and build, musl's notice, the source archive.
+- `nix/advisories.nix`: the advisory data as each tool reads it, with its day.
+- `nix/default-shell.nix`: the default shell.
+- `nix/named-shells.nix`: `audit` and `browser`.
+
+Where a new tool, shell or input goes: `shells.md`, "Adding a tool, a shell or an input". What each part is handed
+and what must not change: `default-shell-check.md`, "Beside the check".
 
 ## The default shell
 | Tool | Why |
