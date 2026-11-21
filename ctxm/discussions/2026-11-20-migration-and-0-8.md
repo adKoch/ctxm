@@ -147,3 +147,6 @@ Open, later: whether `unsound` warnings fail the audit; whether an accepted-advi
   changes (the guard hook, `.claude/settings.json`).
 Exact versions shown (libz-sys 1.1.29 -> 1.1.33 with bundled zlib 1.3.2 -> 1.4; pulldown-cmark 0.13.4 -> 0.13.6;
 happy-dom 21.0.1 -> 21.0.4, `web/package.json` range `^21.0.4`): the owner, "Approve versions".
+1C inspection round 1 (main): findings 1 and 2 blocking; finding 5 (refresh not all-or-nothing, not bound to the lock
+read) fixed in round 2 too (network-security rule 11, CLI rule 10); finding 10: the new `scripts/lib/advisories.sh`
+beside 1D is accepted (a new file, no shared file edited).
