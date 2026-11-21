@@ -127,3 +127,8 @@ that the default shell stays light (proposal `default-shell-light-check` placed 
 - The owner: "Draft both". main made a draft in each (`game-code`, `nix`, own `CLAUDE.md` Project section with an
   archive line), at library commit 907e900. Setting the wiki values by hand in `.ctxm/draft/draft.toml` was refused
   by the permission check; the drafts use the template defaults (`ctxm/wiki`) until the owner decides.
+
+## 1C review, main's decision (2026-11-21)
+- Reviewer finding 1 (no saved test for the audit's escaping and no-answer refusals): blocking. Network-security rule
+  13: "A boundary change without such a test is not done." 1C round 2 adds saved tests for `scripts/audit/findings.mjs`
+  run by `scripts/test.sh` (the proposal `script-node-test-layer`, placed into 1C). Node is already in the dev shell.
