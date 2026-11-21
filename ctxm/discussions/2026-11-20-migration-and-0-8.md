@@ -132,3 +132,9 @@ that the default shell stays light (proposal `default-shell-light-check` placed 
 - Reviewer finding 1 (no saved test for the audit's escaping and no-answer refusals): blocking. Network-security rule
   13: "A boundary change without such a test is not done." 1C round 2 adds saved tests for `scripts/audit/findings.mjs`
   run by `scripts/test.sh` (the proposal `script-node-test-layer`, placed into 1C). Node is already in the dev shell.
+
+## The 5 known vulnerabilities (2026-11-21)
+Asked how to handle libz-sys 1.1.29 (RUSTSEC-2026-0544, -0418), pulldown-cmark 0.13.4 (RUSTSEC-2026-0414, -0433) and
+happy-dom 21.0.1 (dev; GHSA-834v-8h66-3h79), the owner: "Upgrade all three". main: one task
+`REQ-012-1H-advisory-upgrades`, one commit per package; the exact versions go to the owner before merge.
+Open, later: whether `unsound` warnings fail the audit; whether an accepted-advisory list is wanted.
