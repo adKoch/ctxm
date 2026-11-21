@@ -206,7 +206,8 @@ What the server (`ctxm serve`, `crates/server`) does with them (its CSP is in `a
   properties (`style.cssText`, `style.height`), which the CSP does not block; only `style` attributes in markup or
   set with `setAttribute` are. Its style sheets are mounted with the nonce. Checked in Chrome against `ctxm serve`
   (TSK-020): opening, editing and resolving in the merge view reported no CSP violation, while a `style` attribute
-  set with `setAttribute` on purpose was reported and blocked.
+  set with `setAttribute` on purpose was reported and blocked. `scripts/browser-check.sh` repeats this in the flake's
+  Chromium (`scripts.md`, The browser check).
 - The UI's address is `http://127.0.0.1:<port>/#token=<64 hex digits>`. The UI reads the token once, keeps it in
   `sessionStorage`, removes the fragment from the address bar, and sends it as `Authorization: Bearer` on every
   `/api/v1` request; it makes no other request (`web/scripts/check-dist.mjs` checks the build for this).

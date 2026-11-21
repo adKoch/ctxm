@@ -1,16 +1,17 @@
 ---
-covers: [agents/tester/r06m1-*, agents/tester/r06rc3-*, agents/tester/r06rc4-*, agents/tester/r06rc5-*, agents/tester/r06rc6-*, agents/tester/r06rc7-*, agents/tester/m1-lib.mjs]
-reviewed: 2026-11-20
+covers: [agents/tester/r06m1-*, agents/tester/r06rc3-*, agents/tester/r06rc4-*, agents/tester/r06rc5-*, agents/tester/r06rc6-*, agents/tester/r06rc7-*]
+reviewed: 2026-11-21
 ---
 # Browser drivers: release 0.6 lessons
 
-What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the other drivers are in `README.md`.
+What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the other drivers are in `README.md`. These
+drivers are history: they import `m1-lib.mjs`, now `scripts/browser/lib/` (`extending.md` says how to port one).
 
 - The API is under `/api/v1` and needs `Authorization: Bearer <token>`, the token from the `#token=` fragment of the
   printed address; a raw fetch to `/templates` answers "not found".
 - Lineage names in the UI are buttons (`ul.lineage button`), not anchors.
-- A Chrome `--user-data-dir` under a long path (a worktree's `ctxm/tmp/<task-name>/`) hung `m1-lib.mjs` at startup; a short one
-  from `mktemp` under `/tmp` worked (cause unconfirmed, perhaps the socket path length).
+- A long `TMPDIR` (a worktree's `ctxm/tmp/<task-name>/`) hung `m1-lib.mjs` at startup: Chrome ends with "Socket path
+  too long" (`boundary.md`). `scripts/browser/lib/chromium.mjs` gives the browser a short one itself.
 - Release 0.6 rc.2 (TSK-135): the
   lineage sections are `section.lineage-section` with a `button.toggle` (`aria-expanded`) each; keyboard checks work
   with `b.key("Enter", "Enter", 13, { text: "\r" })` and `b.key(" ", "Space", 32, { text: " " })` after `focus()`.
@@ -25,8 +26,7 @@ What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the other dr
   `r06rc4-wide.mjs <root> <ctxm> <shots>` prints, per width (390, 1280, 1600, 1920, 2560) and view (List, Graph), the
   gap from the filter field to the List/Graph switch and to the sort, and whether the page scrolls sideways. Fixed:
   16 px to the switch at every wide width; at 390 px the gaps are negative (the controls wrapped under the field).
-  The short `--user-data-dir` above: run it with `TMPDIR=$(mktemp -d /tmp/<name>-XXXX)` inside
-  `nix develop -c bash -c '…'` (`m1-lib.mjs` takes the profile from `os.tmpdir()`), then `pgrep -f` that folder.
+  It was run with `TMPDIR=$(mktemp -d /tmp/<name>-XXXX)` (`m1-lib.mjs` took the profile from `os.tmpdir()`).
 - rc.4 round 2 (TSK-141, TSK-142): at 1280 px the graph scrolls inside its own box (the page does not), so the fork
   lines of `forklink` are off screen; `r06rc4-scrolled.mjs <root> <ctxm> <shots>` shoots the box scrolled to the right
   end, light and dark. `r06rc4-ui.mjs` also fails when a line's path enters a box that is not its end.

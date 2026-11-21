@@ -1,0 +1,18 @@
+// Every driver the check knows, in the order of the summary. A new driver is one file here and one line below
+// (wiki/pages/web-ui/checks/browser-drivers/extending.md).
+
+import { hostileNames } from "./hostile-names.mjs";
+import { mergeConflicts } from "./merge-conflicts.mjs";
+import { mergeInsertion } from "./merge-insertion.mjs";
+
+/**
+ * @typedef {object} Driver
+ * @property {string} name what `scripts/browser-check.sh <name>` runs, and the name of its log
+ * @property {boolean} inDefaultRun whether a run without names includes it
+ * @property {((root: import("../fixtures/root.mjs").Root) => void)[]} fixtures applied in order to a fresh root
+ * @property {(visit: import("../lib/visit.mjs").Visit) => Promise<void>} drive fails by `visit.report.expect` or
+ *   by throwing
+ */
+
+/** @type {Driver[]} */
+export const DRIVERS = [mergeConflicts, hostileNames, mergeInsertion];

@@ -1,6 +1,6 @@
 ---
-covers: [crates/**/tests.rs, crates/core/tests/**, crates/server/tests/**, tests/**, web/tests/**, scripts/test.sh]
-reviewed: 2026-11-20
+covers: [crates/**/tests.rs, crates/core/tests/**, crates/server/tests/**, tests/**, web/tests/**, scripts/test.sh, scripts/browser/tests/**]
+reviewed: 2026-11-21
 ---
 # Tests, tags and failure history
 
@@ -14,7 +14,7 @@ The layers of tests, where each lives and when it runs; the project has no test 
 | Contract | `crates/server/tests/contract/`: the server's replies against `docs/api/openapi.yaml` (`../server/server-tests.md`) | `scripts/test.sh` |
 | Web UI | `web/tests/*.test.ts` on Vitest with an emulated DOM (`../web-ui/checks/ui-testing.md`) | `scripts/test.sh` |
 | End to end | the `tests/e2e` member: `tests/e2e/tests/cli_*.rs`, `server_*.rs` and files per core area (`library_*`, `merge_*`, `copy_*`, `git_*`, `join_*`, `markdown*`, `toml.rs`); scripted journeys in `tests/e2e/release/` (`e2e.md`) | full tier, the tester |
-| Browser | a real Chrome driven by scripts, at milestones (`../web-ui/checks/browser-check.md`) | the tester |
+| Browser | the flake's Chromium driven by `scripts/browser-check.sh` (drivers in `scripts/browser/drivers/`), at milestones (`../web-ui/checks/browser-drivers/README.md`); its guards' abuse cases, `scripts/browser/tests/*.test.mjs`, run first | the tester |
 
 A test's domain is read from its path: the Rust module path for unit tests (`core::history::...`), the file prefix
 for e2e (`cli_`, `server_`), the folder for vectors (the format).
