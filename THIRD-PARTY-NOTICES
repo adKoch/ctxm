@@ -1621,7 +1621,7 @@ Vicent Marti
 2. zlib
 ==============================================================================
 
-zlib 1.3.2 (https://zlib.net) is compiled into ctxm from the libz-sys crate.
+zlib 1.4 (https://zlib.net) is compiled into ctxm from the libz-sys crate.
 
 Copyright notice:
 
@@ -1932,7 +1932,7 @@ Where a crate offers a choice of licenses, the text below is the one ctxm uses.
   itoa 1.0.18: MIT OR Apache-2.0; copyright David Tolnay <dtolnay@gmail.com> (https://github.com/dtolnay/itoa)
   libc 0.2.190: MIT OR Apache-2.0; copyright the libc authors (https://github.com/rust-lang/libc)
   libgit2-sys 0.18.8+1.9.7: MIT OR Apache-2.0; copyright Josh Triplett <josh@joshtriplett.org>, Alex Crichton <alex@alexcrichton.com> (https://github.com/rust-lang/git2-rs)
-  libz-sys 1.1.29: MIT OR Apache-2.0; copyright Alex Crichton <alex@alexcrichton.com>, Josh Triplett <josh@joshtriplett.org>, Sebastian Thiel <sebastian.thiel@icloud.com> (https://github.com/rust-lang/libz-sys)
+  libz-sys 1.1.33: MIT OR Apache-2.0; copyright Alex Crichton <alex@alexcrichton.com>, Josh Triplett <josh@joshtriplett.org>, Sebastian Thiel <sebastian.thiel@icloud.com> (https://github.com/rust-lang/libz-sys)
   log 0.4.34: MIT OR Apache-2.0; copyright The Rust Project Developers (https://github.com/rust-lang/log)
   matchit 0.8.4: MIT AND BSD-3-Clause; copyright Ibraheem Ahmed <ibraheem@ibraheem.ca> (https://github.com/ibraheemdev/matchit)
   memchr 2.8.3: Unlicense OR MIT; copyright Andrew Gallant <jamslam@gmail.com>, bluss (https://github.com/BurntSushi/memchr)
@@ -2641,7 +2641,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
----- License text 10: MIT License, used by: libz-sys 1.1.29 ----
+---- License text 10: MIT License, used by: libz-sys 1.1.33 ----
 
 Copyright (c) 2014 Alex Crichton
 Copyright (c) 2020 Josh Triplett
