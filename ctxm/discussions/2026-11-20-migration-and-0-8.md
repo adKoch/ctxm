@@ -163,3 +163,5 @@ the merged follow-ups (1G, 1H) and the saved proposals; REQ-013 stays parked. 1C
 1C inspection round 2 (main): the rest of finding 2 (no saved test for `scripts/audit.sh`'s own rules: tool
 isolation, the controls, the shell check, the two no-answer refusals) stays blocking under rule 13 and goes into 1C's
 round 3 (the last), not a separate item. N8 (scope reaches `scripts/test.sh` and `tests-and-tags.md`) is accepted.
+Replan saved as `ctxm/plans/v0.8.md` (planner run `v0.8-replan`); main answered Q-M1 to Q-M5 in the plan. Placed
+proposals deleted (13); the rest wait in `ctxm/proposals/` with the plan's questions Q-O1 to Q-O9 for the owner.
