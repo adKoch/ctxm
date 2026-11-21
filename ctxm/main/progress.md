@@ -11,7 +11,8 @@
 - Merged: 1B (b8c31009, 2 rounds), 1A (00955f0a, 3 rounds), 1E (6574425c, 1 round), 1G follow-up (9f129fa7, 2
   rounds; its r2 nits in proposal budget-and-check-nits-1g). `check.sh` has 7 steps (64 s on main).
 - In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), round 1 each, from 92f2950e:
-  - `REQ-012-1C-audit-script` (foundation-worker, boundary): lists today's advisories for the owner.
+  - `REQ-012-1C-audit-script` (boundary): submitted 2a9e2540; inspector ∥ reviewer r1. Owner asked: the 5 advisories
+    (dependency items?), unsound warnings fail or not, an accepted-advisory list or not.
   - `REQ-012-1D-browser-drivers` (foundation-worker, boundary).
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
