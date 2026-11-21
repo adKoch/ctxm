@@ -1,6 +1,6 @@
 # main: resume point
 
-## Now (2026-11-20): release 0.8 started
+## Now (2026-11-21): release 0.8, milestone 1
 - ctxm runs on its templates (library commit 907e900). `records/` and `agents/` are the archive up to 0.7.0.
 - Scope approved (owner "All those approved. Let's begin", 43cb7138): REQ-010, REQ-011, REQ-012, the correction
   `porcelain-kept-unmanaged`, librarian wiki batches (the six wiki proposals). Record:
@@ -8,12 +8,11 @@
 - Done: doc maps (2330bc1c, REQ-010 re-map ba76ce96); REQ-010 amendment 1 approved with f-l (850c2d3d); plan
   saved `ctxm/plans/v0.8.md` (19d8baf0). main decided D5 (no-change release exits 1), D8 (draft pins, `ctxm show`).
 - W0 done (e3e4b6b2). Owner decided the plan ("Take suggestions", 45e4a180); behaviours in REQ-010, REQ-011.
-- Merged: `REQ-012-1B-flake-audit-chromium` (b8c31009, 2 rounds); `REQ-012-1A-script-budgets` (00955f0a, 3 rounds;
-  inspector r3 nothing blocking, F1-F6 left). Keep both task folders until 1G is merged (its sources).
-- In flight (worktrees in `../context-manager-wt/<task>`, branch = task name):
-  - `REQ-012-1G-checks-followup` (problem-solver, out-of-plan small request, boundary): wire check-default-shell,
-    shell-entry helper, 1B r2 nits, 1A r3 F1-F6. Submitted cc0e51c9; reviewer PASS r1; inspector r1: 1 blocking (N1 _DAY read unseen) + 12. Round 2 fix 35220a0f; inspector re-reading.
-- Merged: `REQ-009-1E-kept-unmanaged-once` (6574425c, 1 round; correction done, proposal deleted).
+- Merged: 1B (b8c31009, 2 rounds), 1A (00955f0a, 3 rounds), 1E (6574425c, 1 round), 1G follow-up (9f129fa7, 2
+  rounds; its r2 nits in proposal budget-and-check-nits-1g). `check.sh` has 7 steps (64 s on main).
+- In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), round 1 each, from 92f2950e:
+  - `REQ-012-1C-audit-script` (foundation-worker, boundary): lists today's advisories for the owner.
+  - `REQ-012-1D-browser-drivers` (foundation-worker, boundary).
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
 - Waits on the owner, blocks nothing: wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
@@ -21,7 +20,8 @@
 
 ## Next steps (release 0.8)
 1. Each submission: inspector ∥ reviewer (from 1C's merge on, the reviewer also runs `scripts/audit.sh`).
-2. When 1G is merged: 1C ∥ 1D (they use 1G's shell-entry helper; tell them). Then T-1, W1, and "Parallel waves".
+2. 1C's advisory list goes to the owner before any reviewer blocks on it. When 1C and 1D are merged: T-1 (milestone
+   1 test), then W1, then milestone 2/3 waves. Delete milestone 1's task folders after W1.
 3. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
    `ctxm/releases/`).
 
