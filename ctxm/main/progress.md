@@ -15,7 +15,7 @@
     (owner: "Upgrade all three"), unsound warnings fail or not, an accepted-advisory list or not. r1 reviewer: 1
     blocking (no saved test; main: rule 13, blocking). Waiting for the inspector, then round 2.
   - `REQ-012-1H-advisory-upgrades` (problem-solver, boundary): libz-sys, pulldown-cmark, happy-dom; one commit each;
-    exact versions to the owner before merge.
+    submitted (4dc5c0d3, 36d44a0b, 53abad0a); owner "Approve versions"; inspector ∥ reviewer r1.
   - `REQ-012-1D-browser-drivers` (foundation-worker, boundary).
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.

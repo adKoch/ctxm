@@ -145,3 +145,5 @@ Open, later: whether `unsound` warnings fail the audit; whether an accepted-advi
   with a README (uncommitted). ctxm 0.7 cannot give `--var` to a draft apply, so the wiki path is still the default
   `ctxm/wiki/`; dry runs: sling-defender plan 61f743f8…, turn-defender plan 8892c702…, each with 2 code-running
   changes (the guard hook, `.claude/settings.json`).
+Exact versions shown (libz-sys 1.1.29 -> 1.1.33 with bundled zlib 1.3.2 -> 1.4; pulldown-cmark 0.13.4 -> 0.13.6;
+happy-dom 21.0.1 -> 21.0.4, `web/package.json` range `^21.0.4`): the owner, "Approve versions".
