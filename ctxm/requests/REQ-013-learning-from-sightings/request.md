@@ -1,10 +1,10 @@
 ---
 id: REQ-013
 title: Learning from sightings - a general loop that turns any problem agents meet while working into a lasting prevention
-status: draft
+status: parked (candidate after 0.8, for a new librarian version in the template library)
 owner: adam koc
 approved_by:
-release:
+release: none (after 0.8; owner 2026-11-21)
 source: ctxm/discussions/2026-11-21-learning-from-sightings.md
 ---
 # REQ-013: learning from sightings

@@ -13,7 +13,7 @@
 - In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), round 1 each, from 92f2950e:
   - `REQ-012-1C-audit-script` (boundary): submitted 2a9e2540; inspector ∥ reviewer r1. Owner asked: the 5 advisories
     (owner: "Upgrade all three"), unsound warnings fail or not, an accepted-advisory list or not. r1 reviewer: 1
-    blocking (no saved test; main: rule 13, blocking). Waiting for the inspector, then round 2.
+    blocking (no saved test). Inspector r1: 2 blocking (false-pass path; no saved test) + 8 nits, caselist for T-1 in ctxm/tmp/<task>/inspection-round-1.md. Round 2: problem-solver fixing.
   - `REQ-012-1H-advisory-upgrades` (problem-solver, boundary): libz-sys, pulldown-cmark, happy-dom; one commit each;
     submitted (4dc5c0d3, 36d44a0b, 53abad0a); owner "Approve versions"; inspector ∥ reviewer r1.
   - `REQ-012-1D-browser-drivers` (foundation-worker, boundary).

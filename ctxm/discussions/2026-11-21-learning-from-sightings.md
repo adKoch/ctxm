@@ -23,3 +23,10 @@ to our methodlogy which could in general be able to handle those problems"
 
 main: REQ-013 rewritten as a general learning loop for any problem an agent meets while working; the pkill case is
 kept only as the worked example. Librarian map re-run on the changes.
+
+## Owner, 2026-11-21 (after the re-map)
+"let's add it for potential changes for after current release is done so that it could be put into new librarian
+version"
+
+main: REQ-013 parked as a candidate for after release 0.8, aimed at the template library (a new librarian version).
+Not approved; its questions stay open until it is taken up.
