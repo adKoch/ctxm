@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+// Stand-in for cargo-audit in the tests of scripts/audit.sh (scripts/audit/tests/audit-run.mjs). It answers
+// `audit --no-fetch --db <db> --file <lock> --json` from <db>/advisories.txt, one advisory a line:
+// `<crate> <version> <id> <kind> <title>`, kind `vulnerable` or a warning's kind.
+// It behaves as cargo-audit does where the audit's isolation matters (probed in REQ-012-1C, rounds 1 and 2):
+// - it reads .cargo/audit.toml of the folder it runs in and audit.toml in $CARGO_HOME (default $HOME/.cargo); an
+//   ignore there leaves the advisory out and is listed in the report's settings;
+// - without `[yanked] enabled = false` in that configuration, or without --no-fetch, it would ask the network, which
+//   here is a failure (exit 2);
+// - it fails (exit 2) when it gets anything of the caller's environment but PATH, HOME and CARGO_HOME, so a proxy or
+//   token of the caller never reaches it.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+// PWD, SHLVL and _ are what a shell between the audit and the tool adds (the tests' stand-in node is one).
+const ALLOWED_ENVIRONMENT = new Set(["PATH", "HOME", "CARGO_HOME", "PWD", "SHLVL", "_"]);
+
+try {
+  const options = readOptions(process.argv.slice(2));
+  const configuration = readConfiguration();
+  const report = scan(options, configuration);
+  process.stdout.write(JSON.stringify(report));
+  process.exitCode = report.vulnerabilities.list.length > 0 ? 1 : 0;
+} catch (error) {
+  process.stderr.write(`cargo-audit stand-in: ${error instanceof Error ? error.message : error}\n`);
+  process.exitCode = 2;
+}
+
+/** @param {string[]} args */
+function readOptions(args) {
+  const foreign = Object.keys(process.env).filter((name) => !ALLOWED_ENVIRONMENT.has(name));
+  if (foreign.length > 0) throw new Error(`the caller's environment reached the tool: ${foreign.join(" ")}`);
+  if (args[0] !== "audit" || !args.includes("--json")) throw new Error("usage: audit ... --json");
+  if (!args.includes("--no-fetch")) throw new Error("would fetch the advisory database");
+  return { db: valueOf(args, "--db"), lock: valueOf(args, "--file") };
+}
+
+/** @param {string[]} args @param {string} name */
+function valueOf(args, name) {
+  const value = args[args.indexOf(name) + 1];
+  if (!args.includes(name) || !value) throw new Error(`${name} is missing`);
+  return value;
+}
+
+function readConfiguration() {
+  const cargoHome = process.env.CARGO_HOME ?? join(process.env.HOME ?? "/nonexistent", ".cargo");
+  const texts = [join(".cargo", "audit.toml"), join(cargoHome, "audit.toml")]
+    .filter((path) => existsSync(path))
+    .map((path) => readFileSync(path, "utf8"));
+  const text = texts.join("\n");
+  if (!/\[yanked\]\s*enabled\s*=\s*false/.test(text)) throw new Error("would ask crates.io for yanked crates");
+  const ignore = [...text.matchAll(/ignore\s*=\s*\[([^\]]*)\]/g)].flatMap((found) => found[1].match(/[\w-]+/g) ?? []);
+  return { ignore };
+}
+
+/** @param {{ db: string, lock: string }} options @param {{ ignore: string[] }} configuration */
+function scan({ db, lock }, { ignore }) {
+  const packages = readFileSync(lock, "utf8").split("[[package]]").slice(1).map(readPackage);
+  const pinned = new Set(packages.map(({ name, version }) => `${name} ${version}`));
+  const found = readFileSync(join(db, "advisories.txt"), "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => line.split(" "))
+    .filter(([name, version, id]) => pinned.has(`${name} ${version}`) && !ignore.includes(id))
+    .map(([name, version, id, kind, ...title]) => ({
+      kind,
+      advisory: { id, title: title.join(" ") },
+      package: { name, version },
+    }));
+  const informational = ["unmaintained", "unsound", "notice"];
+  return {
+    database: {},
+    lockfile: { "dependency-count": packages.length },
+    settings: { target_arch: [], target_os: [], severity: null, ignore, informational_warnings: informational },
+    vulnerabilities: { list: found.filter((entry) => entry.kind === "vulnerable") },
+    warnings: Object.groupBy(found.filter((entry) => entry.kind !== "vulnerable"), (entry) => entry.kind),
+  };
+}
+
+/** @param {string} block one `[[package]]` of a Cargo.lock */
+function readPackage(block) {
+  return { name: block.match(/name = "([^"]*)"/)?.[1], version: block.match(/version = "([^"]*)"/)?.[1] };
+}

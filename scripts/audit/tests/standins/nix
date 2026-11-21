@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+// Stand-in for nix in the tests of scripts/audit.sh (scripts/audit/tests/audit-run.mjs). It answers only
+// print_flake_advisories (scripts/lib/advisories.sh): `nix develop ... <flake>#audit --command printenv <names>`,
+// printing the values the flake would give, from the file CTXM_TEST_FLAKE_VALUES names. Without that file it fails,
+// as nix does offline when the data is not in the store.
+import { readFileSync } from "node:fs";
+
+const args = process.argv.slice(2);
+const command = args.indexOf("--command");
+try {
+  if (args[0] !== "develop" || !args.some((arg) => arg.endsWith("#audit")) || args[command + 1] !== "printenv") {
+    throw new Error("only `nix develop <flake>#audit --command printenv ...` is known here");
+  }
+  process.stdout.write(readFileSync(process.env.CTXM_TEST_FLAKE_VALUES ?? "", "utf8"));
+} catch (error) {
+  process.stderr.write(`nix stand-in: ${error instanceof Error ? error.message : error}\n`);
+  process.exitCode = 1;
+}
