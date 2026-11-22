@@ -1,6 +1,6 @@
 ---
 covers: [crates/**, web/**]
-reviewed: 2026-11-20
+reviewed: 2026-11-22
 ---
 # Security
 
@@ -44,7 +44,7 @@ so a compromised server or subscribed source must not get code running unreviewe
 | `trust-boundaries.md` | Where outside input enters, where it is checked, the refusal kinds, where the guard lives |
 | `verification.md` | What counts as a boundary change, the abuse cases and their tests, what the release-tester tries |
 | `dependencies.md` | Approval, pinning, licences, notices and the audit's place in review |
-| `audit/` | How `scripts/audit.sh` decides, what it refuses and does not see, extending it |
+| `audit/` | How `scripts/audit.sh` decides, its boundary and abuse cases, the advisory refresh, extending it |
 
 Secrets: no credential is stored by 0.7 (the hosted server and its tokens are later), so the keyring rule (ADR-005)
 has no code yet; the denylist and what the local server withholds are in `../server/local-security/writes.md`;

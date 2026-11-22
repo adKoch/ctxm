@@ -1,6 +1,6 @@
 ---
 covers: [wiki/**, scripts/check-wiki.sh]
-reviewed: 2026-11-19
+reviewed: 2026-11-22
 ---
 # Writing wiki pages
 
@@ -27,7 +27,7 @@ The rules are `../../guidelines.md`; the librarian keeps the wiki. Summary for a
 A change that moves, renames or removes a function, file or module: run `grep -rn "<old name>" wiki docs`; a hit
 outside a finished task's record is stale (the check script reads front matter, limits and the opening summary, never
 names).
-Workers and reviewers note a missing page as a `Wiki: missing` line in the task Log; the librarian fills it.
+Workers and reviewers note a wrong or missing page as a `Docs:` line in their report; the librarian acts on it.
 
 ## Reviewing a list item added to a page
 Read the whole list after the change, not only the hunk: a bullet inserted above the indented last line of the previous

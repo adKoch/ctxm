@@ -1,5 +1,5 @@
 ---
-covers: [flake.nix, web/package.json, web/package-lock.json, web/tsconfig.json, web/biome.json, web/vite.config.ts, scripts/lib/web.sh]
+covers: [flake.nix, nix/**, web/package.json, web/package-lock.json, web/tsconfig.json, web/biome.json, web/vite.config.ts, scripts/lib/web.sh]
 reviewed: 2026-10-31
 ---
 # The web toolchain
@@ -21,7 +21,7 @@ Set up in TSK-019 (ADR-002: the flake's Node toolchain). Commands: `docs/web-ui.
   used only by markdown-it's command line, never bundled), and `@types/markdown-it` (dev). TSK-146 added `d3-force`
   3.0.0 (runtime, ISC, exact version; ADR-021) with `d3-dispatch`, `d3-quadtree`, `d3-timer` (ISC), no install
   scripts; its types are a local declaration (`../../web-ui/lineage/network.md`), not `@types/d3-force`.
-- `flake.nix` builds them with `pkgs.importNpmLock.buildNodeModules`: one Nix fetch per lock entry, checked by its
+- `nix/product.nix` builds them with `pkgs.importNpmLock.buildNodeModules`: one Nix fetch per lock entry, checked by its
   `integrity`, then an offline `npm install` in the build sandbox. Every platform's optional binaries in the lock are
   fetched too (rolldown, lightningcss); only the host's are installed.
 - The shell exports `CTXM_WEB_NODE_MODULES` (the store copy) and `CTXM_WEB_LOCK_SHA256` (the lock it came from).

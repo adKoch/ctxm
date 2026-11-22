@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/draft.rs, crates/cli/src/commands/draft/**, tests/e2e/tests/cli_draft*.rs]
-reviewed: 2026-11-19
+reviewed: 2026-11-22
 ---
 # `ctxm draft`
 
@@ -32,9 +32,9 @@ The subcommands that make a project's draft and read its result before anything 
   the file", and an empty source field in `draft-line`.
 - A `keep` file the lock no longer names after the draft (`PreviewFile::managed` false: a dropped template's or own
   part's file you edited or deleted, `../../core/history/plans/update/dropped-files.md`) is "kept as it is; no longer
-  managed" (`status::KEPT_UNMANAGED`, decided by `status::kept_unmanaged`, TSK-172): after the list line, in
+  managed" (`porcelain::KEPT_UNMANAGED`, decided by `porcelain::kept_unmanaged`, TSK-172): after the list line, in
   `show <file>`'s heading, in the apply review (`apply-command/draft.md`), and `no-longer-managed` in porcelain.
-  `porcelain/draft.rs` repeats the one-line test, as `porcelain.rs` (outside TSK-172) does not export one.
+  Both live in `porcelain/draft.rs`, re-exported by `porcelain`, so plain text and porcelain share one test.
 - Line text is escaped with `library::escaped_keeping_lines`, the content grammar `diff` uses (public since
   TSK-172): control and invisible characters as `\u{X}`, quotes and backslashes as they are. Porcelain fields still
   go through `escaped`.

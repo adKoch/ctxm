@@ -1,6 +1,6 @@
 ---
 covers: [scripts/**, docs/**, wiki/**]
-reviewed: 2026-11-20
+reviewed: 2026-11-22
 ---
 # Development
 
@@ -9,13 +9,13 @@ How to work on `ctxm`. Commands are in `docs/scripts.md` and `docs/setup.md`; th
 | Item | What it covers |
 |---|---|
 | `rust-workspace.md` | Workspace and code conventions as decided |
-| `scripts.md` | Which script to run and when |
+| `scripts.md` | Which script to run and when, the shared helpers, budgets in short |
 | `script-budgets/` | The time budget of every script: overview and reading the code (`README.md`); how a stop works (`how-it-works.md`); how a new script gets its budget, what must not change (`extending.md`); what it does not cover (`limits.md`) |
 | `packaging/README.md` | The release binary from `nix build`, the source archive, `THIRD-PARTY-NOTICES` and its check, the files that carry the version |
 | `packaging/install.md` | Installing `ctxm`: `scripts/install.sh`, `nix profile`, `nix run` |
 | `packaging/versions.md` | The files that carry the program version; the API contract's own version |
-| `packaging/gotchas.md` | What packaging ran into: refused shell words, a stub `nix` failure probe, stale notices, host tools, clean-system runs |
+| `packaging/gotchas.md` | What packaging ran into: shell words an agent's shell may refuse, a stub `nix` failure probe, stale notices, host tools, clean-system runs |
 | `web/` | The web toolchain: Node, npm packages through the flake, the web checks' tools, reviewing the lock (`README.md`); what it ran into (`gotchas.md`) |
 | `golden-vectors/` | Layout of `tests/vectors/<format>/` (`README.md`) and the harness that runs it (`runner.md`) |
 | `wiki-pages.md` | Writing and changing wiki pages |
-| `git-work/` | Working in worktrees: shell limits, temporary files, probe crates; recipes for checking a merge |
+| `git-work/` | Working in worktrees: shell limits, temporary files, probe crates (`worktrees.md`); recipes for checking a merge (`recipes.md`); escapes, timeouts and job control in an agent's shell (`agent-shell.md`) |

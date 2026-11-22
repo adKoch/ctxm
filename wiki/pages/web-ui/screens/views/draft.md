@@ -1,6 +1,6 @@
 ---
 covers: [web/src/views/DraftScreen.svelte, web/src/lib/draft/**, web/src/views/ProjectScreen.svelte, web/stub/draft-cases.ts, web/tests/draft*.test.ts, web/tests/project-templates.test.ts]
-reviewed: 2026-11-19
+reviewed: 2026-11-22
 ---
 # A project's templates and its draft in the web UI
 
@@ -23,7 +23,7 @@ How the UI shows several templates, the project's own layer and a draft's previe
 - `lib/draft/`: `words.ts` (the CLI's words: `OWN`, `EXISTING`, `NO_LONGER_MANAGED`; `writersOf`, `markedLines`,
   `isLeftBehind`), `DraftSetup` (templates in order, own targets, the library-moved note), `DraftFileTable` (one row
   per file, *Show*), `DraftFile` (the opened file), `MarkedLines`, `ReviewNotes` (also used by the incoming review).
-- A file left behind is `change === "keep" && !managed`, the CLI's `kept_unmanaged`
+- A file left behind is `change === "keep" && !managed`, the CLI's `kept_unmanaged` (`crates/cli/src/porcelain/draft.rs`)
   (`../../../cli/draft-command/README.md`): a warning badge in its row and a note when opened.
 - `markedLines` splits content as the contract counts `lineSources` (after each LF, a last line without one counted)
   and drops a CRLF's CR; other hidden characters show as `\u{X}` (`typedText`). Base64 content gets no lines.

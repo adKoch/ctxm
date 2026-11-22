@@ -1,15 +1,17 @@
 ---
 covers: [flake.nix, flake.lock, nix/**, .envrc, scripts/lib/common.sh, scripts/lib/web.sh, scripts/lib/budget.sh]
-reviewed: 2026-11-21
+reviewed: 2026-11-22
 ---
 # The flake and the dev shells
 
-What `flake.nix` pins, the files of `nix/` it reads, the default dev shell's tools and variables, and how a pin is
-updated; the rule is `.claude/rules/nix.md`.
+What `flake.nix` pins, the files of `nix/` it reads, the default dev shell's tools and variables, and where a pin is
+updated (`updating.md`); the rule is `.claude/rules/nix.md`.
 
 | Item | What it covers |
 |---|---|
-| `shells.md` | The `audit` and `browser` shells, what they download and when, the npm advisory data, adding a tool, a shell or an input |
+| `shells.md` | The `audit` and `browser` shells, what they download and when, adding a tool, a shell or an input |
+| `npm-advisories.md` | How the npm advisory database is built from the advisory data, and what its build refuses |
+| `updating.md` | Updating the tools and the advisory data, which script enters which shell, direnv and setup |
 | `default-shell-check.md` | How `scripts/check-default-shell.sh` keeps them out of the default shell, what it does not see, what each file is handed |
 
 ## What is pinned
@@ -44,26 +46,12 @@ and what must not change: `default-shell-check.md`, "Beside the check".
 | `vacuum-go` | validates `docs/api/openapi.yaml` (`scripts/check-api.sh`) |
 | `nodejs`, `biome` | Vite, svelte-check, Vitest; web lint and format |
 | `coreutils` | the time budgets' `timeout`, `tail`, `env`, `sleep` (`../../development/script-budgets/how-it-works.md`) |
-| `jq` | the metrics collector, the library's check, the refresh |
+| `jq` | the advisory refresh (`scripts/update-advisories.sh`); the metrics collector and the library's check will read JSON with it |
 
 Every shell also has `mkShell`'s bash, findutils, grep, sed.
 
 Variables: `CTXM_DEVSHELL=1` (scripts re-enter the shell unless it is set), `CTXM_WEB_NODE_MODULES` (the store's
 `node_modules`), `CTXM_WEB_LOCK_SHA256` (notices a lock changed after the shell was entered),
 `CTXM_MUSL_COPYRIGHT` (for the notices), `RUST_SRC_PATH`, `CTXM_SETPRIV` and `CTXM_SCRIPT` (util-linux
-programs by path, off `PATH`).
-
-## Updating
-Tools: `nix flake update nixpkgs` in a change of its own (a plain `nix flake update` moves the advisory pins too),
-then `scripts/check.sh`, which enters only the default shell, and the scripts entering the others. A commit that
-edits `flake.nix` carries its `flake.lock`. A new tool or a version bump is the owner's decision. Nix sees tracked
-files only: `git add` a new file before a step that needs it (`../../development/web/gotchas.md`).
-
-The advisory data alone: `nix flake update advisories-rustsec advisories-github`, a change of its own. Nix
-refuses an input whose content differs from its locked hash.
-
-## Setup
-`docs/setup.md`: Nix with flakes, then any script; `.envrc` (`use flake`) is optional for direnv and loads only the
-default shell. `use flake` watches only `flake.nix` and `flake.lock`; `.envrc` adds `nix/*.nix`, before it for
-nix-direnv's cache, since a script in a stale shell runs on without a sign (`ensure_devshell` returns at
-`CTXM_DEVSHELL=1`).
+programs by path, off `PATH`; `shells.md`): `CTXM_SETPRIV` for the browser's children, `CTXM_SCRIPT` for the
+terminal tests; no script reads either yet.

@@ -1,6 +1,6 @@
 ---
 covers: [scripts/check-default-shell.sh, scripts/check.sh, flake.nix, flake.lock, nix/**]
-reviewed: 2026-11-21
+reviewed: 2026-11-22
 ---
 # The default-shell check
 
@@ -22,6 +22,8 @@ see, and what the flake's files are handed beside it.
   the sets; the browser shell must show its package; each stand-in must be where the check computes it.
 - It fails when a named shell's `CTXM_SHELL` is not its attribute name, since `ensure_named_shell` enters a shell
   until `CTXM_SHELL` names it.
+- Not yet read: `CTXM_SETPRIV` and `CTXM_SCRIPT` (`setpriv` and `script` of `util-linuxMinimal`, by path, so nothing of
+  util-linux is on `PATH`) and `CTXM_CHROMIUM`; the check does not test that they are store paths.
 - On success it prints each checked derivation: equal output before and after a flake change means none changed.
 
 ## Beside the check

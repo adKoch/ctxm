@@ -1,6 +1,6 @@
 ---
 covers: [flake.nix, flake.lock, nix/named-shells.nix, nix/advisories.nix, nix/default-shell.nix, scripts/lib/common.sh, scripts/check-default-shell.sh, scripts/check.sh]
-reviewed: 2026-11-21
+reviewed: 2026-11-22
 ---
 # Shells for large downloads
 
@@ -20,7 +20,8 @@ with `nix develop .#<name>`. Its first entry downloads, outside any script's tim
 before it takes its budget.
 
 ## The shells
-- `audit`: `cargo-audit` for `Cargo.lock`, `osv-scanner` for `web/package-lock.json`, both offline.
+- `audit`: `cargo-audit` for `Cargo.lock`, `osv-scanner` for `web/package-lock.json`, both offline; the npm data
+  is built by `npmAdvisories` (`npm-advisories.md`).
   `CTXM_RUSTSEC_ADVISORIES` is the RustSec tree (`--db`), `CTXM_NPM_ADVISORIES` osv-scanner's database
   (`--local-db-path`); each has a `_DAY`, the day the lock records for its commit (the hash does not cover it).
   Entering needs the network again once a garbage collection removed the source.
@@ -29,14 +30,6 @@ before it takes its budget.
   it by that path and refuses any other. `CTXM_SETPRIV` (from the default shell, off `PATH`) names `setpriv`, for a
   later check to start the browser's children; no script starts it yet.
 
-## The npm advisory database
-`npmAdvisories` (`nix/advisories.nix`) builds osv-scanner's database: every advisory under `advisories/` naming an
-npm package, zipped unchanged as `osv-scanner/npm/all.zip` (12 MB). The build fails on a file that is not a
-plain-named regular file, is not JSON or does not hold exactly one object, on a selected file left unzipped, and on an
-empty selection, naming the file or with jq's message; text from the source is printed only through the name
-allowlist. An npm advisory whose fields moved is taken for another ecosystem's and left out without a sign. `jq` and
-`zip` build it (owner, same record: "Yes, jq and zip"); only `jq` is in the shells, for the scripts.
-
 ## Adding a tool, a shell or an input
 - A tool for every script: `packages` in `nix/default-shell.nix`, and the tool table of `README.md`.
 - A tool or download for one script: a shell, one attribute of `nix/named-shells.nix` with `CTXM_SHELL` set to its
@@ -44,8 +37,9 @@ allowlist. An npm advisory whose fields moved is taken for another ecosystem's a
 - `ensure_devshell` (`scripts/lib/common.sh`) returns at `CTXM_DEVSHELL=1`, which every shell sets. A script needing
   another shell starts with `ensure_named_shell <name> "$@"` instead (nix rule 6): it enters the shell unless
   `CTXM_SHELL` names it, never trusting a value the shell exports, and before the script's budget; inside another
-  budget it refuses (`../../development/script-budgets/extending.md`). Name a tool by path when the host's must never
-  be picked.
+  budget it refuses (`../../development/script-budgets/extending.md`). A tool that must not hide the host's programs
+  goes in by path, off `PATH`, as `CTXM_CHROMIUM`, `CTXM_SETPRIV` and `CTXM_SCRIPT` do (owner, 2026-11-22: "Minimal,
+  by path only"; `util-linuxMinimal`, so the host's setuid `mount` is not hidden).
 - An input: `inputs` and the `outputs` arguments of `flake.nix`, handed to the one file that reads it. A data input is
   `flake = false`, with a comment naming its reader, handed to `nix/advisories.nix` and read only inside its shell;
   the check finds it in `flake.lock` by its `advisories-` name. A package of a shell joins the check's lists of names

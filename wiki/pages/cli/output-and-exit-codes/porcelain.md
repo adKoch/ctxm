@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, docs/cli.md]
-reviewed: 2026-11-19
+reviewed: 2026-11-22
 ---
 # Porcelain records
 
@@ -20,7 +20,7 @@ TSK-035 review):
 - The fixed words of classifying fields are the core's (`crates/core/src/words.rs`, TSK-047): `name()` on
   `ChangeKind`, `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk` and `WarningKind`. The API's enums use the
   same methods, so the UI and the CLI cannot disagree; a new word goes into `docs/api/openapi.yaml` too.
-- `porcelain/draft.rs`: `draft`'s records (TSK-161); the source field of `draft-file`/`draft-line` comes from
+- `porcelain/draft.rs`: `draft`'s records (TSK-161), `no-longer-managed`, and the human wording and test of a file left behind (`KEPT_UNMANAGED`, `kept_unmanaged`, `kept_unmanaged_after`, re-exported); the source field of `draft-file`/`draft-line` comes from
   `commands/draft/lines.rs` (`Origin::source`).
 - `porcelain/projects.rs`: `update --all`'s `project`, `working-tree` and `outcome`.
 - `porcelain/authored.rs`: `template new`/`add`'s `stored`, and one entry's `added` with its `mark`s from `Added`

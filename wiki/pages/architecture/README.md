@@ -1,6 +1,6 @@
 ---
 covers: [crates/**, flake.nix]
-reviewed: 2026-11-20
+reviewed: 2026-11-22
 ---
 # Architecture
 
@@ -16,4 +16,5 @@ errors and shared words cross them. Product areas have their own folders.
 | `dependencies.md` | The accepted crates, their features, what is heavy and who decides |
 | `error-types.md` | The error types of each crate, how errors are printed, escaping |
 | `shared-words.md` | The fixed words that cross crates and the places a new one changes |
-| `toolchain/` | What the flake pins, the default shell and the shells for large downloads, the default-shell check, updating, setup |
+| `glossary/` | Every term of the project: meaning, where defined, retired names; the domains and behaviours |
+| `toolchain/` | What the flake pins, the default shell and the shells for large downloads, the npm advisory database, the default-shell check, updating, setup |

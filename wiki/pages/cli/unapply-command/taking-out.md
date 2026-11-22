@@ -1,5 +1,5 @@
 ---
-covers: [crates/cli/src/commands/unapply/taking_out.rs, crates/cli/src/commands/unapply/taking_out/**, tests/e2e/tests/cli_several_templates_update*.rs]
+covers: [crates/cli/src/commands/unapply/taking_out.rs, crates/cli/src/commands/unapply/taking_out/**, tests/e2e/tests/cli_several_templates_update*.rs, tests/e2e/tests/cli_several_templates_unapply_held.rs]
 reviewed: 2026-11-22
 ---
 # Taking one template out of several
@@ -31,7 +31,7 @@ the core's `plan_unapplying` (`../../core/history/plans/unapply-plan/several.md`
   The `EXECUTABLE BIT REMOVED` mark is not shown: an `UpdatedFile` does not carry the flag before.
 - The conflict line and the code-running count as in an update's review.
 - After the write: `Unapplied template <name>: the project no longer uses it; <n> managed files left.`, then the
-  conflicts with the resolve hint. No held files, so no finishing hint (`held_line` and `FINISH_HINT` are the 0.6
+  conflicts with the resolve hint. No held files of the template taken out, so no finishing hint (`held_line` and `FINISH_HINT` are the 0.6
   summary's only).
 - Porcelain: `porcelain::update_plan` with the taken-out template (its pin), then `unapplied` counting its files
   still managed. No `kept` records: the core has no reason to give.
@@ -43,3 +43,4 @@ Unit: `taking_out/review/tests.rs`. E2e: `cli_several_templates_update.rs` build
 with the owner's edit kept; TSK-168, from `.ctxm/` alone: `../../core/history/plans/unapply-plan/several.md`), and an
 unknown template. `cli_several_templates_update_leaves.rs` (TSK-169): `--template nix` where the owner edited the
 README.md only nix wrote: `keep`, `no longer managed`, the edit stays, the lock lists only `game-code`.
+`cli_several_templates_unapply_held.rs` (REQ-009 §6.2): a file `game-code` still holds, dropped by `nix` and edited, gets `update`'s note, never "no longer managed".

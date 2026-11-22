@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/**, rustfmt.toml, clippy.toml, .claude/rules/clean-code.md]
-reviewed: 2026-11-19
+reviewed: 2026-11-22
 ---
 # Rust workspace conventions
 
@@ -40,6 +40,12 @@ variant, a porcelain kind, a record field or an API word, `grep -rn "<name>" cra
 finished case: porcelain kinds also go in `docs/cli.md` (`../cli/output-and-exit-codes/porcelain.md`), API words in
 `crates/server/src/api/refusal.rs`, `docs/api/` and `web/stub/`, a web screen kind in
 `../web-ui/screens/addresses/README.md`. Put each such file in the task's `scope:`.
+
+## Upgrading a locked crate
+`cargo update -p <crate> --precise <version>`, then `cargo fetch --locked`, then `scripts/notices.sh`: notices.sh runs
+`cargo metadata --frozen` and fails with "failed to download" until the new crate is fetched. Raise the manifest's floor
+with it when an advisory asks for one (`../security/dependencies.md`). No script does these steps yet; `docs/web-ui.md`
+holds the npm side.
 
 ## Reproducibility
 - **Rule (REQ-001, P6):** every step works through `nix develop` plus a script or doc. Setup: `docs/setup.md`.

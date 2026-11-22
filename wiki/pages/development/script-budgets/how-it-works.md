@@ -1,6 +1,6 @@
 ---
 covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/check.sh]
-reviewed: 2026-11-20
+reviewed: 2026-11-22
 ---
 # How a budget works
 
@@ -32,6 +32,6 @@ How the shell that holds a budget runs, times and stops a script's processes, an
   step's budget or what is left of the run's. So there is one group at a time; `refuse_budget_inside_budget` keeps
   it so. Only the step's output goes to its log (a `bash -c` around the step), so a line of the budget's own
   reaches `check.sh`'s stderr.
-- `timeout`, `tail`, `env` and `sleep` come from the dev shell (coreutils), nothing from the host.
+- `timeout`, `tail`, `env` and `sleep` come from the dev shell's `coreutils` (`../../architecture/toolchain/README.md`), nothing from the host.
 - The time counts from inside the dev shell, or the flake shell a script needs (`ensure_named_shell`): entering it
   (a first download) is not budgeted, and is refused inside a budget.

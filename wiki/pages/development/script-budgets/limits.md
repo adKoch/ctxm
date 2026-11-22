@@ -1,6 +1,6 @@
 ---
-covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh]
-reviewed: 2026-11-20
+covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh, scripts/browser/**]
+reviewed: 2026-11-22
 ---
 # Limits of the script budgets
 
@@ -23,6 +23,8 @@ What the time budgets of `scripts/` do not cover, and where they behave in a way
   Node sets every signal back to its default when it starts, TTOU included. With the terminal's default settings
   nothing is stopped.
 - A stop is not a rollback: a script stopped while writing (`format.sh`, a build) leaves what it had written.
-- The scripts have no saved tests. A change to `budget.sh` is probed with a scratch copy of `scripts/` whose steps
+- The budget code has no saved tests (the audit and the browser check have: `../../testing/script-tests.md`). A change to `budget.sh` is probed with a scratch copy of `scripts/` whose steps
   are replaced by fakes, run as `nix develop <worktree> --command bash <copy>/scripts/check.sh` (`../wiki-pages.md`,
   Checking a copy of the wiki, is the same recipe).
+- A script's own child killed outright (KILL) leaves what that child started; Chromium's crash handler, in a session
+  of its own, leaves the group too (`../../web-ui/checks/browser-drivers/boundary.md`).

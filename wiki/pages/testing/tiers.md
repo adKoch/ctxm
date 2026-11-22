@@ -1,6 +1,6 @@
 ---
 covers: [scripts/check.sh, scripts/audit.sh, scripts/check-default-shell.sh, scripts/test.sh, CLAUDE.md, .claude/rules/nix.md, crates/core/src/history/tests/memory_files.rs, crates/core/src/library/tests/memory_store.rs]
-reviewed: 2026-11-20
+reviewed: 2026-11-22
 ---
 # Verification tiers
 

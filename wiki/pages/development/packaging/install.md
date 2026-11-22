@@ -1,6 +1,6 @@
 ---
-covers: [scripts/install.sh, flake.nix, docs/packaging.md]
-reviewed: 2026-11-10
+covers: [scripts/install.sh, flake.nix, nix/**, docs/packaging.md]
+reviewed: 2026-11-22
 ---
 # Installing ctxm
 

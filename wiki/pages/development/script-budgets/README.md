@@ -1,6 +1,6 @@
 ---
 covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, docs/scripts.md]
-reviewed: 2026-11-20
+reviewed: 2026-11-22
 ---
 # Script time budgets
 

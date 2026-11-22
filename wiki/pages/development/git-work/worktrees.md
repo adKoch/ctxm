@@ -1,13 +1,14 @@
 ---
 covers: [.gitignore, ctxm/tmp/**, Cargo.lock, scripts/**]
-reviewed: 2026-11-20
+reviewed: 2026-11-22
 ---
 # Working in task worktrees
 
 Practical limits that cost earlier tasks minutes. Merge, lock and archive recipes: `recipes.md`.
 
-- **Shell:** the shell in an agent worktree refuses chained multi-command lines (`a && b`, `a; b`, pipes into
-  redirects, a heredoc plus another command). Run one command per call; build files with Write or Edit rather than
+- **Shell:** the shell in an agent worktree may refuse chained multi-command lines (`a && b`, `a; b`, pipes into
+  redirects, a heredoc plus another command); the 0.8 items' shells ran all of them, so try the plain form first and fall
+  back if refused. Then run one command per call; build files with Write or Edit rather than
   shell lines. It also refuses `sed` and `xargs` given a glob or a computed argument; `find ... -exec sed -i ... {} +`
   works. A script run with a shell variable in its arguments or environment
   (`PATH="$dir:$PATH" scripts/install.sh "$dir"`), or `git` chained with other steps, is refused too: write literal paths,

@@ -1,6 +1,6 @@
 ---
 covers: [scripts/**, docs/scripts.md]
-reviewed: 2026-11-20
+reviewed: 2026-11-22
 ---
 # Scripts
 
@@ -22,11 +22,12 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 | Only formatting wrong | `scripts/format.sh` |
 | A wiki page changed | `scripts/check-wiki.sh` (it fails on a page without a one-sentence summary; `wiki-pages.md`) |
 | The API contract changed | `scripts/check-api.sh` (`../server/api-contract.md`) |
-| `flake.nix` or `flake.lock` changed | `scripts/check-default-shell.sh`, also a step of `check.sh` (`../architecture/toolchain/shells.md`) |
+| `flake.nix`, `nix/` or `flake.lock` changed | `scripts/check-default-shell.sh`, also a step of `check.sh` (`../architecture/toolchain/default-shell-check.md`) |
 | Tests only | `scripts/test.sh` (unit tests, golden vectors, the scripts' Node tests, the web UI's tests) |
 | A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`packaging/README.md`); then `scripts/audit.sh` |
 | A review, a milestone test, the final test | `scripts/audit.sh`, the dependency audit; not a step of `check.sh` (`../security/audit/README.md`) |
 | The advisory data is old (the start of a release, before a release candidate) | `scripts/update-advisories.sh`, then `scripts/audit.sh`, then commit `flake.lock` by itself |
+| The web UI in a real browser (a milestone) | `scripts/browser-check.sh [driver ...]`, outside `check.sh` (`../web-ui/checks/browser-drivers/README.md`) |
 | A release binary | `nix build` (`packaging/README.md`) |
 | `ctxm` on your `PATH` | `scripts/install.sh [folder]` (`packaging/README.md`) |
 
@@ -39,10 +40,16 @@ tester; see `../testing/tiers.md`.
   `tests/e2e/tests/cli_templates.rs` fails when `docs/cli.md` lacks one of them. Change both together.
 
 ## Helpers, exit codes, budgets
-- Shared helpers are in `scripts/lib/`: `common.sh` (`ensure_devshell`, `ensure_named_shell` for the `audit` and `browser` shells, `die`, `CACHE_DIR`), `budget.sh` (`ensure_budget`, `run_within_budget`) with `budget-signals.sh` (its traps) and `budget-run.sh` (the first process of a budgeted run), `web.sh` (the web steps), `notices.sh`, `advisories.sh` (the audit's data as the flake pins it).
-- A script ends 0 on success and 1 through `die` (`error: ...` on stderr); a failing tool's own code passes through, except 124, which becomes 1. `check.sh` counts failed steps and exits 1 (`docs/scripts.md`, Exit codes).
-- Every script except `install.sh` has a time budget, 300 s by default (`CTXM_BUDGET_SECONDS`); over it, the script is stopped with everything it started and exits 1. How it works: `script-budgets/how-it-works.md`; how a new script gets its budget and what must not change: `script-budgets/extending.md`.
+- Shared helpers, `scripts/lib/`: `common.sh` (`ensure_devshell`, `ensure_named_shell`, `die`, `CACHE_DIR`), `budget.sh`
+  (`ensure_budget`, `run_within_budget`) with `budget-signals.sh` and `budget-run.sh`, `web.sh`, `notices.sh`,
+  `advisories.sh`, `script-tests.sh` (names every script test file; `../testing/tests-and-tags.md`).
+- A script ends 0 on success and 1 through `die` (`error: ...` on stderr); a failing tool's own code passes through,
+  except 124, which becomes 1 (`docs/scripts.md`, Exit codes).
+- Every script except `install.sh` has a time budget, 300 s by default (`CTXM_BUDGET_SECONDS`); over it, the script is
+  stopped with everything it started and exits 1 (`script-budgets/README.md`).
 - `check.sh` has one group, the whole tree: it does not select steps by changed files (`../testing/tiers.md`).
+- A probe that signals a background job needs `set -m`: non-interactive bash starts it with INT ignored
+  (`git-work/agent-shell.md`).
 
 - **Rule (ADR-001):** commands are `scripts/*.sh` inside the Nix flake dev shell; `scripts/check.sh` runs the
   minimal tier.

@@ -1,6 +1,6 @@
 ---
-covers: [flake.nix, web/vite.config.ts, web/tsconfig.json, web/package.json, scripts/lib/web.sh]
-reviewed: 2026-11-04
+covers: [flake.nix, nix/**, web/vite.config.ts, web/tsconfig.json, web/package.json, scripts/lib/web.sh]
+reviewed: 2026-11-22
 ---
 # The web toolchain: gotchas met
 

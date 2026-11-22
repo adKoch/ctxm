@@ -11,7 +11,7 @@ link to them, never copy them. The librarian keeps the wiki (`.claude/agents/lib
 - `pages/` follows the hexagonal architecture. Cross-cutting folders sit at its root: `architecture/`,
   `development/` and `testing/`. Each area of the product (for example the core's format handlers, the history, the
   CLI, the server, the web UI) gets a folder once a task builds it.
-- `pages/glossary/` holds the project's terms and their retired names.
+- `pages/architecture/glossary/` holds the project's terms and their retired names (nested under `architecture/`, to keep the root of `pages/` within the item limit).
 - Every folder has a `README.md`: what the folder covers, and one line per item in it. The folder READMEs are the
   wiki's index and `wiki/pages/README.md` is its top.
 - Names: lowercase words joined by hyphens, `.md`.

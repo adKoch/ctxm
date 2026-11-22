@@ -1,6 +1,6 @@
 ---
-covers: [crates/server/src/guard.rs, crates/core/src/library/paths.rs, crates/project-fs/**, crates/cli/src/environment.rs, docs/api/README.md]
-reviewed: 2026-11-20
+covers: [scripts/audit.sh, scripts/update-advisories.sh, crates/server/src/guard.rs, crates/core/src/library/paths.rs, crates/project-fs/**, crates/cli/src/environment.rs, docs/api/README.md]
+reviewed: 2026-11-22
 ---
 # Trust boundaries and inputs
 
@@ -14,6 +14,7 @@ Where outside data or authority enters `ctxm`, where each input is checked and h
 | Library | Template and fragment names, paths and text; a library may hold files from other sources | `check_storable` and `escaped` in `crates/core/src/library/paths.rs` (`../core/library/templates/README.md`) |
 | Project folder | Paths a template or plan wants to write | `WritePlan::new` in the core, then `crates/project-fs` (`../core/history/project-files/write-refusals.md`, `../architecture/project-fs-adapter.md`) |
 | Command line, environment, stdin | Arguments, `CTXM_LIBRARY`, `HOME`, the answer to a question | clap, `crates/cli/src/environment.rs` (`../cli/library-commands/README.md`); an answer other than yes is No |
+| Advisory data and locks | The two advisory repositories (data pinned in `flake.lock`), `Cargo.lock`, `web/package-lock.json`; the refresh's question to the upstream | `scripts/audit.sh`, `scripts/update-advisories.sh` (`audit/boundary.md`) |
 | Terminal | Template text printed to the user | one escaping function (`../cli/output-and-exit-codes/escaping.md`) |
 | Browser page | Text from templates and the library | `Shown.svelte`, the Markdown allowlist (`../web-ui/client/README.md`, `../web-ui/markdown/README.md`) |
 

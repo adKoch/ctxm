@@ -1,6 +1,6 @@
 ---
 covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/*.sh, flake.nix]
-reviewed: 2026-11-20
+reviewed: 2026-11-22
 ---
 # Giving a script its budget
 
@@ -18,6 +18,7 @@ How a new script, a new step of `check.sh` or a script with parts gets its time 
   `ensure_devshell`, one `run_within_budget` per part, the part's variable read with `budget_seconds`, the stop
   printed with `stop_message`. Its own traps for INT, TERM, HUP, QUIT and TSTP are back after each part.
 - No script has a default of its own. One that cannot fit in 300 s is a question for the owner.
+- The refresh builds the audit shell inside its own budget, directly (`../../security/audit/refresh.md`).
 
 ## What must not change
 - Nothing in a budgeted run leaves its process group: no `setsid`, no `set -m`, and `timeout` only with
@@ -25,8 +26,8 @@ How a new script, a new step of `check.sh` or a script with parts gets its time 
 - One group at a time: `run_within_budget` refuses to start inside a budget (`CTXM_WITHIN_BUDGET` set), so a script
   with `ensure_budget` cannot call `check.sh`.
 - The holder alone stops the run while it lives, and the clock is the holder's: `timeout 0` only makes the group.
-  A second stopper (`timeout --kill-after`, a time on that `timeout`) would make the grace and the result unclear.
-- The stop line comes from `stop_message` and the exit code stays 1.
+  A second stopper (`timeout --kill-after`, a time on that `timeout`) would blur the grace and the result.
+- The stop line is `stop_message`'s; the exit code stays 1.
 - A script reads no input: a budgeted run's standard input is `/dev/null`, so a tool that asks a question gets the
   end of input instead of waiting.
 - `env` in `start_run` stays, with `bash` as its command: bash starts a background command with INT and QUIT

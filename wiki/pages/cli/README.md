@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, docs/**]
-reviewed: 2026-11-19
+reviewed: 2026-11-22
 ---
 # CLI
 
@@ -23,7 +23,7 @@ Module visibility: `commands.rs` declares `mod status;` privately and `porcelain
 `pub use` list, so a helper in `commands/status.rs` is unreachable from `porcelain/**`, a new `pub fn` in
 `porcelain/draft.rs` is unreachable from `commands/**`, and `commands/draft/printed` is private to `draft/`. A rule
 both plain text and porcelain need puts `porcelain.rs` (or `commands/draft.rs`) in the task's scope; without it a
-one-line predicate is copied (TSK-172: `kept_unmanaged`). `PreviewFile::managed` comes from the core
+one-line predicate would be copied; `kept_unmanaged` lives in `porcelain/draft.rs`, exported through `porcelain`, for that reason. `PreviewFile::managed` comes from the core
 (`draft/preview.rs`); the apply review of a draft recomputes `history.file(path).is_some()`.
 
 | Item | What it covers |

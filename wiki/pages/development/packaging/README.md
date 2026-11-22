@@ -1,6 +1,6 @@
 ---
-covers: [flake.nix, Cargo.toml, web/package.json, docs/api/openapi.yaml, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/lib/notices.sh, scripts/notices/**, docs/packaging.md]
-reviewed: 2026-11-10
+covers: [flake.nix, nix/**, Cargo.toml, web/package.json, docs/api/openapi.yaml, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/lib/notices.sh, scripts/notices/**, docs/packaging.md]
+reviewed: 2026-11-22
 ---
 # Packaging and third-party notices
 
@@ -8,6 +8,7 @@ Packaging and the third-party notices were set up in TSK-021; what is built and 
 `docs/packaging.md`; scripts: `docs/scripts.md`.
 
 ## The flake's outputs
+The outputs are built in `nix/product.nix` (`../../architecture/toolchain/README.md`); `flake.nix` imports it.
 - `packages.default` (= `ctxm`): `pkgsStatic.rustPlatform.buildRustPackage`, a musl `static-pie` binary of the
   `ctxm-cli` package only, from a fileset of the Rust sources; `doCheck = false` (tests run in `scripts/test.sh`).
   Symbols stripped (`stripAllList`). Declared for x86_64 and aarch64 Linux; only x86_64 is built and checked,
@@ -16,7 +17,7 @@ Packaging and the third-party notices were set up in TSK-021; what is built and 
 - `webDist`: `vite build` in the sandbox, `node_modules` made a folder of links to the same `webNodeModules` the dev
   shell uses (Vite writes into it). Copied to `web/dist` in `postPatch`, where `crates/server/build.rs` embeds it.
 - `packages.release-source`: the LGPL 2.1 source archive (section 6(a) when in the binary's bundle, 6(d) when on
-  its download page): the source tree, `web/dist`, the crates from `ctxm.cargoDeps` (copied with `-L`: the vendor
+  its download page): the source tree (a file set that lists `crates`, `web`, `scripts`, `docs`, `nix`, `flake.nix`, `flake.lock` and the root files), `web/dist`, the crates from `ctxm.cargoDeps` (copied with `-L`: the vendor
   folder is links into the store) and a `.cargo/config.toml` that points cargo at `vendor/`. Its vendored crates
   carry `"files": {}` checksums, so a changed file builds.
 - `THIRD-PARTY-NOTICES` is part of the binary's source: a notices change rebuilds the binary.

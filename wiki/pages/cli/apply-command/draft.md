@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/apply/drafted.rs, crates/cli/src/commands/apply/drafted/**, tests/e2e/tests/cli_apply_draft*.rs]
-reviewed: 2026-11-19
+reviewed: 2026-11-22
 ---
 # `ctxm apply` of the draft
 
@@ -26,7 +26,7 @@ description: `docs/cli.md` ("Applying the draft"). The core plan: `../../core/hi
   `status::writer_named` turns a lock name into words; `draft` uses the same `OWN`. The source is `apply::SOURCE`,
   also `draft show`'s.
 - **Left behind (TSK-172):** each file is reviewed as a `DraftedFile` (`drafted/reviewed.rs`): an update's file
-  whose note becomes `kept as it is; no longer managed` (`status::KEPT_UNMANAGED`) when it is kept and the history
+  whose note becomes `kept as it is; no longer managed` (`porcelain::KEPT_UNMANAGED`) when it is kept and the history
   after the plan does not name it, as `draft show` says from `PreviewFile::managed`. Porcelain adds a
   `no-longer-managed` record per such file after every file's records (`plan::update_files` is per plan, not per
   file).

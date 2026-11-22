@@ -14,7 +14,7 @@ pairs `ui-contrast.test.ts` checks for AA in both themes; `lineage-look.test.ts`
 in the accent tone of the card's `copy` badge.
 Checked in Chrome (light, dark, 1280 and 400 px) against `ctxm serve` with a chain, a diamond, a fork with a deleted
 source and a plain template: no text under 4.5:1, no sideways scroll. The sections (TSK-135) were checked the same
-way, on `agents/tester/r06m1-setup.sh`'s library with `m1-lib.mjs`'s `start`: defaults, click, Enter and Space on
+way, on `agents/tester/r06m1-setup.sh`'s library with `m1-lib.mjs`'s `start` (now `scripts/browser/lib/`): defaults, click, Enter and Space on
 the focused toggle (a `keyDown` with `text: "\r"` or `text: " "`), reset after a reload, no CSP violation.
 
 ## Component tests
