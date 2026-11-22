@@ -16,8 +16,10 @@ diffy = "0.4"
 getrandom = "0.4"
 git2 = { version = "0.20", default-features = false, features = ["vendored-libgit2"] }
 idna_adapter = "~1.1"
+# A floor, not only the lock: older releases carry RUSTSEC-2026-0544, -0418 (wiki/pages/security/dependencies.md).
 libz-sys = { version = ">=1.1.33, <2", default-features = false, features = ["static"] }
 minijinja = { version = "2", default-features = false, features = ["builtins", "serde"] }
+# A floor, not only the lock: older releases carry RUSTSEC-2026-0414, -0433 (wiki/pages/security/dependencies.md).
 pulldown-cmark = { version = ">=0.13.6, <0.14", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

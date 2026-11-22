@@ -10,10 +10,10 @@ The Rust crates the workspace depends on, why, with which features, and who deci
 |---|---|---|
 | `clap` | command line | `derive`; `cli` |
 | `git2` | the git library adapter, no `git` binary (ADR-009) | `vendored-libgit2`, no default features (no HTTPS, SSH, OpenSSL); `cli` (reads a project's git status), `library-git` |
-| `libz-sys` | links zlib statically whatever the host has | `static`; `library-git` |
+| `libz-sys` | links zlib statically whatever the host has; at least 1.1.33 (advisory floor, `../security/dependencies.md`) | `static`; `library-git` |
 | `idna_adapter` | pinned `~1.1` only, so the ICU4X crate chain of 1.2 stays out (ADR-013) | `library-git` |
 | `diffy` | line 3-way merge | default; `core`. Pulls in `nu-ansi-term`, never called |
-| `pulldown-cmark` | Markdown sections | no default features; `core` |
+| `pulldown-cmark` | Markdown sections; at least 0.13.6 (advisory floor, `../security/dependencies.md`) | no default features; `core` |
 | `toml`, `toml_edit` | read TOML; edit it keeping comments | `toml` in `core`; `toml_edit` in `core` and `cli` |
 | `minijinja` | `.j2` rendering | `builtins`, `serde`, no defaults; `core` |
 | `serde`, `serde_json` | records (`core`, `server`) and API bodies (`server`) | `derive` |
