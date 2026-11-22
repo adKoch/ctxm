@@ -1,0 +1,93 @@
+# 2026-11-21: metrics for comparing template setups
+
+## The owner
+"It's kind of hard to track with current templates metrics that we could use later to compare different template
+setups. Propose setup where we would gather and save them"
+
+## main's proposal (draft, not approved)
+
+### What a "setup" is
+A fingerprint saved with every record: the library commit and the applied templates (from `.ctxm/`), each role's
+model and effort (from `.claude/agents/*.md`), and the project. Two runs compare only when their fingerprints differ
+in something named.
+
+### What is measured
+One record per **task** (one agent run), rolled up per **item**, per **release**.
+
+| Group | Metric | Source |
+|---|---|---|
+| Cost | input / output / cache tokens, model, effort, wall time per task and role | Claude Code transcripts (`~/.claude/projects/<project>/<session>/subagents/*.jsonl`: task name in the first prompt, usage and timestamps per message) |
+| Flow | rounds per item; items at the 3-round limit; exceptions and replans; out-of-plan requests; proposals raised | `ctxm/` records, task names in git commits |
+| Review | findings per round by kind (blocking / nit) and by role (inspector / reviewer) | one fixed line at the end of each report: `Findings: <blocking> blocking, <nits> nits` |
+| Escapes | defects found at milestone and final tests (got past review); RCs needed until accepted; owner change requests at RC; `regression on main` events; check failures after a merge | release-tester reports, RC records, `ctxm/main/progress.md` |
+| Owner effort | questions brought to the owner; time items waited on the owner | `ctxm/discussions/`, progress |
+| Product | `scripts/check.sh` time on main; lines changed; tests added | git, check output |
+
+Numbers are derived from transcripts and git wherever possible; agents self-report only the findings line. No
+prompt or file text is saved, only numbers and task names.
+
+### Where they are saved
+- `ctxm/metrics/tasks.csv`: one line per task (task, item, role, model, effort, start, end, tokens, rounds, findings),
+  append-only, committed.
+- `ctxm/metrics/<release>.md`: the release roll-up with the setup fingerprint; the RC record's "numbers the project
+  tracks" section is taken from it.
+- A collector script reads the transcripts, git and `ctxm/`, and writes only these files. main runs it after each
+  merge and before each RC.
+- Comparison: a script in the template library reads every project's `ctxm/metrics/` and prints setups side by side
+  (cost per item, rounds per item, escaped defects per item, owner questions per item).
+
+### Baseline
+Back-fill 0.8 so far from today's transcripts; back-fill 0.1–0.7 partly from `records/` (rounds, defects, RCs),
+marked as the pre-template "Leader" setup. That gives the first comparison: old setup vs templates.
+
+### Does compaction lose the token numbers? (owner, 2026-11-21)
+The owner: "ok, but doesnt what is reported in regards to tokens etc lost upon changing context multiple times etc?"
+
+main checked the transcripts. Compaction does not delete anything from the transcript file: it appends a
+`compact_boundary` record (with the token count before and after) and carries on in the same file. Session
+d04239d1 has 12 compactions and still holds 796 usage records from before the first one. Subagent runs have
+transcripts of their own, and an agent resumed later appends to the same file. What can actually be lost:
+- **Retention:** Claude Code deletes old transcripts (`cleanupPeriodDays`, default 30 days; this machine does not
+  set it). The collector therefore copies the numbers into `ctxm/metrics/` right after each merge, not at release
+  time, and the transcripts are never the place the numbers are kept.
+- **The compaction call itself:** whether the tokens spent on writing the summary are in the transcript is not
+  checked yet; the collector counts the compactions per task (from `compact_boundary`) so they are visible either
+  way.
+- **Counting:** usage is per API call, and cache reads repeat on every call, so input, cache-read, cache-write and
+  output are summed separately, never added together.
+
+### Placement (owner, 2026-11-21)
+The owner: "In the templates". Drafted as the library's request set
+`ai-directives/main/requests/REQ-009-setup-metrics/request.md`, waiting for approval; timing still open.
+
+### Open for the owner (at the time of the proposal)
+1. Placement: a template change in the library (agents-metawork: main's duty, the record format, the findings line;
+   the collector and comparison scripts in the library), so every project gathers the same numbers; or this
+   project's own layer first, promoted later. main's lean: the template, since comparing setups needs the same
+   metrics everywhere.
+2. Timing: start in 0.8 (back-fill now), or after 0.8 is released.
+
+### Timing (owner, 2026-11-21)
+The owner: "With 0.8, back-fill". Recorded in the library's REQ-009; the request set itself still waits for approval.
+
+### Approval (owner, 2026-11-21)
+The owner: "Approve". REQ-009 in the library is approved, with its two open points (back-fill of 0.1-0.7, the
+collector's tooling) left for the owner. Task names use the prefix `AD-` (`AD-REQ-009-…`) so they do not collide
+with this project's archived REQ-009.
+
+### Doc map (2026-11-21)
+Librarian `AD-REQ-009-map`: `ai-directives/main/requests/REQ-009-setup-metrics/doc-map.md`; four questions for the
+owner (outline topic, collector tooling, compaction-summary tokens, no library outline yet); proposal saved as
+`ctxm/proposals/process-outline-topic.md`.
+- Outline topic: "Let's add it for later actually so that it could be added to new version of librarian". Out of
+  scope for REQ-009; kept as a proposal for the librarian's next version.
+
+### Plan decisions (owner, 2026-11-21)
+- O1, the collector's language: "bash + jq".
+- O2, a flake for the library: "It's ok to skip where to take it from and just make it listed as a requirement that
+  needs to be taken care of".
+- O3, jq in context-manager's dev shell: "Yes, add jq" (coreutils not added with it).
+- O4, the Leader baseline: "Records + transcripts".
+- O6, main's own sessions: "Yes, record them".
+AD-REQ-009 amendment 1 drafted in the library's request set (no back-fill; metrics start at the first collection); waits for the owner's approval.
+AD-REQ-009 amendment 1 approved (owner, 2026-11-22): "Approve".

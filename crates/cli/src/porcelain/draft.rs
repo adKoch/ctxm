@@ -1,5 +1,7 @@
 //! The records of `ctxm draft` (TSK-161): the draft's setup after each edit, its preview file by
 //! file, and one file's lines with where each comes from; and the review of applying it (TSK-170).
+//! It also holds the human wording of a file left behind (`KEPT_UNMANAGED`), which `unapply
+//! --template` reads too.
 
 use ctxm_core::draft::{Draft, DraftPlan, DraftPreview, OwnFragment, PreviewFile};
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};

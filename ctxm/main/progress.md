@@ -1,6 +1,6 @@
 # main: resume point
 
-## Now (2026-11-20): release 0.8 started
+## Now (2026-11-21): release 0.8, milestone 1
 - ctxm runs on its templates (library commit 907e900). `records/` and `agents/` are the archive up to 0.7.0.
 - Scope approved (owner "All those approved. Let's begin", 43cb7138): REQ-010, REQ-011, REQ-012, the correction
   `porcelain-kept-unmanaged`, librarian wiki batches (the six wiki proposals). Record:
@@ -8,20 +8,51 @@
 - Done: doc maps (2330bc1c, REQ-010 re-map ba76ce96); REQ-010 amendment 1 approved with f-l (850c2d3d); plan
   saved `ctxm/plans/v0.8.md` (19d8baf0). main decided D5 (no-change release exits 1), D8 (draft pins, `ctxm show`).
 - W0 done (e3e4b6b2). Owner decided the plan ("Take suggestions", 45e4a180); behaviours in REQ-010, REQ-011.
-- Merged: `REQ-012-1B-flake-audit-chromium` (b8c31009, 2 rounds); `REQ-012-1A-script-budgets` (00955f0a, 3 rounds;
-  inspector r3 nothing blocking, F1-F6 left). Keep both task folders until 1G is merged (its sources).
-- In flight (worktrees in `../context-manager-wt/<task>`, branch = task name):
-  - `REQ-012-1G-checks-followup` (problem-solver, out-of-plan small request, boundary): wire check-default-shell,
-    shell-entry helper, 1B r2 nits, 1A r3 F1-F6. Submitted cc0e51c9; reviewer PASS r1; inspector r1: 1 blocking (N1 _DAY read unseen) + 12. Round 2 fix 35220a0f; inspector re-reading.
-- Merged: `REQ-009-1E-kept-unmanaged-once` (6574425c, 1 round; correction done, proposal deleted).
+- REPLANNED 2026-11-21 (owner "Let's do whole replanning…"): `ctxm/plans/v0.8.md` from run `v0.8-replan` (5ecc90f2),
+  0.8 + AD-REQ-009 interleaved; dated chain 1I → AD-C1 → AD-A3 → AD-A5 → AD-D1 → AD-D3 (D3 by 2026-12-08, owner's go).
+  Owner questions Q-O1..Q-O9 open (end of the plan); main answered Q-M1..Q-M5 in the plan.
+  - `REQ-012-1I-flake-split` (foundation-worker, boundary): started from 5ecc90f2.
+  - `REQ-009-1L-kept-unmanaged-one-path`: reviewer PASS r1; inspector r1: 1 blocking (unapply review may say "no
+    longer managed" for a held file: a REQ-009 defect). Round 2: problem-solver reproduces, then fixes.
+- Merged in the library: `AD-REQ-009-A6-template-text` (ai-directives 051c1c7, pushed; AD-A7 PASS). The ctxm store
+    gets these files only at AD-C3 (`ctxm update`).
+    Library note: its REQ-009 request set is untracked in ai-directives main; not committed by this session.
+- Merged: 1B (b8c31009, 2 rounds), 1A (00955f0a, 3 rounds), 1E (6574425c, 1 round), 1G follow-up (9f129fa7, 2
+  rounds). `check.sh` has 7 steps (64 s on main).
+- In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), from 92f2950e:
+- Merged: `REQ-012-1C-audit-script` (5208be70, 3 rounds): audit on main 0 vulnerabilities, exit 0.
+    (owner: "Upgrade all three"), unsound warnings fail or not, an accepted-advisory list or not. r1 reviewer: 1
+    blocking (no saved test). Inspector r1: 2 blocking (false-pass path; no saved test) + 8 nits, caselist for T-1 in ctxm/tmp/<task>/inspection-round-1.md. Round 2 fix 69b6ca94: reviewer PASS; inspector r2: audit.sh's own rules still untested (blocking, rule 13). Round 3 fix cff558bd (audit.sh rules tested on stand-ins; 62 node tests); inspector re-reading (last round).
+- Merged: `REQ-012-1H-advisory-upgrades` (d3807840, 1 round): libz-sys 1.1.33, pulldown-cmark 0.13.6, happy-dom 21.0.4;
+  0 known vulnerabilities (4 unsound warnings remain, owner open).
+  - `REQ-012-1D-browser-drivers` (boundary): reviewer PASS r1; inspector r1 2 blocking + 16; round 2 fix 21025d3a (1 blocking left); round 3 fix 8bd19922; inspector r3 nothing blocking. Merge conflicts with main (docs/scripts.md, tests-and-tags.md): problem-solver merging main in. (was: raw hostile
+    characters; a throwing stop skips the rest) + 16 nits, caselist in ctxm/tmp/<task>/. Round 2: problem-solver fixing.
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
-- Waits on the owner, blocks nothing: wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
+- 2026-11-21 game migrations DONE: sling-defender 42af9aff, turn-defender 0d106026 on `main` (game-code, nix, own
+  Project section; old setup in `agents/pre-templates/`; wiki in `ctxm/wiki/`, 800 words). Left for each game's own
+  session (owner's call): its resume point `agents/leader/progress.md` → `ctxm/main/progress.md`, the librarian seed
+  batch; turn-defender's untracked `.codex/`, `AGENTS.md`, `diff.out`, `agents/leader/for-0.9.md`; the full
+  selective check (turn-defender's hit the 300 s budget; one e2e timing failure, `test_v05_pause_frame_timing`).
+- Waits on the owner, blocks nothing: metrics for comparing template setups (proposal in
+  `ctxm/discussions/2026-11-21-template-metrics.md`; owner "In the templates": draft request set
+  ai-directives `main/requests/REQ-009-setup-metrics`; timing "With 0.8, back-fill"; APPROVED ("Approve"); map done; outline topic later with a new librarian version; planner
+  `AD-REQ-009-plan` done, plan `ctxm/plans/AD-REQ-009.md`; main decided M1 yes, M2-M5 as read; owner answered O1-O4, O6 (no library flake: tools a listed requirement); replanned plan saved `ctxm/plans/AD-REQ-009.md`; main decided M6-M10, O7 moot; waits on owner O8, O9 and the go for C1); wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
   call); proposal audit-date-from-data.
+
+- 2026-11-21 learning from sightings (`ctxm/discussions/2026-11-21-learning-from-sightings.md`): owner "Draft
+  request set" → REQ-013 draft `ctxm/requests/REQ-013-learning-from-sightings/` (no release). Librarian map
+  `REQ-013-map` done (proposal `known-hazards-page-timing`). Owner: "I didn't mean to stop specifically this
+  situation" → REQ-013 rewritten as a general learning loop (pkill = worked example); re-map `REQ-013-map` done (no pages written; 3 gaps to the owner).
+  PARKED (owner "let's add it for potential changes for after current release is done so that it could be put into
+  new librarian version"): blocks nothing in 0.8. After 0.8: take it to the template library as input for a new
+  librarian version; then its open questions (without/with-owner split; pkill prevention now or with the loop) and
+  the librarian's gaps (outline topic, which agent loads which rule) go to the owner.
 
 ## Next steps (release 0.8)
 1. Each submission: inspector ∥ reviewer (from 1C's merge on, the reviewer also runs `scripts/audit.sh`).
-2. When 1G is merged: 1C ∥ 1D (they use 1G's shell-entry helper; tell them). Then T-1, W1, and "Parallel waves".
+2. 1C's advisory list goes to the owner before any reviewer blocks on it. When 1C and 1D are merged: T-1 (milestone
+   1 test), then W1, then milestone 2/3 waves. Delete milestone 1's task folders after W1.
 3. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
    `ctxm/releases/`).
 
@@ -41,6 +72,7 @@
 - 0.5 / 0.5.1: DONE. v0.5.1 tagged on 43f17ee (owner "Approve", 2026-11-12). Next: 0.6 requirements with the owner (wiki proposals for 0.6, line-width rule, toml-taken-item-loses-whitespace; possible: array identity keys such as hook matcher, CLI way to change a file already in a template). Lesson: the tester may switch the main checkout to a test branch; check `git branch --show-current` before committing records while it runs.
 - 0.6 STARTED 2026-11-16: REQ-006 approved (inherits-from list in web UI, coloured direct/indirect/fork). v0.6-plan milestone 1: TSK-131 (API lineage, wave 1) → TSK-132 (UI, wave 2). TSK-131 merged ce69ed9, TSK-132 merged f479151 (both PASS). Milestone 1 tested (pass), librarian batch done (93d210c). Owner "Drop it" → TSK-133 (milestone 2) merged 77ae781, tested pass. REQ-006 fully delivered. Owner "Release 0.6 now": TSK-134 version 0.6.0 merged 587d3f5, final test PASS, tagged v0.6.0-rc.1; owner requested change (REQ-006 amendment 1: direct open / indirect closed sections) → TSK-135 merged f34efe4, final test PASS, tagged v0.6.0-rc.2; owner change (amendment 2: no direct/indirect pills) → TSK-136 merged 76ad434, final PASS, tagged v0.6.0-rc.3 on bf6a1a8 (pushed), REL-v0.6.0-rc.3.md awaiting owner acceptance → then tag v0.6.0 on bf6a1a8, close plan, REQ-006 done. "ok, but …" from the owner = change request, not approval. 2026-11-17: owner added REQ-007 (sort by inheritance + library graph) to 0.6 → rc.3 superseded; TSK-137..142 merged; DEF-006/007 found and closed; final test round 2 PASS on 895f318; tagged rc.4; owner changes (REQ-007 amendment 1) → TSK-143/144; rc.5 superseded by REQ-008 (outline + network, ADR-021 d3-force) → TSK-145..148; tagged rc.6; owner changes (REQ-008 amendment 1: no "also under", hover-only underline) → TSK-149, TSK-150 (correction); final PASS on ac4a3b5; tagged v0.6.0-rc.7; owner accepted 2026-11-17 → v0.6.0 tagged on d0f2e27 (pushed); plan and REQ-006/007/008 done. 0.6 RELEASED. The earlier 0.6 candidates move to 0.7 planning.
 - Inbox: rendering-resource-limits (before subscriptions), reserved-paths-research (later, ADR-015).
+- After 0.8: REQ-013 (learning from sightings) → template library, new librarian version (owner 2026-11-21).
 
 ## Dispatching note
 Since 2026-10-12 the project agent types (`worker`, `reviewer`, `tester`, `librarian`) load directly. Relay

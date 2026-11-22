@@ -120,3 +120,71 @@ that the default shell stays light (proposal `default-shell-light-check` placed 
   merge, because finding 1 (scripts stopped on a terminal) and decision 2 affect every daily run.
 - Decision 1 (`install.sh` budget) goes to the owner.
 1A decision 1: `install.sh` budget: owner "Keep it an exception" (recorded in REQ-012).
+
+## Migrating sling-defender and turn-defender (2026-11-21)
+- The owner: "Are we ready to migrate sling-defender and turn-defender?" main: sling-defender ready (v0.11.0
+  tagged, clean); turn-defender mid-0.9 with uncommitted files; the game templates not yet checked against either.
+- The owner: "Draft both". main made a draft in each (`game-code`, `nix`, own `CLAUDE.md` Project section with an
+  archive line), at library commit 907e900. Setting the wiki values by hand in `.ctxm/draft/draft.toml` was refused
+  by the permission check; the drafts use the template defaults (`ctxm/wiki`) until the owner decides.
+
+## 1C review, main's decision (2026-11-21)
+- Reviewer finding 1 (no saved test for the audit's escaping and no-answer refusals): blocking. Network-security rule
+  13: "A boundary change without such a test is not done." 1C round 2 adds saved tests for `scripts/audit/findings.mjs`
+  run by `scripts/test.sh` (the proposal `script-node-test-layer`, placed into 1C). Node is already in the dev shell.
+
+## The 5 known vulnerabilities (2026-11-21)
+Asked how to handle libz-sys 1.1.29 (RUSTSEC-2026-0544, -0418), pulldown-cmark 0.13.4 (RUSTSEC-2026-0414, -0433) and
+happy-dom 21.0.1 (dev; GHSA-834v-8h66-3h79), the owner: "Upgrade all three". main: one task
+`REQ-012-1H-advisory-upgrades`, one commit per package; the exact versions go to the owner before merge.
+Open, later: whether `unsound` warnings fail the audit; whether an accepted-advisory list is wanted.
+- The owner on main's three points: "1. lets accept 800 2. We can leave old branches with releases and switch to main
+  workflow 3. let's save those changes into some fallback place and use only the fresh one".
+  main: both games now on `main` (turn-defender's `main` fast-forwarded to `release/0.9`, 4 commits; the release
+  branches stay as they are); the old CLAUDE.md, agents and rules moved with `git mv` to `agents/pre-templates/`
+  with a README (uncommitted). ctxm 0.7 cannot give `--var` to a draft apply, so the wiki path is still the default
+  `ctxm/wiki/`; dry runs: sling-defender plan 61f743f8…, turn-defender plan 8892c702…, each with 2 code-running
+  changes (the guard hook, `.claude/settings.json`).
+Exact versions shown (libz-sys 1.1.29 -> 1.1.33 with bundled zlib 1.3.2 -> 1.4; pulldown-cmark 0.13.4 -> 0.13.6;
+happy-dom 21.0.1 -> 21.0.4, `web/package.json` range `^21.0.4`): the owner, "Approve versions".
+1C inspection round 1 (main): findings 1 and 2 blocking; finding 5 (refresh not all-or-nothing, not bound to the lock
+read) fixed in round 2 too (network-security rule 11, CLI rule 10); finding 10: the new `scripts/lib/advisories.sh`
+beside 1D is accepted (a new file, no shared file edited).
+- The owner: "Yes, move and apply". Each game's wiki moved to `ctxm/wiki/` (references, the wiki check and its
+  800-word limit updated; a short `ctxm/wiki/README.md` added); the own Project sections updated to the new path,
+  which changed the plan identifiers (sling 3bddb94b…, turn 8209893f…); both applied (22 managed files each); the
+  wiki group passes in both. Committed: sling-defender 42af9aff, turn-defender 0d106026 (no remotes).
+
+## Replan (owner, 2026-11-21)
+After main relayed the hand-over of AD-REQ-009 from the "Template metrics tracking setup" session and asked whether
+this session should run it ahead of 0.8 items, the owner: "Let's do whole replanning based on all the stuff that
+joined recently". main: planner run `v0.8-replan` over the v0.8 plan's state, AD-REQ-009 (its plan and decisions),
+the merged follow-ups (1G, 1H) and the saved proposals; REQ-013 stays parked. 1C and 1D finish their reviews meanwhile.
+1C inspection round 2 (main): the rest of finding 2 (no saved test for `scripts/audit.sh`'s own rules: tool
+isolation, the controls, the shell check, the two no-answer refusals) stays blocking under rule 13 and goes into 1C's
+round 3 (the last), not a separate item. N8 (scope reaches `scripts/test.sh` and `tests-and-tags.md`) is accepted.
+Replan saved as `ctxm/plans/v0.8.md` (planner run `v0.8-replan`); main answered Q-M1 to Q-M5 in the plan. Placed
+proposals deleted (13); the rest wait in `ctxm/proposals/` with the plan's questions Q-O1 to Q-O9 for the owner.
+
+## 1L inspection (main, 2026-11-21)
+The inspector found that `unapply --template`'s review can say "kept as it is; no longer managed" for a file a
+template that stays still holds (a case 0.7 already had). main: a defect against REQ-009 (the review says something
+false); 1L's round 2 (problem-solver) first reproduces it end to end; if it reproduces, the review reads the history
+after the plan, as the draft's apply review does, with a saved regression test. If it does not reproduce, only the
+false comment goes.
+
+## Plan questions, first four (owner, 2026-11-22)
+- Q-O7 (cleanupPeriodDays): "No, keep the date".
+- Q-O8 (back-fill range): "We don't need to back-fill. Let's just start gathering metrics from now on". This drops
+  the back-fill the owner chose on 2026-11-21 ("With 0.8, back-fill") and with it AD-REQ-009's Leader baseline (group
+  D) and the dated chain's reason (M10). main: an amendment to the library's REQ-009 for the owner, then the planner
+  re-sorts the AD items; until then no AD-D item starts and 1I no longer has to hurry.
+- Q-O2 (browser listener): "Pipe, not a port" and "setpriv (util-linux)" (both).
+- Q-O3 (terminal tool): "Add it" (`script` from util-linux, with setpriv).
+Plan questions, next four (owner, 2026-11-22): Q-O5a unsound warnings: "Warn only". Q-O1 slimmer audit shell: "Keep as
+is". Q-O4 coreutils listed in the dev shell: "Yes, list it". Q-O6: "Raise requirements" (Cargo.toml requires
+libz-sys >= 1.1.33 and pulldown-cmark >= 0.13.6; no upgrade script).
+Last plan questions (owner, 2026-11-22): Q-O5b accepted-advisory list: "Add a list". Q-O5c/d (minimum record count;
+date from the data): "you decide"; main: no minimum (the refresh's before/after counts and the audit's controls stay
+the guard); the printed date comes from the data (the newest advisory's own date), in item 2G. Held-file wording for
+`unapply --template`: "Same as update". Q-O9 wiki root at 10 items: "Nest an area" (librarian, W1).

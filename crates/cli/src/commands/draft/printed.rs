@@ -6,10 +6,10 @@ use ctxm_core::draft::{Draft, DraftPreview, OwnFragment, PreviewFile};
 use ctxm_core::library::escaped;
 
 use super::lines::{origins, Origin};
-use crate::commands::status::{kept_unmanaged, KEPT_UNMANAGED, OWN};
+use crate::commands::status::OWN;
 use crate::error::CliError;
 use crate::output::Output;
-use crate::porcelain;
+use crate::porcelain::{self, kept_unmanaged, KEPT_UNMANAGED};
 
 /// A line that was in the file on disk already.
 pub const EXISTING: &str = "already in the file";

@@ -41,7 +41,8 @@ export async function browseServedRoot(place, ctxm, environment) {
   }
 }
 
-/** The stops report and never throw (at-exit.mjs); the `finally` keeps the server's stop even if one did. */
+/** A stop never throws: one that fails is kept and reported by at-exit.mjs. The `finally` keeps the server's stop
+ * should that ever change. */
 function closeBoth(browsing, server) {
   try {
     browsing.close();

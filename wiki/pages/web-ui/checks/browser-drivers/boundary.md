@@ -32,9 +32,9 @@ says what keeps it in, what a change must keep, and what is not covered.
 - **Nothing leaves the budget's process group** (`../../../development/script-budgets/extending.md`): no `detached`
   spawn.
 - **The token stays out of logs:** `visit.address` holds it; a log gets `withoutToken(address)`.
-- **A guard comes with its abuse case** in `tests/`, starting with `catches:`: `guards.test.mjs` for the decisions,
-  `start.test.mjs` for their calls in the start. The entry script runs them first and starts no browser when one
-  fails, none is found or none runs.
+- **A guard comes with its abuse case** in `tests/`, starting with `catches:`: `guards.test.mjs` (decisions),
+  `start.test.mjs` (their calls at the start), `at-exit.test.mjs` (stops). The entry script runs them first and
+  starts no browser when one fails, none is found or none runs.
 - Two runs share nothing: port 0 for server and browser, a run folder from `mkdtemp`.
 
 ## Limits

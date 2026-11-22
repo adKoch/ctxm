@@ -1,8 +1,8 @@
 // What the check started is stopped when it ends, however it ends: by itself, by an error, or by a signal that
 // check.mjs turns into an exit. Each port hands its stop here; nothing is ever stopped by name.
 // Every stop is tried even when another one throws. A stop that throws stays registered and is tried again: by
-// finishStops at the end of a run, and once more at exit. Each one still unfinished is said once, in one line, only
-// after a retry, so nothing is reported that a retry already ended.
+// finishStops at the end of a run, and once more at exit. Only a stop that also fails its retry is reported, once,
+// in one line; a stop that a retry ended is never mentioned.
 
 import { printError } from "./terminal.mjs";
 

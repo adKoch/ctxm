@@ -1,8 +1,9 @@
 //! The review people read before one template of several is taken out, and what is said after
 //! the write: an update's review of the templates left (ADR-014 §3), each file only the
 //! template wrote told in the unapply's words (`restore`, `remove`, `keep`). The core keeps no
-//! reason for a kept file there (TSK-155), and the template always leaves (REQ-009 §6.2), so a
-//! kept file is only said to be no longer managed. Every name from the history is escaped.
+//! reason for a kept file there (TSK-155): a kept file the history after the plan no longer
+//! names is said to be no longer managed, one a template left holds is not. Every name from
+//! the history is escaped.
 
 use ctxm_core::apply::CodeRisk;
 use ctxm_core::handler::Warning;
@@ -25,8 +26,9 @@ pub struct TakenOut<'a> {
 
 pub fn lines(plan: &UpdatePlan, taken_out: &TakenOut, style: Style) -> Vec<String> {
     let mut lines = vec![style.bold(&heading(taken_out))];
+    let after = plan.history();
     for file in plan.files() {
-        lines.extend(file_lines(&TakenOutFile { file }, style));
+        lines.extend(file_lines(&TakenOutFile { file, after }, style));
     }
     lines.extend(conflicts::to_review(plan).map(|line| style.bold(&line)));
     lines.push(code_running_count(plan.code_running_changes(), style));
@@ -53,9 +55,11 @@ fn heading(taken_out: &TakenOut) -> String {
     )
 }
 
-/// A file of the plan, told as an unapply tells it.
+/// A file of the plan, told as an unapply tells it, and the history after the plan, which
+/// tells whether it stays managed.
 struct TakenOutFile<'a> {
     file: &'a UpdatedFile,
+    after: &'a History,
 }
 
 impl ReviewedFile for TakenOutFile<'_> {
@@ -89,7 +93,8 @@ impl ReviewedFile for TakenOutFile<'_> {
     }
 
     fn note(&self) -> Option<String> {
-        kept_unmanaged(self.file, false).then(|| KEPT_UNMANAGED.to_string())
+        let managed = self.after.file(&self.file.path).is_some();
+        kept_unmanaged(self.file, managed).then(|| KEPT_UNMANAGED.to_string())
     }
 
     fn conflicted(&self) -> bool {

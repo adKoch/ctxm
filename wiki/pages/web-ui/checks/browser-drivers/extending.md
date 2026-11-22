@@ -21,8 +21,8 @@ it is: `boundary.md`.
   `lib/processes.mjs` (the process table, a synchronous wait). Each hands its stop to `lib/at-exit.mjs`; every
   `error:` line goes through `lib/terminal.mjs`, which escapes outside text.
 - **Decisions** (pure, no browser needed): `lib/guards.mjs`, `lib/run-plan.mjs`. The guards' abuse cases are
-  `tests/guards.test.mjs`, their calls in the start `tests/start.test.mjs` (`node --test`), run by the entry script
-  before any browser starts.
+  `tests/guards.test.mjs`, their calls in the start `tests/start.test.mjs`, the stops `tests/at-exit.test.mjs`
+  (`node --test`), run by the entry script before any browser starts and by `scripts/test.sh`.
 - **Page helpers**: `Page` (read, wait, click, load), `input.mjs` (keys, text, fields), `look.mjs` (size, colour
   scheme, contrast). They know nothing of ctxm.
 - **Screen steps**: `lib/screens.mjs` knows ctxm's screens; `drivers/steps/` holds checks drivers share (the CSP

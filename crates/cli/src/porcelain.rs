@@ -1,7 +1,9 @@
 //! The `--porcelain` line format (ADR-014), documented in `docs/cli.md`. One record per line,
 //! fields separated by one tab, the first field naming the kind of record. Every field is
 //! escaped (`ctxm_core::library::escaped`), so a tab or line break never occurs inside one. Later
-//! commands add kinds of record; existing kinds keep their fields.
+//! commands add kinds of record; existing kinds keep their fields. `kept_unmanaged` tells a file
+//! left behind, for the `no-longer-managed` record and for `KEPT_UNMANAGED`, the human wording
+//! that `draft`, a draft's apply and `unapply --template` share.
 
 mod authored;
 mod draft;
