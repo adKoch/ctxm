@@ -5,6 +5,7 @@ mod author_failures;
 mod author_refusals;
 mod author_support;
 mod builder;
+mod commits;
 mod copy_commit;
 mod copy_index;
 mod copy_refusals;

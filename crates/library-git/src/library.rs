@@ -3,21 +3,24 @@
 use std::path::Path;
 
 use ctxm_core::library::{LibraryStore, StoreError};
-use git2::{Oid, Repository, Tree};
+use git2::{Oid, Repository};
 
-use crate::error::{quoted, OpenError};
+use crate::at_commit::LibraryAt;
+use crate::error::OpenError;
 use crate::pin::{self, PinProblem};
-use crate::tree::{collect_files, failure, find, template_names, Node};
 
 /// Where the `local/` section keeps its templates and fragments, as repository paths.
 pub(crate) const TEMPLATES: &str = "local/templates";
 pub(crate) const FRAGMENTS: &str = "local/fragments";
 
-/// A library repository pinned to one commit. Everything it answers is committed content at that
-/// commit: reads never look at the working tree or the index. Only the three writes touch them,
-/// storing a copy (`store_copy`), saving a description (`store_description`) and storing an
-/// authored template (`store_template`), and each reads the index fresh from disk every time. No
-/// `git` binary is used (ADR-009).
+/// A library repository pinned to one commit. Everything it answers as a `LibraryStore` is
+/// committed content at that commit: reads never look at the working tree or the index. Only the
+/// three writes touch them, storing a copy (`store_copy`), saving a description
+/// (`store_description`) and storing an authored template (`store_template`), and each reads the
+/// index fresh from disk every time. No `git` binary is used (ADR-009).
+///
+/// As a `ReleaseStore` (`releases.rs`) it answers for the whole repository, whatever the pin:
+/// which versions of a template are released, and the library as it was at any commit.
 pub struct GitLibrary {
     pub(crate) repository: Repository,
     commit: Oid,
@@ -49,29 +52,9 @@ impl GitLibrary {
         self.commit.to_string()
     }
 
-    fn root(&self) -> Result<Tree<'_>, StoreError> {
-        let commit = self
-            .repository
-            .find_commit(self.commit)
-            .map_err(|error| failure("the pinned commit", error))?;
-        commit
-            .tree()
-            .map_err(|error| failure("the pinned commit", error))
-    }
-
-    fn file_bytes(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
-        match find(&self.root()?, path)? {
-            Some(Node::File { id, .. }) => self.read_blob(path, id).map(Some),
-            _ => Ok(None),
-        }
-    }
-
-    fn read_blob(&self, path: &str, id: Oid) -> Result<Vec<u8>, StoreError> {
-        let blob = self
-            .repository
-            .find_blob(id)
-            .map_err(|error| failure(path, error))?;
-        Ok(blob.content().to_vec())
+    /// The library as the pinned commit holds it.
+    fn pinned(&self) -> LibraryAt<'_> {
+        LibraryAt::new(&self.repository, self.commit)
     }
 }
 
@@ -91,67 +74,29 @@ fn pin_error(problem: PinProblem, path: &Path, commit: &str) -> OpenError {
     }
 }
 
+/// Every read is the pinned commit's (`at_commit.rs`).
 impl LibraryStore for GitLibrary {
     fn read_template(&self, name: &str) -> Result<Option<String>, StoreError> {
-        let path = format!("{TEMPLATES}/{name}/template.toml");
-        let Some(bytes) = self.file_bytes(&path)? else {
-            return Ok(None);
-        };
-        String::from_utf8(bytes)
-            .map(Some)
-            .map_err(|_| StoreError(format!("{} is not valid UTF-8", quoted(&path))))
+        self.pinned().read_template(name)
     }
 
     fn fragment_exists(&self, path: &str) -> Result<bool, StoreError> {
-        let found = find(&self.root()?, &format!("{FRAGMENTS}/{path}"))?;
-        Ok(found.is_some())
+        self.pinned().fragment_exists(path)
     }
 
     fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
-        self.file_bytes(&format!("{FRAGMENTS}/{path}"))
+        self.pinned().read_fragment(path)
     }
 
     fn is_executable(&self, path: &str) -> Result<bool, StoreError> {
-        let found = find(&self.root()?, &format!("{FRAGMENTS}/{path}"))?;
-        Ok(matches!(
-            found,
-            Some(Node::File {
-                executable: true,
-                ..
-            })
-        ))
+        self.pinned().is_executable(path)
     }
 
     fn list_fragment_files(&self, directory: &str) -> Result<Vec<String>, StoreError> {
-        let path = format!("{FRAGMENTS}/{directory}");
-        let Some(Node::Directory(id)) = find(&self.root()?, &path)? else {
-            return Ok(Vec::new());
-        };
-        let folder = self
-            .repository
-            .find_tree(id)
-            .map_err(|error| failure(&path, error))?;
-        let mut files = Vec::new();
-        collect_files(
-            &self.repository,
-            &folder,
-            &format!("{directory}/"),
-            &mut files,
-        )?;
-        files.sort();
-        Ok(files)
+        self.pinned().list_fragment_files(directory)
     }
 
     fn list_templates(&self) -> Result<Vec<String>, StoreError> {
-        let Some(Node::Directory(id)) = find(&self.root()?, TEMPLATES)? else {
-            return Ok(Vec::new());
-        };
-        let templates = self
-            .repository
-            .find_tree(id)
-            .map_err(|error| failure(TEMPLATES, error))?;
-        let mut names = template_names(&self.repository, &templates)?;
-        names.sort();
-        Ok(names)
+        self.pinned().list_templates()
     }
 }
