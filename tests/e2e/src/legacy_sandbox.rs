@@ -1,0 +1,93 @@
+//! A project as ctxm 0.7 left it, for tests of what a later ctxm does with it (REQ-010 §2.8):
+//! templates `coding` and `nix` (`released_templates`) applied at one library commit, `coding`
+//! merged into the user's own `coding.md`.
+//!
+//! Every file is the text 0.7 wrote, kept here word for word: lock version 6 with one commit for
+//! all templates, registry version 1. Nothing goes through the binary or the core of the day,
+//! which write their own newest forms, so this project stays 0.7's whatever they become.
+
+use std::fs;
+
+use crate::apply_sandbox::ApplySandbox;
+use crate::released_templates::{commit_template, target_of, text_of};
+
+/// The user's `coding.md` before 0.7 applied `coding` onto it; an unapply restores it.
+pub const OWN_CODING_MD: &str = "# Mine\n\nKept.\n";
+
+/// The state both templates were in when 0.7 applied them: no release existed.
+pub const STATE_AT_0_7: &str = "ctxm 0.7";
+
+const LOCK: &str = r#"version = 6
+
+[values]
+
+[[templates]]
+name = "coding"
+source = "local"
+commit = "{commit}"
+
+[[templates]]
+name = "nix"
+source = "local"
+commit = "{commit}"
+
+[[files]]
+path = "coding.md"
+templates = ["coding"]
+merge_type = "markdown-merge"
+executable = false
+base = true
+base_executable = false
+
+[[files]]
+path = "nix.md"
+templates = ["nix"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+"#;
+
+/// The project of an `ApplySandbox` as 0.7 left it after `apply coding` and `apply nix`, pinned
+/// to the library's head, with neither template released.
+pub fn locked_by_0_7() -> ApplySandbox {
+    let sandbox = ApplySandbox::empty();
+    commit_template(&sandbox.library, "coding", STATE_AT_0_7);
+    let pinned = commit_template(&sandbox.library, "nix", STATE_AT_0_7);
+    write_managed_files(&sandbox);
+    write_history(&sandbox, &pinned);
+    write_registry(&sandbox);
+    sandbox
+}
+
+fn write_managed_files(sandbox: &ApplySandbox) {
+    sandbox.project_file(&target_of("coding"), merged_coding_md().as_bytes());
+    sandbox.project_file(&target_of("nix"), nix_md().as_bytes());
+}
+
+/// `.ctxm/` as 0.7 filled it: the lock, what it rendered and the user's file from before.
+fn write_history(sandbox: &ApplySandbox, pinned: &str) {
+    let lock = LOCK.replace("{commit}", pinned);
+    sandbox.project_file(".ctxm/ctxm.lock", lock.as_bytes());
+    sandbox.project_file(".ctxm/base/coding.md", OWN_CODING_MD.as_bytes());
+    sandbox.project_file(".ctxm/rendered/coding.md", merged_coding_md().as_bytes());
+    sandbox.project_file(".ctxm/rendered/nix.md", nix_md().as_bytes());
+}
+
+/// The home's registry, where 0.7 listed the project under each template (`update --all`).
+fn write_registry(sandbox: &ApplySandbox) {
+    let folder = sandbox.home().join(".local/share/ctxm");
+    let project = sandbox.project().to_str().expect("a UTF-8 path");
+    let registry =
+        format!("version = 1\n\n[templates]\ncoding = [\"{project}\"]\nnix = [\"{project}\"]\n");
+    fs::create_dir_all(&folder).expect("folders");
+    fs::write(folder.join("registry.toml"), registry).expect("written");
+}
+
+/// The user's text with the section `coding` added below it.
+fn merged_coding_md() -> String {
+    format!("{OWN_CODING_MD}\n{}", text_of("coding", STATE_AT_0_7))
+}
+
+fn nix_md() -> String {
+    text_of("nix", STATE_AT_0_7)
+}

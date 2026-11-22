@@ -1,6 +1,6 @@
 ---
 covers: [tests/e2e/src/**, tests/e2e/release/**, web/stub/**, web/scripts/**, scripts/browser/**]
-reviewed: 2026-11-21
+reviewed: 2026-11-22
 ---
 # Helper tools and probes
 
@@ -11,6 +11,7 @@ The tools that build a scenario to check, how a probe is written and where it go
 |---|---|
 | `ctxm_e2e` sandboxes (`tests/e2e/src/`): `cli_sandbox`, `apply_sandbox`, `update_sandbox`, `unapply_sandbox`, `update_all_sandbox`, `json_sandbox` | a throwaway home, library and project; runs the real binary with piped answers; snapshots a folder |
 | `managed_project`, `library_repo`, `claude_library`, `copy_support`, `merge_support`, `rendering_support` | a project with a recorded history (some files conflicted), a library repository, a template to copy, a merge or render case |
+| `release_tags`, `released_templates`, `legacy_sandbox` | a library with releases, hostile tags among them, and a project locked by 0.7 (Release fixtures) |
 | `server_sandbox::Served`, `served_machine::ServedMachine` | `ctxm serve --port 0`, raw HTTP, two registered projects |
 | `tests/e2e/release/journey.sh`, `scenarios.sh` | scripted journeys against a release binary |
 | Golden vectors | a merge case as files (`../development/golden-vectors/README.md`) |
@@ -20,6 +21,21 @@ The tools that build a scenario to check, how a probe is written and where it go
 
 What each does in detail: `e2e.md`. There are no state dump or diff tools beyond the sandboxes' snapshots and
 `ctxm diff`.
+
+## Release fixtures
+One call per case (REQ-010); a tag call takes the library and a `ReleaseTag` (template, version, commit, release time).
+- `release_tags`: `release` (a chosen commit and time), `move_release` (a moved tag), `tag_outside_grammar`
+  (`coding@../x`), `release_on_tree` and `release_on_blob` (a tag on no commit).
+- `released_templates`: `commit_template` and `release_template` write the template too (a name prefix is
+  `coding-extra` released); `release_each(&library, &CODING_AS_ACCEPTED)` gives the acceptance order.
+- `legacy_sandbox::locked_by_0_7()`: a project locked by 0.7.
+
+Adding a case: read `release_tags.rs`, then `released_templates.rs`, then `legacy_sandbox.rs`.
+- Another hostile target is a function that picks the object and calls `add_tag`, as `release_on_blob` does; another
+  scenario is a `const` list of `TemplateRelease` beside `CODING_AS_ACCEPTED`.
+- Keep: names are checked by the core's grammar (an honest call panics outside it, `tag_outside_grammar` inside it);
+  `tag_outside_grammar` writes a `packed-refs` line, as git refuses to create such names; `legacy_sandbox` holds 0.7's
+  text itself and never calls the binary or the core, which write the newest lock.
 
 ## Writing and running a probe
 - A probe is a script, a probe crate or an e2e-style test written for one question. Its script and output go in the
