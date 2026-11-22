@@ -91,3 +91,14 @@ owner (outline topic, collector tooling, compaction-summary tokens, no library o
 - O6, main's own sessions: "Yes, record them".
 AD-REQ-009 amendment 1 drafted in the library's request set (no back-fill; metrics start at the first collection); waits for the owner's approval.
 AD-REQ-009 amendment 1 approved (owner, 2026-11-22): "Approve".
+
+## AD-A5 fix round 1 (2026-11-22): two points for the owner
+- Q-O12 (main to the owner, open): a known limit stays in the collector. When a fork or resume copies a session's
+  calls under its own id, and the original transcript is deleted (Claude Code's cleanup) before the fork's first
+  line, the copied calls are counted a second time. Closing it needs a record of counted message ids in
+  `ctxm/metrics/` (a new file, or a column). Accept the limit (documented on the format page), or add the record?
+- Q-O13 (main to the owner, information and a question): of 740 real runs in this project's transcripts, 267 (36%)
+  never count as finished (118 have no `.meta.json`, 149 lack `finished`), so the collector would never write them;
+  and only 91 of 743 runs name their task in the form the collector reads (``Task: `<name>` `` in the first prompt).
+  The worker proposed that agents-base `CLAUDE.md` tells main to always name the task that way (proposal
+  `dispatch-task-name-form`).
