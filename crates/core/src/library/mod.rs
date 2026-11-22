@@ -3,8 +3,9 @@
 //! from (REQ-006), composing a template by link, by copy or both (ADR-017), authoring one from
 //! scratch (ADR-019), template versions and how a template is named at one (REQ-010), and the
 //! ports that read and write the library (ADR-003, ADR-008, ADR-011).
-//! The core reads templates only through `LibraryStore`; the git adapter implements it. The
-//! `rendering` module fills the variables this one declares.
+//! The core reads templates only through `LibraryStore`, and their releases and the library's
+//! past only through `ReleaseStore`; an adapter implements the ports. The `rendering` module
+//! fills the variables this one declares.
 
 mod author;
 mod copy;
@@ -16,6 +17,7 @@ mod lineage;
 mod manifest;
 mod own;
 mod paths;
+mod releases;
 mod store;
 mod variables;
 mod version;
@@ -40,6 +42,7 @@ pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
 pub use manifest::{FragmentItem, Item, Manifest};
 pub use own::{flatten_with_own, OWN_LAYER};
 pub use paths::{check_relative, check_storable, escaped, PathProblem};
+pub use releases::{open_version, Release, ReleaseStore, Releases};
 pub use store::{LibraryStore, StoreError};
 pub(crate) use variables::problem_with;
 pub use variables::VariableProblem;

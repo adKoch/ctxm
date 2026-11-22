@@ -4,12 +4,13 @@ reviewed: 2026-11-22
 ---
 # Template versions
 
-What a version of a template is, how a template's versions are ordered and how `<name>@<version>` is read in links, arguments and git tags (REQ-010 amendment 1). Built so far: the grammar, the order and the reference, pure code in `crates/core/src/library/version.rs`; no store lists or writes a release yet.
+What a version of a template is, how a template's versions are ordered and how `<name>@<version>` is read in links, arguments and git tags (REQ-010 amendment 1). Built so far: the grammar, the order and the reference, pure code in `crates/core/src/library/version.rs`, and the port (`port/`); no adapter implements it yet.
 
 | Item | What it covers |
 |---|---|
 | `refusals.md` | Every text refused as a version, the named problem of each, and which refusals no requirement names |
 | `extending.md` | The reading order; adding a refusal, a reader of `<name>@<version>` or a record that needs the order; what must not change |
+| `port/` | The versions port: listing releases, reading the library at a version or a commit |
 
 ## Grammar
 `Version::parse` reads a version or says why not (`VersionError`, holding a `VersionProblem`). It refuses, never repairs, so one version has one spelling and prints as it was written.

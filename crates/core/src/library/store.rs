@@ -1,4 +1,5 @@
-//! The port through which the core reads the library (ADR-002, ADR-005).
+//! The port through which the core reads the library (ADR-002, ADR-005). Its releases and its
+//! past are read through the versions port beside it (`releases.rs`).
 
 use std::fmt;
 
