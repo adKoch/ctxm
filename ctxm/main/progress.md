@@ -19,7 +19,7 @@
   - `REQ-010-3C-git-tags` (library-git): submitted c4002915, 3b1c08fc; 3J inspector ∥ reviewer r1.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
-  - `AD-REQ-009-A5-collector-tasks` (library): submitted 7d69245; inspector ∥ reviewer r1.
+  - `AD-REQ-009-A5-collector-tasks` (library): r1 reviewer PASS (1 nit), inspector 1 blocking + 17 nits; problem-solver fix round 1 running.
   - `REQ-012-2J-browser-pipe` (foundation-worker, scripts/browser): running, from fc11e459.
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
