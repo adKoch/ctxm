@@ -11,7 +11,7 @@
 - In flight (worktrees `../context-manager-wt/<task>`, from c215080d):
 - Merged: `REQ-010-3A-version-model` (31600255, 1 round).
   - `REQ-011-2B-apply-draft-var` (standard-worker, cli)
-  - `REQ-010-3B-versions-port` (foundation-worker, core), from 1eeec3ed
+  - `REQ-010-3B-versions-port`: worktree ready (from 1eeec3ed), worker NOT running (stopped: it was a 4th worker); start it at the next free slot (resume agent a3ff997a6c66c1b7b by SendMessage).
 - Merged: `REQ-011-2A-draft-values` (1 round).
   - `REQ-012-2E-budget-tests` (foundation-worker, scripts)
   - `AD-REQ-009-A3-library-check` (library repo, worktree `../ai-directives-wt/<task>`, from 051c1c7)
