@@ -13,9 +13,10 @@
 - Merged: `REQ-011-2B-apply-draft-var` (1 round).
 - Merged: `REQ-010-3T-release-fixtures` (e76c61a8, 1 round; nits to 3C and W2).
 - Merged: `REQ-010-3B-versions-port` (3695a147, 2 rounds; r2 nits to 3E, 3C, 3G, W2). Q-O11 answered: "Accept the limit".
-  - `REQ-011-2C-own-part-defaults` (foundation-worker, core+cli): running, from 3695a147. 3C next free slot.
+  - `REQ-011-2C-own-part-defaults` (foundation-worker, core+cli): running, from 3695a147.
+  - `REQ-010-3C-git-tags` (foundation-worker, library-git): running, from 93db104c.
 - Merged: `REQ-011-2A-draft-values` (1 round).
-  - `REQ-012-2E-budget-tests` (scripts): r1 reviewer PASS, inspector 2 blocking + 13 nits; problem-solver fix round 1 running.
+  - `REQ-012-2E-budget-tests` (scripts): r1 reviewer PASS, inspector 2 blocking + 13 nits; fix aae0ec51; inspector round 2 on the fix.
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
   - `AD-REQ-009-A5-collector-tasks` (foundation-worker, library, worktree `../ai-directives-wt/<task>`, from b53d0b8): running.
   - 2J held until 2E merges (both touch `docs/scripts.md`); 2C after 3B, 3C after 3B (3T merged), AD-A5 after AD-A4.
