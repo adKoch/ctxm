@@ -20,7 +20,7 @@
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
   - `AD-REQ-009-A5-collector-tasks` (foundation-worker, library, worktree `../ai-directives-wt/<task>`, from b53d0b8): running.
-  - 2J held until 2E merges (both touch `docs/scripts.md`); 2C after 3B, 3C after 3B (3T merged), AD-A5 after AD-A4.
+  - 2J next free slot (after 2F or with it if no shared file).
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
