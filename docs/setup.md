@@ -17,6 +17,13 @@ each in a shell of its own (`nix/named-shells.nix`):
 A script that needs one enters it by itself, before its time budget starts (`scripts.md`, "Time budgets"); entering
 needs the network again after a garbage collection removed the download. `direnv` loads only the default shell.
 
+## Host programs the shells hide
+Every shell has util-linux (for `setpriv` and `script`), and its programs come before the host's on `PATH`:
+`mount`, `umount`, `chsh`, `chfn`, `login`, `runuser`, `more`, `getopt`, `flock`, `rename`, `wall`, `write` and the
+rest of its `bin/`. `kill` stays coreutils', and `su` the host's (nixpkgs' util-linux has none). A file in the store
+has no setuid bit, so a program the host installs setuid fails inside a shell where it needs root; on NixOS these are
+`mount`, `umount` and `chsh` (setuid wrappers in `/run/wrappers/bin`). Run them outside the shell, or by that path.
+
 ## Web UI packages
 The dev shell brings Node and Biome, and builds the web UI's npm packages from `web/package-lock.json` (Nix fetches
 each package the lock names, checked against its integrity hash; nothing else is fetched). The first entry into the

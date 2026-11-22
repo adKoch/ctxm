@@ -45,7 +45,7 @@ and what must not change: `default-shell-check.md`, "Beside the check".
 | `nodejs`, `biome` | Vite, svelte-check, Vitest; web lint and format |
 | `coreutils` | the time budgets' `timeout`, `tail`, `env`, `sleep` (`../../development/script-budgets/how-it-works.md`) |
 | `jq` | the metrics collector and the library's check |
-| `util-linux` | `setpriv` (ends the browser check's children), `script` (terminal cases) |
+| `util-linux` | `setpriv` (later, ending the browser's children), `script` (terminal cases) |
 
 Every shell also has `mkShell`'s bash, findutils, grep, sed.
 
