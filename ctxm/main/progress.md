@@ -9,7 +9,7 @@
   vulnerabilities (4 unsound warnings, warn only). In the library: AD-A6 (ai-directives 051c1c7, pushed).
 - In flight (worktrees `../context-manager-wt/<task>`, branch = task name):
 - Merged: `REQ-012-1I-flake-split` (21116bad, 2 rounds + merge of main): flake.nix 89 lines + nix/*.nix. Owner: `direnv allow` once.
-  - `REQ-012-1N-manifest-floors` (boundary): reviewer PASS r1; inspector r1 1 blocking (wiki page not written). Round 2: problem-solver.
+- Merged: `REQ-012-1N-manifest-floors` (2 rounds).
 - Merged: `REQ-009-1P-unapply-held-note` (7cc36649, 1 round).
   - `REQ-012-1M-dev-shell-tools` (boundary): starting from 21116bad.
 - Next: 1N and 1P now; 1M after 1I merges (jq, coreutils, util-linux in the default shell); T-1 after 1I, 1M, 1N,
