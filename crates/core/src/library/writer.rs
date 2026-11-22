@@ -1,5 +1,6 @@
 //! The port through which the core writes to the library (ADR-002, ADR-009). It sits next to the
-//! read port `LibraryStore`; the git adapter implements both.
+//! read port `LibraryStore`; the git adapter implements both. A release is stored through the
+//! versions port (`releases.rs`), which has refusals of its own.
 
 use std::fmt;
 

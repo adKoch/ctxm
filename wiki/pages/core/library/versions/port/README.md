@@ -4,12 +4,13 @@ reviewed: 2026-11-22
 ---
 # The versions port
 
-How the core learns which versions of a template are released and reads the library as it was at a version or a commit: the port `ReleaseStore` and the core functions on top of it (REQ-010).
+How the core learns which versions of a template are released, reads the library as it was at a version or a commit and stores a release: the ports `ReleaseStore` and `ReleaseWriter` and the core functions on top (REQ-010).
 
-The version model (`../README.md`) is pure: a release's commit and release time reach the core only through this port. It sits beside `LibraryStore` (`../../storage-and-pins.md`), for the same adapter to implement; none does yet. The port follows `.claude/rules/multi-component.md` (rules 1, 4 and 11).
+The version model (`../README.md`) is pure: a release's commit and release time reach the core only through this port. Its two traits sit beside `LibraryStore` and `LibraryWriter` (`../../storage-and-pins.md`), for the same adapter to implement; none does yet. The port follows `.claude/rules/multi-component.md` (rules 1, 4 and 11).
 
 | Item | What it covers |
 |---|---|
+| `writes.md` | Storing a release: `ReleaseWriter`, what `store_release` is given and does, its refusals |
 | `double.md` | `MemoryLibrary`, the in-memory library with a past for core tests, and its builders |
 | `extending.md` | The reading order; using releases in core code, adding an operation; what must not change |
 

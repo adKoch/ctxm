@@ -1,16 +1,19 @@
-//! The versions port (REQ-010): which versions of a template are released, and the library as
-//! it was at one of them or at a commit. `ReleaseStore` sits beside the read port
-//! `LibraryStore`, for the same adapter to implement. The version model (`version.rs`) stays
-//! pure: a release's commit and release time reach the core only through this port.
+//! The versions port (REQ-010): which versions of a template are released, the library as it
+//! was at one of them or at a commit, and the storing of a new release. `ReleaseStore` and
+//! `ReleaseWriter` sit beside the ports `LibraryStore` and `LibraryWriter`, for the same
+//! adapter to implement. The version model (`version.rs`) stays pure: a release's commit and
+//! release time reach the core only through this port.
 //! The page: `wiki/pages/core/library/versions/port/README.md`.
 
 mod listing;
 mod store;
+mod writer;
 
 use super::version::{ReleaseRank, ReleaseTime, Version};
 
 pub use listing::{open_version, Releases};
 pub use store::ReleaseStore;
+pub use writer::{NewRelease, ReleaseError, ReleaseWriter};
 
 /// One released version of a template: the version, the commit that released it, and when.
 #[derive(Debug, Clone, PartialEq, Eq)]

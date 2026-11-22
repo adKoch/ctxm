@@ -10,7 +10,7 @@ What a version of a template is, how a template's versions are ordered and how `
 |---|---|
 | `refusals.md` | Every text refused as a version, the named problem of each, and which refusals no requirement names |
 | `extending.md` | The reading order; adding a refusal, a reader of `<name>@<version>` or a record that needs the order; what must not change |
-| `port/` | The versions port: listing releases, reading the library at a version or a commit |
+| `port/` | The versions port: listing releases, reading the library at a version or a commit, storing a release |
 
 ## Grammar
 `Version::parse` reads a version or says why not (`VersionError`, holding a `VersionProblem`). It refuses, never repairs, so one version has one spelling and prints as it was written.
