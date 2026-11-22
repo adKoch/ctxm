@@ -194,3 +194,5 @@ Shown that full util-linux on the shell's PATH hides the host's programs of the 
 `chsh` then fail inside the shell and a direnv terminal) and adds 17 store paths (41 MiB), while `util-linuxMinimal`
 has `setpriv` and `script` too and adds 5 paths (9 MiB), the owner chose "Minimal, by path only": util-linuxMinimal,
 not on PATH; scripts get `setpriv` and `script` as store paths, as with Chromium.
+1Q (the refresh's offline defect): asked whether the refresh may call a read-only `git ls-remote` to the two
+advisory repositories on GitHub (a second network call to the same upstreams), the owner: "Yes, git ls-remote".
