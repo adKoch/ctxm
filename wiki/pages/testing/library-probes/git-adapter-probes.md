@@ -1,6 +1,6 @@
 ---
 covers: [crates/library-git/**]
-reviewed: 2026-11-01
+reviewed: 2026-11-22
 ---
 # Git adapter probes
 
@@ -37,5 +37,24 @@ with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: 
   `vendored-libgit2`, `tempfile`, and a copy of the workspace `Cargo.lock`. Run it with
   `nix develop <worktree> --command bash -c "cd <probe> &&
   CARGO_TARGET_DIR=<probe>/target cargo run -q --offline -- <worktree>"`; the first build takes minutes. Delete `target/` afterwards. Cases for any new write: `git-writer-probes/README.md`.
+
+## Version reads (REQ-010)
+`ReleaseStore` on `GitLibrary` (`releases.rs`; contract: `../../core/library/versions/port/README.md`). Fixtures:
+`../helper-tools.md`; tests: `tests/e2e/tests/git_adapter_release*.rs`, `git_adapter_commits.rs`.
+- libgit2: beside one tag name git refuses (`coding@2.0^{}`, `..`, a space) `tag_names` is empty and `tag_foreach`
+  stops, without an error. `references_glob("refs/tags/*")` lists all, nested too; its `names()` panics on a
+  non-UTF-8 name. A tag file it cannot parse is never listed.
+- Names: outside the grammar; `coding-extra@1.0`; `group/inner@1.0`; `team@2.0@1.1`; `coding@2.0` beside
+  `coding@2.0/extra@1.0` (`release_packed`).
+- Targets: a tree, a blob, a missing object, a symbolic reference (errors); a moved tag; no time (a light tag, no
+  tagger line); a tag of a tag.
+- `open_commit`: a branch, a tag, `HEAD~1`, a tag object's id (none; `open_at` takes the last); upper case; an
+  ambiguous prefix.
+- Reads write nothing: snapshot the repository folder.
+
+Extending: read `releases.rs`, `releases/tag.rs`, `at_commit.rs`, `pin.rs`. A new unreadable target is a variant of
+`tag::Unreadable`, a fixture in `release_tags/targets.rs` and an abuse test; a new read answers from `LibraryAt`.
+Keep: a tag's name is read by `TemplateReference::parse` and compared, never matched by prefix or built from input;
+no name is followed to a commit; a release marking no commit is an error, never left out.
 
 The write path: `git-writer-probes/README.md`.

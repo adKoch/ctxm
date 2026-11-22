@@ -23,19 +23,21 @@ What each does in detail: `e2e.md`. There are no state dump or diff tools beyond
 `ctxm diff`.
 
 ## Release fixtures
-One call per case (REQ-010); a tag call takes the library and a `ReleaseTag` (template, version, commit, release time).
-- `release_tags`: `release` (a chosen commit and time), `move_release` (a moved tag), `tag_outside_grammar`
-  (`coding@../x`), `release_on_tree` and `release_on_blob` (a tag on no commit).
+One call per case (REQ-010). A release call takes the library and a `ReleaseTag`: `ReleaseTag::on(&commit, "coding",
+"2.0")` is a hand-made tag without a time, `.at(100)` adds one.
+- `release_tags`: `release`, `release_packed` (in `packed-refs`), `move_release`; on no commit `release_on_tree`,
+  `release_on_blob`, `release_following_branch`; `release_without_tagger`; `tag_outside_grammar` (`coding@../x`).
 - `released_templates`: `commit_template` and `release_template` write the template too (a name prefix is
-  `coding-extra` released); `release_each(&library, &CODING_AS_ACCEPTED)` gives the acceptance order.
+  `coding-extra` released); `release_each(&library, &CODING_AS_ACCEPTED)` gives the acceptance order,
+  `CODING_TIMES_AGAINST_COMMITS` one only the tags' times give; `versions_listed` reads it back.
 - `legacy_sandbox::locked_by_0_7()`: a project locked by 0.7.
 
 Adding a case: read `release_tags.rs`, then `released_templates.rs`, then `legacy_sandbox.rs`.
-- Another hostile target is a function that picks the object and calls `add_tag`, as `release_on_blob` does; another
-  scenario is a `const` list of `TemplateRelease` beside `CODING_AS_ACCEPTED`.
-- Keep: names are checked by the core's grammar (an honest call panics outside it, `tag_outside_grammar` inside it);
-  `tag_outside_grammar` writes a `packed-refs` line, as git refuses to create such names; `legacy_sandbox` holds 0.7's
-  text itself and never calls the binary or the core, which write the newest lock.
+- Another hostile target is a function in `release_tags/targets.rs` that picks the object and calls `add_tag`;
+  another scenario is a `const` list of `TemplateRelease` beside `CODING_AS_ACCEPTED`.
+- Keep: names are checked by the core's grammar (a `ReleaseTag` panics outside it, `tag_outside_grammar` inside it);
+  a `packed-refs` line goes through `release_tags/packed.rs`, as git refuses to create such names; `legacy_sandbox`
+  holds 0.7's lock and registry itself and never calls the binary or the core, which write the newest lock.
 
 ## Writing and running a probe
 - A probe is a script, a probe crate or an e2e-style test written for one question. Its script and output go in the

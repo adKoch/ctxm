@@ -1,4 +1,5 @@
-//! Helpers shared by the end-to-end tests. Everything goes through the public API of `ctxm-core`.
+//! Helpers shared by the end-to-end tests: sandboxes around the `ctxm` binary, and libraries and
+//! projects built with `git2` and the public API of `ctxm-core`.
 
 pub mod apply_sandbox;
 pub mod claude_library;
