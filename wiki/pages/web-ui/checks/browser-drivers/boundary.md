@@ -34,9 +34,8 @@ says what keeps it in, what a change must keep, and what is not covered.
 - **The token stays out of logs:** `visit.address` holds it; a log gets `withoutToken(address)`.
 - **A guard comes with its abuse case** in `tests/`, starting with `catches:`: `guards.test.mjs` (decisions),
   `start.test.mjs` (their calls at the start), `at-exit.test.mjs` (stops), each named in
-  `scripts/lib/script-tests.sh` (`BROWSER_GUARD_TESTS`); a new one is named there. The entry script runs every test
-  file of `tests/` first and starts no browser, with one `error:` line, when any named file is missing, when one fails
-  or when a file holds no test.
+  `scripts/lib/script-tests.sh`. The entry script runs them first; one missing, failing or holding no test starts
+  no browser.
 - Two runs share nothing: port 0 for server and browser, a run folder from `mkdtemp`.
 
 ## Limits
