@@ -24,6 +24,8 @@ pub(super) fn history_of(
     History {
         templates: vec![template],
         values,
+        // The first template of a project: there is no own layer yet to keep defaults for.
+        defaults: BTreeMap::new(),
         files,
         folders: Vec::new(),
     }

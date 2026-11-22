@@ -47,7 +47,7 @@ fn a_file_of_the_own_layer_reads_back_with_its_mark_last() {
 fn the_own_layers_mark_is_refused_before_format_6_and_before_a_template() {
     let older = render_lock(&with_own_part())
         .unwrap()
-        .replace("version = 6", "version = 5");
+        .replace("version = 7", "version = 5");
     let mut first = with_own_part();
     first.files[1].templates.reverse();
 

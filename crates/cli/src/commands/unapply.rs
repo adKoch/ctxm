@@ -5,9 +5,9 @@
 //! files and its identifier come from `plan_unapply`; the steps are `session.rs`'s, the review,
 //! the question and the write the apply's (`apply/session.rs`). No library is opened: everything
 //! comes from `.ctxm/`, the own parts kept as plain text when no template is left rendered with
-//! the project's values. Only one template of several taken out opens it, at their pin, to
-//! re-plan the others (`taking_out.rs`). A template that leaves the project's history leaves the
-//! registry too (`registered.rs`).
+//! the template defaults the lock keeps and the project's values (REQ-011 §3). Only one template
+//! of several taken out opens it, at their pin, to re-plan the others (`taking_out.rs`). A
+//! template that leaves the project's history leaves the registry too (`registered.rs`).
 
 mod registered;
 mod request;

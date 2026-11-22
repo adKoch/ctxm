@@ -24,6 +24,12 @@ pub enum DraftError {
         name: String,
         problem: VariableProblem,
     },
+    /// A value given with one apply (`Draft::with_given_values`) under such a name: the draft
+    /// does not hold it, so the caller names where it was given.
+    InvalidGivenValue {
+        name: String,
+        problem: VariableProblem,
+    },
     UnsafeTarget {
         target: String,
         problem: PathProblem,
@@ -76,6 +82,11 @@ impl fmt::Display for DraftError {
             Self::InvalidValue { name, problem } => write!(
                 formatter,
                 "draft value `{}` is refused: {problem}",
+                escaped(name)
+            ),
+            Self::InvalidGivenValue { name, problem } => write!(
+                formatter,
+                "the value given for `{}` is refused: {problem}",
                 escaped(name)
             ),
             Self::UnsafeTarget { target, problem } => write!(

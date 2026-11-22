@@ -83,8 +83,9 @@ pub enum Command {
 pub struct ApplyArguments {
     /// The template's name; without one, the project's draft (`ctxm draft`) is applied.
     pub template: Option<String>,
-    /// A value for one of the variables of the template, or of the draft's templates; repeat for
-    /// more (a later one wins).
+    /// A value for one of the variables of the template, or of the draft's templates, kept in
+    /// the project's lock; with the draft it wins over the draft's value for this apply and is not
+    /// saved to the draft. Repeat for more (a later one wins).
     #[arg(long = "var", value_name = "NAME=VALUE", value_parser = variable_value)]
     pub values: Vec<(String, String)>,
     /// Show the plan and its identifier; write nothing.

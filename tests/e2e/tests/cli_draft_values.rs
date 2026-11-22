@@ -3,45 +3,15 @@
 //! exits 1 and writes nothing.
 
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
-use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
-
-const RULES: &str = r#"[variables]
-team = "core"
-
-[[entry]]
-fragment = "rules.md"
-target = "CLAUDE.md"
-render = true
-"#;
-
-/// A library with `rules`, whose CLAUDE.md names the team, and a draft holding it.
-fn drafted() -> ApplySandbox {
-    let sandbox = ApplySandbox::empty();
-    sandbox.template("rules", RULES);
-    sandbox.fragment("rules.md", b"Team: {{ team }}\n");
-    sandbox.commit();
-    ok(&sandbox, &["draft", "add", "rules"]);
-    sandbox
-}
-
-/// Runs `ctxm` in the project; it must exit 0. Returns stdout.
-fn ok(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let output = sandbox.run(arguments);
-    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
-    stdout_of(&output)
-}
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
+use ctxm_e2e::draft_sandbox::{drafted_rules as drafted, ok};
 
 /// Runs `ctxm` in the project: it must exit 1, change nothing, and say `reason`.
 fn refused(sandbox: &ApplySandbox, arguments: &[&str], reason: &str) {
-    let before = sandbox.snapshot();
+    let stderr = ctxm_e2e::draft_sandbox::refused(sandbox, arguments);
 
-    let output = sandbox.run(arguments);
-
-    assert_eq!(exit_code(&output), 1, "{arguments:?}");
-    let stderr = stderr_of(&output);
     assert!(stderr.contains(reason), "{stderr}");
     assert!(stderr.contains("nothing was written"), "{stderr}");
-    assert_eq!(sandbox.snapshot(), before, "{arguments:?}");
 }
 
 #[test]

@@ -2,7 +2,9 @@
 //! stay in the files as plain text and the layer leaves `.ctxm/` with the lock. A file the layer
 //! writes is given back onto its original with the own part combined on it, so the restore takes
 //! only the templates' parts out. The library is not read: an own fragment is rendered with the
-//! project's values and built-ins alone.
+//! templates' defaults the lock kept for it (`History::defaults`, REQ-011 §3), the project's
+//! values and the built-ins, so it stays as the last plan rendered it. A lock from before format 7
+//! kept no defaults: a part reading one is refused as a render is, until a plan records them.
 
 use crate::apply::fragments::{self, Fragment, RenderedFragment};
 use crate::apply::targets;
@@ -32,16 +34,18 @@ impl OwnParts {
         }
     }
 
-    /// The project's own layer, read and rendered.
+    /// The project's own layer, read and rendered as the last plan rendered it: with the
+    /// defaults the history kept, under the project's values.
     pub fn read(
         project: &dyn ProjectFiles,
         history: &History,
         builtins: &ProjectBuiltins,
     ) -> Result<Self, UnapplyError> {
         let layer = read_own_layer(project, history)?;
-        let context = RenderContext::new(&Default::default(), &history.values, builtins);
+        let context = RenderContext::new(&history.defaults, &history.values, builtins);
         let unrendered = layer.iter().map(fragment_of).collect();
-        let rendered = fragments::render(unrendered, &context).map_err(UnapplyError::Plan)?;
+        let rendered =
+            fragments::render(unrendered, &context).map_err(UnapplyError::OwnPartUnrendered)?;
         Ok(Self { layer, rendered })
     }
 

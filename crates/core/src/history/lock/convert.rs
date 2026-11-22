@@ -11,6 +11,7 @@ impl From<History> for LockFile {
             version: FORMAT_VERSION,
             folders: history.folders,
             values: history.values,
+            defaults: history.defaults,
             templates: history.templates.into_iter().map(Into::into).collect(),
             files: history.files.into_iter().map(Into::into).collect(),
         }
@@ -54,6 +55,7 @@ impl TryFrom<LockFile> for History {
         Ok(Self {
             templates: lock.templates.into_iter().map(Into::into).collect(),
             values: lock.values,
+            defaults: lock.defaults,
             files,
             folders: lock.folders,
         })

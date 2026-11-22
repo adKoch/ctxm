@@ -42,6 +42,10 @@ pub struct History {
     pub templates: Vec<AppliedTemplate>,
     /// The project's variable values (ADR-007: they win over template defaults).
     pub values: BTreeMap<String, String>,
+    /// The templates' variable defaults the own layer's parts were last rendered with (lock
+    /// format 7; `own_layer_defaults`): an unapply that leaves no template renders those parts
+    /// with them, without the library. Empty without a rendered own part, and from an older lock.
+    pub defaults: BTreeMap<String, String>,
     pub files: Vec<ManagedFile>,
     /// The project folders an apply or update created for its files (lock format version 4). An
     /// unapply removes each once no managed file is left in it, and only when it is empty, so a
