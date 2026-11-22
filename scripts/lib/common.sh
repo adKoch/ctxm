@@ -55,7 +55,8 @@ enter_flake_shell() {
 
 refuse_shell_entry() {
   if [[ "${CTXM_ENTERED_SHELL:-}" == "$1" ]]; then
-    die "the $1 shell was entered but does not say so; set its CTXM_SHELL (CTXM_DEVSHELL for default) in flake.nix"
+    die "the $1 shell was entered but does not say so; set its CTXM_SHELL in nix/named-shells.nix" \
+      "(CTXM_DEVSHELL for default, in nix/default-shell.nix)"
   fi
   if [[ -n "${CTXM_WITHIN_BUDGET:-}" ]]; then
     die "$(shown_script_path) cannot enter the $1 shell inside another script's budget; run it by itself"

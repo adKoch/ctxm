@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Fails when the default dev shell or what is released (ctxm and its source archive) would pull what belongs in the
-# audit or browser shell (REQ-012; wiki/pages/architecture/toolchain/shells.md): one of those shells' packages, by its
-# store name, or an advisory input of flake.lock, on every system the flake has; and when a named shell does not set
-# CTXM_SHELL to its own name (scripts/lib/common.sh enters it by that name).
-# Every advisory input is replaced by a stand-in folder while evaluating, so the check fetches no advisory data, also
-# on a tree that breaks the rule. It evaluates twice, with two sets of stand-ins that differ in content and date: a
-# checked output whose derivation differs between them uses an input (its path, hash or date), and a read of an
-# advisory file while evaluating fails. A use that changes no derivation (an input only forced, a `pathExists` with
-# the same answer on both) is not seen. It fetches and builds nothing; the store gets the stand-ins and derivations.
-# Its controls keep it from going blind: the audit shell must show every stand-in and its packages and differ between
-# the sets, the browser shell must show its package. On success it prints each checked derivation: equal output
-# before and after a flake change means none of them changed.
+# Fails when the default dev shell or the release (ctxm and its source archive) would pull what belongs in the audit
+# or browser shell (REQ-012; wiki/pages/architecture/toolchain/shells.md): their packages by store name, or an advisory
+# input of flake.lock, on any system; and when a named shell's CTXM_SHELL is not its own name (ensure_named_shell).
+# Every advisory input of flake.lock is replaced by a stand-in folder while evaluating, twice, with two sets that
+# differ in content and date: a checked output whose derivation differs between them uses an input (its path, hash or
+# date), and a read of an advisory file while evaluating fails. Not seen: a use that changes no derivation (an input
+# only forced, a `pathExists` with the same answer on both), and an input a file fetches by itself from the lock
+# (`builtins.fetchTree`), which no stand-in replaces: it is fetched and the check passes. Short of that it fetches
+# and builds nothing, also on a tree that breaks the rule; the store gets the stand-ins and derivations.
+# Controls keep it from going blind: the audit shell must show every stand-in and its packages and differ between the
+# sets, the browser shell its package. On success it prints each checked derivation: equal output before and after a
+# flake change means none of them changed.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
@@ -97,7 +97,7 @@ evaluate() {
   shift 2
   nix eval --raw "$@" "$REPO_ROOT#$output" 2>"$NIX_LOG" \
     --apply "outputs: builtins.concatStringsSep \"\" (builtins.attrValues (builtins.mapAttrs ($roles) outputs))" \
-    || die "evaluating $output failed: an advisory file read while evaluating, or flake.nix (${NIX_LOG#"$REPO_ROOT"/})"
+    || die "evaluating $output failed: an advisory file read, or flake.nix or nix/ (${NIX_LOG#"$REPO_ROOT"/})"
 }
 
 # The evaluation copied each stand-in into the store; it must be where this check computes it, or the closures
