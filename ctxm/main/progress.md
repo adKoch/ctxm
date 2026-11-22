@@ -9,7 +9,8 @@
   1R; W1 027270ea; own-layer rule 5 applied c215080d). check.sh ~70 s, audit 0 vulnerabilities. Milestone 1 task
   folders deleted; T-1 leftovers in `ctxm/tmp/v0.8-T-2/` for T-2 and the final test.
 - In flight (worktrees `../context-manager-wt/<task>`, from c215080d):
-  - `REQ-010-3A-version-model` (foundation-worker, core)
+  - `REQ-010-3A-version-model` (core): submitted b3796fa5; main's readings recorded; inspector ∥ reviewer r1.
+  - `REQ-011-2B-apply-draft-var` (standard-worker, cli)
 - Merged: `REQ-011-2A-draft-values` (1 round).
   - `REQ-012-2E-budget-tests` (foundation-worker, scripts)
   - `AD-REQ-009-A3-library-check` (library repo, worktree `../ai-directives-wt/<task>`, from 051c1c7)
