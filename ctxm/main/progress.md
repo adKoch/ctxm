@@ -10,7 +10,7 @@
   folders deleted; T-1 leftovers in `ctxm/tmp/v0.8-T-2/` for T-2 and the final test.
 - In flight (worktrees `../context-manager-wt/<task>`, from c215080d):
 - Merged: `REQ-010-3A-version-model` (31600255, 1 round).
-  - `REQ-011-2B-apply-draft-var` (cli): submitted d2ec91be; inspector ∥ reviewer r1.
+- Merged: `REQ-011-2B-apply-draft-var` (1 round).
   - `REQ-010-3B-versions-port` (foundation-worker, core): running.
 - Merged: `REQ-011-2A-draft-values` (1 round).
   - `REQ-012-2E-budget-tests` (foundation-worker, scripts)
