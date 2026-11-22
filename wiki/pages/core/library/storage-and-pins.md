@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, crates/library-git/**]
-reviewed: 2026-10-31
+reviewed: 2026-11-22
 ---
 # Storage, sections, pins
 

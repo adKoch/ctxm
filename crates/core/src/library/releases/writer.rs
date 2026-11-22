@@ -10,7 +10,8 @@ use crate::library::writer::WriteError;
 /// A release to store: a template, the version it gets and its `template.toml` as released.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewRelease {
-    /// The local template's name, in the canonical form of `check_relative`.
+    /// The local template's name, in the canonical form of `check_relative`: the core function
+    /// that builds a `NewRelease` takes it from a `TemplateReference`.
     pub template: String,
     pub version: Version,
     /// The whole text of the template's `template.toml` as released: where the template links
@@ -27,14 +28,17 @@ pub trait ReleaseWriter {
     /// Stores the release as one step and returns it as `ReleaseStore::list_releases` will list
     /// it: its commit holds the released text, its time is the store's clock at this moment.
     ///
-    /// The released text replaces the template's `template.toml` as one change of the library,
-    /// and the version is recorded on that change. A text equal to the stored one changes no
-    /// file: the version is then recorded on `read_at`.
+    /// Every release is one new change of the library (the git adapter: a commit on the
+    /// checked-out branch), and the version is recorded on that change. The released text
+    /// replaces the template's `template.toml` in it; a text equal to the stored one makes a
+    /// change of no file. So a release always moves the library's identifier, and every plan
+    /// made before it, of this template or another, is `Stale` after it.
     ///
     /// Refused: a version the template already has, which is never moved or replaced
     /// (`AlreadyReleased`, REQ-010 §3); a library that changed since `read_at` (`Stale`); a
     /// name that is no local template (`UnknownTemplate`); a `template.toml` with changes of
-    /// the user that are not committed (`Unsaved`).
+    /// the user that are not committed (`Unsaved`); a library with no branch checked out
+    /// (`DetachedHead`).
     ///
     /// Either the text and the version are both stored or nothing is: on an error the library,
     /// its releases and whatever the user keeps beside it are as they were.

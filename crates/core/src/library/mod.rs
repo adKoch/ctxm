@@ -43,7 +43,8 @@ pub use manifest::{FragmentItem, Item, Manifest};
 pub use own::{flatten_with_own, OWN_LAYER};
 pub use paths::{check_relative, check_storable, escaped, PathProblem};
 pub use releases::{
-    open_version, NewRelease, Release, ReleaseError, ReleaseStore, ReleaseWriter, Releases,
+    open_version, LibraryAtCommit, NewRelease, Release, ReleaseError, ReleaseStore, ReleaseWriter,
+    Releases,
 };
 pub use store::{LibraryStore, StoreError};
 pub(crate) use variables::problem_with;

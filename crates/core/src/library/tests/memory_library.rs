@@ -6,18 +6,17 @@ use std::cell::RefCell;
 use super::memory_store::MemoryStore;
 use super::version_support::version;
 use crate::library::{
-    LibraryStore, NewRelease, Release, ReleaseError, ReleaseStore, ReleaseTime, ReleaseWriter,
-    StoreError, Version, WriteError,
+    escaped, LibraryAtCommit, LibraryStore, NewRelease, Release, ReleaseError, ReleaseStore,
+    ReleaseTime, ReleaseWriter, StoreError, Version, WriteError,
 };
 
-/// A commit id no `MemoryLibrary` holds.
-const LOST_COMMIT: &str = "ffffffffffffffffffffffffffffffffffffffff";
+/// The first digits every commit id of a `MemoryLibrary` shares, so that an abbreviation of
+/// them fits every commit, as a short prefix can in a real library.
+pub const SHARED_PREFIX: &str = "c0de";
 
 pub struct MemoryLibrary {
     history: RefCell<History>,
-    /// The second the store's clock shows: the release time of a stored release.
-    clock: i64,
-    /// What the next `store_release` answers instead of storing.
+    /// What the next `store_release` answers instead of keeping what it stored.
     failure: RefCell<Option<ReleaseError>>,
 }
 
@@ -39,7 +38,6 @@ impl MemoryLibrary {
         };
         Self {
             history: RefCell::new(history),
-            clock: 0,
             failure: RefCell::new(None),
         }
     }
@@ -57,26 +55,21 @@ impl MemoryLibrary {
         self
     }
 
-    /// A release whose commit the library does not hold.
+    /// A release whose commit the library does not hold: no id of its starts `SHARED_PREFIX`.
     pub fn with_lost_release(mut self, template: &str, version_text: &str) -> Self {
-        let release = released(version(version_text), 0, LOST_COMMIT.to_string());
+        let release = released(version(version_text), 0, "f".repeat(40));
         self.history.get_mut().mark(template, release);
         self
     }
 
-    /// Sets the clock that gives a stored release its time.
-    pub fn with_clock_at(mut self, second: i64) -> Self {
-        self.clock = second;
-        self
-    }
-
-    /// Makes the next `store_release` fail with `error`, as a library that broke would.
+    /// Makes the next `store_release` fail with `error` once it has made its commit and marked
+    /// the release, as a library that broke before keeping them would: both are dropped.
     pub fn with_failing_write(self, error: ReleaseError) -> Self {
         self.failure.replace(Some(error));
         self
     }
 
-    /// The id of the commit the library is at, as a project or a plan records it.
+    /// The full id of the commit the library is at, as a project or a plan records it.
     pub fn commit(&self) -> String {
         self.history.borrow().commit()
     }
@@ -95,40 +88,57 @@ fn released(version: Version, second: i64, commit: String) -> Release {
     }
 }
 
-/// Full ids, as a real library gives them: 40 hex digits, the first commit `…01`.
+/// Full ids, as a real library gives them: 40 hex digits in lower case, `SHARED_PREFIX`, then
+/// the commit's place, the first `01`.
 fn commit_id(position: usize) -> String {
-    format!("{:040x}", position + 1)
+    format!("{SHARED_PREFIX}{:02x}{}", position + 1, "0".repeat(34))
+}
+
+/// The texts `ReleaseStore::open_commit` takes for a commit id.
+fn is_commit_id(text: &str) -> bool {
+    (4..=40).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
 impl ReleaseStore for MemoryLibrary {
     fn list_releases(&self, template: &str) -> Result<Vec<Release>, StoreError> {
         let history = self.history.borrow();
-        let of_template = |(name, _): &&(String, Release)| name == template;
-        let releases = history.releases.iter().filter(of_template);
-        Ok(releases.map(|(_, release)| release.clone()).collect())
+        let of_template = history.releases.iter().filter(|(name, _)| name == template);
+        Ok(of_template.map(|(_, release)| release.clone()).collect())
     }
 
-    /// Only a full commit id finds a commit: a release's name or any other text finds none.
-    fn open_commit(&self, commit: &str) -> Result<Option<Box<dyn LibraryStore + '_>>, StoreError> {
-        let history = self.history.borrow();
-        let mut commits = history.commits.iter().enumerate();
-        let found = commits.find(|(position, _)| commit_id(*position) == commit);
-        Ok(found.map(|(_, content)| Box::new(content.clone()) as Box<dyn LibraryStore>))
+    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, StoreError> {
+        if !is_commit_id(commit) {
+            return Ok(None);
+        }
+        let (history, wanted) = (self.history.borrow(), commit.to_ascii_lowercase());
+        let mut fitting = history.fitting(&wanted);
+        match (fitting.next(), fitting.next()) {
+            (Some((commit, content)), None) => Ok(Some(LibraryAtCommit {
+                commit,
+                library: Box::new(content.clone()),
+            })),
+            (Some(_), Some(_)) => Err(StoreError(format!(
+                "`{}` fits several commits",
+                escaped(commit)
+            ))),
+            (None, _) => Ok(None),
+        }
     }
 }
 
 impl ReleaseWriter for MemoryLibrary {
-    /// Everything is checked before anything changes, so a refusal leaves the history as it
-    /// was.
+    /// Made on a copy of the history that replaces it once everything is stored, so a refusal
+    /// or a failure leaves it as it was. The store's clock shows second 0 for every release.
     fn store_release(&self, release: &NewRelease) -> Result<Release, ReleaseError> {
+        let mut staged = self.history();
+        staged.check_release(release)?;
+        staged.commit_manifest(release);
+        let stored = released(release.version.clone(), 0, staged.commit());
+        staged.mark(&release.template, stored.clone());
         if let Some(error) = self.failure.take() {
             return Err(error);
         }
-        let mut history = self.history.borrow_mut();
-        history.check_release(release)?;
-        history.commit_manifest(release);
-        let stored = released(release.version.clone(), self.clock, history.commit());
-        history.mark(&release.template, stored.clone());
+        self.history.replace(staged);
         Ok(stored)
     }
 }
@@ -142,19 +152,28 @@ impl History {
         commit_id(self.commits.len() - 1)
     }
 
+    /// Each commit whose full id starts with `prefix`, with that id.
+    fn fitting<'a>(&'a self, prefix: &'a str) -> impl Iterator<Item = (String, &'a MemoryStore)> {
+        let with_ids = self.commits.iter().enumerate();
+        let ids = with_ids.map(|(position, content)| (commit_id(position), content));
+        ids.filter(move |(id, _)| id.starts_with(prefix))
+    }
+
     fn mark(&mut self, template: &str, release: Release) {
         self.releases.push((template.to_string(), release));
     }
 
-    fn manifest_now(&self, template: &str) -> Option<String> {
-        let read = self.now().read_template(template);
-        read.expect("a memory store reads")
+    fn holds_template(&self, template: &str) -> bool {
+        let read = self
+            .now()
+            .read_template(template)
+            .expect("a memory store reads");
+        read.is_some()
     }
 
     fn has_release(&self, template: &str, version: &Version) -> bool {
-        let same =
-            |(name, release): &(String, Release)| name == template && release.version == *version;
-        self.releases.iter().any(same)
+        let mut of_template = self.releases.iter().filter(|(name, _)| name == template);
+        of_template.any(|(_, release)| release.version == *version)
     }
 
     fn check_release(&self, release: &NewRelease) -> Result<(), ReleaseError> {
@@ -163,7 +182,7 @@ impl History {
         if read_at != current {
             return Err(WriteError::Stale { read_at, current }.into());
         }
-        if self.manifest_now(&template).is_none() {
+        if !self.holds_template(&template) {
             return Err(WriteError::UnknownTemplate(template).into());
         }
         if self.has_release(&template, &version) {
@@ -172,13 +191,10 @@ impl History {
         Ok(())
     }
 
-    /// A released text equal to the stored one makes no commit.
+    /// Every release is a commit of its own, also when its text equals the stored one.
     fn commit_manifest(&mut self, release: &NewRelease) {
-        let (template, manifest) = (&release.template, &release.manifest);
-        if self.manifest_now(template).as_ref() == Some(manifest) {
-            return;
-        }
-        let changed = self.now().clone().with_template(template, manifest);
-        self.commits.push(changed);
+        let changed = self.now().clone();
+        self.commits
+            .push(changed.with_template(&release.template, &release.manifest));
     }
 }

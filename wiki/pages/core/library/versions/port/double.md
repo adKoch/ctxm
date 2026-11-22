@@ -20,19 +20,18 @@ The owner's example of the order is three releases of one commit:
 `MemoryLibrary::new(content).with_release("coding", "2.1-a", 100).with_release("coding", "2.1-b", 200).with_release("coding", "2.0", 300)`.
 
 ## Reading it
-- `commit()` is the id of the commit the library is at, as a project or a plan records it. Ids are full, 40 hex digits, the first commit ending in `01`.
-- The library as it is now is `open_commit(&library.commit())`; the double is not a `LibraryStore` itself.
-- `open_commit` finds a commit by its full id only: a release's name, a branch name or a shortened id finds none.
+- `commit()` is the id of the commit the library is at, as a project or a plan records it. Ids are full, 40 hex digits in lower case: `SHARED_PREFIX` (`c0de`), then the commit's place (`01` for the first), then zeros.
+- The library as it is now is `open_commit(&library.commit())`, its `library` field; the double is not a `LibraryStore` itself.
+- `open_commit` keeps the contract's ids (`README.md`): a full id or an abbreviation of 4 or more digits, in either case, opens the one commit it fits. `SHARED_PREFIX` fits every commit, so with two commits it is the error an ambiguous abbreviation gives. A release's name, a branch name or any other text finds none.
 - `list_releases` gives the releases in the order they were built, which is no order a test may rely on.
 
 ## Storing a release
-`MemoryLibrary` is a `ReleaseWriter` too (`writes.md`). It checks everything before it changes anything, and refuses as the contract says: a library that moved on since `read_at` (`Stale`), a name it holds no template for (`UnknownTemplate`), a version the template has (`AlreadyReleased`). A released text that differs from the stored one makes a commit; an equal one makes none.
+`MemoryLibrary` is a `ReleaseWriter` too (`writes.md`). It makes the release on a copy of its history, which replaces the history only once everything is stored, and refuses as the contract says: a library that moved on since `read_at` (`Stale`), a name it holds no template for (`UnknownTemplate`), a version the template has (`AlreadyReleased`). Every release makes a commit, also when its text equals the stored one. A stored release is released at second 0.
 
 | Builder | Sets up |
 |---|---|
-| `with_clock_at(second)` | the clock that gives a stored release its time; 0 unless set, and it stands still |
-| `with_failing_write(error)` | the next `store_release` fails with that error and stores nothing, as a library that broke would |
+| `with_failing_write(error)` | the next `store_release` fails with that error after it made the commit and marked the release, which are then dropped: a library that broke before keeping them |
 
-`history()` is everything a write could change, the commits and the releases; it is equal before and after a refused write. The helper `refusal(&library, &release)` in `release_writing.rs` stores, compares the history and returns the error.
+`history()` is everything a write could change, the commits and the releases; it is equal before and after a refused write. The helper `refused_leaving_history(&library, &release)` in `release_writing.rs` stores, checks that the history is unchanged and returns the error.
 
 A builder is added with the first test that needs the state it sets up (`extending.md`).

@@ -1,12 +1,10 @@
-//! Storing a release through the versions port's write side, on the in-memory library: what a
-//! stored release leaves, and that a refused one leaves nothing (REQ-010 §3).
+//! Storing a release through the versions port's write side, on the in-memory library: a
+//! release moves the library on, and a refused one leaves nothing (REQ-010 §3).
 
 use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
 use super::version_support::version;
-use crate::library::{
-    open_version, NewRelease, ReleaseError, ReleaseTime, ReleaseWriter, Releases, WriteError,
-};
+use crate::library::{NewRelease, ReleaseError, ReleaseWriter, WriteError};
 
 const WRITTEN: &str = "[[entry]]\nlink = \"coding\"\n";
 const RELEASED: &str = "[[entry]]\nlink = \"coding@2.0\"\n";
@@ -30,34 +28,42 @@ fn release_of(template: &str, version_text: &str, library: &MemoryLibrary) -> Ne
     }
 }
 
-/// Why the release was refused, having checked that the refusal left the library as it was.
-fn refusal(library: &MemoryLibrary, release: &NewRelease) -> ReleaseError {
+/// The error of a release that must be refused, once it is checked that the refusal left the
+/// library as it was.
+fn refused_leaving_history(library: &MemoryLibrary, release: &NewRelease) -> ReleaseError {
     let before = library.history();
     let error = library.store_release(release).expect_err("a refusal");
     assert_eq!(library.history(), before, "after: {error}");
     error
 }
 
-// catches: a release stored in two halves that do not meet: the read side lists no such
-// version, or lists it at a commit that holds the text from before the release.
+fn is_stale(error: &ReleaseError) -> bool {
+    matches!(error, ReleaseError::Write(WriteError::Stale { .. }))
+}
+
+// catches: a release whose text equals the stored one leaving the library's identifier where
+// it was, so a plan made before it is stored unrefused: a link written as the version that was
+// the latest then, or a second version reviewed against the first's predecessor.
 #[test]
-fn a_stored_release_is_listed_at_the_commit_that_holds_the_released_text() {
-    let library = library().with_clock_at(500);
+fn a_release_that_changes_no_file_still_makes_every_plan_from_before_it_stale() {
+    let library = library();
+    let python = release_of("python", "1.0", &library);
+    let coding_later = release_of("coding", "2.2", &library);
+    let unchanged = NewRelease {
+        manifest: String::new(),
+        ..release_of("coding", "2.1", &library)
+    };
 
-    let stored = library
-        .store_release(&release_of("python", "1.0", &library))
-        .unwrap();
+    let stored = library.store_release(&unchanged).unwrap();
 
-    let releases = Releases::read(&library, "python").unwrap();
-    assert_eq!(releases.latest(), Some(&stored));
-    assert_eq!(stored.released_at, ReleaseTime::from_unix_seconds(500));
-    let at_release = open_version(&library, "python", &version("1.0")).unwrap();
-    let text = at_release.unwrap().read_template("python").unwrap();
-    assert_eq!(text.as_deref(), Some(RELEASED));
+    assert_ne!(stored.commit, unchanged.read_at);
+    assert!(is_stale(&refused_leaving_history(&library, &python)));
+    assert!(is_stale(&refused_leaving_history(&library, &coding_later)));
 }
 
 // catches: a refused release that leaves something behind: a released version moved to
-// another commit, the released text stored without its version, a stale plan written.
+// another commit, the released text stored without its version, a stale plan written, a
+// commit kept from a write that failed after making it.
 #[test]
 fn a_refused_release_changes_nothing() {
     let failed = ReleaseError::Write(WriteError::Failed("the disk is full".to_string()));
@@ -68,10 +74,10 @@ fn a_refused_release_changes_nothing() {
         ..release_of("python", "1.0", &moved_on)
     };
 
-    let existing = refusal(&library(), &release_of("coding", "2.0", &library()));
-    let unknown = refusal(&library(), &release_of("rust", "1.0", &library()));
-    let stale = refusal(&moved_on, &planned_before);
-    let failure = refusal(&broken, &release_of("python", "1.0", &broken));
+    let existing = refused_leaving_history(&library(), &release_of("coding", "2.0", &library()));
+    let unknown = refused_leaving_history(&library(), &release_of("rust", "1.0", &library()));
+    let stale = refused_leaving_history(&moved_on, &planned_before);
+    let failure = refused_leaving_history(&broken, &release_of("python", "1.0", &broken));
 
     let already_released = ReleaseError::AlreadyReleased {
         template: "coding".to_string(),
@@ -80,9 +86,6 @@ fn a_refused_release_changes_nothing() {
     assert_eq!(existing, already_released);
     let no_template = WriteError::UnknownTemplate("rust".to_string());
     assert_eq!(unknown, ReleaseError::Write(no_template));
-    assert!(matches!(
-        stale,
-        ReleaseError::Write(WriteError::Stale { .. })
-    ));
+    assert!(is_stale(&stale));
     assert_eq!(failure, failed);
 }

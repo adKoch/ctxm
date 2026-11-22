@@ -12,7 +12,7 @@ mod writer;
 use super::version::{ReleaseRank, ReleaseTime, Version};
 
 pub use listing::{open_version, Releases};
-pub use store::ReleaseStore;
+pub use store::{LibraryAtCommit, ReleaseStore};
 pub use writer::{NewRelease, ReleaseError, ReleaseWriter};
 
 /// One released version of a template: the version, the commit that released it, and when.
