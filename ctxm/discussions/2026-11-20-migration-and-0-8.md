@@ -226,3 +226,9 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   writing, that no newer release of a linked template appeared since the plan?
 - Q-O11 answered (owner, 2026-11-22): "Accept the limit". A tag made by hand outside ctxm moves no identifier; the
   limit is documented (3E states it in the trait doc as `writes.md` does), and no write-time check is added.
+
+## Hidden characters in the wiki and docs (2026-11-22)
+- main to the owner: 2F's check refuses raw hidden characters (bidi controls, zero-width characters, a BOM) in the
+  code folders; the inspector found a raw bidi control in `wiki/pages/development/web/gotchas.md:20`. Should the check
+  also cover the wiki and `docs/`? Owner: "Yes, add them". Placed in 2F's fix round 1 (proposal
+  `hidden-characters-in-docs`).
