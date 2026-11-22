@@ -1,6 +1,6 @@
 ---
-covers: [web/**]
-reviewed: 2026-11-05
+covers: [web/**, scripts/browser/lib/**]
+reviewed: 2026-11-21
 ---
 # Checking the page in a real browser
 
@@ -14,11 +14,13 @@ In a script (the agent shell refuses a command line that sets `HOME`): `ctxm lib
 the library and commit; `echo y | ctxm -C <project> update` leaves it `conflicted`. Afterwards
 `ctxm -C <project> status` shows whether the UI's resolution reached the lock.
 
-## Driving Chrome without npm packages
-The host has `google-chrome`; Node 24 (the dev shell's) has a global `WebSocket`, so the DevTools protocol needs no
-package:
-- Start `google-chrome --headless=new --remote-debugging-port=0 --user-data-dir=<temporary folder> about:blank` and
-  read `DevTools listening on ws://...` from its stderr.
+## Driving Chromium without npm packages
+The browser is the flake's, never the host's: the `browser` shell gives its path as `CTXM_CHROMIUM`
+(`../../architecture/toolchain/shells.md`). Node 24 (the dev shell's) has a global `WebSocket`, so the DevTools
+protocol needs no package. `scripts/browser/lib/` does every step below (`browser-drivers/README.md`):
+- Start `$CTXM_CHROMIUM --headless=new --remote-debugging-port=0 --user-data-dir=<throwaway folder> about:blank` and
+  read `DevTools listening on ws://...` from its stderr; what else the start gives and checks:
+  `browser-drivers/boundary.md`.
 - `Target.createTarget`, then `Target.attachToTarget` with `flatten: true`; send page commands with that
   `sessionId`. Enable `Log`, `Runtime` and `Page`.
 - `Page.addScriptToEvaluateOnNewDocument` with a `securitypolicyviolation` listener that collects
@@ -32,10 +34,11 @@ package:
   the listener is not working.
   The Log domain then carries one "Applying inline style violates the following Content Security Policy directive"
   entry: that is this control, not a defect; any other one is.
-- Kill the Chrome process the script spawned (its handle), never by name; its children outlive it, so stop the PIDs
-  `pgrep -f <its --user-data-dir>` lists.
+- Stop the browser the script spawned by its handle, never by name, then by PID the processes whose arguments name
+  its `--user-data-dir`: its children may outlive it.
 - With unsaved changes a `Page.navigate` away hangs on the browser's `beforeunload` question: answer
-  `Page.javascriptDialogOpening` with `Page.handleJavaScriptDialog { accept: true }` (TSK-098).
+  `Page.javascriptDialogOpening` with `Page.handleJavaScriptDialog { accept: true }` (TSK-098). A second
+  `Page.navigate` sent before the first has left the screen is never answered: wait for `about:blank` in between.
 
 ## What it showed
 - The CSP header is the contract's; the merge view opened with its chunks highlighted, spacers sized and the
@@ -45,8 +48,9 @@ package:
 - `/favicon.ico` answers 404 (harmless). Not checked: Firefox, Safari.
 
 ## Ready-made drivers
-The tester's scripts and what the milestone 4 and release 0.1 tests learned (revert arrows on `mousedown`, DOM nodes
-from `Runtime.evaluate`, hostile names): `browser-drivers/README.md`.
+`scripts/browser-check.sh` runs the drivers of `scripts/browser/`; which there are, and what the milestone 4 and
+release 0.1 tests learned (revert arrows on `mousedown`, DOM nodes from `Runtime.evaluate`, hostile names):
+`browser-drivers/README.md`.
 
 ## Checking a frame or style change
 The 1280 and 400 px runs, the before-and-after screenshots and the line-length count: `browser-frame-checks.md`.

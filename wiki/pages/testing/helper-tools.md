@@ -1,6 +1,6 @@
 ---
-covers: [tests/e2e/src/**, tests/e2e/release/**, web/stub/**, web/scripts/**]
-reviewed: 2026-11-20
+covers: [tests/e2e/src/**, tests/e2e/release/**, web/stub/**, web/scripts/**, scripts/browser/**]
+reviewed: 2026-11-21
 ---
 # Helper tools and probes
 
@@ -15,10 +15,11 @@ The tools that build a scenario to check, how a probe is written and where it go
 | `tests/e2e/release/journey.sh`, `scenarios.sh` | scripted journeys against a release binary |
 | Golden vectors | a merge case as files (`../development/golden-vectors/README.md`) |
 | The contract stub, `web/stub/` | the API from the contract's examples, for the UI (`../web-ui/checks/stub-and-tests.md`) |
+| Browser drivers, `scripts/browser/` (`scripts/browser-check.sh`) | the web UI of `ctxm serve` in the flake's Chromium: fixtures (a conflicted project, hostile names), page helpers (click by text, keys, sizes, themes, contrast), CSP counts (`../web-ui/checks/browser-drivers/README.md`) |
 | Probe crate | a throwaway binary crate on `ctxm-core` for one function (`../development/git-work/worktrees.md`) |
 
-What each does in detail: `e2e.md`. Browser drivers: `../web-ui/checks/browser-drivers/README.md`. There are no state
-dump or diff tools beyond the sandboxes' snapshots and `ctxm diff`.
+What each does in detail: `e2e.md`. There are no state dump or diff tools beyond the sandboxes' snapshots and
+`ctxm diff`.
 
 ## Writing and running a probe
 - A probe is a script, a probe crate or an e2e-style test written for one question. Its script and output go in the
@@ -34,4 +35,5 @@ gate and no tag; the reviewer decides which probe stays. A probe that passes is 
 
 ## A missing tool
 Add it to `tests/e2e/src/` (shared by every test, never copied or loaded with `#[path]`) or `web/stub/`, in the
-same task as the first test that needs it, and list it in `e2e.md`.
+same task as the first test that needs it, and list it in `e2e.md`. A browser helper goes into `scripts/browser/lib/`
+(`../web-ui/checks/browser-drivers/extending.md`).

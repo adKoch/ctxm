@@ -3,7 +3,7 @@
 Every script works from a plain host shell (it re-enters `nix develop`; `install.sh` needs only `nix build`) and
 from inside the dev shell.
 Logs and scratch files go to `.cache/` (ignored by git): `scripts/check.sh` writes `.cache/check/<step>.log`, the
-notices scripts `.cache/notices/`.
+notices scripts `.cache/notices/`, the browser check `.cache/browser-check/<run>/`.
 
 | Script | Does |
 |---|---|
@@ -17,6 +17,7 @@ notices scripts `.cache/notices/`.
 | `scripts/check-notices.sh` | fails when `THIRD-PARTY-NOTICES` differs from what `scripts/notices.sh` writes from the locks: a dependency without its notice, a hand edit, or a crate license `scripts/notices/about.toml` does not accept |
 | `scripts/check-default-shell.sh` | fails when the default dev shell, the released `ctxm` or its source archive would pull Chromium, the audit's tools or the advisory data (`flake.nix`'s `audit` and `browser` shells); each advisory input is replaced by a stand-in while evaluating, twice with two different sets, so it fetches and builds nothing and sees any use of an input that changes a checked derivation; also fails when a named shell's `CTXM_SHELL` is not its name; prints each checked derivation |
 | `scripts/check.sh` | the minimal tier: the steps above except `format.sh` and `notices.sh`, one log per step in `.cache/check/`; the summary gives each step's result, time and allowed time (Time budgets) |
+| `scripts/browser-check.sh [driver ...]` | the real-browser check, outside the minimal tier: drives the web UI of `ctxm serve` in the flake's Chromium (the `browser` shell), never a browser of the host's; runs its guards' tests first, then the drivers, each on a fresh fixture (The browser check) |
 | `scripts/audit.sh` | the dependency audit: fails when `Cargo.lock` or `web/package-lock.json` pins a package with a known vulnerability, naming the package, its version and the advisory; offline, against the advisory data `flake.lock` pins, whose days it prints; not a step of `check.sh` (The dependency audit) |
 | `scripts/update-advisories.sh` | refreshes that advisory data: moves the two advisory inputs of `flake.lock`, and only those, to their newest commits; the only script that fetches advisory data; prints the day and the number of records before and after (The dependency audit) |
 | `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH`; `--help` / `-h` prints the usage (`packaging.md`) |
@@ -95,6 +96,35 @@ total                         60s of 300s
 - A stopped step's time includes ending what it had started; its log holds what it printed until the stop.
 - With a failed or stopped step the run exits 1, ending with `error: <n> step(s) failed`.
 
+## The browser check
+`scripts/browser-check.sh` needs a built `ctxm` (`scripts/build.sh`) and nothing of the host's: it enters the
+flake's `browser` shell (a first entry downloads Chromium, about 1.9 GB) and starts that browser, headless.
+
+| Run | Does |
+|---|---|
+| `scripts/browser-check.sh` | every driver of the default run, all at once (about 25 s) |
+| `scripts/browser-check.sh <driver> ...` | only the named drivers; an unknown name is refused and lists the names |
+| `CTXM_BINARY=<path> scripts/browser-check.sh` | checks that `ctxm` (a release build, `result/bin/ctxm`) instead of `target/debug/ctxm` |
+
+| Driver | Drives |
+|---|---|
+| `merge-conflicts` | the library and the projects, then resolves three conflicts in the merge view: typed (a CRLF file), by the revert arrows, and after a review that went stale; the page's CSP with a control violation |
+| `hostile-names` | preview and Compose (by link, by copy, with refused names), then a project whose folder, file and content hold RLO, ZWSP and NBSP: none may show raw |
+| `merge-insertion` | not in the default run: with `INSERT` (`text`, `paste` or `native`) and `REPEAT=<n>` (1 to 100) it repeats a three-line insertion into the merge view and reads it back; another value is refused |
+
+- Each run writes a folder `.cache/browser-check/run-<id>/`: `<driver>.log` (the text of every screen, `PASS` and
+  `FAIL` lines), `<driver>/shots/` (screenshots; `failed.png` after an error) and `<driver>/root/` (the fixture's
+  home, library and projects). Two runs at once share nothing. Delete the folders when they are not needed.
+- The summary names the browser and gives one line per driver: `ok` or `FAILED`, its time and its log. A driver
+  fails by a `FAIL` line or by an error (a `FAILED` line: a control that never came, a server that did not start).
+- Exit 0 when every driver passed and all it started was stopped; 1 when one failed (`error: <n> driver(s)
+  failed`), a stop could not finish after a retry (`error: could not stop …` with the PIDs to stop, then a closing
+  line), or the check refused to start
+  (`error: …`: no `ctxm`, an unknown driver, a browser that is not the flake's, a DevTools port that is not on
+  loopback only, a failing or missing guard test). Text from outside in these lines is escaped (`\u{…}`).
+- Everything the browser writes is thrown away at the end: its profile and home inside the run's folder, a
+  temporary folder in `/tmp`. A stop (the budget, Ctrl-C, TERM) stops the servers and browsers it started, by PID.
+- Adding a driver, and what must not change: `wiki/pages/web-ui/checks/browser-drivers/`.
 ## The dependency audit
 `scripts/audit.sh` is run at every review and at the milestone and final tests, not by `scripts/check.sh`: a
 known-vulnerable dependency blocks a merge (`.claude/rules/network-security.md` rule 12). It enters the flake's
