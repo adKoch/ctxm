@@ -2,14 +2,15 @@
 // script does and then runs the body the test gives it. The body says what it did in $MARKS, a folder of the test's:
 // its PIDs, one per line, in $MARKS/pids, and the empty file $MARKS/ready once the test may go on.
 // The test's own budget (scripts/test.sh) is not passed on, so the copy takes a budget of its own. Its run is a
-// process group outside the test's: the copy's holder stops it, and afterEach(stopWhatIsLeft) what a failed case left.
+// process group outside the test's: the copy's holder stops it, and afterEach(stopWhatIsLeft) (processes.mjs) what a
+// failed case left.
 import { spawn } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { descendantsOf, holdsWithin, killStillRunning, membersOf, readProcess, stillRuns } from "./processes.mjs";
-import { copyScripts, scriptEnvironment } from "./scratch.mjs";
+import { descendantsOf, holdsWithin, membersOf, readProcess, rememberStarted, stillRuns } from "./processes.mjs";
+import { copyScripts, REPO_ROOT, scriptEnvironment } from "./scratch.mjs";
 
 /** A body of two processes that end on TERM: the body itself and a child of it. */
 export const TWO_PROCESSES = [
@@ -19,8 +20,10 @@ export const TWO_PROCESSES = [
   ': >"$MARKS/ready"',
   "wait",
 ].join("\n");
-/** The steps of check.sh, in its order. */
-export const CHECK_STEPS = ["build", "lint", "test", "check-wiki", "check-api", "check-notices", "check-default-shell"];
+/** A body that ignores TERM, as does the `sleep` it starts. */
+export const DEAF_TO_TERM = ["trap '' TERM", 'echo $$ >>"$MARKS/pids"', ': >"$MARKS/ready"', "sleep 300"].join("\n");
+/** The steps of check.sh, in its order, read from its line `readonly STEPS=(...)`, so a new step is replaced too. */
+export const CHECK_STEPS = readCheckSteps();
 
 const ENTRY_LINES = [
   "#!/usr/bin/env bash",
@@ -34,8 +37,6 @@ const READY_WAIT_MS = 10_000;
 // No case's script runs this long: one that has not ended by then fails its case instead of holding the test run.
 const END_WAIT_MS = 20_000;
 const NOT_ENDED = { status: null, signal: "none: the script has not ended" };
-/** The processes and process groups the cases of the calling file started, for stopWhatIsLeft. */
-const started = { processes: /** @type {Process[]} */ ([]), groups: /** @type {Set<number>} */ (new Set()) };
 
 /**
  * @typedef {import("./processes.mjs").Process} Process
@@ -127,7 +128,7 @@ export function holderOf(child) {
   const exited = new Promise((resolve) => child.on("exit", (status, signal) => resolve({ status, signal })));
   const closed = new Promise((resolve) => child.on("close", () => resolve(printed)));
   const pid = /** @type {number} */ (child.pid);
-  started.processes.push(/** @type {Process} */ (readProcess(pid)));
+  rememberStarted([readProcess(pid)]);
   return { pid, printed, ended: withinEndWait(exited, NOT_ENDED), output: withinEndWait(closed, printed) };
 }
 
@@ -146,20 +147,12 @@ export async function processesOfReadyRun(script) {
   }
   // The run's group is led by `timeout 0`, a child of the holder.
   const group = /** @type {Process} */ (readProcess(readMarkedPids(script)[0])).group;
-  const holder = /** @type {Process} */ (readProcess(/** @type {Process} */ (readProcess(group)).parent));
+  const leader = /** @type {Process} */ (readProcess(group));
+  const holder = /** @type {Process} */ (readProcess(leader.parent));
   // The watch is in the group and no child of the holder; the clock is a child of the holder outside the group.
   const processes = [...membersOf(group), ...descendantsOf(holder.pid).filter((process) => process.group !== group)];
-  rememberStarted([holder, ...processes], [group]);
+  rememberStarted([holder, ...processes], [leader]);
   return { holder, group, processes };
-}
-
-/**
- * Notes processes a case started, and process groups whose members it started, for stopWhatIsLeft.
- * @param {Process[]} processes @param {number[]} [groups]
- */
-export function rememberStarted(processes, groups = []) {
-  started.processes.push(...processes);
-  for (const group of groups) started.groups.add(group);
 }
 
 /** The PIDs the body wrote to $MARKS/pids; none before it wrote. @param {BudgetedScript} script @returns {number[]} */
@@ -188,9 +181,9 @@ function stillRunning(run) {
   return [...new Set(pids)];
 }
 
-/** Kills, each by its PID, what the cases started and left running; for `afterEach`, so a failed case leaves nothing. */
-export function stopWhatIsLeft() {
-  killStillRunning([...started.processes, ...[...started.groups].flatMap(membersOf)]);
-  started.processes.length = 0;
-  started.groups.clear();
+function readCheckSteps() {
+  const check = readFileSync(join(REPO_ROOT, "scripts", "check.sh"), "utf8");
+  const steps = /^readonly STEPS=\(([^)]*)\)$/m.exec(check)?.[1].trim().split(/\s+/);
+  if (!steps) throw new Error("scripts/check.sh has no line readonly STEPS=(...)");
+  return steps;
 }

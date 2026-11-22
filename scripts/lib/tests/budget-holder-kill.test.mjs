@@ -7,9 +7,9 @@ import {
   makeBudgetedScript,
   processesOfReadyRun,
   startScript,
-  stopWhatIsLeft,
   TWO_PROCESSES,
 } from "./budgeted-script.mjs";
+import { stopWhatIsLeft } from "./processes.mjs";
 
 // A run that ignores TERM and sends its own group a TERM twice a second, as a member that answers TERM with a
 // `kill 0` does, only more slowly.

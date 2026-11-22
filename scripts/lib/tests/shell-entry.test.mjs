@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, test } from "node:test";
-import { makeBudgetedScript, pathWithStandIns, startScript, stopWhatIsLeft } from "./budgeted-script.mjs";
+import { makeBudgetedScript, pathWithStandIns, startScript } from "./budgeted-script.mjs";
+import { stopWhatIsLeft } from "./processes.mjs";
 
 const SOURCE_COMMON = 'source "$(dirname "$0")/lib/common.sh"';
 const LEAVE_MARK = ': >"$MARKS/ran"';

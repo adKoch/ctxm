@@ -1,10 +1,13 @@
 // What the scripts' tests read of the host's processes, from /proc: whether one still runs, its group, what it
 // started. A test stops only what it started: a process is known by its PID and its start time, so a PID given to
-// another process meanwhile is never taken for it.
+// another process meanwhile is never taken for it, and a process group by its leader, so a group is stopped only
+// while that very leader still runs.
 import { readdirSync, readFileSync } from "node:fs";
 import { setTimeout as pause } from "node:timers/promises";
 
 const POLL_MS = 50;
+/** The processes the cases of the calling file started, and the leaders of their process groups, for stopWhatIsLeft. */
+const started = { processes: /** @type {Process[]} */ ([]), leaders: /** @type {Process[]} */ ([]) };
 // The fields of /proc/<pid>/stat after the command's name, counted from 0.
 const STATE = 0;
 const PARENT = 1;
@@ -90,4 +93,22 @@ export function killStillRunning(processes) {
       // It ended between the look and the kill.
     }
   }
+}
+
+/**
+ * Notes processes a case started, and processes that lead (or will lead) a group whose members it started, for
+ * stopWhatIsLeft. A process that is not there (undefined) is passed over.
+ * @param {(Process | undefined)[]} processes @param {Process[]} [leaders]
+ */
+export function rememberStarted(processes, leaders = []) {
+  started.processes.push(...processes.filter((process) => process !== undefined));
+  started.leaders.push(...leaders);
+}
+
+/** Kills, each by its PID, what the cases started and left running; for `afterEach`, so a failed case leaves nothing. */
+export function stopWhatIsLeft() {
+  const groups = started.leaders.filter(stillRuns).flatMap((leader) => membersOf(leader.pid));
+  killStillRunning([...started.processes, ...groups]);
+  started.processes.length = 0;
+  started.leaders.length = 0;
 }

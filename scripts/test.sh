@@ -12,10 +12,11 @@ source "$REPO_ROOT/scripts/lib/web.sh"
 source "$REPO_ROOT/scripts/lib/script-tests.sh"
 
 # A moved, renamed, deleted or unnamed test file must not drop a test of the scripts unnoticed, so the run starts
-# only when scripts/ holds the named test files and no other.
+# only when scripts/ holds the named test files and no other. The server's tests need the built web UI.
 main() {
   require_tests_as_named "no test was run" scripts "${SCRIPT_TESTS[@]}"
   if has_rust_workspace; then
+    require_built_web_ui_if_any "no test was run"
     (cd "$REPO_ROOT" && cargo test --workspace "$@")
   else
     printf 'skip: no Cargo.toml yet\n'
@@ -27,21 +28,24 @@ main() {
 }
 
 # Node reads each name as a pattern: the files are named from the repository's root, by names this project chose.
-# The run is printed as it goes; its TAP report, in a file, is then read for a test file that held no test.
+# The run is printed as it goes; its TAP report, in a file of the cache, is then read for a test file that held no
+# test. The file is removed when this script ends; a stop in the middle can leave it (script-budgets/limits.md).
 test_scripts() {
+  remove_tap_report_at_exit
   make_tap_report
   (cd "$REPO_ROOT" && node --test --test-reporter=spec --test-reporter-destination=stdout \
     --test-reporter=tap --test-reporter-destination="$TAP_REPORT" -- "${SCRIPT_TESTS[@]}")
-  if print_test_files_without_test <"$TAP_REPORT" >&2; then
-    die "a test file of the scripts (above) holds no test"
-  fi
+  require_tests_in_each_file "the tests of the scripts fail" <"$TAP_REPORT"
 }
 
-# A file of this run in the cache, removed when the script ends, however it ends.
+remove_tap_report_at_exit() {
+  trap 'rm -f ${TAP_REPORT:+"$TAP_REPORT"}' EXIT
+}
+
+# Sets TAP_REPORT to a new, empty file of this run in the cache.
 make_tap_report() {
   mkdir -p "$CACHE_DIR/test"
   TAP_REPORT="$(mktemp "$CACHE_DIR/test/script-tests.XXXXXX")"
-  trap 'rm -f "$TAP_REPORT"' EXIT
 }
 
 main "$@"

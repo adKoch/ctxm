@@ -55,13 +55,20 @@ require_test_files() {
 # A test file is run by its name in the list, so one that is not named there would never run. The names found come
 # from the file system: each is printed quoted when it is not a plain word.
 require_no_unnamed_test() {
-  local consequence=$1 folder=$2 file unnamed=()
+  local consequence=$1 folder=$2 file found unnamed=()
   shift 2
-  while IFS= read -r -d '' file; do
+  mapfile -d '' found < <(cd "$REPO_ROOT" && find "$folder" -name '*.test.mjs' -print0 | sort -z)
+  wait "$!" || refuse_unreadable_folder "$folder" "$consequence"
+  for file in "${found[@]}"; do
     is_among "$file" "$@" || unnamed+=("$(printf '%q' "$file")")
-  done < <(cd "$REPO_ROOT" && find "$folder" -name '*.test.mjs' -print0 | sort -z)
+  done
   ((${#unnamed[@]} == 0)) && return
   die "test files not named in scripts/lib/script-tests.sh: ${unnamed[*]}; name them there; $consequence"
+}
+
+# A folder find could not read (above, on stderr) may hide a test file, so the list found is not taken as whole.
+refuse_unreadable_folder() {
+  die "the test files under $1 could not all be listed (above); make every folder there readable; $2"
 }
 
 # Usage: is_among <word> <word of the list> ...
@@ -74,8 +81,24 @@ is_among() {
   return 1
 }
 
-# Prints the lines of a TAP report (node --test --test-reporter=tap, on standard input) for the test files that held
-# no test, and fails when there is none: Node reports such a file as one passing test named after the file.
-print_test_files_without_test() {
-  grep -E '^ok [0-9]+ - [^ ]*\.test\.mjs$'
+# Ends the script with one `error:` line, naming the files, when the TAP report (node --test --test-reporter=tap, on
+# standard input) shows a test file that held no test, or ends without its plan line (`1..<count>`, Node's last
+# line at the top level): a report cut short says nothing of the files it lacks.
+# Usage: require_tests_in_each_file <consequence> <report
+require_tests_in_each_file() {
+  local consequence=$1 report empty
+  report="$(cat)"
+  if ! grep -qE '^1\.\.[0-9]+$' <<<"$report"; then
+    die "the TAP report of the tests ended before its plan line; run them again; $consequence"
+  fi
+  empty="$(test_files_without_test <<<"$report")"
+  [[ -z "$empty" ]] && return
+  die "test files holding no test: ${empty//$'\n'/ }; put their tests back, or take them out of" \
+    "scripts/lib/script-tests.sh and remove them; $consequence"
+}
+
+# Prints, one per line, the test files a TAP report (on standard input) shows holding no test: Node reports such a
+# file as one passing test named after the file.
+test_files_without_test() {
+  sed -nE 's/^ok [0-9]+ - ([^ ]*\.test\.mjs)$/\1/p'
 }

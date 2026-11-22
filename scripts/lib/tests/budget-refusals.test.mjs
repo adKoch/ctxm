@@ -9,9 +9,9 @@ import {
   makeBudgetedScript,
   startCheck,
   startScript,
-  stopWhatIsLeft,
   writeStep,
 } from "./budgeted-script.mjs";
+import { stopWhatIsLeft } from "./processes.mjs";
 
 const COMMAND_NOT_FOUND = 127;
 

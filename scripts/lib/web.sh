@@ -9,6 +9,15 @@ has_web() {
   [[ -f "$WEB_DIR/package.json" ]]
 }
 
+# The server crate embeds web/dist when it is built (crates/server/build.rs), and its tests ask for the pages: built
+# without it, they fail on a page that was not served, saying nothing of why. The line ends with what that means for
+# the caller's run.
+require_built_web_ui_if_any() {
+  if has_web && [[ ! -d "$WEB_DIR/dist" ]]; then
+    die "web/dist is missing: the server's tests need the built web UI; run scripts/build.sh first; $1"
+  fi
+}
+
 # Fills web/node_modules with links to the dev shell's packages, after checking that the shell was built from this
 # lock file: a shell entered before the lock changed still holds the old packages. The folder itself stays writable:
 # Vite writes its bundled config there (.vite-temp).

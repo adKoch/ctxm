@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
-# Stand-in for timeout in the test of a stop that comes as a run starts (budget-start.test.mjs), first on PATH. It
-# is the real timeout, the next on PATH, but for the run of build.sh (`timeout 0 ... build.sh ...`), which it starts
-# two seconds late, as a slow machine would: until then that run has no process group.
+# Stand-in for timeout in the tests of a stop or a key that comes as a run starts (budget-start.test.mjs), first on
+# PATH. It is the real timeout, the next on PATH, but for the run of the script $LATE_RUN names (`timeout 0 ...
+# scripts/<name>.sh ...`), which it starts two seconds late, as a slow machine would: until then that run has no
+# process group and is still in its holder's. As the wait begins it writes its PID to $MARKS/late. It ignores HUP, as
+# a run on a terminal that stays open never gets one: a case's terminal closes as the script ends, and its hang-up
+# would end a run that outlived the script before the case could see it.
 PATH="${PATH#*:}"
-if [[ "$1" == 0 && "$*" == *"/scripts/build.sh "* ]]; then
+if [[ "$1" == 0 && -n "${LATE_RUN:-}" && " $* " == *"/scripts/$LATE_RUN.sh "* ]]; then
+  trap '' HUP
+  printf '%s\n' "$$" >"$MARKS/late"
   sleep 2
 fi
 exec timeout "$@"

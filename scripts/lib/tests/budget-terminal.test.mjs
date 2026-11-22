@@ -3,18 +3,21 @@
 // (terminal.mjs); no real terminal is needed.
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
+import { setTimeout as pause } from "node:timers/promises";
 import {
+  DEAF_TO_TERM,
   leftAfter,
   makeBudgetedScript,
   membersOfRun,
   processesOfReadyRun,
-  stopWhatIsLeft,
   TWO_PROCESSES,
 } from "./budgeted-script.mjs";
-import { holdsWithin, readProcess } from "./processes.mjs";
+import { holdsWithin, readProcess, stopWhatIsLeft } from "./processes.mjs";
 import { flakeScript, startOnTerminal } from "./terminal.mjs";
 
 const SUSPEND_WAIT_MS = 3_000;
+// Inside the stop's grace of 5 s.
+const SECOND_KEY_AFTER_MS = 1_000;
 // The clock is a group of its own; it ends within a second of its holder.
 const CLOCK_WAIT_MS = 2_000;
 const A_FLAKE_SCRIPT = "/nix/store/rfdvhfbdhrr2ijcm9vnbydbbw329wswq-util-linux-minimal-2.42.3-bin/bin/script";
@@ -70,9 +73,24 @@ test("Ctrl-Z on the terminal suspends the run with the script, and both continue
   assert.equal(await endByKey(terminal, run, "Ctrl-C"), 130);
 });
 
+// catches: a second Ctrl-C during the stop's grace ends the holder's wait (a `sleep` in the terminal's foreground
+// job), and with it the holder, before the run is killed.
+test("Ctrl-C again during the stop's grace still ends the script only once the run is killed", async () => {
+  const script = makeBudgetedScript(DEAF_TO_TERM);
+  const terminal = startOnTerminal(script);
+  const run = await processesOfReadyRun(script);
+  terminal.press("Ctrl-C");
+  await pause(SECOND_KEY_AFTER_MS);
+  assert.equal(await endByKey(terminal, run, "Ctrl-C"), 130);
+});
+
+// catches: the check of CTXM_SCRIPT refuses the path the dev shell gives, so no terminal test can run.
+test("the flake's script program is taken", () => {
+  assert.equal(flakeScript({ CTXM_SCRIPT: A_FLAKE_SCRIPT }), A_FLAKE_SCRIPT);
+});
+
 // catches: the terminal tests start a `script` of the host's, found by name or named by a variable set by hand.
 test("a script program that is not the flake's is refused", () => {
-  assert.equal(flakeScript({ CTXM_SCRIPT: A_FLAKE_SCRIPT }), A_FLAKE_SCRIPT);
   const refused = [
     undefined,
     "",

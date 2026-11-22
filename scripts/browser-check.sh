@@ -24,9 +24,7 @@ require_working_guards() {
     printf '%s\n' "$output" >&2
     die "the browser check's guards fail their tests (above); no browser was started"
   fi
-  if print_test_files_without_test <<<"$output" >&2; then
-    die "a test file of the guards (above) holds no test; no browser was started"
-  fi
+  require_tests_in_each_file "no browser was started" <<<"$output"
 }
 
 # Node reads each name as a pattern, so a checkout path holding `[`, `*` or `{` would match nothing: the files are

@@ -4,12 +4,13 @@ Every script works from a plain host shell (it re-enters `nix develop`; `install
 from inside the dev shell.
 Logs and scratch files go to `.cache/` (ignored by git): `scripts/check.sh` writes `.cache/check/<step>.log`, the
 notices scripts `.cache/notices/`, the browser check `.cache/browser-check/<run>/`, `scripts/test.sh` the report of
-the scripts' tests in `.cache/test/` (removed when it ends) and their scratch copies in `.cache/script-tests/`.
+the scripts' tests in `.cache/test/` and their scratch copies in `.cache/script-tests/` (removed when they end,
+unless `scripts/test.sh` is stopped in the middle of them).
 
 | Script | Does |
 |---|---|
 | `scripts/build.sh` | the web UI into `web/dist/` (`vite build`, then a check of the page against the server's CSP), then `cargo build` of the workspace |
-| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of `scripts/` (`node --test` on the files `scripts/lib/script-tests.sh` names), then the web UI's tests (`vitest run`); before any test it refuses (exit 1) when a named test file is missing or a `*.test.mjs` under `scripts/` is not named there, and it fails when a test file holds no test |
+| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of `scripts/` (`node --test` on the files `scripts/lib/script-tests.sh` names), then the web UI's tests (`vitest run`); before any test it refuses (exit 1) when a named test file is missing, a `*.test.mjs` under `scripts/` is not named there, or `web/dist/` is missing (the server's tests need the built web UI: run `scripts/build.sh` first), and it fails, naming the files, when a test file holds no test |
 | `scripts/lint.sh` | shellcheck on scripts; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text |
 | `scripts/format.sh` | `cargo fmt` and `biome check --write` (in `web/`) in place |
 | `scripts/check-wiki.sh` | the wiki's limits, front matter and READMEs (`wiki/guidelines.md`) and that every page opens with a one-sentence summary under its title; any of these failing fails the check |
@@ -62,7 +63,8 @@ the flake shell it needs (entering a shell, which may download, is not counted).
 - Ctrl-C or Ctrl-\, or a TERM, HUP or QUIT signal to the script, stops every process it started in the same way;
   the script then ends by that signal. Ctrl-Z suspends the script with every process it started, and `fg` or `bg`
   continues them; the budget's time goes on while they are suspended. A stop or a Ctrl-Z that comes just as the
-  processes start waits for them and is not lost.
+  processes start is not lost, but for a window of two commands where a stop is left to the watch below
+  (`wiki/pages/development/script-budgets/limits.md`).
 - If the script's shell is killed without a chance to stop them (KILL, or a kill of its process group, as a command
   runner may do), the processes it started are stopped the same way: the stop starts within a second, and what is
   left 5 to 6 seconds later is killed. This holds too when the shell is killed in the middle of a stop or while

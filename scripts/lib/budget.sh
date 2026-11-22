@@ -9,6 +9,8 @@
 # ends the holder. A watch inside the group (budget-run.sh) stops it when the holder died without doing so, also in
 # the middle of a stop the holder began; it never stops the run while the holder lives.
 # Nothing inside a budgeted run may leave that group: no `setsid`, no `set -m`, and `timeout` only with `--foreground`.
+# The one exception is the tests of these scripts: each scratch copy they start holds a budget of its own, whose
+# holder and watch stop its run (wiki/pages/development/script-budgets/tests.md).
 
 readonly BUDGET_VARIABLE=CTXM_BUDGET_SECONDS
 readonly DEFAULT_BUDGET_SECONDS=300

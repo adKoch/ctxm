@@ -20,8 +20,9 @@ Where the saved tests of `scripts/` live, how a new one is named and added, and 
 
 ## Naming
 - `scripts/lib/script-tests.sh` names every test file. `scripts/test.sh` and `scripts/browser-check.sh` refuse to
-  start when a named file is missing or a `*.test.mjs` is not named there, and fail when a file holds no test
-  (`require_tests_as_named`, `print_test_files_without_test`).
+  start when a named file is missing, a `*.test.mjs` is not named there or a folder cannot be read, and fail, naming
+  the files, when a file holds no test or Node's report ends before its plan line (`require_tests_as_named`,
+  `require_tests_in_each_file`).
 - A test starts with `catches:`, the break it would show.
 
 ## Adding a test of a bash script

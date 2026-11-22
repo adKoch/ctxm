@@ -1,25 +1,23 @@
 // The holder's stop of a budgeted run (scripts/lib/budget.sh): over the budget or on a signal to the holder, every
 // process of the run ends before the script does, and the script says and ends as docs/scripts.md has it.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, test } from "node:test";
 import {
   CHECK_STEPS,
+  DEAF_TO_TERM,
   leftAfter,
   makeBudgetedScript,
   membersOfRun,
   processesOfReadyRun,
   startCheck,
   startScript,
-  stopWhatIsLeft,
   TWO_PROCESSES,
   writeStep,
 } from "./budgeted-script.mjs";
-import { holdsWithin } from "./processes.mjs";
+import { holdsWithin, stopWhatIsLeft } from "./processes.mjs";
 
-// A body that ignores TERM, as does the `sleep` it starts.
-const DEAF_TO_TERM = ["trap '' TERM", 'echo $$ >>"$MARKS/pids"', ': >"$MARKS/ready"', "sleep 300"].join("\n");
 // Writes what /proc says of a tool the body starts (bash itself always ignores QUIT): its line `SigIgn:` is the mask
 // of the signals it ignores, in hexadecimal, signal n at bit n - 1.
 const STATUS_OF_A_TOOL = 'cat /proc/self/status >"$MARKS/status"';
@@ -74,7 +72,8 @@ test("a step that ignores its stop is killed when the grace is over, before chec
   const script = makeCheckWithDeafStep();
   const check = startCheck(script, { CTXM_STEP_BUDGET_SECONDS: "1" });
   const run = await processesOfReadyRun(script);
-  const readyAt = Date.now();
+  // The body was ready before its budget of 1 s ended; the time of its mark does not wait for the look above.
+  const readyAt = statSync(join(script.marks, "ready")).mtimeMs;
   const reported = (step) => new RegExp(`^${step} `, "m").test(check.printed.stdout);
   assert.ok(await holdsWithin(() => reported(DEAF_STEP), NEXT_STEP_WAIT_MS), check.printed.stdout);
   assert.ok(Date.now() - readyAt >= GRACE_MS, "the step was killed before its grace of 5 s was over");
@@ -84,22 +83,44 @@ test("a step that ignores its stop is killed when the grace is over, before chec
   assert.deepEqual(await check.ended, { status: 1, signal: null });
 });
 
-// catches: a run starts with INT ignored, as bash starts a background command: Ctrl-C handling in a tool does nothing.
-test("a run starts with INT and QUIT at their defaults and the terminal's stops ignored", async () => {
+/** Runs a tool in a budgeted run and returns which of SIGNAL_NUMBERS it ignores. */
+async function signalsIgnoredInRun() {
   const script = makeBudgetedScript(STATUS_OF_A_TOOL);
   const end = await startScript(script).ended;
   assert.deepEqual(end, { status: 0, signal: null });
   const status = readFileSync(join(script.marks, "status"), "utf8");
   const mask = BigInt(`0x${/^SigIgn:\s*([0-9a-f]+)$/m.exec(status)?.[1]}`);
-  const ignored = Object.keys(SIGNAL_NUMBERS).filter((name) => (mask >> BigInt(SIGNAL_NUMBERS[name] - 1)) & 1n);
-  assert.deepEqual(ignored, ["TTIN", "TTOU"]);
+  return Object.keys(SIGNAL_NUMBERS).filter((name) => (mask >> BigInt(SIGNAL_NUMBERS[name] - 1)) & 1n);
+}
+
+// catches: a run starts with INT ignored, as bash starts a background command: Ctrl-C handling in a tool does nothing.
+test("a run starts with INT and QUIT at their defaults", async () => {
+  const ignored = await signalsIgnoredInRun();
+  assert.deepEqual(
+    ignored.filter((name) => name === "INT" || name === "QUIT"),
+    [],
+  );
 });
 
-// catches: a script's own exit code is lost on the way through the holder, or its own 124 reads as a budget stop.
-test("a script ends with its body's exit code, and with 1 for a body that ends with 124", async () => {
-  const seven = startScript(makeBudgetedScript("exit 7", "seven"));
+// catches: a run that writes to the terminal, or sets it, is stopped by it (TTOU, TTIN), and the script hangs.
+test("a run starts with the terminal's stops ignored", async () => {
+  const ignored = await signalsIgnoredInRun();
+  assert.deepEqual(
+    ignored.filter((name) => name === "TTIN" || name === "TTOU"),
+    ["TTIN", "TTOU"],
+  );
+});
+
+// catches: a script's own exit code is lost on the way through the holder.
+test("a script ends with its body's exit code", async () => {
+  const seven = startScript(makeBudgetedScript("exit 7"));
   assert.deepEqual(await seven.ended, { status: 7, signal: null });
-  const marked = startScript(makeBudgetedScript("exit 124", "marked"));
+  assert.equal((await seven.output).stderr, "");
+});
+
+// catches: a script's own 124, the code of a budget stop, reads as one: the caller sees a stop that did not happen.
+test("a script whose body ends with 124 ends with 1, and no stop line", async () => {
+  const marked = startScript(makeBudgetedScript("exit 124"));
   assert.deepEqual(await marked.ended, { status: 1, signal: null });
-  assert.equal((await seven.output).stderr + (await marked.output).stderr, "");
+  assert.equal((await marked.output).stderr, "");
 });

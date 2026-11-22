@@ -9,7 +9,7 @@ How a new script, a new step of `check.sh` or a script with parts gets its time 
 ## Adding a script
 - A new script starts with the three entry lines in the header of `scripts/lib/common.sh`. That gives it the default
   budget and the override; add its row to `docs/scripts.md`.
-- A new step of `check.sh` is such a script, with its name added to `STEPS`.
+- A new step of `check.sh` is such a script, with its name added to `STEPS`, a line the tests read (`tests.md`).
 - A script that needs one of the flake's other shells (`audit`, `browser`) has `ensure_named_shell <name> "$@"` in
   place of `ensure_devshell "$@"`, before `ensure_budget "$@"`: the shell is entered first, outside the budget, and
   never from inside another budget. Only `CTXM_SHELL` (the shell's name) says the script is in it, never a value the
@@ -22,7 +22,8 @@ How a new script, a new step of `check.sh` or a script with parts gets its time 
 
 ## What must not change
 - Nothing in a budgeted run leaves its process group: no `setsid`, no `set -m`, and `timeout` only with
-  `--foreground`. What leaves the group is not stopped.
+  `--foreground`. What leaves the group is not stopped. Only the scripts' own tests do: each copy they start has
+  its own budget (`tests.md`).
 - One group at a time: `run_within_budget` refuses to start inside a budget (`CTXM_WITHIN_BUDGET` set), so a script
   with `ensure_budget` cannot call `check.sh`.
 - The holder alone stops the run while it lives, and the clock is the holder's: `timeout 0` only makes the group.

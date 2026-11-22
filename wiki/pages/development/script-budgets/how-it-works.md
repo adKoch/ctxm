@@ -21,9 +21,9 @@ How the shell that holds a budget runs, times and stops a script's processes; th
   on after a failed command, so a missing helper would be passed over and the run
   would go on without its traps or its clock. Called plainly, the failure ends the holder (`set -e`; 127 for a
   missing helper): before the run starts, or in the middle of it, where the watch stops the run.
-- `signal_run` signals the group only once it exists: until `timeout 0` has made it, the run's first process is in
-  the holder's group and a signal to the run's group reaches nothing. So a stop or a Ctrl-Z that comes as the run
-  starts waits (`wait_for_run_group`) instead of being lost.
+- `signal_run` signals the group only once `timeout 0` has made it (`wait_for_run_group`): until then the run's
+  first process is in the holder's group, and a stop would be lost. A Ctrl-Z there stops that process with the
+  holder, so it is not waited for.
 - The run's first process is `budget-run.sh`: it leaves the watch in the run's group, then becomes the command.
 - Signals reach only the holder. Its traps (`budget-signals.sh`) stop the run on INT, TERM, HUP and QUIT, then end
   the holder by the same signal; on TSTP (Ctrl-Z) they suspend the run with the holder and continue it with the
