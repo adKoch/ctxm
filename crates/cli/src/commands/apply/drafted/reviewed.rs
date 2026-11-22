@@ -9,7 +9,7 @@ use ctxm_core::update::UpdatedFile;
 use ctxm_core::MergeType;
 
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
-use crate::commands::status::{kept_unmanaged, KEPT_UNMANAGED};
+use crate::porcelain::{kept_unmanaged, KEPT_UNMANAGED};
 
 /// A planned file and the history after the plan, which tells whether it stays managed.
 pub struct DraftedFile<'a> {

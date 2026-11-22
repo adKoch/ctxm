@@ -1,3 +1,5 @@
+use ctxm_core::history::ManagedFile;
+
 use super::*;
 
 fn plain() -> Style {
@@ -33,17 +35,53 @@ fn a_file_given_back_is_restored_or_removed_as_an_unapply_says() {
         content: None,
         ..updated(UpdateChange::Drop)
     };
-    assert_eq!(TakenOutFile { file: &restored }.change_word(), "restore");
-    assert_eq!(TakenOutFile { file: &removed }.change_word(), "remove");
     let modified = updated(UpdateChange::Modify);
-    assert_eq!(TakenOutFile { file: &modified }.change_word(), "modify");
+    let nothing_managed = History::default();
+    let word = |file| {
+        TakenOutFile {
+            file,
+            after: &nothing_managed,
+        }
+        .change_word()
+    };
+    assert_eq!(word(&restored), "restore");
+    assert_eq!(word(&removed), "remove");
+    assert_eq!(word(&modified), "modify");
 }
 
 #[test]
 fn a_kept_file_is_no_longer_managed() {
     let kept = updated(UpdateChange::Keep);
-    let lines = file_lines(&TakenOutFile { file: &kept }, plain());
+    let nothing_managed = History::default();
+    let lines = review_of(&kept, &nothing_managed);
     assert_eq!(lines[1].trim(), "kept as it is; no longer managed");
+}
+
+#[test]
+fn a_kept_file_a_template_left_holds_has_no_note() {
+    let kept = updated(UpdateChange::Keep);
+    let lines = review_of(&kept, &holding_nix_md());
+    assert_eq!(lines.len(), 1, "{lines:?}");
+}
+
+fn review_of(file: &UpdatedFile, after: &History) -> Vec<String> {
+    file_lines(&TakenOutFile { file, after }, plain())
+}
+
+fn holding_nix_md() -> History {
+    let held = ManagedFile {
+        path: "nix.md".to_string(),
+        templates: vec!["game-code".to_string()],
+        merge_type: MergeType::Replace,
+        executable: false,
+        has_base: true,
+        base_executable: Some(false),
+        conflicted: false,
+    };
+    History {
+        files: vec![held],
+        ..History::default()
+    }
 }
 
 #[test]
