@@ -12,7 +12,7 @@
 - Merged: `REQ-010-3A-version-model` (31600255, 1 round).
 - Merged: `REQ-011-2B-apply-draft-var` (1 round).
 - Merged: `REQ-010-3T-release-fixtures` (e76c61a8, 1 round; nits to 3C and W2).
-  - `REQ-010-3B-versions-port` (core): r1 reviewer PASS, inspector 3 blocking + 9 nits; problem-solver fix round 1 running; replan `REQ-010-3D-replan` applied (3K before 3D).
+  - `REQ-010-3B-versions-port` (core): r1 reviewer PASS, inspector 3 blocking + 9 nits; fix e318a582; inspector round 2 on the fix; replan `REQ-010-3D-replan` applied (3K before 3D).
 - Merged: `REQ-011-2A-draft-values` (1 round).
   - `REQ-012-2E-budget-tests` (scripts): r1 reviewer PASS, inspector 2 blocking + 13 nits; problem-solver fix round 1 running.
   - `AD-REQ-009-A3-library-check` (library): r1 reviewer PASS, inspector 2 blocking + 10 nits; fix 7df3dc6; inspector round 2 on the fix.
