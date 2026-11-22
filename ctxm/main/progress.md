@@ -14,7 +14,8 @@
   - `REQ-010-3B-versions-port` (foundation-worker, core): running.
 - Merged: `REQ-011-2A-draft-values` (1 round).
   - `REQ-012-2E-budget-tests` (foundation-worker, scripts)
-  - `AD-REQ-009-A3-library-check` (library repo, worktree `../ai-directives-wt/<task>`, from 051c1c7)
+  - `AD-REQ-009-A3-library-check` (library): submitted 2ba7582; AD-A4 inspector ∥ reviewer r1.
+  - `REQ-010-3T-release-fixtures` (foundation-worker, tests/e2e/src): running, from e5bb1626.
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
