@@ -26,7 +26,6 @@
 - Merged: `REQ-012-1H-advisory-upgrades` (d3807840, 1 round): libz-sys 1.1.33, pulldown-cmark 0.13.6, happy-dom 21.0.4;
   0 known vulnerabilities (4 unsound warnings remain, owner open).
 - Merged: `REQ-012-1D-browser-drivers` (9683ef2a, 3 rounds + a merge of main by the problem-solver).
-    characters; a throwing stop skips the rest) + 16 nits, caselist in ctxm/tmp/<task>/. Round 2: problem-solver fixing.
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
 - 2026-11-21 game migrations DONE: sling-defender 42af9aff, turn-defender 0d106026 on `main` (game-code, nix, own
