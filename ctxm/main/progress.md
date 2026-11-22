@@ -1,43 +1,25 @@
 # main: resume point
 
-## Now (2026-11-21): release 0.8, milestone 1
-- ctxm runs on its templates (library commit 907e900). `records/` and `agents/` are the archive up to 0.7.0.
-- Scope approved (owner "All those approved. Let's begin", 43cb7138): REQ-010, REQ-011, REQ-012, the correction
-  `porcelain-kept-unmanaged`, librarian wiki batches (the six wiki proposals). Record:
-  `ctxm/discussions/2026-11-20-migration-and-0-8.md`.
-- Done: doc maps (2330bc1c, REQ-010 re-map ba76ce96); REQ-010 amendment 1 approved with f-l (850c2d3d); plan
-  saved `ctxm/plans/v0.8.md` (19d8baf0). main decided D5 (no-change release exits 1), D8 (draft pins, `ctxm show`).
-- W0 done (e3e4b6b2). Owner decided the plan ("Take suggestions", 45e4a180); behaviours in REQ-010, REQ-011.
-- REPLANNED 2026-11-21 (owner "Let's do whole replanning…"): `ctxm/plans/v0.8.md` from run `v0.8-replan` (5ecc90f2),
-  0.8 + AD-REQ-009 interleaved; dated chain 1I → AD-C1 → AD-A3 → AD-A5 → AD-D1 → AD-D3 (D3 by 2026-12-08, owner's go).
-  Owner questions Q-O1..Q-O9 open (end of the plan); main answered Q-M1..Q-M5 in the plan.
-  - `REQ-012-1I-flake-split` (boundary): reviewer PASS r1; inspector r1 1 blocking (direnv); round 2 fix 777c62b6 (.envrc watch_file, a code-running file); inspector re-reading.
-  - `REQ-009-1L-kept-unmanaged-one-path`: reviewer PASS r1; inspector r1: 1 blocking (unapply review may say "no
-    longer managed" for a held file: a REQ-009 defect). Round 2: problem-solver reproduces, then fixes.
-- Merged in the library: `AD-REQ-009-A6-template-text` (ai-directives 051c1c7, pushed; AD-A7 PASS). The ctxm store
-    gets these files only at AD-C3 (`ctxm update`).
-    Library note: its REQ-009 request set is untracked in ai-directives main; not committed by this session.
-- Merged: 1B (b8c31009, 2 rounds), 1A (00955f0a, 3 rounds), 1E (6574425c, 1 round), 1G follow-up (9f129fa7, 2
-  rounds). `check.sh` has 7 steps (64 s on main).
-- In flight (worktrees in `../context-manager-wt/<task>`, branch = task name), from 92f2950e:
-- Merged: `REQ-012-1C-audit-script` (5208be70, 3 rounds): audit on main 0 vulnerabilities, exit 0.
-    (owner: "Upgrade all three"), unsound warnings fail or not, an accepted-advisory list or not. r1 reviewer: 1
-    blocking (no saved test). Inspector r1: 2 blocking (false-pass path; no saved test) + 8 nits, caselist for T-1 in ctxm/tmp/<task>/inspection-round-1.md. Round 2 fix 69b6ca94: reviewer PASS; inspector r2: audit.sh's own rules still untested (blocking, rule 13). Round 3 fix cff558bd (audit.sh rules tested on stand-ins; 62 node tests); inspector re-reading (last round).
-- Merged: `REQ-012-1H-advisory-upgrades` (d3807840, 1 round): libz-sys 1.1.33, pulldown-cmark 0.13.6, happy-dom 21.0.4;
-  0 known vulnerabilities (4 unsound warnings remain, owner open).
-- Merged: `REQ-012-1D-browser-drivers` (9683ef2a, 3 rounds + a merge of main by the problem-solver).
-- Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
-  lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
+## Now (2026-11-22): release 0.8, milestone 1 ending
+- ctxm runs on its templates (library commit 907e900); `records/` and `agents/` are the archive up to 0.7.0.
+- Plan: `ctxm/plans/v0.8.md`, planner run `v0.8-resort` (ec414e4a), after the owner's whole-replan request and
+  AD-REQ-009 amendment 1 (no back-fill, approved). No dated chain. main's answers Q-M1..Q-M9 at the plan's end. Owner
+  decisions: `ctxm/discussions/2026-11-20-migration-and-0-8.md` and `2026-11-21-template-metrics.md`.
+- Merged on main (all pushed): 1A, 1B, 1C, 1D, 1E, 1L, follow-ups 1G and 1H; check.sh 7 steps (~60 s), audit 0
+  vulnerabilities (4 unsound warnings, warn only). In the library: AD-A6 (ai-directives 051c1c7, pushed).
+- In flight (worktrees `../context-manager-wt/<task>`, branch = task name):
+  - `REQ-012-1I-flake-split` (boundary): reviewer PASS r1; round 2 fix 777c62b6; inspector re-reading.
+- Next: 1N and 1P now; 1M after 1I merges (jq, coreutils, util-linux in the default shell); T-1 after 1I, 1M, 1N,
+  1P; then W1. Milestone 1's task folders are deleted after W1 (1A, 1B, 1C, 1D, 1E, 1G, 1H, 1I, 1L, W0).
+- Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
+  `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
+  nix-rule-3-update-nixpkgs, library-draft-show-doc). The library's REQ-009 request set (with amendment 1) is
+  uncommitted in ai-directives main: the library session's to commit.
 - 2026-11-21 game migrations DONE: sling-defender 42af9aff, turn-defender 0d106026 on `main` (game-code, nix, own
   Project section; old setup in `agents/pre-templates/`; wiki in `ctxm/wiki/`, 800 words). Left for each game's own
   session (owner's call): its resume point `agents/leader/progress.md` → `ctxm/main/progress.md`, the librarian seed
   batch; turn-defender's untracked `.codex/`, `AGENTS.md`, `diff.out`, `agents/leader/for-0.9.md`; the full
   selective check (turn-defender's hit the 300 s budget; one e2e timing failure, `test_v05_pause_frame_timing`).
-- Waits on the owner, blocks nothing: metrics for comparing template setups (proposal in
-  `ctxm/discussions/2026-11-21-template-metrics.md`; owner "In the templates": draft request set
-  ai-directives `main/requests/REQ-009-setup-metrics`; timing "With 0.8, back-fill"; APPROVED ("Approve"); map done; outline topic later with a new librarian version; planner
-  `AD-REQ-009-plan` done, plan `ctxm/plans/AD-REQ-009.md`; main decided M1 yes, M2-M5 as read; owner answered O1-O4, O6 (no library flake: tools a listed requirement); replanned plan saved `ctxm/plans/AD-REQ-009.md`; main decided M6-M10, O7 moot; waits on owner O8, O9 and the go for C1); wiki root at 10 items; minimum npm record count (problem-solver r2: owner's
-  call); proposal audit-date-from-data.
 
 - 2026-11-21 learning from sightings (`ctxm/discussions/2026-11-21-learning-from-sightings.md`): owner "Draft
   request set" → REQ-013 draft `ctxm/requests/REQ-013-learning-from-sightings/` (no release). Librarian map
@@ -50,8 +32,7 @@
 
 ## Next steps (release 0.8)
 1. Each submission: inspector ∥ reviewer (from 1C's merge on, the reviewer also runs `scripts/audit.sh`).
-2. 1C's advisory list goes to the owner before any reviewer blocks on it. When 1C and 1D are merged: T-1 (milestone
-   1 test), then W1, then milestone 2/3 waves. Delete milestone 1's task folders after W1.
+2. Follow the plan's "Waves" and slot priority: fixes in review first, then 1M, 1N, 1P and the core chain, then the rest.
 3. Run the plan as `CLAUDE.md` says (at most 3 workers, inspector ∥ reviewer, milestone tests, final test, RC in
    `ctxm/releases/`).
 
