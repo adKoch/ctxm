@@ -1,5 +1,5 @@
 ---
-covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh, scripts/browser/**]
+covers: [scripts/lib/budget.sh, scripts/lib/budget-group.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh, scripts/browser/**]
 reviewed: 2026-11-22
 ---
 # Limits of the script budgets
@@ -8,6 +8,8 @@ What the time budgets of `scripts/` do not cover, and where they behave in a way
 
 - `install.sh` has no budget: outside the dev shell, `timeout` would come from the host.
 - A stopped step's time includes ending what it had started, so it can be up to 5 s above the time allowed.
+- Ctrl-C (or Ctrl-\) pressed again during a stop starts the stop over: the grace counts from the last key, so a
+  run deaf to TERM is killed 5 s after it, not sooner.
 - After the holder is killed, the run goes on for up to a second, until the watch looks, and then gets the grace.
 - `check.sh` measures the run's own budget with `SECONDS`, wall-clock time: a clock set back during a run gives it
   more time (bash has no monotonic clock; each step's clock is monotonic).
@@ -22,9 +24,16 @@ What the time budgets of `scripts/` do not cover, and where they behave in a way
 - Under `stty tostop`, Node tools (the web steps of `build.sh`, `lint.sh`, `test.sh`) are stopped by the terminal:
   Node sets every signal back to its default when it starts, TTOU included. With the terminal's default settings
   nothing is stopped.
-- A stop is not a rollback: a script stopped while writing (`format.sh`, a build) leaves what it had written.
-- The budget code has no saved tests (the audit and the browser check have: `../../testing/script-tests.md`). A change to `budget.sh` is probed with a scratch copy of `scripts/` whose steps
-  are replaced by fakes, run as `nix develop <worktree> --command bash <copy>/scripts/check.sh` (`../wiki-pages.md`,
-  Checking a copy of the wiki, is the same recipe).
+- A stop is not a rollback: a script stopped while writing (`format.sh`, a build) leaves what it had written. A
+  stop of `scripts/test.sh` during the scripts' tests leaves its report in `.cache/test/` and the scratch copies in
+  `.cache/script-tests/` (probed with TERM and KILL: files only, no process).
+- A signal that reaches the holder between the start of a run and the holder noting the run's number (two
+  commands of `start_run`) finds no run to stop. An ending signal still ends the holder, and the watch stops the
+  run within a second. A Ctrl-Z of the terminal there suspends the run with the holder while the run is still in
+  the holder's group; a TSTP sent to the holder alone suspends the holder alone. Read from the code, not probed.
+- A run that is never given a process group (a `timeout` that is not coreutils') keeps a stop waiting for the
+  group for as long as the run lasts.
+- The saved tests (`tests.md`) cover the stops and the refusals; the cases of this page and a holder killed in the
+  middle of a stop or while suspended are probed, not saved.
 - A script's own child killed outright (KILL) leaves what that child started; Chromium's crash handler, in a session
   of its own, leaves the group too (`../../web-ui/checks/browser-drivers/boundary.md`).

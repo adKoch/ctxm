@@ -1,10 +1,10 @@
 // Runs scripts/audit.sh in a scratch copy for its tests: the copy's scripts/, two small locks, advisory data in the
 // stand-ins' form, and the stand-ins of standins/ first on PATH, so no real tool, data or network is needed.
 import { spawnSync } from "node:child_process";
-import { chmodSync, cpSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { REPO_ROOT, makeScratchDir } from "./scratch.mjs";
+import { copyScripts } from "../../lib/tests/scratch.mjs";
 
 const STANDINS = fileURLToPath(new URL("./standins/", import.meta.url));
 const CRATE_ADVISORIES = [
@@ -49,8 +49,7 @@ export function runAudit(setup = {}) {
 
 /** @param {AuditSetup} setup */
 function makeScratchCopy(setup) {
-  const root = join(makeScratchDir("audit"), "repo");
-  cpSync(join(REPO_ROOT, "scripts"), join(root, "scripts"), { recursive: true });
+  const root = copyScripts("audit");
   writeFileSync(join(root, "Cargo.lock"), cargoLock(setup.vulnerableCrates ?? true));
   mkdirSync(join(root, "web"));
   writeFileSync(join(root, "web", "package-lock.json"), npmLock(setup.vulnerableNpm ?? true));

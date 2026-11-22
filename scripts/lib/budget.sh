@@ -1,6 +1,7 @@
 # shellcheck shell=bash
-# The time budget of scripts/ (.claude/rules/nix.md rule 7; docs/scripts.md, "Time budgets"); the holder's answers to
-# signals are in budget-signals.sh. Sourced by common.sh, and by budget-run.sh for its grace.
+# The time budget of scripts/ (.claude/rules/nix.md rule 7; docs/scripts.md, "Time budgets"); how the holder signals
+# and stops the run's group is in budget-group.sh, its answers to signals in budget-signals.sh. Sourced by common.sh,
+# and by budget-run.sh for its grace.
 # A script takes its budget with one line after it entered the dev shell:
 #   ensure_budget "$@"
 # The shell that holds the budget (the holder) keeps the clock and starts the run in a process group of its own, so
@@ -8,12 +9,17 @@
 # ends the holder. A watch inside the group (budget-run.sh) stops it when the holder died without doing so, also in
 # the middle of a stop the holder began; it never stops the run while the holder lives.
 # Nothing inside a budgeted run may leave that group: no `setsid`, no `set -m`, and `timeout` only with `--foreground`.
+# The one exception is the tests of these scripts: each scratch copy they start holds a budget of its own, whose
+# holder and watch stop its run (wiki/pages/development/script-budgets/tests.md).
 
 readonly BUDGET_VARIABLE=CTXM_BUDGET_SECONDS
 readonly DEFAULT_BUDGET_SECONDS=300
+# The longest budget a variable can set: what is older than it (a kept run folder, advisories.sh) is of no run still
+# going.
+readonly LONGEST_BUDGET_SECONDS=99999
 # How long a stopped run gets to end by itself (TERM) before what is left of it is killed (KILL).
 readonly STOP_GRACE_SECONDS=5
-# What run_within_budget returns for a run it stopped over its budget; a command's own 124 comes back as 1.
+# What run_within_budget leaves in RUN_STATUS for a run it stopped over its budget; a command's own 124 becomes 1.
 readonly OVER_BUDGET=124
 # How the clock (a `timeout`) ends when its time is up.
 readonly CLOCK_TIMED_OUT=124
@@ -21,6 +27,8 @@ readonly CLOCK_TIMED_OUT=124
 readonly ENDING_SIGNALS=(INT TERM HUP QUIT)
 BUDGET_RUN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/budget-run.sh"
 readonly BUDGET_RUN
+# shellcheck source=budget-group.sh
+source "$(dirname "${BASH_SOURCE[0]}")/budget-group.sh"
 # shellcheck source=budget-signals.sh
 source "$(dirname "${BASH_SOURCE[0]}")/budget-signals.sh"
 
@@ -30,36 +38,44 @@ ensure_budget() {
   if [[ -n "${CTXM_WITHIN_BUDGET:-}" ]]; then
     return
   fi
-  local seconds status=0
+  local seconds
   seconds="$(budget_seconds "$BUDGET_VARIABLE" "$DEFAULT_BUDGET_SECONDS")"
-  run_within_budget "$seconds" "$(script_path)" "$@" || status=$?
-  if ((status == OVER_BUDGET)); then
+  run_within_budget "$seconds" "$(script_path)" "$@"
+  if ((RUN_STATUS == OVER_BUDGET)); then
     die "$(stop_message "$(shown_script_path)" "$seconds" "$BUDGET_VARIABLE")"
   fi
-  exit "$status"
+  exit "$RUN_STATUS"
 }
 
 # Prints the budget the named variable sets, or the fallback when the variable is unset or empty.
 budget_seconds() {
   local variable=$1 seconds="${!1:-$2}"
-  [[ "$seconds" =~ ^[1-9][0-9]{0,4}$ ]] || die "$variable must be a whole number of seconds from 1 to 99999"
+  is_budget "$seconds" || die "$variable must be a whole number of seconds from 1 to $LONGEST_BUDGET_SECONDS"
   printf '%s\n' "$seconds"
 }
 
-# Runs the command in a process group of its own, without input, and returns its status, or OVER_BUDGET when the
-# budget ended first and the run was stopped. The holder's own traps for the signals it handles are back afterwards.
+# The digits are counted before the number is compared, so one too long for bash's arithmetic is never read.
+is_budget() {
+  [[ "$1" =~ ^[1-9][0-9]*$ ]] && ((${#1} <= ${#LONGEST_BUDGET_SECONDS})) && (($1 <= LONGEST_BUDGET_SECONDS))
+}
+
+# Runs the command in a process group of its own, without input, and leaves in RUN_STATUS its status, or OVER_BUDGET
+# when the budget ended first and the run was stopped. The holder's own traps for the signals it handles are back
+# afterwards.
+# It is called as a plain command, never in an `if` or before `||`: there bash goes on after a failed command, so a
+# helper that failed or is missing would be passed over and the run would go on without its traps or its clock.
+# Called plainly, such a failure ends the holder (`set -e`), and the watch stops the run.
 run_within_budget() {
-  local seconds=$1 saved_traps status=0
+  local seconds=$1 saved_traps
   shift
   refuse_budget_inside_budget
   saved_traps="$(trap -p "${ENDING_SIGNALS[@]}" TSTP)"
   stop_run_when_signalled
   start_run "$seconds" "$@"
-  finish_run || status=$?
+  finish_run
   collect_run
   trap - "${ENDING_SIGNALS[@]}" TSTP
   eval "$saved_traps"
-  return "$status"
 }
 
 # One budget at a time: an outer stop reaches only the holder of an inner run, and the outer report would come
@@ -86,35 +102,33 @@ start_run() {
   RUN_GROUP=$!
 }
 
-# Waits for the run within its clock and returns the run's status (its own 124 as 1), or OVER_BUDGET when the budget
-# ended first and the run was stopped. Any other end (the clock ended early, the wait gave no answer) stops the run
-# too and returns 1: a run is never left without its clock.
+# Waits for the run within its clock and sets RUN_STATUS: the run's status (its own 124 as 1), or OVER_BUDGET when
+# the budget ended first and the run was stopped. Any other end (the clock ended early, the wait gave no answer) stops
+# the run too and gives 1: a run is never left without its clock.
 finish_run() {
-  local status=0
-  wait_for_first_end || status=$?
+  wait_for_first_end
   case "${FIRST_ENDED:-}" in
-    "$RUN_GROUP") end_clock_after_run "$status" ;;
-    "$RUN_CLOCK") end_run_after_clock "$status" ;;
-    *) end_run_after_unanswered_wait "$status" ;;
+    "$RUN_GROUP") end_clock_after_run ;;
+    "$RUN_CLOCK") end_run_after_clock ;;
+    *) end_run_after_unanswered_wait ;;
   esac
 }
 
-# Waits until the run or the clock ends, sets FIRST_ENDED to the one that did and returns its status. A trap that
-# returns (Ctrl-Z) breaks the wait off (status above 128, nothing ended); the wait goes on.
+# Waits until the run or the clock ends, and sets FIRST_ENDED to the one that did and FIRST_STATUS to its status. A
+# trap that returns (Ctrl-Z) breaks the wait off (status above 128, nothing ended); the wait goes on.
 wait_for_first_end() {
-  local status
   while :; do
-    status=0
-    wait -n -p FIRST_ENDED "$RUN_GROUP" "$RUN_CLOCK" 2>/dev/null || status=$?
-    if [[ -n "${FIRST_ENDED:-}" ]] || ((status <= 128)); then
-      return "$status"
+    FIRST_STATUS=0
+    wait -n -p FIRST_ENDED "$RUN_GROUP" "$RUN_CLOCK" 2>/dev/null || FIRST_STATUS=$?
+    if [[ -n "${FIRST_ENDED:-}" ]] || ((FIRST_STATUS <= 128)); then
+      return
     fi
   done
 }
 
 end_clock_after_run() {
   stop_clock
-  return "$(($1 == OVER_BUDGET ? 1 : $1))"
+  RUN_STATUS=$((FIRST_STATUS == OVER_BUDGET ? 1 : FIRST_STATUS))
 }
 
 # The clock is collected: it is forgotten first, so no later signal (an ending signal during the stop) reaches its
@@ -122,36 +136,24 @@ end_clock_after_run() {
 end_run_after_clock() {
   unset RUN_CLOCK
   stop_run
-  if (($1 != CLOCK_TIMED_OUT)); then
-    report_stopped_run "the clock of the time budget ended early (status $1)"
-    return 1
+  if ((FIRST_STATUS == CLOCK_TIMED_OUT)); then
+    RUN_STATUS=$OVER_BUDGET
+    return
   fi
-  return "$OVER_BUDGET"
+  report_stopped_run "the clock of the time budget ended early (status $FIRST_STATUS)"
+  RUN_STATUS=1
 }
 
 end_run_after_unanswered_wait() {
   stop_run
   stop_clock
-  report_stopped_run "the wait for the run ended with no answer (status $1)"
-  return 1
+  report_stopped_run "the wait for the run ended with no answer (status $FIRST_STATUS)"
+  RUN_STATUS=1
 }
 
 # A run stopped for a reason other than its budget: what happened, and what to do.
 report_stopped_run() {
   printf 'error: %s: %s; the run was stopped, run it again\n' "$(shown_script_path)" "$1" >&2
-}
-
-# Ends every process of the run's group: TERM first, then KILL for what is left when the grace is over.
-stop_run() {
-  local polls_left=$((STOP_GRACE_SECONDS * 10))
-  signal_run TERM
-  while run_has_members && ((polls_left > 0)); do
-    sleep 0.1
-    polls_left=$((polls_left - 1))
-  done
-  if run_has_members; then
-    signal_run KILL
-  fi
 }
 
 stop_clock() {
@@ -164,17 +166,7 @@ stop_clock() {
 # signal does not reach a group that is gone.
 collect_run() {
   wait "$RUN_GROUP" ${RUN_CLOCK:+"$RUN_CLOCK"} 2>/dev/null || true
-  unset RUN_GROUP RUN_CLOCK FIRST_ENDED
-}
-
-signal_run() {
-  if [[ -n "${RUN_GROUP:-}" ]]; then
-    kill -"$1" -- "-$RUN_GROUP" 2>/dev/null || true
-  fi
-}
-
-run_has_members() {
-  [[ -n "${RUN_GROUP:-}" ]] && kill -0 -- "-$RUN_GROUP" 2>/dev/null
+  unset RUN_GROUP RUN_CLOCK FIRST_ENDED FIRST_STATUS
 }
 
 # The one line a budget stop prints (through `die`): what was stopped, its budget and where the budget came from.

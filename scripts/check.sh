@@ -18,16 +18,17 @@ readonly RUN_BUDGET STEP_BUDGET
 failed=0
 
 run_step() {
-  local step=$1 allowed started=$SECONDS status=0
+  local step=$1 allowed started=$SECONDS status
   allowed="$(seconds_allowed)"
   if ((allowed <= 0)); then
     print_step "$step" 'not run'
     end_run_over_budget
   fi
   # Only the step's output goes to its log; a line of the budget's own (a clock that ended early) comes on stderr.
+  # A plain command, so a failure inside it ends this script (budget.sh, run_within_budget).
   # shellcheck disable=SC2016 # the inner shell expands them
-  run_within_budget "$allowed" bash -c 'exec "$0" >"$1" 2>&1' "$REPO_ROOT/scripts/$step.sh" "$LOG_DIR/$step.log" \
-    || status=$?
+  run_within_budget "$allowed" bash -c 'exec "$0" >"$1" 2>&1' "$REPO_ROOT/scripts/$step.sh" "$LOG_DIR/$step.log"
+  status=$RUN_STATUS
   print_step_result "$step" "$status" "$((SECONDS - started))s of ${allowed}s"
   ((status == 0)) || failed=$((failed + 1))
   if ((status == OVER_BUDGET)); then

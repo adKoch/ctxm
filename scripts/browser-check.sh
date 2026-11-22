@@ -12,28 +12,25 @@ ensure_budget "$@"
 source "$REPO_ROOT/scripts/lib/script-tests.sh"
 
 readonly BROWSER_DIR="$REPO_ROOT/scripts/browser"
-readonly GUARD_TESTS="$BROWSER_DIR/tests"
+# The folder of the guards' tests, from the repository's root.
+readonly GUARD_TESTS_DIR=scripts/browser/tests
 
 # The guards keep the browser on loopback and in its throwaway folders; a check whose guards fail, or whose guards'
-# tests are missing or run nothing, starts no browser. A test file there that is not named yet runs too.
+# tests are missing, not named in scripts/lib/script-tests.sh or run nothing, starts no browser.
 require_working_guards() {
-  local tests output
-  require_test_files "no browser was started" "${BROWSER_GUARD_TESTS[@]}"
-  tests=("$GUARD_TESTS"/*.test.mjs)
-  if ! output="$(run_guard_tests "${tests[@]##*/}")"; then
+  local output
+  require_tests_as_named "no browser was started" "$GUARD_TESTS_DIR" "${BROWSER_GUARD_TESTS[@]}"
+  if ! output="$(run_guard_tests "${BROWSER_GUARD_TESTS[@]##*/}")"; then
     printf '%s\n' "$output" >&2
     die "the browser check's guards fail their tests (above); no browser was started"
   fi
-  # Node reports a file that holds no test as one passing test named after the file.
-  if grep -E '^ok [0-9]+ - [^ ]*\.test\.mjs$' <<<"$output" >&2; then
-    die "a test file of the guards (above) holds no test; no browser was started"
-  fi
+  require_tests_in_each_file "no browser was started" <<<"$output"
 }
 
 # Node reads each name as a pattern, so a checkout path holding `[`, `*` or `{` would match nothing: the files are
 # named from inside their folder, by names this project chose.
 run_guard_tests() {
-  (cd "$GUARD_TESTS" && node --test --test-reporter=tap -- "$@" 2>&1)
+  (cd "$REPO_ROOT/$GUARD_TESTS_DIR" && node --test --test-reporter=tap -- "$@" 2>&1)
 }
 
 require_working_guards

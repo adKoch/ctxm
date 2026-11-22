@@ -10,7 +10,7 @@ How to work on `ctxm`. Commands are in `docs/scripts.md` and `docs/setup.md`; th
 |---|---|
 | `rust-workspace.md` | Workspace and code conventions as decided |
 | `scripts.md` | Which script to run and when, the shared helpers, budgets in short |
-| `script-budgets/` | The time budget of every script: overview and reading the code (`README.md`); how a stop works (`how-it-works.md`); how a new script gets its budget, what must not change (`extending.md`); what it does not cover (`limits.md`) |
+| `script-budgets/` | The time budget of every script: overview and reading the code (`README.md`); how a stop works (`how-it-works.md`); the watch in the run (`watch.md`); how a new script gets its budget, what must not change (`extending.md`); its saved tests (`tests.md`); what it does not cover (`limits.md`) |
 | `packaging/README.md` | The release binary from `nix build`, the source archive, `THIRD-PARTY-NOTICES` and its check, the files that carry the version |
 | `packaging/install.md` | Installing `ctxm`: `scripts/install.sh`, `nix profile`, `nix run` |
 | `packaging/versions.md` | The files that carry the program version; the API contract's own version |

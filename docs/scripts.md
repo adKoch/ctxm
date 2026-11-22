@@ -3,12 +3,14 @@
 Every script works from a plain host shell (it re-enters `nix develop`; `install.sh` needs only `nix build`) and
 from inside the dev shell.
 Logs and scratch files go to `.cache/` (ignored by git): `scripts/check.sh` writes `.cache/check/<step>.log`, the
-notices scripts `.cache/notices/`, the browser check `.cache/browser-check/<run>/`.
+notices scripts `.cache/notices/`, the browser check `.cache/browser-check/<run>/`, `scripts/test.sh` the report of
+the scripts' tests in `.cache/test/` and their scratch copies in `.cache/script-tests/` (removed when they end,
+unless `scripts/test.sh` is stopped in the middle of them).
 
 | Script | Does |
 |---|---|
 | `scripts/build.sh` | the web UI into `web/dist/` (`vite build`, then a check of the page against the server's CSP), then `cargo build` of the workspace |
-| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of the scripts' Node modules (`node --test` on `scripts/**/tests/*.test.mjs`), then the web UI's tests (`vitest run`) |
+| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of `scripts/` (`node --test` on the files `scripts/lib/script-tests.sh` names), then the web UI's tests (`vitest run`); before any test it refuses (exit 1) when a named test file is missing, a `*.test.mjs` under `scripts/` is not named there, or `web/dist/` is missing (the server's tests need the built web UI: run `scripts/build.sh` first), and it fails, naming the files, when a test file holds no test |
 | `scripts/lint.sh` | shellcheck on scripts; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text |
 | `scripts/format.sh` | `cargo fmt` and `biome check --write` (in `web/`) in place |
 | `scripts/check-wiki.sh` | the wiki's limits, front matter and READMEs (`wiki/guidelines.md`) and that every page opens with a one-sentence summary under its title; any of these failing fails the check |
@@ -26,6 +28,13 @@ The release binary is built by `nix build`; `scripts/install.sh` calls it and ne
 (`packaging.md`).
 The web steps link `web/node_modules/` to the packages the dev shell built from `web/package-lock.json`; npm never
 installs anything (`web-ui.md`).
+
+A script that enters a shell marks the entry with `CTXM_ENTERED_SHELL=<shell>`, and the shell must then say it was
+entered: `CTXM_DEVSHELL=1` in the default shell, `CTXM_SHELL=<name>` in the others. One that does not is refused
+instead of entered again without end (exit 1):
+`error: the audit shell was entered but does not say so; set CTXM_SHELL to its name in nix/named-shells.nix, or unset CTXM_ENTERED_SHELL if it was set outside the scripts`
+(for the default shell: `set CTXM_DEVSHELL=1 in nix/default-shell.nix`). The variable is the scripts' own: a value
+set by hand gives the same refusal.
 
 ## Exit codes
 | Code | Means |
@@ -53,12 +62,15 @@ the flake shell it needs (entering a shell, which may download, is not counted).
   another script's budget (exit 1).
 - Ctrl-C or Ctrl-\, or a TERM, HUP or QUIT signal to the script, stops every process it started in the same way;
   the script then ends by that signal. Ctrl-Z suspends the script with every process it started, and `fg` or `bg`
-  continues them; the budget's time goes on while they are suspended.
+  continues them; the budget's time goes on while they are suspended. A stop or a Ctrl-Z that comes just as the
+  processes start is not lost, but for a window of two commands where a stop is left to the watch below
+  (`wiki/pages/development/script-budgets/limits.md`).
 - If the script's shell is killed without a chance to stop them (KILL, or a kill of its process group, as a command
   runner may do), the processes it started are stopped the same way: the stop starts within a second, and what is
   left 5 to 6 seconds later is killed. This holds too when the shell is killed in the middle of a stop or while
-  suspended. A TERM sent to a script's processes by anything else (one of them signalling its own group) stops nothing
-  more while the script's shell lives.
+  suspended, and when it ends by a failure of its own in the middle of a run. A TERM sent to a script's processes by
+  anything else (one of them signalling its own group) stops nothing more while the script's shell lives, and does
+  not put that kill off once the shell is gone, however often it comes.
 - If the budget's clock ends early by itself (it was killed), the script is stopped the same way and fails (exit 1)
   with one line on stderr, also for a step of `scripts/check.sh` (whose step is then `FAILED`):
   `error: scripts/build.sh: the clock of the time budget ended early (status <n>); the run was stopped, run it again`.
@@ -71,7 +83,8 @@ the flake shell it needs (entering a shell, which may download, is not counted).
 - The processes a script starts are not the terminal's foreground job, but still write to it and change its settings
   without being stopped. Under `stty tostop` (off by default), the Node tools of `build.sh`, `lint.sh` and `test.sh`
   are stopped by the terminal: Node gives back the signals the budget ignores for them.
-- `scripts/install.sh` has no budget: it runs outside the dev shell, and its time is `nix build`'s.
+- The budget's own tools (`timeout`, `tail`, `env`, `sleep`) are the dev shell's coreutils, never the host's.
+  `scripts/install.sh` has no budget: it runs outside the dev shell, and its time is `nix build`'s.
 
 ### In `scripts/check.sh`
 The summary has one line per step: its result, the time it took and the time it was allowed. A run with
@@ -121,7 +134,8 @@ flake's `browser` shell (a first entry downloads Chromium, about 1.9 GB) and sta
   failed`), a stop could not finish after a retry (`error: could not stop …` with the PIDs to stop, then a closing
   line), or the check refused to start
   (`error: …`: no `ctxm`, an unknown driver, a browser that is not the flake's, a DevTools port that is not on
-  loopback only, a failing or missing guard test). Text from outside in these lines is escaped (`\u{…}`).
+  loopback only, a guard test that fails, is missing, is not named in `scripts/lib/script-tests.sh` or holds no
+  test). Text from outside in these lines is escaped (`\u{…}`).
 - Everything the browser writes is thrown away at the end: its profile and home inside the run's folder, a
   temporary folder in `/tmp`. A stop (the budget, Ctrl-C, TERM) stops the servers and browsers it started, by PID.
 - Adding a driver, and what must not change: `wiki/pages/web-ui/checks/browser-drivers/`.
@@ -190,8 +204,10 @@ unchanged) when an upstream cannot be reached or the new lock does not pin those
 network or GitHub's rate limit, or an upstream that moved meanwhile: run it again later). Without the network it never
 prints new data nor that the data is already the newest. git runs with an empty environment and an empty home, in a
 folder that is in no repository, over HTTPS only and without redirects: no git configuration of the checkout, the
-home or the caller (a URL rewrite, SSH, a credential helper, `GIT_SSL_NO_VERIFY`) reaches it, and neither does a
-proxy variable, so the refresh needs a direct connection to github.com.
+home, the system (`GIT_CONFIG_NOSYSTEM`) or the caller (a URL rewrite, SSH, a credential helper,
+`GIT_SSL_NO_VERIFY`) reaches it, and neither does a proxy variable, so the refresh needs a direct connection to
+github.com. The server's certificate is checked against the certificate store git finds by itself: a store the
+caller names in a variable (`SSL_CERT_FILE`, `GIT_SSL_CAINFO`) is not passed on.
 
 ```
 before: crates 2026-11-19, 1550 advisories (RustSec); npm 2026-11-20, 8174 records (GitHub)
@@ -202,7 +218,8 @@ flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock by it
 - When: at the start of each release and before each release candidate.
 - Compare the counts: no lower bound is set, so a sharp drop is the only sign of data that finds less. `before` is
   not counted when the data pinned now is no longer in the store (it is not fetched again for a count) or cannot be
-  counted; new data that cannot be counted is not installed.
+  counted: the line is then `before: <why> (.cache/update-advisories/run.<id>/before.log)`, and that folder is kept
+  for the log. New data that cannot be counted is not installed.
 - The download (about 800 MB) counts in the time budget; on a slow connection give it more:
   `CTXM_BUDGET_SECONDS=1500 scripts/update-advisories.sh`.
 - Then run `scripts/audit.sh` from a plain shell and commit `flake.lock` as a change of its own

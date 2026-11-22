@@ -13,7 +13,7 @@ The layers of tests, where each lives and when it runs; the project has no test 
 | Golden vectors | `tests/vectors/<format>/<case>/`, harness `crates/core/tests/vectors/` (`../development/golden-vectors/README.md`) | `scripts/test.sh` |
 | Contract | `crates/server/tests/contract/`: the server's replies against `docs/api/openapi.yaml` (`../server/server-tests.md`) | `scripts/test.sh` |
 | Web UI | `web/tests/*.test.ts` on Vitest with an emulated DOM (`../web-ui/checks/ui-testing.md`) | `scripts/test.sh` |
-| Scripts | `scripts/<part>/tests/*.test.mjs` on `node --test`, the browser guards named in `scripts/lib/script-tests.sh` (`script-tests.md`) | `scripts/test.sh` |
+| Scripts | `scripts/<part>/tests/*.test.mjs` on `node --test`, each named in `scripts/lib/script-tests.sh`; bash scripts run in a scratch copy (`script-tests.md`) | `scripts/test.sh` |
 | End to end | the `tests/e2e` member: `tests/e2e/tests/cli_*.rs`, `server_*.rs` and files per core area (`library_*`, `merge_*`, `copy_*`, `git_*`, `join_*`, `markdown*`, `toml.rs`); scripted journeys in `tests/e2e/release/` (`e2e.md`) | full tier, the tester |
 | Browser | the flake's Chromium driven by `scripts/browser-check.sh` (drivers in `scripts/browser/drivers/`), at milestones (`../web-ui/checks/browser-drivers/README.md`); its guards' abuse cases, `scripts/browser/tests/*.test.mjs`, run first by it and in `scripts/test.sh` | the tester |
 

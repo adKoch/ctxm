@@ -2,8 +2,10 @@
 
 1. Install Nix with flakes enabled.
 2. Run any script (`scripts/check.sh`); it enters the pinned dev shell by itself. Or run `nix develop`, or
-   `direnv allow` once to load the shell on `cd`. direnv reloads it when `flake.nix`, `flake.lock` or a file of
-   `nix/` changes (`.envrc` watches `nix/*.nix`); a script run inside the loaded shell does not enter it again.
+   `direnv allow` once to load the shell on `cd`. direnv reloads it when `flake.nix`, `flake.lock`, a file in or
+   below `nix/`, `web/package.json` or `web/package-lock.json` changes (`.envrc` watches them); a script run inside
+   the loaded shell does not enter it again. `.envrc` needs direnv 2.26.0 or later (`watch_dir`). With nix-direnv,
+   use 2.5.0 or later: an older one keeps its cached shell when only a watched file changed.
 
 ## The audit and browser shells
 `nix develop` enters the default shell, which is all `scripts/check.sh` needs. Two large downloads stay out of it,
@@ -19,7 +21,8 @@ needs the network again after a garbage collection removed the download. `direnv
 
 ## setpriv and script
 Every shell has util-linux's `setpriv` and `script` (from `util-linuxMinimal`) by path only: `$CTXM_SETPRIV` and
-`$CTXM_SCRIPT`. Scripts start them by those paths. Nothing of util-linux is on the shell's `PATH`, so no host
+`$CTXM_SCRIPT`. They are started by those paths only: `script` by the terminal tests of `scripts/test.sh`, which
+refuse any other path; `setpriv` by no script yet. Nothing of util-linux is on the shell's `PATH`, so no host
 program is hidden: `mount`, `umount`, `chsh` and the other setuid wrappers stay the host's, and `setpriv` or
 `script` typed by name is the host's, if it has one.
 

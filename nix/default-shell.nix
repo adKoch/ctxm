@@ -35,8 +35,9 @@ pkgs.mkShell {
   CTXM_WEB_LOCK_SHA256 = builtins.hashFile "sha256" ../web/package-lock.json;
   # musl's copyright notice, for scripts/notices.sh.
   CTXM_MUSL_COPYRIGHT = "${built.muslCopyright}";
-  # util-linux's setpriv (for the browser check's children; nothing starts it yet) and script (terminal tests), by
-  # path only: util-linux on PATH would hide the host's programs of the same names, the setuid mount among them.
+  # util-linux's setpriv (for the browser check's children; nothing starts it yet) and script (the terminal tests of
+  # scripts/lib/tests/, which refuse any other path), by path only: util-linux on PATH would hide the host's programs
+  # of the same names, the setuid mount among them.
   CTXM_SETPRIV = pkgs.lib.getExe' pkgs.util-linuxMinimal "setpriv";
   CTXM_SCRIPT = pkgs.lib.getExe' pkgs.util-linuxMinimal "script";
 

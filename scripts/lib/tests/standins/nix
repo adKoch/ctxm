@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Stand-in for nix in the tests of the scripts' shell entry (shell-entry.test.mjs), first on PATH. It answers only
+#   nix develop <flake>#<shell> --command <script> [argument ...]
+# as a shell that sets CTXM_DEVSHELL and never says its name (no CTXM_SHELL): it adds <shell> to $MARKS/entries and
+# runs the script. The fifth entry fails (99), so a script that enters without end stops there.
+set -euo pipefail
+if [[ "$1" != develop || "$3" != --command ]]; then
+  printf 'the stand-in nix answers only develop <flake>#<shell> --command\n' >&2
+  exit 98
+fi
+printf '%s\n' "${2##*#}" >>"$MARKS/entries"
+mapfile -t entries <"$MARKS/entries"
+((${#entries[@]} <= 4)) || exit 99
+shift 3
+CTXM_DEVSHELL=1 exec "$@"

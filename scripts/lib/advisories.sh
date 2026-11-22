@@ -16,12 +16,14 @@ print_flake_advisories() {
   nix develop --no-write-lock-file "$@" "$REPO_ROOT#audit" --command printenv "${ADVISORY_VARIABLES[@]}"
 }
 
-# The longest time budget a script can have (99999 s, scripts/lib/budget.sh), in minutes, rounded up: no run of the
-# audit or the refresh is still going after it.
-readonly LONGEST_RUN_MINUTES=1667
+# The longest time budget a script can have (scripts/lib/budget.sh), in minutes, rounded up: no run of the audit or
+# the refresh is still going after it.
+readonly LONGEST_RUN_MINUTES=$(((LONGEST_BUDGET_SECONDS + 59) / 60))
 
 # Removes the run folders under the given folder that are older than any run can be: the ones kept after a refresh or
 # an audit that ended without an answer, or with a line naming a log there. A run still going is never that old.
+# Another run may remove the same folders at the same time: one that vanished while this looked is no failure.
 remove_stale_runs() {
-  find "$1" -mindepth 1 -maxdepth 1 -type d -name 'run.*' -mmin "+$LONGEST_RUN_MINUTES" -exec rm -rf {} +
+  find "$1" -ignore_readdir_race -mindepth 1 -maxdepth 1 -type d -name 'run.*' -mmin "+$LONGEST_RUN_MINUTES" \
+    -exec rm -rf {} +
 }
