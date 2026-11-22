@@ -40,11 +40,11 @@ and what must not change: `default-shell-check.md`, "Beside the check".
 | `cargo`, `rustc`, `clippy`, `rustfmt` | the Rust workspace |
 | `cargo-about` | `THIRD-PARTY-NOTICES` |
 | `shellcheck` | the scripts |
-| `git` | 3-way merges and the library repository; the product itself never calls it (ADR-009) |
+| `git` | 3-way merges, the library repository, the refresh; the product itself never calls it (ADR-009) |
 | `vacuum-go` | validates `docs/api/openapi.yaml` (`scripts/check-api.sh`) |
 | `nodejs`, `biome` | Vite, svelte-check, Vitest; web lint and format |
 | `coreutils` | the time budgets' `timeout`, `tail`, `env`, `sleep` (`../../development/script-budgets/how-it-works.md`) |
-| `jq` | the metrics collector and the library's check |
+| `jq` | the metrics collector, the library's check, the refresh |
 
 Every shell also has `mkShell`'s bash, findutils, grep, sed.
 

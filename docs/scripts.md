@@ -172,7 +172,7 @@ error: the locked dependencies have known vulnerabilities (1, listed above); one
   meet. The folder is removed when the audit answered (found vulnerabilities or none) and kept after no answer, for
   the log its error line names; a later run removes kept folders older than the longest time budget (28 hours).
 - Its rules (the isolation, the controls, the shell check, the no-answer refusals) have saved tests on stand-in tools
-  in `scripts/audit/tests/`, run by `scripts/test.sh`.
+  in `scripts/audit/tests/`, run by `scripts/test.sh`; so do the refresh's refusals.
 
 ### Refreshing the advisory data
 `scripts/update-advisories.sh` runs `nix flake update advisories-rustsec advisories-github` into a lock of its own in a
@@ -182,6 +182,16 @@ staged outside `.cache/`. A refresh that fails or is stopped leaves `flake.lock`
 `flake.lock` changed since its start (a checkout, a merge) refuses and leaves it as it is now: run it again. The run's
 folder is kept after a failure or a `before:` line naming its log, and removed by a later run once older than 28
 hours. Never refresh with a plain `nix flake update`: it moves the tools too.
+
+A refresh needs the network: Nix, when it cannot reach GitHub, warns `unable to download ... using cached version`,
+answers with the commits it found in an earlier run and exits 0. So the refresh first asks each upstream for its newest
+commit (`git ls-remote https://github.com/<owner>/<repo> HEAD`), and refuses (exit 1, one `error:` line, `flake.lock`
+unchanged) when an upstream cannot be reached or the new lock does not pin those commits (Nix's cached answer, from no
+network or GitHub's rate limit, or an upstream that moved meanwhile: run it again later). Without the network it never
+prints new data nor that the data is already the newest. git runs with an empty environment and an empty home, in a
+folder that is in no repository, over HTTPS only and without redirects: no git configuration of the checkout, the
+home or the caller (a URL rewrite, SSH, a credential helper, `GIT_SSL_NO_VERIFY`) reaches it, and neither does a
+proxy variable, so the refresh needs a direct connection to github.com.
 
 ```
 before: crates 2026-11-19, 1550 advisories (RustSec); npm 2026-11-20, 8174 records (GitHub)

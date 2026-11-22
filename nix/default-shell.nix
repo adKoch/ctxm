@@ -18,9 +18,9 @@ pkgs.mkShell {
     pkgs.cargo-about
     # Scripts
     pkgs.shellcheck
-    pkgs.git # 3-way merges and the library repository
+    pkgs.git # 3-way merges, the library repository, the advisory refresh's ls-remote
     pkgs.coreutils # listed, not left to the stdenv: the time budgets' timeout, tail, env and sleep
-    pkgs.jq # the metrics collector and the library's check read JSON with it
+    pkgs.jq # the metrics collector, the library's check and the advisory refresh read JSON with it
     # API contract
     pkgs.vacuum-go # validates docs/api/openapi.yaml as OpenAPI 3.x (scripts/check-api.sh)
     # Web UI (web/): Node runs Vite, svelte-check and Vitest; Biome lints and formats it
