@@ -27,12 +27,10 @@
   });
 
   # The real-browser check. Chromium is named by its path and is not on PATH, so nothing finds it by name;
-  # the host's PATH stays, so a driver must start CTXM_CHROMIUM itself to never start a host browser. setpriv is
-  # named by its path the same way, for a driver to start instead of a host one; it is also on PATH (util-linux in
-  # the default shell), and no driver starts it yet.
+  # the host's PATH stays, so a driver must start CTXM_CHROMIUM itself to never start a host browser. setpriv, for
+  # the browser's children, comes by path the same way from the default shell (CTXM_SETPRIV); no driver starts it yet.
   browser = default.overrideAttrs {
     CTXM_SHELL = "browser";
     CTXM_CHROMIUM = lib.getExe pkgs.chromium;
-    CTXM_SETPRIV = lib.getExe' pkgs.util-linux "setpriv";
   };
 }

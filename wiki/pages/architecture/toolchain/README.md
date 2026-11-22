@@ -45,13 +45,13 @@ and what must not change: `default-shell-check.md`, "Beside the check".
 | `nodejs`, `biome` | Vite, svelte-check, Vitest; web lint and format |
 | `coreutils` | the time budgets' `timeout`, `tail`, `env`, `sleep` (`../../development/script-budgets/how-it-works.md`) |
 | `jq` | the metrics collector and the library's check |
-| `util-linux` | `setpriv` (later, ending the browser's children), `script` (terminal cases) |
 
 Every shell also has `mkShell`'s bash, findutils, grep, sed.
 
 Variables: `CTXM_DEVSHELL=1` (scripts re-enter the shell unless it is set), `CTXM_WEB_NODE_MODULES` (the store's
 `node_modules`), `CTXM_WEB_LOCK_SHA256` (notices a lock changed after the shell was entered),
-`CTXM_MUSL_COPYRIGHT` (for the notices), `RUST_SRC_PATH`.
+`CTXM_MUSL_COPYRIGHT` (for the notices), `RUST_SRC_PATH`, `CTXM_SETPRIV` and `CTXM_SCRIPT` (util-linux
+programs by path, off `PATH`).
 
 ## Updating
 Tools: `nix flake update nixpkgs` in a change of its own (a plain `nix flake update` moves the advisory pins too),

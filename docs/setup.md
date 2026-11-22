@@ -12,17 +12,16 @@ each in a shell of its own (`nix/named-shells.nix`):
 | Shell | Enter | Brings | The first entry downloads |
 |---|---|---|---|
 | `audit` | `nix develop .#audit` | `cargo-audit`, `osv-scanner` and the advisory data they read offline | the advisory data: 800 MB, 3.3 GB in the store |
-| `browser` | `nix develop .#browser` | Chromium, at `$CTXM_CHROMIUM` and not on the `PATH`, and `setpriv` at `$CTXM_SETPRIV` | Chromium: 1.9 GB |
+| `browser` | `nix develop .#browser` | Chromium, at `$CTXM_CHROMIUM` and not on the `PATH` | Chromium: 1.9 GB |
 
 A script that needs one enters it by itself, before its time budget starts (`scripts.md`, "Time budgets"); entering
 needs the network again after a garbage collection removed the download. `direnv` loads only the default shell.
 
-## Host programs the shells hide
-Every shell has util-linux (for `setpriv` and `script`), and its programs come before the host's on `PATH`:
-`mount`, `umount`, `chsh`, `chfn`, `login`, `runuser`, `more`, `getopt`, `flock`, `rename`, `wall`, `write` and the
-rest of its `bin/`. `kill` stays coreutils', and `su` the host's (nixpkgs' util-linux has none). A file in the store
-has no setuid bit, so a program the host installs setuid fails inside a shell where it needs root; on NixOS these are
-`mount`, `umount` and `chsh` (setuid wrappers in `/run/wrappers/bin`). Run them outside the shell, or by that path.
+## setpriv and script
+Every shell has util-linux's `setpriv` and `script` (from `util-linuxMinimal`) by path only: `$CTXM_SETPRIV` and
+`$CTXM_SCRIPT`. Scripts start them by those paths. Nothing of util-linux is on the shell's `PATH`, so no host
+program is hidden: `mount`, `umount`, `chsh` and the other setuid wrappers stay the host's, and `setpriv` or
+`script` typed by name is the host's, if it has one.
 
 ## Web UI packages
 The dev shell brings Node and Biome, and builds the web UI's npm packages from `web/package-lock.json` (Nix fetches

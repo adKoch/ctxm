@@ -21,7 +21,6 @@ pkgs.mkShell {
     pkgs.git # 3-way merges and the library repository
     pkgs.coreutils # listed, not left to the stdenv: the time budgets' timeout, tail, env and sleep
     pkgs.jq # the metrics collector and the library's check read JSON with it
-    pkgs.util-linux # setpriv (for the browser check's children; nothing starts it yet) and script (terminal tests)
     # API contract
     pkgs.vacuum-go # validates docs/api/openapi.yaml as OpenAPI 3.x (scripts/check-api.sh)
     # Web UI (web/): Node runs Vite, svelte-check and Vitest; Biome lints and formats it
@@ -36,6 +35,10 @@ pkgs.mkShell {
   CTXM_WEB_LOCK_SHA256 = builtins.hashFile "sha256" ../web/package-lock.json;
   # musl's copyright notice, for scripts/notices.sh.
   CTXM_MUSL_COPYRIGHT = "${built.muslCopyright}";
+  # util-linux's setpriv (for the browser check's children; nothing starts it yet) and script (terminal tests), by
+  # path only: util-linux on PATH would hide the host's programs of the same names, the setuid mount among them.
+  CTXM_SETPRIV = pkgs.lib.getExe' pkgs.util-linuxMinimal "setpriv";
+  CTXM_SCRIPT = pkgs.lib.getExe' pkgs.util-linuxMinimal "script";
 
   # scripts/ re-enter the dev shell unless this is set (see scripts/lib/common.sh).
   CTXM_DEVSHELL = "1";

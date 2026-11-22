@@ -26,8 +26,8 @@ before it takes its budget.
   Entering needs the network again once a garbage collection removed the source.
 - `browser`: `chromium` (a 1.9 GB closure) for the real-browser check, `scripts/browser-check.sh`
   (`../../web-ui/checks/browser-drivers/README.md`). `CTXM_CHROMIUM` is Chromium's path, off `PATH`; the check starts
-  it by that path and refuses any other. `CTXM_SETPRIV` names util-linux's `setpriv`, for a later check to start the
-  browser's children; no script starts it yet, and it is on `PATH` too.
+  it by that path and refuses any other. `CTXM_SETPRIV` (from the default shell, off `PATH`) names `setpriv`, for a
+  later check to start the browser's children; no script starts it yet.
 
 ## The npm advisory database
 `npmAdvisories` (`nix/advisories.nix`) builds osv-scanner's database: every advisory under `advisories/` naming an
