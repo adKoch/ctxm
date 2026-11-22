@@ -12,7 +12,7 @@
 - Merged: `REQ-010-3A-version-model` (31600255, 1 round).
 - Merged: `REQ-011-2B-apply-draft-var` (1 round).
 - Merged: `REQ-010-3T-release-fixtures` (e76c61a8, 1 round; nits to 3C and W2).
-- Merged: `REQ-010-3B-versions-port` (3695a147, 2 rounds; r2 nits to 3E, 3C, 3G, W2). Q-O11 (hand-made tag limit) to the owner, not blocking until 3E.
+- Merged: `REQ-010-3B-versions-port` (3695a147, 2 rounds; r2 nits to 3E, 3C, 3G, W2). Q-O11 answered: "Accept the limit".
   - `REQ-011-2C-own-part-defaults` (foundation-worker, core+cli): running, from 3695a147. 3C next free slot.
 - Merged: `REQ-011-2A-draft-values` (1 round).
   - `REQ-012-2E-budget-tests` (scripts): r1 reviewer PASS, inspector 2 blocking + 13 nits; problem-solver fix round 1 running.

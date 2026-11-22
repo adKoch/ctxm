@@ -224,3 +224,5 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   before it still passes: a template planned with its link written as `coding@2.0` can then be released after
   `coding@2.1` was tagged by hand. Accept this limit (documented), or should the release also check, at the moment of
   writing, that no newer release of a linked template appeared since the plan?
+- Q-O11 answered (owner, 2026-11-22): "Accept the limit". A tag made by hand outside ctxm moves no identifier; the
+  limit is documented (3E states it in the trait doc as `writes.md` does), and no write-time check is added.
