@@ -16,8 +16,9 @@ Only what the records decided; further conventions come from tasks.
   `[workspace.dependencies]`, which crates reference with `.workspace = true`.
 - `ctxm --version` prints the workspace version (clap `version` attribute).
 - **Rule (ADR-002):** `core` knows no adapters.
-- **Rule (ADR-012):** a new dependency is proposed by the task that needs it and decided by the reviewer, or the
-  owner if impactful; see `../architecture/workspace.md`.
+- **Rule (`CLAUDE.md` Security):** a new dependency is proposed by the task that needs it and is always the owner's
+  decision (network-security rule 12; nix rule 3 for tools). ADR-012's "the reviewer decides" is superseded by
+  `CLAUDE.md` (owner, 2026-11-22); see `../architecture/dependencies.md`.
 
 ## Code style
 Clean code rules apply to product and test code alike: `.claude/rules/clean-code.md`. Read it before writing; this
@@ -31,7 +32,9 @@ goes before its `#[test]`, as in the rest of the codebase (TSK-052). Merging par
 `Cargo.lock`: `git-work/worktrees.md`.
 
 ## Branches and tasks
-- **Rule (ADR-001):** work happens on `task/TSK-nnn-<slug>`; releases have no branches until there is a usable one.
+- **Rule (`CLAUDE.md` "Branches and merging"):** each item works on a branch named after its task, cut from `main`, in
+  its own worktree; commits say `<task-name>: <what changed>`. ADR-001's `task/TSK-nnn-<slug>` naming is superseded
+  by `CLAUDE.md` (owner, 2026-11-22). Releases have no branches until there is a usable one.
 - **Rule (ADR-001):** every merge and format handler change comes with golden vectors; see `golden-vectors/README.md`.
 
 ## Adding a variant, field or kind

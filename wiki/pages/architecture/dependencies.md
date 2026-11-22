@@ -1,10 +1,10 @@
 ---
 covers: [Cargo.toml, crates/*/Cargo.toml, scripts/notices/about.toml]
-reviewed: 2026-11-20
+reviewed: 2026-11-22
 ---
 # Accepted crates
 
-The Rust crates the workspace depends on, why, with which features, and who decides on a new one (ADR-012, ADR-013).
+The Rust crates the workspace depends on, why, with which features, and who decides on a new one (the owner, `CLAUDE.md`; ADR-013).
 
 | Crate | Purpose | Features, used by |
 |---|---|---|
@@ -26,10 +26,12 @@ The Rust crates the workspace depends on, why, with which features, and who deci
 The core's own code calls no IO, terminal or process API.
 
 ## What is heavy, who decides
-- **Rule (ADR-012):** any agent may propose a dependency; the reviewer decides. These go to the owner first: a C or
-  native build or new toolchain, a non-permissive licence, network, process or filesystem access in the core, a large
-  tree (about 30 or more new crates) or a big binary-size jump, an unmaintained or single-maintainer critical
-  crate, or a contradiction of an accepted ADR.
+- **Rule (`CLAUDE.md` Security; network-security rule 12; nix rule 3):** any agent may propose a dependency; every
+  new one is the owner's decision, never settled inside an item. ADR-012's "the reviewer decides" is superseded
+  (owner, 2026-11-22). The proposal should flag what makes it heavy: a C or native build or new toolchain, a
+  non-permissive licence, network, process or filesystem access in the core, a large tree (about 30 or more new
+  crates) or a big binary-size jump, an unmaintained or single-maintainer critical crate, or a contradiction of an
+  accepted ADR.
 - `git2` with vendored libgit2 is the one accepted C build; the owner chose it with the `idna_adapter` pin (ADR-013).
 - Crates come from crates.io only; versions are set once in the root `Cargo.toml`'s `[workspace.dependencies]`, and a
   member says `.workspace = true`. Default features are off unless needed.

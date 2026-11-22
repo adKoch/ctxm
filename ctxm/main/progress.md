@@ -12,7 +12,6 @@
   - `REQ-010-3A-version-model` (foundation-worker, core)
   - `REQ-011-2A-draft-values` (standard-worker, cli)
   - `REQ-012-2E-budget-tests` (foundation-worker, scripts)
-  - librarian `v0.8-W1b-old-rules` (ADR-012/ADR-001 rule lines; owner "Follow CLAUDE.md")
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
