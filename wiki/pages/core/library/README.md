@@ -16,4 +16,5 @@ and join by copy are built. The three writes (a copy, a description, an authored
 | `following-and-copying.md` | Composing that follows some sources and copies others; clashes; description |
 | `writes/` | The three writes: storing a copy, changing a description, planning and storing an authored template |
 | `storage-and-pins.md` | Git storage, sections, pins, subscriptions |
+| `versions/` | Template versions: the grammar and what it refuses, the order and the latest, `<name>@<version>` in links, arguments and tags (`README.md`, `refusals.md`); extending the model (`extending.md`) |
 | `git-dependencies.md` | The git adapter's `git2` features, the `idna_adapter` pin, vendored C licenses |

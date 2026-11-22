@@ -19,6 +19,10 @@ pub(crate) mod memory_store;
 mod own_layer;
 mod paths;
 mod refusals;
+mod version_grammar;
+mod version_order;
+mod version_reference;
+pub(crate) mod version_support;
 
 use memory_store::MemoryStore;
 

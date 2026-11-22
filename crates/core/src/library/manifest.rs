@@ -1,5 +1,5 @@
 //! The `template.toml` format: what a template holds, before it is checked against the library.
-//! The format page with a full example: `wiki/pages/core/library/template-toml.md`.
+//! The format page with a full example: `wiki/pages/core/library/templates/template-toml.md`.
 
 use std::collections::BTreeMap;
 
@@ -26,6 +26,8 @@ pub struct Manifest {
 /// One `[[entry]]`, in the template's order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Item {
+    /// A link as written: `<name>`, or `<name>@<version>` for one released version of the
+    /// template (REQ-010 A1.1). `TemplateReference::parse` reads it.
     Link(String),
     Fragment(FragmentItem),
 }
