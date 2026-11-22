@@ -205,3 +205,15 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   5fae126e…865 (one file modified, no code-running change), the owner: "Yes, apply". Applied.
 - ADR-012 and ADR-001 rule lines in the wiki: "Follow CLAUDE.md" (the librarian rewrites both, noting them superseded).
 - Proxy support for the advisory refresh: "No, direct only".
+
+## 3A's readings (main, 2026-11-22, within REQ-010 amendment 1)
+- A text whose last `@`-part does not parse as a version is a whole name (`team@core`, `coding@2.0-`, `coding@`), so a
+  template with `@` in its name can be written without a version; a version-shaped last part is always the version
+  (A1.1). Read from the owner's "we only use the last one to determine version" and "would not block any unexpected
+  stupid situations". 4E's abuse case "`coding@2.0@x` refused as a malformed version" becomes "refused as a template
+  that does not exist".
+- Kept as safe defaults (no owner word against them): ASCII letters and digits only; no leading zero; at most 64
+  characters; no empty suffix part; `.lock` refused in any case; the suffix starts at the first `-`; equal numbers in
+  the same second list the later text first; `2.1` and `2.1.0` are two versions (3E decides a release of one beside
+  the other).
+- For the owner (proposal): refuse at creation a template name git cannot use in a tag (3A decision 7).
