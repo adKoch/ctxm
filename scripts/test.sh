@@ -8,8 +8,13 @@ ensure_devshell "$@"
 ensure_budget "$@"
 # shellcheck source=lib/web.sh
 source "$REPO_ROOT/scripts/lib/web.sh"
+# shellcheck source=lib/script-tests.sh
+source "$REPO_ROOT/scripts/lib/script-tests.sh"
 
+# A moved, renamed or deleted test file must not drop the scripts' boundary tests unnoticed, so the run starts only
+# when every named one is there.
 main() {
+  require_test_files "no test was run" "${SCRIPT_TESTS[@]}"
   if has_rust_workspace; then
     (cd "$REPO_ROOT" && cargo test --workspace "$@")
   else
@@ -21,12 +26,10 @@ main() {
   fi
 }
 
-# node --test passes on a pattern that matches no file, so the files are listed here and none is a failure: a moved
-# or renamed tests folder must not drop the scripts' boundary tests unnoticed.
+# The named files and any found that are not named yet.
 test_script_modules() {
   local files
   mapfile -t files < <(cd "$REPO_ROOT" && find scripts -path '*/tests/*.test.mjs' -type f | sort)
-  ((${#files[@]} > 0)) || die "no test of the scripts' Node modules found (scripts/*/tests/*.test.mjs); restore them"
   (cd "$REPO_ROOT" && node --test "${files[@]}")
 }
 

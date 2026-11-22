@@ -8,18 +8,18 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_named_shell browser "$@"
 ensure_budget "$@"
+# shellcheck source=lib/script-tests.sh
+source "$REPO_ROOT/scripts/lib/script-tests.sh"
 
 readonly BROWSER_DIR="$REPO_ROOT/scripts/browser"
 readonly GUARD_TESTS="$BROWSER_DIR/tests"
 
 # The guards keep the browser on loopback and in its throwaway folders; a check whose guards fail, or whose guards'
-# tests are missing or run nothing, starts no browser.
+# tests are missing or run nothing, starts no browser. A test file there that is not named yet runs too.
 require_working_guards() {
   local tests output
-  shopt -s nullglob
+  require_test_files "no browser was started" "${BROWSER_GUARD_TESTS[@]}"
   tests=("$GUARD_TESTS"/*.test.mjs)
-  shopt -u nullglob
-  ((${#tests[@]} > 0)) || die "no guard tests in scripts/browser/tests/; no browser was started"
   if ! output="$(run_guard_tests "${tests[@]##*/}")"; then
     printf '%s\n' "$output" >&2
     die "the browser check's guards fail their tests (above); no browser was started"
