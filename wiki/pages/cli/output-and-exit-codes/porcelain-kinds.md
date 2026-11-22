@@ -11,7 +11,7 @@ Which record kinds each command prints and the rules for their fields; the layou
 `working-tree`, `outcome`; `unapply` adds `kept`, `unapplied`; `template new` and `template add` add `stored`,
 `template add` also an `added` per added entry, each followed by its `mark`s (target as path; TSK-083), and one
 `stored` last, also for a folder (TSK-109);
-`draft` adds `draft`, `draft-template`, `draft-own`, `draft-file`, `draft-line` (source: template, `.` for the
+`draft` adds `draft`, `draft-template`, `draft-own`, `draft-value` (name, value; per value of the draft, by name, after `draft-own`; `draft set-var`, `remove-var`, `draft show` and the apply review of the draft), `draft-file`, `draft-line` (source: template, `.` for the
 project's own, empty for a line on disk), `draft-out`, `draft-dropped`, `no-longer-managed` (path; a `keep` file the
 lock no longer names after the draft: after its `draft-file` in `draft show`, after every file's records in `apply`
 of the draft; TSK-172); `apply` of the draft adds no other: `draft` and the setup's records, then an update's

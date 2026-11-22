@@ -11,11 +11,8 @@ The subcommands that make a project's draft and read its result before anything 
 ## Modules (`commands/draft/`)
 - `arguments.rs`: the clap `DraftCommand`, kept beside the command (re-exported by `commands.rs`) because `cli.rs`
   is already past 200 lines.
-- `edit.rs`: `add`, `remove`, `add-file`, `remove-file`. Each reads the stored draft or, with none, `start_draft` at
-  the library's `commit()` (so the library is opened for every edit), changes it, and stores it with
-  `compose_draft` + `write_all`. The core's checks (`Draft::validate`) refuse a target inside `.ctxm/` or an unsafe
-  path; the CLI adds only "already in the draft" / "not in the draft". `add` checks the template with `flatten`, so
-  an unknown or broken template is refused with the library's own message before anything is written.
+- `edit.rs` and `value.rs`: the steps that change the draft (`add`, `remove`, `add-file`, `remove-file`, `set-var`,
+  `remove-var`): `edit.md`.
 - `show.rs`: reads the draft (none: `no_draft`), `preview_draft` at the library's current commit with source
   `local` (`apply::SOURCE`, the CLI's one name for the library section) and the project builtins of
   `apply::project_builtins`.
@@ -41,7 +38,7 @@ The subcommands that make a project's draft and read its result before anything 
 
 ## Tests
 Unit: `commands/draft/tests.rs` (lines, origins, the existing part of `--out`). E2e: `cli_draft.rs` (the
-scenarios), `cli_draft_refusals.rs`, `cli_draft_kept.rs` (a file left behind, in `draft show` and the apply review;
+scenarios), `cli_draft_refusals.rs`, `cli_draft_values.rs` (`set-var` and `remove-var`: shown, rendered, kept in the lock; the refusals), `cli_draft_kept.rs` (a file left behind, in `draft show` and the apply review;
 a line escaped as `diff` escapes it), on `apply_sandbox::ApplySandbox`. The `--out` guard has a refusal per branch: a
 link from outside into the project with a missing folder below it (only `canonicalize` catches it), a `..` below the
 existing folders, `.`/a relative folder, a folder in use. A failed write leaves the folders `create_dir_all` made.

@@ -95,6 +95,8 @@ impl ReviewedFile for TakenOutFile<'_> {
     fn note(&self) -> Option<String> {
         match kept_unmanaged_after(self.file, self.after) {
             true => Some(KEPT_UNMANAGED.to_string()),
+            // Only a held file takes update's note: a dropped one is told `restore` or `remove`,
+            // and update's note for it ("no longer in the template") would repeat that badly.
             false if self.file.change == UpdateChange::Keep => self.file.note(),
             false => None,
         }

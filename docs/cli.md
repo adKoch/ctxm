@@ -23,6 +23,7 @@ exit codes).
 | `ctxm template add <name> <folder> [--merge-type <type>] [--render]` | adds every file of `<folder>` to a local template, each targeted at its path in the folder with its format's merge type, as one library commit; marks what can run code (below) |
 | `ctxm draft add <template>`, `draft remove <template>` | adds a template at the end of the project's draft, or takes one out; starts the draft from the project's setup when there is none. Writes only `.ctxm/draft/` (below) |
 | `ctxm draft add-file <file> --target <path> [--merge-type <type>] [--render]`, `draft remove-file <path>` | adds a file of the project's own to the draft, its content read from `<file>`, or takes one out (below) |
+| `ctxm draft set-var <name>=<value>`, `draft remove-var <name>` | sets a value for a template variable on the draft (it wins over the template's default), or takes it out; starts the draft from the project's setup when there is none (below) |
 | `ctxm draft show [<file> \| --out <dir>]` | lists every file applying the draft would write, or shows `<file>` with each line marked by where it comes from, or writes the result into `<dir>`; writes nothing in the project (below) |
 | `ctxm draft drop` | throws the draft away; the project and its applied setup stay as they are |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
@@ -169,7 +170,9 @@ several; the others stay. The library is opened at the commit the others are pin
 they are joined again without it, as an update joins them: a file only that template wrote gets its original back
 (`restore`, `remove`, `unchanged` or `keep`, as above; a file you edited so its original cannot come back, or
 deleted, is kept as you left it and is no longer managed: its line says `kept as it is; no longer managed`, and the
-template's part in it stays as plain text), a file another template also writes keeps that template's parts and your edits
+template's part in it stays as plain text; a kept file the template that stays dropped and you edited or
+deleted is held, still managed, and its line gives `update`'s note, `no longer in the template: kept as it is
+(edited or deleted here)`), a file another template also writes keeps that template's parts and your edits
 (`modify`, or `CONFLICT` where your edits touch the part taken out, as an update leaves it). The review starts with
 `unapply template <name> (commit <c>, source local), keeping template <other>`; the question, `--dry-run` and
 `--yes <identifier>` are as above. After the write, `Unapplied template <name>: the project no longer uses it;
@@ -267,6 +270,11 @@ empty in a new folder. Each step prints the draft: `Draft at library commit <c>:
   current directory, or `-C <dir>`; the only file ctxm reads) as the project's own part of `<path>`; without
   `--merge-type` the format's default applies, as for a template entry. A target the draft already has gets the
   new content and settings. `draft remove-file <path>` takes it out.
+- `draft set-var <name>=<value>` gives a variable of the templates a value on the draft, split at the first `=`;
+  a value already set is replaced, and the value wins over the template's default. `draft remove-var <name>` takes
+  it out, so the default applies again. `draft show` renders with the draft's values, the printout adds
+  `  values: <name>=<value>, ...` (by name), and applying the draft keeps them in the lock. `--porcelain` adds a
+  `draft-value` record per value.
 - `draft show` previews the draft with the planning an apply uses, at the library's current commit: the draft, a
   `The library changed since the draft was made: planned at commit <c>.` line when the commit moved, then
   `Applying it would write:` and one line per file, `  <change> <path>  (<sources>)` (`conflicted` after it when it
@@ -285,7 +293,8 @@ empty in a new folder. Each step prints the draft: `Draft at library commit <c>:
 - `draft drop` removes `.ctxm/draft/` (and `.ctxm/` when nothing else is in it).
 
 Refused with exit 1 and nothing written: a template the library does not have (named in the message), one already in
-the draft, removing a template or own file the draft does not hold, an own target inside `.ctxm/` or one the path
+the draft, removing a template, own file or value the draft does not hold, a value name that is not an identifier or
+is reserved, a `set-var` argument with no `=`, an own target inside `.ctxm/` or one the path
 rules refuse, an unknown merge type, a `<file>` that cannot be read; `show` and `drop` without a draft, `show` of a
 draft without templates (a project is never managed by its own files alone), `show <file>` of a file the draft does
 not write; `--out` into the project (or a folder whose real path is in it), into a folder that is not empty or is a
@@ -371,6 +380,7 @@ line (notes, prompts) goes to stderr.
 | `draft` | `draft`, commit the draft was made at, commit it is planned at (another one when the library changed), plan identifier | `draft show` without a file, and `apply` with no template (its review), first after `library` |
 | `draft-template` | `draft-template`, template name | `draft add`, `remove`, `add-file`, `remove-file`, after `library`, one per template of the draft in its order; `draft show` without a file and `apply` with no template, after `draft` |
 | `draft-own` | `draft-own`, target, merge type (`default` when none is set), `rendered` or `plain` | after the `draft-template` records, one per own file of the draft in the order added |
+| `draft-value` | `draft-value`, name, value | after the `draft-own` records, one per value of the draft, by name (`draft set-var`, `remove-var`; also in `draft show` and the review of applying the draft) |
 | `draft-file` | `draft-file`, path, change (as `update`'s), `conflicted` or `clean`, then one trailing field per source of its lines in the order they first occur: a template name, or `.` for the project's own | `draft show` without a file, last, one per file in the plan's order; `draft show <file>`, first after `library` |
 | `no-longer-managed` | `no-longer-managed`, path: a file the draft keeps as it is (`keep`) that the lock no longer names after applying it, left behind by a template or own file the draft drops | `draft show` (with or without a file), right after the file's `draft-file`; `apply` with no template, after the records of every file, one per such file in the plan's order |
 | `draft-line` | `draft-line`, path, line number (from 1), source (a template name, `.` for the project's own, empty for a line already in the file), the line's text without its line break | `draft show <file>`, after `draft-file`, one per line; none for a file that is not text or absent after |
