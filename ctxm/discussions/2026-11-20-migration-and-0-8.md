@@ -188,3 +188,9 @@ Last plan questions (owner, 2026-11-22): Q-O5b accepted-advisory list: "Add a li
 date from the data): "you decide"; main: no minimum (the refresh's before/after counts and the audit's controls stay
 the guard); the printed date comes from the data (the newest advisory's own date), in item 2G. Held-file wording for
 `unapply --template`: "Same as update". Q-O9 wiki root at 10 items: "Nest an area" (librarian, W1).
+
+## util-linux in the dev shell (owner, 2026-11-22)
+Shown that full util-linux on the shell's PATH hides the host's programs of the same names (setuid `mount`, `umount`,
+`chsh` then fail inside the shell and a direnv terminal) and adds 17 store paths (41 MiB), while `util-linuxMinimal`
+has `setpriv` and `script` too and adds 5 paths (9 MiB), the owner chose "Minimal, by path only": util-linuxMinimal,
+not on PATH; scripts get `setpriv` and `script` as store paths, as with Chromium.
