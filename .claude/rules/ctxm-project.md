@@ -17,4 +17,4 @@ On top of `.claude/rules/clean-code.md` and the language rules. Owner rules carr
 3. Rust unit tests always live in a child module in its own file (`mod tests;` → `<module>/tests.rs`), never inline.
 4. Other agents run on the same host at the same time: stop only processes you started, by their PID or handle, never
    by name (`pkill`, `killall`), and clean them up before you finish.
-5. The glossary is `wiki/pages/glossary/`; it names the concepts code and docs use.
+5. The glossary is `wiki/pages/architecture/glossary/`; it names the concepts code and docs use.

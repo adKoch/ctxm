@@ -199,3 +199,9 @@ advisory repositories on GitHub (a second network call to the same upstreams), t
 Correction for the owner (main, 2026-11-22): when asking about `git ls-remote`, main passed on the problem-solver's
 "no user git config"; the inspector found that the checkout's own `.git/config` and git variables in the environment
 were still read. 1Q's round 2 isolates the call fully, with tests.
+
+## After W1 (owner, 2026-11-22)
+- The own layer's rule 5 path (glossary moved to `wiki/pages/architecture/glossary/`): shown the draft and the plan
+  5fae126e…865 (one file modified, no code-running change), the owner: "Yes, apply". Applied.
+- ADR-012 and ADR-001 rule lines in the wiki: "Follow CLAUDE.md" (the librarian rewrites both, noting them superseded).
+- Proxy support for the advisory refresh: "No, direct only".
