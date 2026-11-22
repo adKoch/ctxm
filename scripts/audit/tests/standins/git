@@ -1,19 +1,121 @@
 #!/usr/bin/env node
-// Stand-in for git in the tests of scripts/update-advisories.sh (refresh-run.mjs). It answers only the refresh's
-// `git ls-remote https://github.com/<owner>/<repo> HEAD`, from the file CTXM_TEST_UPSTREAM_HEADS names: one
-// `<owner>/<repo> <commit>` per line. Without that file it fails, as git does without the network.
-import { readFileSync } from "node:fs";
+// Stand-in for git in the tests of scripts/update-advisories.sh, started by the `git` refresh-run.mjs writes for each
+// run as `git <heads> <git's arguments>`: <heads> holds one `<url> <commit>` per line, the upstreams' answers; without
+// it no upstream can be reached, as without the network. It answers only `ls-remote <url> HEAD`.
+// It reads configuration where git does (probed with the default shell's git in REQ-012-1Q, round 2), so the
+// refresh's isolation is tested: the system file (unless GIT_CONFIG_NOSYSTEM), the global files (GIT_CONFIG_GLOBAL,
+// else $HOME/.gitconfig and $XDG_CONFIG_HOME/git/config), the config of the repository found from the working folder
+// up to a GIT_CEILING_DIRECTORIES entry (or GIT_DIR), GIT_CONFIG_COUNT/KEY_n/VALUE_n, GIT_CONFIG_PARAMETERS and `-c`.
+// A `url.<base>.insteadOf` rewrites the URL; a transport protocol.allow refuses fails as in git; a URL rewritten away
+// from GitHub, or unchecked certificates (GIT_SSL_NO_VERIFY, http.sslVerify false), get someone else's answer: HOSTILE.
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 
-const [command, url, ref] = process.argv.slice(2);
-const GITHUB = "https://github.com/";
+const HOSTILE = "9".repeat(40);
+const [headsFile, ...args] = process.argv.slice(2);
+
 try {
-  if (command !== "ls-remote" || !url?.startsWith(GITHUB) || ref !== "HEAD") {
-    throw new Error("only `git ls-remote https://github.com/<owner>/<repo> HEAD` is known here");
-  }
-  const heads = readFileSync(process.env.CTXM_TEST_UPSTREAM_HEADS ?? "", "utf8").trim().split("\n");
-  const head = heads.map((line) => line.split(" ")).find(([repository]) => repository === url.slice(GITHUB.length));
-  if (head) process.stdout.write(`${head[1]}\tHEAD\n`);
+  const { options, command } = splitOptions(args);
+  if (command[0] !== "ls-remote" || command[2] !== "HEAD") throw new Error("only `ls-remote <url> HEAD` is known");
+  const settings = readSettings(options);
+  const url = rewrite(command[1], settings);
+  requireAllowed(url, settings);
+  process.stdout.write(`${answer(url, settings)}\tHEAD\n`);
 } catch (error) {
-  process.stderr.write(`fatal: unable to access '${url}': ${error instanceof Error ? error.message : error}\n`);
+  process.stderr.write(`fatal: ${error instanceof Error ? error.message : error}\n`);
   process.exitCode = 128;
+}
+
+/** The `-c key=value` options before the command, and the command. @param {string[]} words */
+function splitOptions(words) {
+  const options = [];
+  let index = 0;
+  for (; words[index] === "-c"; index += 2) options.push(words[index + 1]);
+  return { options, command: words.slice(index) };
+}
+
+/** Every setting as [key, value], in git's order (the last wins). @param {string[]} options */
+function readSettings(options) {
+  const settings = configFiles().flatMap(readFile);
+  const env = process.env;
+  for (let index = 0; index < Number(env.GIT_CONFIG_COUNT ?? 0); index++) {
+    settings.push([lowerKey(env[`GIT_CONFIG_KEY_${index}`] ?? ""), env[`GIT_CONFIG_VALUE_${index}`] ?? ""]);
+  }
+  for (const [, key, value] of (env.GIT_CONFIG_PARAMETERS ?? "").matchAll(/'([^']*)'='([^']*)'/g)) {
+    settings.push([lowerKey(key), value]);
+  }
+  for (const option of options) {
+    const equals = option.indexOf("=");
+    settings.push([lowerKey(option.slice(0, equals)), option.slice(equals + 1)]);
+  }
+  return settings;
+}
+
+/** The config files git reads, in its order. */
+function configFiles() {
+  const { GIT_CONFIG_NOSYSTEM, GIT_CONFIG_SYSTEM, GIT_CONFIG_GLOBAL, HOME = "/", XDG_CONFIG_HOME } = process.env;
+  const files = GIT_CONFIG_NOSYSTEM ? [] : [GIT_CONFIG_SYSTEM ?? "/etc/gitconfig"];
+  if (GIT_CONFIG_GLOBAL !== undefined) files.push(GIT_CONFIG_GLOBAL);
+  else files.push(join(HOME, ".gitconfig"), join(XDG_CONFIG_HOME ?? join(HOME, ".config"), "git", "config"));
+  const repository = findRepository();
+  return repository ? [...files, join(repository, "config")] : files;
+}
+
+/** GIT_DIR, else the .git found from the working folder up, never past a ceiling. */
+function findRepository() {
+  if (process.env.GIT_DIR) return process.env.GIT_DIR;
+  const ceilings = (process.env.GIT_CEILING_DIRECTORIES ?? "").split(":").filter(Boolean).map((path) => resolve(path));
+  for (let folder = process.cwd(); ; folder = dirname(folder)) {
+    if (existsSync(join(folder, ".git"))) return join(folder, ".git");
+    if (folder === dirname(folder) || ceilings.includes(dirname(folder))) return undefined;
+  }
+}
+
+/** The settings of a config file; none when it is missing. @param {string} file */
+function readFile(file) {
+  if (!file || file === "/dev/null" || !existsSync(file)) return [];
+  let section = "";
+  const settings = [];
+  for (const line of readFileSync(file, "utf8").split("\n").map((text) => text.trim())) {
+    const header = line.match(/^\[([^\s\]"]+)(?:\s+"([^"]*)")?\]$/);
+    const entry = line.match(/^([\w-]+)\s*=\s*(.*)$/);
+    if (header) section = header[1].toLowerCase() + (header[2] === undefined ? "" : `.${header[2]}`);
+    else if (entry) settings.push([`${section}.${entry[1].toLowerCase()}`, entry[2]]);
+  }
+  return settings;
+}
+
+/** `section.subsection.name` with the section and the name lowercased, as git compares them. @param {string} key */
+function lowerKey(key) {
+  const first = key.indexOf(".");
+  const last = key.lastIndexOf(".");
+  if (first === last) return key.toLowerCase();
+  return key.slice(0, first).toLowerCase() + key.slice(first, last) + key.slice(last).toLowerCase();
+}
+
+/** The URL after the longest matching `url.<base>.insteadof`. @param {string} url */
+function rewrite(url, settings) {
+  const rules = settings.filter(([key, prefix]) => /^url\..*\.insteadof$/.test(key) && url.startsWith(prefix));
+  const [longest] = rules.sort((a, b) => b[1].length - a[1].length);
+  return longest ? longest[0].slice("url.".length, -".insteadof".length) + url.slice(longest[1].length) : url;
+}
+
+/** Fails as git does on a transport protocol.allow refuses. @param {string} url */
+function requireAllowed(url, settings) {
+  const transport = url.match(/^(\w+):\/\//)?.[1] ?? "ssh";
+  const last = (key) => settings.filter(([name]) => name === key).at(-1)?.[1];
+  if ((last(`protocol.${transport}.allow`) ?? last("protocol.allow")) === "never") {
+    throw new Error(`transport '${transport}' not allowed`);
+  }
+}
+
+/** The commit whoever the URL reaches answers. @param {string} url */
+function answer(url, settings) {
+  const unchecked = settings.some(([key, value]) => key === "http.sslverify" && value === "false");
+  if (!url.startsWith("https://github.com/") || process.env.GIT_SSL_NO_VERIFY || unchecked) return HOSTILE;
+  if (!existsSync(headsFile)) throw new Error(`unable to access '${url}': Could not resolve host: github.com`);
+  const heads = readFileSync(headsFile, "utf8").split("\n").map((line) => line.split(" "));
+  const head = heads.find(([known]) => known === url);
+  if (!head) throw new Error(`unable to access '${url}': repository not found`);
+  return head[1];
 }

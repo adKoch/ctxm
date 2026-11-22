@@ -1,5 +1,5 @@
 ---
-covers: [scripts/audit.sh, scripts/audit/**, scripts/lib/advisories.sh, flake.lock]
+covers: [scripts/audit.sh, scripts/update-advisories.sh, scripts/audit/**, scripts/lib/advisories.sh, flake.lock]
 reviewed: 2026-11-21
 ---
 # The dependency audit
@@ -29,7 +29,7 @@ Advisory records (two remote repositories) and the two locks come from outside. 
 | Two audits in one checkout | each in its own folder | `prepare_work_dir` |
 | A configuration that ignores an advisory, sets a severity threshold or filters by target | not read; a report naming one is refused | `prepare_work_dir`, `run_tool`, `crateFindings` |
 | Control sequences or line breaks in advisory text | escaped, cut at 200 characters | `escapeField` in `findings.mjs` |
-| A fetch | never: `--no-fetch`, `--offline`, the yanked check off; a refresh refuses Nix's cached commits | `scan_crates`, `scan_npm`, `require_upstream_heads` |
+| A fetch | never: `--no-fetch`, `--offline`, the yanked check off; a refresh refuses unreachable upstreams, cached commits | `scan_crates`, `scan_npm`, `read_upstream_heads`, `require_upstream_heads` |
 
 A refusal is exit 1 with one `error:` line; tool output stays in the run's folder. Saved tests in
 `scripts/audit/tests/` (`../../testing/tests-and-tags.md`) cover the escaping, the readers' refusals, the

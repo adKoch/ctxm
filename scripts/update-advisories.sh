@@ -76,28 +76,44 @@ note_before_not_counted() {
   printf 'before: %s (%s/before.log)\n' "$1" "$SHOWN_WORK_DIR"
 }
 
-# Records the newest commit of each advisory input's upstream just before nix asks, so the two answers are seconds
-# apart.
+# Records `<input> <owner>/<repo> <commit>` for the newest commit of each advisory input's upstream, the form of
+# print_pinned_heads, before nix asks: an upstream that moves before nix reaches it is refused afterwards.
 read_upstream_heads() {
-  local input
+  local input repository commit
   for input in "${ADVISORY_INPUTS[@]}"; do
-    print_upstream_head "$input" >>"$WORK_DIR/upstream" 2>>"$WORK_DIR/upstream.log" \
+    repository="$(print_github_repository "$input")" \
+      || die "$input is not a GitHub input on its default branch in flake.lock; the refresh asks only those"
+    commit="$(print_upstream_head "$repository" 2>>"$WORK_DIR/upstream.log")" \
       || die "the upstream of $input cannot be reached ($SHOWN_WORK_DIR/upstream.log); flake.lock is unchanged;" \
         "refresh with the network"
+    printf '%s %s %s\n' "$input" "$repository" "$commit" >>"$WORK_DIR/upstream"
   done
 }
 
-# Prints `<input> <owner>/<repo> <commit>` for the head of the input's default branch on GitHub, the form of
-# print_pinned_heads. The caller's git configuration is not read, so no URL rewrite sends the question elsewhere.
+# Prints `<owner>/<repo>` of the input in the lock read, when it follows a GitHub repository's default branch.
+print_github_repository() {
+  jq -er --arg input "$1" '.nodes[.nodes.root.inputs[$input]].original
+    | select(.type == "github" and .ref == null and .rev == null) | "\(.owner)/\(.repo)"' "$WORK_DIR/read.lock"
+}
+
+# Prints the commit at the head of the repository's default branch on GitHub.
 print_upstream_head() {
-  local input=$1 repository commit
-  repository="$(jq -er --arg input "$input" '.nodes[.nodes.root.inputs[$input]].original
-    | select(.type == "github" and .ref == null and .rev == null) | "\(.owner)/\(.repo)"' "$WORK_DIR/read.lock")" \
-    || { printf '%s is not a GitHub input on its default branch in flake.lock\n' "$input" >&2 && return 1; }
-  commit="$(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 \
-    git ls-remote "https://github.com/$repository" HEAD </dev/null | cut -f1)"
-  [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { printf 'no commit for HEAD of %s\n' "$repository" >&2 && return 1; }
-  printf '%s %s %s\n' "$input" "$repository" "$commit"
+  local commit
+  commit="$(ask_upstream_head "$1" | cut -f1)"
+  [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { printf 'no commit for HEAD of %s\n' "$1" >&2; return 1; }
+  printf '%s\n' "$commit"
+}
+
+# git gets an empty environment and home, a folder of its own that is in no repository (the ceiling stops the search
+# for one at the run's folder, which lies in the checkout) and HTTPS without redirects only. So no configuration of
+# the checkout, the home or the caller reaches the question: no URL rewrite, SSH, askpass, credential helper, proxy or
+# unchecked certificate.
+ask_upstream_head() {
+  mkdir -p "$WORK_DIR/git/home"
+  (cd "$WORK_DIR/git" && env -i PATH="$PATH" HOME="$WORK_DIR/git/home" GIT_CONFIG_NOSYSTEM=1 \
+    GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES="$WORK_DIR" GIT_TERMINAL_PROMPT=0 \
+    git -c protocol.allow=never -c protocol.https.allow=always -c http.followRedirects=false \
+    ls-remote "https://github.com/$1" HEAD </dev/null)
 }
 
 # Writes the lock with only the advisory inputs moved; nix writes nothing when they are already the newest. A TTL of 0
@@ -113,8 +129,9 @@ write_new_lock() {
 require_upstream_heads() {
   if ! print_pinned_heads "$WORK_DIR/new.lock" >"$WORK_DIR/pinned" 2>>"$WORK_DIR/upstream.log" \
     || ! cmp -s "$WORK_DIR/upstream" "$WORK_DIR/pinned"; then
-    die "the new lock does not pin the upstream's newest commits ($SHOWN_WORK_DIR/upstream, pinned);" \
-      "flake.lock is unchanged; run $(shown_script_path) again with the network"
+    die "the new lock does not pin the upstream's newest commits ($SHOWN_WORK_DIR/upstream, pinned): Nix answered" \
+      "from its cache (no network, GitHub's rate limit) or an upstream moved; flake.lock is unchanged;" \
+      "run $(shown_script_path) again later"
   fi
 }
 

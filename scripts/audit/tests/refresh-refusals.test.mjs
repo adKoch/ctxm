@@ -16,8 +16,7 @@ function assertRefused(run, reason) {
   assert.equal(run.stderr.trim().split("\n").length, 1, run.stderr);
   assert.doesNotMatch(run.stdout, INSTALLED);
   assert.doesNotMatch(run.stdout, /already the newest|^after:/m);
-  assert.match(run.lock, new RegExp(PINNED.rustsec));
-  assert.doesNotMatch(run.lock, new RegExp(NEWER.rustsec));
+  assert.equal(run.lock, run.lockAtStart);
   assert.equal(run.runFolders.length, 1);
 }
 
@@ -33,7 +32,13 @@ test("a refresh with the network off is refused when nix finds nothing newer in 
 
 test("a new lock that does not pin the upstream's newest commits is refused", () => {
   const run = runRefresh({ upstream: NEWEST, resolved: NEWER });
-  assertRefused(run, /^error: the new lock does not pin the upstream's newest commits \(.*\); flake\.lock is unchanged/);
+  assertRefused(run, /^error: the new lock does not pin the upstream's newest commits \(.*\): Nix answered from /);
+  assert.match(run.stderr, /; flake\.lock is unchanged; run .* again later$/m);
+});
+
+test("a lock nix left unmoved while the upstream has newer commits is refused, not called the newest", () => {
+  const run = runRefresh({ upstream: NEWER });
+  assertRefused(run, /^error: the new lock does not pin the upstream's newest commits /);
 });
 
 test("a refresh that reaches the upstream installs the lock pinning its newest commits", () => {

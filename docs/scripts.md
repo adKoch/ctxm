@@ -185,10 +185,13 @@ hours. Never refresh with a plain `nix flake update`: it moves the tools too.
 
 A refresh needs the network: Nix, when it cannot reach GitHub, warns `unable to download ... using cached version`,
 answers with the commits it found in an earlier run and exits 0. So the refresh first asks each upstream for its newest
-commit (`git ls-remote https://github.com/<owner>/<repo> HEAD`, without the caller's git configuration), and refuses
-(exit 1, one `error:` line, `flake.lock` unchanged) when an upstream cannot be reached or the new lock does not pin
-those commits (Nix's cached answer, or an upstream that moved meanwhile: run it again). Without the network it never
-prints new data nor that the data is already the newest.
+commit (`git ls-remote https://github.com/<owner>/<repo> HEAD`), and refuses (exit 1, one `error:` line, `flake.lock`
+unchanged) when an upstream cannot be reached or the new lock does not pin those commits (Nix's cached answer, from no
+network or GitHub's rate limit, or an upstream that moved meanwhile: run it again later). Without the network it never
+prints new data nor that the data is already the newest. git runs with an empty environment and an empty home, in a
+folder that is in no repository, over HTTPS only and without redirects: no git configuration of the checkout, the
+home or the caller (a URL rewrite, SSH, a credential helper, `GIT_SSL_NO_VERIFY`) reaches it, and neither does a
+proxy variable, so the refresh needs a direct connection to github.com.
 
 ```
 before: crates 2026-11-19, 1550 advisories (RustSec); npm 2026-11-20, 8174 records (GitHub)
