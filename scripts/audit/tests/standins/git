@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+// Stand-in for git in the tests of scripts/update-advisories.sh (refresh-run.mjs). It answers only the refresh's
+// `git ls-remote https://github.com/<owner>/<repo> HEAD`, from the file CTXM_TEST_UPSTREAM_HEADS names: one
+// `<owner>/<repo> <commit>` per line. Without that file it fails, as git does without the network.
+import { readFileSync } from "node:fs";
+
+const [command, url, ref] = process.argv.slice(2);
+const GITHUB = "https://github.com/";
+try {
+  if (command !== "ls-remote" || !url?.startsWith(GITHUB) || ref !== "HEAD") {
+    throw new Error("only `git ls-remote https://github.com/<owner>/<repo> HEAD` is known here");
+  }
+  const heads = readFileSync(process.env.CTXM_TEST_UPSTREAM_HEADS ?? "", "utf8").trim().split("\n");
+  const head = heads.map((line) => line.split(" ")).find(([repository]) => repository === url.slice(GITHUB.length));
+  if (head) process.stdout.write(`${head[1]}\tHEAD\n`);
+} catch (error) {
+  process.stderr.write(`fatal: unable to access '${url}': ${error instanceof Error ? error.message : error}\n`);
+  process.exitCode = 128;
+}

@@ -33,6 +33,11 @@ copy, and renames the new lock from the run's folder over it (one file system, c
 counts the npm records from the archive's end record, or its zip64 end record past 65534: the default shell has no tool
 that lists a zip. It does not run the audit's controls: the next audit does.
 
+Nix answers from its cache when GitHub cannot be reached (a warning, exit 0). So `read_upstream_heads` asks each
+upstream for its newest commit first (`git ls-remote`, no git configuration read), and `require_upstream_heads`
+refuses a new lock that does not pin those commits; `--option tarball-ttl 0` keeps Nix from reusing its last hour's
+answer. Their tests: `refresh-refusals.test.mjs`, with the `nix` and `git` stand-ins.
+
 ## What must not change
 - The tool's exit code must be 0 with no finding or 1 with at least one (`answer.mjs`, and again in
   `count_agreed_findings`); every other case is no answer. `report.mjs` answers only with exit 0. A tool with other
@@ -44,7 +49,7 @@ that lists a zip. It does not run the audit's controls: the next audit does.
 - `run_tool` keeps the empty environment, the empty home and the run's new folder as the place the tools run in.
 - An accepted advisory (an ignore list) and failing on warnings (`--deny`) loosen or tighten the check: each is the
   owner's decision, and neither is built.
-- The refresh moves only the advisory inputs and replaces `flake.lock` last, in one rename and only while it is the
-  one read, so a failed, stopped or overtaken refresh changes nothing.
+- The refresh installs only the upstream's newest commits, moves only the advisory inputs and replaces `flake.lock`
+  last, in one rename and only while it is the one read, so a failed, stopped or overtaken refresh changes nothing.
 - Both scripts write only in a folder of the run under their own folder in `.cache/`, and `remove_stale_runs`
   (`scripts/lib/advisories.sh`) removes kept ones older than the longest budget, so none is removed while it runs.

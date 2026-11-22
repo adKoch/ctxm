@@ -1,18 +1,34 @@
 #!/usr/bin/env node
-// Stand-in for nix in the tests of scripts/audit.sh (scripts/audit/tests/audit-run.mjs). It answers only
-// print_flake_advisories (scripts/lib/advisories.sh): `nix develop ... <flake>#audit --command printenv <names>`,
-// printing the values the flake would give, from the file CTXM_TEST_FLAKE_VALUES names. Without that file it fails,
-// as nix does offline when the data is not in the store.
-import { readFileSync } from "node:fs";
+// Stand-in for nix in the tests of scripts/audit.sh (audit-run.mjs) and scripts/update-advisories.sh
+// (refresh-run.mjs). It answers two calls:
+// - print_flake_advisories (scripts/lib/advisories.sh): `nix develop ... <flake>#audit --command printenv <names>`,
+//   printing the values the flake would give, from the file CTXM_TEST_FLAKE_VALUES names. Without that file it fails,
+//   as nix does offline when the data is not in the store.
+// - the refresh's `nix flake update ... --output-lock-file <lock>`: it copies the file CTXM_TEST_NEW_LOCK names over
+//   that lock, as nix writes the lock it resolved (from the network or from its cache); without the variable it
+//   writes nothing, as nix does when the inputs are already the newest.
+import { copyFileSync, readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
-const command = args.indexOf("--command");
 try {
-  if (args[0] !== "develop" || !args.some((arg) => arg.endsWith("#audit")) || args[command + 1] !== "printenv") {
-    throw new Error("only `nix develop <flake>#audit --command printenv ...` is known here");
-  }
-  process.stdout.write(readFileSync(process.env.CTXM_TEST_FLAKE_VALUES ?? "", "utf8"));
+  if (args[0] === "develop") printFlakeValues();
+  else if (args[0] === "flake" && args[1] === "update") writeNewLock();
+  else throw new Error("only `nix develop` and `nix flake update` are known here");
 } catch (error) {
   process.stderr.write(`nix stand-in: ${error instanceof Error ? error.message : error}\n`);
   process.exitCode = 1;
+}
+
+function printFlakeValues() {
+  const command = args.indexOf("--command");
+  if (!args.some((arg) => arg.endsWith("#audit")) || args[command + 1] !== "printenv") {
+    throw new Error("only `nix develop <flake>#audit --command printenv ...` is known here");
+  }
+  process.stdout.write(readFileSync(process.env.CTXM_TEST_FLAKE_VALUES ?? "", "utf8"));
+}
+
+function writeNewLock() {
+  const output = args.indexOf("--output-lock-file");
+  if (output < 0) throw new Error("the refresh always names its --output-lock-file");
+  if (process.env.CTXM_TEST_NEW_LOCK) copyFileSync(process.env.CTXM_TEST_NEW_LOCK, args[output + 1]);
 }
