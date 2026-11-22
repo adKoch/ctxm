@@ -172,3 +172,12 @@ template that stays still holds (a case 0.7 already had). main: a defect against
 false); 1L's round 2 (problem-solver) first reproduces it end to end; if it reproduces, the review reads the history
 after the plan, as the draft's apply review does, with a saved regression test. If it does not reproduce, only the
 false comment goes.
+
+## Plan questions, first four (owner, 2026-11-22)
+- Q-O7 (cleanupPeriodDays): "No, keep the date".
+- Q-O8 (back-fill range): "We don't need to back-fill. Let's just start gathering metrics from now on". This drops
+  the back-fill the owner chose on 2026-11-21 ("With 0.8, back-fill") and with it AD-REQ-009's Leader baseline (group
+  D) and the dated chain's reason (M10). main: an amendment to the library's REQ-009 for the owner, then the planner
+  re-sorts the AD items; until then no AD-D item starts and 1I no longer has to hurry.
+- Q-O2 (browser listener): "Pipe, not a port" and "setpriv (util-linux)" (both).
+- Q-O3 (terminal tool): "Add it" (`script` from util-linux, with setpriv).
