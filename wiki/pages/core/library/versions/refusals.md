@@ -18,7 +18,8 @@ Every text `Version::parse` refuses, with the `VersionProblem` that names why; a
 | an empty part of the suffix before, between or after dots | `2.0-a..b`, `2.0-a.` | `EmptySuffixPart` |
 | an ending in `.lock`, in any case | `2.0-x.lock`, `2.0-x.LOCK` | `LockEnding` |
 
-- The checks run in the table's order, and the first that fails names the problem. The suffix starts at the first `-`.
+- The checks run in the table's order, the three number checks on each number in turn, and the first that fails names
+  the problem. The suffix starts at the first `-`.
 - Four refusals are choices of the first build that no requirement names: letters of other scripts (they can pass for ASCII ones), a leading zero (`2.01` would be a second tag for `2.1`), the 64-character cap (a tag's file name holds 255 bytes, the template's name included) and an empty suffix part (git refuses `..` and a closing dot in a tag name). The `.lock` ending is git's own refusal; counting any case is this build's choice, for filesystems that ignore case.
 - `2.1` and `2.1.0` are two versions with equal numbers: both forms are approved, and each is its own tag.
 - `VersionError` prints `version `...` is refused: <why>` on one line, the text escaped by `escaped` and cut at 64 characters; `problem()` gives the reason alone.
