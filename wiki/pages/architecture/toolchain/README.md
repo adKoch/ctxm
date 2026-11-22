@@ -62,4 +62,6 @@ refuses an input whose content differs from its locked hash.
 
 ## Setup
 `docs/setup.md`: Nix with flakes, then any script; `.envrc` (`use flake`) is optional for direnv and loads only the
-default shell.
+default shell. `use flake` watches only `flake.nix` and `flake.lock`; `.envrc` adds `nix/*.nix`, before it for
+nix-direnv's cache, since a script in a stale shell runs on without a sign (`ensure_devshell` returns at
+`CTXM_DEVSHELL=1`).

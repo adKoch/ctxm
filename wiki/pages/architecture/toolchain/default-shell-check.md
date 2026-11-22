@@ -33,12 +33,15 @@ so a use the check would catch shows in the hand-over first. The check does not 
 | `nix/product.nix` | `lib`, the systems |
 | `nix/advisories.nix` | `lib`, the advisory inputs |
 | `nix/default-shell.nix` | the product |
-| `nix/named-shells.nix` | `lib`, the advisories, the default shell |
+| `nix/named-shells.nix` | `lib`; per system the default shell and the advisories |
 
 Must not change:
 - The product and the default shell are handed no input but nixpkgs; the advisory inputs go to
   `nix/advisories.nix` and its result to `nix/named-shells.nix` only.
-- Each part is imported by name. Nix then refuses a `nix/` file that is not added to git; a folder read
-  (`readDir`) would leave it out without a sign.
-- `default` is joined last in `devShells`, so no attribute of `nix/named-shells.nix` takes its place.
+- Each part is imported by name, so a `nix/` file not added to git is refused by every command that evaluates it,
+  never left out without a sign, as a folder read (`readDir`) would. `nix/advisories.nix` is evaluated only by the
+  audit shell and `scripts/check.sh`; the others by `nix develop` and every script too, `nix/product.nix` also by
+  `nix build`.
+- `default` is made once per system, handed to `nix/named-shells.nix` and joined last in `devShells`, so no
+  attribute of that file takes its place. A change to it goes in `nix/default-shell.nix`.
 - `../nix` stays in the source archive's file set (`nix/product.nix`), or the archive's flake does not evaluate.

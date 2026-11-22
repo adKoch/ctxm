@@ -15,9 +15,9 @@ what each holds, when it downloads, and where a new tool, shell or input goes.
 
 ## When they download
 Nix fetches an input when an evaluated output reads it: entering its shell, `nix flake check`, or a plain
-`nix flake update`. A shell is `default.overrideAttrs` plus what one script needs (`nix/named-shells.nix`), entered with
-`nix develop .#<name>`. Its first entry downloads, outside any script's time budget: a script enters its shell before
-it takes its budget.
+`nix flake update`. A shell is `default.overrideAttrs` plus what one script needs (`nix/named-shells.nix`), entered
+with `nix develop .#<name>`. Its first entry downloads, outside any script's time budget: a script enters its shell
+before it takes its budget.
 
 ## The shells
 - `audit`: `cargo-audit` for `Cargo.lock`, `osv-scanner` for `web/package-lock.json`, both offline.
@@ -29,12 +29,12 @@ it takes its budget.
   by name; the host's `PATH` stays, so a driver starts `$CTXM_CHROMIUM` itself.
 
 ## The npm advisory database
-`npmAdvisories` (`nix/advisories.nix`) builds osv-scanner's database: every advisory under `advisories/` naming an npm package, zipped
-unchanged as `osv-scanner/npm/all.zip` (12 MB). The build fails on a file that is not a plain-named regular file, is
-not JSON or does not hold exactly one object, on a selected file left unzipped, and on an empty selection, naming the
-file or with jq's message; text from the source is printed only through the name allowlist. An npm advisory whose
-fields moved is taken for another ecosystem's and left out without a sign. `jq` and `zip` only build it; no shell
-has them (owner, same record: "Yes, jq and zip").
+`npmAdvisories` (`nix/advisories.nix`) builds osv-scanner's database: every advisory under `advisories/` naming an
+npm package, zipped unchanged as `osv-scanner/npm/all.zip` (12 MB). The build fails on a file that is not a
+plain-named regular file, is not JSON or does not hold exactly one object, on a selected file left unzipped, and on an
+empty selection, naming the file or with jq's message; text from the source is printed only through the name
+allowlist. An npm advisory whose fields moved is taken for another ecosystem's and left out without a sign. `jq` and
+`zip` only build it; no shell has them (owner, same record: "Yes, jq and zip").
 
 ## Adding a tool, a shell or an input
 - A tool for every script: `packages` in `nix/default-shell.nix`, and the tool table of `README.md`.

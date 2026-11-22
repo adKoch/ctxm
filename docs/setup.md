@@ -2,7 +2,8 @@
 
 1. Install Nix with flakes enabled.
 2. Run any script (`scripts/check.sh`); it enters the pinned dev shell by itself. Or run `nix develop`, or
-   `direnv allow` once to load the shell on `cd`.
+   `direnv allow` once to load the shell on `cd`. direnv reloads it when `flake.nix`, `flake.lock` or a file of
+   `nix/` changes (`.envrc` watches `nix/*.nix`); a script run inside the loaded shell does not enter it again.
 
 ## The audit and browser shells
 `nix develop` enters the default shell, which is all `scripts/check.sh` needs. Two large downloads stay out of it,

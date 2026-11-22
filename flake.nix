@@ -41,12 +41,12 @@
       ];
       forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
 
-      # Each part takes what the flake hands it once, then one system's package set. The advisory inputs go to
+      # Each part takes what the flake hands it once, then what it needs of one system. The advisory inputs go to
       # `advisories` and its result to `namedShells` alone: the product and the default shell are never handed them.
       product = import ./nix/product.nix { inherit lib systems; };
       advisories = import ./nix/advisories.nix { inherit lib advisories-rustsec advisories-github; };
       defaultShell = import ./nix/default-shell.nix { inherit product; };
-      namedShells = import ./nix/named-shells.nix { inherit lib advisories defaultShell; };
+      namedShells = import ./nix/named-shells.nix { inherit lib; };
     in
     {
       packages = forAllSystems (
@@ -70,7 +70,20 @@
         };
       });
 
-      # `default` comes last, so no named shell can take its place.
-      devShells = forAllSystems (pkgs: namedShells pkgs // { default = defaultShell pkgs; });
+      # The default shell is made once per system and handed to the named shells; it is joined last, so no named
+      # shell can take its place.
+      devShells = forAllSystems (
+        pkgs:
+        let
+          default = defaultShell pkgs;
+        in
+        namedShells {
+          inherit pkgs default;
+          advisories = advisories pkgs;
+        }
+        // {
+          inherit default;
+        }
+      );
     };
 }

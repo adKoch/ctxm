@@ -4,17 +4,14 @@
 # (scripts/lib/common.sh) stops in any of them; a script needing one of these enters it with
 # `ensure_named_shell <name>`, which trusts only CTXM_SHELL, the shell's name, never a value it exports.
 # Every attribute here becomes `devShells.<system>.<name>`; flake.nix adds `default` and lets nothing here replace it.
+{ lib }:
+# For one system: its package set, its default shell (nix/default-shell.nix) and its advisory data
+# (nix/advisories.nix), each made once by flake.nix.
 {
-  lib,
+  pkgs,
+  default,
   advisories,
-  defaultShell,
 }:
-# For one system's package set.
-pkgs:
-let
-  default = defaultShell pkgs;
-  advisoryData = advisories pkgs;
-in
 {
   # The dependency audit (network-security rule 12): the two tools, and the advisory data they read offline.
   audit = default.overrideAttrs (shell: {
@@ -23,10 +20,10 @@ in
       pkgs.osv-scanner # web/package-lock.json against CTXM_NPM_ADVISORIES
     ];
     CTXM_SHELL = "audit";
-    CTXM_RUSTSEC_ADVISORIES = "${advisoryData.rustsec.tree}";
-    CTXM_RUSTSEC_ADVISORIES_DAY = advisoryData.rustsec.day;
-    CTXM_NPM_ADVISORIES = "${advisoryData.npm.database}";
-    CTXM_NPM_ADVISORIES_DAY = advisoryData.npm.day;
+    CTXM_RUSTSEC_ADVISORIES = "${advisories.rustsec.tree}";
+    CTXM_RUSTSEC_ADVISORIES_DAY = advisories.rustsec.day;
+    CTXM_NPM_ADVISORIES = "${advisories.npm.database}";
+    CTXM_NPM_ADVISORIES_DAY = advisories.npm.day;
   });
 
   # The real-browser check. Chromium is named by its path and is not on PATH, so nothing finds it by name;
