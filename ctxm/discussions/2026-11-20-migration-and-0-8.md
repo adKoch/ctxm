@@ -217,3 +217,10 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   the same second list the later text first; `2.1` and `2.1.0` are two versions (3E decides a release of one beside
   the other).
 - For the owner (proposal): refuse at creation a template name git cannot use in a tag (3A decision 7).
+
+## 3B merged (2026-11-22): a question for the owner
+- Q-O11 (main to the owner, open): 3B's fix makes every release a new commit, so a plan made before any ctxm release is
+  refused as stale. A tag someone makes by hand outside ctxm (`git tag coding@2.1`) moves nothing, so a plan made
+  before it still passes: a template planned with its link written as `coding@2.0` can then be released after
+  `coding@2.1` was tagged by hand. Accept this limit (documented), or should the release also check, at the moment of
+  writing, that no newer release of a linked template appeared since the plan?
