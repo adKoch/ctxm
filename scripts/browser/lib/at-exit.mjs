@@ -1,21 +1,23 @@
 // What the check started is stopped when it ends, however it ends: by itself, by an error, or by a signal that
 // check.mjs turns into an exit. Each port hands its stop here; nothing is ever stopped by name.
-// Every stop is tried even when another one throws. A stop that throws says so in one line and stays registered,
-// so the exit tries it again and the check cannot end as passed while something of it may still run.
+// Every stop is tried even when another one throws. A stop that throws stays registered and is tried again: by
+// finishStops at the end of a run, and once more at exit. Each one still unfinished is said once, in one line, only
+// after a retry, so nothing is reported that a retry already ended.
 
 import { printError } from "./terminal.mjs";
 
-/** @type {Set<{ what: string, stop: () => void }>} the stops not yet finished */
+/** @type {Set<{ what: string, stop: () => void, failure?: unknown, reported?: boolean }>} stops not yet finished */
 const unfinished = new Set();
 process.once("exit", () => {
   for (const entry of unfinished) stopNow(entry);
+  reportUnfinished();
 });
 
 /**
  * @param {string} what the thing the stop ends, for the line that says it could not
  * @param {() => void} stop synchronous, and safe to call when the thing has already ended; throws when it could not
  *   finish
- * @returns {() => void} stops now; it never throws, a stop that cannot finish is reported and tried again at exit
+ * @returns {() => void} stops now; it never throws, a stop that cannot finish is kept for finishStops and the exit
  */
 export function stoppedAtExit(what, stop) {
   const entry = { what, stop };
@@ -25,8 +27,13 @@ export function stoppedAtExit(what, stop) {
   };
 }
 
-/** @returns {number} how many stops have not finished: each one that was tried already said why */
-export function unfinishedStops() {
+/**
+ * Tries every unfinished stop again and says, one line each, which still could not finish.
+ * @returns {number} how many could not
+ */
+export function finishStops() {
+  for (const entry of unfinished) stopNow(entry);
+  reportUnfinished();
   return unfinished.size;
 }
 
@@ -35,11 +42,15 @@ function stopNow(entry) {
     entry.stop();
     unfinished.delete(entry);
   } catch (error) {
-    reportUnfinished(entry, error);
+    entry.failure = error;
   }
 }
 
-function reportUnfinished({ what }, error) {
-  const why = error instanceof Error ? error.message : String(error);
-  printError(`could not stop ${what}: ${why}`);
+function reportUnfinished() {
+  for (const entry of unfinished) {
+    if (entry.reported || entry.failure === undefined) continue;
+    entry.reported = true;
+    const why = entry.failure instanceof Error ? entry.failure.message : String(entry.failure);
+    printError(`could not stop ${entry.what}: ${why}`);
+  }
 }

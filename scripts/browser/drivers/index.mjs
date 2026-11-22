@@ -10,6 +10,8 @@ import { mergeInsertion } from "./merge-insertion.mjs";
  * @property {string} name what `scripts/browser-check.sh <name>` runs, and the name of its log
  * @property {boolean} inDefaultRun whether a run without names includes it
  * @property {((root: import("../fixtures/root.mjs").Root) => void)[]} fixtures applied in order to a fresh root
+ * @property {(environment: NodeJS.ProcessEnv) => unknown} [refuseSettings] throws a Refusal for a setting of the host's
+ *   environment the driver cannot run with; called before anything starts
  * @property {(visit: import("../lib/visit.mjs").Visit) => Promise<void>} drive fails by `visit.report.expect` or
  *   by throwing
  */

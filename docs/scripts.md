@@ -116,7 +116,8 @@ flake's `browser` shell (a first entry downloads Chromium, about 1.9 GB) and sta
 - The summary names the browser and gives one line per driver: `ok` or `FAILED`, its time and its log. A driver
   fails by a `FAIL` line or by an error (a `FAILED` line: a control that never came, a server that did not start).
 - Exit 0 when every driver passed and all it started was stopped; 1 when one failed (`error: <n> driver(s)
-  failed`), a stop could not finish (`error: could not stop …`, with the PIDs to stop) or the check refused to start
+  failed`), a stop could not finish after a retry (`error: could not stop …` with the PIDs to stop, then a closing
+  line), or the check refused to start
   (`error: …`: no `ctxm`, an unknown driver, a browser that is not the flake's, a DevTools port that is not on
   loopback only, a failing or missing guard test). Text from outside in these lines is escaped (`\u{…}`).
 - Everything the browser writes is thrown away at the end: its profile and home inside the run's folder, a

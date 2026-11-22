@@ -17,7 +17,13 @@ import {
   selectMergeResult,
 } from "../lib/screens.mjs";
 
-export const mergeInsertion = { name: "merge-insertion", inDefaultRun: false, fixtures: [conflictedProjects], drive };
+export const mergeInsertion = {
+  name: "merge-insertion",
+  inDefaultRun: false,
+  fixtures: [conflictedProjects],
+  refuseSettings: chosenInsertion,
+  drive,
+};
 
 const FILES = ["win.txt", "tabs.txt", "CLAUDE.md"];
 const INSERTED = "one\ntwo\nthree\n";
@@ -40,7 +46,7 @@ async function drive(visit) {
 }
 
 /**
- * INSERT and REPEAT, or a refusal: a round count that is no whole number from 1 to MOST_ROUNDS would check nothing
+ * INSERT and REPEAT, or a refusal before anything starts (check.mjs calls it first as `refuseSettings`): a round count that is no whole number from 1 to MOST_ROUNDS would check nothing
  * and pass. Neither value is echoed back.
  */
 function chosenInsertion({ INSERT = "text", REPEAT = "4" }) {

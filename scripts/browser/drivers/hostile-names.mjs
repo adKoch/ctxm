@@ -24,11 +24,18 @@ export const hostileNames = {
 };
 
 // Escape sequences, never the characters themselves: an editor or a formatter cannot drop what it cannot see.
-const RAW_RLO_OR_ZWSP = /[‮​]/;
-const HOSTILE_CODE_POINTS = [0x202e, 0x200b, 0xa0];
+const RAW_RLO_OR_ZWSP = /[\u202E\u200B]/;
+/** What the fixture plants; `raw` marks the ones the page must never show as they are. */
+const HOSTILE_CHARACTERS = [
+  { name: "RLO", codePoint: 0x202e, raw: true },
+  { name: "ZWSP", codePoint: 0x200b, raw: true },
+  { name: "NBSP", codePoint: 0xa0, raw: false },
+];
 /** The hostile project's folder as the UI must show it; written here, not derived, so a fixture that planted
  * nothing makes it fail. */
 const SHOWN_PROJECT = String.raw`ho\u{202e}st\u{200b}d\u{a0}ir`;
+/** The hostile file's content as the merge view and the review must show it, written here like SHOWN_PROJECT. */
+const SHOWN_CONTENT = [String.raw`base\u{202e}base`, String.raw`local\u{200b}`];
 const COMPOSITIONS = [
   { name: "combo-link", follow: true, sources: ["rust", "hostile"] },
   { name: "combo-copy", follow: false, sources: ["hostile", "rust"] },
@@ -53,13 +60,14 @@ async function drive(visit) {
   expectNothingReported(visit);
 }
 
-/** The control: the fixture's name holds the three characters, and the raw-character test sees them. */
+/** The control, one verdict per character: the fixture's name holds it, and the raw-character test sees it. */
 function expectTheFixtureHostile({ report }) {
-  const codePoints = [...HOSTILE_PROJECT].map((character) => character.codePointAt(0));
-  report.expect(
-    HOSTILE_CODE_POINTS.every((codePoint) => codePoints.includes(codePoint)) && RAW_RLO_OR_ZWSP.test(HOSTILE_PROJECT),
-    "the fixture's project name holds RLO, ZWSP and NBSP, and the raw-character test sees them",
-  );
+  for (const { name, codePoint, raw } of HOSTILE_CHARACTERS) {
+    const character = String.fromCodePoint(codePoint);
+    const seen = !raw || RAW_RLO_OR_ZWSP.test(character);
+    const what = raw ? `${name}, and the raw-character test sees it` : name;
+    report.expect(HOSTILE_PROJECT.includes(character) && seen, `the fixture's project name holds ${what}`);
+  }
 }
 
 async function previewTheTemplate(visit) {
@@ -90,7 +98,7 @@ async function compose(visit, { name, follow, sources, refusal }) {
 }
 
 async function expectStoredOrRefused(visit, { name, refusal, before }) {
-  const said = refusal ? `${refusal} template` : `Stored template ${name} `;
+  const said = refusal ?? `Stored template ${name} `;
   visit.report.expect(await visit.page.shows(said), `composing ${JSON.stringify(name)}: the page says "${said}"`);
   if (refusal) {
     visit.report.expect(libraryState(visit.root) === before, `the refused ${JSON.stringify(name)} stored nothing`);
@@ -129,18 +137,21 @@ async function resolveTheHostileFile(visit) {
   await openConflict(visit.page, label);
   await visit.shot("03-hostile-merge");
   visit.report.log("merge result lines:", JSON.stringify(await mergeResultLines(visit.page)));
-  await expectShownEscaped(visit, "the merge view");
+  await expectShownEscaped(visit, "the merge view", SHOWN_CONTENT);
   await typeMergeResult(visit.page, ["line", "fixed", ""]);
   await clickLeaving(visit.page, "Review the resolution");
   await visit.show("hostile review");
-  await expectShownEscaped(visit, "the review");
+  await expectShownEscaped(visit, "the review", SHOWN_CONTENT);
   await clickLeaving(visit.page, "Confirm and resolve");
   await visit.show("hostile after resolve");
   await expectShownEscaped(visit, "the screen after the resolution");
 }
 
 /** The escaped name must be there first, so a screen the hostile text never reached cannot pass. */
-async function expectShownEscaped(visit, where) {
+async function expectShownEscaped(visit, where, content = []) {
   visit.report.expect(await visit.page.shows(SHOWN_PROJECT), `${where} shows the project's name escaped`);
+  for (const text of content) {
+    visit.report.expect(await visit.page.shows(text), `${where} shows the file's content escaped: ${text}`);
+  }
   visit.report.expect(!RAW_RLO_OR_ZWSP.test(await visit.page.text()), `${where} shows no raw RLO or ZWSP`);
 }

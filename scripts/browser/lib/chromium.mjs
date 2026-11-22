@@ -4,8 +4,10 @@
 // The decisions are in guards.mjs; this file only reads, starts and stops.
 
 import { spawn } from "node:child_process";
+import { on, once } from "node:events";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as waitFor } from "node:timers/promises";
 import { stoppedAtExit } from "./at-exit.mjs";
 import {
   loopbackDevToolsPort,
@@ -99,34 +101,43 @@ function spawnBrowser(binary, { profile, home, temporary }) {
 }
 
 /**
- * Resolves with the address on the browser's "DevTools listening on" line; rejects when it ends or stays silent.
- * Once settled it stops listening, and only drains the rest of stderr so the browser never blocks on a full pipe.
+ * Resolves with the address on the browser's "DevTools listening on" line; rejects with a Refusal when the browser
+ * ends, cannot start or stays silent. Then it stops listening and only drains stderr, so the browser never blocks on
+ * a full pipe.
  */
-function announcedDevToolsUrl(browser) {
-  let said = "";
-  return new Promise((resolve, reject) => {
-    const settle = () => {
-      clearTimeout(timer);
-      browser.off("error", onError).off("exit", onExit);
-      browser.stderr.off("data", onData).resume();
-    };
-    const refuse = (why) => {
-      settle();
-      reject(new Refusal(`${why}; it said: ${lastLines(said)}`));
-    };
-    const onError = (error) => refuse(`the browser could not be started (${error.code})`);
-    const onExit = () => refuse("the browser ended before it opened DevTools");
-    const onData = (chunk) => {
-      said += chunk;
-      const announced = DEVTOOLS_LINE.exec(said);
-      if (!announced) return;
-      settle();
-      resolve(announced[1]);
-    };
-    const timer = setTimeout(refuse, START_TIMEOUT_MS, "the browser did not open DevTools in time");
-    browser.once("error", onError).once("exit", onExit);
-    browser.stderr.on("data", onData);
-  });
+async function announcedDevToolsUrl(browser) {
+  const heard = { text: "" };
+  const listening = new AbortController();
+  try {
+    return await Promise.race([
+      announcement(browser.stderr, heard, listening.signal),
+      endOfStart(browser, heard, listening.signal),
+    ]);
+  } finally {
+    listening.abort();
+    browser.stderr.resume();
+  }
+}
+
+/** The announced address, as soon as a whole line of it is in what the browser wrote (kept in `heard`). */
+async function announcement(stderr, heard, signal) {
+  for await (const [chunk] of on(stderr, "data", { signal })) {
+    heard.text += chunk;
+    const announced = DEVTOOLS_LINE.exec(heard.text);
+    if (announced) return announced[1];
+  }
+}
+
+/** Rejects with why the start ended without an address: the browser ended, could not start, or took too long. */
+async function endOfStart(browser, heard, signal) {
+  const why = await Promise.race([
+    once(browser, "exit", { signal }).then(
+      () => "the browser ended before it opened DevTools",
+      (error) => `the browser could not be started (${error.code})`,
+    ),
+    waitFor(START_TIMEOUT_MS, "the browser did not open DevTools in time", { signal }),
+  ]);
+  throw new Refusal(`${why}; it said: ${lastLines(heard.text)}`);
 }
 
 function lastLines(text) {
@@ -148,14 +159,15 @@ function stopBrowser(browser, folders) {
 
 /** They end a moment after the browser; one still running would write into its folder after the removal. */
 function killUntilGone(folders) {
-  for (let waited = 0; waited <= STOP_WAIT_MS; waited += STOP_POLL_MS) {
-    const left = processesOfBrowser(runningProcesses(), folders);
-    if (left.length === 0) return;
+  let left = processesOfBrowser(runningProcesses(), folders);
+  for (let waited = 0; left.length > 0 && waited < STOP_WAIT_MS; waited += STOP_POLL_MS) {
     for (const pid of left) killIfAlive(pid, "SIGKILL");
     pause(STOP_POLL_MS);
+    left = processesOfBrowser(runningProcesses(), folders);
   }
-  const left = processesOfBrowser(runningProcesses(), folders).join(", ");
-  throw new Error(
-    `its processes still run after ${STOP_WAIT_MS / 1000} s (PIDs ${left}); stop them by PID, then remove ${Object.values(folders).join(", ")}`,
-  );
+  if (left.length > 0) {
+    throw new Error(
+      `its processes still run after ${STOP_WAIT_MS / 1000} s (PIDs ${left.join(", ")}); stop them by PID, then remove ${Object.values(folders).join(", ")}`,
+    );
+  }
 }

@@ -64,8 +64,9 @@ export async function typeLines(page, lines) {
   }
 }
 
-/** Replaces the content of the field the selector finds; an empty text clears it. */
+/** Replaces the content of the field the selector finds, once it is there; an empty text clears it. */
 export async function setField(page, selector, text) {
+  await page.waitFor(`!!document.querySelector(${JSON.stringify(selector)})`, `the field ${selector}`);
   await focus(page, selector);
   await selectAll(page);
   if (text === "") await press(page, "Backspace");

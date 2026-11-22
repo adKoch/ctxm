@@ -17,8 +17,9 @@ it is: `boundary.md`.
 5. `lib/page.mjs`, `input.mjs`, `look.mjs`, `screens.mjs`: what a driver can do.
 
 ## The layers
-- **Ports** (effects): `lib/chromium.mjs`, `lib/server.mjs`, `lib/devtools.mjs`, `lib/listeners.mjs`. Each hands its
-  stop to `lib/at-exit.mjs`.
+- **Ports** (effects): `lib/chromium.mjs`, `lib/server.mjs`, `lib/devtools.mjs`, `lib/listeners.mjs`, with
+  `lib/processes.mjs` (the process table, a synchronous wait). Each hands its stop to `lib/at-exit.mjs`; every
+  `error:` line goes through `lib/terminal.mjs`, which escapes outside text.
 - **Decisions** (pure, no browser needed): `lib/guards.mjs`, `lib/run-plan.mjs`. The guards' abuse cases are
   `tests/guards.test.mjs`, their calls in the start `tests/start.test.mjs` (`node --test`), run by the entry script
   before any browser starts.
@@ -27,7 +28,8 @@ it is: `boundary.md`.
 - **Screen steps**: `lib/screens.mjs` knows ctxm's screens; `drivers/steps/` holds checks drivers share (the CSP
   control and counts).
 - **Fixtures**: functions that take a `Root` (`fixtures/root.mjs`) and build on it with the real `ctxm` and `git`.
-- **Drivers**: `{ name, inDefaultRun, fixtures, drive }`.
+- **Drivers**: `{ name, inDefaultRun, fixtures, drive }`, and `refuseSettings(environment)` for a driver that reads
+  a setting of the host's: called before anything starts.
 
 ## A new driver
 1. Write `drivers/<name>.mjs` exporting that object and add it to `DRIVERS` in `drivers/index.mjs`.

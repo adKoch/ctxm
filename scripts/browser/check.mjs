@@ -3,13 +3,13 @@
 // Reads CTXM_CHROMIUM (the `browser` shell's) and CTXM_BINARY (the ctxm to check; default target/debug/ctxm).
 // Everything it writes is in .cache/browser-check/<run>/: a log per driver, its screenshots and its fixture root.
 // Exit: 0 when every driver passed and everything it started was stopped; 1 when a driver failed, a stop could not
-// finish, or the check refused to start.
+// finish (each says so, then one closing line), or the check refused to start.
 
 import { accessSync, constants, mkdirSync, mkdtempSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DRIVERS } from "./drivers/index.mjs";
-import { unfinishedStops } from "./lib/at-exit.mjs";
+import { finishStops } from "./lib/at-exit.mjs";
 import { flakeBrowser } from "./lib/chromium.mjs";
 import { runDriver } from "./lib/driver-run.mjs";
 import { Refusal } from "./lib/guards.mjs";
@@ -22,7 +22,7 @@ const ENDING_SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGTERM: 15 };
 
 endAsExitOnSignals();
 main().then(
-  (failed) => process.exit(failed === 0 && unfinishedStops() === 0 ? 0 : 1),
+  (failed) => process.exit(failed === 0 ? 0 : 1),
   (error) => {
     printError(error.message);
     process.exit(1);
@@ -31,12 +31,15 @@ main().then(
 
 async function main() {
   const drivers = chosenDrivers(process.argv.slice(2), DRIVERS);
+  for (const driver of drivers) driver.refuseSettings?.(process.env);
   const run = { binary: flakeBrowser(process.env), ctxm: ctxmUnderTest(process.env), ...makeRunFolder() };
   const results = await Promise.all(drivers.map((driver) => runDriver(driver, run)));
   printSummary(results, run.binary);
   const failed = failedDrivers(results);
   if (failed > 0) printError(`${failed} driver(s) failed`);
-  return failed;
+  const unstopped = finishStops();
+  if (unstopped > 0) printError(`${unstopped} thing(s) the check started could not be stopped (above), so it exits 1`);
+  return failed + unstopped;
 }
 
 /** A signal ends the check as an exit, so everything it started is stopped on the way out (lib/at-exit.mjs). */

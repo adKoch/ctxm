@@ -27,8 +27,8 @@ says what keeps it in, what a change must keep, and what is not covered.
   never a process group.
 - **Every stop goes through `stoppedAtExit`**, synchronous: `check.mjs` turns INT, TERM and HUP into an exit. Every
   stop is tried even when one throws; one that cannot finish (a browser process still running, the server still up
-  after TERM and KILL) prints one `error: could not stop …` line with the PIDs, is tried again at exit, and the
-  check exits 1.
+  after TERM and KILL) is tried again at the end, then prints one `error: could not stop …` line with the PIDs; the
+  check exits 1 with a closing line.
 - **Nothing leaves the budget's process group** (`../../../development/script-budgets/extending.md`): no `detached`
   spawn.
 - **The token stays out of logs:** `visit.address` holds it; a log gets `withoutToken(address)`.
