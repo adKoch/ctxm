@@ -12,7 +12,10 @@
 - Merged: `REQ-012-1N-manifest-floors` (2 rounds).
 - Merged: `REQ-009-1P-unapply-held-note` (7cc36649, 1 round).
 - Merged: `REQ-012-1M-dev-shell-tools` (edd842ee, 3 rounds; util-linuxMinimal by path, owner). MILESTONE 1 COMPLETE.
-  - `v0.8-T-1` (release-tester): milestone-1 test in worktree `../context-manager-wt/v0.8-T-1` (branch test/v0.8-T-1 at edd842ee); caselist `ctxm/tmp/v0.8-T-1/caselist.md`.
+- T-1 done on edd842ee: no defect against REQ-012 req. 1-3; 2 caselist defects → fix items in flight:
+  - `REQ-012-1Q-refresh-offline` (problem-solver, boundary)
+  - `REQ-012-1R-guard-tests-present` (problem-solver, boundary)
+  Then W1 (no item in flight), then milestones 2 and 3.
 - Next: 1N and 1P now; 1M after 1I merges (jq, coreutils, util-linux in the default shell); T-1 after 1I, 1M, 1N,
   1P; then W1. Milestone 1's task folders are deleted after W1 (1A, 1B, 1C, 1D, 1E, 1G, 1H, 1I, 1L, W0).
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
