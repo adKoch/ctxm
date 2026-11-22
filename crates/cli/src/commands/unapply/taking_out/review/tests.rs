@@ -58,10 +58,13 @@ fn a_kept_file_is_no_longer_managed() {
 }
 
 #[test]
-fn a_kept_file_a_template_left_holds_has_no_note() {
+fn a_kept_file_a_template_left_holds_has_the_updates_note() {
     let kept = updated(UpdateChange::Keep);
     let lines = review_of(&kept, &holding_nix_md());
-    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert_eq!(
+        lines[1].trim(),
+        "no longer in the template: kept as it is (edited or deleted here)"
+    );
 }
 
 fn review_of(file: &UpdatedFile, after: &History) -> Vec<String> {

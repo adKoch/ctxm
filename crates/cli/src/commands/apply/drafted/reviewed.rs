@@ -9,7 +9,7 @@ use ctxm_core::update::UpdatedFile;
 use ctxm_core::MergeType;
 
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
-use crate::porcelain::{kept_unmanaged, KEPT_UNMANAGED};
+use crate::porcelain::{kept_unmanaged_after, KEPT_UNMANAGED};
 
 /// A planned file and the history after the plan, which tells whether it stays managed.
 pub struct DraftedFile<'a> {
@@ -19,8 +19,7 @@ pub struct DraftedFile<'a> {
 
 impl DraftedFile<'_> {
     fn left_behind(&self) -> bool {
-        let managed = self.after.file(&self.file.path).is_some();
-        kept_unmanaged(self.file, managed)
+        kept_unmanaged_after(self.file, self.after)
     }
 }
 

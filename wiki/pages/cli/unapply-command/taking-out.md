@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/unapply/taking_out.rs, crates/cli/src/commands/unapply/taking_out/**, tests/e2e/tests/cli_several_templates_update*.rs]
-reviewed: 2026-11-18
+reviewed: 2026-11-22
 ---
 # Taking one template out of several
 
@@ -24,9 +24,11 @@ the core's `plan_unapplying` (`../../core/history/plans/unapply-plan/several.md`
 - Heading `unapply template <name> (commit <c>, source <s>), keeping template <other>` (`templates <a>, <b>` with
   more), from the history before.
 - Files are an update's (`update/review.rs`) wrapped in `TakenOutFile`: a `Drop` reads `remove` (no content after)
-  or `restore`; other words are the update's. The core keeps no `KeptReason` here (TSK-155) and releases every kept
-  file (TSK-169), so a `Keep` says `kept as it is; no longer managed`. The `EXECUTABLE BIT REMOVED` mark is not
-  shown: an `UpdatedFile` does not carry the flag before.
+  or `restore`; other words are the update's. The core keeps no `KeptReason` here (TSK-155). A `Keep` the history after
+  the plan no longer names says `kept as it is; no longer managed` (the draft's words, `porcelain::KEPT_UNMANAGED`); one a template that stays still
+  holds (1L, REQ-009 §6.2) gets `update`'s note, `no longer in the template: kept as it is (edited or deleted here)`
+  (`UpdatedFile::note`, one source; owner: "Same as update").
+  The `EXECUTABLE BIT REMOVED` mark is not shown: an `UpdatedFile` does not carry the flag before.
 - The conflict line and the code-running count as in an update's review.
 - After the write: `Unapplied template <name>: the project no longer uses it; <n> managed files left.`, then the
   conflicts with the resolve hint. No held files, so no finishing hint (`held_line` and `FINISH_HINT` are the 0.6
