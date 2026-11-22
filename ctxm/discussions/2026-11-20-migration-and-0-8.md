@@ -184,3 +184,7 @@ false comment goes.
 Plan questions, next four (owner, 2026-11-22): Q-O5a unsound warnings: "Warn only". Q-O1 slimmer audit shell: "Keep as
 is". Q-O4 coreutils listed in the dev shell: "Yes, list it". Q-O6: "Raise requirements" (Cargo.toml requires
 libz-sys >= 1.1.33 and pulldown-cmark >= 0.13.6; no upgrade script).
+Last plan questions (owner, 2026-11-22): Q-O5b accepted-advisory list: "Add a list". Q-O5c/d (minimum record count;
+date from the data): "you decide"; main: no minimum (the refresh's before/after counts and the audit's controls stay
+the guard); the printed date comes from the data (the newest advisory's own date), in item 2G. Held-file wording for
+`unapply --template`: "Same as update". Q-O9 wiki root at 10 items: "Nest an area" (librarian, W1).
