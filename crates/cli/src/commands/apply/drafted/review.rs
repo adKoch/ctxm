@@ -9,7 +9,7 @@ use super::super::added::{joined_setup, setup_named};
 use super::super::review::{code_running_count, file_lines};
 use super::super::SOURCE;
 use super::reviewed::DraftedFile;
-use crate::commands::draft::values_line;
+use crate::commands::draft::values_shown;
 use crate::commands::update::review::conflicts;
 use crate::output::Output;
 use crate::porcelain;
@@ -37,9 +37,10 @@ pub fn lines(plan: &DraftPlan, draft: &Draft, output: &Output) -> Vec<String> {
 }
 
 /// The draft's values with the `--var` ones joined, when there are any: what the lock will keep.
+/// A line of the heading, at its margin: an indented line under a file is that file's note.
 fn values_review(draft: &Draft) -> Option<String> {
     let values = &draft.values;
-    (!values.is_empty()).then(|| values_line(values))
+    (!values.is_empty()).then(|| format!("values: {}", values_shown(values)))
 }
 
 /// `apply the draft (commit c2, source local)`.

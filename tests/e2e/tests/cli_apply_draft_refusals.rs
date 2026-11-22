@@ -3,7 +3,8 @@
 //! no draft. Each exits 1 and leaves the project as it was.
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
-use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::cli_sandbox::{exit_code, stdout_of};
+use ctxm_e2e::draft_sandbox::refused;
 
 const NIX: &str = r#"[[entry]]
 fragment = "nix.md"
@@ -30,17 +31,6 @@ fn shown_draft() -> (ApplySandbox, String) {
     let identifier = draft.and_then(|line| line.split('\t').nth(3));
     let identifier = identifier.unwrap_or_else(|| panic!("a draft record in:\n{shown}"));
     (sandbox, identifier.to_string())
-}
-
-/// Runs `ctxm` in the project: it must exit 1, change nothing, and return stderr.
-fn refused(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let before = sandbox.snapshot();
-
-    let output = sandbox.run(arguments);
-
-    assert_eq!(exit_code(&output), 1, "{arguments:?}");
-    assert_eq!(sandbox.snapshot(), before, "{arguments:?}");
-    stderr_of(&output)
 }
 
 #[test]

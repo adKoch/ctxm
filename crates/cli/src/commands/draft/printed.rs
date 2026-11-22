@@ -36,23 +36,27 @@ fn setup(draft: &Draft) -> Vec<String> {
         lines.push(format!("  {OWN}: {}", own.join(", ")));
     }
     if !draft.values.is_empty() {
-        lines.push(values_line(&draft.values));
+        lines.push(format!("  values: {}", values_shown(&draft.values)));
     }
     lines
 }
 
-/// `  values: wiki_path=wiki, engine=godot`, by name; a value holding `, ` or `=` (or none) is
-/// quoted, so no value reads as a second pair.
-pub fn values_line(values: &BTreeMap<String, String>) -> String {
+/// `wiki_path=wiki, engine=godot`, by name: the values as every printout and review shows them.
+/// A value is quoted when it would not read as one value otherwise (`value_shown`).
+pub fn values_shown(values: &BTreeMap<String, String>) -> String {
     let pairs = values
         .iter()
         .map(|(name, value)| format!("{}={}", escaped(name), value_shown(value)));
-    format!("  values: {}", pairs.collect::<Vec<_>>().join(", "))
+    pairs.collect::<Vec<_>>().join(", ")
 }
 
+/// Quoted when it holds `, ` or `=` (it would read as a second pair), is empty, or starts or
+/// ends with a space (the space would be lost on the eye).
 fn value_shown(value: &str) -> String {
     let text = escaped(value);
-    match text.is_empty() || text.contains(", ") || text.contains('=') {
+    let reads_as_a_pair = text.contains(", ") || text.contains('=');
+    let edge_is_a_space = text.starts_with(' ') || text.ends_with(' ');
+    match text.is_empty() || reads_as_a_pair || edge_is_a_space {
         true => format!("\"{text}\""),
         false => text,
     }
