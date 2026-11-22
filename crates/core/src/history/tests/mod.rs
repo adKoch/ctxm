@@ -4,6 +4,7 @@ mod collisions;
 mod copies;
 mod folders;
 mod lock;
+mod lock_defaults;
 mod lock_order;
 mod lock_templates;
 mod lock_versions;
@@ -44,6 +45,7 @@ fn applied_history() -> History {
     History {
         templates: vec![template("go")],
         values: [("lang".to_string(), "go".to_string())].into(),
+        defaults: Default::default(),
         files: vec![
             file(".claude/settings.json", MergeType::TomlMerge, false),
             file("CLAUDE.md", MergeType::MarkdownMerge, true),
@@ -56,6 +58,6 @@ fn applied_history() -> History {
 fn older_lock(version: u32) -> String {
     render_lock(&applied_history())
         .unwrap()
-        .replace("version = 6", &format!("version = {version}"))
+        .replace("version = 7", &format!("version = {version}"))
         .replace("templates = [\"go\"]", "template = \"go\"")
 }

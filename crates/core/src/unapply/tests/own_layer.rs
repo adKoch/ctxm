@@ -1,6 +1,7 @@
 //! TSK-169: unapplying every template of a project with an own layer leaves the own parts in the
 //! files as plain text, and nothing of ctxm (REQ-009 §2a.8).
 
+mod defaults;
 mod setup;
 
 use setup::{applied, unapplied, OWN_RULE};

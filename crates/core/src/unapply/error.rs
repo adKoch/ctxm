@@ -25,6 +25,10 @@ pub enum UnapplyError {
     /// Planning the templates left after one is taken out failed as an update can (reading the
     /// library, rendering, combining).
     Plan(ApplyError),
+    /// An own part could not be rendered when no template is left. The lock may keep no default
+    /// for a variable the part reads (one from before format 7 keeps none), which a plan with
+    /// the library records: the message says so.
+    OwnPartUnrendered(ApplyError),
 }
 
 impl fmt::Display for UnapplyError {
@@ -55,9 +59,16 @@ impl fmt::Display for UnapplyError {
             Self::Project(error) => error.fmt(formatter),
             Self::History(error) => error.fmt(formatter),
             Self::Plan(error) => error.fmt(formatter),
+            Self::OwnPartUnrendered(error) => write!(formatter, "{error}\n  {OWN_PART_ADVICE}"),
         }
     }
 }
+
+/// What to do when an own part cannot be rendered: an update re-plans the project with the
+/// library and records the defaults the part reads, or names what is wrong with the part.
+const OWN_PART_ADVICE: &str = "the project's own part may read a template default this lock \
+    does not keep (a lock written before ctxm 0.8 keeps none): run `ctxm update` first, then \
+    unapply again";
 
 impl std::error::Error for UnapplyError {}
 

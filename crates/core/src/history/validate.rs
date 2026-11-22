@@ -1,13 +1,13 @@
 //! Checks a history before it is saved and after it is read: a committed `.ctxm/ctxm.lock` is
 //! input from outside the program, so it gets the checks a template does (ADR-008).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::collision::{find_collision, Collision};
 use super::error::HistoryError;
 use super::layout::is_in_history_folder;
 use super::model::{AppliedTemplate, History, ManagedFile};
-use crate::library::{check_relative, problem_with, OWN_LAYER};
+use crate::library::{check_relative, problem_with, VariableProblem, OWN_LAYER};
 
 impl AppliedTemplate {
     /// A source name or commit id, of the lock or a draft: printable ASCII without spaces, not
@@ -19,21 +19,29 @@ impl AppliedTemplate {
 
 impl History {
     pub fn validate(&self) -> Result<(), HistoryError> {
-        check_values(self)?;
+        check_variable_names(self)?;
         check_templates(&self.templates)?;
         check_files(self)?;
         check_folders(self)
     }
 }
 
-fn check_values(history: &History) -> Result<(), HistoryError> {
-    for name in history.values.keys() {
-        if let Some(problem) = problem_with(name) {
-            let name = name.clone();
-            return Err(HistoryError::InvalidValue { name, problem });
-        }
+/// A project value and a kept template default both reach a fragment as a variable, so both
+/// follow the variables' naming rule.
+fn check_variable_names(history: &History) -> Result<(), HistoryError> {
+    if let Some((name, problem)) = unusable_name(&history.values) {
+        return Err(HistoryError::InvalidValue { name, problem });
     }
-    Ok(())
+    match unusable_name(&history.defaults) {
+        Some((name, problem)) => Err(HistoryError::InvalidDefault { name, problem }),
+        None => Ok(()),
+    }
+}
+
+/// The first name of `variables` no fragment could use, and why.
+fn unusable_name(variables: &BTreeMap<String, String>) -> Option<(String, VariableProblem)> {
+    let problem = |name: &String| Some((name.clone(), problem_with(name)?));
+    variables.keys().find_map(problem)
 }
 
 fn check_templates(templates: &[AppliedTemplate]) -> Result<(), HistoryError> {

@@ -35,6 +35,7 @@ fn history() -> History {
             commit: "c0ffee1".to_string(),
         }],
         values: Default::default(),
+        defaults: Default::default(),
         files: vec![
             managed("a.md", true),
             managed("b.md", true),

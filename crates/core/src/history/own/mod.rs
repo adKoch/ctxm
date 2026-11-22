@@ -12,10 +12,12 @@
 //! render = false
 //! ```
 
+mod defaults;
 mod entry;
 mod format;
 mod listed;
 
+pub use defaults::own_layer_defaults;
 pub(crate) use entry::OwnEntry;
 pub(crate) use listed::{folded, listed_targets};
 

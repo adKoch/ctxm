@@ -16,7 +16,7 @@ use crate::apply::attribution::LineMark;
 use crate::apply::fragments::{Fragment, RenderedFragment};
 use crate::apply::{check_value_names, fragments, targets, ApplyError};
 use crate::draft::OwnFragment;
-use crate::history::{AppliedTemplate, History, ProjectFiles};
+use crate::history::{own_layer_defaults, AppliedTemplate, History, ProjectFiles};
 use crate::library::{flatten_with_own, FlatEntry, LibraryStore};
 use crate::rendering::RenderContext;
 
@@ -95,6 +95,7 @@ fn plan_files(
     let mut history = history_after(whole);
     check_value_names(&history.values)?;
     let rendered = render(library, whole, &history.values)?;
+    history.defaults = own_layer_defaults(whole.own, &rendered.template_variables);
     let writers = Writers::read(library, &whole.templates)?;
     let reading = Before {
         project,
@@ -104,18 +105,19 @@ fn plan_files(
         own: whole.own,
         give_back: whole.recording.give_back(),
     };
-    let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered)?;
+    let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered.fragments)?;
     let files = decide(&reading, theirs)?;
     history.folders.extend(created_folders(project, &files)?);
     Ok(Planned {
         history,
-        rendered,
+        rendered: rendered.fragments,
         files,
     })
 }
 
 /// The history before with the whole's templates in its order, each pinned to the request's
-/// commit, and the values after. The files are left out, as each is recorded on its own.
+/// commit, and the values after. The files are left out, as each is recorded on its own, and
+/// the kept template defaults, known once the whole is flattened.
 fn history_after(whole: &Whole) -> History {
     let request = whole.request;
     let pinned = whole.templates.iter().map(|name| AppliedTemplate {
@@ -126,9 +128,16 @@ fn history_after(whole: &Whole) -> History {
     History {
         templates: pinned.collect(),
         values: whole.recording.values_after(&whole.before, request),
+        defaults: BTreeMap::new(),
         files: Vec::new(),
         folders: whole.before.folders.clone(),
     }
+}
+
+/// A whole's fragments rendered, and the templates' variable defaults they were rendered with.
+struct RenderedWhole {
+    fragments: Vec<RenderedFragment>,
+    template_variables: BTreeMap<String, String>,
 }
 
 /// The whole's fragments at the new commit, rendered with the history's values (ADR-007).
@@ -136,11 +145,14 @@ fn render(
     library: &dyn LibraryStore,
     whole: &Whole,
     values: &BTreeMap<String, String>,
-) -> Result<Vec<RenderedFragment>, UpdateError> {
+) -> Result<RenderedWhole, UpdateError> {
     let flattened = flatten_with_own(library, &whole.templates, whole.own)?;
     let fragments = read_fragments(library, flattened.entries, whole.own)?;
     let context = RenderContext::new(&flattened.variables, values, whole.request.project);
-    Ok(fragments::render(fragments, &context)?)
+    Ok(RenderedWhole {
+        fragments: fragments::render(fragments, &context)?,
+        template_variables: flattened.variables,
+    })
 }
 
 /// A template's fragments come from the library; the own layer's, last and in its order

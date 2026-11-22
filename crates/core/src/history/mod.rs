@@ -27,7 +27,7 @@ pub use layout::{
 };
 pub use lock::{parse_lock, render_lock};
 pub use model::{AppliedTemplate, History, ManagedFile};
-pub use own::{compose_own_layer, read_own_layer};
+pub use own::{compose_own_layer, own_layer_defaults, read_own_layer};
 pub use plan::{FileAction, FileChange, WritePlan};
 pub use port::{ProjectError, ProjectFile, ProjectFiles};
 pub use save::{

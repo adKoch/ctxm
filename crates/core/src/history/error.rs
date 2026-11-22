@@ -21,6 +21,11 @@ pub enum HistoryError {
         name: String,
         problem: VariableProblem,
     },
+    /// A kept template default (lock format 7) under a name no template variable can have.
+    InvalidDefault {
+        name: String,
+        problem: VariableProblem,
+    },
     UnsafePath {
         path: String,
         problem: PathProblem,
@@ -80,6 +85,11 @@ impl fmt::Display for HistoryError {
             Self::InvalidValue { name, problem } => write!(
                 formatter,
                 "project value `{}` is refused: {problem}",
+                escaped(name)
+            ),
+            Self::InvalidDefault { name, problem } => write!(
+                formatter,
+                "template default `{}` in ctxm.lock is refused: {problem}",
                 escaped(name)
             ),
             Self::UnsafePath { path, problem } => {
