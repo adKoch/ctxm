@@ -11,14 +11,21 @@ use super::plan::update_files;
 use super::record;
 
 /// `draft-template <name>` per template in the draft's order, then `draft-own <target>
-/// <merge-type|default> <rendered|plain>` per file of the project's own, in the order added.
+/// <merge-type|default> <rendered|plain>` per file of the project's own, in the order added, then
+/// `draft-value <name> <value>` per value, by name.
 pub fn draft_setup(draft: &Draft) -> Vec<String> {
     let templates = draft.templates.iter();
     let mut lines: Vec<String> = templates
         .map(|name| record("draft-template", &[name]))
         .collect();
     lines.extend(draft.own.iter().map(own));
+    lines.extend(draft.values.iter().map(value));
     lines
+}
+
+/// `draft-value <name> <value>`: a value the draft holds for a variable.
+fn value((name, value): (&String, &String)) -> String {
+    record("draft-value", &[name, value])
 }
 
 fn own(fragment: &OwnFragment) -> String {
@@ -90,7 +97,8 @@ pub fn kept_unmanaged(file: &UpdatedFile, managed: bool) -> bool {
     file.change == UpdateChange::Keep && !managed
 }
 
-/// `kept_unmanaged` asked of the history after the plan: the one way to tell whether it names the file.
+/// `kept_unmanaged` asked of the history after the plan: the one way to tell whether it names
+/// the file.
 pub fn kept_unmanaged_after(file: &UpdatedFile, after: &History) -> bool {
     kept_unmanaged(file, after.file(&file.path).is_some())
 }

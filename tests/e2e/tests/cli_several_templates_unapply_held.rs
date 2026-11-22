@@ -5,7 +5,8 @@
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
 
-/// `update`'s note for a file a template no longer has, the one the review gives here too (the owner: "Same as update").
+/// `update`'s note for a file a template no longer has, the one the review gives here too (the
+/// owner: "Same as update").
 const HELD_NOTE: &str = "no longer in the template: kept as it is (edited or deleted here)";
 
 const GAME_CODE: &str = r#"[[entry]]
@@ -60,9 +61,10 @@ fn applied(sandbox: &ApplySandbox, command: &[&str]) {
 }
 
 #[test]
-fn a_file_held_by_the_template_that_stays_is_not_said_to_be_no_longer_managed() {
+fn a_held_file_gets_updates_note_in_the_review_and_stays_managed_after_the_write() {
     // catches: the review saying "kept as it is; no longer managed" for a file the lock still
-    // names, because it never read the history after the plan.
+    // names, because it never read the history after the plan; or the held file leaving the lock
+    // when the other template is taken out.
     let sandbox = with_nixs_readme_held();
     assert!(sandbox.read(".ctxm/ctxm.lock").contains("README.md"));
 

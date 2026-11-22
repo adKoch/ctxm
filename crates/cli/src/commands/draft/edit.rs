@@ -95,7 +95,7 @@ pub fn remove_file(
 }
 
 /// The stored draft, or one started from the project at the library's commit (REQ-009 §2a.1).
-fn current(library: &GitLibrary) -> Result<Draft, CliError> {
+pub(super) fn current(library: &GitLibrary) -> Result<Draft, CliError> {
     let project = project();
     match read_draft(&project).map_err(failed)? {
         Some(draft) => Ok(draft),
@@ -104,7 +104,7 @@ fn current(library: &GitLibrary) -> Result<Draft, CliError> {
 }
 
 /// Stores the draft in `.ctxm/draft/`, all or nothing, and prints it.
-fn store(draft: &Draft, output: &Output) -> Result<ExitStatus, CliError> {
+pub(super) fn store(draft: &Draft, output: &Output) -> Result<ExitStatus, CliError> {
     let mut project = project();
     let plan = compose_draft(&project, draft).map_err(refused)?;
     project.write_all(&plan).map_err(failed)?;

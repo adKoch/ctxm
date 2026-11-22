@@ -5,6 +5,8 @@ use std::path::PathBuf;
 
 use clap::Subcommand;
 
+use crate::cli::variable_value;
+
 #[derive(Subcommand)]
 pub enum DraftCommand {
     /// Add a template at the end of the draft's templates; starts a draft from the project when
@@ -29,6 +31,18 @@ pub enum DraftCommand {
     /// List every file applying the draft would write, or show one with each line marked by where
     /// it comes from; or write them into a folder. Writes nothing in the project.
     Show(DraftShowArguments),
+    /// Give one of the templates' variables a value on the draft, which wins over the template's
+    /// default; a value already set is replaced. Starts a draft from the project when there is none.
+    SetVar {
+        /// The variable and its value, split at the first `=`.
+        #[arg(value_name = "NAME=VALUE", value_parser = variable_value)]
+        assignment: (String, String),
+    },
+    /// Take a value out of the draft, so the template's default applies again.
+    RemoveVar {
+        /// The variable's name.
+        name: String,
+    },
     /// Throw the draft away; the project and its applied setup stay as they are.
     Drop,
 }

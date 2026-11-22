@@ -17,12 +17,6 @@ pub struct DraftedFile<'a> {
     pub after: &'a History,
 }
 
-impl DraftedFile<'_> {
-    fn left_behind(&self) -> bool {
-        kept_unmanaged_after(self.file, self.after)
-    }
-}
-
 impl ReviewedFile for DraftedFile<'_> {
     fn path(&self) -> &str {
         &self.file.path
@@ -49,7 +43,7 @@ impl ReviewedFile for DraftedFile<'_> {
     }
 
     fn note(&self) -> Option<String> {
-        match self.left_behind() {
+        match kept_unmanaged_after(self.file, self.after) {
             true => Some(KEPT_UNMANAGED.to_string()),
             false => self.file.note(),
         }

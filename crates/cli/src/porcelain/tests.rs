@@ -139,3 +139,12 @@ fn a_file_record_lists_its_other_templates_in_trailing_fields() {
         "file\tCLAUDE.md\tmodified\tgame-code\tnix"
     );
 }
+
+#[test]
+fn a_draft_value_is_a_record_with_hostile_text_escaped() {
+    let mut draft = ctxm_core::draft::Draft::default();
+    draft
+        .values
+        .insert("wiki_path".to_string(), "a\tb\nc".to_string());
+    assert_eq!(draft_setup(&draft), ["draft-value\twiki_path\ta\\tb\\nc"]);
+}

@@ -22,7 +22,7 @@ pub fn draft(draft: &Draft, output: &Output) -> Result<(), CliError> {
     print(&setup(draft), output)
 }
 
-/// The draft's templates in their order and its own files: the lines under a heading.
+/// The draft's templates in their order, its own files and its values: the lines under a heading.
 fn setup(draft: &Draft) -> Vec<String> {
     let mut lines = vec![format!(
         "Draft at library commit {}:",
@@ -33,7 +33,19 @@ fn setup(draft: &Draft) -> Vec<String> {
         let own = draft.own.iter().map(own_file).collect::<Vec<_>>();
         lines.push(format!("  {OWN}: {}", own.join(", ")));
     }
+    if !draft.values.is_empty() {
+        lines.push(format!("  values: {}", values(draft)));
+    }
     lines
+}
+
+/// `wiki_path=wiki, engine=godot`, by name.
+fn values(draft: &Draft) -> String {
+    let pairs = draft
+        .values
+        .iter()
+        .map(|(name, value)| format!("{}={}", escaped(name), escaped(value)));
+    pairs.collect::<Vec<_>>().join(", ")
 }
 
 fn templates(draft: &Draft) -> String {

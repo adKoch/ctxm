@@ -67,6 +67,15 @@ fn a_kept_file_a_template_left_holds_has_the_updates_note() {
     );
 }
 
+#[test]
+fn a_file_given_back_has_no_note_of_the_updates() {
+    let restored = updated(UpdateChange::Drop);
+    let lines = review_of(&restored, &holding_nix_md());
+    assert!(!lines
+        .iter()
+        .any(|line| line.contains("no longer in the template")));
+}
+
 fn review_of(file: &UpdatedFile, after: &History) -> Vec<String> {
     file_lines(&TakenOutFile { file, after }, plain())
 }
