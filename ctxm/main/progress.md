@@ -14,7 +14,7 @@
 - Merged: `REQ-010-3T-release-fixtures` (e76c61a8, 1 round; nits to 3C and W2).
 - Merged: `REQ-010-3B-versions-port` (3695a147, 2 rounds; r2 nits to 3E, 3C, 3G, W2). Q-O11 answered: "Accept the limit".
 - Merged: `REQ-012-2E-budget-tests` (da5c88e1, 2 rounds; r2 nit 2 to 2H, others a proposal). 2F and 2J now free to start (next slots).
-  - `REQ-011-2C-own-part-defaults` (core+cli): submitted 9f3c73ff; inspector ∥ reviewer r1 (lock v7 accepted, scope widening accepted).
+- Merged: `REQ-011-2C-own-part-defaults` (73a41f82, 1 round; nits to 4A, T-2, W2). 3K waits for 3C.
   - `REQ-012-2F-default-shell-check` (standard-worker, scripts): running, from 1ae9f07c.
   - `REQ-010-3C-git-tags` (foundation-worker, library-git): running, from 93db104c.
 - Merged: `REQ-011-2A-draft-values` (1 round).
