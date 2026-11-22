@@ -23,6 +23,7 @@ The table of scripts is in `docs/scripts.md`; this page says when to run which.
 | A wiki page changed | `scripts/check-wiki.sh` (it fails on a page without a one-sentence summary; `wiki-pages.md`) |
 | The API contract changed | `scripts/check-api.sh` (`../server/api-contract.md`) |
 | `flake.nix`, `nix/` or `flake.lock` changed | `scripts/check-default-shell.sh`, also a step of `check.sh` (`../architecture/toolchain/default-shell-check.md`) |
+| Before any commit of code, tests or fixtures | `scripts/check-hidden-characters.sh`, also a step of `check.sh`: no raw bidirectional or zero-width character under `scripts/`, `crates/`, `web/src/`, `tests/` |
 | Tests only | `scripts/test.sh` (unit tests, golden vectors, the scripts' Node tests, the web UI's tests) |
 | A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`packaging/README.md`); then `scripts/audit.sh` |
 | A review, a milestone test, the final test | `scripts/audit.sh`, the dependency audit; not a step of `check.sh` (`../security/audit/README.md`) |
@@ -42,7 +43,7 @@ tester; see `../testing/tiers.md`.
 ## Helpers, exit codes, budgets
 - Shared helpers, `scripts/lib/`: `common.sh` (`ensure_devshell`, `ensure_named_shell`, `die`, `CACHE_DIR`), `budget.sh`
   (`ensure_budget`, `run_within_budget`) with `budget-group.sh`, `budget-signals.sh` and `budget-run.sh`, `web.sh`, `notices.sh`,
-  `advisories.sh`, `script-tests.sh` (names every script test file; `../testing/tests-and-tags.md`).
+  `advisories.sh`, `default-shell-evaluate.sh` and `default-shell-closures.sh` (the two halves of `check-default-shell.sh`), `script-tests.sh` (names every script test file; `../testing/tests-and-tags.md`).
 - A script ends 0 on success and 1 through `die` (`error: ...` on stderr); a failing tool's own code passes through,
   except 124, which becomes 1 (`docs/scripts.md`, Exit codes).
 - Every script except `install.sh` has a time budget, 300 s by default (`CTXM_BUDGET_SECONDS`); over it, the script is

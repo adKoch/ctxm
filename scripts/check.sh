@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the minimal tier (CLAUDE.md, Verification) within its time budget (.claude/rules/nix.md rule 7): build, lint,
-# unit tests (Rust and web UI), wiki check, API contract check, third-party notices check, default-shell check.
+# unit tests (Rust and web UI), wiki check, API contract check, third-party notices check, hidden-characters check,
+# default-shell check.
 # Each step's log goes to .cache/check/<step>.log; the summary lists each step's result, its time and the time it was
 # allowed. A step is allowed its own budget (CTXM_STEP_BUDGET_SECONDS, default: the run's) or what is left of the
 # run's (CTXM_BUDGET_SECONDS), whichever is less; the run ends at the step that uses up the run's budget.
@@ -10,7 +11,7 @@ ensure_devshell "$@"
 refuse_budget_inside_budget
 
 readonly LOG_DIR="$CACHE_DIR/check"
-readonly STEPS=(build lint test check-wiki check-api check-notices check-default-shell)
+readonly STEPS=(build lint test check-wiki check-api check-notices check-hidden-characters check-default-shell)
 readonly STEP_BUDGET_VARIABLE=CTXM_STEP_BUDGET_SECONDS
 RUN_BUDGET="$(budget_seconds "$BUDGET_VARIABLE" "$DEFAULT_BUDGET_SECONDS")"
 STEP_BUDGET="$(budget_seconds "$STEP_BUDGET_VARIABLE" "$RUN_BUDGET")"

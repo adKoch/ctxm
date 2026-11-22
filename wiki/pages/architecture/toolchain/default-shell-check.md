@@ -1,34 +1,38 @@
 ---
-covers: [scripts/check-default-shell.sh, scripts/check.sh, flake.nix, flake.lock, nix/**]
+covers: [scripts/check-default-shell.sh, scripts/lib/default-shell-*.sh, scripts/check.sh, flake.nix, flake.lock, nix/**]
 reviewed: 2026-11-22
 ---
 # The default-shell check
 
-How `scripts/check-default-shell.sh`, a step of `scripts/check.sh`, keeps the rule of `shells.md`, what it does not
-see, and what the flake's files are handed beside it.
+How `scripts/check-default-shell.sh` (halves in `scripts/lib/default-shell-*.sh`), a step of `scripts/check.sh`, keeps
+the rule of `shells.md`, what it does not see, and what the flake's files are handed beside it.
 
-- It reads the input names of `flake.lock` and the evaluated outputs `devShells` and `packages`, never the text of
-  `flake.nix` or `nix/`: moving code between those files changes nothing it sees.
-- It checks the default shell, the released `ctxm` and its source archive, on every system of the flake, from the
-  derivations alone: it fetches and builds nothing; the store gets only the stand-ins and the derivations.
-- Each `advisories-*` input of `flake.lock` is replaced by a stand-in folder while it evaluates, twice, with two sets
-  that differ in content and date. A checked output fails when its closure shows a package of the audit or browser
-  shell (by store name) or a stand-in, when its derivation differs between the sets (it uses an input's path, hash
-  or date, as `pinnedDay` does), or when evaluating it reads an advisory file.
-- Not seen: a use that changes no derivation, such as an input only forced or a `pathExists` with the same answer on
-  both sets. In the real flake that use would still fetch the input. Nor an input a file fetches by itself from the
-  lock (`builtins.fetchTree`): no stand-in replaces it, so the check passes.
+- From a plain shell it first enters the default shell.
+- It reads the advisory inputs' names and locked hashes from `flake.lock` and the evaluated outputs `devShells` and
+  `packages`, never the text of `flake.nix` or `nix/`: moving code between those files changes nothing it sees.
+- It checks the default shell, the released `ctxm` and its source archive, on every system, from derivations alone:
+  it fetches and builds nothing.
+- Each `advisories-*` input is replaced by a stand-in folder while it evaluates, with three sets: `first`, `second`
+  (other content and date) and `dated` (the content of `first`, the date of `second`). A checked output fails when
+  its closure shows a package of the audit or browser shell (by store name), a stand-in, or an input at the path the
+  lock records (a fetch by the flake's own code, `builtins.fetchTree`; the path is computed from the hash); when its
+  derivation differs between the sets (path, hash or date, as `pinnedDay` does); or when evaluating it reads an
+  advisory file.
+- Not seen: a use that changes no derivation (an input only forced, a `pathExists` with the same answer on
+  all sets), which would still fetch the input.
 - Controls keep it from going blind: the audit shell must show its packages and every stand-in, and differ between
-  the sets; the browser shell must show its package; each stand-in must be where the check computes it.
-- It fails when a named shell's `CTXM_SHELL` is not its attribute name, since `ensure_named_shell` enters a shell
-  until `CTXM_SHELL` names it.
-- Not yet read: `CTXM_SETPRIV` and `CTXM_SCRIPT` (`setpriv` and `script` of `util-linuxMinimal`, by path, so nothing of
-  util-linux is on `PATH`) and `CTXM_CHROMIUM`; the check does not test that they are store paths.
-- On success it prints each checked derivation: equal output before and after a flake change means none changed.
+  `first` and `second` and between `first` and `dated` (else a host Nix not dating path inputs hides a read
+  of an input's day); the browser shell must show its package; each stand-in must sit where
+  the check computes it. A `grep` that errors (not one that finds nothing) fails the check.
+- It fails when a named shell's `CTXM_SHELL` is missing or not its attribute name (`ensure_named_shell` enters a
+  shell once and refuses one that does not name itself), and when `CTXM_SCRIPT`, `CTXM_SETPRIV` (`util-linuxMinimal`,
+  by path) or `CTXM_CHROMIUM`, read from the default and browser shells, is not a store path of its program. Values
+  from the flake are printed escaped.
+- On success it prints each checked derivation: equal output before and after a change means none changed.
 
 ## Beside the check
-A file of `nix/` (`README.md`) reaches an input only through what `flake.nix` hands it, short of fetching it itself,
-so a use the check would catch shows in the hand-over first. The check does not rely on this.
+A file of `nix/` (`README.md`) reaches an input only through what `flake.nix` hands it (or a fetch of its own),
+so a use the check would catch shows in the hand-over first.
 
 | File | Is handed |
 |---|---|

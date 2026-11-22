@@ -8,7 +8,7 @@ Source: the Verification section of `CLAUDE.md` and rule 7 of `.claude/rules/nix
 
 | Tier | Contents | Who, when |
 |---|---|---|
-| minimal | build, lint, format, unit tests, golden vectors, wiki check, API contract check, notices check, default-shell check | worker each change; reviewer once |
+| minimal | build, lint, format, unit tests, golden vectors, wiki check, API contract check, notices check, hidden-characters check, default-shell check | worker each change; reviewer once |
 | full | minimal plus end-to-end tests of CLI, server and web UI | tester at each milestone and the release end |
 
 - The minimal tier is `scripts/check.sh`. Once `web/package.json` exists it includes the web checks (TSK-019): type
