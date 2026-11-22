@@ -90,3 +90,4 @@ owner (outline topic, collector tooling, compaction-summary tokens, no library o
 - O4, the Leader baseline: "Records + transcripts".
 - O6, main's own sessions: "Yes, record them".
 AD-REQ-009 amendment 1 drafted in the library's request set (no back-fill; metrics start at the first collection); waits for the owner's approval.
+AD-REQ-009 amendment 1 approved (owner, 2026-11-22): "Approve".
