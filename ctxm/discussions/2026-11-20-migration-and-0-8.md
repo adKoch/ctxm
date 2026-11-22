@@ -196,3 +196,6 @@ has `setpriv` and `script` too and adds 5 paths (9 MiB), the owner chose "Minima
 not on PATH; scripts get `setpriv` and `script` as store paths, as with Chromium.
 1Q (the refresh's offline defect): asked whether the refresh may call a read-only `git ls-remote` to the two
 advisory repositories on GitHub (a second network call to the same upstreams), the owner: "Yes, git ls-remote".
+Correction for the owner (main, 2026-11-22): when asking about `git ls-remote`, main passed on the problem-solver's
+"no user git config"; the inspector found that the checkout's own `.git/config` and git variables in the environment
+were still read. 1Q's round 2 isolates the call fully, with tests.

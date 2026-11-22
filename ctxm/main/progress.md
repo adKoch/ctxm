@@ -13,7 +13,7 @@
 - Merged: `REQ-009-1P-unapply-held-note` (7cc36649, 1 round).
 - Merged: `REQ-012-1M-dev-shell-tools` (edd842ee, 3 rounds; util-linuxMinimal by path, owner). MILESTONE 1 COMPLETE.
 - T-1 done on edd842ee: no defect against REQ-012 req. 1-3; 2 caselist defects → fix items in flight:
-  - `REQ-012-1Q-refresh-offline` (boundary): submitted 5de2f25c; owner "Yes, git ls-remote"; merging main in + naming its test, then review.
+  - `REQ-012-1Q-refresh-offline` (boundary): reviewer PASS r1; inspector r1 1 blocking (git ls-remote still reads repo and env git config). Round 2: problem-solver.
 - Merged: `REQ-012-1R-guard-tests-present` (1 round).
   Then W1 (no item in flight), then milestones 2 and 3.
 - Next: 1N and 1P now; 1M after 1I merges (jq, coreutils, util-linux in the default shell); T-1 after 1I, 1M, 1N,
