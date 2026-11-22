@@ -2,6 +2,8 @@
 //! edit, the preview's list of files, and the drop. Every name and path is escaped; the
 //! project's own layer is named "the project's own", never by the lock's `.`.
 
+use std::collections::BTreeMap;
+
 use ctxm_core::draft::{Draft, DraftPreview, OwnFragment, PreviewFile};
 use ctxm_core::library::escaped;
 
@@ -34,18 +36,26 @@ fn setup(draft: &Draft) -> Vec<String> {
         lines.push(format!("  {OWN}: {}", own.join(", ")));
     }
     if !draft.values.is_empty() {
-        lines.push(format!("  values: {}", values(draft)));
+        lines.push(values_line(&draft.values));
     }
     lines
 }
 
-/// `wiki_path=wiki, engine=godot`, by name.
-fn values(draft: &Draft) -> String {
-    let pairs = draft
-        .values
+/// `  values: wiki_path=wiki, engine=godot`, by name; a value holding `, ` or `=` (or none) is
+/// quoted, so no value reads as a second pair.
+pub fn values_line(values: &BTreeMap<String, String>) -> String {
+    let pairs = values
         .iter()
-        .map(|(name, value)| format!("{}={}", escaped(name), escaped(value)));
-    pairs.collect::<Vec<_>>().join(", ")
+        .map(|(name, value)| format!("{}={}", escaped(name), value_shown(value)));
+    format!("  values: {}", pairs.collect::<Vec<_>>().join(", "))
+}
+
+fn value_shown(value: &str) -> String {
+    let text = escaped(value);
+    match text.is_empty() || text.contains(", ") || text.contains('=') {
+        true => format!("\"{text}\""),
+        false => text,
+    }
 }
 
 fn templates(draft: &Draft) -> String {

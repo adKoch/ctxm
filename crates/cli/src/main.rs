@@ -1,5 +1,6 @@
 //! The `ctxm` command (ADR-014). `main` only parses, runs and turns the result into an exit code.
 
+mod assignment;
 mod cli;
 mod commands;
 mod config;
