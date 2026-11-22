@@ -9,8 +9,8 @@ Every text `Version::parse` refuses, with the `VersionProblem` that names why; a
 | Refused | Examples | `VersionProblem` |
 |---|---|---|
 | an empty text | | `Empty` |
-| more than 64 characters | | `TooLong` |
 | a character other than ASCII letters, ASCII digits, `.` and `-` | `2.0/../x`, `/`, `\`, `2.0@1`, a space, a control character, `~ ^ : ? * [`, digits of other scripts | `ForbiddenCharacter` |
+| more than 64 characters | | `TooLong` |
 | not two or three numbers before the suffix | `.`, `..`, `2`, `2.0.0.0`, `-2.0`, `2.1a` | `NotNumbers` |
 | a leading zero | `2.01` | `LeadingZero` |
 | a number above 4294967295 | | `NumberTooLarge` |
