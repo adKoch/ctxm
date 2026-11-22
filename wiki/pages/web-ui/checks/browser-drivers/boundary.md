@@ -1,15 +1,19 @@
 ---
-covers: [scripts/browser/lib/chromium.mjs, scripts/browser/lib/guards.mjs, scripts/browser/lib/listeners.mjs, scripts/browser/lib/at-exit.mjs, scripts/browser/lib/processes.mjs, scripts/browser/lib/server.mjs, scripts/browser/tests/**, scripts/browser-check.sh, scripts/lib/script-tests.sh]
-reviewed: 2026-11-21
+covers: [scripts/browser/lib/chromium.mjs, scripts/browser/lib/children.mjs, scripts/browser/lib/guards.mjs, scripts/browser/lib/listeners.mjs, scripts/browser/lib/at-exit.mjs, scripts/browser/lib/processes.mjs, scripts/browser/lib/server.mjs, scripts/browser/tests/**, scripts/browser-check.sh, scripts/lib/script-tests.sh]
+reviewed: 2026-11-22
 ---
 # The browser check's boundary
 
-The browser's DevTools port is a listener, so the check crosses a trust boundary (`CLAUDE.md`, Security); this page
-says what keeps it in, what a change must keep, and what is not covered.
+The check starts browsers and servers and answers for their processes, so it crosses a trust boundary (`CLAUDE.md`,
+Security); this page says what keeps it in and what a change must keep. The pipe, the children's end and their
+limits: `pipe-and-children.md`.
 
 ## What the start gives the browser
 - The binary is `CTXM_CHROMIUM`, refused unless it is `/nix/store/<hash>-chromium-<version>/bin/chromium`, the form
-  the `browser` shell exports; `startBrowser` itself refuses any other. Nothing is looked up on `PATH`.
+  the `browser` shell exports. It is started by `CTXM_SETPRIV`, refused unless it is
+  `/nix/store/<hash>-util-linux-minimal-<version>-bin/bin/setpriv`. `startBrowser` itself refuses any other of
+  either. Nothing is looked up on `PATH`.
+- `--remote-debugging-pipe`: DevTools on two descriptors only the browser gets. The check opens no port.
 - A fresh profile and home inside the driver's folder under `.cache/browser-check/`, refused elsewhere, and a
   temporary folder in `/tmp`: the browser makes a socket there and a socket's path holds 108 bytes, so a long
   `TMPDIR` ends it with "Socket path too long" (the hang older notes blamed on a long profile path).
@@ -19,9 +23,13 @@ says what keeps it in, what a change must keep, and what is not covered.
   maker's servers at start; with it a run opens none outside loopback.
 
 ## What must not change
-- **Loopback only (`.claude/rules/network-security.md` rule 5).** `--remote-debugging-port=0` and no address switch.
-  The announced address must be `ws://127.0.0.1:<port>/…`, and the kernel's tables (`/proc/net/tcp`, `tcp6`) must
-  show that port listening on loopback addresses only; otherwise the browser is stopped before anything connects.
+- **No port (`.claude/rules/network-security.md` rule 5; owner, 2026-11-20: "Pipe, not a port").** No
+  `--remote-debugging-port`, no address switch. When the browser first answers, the listening sockets its processes
+  hold are read from the kernel (`listeners.mjs`); a TCP one, or a unix one outside its temporary folder, stops it
+  before a tab opens.
+- **Every child starts through `startEndingWithCheck`** (`children.mjs`; owner, 2026-11-20: "setpriv
+  (util-linux)"): the flake's `setpriv` by path, the program by its whole path, never a bare `spawn`. The kernel
+  then ends the child when the check ends, also by a KILL.
 - **Stop by PID (`.claude/rules/ctxm-project.md` rule 4).** The process that was started, then the processes of the
   browser's own programs whose arguments carry this run's profile or its crash-handler database. Never by name,
   never a process group.
@@ -33,19 +41,13 @@ says what keeps it in, what a change must keep, and what is not covered.
   spawn.
 - **The token stays out of logs:** `visit.address` holds it; a log gets `withoutToken(address)`.
 - **A guard comes with its abuse case** in `tests/`, starting with `catches:`: `guards.test.mjs` (decisions),
-  `start.test.mjs` (their calls at the start), `at-exit.test.mjs` (stops), each named in
-  `scripts/lib/script-tests.sh`. The entry script runs them first; one missing, failing or holding no test starts
-  no browser.
-- Two runs share nothing: port 0 for server and browser, a run folder from `mkdtemp`.
+  `start.test.mjs` (their calls at the browser's start; the server's start, and its end with a killed check),
+  `at-exit.test.mjs` (stops), each named in `scripts/lib/script-tests.sh`. The entry script runs them first; one
+  missing, failing or holding no test starts no browser.
+- Two runs share nothing: port 0 for the server, a pipe per browser, a run folder from `mkdtemp`.
 
 ## Limits
-- Any process of this host can connect to the DevTools port while a browser runs: Chromium asks for no secret. It
-  refuses a foreign `Host` and a WebSocket with a foreign `Origin`, so a web page cannot.
-- The check's Node process ended by a signal it does not turn into an exit (KILL, QUIT, …) leaves its servers,
-  browsers and `/tmp/ctxm-browser-*` folders; stop them by PID. A stop through the script (budget, Ctrl-C, TERM, a
-  killed shell) does not.
-- Chromium starts its crash handler in a session of its own, outside the process group; no switch turns it off
-  (`--disable-crashpad-for-testing` breaks every page load). It ends with its browser, and a stop kills it by PID.
+- A KILL's leftovers, a KILL that comes too early, the socket a browser keeps: `pipe-and-children.md`.
 - Text outside the UI's own fonts renders with the host's fonts.
 - The `.mjs` files are not covered by `scripts/lint.sh`; they pass Biome with `web/biome.json` when run by hand.
 - Not checked: Firefox, Safari, a host without `/proc` (the flake's platforms are Linux).

@@ -14,8 +14,9 @@ basics (a conflicted project, the DevTools protocol, the CSP control): `../brows
 - `scripts/browser-check.sh [driver ...]` enters the flake's `browser` shell and runs the drivers of
   `scripts/browser/drivers/` in `$CTXM_CHROMIUM` (`docs/scripts.md`, The browser check: the drivers, the output
   folder, the exit codes). No `google-chrome` is looked for.
-- Each driver gets a fresh fixture root (`scripts/browser/fixtures/`), its own `ctxm serve` and its own browser; the
-  default run takes about 25 s. A driver fails by a `FAIL` line (`visit.report.expect`) or an error.
+- Each driver gets a fresh fixture root (`scripts/browser/fixtures/`), its own `ctxm serve` and its own browser,
+  driven over a debugging pipe (no port) and ended with the check (`pipe-and-children.md`); the default run takes
+  about 25 s. A driver fails by a `FAIL` line (`visit.report.expect`) or an error.
 - `merge-conflicts` and `hostile-names` are the default run (`driving.md`); `merge-insertion` (`INSERT=text|paste|native REPEAT=n`)
   repeats the insertion check of `../../editor/merge-view.md`.
 - `scripts/browser/lib/` is the library: the browser and the server (`chromium.mjs`, `server.mjs`), the page
@@ -35,7 +36,8 @@ themes, sideways scroll at 400 px, the editor flows.
 | Item | What it covers |
 |---|---|
 | `extending.md` | Reading order of `scripts/browser/`, adding a driver or a fixture, porting an archive driver |
-| `boundary.md` | What keeps the browser on loopback and in throwaway folders, what must not change, the limits |
+| `boundary.md` | What keeps the browser without a port and in throwaway folders, and the children by path; what must not change |
+| `pipe-and-children.md` | The debugging pipe, what ends the browsers and servers with a killed check, the limits, adding a child |
 | `compose-and-markdown.md` | The release 0.3 drivers: fonts, Markdown preview, Compose, description |
 | `driving.md` | The hostile-names project and what the UI shows for it; tricks for driving the page |
 | `lineage.md` | The release 0.6 drivers: API token, lineage buttons, the rc.3 to rc.7 drivers |

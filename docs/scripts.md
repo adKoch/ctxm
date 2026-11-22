@@ -111,7 +111,9 @@ total                         60s of 300s
 
 ## The browser check
 `scripts/browser-check.sh` needs a built `ctxm` (`scripts/build.sh`) and nothing of the host's: it enters the
-flake's `browser` shell (a first entry downloads Chromium, about 1.9 GB) and starts that browser, headless.
+flake's `browser` shell (a first entry downloads Chromium, about 1.9 GB) and starts that browser, headless. It
+drives the browser over a debugging pipe, so the browser opens no port; each browser and each `ctxm serve` is
+started by the shell's `setpriv` (`$CTXM_SETPRIV`, by its path), so they end with the check.
 
 | Run | Does |
 |---|---|
@@ -133,11 +135,15 @@ flake's `browser` shell (a first entry downloads Chromium, about 1.9 GB) and sta
 - Exit 0 when every driver passed and all it started was stopped; 1 when one failed (`error: <n> driver(s)
   failed`), a stop could not finish after a retry (`error: could not stop …` with the PIDs to stop, then a closing
   line), or the check refused to start
-  (`error: …`: no `ctxm`, an unknown driver, a browser that is not the flake's, a DevTools port that is not on
-  loopback only, a guard test that fails, is missing, is not named in `scripts/lib/script-tests.sh` or holds no
-  test). Text from outside in these lines is escaped (`\u{…}`).
+  (`error: …`: no `ctxm`, an unknown driver, a browser or a `setpriv` that is not the flake's, a browser that holds
+  a listening socket outside its temporary folder, a guard test that fails, is missing, is not named in
+  `scripts/lib/script-tests.sh` or holds no test). Text from outside in these lines is escaped (`\u{…}`).
 - Everything the browser writes is thrown away at the end: its profile and home inside the run's folder, a
   temporary folder in `/tmp`. A stop (the budget, Ctrl-C, TERM) stops the servers and browsers it started, by PID.
+- When the check's own process is killed (KILL), its servers and browsers end within a second and no listener of
+  theirs is left; the run's folder and the browsers' `/tmp/ctxm-browser-*` folders stay: delete them. A KILL in the
+  first millisecond of a server's start can leave that `ctxm serve`: stop it by its PID
+  (`wiki/pages/web-ui/checks/browser-drivers/pipe-and-children.md`).
 - Adding a driver, and what must not change: `wiki/pages/web-ui/checks/browser-drivers/`.
 ## The dependency audit
 `scripts/audit.sh` is run at every review and at the milestone and final tests, not by `scripts/check.sh`: a

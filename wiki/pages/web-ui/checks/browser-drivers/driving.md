@@ -25,3 +25,5 @@ What the hostile-names driver builds and shows, and the tricks that make a page 
 - The UI has no Back button: press history Back (`backLeaving`). Leaving a changed screen asks; `clickLeaving`
   answers "Leave without saving".
 - `node` is not on the host path: run a probe as `nix develop .#browser --command node <script>`.
+- A probe reads a running check from `/proc` by PID: the tree under `node check.mjs`, the crash handlers (parent 1)
+  by the run's folder in their arguments, the listeners with `listenersHeldBy` (`lib/listeners.mjs`).
