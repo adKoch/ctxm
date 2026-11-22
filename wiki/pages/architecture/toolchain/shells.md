@@ -25,8 +25,9 @@ before it takes its budget.
   (`--local-db-path`); each has a `_DAY`, the day the lock records for its commit (the hash does not cover it).
   Entering needs the network again once a garbage collection removed the source.
 - `browser`: `chromium` (a 1.9 GB closure) for the real-browser check, `scripts/browser-check.sh`
-  (`../../web-ui/checks/browser-drivers/README.md`). `CTXM_CHROMIUM` is its path. Off `PATH`, nothing finds it
-  by name; the host's `PATH` stays, so the check starts `$CTXM_CHROMIUM` itself and refuses a path outside the store.
+  (`../../web-ui/checks/browser-drivers/README.md`). `CTXM_CHROMIUM` is Chromium's path, off `PATH`; the check starts
+  it by that path and refuses any other. `CTXM_SETPRIV` (from the default shell, off `PATH`) names `setpriv`, for a
+  later check to start the browser's children; no script starts it yet.
 
 ## The npm advisory database
 `npmAdvisories` (`nix/advisories.nix`) builds osv-scanner's database: every advisory under `advisories/` naming an
@@ -34,7 +35,7 @@ npm package, zipped unchanged as `osv-scanner/npm/all.zip` (12 MB). The build fa
 plain-named regular file, is not JSON or does not hold exactly one object, on a selected file left unzipped, and on an
 empty selection, naming the file or with jq's message; text from the source is printed only through the name
 allowlist. An npm advisory whose fields moved is taken for another ecosystem's and left out without a sign. `jq` and
-`zip` only build it; no shell has them (owner, same record: "Yes, jq and zip").
+`zip` build it (owner, same record: "Yes, jq and zip"); only `jq` is in the shells, for the scripts.
 
 ## Adding a tool, a shell or an input
 - A tool for every script: `packages` in `nix/default-shell.nix`, and the tool table of `README.md`.

@@ -19,12 +19,12 @@ updated; the rule is `.claude/rules/nix.md`.
   - `advisories-rustsec` (`github:rustsec/advisory-db`, 2 MB): read by `cargo-audit`.
   - `advisories-github` (`github:github/advisory-database`): read by `osv-scanner` through `npmAdvisories`. An
     800 MB download, 3.3 GB in the store; each refresh adds a copy until a garbage collection.
-- Platforms: `x86_64-linux` and `aarch64-linux`. Only x86_64 is built and checked
+- Platforms: `x86_64-linux`, `aarch64-linux`; only x86_64 is built and checked
   (`../../development/packaging/README.md`).
 - The web UI's npm packages are fetched by Nix from `web/package-lock.json` (`../../development/web/README.md`).
 
 ## The files
-`flake.nix` holds the inputs and the outputs, and imports each part by name. A part is
+`flake.nix` holds the inputs and outputs, importing each part by name. A part is
 `{ what the flake hands it }: pkgs: …`, under 200 lines.
 - `nix/product.nix`: the released `ctxm`, the web UI's packages and build, musl's notice, the source archive.
 - `nix/advisories.nix`: the advisory data as each tool reads it, with its day.
@@ -43,13 +43,15 @@ and what must not change: `default-shell-check.md`, "Beside the check".
 | `git` | 3-way merges and the library repository; the product itself never calls it (ADR-009) |
 | `vacuum-go` | validates `docs/api/openapi.yaml` (`scripts/check-api.sh`) |
 | `nodejs`, `biome` | Vite, svelte-check, Vitest; web lint and format |
+| `coreutils` | the time budgets' `timeout`, `tail`, `env`, `sleep` (`../../development/script-budgets/how-it-works.md`) |
+| `jq` | the metrics collector and the library's check |
 
-Every shell also has what `mkShell` brings (bash, coreutils, findutils, grep, sed): the time budgets' `timeout`,
-`tail`, `env` and `sleep` come from there, never from the host (`../../development/script-budgets/how-it-works.md`).
+Every shell also has `mkShell`'s bash, findutils, grep, sed.
 
 Variables: `CTXM_DEVSHELL=1` (scripts re-enter the shell unless it is set), `CTXM_WEB_NODE_MODULES` (the store's
 `node_modules`), `CTXM_WEB_LOCK_SHA256` (notices a lock changed after the shell was entered),
-`CTXM_MUSL_COPYRIGHT` (for the notices), `RUST_SRC_PATH`.
+`CTXM_MUSL_COPYRIGHT` (for the notices), `RUST_SRC_PATH`, `CTXM_SETPRIV` and `CTXM_SCRIPT` (util-linux
+programs by path, off `PATH`).
 
 ## Updating
 Tools: `nix flake update nixpkgs` in a change of its own (a plain `nix flake update` moves the advisory pins too),
