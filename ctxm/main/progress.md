@@ -10,7 +10,7 @@
 - In flight (worktrees `../context-manager-wt/<task>`, branch = task name):
 - Merged: `REQ-012-1I-flake-split` (21116bad, 2 rounds + merge of main): flake.nix 89 lines + nix/*.nix. Owner: `direnv allow` once.
   - `REQ-012-1N-manifest-floors` (boundary): submitted 31e7ceb8; inspector ∥ reviewer r1.
-  - `REQ-009-1P-unapply-held-note`: running.
+  - `REQ-009-1P-unapply-held-note`: submitted a2b68b06; inspector ∥ reviewer r1.
   - `REQ-012-1M-dev-shell-tools` (boundary): starting from 21116bad.
 - Next: 1N and 1P now; 1M after 1I merges (jq, coreutils, util-linux in the default shell); T-1 after 1I, 1M, 1N,
   1P; then W1. Milestone 1's task folders are deleted after W1 (1A, 1B, 1C, 1D, 1E, 1G, 1H, 1I, 1L, W0).
