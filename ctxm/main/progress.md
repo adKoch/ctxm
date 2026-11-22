@@ -11,7 +11,7 @@
 - Merged: `REQ-012-1I-flake-split` (21116bad, 2 rounds + merge of main): flake.nix 89 lines + nix/*.nix. Owner: `direnv allow` once.
 - Merged: `REQ-012-1N-manifest-floors` (2 rounds).
 - Merged: `REQ-009-1P-unapply-held-note` (7cc36649, 1 round).
-  - `REQ-012-1M-dev-shell-tools` (boundary): starting from 21116bad.
+  - `REQ-012-1M-dev-shell-tools` (boundary): submitted 097412cf; inspector ∥ reviewer r1.
 - Next: 1N and 1P now; 1M after 1I merges (jq, coreutils, util-linux in the default shell); T-1 after 1I, 1M, 1N,
   1P; then W1. Milestone 1's task folders are deleted after W1 (1A, 1B, 1C, 1D, 1E, 1G, 1H, 1I, 1L, W0).
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
