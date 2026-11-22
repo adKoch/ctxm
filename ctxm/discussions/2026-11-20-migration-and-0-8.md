@@ -232,3 +232,18 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   code folders; the inspector found a raw bidi control in `wiki/pages/development/web/gotchas.md:20`. Should the check
   also cover the wiki and `docs/`? Owner: "Yes, add them". Placed in 2F's fix round 1 (proposal
   `hidden-characters-in-docs`).
+
+## 2J submitted (2026-11-22): for the owner
+- Q-O14 (main to the owner, open): the browser check now talks to Chromium over a pipe and starts the browser and
+  `ctxm serve` through the flake's `setpriv`, so a KILL of the check ends them. One window stays: `setpriv` arms that
+  only once it runs, so a KILL about 2-3 ms after a `ctxm serve` starts can leave that server listening on loopback
+  (11 of 30 at 2 ms, 2 of 30 at 3 ms, 0 at other delays; a browser left that way ends itself ~0.65 s later). Closing
+  it needs a new program exported by path from `nix/` (a shell that checks its parent before running the child), or
+  a product change (`ctxm serve` ends when it cannot print its address: proposal `serve-ends-on-closed-pipe`). Accept
+  the limit (documented), or which way?
+- Information: "no listening socket at all" holds for TCP; Chromium keeps one unix socket (`SingletonSocket`) in the
+  check's mode-700 temporary folder, with no switch to turn it off. main accepted it within REQ-012 (every other
+  listener is refused).
+- Information: the worker's KILL probes left 30 folders `/tmp/ctxm-browser-*` (mode 700, the owner's user, made
+  17:58-18:15 today; nothing runs in them). The worker's removal was refused by a safety check; main leaves them for
+  the owner to remove.
