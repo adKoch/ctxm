@@ -10,7 +10,7 @@
   folders deleted; T-1 leftovers in `ctxm/tmp/v0.8-T-2/` for T-2 and the final test.
 - In flight (worktrees `../context-manager-wt/<task>`, from c215080d):
   - `REQ-010-3A-version-model` (foundation-worker, core)
-  - `REQ-011-2A-draft-values` (cli): submitted 4758d633; inspector ∥ reviewer r1 (reviewer also checks 3 server_ui e2e failures on main).
+- Merged: `REQ-011-2A-draft-values` (1 round).
   - `REQ-012-2E-budget-tests` (foundation-worker, scripts)
   - `AD-REQ-009-A3-library-check` (library repo, worktree `../ai-directives-wt/<task>`, from 051c1c7)
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
