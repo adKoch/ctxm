@@ -13,7 +13,7 @@
 - Merged: `REQ-009-1P-unapply-held-note` (7cc36649, 1 round).
 - Merged: `REQ-012-1M-dev-shell-tools` (edd842ee, 3 rounds; util-linuxMinimal by path, owner). MILESTONE 1 COMPLETE.
 - T-1 done on edd842ee: no defect against REQ-012 req. 1-3; 2 caselist defects → fix items in flight:
-  - `REQ-012-1Q-refresh-offline` (boundary): reviewer PASS r1; inspector r1 1 blocking; round 2 fix 7a7a9e30 (git fully isolated, isolation tests); inspector re-reading. Owner: proxy support?
+- Merged: `REQ-012-1Q-refresh-offline` (16ad4bb3, 2 rounds). Milestone 1 and its two T-1 defects done; nothing in flight. Next: W1.
 - Merged: `REQ-012-1R-guard-tests-present` (1 round).
   Then W1 (no item in flight), then milestones 2 and 3.
 - Next: 1N and 1P now; 1M after 1I merges (jq, coreutils, util-linux in the default shell); T-1 after 1I, 1M, 1N,
