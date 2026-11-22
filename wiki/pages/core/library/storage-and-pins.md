@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, crates/library-git/**]
-reviewed: 2026-10-31
+reviewed: 2026-11-22
 ---
 # Storage, sections, pins
 
@@ -10,6 +10,10 @@ Approved design (ADR-005). The local library and its git adapter are built; subs
   The adapter reads it with `git2` (vendored libgit2), so no `git` install is needed (ADR-009).
 - Sections: `local/` (editable) and, later, `sub/<name>/` (subscriptions).
 - A **pin** is `(source, commit)`; projects record pins in `.ctxm/ctxm.lock`.
+- Versions (REQ-010) sit beside the pin: a template's releases are listed, and the library read at a version or at a
+  commit, through the versions port (`versions/port/README.md`). A commit pin still names a commit id and nothing
+  else: a tag is refused as one, a release's own tag (`coding@2.0`) included. A version is read by finding its release
+  and opening the commit that release names, never by following a tag as a pin.
 - **Rule (ADR-005):** every operation works offline against the local library.
 - **Rule (ADR-005):** a project changes only through explicit operations such as `update`.
 - **Rule (REQ-001, P3):** edits stay local; nothing flows back to the library automatically.

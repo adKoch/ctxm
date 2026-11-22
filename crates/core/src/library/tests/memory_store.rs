@@ -6,7 +6,7 @@ use std::path::Path;
 
 use crate::library::{LibraryStore, StoreError};
 
-#[derive(Default)]
+#[derive(Debug, Default, Clone, PartialEq)]
 pub struct MemoryStore {
     templates: HashMap<String, String>,
     /// File fragments hold their bytes; a directory holds `None`.
