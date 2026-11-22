@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/**, tests/fixtures/library/**]
-reviewed: 2026-11-05
+reviewed: 2026-11-22
 ---
 # The template.toml format
 
@@ -33,7 +33,7 @@ forked-from = ["claude-base@0123abc"]   # set by join by copy (TSK-022); recorde
 test_command = "cargo test"
 
 [[entry]]                             # a link: the linked template's entries land here
-link = "claude-base"
+link = "claude-base"                  # or "claude-base@2.1-a": that released version
 
 [[entry]]                             # a fragment with its target and merge type
 fragment = "rust/CLAUDE.md"
@@ -51,6 +51,10 @@ Unknown keys are refused, so a typo is an error.
 ## Entries
 - `[[entry]]` tables are the template's order: `link` alone, or `fragment` plus `target`. A `link` with any other key
   is refused.
+- A `link` is `<name>` or `<name>@<version>` (REQ-010 A1.1): a name may hold `@`, and the last `@` separates a version
+  when one follows it (`team@2.0@1.1` is `team@2.0` at 1.1). `TemplateReference::parse` reads it: `../versions/README.md`.
+  `Manifest` keeps the link as written, and flattening still reads it whole as a name. `forked-from`'s `@` separates a
+  commit, never a version.
 - `fragment`, `target` and `link` use the canonical form. The merge type must be one of ADR-011's names. Whether the
   target's handler supports it is checked by `FormatHandler::check_merge_type`, at a save (TSK-101) and at an apply,
   which runs it for every entry before the first write (ADR-011; `../../formats/merge-types.md`).
