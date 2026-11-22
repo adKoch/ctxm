@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
+use crate::assignment::variable_value;
 use crate::commands::DraftCommand;
 use crate::exit;
 
@@ -48,8 +49,8 @@ pub enum Command {
     /// Take the project's template out (or, with a file, only that file): gives the original files
     /// back with your edits kept where they merge cleanly; shows what changes and asks first.
     Unapply(UnapplyArguments),
-    /// Make a draft of the project's setup (templates and the project's own files) and see its
-    /// result before anything is written; the draft lives in .ctxm/draft/.
+    /// Make a draft of the project's setup (templates, the project's own files and variable
+    /// values) and see its result before anything is written; the draft lives in .ctxm/draft/.
     #[command(subcommand)]
     Draft(DraftCommand),
     /// Mark a conflicted file done, once you removed the conflict markers ctxm wrote.
@@ -82,9 +83,9 @@ pub enum Command {
 pub struct ApplyArguments {
     /// The template's name; without one, the project's draft (`ctxm draft`) is applied.
     pub template: Option<String>,
-    /// A value for one of the template's variables; repeat for more (a later one wins).
+    /// A value for one of the variables of the template, or of the draft's templates; repeat for
+    /// more (a later one wins).
     #[arg(long = "var", value_name = "NAME=VALUE", value_parser = variable_value)]
-    #[arg(requires = "template")]
     pub values: Vec<(String, String)>,
     /// Show the plan and its identifier; write nothing.
     #[arg(long, conflicts_with = "yes")]
@@ -92,14 +93,6 @@ pub struct ApplyArguments {
     /// Write without asking, only if the plan is still the one a `--dry-run` printed.
     #[arg(long, value_name = "IDENTIFIER")]
     pub yes: Option<String>,
-}
-
-/// `--var name=value`, split at the first `=`; the core checks the name.
-pub(crate) fn variable_value(text: &str) -> Result<(String, String), String> {
-    match text.split_once('=') {
-        Some((name, value)) => Ok((name.to_string(), value.to_string())),
-        None => Err("expected NAME=VALUE".to_string()),
-    }
 }
 
 #[derive(clap::Args)]

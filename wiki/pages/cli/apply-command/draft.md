@@ -8,8 +8,7 @@ reviewed: 2026-11-22
 description: `docs/cli.md` ("Applying the draft"). The core plan: `../../core/history/ctxm-folder/draft-apply.md`.
 
 ## Flow (`commands/apply/drafted.rs`)
-1. `apply::run` branches on `ApplyArguments::template` (an `Option` since TSK-170); `--var` `requires` a template,
-   so clap refuses it without one (exit 1): the draft holds the values.
+1. `apply::run` branches on `ApplyArguments::template` (an `Option` since TSK-170); `--var` is accepted with no template: `with_values` joins its values to a copy of the draft (a later one wins, over the draft's too), which the plan, the review, the identifier and the lock use. Nothing is stored: `draft.toml` is only read, so a dry run, a No or a refusal leaves it byte for byte.
 2. `read_draft` before the library is opened; none is exit 1 ("name a template ... or make a draft").
 3. `plan_draft` at `library.commit()` with source `local` and `project_builtins`, the request `draft show` builds,
    so the identifier is the one `draft show --porcelain` prints in its `draft` record (one planning path, REQ-009 §3).
@@ -41,5 +40,5 @@ description: `docs/cli.md` ("Applying the draft"). The core plan: `../../core/hi
 ## Tests
 E2e only (a `DraftPlan` comes only from the core): `cli_apply_draft.rs` (dry run, `--yes` against `draft show --out`,
 porcelain, the `y` answer, status, a template added on top) and `cli_apply_draft_refusals.rs` (library moved, project
-file changed, no draft, `--var`), each with its own small library on `ApplySandbox`. The file left behind:
+file changed, no draft, `--var` without one); `cli_apply_draft_values.rs` (`--var` with a draft: review, identifier, lock, `draft.toml` untouched, quoting), each with its own small library on `ApplySandbox`. The file left behind:
 `cli_draft_kept.rs` (it shows the review beside `draft show`; the scope glob `cli_apply_draft*` does not cover it).

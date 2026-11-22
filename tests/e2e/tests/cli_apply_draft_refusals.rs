@@ -80,10 +80,11 @@ fn without_a_template_or_a_draft_apply_says_to_name_one_or_make_one() {
 }
 
 #[test]
-fn values_are_refused_without_a_template() {
+fn values_without_a_draft_are_refused_as_no_draft() {
+    // catches: `--var` with no template being read as something other than a missing draft.
     let sandbox = sandbox();
 
     let message = refused(&sandbox, &["apply", "--var", "name=value"]);
 
-    assert!(message.contains("<TEMPLATE>"), "{message}");
+    assert!(message.contains("make a draft"), "{message}");
 }

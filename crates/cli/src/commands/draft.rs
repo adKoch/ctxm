@@ -24,6 +24,8 @@ use crate::exit::ExitStatus;
 use crate::output::Output;
 
 pub use arguments::DraftCommand;
+// The one values line: `draft`'s printout and the review of applying it.
+pub(super) use printed::values_line;
 
 pub fn run(
     command: &DraftCommand,

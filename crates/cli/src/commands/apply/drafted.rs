@@ -31,8 +31,9 @@ pub fn run(
     environment: &Environment,
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
-    let draft = read_draft(&project()).map_err(failed)?;
-    let draft = draft.ok_or_else(no_draft)?;
+    let stored = read_draft(&project()).map_err(failed)?;
+    let stored = stored.ok_or_else(no_draft)?;
+    let draft = with_values(stored, &arguments.values);
     let library = open_library(environment, output)?;
     let planner = Planner {
         library: &library,
@@ -97,6 +98,13 @@ impl Session<'_> {
     fn print(&self, lines: &[String]) -> Result<(), CliError> {
         lines.iter().try_for_each(|line| self.output.line(line))
     }
+}
+
+/// The draft as this apply plans it: `--var` values join its own, a later one winning. Nothing is
+/// stored, so a No or a dry run leaves `draft.toml` as it was.
+fn with_values(mut draft: Draft, values: &[(String, String)]) -> Draft {
+    draft.values.extend(values.iter().cloned());
+    draft
 }
 
 /// Plans the draft at the library's current commit, as `ctxm draft show` does.
