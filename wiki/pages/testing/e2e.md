@@ -1,6 +1,6 @@
 ---
 covers: [tests/**]
-reviewed: 2026-11-10
+reviewed: 2026-11-22
 ---
 # End-to-end tests
 
@@ -40,6 +40,8 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
   too. `cli_json_journey.rs` is the apply/update/unapply demo, `cli_json_resolved_journey.rs` the owner's v0.5.0
   smoke test (a conflict resolved, then `unapply`); `cli_json_array_replace.rs` pins an array entry
   replaced on one or both sides (TSK-125, TSK-129).
+- A library with releases, honest or hostile, and a project locked by 0.7 (REQ-010): `release_tags`,
+  `released_templates`, `legacy_sandbox`; each case and how to add one: `helper-tools.md` (Release fixtures).
 
 - `cli_journey.rs` (milestone 3): one user's `CLAUDE.md` through apply, edit, update, conflict, resolve, `update --all`
   and unapply, checked against the original files; built from the sandboxes above.
