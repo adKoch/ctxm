@@ -25,7 +25,7 @@
     blocking (no saved test). Inspector r1: 2 blocking (false-pass path; no saved test) + 8 nits, caselist for T-1 in ctxm/tmp/<task>/inspection-round-1.md. Round 2 fix 69b6ca94: reviewer PASS; inspector r2: audit.sh's own rules still untested (blocking, rule 13). Round 3 fix cff558bd (audit.sh rules tested on stand-ins; 62 node tests); inspector re-reading (last round).
 - Merged: `REQ-012-1H-advisory-upgrades` (d3807840, 1 round): libz-sys 1.1.33, pulldown-cmark 0.13.6, happy-dom 21.0.4;
   0 known vulnerabilities (4 unsound warnings remain, owner open).
-  - `REQ-012-1D-browser-drivers` (boundary): reviewer PASS r1; inspector r1 2 blocking + 16; round 2 fix 21025d3a; inspector re-reading. (was: raw hostile
+  - `REQ-012-1D-browser-drivers` (boundary): reviewer PASS r1; inspector r1 2 blocking + 16; round 2 fix 21025d3a (1 blocking left); round 3 fix 8bd19922; inspector re-reading (last round). (was: raw hostile
     characters; a throwing stop skips the rest) + 16 nits, caselist in ctxm/tmp/<task>/. Round 2: problem-solver fixing.
 - Owner told: today's locks have advisories (libz-sys, pulldown-cmark, happy-dom; unsound git2, rustix, tokio); 1C
   lists them formally, then they go to the owner as dependency items before the reviewer blocks on them.
