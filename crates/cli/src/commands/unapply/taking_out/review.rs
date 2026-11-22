@@ -2,8 +2,8 @@
 //! the write: an update's review of the templates left (ADR-014 §3), each file only the
 //! template wrote told in the unapply's words (`restore`, `remove`, `keep`). The core keeps no
 //! reason for a kept file there (TSK-155): a kept file the history after the plan no longer
-//! names is said to be no longer managed, one a template left holds is not. Every name from
-//! the history is escaped.
+//! names is said to be no longer managed, one a template left holds gets the update's note.
+//! Every name from the history is escaped.
 
 use ctxm_core::apply::CodeRisk;
 use ctxm_core::handler::Warning;
@@ -15,7 +15,7 @@ use ctxm_core::MergeType;
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
 use crate::commands::update::review::{conflicts, templates_named};
-use crate::porcelain::{kept_unmanaged, KEPT_UNMANAGED};
+use crate::porcelain::{kept_unmanaged_after, KEPT_UNMANAGED};
 use crate::style::Style;
 
 /// The template taken out, with its pin, and the history before.
@@ -93,8 +93,11 @@ impl ReviewedFile for TakenOutFile<'_> {
     }
 
     fn note(&self) -> Option<String> {
-        let managed = self.after.file(&self.file.path).is_some();
-        kept_unmanaged(self.file, managed).then(|| KEPT_UNMANAGED.to_string())
+        match kept_unmanaged_after(self.file, self.after) {
+            true => Some(KEPT_UNMANAGED.to_string()),
+            false if self.file.change == UpdateChange::Keep => self.file.note(),
+            false => None,
+        }
     }
 
     fn conflicted(&self) -> bool {

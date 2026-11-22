@@ -1,9 +1,12 @@
 //! `ctxm unapply --template` while another template's file is held (REQ-009 §6.2): a file the
 //! template that stays dropped, after the owner edited it, is held again by the re-plan and
-//! still managed, so the review never says it is no longer managed.
+//! still managed, so the review gives `update`'s note, never "no longer managed".
 
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+
+/// `update`'s note for a file a template no longer has, the one the review gives here too (the owner: "Same as update").
+const HELD_NOTE: &str = "no longer in the template: kept as it is (edited or deleted here)";
 
 const GAME_CODE: &str = r#"[[entry]]
 fragment = "game-code.md"
@@ -70,6 +73,7 @@ fn a_file_held_by_the_template_that_stays_is_not_said_to_be_no_longer_managed() 
     assert_eq!(exit_code(&reviewed), 0, "{}", stderr_of(&reviewed));
     let review = stdout_of(&reviewed);
     assert!(review.contains("keep       README.md"), "{review}");
+    assert!(review.contains(HELD_NOTE), "{review}");
     assert!(!review.contains("no longer managed"), "{review}");
     assert_eq!(exit_code(&written), 0, "{}", stderr_of(&written));
     assert_eq!(sandbox.read("README.md"), "Readme, mine now.\n");

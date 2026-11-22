@@ -4,6 +4,7 @@
 //! --template` reads too.
 
 use ctxm_core::draft::{Draft, DraftPlan, DraftPreview, OwnFragment, PreviewFile};
+use ctxm_core::history::History;
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 
 use super::plan::update_files;
@@ -49,7 +50,7 @@ pub fn draft_apply_plan(plan: &DraftPlan, draft: &Draft) -> Vec<String> {
 fn no_longer_managed_files(plan: &UpdatePlan) -> impl Iterator<Item = String> + '_ {
     let history = plan.history();
     let files = plan.files().iter();
-    let left = files.filter(|file| kept_unmanaged(file, history.file(&file.path).is_some()));
+    let left = files.filter(|file| kept_unmanaged_after(file, history));
     left.map(|file| no_longer_managed(&file.path))
 }
 
@@ -87,6 +88,11 @@ pub const KEPT_UNMANAGED: &str = "kept as it is; no longer managed";
 /// history after it names the file). The one test behind `KEPT_UNMANAGED` and `no-longer-managed`.
 pub fn kept_unmanaged(file: &UpdatedFile, managed: bool) -> bool {
     file.change == UpdateChange::Keep && !managed
+}
+
+/// `kept_unmanaged` asked of the history after the plan: the one way to tell whether it names the file.
+pub fn kept_unmanaged_after(file: &UpdatedFile, after: &History) -> bool {
+    kept_unmanaged(file, after.file(&file.path).is_some())
 }
 
 /// One line of a previewed file.
