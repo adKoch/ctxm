@@ -181,3 +181,6 @@ false comment goes.
   re-sorts the AD items; until then no AD-D item starts and 1I no longer has to hurry.
 - Q-O2 (browser listener): "Pipe, not a port" and "setpriv (util-linux)" (both).
 - Q-O3 (terminal tool): "Add it" (`script` from util-linux, with setpriv).
+Plan questions, next four (owner, 2026-11-22): Q-O5a unsound warnings: "Warn only". Q-O1 slimmer audit shell: "Keep as
+is". Q-O4 coreutils listed in the dev shell: "Yes, list it". Q-O6: "Raise requirements" (Cargo.toml requires
+libz-sys >= 1.1.33 and pulldown-cmark >= 0.13.6; no upgrade script).
