@@ -1,6 +1,6 @@
 ---
-covers: [crates/core/src/history/own/**, crates/core/src/unapply/own.rs]
-reviewed: 2026-11-19
+covers: [crates/core/src/history/own/**, crates/core/src/unapply/own.rs, crates/core/src/history/lock/versions.rs]
+reviewed: 2026-11-22
 ---
 # The own layer once applied
 
@@ -25,9 +25,9 @@ ADR-022 §4); the plan that writes them: `draft-apply.md`.
 Unapplying every template (`Everything`, `Template` of the only one, or `File`/`TakeOriginal` of a template's last
 file, as a held file is finished later) leaves the own parts in the files as plain text and nothing of ctxm
 (REQ-009 §2a.8, the Leader's reading in TSK-169's Log), so a project with only its own layer never exists. `unapply/own.rs` (`OwnParts`):
-- The layer is read and rendered once, with the project's values and the caller's `ProjectBuiltins`, no template
-  variables: the library is not read. A rendered part naming a template's default the project has no value for
-  fails as a render does (`UnapplyError::Plan`).
+- The layer is read and rendered once, with the template defaults the lock kept (below), the project's values and
+  the caller's `ProjectBuiltins`: the library is not read. A part that cannot be rendered is
+  `UnapplyError::OwnPartUnrendered`: the render error, then "run `ctxm update` first".
 - A file marked `.` is restored onto `plain`, its original with the own part combined on it as an apply combines it
   (`targets::combine`; a file the apply created: the part alone), instead of the original
   (`../plans/unapply-plan/restore.md`). A conflict there holds a file with an original, and keeps one without
@@ -40,3 +40,11 @@ file, as a held file is finished later) leaves the own parts in the files as pla
   pruned by the filesystem adapter (`project-fs/src/folders.rs`), so a `MemoryProject` test with no `.ctxm/` path
   is enough for "`.ctxm/` is gone".
 
+
+## Extending (REQ-011 §3; the kept defaults: `own-layer-defaults.md`)
+- Something else an unapply needs from the library: one more `History` field, set in `update/whole.rs`
+  (`plan_files`) and read in `OwnParts::read`.
+- A lock key: a `LockFile` field (skipped when empty), a row of `check_added_keys` and a version of `READ_VERSIONS`
+  (`history/lock/versions.rs`), a test as in `history/tests/lock_defaults.rs`.
+- Never: an unapply reading the library; defaults refreshed by the draft apply alone (an unapply would write an
+  older default back); a default over a project value; anything kept without a rendered own part.
