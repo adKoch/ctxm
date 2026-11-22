@@ -8,7 +8,8 @@
 - Merged on main (all pushed): 1A, 1B, 1C, 1D, 1E, 1L, follow-ups 1G and 1H; check.sh 7 steps (~60 s), audit 0
   vulnerabilities (4 unsound warnings, warn only). In the library: AD-A6 (ai-directives 051c1c7, pushed).
 - In flight (worktrees `../context-manager-wt/<task>`, branch = task name):
-  - `REQ-012-1I-flake-split` (boundary): reviewer PASS r1; round 2 fix 777c62b6; inspector re-reading.
+  - `REQ-012-1I-flake-split` (boundary): reviewer PASS r1, inspector r2 nothing blocking; conflict with main
+    (toolchain/shells.md): problem-solver merging main in. After the merge the owner runs `direnv allow` once.
 - Next: 1N and 1P now; 1M after 1I merges (jq, coreutils, util-linux in the default shell); T-1 after 1I, 1M, 1N,
   1P; then W1. Milestone 1's task folders are deleted after W1 (1A, 1B, 1C, 1D, 1E, 1G, 1H, 1I, 1L, W0).
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
