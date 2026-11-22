@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Stand-in for timeout in the test of a stop that comes as a run starts (budget-start.test.mjs), first on PATH. It
+# is the real timeout, the next on PATH, but for the run of build.sh (`timeout 0 ... build.sh ...`), which it starts
+# two seconds late, as a slow machine would: until then that run has no process group.
+PATH="${PATH#*:}"
+if [[ "$1" == 0 && "$*" == *"/scripts/build.sh "* ]]; then
+  sleep 2
+fi
+exec timeout "$@"

@@ -4,26 +4,48 @@ reviewed: 2026-11-22
 ---
 # Tests of the scripts
 
-Where the saved tests of `scripts/` live, how a new one is named, and what `node --test` does with its arguments.
+Where the saved tests of `scripts/` live, how a new one is named and added, and what `node --test` does with its arguments.
 
 ## Where
-- A test of a script's Node module is `scripts/<part>/tests/*.test.mjs`, beside the module, run by `scripts/test.sh`
-  (the minimal tier). Bash steps are probed, not saved, unless a boundary rule protects them.
+- Every test of `scripts/` is `scripts/<part>/tests/*.test.mjs`, on `node --test`, run by `scripts/test.sh` (the
+  minimal tier): a Node module is tested directly, a bash script through a scratch copy of `scripts/`. Most checks of
+  a script stay probes; a test is saved for a break that can be named.
 - `scripts/audit/tests/`: the audit's escaping, readers, agreement rule and zip count; `audit.sh` and
-  `update-advisories.sh` end to end, refusals and isolation, in a scratch copy under `.cache/script-tests/` with the
-  stand-in tools of `standins/` first on `PATH` (`../security/audit/README.md`).
+  `update-advisories.sh` end to end, refusals and isolation, with the stand-in tools of `standins/` first on `PATH`
+  (`../security/audit/README.md`).
 - `scripts/browser/tests/`: the browser check's guards, its start with doubles and its stops; no browser starts
   (`../web-ui/checks/browser-drivers/boundary.md`).
-- `scripts/lib/tests/`: the refusal of a missing test file.
+- `scripts/lib/tests/`: the time budgets and the shell entry (`../development/script-budgets/tests.md`), and the
+  refusals of `scripts/test.sh` and `scripts/browser-check.sh` over the test files themselves.
 
 ## Naming
-- `scripts/lib/script-tests.sh` names every test file; a new file is added there. `scripts/browser-check.sh` refuses to
-  start when a named guard file is missing. `scripts/test.sh` runs every `*.test.mjs` it finds and does not yet compare
-  them with the list.
-- A guard's test starts with `catches:`, the break it would show; the worker roles write it, and
-  `scripts/browser/tests/guards.test.mjs` carries one.
+- `scripts/lib/script-tests.sh` names every test file. `scripts/test.sh` and `scripts/browser-check.sh` refuse to
+  start when a named file is missing or a `*.test.mjs` is not named there, and fail when a file holds no test
+  (`require_tests_as_named`, `print_test_files_without_test`).
+- A test starts with `catches:`, the break it would show.
+
+## Adding a test of a bash script
+`scripts/lib/tests/shell-entry.test.mjs` is the short example, `budget-stop.test.mjs` the one with processes.
+1. Add `scripts/<part>/tests/<what>.test.mjs` and its name in `scripts/lib/script-tests.sh`.
+2. Make the copy: `copyScripts(name)` (`scripts/lib/tests/scratch.mjs`) copies `scripts/` under
+   `.cache/script-tests/`, removed after the file's tests. Its test files are stand-ins, so a run of the copy's
+   `test.sh` never starts the real tests again.
+3. Run the copy's script with `scriptEnvironment(root, more)`: the caller's `PATH`, a home beside the copy, nothing
+   else. The case adds the shell's mark (`CTXM_DEVSHELL=1`, `CTXM_SHELL`), and `CTXM_WITHIN_BUDGET=1` unless the
+   budget is what it tests.
+4. Replace what the script would start, never the script: a stand-in tool first on `PATH` (a `standins/` folder),
+   or a step of the copy written by the case. What ran is read from marks the stand-ins leave.
+5. Assert the exit code, the whole `error:` line and that nothing was started or written.
+6. A case that starts processes uses `budgeted-script.mjs` and ends with none left.
+7. Show in the submission that the test fails on the code without its protection
+   (`../development/script-budgets/tests.md`).
+
+What must not change:
+- A test changes only its scratch copy and stops only what it started, by PID.
+- No test branch goes into a script; a tool a test needs comes from the dev shell, by the path its variable gives.
+- No case waits without a limit.
 
 ## `node --test` (Node 24)
 - Its arguments are globs, so a name that matches nothing passes with 0 tests, and a file with no tests counts as
-  one passing test (`scripts/test.sh` has the same exposure).
+  one passing test; the scripts read the TAP report for such a file.
 - A probe that runs one test names the file and reads the TAP lines, not the exit code alone.

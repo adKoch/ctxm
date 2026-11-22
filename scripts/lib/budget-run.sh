@@ -8,7 +8,8 @@
 #   stop it; the watch then stops the group itself;
 # - when the group gets TERM, the watch stays a little past the holder's grace. If the holder is gone at the end of
 #   the grace, it kills what is left, so a holder that dies in the middle of its stop leaves nothing behind. A TERM
-#   the holder did not send (a `kill 0` inside the run, or one to the watch alone) ends nothing more.
+#   the holder did not send (a `kill 0` inside the run, or one to the watch alone) ends nothing more while the
+#   holder lives, and does not put the kill off once it is gone.
 set -euo pipefail
 # shellcheck source=budget.sh
 source "$(dirname "${BASH_SOURCE[0]}")/budget.sh"
@@ -24,7 +25,7 @@ watch_holder() {
   local command_pid=$$
   TERM_AT=''
   trap '' HUP
-  trap 'TERM_AT=$SECONDS' TERM
+  trap note_term TERM
   while kill -0 "$command_pid" 2>/dev/null || [[ -n "$TERM_AT" ]]; do
     if [[ -n "$TERM_AT" ]]; then
       back_up_the_stop
@@ -34,6 +35,15 @@ watch_holder() {
       sleep 1 || true
     fi
   done
+}
+
+# A TERM starts the grace anew only while the holder runs: it may be the holder's stop, whose grace must not be cut
+# short. With the holder gone the grace keeps its start, so TERMs repeated inside the group (a member that answers
+# TERM with a `kill 0`) cannot put the kill off for good; stop_own_group starts it when no TERM had.
+note_term() {
+  if holder_is_running; then
+    TERM_AT=$SECONDS
+  fi
 }
 
 # A holder that was killed may stay a zombie until its parent collects it; it is gone all the same.
@@ -51,8 +61,8 @@ stop_own_group() {
 }
 
 # After a TERM: ends the watch once it is the last of its group. A holder still running after its grace and its KILL
-# did not stop the run: the watch goes back to watching it. The times count from the latest TERM, which the trap
-# may move while this waits.
+# did not stop the run: the watch goes back to watching it. The times count from the latest TERM that came while
+# the holder ran (note_term may move it while this waits), or from the watch's own stop.
 back_up_the_stop() {
   # A look at the group reads every process's stat, so the grace is timed by the clock, not by a count of looks.
   # SECONDS counts whole seconds, so this grace is 5 to 6 s: never shorter than the holder's. (EPOCHREALTIME is not
@@ -67,7 +77,7 @@ back_up_the_stop() {
   TERM_AT=''
 }
 
-# Kills the whole group, the watch with it, once the grace after the latest TERM is over and no holder is left to.
+# Kills the whole group, the watch with it, once the grace is over and no holder is left to.
 kill_the_rest_without_holder() {
   if ((SECONDS > TERM_AT + STOP_GRACE_SECONDS)) && ! holder_is_running; then
     kill -KILL 0

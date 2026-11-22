@@ -1,0 +1,68 @@
+// How a script enters a shell of the flake (scripts/lib/common.sh): once, and a shell that then does not say it was
+// entered is refused, with advice that fits. `nix` is a stand-in (standins/nix): a shell that sets CTXM_DEVSHELL and
+// never says its name, and that counts the entries. Each script starts as on the host: outside any shell.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, test } from "node:test";
+import { makeBudgetedScript, pathWithStandIns, startScript, stopWhatIsLeft } from "./budgeted-script.mjs";
+
+const SOURCE_COMMON = 'source "$(dirname "$0")/lib/common.sh"';
+const LEAVE_MARK = ': >"$MARKS/ran"';
+
+afterEach(stopWhatIsLeft);
+
+/** A script that enters shells with the given calls, then leaves the mark `ran`. */
+function makeScriptEntering(...entryCalls) {
+  const script = makeBudgetedScript("");
+  writeFileSync(script.path, `${["#!/usr/bin/env bash", SOURCE_COMMON, ...entryCalls, LEAVE_MARK].join("\n")}\n`);
+  return script;
+}
+
+/** Starts the script outside any shell, with the stand-in nix, and returns its end, its stderr and the entries made. */
+async function runOnHost(script, variables = {}) {
+  const holder = startScript(script, { CTXM_DEVSHELL: "", PATH: pathWithStandIns(), ...variables });
+  const end = await holder.ended;
+  const entries = join(script.marks, "entries");
+  return {
+    status: end.status,
+    stderr: (await holder.output).stderr,
+    entered: existsSync(entries) ? readFileSync(entries, "utf8").trim().split("\n") : [],
+    ran: existsSync(join(script.marks, "ran")),
+  };
+}
+
+// catches: a script that asks for two shells enters the one that does not say its name again and again without end.
+test("a script that asks for the default shell and one that does not say its name is refused at the second entry", async () => {
+  const script = makeScriptEntering('ensure_devshell "$@"', 'ensure_named_shell quiet "$@"');
+  assert.deepEqual(await runOnHost(script), {
+    status: 1,
+    stderr:
+      "error: the quiet shell was entered but does not say so; set CTXM_SHELL to its name in nix/named-shells.nix, or unset CTXM_ENTERED_SHELL if it was set outside the scripts\n",
+    entered: ["default", "quiet"],
+    ran: false,
+  });
+});
+
+// catches: ensure_named_shell enters the default shell, which sets no CTXM_SHELL, and blames the flake for it.
+test("a script that asks ensure_named_shell for the default shell is refused before any entry", async () => {
+  const script = makeScriptEntering('ensure_named_shell default "$@"');
+  assert.deepEqual(await runOnHost(script), {
+    status: 1,
+    stderr: "error: scripts/fake.sh asks ensure_named_shell for the default shell; use ensure_devshell for it\n",
+    entered: [],
+    ran: false,
+  });
+});
+
+// catches: a CTXM_ENTERED_SHELL left in the caller's environment is answered with advice to change the flake.
+test("a script started with the entry mark already set is refused and told to unset it", async () => {
+  const script = makeScriptEntering('ensure_devshell "$@"');
+  assert.deepEqual(await runOnHost(script, { CTXM_ENTERED_SHELL: "default" }), {
+    status: 1,
+    stderr:
+      "error: the default shell was entered but does not say so; set CTXM_DEVSHELL=1 in nix/default-shell.nix, or unset CTXM_ENTERED_SHELL if it was set outside the scripts\n",
+    entered: [],
+    ran: false,
+  });
+});

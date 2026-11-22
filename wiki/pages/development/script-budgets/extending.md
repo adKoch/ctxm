@@ -1,5 +1,5 @@
 ---
-covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/*.sh, flake.nix]
+covers: [scripts/lib/budget.sh, scripts/lib/budget-group.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/*.sh, flake.nix]
 reviewed: 2026-11-22
 ---
 # Giving a script its budget
@@ -15,8 +15,8 @@ How a new script, a new step of `check.sh` or a script with parts gets its time 
   never from inside another budget. Only `CTXM_SHELL` (the shell's name) says the script is in it, never a value the
   shell exports. A new shell sets `CTXM_SHELL` to its name (`../../architecture/toolchain/shells.md`).
 - A script that budgets its own parts copies `check.sh`: no `ensure_budget`, `refuse_budget_inside_budget` after
-  `ensure_devshell`, one `run_within_budget` per part, the part's variable read with `budget_seconds`, the stop
-  printed with `stop_message`. Its own traps for INT, TERM, HUP, QUIT and TSTP are back after each part.
+  `ensure_devshell`, one `run_within_budget` per part as a plain command, its answer read from `RUN_STATUS`, the
+  part's variable read with `budget_seconds`, the stop printed with `stop_message`. Its own traps for INT, TERM, HUP, QUIT and TSTP are back after each part.
 - No script has a default of its own. One that cannot fit in 300 s is a question for the owner.
 - The refresh builds the audit shell inside its own budget, directly (`../../security/audit/refresh.md`).
 
@@ -34,11 +34,10 @@ How a new script, a new step of `check.sh` or a script with parts gets its time 
   ignored, and every child inherits that. No path goes to `env` as its command: a path with `=` would be taken for an
   assignment, and `env` would print the environment and exit 0. Every child gets INT and QUIT back at their
   defaults; TTOU and TTIN are ignored, so the terminal does not stop it.
-- The watch in `budget-run.sh` is forked twice and has no output, so no script's `wait` waits for it and it never
-  holds the run's output open. TERM is ignored from before the fork until its trap is set. On TERM it stays a little
-  past the grace (timed with `SECONDS`, never `EPOCHREALTIME`, whose decimal sign follows the locale) and kills what
-  is left only if the holder is gone by then: a holder that dies in the middle of a stop must still leave nothing,
-  and a live holder is the only one that stops the run. It ignores HUP, which a suspended run gets when its holder
-  dies.
+- `run_within_budget` is never called in an `if` or before `||`: a failure inside it must end the holder
+  (`how-it-works.md`). Its helpers give their answers in variables (`RUN_STATUS`, `FIRST_STATUS`), not in a status.
+- Every signal to the run goes through `signal_run`, which waits for the run's group to exist.
+- The watch: `watch.md`, What must not change.
+- A change to the budget's code comes with its saved test, shown to fail without the change (`tests.md`).
 - A script still stops by PID what it started and leaves in the background (`.claude/rules/ctxm-project.md` rule 4);
   the budget kills leftovers only at a stop.

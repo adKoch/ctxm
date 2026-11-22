@@ -1,5 +1,5 @@
 ---
-covers: [scripts/lib/budget.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh, scripts/browser/**]
+covers: [scripts/lib/budget.sh, scripts/lib/budget-group.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh, scripts/browser/**]
 reviewed: 2026-11-22
 ---
 # Limits of the script budgets
@@ -23,8 +23,12 @@ What the time budgets of `scripts/` do not cover, and where they behave in a way
   Node sets every signal back to its default when it starts, TTOU included. With the terminal's default settings
   nothing is stopped.
 - A stop is not a rollback: a script stopped while writing (`format.sh`, a build) leaves what it had written.
-- The budget code has no saved tests (the audit and the browser check have: `../../testing/script-tests.md`). A change to `budget.sh` is probed with a scratch copy of `scripts/` whose steps
-  are replaced by fakes, run as `nix develop <worktree> --command bash <copy>/scripts/check.sh` (`../wiki-pages.md`,
-  Checking a copy of the wiki, is the same recipe).
+- A signal that reaches the holder between the start of a run and the holder noting the run's number (two
+  commands of `start_run`) finds no run to stop. An ending signal still ends the holder, and the watch stops the
+  run within a second; a Ctrl-Z there suspends the holder alone.
+- A run that is never given a process group (a `timeout` that is not coreutils') keeps a stop waiting for the
+  group for as long as the run lasts.
+- The saved tests (`tests.md`) cover the stops and the refusals; the cases of this page and a holder killed in the
+  middle of a stop or while suspended are probed, not saved.
 - A script's own child killed outright (KILL) leaves what that child started; Chromium's crash handler, in a session
   of its own, leaves the group too (`../../web-ui/checks/browser-drivers/boundary.md`).

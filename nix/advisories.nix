@@ -17,7 +17,8 @@ let
   # message), when a selected file is not zipped (`-MM`; a repeated name too), and when none is selected. It cannot
   # tell an npm advisory whose fields moved from an advisory of another ecosystem: such a record is left out
   # without a sign. Text from the source is printed only after the name allowlist, or with others shown as `?`.
-  # jq and zip only build it (owner, ctxm/discussions/2026-11-20-migration-and-0-8.md).
+  # zip only builds it, and jq builds it here (owner, ctxm/discussions/2026-11-20-migration-and-0-8.md); jq is a
+  # tool of the default shell too (nix/default-shell.nix).
   npmAdvisories =
     pkgs:
     pkgs.runCommand "npm-advisories"

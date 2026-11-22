@@ -22,7 +22,7 @@ die() {
 # so every script works the same from a plain host shell and from `nix develop`.
 ensure_devshell() {
   if [[ "${CTXM_DEVSHELL:-}" == "1" ]]; then
-    unset CTXM_ENTERED_SHELL
+    forget_shell_entry default
     return
   fi
   enter_flake_shell default "$@"
@@ -31,15 +31,27 @@ ensure_devshell() {
 # Re-runs the calling script inside the flake's shell of that name (`audit`, `browser`) unless already there. Only
 # CTXM_SHELL, which each of those shells sets to its own name, says so: a value a shell exports (CTXM_CHROMIUM, the
 # advisory paths) is never taken for it, so one exported on the host does not stand in for the shell. Every such
-# shell sets CTXM_DEVSHELL=1, so ensure_devshell would stop in whichever shell the caller is in.
+# shell sets CTXM_DEVSHELL=1, so ensure_devshell would stop in whichever shell the caller is in. The default shell
+# sets no CTXM_SHELL: it is ensure_devshell's.
 ensure_named_shell() {
   local name=$1
   shift
+  if [[ "$name" == default ]]; then
+    die "$(shown_script_path) asks ensure_named_shell for the default shell; use ensure_devshell for it"
+  fi
   if [[ "${CTXM_SHELL:-}" == "$name" ]]; then
-    unset CTXM_ENTERED_SHELL
+    forget_shell_entry "$name"
     return
   fi
   enter_flake_shell "$name" "$@"
+}
+
+# Clears the mark of the entry into that shell, and no other shell's: a script that asks for two shells keeps the
+# mark of the one that does not say its name, and is refused there instead of entering it again without end.
+forget_shell_entry() {
+  if [[ "${CTXM_ENTERED_SHELL:-}" == "$1" ]]; then
+    unset CTXM_ENTERED_SHELL
+  fi
 }
 
 # Entering a shell may download (a first entry, or one after a garbage collection), so it happens before a budget is
@@ -55,13 +67,22 @@ enter_flake_shell() {
 
 refuse_shell_entry() {
   if [[ "${CTXM_ENTERED_SHELL:-}" == "$1" ]]; then
-    die "the $1 shell was entered but does not say so; set its CTXM_SHELL in nix/named-shells.nix" \
-      "(CTXM_DEVSHELL for default, in nix/default-shell.nix)"
+    die "the $1 shell was entered but does not say so; $(print_shell_mark_advice "$1")," \
+      "or unset CTXM_ENTERED_SHELL if it was set outside the scripts"
   fi
   if [[ -n "${CTXM_WITHIN_BUDGET:-}" ]]; then
     die "$(shown_script_path) cannot enter the $1 shell inside another script's budget; run it by itself"
   fi
   command -v nix >/dev/null || die "nix not found; install Nix with flakes enabled (docs/setup.md)"
+}
+
+# What a shell says it was entered with: the default shell CTXM_DEVSHELL, every other its name in CTXM_SHELL.
+print_shell_mark_advice() {
+  if [[ "$1" == default ]]; then
+    printf 'set CTXM_DEVSHELL=1 in nix/default-shell.nix'
+  else
+    printf 'set CTXM_SHELL to its name in nix/named-shells.nix'
+  fi
 }
 
 # Prints the calling script's absolute path, for running it again.

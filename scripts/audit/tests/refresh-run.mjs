@@ -3,10 +3,10 @@
 // nix, git, data or network is needed. The run gets only the variables a refresh needs, the test's own and the ones
 // a case plants.
 import { spawnSync } from "node:child_process";
-import { chmodSync, cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { REPO_ROOT, makeScratchDir } from "./scratch.mjs";
+import { copyScripts } from "../../lib/tests/scratch.mjs";
 
 const STANDINS = fileURLToPath(new URL("./standins/", import.meta.url));
 const UPSTREAMS = { rustsec: "rustsec/advisory-db", github: "github/advisory-database" };
@@ -30,10 +30,9 @@ export const PINNED = { rustsec: "a".repeat(40), github: "b".repeat(40) };
  * @param {RefreshSetup} setup
  */
 export function runRefresh(setup) {
-  const scratch = makeScratchDir("refresh");
-  const root = join(scratch, "repo");
+  const root = copyScripts("refresh");
+  const scratch = join(root, "..");
   const home = join(scratch, "home");
-  cpSync(join(REPO_ROOT, "scripts"), join(root, "scripts"), { recursive: true });
   mkdirSync(home);
   const lockAtStart = lockPinning(PINNED);
   writeFileSync(join(root, "flake.lock"), lockAtStart);
