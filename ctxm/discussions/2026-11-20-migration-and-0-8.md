@@ -165,3 +165,26 @@ isolation, the controls, the shell check, the two no-answer refusals) stays bloc
 round 3 (the last), not a separate item. N8 (scope reaches `scripts/test.sh` and `tests-and-tags.md`) is accepted.
 Replan saved as `ctxm/plans/v0.8.md` (planner run `v0.8-replan`); main answered Q-M1 to Q-M5 in the plan. Placed
 proposals deleted (13); the rest wait in `ctxm/proposals/` with the plan's questions Q-O1 to Q-O9 for the owner.
+
+## 1L inspection (main, 2026-11-21)
+The inspector found that `unapply --template`'s review can say "kept as it is; no longer managed" for a file a
+template that stays still holds (a case 0.7 already had). main: a defect against REQ-009 (the review says something
+false); 1L's round 2 (problem-solver) first reproduces it end to end; if it reproduces, the review reads the history
+after the plan, as the draft's apply review does, with a saved regression test. If it does not reproduce, only the
+false comment goes.
+
+## Plan questions, first four (owner, 2026-11-22)
+- Q-O7 (cleanupPeriodDays): "No, keep the date".
+- Q-O8 (back-fill range): "We don't need to back-fill. Let's just start gathering metrics from now on". This drops
+  the back-fill the owner chose on 2026-11-21 ("With 0.8, back-fill") and with it AD-REQ-009's Leader baseline (group
+  D) and the dated chain's reason (M10). main: an amendment to the library's REQ-009 for the owner, then the planner
+  re-sorts the AD items; until then no AD-D item starts and 1I no longer has to hurry.
+- Q-O2 (browser listener): "Pipe, not a port" and "setpriv (util-linux)" (both).
+- Q-O3 (terminal tool): "Add it" (`script` from util-linux, with setpriv).
+Plan questions, next four (owner, 2026-11-22): Q-O5a unsound warnings: "Warn only". Q-O1 slimmer audit shell: "Keep as
+is". Q-O4 coreutils listed in the dev shell: "Yes, list it". Q-O6: "Raise requirements" (Cargo.toml requires
+libz-sys >= 1.1.33 and pulldown-cmark >= 0.13.6; no upgrade script).
+Last plan questions (owner, 2026-11-22): Q-O5b accepted-advisory list: "Add a list". Q-O5c/d (minimum record count;
+date from the data): "you decide"; main: no minimum (the refresh's before/after counts and the audit's controls stay
+the guard); the printed date comes from the data (the newest advisory's own date), in item 2G. Held-file wording for
+`unapply --template`: "Same as update". Q-O9 wiki root at 10 items: "Nest an area" (librarian, W1).

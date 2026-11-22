@@ -1,5 +1,9 @@
 # Plan AD-REQ-009: metrics for comparing template setups
 
+> **Superseded in part (main, 2026-11-22):** after AD-REQ-009 amendment 1 (no back-fill) the order, group D (dropped),
+> M10 (dropped), C1/C2 (folded into 0.8 item 1M) and the changes to A3, A5, B1, B3, B5, C4, C6, T-B and T-C are as
+> in `ctxm/plans/v0.8.md`, section "AD-REQ-009". Where the two differ, `v0.8.md` wins.
+
 Planner run `AD-REQ-009-plan` (2026-11-21; replanned the same day after the owner's answers), saved by main as
 written. Request set: the library's `/home/adam/projects/ai-directives/main/requests/REQ-009-setup-metrics/request.md`
 (approved 2026-11-21, owner's answers recorded) and its `doc-map.md`.

@@ -1,0 +1,65 @@
+// No configuration or variable of the repository, the home or the caller reaches the audit's tools (run_tool,
+// scan_npm's --config, prepare_work_dir): each would hide a finding or fetch.
+import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { runAudit } from "./audit-run.mjs";
+
+const CRATE_FINDING = /^Cargo\.lock: vulnerable libz-sys 1\.1\.29 RUSTSEC-2026-0544 /m;
+const NPM_FINDING = /^web\/package-lock\.json: vulnerable happy-dom 21\.0\.1 GHSA-834v-8h66-3h79 /m;
+const CRATE_IGNORE = '[advisories]\nignore = ["RUSTSEC-2026-0544"]\n[yanked]\nenabled = false\n';
+const NPM_IGNORE = '[[IgnoredVulns]]\nid = "GHSA-834v-8h66-3h79"\nreason = "planted"\n';
+
+/** @param {string} folder @param {string} name @param {string} text */
+function plantFile(folder, name, text) {
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, name), text);
+}
+
+test("an osv-scanner.toml beside the npm lock or at the root does not hide a finding", () => {
+  const run = runAudit({
+    plant: ({ root }) => {
+      plantFile(join(root, "web"), "osv-scanner.toml", NPM_IGNORE);
+      plantFile(root, "osv-scanner.toml", NPM_IGNORE);
+    },
+  });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stdout, NPM_FINDING);
+});
+
+test("a .cargo/audit.toml where the audit is started does not hide a finding", () => {
+  const run = runAudit({ plant: ({ root }) => plantFile(join(root, ".cargo"), "audit.toml", CRATE_IGNORE) });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stdout, CRATE_FINDING);
+});
+
+test("an audit.toml in the caller's home or CARGO_HOME does not hide a finding", () => {
+  const run = runAudit({
+    plant: ({ home, cargoHome }) => {
+      plantFile(join(home, ".cargo"), "audit.toml", CRATE_IGNORE);
+      plantFile(cargoHome, "audit.toml", CRATE_IGNORE);
+    },
+  });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stdout, CRATE_FINDING);
+});
+
+test("an audit.toml above the run's folder in .cache/ does not hide a finding", () => {
+  const run = runAudit({
+    plant: ({ root }) => {
+      plantFile(join(root, ".cache", ".cargo"), "audit.toml", CRATE_IGNORE);
+      plantFile(join(root, ".cache", "audit", ".cargo"), "audit.toml", CRATE_IGNORE);
+    },
+  });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stdout, CRATE_FINDING);
+});
+
+test("the caller's proxy and token variables do not reach the tools", () => {
+  const callerEnvironment = { HTTPS_PROXY: "http://127.0.0.1:9", GITHUB_TOKEN: "planted", OSV_SCANNER_CONFIG: "x" };
+  const run = runAudit({ callerEnvironment });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stdout, CRATE_FINDING);
+  assert.match(run.stdout, NPM_FINDING);
+});

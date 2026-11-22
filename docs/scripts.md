@@ -3,12 +3,12 @@
 Every script works from a plain host shell (it re-enters `nix develop`; `install.sh` needs only `nix build`) and
 from inside the dev shell.
 Logs and scratch files go to `.cache/` (ignored by git): `scripts/check.sh` writes `.cache/check/<step>.log`, the
-notices scripts `.cache/notices/`.
+notices scripts `.cache/notices/`, the browser check `.cache/browser-check/<run>/`.
 
 | Script | Does |
 |---|---|
 | `scripts/build.sh` | the web UI into `web/dist/` (`vite build`, then a check of the page against the server's CSP), then `cargo build` of the workspace |
-| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), then the web UI's tests (`vitest run`) |
+| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of the scripts' Node modules (`node --test` on `scripts/**/tests/*.test.mjs`), then the web UI's tests (`vitest run`) |
 | `scripts/lint.sh` | shellcheck on scripts; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text |
 | `scripts/format.sh` | `cargo fmt` and `biome check --write` (in `web/`) in place |
 | `scripts/check-wiki.sh` | the wiki's limits, front matter and READMEs (`wiki/guidelines.md`) and that every page opens with a one-sentence summary under its title; any of these failing fails the check |
@@ -17,6 +17,9 @@ notices scripts `.cache/notices/`.
 | `scripts/check-notices.sh` | fails when `THIRD-PARTY-NOTICES` differs from what `scripts/notices.sh` writes from the locks: a dependency without its notice, a hand edit, or a crate license `scripts/notices/about.toml` does not accept |
 | `scripts/check-default-shell.sh` | fails when the default dev shell, the released `ctxm` or its source archive would pull Chromium, the audit's tools or the advisory data (`flake.nix`'s `audit` and `browser` shells); each advisory input is replaced by a stand-in while evaluating, twice with two different sets, so it fetches and builds nothing and sees any use of an input that changes a checked derivation; also fails when a named shell's `CTXM_SHELL` is not its name; prints each checked derivation |
 | `scripts/check.sh` | the minimal tier: the steps above except `format.sh` and `notices.sh`, one log per step in `.cache/check/`; the summary gives each step's result, time and allowed time (Time budgets) |
+| `scripts/browser-check.sh [driver ...]` | the real-browser check, outside the minimal tier: drives the web UI of `ctxm serve` in the flake's Chromium (the `browser` shell), never a browser of the host's; runs its guards' tests first, then the drivers, each on a fresh fixture (The browser check) |
+| `scripts/audit.sh` | the dependency audit: fails when `Cargo.lock` or `web/package-lock.json` pins a package with a known vulnerability, naming the package, its version and the advisory; offline, against the advisory data `flake.lock` pins, whose days it prints; not a step of `check.sh` (The dependency audit) |
+| `scripts/update-advisories.sh` | refreshes that advisory data: moves the two advisory inputs of `flake.lock`, and only those, to their newest commits; the only script that fetches advisory data; prints the day and the number of records before and after (The dependency audit) |
 | `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH`; `--help` / `-h` prints the usage (`packaging.md`) |
 
 The release binary is built by `nix build`; `scripts/install.sh` calls it and needs only Nix, not the dev shell
@@ -92,3 +95,106 @@ total                         60s of 300s
   `error: scripts/check.sh stopped: over its budget of 300s (the default; CTXM_BUDGET_SECONDS sets it)`.
 - A stopped step's time includes ending what it had started; its log holds what it printed until the stop.
 - With a failed or stopped step the run exits 1, ending with `error: <n> step(s) failed`.
+
+## The browser check
+`scripts/browser-check.sh` needs a built `ctxm` (`scripts/build.sh`) and nothing of the host's: it enters the
+flake's `browser` shell (a first entry downloads Chromium, about 1.9 GB) and starts that browser, headless.
+
+| Run | Does |
+|---|---|
+| `scripts/browser-check.sh` | every driver of the default run, all at once (about 25 s) |
+| `scripts/browser-check.sh <driver> ...` | only the named drivers; an unknown name is refused and lists the names |
+| `CTXM_BINARY=<path> scripts/browser-check.sh` | checks that `ctxm` (a release build, `result/bin/ctxm`) instead of `target/debug/ctxm` |
+
+| Driver | Drives |
+|---|---|
+| `merge-conflicts` | the library and the projects, then resolves three conflicts in the merge view: typed (a CRLF file), by the revert arrows, and after a review that went stale; the page's CSP with a control violation |
+| `hostile-names` | preview and Compose (by link, by copy, with refused names), then a project whose folder, file and content hold RLO, ZWSP and NBSP: none may show raw |
+| `merge-insertion` | not in the default run: with `INSERT` (`text`, `paste` or `native`) and `REPEAT=<n>` (1 to 100) it repeats a three-line insertion into the merge view and reads it back; another value is refused |
+
+- Each run writes a folder `.cache/browser-check/run-<id>/`: `<driver>.log` (the text of every screen, `PASS` and
+  `FAIL` lines), `<driver>/shots/` (screenshots; `failed.png` after an error) and `<driver>/root/` (the fixture's
+  home, library and projects). Two runs at once share nothing. Delete the folders when they are not needed.
+- The summary names the browser and gives one line per driver: `ok` or `FAILED`, its time and its log. A driver
+  fails by a `FAIL` line or by an error (a `FAILED` line: a control that never came, a server that did not start).
+- Exit 0 when every driver passed and all it started was stopped; 1 when one failed (`error: <n> driver(s)
+  failed`), a stop could not finish after a retry (`error: could not stop …` with the PIDs to stop, then a closing
+  line), or the check refused to start
+  (`error: …`: no `ctxm`, an unknown driver, a browser that is not the flake's, a DevTools port that is not on
+  loopback only, a failing or missing guard test). Text from outside in these lines is escaped (`\u{…}`).
+- Everything the browser writes is thrown away at the end: its profile and home inside the run's folder, a
+  temporary folder in `/tmp`. A stop (the budget, Ctrl-C, TERM) stops the servers and browsers it started, by PID.
+- Adding a driver, and what must not change: `wiki/pages/web-ui/checks/browser-drivers/`.
+## The dependency audit
+`scripts/audit.sh` is run at every review and at the milestone and final tests, not by `scripts/check.sh`: a
+known-vulnerable dependency blocks a merge (`.claude/rules/network-security.md` rule 12). It enters the flake's
+`audit` shell before the time budget starts. Entering it downloads the advisory data (about 800 MB) when the store
+lacks it: the first time, after a garbage collection, and after a refresh made on another machine. After a change to
+`web/package-lock.json` the entry also rebuilds the web packages, which may fetch new ones; without a network that
+entry fails with Nix's own error, never with a pass.
+
+```
+advisory data: crates 2026-11-19 (RustSec), npm 2026-11-20 (GitHub): the days flake.lock records
+control: the crates data finds time 0.1.43 RUSTSEC-2020-0071
+control: the npm data finds lodash 4.17.20 GHSA-35jh-r3h4-6jhm
+Cargo.lock: vulnerable libz-sys 1.1.29 RUSTSEC-2026-0544 "libs-sys: heap buffer overflow"
+Cargo.lock: warning unsound tokio 1.53.2 RUSTSEC-2026-0386 "`AsyncFd::new` and related constructors violate I/O safety"
+Cargo.lock: known vulnerabilities: 1
+web/package-lock.json: known vulnerabilities: 0
+error: the locked dependencies have known vulnerabilities (1, listed above); one blocks a merge, and changing a dependency is the owner's decision
+```
+
+- **What it reads.** `Cargo.lock` with `cargo-audit` against RustSec's advisories, and `web/package-lock.json`
+  (development packages too) with `osv-scanner` against GitHub's advisories for npm. Both are the copies `flake.lock`
+  pins: the audit never fetches, and gives the same answer without a network.
+- **The days** are the days `flake.lock` records for the two sources' commits. There is no age limit: read the days,
+  and refresh when they are old.
+- **A finding** is one line on stdout: the lock, `vulnerable`, the package, its version, the advisory and its title.
+  A field that is not a plain word is quoted and escaped (`\n`, `\"`, `\\`, `\u{1b}`) and cut after 200 characters
+  (`"…"...`), so advisory text cannot forge a line or reach the terminal as a control sequence.
+- **A warning** (`warning <kind>`: `unsound`, `unmaintained`, `notice`) is an advisory that names no vulnerability. It
+  is printed and does not fail the audit. Yanked crates are not checked: that asks crates.io.
+- **Exit codes.** 0: no known vulnerability. 1: a known vulnerability (the `error:` line counts them), or no answer.
+- **No answer is never a pass.** The audit fails (exit 1, one `error:` line on stderr) when
+  - the shell holds other data than `flake.lock` pins, as one entered before a refresh does: leave it and run again;
+  - a control fails: each tool must first find a known advisory in a seeded lock (`scripts/audit/controls/`), so
+    missing, empty or cut data cannot pass;
+  - a tool fails, its report cannot be read or hides advisories by a setting, a lock is missing or lists no package,
+    the tool's exit code and its report disagree, or the findings counted do not match that answer. The line names
+    the log in the run's folder, `.cache/audit/run.*/`.
+- **Configuration.** The tools run with an empty home, no environment but `PATH`, and their own configuration in
+  the run's folder: an `audit.toml` or `osv-scanner.toml` of the repository or the home is not read, so none can
+  ignore an advisory. There is no list of accepted advisories.
+- **The tools are not checked.** `cargo-audit`, `osv-scanner` and `node` are the first on `PATH`, which in the audit
+  shell are its own. The shell check compares the data only: variables set by hand to the flake's exact values pass
+  it with whatever tools are on `PATH`.
+- It writes only in a folder of its own under `.cache/audit/`, one per run, so two audits in one checkout do not
+  meet. The folder is removed when the audit answered (found vulnerabilities or none) and kept after no answer, for
+  the log its error line names; a later run removes kept folders older than the longest time budget (28 hours).
+- Its rules (the isolation, the controls, the shell check, the no-answer refusals) have saved tests on stand-in tools
+  in `scripts/audit/tests/`, run by `scripts/test.sh`.
+
+### Refreshing the advisory data
+`scripts/update-advisories.sh` runs `nix flake update advisories-rustsec advisories-github` into a lock of its own in a
+folder of the run under `.cache/update-advisories/`, based on a copy of `flake.lock` taken at its start; it builds the
+audit shell from it, counts, and only then renames the new lock from that folder over `flake.lock`, so nothing is
+staged outside `.cache/`. A refresh that fails or is stopped leaves `flake.lock` as it was, and one that finds
+`flake.lock` changed since its start (a checkout, a merge) refuses and leaves it as it is now: run it again. The run's
+folder is kept after a failure or a `before:` line naming its log, and removed by a later run once older than 28
+hours. Never refresh with a plain `nix flake update`: it moves the tools too.
+
+```
+before: crates 2026-11-19, 1550 advisories (RustSec); npm 2026-11-20, 8174 records (GitHub)
+after:  crates 2026-11-21, 1556 advisories (RustSec); npm 2026-11-21, 8180 records (GitHub)
+flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock by itself
+```
+
+- When: at the start of each release and before each release candidate.
+- Compare the counts: no lower bound is set, so a sharp drop is the only sign of data that finds less. `before` is
+  not counted when the data pinned now is no longer in the store (it is not fetched again for a count) or cannot be
+  counted; new data that cannot be counted is not installed.
+- The download (about 800 MB) counts in the time budget; on a slow connection give it more:
+  `CTXM_BUDGET_SECONDS=1500 scripts/update-advisories.sh`.
+- Then run `scripts/audit.sh` from a plain shell and commit `flake.lock` as a change of its own
+  (`.claude/rules/nix.md` rule 3). Each refresh leaves the old data in the Nix store (3.3 GB) until a garbage
+  collection.

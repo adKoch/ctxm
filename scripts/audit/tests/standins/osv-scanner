@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+// Stand-in for osv-scanner in the tests of scripts/audit.sh (scripts/audit/tests/audit-run.mjs). It answers
+// `scan source --offline --config <file> --local-db-path <db> --format json --lockfile package-lock.json:<lock>` from
+// <db>/npm.txt, one advisory a line: `<package> <version> <id> <summary>`.
+// It behaves as osv-scanner does where the audit's isolation matters (probed in REQ-012-1C, rounds 1 and 2):
+// - with --config it reads only that file; without it, osv-scanner.toml beside the lock. An `[[IgnoredVulns]]` there
+//   leaves the advisory out, and the report does not say so;
+// - without --offline it would ask the network, which here is a failure (exit 127);
+// - it fails (exit 127) when it gets anything of the caller's environment but PATH, HOME and CARGO_HOME.
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+// PWD, SHLVL and _ are what a shell between the audit and the tool adds (the tests' stand-in node is one).
+const ALLOWED_ENVIRONMENT = new Set(["PATH", "HOME", "CARGO_HOME", "PWD", "SHLVL", "_"]);
+
+try {
+  const options = readOptions(process.argv.slice(2));
+  const report = scan(options, readIgnored(options));
+  process.stdout.write(JSON.stringify(report));
+  process.exitCode = report.results.length > 0 ? 1 : 0;
+} catch (error) {
+  process.stderr.write(`osv-scanner stand-in: ${error instanceof Error ? error.message : error}\n`);
+  process.exitCode = 127;
+}
+
+/** @param {string[]} args */
+function readOptions(args) {
+  const foreign = Object.keys(process.env).filter((name) => !ALLOWED_ENVIRONMENT.has(name));
+  if (foreign.length > 0) throw new Error(`the caller's environment reached the tool: ${foreign.join(" ")}`);
+  if (args[0] !== "scan" || args[1] !== "source" || valueOf(args, "--format") !== "json") {
+    throw new Error("usage: scan source ... --format json");
+  }
+  if (!args.includes("--offline")) throw new Error("would fetch advisories");
+  const lockfile = valueOf(args, "--lockfile");
+  if (!lockfile.startsWith("package-lock.json:")) throw new Error("only package-lock.json locks are known here");
+  return {
+    db: valueOf(args, "--local-db-path"),
+    lock: lockfile.slice("package-lock.json:".length),
+    config: args.includes("--config") ? valueOf(args, "--config") : undefined,
+  };
+}
+
+/** @param {string[]} args @param {string} name */
+function valueOf(args, name) {
+  const value = args[args.indexOf(name) + 1];
+  if (!args.includes(name) || !value) throw new Error(`${name} is missing`);
+  return value;
+}
+
+/** @param {{ lock: string, config?: string }} options */
+function readIgnored({ lock, config }) {
+  const path = config ?? join(dirname(lock), "osv-scanner.toml");
+  const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+  return [...text.matchAll(/\[\[IgnoredVulns\]\]\s*id\s*=\s*"([^"]*)"/g)].map((found) => found[1]);
+}
+
+/** @param {{ db: string, lock: string }} options @param {string[]} ignored */
+function scan({ db, lock }, ignored) {
+  const packages = Object.entries(JSON.parse(readFileSync(lock, "utf8")).packages ?? {})
+    .filter(([path]) => path.startsWith("node_modules/"))
+    .map(([path, entry]) => ({ name: path.slice("node_modules/".length), version: entry.version }));
+  const advisories = readFileSync(join(db, "npm.txt"), "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => line.split(" "))
+    .filter(([, , id]) => !ignored.includes(id));
+  const found = packages
+    .map((found) => ({
+      package: { ...found, ecosystem: "npm" },
+      vulnerabilities: advisories
+        .filter(([name, version]) => name === found.name && version === found.version)
+        .map(([, , id, ...summary]) => ({ id, summary: summary.join(" ") })),
+    }))
+    .filter((entry) => entry.vulnerabilities.length > 0);
+  return { results: found.length > 0 ? [{ source: { path: lock, type: "lockfile" }, packages: found }] : [] };
+}

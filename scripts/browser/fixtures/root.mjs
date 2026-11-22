@@ -1,0 +1,85 @@
+// A fixture root: a throwaway home, library and projects for one driver, made with the real `ctxm` and the dev
+// shell's `git`. Nothing of the host's is read: the home is the root's own, and so are the library and the registry.
+
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+const COMMITTER = {
+  GIT_AUTHOR_NAME: "t",
+  GIT_AUTHOR_EMAIL: "t@t",
+  GIT_COMMITTER_NAME: "t",
+  GIT_COMMITTER_EMAIL: "t@t",
+};
+const OK = 0;
+/** `ctxm update` ends with 2 when it left conflicts, which is what a conflict fixture wants. */
+export const CONFLICTS_LEFT = 2;
+
+/** Makes a new folder into a root: only its home; the first fixture makes the library. */
+export function makeRoot(folder, ctxm) {
+  mkdirSync(join(folder, "home"), { recursive: true });
+  return new Root(folder, ctxm);
+}
+
+export class Root {
+  /** @param {string} folder @param {string} ctxm the binary under test */
+  constructor(folder, ctxm) {
+    this.folder = folder;
+    this.ctxmPath = ctxm;
+  }
+
+  /** The environment of every command on the root, `ctxm serve` included. */
+  environment() {
+    return {
+      PATH: process.env.PATH,
+      HOME: join(this.folder, "home"),
+      CTXM_LIBRARY: join(this.folder, "lib"),
+      ...COMMITTER,
+    };
+  }
+
+  /** Writes a file under the root, making its folders. */
+  write(path, content) {
+    mkdirSync(dirname(join(this.folder, path)), { recursive: true });
+    writeFileSync(join(this.folder, path), content);
+  }
+
+  /** @returns {string} the content of a file under the root */
+  read(path) {
+    return readFileSync(join(this.folder, path), "utf8");
+  }
+
+  /** Writes a file of the library; `commit` records it. */
+  writeLibrary(path, content) {
+    this.write(join("lib", "local", path), content);
+  }
+
+  /** Makes a project's folder under the root, for a `ctxm apply` to it. */
+  makeProject(project) {
+    mkdirSync(join(this.folder, project), { recursive: true });
+  }
+
+  /** Runs `ctxm` in a folder of the root, answering its question with yes; fails on a status not expected. */
+  ctxm(project, args, expected = OK) {
+    return this.#run(this.ctxmPath, ["-C", join(this.folder, project), ...args], expected);
+  }
+
+  /** Runs `git` in the library's repository and returns what it printed. */
+  git(...args) {
+    return this.#run("git", ["-C", join(this.folder, "lib"), ...args], OK);
+  }
+
+  /** Records every change of the library as one commit. */
+  commit(message) {
+    this.git("add", "-A");
+    this.git("commit", "-qm", message);
+  }
+
+  #run(command, args, expected) {
+    const run = spawnSync(command, args, { env: this.environment(), input: "y\n", encoding: "utf8" });
+    if (run.status !== expected) {
+      throw new Error(`fixture: ${command} ${args.join(" ")} ended with ${run.status}, not ${expected}: ${run.stderr}`);
+    }
+    return run.stdout;
+  }
+}
