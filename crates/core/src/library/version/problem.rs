@@ -25,6 +25,8 @@ pub enum VersionProblem {
     EmptySuffix,
     /// `2.0-a..b`, `2.0-.a`, `2.0-a.`.
     EmptySuffixPart,
+    /// `2.0-x.lock`: git refuses a tag named like the lock file of another one.
+    LockEnding,
 }
 
 impl fmt::Display for VersionProblem {
@@ -48,6 +50,9 @@ impl fmt::Display for VersionProblem {
             Self::EmptySuffix => formatter.write_str("the suffix after `-` is empty"),
             Self::EmptySuffixPart => {
                 formatter.write_str("the suffix has an empty part before, between or after dots")
+            }
+            Self::LockEnding => {
+                formatter.write_str("a version does not end in `.lock`, which git keeps for itself")
             }
         }
     }

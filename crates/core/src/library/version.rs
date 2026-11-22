@@ -132,5 +132,14 @@ fn read_suffix(text: &str) -> Result<String, VersionProblem> {
     if text.split('.').any(str::is_empty) {
         return Err(VersionProblem::EmptySuffixPart);
     }
+    if ends_like_a_lock_file(text) {
+        return Err(VersionProblem::LockEnding);
+    }
     Ok(text.to_string())
+}
+
+/// While git writes a tag it keeps `<tag>.lock` beside it, and it refuses a tag named so. Any
+/// case counts: a filesystem that ignores case takes `.LOCK` for the same file.
+fn ends_like_a_lock_file(suffix: &str) -> bool {
+    suffix.to_ascii_lowercase().ends_with(".lock")
 }

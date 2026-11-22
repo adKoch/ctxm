@@ -14,6 +14,8 @@ Where to start reading the version code, how to add a refusal, a reader of `<nam
 5. The tests in `crates/core/src/library/tests/`: `version_grammar.rs`, `version_reference.rs`, `version_order.rs`; each opens with the break it catches. `version_support.rs` holds the builder `version("2.1-a")` for any core test.
 
 ## Adding a refusal
+The `.lock` ending is the worked example, added in a commit of its own that touches exactly these four places
+(`LockEnding`, `ends_like_a_lock_file`, `a_version_ending_like_a_git_lock_file_is_refused`):
 1. A variant of `VersionProblem` with a sentence saying what a version must be.
 2. Its check, called from `read_version` after the checks it relies on.
 3. A test in `version_grammar.rs` that sends the abuse case and expects the variant, with the accepted look-alikes beside it.

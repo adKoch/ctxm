@@ -150,6 +150,16 @@ fn an_empty_suffix_or_suffix_part_is_refused() {
     );
 }
 
+// catches: a release planned under a tag name git refuses (`coding@2.0-x.lock`).
+#[test]
+fn a_version_ending_like_a_git_lock_file_is_refused() {
+    let lock_endings = ["2.0-x.lock", "2.0-x.LOCK", "2.1.0-rc.1.Lock"];
+
+    assert_all_refused(&lock_endings, VersionProblem::LockEnding);
+    assert_eq!(version("2.0-x.lock.b").to_string(), "2.0-x.lock.b");
+    assert_eq!(version("2.0-lock").to_string(), "2.0-lock");
+}
+
 // catches: an empty version tagged as `coding@`, or a version too long for a tag's file name.
 #[test]
 fn an_empty_or_over_long_version_is_refused() {
