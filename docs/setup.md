@@ -12,7 +12,7 @@ each in a shell of its own (`nix/named-shells.nix`):
 | Shell | Enter | Brings | The first entry downloads |
 |---|---|---|---|
 | `audit` | `nix develop .#audit` | `cargo-audit`, `osv-scanner` and the advisory data they read offline | the advisory data: 800 MB, 3.3 GB in the store |
-| `browser` | `nix develop .#browser` | Chromium, at `$CTXM_CHROMIUM` and not on the `PATH` | Chromium: 1.9 GB |
+| `browser` | `nix develop .#browser` | Chromium, at `$CTXM_CHROMIUM` and not on the `PATH`, and `setpriv` at `$CTXM_SETPRIV` | Chromium: 1.9 GB |
 
 A script that needs one enters it by itself, before its time budget starts (`scripts.md`, "Time budgets"); entering
 needs the network again after a garbage collection removed the download. `direnv` loads only the default shell.

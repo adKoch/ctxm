@@ -25,8 +25,9 @@ before it takes its budget.
   (`--local-db-path`); each has a `_DAY`, the day the lock records for its commit (the hash does not cover it).
   Entering needs the network again once a garbage collection removed the source.
 - `browser`: `chromium` (a 1.9 GB closure) for the real-browser check, `scripts/browser-check.sh`
-  (`../../web-ui/checks/browser-drivers/README.md`). `CTXM_CHROMIUM` is its path. Off `PATH`, nothing finds it
-  by name; the host's `PATH` stays, so the check starts `$CTXM_CHROMIUM` itself and refuses a path outside the store.
+  (`../../web-ui/checks/browser-drivers/README.md`). `CTXM_CHROMIUM` and `CTXM_SETPRIV` (util-linux's `setpriv`) are
+  the paths of the two it starts. Off `PATH`, nothing finds them by name; the host's `PATH` stays, so the check
+  starts them itself and refuses a path outside the store.
 
 ## The npm advisory database
 `npmAdvisories` (`nix/advisories.nix`) builds osv-scanner's database: every advisory under `advisories/` naming an
