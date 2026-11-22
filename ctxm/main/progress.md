@@ -11,7 +11,7 @@
 - REPLANNED 2026-11-21 (owner "Let's do whole replanning…"): `ctxm/plans/v0.8.md` from run `v0.8-replan` (5ecc90f2),
   0.8 + AD-REQ-009 interleaved; dated chain 1I → AD-C1 → AD-A3 → AD-A5 → AD-D1 → AD-D3 (D3 by 2026-12-08, owner's go).
   Owner questions Q-O1..Q-O9 open (end of the plan); main answered Q-M1..Q-M5 in the plan.
-  - `REQ-012-1I-flake-split` (foundation-worker, boundary): started from 5ecc90f2.
+  - `REQ-012-1I-flake-split` (boundary): reviewer PASS r1; inspector r1 1 blocking (direnv); round 2 fix 777c62b6 (.envrc watch_file, a code-running file); inspector re-reading.
   - `REQ-009-1L-kept-unmanaged-one-path`: reviewer PASS r1; inspector r1: 1 blocking (unapply review may say "no
     longer managed" for a held file: a REQ-009 defect). Round 2: problem-solver reproduces, then fixes.
 - Merged in the library: `AD-REQ-009-A6-template-text` (ai-directives 051c1c7, pushed; AD-A7 PASS). The ctxm store
