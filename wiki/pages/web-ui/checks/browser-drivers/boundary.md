@@ -1,5 +1,5 @@
 ---
-covers: [scripts/browser/lib/chromium.mjs, scripts/browser/lib/guards.mjs, scripts/browser/lib/listeners.mjs, scripts/browser/lib/at-exit.mjs, scripts/browser/lib/processes.mjs, scripts/browser/lib/server.mjs, scripts/browser/tests/**, scripts/browser-check.sh]
+covers: [scripts/browser/lib/chromium.mjs, scripts/browser/lib/guards.mjs, scripts/browser/lib/listeners.mjs, scripts/browser/lib/at-exit.mjs, scripts/browser/lib/processes.mjs, scripts/browser/lib/server.mjs, scripts/browser/tests/**, scripts/browser-check.sh, scripts/lib/script-tests.sh]
 reviewed: 2026-11-21
 ---
 # The browser check's boundary
@@ -33,8 +33,10 @@ says what keeps it in, what a change must keep, and what is not covered.
   spawn.
 - **The token stays out of logs:** `visit.address` holds it; a log gets `withoutToken(address)`.
 - **A guard comes with its abuse case** in `tests/`, starting with `catches:`: `guards.test.mjs` (decisions),
-  `start.test.mjs` (their calls at the start), `at-exit.test.mjs` (stops). The entry script runs them first and
-  starts no browser when one fails, none is found or none runs.
+  `start.test.mjs` (their calls at the start), `at-exit.test.mjs` (stops), each named in
+  `scripts/lib/script-tests.sh` (`BROWSER_GUARD_TESTS`); a new one is named there. The entry script runs every test
+  file of `tests/` first and starts no browser, with one `error:` line, when any named file is missing, when one fails
+  or when a file holds no test.
 - Two runs share nothing: port 0 for server and browser, a run folder from `mkdtemp`.
 
 ## Limits
