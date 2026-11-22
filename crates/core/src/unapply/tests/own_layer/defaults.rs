@@ -27,11 +27,9 @@ fn library(engine: &str) -> MemoryStore {
         .with_fragment_bytes("a.md", b"# A\n\nFrom a.\n")
 }
 
-/// The owner's CLAUDE.md with a draft of `a` and an own part reading `engine` applied; the
-/// project has no value for it.
-fn applied() -> MemoryProject {
-    let mut project = MemoryProject::default().with_file("CLAUDE.md", "# Mine\n\nMy notes.\n");
-    let draft = Draft {
+/// A draft of `a` with an own part of CLAUDE.md reading `engine`, and no value for it.
+fn draft_reading_the_default() -> Draft {
+    Draft {
         templates: vec!["a".to_string()],
         values: Default::default(),
         commit: "c1".to_string(),
@@ -41,7 +39,14 @@ fn applied() -> MemoryProject {
             render: true,
             content: OWN_PART.to_vec(),
         }],
-    };
+    }
+}
+
+/// The owner's CLAUDE.md with `draft_reading_the_default` applied from a library whose `a`
+/// declares `engine = "godot"`.
+fn applied() -> MemoryProject {
+    let mut project = MemoryProject::default().with_file("CLAUDE.md", "# Mine\n\nMy notes.\n");
+    let draft = draft_reading_the_default();
     let stored = compose_draft(&project, &draft).unwrap();
     project.write_all(&stored).unwrap();
     let project_builtins = builtins();
