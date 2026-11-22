@@ -89,3 +89,4 @@ owner (outline topic, collector tooling, compaction-summary tokens, no library o
 - O3, jq in context-manager's dev shell: "Yes, add jq" (coreutils not added with it).
 - O4, the Leader baseline: "Records + transcripts".
 - O6, main's own sessions: "Yes, record them".
+AD-REQ-009 amendment 1 drafted in the library's request set (no back-fill; metrics start at the first collection); waits for the owner's approval.
