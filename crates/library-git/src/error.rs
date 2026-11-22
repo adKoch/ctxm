@@ -40,17 +40,25 @@ impl fmt::Display for OpenError {
                 quoted(commit),
                 quoted_path(path)
             ),
-            Self::AmbiguousCommit { path, commit } => write!(
-                formatter,
-                "the commit id {} is ambiguous in the library {}; use more digits",
-                quoted(commit),
-                quoted_path(path)
-            ),
+            Self::AmbiguousCommit { path, commit } => {
+                formatter.write_str(&ambiguous_commit(commit, Some(path)))
+            }
         }
     }
 }
 
 impl std::error::Error for OpenError {}
+
+/// The refusal of an abbreviated commit id that fits several objects (`open_at`) or several
+/// commits (`open_commit`), naming the library when the caller knows its path.
+pub(crate) fn ambiguous_commit(commit: &str, library: Option<&Path>) -> String {
+    let library = library.map(|path| format!(" {}", quoted_path(path)));
+    format!(
+        "the commit id {} is ambiguous in the library{}; use more digits",
+        quoted(commit),
+        library.unwrap_or_default()
+    )
+}
 
 /// Text from the library or the user, for a message: in double quotes and escaped by the core's
 /// one escaping function (ADR-014 §4), so it reads as `ctxm show` prints it.

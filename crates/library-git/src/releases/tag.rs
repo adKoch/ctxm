@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use git2::{Commit, Object, ObjectType, Oid, Reference, Repository};
+use git2::{Commit, ErrorCode, Object, ObjectType, Oid, Reference, Repository};
 
 /// The commit a tag marks now and the release time it carries.
 pub(super) struct Marked {
@@ -23,6 +23,11 @@ pub(super) enum Unreadable {
     MissingObject,
     /// The tag ends at a tree or a blob.
     NotACommit(ObjectType),
+    /// The tag's file holds nothing git reads as a reference (`loose.rs`).
+    DamagedFile,
+    /// Git could not read an object on the way, and not because it is missing: its message
+    /// says why, so a message shows it in place of this kind's words.
+    Failed(git2::Error),
 }
 
 impl fmt::Display for Unreadable {
@@ -31,6 +36,8 @@ impl fmt::Display for Unreadable {
             Self::FollowsAReference => formatter.write_str("follows another reference"),
             Self::MissingObject => formatter.write_str("names an object the library lacks"),
             Self::NotACommit(kind) => write!(formatter, "names a {kind}"),
+            Self::DamagedFile => formatter.write_str("is a file git cannot read"),
+            Self::Failed(_) => formatter.write_str("could not be read"),
         }
     }
 }
@@ -40,7 +47,7 @@ pub(super) fn read(repository: &Repository, tag: &Reference<'_>) -> Result<Marke
     let named = tag.target().ok_or(Unreadable::FollowsAReference)?;
     let object = repository
         .find_object(named, None)
-        .map_err(|_| Unreadable::MissingObject)?;
+        .map_err(unreadable_object)?;
     let commit = marked_commit(&object)?;
     Ok(Marked {
         commit: commit.id(),
@@ -51,11 +58,18 @@ pub(super) fn read(repository: &Repository, tag: &Reference<'_>) -> Result<Marke
 /// The commit itself, or the commit at the end of a row of tag objects.
 fn marked_commit<'a>(object: &Object<'a>) -> Result<Commit<'a>, Unreadable> {
     let end = match object.as_tag() {
-        Some(annotation) => annotation.peel().map_err(|_| Unreadable::MissingObject)?,
+        Some(annotation) => annotation.peel().map_err(unreadable_object)?,
         None => object.clone(),
     };
     let kind = end.kind().unwrap_or(ObjectType::Any);
     end.into_commit().map_err(|_| Unreadable::NotACommit(kind))
+}
+
+fn unreadable_object(error: git2::Error) -> Unreadable {
+    match error.code() {
+        ErrorCode::NotFound => Unreadable::MissingObject,
+        _ => Unreadable::Failed(error),
+    }
 }
 
 /// The time an annotated tag records. A tag made lightly has no object to record one, and a

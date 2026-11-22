@@ -15,22 +15,32 @@ use crate::tree::{collect_files, failure, find, template_names, Node};
 pub(crate) struct LibraryAt<'repository> {
     repository: &'repository Repository,
     commit: Oid,
+    /// What the commit is to the reader (`"the pinned commit"`), for a message about it.
+    described_as: &'static str,
 }
 
 impl<'repository> LibraryAt<'repository> {
     /// `commit` is the id of a commit the repository holds: the caller found it there.
-    pub(crate) fn new(repository: &'repository Repository, commit: Oid) -> Self {
-        Self { repository, commit }
+    pub(crate) fn new(
+        repository: &'repository Repository,
+        commit: Oid,
+        described_as: &'static str,
+    ) -> Self {
+        Self {
+            repository,
+            commit,
+            described_as,
+        }
     }
 
     fn root(&self) -> Result<Tree<'repository>, StoreError> {
         let commit = self
             .repository
             .find_commit(self.commit)
-            .map_err(|error| failure("the commit read", error))?;
+            .map_err(|error| failure(self.described_as, error))?;
         commit
             .tree()
-            .map_err(|error| failure("the commit read", error))
+            .map_err(|error| failure(self.described_as, error))
     }
 
     fn file_bytes(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {

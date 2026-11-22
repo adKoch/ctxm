@@ -139,8 +139,9 @@ fn member_path(entry: &TreeEntry<'_>, prefix: &str) -> Result<String, StoreError
         })
 }
 
-/// A git failure while reading `path`, in the port's error type. Git's message may quote a path
-/// of the library, so it is escaped too.
+/// A git failure while reading `path`, in the port's error type. A read that has no path names
+/// what it read instead (`"the pinned commit"`), quoted the same way. Git's message may quote a
+/// path of the library, so it is escaped too.
 pub(crate) fn failure(path: &str, error: git2::Error) -> StoreError {
     StoreError(format!("{}: {}", quoted(path), escaped(error.message())))
 }

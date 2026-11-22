@@ -16,11 +16,11 @@
 //! Symlinks are never followed: a symlink as the template file or fragment is an error, and one
 //! in the middle of a path leads nowhere (the path is missing).
 
-mod at_commit;
 mod create;
 mod error;
 mod identity;
 mod library;
+mod library_at;
 mod pin;
 mod placement;
 mod releases;

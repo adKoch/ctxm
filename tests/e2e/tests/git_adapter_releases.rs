@@ -8,26 +8,46 @@ use ctxm_e2e::released_templates::{
     commit_template, release_each, text_of, versions_listed, CODING_AS_ACCEPTED,
     CODING_ORDER_ACCEPTED, CODING_ORDER_BY_TIME_ALONE, CODING_TIMES_AGAINST_COMMITS,
 };
+use git2::{Signature, Time};
 
-fn releases_of(library: &LibraryRepo, template: &str) -> Vec<Release> {
-    let listed = library.open().list_releases(template);
-    listed.unwrap_or_else(|error| panic!("{template}: {error}"))
-}
+/// When the commit of `commit_authored_earlier` was authored, and when it was committed.
+const AUTHORED_AT: i64 = 1_000;
+const COMMITTED_AT: i64 = 2_000;
 
 /// The release of that version, as the adapter lists it for `coding`.
 fn coding_release(library: &LibraryRepo, version: &str) -> Release {
-    let listed = releases_of(library, "coding");
-    let mut of_version = listed
+    let listed = library.open().list_releases("coding").expect("listed");
+    listed
         .into_iter()
-        .filter(|release| release.version.to_string() == version);
-    of_version.next().expect("the version listed")
+        .find(|release| release.version.to_string() == version)
+        .expect("the version listed")
 }
 
-/// The time git keeps for the commit: its committer's.
-fn commit_time(library: &LibraryRepo, commit: &str) -> i64 {
-    let id = commit.parse().expect("a commit id");
-    let commit = library.repository().find_commit(id).expect("a commit");
-    commit.time().seconds()
+/// Commits the library's tree again on the branch, authored at `AUTHORED_AT` and committed at
+/// `COMMITTED_AT`, as a rebase leaves a commit; returns its id.
+fn commit_authored_earlier(library: &LibraryRepo) -> String {
+    let repository = library.repository();
+    let head = repository.head().and_then(|head| head.peel_to_commit());
+    let head = head.expect("a commit");
+    let signed_at = |seconds| {
+        Signature::new(
+            "Library Owner",
+            "owner@example.test",
+            &Time::new(seconds, 0),
+        )
+    };
+    let author = signed_at(AUTHORED_AT).expect("an author");
+    let committer = signed_at(COMMITTED_AT).expect("a committer");
+    let tree = head.tree().expect("a tree");
+    let made = repository.commit(
+        Some("HEAD"),
+        &author,
+        &committer,
+        "rebased",
+        &tree,
+        &[&head],
+    );
+    made.expect("a commit").to_string()
 }
 
 /// The fragment of `coding` in the library as it was at the release, or `None` when `coding`
@@ -36,8 +56,10 @@ fn coding_text_at(library: &LibraryRepo, release: &str) -> Option<String> {
     let release = TemplateReference::parse(release).expect("a reference");
     let adapter = library.open();
     let at_release = open_version(&adapter, &release).expect("the releases read")?;
-    let fragment = at_release.read_fragment("coding/notes.md");
-    let bytes = fragment.expect("readable").expect("the fragment");
+    let bytes = at_release
+        .read_fragment("coding/notes.md")
+        .expect("readable")
+        .expect("the fragment");
     Some(String::from_utf8(bytes).expect("UTF-8"))
 }
 
@@ -70,19 +92,19 @@ fn releases_with_equal_numbers_are_ordered_by_the_time_their_tags_carry() {
 }
 
 // catches: a release tagged by hand without a time left out, failing the list, or given a
-// time of 0 that makes it the oldest whenever it was made.
+// time of 0 that makes it the oldest whenever it was made, or the time its commit was authored.
 #[test]
-fn a_release_without_a_time_of_its_own_has_the_time_of_its_commit() {
+fn a_release_without_a_time_of_its_own_has_the_time_its_commit_was_committed() {
     let library = LibraryRepo::init();
-    let commit = commit_template(&library, "coding", "2.0");
+    commit_template(&library, "coding", "2.0");
+    let commit = commit_authored_earlier(&library);
     release(&library, &ReleaseTag::on(&commit, "coding", "2.0"));
     release_without_tagger(&library, &ReleaseTag::on(&commit, "coding", "2.1"));
 
-    let committed_at = commit_time(&library, &commit);
     for version in ["2.0", "2.1"] {
         let listed = coding_release(&library, version);
         assert_eq!(listed.commit, commit, "{version}");
-        assert_eq!(listed.released_at.unix_seconds(), committed_at, "{version}");
+        assert_eq!(listed.released_at.unix_seconds(), COMMITTED_AT, "{version}");
     }
 }
 

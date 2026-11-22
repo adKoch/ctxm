@@ -80,7 +80,8 @@ fn nothing_but_a_commits_own_id_opens_a_commit() {
 }
 
 // catches: a release's commit read by looser rules than the pinned commit, so a symlink
-// committed before the release leads out of the library through a version.
+// committed before the release leads out of the library through a version, or is refused for
+// another reason than being a symlink.
 #[test]
 fn a_symlink_in_a_released_tree_is_refused_as_in_any_commit() {
     let library = LibraryRepo::init();
@@ -104,9 +105,18 @@ fn a_symlink_in_a_released_tree_is_refused_as_in_any_commit() {
         .expect("read")
         .expect("released");
 
-    assert!(at_release.read_fragment("coding/leak.md").is_err());
-    assert!(at_release.fragment_exists("coding/leak.md").is_err());
-    assert!(at_release.read_template("linked").is_err());
+    let refusals = [
+        at_release.read_fragment("coding/leak.md").err(),
+        at_release.fragment_exists("coding/leak.md").err(),
+        at_release.read_template("linked").err(),
+    ];
+    for refusal in refusals {
+        let message = refusal.expect("refused").to_string();
+        assert!(
+            message.contains("is a symlink; the library does not follow symlinks"),
+            "{message}"
+        );
+    }
     let listed = at_release.list_templates().expect("listed");
     assert_eq!(listed, ["coding"]);
 }

@@ -1,37 +1,23 @@
 //! Tags are input from outside: any git user of the library can make, move or forge one. The
 //! git adapter lists as a template's releases only what the core's grammar reads as
-//! `<template>@<version>`, and refuses a release that marks no commit (REQ-010; the versions
-//! port; `.claude/rules/network-security.md` rules 1 to 3).
+//! `<template>@<version>` (REQ-010; the versions port; `.claude/rules/network-security.md` rules
+//! 1 to 3). Its refusals: `git_adapter_release_refusals.rs`.
 
-use ctxm_core::library::{ReleaseStore, StoreError};
+use ctxm_core::library::ReleaseStore;
 use ctxm_e2e::library_repo::LibraryRepo;
 use ctxm_e2e::release_tags::{
-    move_release, release, release_following_branch, release_on_blob, release_on_tree,
-    release_packed, tag_outside_grammar, ReleaseTag,
+    move_release, release, release_packed, tag_outside_grammar, ReleaseTag,
 };
-use ctxm_e2e::released_templates::{commit_template, versions_listed};
-
-/// A library holding `coding`, released as 2.0 at its only commit; returns that commit too.
-fn coding_released() -> (LibraryRepo, String) {
-    let library = LibraryRepo::init();
-    let commit = commit_template(&library, "coding", "2.0");
-    release(&library, &ReleaseTag::on(&commit, "coding", "2.0").at(100));
-    (library, commit)
-}
+use ctxm_e2e::released_templates::{coding_released, commit_template, versions_listed};
 
 /// The commit the adapter lists for each version of the template, in no order.
 fn commits_listed(library: &LibraryRepo, template: &str) -> Vec<(String, String)> {
     let listed = library.open().list_releases(template);
-    let releases = listed.unwrap_or_else(|error| panic!("{template}: {error}"));
-    let pairs = releases.into_iter();
-    pairs
+    listed
+        .unwrap_or_else(|error| panic!("{template}: {error}"))
+        .into_iter()
         .map(|release| (release.version.to_string(), release.commit))
         .collect()
-}
-
-fn refusal(library: &LibraryRepo, template: &str) -> StoreError {
-    let listed = library.open().list_releases(template);
-    listed.expect_err("a release that marks no commit is refused")
 }
 
 // catches: a list of tags that comes back empty beside one name git refuses (libgit2's
@@ -82,46 +68,6 @@ fn a_release_is_listed_only_for_the_template_its_tag_names() {
     assert_eq!(versions_listed(&library, "team"), ["3.0"]);
     let of_team_2_0 = commits_listed(&library, "team@2.0");
     assert_eq!(of_team_2_0, [("1.1".to_string(), commit)]);
-}
-
-// catches: a release on a tree or a blob left out as if the version did not exist, or read
-// as a commit; either way a project would take other content for the version.
-#[test]
-fn a_release_on_a_tree_or_a_blob_is_an_error_that_names_it() {
-    let (library, _) = coding_released();
-    let commit = commit_template(&library, "nix", "1.0");
-    release_on_tree(&library, &ReleaseTag::on(&commit, "coding", "2.1").at(200));
-    release_on_blob(&library, &ReleaseTag::on(&commit, "nix", "1.0"));
-    release(&library, &ReleaseTag::on(&commit, "team", "1.0").at(100));
-
-    let on_tree = refusal(&library, "coding").to_string();
-    let on_blob = refusal(&library, "nix").to_string();
-
-    assert!(
-        on_tree.contains("\"coding@2.1\" marks no commit"),
-        "{on_tree}"
-    );
-    assert!(on_tree.contains("names a tree"), "{on_tree}");
-    assert!(on_blob.contains("\"nix@1.0\" marks no commit"), "{on_blob}");
-    assert!(on_blob.contains("names a blob"), "{on_blob}");
-    assert_eq!(on_tree.lines().count(), 1);
-    assert_eq!(versions_listed(&library, "team"), ["1.0"]);
-}
-
-// catches: a release that follows a branch listed at whatever the branch holds today, so a
-// released version changes with every commit and nothing shows it moved.
-#[test]
-fn a_release_that_follows_a_branch_is_an_error() {
-    let (library, commit) = coding_released();
-    release_following_branch(&library, &ReleaseTag::on(&commit, "coding", "2.1"));
-
-    let message = refusal(&library, "coding").to_string();
-
-    assert!(
-        message.contains("\"coding@2.1\" marks no commit"),
-        "{message}"
-    );
-    assert!(message.contains("follows another reference"), "{message}");
 }
 
 // catches: a moved release listed at a commit remembered from before (a cache, a packed

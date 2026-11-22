@@ -1,0 +1,59 @@
+//! A release's tag that git cannot follow to a commit: a tag file naming an object the library
+//! lacks, a tag file holding no reference at all, a tag object whose stored bytes are broken.
+//! Each is written as the files a crash, a bad copy or a hand edit leave, never through git,
+//! which refuses to make them.
+
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
+use std::path::PathBuf;
+
+use git2::Oid;
+
+use super::{add_tag, commit_of, tag_reference, ReleaseTag};
+use crate::library_repo::LibraryRepo;
+
+/// What a tag file holds when it holds no reference: neither an id nor `ref: <name>`.
+const DAMAGED_TAG_FILE: &str = "not a reference\n";
+
+/// Writes the release's tag file naming `tag.commit`, an id the library holds no object for.
+/// Panics when the library holds one, or when `tag` names a time: no tag object keeps it.
+pub fn release_on_missing_object(library: &LibraryRepo, tag: &ReleaseTag) {
+    assert_eq!(tag.released_at, None, "a missing object keeps no time");
+    let id = Oid::from_str(tag.commit).expect("an id");
+    let objects = library.repository().odb().expect("the object store");
+    assert!(!objects.exists(id), "{id} is an object of the library");
+    write_tag_file(library, tag, &format!("{id}\n"));
+}
+
+/// Writes the release's tag file with text that is no reference, over a tag file of that name
+/// if there is one. A line of `packed-refs` with the name stays.
+pub fn release_in_damaged_file(library: &LibraryRepo, tag: &ReleaseTag) {
+    write_tag_file(library, tag, DAMAGED_TAG_FILE);
+}
+
+/// Tags the commit with a tag object, then breaks the object's stored bytes. Panics unless
+/// `tag` names a time: a tag made without one has no object to break.
+pub fn release_on_damaged_object(library: &LibraryRepo, tag: &ReleaseTag) {
+    assert!(tag.released_at.is_some(), "only a tag object can be broken");
+    add_tag(library, tag, commit_of(library, tag.commit).as_object());
+    let reference = library
+        .repository()
+        .find_reference(&tag_reference(&tag.name()));
+    let annotation = reference.expect("the new tag").target().expect("an id");
+    let file = loose_object_file(library, annotation);
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).expect("writable object");
+    fs::write(file, b"not a git object").expect("object broken");
+}
+
+fn write_tag_file(library: &LibraryRepo, tag: &ReleaseTag, text: &str) {
+    let file = library.repository().path().join(tag_reference(&tag.name()));
+    fs::create_dir_all(file.parent().expect("a folder")).expect("tag folders");
+    fs::write(file, text).expect("tag file written");
+}
+
+/// Where git keeps a new object: `objects/<first two digits>/<the rest>`.
+fn loose_object_file(library: &LibraryRepo, id: Oid) -> PathBuf {
+    let digits = id.to_string();
+    let objects = library.repository().path().join("objects");
+    objects.join(&digits[..2]).join(&digits[2..])
+}

@@ -5,13 +5,15 @@ use std::path::Path;
 use ctxm_core::library::{LibraryStore, StoreError};
 use git2::{Oid, Repository};
 
-use crate::at_commit::LibraryAt;
 use crate::error::OpenError;
+use crate::library_at::LibraryAt;
 use crate::pin::{self, PinProblem};
 
 /// Where the `local/` section keeps its templates and fragments, as repository paths.
 pub(crate) const TEMPLATES: &str = "local/templates";
 pub(crate) const FRAGMENTS: &str = "local/fragments";
+/// The commit the library reads, in its messages.
+const PINNED_COMMIT: &str = "the pinned commit";
 
 /// A library repository pinned to one commit. Everything it answers as a `LibraryStore` is
 /// committed content at that commit: reads never look at the working tree or the index. Only the
@@ -54,7 +56,7 @@ impl GitLibrary {
 
     /// The library as the pinned commit holds it.
     fn pinned(&self) -> LibraryAt<'_> {
-        LibraryAt::new(&self.repository, self.commit)
+        LibraryAt::new(&self.repository, self.commit, PINNED_COMMIT)
     }
 }
 
@@ -74,7 +76,7 @@ fn pin_error(problem: PinProblem, path: &Path, commit: &str) -> OpenError {
     }
 }
 
-/// Every read is the pinned commit's (`at_commit.rs`).
+/// Every read is the pinned commit's (`library_at.rs`).
 impl LibraryStore for GitLibrary {
     fn read_template(&self, name: &str) -> Result<Option<String>, StoreError> {
         self.pinned().read_template(name)

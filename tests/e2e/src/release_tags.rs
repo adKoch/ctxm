@@ -6,6 +6,7 @@
 //! wherever it puts the tag; `tag_outside_grammar` panics on a name inside it. So a release never
 //! turns into a tag that is none, or the other way, unnoticed.
 
+mod damaged;
 mod packed;
 mod targets;
 
@@ -14,6 +15,7 @@ use git2::{Commit, Object, Oid, Signature, Time};
 
 use crate::library_repo::LibraryRepo;
 
+pub use damaged::{release_in_damaged_file, release_on_damaged_object, release_on_missing_object};
 pub use targets::{
     release_following_branch, release_on_blob, release_on_tree, release_without_tagger,
 };
@@ -120,11 +122,6 @@ pub fn tag_outside_grammar(library: &LibraryRepo, name: &str, commit: &str) {
         lists_tag(library, name),
         "{name} is not listed: no case was built"
     );
-}
-
-/// Where the library keeps a template's `template.toml`, as a repository path.
-pub fn manifest_path(template: &str) -> String {
-    format!("local/templates/{template}/template.toml")
 }
 
 fn commit_of<'a>(library: &'a LibraryRepo, id: &str) -> Commit<'a> {

@@ -6,7 +6,7 @@
 use ctxm_core::library::{Releases, TemplateReference};
 
 use crate::library_repo::LibraryRepo;
-use crate::release_tags::{manifest_path, release, ReleaseTag};
+use crate::release_tags::{release, ReleaseTag};
 
 /// A release made in one call: the template as of `version`, its commit and its tag.
 pub struct TemplateRelease<'a> {
@@ -64,6 +64,14 @@ pub fn release_template(library: &LibraryRepo, made: &TemplateRelease) -> String
     commit
 }
 
+/// A new library holding `coding`, released as 2.0 at time 100 at its only commit; returns that
+/// commit too.
+pub fn coding_released() -> (LibraryRepo, String) {
+    let library = LibraryRepo::init();
+    let commit = release_template(&library, &coding("2.0", 100));
+    (library, commit)
+}
+
 /// Writes template `name` as of `state` and commits the library; returns the commit id. Called
 /// alone it is unreleased work: `commit_template(&library, "coding", "work after 2.0")`.
 pub fn commit_template(library: &LibraryRepo, name: &str, state: &str) -> String {
@@ -71,6 +79,11 @@ pub fn commit_template(library: &LibraryRepo, name: &str, state: &str) -> String
     let fragment = format!("local/fragments/{name}/notes.md");
     library.write(&fragment, text_of(name, state).as_bytes());
     library.commit_all(&format!("{name} as of {state}"))
+}
+
+/// Where the library keeps a template's `template.toml`, as a repository path.
+pub fn manifest_path(template: &str) -> String {
+    format!("local/templates/{template}/template.toml")
 }
 
 /// The file template `name` writes into a project.
