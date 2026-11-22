@@ -11,7 +11,7 @@
 - In flight (worktrees `../context-manager-wt/<task>`, from c215080d):
 - Merged: `REQ-010-3A-version-model` (31600255, 1 round).
 - Merged: `REQ-011-2B-apply-draft-var` (1 round).
-  - `REQ-010-3B-versions-port` (core): submitted 19ae3853, 4f213f31; 3J inspector ∥ reviewer r1; 3D scope to planner (replan `REQ-010-3D-replan`).
+  - `REQ-010-3B-versions-port` (core): r1 reviewer PASS, inspector 3 blocking + 9 nits; problem-solver fix round 1 running; 3D scope to planner (replan `REQ-010-3D-replan`).
 - Merged: `REQ-011-2A-draft-values` (1 round).
   - `REQ-012-2E-budget-tests` (scripts): r1 reviewer PASS, inspector 2 blocking + 13 nits; problem-solver fix round 1 running.
   - `AD-REQ-009-A3-library-check` (library): r1 reviewer PASS, inspector 2 blocking + 10 nits; problem-solver fix round 1 running.
