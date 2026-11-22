@@ -5,19 +5,15 @@
 - Plan: `ctxm/plans/v0.8.md`, planner run `v0.8-resort` (ec414e4a), after the owner's whole-replan request and
   AD-REQ-009 amendment 1 (no back-fill, approved). No dated chain. main's answers Q-M1..Q-M9 at the plan's end. Owner
   decisions: `ctxm/discussions/2026-11-20-migration-and-0-8.md` and `2026-11-21-template-metrics.md`.
-- Merged on main (all pushed): 1A, 1B, 1C, 1D, 1E, 1L, follow-ups 1G and 1H; check.sh 7 steps (~60 s), audit 0
-  vulnerabilities (4 unsound warnings, warn only). In the library: AD-A6 (ai-directives 051c1c7, pushed).
-- In flight (worktrees `../context-manager-wt/<task>`, branch = task name):
-- Merged: `REQ-012-1I-flake-split` (21116bad, 2 rounds + merge of main): flake.nix 89 lines + nix/*.nix. Owner: `direnv allow` once.
-- Merged: `REQ-012-1N-manifest-floors` (2 rounds).
-- Merged: `REQ-009-1P-unapply-held-note` (7cc36649, 1 round).
-- Merged: `REQ-012-1M-dev-shell-tools` (edd842ee, 3 rounds; util-linuxMinimal by path, owner). MILESTONE 1 COMPLETE.
-- T-1 done on edd842ee: no defect against REQ-012 req. 1-3; 2 caselist defects → fix items in flight:
-- Merged: `REQ-012-1Q-refresh-offline` (16ad4bb3, 2 rounds). Milestone 1 and its two T-1 defects done; nothing in flight. Next: W1.
-- Merged: `REQ-012-1R-guard-tests-present` (1 round).
-  Then W1 (no item in flight), then milestones 2 and 3.
-- Next: 1N and 1P now; 1M after 1I merges (jq, coreutils, util-linux in the default shell); T-1 after 1I, 1M, 1N,
-  1P; then W1. Milestone 1's task folders are deleted after W1 (1A, 1B, 1C, 1D, 1E, 1G, 1H, 1I, 1L, W0).
+- Milestone 1 DONE (1A-1E, 1G-1I, 1L-1N, 1P, 1Q, 1R merged; T-1 passed REQ-012 req. 1-3; its 2 defects fixed by 1Q,
+  1R; W1 027270ea; own-layer rule 5 applied c215080d). check.sh ~70 s, audit 0 vulnerabilities. Milestone 1 task
+  folders deleted; T-1 leftovers in `ctxm/tmp/v0.8-T-2/` for T-2 and the final test.
+- In flight (worktrees `../context-manager-wt/<task>`, from c215080d):
+  - `REQ-010-3A-version-model` (foundation-worker, core)
+  - `REQ-011-2A-draft-values` (standard-worker, cli)
+  - `REQ-012-2E-budget-tests` (foundation-worker, scripts)
+  - librarian `v0.8-W1b-old-rules` (ADR-012/ADR-001 rule lines; owner "Follow CLAUDE.md")
+- Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
   nix-rule-3-update-nixpkgs, library-draft-show-doc). The library's REQ-009 request set (with amendment 1) is
