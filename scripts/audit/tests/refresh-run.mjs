@@ -3,13 +3,13 @@
 // or network is needed. The run gets only the variables a refresh needs, the test's own and the ones a case plants,
 // and a PATH of the stand-ins, the host tools the refresh starts (refresh-tools.mjs) and node.
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { copyScripts } from "../../lib/tests/scratch.mjs";
 import { CRATES_CONTROL, NPM_CONTROL, writeAdvisoryData } from "./advisory-data.mjs";
 import { listToolsRun, writeShellTools, writeToolFolder } from "./refresh-tools.mjs";
-import { MARKS, listChanged, snapshotOutsideCache } from "./written-files.mjs";
+import { listChanged, MARKS, snapshotOutsideCache } from "./written-files.mjs";
 
 const STANDINS = fileURLToPath(new URL("./standins/", import.meta.url));
 const UPSTREAMS = { rustsec: "rustsec/advisory-db", github: "github/advisory-database" };
@@ -30,7 +30,7 @@ export const PINNED = { rustsec: "a".repeat(40), github: "b".repeat(40) };
  * @typedef {object} RefreshSetup
  * @property {Commits | "unreachable" | "uncertified"} upstream what the upstreams answer for HEAD; no answer (no
  *   network); or a certificate git's own store does not vouch for
- * @property {"redirect" | "credentials"} [upstreamAsks] the upstreams answer only after a redirect is followed, or
+ * @property {"redirect" | "credentials" | ""} [upstreamAsks] the upstreams answer only after a redirect is followed, or
  *   after credentials are given
  * @property {Commits} [resolved] the commits of the lock nix writes, from the network or its cache; none: it writes
  *   nothing (already the newest)

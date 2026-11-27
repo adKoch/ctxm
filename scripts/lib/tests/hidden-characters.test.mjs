@@ -2,8 +2,8 @@
 // place is refused, naming the file and line and never printing it. The characters are made from their code points
 // here, so this file holds none raw.
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { copyScripts, scriptEnvironment } from "./scratch.mjs";

@@ -5,14 +5,16 @@ from inside the dev shell.
 Logs and scratch files go to `.cache/` (ignored by git): `scripts/check.sh` writes `.cache/check/<step>.log`, the
 notices scripts `.cache/notices/`, the browser check `.cache/browser-check/<run>/`, `scripts/test.sh` the report of
 the scripts' tests in `.cache/test/` and their scratch copies in `.cache/script-tests/` (removed when they end,
-unless `scripts/test.sh` is stopped in the middle of them).
+unless `scripts/test.sh` is stopped in the middle of them), `scripts/lint.sh` and `scripts/format.sh` the copies of
+the Node stand-ins in `.cache/script-standins/<step>-<random>/`, one folder per run (removed when it ends, unless it
+is stopped in the middle).
 
 | Script | Does |
 |---|---|
 | `scripts/build.sh` | the web UI into `web/dist/` (`vite build`, then a check of the page against the server's CSP), then `cargo build` of the workspace |
-| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of `scripts/` (`node --test` on the files `scripts/lib/script-tests.sh` names), then the web UI's tests (`vitest run`); before any test it refuses (exit 1) when a named test file is missing, a `*.test.mjs` under `scripts/` is not named there, or `web/dist/` is missing (the server's tests need the built web UI: run `scripts/build.sh` first), and it fails, naming the files, when a test file holds no test |
-| `scripts/lint.sh` | shellcheck on scripts; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text |
-| `scripts/format.sh` | `cargo fmt` and `biome check --write` (in `web/`) in place |
+| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of `scripts/` (`node --test` on the files `scripts/lib/script-tests.sh` names), then the web UI's tests (`vitest run`); before any test it refuses (exit 1) when a named test file is missing, a `*.test.mjs` under `scripts/` is not named there, or `web/dist/` or its `index.html` is missing (the server's tests need the built web UI: run `scripts/build.sh` first), and it fails, naming the files, when a test file holds no test |
+| `scripts/lint.sh` | refuses (exit 1), naming them, stand-ins (extension-less, `tests/standins/`) whose first line is neither `#!/usr/bin/env node` nor `#!/usr/bin/env bash`, and folders under `scripts/` it cannot read (as does `scripts/format.sh`); shellcheck on every `scripts/**/*.sh` and the bash stand-ins; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text; for the scripts' `.mjs` and the Node stand-ins (each checked as a copy at its own path with `.mjs` added, which the findings name): `biome ci` with `scripts/biome.json` and `tsc` with `scripts/tsconfig.json` (`checkJs`, strict but for `noImplicitAny`: a parameter without a type is allowed; a wrong type, a value that may be `undefined` or `null` where a type without them is declared, and an unknown name or property are not; no DOM types, but for `scripts/browser/lib/look.mjs`, whose code runs in the page: `scripts/tsconfig.in-page.json`), both using the packages of `web/` |
+| `scripts/format.sh` | `cargo fmt`, `biome check --write` (in `web/`) and `biome check --write` of the scripts' `.mjs` and Node stand-ins (formatting and import order) in place |
 | `scripts/check-wiki.sh` | the wiki's limits, front matter and READMEs (`wiki/guidelines.md`) and that every page opens with a one-sentence summary under its title; any of these failing fails the check |
 | `scripts/check-api.sh` | validates the API contract `docs/api/openapi.yaml` as OpenAPI 3.x with vacuum (rules `docs/api/ruleset.yaml`, offline; warnings fail too) |
 | `scripts/notices.sh` | writes `THIRD-PARTY-NOTICES`: `cargo-about` for the crates, then `scripts/notices/render.mjs` for libgit2, zlib, musl, the Rust standard library and the web UI's npm packages; run it after a dependency changes (`packaging.md`) |
@@ -36,6 +38,12 @@ instead of entered again without end (exit 1):
 `error: the audit shell was entered but does not say so; set CTXM_SHELL to its name in nix/named-shells.nix, or unset CTXM_ENTERED_SHELL if it was set outside the scripts`
 (for the default shell: `set CTXM_DEVSHELL=1 in nix/default-shell.nix`). The variable is the scripts' own: a value
 set by hand gives the same refusal.
+
+A named shell also carries `CTXM_FLAKE_HASH`, the hash of `flake.nix`, `flake.lock` and `nix/*.nix`: a script run in
+one built from other files than the ones now (the flake changed after it was entered) enters it again. If the entered
+shell still differs, it is refused (exit 1) instead of entered without end:
+`error: the audit shell was entered but was built from other flake files than the ones now; git add any new nix/ file, or unset CTXM_ENTERED_SHELL if it was set outside the scripts`
+(Nix reads tracked files only, so a new `nix/` file must be added to git first).
 
 ## Exit codes
 | Code | Means |
@@ -186,8 +194,9 @@ error: the locked dependencies have known vulnerabilities (1, listed above); one
 - **Exit codes.** 0: no known vulnerability but the accepted ones. 1: a known vulnerability (the `error:` line
   counts them), an accepted advisory that matches no finding, a list that cannot be used, or no answer.
 - **No answer is never a pass.** The audit fails (exit 1, one `error:` line on stderr) when
-  - the shell holds other data or names other tools than `flake.lock` pins, as one entered before a refresh does:
-    leave it and run again;
+  - the shell holds other data or names other tools than `flake.lock` pins. A shell entered before a refresh is
+    entered again before this check (`CTXM_FLAKE_HASH`, above), so this covers values set by hand, the hash too:
+    leave the shell and run again;
   - a control fails: each tool must first find a known advisory in a seeded lock (`scripts/audit/controls/`), so
     missing, empty or cut data cannot pass;
   - a tool fails, its report cannot be read or hides advisories by a setting, a lock is missing or lists no package,

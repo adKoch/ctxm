@@ -36,6 +36,7 @@ const HOSTILE_CHARACTERS = [
 const SHOWN_PROJECT = String.raw`ho\u{202e}st\u{200b}d\u{a0}ir`;
 /** The hostile file's content as the merge view and the review must show it, written here like SHOWN_PROJECT. */
 const SHOWN_CONTENT = [String.raw`base\u{202e}base`, String.raw`local\u{200b}`];
+/** @type {{ name: string, follow: boolean, sources: string[], refusal?: string }[]} */
 const COMPOSITIONS = [
   { name: "combo-link", follow: true, sources: ["rust", "hostile"] },
   { name: "combo-copy", follow: false, sources: ["hostile", "rust"] },
@@ -77,7 +78,10 @@ async function previewTheTemplate(visit) {
   await visit.shot("01-preview");
 }
 
-/** Composes a template from the sources; `follow` turns every source's Follow toggle on (a link), off is a copy. */
+/**
+ * Composes a template from the sources; `follow` turns every source's Follow toggle on (a link), off is a copy.
+ * @param {import("../lib/visit.mjs").Visit} visit @param {(typeof COMPOSITIONS)[number]} composition
+ */
 async function compose(visit, { name, follow, sources, refusal }) {
   await clickLeaving(visit.page, "Compose");
   await setField(visit.page, "input[name=name]", name);

@@ -3,7 +3,7 @@
 /**
  * A cargo-audit report (`cargo-audit audit --json`) with the given vulnerabilities and warnings, and settings that
  * hide nothing unless overridden.
- * @param {{ vulnerable?: object[], warnings?: Record<string, object[]>, settings?: object, packages?: number }} parts
+ * @param {{ vulnerable?: object[], warnings?: Record<string, unknown>, settings?: object, packages?: unknown }} parts
  */
 export function crateReport({ vulnerable = [], warnings = {}, settings = {}, packages = 123 } = {}) {
   return {
@@ -28,7 +28,10 @@ export function npmReport(packages = []) {
   return { results: [{ source: { path: "package-lock.json", type: "lockfile" }, packages }] };
 }
 
-/** One package of an osv-scanner report with its advisories. */
+/**
+ * One package of an osv-scanner report with its advisories.
+ * @param {string} [name] @param {string} [version] @param {object[]} [advisories]
+ */
 export function npmPackage(name = "happy-dom", version = "21.0.1", advisories = [npmAdvisory()]) {
   return { package: { name, version, ecosystem: "npm" }, vulnerabilities: advisories };
 }
@@ -39,4 +42,5 @@ export function npmAdvisory(id = "GHSA-834v-8h66-3h79", summary = "host code exe
 }
 
 /** Every C0 and C1 control character, DEL and the bidirectional controls: none may reach a terminal raw. */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are what the test looks for
 export const RAW_CONTROL = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\u2028\u2029]/u;

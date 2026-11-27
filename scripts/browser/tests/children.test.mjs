@@ -22,6 +22,8 @@ await startServer({ ctxm: STANDIN, setpriv: CTXM_SETPRIV }, { PID_MARK });
 console.log("started");
 setInterval(() => {}, 1000);`;
 const ENDS_WITHIN_MS = 5_000;
+/** The flake's setpriv: every shell of the flake sets CTXM_SETPRIV (children.mjs), so these tests always have it. */
+const SETPRIV = /** @type {string} */ (process.env.CTXM_SETPRIV);
 let place;
 let standin;
 /** The processes started by the test that runs: a test that failed before its stop must not leave one running. */
@@ -50,13 +52,13 @@ function killStandinLeft() {
 /** Starts the check's stand-in and waits until it started its server. @returns the two processes' PIDs */
 async function startCheckWithServer() {
   const check = spawn(process.execPath, ["--input-type=module", "-e", CHECK_WITH_A_SERVER], {
-    env: { CTXM_SETPRIV: process.env.CTXM_SETPRIV, ...standin },
+    env: { CTXM_SETPRIV: SETPRIV, ...standin },
     stdio: ["ignore", "pipe", "inherit"],
   });
   started.push(check);
   const ended = once(check, "exit").then(() => "ended");
   assert.notEqual(await Promise.race([once(check.stdout, "data"), ended]), "ended", "the check's stand-in started");
-  return { check: check.pid, server: Number(readFileSync(standin.PID_MARK, "utf8")) };
+  return { check: /** @type {number} */ (check.pid), server: Number(readFileSync(standin.PID_MARK, "utf8")) };
 }
 
 /** Whether the process named by the PID is gone before the time is up. */
@@ -91,7 +93,7 @@ test("a server start with a setpriv that is not the flake's starts nothing", asy
 
 // catches: the port no longer checks the program's name, so setpriv looks `ctxm` up on PATH and starts the host's.
 test("a server start whose program is named without its whole path starts nothing", async () => {
-  const start = startServer({ ctxm: "ctxm-by-name-only", setpriv: process.env.CTXM_SETPRIV }, standin);
+  const start = startServer({ ctxm: "ctxm-by-name-only", setpriv: SETPRIV }, standin);
   stopIfStarted(start);
   await assert.rejects(start, Refusal);
   assert.equal(existsSync(standin.PID_MARK), false);
@@ -99,8 +101,9 @@ test("a server start whose program is named without its whole path starts nothin
 
 // catches: a detached child leaves the budget's process group, so the budget's stop no longer reaches it.
 test("a child asked to start detached is refused and starts nothing", () => {
+  /** @type {import("node:child_process").SpawnOptions} */
   const options = { env: standin, stdio: "ignore", detached: true };
-  const start = () => started.push(startEndingWithCheck(process.env.CTXM_SETPRIV, [standin.STANDIN], options));
+  const start = () => started.push(startEndingWithCheck(SETPRIV, [standin.STANDIN], options));
   assert.throws(start, Refusal);
   assert.equal(started.length, 0);
 });
@@ -118,7 +121,7 @@ function descriptorLinksOf(pid) {
 function linkOrNone(path) {
   try {
     return [readlinkSync(path)];
-  } catch (error) {
+  } catch (/** @type {any} */ error) {
     if (error.code === "ENOENT") return [];
     throw error;
   }
@@ -133,7 +136,7 @@ test("a child started beside an open debugging pipe holds neither of its ends", 
     const checkEnds = [...descriptorLinksOf(process.pid)].filter((link) => !before.has(link));
     const browserEnds = [3, 4].map((fd) => readlinkSync(`/proc/${started[0].pid}/fd/${fd}`));
     assert.ok(checkEnds.length >= 2, "the check holds its ends of the pipe");
-    const server = await startServer({ ctxm: standin.STANDIN, setpriv: process.env.CTXM_SETPRIV }, standin);
+    const server = await startServer({ ctxm: standin.STANDIN, setpriv: SETPRIV }, standin);
     const held = descriptorLinksOf(Number(readFileSync(standin.PID_MARK, "utf8")));
     server.stop();
     for (const end of [...checkEnds, ...browserEnds]) assert.equal(held.has(end), false, `the server holds ${end}`);

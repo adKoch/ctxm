@@ -6,7 +6,7 @@
 // number of them, and the first one's file name and date, escaped).
 // Exit: 0 described; 1 with one line on stderr when the data cannot be read or no record has a usable date.
 
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describeRecords, formatDescription, readGithubDate, readRustsecDate } from "./advisory-dates.mjs";
 import { escapeField } from "./findings.mjs";

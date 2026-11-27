@@ -23,8 +23,12 @@
 - Merged: `REQ-010-3K-releases-reach-readers` (0945268a, 2 rounds; r2 nits to 3D, W2).
 - Merged: `REQ-010-3D-follow-versions` (5fbfd324, 2 rounds; r2 nits to 3E, W2; proposal `open-each-release-once`).
 - Merged: `REQ-012-2G-audit-followups` (1bb6102e, 2 rounds; r2 nits a proposal `audit-scan-names-and-tool-list`; Docs to W2).
-  - `REQ-012-2H-lint-script-mjs` (scripts): submitted ce30675d, 1c260ae9, c6bf3ffb on 1bb6102e; reviewer r1 PASS (0 findings); inspector r1: 1 blocking + 8 nits; fix round 1 done (924e9479, finding 1 + nits 2-9; strict but noImplicitAny); inspector r2 (Opus) running. Main: the JSDoc/cast edits needed for the type check are inside the item if they change no behaviour (the inspector judges). Proposal `scripts-tsconfig-strict`.
-  - `REQ-010-3E-release-plan` (core): submitted 6c38cb6e on 5fbfd324; reviewer r1 PASS (0 findings); inspector r1: 1 blocking + 10 nits; fix round 1 done (a58af49e, F1 + nits 2-5, 7-11); inspector r2 (Opus) running. Proposals `one-template-overlay-store`, `split-library-tests-module`. Proposals `releases-read-checked-name`, `version-suffix-accessor`, `fingerprint-own-module`, `release-name-check-read`.
+- Merged: `REQ-010-3E-release-plan` (c9682eac, 2 rounds; proposals `one-template-overlay-store`, `split-library-tests-module`, `releases-read-checked-name`, `version-suffix-accessor`, `fingerprint-own-module`, `release-name-check-read`).
+- Merged: `REQ-012-2H-lint-script-mjs` (b0c3b766, 3 rounds; r2 nits to 5T; proposal `scripts-tsconfig-strict`; Docs to W2: development/scripts.md, development/web/README.md).
+- Merged: `REQ-012-2I-shell-flake-hash` (ab49ab3c, 2 rounds; r2 nit and Docs to W2). 2A-2J all merged.
+  - `v0.8-T-2` (release-tester, milestone 2, on ab49ab3c): running.
+  - `REQ-010-3F-library-status-core` (core): submitted c4e47ab8 on c9682eac; reviewer r1 PASS (0 findings); inspector r1: 1 blocking + 11 nits; fix round 1 done (44b4f433: finding 1, nits 2-11, Q-O18 as `unreadable`); inspector r2 (Opus) running.
+  - `REQ-010-3G-git-release` (library-git): submitted to 5aa1a66b on c9682eac; reviewer r1 PASS (0 findings); inspector r1 (Opus) running. Main: a non-release tag in the way gets its own reason `BesideTag` in the fix round.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).

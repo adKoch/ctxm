@@ -44,6 +44,7 @@ const ARGUMENTS = [
 ];
 // No input, no output, its words on a pipe, then the debugging pipe: the browser reads commands on its descriptor 3
 // and writes its answers on 4. Node makes each end here close-on-exec, so no other child of the check inherits one.
+/** @type {import("node:child_process").StdioOptions} */
 const DESCRIPTORS = ["ignore", "ignore", "pipe", "pipe", "pipe"];
 const COMMANDS_DESCRIPTOR = 3;
 const ANSWERS_DESCRIPTOR = 4;
@@ -153,7 +154,7 @@ async function answeredProduct(browser, devTools) {
   }
 }
 
-/** Rejects with why the start ended without an answer: the browser ended, could not start, or took too long. */
+/** @returns {Promise<never>} rejected with why the start got no answer: the browser ended, failed or took too long */
 async function endOfStart(browser, heard, signal) {
   const why = await Promise.race([
     once(browser, "exit", { signal }).then(

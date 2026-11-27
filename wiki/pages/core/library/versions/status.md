@@ -1,0 +1,33 @@
+---
+covers: [crates/core/src/library/status.rs, crates/core/src/library/status/**, crates/core/src/library/release_plan/changed.rs, crates/core/src/library/tests/library_status.rs, crates/core/src/library/tests/library_status/**]
+reviewed: 2026-11-27
+---
+# Library status
+
+What the core says about the versions of the library's templates: the facts `ctxm library status` prints (REQ-010 §2.5, f; behaviour `check-library-versions`). Nothing is written.
+
+- **Rule (REQ-010 f):** a template never released is *unreleased*.
+- **Rule (REQ-010 §2.2):** a template whose files differ from its latest version is *unversioned*.
+- **Rule (REQ-010 §2.5):** a template that links a version of another that is not the latest *links an older version*.
+- **Rule (owner, Q-O18 "List and go on"):** a template the status cannot read is *unreadable*, and the others are still listed.
+
+`library_warnings(library)` gives a `Vec<LibraryWarning>`: the templates in name order, each with its release state first (`Unreleased` or `Unversioned { latest, change }`), then its `LinksOlder { linked, links, latest }`, by linked template and then the older version nearest the latest first, each once; or `Unreadable { error }` alone. Each has a fixed word from `LibraryWarning::name()` in `words.rs` (`unreleased`, `unversioned`, `links-older`, `unreadable`) and a one-line sentence from `Display`, names escaped.
+
+## How each is found
+- Every template's releases are listed once, by its whole name (`Releases::of_template`: `team@2.0` is a template, not `team` at 2.0); a store walks its tags for each list. The status lists again for each link without a version (in `changed_since`) and for a linked template the library no longer holds.
+- **Unversioned** is `release_plan::changed_since`: the review a release plan holds is not empty, the template's links without a version written as the latest versions first. So a template that links another without a version is unversioned once the other has a newer version: releasing it would change its `template.toml`. A link that cannot be written that way (`UnreleasedLink`, `LinksUnwritable`) is compared as written; any other refusal passes on.
+- `change` is `NewerLinks` when the template, its links without a version written as its latest release links them, is that release (`release_plan::only_links_moved`): the owner changed nothing, and the line says its links would be released at newer versions. Otherwise `Edited`.
+- **Links an older version** reads each template's links as flattening does (`EntryChecker::link`). A link without a version follows the latest, and a link to a version the template lacks is flattening's refusal (`UnknownVersion`); neither is a warning. A linked template released, then removed or renamed, is still compared with its releases.
+
+## What is listed, and what ends the status
+- **Listed as unreadable**, the others following: a `template.toml` that is not a valid template, as it is now or at its latest release (`Unreadable`, `InvalidEntry`, `InvalidVariable`), and a link whose name is refused (`InvalidEntry`). The line names the template and the error, its line breaks written as `\n`.
+- **Not a failure:** a link to a missing version or template, or one that cannot be written as a version.
+- **Ends the status** with its error: a store that cannot be read (a release whose commit is lost included), and a template name the store gives that is refused.
+
+## Adding a warning
+1. A variant of `LibraryWarning` (`status/warning.rs`) with its sentence in `Display`.
+2. Its word in `LibraryWarning::name` (`words.rs`), then every place `../../../architecture/shared-words.md` lists.
+3. Its check as a module of its own under `status/`, called from `library_warnings` in the order of the list above.
+4. A test in `library_status.rs` or a module of it, with the look-alike that is not warned about beside it.
+
+Tests: `crates/core/src/library/tests/library_status.rs` and `library_status/`.

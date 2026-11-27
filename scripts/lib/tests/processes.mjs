@@ -40,10 +40,12 @@ export function readProcess(pid) {
 
 /** Every process that runs: one that ended and waits to be collected (a zombie) does not. @returns {Process[]} */
 export function runningProcesses() {
-  return readdirSync("/proc")
-    .filter((name) => /^[0-9]+$/.test(name))
-    .map((name) => readProcess(Number(name)))
-    .filter((process) => process !== undefined && process.state !== "Z");
+  return /** @type {Process[]} */ (
+    readdirSync("/proc")
+      .filter((name) => /^[0-9]+$/.test(name))
+      .map((name) => readProcess(Number(name)))
+      .filter((process) => process !== undefined && process.state !== "Z")
+  );
 }
 
 /** Whether that very process still runs. @param {Process} process */

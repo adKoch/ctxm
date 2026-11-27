@@ -50,7 +50,7 @@ function descriptorLinksOf(pid) {
 function unlessGone(read, gone) {
   try {
     return read();
-  } catch (error) {
+  } catch (/** @type {any} */ error) {
     if (error.code === "ENOENT" || error.code === "ESRCH") return gone;
     throw error;
   }

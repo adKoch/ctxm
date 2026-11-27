@@ -1,7 +1,7 @@
 // What a run of a script wrote, for the tests of scripts/audit.sh and scripts/update-advisories.sh: both may write
 // only under their checkout's .cache/ (and the refresh, on success, flake.lock).
 import { createHash } from "node:crypto";
-import { lstatSync, readFileSync, readdirSync, readlinkSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 /** The folder of the scratch folder where the stand-ins keep their own files and marks: not the run's writing. */
