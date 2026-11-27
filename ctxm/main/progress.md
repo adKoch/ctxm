@@ -39,7 +39,9 @@
 - Merged in the library: `AD-REQ-009-B1-collector-rollups` (7105839, 3 rounds; r3 nits saved as proposal `collector-r3-nits`). AD-B3 may start.
   - `AD-REQ-009-B3-compare-setups` (library): submitted f5c6638 on 7105839; AD-B4 reviewer PASS (0 findings); inspector 4 blocking + 10 nits; fix round 1 done (00ef49c); inspector r2: 0 blocking, 6 nits (nit 4 accepted, others proposal `compare-r2-nits`). Merges only after Q-O17 (r1 finding 4). Proposals `library-hidden-characters-lint`, `compare-unsearchable-folder`. Proposals `library-tools-sleep`, `metrics-jq-shared-seam`. Q-O16 to the owner (escaped defects and owner questions per plan, not per item). Proposals `compare-collector-readme-step`, `compare-front-pages`.
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
-- Waits on the owner: Q-O12 (asked again, metrics double count), Q-O15 (archive hidden characters), Q-O16 (AD-B3 per plan vs per item), Q-O17 (AD-B3: what stands side by side; blocks its merge); Q-O19 draft ready: owner to approve the entry's reason and the refresh landing together (`v0.8-accept-url-advisory`); Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
+- Owner 2026-11-27 delegated 0.8's decisions to main ("do what you deem optimal … Do this instead of asking"): decisions in `ctxm/main/decisions-0.8.md`, a report at the RC.
+- Main decides (delegation): Q-O10 after 4A (the metrics fingerprint per template; blocks AD-A8 only).
+- Waits on the owner: proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
   nix-rule-3-update-nixpkgs, library-draft-show-doc). The library's REQ-009 request set (with amendment 1) is
   uncommitted in ai-directives main: the library session's to commit.
@@ -124,3 +126,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - Commit agents' uncommitted notes in the main checkout before any `git merge` there: `git merge --abort` reset the
   reviewer's tracked note update (TSK-006 round 2, 2026-10-11). And check `git merge-tree` for conflicts before
   merging a task branch; a conflict goes back to the worker.
+- In flight (2026-11-27, after the delegation): `v0.8-W2` (librarian), `v0.8-url-upgrade` (problem-solver, from 4a82a666),
+  AD-B3 fix round 2 (problem-solver, library; Q-O17's design). Queued: `v0.8-archive-hidden-characters` (Q-O15) after
+  W2; the Q-O12 counted-calls AD item after AD-B3; then milestone 4 (4A) after W2.

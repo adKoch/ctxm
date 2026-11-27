@@ -39,3 +39,6 @@ file at the RC.
 - Why: runnable `.mjs` and `.sh` with raw bidi or zero-width characters are a hidden-code risk; "add nothing" is about
   new records, and an escape keeps the archive's meaning.
 - Carried out: `v0.8-archive-hidden-characters` (problem-solver), after W2 frees the scripts area.
+
+## Q-O10: the metrics fingerprint per template (open since milestone 1, blocks AD-A8 only)
+- Main decides it after 4A, under the delegation, and records it here.
