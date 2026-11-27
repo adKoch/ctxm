@@ -154,3 +154,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-27 later: 4A merged (ea92c38a, 1 round; nits placed in the plan; T-4 caselist saved). Q-O10 and Q-M6
   decided. 4B started (foundation-worker, Opus, from 113f7946). Running: AD-A10, 5T, 4B (3 workers). Next free slot:
   4M (e2e helpers), then AD-B7 after AD-A10, 5S after 5T.
+- 2026-11-27 later: AD-A10 submitted (f10ce94), decisions ruled; AD-A11 inspector (Opus, caselist) ∥ reviewer r1
+  running. 4M started (standard-worker, from 975fa34a). Running workers: 5T, 4B, 4M.
