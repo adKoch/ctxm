@@ -298,3 +298,13 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   Owner, Q-O19: Accept with reason." It lands with the advisory refresh (only the two advisory inputs of `flake.lock`
   move) in one change. Also told: `url` 2.5.9 is within git2's requirement and would clear it without an entry
   (`url` and `form_urlencoded` move). Waiting for the owner's yes to land it.
+
+## Delegation (owner, 2026-11-27)
+- Owner: "do what you deem optimal for this release and later create a report on it. Do this instead of asking".
+- Main: from here to the end of release 0.8, main decides the open questions and the cases the request sets did not
+  foresee itself, records each in `ctxm/main/decisions-0.8.md` with its reason, and writes the report on them for the
+  owner at the RC. The security rules and the project's rules still hold; a decision that would change an approved
+  requirement is taken the smallest way that meets the requirement.
+- Decided now (each in `ctxm/main/decisions-0.8.md`): Q-O19 (upgrade `url` to 2.5.9 with the advisory refresh, no
+  accepted entry), Q-O17 and Q-O16 (AD-B3), Q-O12 (keep a record of counted calls), Q-O15 (escape the archive's raw
+  hidden characters and let the check read the archive).
