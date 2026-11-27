@@ -3,10 +3,14 @@
 use super::author_support::{executable, file, kept, request, written};
 use super::memory_store::MemoryStore;
 use crate::apply::{risks_of, CodeRisk};
-use crate::library::{plan_new_template, plan_template_edit, AuthoredEntry};
+use crate::library::{plan_new_template, plan_template_edit, AuthoredEntry, Library};
 
 fn marks_of(entry: AuthoredEntry) -> Vec<CodeRisk> {
-    let plan = plan_new_template(&MemoryStore::default(), &request("notes", vec![entry])).unwrap();
+    let plan = plan_new_template(
+        Library::of(&MemoryStore::default()),
+        &request("notes", vec![entry]),
+    )
+    .unwrap();
     plan.entries[0].risks.clone()
 }
 
@@ -69,7 +73,7 @@ fn a_kept_fragment_is_marked_from_the_library() {
         .with_executable("notes/run");
     let edit = request("notes", vec![file("run", None, kept("notes/run"))]);
 
-    let plan = plan_template_edit(&store, &edit).unwrap();
+    let plan = plan_template_edit(Library::of(&store), &edit).unwrap();
 
     assert_eq!(
         plan.entries[0].risks,
@@ -88,7 +92,7 @@ fn a_kept_directory_is_marked_by_the_files_it_lands() {
         .with_fragment_bytes("notes/skill/README.md", b"read me");
     let edit = request("notes", vec![file(".claude", None, kept("notes/skill"))]);
 
-    let plan = plan_template_edit(&store, &edit).unwrap();
+    let plan = plan_template_edit(Library::of(&store), &edit).unwrap();
 
     assert_eq!(plan.entries[0].risks, [CodeRisk::ClaudeSettings]);
 }
@@ -108,7 +112,7 @@ fn a_file_written_below_a_kept_directory_marks_the_directory_entry_too() {
         ],
     );
 
-    let plan = plan_template_edit(&store, &edit).unwrap();
+    let plan = plan_template_edit(Library::of(&store), &edit).unwrap();
 
     let both = [CodeRisk::Executable, CodeRisk::Script];
     assert_eq!(plan.entries[0].risks, both);

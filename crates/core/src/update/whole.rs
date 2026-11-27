@@ -17,7 +17,7 @@ use crate::apply::fragments::{Fragment, RenderedFragment};
 use crate::apply::{check_value_names, fragments, targets, ApplyError};
 use crate::draft::OwnFragment;
 use crate::history::{own_layer_defaults, AppliedTemplate, History, ProjectFiles};
-use crate::library::{flatten_with_own, FlatEntry, LibraryStore};
+use crate::library::{flatten_with_own, FlatEntry, Library};
 use crate::rendering::RenderContext;
 
 use super::error::UpdateError;
@@ -44,7 +44,7 @@ pub(crate) struct MarkedPlan {
 
 /// The plan of the whole, recorded: history, stored copies and identifier.
 pub(super) fn plan_whole(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     whole: Whole,
 ) -> Result<UpdatePlan, UpdateError> {
@@ -53,7 +53,7 @@ pub(super) fn plan_whole(
 
 /// `plan_whole` with the marks of every file's lines (REQ-009 §2.4).
 pub(super) fn plan_marked(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     whole: Whole,
 ) -> Result<MarkedPlan, UpdateError> {
@@ -88,7 +88,7 @@ struct Planned {
 }
 
 fn plan_files(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     whole: &Whole,
 ) -> Result<Planned, UpdateError> {
@@ -142,7 +142,7 @@ struct RenderedWhole {
 
 /// The whole's fragments at the new commit, rendered with the history's values (ADR-007).
 fn render(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     whole: &Whole,
     values: &BTreeMap<String, String>,
 ) -> Result<RenderedWhole, UpdateError> {
@@ -158,7 +158,7 @@ fn render(
 /// A template's fragments come from the library; the own layer's, last and in its order
 /// (`flatten_with_own`), from the draft or `.ctxm/own/`. An own fragment is never executable.
 fn read_fragments(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     entries: Vec<FlatEntry>,
     own: &[OwnFragment],
 ) -> Result<Vec<Fragment>, ApplyError> {

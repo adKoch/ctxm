@@ -1,6 +1,7 @@
 //! An update is up to date when it keeps the pin and the values and writes no file: the test
 //! `ctxm update` and the API's `getIncoming` share (TSK-047).
 
+use crate::library::Library;
 use std::collections::BTreeMap;
 
 use super::{applied_c1, builtins, edit, library_c1, library_c2, plan, MemoryProject, MemoryStore};
@@ -17,7 +18,7 @@ fn plan_at_c1(library: &MemoryStore, project: &MemoryProject) -> UpdatePlan {
         values: &BTreeMap::new(),
         project: &project_builtins,
     };
-    plan_update(library, project, &request).unwrap()
+    plan_update(Library::of(library), project, &request).unwrap()
 }
 
 fn history_of(project: &MemoryProject) -> History {

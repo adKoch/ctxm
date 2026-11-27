@@ -11,6 +11,7 @@ use std::path::Path;
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::history::{AppliedTemplate, History};
+use ctxm_core::library::Library;
 use ctxm_core::rendering::ProjectBuiltins;
 use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
@@ -146,6 +147,6 @@ fn plan(
         values: &BTreeMap::new(),
         project: &builtins,
     };
-    let planned = plan_update(library, &project.files, &request);
+    let planned = plan_update(Library::of(library), &project.files, &request);
     planned.map_err(|error| refusal::plan_refused(error.to_string()))
 }

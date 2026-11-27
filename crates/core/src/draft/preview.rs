@@ -7,7 +7,7 @@ use std::fmt;
 
 use crate::apply::{ApplyError, LineMark};
 use crate::history::ProjectFiles;
-use crate::library::LibraryStore;
+use crate::library::Library;
 use crate::rendering::ProjectBuiltins;
 use crate::status::ChangeSides;
 use crate::update::{UpdatePlan, UpdatedFile};
@@ -80,7 +80,7 @@ impl PreviewFile {
 /// The preview of `request.draft` on the project, planned at `request`'s commit, or the one
 /// reason it cannot be planned. Nothing is written.
 pub fn preview_draft(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &PreviewRequest,
 ) -> Result<DraftPreview, PreviewError> {

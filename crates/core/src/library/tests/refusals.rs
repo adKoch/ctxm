@@ -1,7 +1,7 @@
 //! Broken and unsafe templates are refused with an error that names template, entry and reason.
 
 use super::MemoryStore;
-use crate::library::{flatten, EntryProblem, LibraryError, PathProblem};
+use crate::library::{flatten, EntryProblem, Library, LibraryError, PathProblem};
 
 fn one_entry(fields: &str) -> String {
     format!("[[entry]]\n{fields}\n")
@@ -11,7 +11,7 @@ fn refusal(fields: &str) -> LibraryError {
     let store = MemoryStore::default()
         .with_template("broken", &one_entry(fields))
         .with_fragment("a.md");
-    flatten(&store, "broken").unwrap_err()
+    flatten(Library::of(&store), "broken").unwrap_err()
 }
 
 fn problem_of(error: LibraryError) -> EntryProblem {
@@ -32,7 +32,7 @@ fn a_link_cycle_is_refused_and_named() {
         .with_template("a", &one_entry("link = \"b\""))
         .with_template("b", &one_entry("link = \"a\""));
 
-    let error = flatten(&store, "a").unwrap_err();
+    let error = flatten(Library::of(&store), "a").unwrap_err();
 
     let LibraryError::Cycle { path } = &error else {
         panic!("expected a cycle, got {error}")
@@ -46,7 +46,7 @@ fn a_template_linking_itself_is_a_cycle() {
     let store = MemoryStore::default().with_template("a", &one_entry("link = \"a\""));
 
     assert!(matches!(
-        flatten(&store, "a"),
+        flatten(Library::of(&store), "a"),
         Err(LibraryError::Cycle { .. })
     ));
 }
@@ -127,7 +127,7 @@ fn a_broken_linked_template_refuses_the_whole_flatten() {
             &one_entry("fragment = \"gone.md\"\ntarget = \"x.md\""),
         );
 
-    let error = flatten(&store, "outer").unwrap_err();
+    let error = flatten(Library::of(&store), "outer").unwrap_err();
 
     assert!(error.to_string().starts_with("template `inner`, entry 1"));
 }
@@ -153,7 +153,7 @@ fn a_path_with_a_newline_is_refused_and_printed_escaped() {
 fn a_link_to_a_missing_template_names_who_linked_it() {
     let store = MemoryStore::default().with_template("outer", &one_entry("link = \"nowhere\""));
 
-    let error = flatten(&store, "outer").unwrap_err();
+    let error = flatten(Library::of(&store), "outer").unwrap_err();
 
     assert_eq!(
         error.to_string(),

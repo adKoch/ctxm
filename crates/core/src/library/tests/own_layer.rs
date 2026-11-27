@@ -3,7 +3,7 @@
 use super::memory_store::MemoryStore;
 use crate::draft::OwnFragment;
 use crate::library::{
-    flatten_list, flatten_with_own, EntryProblem, FlatEntry, LibraryError, OWN_LAYER,
+    flatten_list, flatten_with_own, EntryProblem, FlatEntry, Library, LibraryError, OWN_LAYER,
 };
 use crate::MergeType;
 
@@ -46,7 +46,7 @@ fn sources_for<'a>(entries: &'a [FlatEntry], target: &str) -> Vec<&'a str> {
 fn own_fragments_come_after_every_template_writing_the_same_target() {
     let fragments = [own("CLAUDE.md", None, false)];
 
-    let whole = flatten_with_own(&library(), &list(&["a", "b"]), &fragments).unwrap();
+    let whole = flatten_with_own(Library::of(&library()), &list(&["a", "b"]), &fragments).unwrap();
 
     assert_eq!(
         sources_for(&whole.entries, "CLAUDE.md"),
@@ -58,7 +58,7 @@ fn own_fragments_come_after_every_template_writing_the_same_target() {
 fn an_own_file_no_template_writes_is_an_entry_with_the_drafts_settings() {
     let rule = own(".claude/rules/project.md", Some(MergeType::Append), true);
 
-    let whole = flatten_with_own(&library(), &list(&["a"]), &[rule]).unwrap();
+    let whole = flatten_with_own(Library::of(&library()), &list(&["a"]), &[rule]).unwrap();
 
     let expected = FlatEntry {
         fragment: ".ctxm/draft/own/.claude/rules/project.md".to_string(),
@@ -75,7 +75,12 @@ fn an_own_file_no_template_writes_is_an_entry_with_the_drafts_settings() {
 fn own_entries_are_told_apart_from_templates_named_like_the_mark() {
     let fragments = [own("CLAUDE.md", None, false)];
 
-    let whole = flatten_with_own(&library(), &list(&["own", "project"]), &fragments).unwrap();
+    let whole = flatten_with_own(
+        Library::of(&library()),
+        &list(&["own", "project"]),
+        &fragments,
+    )
+    .unwrap();
 
     let own_flags: Vec<_> = whole.entries.iter().map(FlatEntry::is_own).collect();
     assert_eq!(own_flags, [false, false, true]);
@@ -87,7 +92,7 @@ fn own_entries_are_told_apart_from_templates_named_like_the_mark() {
 
 #[test]
 fn no_template_can_be_named_as_the_own_mark() {
-    let refused = flatten_with_own(&library(), &list(&[OWN_LAYER]), &[]);
+    let refused = flatten_with_own(Library::of(&library()), &list(&[OWN_LAYER]), &[]);
 
     assert!(matches!(refused, Err(LibraryError::InvalidName { .. })));
 }
@@ -96,9 +101,12 @@ fn no_template_can_be_named_as_the_own_mark() {
 fn without_own_fragments_the_result_is_the_list_flattened_alone() {
     let names = list(&["a", "own", "b"]);
 
-    let whole = flatten_with_own(&library(), &names, &[]).unwrap();
+    let whole = flatten_with_own(Library::of(&library()), &names, &[]).unwrap();
 
-    assert_eq!(whole, flatten_list(&library(), &names).unwrap());
+    assert_eq!(
+        whole,
+        flatten_list(Library::of(&library()), &names).unwrap()
+    );
 }
 
 #[test]
@@ -111,7 +119,8 @@ fn an_unsafe_or_repeated_own_target_is_refused() {
         ),
     ];
     for (fragments, label) in cases {
-        let refused = flatten_with_own(&library(), &list(&["a"]), &fragments).unwrap_err();
+        let refused =
+            flatten_with_own(Library::of(&library()), &list(&["a"]), &fragments).unwrap_err();
         let LibraryError::InvalidEntry {
             template,
             entry,

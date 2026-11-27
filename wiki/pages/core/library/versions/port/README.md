@@ -12,7 +12,7 @@ The version model (`../README.md`) is pure: a release's commit and release time 
 |---|---|
 | `writes.md` | Storing a release: `ReleaseWriter`, what `store_release` is given and does, its refusals |
 | `double.md` | `MemoryLibrary`, the in-memory library with a past for core tests, and its builders |
-| `extending.md` | The reading order; using releases in core code, adding an operation; what must not change |
+| `extending/` | The reading order; using releases in core code, changing the port; what must not change |
 
 ## A release
 `Release` is one released version of a template: its `version`, its `commit` (the full id of the library commit it marks) and `released_at` (a `ReleaseTime`). `rank()` is its place in the order.

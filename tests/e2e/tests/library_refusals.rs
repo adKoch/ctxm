@@ -1,6 +1,6 @@
 //! A broken or unsafe template is refused before anything is written, with an error that names it (TSK-010, TSK-023, ADR-008).
 
-use ctxm_core::library::flatten;
+use ctxm_core::library::{flatten, Library};
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::library_repo::LibraryRepo;
 
@@ -17,7 +17,7 @@ fn library_with_template(name: &str, toml: &str) -> LibraryRepo {
 
 fn error_of(toml: &str) -> String {
     let library = library_with_template("t", toml);
-    flatten(&library.open(), "t")
+    flatten(Library::of(&library.open()), "t")
         .expect_err("refused")
         .to_string()
 }
@@ -112,12 +112,12 @@ fn variable_names_a_fragment_cannot_reach_are_refused_with_the_name_escaped() {
 #[test]
 fn an_unknown_link_and_an_unknown_root_template_are_named() {
     let (library, _) = claude_workflow_library();
-    let error = flatten(&library.open(), "no-such")
+    let error = flatten(Library::of(&library.open()), "no-such")
         .expect_err("unknown")
         .to_string();
     assert!(error.contains("no-such"), "{error}");
     let linking = library_with_template("t", "[[entry]]\nlink = \"ghost\"\n");
-    let linked = flatten(&linking.open(), "t")
+    let linked = flatten(Library::of(&linking.open()), "t")
         .expect_err("unknown link")
         .to_string();
     assert!(

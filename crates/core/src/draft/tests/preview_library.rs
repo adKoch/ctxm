@@ -1,6 +1,7 @@
 //! The library and projects the preview scenarios share: `game-code` and `nix` each add a
 //! section to CLAUDE.md and a rule file of their own.
 
+use crate::library::Library;
 use std::collections::BTreeMap;
 
 use crate::apply::{plan_applying, ApplyRequest, Applying, LineMark};
@@ -73,7 +74,7 @@ pub(super) fn plan_template(project: &MemoryProject, template: &str) -> Applying
         values: &no_values,
         project: &project_builtins,
     };
-    plan_applying(&library(), project, &request).unwrap()
+    plan_applying(Library::of(&library()), project, &request).unwrap()
 }
 
 /// The owner's CLAUDE.md with game-code applied onto it, then a line added by the owner.
@@ -91,14 +92,14 @@ pub(super) fn game_code_edited_by_owner() -> MemoryProject {
 pub(super) fn preview_at(project: &MemoryProject, draft: &Draft, commit: &str) -> DraftPreview {
     let project_builtins = builtins();
     let request = request_at(draft, commit, &project_builtins);
-    preview_draft(&library_at(commit), project, &request).unwrap()
+    preview_draft(Library::of(&library_at(commit)), project, &request).unwrap()
 }
 
 /// The plan of applying `draft` on the library at `commit`, `C1` or `C2`.
 pub(super) fn planned_at(project: &MemoryProject, draft: &Draft, commit: &str) -> DraftPlan {
     let project_builtins = builtins();
     let request = request_at(draft, commit, &project_builtins);
-    plan_draft(&library_at(commit), project, &request).unwrap()
+    plan_draft(Library::of(&library_at(commit)), project, &request).unwrap()
 }
 
 pub(super) fn library_at(commit: &str) -> MemoryStore {

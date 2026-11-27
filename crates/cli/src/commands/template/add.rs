@@ -10,7 +10,7 @@ mod file;
 mod folder;
 mod stored_request;
 
-use ctxm_core::library::{plan_template_edit, AuthorPlan};
+use ctxm_core::library::{plan_template_edit, AuthorPlan, Library};
 use ctxm_library_git::GitLibrary;
 
 use super::stored::{self, Added};
@@ -47,7 +47,7 @@ fn plan_addition(
     let mut request = stored_request::of(library, template);
     let kept = stored_request::kept_fragments(&request);
     request.entries.extend(addition.entries());
-    let plan = plan_template_edit(library, &request).map_err(refused)?;
+    let plan = plan_template_edit(Library::of(library), &request).map_err(refused)?;
     changed::refuse_changed_entries(library, &addition.fragments_of(template), &kept)?;
     Ok(plan)
 }

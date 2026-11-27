@@ -3,8 +3,8 @@
 //! is refused before anything is written.
 
 use ctxm_core::library::{
-    compose, ComposeError, ComposeRequest, ComposeSource, Item, LibraryStore, LibraryWriter,
-    Manifest,
+    compose, ComposeError, ComposeRequest, ComposeSource, Item, Library, LibraryStore,
+    LibraryWriter, Manifest,
 };
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok};
 use ctxm_e2e::copy_support::{assert_unchanged, snapshot};
@@ -41,7 +41,7 @@ fn library_with_notes() -> (LibraryRepo, String) {
 fn compose_mine(library: &LibraryRepo, commit: &str) -> String {
     let opened = library.open_at(commit);
     let sources = [("claude-base", true), ("notes", false)];
-    let plan = compose(&opened, &request("mine", &sources, commit)).expect("composes");
+    let plan = compose(Library::of(&opened), &request("mine", &sources, commit)).expect("composes");
     opened.store_copy(&plan).expect("stores")
 }
 
@@ -110,7 +110,7 @@ fn a_clash_between_a_copied_and_a_followed_source_writes_nothing() {
     let opened = library.open_at(&commit);
 
     let sources = [("rust", false), ("game", true)];
-    let error = compose(&opened, &request("mine", &sources, &commit)).unwrap_err();
+    let error = compose(Library::of(&opened), &request("mine", &sources, &commit)).unwrap_err();
 
     assert!(matches!(error, ComposeError::EntryClash { .. }), "{error}");
     let message = error.to_string();

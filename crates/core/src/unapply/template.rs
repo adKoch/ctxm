@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use crate::history::{load_history, AppliedTemplate, History, ProjectFiles};
-use crate::library::LibraryStore;
+use crate::library::Library;
 use crate::rendering::ProjectBuiltins;
 use crate::update::{
     plan_taken_out, planning_failure, TakenOut, UpdateError, UpdatePlan, UpdateRequest,
@@ -40,7 +40,7 @@ pub enum Unapplying {
 /// planned. `library` must be at the pin of the templates left (`pin_after`); it is not read
 /// when the template is the last. Nothing is written: the project is only read.
 pub fn plan_unapplying(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &TakeOut,
 ) -> Result<Unapplying, UnapplyError> {

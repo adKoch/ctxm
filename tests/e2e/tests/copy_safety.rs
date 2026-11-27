@@ -1,6 +1,6 @@
 //! A copy that cannot be made leaves the library, its index and the working tree exactly as they were (TSK-022).
 
-use ctxm_core::library::{compose_copy, LibraryWriter, WriteError};
+use ctxm_core::library::{compose_copy, Library, LibraryWriter, WriteError};
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::copy_support::{
     assert_unchanged, copy_request as request, plan_for_my_game, snapshot,
@@ -23,17 +23,25 @@ fn an_existing_name_a_bad_name_or_a_missing_source_composes_nothing() {
         "trailing.",
     ];
     for name in bad_names {
-        let error = compose_copy(&opened, &request(name, &["rust"], &commit)).expect_err(name);
+        let error =
+            compose_copy(Library::of(&opened), &request(name, &["rust"], &commit)).expect_err(name);
         assert!(
             !error.to_string().contains('\n') || name.is_empty(),
             "{name:?}: {error}"
         );
     }
-    let missing =
-        compose_copy(&opened, &request("n", &["rust", "ghost"], &commit)).expect_err("missing");
+    let missing = compose_copy(
+        Library::of(&opened),
+        &request("n", &["rust", "ghost"], &commit),
+    )
+    .expect_err("missing");
     assert!(missing.to_string().contains("ghost"), "{missing}");
-    assert!(compose_copy(&opened, &request("n", &[], &commit)).is_err());
-    assert!(compose_copy(&opened, &request("n", &["rust", "rust"], &commit)).is_err());
+    assert!(compose_copy(Library::of(&opened), &request("n", &[], &commit)).is_err());
+    assert!(compose_copy(
+        Library::of(&opened),
+        &request("n", &["rust", "rust"], &commit)
+    )
+    .is_err());
     assert_unchanged(&library, &before);
 }
 

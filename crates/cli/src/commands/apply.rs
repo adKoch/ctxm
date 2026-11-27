@@ -6,6 +6,7 @@
 //! code 2, as an update); so is the project's draft, applied when no template is named
 //! (`drafted`, REQ-009 §2.6). A written apply registers the project for `ctxm update --all`
 //! (ADR-004 decision 7).
+// Over 200 lines: the session and the planner it asks; apart, neither reads without the other.
 
 mod added;
 mod applied;
@@ -19,6 +20,7 @@ use std::collections::BTreeMap;
 
 use ctxm_core::apply::{plan_applying, ApplyPlan, ApplyRequest, Applying};
 use ctxm_core::history::AppliedTemplate;
+use ctxm_core::library::Library;
 use ctxm_core::rendering::ProjectBuiltins;
 use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::GitLibrary;
@@ -162,7 +164,7 @@ impl<'a> Planner<'a> {
             values: &values,
             project: &builtins,
         };
-        plan_applying(self.library, &project(), &request)
+        plan_applying(Library::of(self.library), &project(), &request)
             .map_err(|error| CliError::Failed(error.to_string()))
     }
 

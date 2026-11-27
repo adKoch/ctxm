@@ -13,6 +13,7 @@ mod entry;
 mod error;
 mod flatten;
 mod flattened;
+mod handle;
 mod lineage;
 mod manifest;
 mod own;
@@ -38,6 +39,7 @@ pub use copy::{
 pub use error::{EntryProblem, LibraryError};
 pub use flatten::{flatten, flatten_list};
 pub use flattened::{FlatEntry, Flattened};
+pub use handle::Library;
 pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
 pub use manifest::{FragmentItem, Item, Manifest};
 pub use own::{flatten_with_own, OWN_LAYER};

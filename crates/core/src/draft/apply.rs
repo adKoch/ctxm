@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 use crate::apply::{ApplyError, LineMark};
 use crate::history::{compose_own_layer, load_history, FileChange, ProjectFiles};
-use crate::library::LibraryStore;
+use crate::library::Library;
 use crate::unapply::release;
 use crate::update::{plan_drafted, planning_failure, Drafted, Drafting, UpdatePlan, UpdateRequest};
 
@@ -55,7 +55,7 @@ impl DraftPlan {
 /// The plan of applying `request.draft` to the project at `request`'s commit, or the one reason it
 /// cannot be planned. Nothing is written.
 pub fn plan_draft(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &PreviewRequest,
 ) -> Result<DraftPlan, PreviewError> {

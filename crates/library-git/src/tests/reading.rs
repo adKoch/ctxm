@@ -1,4 +1,4 @@
-use ctxm_core::library::{escaped, flatten, LibraryStore};
+use ctxm_core::library::{escaped, flatten, Library, LibraryStore};
 
 use super::builder::TestRepository;
 
@@ -18,7 +18,7 @@ fn repository_changed_after_first_commit() -> (TestRepository, String) {
 fn a_template_is_read_as_it_was_at_the_pinned_commit() {
     let (repository, first) = repository_changed_after_first_commit();
 
-    let flattened = flatten(&repository.library_at(&first), "rust").unwrap();
+    let flattened = flatten(Library::of(&repository.library_at(&first)), "rust").unwrap();
 
     assert_eq!(flattened.variables["test_command"], "cargo test");
     assert_eq!(flattened.entries.len(), 5);

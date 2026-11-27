@@ -14,6 +14,7 @@ mod reviewed;
 
 use ctxm_core::draft::{plan_draft, read_draft, Draft, DraftPlan, PreviewRequest};
 use ctxm_core::history::WritePlan;
+use ctxm_core::library::Library;
 use ctxm_core::update::{UpdatePlan, UpdatedFile};
 use ctxm_library_git::GitLibrary;
 
@@ -134,7 +135,7 @@ impl Planner<'_> {
             commit: &self.library.commit(),
             project: &builtins,
         };
-        plan_draft(self.library, &project(), &request).map_err(failed)
+        plan_draft(Library::of(self.library), &project(), &request).map_err(failed)
     }
 }
 

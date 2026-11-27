@@ -1,6 +1,6 @@
 //! Flattening a real Claude-workflow library read through the git adapter (TSK-010, TSK-012, TSK-023).
 
-use ctxm_core::library::{flatten, LibraryError};
+use ctxm_core::library::{flatten, Library, LibraryError};
 use ctxm_core::MergeType;
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok, CLAUDE_FRAGMENT};
 use ctxm_e2e::library_repo::LibraryRepo;
@@ -95,7 +95,7 @@ fn a_link_cycle_is_refused_and_named() {
         b"[[entry]]\nlink = \"a\"\n",
     );
     library.commit_all("cycle");
-    let error = flatten(&library.open(), "a").expect_err("cycle");
+    let error = flatten(Library::of(&library.open()), "a").expect_err("cycle");
     assert!(matches!(error, LibraryError::Cycle { .. }));
     assert!(error.to_string().contains("a -> b -> a"), "{error}");
 }
@@ -109,7 +109,7 @@ fn a_self_link_is_a_cycle_too() {
     );
     library.commit_all("cycle");
     assert!(matches!(
-        flatten(&library.open(), "a"),
+        flatten(Library::of(&library.open()), "a"),
         Err(LibraryError::Cycle { .. })
     ));
 }
@@ -124,7 +124,7 @@ fn a_root_template_name_that_leaves_the_section_is_refused_before_the_store_is_a
         "a\\b",
         "ru\u{202e}st",
     ] {
-        let error = flatten(&library.open(), name).expect_err("refused");
+        let error = flatten(Library::of(&library.open()), name).expect_err("refused");
         assert!(
             matches!(error, LibraryError::InvalidName { .. }),
             "{name:?}: {error}"

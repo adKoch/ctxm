@@ -1,6 +1,7 @@
 //! TSK-167: after a draft is applied, its own layer is a managed part of the project: an update
 //! keeps it on top, and status reports its files as written by ctxm.
 
+use crate::library::Library;
 use std::collections::BTreeMap;
 
 use super::applying_setup::new_project;
@@ -21,7 +22,7 @@ pub(super) fn update_to_c2(project: &MemoryProject) -> UpdatePlan {
         values: &no_values,
         project: &project_builtins,
     };
-    plan_update(&library_moved_on(), project, &request).unwrap()
+    plan_update(Library::of(&library_moved_on()), project, &request).unwrap()
 }
 
 #[test]

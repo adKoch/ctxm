@@ -5,7 +5,7 @@ use super::author_support::{
     file, fragment, kept, link, read_back, request, target, written, written_paths,
 };
 use super::memory_store::MemoryStore;
-use crate::library::{plan_template_edit, AuthorKind, AuthorRequest, Item};
+use crate::library::{plan_template_edit, AuthorKind, AuthorRequest, Item, Library};
 
 /// A template made by this planner: own fragments under `notes/`.
 const NOTES: &str = "\
@@ -50,7 +50,7 @@ fn edit_of_notes() -> AuthorRequest {
 
 #[test]
 fn an_edit_writes_only_the_changed_and_new_fragments() {
-    let plan = plan_template_edit(&library(), &edit_of_notes()).unwrap();
+    let plan = plan_template_edit(Library::of(&library()), &edit_of_notes()).unwrap();
 
     assert_eq!(written_paths(&plan), ["notes/a.md", "notes/c.md"]);
     assert_eq!(plan.removals, ["notes/b.md"]);
@@ -60,7 +60,7 @@ fn an_edit_writes_only_the_changed_and_new_fragments() {
 
 #[test]
 fn an_edit_keeps_the_layout_and_comments_of_entries_that_stay() {
-    let plan = plan_template_edit(&library(), &edit_of_notes()).unwrap();
+    let plan = plan_template_edit(Library::of(&library()), &edit_of_notes()).unwrap();
 
     assert!(plan
         .manifest
@@ -84,7 +84,7 @@ fn an_edit_that_gives_back_the_template_changes_nothing() {
         ..same
     };
 
-    let plan = plan_template_edit(&library(), &same).unwrap();
+    let plan = plan_template_edit(Library::of(&library()), &same).unwrap();
 
     assert!(plan.changes_nothing());
     assert_eq!(plan.manifest, NOTES);
@@ -95,7 +95,7 @@ fn a_dropped_own_fragment_another_template_uses_is_kept() {
     let other = "[[entry]]\nfragment = \"notes/b.md\"\ntarget = \"b.md\"\n";
     let store = library().with_template("other", other);
 
-    let plan = plan_template_edit(&store, &edit_of_notes()).unwrap();
+    let plan = plan_template_edit(Library::of(&store), &edit_of_notes()).unwrap();
 
     assert!(plan.removals.is_empty());
 }
@@ -104,7 +104,7 @@ fn a_dropped_own_fragment_another_template_uses_is_kept() {
 fn an_unreadable_template_naming_a_dropped_fragment_keeps_it() {
     let store = library().with_template("broken", "not toml ] notes/b.md");
 
-    let plan = plan_template_edit(&store, &edit_of_notes()).unwrap();
+    let plan = plan_template_edit(Library::of(&store), &edit_of_notes()).unwrap();
 
     assert!(plan.removals.is_empty());
 }
@@ -123,7 +123,7 @@ fn a_hand_made_template_keeps_its_files_where_they_are() {
         ],
     );
 
-    let plan = plan_template_edit(&MemoryStore::from_fixtures(), &edit).unwrap();
+    let plan = plan_template_edit(Library::of(&MemoryStore::from_fixtures()), &edit).unwrap();
 
     assert_eq!(written_paths(&plan), ["claude-base/notes.md"]);
     assert!(plan.removals.is_empty(), "claude/ is not its own folder");
@@ -144,7 +144,7 @@ fn a_composed_template_keeps_its_links_and_forked_from() {
         ],
     );
 
-    let plan = plan_template_edit(&store, &edit).unwrap();
+    let plan = plan_template_edit(Library::of(&store), &edit).unwrap();
 
     let read = read_back(&plan);
     assert_eq!(read.forked_from, ["rust@abc"]);
@@ -160,7 +160,7 @@ fn a_dropped_directory_fragment_is_removed_file_by_file() {
         .with_fragment_bytes("notes/skill/SKILL.md", b"s")
         .with_fragment_bytes("notes/skill/run.sh", b"r");
 
-    let plan = plan_template_edit(&store, &request("notes", Vec::new())).unwrap();
+    let plan = plan_template_edit(Library::of(&store), &request("notes", Vec::new())).unwrap();
 
     assert_eq!(
         plan.removals,
@@ -179,7 +179,7 @@ fn reordered_entries_and_new_variables_read_back_in_the_new_order() {
     );
     reordered.variables = [("team".to_string(), "core".to_string())].into();
 
-    let plan = plan_template_edit(&library(), &reordered).unwrap();
+    let plan = plan_template_edit(Library::of(&library()), &reordered).unwrap();
 
     let read = read_back(&plan);
     let targets: Vec<_> = read.items.iter().map(target).collect();

@@ -6,8 +6,8 @@ use super::copy_modes::mixed;
 use super::copying::request as copy_request;
 use super::memory_store::MemoryStore;
 use crate::library::{
-    compose, compose_copy, compose_link, flatten, CopyError, EntryProblem, Item, LibraryError,
-    LinkRequest, Manifest, PathProblem,
+    compose, compose_copy, compose_link, flatten, CopyError, EntryProblem, Item, Library,
+    LibraryError, LinkRequest, Manifest, PathProblem,
 };
 
 fn request(name: &str, sources: &[&str]) -> LinkRequest {
@@ -18,14 +18,14 @@ fn request(name: &str, sources: &[&str]) -> LinkRequest {
 }
 
 fn refusal(store: &MemoryStore, name: &str, sources: &[&str]) -> CopyError {
-    compose_link(store, &request(name, sources)).unwrap_err()
+    compose_link(Library::of(store), &request(name, sources)).unwrap_err()
 }
 
 #[test]
 fn the_template_links_every_source_in_the_given_order_and_owns_nothing() {
     let store = MemoryStore::from_fixtures();
 
-    let plan = compose_link(&store, &request("my-game", &["game", "rust"])).unwrap();
+    let plan = compose_link(Library::of(&store), &request("my-game", &["game", "rust"])).unwrap();
 
     assert_eq!(plan.template, "my-game");
     assert!(plan.fragments.is_empty());
@@ -48,12 +48,12 @@ fn the_stored_template_flattens_like_its_sources_joined() {
     let store = MemoryStore::from_fixtures();
     let joined = "[[entry]]\nlink = \"rust\"\n\n[[entry]]\nlink = \"game\"\n";
     let reference = MemoryStore::from_fixtures().with_template("joined", joined);
-    let plan = compose_link(&store, &request("my-game", &["rust", "game"])).unwrap();
+    let plan = compose_link(Library::of(&store), &request("my-game", &["rust", "game"])).unwrap();
 
     let stored = store.with_template(&plan.template, &plan.manifest);
 
-    let linked = flatten(&stored, "my-game").unwrap();
-    let expected = flatten(&reference, "joined").unwrap();
+    let linked = flatten(Library::of(&stored), "my-game").unwrap();
+    let expected = flatten(Library::of(&reference), "joined").unwrap();
     assert_eq!(linked.entries, expected.entries);
     assert_eq!(linked.variables, expected.variables);
 }
@@ -64,10 +64,10 @@ fn composing_every_source_followed_or_every_source_copied_gives_the_earlier_plan
     let names = ["rust", "game"];
     let all = |follow: bool| mixed("my-game", &names.map(|name| (name, follow)));
 
-    let followed = compose(&store, &all(true)).unwrap();
-    let copied = compose(&store, &all(false)).unwrap();
+    let followed = compose(Library::of(&store), &all(true)).unwrap();
+    let copied = compose(Library::of(&store), &all(false)).unwrap();
 
-    let linked = compose_link(&store, &request("my-game", &names)).unwrap();
+    let linked = compose_link(Library::of(&store), &request("my-game", &names)).unwrap();
     let parsed = |manifest: &str| Manifest::parse("my-game", manifest).unwrap();
     assert_eq!(parsed(&followed.manifest), parsed(&linked.manifest));
     assert_eq!(
@@ -76,7 +76,7 @@ fn composing_every_source_followed_or_every_source_copied_gives_the_earlier_plan
     );
     assert_eq!(
         copied,
-        compose_copy(&store, &copy_request("my-game", &names)).unwrap()
+        compose_copy(Library::of(&store), &copy_request("my-game", &names)).unwrap()
     );
 }
 
@@ -91,14 +91,14 @@ fn copied_sources_override_each_other_across_a_followed_one_as_linking_them_does
         .with_template("last", &entry("replace"))
         .with_template("linker", "[[entry]]\nlink = \"first\"\n[[entry]]\nlink = \"claude-base\"\n[[entry]]\nlink = \"last\"\n");
     let sources = [("first", false), ("claude-base", true), ("last", false)];
-    let plan = compose(&store, &mixed("t", &sources)).unwrap();
+    let plan = compose(Library::of(&store), &mixed("t", &sources)).unwrap();
 
     let stored = store
         .with_template("t", &plan.manifest)
         .with_fragment("t/x.md");
 
     let effects = |name: &str| {
-        let entries = flatten(&stored, name).unwrap().entries;
+        let entries = flatten(Library::of(&stored), name).unwrap().entries;
         entries
             .into_iter()
             .map(|e| (e.target, e.merge_type))

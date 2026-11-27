@@ -8,7 +8,7 @@ use super::entry::EntryChecker;
 use super::error::LibraryError;
 use super::manifest::{Item, Manifest};
 use super::paths::check_relative;
-use super::store::{LibraryStore, StoreError};
+use super::{Library, LibraryStore, StoreError};
 
 /// The templates one template inherits from: its direct links in their order, then the
 /// templates reached through them (each once, depth first), then its forked-from sources in copy
@@ -42,12 +42,12 @@ pub enum AncestorKind {
 /// The lineage of `template`, whose parsed `template.toml` is `manifest`. Only a store that
 /// cannot answer is an error.
 pub fn lineage(
-    store: &dyn LibraryStore,
+    library: Library<'_>,
     template: &str,
     manifest: &Manifest,
 ) -> Result<Lineage, StoreError> {
     let mut walk = Walk {
-        store,
+        store: library.store,
         stack: vec![template.to_string()],
         listed: HashSet::from([template.to_string()]),
         walked: HashSet::new(),

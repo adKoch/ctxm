@@ -5,7 +5,7 @@
 use ctxm_core::draft::{
     preview_draft, read_draft, Draft, DraftPreview, PreviewFile, PreviewRequest,
 };
-use ctxm_core::library::{escaped, escaped_keeping_lines};
+use ctxm_core::library::{escaped, escaped_keeping_lines, Library};
 
 use super::arguments::DraftShowArguments;
 use super::lines::{marked_lines, MarkedLine};
@@ -52,7 +52,7 @@ fn previewed(
         commit: &library.commit(),
         project: &builtins,
     };
-    preview_draft(&library, &project(), &request).map_err(failed)
+    preview_draft(Library::of(&library), &project(), &request).map_err(failed)
 }
 
 fn file_of<'a>(preview: &'a DraftPreview, path: &str) -> Result<&'a PreviewFile, CliError> {
