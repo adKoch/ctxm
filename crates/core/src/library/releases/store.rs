@@ -1,6 +1,9 @@
 //! The read side of the versions port.
 
+use std::fmt;
+
 use super::Release;
+use crate::library::paths::escaped;
 use crate::library::store::{LibraryStore, StoreError};
 
 /// Read access to a library's releases and to its past. A template's name reaches the store
@@ -26,9 +29,39 @@ pub trait ReleaseStore {
     /// case, a full id or an abbreviation of one. Nothing else is looked up: a branch, a tag (a
     /// release's own too) or a revision expression gives `None` whatever it points to, so what
     /// is read at a commit can never move (ADR-005). An abbreviation that fits several commits
-    /// is an error, never a guess.
-    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, StoreError>;
+    /// is refused as `Ambiguous`, never a guess.
+    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError>;
 }
+
+/// Why `open_commit` gave no answer. Nothing was read either way.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OpenCommitError {
+    /// The abbreviation fits several commits; more digits name one of them.
+    Ambiguous { commit: String },
+    /// The store could not answer.
+    Store(StoreError),
+}
+
+impl From<StoreError> for OpenCommitError {
+    fn from(error: StoreError) -> Self {
+        Self::Store(error)
+    }
+}
+
+impl fmt::Display for OpenCommitError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Ambiguous { commit } => write!(
+                formatter,
+                "the commit id \"{}\" is ambiguous in the library; use more digits",
+                escaped(commit)
+            ),
+            Self::Store(error) => error.fmt(formatter),
+        }
+    }
+}
+
+impl std::error::Error for OpenCommitError {}
 
 /// The library as it was at one commit, with that commit's full id: what a pin records, also
 /// when the commit was named by an abbreviation.

@@ -13,11 +13,12 @@ mod loose;
 mod tag;
 
 use ctxm_core::library::{
-    LibraryAtCommit, Release, ReleaseStore, ReleaseTime, StoreError, TemplateReference, Version,
+    LibraryAtCommit, OpenCommitError, Release, ReleaseStore, ReleaseTime, StoreError,
+    TemplateReference, Version,
 };
 use git2::{Reference, Repository};
 
-use crate::error::{ambiguous_commit, quoted};
+use crate::error::quoted;
 use crate::library::GitLibrary;
 use crate::library_at::LibraryAt;
 use crate::pin::{self, PinProblem};
@@ -48,14 +49,16 @@ impl ReleaseStore for GitLibrary {
         Ok(releases)
     }
 
-    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, StoreError> {
+    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {
         match pin::commit_with_id(&self.repository, commit) {
             Ok(id) => Ok(Some(LibraryAtCommit {
                 commit: id.to_string(),
                 library: Box::new(LibraryAt::new(&self.repository, id, COMMIT_OPENED)),
             })),
             Err(PinProblem::NotAnId | PinProblem::Unknown) => Ok(None),
-            Err(PinProblem::Ambiguous) => Err(StoreError(ambiguous_commit(commit, None))),
+            Err(PinProblem::Ambiguous) => Err(OpenCommitError::Ambiguous {
+                commit: commit.to_string(),
+            }),
         }
     }
 }

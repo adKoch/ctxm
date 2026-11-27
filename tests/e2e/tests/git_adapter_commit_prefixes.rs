@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use ctxm_core::library::ReleaseStore;
+use ctxm_core::library::{OpenCommitError, ReleaseStore};
 use ctxm_e2e::apply_sandbox::snapshot_of;
 use ctxm_e2e::library_repo::LibraryRepo;
 use ctxm_e2e::released_templates::coding_released;
@@ -136,4 +136,20 @@ fn an_abbreviation_that_fits_one_commit_and_another_object_opens_the_commit() {
 
     let at_commit = opened.expect("no error").expect("the commit opened");
     assert_eq!(at_commit.commit, commit.to_string());
+}
+
+// catches: an abbreviation of two commits refused as a failure of the library, which a caller
+// cannot tell from a broken repository, so it cannot ask for more digits.
+#[test]
+fn an_abbreviation_that_fits_two_commits_is_refused_as_ambiguous_naming_it() {
+    let (library, _) = coding_released();
+    let (digits, _) = shared_abbreviation(
+        &library,
+        |number| numbered_commit(&library, number),
+        |number| numbered_commit(&library, number + 100_000),
+    );
+
+    let refused = library.open().open_commit(&digits).err();
+
+    assert_eq!(refused, Some(OpenCommitError::Ambiguous { commit: digits }));
 }

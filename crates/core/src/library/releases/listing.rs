@@ -3,7 +3,7 @@
 //! take the template as a `TemplateReference`, so its name was checked before the store sees
 //! it.
 
-use super::{Release, ReleaseStore};
+use super::{OpenCommitError, Release, ReleaseStore};
 use crate::library::paths::escaped;
 use crate::library::store::{LibraryStore, StoreError};
 use crate::library::version::{TemplateReference, Version};
@@ -82,9 +82,18 @@ pub(crate) fn open_release<'a>(
     reference: &TemplateReference,
     release: &Release,
 ) -> Result<Box<dyn LibraryStore + 'a>, StoreError> {
-    let opened = store.open_commit(&release.commit)?;
+    let opened = store.open_commit(&release.commit).map_err(unopened)?;
     let at_commit = opened.ok_or_else(|| lost_commit(reference, release))?;
     Ok(at_commit.library)
+}
+
+/// A release names its commit by the full id, which fits one commit at most; a store that calls
+/// it ambiguous all the same has failed, so the refusal reaches the caller as the store's failure.
+fn unopened(error: OpenCommitError) -> StoreError {
+    match error {
+        OpenCommitError::Store(error) => error,
+        ambiguous @ OpenCommitError::Ambiguous { .. } => StoreError(ambiguous.to_string()),
+    }
 }
 
 fn lost_commit(reference: &TemplateReference, release: &Release) -> StoreError {
