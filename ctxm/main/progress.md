@@ -156,3 +156,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   4M (e2e helpers), then AD-B7 after AD-A10, 5S after 5T.
 - 2026-11-27 later: AD-A10 submitted (f10ce94), decisions ruled; AD-A11 inspector (Opus, caselist) ∥ reviewer r1
   running. 4M started (standard-worker, from 975fa34a). Running workers: 5T, 4B, 4M.
+- 2026-11-27 later: AD-A10 merged in the library (99828bc, 1 round; nits and size cap to AD-B7). AD-B5 (real store)
+  and AD-C3 wait for the owner's review of the collector at the RC (decisions-0.8). AD-T-B running (release-tester,
+  throwaway store from 99828bc). Running workers: 5T, 4B, 4M. Next free slot: AD-B7, then 5S after 5T.
