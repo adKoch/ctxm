@@ -120,3 +120,11 @@ AD-REQ-009 amendment 1 approved (owner, 2026-11-22): "Approve".
      only when it is deleted; and in the other direction, when the fork's own transcript goes first.
   The inspector's root fix is the one you declined: keep which calls were counted, by id, beside `tasks.csv`. Still
   accept the limit (documented wider, with the loss case), or add the record?
+
+## AD-B3 submitted (2026-11-27): Q-O16
+- Q-O16 (main to the owner, open, not blocking the review): requirement 6 says the comparison shows setups side by
+  side "per item: cost, rounds, escaped defects, owner questions". AD-B3 shows cost and rounds per item, but escaped
+  defects and owner questions per plan, because AD-B1's roll-up counts those two only for the whole plan. Its worker:
+  "Deviation from requirement 6: escaped defects and owner questions are shown per plan, not per item. B1's roll-up
+  only counts them for the whole plan, and `docs/compare-setups.md` says so." Accept per plan for these two, or have
+  them counted per item (the roll-up and the comparison change)?

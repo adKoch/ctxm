@@ -21,15 +21,16 @@
 - Merged: `REQ-012-2F-default-shell-check` (649bb988, 2 rounds; r2 nits to 2G, 2H; Q-O15 to the owner).
 - Merged: `REQ-012-2J-browser-pipe` (43a50054, 2 rounds; r2 nits to 5T, W2).
 - Merged: `REQ-010-3K-releases-reach-readers` (0945268a, 2 rounds; r2 nits to 3D, W2).
-  - `REQ-010-3D-follow-versions` (core): r1 reviewer PASS (1 nit), inspector 1 blocking + 6 nits; fix round 1 done (9f3abedf, finding 1 + nits 2, 4-7, part of 3); inspector r2 (Opus) running. Proposal `open-each-release-once` saved.
-  - `REQ-012-2G-audit-followups` (scripts): submitted d080c7ce, 098921f9 on db6962aa; reviewer r1 PASS (1 nit: docs/scripts.md 281 lines, no reason); inspector r1 (Opus) running. Proposals `zip-name-guard-case`, `real-refresh-in-release-test` saved; its Docs: lines in its submission.md for maintenance.
+- Merged: `REQ-010-3D-follow-versions` (5fbfd324, 2 rounds; r2 nits to 3E, W2; proposal `open-each-release-once`).
+  - `REQ-010-3E-release-plan` (foundation-worker on Opus, core, from 5fbfd324): running.
+  - `REQ-012-2G-audit-followups` (scripts): r1 reviewer PASS (1 nit), inspector 0 blocking + 9 nits; fix round 1 (problem-solver) running: merge main in, nits 2-9 (nit 1 accepted). Then inspector r2. Proposal `advisories-unused-lib-argument`.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
 - Merged in the library: `AD-REQ-009-B1-collector-rollups` (7105839, 3 rounds; r3 nits saved as proposal `collector-r3-nits`). AD-B3 may start.
-  - `AD-REQ-009-B3-compare-setups` (foundation-worker on Opus, library, from 7105839): running.
+  - `AD-REQ-009-B3-compare-setups` (library): submitted f5c6638 on 7105839; AD-B4 inspector (Opus) ∥ reviewer running. Q-O16 to the owner (escaped defects and owner questions per plan, not per item). Proposals `compare-collector-readme-step`, `compare-front-pages`.
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
-- Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
+- Waits on the owner: Q-O12 (asked again, metrics double count), Q-O15 (archive hidden characters), Q-O16 (AD-B3 per plan vs per item); Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
   nix-rule-3-update-nixpkgs, library-draft-show-doc). The library's REQ-009 request set (with amendment 1) is
   uncommitted in ai-directives main: the library session's to commit.
