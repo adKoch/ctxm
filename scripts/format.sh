@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Formats the Rust workspace and the web UI (Biome) in place.
+# Formats the Rust workspace, the web UI and the scripts' .mjs files with their Node stand-ins (Biome) in place.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
@@ -11,4 +11,5 @@ if has_rust_workspace; then
 fi
 if has_web; then
   web_format
+  scripts_mjs_format
 fi

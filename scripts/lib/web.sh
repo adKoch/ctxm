@@ -10,10 +10,10 @@ has_web() {
 }
 
 # The server crate embeds web/dist when it is built (crates/server/build.rs), and its tests ask for the pages: built
-# without it, they fail on a page that was not served, saying nothing of why. The line ends with what that means for
-# the caller's run.
+# without it, they fail on a page that was not served, saying nothing of why. A folder without its index.html is an
+# empty or half-written build. The line ends with what that means for the caller's run.
 require_built_web_ui_if_any() {
-  if has_web && [[ ! -d "$WEB_DIR/dist" ]]; then
+  if has_web && [[ ! -f "$WEB_DIR/dist/index.html" ]]; then
     die "web/dist is missing: the server's tests need the built web UI; run scripts/build.sh first; $1"
   fi
 }
@@ -95,4 +95,59 @@ web_test() {
 
 web_format() {
   (cd "$WEB_DIR" && biome check --write .)
+}
+
+# The scripts' own steps: Biome (scripts/biome.json) and the type check (scripts/tsconfig.json) over scripts/**/*.mjs
+# and the Node stand-ins, which have no extension. Both tools take files by extension, so each stand-in is checked as a
+# copy named <stand-in>.mjs in .cache/script-standins/.
+SCRIPT_STANDINS_DIR="$REPO_ROOT/.cache/script-standins"
+
+# Paths of the extension-less stand-ins whose first line starts the interpreter named by $1 (node or bash).
+standins_run_by() {
+  local path
+  while IFS= read -r path; do
+    if [[ "$(head -n 1 "$path")" == "#!/usr/bin/env $1" ]]; then
+      printf '%s\n' "$path"
+    fi
+  done < <(find "$REPO_ROOT/scripts" -path '*/tests/standins/*' -type f | sort)
+}
+
+copy_standins_for_checking() {
+  local path
+  rm -rf "$SCRIPT_STANDINS_DIR"
+  mkdir -p "$SCRIPT_STANDINS_DIR"
+  while IFS= read -r path; do
+    cp "$path" "$SCRIPT_STANDINS_DIR/${path##*/}.mjs"
+  done < <(standins_run_by node)
+}
+
+# Format check and lint (Biome) and type check (tsc) of the scripts' .mjs files and the Node stand-ins.
+scripts_mjs_lint() {
+  link_web_node_modules
+  copy_standins_for_checking
+  (cd "$REPO_ROOT" && biome ci --colors=off --error-on-warnings --config-path=scripts "$SCRIPT_STANDINS_DIR")
+  (cd "$REPO_ROOT/scripts" && biome ci --colors=off --error-on-warnings .)
+  (cd "$REPO_ROOT" && "$WEB_DIR/node_modules/.bin/tsc" -p scripts/tsconfig.json)
+}
+
+scripts_mjs_format() {
+  (cd "$REPO_ROOT/scripts" && biome check --write --linter-enabled=false .)
+  copy_standins_for_checking
+  (cd "$REPO_ROOT" && biome check --write --linter-enabled=false --config-path=scripts "$SCRIPT_STANDINS_DIR")
+  write_formatted_standins
+}
+
+# Puts back each formatted copy that differs from its stand-in.
+write_formatted_standins() {
+  local path copy
+  while IFS= read -r path; do
+    copy="$SCRIPT_STANDINS_DIR/${path##*/}.mjs"
+    cmp -s "$path" "$copy" || cp "$copy" "$path"
+  done < <(standins_run_by node)
+}
+
+# Every shell script under scripts/, and the stand-ins written in bash.
+shell_script_files() {
+  find "$REPO_ROOT/scripts" -name '*.sh' | sort
+  standins_run_by bash
 }
