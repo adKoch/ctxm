@@ -40,7 +40,7 @@ export function makeBrowserPlace() {
  * A host that starts the answering double for any command, and whose tables show `listenersIn(temporary)` for
  * whatever processes they are read for, `temporary` being the TMPDIR the double was given; `readFor` keeps those PIDs.
  * @param {import("node:child_process").ChildProcess[]} started where each double goes, so a test can stop it
- * @param {(temporary: string) => { kind: string, where: string, inode: string }[]} listenersIn
+ * @param {(temporary: string) => import("../lib/listeners.mjs").Listener[]} listenersIn
  */
 export function doubleHost(started, listenersIn) {
   const host = { startChild, listenersHeldBy, readFor: undefined, temporary: undefined };
@@ -57,11 +57,15 @@ export function doubleHost(started, listenersIn) {
   return host;
 }
 
-/** The socket a real browser keeps in its temporary folder. */
+/**
+ * The socket a real browser keeps in its temporary folder.
+ * @param {string} temporary @returns {import("../lib/listeners.mjs").Listener}
+ */
 export function ownSocket(temporary) {
   return { kind: "unix", where: `${temporary}/org.chromium.Chromium.x1/SingletonSocket`, inode: "70" };
 }
 
+/** @param {string} temporary */
 export function ownSocketOnly(temporary) {
   return [ownSocket(temporary)];
 }

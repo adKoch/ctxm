@@ -27,21 +27,21 @@ try {
 function readOptions(args) {
   const foreign = Object.keys(process.env).filter((name) => !ALLOWED_ENVIRONMENT.has(name));
   if (foreign.length > 0) throw new Error(`the caller's environment reached the tool: ${foreign.join(" ")}`);
-  if (args[0] !== "scan" || args[1] !== "source" || valueOf(args, "--format") !== "json") {
+  if (args[0] !== "scan" || args[1] !== "source" || optionValue(args, "--format") !== "json") {
     throw new Error("usage: scan source ... --format json");
   }
   if (!args.includes("--offline")) throw new Error("would fetch advisories");
-  const lockfile = valueOf(args, "--lockfile");
+  const lockfile = optionValue(args, "--lockfile");
   if (!lockfile.startsWith("package-lock.json:")) throw new Error("only package-lock.json locks are known here");
   return {
-    db: valueOf(args, "--local-db-path"),
+    db: optionValue(args, "--local-db-path"),
     lock: lockfile.slice("package-lock.json:".length),
-    config: args.includes("--config") ? valueOf(args, "--config") : undefined,
+    config: args.includes("--config") ? optionValue(args, "--config") : undefined,
   };
 }
 
 /** @param {string[]} args @param {string} name */
-function valueOf(args, name) {
+function optionValue(args, name) {
   const value = args[args.indexOf(name) + 1];
   if (!args.includes(name) || !value) throw new Error(`${name} is missing`);
   return value;

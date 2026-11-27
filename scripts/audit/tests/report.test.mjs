@@ -17,7 +17,7 @@ const REPORTS_DIR = makeScratchDir("report");
  * @param {string} ecosystem @param {string} report @param {string[]} toolStatus none, or the tool's exit code
  */
 function runReport(ecosystem, report, ...toolStatus) {
-  const reportPath = mkdtempSync(join(REPORTS_DIR, "run-")) + "/report.json";
+  const reportPath = `${mkdtempSync(join(REPORTS_DIR, "run-"))}/report.json`;
   writeFileSync(reportPath, report);
   return spawnSync(process.execPath, [REPORT_SCRIPT, ecosystem, reportPath, ...toolStatus], { encoding: "utf8" });
 }

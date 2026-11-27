@@ -32,11 +32,11 @@ function readOptions(args) {
   if (foreign.length > 0) throw new Error(`the caller's environment reached the tool: ${foreign.join(" ")}`);
   if (args[0] !== "audit" || !args.includes("--json")) throw new Error("usage: audit ... --json");
   if (!args.includes("--no-fetch")) throw new Error("would fetch the advisory database");
-  return { db: valueOf(args, "--db"), lock: valueOf(args, "--file") };
+  return { db: optionValue(args, "--db"), lock: optionValue(args, "--file") };
 }
 
 /** @param {string[]} args @param {string} name */
-function valueOf(args, name) {
+function optionValue(args, name) {
   const value = args[args.indexOf(name) + 1];
   if (!args.includes(name) || !value) throw new Error(`${name} is missing`);
   return value;

@@ -56,7 +56,7 @@ function parseEntry(written, line) {
   for (const field of NAMING_FIELDS) {
     requireEntry(isPlainField(entry[field]), line, `the entry's ${field} is not a plain word as the audit prints one`);
   }
-  const whole = Array.from(entry.reason).length <= LONGEST_FIELD;
+  const whole = Array.from(/** @type {string} */ (entry.reason)).length <= LONGEST_FIELD;
   requireEntry(whole, line, `the entry's reason is longer than ${LONGEST_FIELD} characters`);
   return /** @type {Acceptance} */ ({ line, ...entry });
 }

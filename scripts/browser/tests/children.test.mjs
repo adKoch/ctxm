@@ -99,6 +99,7 @@ test("a server start whose program is named without its whole path starts nothin
 
 // catches: a detached child leaves the budget's process group, so the budget's stop no longer reaches it.
 test("a child asked to start detached is refused and starts nothing", () => {
+  /** @type {import("node:child_process").SpawnOptions} */
   const options = { env: standin, stdio: "ignore", detached: true };
   const start = () => started.push(startEndingWithCheck(process.env.CTXM_SETPRIV, [standin.STANDIN], options));
   assert.throws(start, Refusal);

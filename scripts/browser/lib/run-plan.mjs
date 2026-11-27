@@ -19,7 +19,7 @@ export function chosenDrivers(names, drivers) {
 
 /**
  * @param {{ name: string, failures: number, seconds: number, log: string }} result `log` as shown to the reader
- * @returns {string} one line of the summary, in the columns of scripts/check.sh
+ * @returns {string} one line of the summary: name (padded to 20), result, time and log
  */
 export function summaryLine({ name, failures, seconds, log }) {
   const verdict = failures === 0 ? "ok" : "FAILED";

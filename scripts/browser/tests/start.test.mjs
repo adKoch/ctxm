@@ -35,6 +35,7 @@ async function expectNothingLeft(host) {
 
 // catches: the browser's listening sockets are no longer read at the start, so one with a debugging port is driven.
 test("a start whose browser holds a listening TCP socket is refused and stopped", async () => {
+  /** @type {import("../lib/listeners.mjs").Listener} */
   const tcp = { kind: "tcp", where: "127.0.0.1:9222", inode: "71" };
   const host = doubleHost(started, (temporary) => [ownSocket(temporary), tcp]);
   await assert.rejects(startBrowserOn(place, host), Refusal);
@@ -51,6 +52,7 @@ test("a start whose browser's sockets could not be seen is refused and stopped",
 
 // catches: the start compares the browser's unix sockets with another folder than the temporary one it gave it.
 test("a start whose browser listens on a unix socket beside its temporary folder is refused", async () => {
+  /** @type {(temporary: string) => import("../lib/listeners.mjs").Listener} */
   const beside = (temporary) => ({ kind: "unix", where: `${temporary}-other/socket`, inode: "72" });
   const host = doubleHost(started, (temporary) => [ownSocket(temporary), beside(temporary)]);
   await assert.rejects(startBrowserOn(place, host), Refusal);

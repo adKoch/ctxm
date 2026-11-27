@@ -49,10 +49,10 @@ test("a lock nix left unmoved while the upstream has newer commits is refused, n
 // catches: new data that lost a control's advisory is installed (the controls skipped, or run on the data pinned
 // now), and only the next audit refuses it.
 test("new data without a control's advisory is refused, and flake.lock stays byte for byte", () => {
-  for (const [ecosystem, known] of [
+  for (const [ecosystem, known] of /** @type {["crates" | "npm", string][]} */ ([
     ["crates", "time 0\\.1\\.43 RUSTSEC-2020-0071"],
     ["npm", "lodash 4\\.17\\.20 GHSA-35jh-r3h4-6jhm"],
-  ]) {
+  ])) {
     const run = runRefresh({ upstream: NEWER, resolved: NEWER, dataWithoutControl: ecosystem });
     const reason = `^error: the new data fails the audit's controls: the ${ecosystem} advisory data does not find ${known} in `;
     assert.equal(run.status, 1, run.stdout);

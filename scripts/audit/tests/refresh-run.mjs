@@ -30,7 +30,7 @@ export const PINNED = { rustsec: "a".repeat(40), github: "b".repeat(40) };
  * @typedef {object} RefreshSetup
  * @property {Commits | "unreachable" | "uncertified"} upstream what the upstreams answer for HEAD; no answer (no
  *   network); or a certificate git's own store does not vouch for
- * @property {"redirect" | "credentials"} [upstreamAsks] the upstreams answer only after a redirect is followed, or
+ * @property {"redirect" | "credentials" | ""} [upstreamAsks] the upstreams answer only after a redirect is followed, or
  *   after credentials are given
  * @property {Commits} [resolved] the commits of the lock nix writes, from the network or its cache; none: it writes
  *   nothing (already the newest)

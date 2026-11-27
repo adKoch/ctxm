@@ -89,10 +89,14 @@ function luminance(colour) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-/** Any CSS colour as [red, green, blue, alpha], read back from one painted pixel. */
+/**
+ * Any CSS colour as [red, green, blue, alpha], read back from one painted pixel.
+ * @returns {[number, number, number, number]}
+ */
 function rgba(colour) {
-  rgba.pixel ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-  const pixel = rgba.pixel;
+  const painted = /** @type {any} */ (rgba);
+  painted.pixel ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const pixel = painted.pixel;
   pixel.clearRect(0, 0, 1, 1);
   pixel.fillStyle = "#000";
   pixel.fillStyle = colour;

@@ -27,7 +27,10 @@ test("the sockets this process listens on are read from the kernel", async () =>
   try {
     const found = listenersHeldBy([process.pid]).map(({ kind, where }) => `${kind} ${where}`);
     assert.ok(found.includes(`unix ${join(folder, "socket")}`), found.join(", "));
-    assert.ok(found.includes(`tcp 127.0.0.1:${tcp.address().port}`), found.join(", "));
+    assert.ok(
+      found.includes(`tcp 127.0.0.1:${/** @type {import("node:net").AddressInfo} */ (tcp.address()).port}`),
+      found.join(", "),
+    );
   } finally {
     unix.close();
     tcp.close();
