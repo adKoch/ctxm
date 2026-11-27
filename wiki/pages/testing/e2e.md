@@ -24,7 +24,7 @@ binary or server against it, and checks files on disk.
 - A project applied through the binary, for `update` and `diff --incoming`: `update_sandbox::applied_rust()`
   (`../cli/update-command/README.md`);
 - A project with the user's own files under a template, for `unapply` and `diff --original`:
-  `unapply_sandbox::applied_team()` (`../cli/unapply-command/README.md`); `registry(&sandbox)` reads the home's registry,
+  `unapply_sandbox::applied_team()` (`../cli/unapply-command/README.md`); `registry(&sandbox)` reads `registry_file()`,
   `make_plain`, `make_executable`, `is_executable` handle the flag.
 - The local server: `server_sandbox::Served` starts `ctxm serve --port 0` and sends raw HTTP;
   `Served::start_porcelain` runs `ctxm --porcelain serve` and returns its `library` and `serving` records too
@@ -37,13 +37,12 @@ binary or server against it, and checks files on disk.
 - A project with its own `.claude/settings.json` and `.mcp.json`, for the JSON journey (REQ-005): `json_sandbox::applied()` applies template `tools`; `ok(sandbox, args)` (answers `y`, must exit 0) and `squeezed(text)` are there too. `cli_json_journey.rs` is the apply/update/unapply demo, `cli_json_resolved_journey.rs` the owner's v0.5.0 smoke test, `cli_json_array_replace.rs` pins an array entry replaced on one or both sides.
 - Libraries with releases, and a project locked by 0.7 (REQ-010): `release_tags`,
   `released_templates`, `release_writing`, `legacy_sandbox`: `library-probes/release-fixtures.md`.
-- A project with a draft or an applied own part, for the draft's values and the unapply of an own part (REQ-011):
-  `draft_sandbox::drafted_rules()`, `applied_own_part_reading_a_default()`; `expected_runs::ok(&sandbox, args)` (must
-  exit 0) and `refused(&sandbox, args)` (exit 1, project unchanged) serve every test file.
-- Streams: `ApplySandbox::answering_with_stdout_not_open` and `_discarded` (descriptor 1
-  closed, or the null device read-write), `run_without_library`; a test needing non-UTF-8 arguments or a stdout of
-  its own builds the `Command`: `ApplySandbox::command_with_os_arguments(&[&OsStr])` run with `apply_sandbox::answered(command, answers)`
-  (`cli_template_release_streams.rs`).
+- A project with a draft or an applied own part (REQ-011): `draft_sandbox::drafted_rules()`,
+  `applied_own_part_reading_a_default()`, `own_part_locked_by_0_7()` (its lock as 0.7 wrote it). The draft tests run
+  them with `expected_runs::ok(&sandbox, args)` (empty stdin, exit 0) and `refused` (exit 1, project unchanged).
+- Streams: `ApplySandbox::answering_with_stdout_not_open` and `_discarded` (descriptor 1 closed, or the null device
+  read-write), `run_without_library`; for non-UTF-8 arguments or a stdout of its own, a test runs
+  `ApplySandbox::command_with_os_arguments(&[&OsStr])` with `apply_sandbox::answered(command, answers)`.
 
 - `cli_journey.rs`: one user's `CLAUDE.md` through apply, edit, update, conflict, resolve, `update --all`
   and unapply, checked against the original files; built from the sandboxes above.

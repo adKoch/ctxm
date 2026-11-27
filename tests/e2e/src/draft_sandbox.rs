@@ -1,5 +1,5 @@
-//! Projects for the tests of drafts and their values through the binary (REQ-011), and the two
-//! runs such a test makes are in `expected_runs`.
+//! Projects for the tests of drafts and their values through the binary (REQ-011). The two runs
+//! such a test makes, `ok` and `refused`, are in `expected_runs`.
 
 use crate::apply_sandbox::ApplySandbox;
 use crate::cli_sandbox::{exit_code, stderr_of};
@@ -61,3 +61,33 @@ pub fn applied_own_part_reading_a_default() -> (ApplySandbox, String) {
     assert_eq!(exit_code(&applied), 0, "{}", stderr_of(&applied));
     (sandbox, commit)
 }
+
+/// `applied_own_part_reading_a_default` with the lock ctxm 0.7 wrote for it in place of today's.
+/// Only the lock is 0.7's: the rest of `.ctxm/` is what today's binary wrote, unlike the
+/// `legacy_sandbox` project, which holds no output of the binary.
+pub fn own_part_locked_by_0_7() -> ApplySandbox {
+    let (sandbox, commit) = applied_own_part_reading_a_default();
+    let lock = OWN_PART_LOCK_OF_0_7.replace("{commit}", &commit);
+    sandbox.project_file(LOCK_FILE, lock.as_bytes());
+    sandbox
+}
+
+/// The lock ctxm 0.7 wrote for `applied_own_part_reading_a_default`, word for word: format 6,
+/// which keeps no template defaults.
+const OWN_PART_LOCK_OF_0_7: &str = r#"version = 6
+
+[values]
+
+[[templates]]
+name = "engine"
+source = "local"
+commit = "{commit}"
+
+[[files]]
+path = "CLAUDE.md"
+templates = ["engine", "."]
+merge_type = "markdown-merge"
+executable = false
+base = true
+base_executable = false
+"#;

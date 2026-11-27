@@ -14,6 +14,12 @@ pub fn manifest_path(template: &str) -> String {
     format!("local/templates/{template}/template.toml")
 }
 
+/// Where the library keeps a fragment, `path` taken from the fragments folder, as a repository
+/// path.
+pub fn fragment_path(path: &str) -> String {
+    format!("local/fragments/{path}")
+}
+
 pub struct LibraryRepo {
     directory: TempDir,
     repository: Repository,

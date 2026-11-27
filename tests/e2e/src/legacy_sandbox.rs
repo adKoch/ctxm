@@ -12,13 +12,10 @@
 //! No test holds this to 0.7, which the flake does not build. It was compared, byte for byte,
 //! with what the released `ctxm 0.7.0` left after `apply coding` and `apply nix` in a project
 //! holding `OWN_CODING_MD`; compare again before changing a text here.
-//!
-//! `own_part_locked_by_0_7` is the second such project: an own part reading a template default.
 
 use std::fs;
 
 use crate::apply_sandbox::ApplySandbox;
-use crate::draft_sandbox::{applied_own_part_reading_a_default, LOCK_FILE};
 use crate::released_templates::{commit_template, target_of, text_of};
 
 /// The user's `coding.md` before 0.7 applied `coding` onto it; an unapply restores it.
@@ -69,34 +66,6 @@ pub fn locked_by_0_7() -> ApplySandbox {
     sandbox
 }
 
-/// The lock ctxm 0.7 wrote for `applied_own_part_reading_a_default`, word for word: format 6,
-/// which keeps no template defaults.
-const OWN_PART_LOCK: &str = r#"version = 6
-
-[values]
-
-[[templates]]
-name = "engine"
-source = "local"
-commit = "{commit}"
-
-[[files]]
-path = "CLAUDE.md"
-templates = ["engine", "."]
-merge_type = "markdown-merge"
-executable = false
-base = true
-base_executable = false
-"#;
-
-/// `applied_own_part_reading_a_default` as ctxm 0.7 left it: the rest of `.ctxm/` is 0.7's too.
-pub fn own_part_locked_by_0_7() -> ApplySandbox {
-    let (sandbox, commit) = applied_own_part_reading_a_default();
-    let lock = OWN_PART_LOCK.replace("{commit}", &commit);
-    sandbox.project_file(LOCK_FILE, lock.as_bytes());
-    sandbox
-}
-
 fn write_managed_files(sandbox: &ApplySandbox) {
     sandbox.project_file(&target_of("coding"), merged_coding_md().as_bytes());
     sandbox.project_file(&target_of("nix"), nix_md().as_bytes());
@@ -115,13 +84,13 @@ fn write_history(sandbox: &ApplySandbox, pinned: &str) {
 /// folder as the system names it, every symlink on the way resolved (a temporary folder is often
 /// behind one).
 fn write_registry(sandbox: &ApplySandbox) {
-    let folder = sandbox.data_folder();
+    let file = sandbox.registry_file();
     let resolved = fs::canonicalize(sandbox.project()).expect("the project folder");
     let project = resolved.to_str().expect("a UTF-8 path");
     let registry =
         format!("version = 1\n\n[templates]\ncoding = [\"{project}\"]\nnix = [\"{project}\"]\n");
-    fs::create_dir_all(&folder).expect("folders");
-    fs::write(folder.join("registry.toml"), registry).expect("written");
+    fs::create_dir_all(file.parent().expect("the data folder")).expect("folders");
+    fs::write(file, registry).expect("written");
 }
 
 /// The user's text with the section `coding` added below it.

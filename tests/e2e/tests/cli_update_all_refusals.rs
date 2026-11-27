@@ -45,7 +45,7 @@ fn all_with_yes_is_refused() {
 #[test]
 fn a_registry_that_cannot_be_read_is_named() {
     let machine = changed_library();
-    fs::write(machine.registry_path(), "version = 7\n").expect("written");
+    fs::write(machine.sandbox.registry_file(), "version = 7\n").expect("written");
     let arguments = ["update", "--all", "rust"];
     assert_refused(&machine, &arguments, "format version 7");
 }
@@ -53,7 +53,7 @@ fn a_registry_that_cannot_be_read_is_named() {
 #[test]
 fn an_apply_with_a_registry_that_cannot_be_read_writes_nothing() {
     let machine = changed_library();
-    fs::write(machine.registry_path(), "not toml").expect("written");
+    fs::write(machine.sandbox.registry_file(), "not toml").expect("written");
     fs::create_dir_all(machine.project("web")).expect("folder");
 
     let output = machine.in_project("web", "y\n", &["apply", "rust"]);

@@ -53,6 +53,7 @@ impl Sandbox {
         self.data_folder().join("library")
     }
 
+    /// The home's registry, where ctxm lists each project under its templates.
     pub fn registry_file(&self) -> PathBuf {
         self.data_folder().join("registry.toml")
     }

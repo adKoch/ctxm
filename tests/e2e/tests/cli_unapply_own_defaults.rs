@@ -6,10 +6,10 @@
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
 use ctxm_e2e::draft_sandbox::{
-    applied_own_part_reading_a_default, LOCK_FILE, OWN_CLAUDE_MD, OWN_PART_RENDERED,
+    applied_own_part_reading_a_default, own_part_locked_by_0_7, LOCK_FILE, OWN_CLAUDE_MD,
+    OWN_PART_RENDERED,
 };
 use ctxm_e2e::expected_runs::{ok, refused};
-use ctxm_e2e::legacy_sandbox::own_part_locked_by_0_7;
 
 /// The owner's file with the own part on it and the template's section taken out.
 fn own_part_kept() -> String {

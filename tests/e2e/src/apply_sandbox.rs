@@ -2,14 +2,15 @@
 //! library and a project folder, and runs of `ctxm -C <project>` with the user's answers on stdin.
 
 use std::collections::BTreeMap;
-use std::ffi::OsStr;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
 use crate::cli_sandbox::{binary, stdout_of, Sandbox};
-use crate::library_repo::{manifest_path, LibraryRepo};
+use crate::library_repo::{fragment_path, manifest_path, LibraryRepo};
+
+mod streams;
 
 pub struct ApplySandbox {
     sandbox: Sandbox,
@@ -41,13 +42,12 @@ impl ApplySandbox {
 
     /// Writes `local/fragments/<path>`.
     pub fn fragment(&self, path: &str, bytes: &[u8]) {
-        self.library
-            .write(&format!("local/fragments/{path}"), bytes);
+        self.library.write(&fragment_path(path), bytes);
     }
 
+    /// Writes `local/fragments/<path>`, executable.
     pub fn executable_fragment(&self, path: &str, bytes: &[u8]) {
-        let path = format!("local/fragments/{path}");
-        self.library.write_executable(&path, bytes);
+        self.library.write_executable(&fragment_path(path), bytes);
     }
 
     /// Commits the library; returns the commit id.
@@ -102,43 +102,6 @@ impl ApplySandbox {
         answered(command, "")
     }
 
-    /// Runs `ctxm -C <project> <arguments>` with `answers` as stdin and descriptor 1 not open
-    /// (a shell closes it with `>&-`), not a pipe.
-    pub fn answering_with_stdout_not_open(&self, answers: &str, arguments: &[&str]) -> Output {
-        self.answering_redirected(">&-", answers, arguments)
-    }
-
-    /// Runs `ctxm -C <project> <arguments>` with `answers` as stdin and stdout sent to
-    /// `/dev/null` as a shell's `>/dev/null` does.
-    pub fn answering_with_stdout_discarded(&self, answers: &str, arguments: &[&str]) -> Output {
-        self.answering_redirected(">/dev/null", answers, arguments)
-    }
-
-    /// A shell applies `redirection` to stdout, then becomes ctxm.
-    fn answering_redirected(&self, redirection: &str, answers: &str, arguments: &[&str]) -> Output {
-        let mut shell = Command::new("sh");
-        let script = format!("exec \"$0\" \"$@\" {redirection}");
-        shell.arg("-c").arg(script).arg(binary());
-        let mut command = self.prepared(shell, &self.project, arguments);
-        command.env("HOME", self.sandbox.home());
-        answered(command, answers)
-    }
-
-    /// `ctxm <arguments>` run from the home (no `-C`), arguments as the OS passes them (not
-    /// UTF-8 too), only `CTXM_LIBRARY` set, stdin and stderr piped. The caller chooses stdout and
-    /// runs it with `answered`.
-    pub fn command_with_os_arguments(&self, arguments: &[&OsStr]) -> Command {
-        let mut command = Command::new(binary());
-        command
-            .args(arguments)
-            .env_clear()
-            .env("CTXM_LIBRARY", self.library.path())
-            .current_dir(self.sandbox.home())
-            .stdin(Stdio::piped())
-            .stderr(Stdio::piped());
-        command
-    }
-
     pub fn home(&self) -> &Path {
         self.sandbox.home()
     }
@@ -148,6 +111,7 @@ impl ApplySandbox {
         self.sandbox.data_folder()
     }
 
+    /// The home's registry, where ctxm lists each project under its templates.
     pub fn registry_file(&self) -> PathBuf {
         self.sandbox.registry_file()
     }
