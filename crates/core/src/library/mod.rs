@@ -56,7 +56,7 @@ pub use releases::{
     open_version, LibraryAtCommit, NameRefusal, NewRelease, Release, ReleaseError, ReleaseStore,
     ReleaseWriter, Releases, TemplateName,
 };
-pub use status::{library_warnings, LibraryWarning};
+pub use status::{library_warnings, ChangeSinceLatest, LibraryWarning};
 pub use store::{LibraryStore, StoreError};
 pub(crate) use variables::problem_with;
 pub use variables::VariableProblem;

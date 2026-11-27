@@ -1,15 +1,18 @@
 //! The links of a template that name a version which is not the latest of the linked template.
 //! A link without a version follows the latest, a link to a version the library lacks is
-//! flattening's refusal, and neither is warned about here.
+//! flattening's refusal, and neither is warned about here. A linked template the library no
+//! longer holds still has its releases, which flatten from the release (`links/README.md`).
 
-use super::released::{find, ReleasedTemplate};
+use std::borrow::Cow;
+
+use super::template_releases::{find, TemplateReleases};
 use super::LibraryWarning;
 use crate::library::entry::EntryChecker;
 use crate::library::error::LibraryError;
 use crate::library::handle::Library;
 use crate::library::manifest::{Item, Manifest};
 use crate::library::reading::Reading;
-use crate::library::releases::Release;
+use crate::library::releases::{Release, Releases, TemplateName};
 use crate::library::version::{TemplateReference, Version};
 
 /// A link to a release that is not the latest of its template.
@@ -22,14 +25,17 @@ struct OlderLink {
 
 /// The template's links to older versions, by linked template and then latest version first,
 /// each once.
-pub(super) fn of(
+pub(super) fn warnings_of(
     library: Library<'_>,
-    template: &ReleasedTemplate,
-    templates: &[ReleasedTemplate],
+    template: &TemplateReleases,
+    templates: &[TemplateReleases],
 ) -> Result<Vec<LibraryWarning>, LibraryError> {
     let mut older = Vec::new();
     for link in links_of(library, template)? {
-        older.extend(older_than_latest(&link, templates));
+        if let Some(version) = link.version() {
+            let releases = releases_of(library, &link, templates)?;
+            older.extend(older_than_latest(&link, version, &releases));
+        }
     }
     older.sort_by_cached_key(|link| (link.linked.clone(), link.links.rank()));
     older.dedup();
@@ -38,15 +44,16 @@ pub(super) fn of(
 
 fn links_of(
     library: Library<'_>,
-    template: &ReleasedTemplate,
+    template: &TemplateReleases,
 ) -> Result<Vec<TemplateReference>, LibraryError> {
-    let Some(written) = library.store.read_template(template.name())? else {
+    let name = template.name.as_str();
+    let Some(written) = library.store.read_template(name)? else {
         return Ok(Vec::new());
     };
-    let manifest = Manifest::parse(template.name(), &written)?;
+    let manifest = Manifest::parse(name, &written)?;
     let checker = EntryChecker {
         reading: Reading::now(library.store),
-        template: template.name(),
+        template: name,
     };
     let mut links = Vec::new();
     for (number, item) in manifest.items.iter().enumerate() {
@@ -57,13 +64,27 @@ fn links_of(
     Ok(links)
 }
 
+/// The linked template's releases: from the list when the library holds it, else listed from
+/// the store, so a template released and then removed or renamed is still compared.
+fn releases_of<'a>(
+    library: Library<'_>,
+    link: &TemplateReference,
+    templates: &'a [TemplateReleases],
+) -> Result<Cow<'a, Releases>, LibraryError> {
+    if let Some(linked) = find(templates, link.name()) {
+        return Ok(Cow::Borrowed(&linked.releases));
+    }
+    let name = TemplateName::parse(link.name())?;
+    Ok(Cow::Owned(Releases::of_template(library.releases, &name)?))
+}
+
 fn older_than_latest(
     link: &TemplateReference,
-    templates: &[ReleasedTemplate],
+    version: &Version,
+    releases: &Releases,
 ) -> Option<OlderLink> {
-    let linked = find(templates, link.name())?;
-    let links = linked.releases.find(link.version()?)?;
-    let latest = linked.releases.latest()?;
+    let links = releases.find(version)?;
+    let latest = releases.latest()?;
     (links != latest).then(|| OlderLink {
         linked: link.name().to_string(),
         links: links.clone(),
@@ -71,7 +92,7 @@ fn older_than_latest(
     })
 }
 
-fn warn(template: &ReleasedTemplate, link: OlderLink) -> LibraryWarning {
+fn warn(template: &TemplateReleases, link: OlderLink) -> LibraryWarning {
     LibraryWarning::LinksOlder {
         template: template.name.to_string(),
         linked: link.linked,

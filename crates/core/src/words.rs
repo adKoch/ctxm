@@ -109,6 +109,7 @@ impl LibraryWarning {
             Self::Unreleased { .. } => "unreleased",
             Self::Unversioned { .. } => "unversioned",
             Self::LinksOlder { .. } => "links-older",
+            Self::Unreadable { .. } => "unreadable",
         }
     }
 }

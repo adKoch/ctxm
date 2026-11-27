@@ -2,10 +2,14 @@
 //! version, or link a version that is not the latest (REQ-010 §2.5, f; acceptance "library
 //! status warns").
 
+mod older_links;
+mod unreadable;
+mod unversioned;
+
 use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
 use super::version_support::version;
-use crate::library::{library_warnings, Library, LibraryWarning, ReleaseStore};
+use crate::library::{library_warnings, ChangeSinceLatest, Library, LibraryWarning, ReleaseStore};
 
 const LINKS_CODING_2: &str = "[[entry]]\nlink = \"coding@2.0\"\n";
 const FRAGMENT_ENTRY: &str = "[[entry]]\nfragment = \"coding/rule.md\"\ntarget = \"RULE.md\"\n";
@@ -59,6 +63,7 @@ fn the_status_lists_unversioned_unreleased_and_older_linking_templates_in_name_o
         LibraryWarning::Unversioned {
             template: "coding".to_string(),
             latest: version("3.0"),
+            change: ChangeSinceLatest::Edited,
         },
         unreleased("draft"),
         LibraryWarning::LinksOlder {
