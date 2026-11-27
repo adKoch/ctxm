@@ -262,3 +262,5 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   week limit revert". main: the two roles on Fable (`inspector`, `foundation-worker`, both managed files written by
   the templates) are started on Opus by main's per-call model choice; no file changes, so no ctxm draft. Back to the
   files' models next week, from 2026-12-04. The worker already running on Fable (2G) finishes on Fable.
+- Owner (2026-11-27): "next week limit is tomorrow 6pm". The revert is from 2026-11-28 18:00 (the usage week resets
+  then), not 2026-12-04.

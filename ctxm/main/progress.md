@@ -2,7 +2,7 @@
 
 ## Now (2026-11-22): release 0.8, milestone 1 ending
 - ctxm runs on its templates (library commit 907e900); `records/` and `agents/` are the archive up to 0.7.0.
-- Models (owner 2026-11-27): until 2026-12-04, start `inspector` and `foundation-worker` with model opus (they are Fable in their files); from 2026-12-04 back to the files' models.
+- Models (owner 2026-11-27): until 2026-11-28 18:00 (owner: the week's limit resets then), start `inspector` and `foundation-worker` with model opus (they are Fable in their files); from then back to the files' models.
 - Plan: `ctxm/plans/v0.8.md`, planner run `v0.8-resort` (ec414e4a), after the owner's whole-replan request and
   AD-REQ-009 amendment 1 (no back-fill, approved). No dated chain. main's answers Q-M1..Q-M9 at the plan's end. Owner
   decisions: `ctxm/discussions/2026-11-20-migration-and-0-8.md` and `2026-11-21-template-metrics.md`.
