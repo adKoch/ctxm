@@ -247,3 +247,6 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
 - Information: the worker's KILL probes left 30 folders `/tmp/ctxm-browser-*` (mode 700, the owner's user, made
   17:58-18:15 today; nothing runs in them). The worker's removal was refused by a safety check; main leaves them for
   the owner to remove.
+- Q-O14 answered (owner, "Accept the limit"): the early-KILL window of setpriv's children stays a documented limit
+  of the browser check; no new program by path, no change to `ctxm serve` for it in 0.8 (proposals
+  `early-kill-window`, `serve-ends-on-closed-pipe` stay for later).

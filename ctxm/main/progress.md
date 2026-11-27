@@ -20,7 +20,7 @@
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
   - `AD-REQ-009-A5-collector-tasks` (library): r1 reviewer PASS (1 nit), inspector 1 blocking + 17 nits; fix df420ed; inspector round 2 on the fix; Q-O12, Q-O13 to the owner.
-  - `REQ-012-2J-browser-pipe` (scripts/browser): submitted e33f9d54; inspector ∥ reviewer r1; Q-O14 to the owner.
+  - `REQ-012-2J-browser-pipe` (scripts/browser): submitted e33f9d54; inspector ∥ reviewer r1; Q-O14 answered: "Accept the limit".
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
