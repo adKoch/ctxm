@@ -5,6 +5,7 @@
 //! (ADR-019 §5). `ctxm template release <name> <version>` is `release.rs` (REQ-010 §2.2).
 
 mod add;
+mod arguments;
 mod release;
 mod stored;
 
@@ -15,12 +16,14 @@ use ctxm_core::library::{
 };
 use ctxm_library_git::GitLibrary;
 
+pub use arguments::TemplateCommand;
+
 use super::open_library;
-use crate::cli::{TemplateCommand, TemplateNewArguments};
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
+use arguments::TemplateNewArguments;
 
 pub fn run(
     command: &TemplateCommand,

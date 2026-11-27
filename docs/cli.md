@@ -279,11 +279,17 @@ never moves.
    `(first release: every file)`, then one line per file of the template the release changes since its latest
    version: `create`, `modify` or `remove`, then `template.toml` or `fragment <path>` (relative to
    `local/fragments/`), with `(EXECUTABLE)` for a file released executable (a removed one: executable at the latest
-   version) and `(EXECUTABLE BIT REMOVED)` for one released without the mark the latest version has. A linked
-   template's files are not shown: each linked template has versions of its own. Then `plan <identifier>`.
+   version) and `(EXECUTABLE BIT REMOVED)` for one released without the mark the latest version has. Under a
+   created or modified file that can run code where an apply would write it, a `!! CAN RUN CODE: <reasons>` line
+   with the reasons of an apply's review (executable, a script starting with `#!`, `.envrc`, `.mcp.json`, Claude
+   Code's settings, anything in `.git`): a fragment file for every entry that lands it (a folder fragment's files each
+   at their own path below the target), and `template.toml` for every entry it adds or changes, so an unchanged
+   fragment retargeted at `.envrc` is marked there. A linked template's files are not shown: each linked template has
+   versions of its own. Then how many changes can run code, and `plan <identifier>`.
 2. **Question**, on stderr: `Release <name>@<version>? [y/N/d=show diff]`, answered on stdin. `y` (or `yes`)
    releases; `d` prints the diff from the latest version (`a/<path>`, or `/dev/null` for a created file) to the
-   release (`b/<path>`, or `/dev/null` for a removed file) and asks again; Enter, `n`, any other answer and the end of
+   release (`b/<path>`, or `/dev/null` for a removed file), each file's `!! CAN RUN CODE` line above its diff, and
+   asks again; Enter, `n`, any other answer and the end of
    the input release nothing and exit 3. After a `y` the release is planned again: if a version was tagged meanwhile,
    nothing is written (exit 1).
 3. **Release**: the template's `template.toml` as released, in which each link without a version names the latest
@@ -305,7 +311,9 @@ in which the template's `template.toml` has uncommitted changes; a library with 
 library cannot use for a release, because git's rules for a tag name refuse it (`my notes@1.0`) or it would sit beside
 another tag (`group/inner@1.0` beside a tag `group`): the line names the release and why. If a release stops after it
 began to write and cannot take that back, its `error:` line says what is left (a tag on a commit no branch holds, or
-a `template.toml` that may hold the released text) and how to remove it, and the exit code is 1.
+a `template.toml` that may hold the released text) and how to remove it, and the exit code is 1. A write that git
+could not do (a full disk, an unreadable repository) names git's reason, says nothing was released and to run the
+command again once that is fixed, and exits 1.
 
 ### `ctxm draft`
 A draft is the setup the project is to have, made and read before anything is written: templates in the order they
@@ -422,11 +430,11 @@ line (notes, prompts) goes to stderr.
 | `kept` | `kept`, path, reason (`conflict`: your edits conflict with taking the template's part out; `deleted`: you deleted a file that existed before; both keep the original in `.ctxm/`; `created-and-edited`: ctxm created it and you edited it) | `unapply`, right after the `change` of a file it leaves as it is |
 | `unapplied` | `unapplied`, template name, source, commit, number of the template's files still managed, `removed` (the template left the history, and the registry) or `applied` | `unapply`, last, after writing (one per template taken out, in the project's order) |
 | `conflict` | `conflict`, path | `update` (and `apply` adding a template or of the draft, `unapply --template` of one of several), right after the `change` of a file it leaves conflicted; after `up-to-date`, one per file still conflicted, in the order of the `change` records |
-| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code; `template add`, after each `added`, with the entry's target as path |
+| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code; `template add`, after each `added`, with the entry's target as path; `template release`, after a created or modified file's `release-file`, one per project path an entry lands it at (its target) and reason it can run code there |
 | `added` | `added`, fragment (relative to `local/fragments/`), target, merge type, `rendered` or `plain`, `executable` or `plain` | `template add`, after `library`: one per entry it appended, in order, each followed by its `mark`s |
 | `stored` | `stored`, template name, `created` or `changed`, commit | `template new` and `template add`, last: the library commit that holds the step |
-| `release` | `release`, template name, version, the latest version before it (empty for a first release), plan identifier | `template release`, first after `library` |
-| `release-file` | `release-file`, `template` (the template's `template.toml`, path `template.toml`) or `fragment` (a fragment file, path relative to `local/fragments/`), path, change (`create`, `modify` or `remove`), `executable`, `plain` or `cleared` (released without the executable mark the latest version has; for a removed file, its mark at the latest version) | `template release`, after `release`, one per file the release changes: `template.toml` first, then the fragment files by path |
+| `release` | `release`, template name, version, the latest version before it (empty for a first release), plan identifier, number of changes that can run code | `template release`, first after `library` |
+| `release-file` | `release-file`, `manifest` (the template's `template.toml`, path `template.toml`) or `fragment` (a fragment file, path relative to `local/fragments/`), path, change (`create`, `modify` or `remove`), `executable`, `plain` or `cleared` (released without the executable mark the latest version has; for a removed file, its mark at the latest version) | `template release`, after `release`, one per file the release changes: `template.toml` first, then the fragment files by path, each followed by its `mark`s (`template.toml`'s: those of every entry it adds or changes) |
 | `released` | `released`, template name, version, commit | `template release`, last, after storing: the commit the release's tag marks |
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-invalid-json`, `existing-not-utf8`, `fragment-invalid-toml`, `fragment-invalid-json` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 | `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update, one per template of the project in their order; followed only by the `conflict` records of files not resolved yet |

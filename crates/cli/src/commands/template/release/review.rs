@@ -1,32 +1,33 @@
 //! What `template release` prints: the review the owner reads before the question (the release,
-//! the latest version it follows, one line per file it changes, the plan's identifier) and the
-//! release once stored. For scripts the same plan gives the `release`, `release-file` and
-//! `released` records (`crate::porcelain`), so the two cannot disagree. Every name is escaped.
+//! the latest version it follows, one line per file it changes with apply's `!! CAN RUN CODE`
+//! mark under each that can run code, how many can, the plan's identifier) and the release once
+//! stored. For scripts the same plan gives the `release`, `release-file`, `mark` and `released`
+//! records (`crate::porcelain`), so the two cannot disagree. Every name is escaped.
 
 use ctxm_core::library::{escaped, NewRelease, Release, ReleasePlan, ReviewedFile, TemplateFile};
 
-use crate::commands::apply::review::dry_run_hint;
+use crate::commands::apply::review::{code_mark, code_running_count, dry_run_hint};
 use crate::error::CliError;
-use crate::exit::ExitStatus;
 use crate::output::Output;
-use crate::porcelain::{self, file_path, FileMode};
+use crate::porcelain::{self, file_path, released_mode, FileMode};
+use crate::style::Style;
 
 /// The review, as records or for people.
 pub fn print(plan: &ReleasePlan, output: &Output) -> Result<(), CliError> {
     let lines = if output.is_porcelain() {
         records(plan)
     } else {
-        lines(plan)
+        lines(plan, output.stdout_style())
     };
     lines.iter().try_for_each(|line| output.line(line))
 }
 
 /// After the review of a dry run: how to release exactly this plan (for people only).
-pub fn print_dry_run(plan: &ReleasePlan, output: &Output) -> Result<ExitStatus, CliError> {
-    if !output.is_porcelain() {
-        output.line(&dry_run_hint(plan.id()))?;
+pub fn print_dry_run(plan: &ReleasePlan, output: &Output) -> Result<(), CliError> {
+    if output.is_porcelain() {
+        return Ok(());
     }
-    Ok(ExitStatus::Ok)
+    output.line(&dry_run_hint(plan.id()))
 }
 
 /// `Released coding@3.0 at commit <c>.`, or the `released` record.
@@ -46,15 +47,25 @@ pub fn print_released(
     ))
 }
 
+/// The file's `!! CAN RUN CODE: <reasons>` line, as apply's review words it; none when it
+/// cannot run code. The `d` diff prints it above the file's diff too.
+pub fn file_mark(file: &ReviewedFile, style: Style) -> Option<String> {
+    code_mark(&file.risks(), style)
+}
+
 fn records(plan: &ReleasePlan) -> Vec<String> {
     let mut records = vec![porcelain::release(plan)];
-    records.extend(plan.review().iter().map(porcelain::release_file));
+    records.extend(plan.review().iter().flat_map(porcelain::release_file));
     records
 }
 
-fn lines(plan: &ReleasePlan) -> Vec<String> {
+fn lines(plan: &ReleasePlan, style: Style) -> Vec<String> {
     let mut lines = vec![heading(plan)];
-    lines.extend(plan.review().iter().map(file_line));
+    for file in plan.review() {
+        lines.push(file_line(file));
+        lines.extend(file_mark(file, style));
+    }
+    lines.push(code_running_count(plan.code_running_changes(), style));
     lines.push(format!("plan {}", plan.id()));
     lines
 }
@@ -80,7 +91,7 @@ fn file_line(file: &ReviewedFile) -> String {
         TemplateFile::Manifest => escaped(file_path(&file.file)),
         TemplateFile::Fragment(path) => format!("fragment {}", escaped(path)),
     };
-    let mode = match FileMode::of(file) {
+    let mode = match released_mode(file) {
         FileMode::Plain => "",
         FileMode::Executable => " (EXECUTABLE)",
         FileMode::Cleared => " (EXECUTABLE BIT REMOVED)",

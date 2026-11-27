@@ -5,8 +5,8 @@
 
 use ctxm_core::library::{escaped, ReleasePlan};
 
-use super::question;
-use crate::cli::TemplateReleaseArguments;
+use super::{command_line, question};
+use crate::commands::template::arguments::TemplateReleaseArguments;
 use crate::error::CliError;
 use crate::output::Output;
 
@@ -21,11 +21,7 @@ impl<'a> Confirmation<'a> {
     pub fn of(arguments: &'a TemplateReleaseArguments) -> Self {
         Self {
             yes: arguments.yes.as_deref(),
-            command: format!(
-                "ctxm template release {} {}",
-                escaped(&arguments.template),
-                escaped(&arguments.version)
-            ),
+            command: command_line(arguments),
         }
     }
 

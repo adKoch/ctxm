@@ -7,6 +7,7 @@
 
 mod authored;
 mod draft;
+mod mode;
 mod plan;
 mod projects;
 mod release;
@@ -20,11 +21,12 @@ pub use draft::{
     draft_apply_plan, draft_dropped, draft_file, draft_line, draft_out, draft_preview, draft_setup,
     kept_unmanaged, kept_unmanaged_after, DraftLine, KEPT_UNMANAGED,
 };
+pub use mode::FileMode;
 pub use plan::{
     apply_plan, conflict, marks, unapply_marks, unapply_plan, update_marks, update_plan,
 };
 pub use projects::{outcome, project, uncommitted, unknown_working_tree};
-pub use release::{file_path, release, release_file, released, FileMode};
+pub use release::{file_path, release, release_file, released, released_mode};
 
 use crate::location::LibraryLocation;
 

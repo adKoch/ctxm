@@ -21,7 +21,7 @@ How the core plans the release of a template at a version the owner names: the r
 `plan_release(library, &ReleaseRequest { template, version, read_at })` takes the texts as given and the library's identifier the entry point read the library at. It writes nothing. A `ReleasePlan` holds:
 - `release()`: the `NewRelease` that `ReleaseWriter::store_release` is given (`../port/writes.md`), its template a `TemplateName`;
 - `since()`: the latest version before it, `None` for a first release;
-- `review()`: the template's files that differ, each a `ReviewedFile` (`file`, `before`, `after`, `change()`); for a first release every file. A file is `TemplateFile::Manifest` (`template.toml`) or a fragment file the template's entries name, a directory fragment's files one by one. A linked template's files are not its files.
+- `review()`: the template's files that differ, each a `ReviewedFile` (`file`, `before`, `after`, `marks`, `change()`, `risks()`); for a first release every file. `marks` (`marks.rs`) are the `CodeMark`s (target, `CodeRisk` from apply's `risks_of`) of a created or modified file wherever an entry lands it; `template.toml`'s are those of every entry it adds or changes, so a retargeted unchanged fragment is marked. `code_running_changes()` counts the marked files. A file is `TemplateFile::Manifest` (`template.toml`) or a fragment file the template's entries name, a directory fragment's files one by one. A linked template's files are not its files.
 - `id()`: hex SHA-256 over the template, the version, the released text, `read_at`, `since` with its commit and its release time, and every reviewed file (tag `ctxm release plan 2`).
 
 The checks it runs and their refusals, in order: `refusals.md`.

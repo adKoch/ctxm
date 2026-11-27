@@ -15,8 +15,8 @@ use ctxm_library_git::GitLibrary;
 
 use super::stored::{self, Added};
 use super::{refused, store};
-use crate::cli::TemplateAddArguments;
 use crate::commands::open_library;
+use crate::commands::template::arguments::TemplateAddArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;

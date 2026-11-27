@@ -35,7 +35,7 @@ fn a_template_is_released_after_its_review_and_a_yes() {
     assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
     let stdout = stdout_of(&output);
     let review = "release template coding at 3.0 (since coding@2.0)\n\
-                  modify     fragment coding/notes.md\nplan ";
+                  modify     fragment coding/notes.md\nNo change can run code.\nplan ";
     assert!(stdout.contains(review), "{stdout}");
     let released = format!("Released coding@3.0 at commit {}.", sandbox.library.head());
     assert!(stdout.contains(&released), "{stdout}");
@@ -79,32 +79,37 @@ fn d_shows_the_diff_since_the_latest_version_and_asks_again() {
     assert_eq!(stderr_of(&output).matches("Release coding@3.0?").count(), 2);
     assert_eq!(snapshot_of(sandbox.library.path()), before);
 }
-
-// catches: the records of a release changing their fields or order, a first release's `since`
-// not empty, or a file's executable mark missing (`.claude/rules/cli.md` 4; `docs/cli.md`).
-#[test]
-fn porcelain_gives_the_release_its_files_and_the_stored_release() {
+/// `kit`, never released: one executable script, `kit/run.sh`, written to `run.sh`.
+fn kit_with_a_script() -> ApplySandbox {
     let sandbox = ApplySandbox::empty();
-    sandbox.template(
-        "kit",
-        "[[entry]]\nfragment = \"kit/run.sh\"\ntarget = \"run.sh\"\n",
-    );
+    let entry = "[[entry]]\nfragment = \"kit/run.sh\"\ntarget = \"run.sh\"\n";
+    sandbox.template("kit", entry);
     sandbox.executable_fragment("kit/run.sh", b"#!/bin/sh\n");
     sandbox.commit();
+    sandbox
+}
 
-    let arguments = ["--porcelain", "template", "release", "kit", "1.0"];
-    let output = sandbox.answering("y\n", &arguments);
+// catches: the records of a release changing their fields or order, a first release's `since`
+// not empty, a file's executable mark or code marks missing, or the count of changes that can
+// run code missing (`.claude/rules/cli.md` 4; `docs/cli.md`).
+#[test]
+fn porcelain_gives_the_release_its_files_and_the_stored_release() {
+    let sandbox = kit_with_a_script();
+    let identifier =
+        identifier_of(&sandbox.run(&["template", "release", "kit", "1.0", "--dry-run"]));
+
+    let output = sandbox.answering("y\n", &["--porcelain", "template", "release", "kit", "1.0"]);
 
     assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
     let stdout = stdout_of(&output);
-    let records: Vec<&str> = stdout.lines().skip(1).collect();
-    let identifier = records[0].rsplit('\t').next().expect("a field");
-    let expected = [
-        format!("release\tkit\t1.0\t\t{identifier}"),
-        "release-file\ttemplate\ttemplate.toml\tcreate\tplain".to_string(),
-        "release-file\tfragment\tkit/run.sh\tcreate\texecutable".to_string(),
-        format!("released\tkit\t1.0\t{}", sandbox.library.head()),
-    ];
-    assert_eq!(records, expected);
-    assert_eq!(identifier.len(), 64, "{stdout}");
+    let library = format!("library\tenvironment\t{}", sandbox.library.path().display());
+    let marks = "mark\trun.sh\texecutable\nmark\trun.sh\tscript\n";
+    let expected = format!(
+        "{library}\nrelease\tkit\t1.0\t\t{identifier}\t2\n\
+         release-file\tmanifest\ttemplate.toml\tcreate\tplain\n{marks}\
+         release-file\tfragment\tkit/run.sh\tcreate\texecutable\n{marks}\
+         released\tkit\t1.0\t{}\n",
+        sandbox.library.head()
+    );
+    assert_eq!(stdout, expected);
 }

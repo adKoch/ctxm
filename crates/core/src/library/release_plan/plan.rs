@@ -2,6 +2,7 @@
 //! before it is stored.
 
 use super::identity::identify;
+use crate::apply::CodeRisk;
 use crate::library::releases::{NewRelease, Release};
 
 /// A release of a template, checked and ready to be stored, with its review (REQ-010 §2.2).
@@ -22,6 +23,18 @@ pub struct ReviewedFile {
     pub before: Option<FileState>,
     /// `None` when the released template no longer has the file.
     pub after: Option<FileState>,
+    /// Why the file, created or modified, can run code where an entry lands it in a project:
+    /// a fragment file at each entry's target; the `template.toml` for every entry it adds or
+    /// changes, so an entry retargeted at `.envrc` is marked though its fragment is unchanged.
+    /// Empty for a removed file.
+    pub marks: Vec<CodeMark>,
+}
+
+/// One reason a released file can run code, at the project path an apply writes it to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CodeMark {
+    pub target: String,
+    pub risk: CodeRisk,
 }
 
 /// A file of a template: its `template.toml`, or a fragment file at its path in the library's
@@ -84,9 +97,26 @@ impl ReleasePlan {
     pub fn review(&self) -> &[ReviewedFile] {
         &self.review
     }
+
+    /// How many reviewed files can run code, as an apply plan counts its changes.
+    pub fn code_running_changes(&self) -> usize {
+        let marked = self.review.iter().filter(|file| !file.marks.is_empty());
+        marked.count()
+    }
 }
 
 impl ReviewedFile {
+    /// Each reason of the file's marks once, in the marks' order: what a review shows per file.
+    pub fn risks(&self) -> Vec<CodeRisk> {
+        let mut risks = Vec::new();
+        for mark in &self.marks {
+            if !risks.contains(&mark.risk) {
+                risks.push(mark.risk);
+            }
+        }
+        risks
+    }
+
     pub fn change(&self) -> ReleaseChange {
         match (&self.before, &self.after) {
             (None, _) => ReleaseChange::Create,

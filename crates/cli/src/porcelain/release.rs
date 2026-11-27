@@ -1,14 +1,14 @@
-//! The records of `template release` (D4): the release planned, one record per file it changes,
-//! and the release stored. The human review (`commands/template/release/review.rs`) names a
-//! file and its executable mark through `file_path` and `FileMode` too, so the two
-//! cannot disagree.
+//! The records of `template release` (D4): the release planned, one record per file it changes
+//! with a `mark` per reason it can run code, and the release stored. The human review
+//! (`commands/template/release/review.rs`) names a file and its executable mark through
+//! `file_path` and `released_mode` too, so the two cannot disagree.
 
 use ctxm_core::library::{NewRelease, Release, ReleasePlan, ReviewedFile, TemplateFile};
 
-use super::record;
+use super::{record, FileMode};
 
-/// `release <template> <version> <since> <identifier>`: the release planned; `since` is the
-/// latest version before it, empty for a first release.
+/// `release <template> <version> <since> <identifier> <changes that can run code>`: the release
+/// planned; `since` is the latest version before it, empty for a first release.
 pub fn release(plan: &ReleasePlan) -> String {
     let planned = plan.release();
     let version = planned.version.to_string();
@@ -16,20 +16,31 @@ pub fn release(plan: &ReleasePlan) -> String {
         .since()
         .map(|latest| latest.version.to_string())
         .unwrap_or_default();
-    let fields = [planned.template.as_str(), &version, &since, plan.id()];
+    let count = plan.code_running_changes().to_string();
+    let fields = [
+        planned.template.as_str(),
+        &version,
+        &since,
+        plan.id(),
+        &count,
+    ];
     record("release", &fields)
 }
 
-/// `release-file <template|fragment> <path> <create|modify|remove> <executable|plain|cleared>`:
-/// one file the release changes.
-pub fn release_file(file: &ReviewedFile) -> String {
+/// `release-file <manifest|fragment> <path> <create|modify|remove> <executable|plain|cleared>`
+/// for one file the release changes, then `mark <target> <reason>` per project path and reason
+/// it can run code.
+pub fn release_file(file: &ReviewedFile) -> Vec<String> {
     let fields = [
         file_source(&file.file),
         file_path(&file.file),
         file.change().name(),
-        FileMode::of(file).word(),
+        released_mode(file).word(),
     ];
-    record("release-file", &fields)
+    let mut records = vec![record("release-file", &fields)];
+    let marks = file.marks.iter();
+    records.extend(marks.map(|mark| record("mark", &[&mark.target, mark.risk.name()])));
+    records
 }
 
 /// `released <template> <version> <commit>`: the release stored, and the commit its tag marks.
@@ -42,7 +53,7 @@ pub fn released(planned: &NewRelease, stored: &Release) -> String {
 /// Which of the template's files it is: its `template.toml`, or a fragment file.
 fn file_source(file: &TemplateFile) -> &'static str {
     match file {
-        TemplateFile::Manifest => "template",
+        TemplateFile::Manifest => "manifest",
         TemplateFile::Fragment(_) => "fragment",
     }
 }
@@ -55,35 +66,12 @@ pub fn file_path(file: &TemplateFile) -> &str {
     }
 }
 
-/// The executable mark of a file the release changes. A mark that changes alone leaves the
-/// content's diff empty, so it is a state of its own.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FileMode {
-    Plain,
-    Executable,
-    /// Released without the mark the latest version's file has.
-    Cleared,
-}
-
-impl FileMode {
-    /// The released file's mark; a removed file's, as the latest version has it.
-    pub fn of(file: &ReviewedFile) -> Self {
-        let before = file.before.as_ref().is_some_and(|state| state.executable);
-        match &file.after {
-            Some(after) if after.executable => Self::Executable,
-            Some(_) if before => Self::Cleared,
-            Some(_) => Self::Plain,
-            None if before => Self::Executable,
-            None => Self::Plain,
-        }
-    }
-
-    pub fn word(self) -> &'static str {
-        match self {
-            Self::Plain => "plain",
-            Self::Executable => "executable",
-            Self::Cleared => "cleared",
-        }
+/// The released file's executable mark; a removed file's, as the latest version has it.
+pub fn released_mode(file: &ReviewedFile) -> FileMode {
+    let before = file.before.as_ref().is_some_and(|state| state.executable);
+    match &file.after {
+        Some(after) => FileMode::of(after.executable, before && !after.executable),
+        None => FileMode::of(before, false),
     }
 }
 

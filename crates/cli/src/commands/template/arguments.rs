@@ -1,5 +1,5 @@
 //! What `ctxm template` accepts: writing a local template in ctxm (REQ-004 §3.1, ADR-019) and
-//! releasing one at a version (REQ-010 §2.2).
+//! releasing one at a version (REQ-010 §2.2). Kept beside the command, as `ctxm draft`'s are.
 
 use std::path::PathBuf;
 

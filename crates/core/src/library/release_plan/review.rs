@@ -62,6 +62,7 @@ fn compare(mut before: TemplateFiles, after: TemplateFiles) -> Vec<ReviewedFile>
                 file,
                 before: earlier,
                 after: Some(released),
+                marks: Vec::new(),
             });
         }
     }
@@ -69,6 +70,7 @@ fn compare(mut before: TemplateFiles, after: TemplateFiles) -> Vec<ReviewedFile>
         file,
         before: Some(earlier),
         after: None,
+        marks: Vec::new(),
     });
     review.extend(removed);
     review.sort_by(|one, other| one.file.cmp(&other.file));

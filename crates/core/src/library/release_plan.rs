@@ -9,6 +9,7 @@ mod error;
 mod identity;
 mod link_text;
 mod linked_versions;
+mod marks;
 mod overlay;
 mod plan;
 mod review;
@@ -17,7 +18,7 @@ mod version_check;
 
 pub(crate) use changed::{changed_since, only_links_moved};
 pub use error::ReleasePlanError;
-pub use plan::{FileState, ReleaseChange, ReleasePlan, ReviewedFile, TemplateFile};
+pub use plan::{CodeMark, FileState, ReleaseChange, ReleasePlan, ReviewedFile, TemplateFile};
 
 use super::handle::Library;
 use super::releases::{NewRelease, Releases, TemplateName};
@@ -48,7 +49,7 @@ pub fn plan_release(
     let manifest = linked_versions::released_manifest(library, &template, &written)?;
     overlay::check_flattens(library, &template, &manifest)?;
     let since = releases.latest().cloned();
-    let review = review::review_since(library, &template, &manifest, since.as_ref())?;
+    let review = marks::marked_review_since(library, &template, &manifest, since.as_ref())?;
     review::check_changed(&template, since.as_ref(), &review)?;
     let release = NewRelease {
         template,

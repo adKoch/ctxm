@@ -8,10 +8,12 @@ use std::io::{IsTerminal, Write};
 use ctxm_core::library::{escaped, NewRelease, ReleasePlan, ReviewedFile};
 use ctxm_core::status::ChangeSides;
 
+use super::review;
 use crate::environment::read_answer;
 use crate::error::CliError;
 use crate::output::Output;
 use crate::porcelain::file_path;
+use crate::style::Style;
 
 #[derive(Debug, PartialEq, Eq)]
 enum Answer {
@@ -70,21 +72,30 @@ fn answer(typed: Option<&str>) -> Answer {
 }
 
 /// Every reviewed file's diff, in the review's order, from the latest version (`a/`, or
-/// `/dev/null` for a created file) to the release (`b/`, or `/dev/null` for a removed one).
+/// `/dev/null` for a created file) to the release (`b/`, or `/dev/null` for a removed one), each
+/// under its `!! CAN RUN CODE` mark.
 fn print_diff(plan: &ReleasePlan, output: &Output) -> Result<(), CliError> {
+    let style = output.stdout_style();
     plan.review()
         .iter()
-        .flat_map(file_diff)
+        .flat_map(|file| marked_diff(file, style))
         .try_for_each(|line| output.line(&line))
 }
 
-/// The core's diff of the file's content; a file whose executable mark alone changes has none
-/// (the review's line shows the mark).
-fn file_diff(file: &ReviewedFile) -> Vec<String> {
-    ChangeSides {
+/// The file's mark, then the core's diff of its content. A file whose executable mark alone
+/// changes has no diff, and no mark here: the review's line shows both.
+fn marked_diff(file: &ReviewedFile, style: Style) -> Vec<String> {
+    let diff = ChangeSides {
         path: file_path(&file.file),
         before: file.before.as_ref().map(|state| state.bytes.as_slice()),
         after: file.after.as_ref().map(|state| state.bytes.as_slice()),
     }
-    .diff()
+    .diff();
+    if diff.is_empty() {
+        return diff;
+    }
+    review::file_mark(file, style)
+        .into_iter()
+        .chain(diff)
+        .collect()
 }

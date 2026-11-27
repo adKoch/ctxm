@@ -3,18 +3,21 @@
 //! and refuses what it must (`plan_release`); the CLI prints the review, asks, and gives the plan
 //! to the git library, which commits the released `template.toml` and tags that commit, all or
 //! nothing (`ReleaseWriter::store_release`). The CLI decides nothing about the release.
-//! The page: `wiki/pages/cli/library-commands/template-release.md`.
+//! The page: `wiki/pages/cli/library-commands/template-release/README.md`.
 
 mod confirmation;
 mod question;
 mod review;
 
-use ctxm_core::library::{plan_release, Library, ReleasePlan, ReleaseRequest, ReleaseWriter};
+use ctxm_core::library::{
+    escaped, plan_release, Library, ReleaseError, ReleasePlan, ReleaseRequest, ReleaseWriter,
+    WriteError,
+};
 use ctxm_library_git::GitLibrary;
 
 use super::open_library;
-use crate::cli::TemplateReleaseArguments;
 use crate::commands::apply::question::say_aborted;
+use crate::commands::template::arguments::TemplateReleaseArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
@@ -50,7 +53,8 @@ impl Releasing<'_> {
         confirmation.check_same_plan(&plan)?;
         review::print(&plan, self.output)?;
         if self.arguments.dry_run {
-            return review::print_dry_run(&plan, self.output);
+            review::print_dry_run(&plan, self.output)?;
+            return Ok(ExitStatus::Ok);
         }
         if !confirmation.agreed(&plan, || self.plan(), self.output)? {
             say_aborted();
@@ -77,14 +81,35 @@ impl Releasing<'_> {
         let stored = self
             .library
             .store_release(plan.release())
-            .map_err(refused)?;
+            .map_err(|error| self.store_refused(error))?;
         review::print_released(plan.release(), &stored, self.output)?;
         Ok(ExitStatus::Ok)
     }
+
+    /// The store's refusal. A write that failed leaves no new commit and no tag (3G), but its
+    /// reason is git's, so the line adds that and what to do.
+    fn store_refused(&self, error: ReleaseError) -> CliError {
+        match error {
+            ReleaseError::Write(WriteError::Failed(_)) => CliError::Failed(format!(
+                "{error}; nothing was released. Fix what stopped the write, then run `{}` again",
+                command_line(self.arguments)
+            )),
+            other => refused(other),
+        }
+    }
 }
 
-/// The core's refusal, or the store's, as one line: each says itself whether anything was
-/// written (`ReleaseError::Unfinished` names what is left), its names already escaped.
+/// `ctxm template release <name> <version>`, escaped: the command the refusals say to run again.
+fn command_line(arguments: &TemplateReleaseArguments) -> String {
+    format!(
+        "ctxm template release {} {}",
+        escaped(&arguments.template),
+        escaped(&arguments.version)
+    )
+}
+
+/// The core's refusal, or the store's, as one line, its names already escaped. Each says what
+/// was written: nothing, or for `ReleaseError::Unfinished` what is left and how to remove it.
 fn refused(error: impl std::error::Error) -> CliError {
     CliError::Failed(error.to_string())
 }

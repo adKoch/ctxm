@@ -1,18 +1,12 @@
-//! The command line: what `ctxm` accepts (ADR-014). The `template` subcommands are in
-//! `cli/template.rs`.
-
-mod template;
+//! The command line: what `ctxm` accepts (ADR-014). The `draft` and `template` subcommands are
+//! kept beside their commands (`commands/draft/arguments.rs`, `commands/template/arguments.rs`).
 
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
-pub use template::{
-    TemplateAddArguments, TemplateCommand, TemplateNewArguments, TemplateReleaseArguments,
-};
-
 use crate::assignment::variable_value;
-use crate::commands::DraftCommand;
+use crate::commands::{DraftCommand, TemplateCommand};
 use crate::exit;
 
 /// A library of combinable project files applied with format-aware merging.
