@@ -1,10 +1,10 @@
-// The lint and format steps for the stand-ins of scripts/ (scripts/lib/script-checks.sh), run in a scratch copy whose
-// path holds a space. The Node stand-ins' steps run the dev shell's Biome and web/'s tsc, linked into the copy, on two
+// The lint and format steps for scripts/' own files (scripts/lib/script-checks.sh), run in a scratch copy whose path
+// holds a space. The Node stand-ins' steps run the dev shell's Biome and web/'s tsc, linked into the copy, on two
 // stand-ins of one name in different folders: each is its own copy, so a finding names its own stand-in, and a
-// format puts back only the stand-in it changed.
+// format puts back only the stand-in it changed. Lint refuses a stand-in it cannot check, and a folder it cannot read.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { copyScripts, REPO_ROOT, scriptEnvironment } from "./scratch.mjs";
@@ -73,20 +73,43 @@ test("format of two Node stand-ins of one name changes the badly formatted one a
   assert.deepEqual(copiesLeft(root), []);
 });
 
-// catches: a stand-in whose first line starts neither node nor bash is checked by no tool, and lint passes.
-test("lint refuses a stand-in run by neither node nor bash, naming it", () => {
-  const root = copyScripts("script checks interpreter");
-  writeFileSync(join(root, "scripts/audit/tests/standins/plain"), "#!/bin/sh\necho plain\n");
+/** Runs the copy's scripts/lint.sh inside the dev shell and a budget, so no shell is entered. */
+function runLint(root) {
   const run = spawnSync("bash", [join(root, "scripts", "lint.sh")], {
     timeout: LONGEST_CASE_MILLISECONDS,
     cwd: root,
     env: scriptEnvironment(root, { CTXM_DEVSHELL: "1", CTXM_WITHIN_BUDGET: "1" }),
     encoding: "utf8",
   });
+  return { status: run.status, stdout: run.stdout, stderr: run.stderr };
+}
+
+// catches: a stand-in whose first line starts neither node nor bash is checked by no tool, and lint passes.
+test("lint refuses a stand-in run by neither node nor bash, naming it", () => {
+  const root = copyScripts("script checks interpreter");
+  writeFileSync(join(root, "scripts/audit/tests/standins/plain"), "#!/bin/sh\necho plain\n");
+  const run = runLint(root);
   assert.equal(run.status, 1, run.stdout + run.stderr);
   assert.equal(
     run.stderr,
     "error: stand-ins run by neither node nor bash: scripts/audit/tests/standins/plain; start each with" +
       " #!/usr/bin/env node or #!/usr/bin/env bash, so lint checks it\n",
   );
+});
+
+// catches: a folder under scripts/ that cannot be read hides the shell scripts and stand-ins in it, and lint passes.
+test("lint with a folder of scripts/ that cannot be read fails, naming the folder", () => {
+  const root = copyScripts("script checks unreadable");
+  const locked = join(root, "scripts", "audit", "locked");
+  mkdirSync(locked, { mode: 0o000 });
+  const run = runLint(root);
+  // Readable again before the copy is removed.
+  chmodSync(locked, 0o755);
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  const errors = run.stderr.split("\n").filter((line) => line.startsWith("error:"));
+  assert.deepEqual(errors, [
+    "error: the files under scripts/ could not all be listed (above): scripts/audit/locked; make every folder there" +
+      " readable, or the files in it go unchecked",
+  ]);
+  assert.match(run.stderr, /scripts\/audit\/locked.*Permission denied/);
 });
