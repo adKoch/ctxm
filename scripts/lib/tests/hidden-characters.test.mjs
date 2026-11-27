@@ -8,9 +8,21 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { copyScripts, scriptEnvironment } from "./scratch.mjs";
 
-const CHECKED_FOLDERS = ["scripts", "crates", "web/src", "web/stub", "web/tests", "tests", "nix", "wiki", "docs"];
+const CHECKED_FOLDERS = [
+  "scripts",
+  "crates",
+  "web/src",
+  "web/stub",
+  "web/tests",
+  "tests",
+  "nix",
+  "wiki",
+  "docs",
+  "agents",
+  "records",
+];
 const CHECKED_FILE = "flake.nix";
-const PLACES_LINE = "scripts crates web/src web/stub web/tests tests nix flake.nix wiki docs web/*.ts";
+const PLACES_LINE = "scripts crates web/src web/stub web/tests tests nix flake.nix wiki docs agents records web/*.ts";
 const HIDDEN_CODE_POINTS = [...range(0x202a, 0x202e), ...range(0x2066, 0x2069), ...range(0x200b, 0x200f), 0xfeff];
 const BYTE_ORDER_MARK = String.fromCodePoint(0xfeff);
 const REFUSAL =
@@ -54,7 +66,8 @@ test("each listed character is refused with its file and line and not printed", 
   for (const codePoint of HIDDEN_CODE_POINTS) assertRefused(root, "crates/seed.txt", codePoint);
 });
 
-// catches: a place the check claims is not searched (a raw BOM and a raw RLO sat in web/stub/ and wiki/ unchecked).
+// catches: a place the check claims is not searched (a raw BOM and a raw RLO sat in web/stub/ and wiki/ unchecked;
+// raw RLOs and zero-width spaces sat in the archive agents/tester/, in runnable .mjs and .sh files).
 test("a hidden character in each checked place is refused with its file and line", () => {
   const root = makeCopy("hidden-each-place");
   for (const file of seedFiles()) {

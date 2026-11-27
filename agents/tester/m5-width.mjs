@@ -15,7 +15,7 @@ const { ev, goto, size, scheme } = b;
 let fails = 0;
 const ok = (n, c, i = "") => { console.log((c ? "PASS " : "FAIL ") + n + (c ? "" : " :: " + i)); if (!c) fails++; };
 const open = async (h) => { await ev(`location.hash=${JSON.stringify(h.slice(1))}`); await sleep(700); };
-const long = "x".repeat(300), hostile = "<b>" + "ü".repeat(120) + "&amp;‮";
+const long = "x".repeat(300), hostile = "<b>" + "ü".repeat(120) + "&amp;\u202E";
 const pr = (f) => `#/project/${encodeURIComponent(root + "/" + f)}`;
 const screens = { library: "#/library", fragment: "#/fragment/longl%2Flong.txt", template: "#/template/rust", projects: "#/projects", project: pr("game"), diff: pr("site") + "/local-diff", conflict: pr("game") + "/conflict/CLAUDE.md", compose: "#/compose",
   nfTemplate: "#/template/" + long, nfFragment: "#/fragment/" + long, nfProject: "#/project/" + encodeURIComponent("/no/" + long), nfFile: pr("game") + "/conflict/" + long, nfHostile: "#/template/" + encodeURIComponent(hostile) };

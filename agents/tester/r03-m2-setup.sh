@@ -35,7 +35,7 @@ description = """
 <script>window.__pwn=1</script>
 <img src=x onerror="window.__pwn=2">
 [js](javascript:window.__pwn=3) ![pic](https://evil.example/p.png)
-hidden: a‮b​c
+hidden: a\u202Eb\u200Bc
 """
 
 [[entry]]

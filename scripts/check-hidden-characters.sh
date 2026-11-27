@@ -11,7 +11,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
 ensure_budget "$@"
 
-readonly CHECKED_PLACES=(scripts crates web/src web/stub web/tests tests nix flake.nix wiki docs)
+readonly CHECKED_PLACES=(scripts crates web/src web/stub web/tests tests nix flake.nix wiki docs agents records)
 # The web UI's own configuration files beside the folders (vite.config.ts); none of them is required to exist.
 readonly CHECKED_WEB_FILES_PATTERN='web/*.ts'
 readonly VECTORS_FOLDER=tests/vectors/
