@@ -3,6 +3,8 @@ use std::collections::BTreeMap;
 use super::*;
 use crate::library::{FlatEntry, ReadFrom};
 
+mod unfilled;
+
 fn entry(fragment: &str, render: bool) -> FlatEntry {
     FlatEntry {
         fragment: fragment.to_string(),

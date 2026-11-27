@@ -20,6 +20,9 @@ pub enum RenderProblem {
         line: Option<usize>,
         /// The engine's error kind and detail, for example `undefined value`.
         message: String,
+        /// For an undefined value: the variables the text reads that nothing fills, sorted, as
+        /// the engine does not name them. Empty for any other failure.
+        unfilled: Vec<String>,
     },
 }
 
@@ -31,14 +34,29 @@ impl RenderError {
         }
     }
 
-    pub(crate) fn from_engine(fragment: &str, error: &minijinja::Error) -> Self {
+    /// The engine's failure; `unfilled` is kept only when it was an undefined value.
+    pub(crate) fn from_engine(
+        fragment: &str,
+        error: &minijinja::Error,
+        unfilled: Vec<String>,
+    ) -> Self {
         let detail = error.detail().map(|detail| format!(": {detail}"));
+        let undefined = error.kind() == minijinja::ErrorKind::UndefinedError;
         Self {
             fragment: fragment.to_string(),
             problem: RenderProblem::Template {
                 line: error.line(),
                 message: format!("{}{}", error.kind(), detail.unwrap_or_default()),
+                unfilled: if undefined { unfilled } else { Vec::new() },
             },
+        }
+    }
+
+    /// The variables nothing filled, when the fragment failed on an undefined value.
+    pub fn unfilled(&self) -> &[String] {
+        match &self.problem {
+            RenderProblem::Template { unfilled, .. } => unfilled,
+            RenderProblem::NotUtf8 => &[],
         }
     }
 }
@@ -54,10 +72,12 @@ impl fmt::Display for RenderError {
             RenderProblem::Template {
                 line: Some(line),
                 message,
+                ..
             } => write!(formatter, "fragment `{fragment}`, line {line}: {message}"),
             RenderProblem::Template {
                 line: None,
                 message,
+                ..
             } => write!(formatter, "fragment `{fragment}`: {message}"),
         }
     }
