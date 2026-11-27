@@ -38,8 +38,8 @@ impl Output {
         self.stdout
     }
 
-    /// Refuses when stdout was closed at the start: what is printed would reach nobody, so a
-    /// command must not ask about a review nobody saw.
+    /// Refuses when stdout was closed at the start: a review printed would reach nobody, so a
+    /// command must not ask about it nor offer it as a dry run.
     pub fn ensure_open(&self) -> Result<(), CliError> {
         if self.closed {
             return Err(CliError::OutputNotOpen);

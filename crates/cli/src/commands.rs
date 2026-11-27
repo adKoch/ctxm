@@ -31,7 +31,7 @@ pub fn run(
     environment: &Environment,
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
-    if asks_before_writing(command) {
+    if shows_a_review_to_be_seen(command) {
         output.ensure_open()?;
     }
     match command {
@@ -52,12 +52,15 @@ pub fn run(
     }
 }
 
-/// The commands that show a review and ask before they write; with stdout closed they refuse
-/// before planning (`.claude/rules/cli.md` 7). Every template subcommand is named, so a new one
-/// cannot compile without saying whether it asks.
-fn asks_before_writing(command: &Command) -> bool {
+/// A run whose review must be seen: it asks about it, or as a dry run it is its only result. With
+/// stdout closed such a run refuses before planning (`.claude/rules/cli.md` 7). A `--yes <id>` run
+/// follows a dry run whose review was shown (rule 8), so it goes on. Every template subcommand is
+/// named, so a new one cannot compile without saying whether it asks.
+fn shows_a_review_to_be_seen(command: &Command) -> bool {
     match command {
-        Command::Apply(_) | Command::Update(_) | Command::Unapply(_) => true,
+        Command::Apply(arguments) => arguments.yes.is_none(),
+        Command::Update(arguments) => arguments.yes.is_none(),
+        Command::Unapply(arguments) => arguments.yes.is_none(),
         Command::Template(TemplateCommand::New(_) | TemplateCommand::Add(_)) => false,
         Command::Templates
         | Command::Show { .. }

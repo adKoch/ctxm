@@ -1,8 +1,8 @@
-//! A command that asks before writing, started with descriptor 1 closed (not a broken pipe):
-//! its review cannot be shown, so it refuses before it plans or asks, exits 1 and writes
-//! nothing.
+//! A command that would ask, started with descriptor 1 closed (not a broken pipe): its review
+//! cannot be shown, so it refuses before it plans or asks, exits 1 and writes nothing. A
+//! `--yes <id>` run asks nothing and goes on.
 
-use ctxm_e2e::apply_sandbox::{snapshot_of, ApplySandbox};
+use ctxm_e2e::apply_sandbox::{identifier_of, snapshot_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
 use ctxm_e2e::unapply_sandbox::applied_team;
 use ctxm_e2e::update_sandbox::{applied_rust, committed_rust, next_claude_md};
@@ -49,6 +49,17 @@ fn unapply_refuses_when_its_review_cannot_be_shown() {
 fn apply_with_its_output_sent_to_dev_null_still_writes() {
     let sandbox = committed_rust();
     let output = sandbox.answering_with_stdout_discarded("y\n", &["apply", "rust"]);
+    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
+    assert!(sandbox.read("CLAUDE.md").contains("Be precise."));
+}
+
+// catches: the refusal stopping a `--yes <id>` run, which asks nothing about a review its dry run
+// showed already (a parent starting ctxm with its output discarded).
+#[test]
+fn apply_with_the_identifier_of_a_shown_dry_run_writes_with_stdout_closed() {
+    let sandbox = committed_rust();
+    let identifier = identifier_of(&sandbox.run(&["apply", "rust", "--dry-run"]));
+    let output = sandbox.answering_with_stdout_closed("", &["apply", "rust", "--yes", &identifier]);
     assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
     assert!(sandbox.read("CLAUDE.md").contains("Be precise."));
 }
