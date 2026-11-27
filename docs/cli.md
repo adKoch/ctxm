@@ -10,7 +10,7 @@ exit codes).
 | `ctxm apply <template> [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | shows what applying the template to the project changes, asks, then writes the files and `.ctxm/` all or nothing; on a project with templates, adds it to them (below) |
 | `ctxm apply [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | with no template, applies the project's draft (`ctxm draft`): without `--var` it writes exactly what `ctxm draft show` showed; a `--var` value joins the draft's values for this apply and is not saved to the draft. Reviewed and asked as an apply (below) |
 | `ctxm templates` | lists the library's templates, sorted |
-| `ctxm show <template>` | prints the template's flattened entries in apply order, with target, merge type and source |
+| `ctxm show <template>` | prints the template's flattened entries in apply order, with target, merge type and source, then its versions, latest first (or `unreleased`) |
 | `ctxm status` | names the applied templates with their commits, in the order they were added, and lists each managed file (in a project with several templates, or with its own layer, followed by the templates it belongs to and `the project's own` last, as in `CLAUDE.md (game-code, nix, the project's own)`) as `conflicted` (an update left a conflict that `ctxm resolve` has not marked done; shown whatever is on disk), `unchanged`, `modified`, `missing` (deleted locally) or `unreadable` (a symlink, which ctxm never follows, or a folder; the reason follows); exits 2 while a file is conflicted |
 | `ctxm resolve <file>` | marks a conflicted file done once you fixed it: `<file>` is the path as `status` lists it. Refused (exit 1, nothing written) while the file still holds a conflict marker ctxm wrote (a `<<<<<<< ours` line, or a line ending with `\|\|\|\|\|\|\| original` or `>>>>>>> theirs`, as at the end of a file without a final newline; the error names the line), for a file that is not conflicted or not managed, and for one that cannot be read (a symlink). A conflicted file that is missing can be resolved. Only `.ctxm/ctxm.lock` changes; exits 2 while other conflicts are left, else 0 |
 | `ctxm diff [--local \| --incoming] [<file>]` | prints a unified diff from what ctxm wrote (`a/<path>`) to what is on disk (`b/<path>`, or `/dev/null` for a deleted file), for every changed managed file or only `<file>` (a path relative to the project); nothing for unchanged files. `--local` is the default. `--incoming` prints what `ctxm update` would change on disk instead (below) |
@@ -28,6 +28,7 @@ exit codes).
 | `ctxm draft show [<file> \| --out <dir>]` | lists every file applying the draft would write, or shows `<file>` with each line marked by where it comes from, or writes the result into `<dir>`; writes nothing in the project (below) |
 | `ctxm draft drop` | throws the draft away; the project and its applied setup stay as they are |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
+| `ctxm library status` | lists what the library says about its versions, one line per finding, templates in name order (below); exits 0 whenever the library was read, whatever it lists; reads only |
 | `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`; without a path prints the stored one |
 | `ctxm serve [--port <n>]` | starts the local web UI and its API on `127.0.0.1` only (port 7400 by default, `0` picks a free one) and prints its address with this start's token, `http://127.0.0.1:<port>/#token=<64 hex digits>`; runs until stopped (Ctrl-C). Opens no browser (below) |
 | `ctxm version` | prints the version, exactly as `ctxm --version` (and `-V`) does; needs no library, config or project, takes no arguments and writes nothing |
@@ -378,6 +379,15 @@ A binary built without `scripts/build.sh` holds no UI and says so on stderr; the
 exit 1: no library at the location (`ctxm library init` makes one), no home for the registry, or a port it cannot
 listen on.
 
+### `ctxm library status`
+Prints one line per finding, templates in name order; for each template its release state first, then its links to older versions. The words (also the second field of the `library-warning` record):
+- `unreleased`: `` `draft` was never released ``;
+- `unversioned`: `` `coding` has changes since `coding.1-b` ``, with `: its links would be released at newer versions` when only its links without a version would change;
+- `links-older`: `` `team` links `coding.0`, but the latest is `coding.1-b` ``;
+- `unreadable`: `` `broken` cannot be read: <why> `` for a template whose `template.toml` is invalid (or links a refused name); the status lists it and goes on with the others.
+
+A library with no finding prints `no warnings`. Exit 0 whenever the library was read, whatever it lists; exit 1 with one `error:` line for a library that cannot be read (none at the location, a store failure). It writes nothing. `ctxm show <template>` lists the template's versions after its entries, the latest first by number and then by release time, as `  2.1-b (commit <c>)`, or the word `unreleased`.
+
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with
 `--porcelain`):
@@ -449,6 +459,8 @@ line (notes, prompts) goes to stderr.
 | `release` | `release`, template name, version, the latest version before it (empty for a first release), plan identifier, number of changes that can run code | `template release`, first after `library` |
 | `release-file` | `release-file`, `manifest` (the template's `template.toml`, path `template.toml`) or `fragment` (a fragment file, path relative to `local/fragments/`), path, change (`create`, `modify` or `remove`), `executable`, `plain` or `cleared` (released without the executable mark the latest version has; for a removed file, its mark at the latest version) | `template release`, after `release`, one per file the release changes: `template.toml` first, then the fragment files by path, each followed by its `mark`s (`template.toml`'s: those of every entry it adds or changes) |
 | `released` | `released`, template name, version, commit | `template release`, last, after storing: the commit the release's tag marks |
+| `library-warning` | `library-warning`, word (`unreleased`, `unversioned`, `links-older` or `unreadable`), template name, then by word: none; the latest version; the template linked, the version linked, its latest version; why the template cannot be read | `library status`, one per finding, in the order above |
+| `version` | `version`, template name, version, commit, release time (seconds since the Unix epoch) | `show`, last, one per release of the template, the latest first (none for a template never released) |
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-invalid-json`, `existing-not-utf8`, `fragment-invalid-toml`, `fragment-invalid-json` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 | `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update, one per template of the project in their order; followed only by the `conflict` records of files not resolved yet |
 | `draft` | `draft`, commit the draft was made at, commit it is planned at (another one when the library changed), plan identifier | `draft show` without a file, and `apply` with no template (its review), first after `library` |
