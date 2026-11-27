@@ -287,3 +287,7 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   passes." Refreshing the advisory data in a change of its own would make the audit fail until `url` is upgraded; a
   dependency bump and a refresh are the owner's. Refresh and upgrade `url` now, or accept it in the list with a reason?
 - Also: a real refresh took 4m07 of its 300 s budget with nothing cached.
+- Q-O19 answered (owner, 2026-11-27): "Accept with reason". Main: an accepted entry must match a finding of the data
+  the audit reads (Q-M7: an unmatched entry fails), so it lands together with an advisory refresh in a change of its
+  own. A problem-solver drafts both in a scratch clone (the refresh, the advisory's facts, whether ctxm reaches the
+  affected code, the entry and its reason); main shows the owner the reason and the refresh before anything lands.
