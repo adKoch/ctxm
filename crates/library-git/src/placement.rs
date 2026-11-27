@@ -110,7 +110,7 @@ pub(crate) fn occupied_in(index: &Index, files: &[Placement<'_>]) -> Option<Stri
 }
 
 /// `a/b/c` has the folders `a` and `a/b`.
-fn folders_of(path: &str) -> impl Iterator<Item = &str> {
+pub(crate) fn folders_of(path: &str) -> impl Iterator<Item = &str> {
     path.match_indices('/')
         .map(|(position, _)| &path[..position])
 }

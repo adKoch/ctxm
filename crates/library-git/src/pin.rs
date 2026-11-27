@@ -4,10 +4,16 @@
 
 use std::collections::BTreeSet;
 
+use ctxm_core::library::OpenCommitError;
 use git2::{ErrorCode, Object, ObjectType, Odb, Oid, Repository};
+
+use crate::tree::failure;
 
 const SHORTEST_ID: usize = 4;
 const LONGEST_ID: usize = 40;
+/// What a failure to read the objects while telling their kinds apart is about, in place of a
+/// path.
+const OBJECTS: &str = "the library's objects";
 
 /// Why no commit was found for a text.
 pub(crate) enum PinProblem {
@@ -31,18 +37,19 @@ pub(crate) fn by_id(repository: &Repository, text: &str) -> Result<Oid, PinProbl
     Ok(commit.id())
 }
 
-/// The commit whose own id this is, full or abbreviated. The id of anything else is `Unknown`,
-/// an annotated tag's too: the versions port answers with the full form of the id it was asked
-/// for, never with the id of another object. As the port's contract says, an abbreviation is
-/// `Ambiguous` only when it fits several commits; other objects sharing it do not count.
-pub(crate) fn commit_with_id(repository: &Repository, text: &str) -> Result<Oid, PinProblem> {
+/// The commit whose own id this is, full or abbreviated, or `None`: the id of anything else
+/// opens nothing, an annotated tag's too, since the versions port answers with the full form of
+/// the id it was asked for, never with the id of another object. As the port's contract says,
+/// an abbreviation is `Ambiguous` only when it fits several commits; other objects sharing it do
+/// not count.
+pub(crate) fn commit_with_id(
+    repository: &Repository,
+    text: &str,
+) -> Result<Option<Oid>, OpenCommitError> {
     match object_with_id(repository, text) {
-        Ok(object) => object
-            .as_commit()
-            .map(|commit| commit.id())
-            .ok_or(PinProblem::Unknown),
-        Err(PinProblem::Ambiguous) => only_commit_starting(repository, &text.to_ascii_lowercase()),
-        Err(problem) => Err(problem),
+        Ok(object) => Ok(object.as_commit().map(|commit| commit.id())),
+        Err(PinProblem::Ambiguous) => only_commit_starting(repository, text),
+        Err(PinProblem::NotAnId | PinProblem::Unknown) => Ok(None),
     }
 }
 
@@ -67,30 +74,40 @@ fn looks_like_id(text: &str) -> bool {
 
 /// libgit2 calls an abbreviation ambiguous before it knows what the objects are, so their kinds
 /// are read here. This reads every id the library holds, which only an ambiguous abbreviation
-/// costs. A failure to read is `Ambiguous`: an object that cannot be read may be a commit.
-fn only_commit_starting(repository: &Repository, prefix: &str) -> Result<Oid, PinProblem> {
-    let objects = repository.odb().map_err(|_| PinProblem::Ambiguous)?;
-    let fitting = ids_starting(&objects, prefix).ok_or(PinProblem::Ambiguous)?;
+/// costs. An object that cannot be read may be a commit, so a failed read is an error with
+/// git's cause, never an answer.
+fn only_commit_starting(
+    repository: &Repository,
+    text: &str,
+) -> Result<Option<Oid>, OpenCommitError> {
+    let objects = repository.odb().map_err(unreadable)?;
+    let fitting = ids_starting(&objects, &text.to_ascii_lowercase()).map_err(unreadable)?;
     let mut commits = Vec::new();
     for id in fitting {
-        let (_, kind) = objects.read_header(id).map_err(|_| PinProblem::Ambiguous)?;
+        let (_, kind) = objects.read_header(id).map_err(unreadable)?;
         commits.extend((kind == ObjectType::Commit).then_some(id));
     }
     match commits.as_slice() {
-        [commit] => Ok(*commit),
-        [] => Err(PinProblem::Unknown),
-        _ => Err(PinProblem::Ambiguous),
+        [commit] => Ok(Some(*commit)),
+        [] => Ok(None),
+        _ => Err(OpenCommitError::Ambiguous {
+            commit: text.to_string(),
+        }),
     }
 }
 
 /// Each id once: an object may be kept both loose and in a pack.
-fn ids_starting(objects: &Odb<'_>, prefix: &str) -> Option<BTreeSet<Oid>> {
+fn ids_starting(objects: &Odb<'_>, prefix: &str) -> Result<BTreeSet<Oid>, git2::Error> {
     let mut fitting = BTreeSet::new();
-    let listed = objects.foreach(|id| {
+    objects.foreach(|id| {
         if id.to_string().starts_with(prefix) {
             fitting.insert(*id);
         }
         true
-    });
-    listed.ok().map(|()| fitting)
+    })?;
+    Ok(fitting)
+}
+
+fn unreadable(error: git2::Error) -> OpenCommitError {
+    OpenCommitError::Store(failure(OBJECTS, error))
 }

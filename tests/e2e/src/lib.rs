@@ -12,6 +12,7 @@ pub mod library_repo;
 pub mod managed_project;
 pub mod merge_support;
 pub mod release_tags;
+pub mod release_writing;
 pub mod released_templates;
 pub mod rendering_support;
 pub mod served_machine;
