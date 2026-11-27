@@ -61,7 +61,8 @@ test("a refresh that reaches the upstream and finds the pinned commits newest ch
   assert.match(run.lock, new RegExp(PINNED.rustsec));
 });
 
-// catches: new data that lost a control's advisory is installed, and only the next audit refuses it.
+// catches: new data that lost a control's advisory is installed (the controls skipped, or run on the data pinned
+// now), and only the next audit refuses it.
 test("new data without a control's advisory is refused, and flake.lock stays byte for byte", () => {
   for (const [ecosystem, known] of [
     ["crates", "time 0\\.1\\.43 RUSTSEC-2020-0071"],
@@ -83,7 +84,8 @@ test("new data without a control's advisory is refused, and flake.lock stays byt
   }
 });
 
-// catches: the controls of a refresh pass on the data of the lock read, or with tools found on PATH.
+// catches: a refresh installs new data before both controls ran on it, or its controls start the tools by name,
+// which the default shell, where the refresh runs, does not have on PATH.
 test("a refresh runs both controls on the new data before it installs it", () => {
   const run = runRefresh({ upstream: NEWER, resolved: NEWER });
   assert.equal(run.status, 0, run.stderr);

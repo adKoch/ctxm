@@ -86,15 +86,16 @@ function makeScratchCopy(name) {
 
 /**
  * Writes what the stand-ins answer from (the data, the upstreams' heads, the lock nix writes) and returns the
- * variables that lead them there.
+ * variables that lead them there. The data pinned now is whole; the case's setup changes only the new data.
  * @param {string} scratch @param {RefreshSetup} setup
  */
 function prepareStandIns(scratch, setup) {
   const environment = {
-    PATH: [writeGitStandIn(scratch, setup), STANDINS, dirname(process.execPath), process.env.PATH].join(":"),
+    PATH: [writeStandInFolder(scratch, setup), dirname(process.execPath), process.env.PATH].join(":"),
     CTXM_DEVSHELL: "1",
     CTXM_WITHIN_BUDGET: "1",
-    CTXM_TEST_FLAKE_VALUES: writeFlakeValues(scratch, setup.dataWithoutControl),
+    CTXM_TEST_FLAKE_VALUES: writeFlakeValues(join(scratch, "pinned"), undefined),
+    CTXM_TEST_NEW_FLAKE_VALUES: writeFlakeValues(join(scratch, "new"), setup.dataWithoutControl),
   };
   if (setup.resolved) {
     environment.CTXM_TEST_NEW_LOCK = join(scratch, "resolved.lock");
@@ -104,21 +105,28 @@ function prepareStandIns(scratch, setup) {
 }
 
 /**
- * A folder holding the run's `git`, which starts standins/git with the upstreams' heads: the refresh gives git no
- * variable, so the answers cannot come through one.
+ * A folder holding the run's `git`, which starts standins/git with the upstreams' heads (the refresh gives git no
+ * variable, so the answers cannot come through one), and its `nix`. The refresh runs in the default shell, where
+ * neither audit tool is on PATH, so the folder holds no other stand-in: a tool started by name is not found.
  * @param {string} scratch @param {RefreshSetup} setup
  */
-function writeGitStandIn(scratch, { upstream, upstreamAsks = "" }) {
+function writeStandInFolder(scratch, { upstream, upstreamAsks = "" }) {
   const bin = join(scratch, "bin");
   const headsFile = join(scratch, MARKS, "upstream-heads");
   mkdirSync(bin);
   mkdirSync(join(scratch, MARKS));
   if (upstream === "uncertified") writeFileSync(headsFile, "certificate unknown\n");
   else if (upstream !== "unreachable") writeFileSync(headsFile, heads(upstream, upstreamAsks));
-  const script = `#!/usr/bin/env bash\nexec ${JSON.stringify(join(STANDINS, "git"))} ${JSON.stringify(headsFile)} "$@"\n`;
-  writeFileSync(join(bin, "git"), script);
-  chmodSync(join(bin, "git"), 0o755);
+  writeStarter(join(bin, "git"), [join(STANDINS, "git"), headsFile]);
+  writeStarter(join(bin, "nix"), [join(STANDINS, "nix")]);
   return bin;
+}
+
+/** Writes an executable that starts the command with its own arguments after it. @param {string[]} command */
+function writeStarter(file, command) {
+  const words = command.map((word) => JSON.stringify(word)).join(" ");
+  writeFileSync(file, `#!/usr/bin/env bash\nexec ${words} "$@"\n`);
+  chmodSync(file, 0o755);
 }
 
 /** One `<url> <commit> [<what the upstream asks first>]` a line. @param {Commits} commits @param {string} asks */
@@ -128,13 +136,13 @@ function heads(commits, asks) {
 }
 
 /**
- * Writes the data the flake gives the audit shell (a RustSec tree of two advisories, the newest of 2026-11-21, and
- * an npm database of three records, the newest of 2026-11-22) and the file of the flake's values: the data, then
- * the stand-in tools.
- * @param {string} scratch @param {"crates" | "npm" | undefined} withoutControl
+ * Writes advisory data into the folder (a RustSec tree of two advisories, the newest of 2026-11-21, and an npm
+ * database of three records, the newest of 2026-11-22) and the file of the flake's values for it: the data, then
+ * the stand-in tools. Returns that file.
+ * @param {string} folder @param {"crates" | "npm" | undefined} withoutControl
  */
-function writeFlakeValues(scratch, withoutControl) {
-  const data = writeAdvisoryData(scratch, {
+function writeFlakeValues(folder, withoutControl) {
+  const data = writeAdvisoryData(folder, {
     crates: [
       withoutControl === "crates" ? { ...NEWEST_CRATE_ADVISORY, crate: "tokio" } : CRATES_CONTROL,
       NEWEST_CRATE_ADVISORY,
@@ -142,8 +150,8 @@ function writeFlakeValues(scratch, withoutControl) {
     npm: [withoutControl === "npm" ? { ...NPM_CONTROL, name: "esbuild" } : NPM_CONTROL, ...LATER_NPM_ADVISORIES],
   });
   const values = [data.rustsec, data.npm, join(STANDINS, "cargo-audit"), join(STANDINS, "osv-scanner")];
-  writeFileSync(join(scratch, "flake-values"), `${values.join("\n")}\n`);
-  return join(scratch, "flake-values");
+  writeFileSync(join(folder, "flake-values"), `${values.join("\n")}\n`);
+  return join(folder, "flake-values");
 }
 
 /**
