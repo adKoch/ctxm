@@ -408,8 +408,8 @@ First match wins, and the command says which one it used (a note on stderr, or t
 - A reader that closes the pipe (`ctxm templates | head`) ends the command quietly with exit code 1; any other
   failure to write stdout prints `error: cannot write the output: ...` and exits 1.
 - A stdout that is not open when ctxm starts (descriptor 1 missing, as after `>&-`) is not a closed pipe: the
-  runtime puts the null device, read-write, in its place, so output would vanish. `apply`, `update` and `unapply`
-  refuse such a run before they plan when it would ask the question or is a `--dry-run`: one
+  runtime puts the null device, read-write, in its place, so output would vanish. `apply`, `update`, `unapply` and
+  `template release` refuse such a run before they plan when it would ask the question or is a `--dry-run`: one
   `error: stdout is not open, ...` line, exit code 1, nothing written. A `--yes <id>` run is not refused: it asks
   nothing, and its dry run showed the review. A shell's `>/dev/null` (write-only) is the user's choice and is not
   refused; a parent that discards stdout read-write (Python's `subprocess.DEVNULL`, Node's `stdio: 'ignore'`,

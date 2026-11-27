@@ -103,6 +103,23 @@ fn a_closed_pipe_ends_quietly_with_nothing_released() {
     assert_eq!(snapshot_of(sandbox.library.path()), before);
 }
 
+// catches: a release with stdout not open (`>&-`, not a pipe) asking all the same and tagging on
+// `y` a review that went nowhere (`.claude/rules/cli.md` 7; `v0.8-closed-stdout`).
+#[test]
+fn a_stdout_that_is_not_open_is_refused_with_nothing_released() {
+    let sandbox = coding_changed_since_2_0();
+    let before = snapshot_of(sandbox.library.path());
+
+    let arguments = ["template", "release", "coding", "3.0"];
+    let output = sandbox.answering_with_stdout_not_open("y\n", &arguments);
+
+    let stderr = stderr_of(&output);
+    assert_eq!(exit_code(&output), 1, "{stderr}");
+    assert!(stderr.starts_with("error: stdout is not open"), "{stderr}");
+    assert_eq!(stderr.lines().count(), 1, "{stderr}");
+    assert_eq!(snapshot_of(sandbox.library.path()), before);
+}
+
 // catches: colour codes in a refusal when stderr is a pipe (`.claude/rules/cli.md` 3). `NO_COLOR`
 // on a terminal needs a terminal: the milestone's probe.
 #[test]

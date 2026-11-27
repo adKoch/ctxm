@@ -15,5 +15,5 @@ How the release names a file, marks its executable bit and what can run code, an
 ## What it reads
 - The library's committed content only: an edit that is not committed is neither reviewed nor released, and an uncommitted `template.toml` of the template is refused by the store, after the question.
 - A name the library cannot use is known only to the store: a dry run shows the review, and the refusal comes after the `y`.
-- A stdout that is not open at all (descriptor 1 closed, unlike a closed pipe) is taken by Rust's standard output as a sink: nothing is shown, and the question is still asked. `apply` does the same (`crate::output`).
+- A stdout that is not open at all (descriptor 1 closed, as after `>&-`, unlike a closed pipe) is refused before the plan unless `--yes <id>` is given (`crate::reviewed_run`, `ReviewedRun::Asked`), as `apply` is: one `error: stdout is not open` line, nothing written.
 
