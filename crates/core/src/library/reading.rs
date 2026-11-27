@@ -3,7 +3,7 @@
 //! library was at that release, and so is everything the template it names brings, its links
 //! without a version included; a link without a version is read where the template linking it
 //! was read, so a template named by the caller and its plain links are read as the library is
-//! now. The page: `wiki/pages/core/library/templates/versioned-links.md`.
+//! now. The page: `wiki/pages/core/library/versions/links/README.md`.
 
 use super::handle::Library;
 use super::releases::{open_release, Release, ReleaseStore, Releases};

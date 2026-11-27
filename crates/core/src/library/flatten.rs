@@ -91,7 +91,8 @@ impl Walk<'_> {
         self.include(&named, now)
     }
 
-    /// A linked template, read where its link says (`open_link`).
+    /// A linked template, read where its link says (`open_link`). The version is looked up
+    /// before the diamond check, so one without a release is refused wherever it is met.
     fn include_link(
         &mut self,
         reference: &TemplateReference,

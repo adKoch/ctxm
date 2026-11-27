@@ -27,7 +27,8 @@ pub struct Manifest {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Item {
     /// A link as written: `<name>`, or `<name>@<version>` for one released version of the
-    /// template (REQ-010 A1.1). `TemplateReference::parse` reads it.
+    /// template (REQ-010 A1.1). Nothing is checked here: flattening and the lineage read it as a
+    /// `TemplateReference` (`EntryChecker::link`) and follow the version (`reading.rs`).
     Link(String),
     Fragment(FragmentItem),
 }

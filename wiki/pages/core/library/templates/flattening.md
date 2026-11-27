@@ -1,14 +1,19 @@
 ---
-covers: [crates/core/src/library/flatten.rs, crates/core/src/library/flattened.rs, crates/core/src/library/own.rs, tests/fixtures/library/**]
-reviewed: 2026-11-18
+covers: [crates/core/src/library/flatten.rs, crates/core/src/library/flatten/**, crates/core/src/library/flattened.rs, crates/core/src/library/own.rs, tests/fixtures/library/**]
+reviewed: 2026-11-27
 ---
 # Flattening a template
 
 `flatten` resolves a template and its links (format: `template-toml.md`; joining: `../joining.md`).
 
-`flatten(store, name)` returns the ordered entries (`fragment`, `target`, `merge_type`, `render`, `source`) and the
-merged variables, or one error and nothing.
+`flatten(library, name)` returns the ordered entries (`fragment`, `target`, `merge_type`, `render`, `source`,
+`read_at`) and the merged variables, or one error and nothing.
 - A link is expanded in place. A template reached again (a diamond) adds nothing.
+- A link with a version (`coding@2.0`) reads its template, and every entry and plain link it brings, as the library
+  was at that release; one without a version is read where its linking template was, so the caller's templates
+  and their plain links are read as the library is now. Each entry records it in `read_at`, and every reader of
+  its fragment reads there. A version with no release is refused (`UnknownVersion`). The whole story:
+  `../versions/links/README.md`.
 - Two entries are the same when fragment and target match. The first place wins the position; an own entry beats a
   linked one, otherwise the later one wins. `source` is the template whose settings won. The same pair twice in one
   template is refused.

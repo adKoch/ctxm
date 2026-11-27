@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/version.rs, crates/core/src/library/version/**, crates/core/src/library/tests/version_grammar.rs, crates/core/src/library/tests/version_order.rs, crates/core/src/library/tests/version_reference.rs, crates/core/src/library/tests/version_support.rs]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Extending the version model
 
@@ -24,14 +24,14 @@ The `.lock` ending is the worked example, added in a commit of its own that touc
 A refusal narrows what the owner approved ("x.y or x.y.z", "Letters, digits, - and ."), so it is the owner's decision unless git would refuse the tag anyway.
 
 ## Adding a reader of `<name>@<version>`
-A command-line argument, a field of the lock or of the API:
+A command-line argument, a field of the lock or of the API (a link in a `template.toml` is read by `EntryChecker::link`, `links/`):
 - call `TemplateReference::parse`, then use `name()` and `version()`; where a version is required, refuse `None` there;
 - to write one, print `TemplateReference::at(name, version)`;
 - where the version comes alone (`template release <name> <version>`), call `Version::parse`;
 - print `VersionError` and `LibraryError` as they are: they escape the text and stay on one line.
 
 ## Adding a record that needs the order
-A listed version with its commit, or a pin: give it a rank with `ReleaseRank::of(&version, released_at)` and sort by it (`sort_by_key`); the first is the latest. Between two releases the smaller rank is the later one, so a move to a greater rank is a downgrade.
+A listed version with its commit, or a pin: give it a rank with `ReleaseRank::of(&version, released_at)` and sort by it with `sort_by_cached_key` (a rank holds the version's text, so it is built once per record); the first is the latest. Between two releases the smaller rank is the later one, so a move to a greater rank is a downgrade.
 
 ## What must not change
 - A text is refused, never repaired: no trimming, case folding or dropped zero. A version prints as it was written.
