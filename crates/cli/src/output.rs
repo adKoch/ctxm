@@ -9,8 +9,12 @@ use crate::location::LibraryLocation;
 use crate::porcelain;
 use crate::style::Style;
 
+mod closed;
+
 pub struct Output {
     porcelain: bool,
+    /// Descriptor 1 was closed at the start (not a pipe closed later by its reader).
+    closed: bool,
     stdout: Style,
     stderr: Style,
 }
@@ -20,6 +24,7 @@ impl Output {
         let style = |is_terminal| Style::for_stream(is_terminal, environment.no_color, porcelain);
         Self {
             porcelain,
+            closed: closed::stdout_was_closed(),
             stdout: style(std::io::stdout().is_terminal()),
             stderr: style(std::io::stderr().is_terminal()),
         }
@@ -31,6 +36,15 @@ impl Output {
 
     pub fn stdout_style(&self) -> Style {
         self.stdout
+    }
+
+    /// Refuses when stdout was closed at the start: what is printed would reach nobody, so a
+    /// command must not ask about a review nobody saw.
+    pub fn ensure_open(&self) -> Result<(), CliError> {
+        if self.closed {
+            return Err(CliError::OutputNotOpen);
+        }
+        Ok(())
     }
 
     /// Writes one line to stdout. A closed pipe (`| head`) ends the command quietly; any other

@@ -18,6 +18,8 @@ pub enum CliError {
     LibraryExists { path: String },
     /// Stdout was closed by the reader (`ctxm templates | head`): exit 1 without a message.
     OutputClosed,
+    /// Stdout was closed before ctxm started, so a review could not be shown: exit 1.
+    OutputNotOpen,
     /// A failure with its own message: the library, the config file, the file system.
     Failed(String),
 }
@@ -63,6 +65,11 @@ impl fmt::Display for CliError {
                 "there is already something at {path}; nothing was changed"
             ),
             Self::OutputClosed => write!(formatter, "the output was closed"),
+            Self::OutputNotOpen => write!(
+                formatter,
+                "the output is closed, so the review cannot be shown; nothing was written. Run \
+                 the command again with its output open (a terminal, a pipe or a file)"
+            ),
             Self::Failed(message) => formatter.write_str(message),
         }
     }

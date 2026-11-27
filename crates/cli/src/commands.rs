@@ -19,7 +19,7 @@ use ctxm_library_git::GitLibrary;
 
 pub use draft::DraftCommand;
 
-use crate::cli::Command;
+use crate::cli::{Command, TemplateCommand};
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
@@ -31,6 +31,9 @@ pub fn run(
     environment: &Environment,
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
+    if asks_before_writing(command) {
+        output.ensure_open()?;
+    }
     match command {
         Command::Apply(arguments) => apply::run(arguments, environment, output),
         Command::Templates => templates::list(environment, output),
@@ -46,6 +49,26 @@ pub fn run(
         Command::Serve { port } => serve::run(*port, environment, output),
         Command::Config(command) => config::run(command, environment, output),
         Command::Version => version::print(output),
+    }
+}
+
+/// The commands that show a review and ask before they write; with stdout closed they refuse
+/// before planning (`.claude/rules/cli.md` 7). Every template subcommand is named, so a new one
+/// cannot compile without saying whether it asks.
+fn asks_before_writing(command: &Command) -> bool {
+    match command {
+        Command::Apply(_) | Command::Update(_) | Command::Unapply(_) => true,
+        Command::Template(TemplateCommand::New(_) | TemplateCommand::Add(_)) => false,
+        Command::Templates
+        | Command::Show { .. }
+        | Command::Status
+        | Command::Diff(_)
+        | Command::Draft(_)
+        | Command::Resolve { .. }
+        | Command::Library(_)
+        | Command::Serve { .. }
+        | Command::Config(_)
+        | Command::Version => false,
     }
 }
 
