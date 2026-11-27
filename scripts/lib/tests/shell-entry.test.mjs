@@ -1,6 +1,9 @@
 // How a script enters a shell of the flake (scripts/lib/common.sh): once, and a shell that then does not say it was
-// entered is refused, with advice that fits. `nix` is a stand-in (standins/nix): a shell that sets CTXM_DEVSHELL and
-// never says its name, and that counts the entries. Each script starts as on the host: outside any shell.
+// entered, or is still stale, is refused, with advice that fits. `nix` is a stand-in (standins/nix): a shell that
+// sets CTXM_DEVSHELL, sets no CTXM_SHELL of its own, and counts the entries. Each script starts outside the dev shell.
+// A case that starts it in a named shell gives that shell's CTXM_SHELL and CTXM_FLAKE_HASH; the stand-in passes both
+// through, so a stale hash is still stale after the entry, and the refusal comes, unless the case gives the stand-in
+// the hash of a fresh shell (STANDIN_FLAKE_HASH).
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -11,6 +14,8 @@ import { flakeHashOf } from "./scratch.mjs";
 
 const SOURCE_COMMON = 'source "$(dirname "$0")/lib/common.sh"';
 const LEAVE_MARK = ': >"$MARKS/ran"';
+/** A `quiet` shell entered before the flake changed: its name, and a hash no flake files give. */
+const STALE_QUIET_SHELL = { CTXM_SHELL: "quiet", CTXM_FLAKE_HASH: "0".repeat(64) };
 
 afterEach(stopWhatIsLeft);
 
@@ -21,7 +26,10 @@ function makeScriptEntering(...entryCalls) {
   return script;
 }
 
-/** Starts the script outside any shell, with the stand-in nix, and returns its end, its stderr and the entries made. */
+/**
+ * Starts the script outside the dev shell, with the stand-in nix and the case's variables, and returns its end, its
+ * stderr and the entries made.
+ */
 async function runOnHost(script, variables = {}) {
   const holder = startScript(script, { CTXM_DEVSHELL: "", PATH: pathWithStandIns(), ...variables });
   const end = await holder.ended;
@@ -69,11 +77,23 @@ test("a script started with the entry mark already set is refused and told to un
   });
 });
 
-// catches: a named shell entered before the flake changed is reused, so a script runs with tools the flake no longer gives.
+// catches: a named shell entered before the flake changed is reused, so a script runs with tools the flake no longer
+// gives.
 test("a named shell built from other flake files than the ones now is entered again", async () => {
   const script = makeScriptEntering('ensure_named_shell quiet "$@"');
-  const stale = { CTXM_SHELL: "quiet", CTXM_FLAKE_HASH: "0".repeat(64) };
-  assert.deepEqual(await runOnHost(script, stale), {
+  const fresh = { STANDIN_FLAKE_HASH: flakeHashOf(script.root) };
+  assert.deepEqual(await runOnHost(script, { ...STALE_QUIET_SHELL, ...fresh }), {
+    status: 0,
+    stderr: "",
+    entered: ["quiet"],
+    ran: true,
+  });
+});
+
+// catches: a shell still stale after entering is told to set CTXM_SHELL in the flake, which it already does.
+test("a named shell still built from other flake files after entering it is refused", async () => {
+  const script = makeScriptEntering('ensure_named_shell quiet "$@"');
+  assert.deepEqual(await runOnHost(script, STALE_QUIET_SHELL), {
     status: 1,
     stderr:
       "error: the quiet shell was entered but was built from other flake files than the ones now; git add any new nix/ file, or unset CTXM_ENTERED_SHELL if it was set outside the scripts\n",

@@ -29,11 +29,11 @@ ensure_devshell() {
 }
 
 # Re-runs the calling script inside the flake's shell of that name (`audit`, `browser`) unless already there and
-# current. Only CTXM_SHELL, which each of those shells sets to its own name, and CTXM_FLAKE_HASH, the hash of the
-# flake's files it was built from, say so, so a shell entered before the flake changed is entered again. A value a shell exports (CTXM_CHROMIUM, the
-# advisory paths) is never taken for it, so one exported on the host does not stand in for the shell. Every such
-# shell sets CTXM_DEVSHELL=1, so ensure_devshell would stop in whichever shell the caller is in. The default shell
-# sets no CTXM_SHELL: it is ensure_devshell's.
+# current. Two variables decide it: CTXM_SHELL, which each of those shells sets to its own name, and CTXM_FLAKE_HASH,
+# the hash of the flake's files it was built from. A shell entered before the flake changed carries another hash, and
+# is entered again. A value a shell exports (CTXM_CHROMIUM, the advisory paths) is never taken for it, so one exported
+# on the host does not stand in for the shell. Every such shell sets CTXM_DEVSHELL=1, so ensure_devshell would stop
+# in whichever shell the caller is in. The default shell sets no CTXM_SHELL: it is ensure_devshell's.
 ensure_named_shell() {
   local name=$1
   shift
@@ -53,14 +53,16 @@ shell_is_current() {
 }
 
 # Prints the hash nix/named-shells.nix sets as CTXM_FLAKE_HASH: the sha256 of each of flake.nix, flake.lock and
-# nix/*.nix (by name), joined, then hashed. Nix sees tracked files only, so a new nix/ file not yet added to git is
-# read here and not there.
-print_flake_hash() {
-  local LC_COLLATE=C file
+# nix/*.nix, joined, then hashed. The nix/ files are the ones Nix's readDir lists, dotfiles too, sorted by bytes as
+# Nix sorts them, whatever the caller's locale. Nix sees tracked files only, so a new nix/ file not yet added to git
+# is read here and not there. The subshell keeps the glob's option inside this function.
+print_flake_hash() (
+  local LC_ALL=C file
+  shopt -s dotglob
   for file in "$REPO_ROOT/flake.nix" "$REPO_ROOT/flake.lock" "$REPO_ROOT"/nix/*.nix; do
     sha256sum <"$file" | cut -d' ' -f1
   done | tr -d '\n' | sha256sum | cut -d' ' -f1
-}
+)
 
 # Clears the mark of the entry into that shell, and no other shell's: a script that asks for two shells keeps the
 # mark of the one that does not say its name, and is refused there instead of entering it again without end.

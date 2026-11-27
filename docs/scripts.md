@@ -194,8 +194,9 @@ error: the locked dependencies have known vulnerabilities (1, listed above); one
 - **Exit codes.** 0: no known vulnerability but the accepted ones. 1: a known vulnerability (the `error:` line
   counts them), an accepted advisory that matches no finding, a list that cannot be used, or no answer.
 - **No answer is never a pass.** The audit fails (exit 1, one `error:` line on stderr) when
-  - the shell holds other data or names other tools than `flake.lock` pins, as one entered before a refresh does:
-    leave it and run again;
+  - the shell holds other data or names other tools than `flake.lock` pins. A shell entered before a refresh is
+    entered again before this check (`CTXM_FLAKE_HASH`, above), so this covers values set by hand, the hash too:
+    leave the shell and run again;
   - a control fails: each tool must first find a known advisory in a seeded lock (`scripts/audit/controls/`), so
     missing, empty or cut data cannot pass;
   - a tool fails, its report cannot be read or hides advisories by a setting, a lock is missing or lists no package,

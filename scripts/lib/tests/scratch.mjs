@@ -60,9 +60,11 @@ export function scriptEnvironment(root, more = {}) {
 /**
  * The hash of the copy's flake files that a named shell of the copy carries (`CTXM_FLAKE_HASH`).
  * @param {string} root the copy's root
+ * @param {Record<string, string>} [more] variables the hash is made with, over the caller's (a locale)
  * @returns {string}
  */
-export function flakeHashOf(root) {
+export function flakeHashOf(root, more = {}) {
   const common = join(root, "scripts", "lib", "common.sh");
-  return execFileSync("bash", ["-c", `source "${common}"; print_flake_hash`], { encoding: "utf8" }).trim();
+  const env = { ...process.env, ...more };
+  return execFileSync("bash", ["-c", 'source "$1"; print_flake_hash', "_", common], { encoding: "utf8", env }).trim();
 }

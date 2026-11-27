@@ -46,8 +46,8 @@ before it takes its budget.
   the check finds it in `flake.lock` by its `advisories-` name. A package of a shell joins the check's lists of names
   (`AUDIT_PACKAGES`, `BROWSER_PACKAGES`).
 - A named shell also sets `CTXM_FLAKE_HASH`, the hash of `flake.nix`, `flake.lock` and `nix/*.nix`; `print_flake_hash`
-  (`scripts/lib/common.sh`) makes it on the host. `ensure_named_shell` enters a shell again when it is not the files'
-  now, and refuses one still stale after entering. Nix reads tracked files only: `git add` a new `nix/` file.
+  (`scripts/lib/common.sh`) makes it on the host. `ensure_named_shell` enters a shell again when it was built from
+  other files than the ones now, and refuses one still stale after entering. Nix reads tracked files only: `git add` a new `nix/` file.
 - Another part: a `nix/` file of the same form (`README.md`), imported by name.
 - A new shell changes neither the default shell's packages and variables nor the product (`nix/product.nix`): the
   check prints the same derivations before and after. What never changes: `default-shell-check.md`, "Beside the
