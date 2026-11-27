@@ -15,8 +15,9 @@
 - Merged: `REQ-010-3B-versions-port` (3695a147, 2 rounds; r2 nits to 3E, 3C, 3G, W2). Q-O11 answered: "Accept the limit".
 - Merged: `REQ-012-2E-budget-tests` (da5c88e1, 2 rounds; r2 nit 2 to 2H, others a proposal). 2F and 2J now free to start (next slots).
 - Merged: `REQ-011-2C-own-part-defaults` (73a41f82, 1 round; nits to 4A, T-2, W2). 3K waits for 3C.
+- Merged: `REQ-010-3C-git-tags` (ffcc58a8, 2 rounds; r2 nits to 3G, 3F, W2).
+  - `REQ-010-3K-releases-reach-readers` (standard-worker, core+cli+server+library-git tests): running, from ffcc58a8. No other crate item beside it.
   - `REQ-012-2F-default-shell-check` (scripts): r1 reviewer PASS, inspector 1 blocking + 14 nits; problem-solver fix round 1 running. Raw U+FEFF in web/stub/author-request.ts:61 and a raw bidi control in wiki/pages/development/web/gotchas.md:20 on main: the fix round replaces them.
-  - `REQ-010-3C-git-tags` (library-git): r1 reviewer PASS, inspector 1 blocking + 13 nits; fix 1c1e3351; inspector round 2 on the fix.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
   - `AD-REQ-009-A5-collector-tasks` (library): r1 reviewer PASS (1 nit), inspector 1 blocking + 17 nits; fix df420ed; inspector round 2 on the fix; Q-O12 answered: "Accept the limit"; Q-O13 answered: "Yes, add the rule" (to planner as an AD item with `collector-tool-line`).
