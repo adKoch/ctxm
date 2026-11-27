@@ -24,9 +24,10 @@
 - Merged: `REQ-010-3D-follow-versions` (5fbfd324, 2 rounds; r2 nits to 3E, W2; proposal `open-each-release-once`).
 - Merged: `REQ-012-2G-audit-followups` (1bb6102e, 2 rounds; r2 nits a proposal `audit-scan-names-and-tool-list`; Docs to W2).
 - Merged: `REQ-010-3E-release-plan` (c9682eac, 2 rounds; proposals `one-template-overlay-store`, `split-library-tests-module`, `releases-read-checked-name`, `version-suffix-accessor`, `fingerprint-own-module`, `release-name-check-read`).
+- Merged: `REQ-012-2H-lint-script-mjs` (b0c3b766, 3 rounds; r2 nits to 5T; proposal `scripts-tsconfig-strict`; Docs to W2: development/scripts.md, development/web/README.md).
+  - `REQ-012-2I-shell-flake-hash` (standard-worker, scripts, from b0c3b766): running.
   - `REQ-010-3F-library-status-core` (standard-worker, core, from c9682eac): running.
   - `REQ-010-3G-git-release` (foundation-worker on Opus, library-git, from c9682eac): running.
-  - `REQ-012-2H-lint-script-mjs` (scripts): submitted ce30675d, 1c260ae9, c6bf3ffb on 1bb6102e; reviewer r1 PASS (0 findings); inspector r1: 1 blocking + 8 nits; fix round 1 done (924e9479); inspector r2: 0 blocking, 3 nits; fix round 2 done (8aca8d11); inspector r3 (Opus) running. Round 3 is the last. Main: the JSDoc/cast edits needed for the type check are inside the item if they change no behaviour (the inspector judges). Proposal `scripts-tsconfig-strict`.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
