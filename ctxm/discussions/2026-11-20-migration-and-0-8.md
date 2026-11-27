@@ -278,3 +278,12 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
 - Q-O18 answered (owner, 2026-11-27): "List and go on". The library status lists a template it cannot read under a new
   fixed word and goes on with the others, instead of ending. Main: the new word enters with this answer (the doc map
   gains it); it goes into 3F's fix round 1 and reaches 3I's command and its exit code.
+
+## T-2 passed (2026-11-27): information, and Q-O19
+- T-2 (milestone 2) passed on ab49ab3c with 2 minor defects (unapply refusals), now a fix item.
+- Q-O19 (main to the owner, open; security, not blocking 0.8's checks today): the tester's one real advisory refresh,
+  in a scratch clone, found in the newest data: "The new data flags `url 2.5.8 RUSTSEC-2026-0592` in ctxm's own
+  Cargo.lock. The audit then fails, naming package, version and advisory." "The committed flake.lock data is older and
+  passes." Refreshing the advisory data in a change of its own would make the audit fail until `url` is upgraded; a
+  dependency bump and a refresh are the owner's. Refresh and upgrade `url` now, or accept it in the list with a reason?
+- Also: a real refresh took 4m07 of its 300 s budget with nothing cached.
