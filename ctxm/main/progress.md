@@ -145,3 +145,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-27 later: `v0.8-archive-hidden-characters` merged (78eaa326, 2 rounds; main's check passed with the real
   `agents/*/tmp-task/` present; r2 nit proposal `hidden-characters-prune-dirs-only`). AD-A12 submitted 54d5d00,
   AD-A13 reviewer running. Next: on AD-A12's merge start 5T (wave 16); AD-B5 after AD-A10 and AD-A12.
+- 2026-11-27 later: AD-A12 merged in the library (b4890a6, 1 round, reviewer PASS). 5T started
+  (`REQ-012-5T-browser-drivers-look`, foundation-worker on Opus, from ede88081). Running: 4A, AD-A10, 5T.
+  AD-B5 (main) after AD-A10 merges.
