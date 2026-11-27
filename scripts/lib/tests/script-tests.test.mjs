@@ -9,9 +9,10 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { copyScripts, scriptEnvironment } from "./scratch.mjs";
+import { copyScripts, flakeHashOf, scriptEnvironment } from "./scratch.mjs";
 
-const IN_BROWSER_SHELL = { CTXM_SHELL: "browser", CTXM_DEVSHELL: "1" };
+/** What the browser shell sets, for the copy at that root. */
+const inBrowserShell = (root) => ({ CTXM_SHELL: "browser", CTXM_FLAKE_HASH: flakeHashOf(root), CTXM_DEVSHELL: "1" });
 const IN_DEV_SHELL = { CTXM_DEVSHELL: "1" };
 const ESCAPE = String.fromCharCode(27);
 const MARKING_TOOLS = ["node", "cargo"];
@@ -58,7 +59,7 @@ test("the browser check with its guards' decisions test renamed away starts no b
   const root = copyScripts("script-tests");
   const tests = join(root, "scripts", "browser", "tests");
   renameSync(join(tests, "guards.test.mjs"), join(tests, "guards.moved"));
-  const run = runWithoutTools(root, "browser-check.sh", IN_BROWSER_SHELL);
+  const run = runWithoutTools(root, "browser-check.sh", inBrowserShell(root));
   assertRefused(run, "test files missing: scripts/browser/tests/guards.test.mjs", "no browser was started");
 });
 
@@ -66,7 +67,7 @@ test("the browser check with its guards' decisions test renamed away starts no b
 test("the browser check without its start test starts no browser", () => {
   const root = copyScripts("script-tests");
   rmSync(join(root, "scripts", "browser", "tests", "start.test.mjs"));
-  const run = runWithoutTools(root, "browser-check.sh", IN_BROWSER_SHELL);
+  const run = runWithoutTools(root, "browser-check.sh", inBrowserShell(root));
   assertRefused(run, "test files missing: scripts/browser/tests/start.test.mjs", "no browser was started");
 });
 
@@ -74,7 +75,7 @@ test("the browser check without its start test starts no browser", () => {
 test("the browser check with a guard test that is not named starts no browser", () => {
   const root = copyScripts("script-tests");
   writeFileSync(join(root, "scripts", "browser", "tests", "new-guard.test.mjs"), "");
-  const run = runWithoutTools(root, "browser-check.sh", IN_BROWSER_SHELL);
+  const run = runWithoutTools(root, "browser-check.sh", inBrowserShell(root));
   const unnamed = "test files not named in scripts/lib/script-tests.sh: scripts/browser/tests/new-guard.test.mjs";
   assertRefused(run, unnamed, "no browser was started");
 });

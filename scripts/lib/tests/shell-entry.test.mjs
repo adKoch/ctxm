@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { afterEach, test } from "node:test";
 import { makeBudgetedScript, pathWithStandIns, startScript } from "./budgeted-script.mjs";
 import { stopWhatIsLeft } from "./processes.mjs";
+import { flakeHashOf } from "./scratch.mjs";
 
 const SOURCE_COMMON = 'source "$(dirname "$0")/lib/common.sh"';
 const LEAVE_MARK = ': >"$MARKS/ran"';
@@ -66,4 +67,24 @@ test("a script started with the entry mark already set is refused and told to un
     entered: [],
     ran: false,
   });
+});
+
+// catches: a named shell entered before the flake changed is reused, so a script runs with tools the flake no longer gives.
+test("a named shell built from other flake files than the ones now is entered again", async () => {
+  const script = makeScriptEntering('ensure_named_shell quiet "$@"');
+  const stale = { CTXM_SHELL: "quiet", CTXM_FLAKE_HASH: "0".repeat(64) };
+  assert.deepEqual(await runOnHost(script, stale), {
+    status: 1,
+    stderr:
+      "error: the quiet shell was entered but was built from other flake files than the ones now; git add any new nix/ file, or unset CTXM_ENTERED_SHELL if it was set outside the scripts\n",
+    entered: ["quiet"],
+    ran: false,
+  });
+});
+
+// catches: a current named shell is entered again on every run, so each script pays for a second shell.
+test("a named shell built from the flake's files as they are now is reused", async () => {
+  const script = makeScriptEntering('ensure_named_shell quiet "$@"');
+  const current = { CTXM_SHELL: "quiet", CTXM_FLAKE_HASH: flakeHashOf(script.root) };
+  assert.deepEqual(await runOnHost(script, current), { status: 0, stderr: "", entered: [], ran: true });
 });

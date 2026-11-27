@@ -28,8 +28,9 @@ ensure_devshell() {
   enter_flake_shell default "$@"
 }
 
-# Re-runs the calling script inside the flake's shell of that name (`audit`, `browser`) unless already there. Only
-# CTXM_SHELL, which each of those shells sets to its own name, says so: a value a shell exports (CTXM_CHROMIUM, the
+# Re-runs the calling script inside the flake's shell of that name (`audit`, `browser`) unless already there and
+# current. Only CTXM_SHELL, which each of those shells sets to its own name, and CTXM_FLAKE_HASH, the hash of the
+# flake's files it was built from, say so, so a shell entered before the flake changed is entered again. A value a shell exports (CTXM_CHROMIUM, the
 # advisory paths) is never taken for it, so one exported on the host does not stand in for the shell. Every such
 # shell sets CTXM_DEVSHELL=1, so ensure_devshell would stop in whichever shell the caller is in. The default shell
 # sets no CTXM_SHELL: it is ensure_devshell's.
@@ -39,11 +40,26 @@ ensure_named_shell() {
   if [[ "$name" == default ]]; then
     die "$(shown_script_path) asks ensure_named_shell for the default shell; use ensure_devshell for it"
   fi
-  if [[ "${CTXM_SHELL:-}" == "$name" ]]; then
+  if shell_is_current "$name"; then
     forget_shell_entry "$name"
     return
   fi
   enter_flake_shell "$name" "$@"
+}
+
+# True when the shell says it is that one and was built from the flake's files as they are now.
+shell_is_current() {
+  [[ "${CTXM_SHELL:-}" == "$1" && "${CTXM_FLAKE_HASH:-}" == "$(print_flake_hash)" ]]
+}
+
+# Prints the hash nix/named-shells.nix sets as CTXM_FLAKE_HASH: the sha256 of each of flake.nix, flake.lock and
+# nix/*.nix (by name), joined, then hashed. Nix sees tracked files only, so a new nix/ file not yet added to git is
+# read here and not there.
+print_flake_hash() {
+  local LC_COLLATE=C file
+  for file in "$REPO_ROOT/flake.nix" "$REPO_ROOT/flake.lock" "$REPO_ROOT"/nix/*.nix; do
+    sha256sum <"$file" | cut -d' ' -f1
+  done | tr -d '\n' | sha256sum | cut -d' ' -f1
 }
 
 # Clears the mark of the entry into that shell, and no other shell's: a script that asks for two shells keeps the
@@ -66,6 +82,10 @@ enter_flake_shell() {
 }
 
 refuse_shell_entry() {
+  if [[ "${CTXM_ENTERED_SHELL:-}" == "$1" && "${CTXM_SHELL:-}" == "$1" ]]; then
+    die "the $1 shell was entered but was built from other flake files than the ones now; git add any new nix/ file," \
+      "or unset CTXM_ENTERED_SHELL if it was set outside the scripts"
+  fi
   if [[ "${CTXM_ENTERED_SHELL:-}" == "$1" ]]; then
     die "the $1 shell was entered but does not say so; $(print_shell_mark_advice "$1")," \
       "or unset CTXM_ENTERED_SHELL if it was set outside the scripts"

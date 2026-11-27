@@ -39,6 +39,12 @@ instead of entered again without end (exit 1):
 (for the default shell: `set CTXM_DEVSHELL=1 in nix/default-shell.nix`). The variable is the scripts' own: a value
 set by hand gives the same refusal.
 
+A named shell also carries `CTXM_FLAKE_HASH`, the hash of `flake.nix`, `flake.lock` and `nix/*.nix`: a script run in
+one built from other files than the ones now (the flake changed after it was entered) enters it again. If the entered
+shell still differs, it is refused (exit 1) instead of entered without end:
+`error: the audit shell was entered but was built from other flake files than the ones now; git add any new nix/ file, or unset CTXM_ENTERED_SHELL if it was set outside the scripts`
+(Nix reads tracked files only, so a new `nix/` file must be added to git first).
+
 ## Exit codes
 | Code | Means |
 |---|---|
