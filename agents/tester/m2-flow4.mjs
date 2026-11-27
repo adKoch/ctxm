@@ -4,7 +4,7 @@ const b = await start(root, ctxm); const t = tools(b);
 const count = () => Number(git(root, "rev-list", "--count", "HEAD").trim());
 const err = () => b.ev(`[...document.querySelectorAll('[role=alert],.error,[role=status]')].map(e=>e.innerText).join(' || ')`);
 const live = () => b.ev(`JSON.stringify({scripts:document.querySelectorAll('script').length,img:document.querySelectorAll('main img,main iframe,main object,main embed,main svg script').length,jsa:[...document.querySelectorAll('a[href]')].filter(a=>/^\\s*javascript:/i.test(a.getAttribute('href'))).length,onattr:[...document.querySelectorAll('*')].filter(e=>[...e.attributes].some(a=>/^on/i.test(a.name))).length,pwn:window.__pwn||0})`);
-const RLO = "‮", ZW = "​";
+const RLO = "\u202E", ZW = "\u200B";
 const overflow = () => b.ev(`JSON.stringify({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,bw:document.body.scrollWidth})`);
 try {
   await b.goto("");

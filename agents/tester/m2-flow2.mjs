@@ -50,7 +50,7 @@ try {
   }
   assert(count() === c, "E: nothing committed by bad names");
   await t.setField("input[name=name]", "fresh1");
-  for (const tg of ["../x", ".git/config", "/etc/passwd", "a/../../b", "x‮y.txt"]) {
+  for (const tg of ["../x", ".git/config", "/etc/passwd", "a/../../b", "x\u202Ey.txt"]) {
     await t.setField("[aria-label='target of file 1']", tg); await sleep(700);
     const note = await err();
     await b.click("Save"); await sleep(600);
@@ -61,7 +61,7 @@ try {
   // ---- variables
   await t.setField("[aria-label='target of file 1']", "ok.txt"); await sleep(300);
   await b.click("Add a variable");
-  for (const nm of ["1st", "a-b", "project", "true", "", "x‮y", "z​z"]) {
+  for (const nm of ["1st", "a-b", "project", "true", "", "x\u202Ey", "z\u200Bz"]) {
     await t.setField("[aria-label='name of variable 1']", nm); await sleep(200);
     const field = await b.ev(`document.body.innerText.match(/variable name is[^\\n]*|[^\\n]*(invalid|reserved|not )[^\\n]*/g)`);
     await b.click("Save"); await sleep(500);

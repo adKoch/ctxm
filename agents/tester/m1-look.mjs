@@ -8,7 +8,7 @@ const ok = (name, cond, info = "") => { console.log((cond ? "PASS " : "FAIL ") +
 const pr = (f) => `#/project/${encodeURIComponent(root + "/" + f)}`;
 const screens = { library: "#/library", template: "#/template/rust", preview: "#/template/rust/preview", fragment: "#/fragment/rust%2FCLAUDE.md",
   compose: "#/compose", projects: "#/projects", project: pr("game"), diff: pr("site") + "/local-diff", incoming: pr("game") + "/incoming",
-  conflict: pr("game") + "/conflict/CLAUDE.md", crlf: pr("game") + "/conflict/win.txt", hostile: pr("ho‮st​d ir"),
+  conflict: pr("game") + "/conflict/CLAUDE.md", crlf: pr("game") + "/conflict/win.txt", hostile: pr("ho\u202Est\u200Bd ir"),
   gone: pr("gone"), nf: "#/nope" };
 const open = async (h) => { await ev(`location.hash=${JSON.stringify(h.slice(1))}`); await sleep(600); };
 const bodyBg = `getComputedStyle(document.body).backgroundColor+' / '+getComputedStyle(document.body).color`;

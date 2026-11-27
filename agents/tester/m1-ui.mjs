@@ -78,7 +78,7 @@ await open("#/projects"); await ev("document.querySelector('input[type=search]')
 await b.page("Input.insertText", { text: "img src" }); await sleep(300);
 ok("filter by markup name", (await ev("document.querySelectorAll('main section.card').length")) === 1);
 await ev("(()=>{const i=document.querySelector('input[type=search]');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))})()");
-await b.page("Input.insertText", { text: "st​d" }); await sleep(300);
+await b.page("Input.insertText", { text: "st\u200Bd" }); await sleep(300);
 console.log("  ZWSP filter cards:", await ev("document.querySelectorAll('main section.card').length"));
 await ev("(()=>{const i=document.querySelector('input[type=search]');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))})()");
 await b.page("Input.insertText", { text: "d ir" }); await sleep(300);
