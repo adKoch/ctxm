@@ -2,11 +2,12 @@
 // flake.lock as it was. Nix itself answers from its cache then (a warning, exit 0), so each case is set up so that
 // without its refusal the refresh would install the lock nix wrote and say it pins the new data.
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { PINNED, runRefresh } from "./refresh-run.mjs";
+import { runRefresh } from "./refresh-run.mjs";
+import { MARKS } from "./written-files.mjs";
 
 const NEWER = { rustsec: "c".repeat(40), github: "d".repeat(40) };
 const NEWEST = { rustsec: "e".repeat(40), github: "f".repeat(40) };
@@ -45,22 +46,6 @@ test("a lock nix left unmoved while the upstream has newer commits is refused, n
   assertRefused(run, /^error: the new lock does not pin the upstream's newest commits /);
 });
 
-test("a refresh that reaches the upstream installs the lock pinning its newest commits", () => {
-  const run = runRefresh({ upstream: NEWER, resolved: NEWER });
-  assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, INSTALLED);
-  assert.match(run.stdout, /^after: {2}crates 2026-11-21, 2 advisories \(RustSec\); npm 2026-11-22, 3 records/m);
-  assert.match(run.lock, new RegExp(NEWER.rustsec));
-  assert.match(run.lock, new RegExp(NEWER.github));
-});
-
-test("a refresh that reaches the upstream and finds the pinned commits newest changes nothing", () => {
-  const run = runRefresh({ upstream: PINNED });
-  assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, /^the advisory data is already the newest; flake\.lock is unchanged$/m);
-  assert.match(run.lock, new RegExp(PINNED.rustsec));
-});
-
 // catches: new data that lost a control's advisory is installed (the controls skipped, or run on the data pinned
 // now), and only the next audit refuses it.
 test("new data without a control's advisory is refused, and flake.lock stays byte for byte", () => {
@@ -82,34 +67,6 @@ test("new data without a control's advisory is refused, and flake.lock stays byt
     assert.equal(run.lock, run.lockAtStart);
     assert.deepEqual(run.writtenOutsideCache, []);
   }
-});
-
-// catches: a refresh installs new data before both controls ran on it, or its controls start the tools by name,
-// which the default shell, where the refresh runs, does not have on PATH.
-test("a refresh runs both controls on the new data before it installs it", () => {
-  const run = runRefresh({ upstream: NEWER, resolved: NEWER });
-  assert.equal(run.status, 0, run.stderr);
-  const order = [
-    "after: ",
-    "control: the crates data finds time 0.1.43 RUSTSEC-2020-0071",
-    "control: the npm data finds lodash 4.17.20 GHSA-35jh-r3h4-6jhm",
-    "flake.lock pins the new data;",
-  ];
-  const found = order.map((start) => run.stdout.split("\n").findIndex((line) => line.startsWith(start)));
-  assert.deepEqual(
-    found,
-    [...found].sort((a, b) => a - b),
-    run.stdout,
-  );
-  assert.ok(!found.includes(-1), run.stdout);
-});
-
-// catches: a successful refresh leaves a file beside flake.lock (a staged lock, a tool's report, a git home).
-test("a refresh that installs changes flake.lock and nothing else outside .cache/", () => {
-  const run = runRefresh({ upstream: NEWER, resolved: NEWER });
-  assert.equal(run.status, 0, run.stderr);
-  assert.deepEqual(run.writtenOutsideCache, ["repo/flake.lock"]);
-  assert.deepEqual(run.runFolders, []);
 });
 
 // catches: a refresh stopped after the fetch leaves flake.lock half written, or already replaced.
@@ -188,4 +145,22 @@ test("a certificate git's own store does not vouch for is refused as that, not a
   );
   assert.match(run.stderr, /\(SSL_CERT_FILE, GIT_SSL_CAINFO\) is not passed on; flake\.lock is unchanged\n$/);
   assert.doesNotMatch(run.stderr, /cannot be reached|with the network/);
+});
+
+// catches: a .cache/ on another file system than flake.lock is found only when the new lock is renamed over it, after
+// the upstreams were asked and the new data downloaded (R3-4).
+test("a .cache/ on another file system than flake.lock is refused before any upstream is asked", () => {
+  const otherDevice = '#!/usr/bin/env bash\nif [[ "$*" == *update-advisories/run.* ]]; then echo 99; else echo 1; fi\n';
+  let gitAsked = "";
+  const plant = ({ scratch }) => {
+    writeFileSync(join(scratch, "bin", "stat"), otherDevice, { mode: 0o755 });
+    gitAsked = join(scratch, MARKS, "git-settings");
+  };
+  const run = runRefresh({ upstream: NEWER, resolved: NEWER, plant });
+  assertRefused(
+    run,
+    /^error: \.cache\/update-advisories\/run\.[^ ]+ is on another file system than flake\.lock, so the lock cannot be replaced in one step; flake\.lock is unchanged; keep \.cache\/ inside the checkout's file system\n$/,
+  );
+  assert.doesNotMatch(run.stdout, /^before:/m);
+  assert.equal(existsSync(gitAsked), false, "git was asked");
 });

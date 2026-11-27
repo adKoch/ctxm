@@ -1,12 +1,14 @@
 // Runs scripts/update-advisories.sh in a scratch copy for its tests: the copy's scripts/, a flake.lock pinning the two
 // advisory inputs, advisory data (advisory-data.mjs) and the stand-ins of standins/, so no real nix, git, tool, data
-// or network is needed. The run gets only the variables a refresh needs, the test's own and the ones a case plants.
+// or network is needed. The run gets only the variables a refresh needs, the test's own and the ones a case plants,
+// and a PATH of the stand-ins, the host tools the refresh starts (refresh-tools.mjs) and node.
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { copyScripts } from "../../lib/tests/scratch.mjs";
 import { CRATES_CONTROL, NPM_CONTROL, writeAdvisoryData } from "./advisory-data.mjs";
+import { listToolsRun, writeShellTools, writeToolFolder } from "./refresh-tools.mjs";
 import { MARKS, listChanged, snapshotOutsideCache } from "./written-files.mjs";
 
 const STANDINS = fileURLToPath(new URL("./standins/", import.meta.url));
@@ -24,6 +26,7 @@ export const PINNED = { rustsec: "a".repeat(40), github: "b".repeat(40) };
 
 /**
  * @typedef {{ rustsec: string, github: string }} Commits the commit of each advisory input
+ * @typedef {"pinned" | "new"} Shell the audit shell of flake.lock's data, or the one built from the new lock
  * @typedef {object} RefreshSetup
  * @property {Commits | "unreachable" | "uncertified"} upstream what the upstreams answer for HEAD; no answer (no
  *   network); or a certificate git's own store does not vouch for
@@ -43,7 +46,8 @@ export const PINNED = { rustsec: "a".repeat(40), github: "b".repeat(40) };
 
 /**
  * Runs the scratch copy's update-advisories.sh from the copy's root and returns its status, its output, flake.lock
- * before and after, the run folders left and the paths outside the copy's .cache/ that the run changed.
+ * before and after, the run folders left, the paths outside the copy's .cache/ that the run changed and the audit
+ * tools it started (`new cargo-audit`: the shell built from the new lock's; `pinned …`: the one of flake.lock's).
  * @param {RefreshSetup} setup
  */
 export function runRefresh(setup) {
@@ -60,7 +64,8 @@ export function runRefresh(setup) {
   const { status, signal, stdout, stderr } = spawnSync("bash", started, { cwd: root, encoding: "utf8", env });
   const writtenOutsideCache = listChanged(before, snapshotOutsideCache(root));
   const lock = readFileSync(join(root, "flake.lock"), "utf8");
-  return { status, signal, stdout, stderr, lockAtStart, lock, runFolders: listRunFolders(root), writtenOutsideCache };
+  const ended = { status, signal, stdout, stderr, lockAtStart, lock, writtenOutsideCache };
+  return { ...ended, runFolders: listRunFolders(root), toolsRun: listToolsRun(join(scratch, MARKS)) };
 }
 
 /**
@@ -91,11 +96,11 @@ function makeScratchCopy(name) {
  */
 function prepareStandIns(scratch, setup) {
   const environment = {
-    PATH: [writeStandInFolder(scratch, setup), dirname(process.execPath), process.env.PATH].join(":"),
+    PATH: [writeStandInFolder(scratch, setup), writeToolFolder(scratch), dirname(process.execPath)].join(":"),
     CTXM_DEVSHELL: "1",
     CTXM_WITHIN_BUDGET: "1",
-    CTXM_TEST_FLAKE_VALUES: writeFlakeValues(join(scratch, "pinned"), undefined),
-    CTXM_TEST_NEW_FLAKE_VALUES: writeFlakeValues(join(scratch, "new"), setup.dataWithoutControl),
+    CTXM_TEST_FLAKE_VALUES: writeFlakeValues(scratch, "pinned", undefined),
+    CTXM_TEST_NEW_FLAKE_VALUES: writeFlakeValues(scratch, "new", setup.dataWithoutControl),
   };
   if (setup.resolved) {
     environment.CTXM_TEST_NEW_LOCK = join(scratch, "resolved.lock");
@@ -107,7 +112,8 @@ function prepareStandIns(scratch, setup) {
 /**
  * A folder holding the run's `git`, which starts standins/git with the upstreams' heads (the refresh gives git no
  * variable, so the answers cannot come through one), and its `nix`. The refresh runs in the default shell, where
- * neither audit tool is on PATH, so the folder holds no other stand-in: a tool started by name is not found.
+ * neither audit tool is on PATH, so neither this folder nor the rest of the run's PATH (writeToolFolder, node's
+ * folder) holds one: a tool started by name is not found.
  * @param {string} scratch @param {RefreshSetup} setup
  */
 function writeStandInFolder(scratch, { upstream, upstreamAsks = "" }) {
@@ -136,12 +142,13 @@ function heads(commits, asks) {
 }
 
 /**
- * Writes advisory data into the folder (a RustSec tree of two advisories, the newest of 2026-11-21, and an npm
- * database of three records, the newest of 2026-11-22) and the file of the flake's values for it: the data, then
- * the stand-in tools. Returns that file.
- * @param {string} folder @param {"crates" | "npm" | undefined} withoutControl
+ * Writes the shell's advisory data into its folder (a RustSec tree of two advisories, the newest of 2026-11-21, and
+ * an npm database of three records, the newest of 2026-11-22) and the file of the flake's values for it: the data,
+ * then the shell's own tools. Returns that file.
+ * @param {string} scratch @param {Shell} shell @param {"crates" | "npm" | undefined} withoutControl
  */
-function writeFlakeValues(folder, withoutControl) {
+function writeFlakeValues(scratch, shell, withoutControl) {
+  const folder = join(scratch, shell);
   const data = writeAdvisoryData(folder, {
     crates: [
       withoutControl === "crates" ? { ...NEWEST_CRATE_ADVISORY, crate: "tokio" } : CRATES_CONTROL,
@@ -149,8 +156,8 @@ function writeFlakeValues(folder, withoutControl) {
     ],
     npm: [withoutControl === "npm" ? { ...NPM_CONTROL, name: "esbuild" } : NPM_CONTROL, ...LATER_NPM_ADVISORIES],
   });
-  const values = [data.rustsec, data.npm, join(STANDINS, "cargo-audit"), join(STANDINS, "osv-scanner")];
-  writeFileSync(join(folder, "flake-values"), `${values.join("\n")}\n`);
+  const tools = writeShellTools(folder, { shell, marks: join(scratch, MARKS) });
+  writeFileSync(join(folder, "flake-values"), `${[data.rustsec, data.npm, ...tools].join("\n")}\n`);
   return join(folder, "flake-values");
 }
 

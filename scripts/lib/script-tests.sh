@@ -24,6 +24,7 @@ readonly SCRIPT_TESTS=(
   scripts/audit/tests/audit-refusals.test.mjs
   scripts/audit/tests/escaping.test.mjs
   scripts/audit/tests/readers.test.mjs
+  scripts/audit/tests/refresh-installs.test.mjs
   scripts/audit/tests/refresh-isolation.test.mjs
   scripts/audit/tests/refresh-refusals.test.mjs
   scripts/audit/tests/report.test.mjs
