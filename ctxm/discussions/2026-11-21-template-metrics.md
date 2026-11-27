@@ -102,3 +102,6 @@ AD-REQ-009 amendment 1 approved (owner, 2026-11-22): "Approve".
   and only 91 of 743 runs name their task in the form the collector reads (``Task: `<name>` `` in the first prompt).
   The worker proposed that agents-base `CLAUDE.md` tells main to always name the task that way (proposal
   `dispatch-task-name-form`).
+- Q-O12 answered (owner, 2026-11-27, "Accept the limit"): a copy that outlives its original may be counted twice;
+  the limit stays documented on the format page; no record of counted call ids in `ctxm/metrics/` (proposal
+  `counted-calls-file` closed by this answer).
