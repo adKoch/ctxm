@@ -2,41 +2,8 @@
 // copy on the files the evaluation would leave in the work folder: no Nix runs, so the cases are the check's refusals
 // alone. The real flake's evaluation is the check's own run (scripts/check.sh).
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
-import { copyScripts, scriptEnvironment } from "./scratch.mjs";
-
-const STORE = "/nix/store/0123456789abcdfghijklmnpqrsvwxyz";
-const SCRIPT_PATH = `${STORE}-util-linux-minimal-2.42.3-bin/bin/script`;
-const SOURCING = [
-  'cd "$(dirname "$0")"',
-  "source scripts/lib/common.sh",
-  "source scripts/lib/default-shell-closures.sh",
-  "WORK_DIR=.cache/check-default-shell",
-  "CLOSURE=$WORK_DIR/closure",
-].join("; ");
-// A nix-store that answers `--query --requisites <derivation>` with the derivation alone, so no Nix runs.
-const NIX_STORE_STAND_IN = "nix-store() { printf '%s\\n' \"$3\"; }";
-const DERIVATION = `${STORE}-nix-shell.drv`;
-
-/** Writes the work folder's files (name to lines) in a copy and runs the bash code there after sourcing the helpers. */
-function runInCopy(name, files, code) {
-  const root = copyScripts(name);
-  const work = join(root, ".cache", "check-default-shell");
-  mkdirSync(work, { recursive: true });
-  for (const [file, lines] of Object.entries(files))
-    writeFileSync(join(work, file), lines.map((line) => `${line}\n`).join(""));
-  const caseScript = join(root, "case.sh");
-  writeFileSync(caseScript, ["#!/usr/bin/env bash", SOURCING, code, ""].join("\n"), { mode: 0o755 });
-  const run = spawnSync(caseScript, {
-    cwd: root,
-    env: scriptEnvironment(root, { CTXM_DEVSHELL: "1" }),
-    encoding: "utf8",
-  });
-  return { status: run.status, stdout: run.stdout, stderr: run.stderr };
-}
+import { DERIVATION, NIX_STORE_STAND_IN, SCRIPT_PATH, STORE, runInCopy } from "./default-shell-copy.mjs";
 
 // catches: a named shell that sets no CTXM_SHELL (the evaluation prints an empty value for it) passes, as a shell
 // named `none` did when the placeholder was the word `none`.
@@ -61,14 +28,18 @@ test("a CTXM_SHELL naming another shell is refused, and is printed escaped", () 
   );
 });
 
-// catches: CTXM_SCRIPT or CTXM_SETPRIV set to a path outside the store, or to the other program's, goes unseen.
+// catches: CTXM_SCRIPT or CTXM_SETPRIV set to a path outside the store, or to the other program's, goes unseen, or a
+// program path in a package whose name only starts with the right one's (`<package>-planted-1.0`) is taken for it.
 test("a program path that is not that program of util-linuxMinimal in the store is refused", () => {
   for (const [variable, value] of [
     ["CTXM_SCRIPT", "/usr/bin/script"],
     ["CTXM_SCRIPT", `${STORE}-util-linux-minimal-2.42.3-bin/bin/setpriv`],
     ["CTXM_SETPRIV", SCRIPT_PATH],
     ["CTXM_SETPRIV", `${STORE}-util-linux-2.42.3-bin/bin/setpriv`],
+    ["CTXM_SCRIPT", `${STORE}-util-linux-minimal-planted-1.0-bin/bin/script`],
+    ["CTXM_SETPRIV", `${STORE}-util-linux-minimal-planted-1.0-bin/bin/setpriv`],
     ["CTXM_CHROMIUM", "/usr/bin/chromium"],
+    ["CTXM_CHROMIUM", `${STORE}-chromium-planted-1.0/bin/chromium`],
     ["CTXM_SCRIPT", ""],
   ]) {
     const code = `require_store_path devShells.x86_64-linux.default.${variable} '${value}'`;
@@ -188,11 +159,9 @@ test("an audit shell that does not differ between the sets fails with what that 
     "audit devShells.x86_64-linux.audit /nix/store/aaa-nix-shell.drv",
     "named devShells.x86_64-linux.audit audit",
   ];
-  const files = { "derivations-first": audit, "derivations-dated": audit };
-  const { status, stderr } = runInCopy("audit-same", files, 'compare_stand_in_sets dated "the date is not seen"');
+  const files = { "derivations-first": audit, "derivations-second": audit };
+  const meaning = "this check no longer sees the inputs' use";
+  const { status, stderr } = runInCopy("audit-same", files, `compare_stand_in_sets second "${meaning}"`);
   assert.equal(status, 1);
-  assert.equal(
-    stderr,
-    "error: devShells.x86_64-linux.audit is the same with either set of stand-ins; the date is not seen\n",
-  );
+  assert.equal(stderr, `error: devShells.x86_64-linux.audit is the same with either set of stand-ins; ${meaning}\n`);
 });

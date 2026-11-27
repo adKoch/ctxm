@@ -1,6 +1,6 @@
 ---
-covers: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, scripts/notices/**, scripts/check-notices.sh, scripts/audit.sh, THIRD-PARTY-NOTICES]
-reviewed: 2026-11-22
+covers: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, scripts/notices/**, scripts/check-notices.sh, scripts/audit.sh, scripts/audit/accepted-advisories.jsonl, THIRD-PARTY-NOTICES]
+reviewed: 2026-11-27
 ---
 # Dependencies and licences
 
@@ -30,5 +30,8 @@ How a dependency is approved, pinned and noticed; the crates themselves are in `
   vulnerability, offline against the advisory data `flake.lock` pins. The reviewer runs it at every review beside
   `scripts/check.sh`, the release-tester at the milestone and final tests; a finding blocks the merge
   (`.claude/rules/network-security.md` rule 12), and the dependency change that clears it is an item of its own, the
-  owner's decision. It is not a step of `scripts/check.sh`. Run it after a lock change too. How it decides:
-  `audit/README.md`; output and the refresh of the data: `docs/scripts.md` (The dependency audit).
+  owner's decision. The owner may instead accept the advisory: an entry with its reason in
+  `scripts/audit/accepted-advisories.jsonl`, added in a reviewed change; the finding is then printed as accepted and
+  passes, and the entry fails the audit once the dependency no longer has it (`audit/accepted-advisories.md`). It is
+  not a step of `scripts/check.sh`. Run it after a lock change too. How it decides: `audit/README.md`; output and the
+  refresh of the data: `docs/scripts.md` (The dependency audit).

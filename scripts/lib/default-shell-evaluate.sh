@@ -14,6 +14,8 @@ variable devShells.${system}.default.CTXM_SETPRIV ${shells.default.CTXM_SETPRIV 
 variable devShells.${system}.browser.CTXM_SCRIPT ${shells.browser.CTXM_SCRIPT or ""}
 variable devShells.${system}.browser.CTXM_SETPRIV ${shells.browser.CTXM_SETPRIV or ""}
 variable devShells.${system}.browser.CTXM_CHROMIUM ${shells.browser.CTXM_CHROMIUM or ""}
+variable devShells.${system}.audit.CTXM_CARGO_AUDIT ${shells.audit.CTXM_CARGO_AUDIT or ""}
+variable devShells.${system}.audit.CTXM_OSV_SCANNER ${shells.audit.CTXM_OSV_SCANNER or ""}
 " + builtins.concatStringsSep "" (map (name: "named devShells.${system}.${name} ${shells.${name}.CTXM_SHELL or ""}
 ") (builtins.filter (name: name != "default") (builtins.attrNames shells)))'
 # shellcheck disable=SC2016
@@ -62,6 +64,17 @@ list_derivations() {
   mapfile -t overrides <"$WORK_DIR/overrides-$set"
   evaluate devShells "$SHELL_ROLES" "${overrides[@]}"
   evaluate packages "$PACKAGE_ROLES" "${overrides[@]}"
+}
+
+# Prints `<input> <seconds>` for each advisory input: the date the host's Nix gives the set's stand-in, as its
+# flake metadata says. Nothing is fetched and flake.lock is not written.
+list_stand_in_dates() {
+  local overrides
+  mapfile -t overrides <"$WORK_DIR/overrides-$1"
+  nix flake metadata --json --no-write-lock-file "${overrides[@]}" "$REPO_ROOT" 2>"$NIX_LOG" \
+    | jq -r '.locks.nodes | to_entries[] | select(.key | startswith("advisories-"))
+      | "\(.key) \(.value.locked.lastModified)"' \
+    || die "the dates of the stand-ins could not be read from the flake's metadata (${NIX_LOG#"$REPO_ROOT"/})"
 }
 
 evaluate() {

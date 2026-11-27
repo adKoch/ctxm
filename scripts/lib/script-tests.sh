@@ -15,22 +15,28 @@ readonly BROWSER_GUARD_TESTS=(
 )
 # shellcheck disable=SC2034 # read by scripts/test.sh, which sources this file
 readonly SCRIPT_TESTS=(
+  scripts/audit/tests/accepted.test.mjs
+  scripts/audit/tests/advisory-dates.test.mjs
   scripts/audit/tests/answer.test.mjs
+  scripts/audit/tests/audit-accepted.test.mjs
   scripts/audit/tests/audit-answers.test.mjs
   scripts/audit/tests/audit-isolation.test.mjs
   scripts/audit/tests/audit-refusals.test.mjs
   scripts/audit/tests/escaping.test.mjs
   scripts/audit/tests/readers.test.mjs
+  scripts/audit/tests/refresh-installs.test.mjs
   scripts/audit/tests/refresh-isolation.test.mjs
   scripts/audit/tests/refresh-refusals.test.mjs
   scripts/audit/tests/report.test.mjs
   scripts/audit/tests/zip-count.test.mjs
+  scripts/audit/tests/zip-files.test.mjs
   "${BROWSER_GUARD_TESTS[@]}"
   scripts/lib/tests/budget-holder-kill.test.mjs
   scripts/lib/tests/budget-refusals.test.mjs
   scripts/lib/tests/budget-start.test.mjs
   scripts/lib/tests/budget-stop.test.mjs
   scripts/lib/tests/budget-terminal.test.mjs
+  scripts/lib/tests/default-shell-audit.test.mjs
   scripts/lib/tests/default-shell-check.test.mjs
   scripts/lib/tests/hidden-characters.test.mjs
   scripts/lib/tests/script-tests.test.mjs

@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Stand-in for nix in the tests of scripts/audit.sh (audit-run.mjs) and scripts/update-advisories.sh
 // (refresh-run.mjs). It answers two calls:
-// - print_flake_advisories (scripts/lib/advisories.sh): `nix develop ... <flake>#audit --command printenv <names>`,
-//   printing the values the flake would give, from the file CTXM_TEST_FLAKE_VALUES names. Without that file it fails,
-//   as nix does offline when the data is not in the store.
+// - print_audit_shell_values (scripts/lib/advisories.sh): `nix develop ... <flake>#audit --command printenv <names>`,
+//   printing the values the flake would give, from the file CTXM_TEST_FLAKE_VALUES names, or for the refresh's new
+//   lock the one CTXM_TEST_NEW_FLAKE_VALUES names when it is set. Without that file it fails, as nix does offline
+//   when the data is not in the store. It refuses the call (exit 1) without
+//   `--no-write-lock-file`, which would let nix write flake.lock, and without `--offline`, which would let it fetch:
+//   only the refresh's call for the new lock (`--reference-lock-file <folder>/new.lock`) may fetch.
 // - the refresh's `nix flake update ... --output-lock-file <lock>`: it copies the file CTXM_TEST_NEW_LOCK names over
 //   that lock, as nix writes the lock it resolved (from the network or from its cache); without the variable it
 //   writes nothing, as nix does when the inputs are already the newest.
@@ -24,7 +27,15 @@ function printFlakeValues() {
   if (!args.some((arg) => arg.endsWith("#audit")) || args[command + 1] !== "printenv") {
     throw new Error("only `nix develop <flake>#audit --command printenv ...` is known here");
   }
-  process.stdout.write(readFileSync(process.env.CTXM_TEST_FLAKE_VALUES ?? "", "utf8"));
+  if (!args.includes("--no-write-lock-file")) throw new Error("would write flake.lock");
+  if (!args.includes("--offline") && !readsNewLock()) throw new Error("would fetch the data flake.lock pins");
+  const values = readsNewLock() ? process.env.CTXM_TEST_NEW_FLAKE_VALUES : undefined;
+  process.stdout.write(readFileSync(values ?? process.env.CTXM_TEST_FLAKE_VALUES ?? "", "utf8"));
+}
+
+function readsNewLock() {
+  const reference = args.indexOf("--reference-lock-file");
+  return reference >= 0 && (args[reference + 1] ?? "").endsWith("/new.lock");
 }
 
 function writeNewLock() {

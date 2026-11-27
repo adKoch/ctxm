@@ -89,15 +89,18 @@ require_store_path() {
 }
 
 # Usage: store_path_pattern <variable>; fails for a variable it does not know. util-linux's `script` and `setpriv`
-# come from util-linuxMinimal.
+# come from util-linuxMinimal; the others from the package of the program's own name. The version must start with a
+# digit, so a package whose name only starts with the program's (`cargo-audit-planted-1.0`) is not taken for it.
 store_path_pattern() {
-  local program=${1#CTXM_}
+  local program=${1#CTXM_} package
   program=${program,,}
+  program=${program//_/-}
   case "$1" in
-    CTXM_SCRIPT | CTXM_SETPRIV) printf '^/nix/store/[0-9a-z]{32}-util-linux-minimal-[^/]+-bin/bin/%s$' "$program" ;;
-    CTXM_CHROMIUM) printf '^/nix/store/[0-9a-z]{32}-chromium-[^/]+/bin/chromium$' ;;
+    CTXM_SCRIPT | CTXM_SETPRIV) package='util-linux-minimal-[0-9][^/]*-bin' ;;
+    CTXM_CHROMIUM | CTXM_CARGO_AUDIT | CTXM_OSV_SCANNER) package="$program-[0-9][^/]*" ;;
     *) return 1 ;;
   esac
+  printf '^/nix/store/[0-9a-z]{32}-%s/bin/%s$' "$package" "$program"
 }
 
 refuse_unknown_variable() {
@@ -126,26 +129,50 @@ list_pulled() {
   fi
 }
 
+# A control: the host's Nix must date each stand-in of the set from its files (the dates list_stand_in_dates wrote
+# to dates-<set>), or both sets would carry one date and a checked output that reads only an input's date would look
+# unchanged between them.
+# Usage: require_stand_ins_dated <set> <seconds the set's stand-ins are dated at>
+require_stand_ins_dated() {
+  local name dated
+  while read -r name _; do
+    dated="$(grep_matches "^$name " "$WORK_DIR/dates-$1" || true)"
+    [[ "$dated" == "$name $2" ]] \
+      || die "the host's Nix dates the stand-in of $name in the set $1 as $(quoted "${dated#* }"), not from its" \
+        "files ($2): this check would not see a use of an input's date alone"
+  done <"$WORK_DIR/inputs"
+}
+
 # Prints each checked output whose derivation differs between the first set and the other; the audit shell must
-# differ (the control that the sets differ, and for the dated set that the stand-ins' date is seen). Outputs are
-# paired by role and name.
+# differ (the control that the sets differ). Outputs are paired by role and name.
 # Usage: compare_stand_in_sets <other set> <what the audit shell's sameness means>
 compare_stand_in_sets() {
-  local role output first key meaning=$2
-  local -A others=() paired=()
+  local role output first meaning=$2
+  local -A others=()
   read_derivations others "$WORK_DIR/derivations-$1"
+  require_outputs_paired others
   while read -r role output first; do
-    key="$role $output"
-    [[ -n "${others[$key]+set}" ]] || refuse_unpaired "$output"
-    paired[$key]=1
-    if [[ "$role" == checked && "$first" != "${others[$key]}" ]]; then
+    if [[ "$role" == checked && "$first" != "${others["$role $output"]}" ]]; then
       printf '%s\n' "$output"
-    elif [[ "$role" == audit && "$first" == "${others[$key]}" ]]; then
+    elif [[ "$role" == audit && "$first" == "${others["$role $output"]}" ]]; then
       die "$(quoted "$output") is the same with either set of stand-ins; $meaning"
     fi
   done <"$WORK_DIR/derivations-first"
-  for key in "${!others[@]}"; do
-    [[ -n "${paired[$key]+set}" ]] || refuse_unpaired "${key#* }"
+}
+
+# Every output of the first evaluation must be in the other one and the other way round: an output in one alone
+# would be compared with nothing.
+# Usage: require_outputs_paired <array name: the other evaluation's derivations>
+require_outputs_paired() {
+  local -n other_evaluation=$1
+  local -A first_evaluation=()
+  local key
+  read_derivations first_evaluation "$WORK_DIR/derivations-first"
+  for key in "${!first_evaluation[@]}"; do
+    [[ -n "${other_evaluation[$key]+set}" ]] || refuse_unpaired "${key#* }"
+  done
+  for key in "${!other_evaluation[@]}"; do
+    [[ -n "${first_evaluation[$key]+set}" ]] || refuse_unpaired "${key#* }"
   done
 }
 

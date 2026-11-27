@@ -63,3 +63,19 @@ test("the caller's proxy and token variables do not reach the tools", () => {
   assert.match(run.stdout, CRATE_FINDING);
   assert.match(run.stdout, NPM_FINDING);
 });
+
+// catches: the audit starts its tools by name, so whatever is first on PATH scans the locks and answers "nothing
+// known".
+test("a cargo-audit or osv-scanner earlier on PATH than the shell's is never run", () => {
+  const plantTools = ({ firstOnPath }) => {
+    for (const tool of ["cargo-audit", "osv-scanner"]) {
+      const marking = `#!/usr/bin/env bash\n: >"$(dirname "$0")/../ran-${tool}"\nprintf '{}'\n`;
+      writeFileSync(join(firstOnPath, tool), marking, { mode: 0o755 });
+    }
+  };
+  const run = runAudit({ plant: plantTools });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stdout, CRATE_FINDING);
+  assert.match(run.stdout, NPM_FINDING);
+  assert.deepEqual(run.writtenOutsideCache, []);
+});

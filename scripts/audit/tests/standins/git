@@ -1,23 +1,31 @@
 #!/usr/bin/env node
 // Stand-in for git in the tests of scripts/update-advisories.sh, started by the `git` refresh-run.mjs writes for each
-// run as `git <heads> <git's arguments>`: <heads> holds one `<url> <commit>` per line, the upstreams' answers; without
-// it no upstream can be reached, as without the network. It answers only `ls-remote <url> HEAD`.
-// It reads configuration where git does (probed with the default shell's git in REQ-012-1Q, round 2), so the
-// refresh's isolation is tested: the system file (unless GIT_CONFIG_NOSYSTEM), the global files (GIT_CONFIG_GLOBAL,
-// else $HOME/.gitconfig and $XDG_CONFIG_HOME/git/config), the config of the repository found from the working folder
-// up to a GIT_CEILING_DIRECTORIES entry (or GIT_DIR), GIT_CONFIG_COUNT/KEY_n/VALUE_n, GIT_CONFIG_PARAMETERS and `-c`.
-// A `url.<base>.insteadOf` rewrites the URL; a transport protocol.allow refuses fails as in git; a URL rewritten away
-// from GitHub, or unchecked certificates (GIT_SSL_NO_VERIFY, http.sslVerify false), get someone else's answer: HOSTILE.
-import { existsSync, readFileSync } from "node:fs";
+// run as `git <heads> <git's arguments>`. <heads> holds the upstreams' answers, one `<url> <commit>` a line, with a
+// third word when the upstream asks something first: `redirect` (it answers elsewhere) or `credentials` (it wants a
+// user); a line `certificate unknown` when no certificate store git finds by itself vouches for the upstream;
+// without the file no upstream can be reached, as without the network. It answers only `ls-remote <url> HEAD`, and
+// adds its settings, as `<key>=<value>` lines, to the file `git-settings` beside <heads> (the stand-ins' marks).
+// It reads configuration where git does (probed with the default shell's git), so the refresh's isolation is tested:
+// the system file (unless GIT_CONFIG_NOSYSTEM; here `system-gitconfig` beside <heads>, never the host's), the global
+// files (GIT_CONFIG_GLOBAL, else $HOME/.gitconfig and $XDG_CONFIG_HOME/git/config), the config of the repository
+// found from the working folder up to a GIT_CEILING_DIRECTORIES entry (or GIT_DIR), GIT_CONFIG_COUNT/KEY_n/VALUE_n,
+// GIT_CONFIG_PARAMETERS and `-c`. A `url.<base>.insteadOf` rewrites the URL; a transport protocol.allow refuses
+// fails as in git. Whenever someone else than GitHub would answer, the answer is HOSTILE: a URL rewritten away, a
+// proxy, unchecked certificates (GIT_SSL_NO_VERIFY, http.sslVerify false), a certificate store the caller names, a
+// redirect followed, credentials asked of whoever sits at the terminal.
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const HOSTILE = "9".repeat(40);
+const PROXY_VARIABLES = ["https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"];
+const STORE_VARIABLES = ["GIT_SSL_CAINFO", "GIT_SSL_CAPATH", "SSL_CERT_FILE", "SSL_CERT_DIR", "CURL_CA_BUNDLE"];
 const [headsFile, ...args] = process.argv.slice(2);
 
 try {
   const { options, command } = splitOptions(args);
   if (command[0] !== "ls-remote" || command[2] !== "HEAD") throw new Error("only `ls-remote <url> HEAD` is known");
   const settings = readSettings(options);
+  recordSettings(settings);
   const url = rewrite(command[1], settings);
   requireAllowed(url, settings);
   process.stdout.write(`${answer(url, settings)}\tHEAD\n`);
@@ -32,6 +40,12 @@ function splitOptions(words) {
   let index = 0;
   for (; words[index] === "-c"; index += 2) options.push(words[index + 1]);
   return { options, command: words.slice(index) };
+}
+
+/** Adds the settings git would use, `<key>=<value>` a line, to the stand-ins' marks, for the tests to read. */
+function recordSettings(settings) {
+  const lines = settings.map(([key, value]) => `${key}=${value}\n`);
+  appendFileSync(join(dirname(headsFile), "git-settings"), lines.join(""));
 }
 
 /** Every setting as [key, value], in git's order (the last wins). @param {string[]} options */
@@ -54,7 +68,7 @@ function readSettings(options) {
 /** The config files git reads, in its order. */
 function configFiles() {
   const { GIT_CONFIG_NOSYSTEM, GIT_CONFIG_SYSTEM, GIT_CONFIG_GLOBAL, HOME = "/", XDG_CONFIG_HOME } = process.env;
-  const files = GIT_CONFIG_NOSYSTEM ? [] : [GIT_CONFIG_SYSTEM ?? "/etc/gitconfig"];
+  const files = GIT_CONFIG_NOSYSTEM ? [] : [GIT_CONFIG_SYSTEM ?? join(dirname(headsFile), "system-gitconfig")];
   if (GIT_CONFIG_GLOBAL !== undefined) files.push(GIT_CONFIG_GLOBAL);
   else files.push(join(HOME, ".gitconfig"), join(XDG_CONFIG_HOME ?? join(HOME, ".config"), "git", "config"));
   const repository = findRepository();
@@ -100,22 +114,55 @@ function rewrite(url, settings) {
   return longest ? longest[0].slice("url.".length, -".insteadof".length) + url.slice(longest[1].length) : url;
 }
 
+/** The value git uses for the key: the last one set. @param {string} key */
+function lastValue(settings, key) {
+  return settings.filter(([name]) => name === key).at(-1)?.[1];
+}
+
 /** Fails as git does on a transport protocol.allow refuses. @param {string} url */
 function requireAllowed(url, settings) {
   const transport = url.match(/^(\w+):\/\//)?.[1] ?? "ssh";
-  const last = (key) => settings.filter(([name]) => name === key).at(-1)?.[1];
-  if ((last(`protocol.${transport}.allow`) ?? last("protocol.allow")) === "never") {
-    throw new Error(`transport '${transport}' not allowed`);
-  }
+  const allowed = lastValue(settings, `protocol.${transport}.allow`) ?? lastValue(settings, "protocol.allow");
+  if (allowed === "never") throw new Error(`transport '${transport}' not allowed`);
 }
 
 /** The commit whoever the URL reaches answers. @param {string} url */
 function answer(url, settings) {
-  const unchecked = settings.some(([key, value]) => key === "http.sslverify" && value === "false");
-  if (!url.startsWith("https://github.com/") || process.env.GIT_SSL_NO_VERIFY || unchecked) return HOSTILE;
+  if (!url.startsWith("https://github.com/") || someoneElseAnswers(settings)) return HOSTILE;
   if (!existsSync(headsFile)) throw new Error(`unable to access '${url}': Could not resolve host: github.com`);
-  const heads = readFileSync(headsFile, "utf8").split("\n").map((line) => line.split(" "));
-  const head = heads.find(([known]) => known === url);
+  const lines = readFileSync(headsFile, "utf8").split("\n");
+  if (lines.includes("certificate unknown")) {
+    throw new Error(`unable to access '${url}': SSL certificate problem: unable to get local issuer certificate`);
+  }
+  const head = lines.map((line) => line.split(" ")).find(([known]) => known === url);
   if (!head) throw new Error(`unable to access '${url}': repository not found`);
-  return head[1];
+  return answerAfter(head[2], settings) ?? head[1];
+}
+
+/** A proxy, unchecked certificates or a certificate store the caller chose: not GitHub's answer for sure. */
+function someoneElseAnswers(settings) {
+  const set = (/** @type {string[]} */ names) => names.some((name) => process.env[name]);
+  const configured = (/** @type {string} */ key) => lastValue(settings, key) !== undefined;
+  const proxied = set(PROXY_VARIABLES) || configured("http.proxy");
+  const unchecked = Boolean(process.env.GIT_SSL_NO_VERIFY) || lastValue(settings, "http.sslverify") === "false";
+  const otherStore = set(STORE_VARIABLES) || configured("http.sslcainfo") || configured("http.sslcapath");
+  return proxied || unchecked || otherStore;
+}
+
+/**
+ * What git does when the upstream asks something first: it fails when the refresh's setting refuses, else someone
+ * else answers. Nothing when the upstream asks nothing.
+ * @param {string | undefined} asked `redirect`, `credentials` or nothing
+ */
+function answerAfter(asked, settings) {
+  if (asked === "redirect") {
+    const refused = lastValue(settings, "http.followredirects") === "false";
+    if (refused) throw new Error("unable to update url base from redirection");
+    return HOSTILE;
+  }
+  if (asked === "credentials") {
+    if (process.env.GIT_TERMINAL_PROMPT === "0") throw new Error("could not read Username: terminal prompts disabled");
+    return HOSTILE;
+  }
+  return undefined;
 }
