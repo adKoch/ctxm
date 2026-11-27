@@ -5,7 +5,8 @@
 # an escape sequence in its language (or the escape's text), never raw. The one exception: tests/vectors/ holds golden
 # merge cases whose subject is the byte order mark (U+FEFF), so a BOM may sit there. Names each file and line, never
 # the line itself. It reads every file there, tracked or not, binary ones too: a stray file fails it, as it would land
-# with the next commit.
+# with the next commit. Not the archive's agent scratch folders agents/<role>/tmp-task/: git ignores them, so nothing
+# there lands, and the old tester kept hostile inputs (and unreadable files) there; they are not even read.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
@@ -15,6 +16,10 @@ readonly CHECKED_PLACES=(scripts crates web/src web/stub web/tests tests nix fla
 # The web UI's own configuration files beside the folders (vite.config.ts); none of them is required to exist.
 readonly CHECKED_WEB_FILES_PATTERN='web/*.ts'
 readonly VECTORS_FOLDER=tests/vectors/
+readonly AGENTS_FOLDER=agents
+# The archive's agent scratch folders, one level below agents/ (.gitignore: /agents/*/tmp-task/), as find paths.
+readonly AGENTS_SCRATCH_PATH='agents/*/tmp-task'
+readonly BELOW_AGENTS_SCRATCH_LEVEL='agents/*/*/*'
 # The characters as UTF-8 bytes, matched byte by byte (LC_ALL=C), so it holds on any host locale.
 readonly HIDDEN_BYTES='\xE2\x80[\x8B-\x8F\xAA-\xAE]|\xE2\x81[\xA6-\xA9]|\xEF\xBB\xBF'
 readonly BYTE_ORDER_MARK=$'\xEF\xBB\xBF'
@@ -36,23 +41,35 @@ require_places_present() {
 }
 
 # Prints `<file>:<line>:<the matched characters>` for each match. A grep error (status 2: an unreadable file or
-# folder) ends the script; no match is no output. Runs in a subshell of its own, so its `cd` stays inside.
+# folder) ends the script, as does a folder of agents/ that cannot be listed; no match is no output. Runs in a
+# subshell of its own, so its `cd` stays inside.
 find_hidden_characters() (
   local status=0 places
   cd "$REPO_ROOT" || die "the repository root cannot be entered"
-  mapfile -t places < <(list_checked_places)
+  mapfile -d '' places < <(list_checked_places)
+  wait "$!" || die "the checked places cannot be listed (its message is above)"
   LC_ALL=C grep -rnaoP "$HIDDEN_BYTES" "${places[@]}" || status=$?
   ((status < 2)) || die "grep failed while reading the checked places (status $status; its message is above)"
 )
 
-# The checked places, relative to the repository root, with the web UI's configuration files that exist.
+# The checked places, relative to the repository root and NUL-separated: each one but agents/, the web UI's
+# configuration files that exist, then the files of agents/. Its status is that of listing agents/.
 list_checked_places() {
-  local file
-  printf '%s\n' "${CHECKED_PLACES[@]}"
-  for file in $CHECKED_WEB_FILES_PATTERN; do
-    [[ -f "$file" ]] && printf '%s\n' "$file"
+  local place file
+  for place in "${CHECKED_PLACES[@]}"; do
+    [[ "$place" == "$AGENTS_FOLDER" ]] || printf '%s\0' "$place"
   done
-  return 0
+  for file in $CHECKED_WEB_FILES_PATTERN; do
+    [[ -f "$file" ]] && printf '%s\0' "$file"
+  done
+  list_agents_files
+}
+
+# Every file of agents/ outside its agent scratch folders, NUL-separated; a folder it cannot read fails it. A
+# symlinked agents/ is followed (-H), as grep follows a symlinked place.
+list_agents_files() {
+  LC_ALL=C find -H "$AGENTS_FOLDER" \( -path "$AGENTS_SCRATCH_PATH" ! -path "$BELOW_AGENTS_SCRATCH_LEVEL" \) -prune \
+    -o -type f -print0
 }
 
 # Prints `<file>:<line>` (escaped) for each match that is not an allowed mark: the characters themselves are read

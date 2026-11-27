@@ -106,6 +106,41 @@ test("a byte order mark outside tests/vectors, and another hidden character insi
   });
 });
 
+// catches: the check fails in the main checkout on the old tester's git-ignored scratch agents/tester/tmp-task/ (its
+// hostile inputs, its unreadable files), or the scratch's allowance widens to the rest of the archive or to a tmp-task
+// folder elsewhere.
+test("an agent's scratch folder is not read, and a hidden character beside it is refused", () => {
+  const root = makeCopy("hidden-agents-scratch");
+  const refused = ["agents/README.md", "agents/tester/notes/tmp-task/x.md", "crates/tmp-task/x.rs"];
+  for (const file of ["agents/tester/tmp-task/a/hostile.md", ...refused]) {
+    mkdirSync(join(root, file, ".."), { recursive: true });
+    writeFileSync(join(root, file), `a ${String.fromCodePoint(0x202e)}b\n`);
+  }
+  writeFileSync(join(root, "agents", "tester", "tmp-task", "unread.txt"), "", { mode: 0o000 });
+  const stderr = `${refused.map((file) => `${file}:1\n`).join("")}${REFUSAL}`;
+  assert.deepEqual(runCheck(root), { status: 1, stdout: "", stderr });
+  for (const file of refused) rmSync(join(root, file));
+  assert.equal(runCheck(root).status, 0);
+});
+
+// catches: a folder of agents/ that cannot be listed passes as clean (find's error swallowed).
+test("a folder of agents/ that cannot be read fails the check instead of passing", (context) => {
+  if (process.getuid?.() === 0) return context.skip("root reads a folder without permissions");
+  const root = makeCopy("hidden-agents-unreadable");
+  const folder = join(root, "agents", "locked");
+  mkdirSync(folder);
+  chmodSync(folder, 0o000);
+  let run;
+  try {
+    run = runCheck(root);
+  } finally {
+    chmodSync(folder, 0o755);
+  }
+  const findRefusal = "find: 'agents/locked': Permission denied\n";
+  const listingRefusal = "error: the checked places cannot be listed (its message is above)\n";
+  assert.deepEqual(run, { status: 1, stdout: "", stderr: `${findRefusal}${listingRefusal}` });
+});
+
 // catches: a file grep could not read passes as clean (grep's error swallowed).
 test("a folder that cannot be read fails the check instead of passing", (context) => {
   if (process.getuid?.() === 0) return context.skip("root reads a folder without permissions");
