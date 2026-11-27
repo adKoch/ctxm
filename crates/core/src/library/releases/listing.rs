@@ -50,24 +50,34 @@ pub fn open_version<'a>(
     store: &'a dyn ReleaseStore,
     release: &TemplateReference,
 ) -> Result<Option<Box<dyn LibraryStore + 'a>>, StoreError> {
-    let Some(version) = release.version() else {
+    match find_release(store, release)? {
+        Some(found) => open_release(store, release, &found).map(Some),
+        None => Ok(None),
+    }
+}
+
+/// The release of the version the reference names, opening nothing; `None` when the template
+/// has no such version, or the reference names no version.
+pub(crate) fn find_release(
+    store: &dyn ReleaseStore,
+    reference: &TemplateReference,
+) -> Result<Option<Release>, StoreError> {
+    let Some(version) = reference.version() else {
         return Ok(None);
     };
     // Finding one version needs no order, so the list is not sorted.
-    let listed = store.list_releases(release.name())?;
-    match find_written(&listed, version) {
-        Some(found) => open_release(store, release, found).map(Some),
-        None => Ok(None),
-    }
+    let listed = store.list_releases(reference.name())?;
+    Ok(find_written(&listed, version).cloned())
 }
 
 fn find_written<'a>(releases: &'a [Release], version: &Version) -> Option<&'a Release> {
     releases.iter().find(|release| &release.version == version)
 }
 
-/// A release whose commit the library does not hold is the store's failure: never a version
-/// that does not exist, and never the library as it is now.
-fn open_release<'a>(
+/// The library as it was at `release` of the template `reference` names. A release whose commit
+/// the library does not hold is the store's failure: never a version that does not exist, and
+/// never the library as it is now.
+pub(crate) fn open_release<'a>(
     store: &'a dyn ReleaseStore,
     reference: &TemplateReference,
     release: &Release,

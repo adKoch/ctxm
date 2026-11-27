@@ -7,6 +7,7 @@ mod author_marks;
 mod author_merge_types;
 mod author_refusals;
 mod author_support;
+pub(crate) mod changed_since_release;
 mod copy_modes;
 mod copy_refusals;
 mod copying;
@@ -27,10 +28,13 @@ mod version_grammar;
 mod version_order;
 mod version_reference;
 pub(crate) mod version_support;
+mod versioned_link_problems;
+mod versioned_links;
+mod versioned_reads;
 
 use memory_store::MemoryStore;
 
-use crate::library::{flatten, FlatEntry, Library};
+use crate::library::{flatten, FlatEntry, Library, ReadFrom};
 use crate::MergeType;
 
 fn entry(source: &str, fragment: &str, target: &str, merge_type: Option<MergeType>) -> FlatEntry {
@@ -40,6 +44,7 @@ fn entry(source: &str, fragment: &str, target: &str, merge_type: Option<MergeTyp
         merge_type,
         render: false,
         source: source.to_string(),
+        read_from: ReadFrom::Now,
     }
 }
 

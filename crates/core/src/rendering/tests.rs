@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use super::*;
-use crate::library::FlatEntry;
+use crate::library::{FlatEntry, ReadFrom};
 
 fn entry(fragment: &str, render: bool) -> FlatEntry {
     FlatEntry {
@@ -10,6 +10,7 @@ fn entry(fragment: &str, render: bool) -> FlatEntry {
         merge_type: None,
         render,
         source: "t".to_string(),
+        read_from: ReadFrom::Now,
     }
 }
 

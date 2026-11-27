@@ -13,7 +13,7 @@ use crate::history::{
     compose_own_layer, own_fragment_path, read_own_layer, FileChange, History, ManagedFile,
     ProjectFile, ProjectFiles,
 };
-use crate::library::{FlatEntry, OWN_LAYER};
+use crate::library::{FlatEntry, ReadFrom, OWN_LAYER};
 use crate::rendering::{ProjectBuiltins, RenderContext};
 
 use super::error::UnapplyError;
@@ -94,6 +94,7 @@ fn fragment_of(own: &OwnFragment) -> Fragment {
         merge_type: own.merge_type,
         render: own.render,
         source: OWN_LAYER.to_string(),
+        read_from: ReadFrom::Now,
     };
     Fragment {
         entry,

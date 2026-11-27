@@ -8,7 +8,7 @@ How a core function is given a library's releases, and how it reads a template a
 
 ## Where the releases go
 - A function that flattens a template, builds a lineage or reads a flattened entry's fragments takes a `Library` (`handle.rs`): the `&dyn LibraryStore` and the `&dyn ReleaseStore` of one library together, in the place the store had. So does every function on the way to one, from the entry point down.
-- The fragment readers are `apply/fragments.rs` `read`, `update/whole.rs` `read_fragments` and `copy/fragments.rs` `copy_all`: they read an entry's bytes, its executable mark and a directory fragment's files, which a versioned link reads at its release.
+- The fragment readers are `apply/fragments.rs` `read`, `update/whole.rs` `read_fragments` and `copy/fragments.rs` `copy_all`: they read an entry's bytes, its executable mark and a directory fragment's files, each at the entry's `read_from` (`../../links/extending.md`). Their helpers take the `&dyn LibraryStore` opened there.
 - An entry point makes it from its one adapter with `Library::of(&adapter)`; an overlay (an unsaved template, a copy's links) keeps the releases with `library.over(&overlay)`.
 - A new path of that kind takes its `Library` from its caller and reads `library.releases`; it takes no parameter of its own for them. A struct holds only the half it reads.
 - A function that only reads content and reaches none of these keeps `&dyn LibraryStore`.
@@ -17,7 +17,7 @@ How a core function is given a library's releases, and how it reads a template a
 - Name the template by a `TemplateReference` (`parse` or `at`), which checked the name; `Releases::read` and `open_version` take nothing else.
 - A list, the latest or one version: `Releases::read`. Never use `list_releases` as it comes: a store's order means nothing.
 - Content at a version: `open_version`. Content at a commit: `store.open_commit`, whose `commit` field is the full id to record. Refuse `None` where it is met, naming the template with its version or commit.
-- A function that holds a `Release` and needs its content makes `open_release` (`listing.rs`) public; it does not list again.
+- A function that holds a `Release` and needs its content calls `open_release` (`listing.rs`, crate-wide); it does not list again.
 
 ## In a test
 - No releases: `Library::of(&store)` with a `MemoryStore`, whose `ReleaseStore` has no release and no commit.
