@@ -43,3 +43,34 @@ file at the RC.
 ## Q-O10: the metrics fingerprint per template (open since milestone 1, blocks AD-A8 only)
 - Main decides it after 4A, under the delegation, and records it here.
 - `url` floor (`url >=2.5.9` as a direct dependency, proposed by the problem-solver): not taken. It would add a direct dependency edge only to hold a floor; the audit already fails if a later lock goes back to 2.5.8.
+
+## W2's gaps and questions (librarian `v0.8-W2`, 2026-11-27)
+1. `docs/setup.md:25` says `setpriv` is used "by no script yet", but the browser check uses it.
+   - Decision: correct the line.
+   - Carried out: `v0.8-W2-docs-followups` (problem-solver).
+2. `CLAUDE.md` says end-to-end tests are the release-tester's, but `tests/e2e`'s Rust tests run in the minimal tier.
+   - Decision: keep the wiring. The Rust e2e tests stay in `scripts/check.sh`, which takes 78-117 s of its 300 s
+     budget; `wiki/pages/development/tiers.md` is the record of what runs where. The release-tester keeps the scripted
+     journeys, the browser check and its own runs. The `CLAUDE.md` line is the project's own layer (managed), so it is
+     not changed inside 0.8.
+   - Why: moving fast, deterministic tests out of the minimal check would catch less on every change and gain nothing.
+     A ctxm write needs the owner to see the draft.
+   - For the RC report: an own-layer draft that words the line as "the release-tester's journeys and browser checks".
+3. `behaviours.md` lists `use-two-versions` as built "in the core" at milestone 3.
+   - Decision: that counts. REQ-010's behaviour list names `use-two-versions` for the core only (request.md line 174).
+     4B adds its clash warning, and the final test checks it.
+4. How an accepted-advisory entry lands with a `flake.lock` refresh.
+   - Decision: an accepted entry lands in the same commit as the refresh that brings the advisory, because before
+     that data the entry matches nothing and the audit fails. An upgrade lands first, by itself; then the refresh is
+     committed as a change of its own (both commits pass). This follows the url-upgrade inspector's nit, which shows
+     the upgrade's `Docs:` line is wrong for an upgrade. Elsewhere `flake.lock` stays a change of its own (nix rule 3).
+   - Carried out: `v0.8-W2-docs-followups` splits `accepted-advisories.md` and words `development/scripts.md:30`,
+     `docs/scripts.md:268,279` and `update-advisories.sh`'s comment and output this way.
+5. Code comments in `crates/*/src/releases.rs` name `port/README.md` for text that moved to `port/reading.md` and
+   `port/git-adapter.md`.
+   - Decision: point them at the new pages, in the same docs item.
+
+## AD-B3 inspector round 3 nits (2026-11-27)
+- Merged on 0 blocking (library 8b5bf1f). Nit 1 (a column order across setups that follows the fingerprint, not the
+  release) is left as documented ("within a setup"). Ordering setups by release needs a release order across projects
+  that the set does not define. All four nits are saved as proposal `compare-r3-nits` for the group's sorting.
