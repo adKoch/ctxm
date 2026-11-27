@@ -5,10 +5,9 @@
 use super::copy_modes::mixed;
 use super::copying::request as copy_request;
 use super::memory_store::MemoryStore;
-use crate::library::Library;
 use crate::library::{
-    compose, compose_copy, compose_link, flatten, CopyError, EntryProblem, Item, LibraryError,
-    LinkRequest, Manifest, PathProblem,
+    compose, compose_copy, compose_link, flatten, CopyError, EntryProblem, Item, Library,
+    LibraryError, LinkRequest, Manifest, PathProblem,
 };
 
 fn request(name: &str, sources: &[&str]) -> LinkRequest {

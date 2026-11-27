@@ -1,8 +1,9 @@
 //! The canonical path form: one spelling per path, refused rather than normalised.
 
 use super::MemoryStore;
-use crate::library::Library;
-use crate::library::{check_relative, check_storable, escaped, flatten, LibraryError, PathProblem};
+use crate::library::{
+    check_relative, check_storable, escaped, flatten, Library, LibraryError, PathProblem,
+};
 
 fn refused(path: &str) -> PathProblem {
     check_relative(path).expect_err(path)

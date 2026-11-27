@@ -1,5 +1,4 @@
-use ctxm_core::library::Library;
-use ctxm_core::library::{escaped, flatten, LibraryStore};
+use ctxm_core::library::{escaped, flatten, Library, LibraryStore};
 
 use super::builder::TestRepository;
 

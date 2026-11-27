@@ -198,30 +198,3 @@ impl History {
             .push(changed.with_template(&release.template, &release.manifest));
     }
 }
-
-/// The library as it is now: the content of its last commit.
-impl LibraryStore for MemoryLibrary {
-    fn read_template(&self, name: &str) -> Result<Option<String>, StoreError> {
-        self.history.borrow().now().read_template(name)
-    }
-
-    fn fragment_exists(&self, path: &str) -> Result<bool, StoreError> {
-        self.history.borrow().now().fragment_exists(path)
-    }
-
-    fn read_fragment(&self, path: &str) -> Result<Option<Vec<u8>>, StoreError> {
-        self.history.borrow().now().read_fragment(path)
-    }
-
-    fn is_executable(&self, path: &str) -> Result<bool, StoreError> {
-        self.history.borrow().now().is_executable(path)
-    }
-
-    fn list_fragment_files(&self, directory: &str) -> Result<Vec<String>, StoreError> {
-        self.history.borrow().now().list_fragment_files(directory)
-    }
-
-    fn list_templates(&self) -> Result<Vec<String>, StoreError> {
-        self.history.borrow().now().list_templates()
-    }
-}

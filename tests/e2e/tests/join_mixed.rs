@@ -2,10 +2,9 @@
 //! ADR-017): the followed source's later changes reach it, the copied one's do not, and a clash
 //! is refused before anything is written.
 
-use ctxm_core::library::Library;
 use ctxm_core::library::{
-    compose, ComposeError, ComposeRequest, ComposeSource, Item, LibraryStore, LibraryWriter,
-    Manifest,
+    compose, ComposeError, ComposeRequest, ComposeSource, Item, Library, LibraryStore,
+    LibraryWriter, Manifest,
 };
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok};
 use ctxm_e2e::copy_support::{assert_unchanged, snapshot};

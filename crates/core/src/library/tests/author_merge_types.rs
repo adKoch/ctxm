@@ -3,10 +3,9 @@
 
 use super::author_support::{file, kept, link, request, written};
 use super::memory_store::MemoryStore;
-use crate::library::Library;
 use crate::library::{
     plan_new_template, plan_template_edit, AuthorError, AuthorRequest, AuthoredEntry, EntryProblem,
-    FragmentSource, LibraryError, WrittenFragment,
+    FragmentSource, Library, LibraryError, WrittenFragment,
 };
 use crate::merge_type::MergeType;
 

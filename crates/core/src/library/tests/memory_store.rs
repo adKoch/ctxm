@@ -1,4 +1,5 @@
-//! Test support: an in-memory `LibraryStore`, built by hand or from the fixture library.
+//! Test support: an in-memory `LibraryStore` with no past (a `ReleaseStore` with no release),
+//! built by hand or from the fixture library.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;

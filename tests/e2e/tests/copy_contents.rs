@@ -1,7 +1,6 @@
 //! What a copy carries over: merged variable defaults and awkward source names (TSK-022).
 
-use ctxm_core::library::Library;
-use ctxm_core::library::{compose_copy, flatten, LibraryStore, LibraryWriter, Manifest};
+use ctxm_core::library::{compose_copy, flatten, Library, LibraryStore, LibraryWriter, Manifest};
 use ctxm_e2e::copy_support::copy_request as request;
 use ctxm_e2e::library_repo::LibraryRepo;
 

@@ -1,12 +1,11 @@
 //! A template written from scratch, stored as one library commit (TSK-082, REQ-004 §4) and then
 //! read by the CLI like any other.
 
-use ctxm_core::library::Library;
 use std::collections::BTreeMap;
 
 use ctxm_core::library::{
-    plan_new_template, AuthorRequest, AuthoredEntry, AuthoredFile, FragmentSource, LibraryWriter,
-    WrittenFragment,
+    plan_new_template, AuthorRequest, AuthoredEntry, AuthoredFile, FragmentSource, Library,
+    LibraryWriter, WrittenFragment,
 };
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};

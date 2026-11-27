@@ -65,7 +65,7 @@ impl<'a> UpdateRequest<'a> {
 /// The plan of updating every template of the project that applied `request.template`, or the
 /// one reason it cannot be planned. Nothing is written: the project is only read.
 pub fn plan_update(
-    library: Library,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &UpdateRequest,
 ) -> Result<UpdatePlan, UpdateError> {
@@ -87,7 +87,7 @@ pub fn plan_update(
 /// the owner's edits and the other templates' parts are kept. The caller checked that the
 /// template is not listed yet.
 pub(crate) fn plan_added(
-    library: Library,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     added: Added,
 ) -> Result<UpdatePlan, UpdateError> {
@@ -115,7 +115,7 @@ pub(crate) struct Added<'a> {
 /// files none of them writes are given back by `out.give_back`. The caller checked that the
 /// template is listed.
 pub(crate) fn plan_taken_out(
-    library: Library,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     out: TakenOut,
 ) -> Result<UpdatePlan, UpdateError> {
@@ -154,7 +154,7 @@ pub(crate) struct Drafted<'a> {
 /// The plan of making a draft the project's setup, planned with the steps of every other plan,
 /// and the marks of each file's lines (REQ-009 §2.4, §2.6, §3). Nothing is written.
 pub(crate) fn plan_drafted(
-    library: Library,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     drafted: Drafted,
 ) -> Result<MarkedPlan, UpdateError> {

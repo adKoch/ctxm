@@ -1,11 +1,10 @@
 //! The executable bit of a fragment is read, and kept by a copy (TSK-025). Trees are built with
 //! the tree builder, so entries a file system cannot hold (symlinks, submodules) are possible.
 
-use ctxm_core::library::Library;
 use std::collections::BTreeMap;
 
 use ctxm_core::library::{
-    compose_copy, CopyError, CopyRequest, LibraryError, LibraryStore, LibraryWriter,
+    compose_copy, CopyError, CopyRequest, Library, LibraryError, LibraryStore, LibraryWriter,
 };
 use git2::{FileMode, Oid, Repository, Signature};
 

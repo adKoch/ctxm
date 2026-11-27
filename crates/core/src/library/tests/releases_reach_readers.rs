@@ -1,15 +1,21 @@
-//! Every path that flattens a template is given the library with its releases (3K): through a
-//! library that has releases each path plans what it plans through a store with none.
+//! Every path that flattens a template is given the library with its releases: through a library
+//! that has releases each path plans what it plans through the same content with none. Until
+//! flattening reads a release these cannot see a path that drops the releases; they hold that
+//! passing them changes nothing.
 
 use std::collections::BTreeMap;
 
 use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
 use crate::apply::{plan_apply, ApplyRequest};
-use crate::draft::{plan_draft, Draft, PreviewRequest};
+use crate::draft::{plan_draft, preview_draft, Draft, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::ProjectFiles;
-use crate::library::{compose_copy, flatten, CopyRequest, Library};
+use crate::library::{
+    compose, compose_copy, compose_link, flatten, lineage, plan_new_template, AuthorRequest,
+    AuthoredEntry, ComposeRequest, ComposeSource, CopyRequest, Library, LinkRequest, Manifest,
+    ReleaseStore,
+};
 use crate::rendering::ProjectBuiltins;
 use crate::update::{plan_update, UpdateRequest};
 
@@ -21,8 +27,15 @@ fn content() -> MemoryStore {
         .with_fragment_bytes("rule.md", b"Use go.\n")
 }
 
-fn released() -> MemoryLibrary {
-    MemoryLibrary::new(content()).with_release("go", "1.0", 100)
+/// What `plan` gives through the content with a release of `go`, and through the content alone.
+fn with_and_without<Planned>(plan: impl Fn(Library<'_>) -> Planned) -> (Planned, Planned) {
+    let store = content();
+    let past = MemoryLibrary::new(content()).with_release("go", "1.0", 100);
+    let with = plan(Library {
+        store: &store,
+        releases: &past,
+    });
+    (with, plan(Library::of(&store)))
 }
 
 fn builtins() -> ProjectBuiltins {
@@ -45,93 +58,129 @@ fn apply_request<'a>(
     }
 }
 
-// catches: a path that plans differently, or no longer plans, once the library it is given has releases.
-#[test]
-fn flattening_through_a_library_with_releases_gives_what_a_store_without_gives() {
-    let with = flatten(Library::of(&released()), "go").unwrap();
-
-    assert_eq!(with, flatten(Library::of(&content()), "go").unwrap());
-}
-
-// catches: a path that plans differently, or no longer plans, once the library it is given has releases.
-#[test]
-fn applying_through_a_library_with_releases_plans_what_a_store_without_plans() {
-    let (values, project) = (BTreeMap::new(), builtins());
-    let request = apply_request(&values, &project);
-
-    let with = plan_apply(
-        Library::of(&released()),
-        &MemoryProject::default(),
-        &request,
-    );
-
-    let without = plan_apply(Library::of(&content()), &MemoryProject::default(), &request);
-    assert_eq!(with.unwrap().id(), without.unwrap().id());
-}
-
-// catches: a path that plans differently, or no longer plans, once the library it is given has releases.
-#[test]
-fn updating_through_a_library_with_releases_plans_what_a_store_without_plans() {
-    let (values, builtins) = (BTreeMap::new(), builtins());
-    let mut project = MemoryProject::default();
-    let first = plan_apply(
-        Library::of(&content()),
-        &project,
-        &apply_request(&values, &builtins),
-    );
-    project.write_all(first.unwrap().write_plan()).unwrap();
-    let request = UpdateRequest {
-        template: "go",
-        source: "local",
-        commit: "c2",
-        values: &values,
-        project: &builtins,
-    };
-
-    let with = plan_update(Library::of(&released()), &project, &request);
-
-    let without = plan_update(Library::of(&content()), &project, &request);
-    assert_eq!(with.unwrap().id(), without.unwrap().id());
-}
-
-// catches: a path that plans differently, or no longer plans, once the library it is given has releases.
-#[test]
-fn planning_a_draft_through_a_library_with_releases_plans_what_a_store_without_plans() {
-    let draft = Draft {
+fn draft() -> Draft {
+    Draft {
         templates: vec!["go".to_string()],
         values: BTreeMap::new(),
         commit: "c1".to_string(),
         own: Vec::new(),
+    }
+}
+
+// catches: an overlay's library (an author's, a copy's) that loses the releases it was made from.
+#[test]
+fn a_library_over_another_view_of_the_content_keeps_its_releases() {
+    let (store, view) = (content(), MemoryStore::default());
+    let past = MemoryLibrary::new(content()).with_release("go", "1.0", 100);
+    let library = Library {
+        store: &store,
+        releases: &past,
     };
-    let project_builtins = builtins();
+
+    let over = library.over(&view);
+
+    assert_eq!(over.releases.list_releases("go"), past.list_releases("go"));
+    assert_eq!(over.store.read_template("go").unwrap(), None);
+}
+
+// catches: flattening or a lineage that refuses, or answers otherwise, once its library has releases.
+#[test]
+fn flattening_and_a_lineage_give_the_same_with_releases() {
+    let manifest = Manifest::parse("go", TEMPLATE).unwrap();
+    let (with, without) = with_and_without(|library| {
+        let flattened = flatten(library, "go").unwrap();
+        (flattened, lineage(library, "go", &manifest).unwrap())
+    });
+
+    assert_eq!(with, without);
+}
+
+// catches: an apply or an update that refuses, or plans otherwise, once its library has releases.
+#[test]
+fn applying_and_updating_plan_the_same_with_releases() {
+    let (values, project) = (BTreeMap::new(), builtins());
+    let mut applied = MemoryProject::default();
+    let first = plan_apply(
+        Library::of(&content()),
+        &applied,
+        &apply_request(&values, &project),
+    );
+    applied.write_all(first.unwrap().write_plan()).unwrap();
+    let update = UpdateRequest {
+        template: "go",
+        source: "local",
+        commit: "c2",
+        values: &values,
+        project: &project,
+    };
+
+    let (with, without) = with_and_without(|library| {
+        let request = apply_request(&values, &project);
+        let apply = plan_apply(library, &MemoryProject::default(), &request).unwrap();
+        let update = plan_update(library, &applied, &update).unwrap();
+        (apply.id().to_string(), update.id().to_string())
+    });
+
+    assert_eq!(with, without);
+}
+
+// catches: a draft's plan or preview that refuses, or plans otherwise, once its library has releases.
+#[test]
+fn a_draft_plans_and_previews_the_same_with_releases() {
+    let (draft, project) = (draft(), builtins());
     let request = PreviewRequest {
         draft: &draft,
         source: "local",
         commit: "c1",
-        project: &project_builtins,
+        project: &project,
     };
 
-    let with = plan_draft(
-        Library::of(&released()),
-        &MemoryProject::default(),
-        &request,
-    );
+    let (with, without) = with_and_without(|library| {
+        let plan = plan_draft(library, &MemoryProject::default(), &request).unwrap();
+        let preview = preview_draft(library, &MemoryProject::default(), &request).unwrap();
+        (plan.plan().id().to_string(), preview.id)
+    });
 
-    let without = plan_draft(Library::of(&content()), &MemoryProject::default(), &request);
-    assert_eq!(with.unwrap().plan().id(), without.unwrap().plan().id());
+    assert_eq!(with, without);
 }
 
-// catches: a path that plans differently, or no longer plans, once the library it is given has releases.
+// catches: a copy, a composition, a link or a new template that refuses, or plans otherwise, once
+// its library has releases.
 #[test]
-fn copying_through_a_library_with_releases_plans_what_a_store_without_plans() {
-    let request = CopyRequest {
-        name: "go-copy".to_string(),
-        sources: vec!["go".to_string()],
-        commit: "c1".to_string(),
-    };
+fn copying_composing_linking_and_authoring_plan_the_same_with_releases() {
+    let sources = vec!["go".to_string()];
+    let (with, without) = with_and_without(|library| {
+        let copy = CopyRequest {
+            name: "go-copy".to_string(),
+            sources: sources.clone(),
+            commit: "c1".to_string(),
+        };
+        let composed = ComposeRequest {
+            name: "go-mix".to_string(),
+            sources: vec![ComposeSource {
+                template: "go".to_string(),
+                follow: false,
+            }],
+            commit: "c1".to_string(),
+            description: None,
+        };
+        let link = LinkRequest {
+            name: "go-link".to_string(),
+            sources: sources.clone(),
+        };
+        let authored = AuthorRequest {
+            name: "go-own".to_string(),
+            description: None,
+            variables: BTreeMap::new(),
+            entries: vec![AuthoredEntry::Link("go".to_string())],
+        };
+        (
+            compose_copy(library, &copy).unwrap(),
+            compose(library, &composed).unwrap(),
+            compose_link(library, &link).unwrap(),
+            plan_new_template(library, &authored).unwrap(),
+        )
+    });
 
-    let with = compose_copy(Library::of(&released()), &request).unwrap();
-
-    let without = compose_copy(Library::of(&content()), &request).unwrap();
-    assert_eq!(with.manifest, without.manifest);
+    assert_eq!(with, without);
 }

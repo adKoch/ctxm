@@ -1,7 +1,6 @@
 //! A copy that cannot be made leaves the library, its index and the working tree exactly as they were (TSK-022).
 
-use ctxm_core::library::Library;
-use ctxm_core::library::{compose_copy, LibraryWriter, WriteError};
+use ctxm_core::library::{compose_copy, Library, LibraryWriter, WriteError};
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::copy_support::{
     assert_unchanged, copy_request as request, plan_for_my_game, snapshot,

@@ -80,7 +80,7 @@ impl PreviewFile {
 /// The preview of `request.draft` on the project, planned at `request`'s commit, or the one
 /// reason it cannot be planned. Nothing is written.
 pub fn preview_draft(
-    library: Library,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &PreviewRequest,
 ) -> Result<DraftPreview, PreviewError> {

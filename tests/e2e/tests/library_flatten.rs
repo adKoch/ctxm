@@ -1,7 +1,6 @@
 //! Flattening a real Claude-workflow library read through the git adapter (TSK-010, TSK-012, TSK-023).
 
-use ctxm_core::library::Library;
-use ctxm_core::library::{flatten, LibraryError};
+use ctxm_core::library::{flatten, Library, LibraryError};
 use ctxm_core::MergeType;
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok, CLAUDE_FRAGMENT};
 use ctxm_e2e::library_repo::LibraryRepo;

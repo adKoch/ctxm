@@ -28,10 +28,9 @@ mod version_order;
 mod version_reference;
 pub(crate) mod version_support;
 
-use crate::library::Library;
 use memory_store::MemoryStore;
 
-use crate::library::{flatten, FlatEntry};
+use crate::library::{flatten, FlatEntry, Library};
 use crate::MergeType;
 
 fn entry(source: &str, fragment: &str, target: &str, merge_type: Option<MergeType>) -> FlatEntry {

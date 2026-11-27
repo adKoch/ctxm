@@ -6,6 +6,7 @@
 //! code 2, as an update); so is the project's draft, applied when no template is named
 //! (`drafted`, REQ-009 §2.6). A written apply registers the project for `ctxm update --all`
 //! (ADR-004 decision 7).
+// Over 200 lines: the session and the planner it asks; apart, neither reads without the other.
 
 mod added;
 mod applied;

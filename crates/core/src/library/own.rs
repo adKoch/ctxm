@@ -23,7 +23,7 @@ pub const OWN_LAYER: &str = ".";
 /// Own targets follow the path rules of a template's (`check_relative`, each once); the draft
 /// checks the rest (case, `.ctxm/`) when it is stored and read.
 pub fn flatten_with_own(
-    library: Library,
+    library: Library<'_>,
     templates: &[String],
     own: &[OwnFragment],
 ) -> Result<Flattened, LibraryError> {

@@ -16,7 +16,7 @@ pub struct LinkRequest {
 /// anything is returned, so it is refused, as `compose_copy` refuses it, when the name is taken
 /// or not canonical, there is no source or one twice, a source is missing or broken, or a source
 /// links back to the new name (a cycle).
-pub fn compose_link(library: Library, request: &LinkRequest) -> Result<CopyPlan, CopyError> {
+pub fn compose_link(library: Library<'_>, request: &LinkRequest) -> Result<CopyPlan, CopyError> {
     check_request(library.store, &request.name, &request.sources)?;
     flatten_sources(library, &request.name, &request.sources)?;
     let manifest = links_to(&request.sources);

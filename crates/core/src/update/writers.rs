@@ -14,7 +14,7 @@ use crate::library::{flatten, Library};
 pub(super) struct Writers(BTreeMap<String, Vec<String>>);
 
 impl Writers {
-    pub fn read(library: Library, templates: &[String]) -> Result<Self, ApplyError> {
+    pub fn read(library: Library<'_>, templates: &[String]) -> Result<Self, ApplyError> {
         let mut writers: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for template in templates {
             for target in targets_of(library, template)? {
@@ -40,8 +40,8 @@ impl Writers {
 }
 
 /// Every target file of `template`'s fragments, a directory fragment's files included.
-fn targets_of(library: Library, template: &str) -> Result<Vec<String>, ApplyError> {
+fn targets_of(library: Library<'_>, template: &str) -> Result<Vec<String>, ApplyError> {
     let entries = flatten(library, template)?.entries;
-    let files = fragments::read(library.store, &entries)?;
+    let files = fragments::read(library, &entries)?;
     Ok(files.into_iter().map(|file| file.entry.target).collect())
 }

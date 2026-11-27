@@ -2,10 +2,9 @@
 //! stores it as one commit like a copy, without any fragment. A template following some sources
 //! and copying others (TSK-069) is one commit too.
 
-use ctxm_core::library::Library;
 use ctxm_core::library::{
-    compose, compose_link, flatten, ComposeRequest, ComposeSource, CopyError, Item, LibraryStore,
-    LibraryWriter, LinkRequest, Manifest,
+    compose, compose_link, flatten, ComposeRequest, ComposeSource, CopyError, Item, Library,
+    LibraryStore, LibraryWriter, LinkRequest, Manifest,
 };
 
 use super::builder::TestRepository;

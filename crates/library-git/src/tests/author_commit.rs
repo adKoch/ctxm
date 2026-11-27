@@ -1,8 +1,7 @@
 //! An authored template stored as one commit (TSK-082, ADR-019 §2–3): a new one with its files, an
 //! edit that changes only its own, both checked out clean.
 
-use ctxm_core::library::Library;
-use ctxm_core::library::{flatten, LibraryStore, LibraryWriter};
+use ctxm_core::library::{flatten, Library, LibraryStore, LibraryWriter};
 use git2::FileMode;
 
 use super::author_support::{

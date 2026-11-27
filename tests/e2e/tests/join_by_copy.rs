@@ -1,7 +1,6 @@
 //! Join by copy: a new template made of copies, recorded with forked-from, in one library commit (TSK-022).
 
-use ctxm_core::library::Library;
-use ctxm_core::library::{compose_copy, CopyPlan, LibraryStore, LibraryWriter, Manifest};
+use ctxm_core::library::{compose_copy, CopyPlan, Library, LibraryStore, LibraryWriter, Manifest};
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok, views, SKILL_SCRIPT};
 use ctxm_e2e::copy_support::copy_request as request;
 use ctxm_e2e::library_repo::LibraryRepo;

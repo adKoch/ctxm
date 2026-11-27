@@ -1,9 +1,8 @@
 //! Helpers for the join-by-copy tests: requests, a ready plan, and a snapshot that proves "nothing changed".
 
-use ctxm_core::library::Library;
 use std::path::PathBuf;
 
-use ctxm_core::library::{compose_copy, CopyPlan, CopyRequest};
+use ctxm_core::library::{compose_copy, CopyPlan, CopyRequest, Library};
 use ctxm_library_git::GitLibrary;
 
 use crate::library_repo::LibraryRepo;

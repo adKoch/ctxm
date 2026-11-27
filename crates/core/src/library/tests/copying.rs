@@ -1,9 +1,8 @@
 //! Join by copy (TSK-022): composing a plan from the fixture library; the git side has its own tests.
 
 use super::memory_store::MemoryStore;
-use crate::library::Library;
 use crate::library::{
-    compose_copy, flatten, CopyPlan, CopyRequest, FlatEntry, Item, LibraryStore, Manifest,
+    compose_copy, flatten, CopyPlan, CopyRequest, FlatEntry, Item, Library, LibraryStore, Manifest,
 };
 use crate::MergeType;
 

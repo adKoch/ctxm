@@ -1,11 +1,15 @@
-//! The library as a core function reads it: its content and its releases, from one adapter.
+//! The one handle a core function has on a library: its content and its releases, from one
+//! adapter.
 
 use super::releases::ReleaseStore;
 use super::store::LibraryStore;
 
-/// The two read ports of one library, passed together where a function flattens a template or
-/// reads a flattened entry. An entry point makes it from its one adapter with `Library::of`; a
-/// store that overlays another (an unsaved template, a copy) keeps the releases with `over`.
+/// The two read ports of one library, passed together to every function that flattens a
+/// template, builds its lineage or reads a flattened entry's fragments (their bytes, their
+/// executable mark, a directory fragment's files), and to every caller on the way there. An entry
+/// point makes it from its one adapter with `Library::of`; a store that overlays another (an
+/// unsaved template, a copy) keeps the releases with `over`. A function that only reads content
+/// and reaches none of these takes `&dyn LibraryStore`.
 #[derive(Clone, Copy)]
 pub struct Library<'a> {
     pub store: &'a dyn LibraryStore,

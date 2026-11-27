@@ -1,13 +1,12 @@
 //! Test support for storing authored templates: requests over the fixture library, the plans the
 //! core makes of them, and a snapshot of everything a refused save must leave as it was.
 
-use ctxm_core::library::Library;
 use std::collections::BTreeMap;
 use std::fs;
 
 use ctxm_core::library::{
     plan_new_template, plan_template_edit, AuthorPlan, AuthorRequest, AuthoredEntry, AuthoredFile,
-    FragmentSource, WrittenFragment,
+    FragmentSource, Library, WrittenFragment,
 };
 
 use super::builder::TestRepository;

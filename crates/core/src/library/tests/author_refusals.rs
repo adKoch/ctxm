@@ -1,12 +1,11 @@
 //! What planning an authored template refuses, each with its reason (TSK-081, REQ-004 §4).
 
-use crate::library::Library;
 use std::collections::BTreeMap;
 
 use super::author_support::{executable, file, kept, request, written};
 use super::memory_store::MemoryStore;
 use crate::library::{
-    plan_new_template, AuthorError, AuthorRequest, EntryProblem, LibraryError, PathProblem,
+    plan_new_template, AuthorError, AuthorRequest, EntryProblem, Library, LibraryError, PathProblem,
 };
 
 fn one_file(name: &str, target: &str, merge_type: Option<&str>) -> AuthorRequest {

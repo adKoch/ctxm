@@ -1,7 +1,6 @@
 //! A broken or unsafe template is refused before anything is written, with an error that names it (TSK-010, TSK-023, ADR-008).
 
-use ctxm_core::library::flatten;
-use ctxm_core::library::Library;
+use ctxm_core::library::{flatten, Library};
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::library_repo::LibraryRepo;
 

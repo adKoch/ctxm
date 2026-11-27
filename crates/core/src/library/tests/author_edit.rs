@@ -5,8 +5,7 @@ use super::author_support::{
     file, fragment, kept, link, read_back, request, target, written, written_paths,
 };
 use super::memory_store::MemoryStore;
-use crate::library::Library;
-use crate::library::{plan_template_edit, AuthorKind, AuthorRequest, Item};
+use crate::library::{plan_template_edit, AuthorKind, AuthorRequest, Item, Library};
 
 /// A template made by this planner: own fragments under `notes/`.
 const NOTES: &str = "\

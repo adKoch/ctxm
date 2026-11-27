@@ -1,12 +1,11 @@
 //! Planning a template written from scratch (TSK-081, ADR-019 §1–2).
 
-use crate::library::Library;
 use std::collections::BTreeMap;
 
 use super::author_support::{file, link, read_back, rendered, request, written, written_paths};
 use super::memory_store::MemoryStore;
 use crate::library::{
-    flatten, plan_new_template, AuthorKind, AuthorRequest, FragmentItem, Item, Manifest,
+    flatten, plan_new_template, AuthorKind, AuthorRequest, FragmentItem, Item, Library, Manifest,
 };
 
 fn notes() -> AuthorRequest {

@@ -3,9 +3,9 @@
 
 use super::copying::request;
 use super::memory_store::MemoryStore;
-use crate::library::Library;
 use crate::library::{
-    compose, compose_copy, flatten, ComposeRequest, ComposeSource, FragmentItem, Item, Manifest,
+    compose, compose_copy, flatten, ComposeRequest, ComposeSource, FragmentItem, Item, Library,
+    Manifest,
 };
 
 pub const COMMIT: &str = "0123456789abcdef0123456789abcdef01234567";

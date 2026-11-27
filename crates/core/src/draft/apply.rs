@@ -55,7 +55,7 @@ impl DraftPlan {
 /// The plan of applying `request.draft` to the project at `request`'s commit, or the one reason it
 /// cannot be planned. Nothing is written.
 pub fn plan_draft(
-    library: Library,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &PreviewRequest,
 ) -> Result<DraftPlan, PreviewError> {

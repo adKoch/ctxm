@@ -1,7 +1,6 @@
 //! The git adapter reads exactly what was committed at the pinned commit (TSK-012; ADR-005, ADR-009).
 
-use ctxm_core::library::Library;
-use ctxm_core::library::{flatten, LibraryStore};
+use ctxm_core::library::{flatten, Library, LibraryStore};
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok, views};
 use ctxm_e2e::library_repo::LibraryRepo;
 use ctxm_library_git::GitLibrary;

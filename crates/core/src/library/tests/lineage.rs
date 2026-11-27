@@ -2,8 +2,7 @@
 //! and the problems that never stop the walk.
 
 use super::memory_store::MemoryStore;
-use crate::library::Library;
-use crate::library::{lineage, Ancestor, AncestorKind, Lineage, Manifest};
+use crate::library::{lineage, Ancestor, AncestorKind, Library, Lineage, Manifest};
 
 pub(super) fn linking(names: &[&str]) -> String {
     let links = names

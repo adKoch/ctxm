@@ -43,10 +43,10 @@ pub struct CopyRequest {
 /// the sources in order would (diamonds included once, later sources overriding earlier ones),
 /// but owns its fragments: they are copied under `<name>/` so the source cannot change them.
 /// Nothing is returned when the name is taken, not canonical, or a source is broken or missing.
-pub fn compose_copy(library: Library, request: &CopyRequest) -> Result<CopyPlan, CopyError> {
+pub fn compose_copy(library: Library<'_>, request: &CopyRequest) -> Result<CopyPlan, CopyError> {
     check_request(library.store, &request.name, &request.sources)?;
     let flattened = flatten_sources(library, &request.name, &request.sources)?;
-    let fragments = fragments::copy_all(library.store, &request.name, &flattened.entries)?;
+    let fragments = fragments::copy_all(library, &request.name, &flattened.entries)?;
     fragments::check_free(library.store, &fragments)?;
     let manifest = copy_text(&flattened, request).render();
     Ok(CopyPlan::new(request, manifest, fragments))
@@ -99,7 +99,7 @@ fn check_sources(sources: &[String]) -> Result<(), CopyError> {
 /// The new template flattened as if it were stored linking `sources` in order: a missing or
 /// broken source and a cycle back to `name` are refused here.
 fn flatten_sources(
-    library: Library,
+    library: Library<'_>,
     name: &str,
     sources: &[String],
 ) -> Result<Flattened, CopyError> {

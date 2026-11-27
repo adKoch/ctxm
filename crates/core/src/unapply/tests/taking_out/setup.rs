@@ -5,8 +5,7 @@ use crate::apply::{plan_applying, ApplyRequest, Applying};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{FileChange, ProjectFiles, WritePlan};
 use crate::library::tests::memory_store::MemoryStore;
-use crate::library::Library;
-use crate::library::{LibraryAtCommit, LibraryStore, Release, ReleaseStore, StoreError};
+use crate::library::{Library, LibraryAtCommit, LibraryStore, Release, ReleaseStore, StoreError};
 use crate::rendering::ProjectBuiltins;
 use crate::unapply::{plan_unapplying, TakeOut, UnapplyError, Unapplying};
 

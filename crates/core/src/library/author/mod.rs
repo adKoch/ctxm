@@ -37,7 +37,7 @@ use super::{Library, Manifest};
 /// Plans a new template: refused when the name is taken or malformed, or anything it holds is.
 /// Its written fragments go under `local/fragments/<name>/` on paths the library does not use.
 pub fn plan_new_template(
-    library: Library,
+    library: Library<'_>,
     request: &AuthorRequest,
 ) -> Result<AuthorPlan, AuthorError> {
     check_template_name(&request.name)?;
@@ -59,7 +59,7 @@ pub fn plan_new_template(
 /// Plans an edit of the local template `request.name` to what `request` holds. Only what differs
 /// is written; files of other templates and fragments outside the template's own folder stay.
 pub fn plan_template_edit(
-    library: Library,
+    library: Library<'_>,
     request: &AuthorRequest,
 ) -> Result<AuthorPlan, AuthorError> {
     check_template_name(&request.name)?;

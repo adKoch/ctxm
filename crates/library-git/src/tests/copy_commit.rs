@@ -1,8 +1,7 @@
 //! Join by copy written to the git library (TSK-022): one commit, the user's work untouched.
 
-use ctxm_core::library::Library;
 use ctxm_core::library::{
-    compose_copy, flatten, CopyPlan, CopyRequest, LibraryStore, LibraryWriter, Manifest,
+    compose_copy, flatten, CopyPlan, CopyRequest, Library, LibraryStore, LibraryWriter, Manifest,
 };
 
 use super::builder::TestRepository;

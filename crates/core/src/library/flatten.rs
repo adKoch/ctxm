@@ -16,7 +16,7 @@ use super::store::LibraryStore;
 ///
 /// Two entries with the same fragment and target are one entry: it keeps the position of its
 /// first appearance, and the outer template's settings win over a linked template's.
-pub fn flatten(library: Library, template: &str) -> Result<Flattened, LibraryError> {
+pub fn flatten(library: Library<'_>, template: &str) -> Result<Flattened, LibraryError> {
     flatten_list(library, &[template.to_string()])
 }
 
@@ -24,7 +24,7 @@ pub fn flatten(library: Library, template: &str) -> Result<Flattened, LibraryErr
 /// that order (ADR-022 §1). The whole has no name of its own: every entry's `source` is a real
 /// template and `template` lists the names (`a, b`). A missing, broken or looping template is
 /// refused as when a template links it.
-pub fn flatten_list(library: Library, templates: &[String]) -> Result<Flattened, LibraryError> {
+pub fn flatten_list(library: Library<'_>, templates: &[String]) -> Result<Flattened, LibraryError> {
     let mut walk = Walk {
         store: library.store,
         stack: Vec::new(),

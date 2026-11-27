@@ -2,9 +2,8 @@
 
 use super::memory_store::MemoryStore;
 use crate::draft::OwnFragment;
-use crate::library::Library;
 use crate::library::{
-    flatten_list, flatten_with_own, EntryProblem, FlatEntry, LibraryError, OWN_LAYER,
+    flatten_list, flatten_with_own, EntryProblem, FlatEntry, Library, LibraryError, OWN_LAYER,
 };
 use crate::MergeType;
 

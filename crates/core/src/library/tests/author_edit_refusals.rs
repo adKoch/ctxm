@@ -2,8 +2,7 @@
 
 use super::author_support::{file, kept, request, written};
 use super::memory_store::MemoryStore;
-use crate::library::Library;
-use crate::library::{plan_template_edit, AuthorError};
+use crate::library::{plan_template_edit, AuthorError, Library};
 
 const OWN: &str = "[[entry]]\nfragment = \"notes/a.md\"\ntarget = \"a.md\"\n";
 

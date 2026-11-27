@@ -165,7 +165,7 @@ enum KindAnswer {
 
 /// A broken link or a cycle is the answer's `problem`, never a refusal.
 pub(super) fn lineage_answer(
-    library: Library,
+    library: Library<'_>,
     name: &str,
     manifest: &Manifest,
 ) -> Result<LineageAnswer, ApiError> {

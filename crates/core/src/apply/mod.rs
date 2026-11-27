@@ -54,7 +54,7 @@ pub enum Applying {
 /// applied: a template the project lists already is refused. Nothing is written: the project is
 /// only read.
 pub fn plan_applying(
-    library: Library,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
 ) -> Result<Applying, ApplyError> {
@@ -86,13 +86,13 @@ fn as_update<'a>(request: &ApplyRequest<'a>) -> UpdateRequest<'a> {
 /// has templates is refused: the same one again is an update, another one is added with
 /// `plan_applying`. Nothing is written: the project is only read.
 pub fn plan_apply(
-    library: Library,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
 ) -> Result<ApplyPlan, ApplyError> {
     let values = project_values(project, request)?;
     let flattened = flatten(library, request.template)?;
-    let fragments = fragments::read(library.store, &flattened.entries)?;
+    let fragments = fragments::read(library, &flattened.entries)?;
     let context = RenderContext::new(&flattened.variables, &values, request.project);
     let rendered = fragments::render(fragments, &context)?;
     let targets = targets::combine(&|path| Ok(project.read(path)?), &rendered)?;

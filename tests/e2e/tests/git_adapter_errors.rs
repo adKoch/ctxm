@@ -1,7 +1,6 @@
 //! The git adapter refuses what it cannot read, with errors that name the path or commit (TSK-012).
 
-use ctxm_core::library::flatten;
-use ctxm_core::library::Library;
+use ctxm_core::library::{flatten, Library};
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::library_repo::LibraryRepo;
 use ctxm_library_git::{GitLibrary, OpenError};

@@ -1,7 +1,6 @@
 //! Hazards on the write path: locks, symlinks, detached and bare repositories, hand-made plans (TSK-022).
 
-use ctxm_core::library::Library;
-use ctxm_core::library::{CopyPlan, LibraryWriter, NewFragment, WriteError};
+use ctxm_core::library::{CopyPlan, Library, LibraryWriter, NewFragment, WriteError};
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::copy_support::{assert_unchanged, plan_for_my_game, snapshot};
 use ctxm_library_git::GitLibrary;

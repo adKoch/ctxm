@@ -3,8 +3,7 @@
 
 use super::lineage::{ancestor, chain, lineage_of, linking, via};
 use super::memory_store::MemoryStore;
-use crate::library::Library;
-use crate::library::{flatten, AncestorKind, LibraryError};
+use crate::library::{flatten, AncestorKind, Library, LibraryError};
 
 fn cycle(names: &[&str]) -> Option<LibraryError> {
     let path = names.iter().map(|name| name.to_string()).collect();

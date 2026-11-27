@@ -53,7 +53,7 @@ enum StoredEntry {
 }
 
 /// The core's planner for a new template or for an edit.
-type Planner = fn(Library, &AuthorRequest) -> Result<AuthorPlan, AuthorError>;
+type Planner = fn(Library<'_>, &AuthorRequest) -> Result<AuthorPlan, AuthorError>;
 
 pub async fn create_template(
     State(state): State<AppState>,

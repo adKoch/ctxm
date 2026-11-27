@@ -4,8 +4,9 @@
 use super::copy_modes::mixed;
 use super::copying::request;
 use super::memory_store::MemoryStore;
-use crate::library::Library;
-use crate::library::{compose, compose_copy, escaped, ComposeError, CopyError, LibraryError};
+use crate::library::{
+    compose, compose_copy, escaped, ComposeError, CopyError, Library, LibraryError,
+};
 
 fn refusal(store: &MemoryStore, name: &str, sources: &[&str]) -> String {
     compose_copy(Library::of(store), &request(name, sources))

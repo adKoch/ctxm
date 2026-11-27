@@ -3,7 +3,7 @@
 
 use axum::extract::State;
 use axum::response::Response;
-use ctxm_core::library::{escaped, flatten, FlatEntry, Flattened, LibraryStore, Manifest};
+use ctxm_core::library::{escaped, flatten, FlatEntry, Flattened, Library, LibraryStore, Manifest};
 use ctxm_library_git::GitLibrary;
 use serde::{Deserialize, Serialize};
 
@@ -31,7 +31,7 @@ pub fn open_library(state: &AppState) -> Result<GitLibrary, ApiError> {
 }
 
 #[derive(Serialize)]
-struct Library {
+struct LibraryAnswer {
     origin: &'static str,
     path: Label,
     commit: String,
@@ -41,7 +41,7 @@ pub async fn get_library(State(state): State<AppState>) -> Response {
     blocking(move || {
         let library = open_library(&state)?;
         let place = state.library();
-        ok(Library {
+        ok(LibraryAnswer {
             origin: place.origin,
             path: Label::of(&place.path.to_string_lossy()),
             commit: library.commit(),
@@ -109,11 +109,7 @@ fn readable_summary(
         description: manifest.description.as_deref().map(Label::of),
         made_by_copy: !manifest.forked_from.is_empty(),
         problem: None,
-        lineage: Some(lineage_answer(
-            ctxm_core::library::Library::of(library),
-            name,
-            manifest,
-        )?),
+        lineage: Some(lineage_answer(Library::of(library), name, manifest)?),
     })
 }
 
@@ -154,8 +150,7 @@ pub async fn preview_template(
     blocking(move || {
         let library = open_library(&state)?;
         check_name(&query.name)?;
-        let flattened = flatten(ctxm_core::library::Library::of(&library), &query.name)
-            .map_err(refusal::library)?;
+        let flattened = flatten(Library::of(&library), &query.name).map_err(refusal::library)?;
         ok(preview(&flattened, library.commit()))
     })
     .await

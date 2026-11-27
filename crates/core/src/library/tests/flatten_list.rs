@@ -2,8 +2,7 @@
 //! like a links-only template linking them in order, and has no name of its own.
 
 use super::memory_store::MemoryStore;
-use crate::library::Library;
-use crate::library::{flatten, flatten_list, Flattened, LibraryError};
+use crate::library::{flatten, flatten_list, Flattened, Library, LibraryError};
 
 fn list(names: &[&str]) -> Vec<String> {
     names.iter().map(|name| name.to_string()).collect()

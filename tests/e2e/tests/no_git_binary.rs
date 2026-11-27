@@ -1,10 +1,9 @@
 //! The whole library flow runs on a system without a `git` binary (TSK-012, ADR-009). This file holds one
 //! test on purpose: it empties `PATH` for its own process, which no other test may share.
 
-use ctxm_core::library::Library;
 use std::process::Command;
 
-use ctxm_core::library::{compose_copy, flatten, CopyRequest, LibraryWriter};
+use ctxm_core::library::{compose_copy, flatten, CopyRequest, Library, LibraryWriter};
 use ctxm_e2e::claude_library::claude_workflow_library;
 
 #[test]

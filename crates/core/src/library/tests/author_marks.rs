@@ -3,8 +3,7 @@
 use super::author_support::{executable, file, kept, request, written};
 use super::memory_store::MemoryStore;
 use crate::apply::{risks_of, CodeRisk};
-use crate::library::Library;
-use crate::library::{plan_new_template, plan_template_edit, AuthoredEntry};
+use crate::library::{plan_new_template, plan_template_edit, AuthoredEntry, Library};
 
 fn marks_of(entry: AuthoredEntry) -> Vec<CodeRisk> {
     let plan = plan_new_template(
