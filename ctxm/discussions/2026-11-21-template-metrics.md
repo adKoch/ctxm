@@ -128,3 +128,12 @@ AD-REQ-009 amendment 1 approved (owner, 2026-11-22): "Approve".
   "Deviation from requirement 6: escaped defects and owner questions are shown per plan, not per item. B1's roll-up
   only counts them for the whole plan, and `docs/compare-setups.md` says so." Accept per plan for these two, or have
   them counted per item (the roll-up and the comparison change)?
+- Q-O17 (main to the owner, open; blocks AD-B3's merge): AD-B4's inspector, finding 4 (blocking): "`comparison.jq`
+  (`plans`, `plan_columns`) and `comparison_text.jq` put two setups in one figure table only when their projects hold
+  a roll-up with the same plan file name. Items line up only when the task names are the same." "Amendment 1.2 says
+  comparisons will be between later releases. Within one project those are different plans (`v0.9` and `v0.10`), so
+  each gets its own section with one column." "Two different projects (AD-T-C: "context-manager beside a scratch
+  project") share no task names." "In both uses the set names, no figure stands side by side; only the Setups list
+  does." Also told (nit 10): "because a roll-up must match byte for byte, a project kept on an older template version
+  cannot be compared with a newer one from any single library checkout once the roll-up layout has changed. Yet
+  comparing template versions is the set's goal." What should stand side by side when plans and task names differ?
