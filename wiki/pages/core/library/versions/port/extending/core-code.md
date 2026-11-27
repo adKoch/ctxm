@@ -8,7 +8,7 @@ How a core function is given a library's releases, and how it reads a template a
 
 ## Where the releases go
 - A function that flattens a template, builds a lineage or reads a flattened entry's fragments takes a `Library` (`handle.rs`): the `&dyn LibraryStore` and the `&dyn ReleaseStore` of one library together, in the place the store had. So does every function on the way to one, from the entry point down.
-- The fragment readers are `apply/fragments.rs` `read`, `update/whole.rs` `read_fragments` and `copy/fragments.rs` `copy_all`: they read an entry's bytes, its executable mark and a directory fragment's files, each at the entry's `read_at` (`../../links/extending.md`). Their helpers take the `&dyn LibraryStore` opened there.
+- The fragment readers are `apply/fragments.rs` `read`, `update/whole.rs` `read_fragments` and `copy/fragments.rs` `copy_all`: they read an entry's bytes, its executable mark and a directory fragment's files, each at the entry's `read_from` (`../../links/extending.md`). Their helpers take the `&dyn LibraryStore` opened there.
 - An entry point makes it from its one adapter with `Library::of(&adapter)`; an overlay (an unsaved template, a copy's links) keeps the releases with `library.over(&overlay)`.
 - A new path of that kind takes its `Library` from its caller and reads `library.releases`; it takes no parameter of its own for them. A struct holds only the half it reads.
 - A function that only reads content and reaches none of these keeps `&dyn LibraryStore`.

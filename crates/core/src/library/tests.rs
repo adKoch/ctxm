@@ -28,12 +28,13 @@ mod version_grammar;
 mod version_order;
 mod version_reference;
 pub(crate) mod version_support;
+mod versioned_link_problems;
 mod versioned_links;
 mod versioned_reads;
 
 use memory_store::MemoryStore;
 
-use crate::library::{flatten, FlatEntry, Library, ReadAt};
+use crate::library::{flatten, FlatEntry, Library, ReadFrom};
 use crate::MergeType;
 
 fn entry(source: &str, fragment: &str, target: &str, merge_type: Option<MergeType>) -> FlatEntry {
@@ -43,7 +44,7 @@ fn entry(source: &str, fragment: &str, target: &str, merge_type: Option<MergeTyp
         merge_type,
         render: false,
         source: source.to_string(),
-        read_at: ReadAt::Now,
+        read_from: ReadFrom::Now,
     }
 }
 

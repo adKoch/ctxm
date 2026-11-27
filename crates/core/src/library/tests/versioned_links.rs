@@ -6,7 +6,7 @@ use super::memory_store::MemoryStore;
 use super::version_support::version;
 use crate::library::{
     flatten, lineage, Ancestor, AncestorKind, EntryProblem, FlatEntry, Library, LibraryError,
-    Manifest, PathProblem, ReadAt, TemplateReference,
+    Manifest, PathProblem, ReadFrom, TemplateReference,
 };
 
 fn targets(entries: &[FlatEntry]) -> Vec<&str> {
@@ -18,7 +18,7 @@ fn entry_for<'a>(entries: &'a [FlatEntry], target: &str) -> &'a FlatEntry {
     found.unwrap_or_else(|| panic!("no entry for {target}"))
 }
 
-fn lineage_of(library: Library<'_>, template: &str) -> crate::library::Lineage {
+pub(super) fn lineage_of(library: Library<'_>, template: &str) -> crate::library::Lineage {
     let text = library.store.read_template(template).unwrap().unwrap();
     lineage(
         library,
@@ -49,7 +49,7 @@ fn a_link_with_a_version_flattens_its_template_as_at_that_release() {
         ["RULE.md", "hooks/check.sh", "skills/coding", "BASE.md"]
     );
     assert_eq!(
-        entry_for(&flattened.entries, "RULE.md").read_at,
+        entry_for(&flattened.entries, "RULE.md").read_from,
         library.at_release()
     );
 }
@@ -64,7 +64,7 @@ fn a_plain_link_inside_a_released_template_is_read_at_that_release() {
 
     assert_eq!(entry_for(&flattened.entries, "BASE.md").source, "base");
     assert_eq!(
-        entry_for(&flattened.entries, "BASE.md").read_at,
+        entry_for(&flattened.entries, "BASE.md").read_from,
         library.at_release()
     );
 }
@@ -82,7 +82,7 @@ fn a_link_without_a_version_reads_the_library_as_it_is_now() {
     assert!(flattened
         .entries
         .iter()
-        .all(|entry| entry.read_at == ReadAt::Now));
+        .all(|entry| entry.read_from == ReadFrom::Now));
 }
 
 // catches: a version the template was never released at read silently from the library as it

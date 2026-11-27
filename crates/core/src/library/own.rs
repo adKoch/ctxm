@@ -8,7 +8,7 @@ use super::flatten::flatten_list;
 use super::flattened::{FlatEntry, Flattened};
 use super::handle::Library;
 use super::paths::check_relative;
-use super::reading::ReadAt;
+use super::reading::ReadFrom;
 use crate::draft::OwnFragment;
 use crate::history::own_fragment_path;
 
@@ -68,7 +68,7 @@ fn own_entry(fragment: &OwnFragment) -> FlatEntry {
         merge_type: fragment.merge_type,
         render: fragment.render,
         source: OWN_LAYER.to_string(),
-        read_at: ReadAt::Now,
+        read_from: ReadFrom::Now,
     }
 }
 

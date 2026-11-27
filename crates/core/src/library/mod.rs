@@ -45,7 +45,7 @@ pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
 pub use manifest::{FragmentItem, Item, Manifest};
 pub use own::{flatten_with_own, OWN_LAYER};
 pub use paths::{check_relative, check_storable, escaped, PathProblem};
-pub use reading::ReadAt;
+pub use reading::ReadFrom;
 pub use releases::{
     open_version, LibraryAtCommit, NewRelease, Release, ReleaseError, ReleaseStore, ReleaseWriter,
     Releases,

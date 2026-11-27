@@ -3,7 +3,7 @@
 use super::memory_store::MemoryStore;
 use crate::draft::OwnFragment;
 use crate::library::{
-    flatten_list, flatten_with_own, EntryProblem, FlatEntry, Library, LibraryError, ReadAt,
+    flatten_list, flatten_with_own, EntryProblem, FlatEntry, Library, LibraryError, ReadFrom,
     OWN_LAYER,
 };
 use crate::MergeType;
@@ -67,7 +67,7 @@ fn an_own_file_no_template_writes_is_an_entry_with_the_drafts_settings() {
         merge_type: Some(MergeType::Append),
         render: true,
         source: OWN_LAYER.to_string(),
-        read_at: ReadAt::Now,
+        read_from: ReadFrom::Now,
     };
     assert_eq!(whole.entries.last(), Some(&expected));
     assert_eq!(whole.entries.len(), 2);

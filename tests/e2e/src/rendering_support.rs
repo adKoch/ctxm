@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use ctxm_core::library::{FlatEntry, ReadAt};
+use ctxm_core::library::{FlatEntry, ReadFrom};
 use ctxm_core::rendering::{FragmentText, ProjectBuiltins, RenderContext, RenderError, Renderer};
 
 pub fn entry(fragment: &str, render: bool) -> FlatEntry {
@@ -12,7 +12,7 @@ pub fn entry(fragment: &str, render: bool) -> FlatEntry {
         merge_type: None,
         render,
         source: "t".to_string(),
-        read_at: ReadAt::Now,
+        read_from: ReadFrom::Now,
     }
 }
 

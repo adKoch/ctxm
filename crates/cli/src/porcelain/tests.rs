@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use ctxm_core::history::ManagedFile;
-use ctxm_core::library::ReadAt;
+use ctxm_core::library::ReadFrom;
 use ctxm_core::status::FileState;
 use ctxm_core::MergeType;
 
@@ -14,7 +14,7 @@ fn entry_with(merge_type: Option<MergeType>, render: bool) -> FlatEntry {
         merge_type,
         render,
         source: "rust".to_string(),
-        read_at: ReadAt::Now,
+        read_from: ReadFrom::Now,
     }
 }
 

@@ -5,7 +5,7 @@ use crate::apply::attribution::LineMark;
 use crate::apply::fragments::{Fragment, RenderedFragment};
 use crate::apply::targets::{combine, Target};
 use crate::history::ProjectFile;
-use crate::library::{FlatEntry, ReadAt, OWN_LAYER};
+use crate::library::{FlatEntry, ReadFrom, OWN_LAYER};
 use crate::MergeType;
 
 /// One fragment going to the target: who adds it, how, and its rendered text.
@@ -41,7 +41,7 @@ fn rendered(path: &str, piece: &Piece) -> RenderedFragment {
         merge_type: piece.merge_type,
         render: false,
         source: piece.source.to_string(),
-        read_at: ReadAt::Now,
+        read_from: ReadFrom::Now,
     };
     let fragment = Fragment {
         entry,

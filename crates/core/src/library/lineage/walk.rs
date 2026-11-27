@@ -6,7 +6,7 @@ use super::{Ancestor, AncestorKind, Lineage};
 use crate::library::entry::EntryChecker;
 use crate::library::error::LibraryError;
 use crate::library::manifest::{Item, Manifest};
-use crate::library::reading::{open_link, LinkedReading, Reading};
+use crate::library::reading::{locate_link, open_linked, ReadFrom, Reading};
 use crate::library::version::TemplateReference;
 use crate::library::{Library, StoreError};
 
@@ -19,6 +19,12 @@ pub(super) struct Walk<'a> {
     /// Templates whose links were walked, or are being walked: each is walked once.
     walked: HashSet<String>,
     lineage: Lineage,
+}
+
+/// A link to walk on: the template it names and where that template is read.
+struct Onward {
+    reference: TemplateReference,
+    from: ReadFrom,
 }
 
 impl<'a> Walk<'a> {
@@ -45,57 +51,49 @@ impl<'a> Walk<'a> {
             template,
         };
         let direct = walk.list_links(&asked, manifest, |_| AncestorKind::Direct)?;
-        for reference in direct {
-            walk.expand(&reference, now)?;
+        for onward in direct {
+            walk.expand(onward, now)?;
         }
         Ok(walk.lineage)
     }
 
     /// Lists the links of `owner` not listed yet, as `kind` makes them, and returns every link to
-    /// walk on, listed before or not: canonical and not closing a cycle. A link to a template
-    /// listed elsewhere is still walked from here, so a cycle between two listed templates is
-    /// found on the stack, as flattening finds it.
+    /// walk on, listed before or not: canonical, at a version its template has, not closing a
+    /// cycle. The checks run in flattening's order (`locate_link`, then the cycle). A link to a
+    /// template listed elsewhere is walked from here too: a cycle between two is on the stack.
     fn list_links(
         &mut self,
         owner: &EntryChecker,
         manifest: &Manifest,
         kind: impl Fn(&str) -> AncestorKind,
-    ) -> Result<Vec<TemplateReference>, StoreError> {
+    ) -> Result<Vec<Onward>, StoreError> {
         let mut onward = Vec::new();
         for (number, linked) in links(manifest) {
             let Some(reference) = self.checked(owner, number, linked) else {
                 continue;
             };
+            let located = self.locate(owner, &reference)?;
             if self.closes_cycle(reference.name()) {
                 continue;
             }
-            let name = reference.name();
-            if self.listed.insert(name.to_string()) {
-                let in_library = self.library.store.read_template(name)?.is_some();
-                self.add(name, kind(owner.template), in_library);
+            self.list(reference.name(), kind(owner.template))?;
+            if let Some(from) = located {
+                onward.push(Onward { reference, from });
             }
-            onward.push(reference);
         }
         Ok(onward)
     }
 
-    /// Lists the templates `reference` links, read where the link says, then walks each of them
-    /// in turn. A template walked before (a diamond) adds nothing; one on the stack never gets
-    /// here (`closes_cycle`).
-    fn expand(
-        &mut self,
-        reference: &TemplateReference,
-        linker: Reading<'_>,
-    ) -> Result<(), StoreError> {
-        let name = reference.name();
+    /// Lists the templates the onward link's template links, read where the link says, then walks
+    /// each in turn. A template walked before (a diamond) adds nothing and is not opened again.
+    fn expand(&mut self, onward: Onward, linker: Reading<'_>) -> Result<(), StoreError> {
+        let name = onward.reference.name();
         if !self.walked.insert(name.to_string()) {
             return Ok(());
         }
-        let Some(opened) = self.open(reference, linker)? else {
-            return Ok(());
-        };
+        let opened = open_linked(self.library, onward.from, linker)?;
         let reading = opened.reading();
-        let Some(manifest) = self.load(reference, reading)? else {
+        let Some(manifest) = self.load(&onward.reference, reading)? else {
             return Ok(());
         };
         self.stack.push(name.to_string());
@@ -107,33 +105,28 @@ impl<'a> Walk<'a> {
             via: via.to_string(),
         })?;
         for linked in reached {
-            self.expand(&linked, reading)?;
+            self.expand(linked, reading)?;
         }
         self.stack.pop();
         Ok(())
     }
 
-    /// Where the linked template is read; `None`, with the problem noted, for a version its
-    /// template has no release of.
-    fn open<'r>(
+    /// Where the linked template is read, opening nothing; `None`, with the problem noted, for
+    /// a version its template has no release of.
+    fn locate(
         &mut self,
+        owner: &EntryChecker,
         reference: &TemplateReference,
-        linker: Reading<'r>,
-    ) -> Result<Option<LinkedReading<'r>>, StoreError>
-    where
-        'a: 'r,
-    {
-        let opened = open_link(self.library.releases, reference, linker)?;
-        if opened.is_none() {
-            let linked_from = self.stack.last().cloned().unwrap_or_default();
+    ) -> Result<Option<ReadFrom>, StoreError> {
+        let located = locate_link(self.library.releases, reference, owner.reading.from)?;
+        if located.is_none() {
             self.note(LibraryError::UnknownVersion {
                 reference: reference.clone(),
-                linked_from,
+                linked_from: owner.template.to_string(),
             });
         }
-        Ok(opened)
+        Ok(located)
     }
-
     /// The linked template's manifest; `None`, with the problem noted, when it is missing or broken.
     fn load(
         &mut self,
@@ -177,12 +170,18 @@ impl<'a> Walk<'a> {
         true
     }
 
-    fn add(&mut self, template: &str, kind: AncestorKind, in_library: bool) {
+    /// Lists `template` as `kind`, unless it is listed already.
+    fn list(&mut self, template: &str, kind: AncestorKind) -> Result<(), StoreError> {
+        if !self.listed.insert(template.to_string()) {
+            return Ok(());
+        }
+        let in_library = self.library.store.read_template(template)?.is_some();
         self.lineage.ancestors.push(Ancestor {
             template: template.to_string(),
             kind,
             in_library,
         });
+        Ok(())
     }
 
     /// Keeps the first problem only, as flattening stops at its first.

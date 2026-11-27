@@ -11,7 +11,7 @@ use crate::apply::{plan_apply, ApplyRequest};
 use crate::draft::{preview_draft, Draft, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::ProjectFiles;
-use crate::library::{compose_copy, CopyRequest};
+use crate::library::{compose_copy, CopyError, CopyRequest};
 use crate::rendering::ProjectBuiltins;
 use crate::update::{plan_update, UpdateRequest, UpdatedFile};
 
@@ -142,4 +142,23 @@ fn copying_a_template_that_links_a_release_copies_the_released_fragments() {
         .collect();
     copied.sort();
     assert_eq!(copied, released_copies());
+}
+
+// catches: a copy that reads one fragment path at two states and keeps either content silently,
+// so the copy differs from what one of the entries using it was read as.
+#[test]
+fn copying_one_fragment_path_read_now_and_at_a_release_with_other_bytes_is_refused() {
+    let text = "[[entry]]\nfragment = \"coding/rule.md\"\ntarget = \"OTHER.md\"\n\
+                [[entry]]\nlink = \"coding@2.0\"\n";
+    let library = ChangedSinceRelease::new().with_template("both", text);
+    let request = CopyRequest {
+        name: "copy".to_string(),
+        sources: vec!["both".to_string()],
+        commit: "c1".to_string(),
+    };
+
+    let refused = compose_copy(library.library(), &request).unwrap_err();
+
+    let path = "copy/coding/rule.md".to_string();
+    assert_eq!(refused, CopyError::ConflictingFragment(path));
 }

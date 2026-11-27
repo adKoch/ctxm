@@ -8,7 +8,7 @@ use super::store::LibraryStore;
 /// template or builds its lineage, to the three readers of a flattened entry's fragments
 /// (`apply::fragments::read`, `update::whole`'s `read_fragments`, `copy::fragments::copy_all`),
 /// and to every caller on the way there. A reader opens each entry where it was read
-/// (`FlatEntry::read_at`) and hands its helpers that `&dyn LibraryStore`. An entry point makes
+/// (`FlatEntry::read_from`) and hands its helpers that `&dyn LibraryStore`. An entry point makes
 /// it from its one adapter with `Library::of`; a store that overlays another (an unsaved
 /// template, a copy) keeps the releases with `over`. A function that only reads content and
 /// reaches none of these takes `&dyn LibraryStore`.

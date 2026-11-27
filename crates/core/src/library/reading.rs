@@ -6,14 +6,14 @@
 //! now. The page: `wiki/pages/core/library/versions/links/README.md`.
 
 use super::handle::Library;
-use super::releases::{open_release, Release, ReleaseStore, Releases};
+use super::releases::{find_release, open_release, Release, ReleaseStore};
 use super::store::{LibraryStore, StoreError};
 use super::version::TemplateReference;
 
 /// Where a flattened entry's fragment is read: its bytes, its executable mark and a directory
 /// fragment's files.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ReadAt {
+pub enum ReadFrom {
     /// The library as it is now: unreleased work, and the project's own layer, whose content
     /// the draft holds.
     Now,
@@ -25,40 +25,41 @@ pub enum ReadAt {
     },
 }
 
-impl ReadAt {
+impl ReadFrom {
     /// The content an entry recorded here is read from. A release whose commit the library no
     /// longer holds is the store's error, never the library as it is now.
     pub(crate) fn open<'a>(&self, library: Library<'a>) -> Result<Content<'a>, StoreError> {
         match self {
-            Self::Now => Ok(Content::Now(library.store)),
+            Self::Now => Ok(Content::Held(library.store)),
             Self::Release { reference, release } => {
-                open_release(library.releases, reference, release).map(Content::Released)
+                open_release(library.releases, reference, release).map(Content::Opened)
             }
         }
     }
 }
 
-/// The library's content at one state, open while it is read.
+/// The library's content at one state, open while it is read: a store the caller holds, or
+/// one opened at a release for this reader.
 pub(crate) enum Content<'a> {
-    Now(&'a dyn LibraryStore),
-    Released(Box<dyn LibraryStore + 'a>),
+    Held(&'a dyn LibraryStore),
+    Opened(Box<dyn LibraryStore + 'a>),
 }
 
 impl Content<'_> {
     pub(crate) fn store(&self) -> &dyn LibraryStore {
         match self {
-            Self::Now(store) => *store,
-            Self::Released(store) => store.as_ref(),
+            Self::Held(store) => *store,
+            Self::Opened(store) => store.as_ref(),
         }
     }
 }
 
 /// A state of the library a walk reads templates from: its content, and where the entries read
-/// there are read again (`ReadAt`).
+/// there are read again (`ReadFrom`).
 #[derive(Clone, Copy)]
 pub(crate) struct Reading<'a> {
     pub content: &'a dyn LibraryStore,
-    pub at: &'a ReadAt,
+    pub from: &'a ReadFrom,
 }
 
 impl<'a> Reading<'a> {
@@ -66,52 +67,57 @@ impl<'a> Reading<'a> {
     pub(crate) fn now(store: &'a dyn LibraryStore) -> Self {
         Self {
             content: store,
-            at: &ReadAt::Now,
+            from: &ReadFrom::Now,
         }
     }
 }
 
 /// Where the template a link names is read, open while the walk is inside it.
-pub(crate) enum LinkedReading<'a> {
-    /// The link names no version: where the linking template was read.
-    Linker(Reading<'a>),
-    /// At the release the link's version names.
-    Release {
-        content: Box<dyn LibraryStore + 'a>,
-        at: ReadAt,
-    },
+pub(crate) struct LinkedReading<'a> {
+    content: Content<'a>,
+    from: ReadFrom,
 }
 
 impl LinkedReading<'_> {
     pub(crate) fn reading(&self) -> Reading<'_> {
-        match self {
-            Self::Linker(reading) => *reading,
-            Self::Release { content, at } => Reading {
-                content: content.as_ref(),
-                at,
-            },
+        Reading {
+            content: self.content.store(),
+            from: &self.from,
         }
     }
 }
 
-/// Opens where the template `reference` names is read, for a link in a template read at
-/// `linker`; `None` when the template has no release of the version the link names.
-pub(crate) fn open_link<'a>(
-    releases: &'a dyn ReleaseStore,
+/// Where the template `reference` names is read, for a link in a template read from `linker`,
+/// opening nothing: a link without a version is read where its linker is, one with a version
+/// at its release; `None` when the template has no release of that version. Both walks call
+/// this before their cycle and diamond checks, so a missing version is refused wherever the
+/// link is met, and both name the same first problem.
+pub(crate) fn locate_link(
+    releases: &dyn ReleaseStore,
     reference: &TemplateReference,
-    linker: Reading<'a>,
-) -> Result<Option<LinkedReading<'a>>, StoreError> {
-    let Some(version) = reference.version() else {
-        return Ok(Some(LinkedReading::Linker(linker)));
-    };
-    let released = Releases::read(releases, reference)?;
-    let Some(release) = released.find(version) else {
-        return Ok(None);
-    };
-    let content = open_release(releases, reference, release)?;
-    let at = ReadAt::Release {
+    linker: &ReadFrom,
+) -> Result<Option<ReadFrom>, StoreError> {
+    if reference.version().is_none() {
+        return Ok(Some(linker.clone()));
+    }
+    let found = find_release(releases, reference)?;
+    Ok(found.map(|release| ReadFrom::Release {
         reference: reference.clone(),
-        release: release.clone(),
+        release,
+    }))
+}
+
+/// Opens `from`, located for a link in a template read at `linker`. A link read where its
+/// linker is read (one without a version) shares the linker's content.
+pub(crate) fn open_linked<'a>(
+    library: Library<'a>,
+    from: ReadFrom,
+    linker: Reading<'a>,
+) -> Result<LinkedReading<'a>, StoreError> {
+    let content = if &from == linker.from {
+        Content::Held(linker.content)
+    } else {
+        from.open(library)?
     };
-    Ok(Some(LinkedReading::Release { content, at }))
+    Ok(LinkedReading { content, from })
 }

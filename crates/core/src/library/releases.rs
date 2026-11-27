@@ -11,7 +11,7 @@ mod writer;
 
 use super::version::{ReleaseRank, ReleaseTime, Version};
 
-pub(crate) use listing::open_release;
+pub(crate) use listing::{find_release, open_release};
 pub use listing::{open_version, Releases};
 pub use store::{LibraryAtCommit, ReleaseStore};
 pub use writer::{NewRelease, ReleaseError, ReleaseWriter};

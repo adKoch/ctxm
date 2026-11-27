@@ -12,8 +12,7 @@ use super::flattened::{settle, Candidate, FlatEntry, Flattened};
 use super::handle::Library;
 use super::manifest::{Item, Manifest};
 use super::paths::check_relative;
-use super::reading::{open_link, Reading};
-use super::releases::ReleaseStore;
+use super::reading::{locate_link, open_linked, Reading};
 use super::version::TemplateReference;
 
 use level::Level;
@@ -34,7 +33,7 @@ pub fn flatten(library: Library<'_>, template: &str) -> Result<Flattened, Librar
 /// refused as when a template links it. The names are names: none is read at a version.
 pub fn flatten_list(library: Library<'_>, templates: &[String]) -> Result<Flattened, LibraryError> {
     let mut walk = Walk {
-        releases: library.releases,
+        library,
         stack: Vec::new(),
         included: HashSet::new(),
     };
@@ -60,7 +59,7 @@ struct Part {
 }
 
 struct Walk<'a> {
-    releases: &'a dyn ReleaseStore,
+    library: Library<'a>,
     /// Templates being flattened right now, outermost first: a link back into one is a cycle.
     stack: Vec<String>,
     /// Templates already flattened: reached again (a diamond), they add nothing (ADR-003), at
@@ -83,6 +82,9 @@ impl Walk<'_> {
             name: name.to_string(),
             problem,
         })?;
+        if !self.enters(name)? {
+            return Ok(Part::default());
+        }
         let named = Named {
             name,
             written: name,
@@ -91,19 +93,24 @@ impl Walk<'_> {
         self.include(&named, now)
     }
 
-    /// A linked template, read where its link says (`open_link`). The version is looked up
-    /// before the diamond check, so one without a release is refused wherever it is met.
+    /// A linked template, read where its link says. The version is looked up before the cycle
+    /// and diamond checks, as the lineage looks it up (`locate_link`), and the release is
+    /// opened only for a template the walk goes into.
     fn include_link(
         &mut self,
         reference: &TemplateReference,
         linked_from: &str,
         linker: Reading<'_>,
     ) -> Result<Part, LibraryError> {
-        let opened = open_link(self.releases, reference, linker)?;
-        let opened = opened.ok_or_else(|| LibraryError::UnknownVersion {
+        let located = locate_link(self.library.releases, reference, linker.from)?;
+        let from = located.ok_or_else(|| LibraryError::UnknownVersion {
             reference: reference.clone(),
             linked_from: linked_from.to_string(),
         })?;
+        if !self.enters(reference.name())? {
+            return Ok(Part::default());
+        }
+        let opened = open_linked(self.library, from, linker)?;
         let written = reference.to_string();
         let named = Named {
             name: reference.name(),
@@ -113,14 +120,17 @@ impl Walk<'_> {
         self.include(&named, opened.reading())
     }
 
-    fn include(&mut self, named: &Named, reading: Reading<'_>) -> Result<Part, LibraryError> {
-        let name = named.name;
+    /// Whether the walk goes into `name`: a link back into a template being flattened is a
+    /// cycle; a template already flattened (a diamond) is not gone into again.
+    fn enters(&self, name: &str) -> Result<bool, LibraryError> {
         if let Some(path) = self.cycle_through(name) {
             return Err(LibraryError::Cycle { path });
         }
-        if self.included.contains(name) {
-            return Ok(Part::default());
-        }
+        Ok(!self.included.contains(name))
+    }
+
+    fn include(&mut self, named: &Named, reading: Reading<'_>) -> Result<Part, LibraryError> {
+        let name = named.name;
         let manifest = load(named, reading)?;
         self.stack.push(name.to_string());
         let part = self.expand(name, manifest, reading);

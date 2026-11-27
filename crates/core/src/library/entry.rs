@@ -24,7 +24,7 @@ impl EntryChecker<'_> {
             merge_type: self.parse_merge_type(entry, item)?,
             render: item.render,
             source: self.template.to_string(),
-            read_at: self.reading.at.clone(),
+            read_from: self.reading.from.clone(),
         })
     }
 

@@ -7,12 +7,13 @@ reviewed: 2026-11-27
 `flatten` resolves a template and its links (format: `template-toml.md`; joining: `../joining.md`).
 
 `flatten(library, name)` returns the ordered entries (`fragment`, `target`, `merge_type`, `render`, `source`,
-`read_at`) and the merged variables, or one error and nothing.
+`read_from`) and the merged variables, or one error and nothing.
 - A link is expanded in place. A template reached again (a diamond) adds nothing.
 - A link with a version (`coding@2.0`) reads its template, and every entry and plain link it brings, as the library
   was at that release; one without a version is read where its linking template was, so the caller's templates
-  and their plain links are read as the library is now. Each entry records it in `read_at`, and every reader of
-  its fragment reads there. A version with no release is refused (`UnknownVersion`). The whole story:
+  and their plain links are read as the library is now. Each entry records it in `read_from`, and every reader of
+  its fragment reads there. A version with no release is refused (`UnknownVersion`), looked up before the cycle
+  and diamond checks, so wherever the link is met, as the lineage does. The whole story:
   `../versions/links/README.md`.
 - Two entries are the same when fragment and target match. The first place wins the position; an own entry beats a
   linked one, otherwise the later one wins. `source` is the template whose settings won. The same pair twice in one
@@ -21,7 +22,7 @@ reviewed: 2026-11-27
 - A link back into a template being flattened is a cycle; the error lists the path (`a -> b -> a`).
 - `Flattened::preview` prints the result.
 
-`flatten_list(store, &[names])` flattens an ordered list of templates as one whole (ADR-022 §1, TSK-151), as if a
+`flatten_list(library, &[names])` flattens an ordered list of templates as one whole (ADR-022 §1, TSK-151), as if a
 links-only template linked them in that order; `flatten` is the list of one. The whole has no name: every `source`
 is a real template, `Flattened::template` is the names joined with `, `. A name is checked as `flatten` checks it
 (`InvalidName`); a missing template is `UnknownTemplate` with no `linked_from`; a cycle has the same path as when a
@@ -29,7 +30,7 @@ template links it. A name twice adds nothing the second time (a diamond). Overri
 (`settle`, `Candidate`).
 
 ## The project's own layer
-`flatten_with_own(store, &templates, &own)` (`own.rs`; TSK-158, REQ-009 §2.5, ADR-022 §1) is `flatten_list` with a
+`flatten_with_own(library, &templates, &own)` (`own.rs`; TSK-158, REQ-009 §2.5, ADR-022 §1) is `flatten_list` with a
 draft's `OwnFragment`s (`../../history/ctxm-folder/draft.md`) added after every template's entries, in the draft's
 order. They skip `settle`: an own entry never overrides or moves a template's entry for the same target; both stay,
 the own one last. With no own fragments the result is `flatten_list`'s.
