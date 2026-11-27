@@ -4,23 +4,43 @@
 use super::template_files::{files_of, TemplateFiles};
 use super::{ReleasePlanError, ReviewedFile};
 use crate::library::handle::Library;
-use crate::library::releases::{open_release, Release, TemplateName};
+use crate::library::releases::{open_release, NewRelease, Release, TemplateName};
+use crate::library::version::Version;
 use crate::library::LibraryError;
 
-/// The files that differ between the template at `since` and the template as released with
-/// `manifest` over the library as it is now; every file of the template when `since` is `None`.
+/// A template as it would be released: its name and the text of its released `template.toml`.
+pub(super) struct ReleasedTemplate {
+    pub name: TemplateName,
+    pub manifest: String,
+}
+
+impl ReleasedTemplate {
+    /// What `ReleaseWriter::store_release` is given: this template at `version`, planned over
+    /// the library at `read_at`.
+    pub fn at(self, version: Version, read_at: &str) -> NewRelease {
+        NewRelease {
+            template: self.name,
+            version,
+            manifest: self.manifest,
+            read_at: read_at.to_string(),
+        }
+    }
+}
+
+/// The files that differ between the template at `since` and the template as `released` over
+/// the library as it is now; every file of the template when `since` is `None`.
 pub(super) fn review_since(
     library: Library<'_>,
-    template: &TemplateName,
-    manifest: &str,
+    released: &ReleasedTemplate,
     since: Option<&Release>,
 ) -> Result<Vec<ReviewedFile>, LibraryError> {
-    let released = files_of(library.store, template, manifest)?;
+    let template = &released.name;
+    let after = files_of(library.store, template, &released.manifest)?;
     let before = match since {
         Some(latest) => files_at(library, template, latest)?,
         None => TemplateFiles::new(),
     };
-    Ok(compare(before, released))
+    Ok(compare(before, after))
 }
 
 /// A release that would change no file of the template is refused, naming the latest version.
@@ -62,6 +82,7 @@ fn compare(mut before: TemplateFiles, after: TemplateFiles) -> Vec<ReviewedFile>
                 file,
                 before: earlier,
                 after: Some(released),
+                marks: Vec::new(),
             });
         }
     }
@@ -69,6 +90,7 @@ fn compare(mut before: TemplateFiles, after: TemplateFiles) -> Vec<ReviewedFile>
         file,
         before: Some(earlier),
         after: None,
+        marks: Vec::new(),
     });
     review.extend(removed);
     review.sort_by(|one, other| one.file.cmp(&other.file));

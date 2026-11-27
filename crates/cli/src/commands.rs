@@ -18,6 +18,7 @@ mod version;
 use ctxm_library_git::GitLibrary;
 
 pub use draft::DraftCommand;
+pub use template::TemplateCommand;
 
 use crate::cli::Command;
 use crate::environment::Environment;

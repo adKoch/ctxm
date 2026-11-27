@@ -1,11 +1,12 @@
-//! The command line: what `ctxm` accepts (ADR-014).
+//! The command line: what `ctxm` accepts (ADR-014). The `draft` and `template` subcommands are
+//! kept beside their commands (`commands/draft/arguments.rs`, `commands/template/arguments.rs`).
 
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
 use crate::assignment::variable_value;
-use crate::commands::DraftCommand;
+use crate::commands::{DraftCommand, TemplateCommand};
 use crate::exit;
 
 /// A library of combinable project files applied with format-aware merging.
@@ -58,8 +59,8 @@ pub enum Command {
         /// The conflicted file, as a path relative to the project.
         file: String,
     },
-    /// Write a local template in ctxm: create one, or add a file to one; each is one library
-    /// commit.
+    /// Write a local template in ctxm: create one, add a file to one, or release it at a
+    /// version; each is one library commit.
     #[command(subcommand)]
     Template(TemplateCommand),
     /// Create or inspect the library.
@@ -147,48 +148,6 @@ pub struct UpdateArguments {
     /// Write without asking, only if the plan is still the one a `--dry-run` printed.
     #[arg(long, value_name = "IDENTIFIER")]
     pub yes: Option<String>,
-}
-
-#[derive(Subcommand)]
-pub enum TemplateCommand {
-    /// Create a local template with no files yet.
-    New(TemplateNewArguments),
-    /// Add a file, or every file of a folder, to a local template, the content read from what you
-    /// name; marks what can run code.
-    Add(TemplateAddArguments),
-}
-
-#[derive(clap::Args)]
-pub struct TemplateNewArguments {
-    /// The new template's name.
-    pub name: String,
-    /// Its description, in Markdown.
-    #[arg(long, value_name = "TEXT")]
-    pub description: Option<String>,
-}
-
-#[derive(clap::Args)]
-pub struct TemplateAddArguments {
-    /// The local template's name.
-    pub template: String,
-    /// The file whose content is stored, or a folder whose every file is, each targeted at its
-    /// path in the folder; ctxm reads nothing else.
-    #[arg(value_name = "FILE|FOLDER")]
-    pub file: PathBuf,
-    /// Where an apply writes the file, relative to the project (a file only, where it is needed).
-    #[arg(long, value_name = "PATH")]
-    pub target: Option<String>,
-    /// How the file merges with the project's (such as markdown-merge, toml-override, replace);
-    /// needed for a file. For a folder: the merge type of its files whose format has no default
-    /// (replace if not given); Markdown, TOML and JSON files get their format's.
-    #[arg(long, value_name = "TYPE")]
-    pub merge_type: Option<String>,
-    /// Fill the template's variables in when applying.
-    #[arg(long)]
-    pub render: bool,
-    /// The fragment's path in the template's folder; the file's name by default (a file only).
-    #[arg(long = "as", value_name = "PATH")]
-    pub fragment: Option<String>,
 }
 
 #[derive(Subcommand)]

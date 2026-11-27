@@ -49,19 +49,12 @@ fn fragment_paths(manifest: &Manifest) -> impl Iterator<Item = &str> {
     })
 }
 
-/// The fragment's files: the files below a directory fragment, else the file itself.
 fn fragment_files(
     store: &dyn LibraryStore,
     fragment: &str,
 ) -> Result<Vec<(TemplateFile, FileState)>, StoreError> {
-    let below = store.list_fragment_files(fragment)?;
-    let paths = if below.is_empty() {
-        vec![fragment.to_string()]
-    } else {
-        below
-    };
     let mut files = Vec::new();
-    for path in paths {
+    for path in fragment_file_paths(store, fragment)? {
         if let Some(state) = read_file(store, &path)? {
             files.push((TemplateFile::Fragment(path), state));
         }
@@ -69,7 +62,23 @@ fn fragment_files(
     Ok(files)
 }
 
-fn read_file(store: &dyn LibraryStore, path: &str) -> Result<Option<FileState>, StoreError> {
+/// The fragment's files: the files below a directory fragment, else the file itself.
+pub(super) fn fragment_file_paths(
+    store: &dyn LibraryStore,
+    fragment: &str,
+) -> Result<Vec<String>, StoreError> {
+    let below = store.list_fragment_files(fragment)?;
+    if below.is_empty() {
+        return Ok(vec![fragment.to_string()]);
+    }
+    Ok(below)
+}
+
+/// The file's content and executable mark; `None` when the store does not hold it.
+pub(super) fn read_file(
+    store: &dyn LibraryStore,
+    path: &str,
+) -> Result<Option<FileState>, StoreError> {
     let Some(bytes) = store.read_fragment(path)? else {
         return Ok(None);
     };

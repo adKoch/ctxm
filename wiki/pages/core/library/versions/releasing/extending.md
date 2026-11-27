@@ -8,10 +8,10 @@ Where to start reading the release plan, how to add a refusal or a kind of revie
 
 ## Reading order
 1. `crates/core/src/library/release_plan.rs`: `ReleaseRequest`, then `plan_release`, which decides and delegates in the order of the checks (`refusals.md`).
-2. `release_plan/version_check.rs`, `linked_versions.rs` with `link_text.rs`, `overlay.rs`, then `template_files.rs` and `review.rs`, in call order.
+2. `release_plan/version_check.rs`, `linked_versions.rs` with `link_text.rs`, `overlay.rs`, then `template_files.rs`, `review.rs` and `marks.rs`, in call order.
 3. `release_plan/plan.rs` (the types), `identity.rs` (the identifier), `error.rs` (the refusals and their one line each).
 4. `releases/template_name.rs`: `TemplateName`, the checked name `NewRelease` holds.
-5. The tests in `crates/core/src/library/tests/`: `release_support.rs`, then `release_planning.rs`, `release_plan_refusals.rs`, `release_plan_link_refusals.rs`, `release_plan_writes.rs`, and the read-back guard's in `release_plan/link_text/tests.rs`; each test opens with the break it catches.
+5. The tests in `crates/core/src/library/tests/`: `release_support.rs`, then `release_planning.rs`, `release_plan_refusals.rs`, `release_plan_link_refusals.rs`, `release_plan_writes.rs`, `release_plan_marks.rs` (the code marks), and the read-back guard's in `release_plan/link_text/tests.rs`; each test opens with the break it catches.
 
 ## Adding a refusal to the plan
 1. A variant of `ReleasePlanError` with one sentence: what is refused, which template and version, what to do, "nothing was written".
@@ -31,6 +31,7 @@ A file a template owns that the review does not show yet: a `TemplateFile` varia
 
 ## What must not change
 - The plan writes nothing and takes no writer; the identifier covers everything the release stores and the review shows.
+- Every created or modified file that can run code where an apply writes it carries its marks, from the same `risks_of` an apply uses; marks follow from the content at `read_at`, which the identifier covers, so it needs no field for them.
 - The latest is `Releases::latest`, never the last listed or the highest text.
 - A link with a version stays as written; only the value of a versionless `link` changes in the text.
 - No fallback: a linked template the library holds that was never released is refused, never released as written; a link to no template or to the template itself is refused by flattening, never told to release first.

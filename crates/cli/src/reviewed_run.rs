@@ -3,7 +3,8 @@
 //! plans (`.claude/rules/cli.md` 7). A `--yes <id>` run asks nothing: it follows a dry run whose
 //! review was shown (rule 8), so it is none of them.
 
-use crate::cli::{Command, TemplateCommand};
+use crate::cli::Command;
+use crate::commands::TemplateCommand;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReviewedRun {
@@ -52,6 +53,9 @@ pub fn of(command: &Command) -> Option<ReviewedRun> {
             unless_yes(&arguments.yes, arguments.dry_run, asked)
         }
         Command::Unapply(arguments) => {
+            unless_yes(&arguments.yes, arguments.dry_run, ReviewedRun::Asked)
+        }
+        Command::Template(TemplateCommand::Release(arguments)) => {
             unless_yes(&arguments.yes, arguments.dry_run, ReviewedRun::Asked)
         }
         Command::Template(TemplateCommand::New(_) | TemplateCommand::Add(_)) => None,

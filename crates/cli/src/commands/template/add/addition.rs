@@ -7,7 +7,7 @@ use ctxm_core::library::{AuthoredEntry, AuthoredFile, FragmentSource, WrittenFra
 
 use super::changed::AddedFragments;
 use super::{file, folder};
-use crate::cli::TemplateAddArguments;
+use crate::commands::template::arguments::TemplateAddArguments;
 use crate::error::{shown, CliError};
 
 /// The merge type of a folder's files whose format has none, when `--merge-type` names none.

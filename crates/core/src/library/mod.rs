@@ -49,8 +49,8 @@ pub use own::{flatten_with_own, OwnLayer, OWN_LAYER};
 pub use paths::{check_relative, check_storable, escaped, PathProblem};
 pub use reading::ReadFrom;
 pub use release_plan::{
-    plan_release, FileState, ReleaseChange, ReleasePlan, ReleasePlanError, ReleaseRequest,
-    ReviewedFile, TemplateFile,
+    plan_release, CodeMark, FileState, ReleaseChange, ReleasePlan, ReleasePlanError,
+    ReleaseRequest, ReviewedFile, TemplateFile,
 };
 pub use releases::{
     open_version, LibraryAtCommit, NameRefusal, NewRelease, OpenCommitError, Release, ReleaseError,

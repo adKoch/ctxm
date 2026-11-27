@@ -21,6 +21,7 @@ exit codes).
 | `ctxm template new <name> [--description <text>]` | creates a local template with no files yet, as one library commit (below) |
 | `ctxm template add <name> <file> --target <path> --merge-type <type> [--render] [--as <path>]` | adds a file to a local template, its content read from `<file>`, as one library commit; marks it when it can run code (below) |
 | `ctxm template add <name> <folder> [--merge-type <type>] [--render]` | adds every file of `<folder>` to a local template, each targeted at its path in the folder with its format's merge type, as one library commit; marks what can run code (below) |
+| `ctxm template release <name> <version> [--dry-run \| --yes <identifier>]` | shows what changed in a local template since its latest version (every file for a first release), asks, then commits its released `template.toml` and tags that commit `<name>@<version>`; a version it has is refused, and a tag never moves (below) |
 | `ctxm draft add <template>`, `draft remove <template>` | adds a template at the end of the project's draft, or takes one out; starts the draft from the project's setup when there is none. Writes only `.ctxm/draft/` (below) |
 | `ctxm draft add-file <file> --target <path> [--merge-type <type>] [--render]`, `draft remove-file <path>` | adds a file of the project's own to the draft, its content read from `<file>`, or takes one out (below) |
 | `ctxm draft set-var <name>=<value>`, `draft remove-var <name>` | sets a value for a template variable on the draft (it wins over the template's default), or takes it out; starts the draft from the project's setup when there is none (below) |
@@ -275,6 +276,51 @@ change that has uncommitted changes (they are kept). A folder is refused as a wh
 the file; so is a folder with no files, or one holding a symbolic link (ctxm never follows one; the folder you name
 may itself be one) or anything that is neither a file nor a folder.
 
+### `ctxm template release`
+Releases a local template at the version you name: `x.y` or `x.y.z`, with an optional suffix of letters, digits, `-`
+and `.` (`ctxm template release coding 2.1-b`). A release is one commit on the library's checked-out branch and, on
+it, the annotated tag `<name>@<version>`, which carries the release time; a version is never released twice and a tag
+never moves.
+1. **Review**, on stdout: `release template <name> at <version> (since <name>@<latest>)`, or
+   `(first release: every file)`, then one line per file of the template the release changes since its latest
+   version: `create`, `modify` or `remove`, then `template.toml` or `fragment <path>` (relative to
+   `local/fragments/`), with `(EXECUTABLE)` for a file released executable (a removed one: executable at the latest
+   version) and `(EXECUTABLE BIT REMOVED)` for one released without the mark the latest version has. Under a
+   created or modified file that can run code where an apply would write it, a `!! CAN RUN CODE: <reasons>` line
+   with the reasons of an apply's review (executable, a script starting with `#!`, `.envrc`, `.mcp.json`, Claude
+   Code's settings, anything in `.git`): a fragment file for every entry that lands it (a folder fragment's files each
+   at their own path below the target), and `template.toml` for every entry it adds or changes, so an unchanged
+   fragment retargeted at `.envrc` is marked there. A linked template's files are not shown: each linked template has
+   versions of its own. Then how many changes can run code, and `plan <identifier>`.
+2. **Question**, on stderr: `Release <name>@<version>? [y/N/d=show diff]`, answered on stdin. `y` (or `yes`)
+   releases; `d` prints the diff from the latest version (`a/<path>`, or `/dev/null` for a created file) to the
+   release (`b/<path>`, or `/dev/null` for a removed file), each file's `!! CAN RUN CODE` line above its diff, and
+   asks again; Enter, `n`, any other answer and the end of
+   the input release nothing and exit 3. After a `y` the release is planned again: if a version was tagged meanwhile,
+   nothing is written (exit 1).
+3. **Release**: the template's `template.toml` as released, in which each link without a version names the latest
+   version of the template it links (`link = "base"` becomes `link = "base@1.1"`, so the release stays on it; in the
+   library's working tree too), committed as `Release <name>@<version>`, then the tag:
+   `Released <name>@<version> at commit <c>.`
+
+`--dry-run` prints the review and writes nothing. `--yes <identifier>` releases without asking only when the plan is
+the one that identifier names; if anything changed since the dry run (a commit, a version tagged) it is refused with
+exit 1 and nothing is written. The release reads the library's committed content only: an edit that is not committed
+is neither reviewed nor released.
+
+Refused with exit 1, one `error:` line and nothing written (no commit, no tag): a malformed version (`..`, `2.0/x`,
+`@`, an empty one); a version the template has, or one that reads as it (equal numbers, a missing third counting as
+0, the suffix equal but for case: `2.0.0` beside `2.0`); a template that has not changed since its latest version
+(`there is nothing to release`); a template that is not in `local/`; a link without a version to a template never
+released (release that one first, or link one of its versions); a library that changed since the command read it, or
+in which the template's `template.toml` has uncommitted changes; a library with no branch checked out; and a name the
+library cannot use for a release, because git's rules for a tag name refuse it (`my notes@1.0`) or it would sit beside
+another tag (`group/inner@1.0` beside a tag `group`): the line names the release and why. If a release stops after it
+began to write and cannot take that back, its `error:` line says what is left (a tag on a commit no branch holds, or
+a `template.toml` that may hold the released text) and how to remove it, and the exit code is 1. A write that git
+could not do (a full disk, an unreadable repository) names git's reason, says nothing was released and to run the
+command again once that is fixed, and exits 1.
+
 ### `ctxm draft`
 A draft is the setup the project is to have, made and read before anything is written: templates in the order they
 are added (the order they are combined in, the last on top) and the project's own files on top of them. It lives in
@@ -362,8 +408,8 @@ First match wins, and the command says which one it used (a note on stderr, or t
 - A reader that closes the pipe (`ctxm templates | head`) ends the command quietly with exit code 1; any other
   failure to write stdout prints `error: cannot write the output: ...` and exits 1.
 - A stdout that is not open when ctxm starts (descriptor 1 missing, as after `>&-`) is not a closed pipe: the
-  runtime puts the null device, read-write, in its place, so output would vanish. `apply`, `update` and `unapply`
-  refuse such a run before they plan when it would ask the question or is a `--dry-run`: one
+  runtime puts the null device, read-write, in its place, so output would vanish. `apply`, `update`, `unapply` and
+  `template release` refuse such a run before they plan when it would ask the question or is a `--dry-run`: one
   `error: stdout is not open, ...` line, exit code 1, nothing written. A `--yes <id>` run is not refused: it asks
   nothing, and its dry run showed the review. A shell's `>/dev/null` (write-only) is the user's choice and is not
   refused; a parent that discards stdout read-write (Python's `subprocess.DEVNULL`, Node's `stdio: 'ignore'`,
@@ -397,9 +443,12 @@ line (notes, prompts) goes to stderr.
 | `kept` | `kept`, path, reason (`conflict`: your edits conflict with taking the template's part out; `deleted`: you deleted a file that existed before; both keep the original in `.ctxm/`; `created-and-edited`: ctxm created it and you edited it) | `unapply`, right after the `change` of a file it leaves as it is |
 | `unapplied` | `unapplied`, template name, source, commit, number of the template's files still managed, `removed` (the template left the history, and the registry) or `applied` | `unapply`, last, after writing (one per template taken out, in the project's order) |
 | `conflict` | `conflict`, path | `update` (and `apply` adding a template or of the draft, `unapply --template` of one of several), right after the `change` of a file it leaves conflicted; after `up-to-date`, one per file still conflicted, in the order of the `change` records |
-| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code; `template add`, after each `added`, with the entry's target as path |
+| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code; `template add`, after each `added`, with the entry's target as path; `template release`, after a created or modified file's `release-file`, one per project path an entry lands it at (its target) and reason it can run code there |
 | `added` | `added`, fragment (relative to `local/fragments/`), target, merge type, `rendered` or `plain`, `executable` or `plain` | `template add`, after `library`: one per entry it appended, in order, each followed by its `mark`s |
 | `stored` | `stored`, template name, `created` or `changed`, commit | `template new` and `template add`, last: the library commit that holds the step |
+| `release` | `release`, template name, version, the latest version before it (empty for a first release), plan identifier, number of changes that can run code | `template release`, first after `library` |
+| `release-file` | `release-file`, `manifest` (the template's `template.toml`, path `template.toml`) or `fragment` (a fragment file, path relative to `local/fragments/`), path, change (`create`, `modify` or `remove`), `executable`, `plain` or `cleared` (released without the executable mark the latest version has; for a removed file, its mark at the latest version) | `template release`, after `release`, one per file the release changes: `template.toml` first, then the fragment files by path, each followed by its `mark`s (`template.toml`'s: those of every entry it adds or changes) |
+| `released` | `released`, template name, version, commit | `template release`, last, after storing: the commit the release's tag marks |
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-invalid-json`, `existing-not-utf8`, `fragment-invalid-toml`, `fragment-invalid-json` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 | `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update, one per template of the project in their order; followed only by the `conflict` records of files not resolved yet |
 | `draft` | `draft`, commit the draft was made at, commit it is planned at (another one when the library changed), plan identifier | `draft show` without a file, and `apply` with no template (its review), first after `library` |
@@ -417,7 +466,8 @@ line (notes, prompts) goes to stderr.
 | `outcome` | `outcome`, project path, `updated`, `up-to-date`, `reviewed`, `declined`, `conflicts`, `missing`, `not-managed`, `not-using`, `failed` or `not-done` | `update --all`, last, one per registered project in path order |
 
 `diff` (also `--incoming` and `--original`) prints the same unified diff with and without `--porcelain`; so do
-`apply`, `update` and `unapply` when the answer is `d`. Their question goes to stderr with `--porcelain` too.
+`apply`, `update`, `unapply` and `template release` when the answer is `d`. Their question goes to stderr with
+`--porcelain` too.
 
 Example (`ctxm --porcelain show rust`):
 ```

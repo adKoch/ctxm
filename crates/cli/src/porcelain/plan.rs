@@ -7,7 +7,7 @@ use ctxm_core::unapply::{UnappliedFile, UnapplyChange, UnapplyPlan};
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 use ctxm_core::MergeType;
 
-use super::record;
+use super::{record, FileMode};
 
 /// The records of an apply's review, in order: `plan <template> <source> <commit> <identifier>
 /// <changes that can run code>`, then per file `change <path> <change> <merge-type|none>
@@ -81,20 +81,8 @@ fn facts_records(file: &FileFacts) -> Vec<String> {
 
 fn change_record(file: &FileFacts) -> String {
     let merge_type = file.merge_type.map_or("none", |kind| kind.name());
-    record(
-        "change",
-        &[file.path, file.change, merge_type, mode_name(file)],
-    )
-}
-
-/// `executable`, `plain`, or `cleared` for a file left plain whose executable bit the change
-/// removes (TSK-045).
-fn mode_name(file: &FileFacts) -> &'static str {
-    match (file.executable, file.clears_executable) {
-        (true, _) => "executable",
-        (false, true) => "cleared",
-        (false, false) => "plain",
-    }
+    let mode = FileMode::of(file.executable, file.clears_executable).word();
+    record("change", &[file.path, file.change, merge_type, mode])
 }
 
 /// `conflict <path>`: a file the update leaves conflicted, or one still conflicted.
