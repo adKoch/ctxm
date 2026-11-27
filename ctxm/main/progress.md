@@ -31,7 +31,7 @@
 - Merged: `REQ-010-3H-template-release` (6af1b8b1, 3 rounds; r3 nits proposal `release-marks-r3-nits`). Out-of-plan `v0.8-closed-stdout` merged (fe142783, 3 rounds).
 - Merged: `REQ-010-3I-library-status-cli` (33578e69, 2 rounds; r2 nits proposal `status-cli-r2-nits`). 3A-3K all merged.
 - T-3 passed (33578e69, no defect; observations proposal `t3-observations`).
-  - `v0.8-W2` (librarian maintenance, milestones 2 and 3, from 8603aa8d to 33578e69): running. Then milestone 4 (4A).
+  - `v0.8-W2` merged b949ace5.
 - T-2 passed (ab49ab3c). Its 2 defects fixed and merged: `REQ-011-T2-unapply-refusals` (307344d7, 1 round; nits proposal `unapply-refusal-r1-nits`; proposals `render-errors-name-variables`, `lock6-template-lost-way-out`); retest at T-3 or the final test (caselist in `ctxm/tmp/v0.8-final/`).
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
