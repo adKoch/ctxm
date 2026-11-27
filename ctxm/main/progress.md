@@ -24,7 +24,7 @@
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
-  - `AD-REQ-009-B1-collector-rollups` (standard-worker, library, from 3ebf72c): running.
+  - `AD-REQ-009-B1-collector-rollups` (library): submitted 5fc902f; inspector ∥ reviewer r1 (columns blocking, nits accepted).
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
