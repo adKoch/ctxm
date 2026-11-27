@@ -48,10 +48,10 @@ impl Releases {
 /// unreleased work is read from the library as it is now, which the caller holds.
 pub fn open_version<'a>(
     store: &'a dyn ReleaseStore,
-    release: &TemplateReference,
+    reference: &TemplateReference,
 ) -> Result<Option<Box<dyn LibraryStore + 'a>>, StoreError> {
-    match find_release(store, release)? {
-        Some(found) => open_release(store, release, &found).map(Some),
+    match find_release(store, reference)? {
+        Some(release) => open_release(store, reference, &release).map(Some),
         None => Ok(None),
     }
 }

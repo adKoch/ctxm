@@ -5,6 +5,7 @@
 
 use crate::apply::{ChangeKind, CodeRisk};
 use crate::handler::{ContentProblem, ContentSource, WarningKind};
+use crate::library::ReleaseChange;
 use crate::unapply::{KeptReason, UnapplyChange};
 use crate::update::UpdateChange;
 
@@ -85,6 +86,18 @@ impl WarningKind {
                 (ContentSource::Fragment, ContentProblem::InvalidJson) => "fragment-invalid-json",
                 (ContentSource::Fragment, ContentProblem::NotUtf8Text) => "fragment-not-utf8",
             },
+        }
+    }
+}
+
+impl ReleaseChange {
+    /// What a release does to a file of the template: an apply's `create` and `modify`, and an
+    /// unapply's `remove`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Create => "create",
+            Self::Modify => "modify",
+            Self::Remove => "remove",
         }
     }
 }

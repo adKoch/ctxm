@@ -91,7 +91,8 @@ impl LinkedReading<'_> {
 /// opening nothing: a link without a version is read where its linker is, one with a version
 /// at its release; `None` when the template has no release of that version. Both walks call
 /// this before their cycle and diamond checks, so a missing version is refused wherever the
-/// link is met, and both name the same first problem.
+/// link is met, and the two agree on whether a template is broken (the first problem each
+/// names can differ across sibling links).
 pub(crate) fn locate_link(
     releases: &dyn ReleaseStore,
     reference: &TemplateReference,

@@ -1,13 +1,16 @@
 //! Test support: an in-memory library with a past. It holds commits and releases and answers
 //! as the versions port's contract says, so a core test sees what a real library would give.
+//! Its write side, `ReleaseWriter`, is `memory_library/storing.rs`.
+
+mod storing;
 
 use std::cell::RefCell;
 
 use super::memory_store::MemoryStore;
 use super::version_support::version;
 use crate::library::{
-    escaped, LibraryAtCommit, LibraryStore, NewRelease, Release, ReleaseError, ReleaseStore,
-    ReleaseTime, ReleaseWriter, StoreError, Version, WriteError,
+    escaped, LibraryAtCommit, NameRefusal, Release, ReleaseError, ReleaseStore, ReleaseTime,
+    StoreError, Version,
 };
 
 /// The first digits every commit id of a `MemoryLibrary` shares, so that an abbreviation of
@@ -18,6 +21,8 @@ pub struct MemoryLibrary {
     history: RefCell<History>,
     /// What the next `store_release` answers instead of keeping what it stored.
     failure: RefCell<Option<ReleaseError>>,
+    /// Templates whose releases the library cannot name, each with the reason it gives.
+    unusable_names: Vec<(String, NameRefusal)>,
 }
 
 /// The commits and the releases: everything a write to the library could change.
@@ -39,6 +44,7 @@ impl MemoryLibrary {
         Self {
             history: RefCell::new(history),
             failure: RefCell::new(None),
+            unusable_names: Vec::new(),
         }
     }
 
@@ -66,6 +72,15 @@ impl MemoryLibrary {
     /// the release, as a library that broke before keeping them would: both are dropped.
     pub fn with_failing_write(self, error: ReleaseError) -> Self {
         self.failure.replace(Some(error));
+        self
+    }
+
+    /// Makes every `store_release` of the template refuse its name with `reason`, before it
+    /// changes anything, as a store whose naming rules refuse it would. The double knows no
+    /// such rule itself.
+    pub fn with_unusable_name(mut self, template: &str, reason: NameRefusal) -> Self {
+        let refused = (template.to_string(), reason);
+        self.unusable_names.push(refused);
         self
     }
 
@@ -126,23 +141,6 @@ impl ReleaseStore for MemoryLibrary {
     }
 }
 
-impl ReleaseWriter for MemoryLibrary {
-    /// Made on a copy of the history that replaces it once everything is stored, so a refusal
-    /// or a failure leaves it as it was. The store's clock shows second 0 for every release.
-    fn store_release(&self, release: &NewRelease) -> Result<Release, ReleaseError> {
-        let mut staged = self.history();
-        staged.check_release(release)?;
-        staged.commit_manifest(release);
-        let stored = released(release.version.clone(), 0, staged.commit());
-        staged.mark(&release.template, stored.clone());
-        if let Some(error) = self.failure.take() {
-            return Err(error);
-        }
-        self.history.replace(staged);
-        Ok(stored)
-    }
-}
-
 impl History {
     fn now(&self) -> &MemoryStore {
         self.commits.last().expect("a library has a first commit")
@@ -161,40 +159,5 @@ impl History {
 
     fn mark(&mut self, template: &str, release: Release) {
         self.releases.push((template.to_string(), release));
-    }
-
-    fn holds_template(&self, template: &str) -> bool {
-        let read = self
-            .now()
-            .read_template(template)
-            .expect("a memory store reads");
-        read.is_some()
-    }
-
-    fn has_release(&self, template: &str, version: &Version) -> bool {
-        let mut of_template = self.releases.iter().filter(|(name, _)| name == template);
-        of_template.any(|(_, release)| release.version == *version)
-    }
-
-    fn check_release(&self, release: &NewRelease) -> Result<(), ReleaseError> {
-        let (template, version) = (release.template.clone(), release.version.clone());
-        let (read_at, current) = (release.read_at.clone(), self.commit());
-        if read_at != current {
-            return Err(WriteError::Stale { read_at, current }.into());
-        }
-        if !self.holds_template(&template) {
-            return Err(WriteError::UnknownTemplate(template).into());
-        }
-        if self.has_release(&template, &version) {
-            return Err(ReleaseError::AlreadyReleased { template, version });
-        }
-        Ok(())
-    }
-
-    /// Every release is a commit of its own, also when its text equals the stored one.
-    fn commit_manifest(&mut self, release: &NewRelease) {
-        let changed = self.now().clone();
-        self.commits
-            .push(changed.with_template(&release.template, &release.manifest));
     }
 }

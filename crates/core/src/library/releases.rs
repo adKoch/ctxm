@@ -7,6 +7,7 @@
 
 mod listing;
 mod store;
+mod template_name;
 mod writer;
 
 use super::version::{ReleaseRank, ReleaseTime, Version};
@@ -14,7 +15,9 @@ use super::version::{ReleaseRank, ReleaseTime, Version};
 pub(crate) use listing::{find_release, open_release};
 pub use listing::{open_version, Releases};
 pub use store::{LibraryAtCommit, ReleaseStore};
-pub use writer::{NewRelease, ReleaseError, ReleaseWriter};
+pub use template_name::TemplateName;
+pub(crate) use writer::already_released;
+pub use writer::{NameRefusal, NewRelease, ReleaseError, ReleaseWriter};
 
 /// One released version of a template: the version, the commit that released it, and when.
 #[derive(Debug, Clone, PartialEq, Eq)]

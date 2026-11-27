@@ -15,9 +15,9 @@ Where to start reading the versions port, where its pages on using and changing 
 1. `crates/core/src/library/releases.rs`: `Release`.
 2. `releases/store.rs`: `ReleaseStore`; each operation's doc comment is its contract.
 3. `releases/listing.rs`: `Releases` and `open_version`, the logic on top of the port.
-4. `releases/writer.rs`: `ReleaseWriter`, `NewRelease`, `ReleaseError`.
+4. `releases/writer.rs`: `ReleaseWriter`, `NewRelease`, `ReleaseError`; `releases/template_name.rs`: `TemplateName`, the checked name a `NewRelease` holds.
 5. `library/handle.rs`: `Library`, the two read ports a core function is given (`core-code.md`).
-6. `tests/memory_library.rs`, the double, then `tests/release_listing.rs` and `tests/release_writing.rs`; each test opens with the break it catches.
+6. `tests/memory_library.rs`, the double (its write side in `memory_library/storing.rs`), then `tests/release_listing.rs` and `tests/release_writing.rs`; each test opens with the break it catches.
 
 ## What must not change
 - The port orders nothing and resolves nothing: the order and the latest are `Releases`, a version's commit is `open_version`.

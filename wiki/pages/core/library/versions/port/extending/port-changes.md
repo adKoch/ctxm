@@ -17,4 +17,6 @@ The write side is the worked example: `store_release` came in a commit of its ow
 The adapter follows in an item of its own: no item writes two crates.
 
 ## Adding a refusal to a write
-A variant of `ReleaseError` with one sentence (what is refused, which release, what to do, that nothing was written); the double refusing it before any change, or `with_failing_write` where only a real store can know; a case in `a_refused_release_changes_nothing`; its row in `../writes.md`.
+A variant of `ReleaseError` with one sentence (what is refused, which release, what to do, that nothing was written); the double refusing it before any change, or `with_failing_write` where only a real store can know; a test sending it through `refused_leaving_history`; its row in `../write-refusals.md`.
+
+**Worked example:** `UnusableName`, which only a store can know: the variant, its `NameRefusal` reason and their sentences in `writer.rs`, the double's `with_unusable_name` refusing before any change (`memory_library/storing.rs`), the test `a_name_the_library_cannot_use_in_a_release_is_refused_naming_the_template_and_why` in `release_plan_writes.rs` through `refused_leaving_history`, and its row in `../write-refusals.md`.
