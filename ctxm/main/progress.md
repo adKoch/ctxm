@@ -28,7 +28,8 @@
 - Merged: `REQ-012-2I-shell-flake-hash` (ab49ab3c, 2 rounds; r2 nit and Docs to W2). 2A-2J all merged.
 - Merged: `REQ-010-3F-library-status-core` (f9790eaa, 2 rounds; r2 nits to 3I, proposals `status-r2-nits`, `one-line-error-escape`, `library-error-plan-refusal`).
 - Merged: `REQ-010-3G-git-release` (eb4cca6b, 2 rounds; r2 nits proposal `release-r2-nits`; proposals `rollback-failures-visible`, `open-error-unreadable-pin`, `release-head-switch-refusal`, `template-toml-partial-write`).
-  - `REQ-010-3H-template-release` (cli): submitted 651b98f0 on eb4cca6b; reviewer r1 PASS; inspector r1: 2 blocking (B1 code-running marks, B2 re-plan refusal untested) + 9 nits; fix round 1 done (7ce22e54: B1 marks, B2 test, N2-N9, main merged, `release` in `reviewed_run::of`); inspector r2: 0 blocking, 4 nits (one a removed assertion, main checked); fix round 2 done (03fd7529); inspector r3 (Opus) running, the last round. O1: `v0.8-closed-stdout` merged (fe142783, 3 rounds); 3H places `release` in `reviewed_run::of`.
+- Merged: `REQ-010-3H-template-release` (6af1b8b1, 3 rounds; r3 nits proposal `release-marks-r3-nits`). Out-of-plan `v0.8-closed-stdout` merged (fe142783, 3 rounds).
+  - `REQ-010-3I-library-status-cli` (standard-worker, cli, from 6af1b8b1): running. Then 3J (T-3 inputs), T-3.
 - T-2 passed (ab49ab3c). Its 2 defects fixed and merged: `REQ-011-T2-unapply-refusals` (307344d7, 1 round; nits proposal `unapply-refusal-r1-nits`; proposals `render-errors-name-variables`, `lock6-template-lost-way-out`); retest at T-3 or the final test (caselist in `ctxm/tmp/v0.8-final/`).
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
