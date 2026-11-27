@@ -17,6 +17,6 @@ The first check that fails names the refusal:
 Every `ReleasePlanError` prints as one line ending in "nothing was written", names escaped; a front end prints it as it is.
 
 ## The name the library cannot use
-`ReleaseError::UnusableName { template, version, reason }` is the store's refusal of a release name it cannot hold; its `reason` is a boxed `NameRefusal`: `ReferenceRules` (git's rules for a tag name) or `BesideRelease { template, version }` (`team@2.0/more@1.0` beside `team@2.0`). Only the adapter knows its rules, so the plan never refuses it; the store does, before writing anything.
+`ReleaseError::UnusableName { template, version, reason }` is the store's refusal of a release name it cannot hold; its `reason` is a boxed `NameRefusal`: `ReferenceRules` (git's rules for a tag name), `BesideRelease { template, version }` (`team@2.0/more@1.0` beside `team@2.0`) or `BesideTag { tag }` (`group/inner@1.0` beside a tag `group` that is no release). Only the adapter knows its rules, so the plan never refuses it; the store does, before writing anything.
 
 Tests: `crates/core/src/library/tests/release_plan_refusals.rs`, `release_plan_link_refusals.rs`, `release_plan_writes.rs`; the read-back guard in `release_plan/link_text/tests.rs`.

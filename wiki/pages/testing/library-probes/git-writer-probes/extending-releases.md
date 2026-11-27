@@ -19,13 +19,13 @@ Where to start reading the git adapter's release write, how to add a refusal or 
 3. A test in the `library_release*.rs` file of its kind, sending the case through `planned` and `refused_writing_nothing`, asserting the refusal as a value.
 4. Its line in `releases.md`.
 
-**Worked example:** a tag in the way that is no release. `tag_beside` finds any tag above or below the name; `beside` names a release with `BesideRelease` and anything else with the existing `WriteError::Occupied`, so no core word was added. Its test is `a_tag_that_is_no_release_in_the_way_is_refused_as_a_path_the_library_uses`.
+**Worked example:** a tag in the way that is no release. `tag_beside` finds any tag above or below the name; `beside` names a release with `BesideRelease` and any other tag with `BesideTag`, a `NameRefusal` reason added in the core first (its words, a test on the double), then the adapter. Its test is `a_tag_that_is_no_release_in_the_way_is_refused_naming_that_tag`.
 
 ## Adding a step to the write
-A step that can fail after the checks writes only what no reference names (an object), or something `ManifestChange::undo_worktree` or `take_away` puts back. A new reference goes in `publish`, moved only from the value read at the checks (`reference_matching`), and is put back if a later step fails. Test it with a held lock (`library_release_failures.rs`, compared by `state_of`) and, for a race, by calling `publish` directly.
+A step that can fail after the checks writes only what no reference names (an object), or something `ManifestChange::undo_worktree` or `take_away` puts back; where putting back fails, `taken_back` answers `ReleaseError::Unfinished` naming what is left, never the cause alone. A new reference goes in `publish`, moved only from the value read at the checks (`reference_matching`), and is put back if a later step fails. Test it with a held lock (`library_release_failures.rs`, compared by `state_of`) and, for a race, by calling `publish` directly.
 
 ## What must not change
-- Every refusal comes before the first object is written: `refused_writing_nothing` compares `.git` byte for byte.
+- Every refusal comes before the first object is written: `refused_writing_nothing` compares `.git` byte for byte. The branch that moves is the one the checks read (`Publication::branch`); `publish` never reads `HEAD`.
 - A tag is created only as a new one (`force` false) and never moved, replaced or deleted, except the one this write made, while it still names this write's tag object.
 - The tag is made before the branch moves, and the branch moves only from the parent.
 - The tag is annotated, its tagger time is the release time, and the answer is the release as `list_releases` reads it back.
