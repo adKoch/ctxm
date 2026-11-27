@@ -83,6 +83,7 @@ function deliverMessages(fromBrowser, deliver) {
 /**
  * A command the browser never answers fails after a while, so a driver fails with its screen instead of waiting for
  * the budget.
+ * @returns {DevTools["send"]}
  */
 function sender(toBrowser, pending) {
   let lastId = 0;

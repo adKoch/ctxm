@@ -2,9 +2,11 @@
 
 import { Refusal } from "./guards.mjs";
 
+/** @typedef {import("../drivers/index.mjs").Driver} Driver */
+
 /**
- * @param {string[]} names the script's arguments @param {import("../drivers/index.mjs").Driver[]} drivers
- * @returns {import("../drivers/index.mjs").Driver[]} the named drivers, or the default run's when none is named
+ * @param {string[]} names the script's arguments @param {Driver[]} drivers
+ * @returns {Driver[]} the named drivers, or the default run's when none is named
  */
 export function chosenDrivers(names, drivers) {
   if (names.length === 0) {
@@ -14,7 +16,7 @@ export function chosenDrivers(names, drivers) {
   if (!names.every((name) => known.has(name))) {
     throw new Refusal(`unknown driver; the drivers are: ${[...known.keys()].join(", ")}`);
   }
-  return [...new Set(names)].map((name) => known.get(name));
+  return [...new Set(names)].map((name) => /** @type {Driver} */ (known.get(name)));
 }
 
 /**

@@ -14,6 +14,7 @@ const RULE = "=".repeat(78);
 const LICENSE_FILE = /^(licen[cs]e|copying)(\.md|\.txt|-mit)?$/i;
 
 const about = JSON.parse(readFileSync(process.argv[2] ?? "", "utf8"));
+/** @type {[string, string][]} */
 const sections = [
   ["libgit2 and the components bundled with it", libgit2Notice()],
   ["zlib", zlibNotice()],

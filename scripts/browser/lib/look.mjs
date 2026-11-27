@@ -29,7 +29,7 @@ function textsBelowTheirLimit() {
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = texts.nextNode(); node; node = texts.nextNode()) {
     const element = node.parentElement;
-    if (!node.textContent.trim() || seen.has(element)) continue;
+    if (!(/** @type {string} */ (node.textContent).trim()) || seen.has(element)) continue;
     seen.add(element);
     if (isShown(element) && contrastOf(element) < contrastLimit(element)) low.push(described(element, node));
   }

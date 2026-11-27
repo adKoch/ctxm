@@ -43,7 +43,12 @@ export function makeBrowserPlace() {
  * @param {(temporary: string) => import("../lib/listeners.mjs").Listener[]} listenersIn
  */
 export function doubleHost(started, listenersIn) {
-  const host = { startChild, listenersHeldBy, readFor: undefined, temporary: undefined };
+  const host = {
+    startChild,
+    listenersHeldBy,
+    readFor: undefined,
+    temporary: /** @type {string | undefined} */ (undefined),
+  };
   function startChild(_setpriv, _command, surroundings) {
     host.temporary = surroundings.env.TMPDIR;
     const child = spawn(process.execPath, ["-e", ANSWERING_BROWSER], surroundings);
@@ -52,7 +57,7 @@ export function doubleHost(started, listenersIn) {
   }
   function listenersHeldBy(pids) {
     host.readFor = pids;
-    return listenersIn(host.temporary);
+    return listenersIn(/** @type {string} */ (host.temporary));
   }
   return host;
 }
