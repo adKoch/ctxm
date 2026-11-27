@@ -23,7 +23,7 @@
 - Merged: `REQ-010-3K-releases-reach-readers` (0945268a, 2 rounds; r2 nits to 3D, W2).
 - Merged: `REQ-010-3D-follow-versions` (5fbfd324, 2 rounds; r2 nits to 3E, W2; proposal `open-each-release-once`).
 - Merged: `REQ-012-2G-audit-followups` (1bb6102e, 2 rounds; r2 nits a proposal `audit-scan-names-and-tool-list`; Docs to W2).
-  - `REQ-012-2H-lint-script-mjs` (standard-worker, scripts, from 1bb6102e): running.
+  - `REQ-012-2H-lint-script-mjs` (scripts): submitted ce30675d, 1c260ae9, c6bf3ffb on 1bb6102e; inspector r1 (Opus) ∥ reviewer r1 running. Main: the JSDoc/cast edits needed for the type check are inside the item if they change no behaviour (the inspector judges). Proposal `scripts-tsconfig-strict`.
   - `REQ-010-3E-release-plan` (core): submitted 6c38cb6e on 5fbfd324; inspector r1 (Opus) ∥ reviewer r1 running. Proposals `releases-read-checked-name`, `version-suffix-accessor`, `fingerprint-own-module`, `release-name-check-read`.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
