@@ -2,17 +2,23 @@
 //! a chosen release time, and the hostile tags a reader of releases must survive. Each case is one
 //! call on a commit that exists; `released_templates` also writes what is released.
 //!
-//! The grammar is the core's. An honest call panics on a name outside it and a hostile one on a
-//! name inside it, so a case never turns into the other kind unnoticed.
+//! The grammar is the core's. A call given a `ReleaseTag` panics on a name outside the grammar,
+//! wherever it puts the tag; `tag_outside_grammar` panics on a name inside it. So a release never
+//! turns into a tag that is none, or the other way, unnoticed.
 
-use std::fs::OpenOptions;
-use std::io::Write;
-use std::path::Path;
+mod damaged;
+mod packed;
+mod targets;
 
 use ctxm_core::library::{TemplateReference, Version};
 use git2::{Commit, Object, Oid, Signature, Time};
 
 use crate::library_repo::LibraryRepo;
+
+pub use damaged::{release_in_damaged_file, release_on_damaged_object, release_on_missing_object};
+pub use targets::{
+    release_following_branch, release_on_blob, release_on_tree, release_without_tagger,
+};
 
 const MESSAGE: &str = "release";
 
@@ -26,10 +32,29 @@ pub struct ReleaseTag<'a> {
     /// The full id of the commit the release marks.
     pub commit: &'a str,
     /// Seconds since the Unix epoch, kept as the tag's own time: a greater one is a newer release.
-    pub released_at: i64,
+    /// `None` is a tag made by hand without a time (`git tag <name> <commit>`): no tag object.
+    pub released_at: Option<i64>,
 }
 
-impl ReleaseTag<'_> {
+impl<'a> ReleaseTag<'a> {
+    /// The release of the commit as a tag made by hand without a time; `at` gives it one.
+    pub fn on(commit: &'a str, template: &'a str, version: &'a str) -> Self {
+        Self {
+            template,
+            version,
+            commit,
+            released_at: None,
+        }
+    }
+
+    /// The same release tagged at that second.
+    pub fn at(self, released_at: i64) -> Self {
+        Self {
+            released_at: Some(released_at),
+            ..self
+        }
+    }
+
     /// The tag's name as the core writes it; panics when the core refuses the name or the version.
     pub fn name(&self) -> String {
         let version = Version::parse(self.version).expect("a version inside the grammar");
@@ -38,18 +63,16 @@ impl ReleaseTag<'_> {
     }
 }
 
-/// Tags the commit as the release: an annotated tag carrying the release time. Panics when the
-/// release exists.
+/// Tags the commit as the release. Panics when the release exists.
 pub fn release(library: &LibraryRepo, tag: &ReleaseTag) {
-    let commit = commit_of(library, tag.commit).into_object();
-    add_tag(library, tag, &commit);
+    add_tag(library, tag, commit_of(library, tag.commit).as_object());
 }
 
-/// Replaces the release's tag by one on `moved.commit`, as `git tag -f` does: a released version
-/// that changed. Panics unless the release exists on another commit.
+/// Puts the release's tag on `moved.commit`, as `git tag -f` leaves it: a released version that
+/// changed. Panics unless the release exists on another commit.
 pub fn move_release(library: &LibraryRepo, moved: &ReleaseTag) {
     let name = moved.name();
-    let commit = commit_of(library, moved.commit).into_object();
+    let commit = commit_of(library, moved.commit);
     assert_ne!(
         released_commit(library, &name),
         commit.id(),
@@ -57,24 +80,22 @@ pub fn move_release(library: &LibraryRepo, moved: &ReleaseTag) {
     );
     library
         .repository()
-        .tag(&name, &commit, &tagger(moved.released_at), MESSAGE, true)
-        .expect("the tag moves");
+        .tag_delete(&name)
+        .expect("the tag leaves its commit");
+    add_tag(library, moved, commit.as_object());
 }
 
-/// Tags the tree of `tag.commit` instead of the commit: a release that names no commit.
-pub fn release_on_tree(library: &LibraryRepo, tag: &ReleaseTag) {
-    let tree = commit_of(library, tag.commit).tree().expect("a tree");
-    add_tag(library, tag, tree.as_object());
-}
-
-/// Tags the template's `template.toml` as it is in `tag.commit`, instead of the commit.
-pub fn release_on_blob(library: &LibraryRepo, tag: &ReleaseTag) {
-    let manifest = format!("local/templates/{}/template.toml", tag.template);
-    let tree = commit_of(library, tag.commit).tree().expect("a tree");
-    let entry = tree.get_path(Path::new(&manifest));
-    let entry = entry.expect("the template in the commit");
-    let blob = entry.to_object(library.repository()).expect("a blob");
-    add_tag(library, tag, &blob);
+/// Keeps the release as a line of `packed-refs`, where `git pack-refs` (and so `git gc`) moves
+/// tags. It is also the only way a library holds a tag beside a tag below its name
+/// (`coding@2.0` and `coding@2.0/extra@1.0`): as files, one would be a folder.
+pub fn release_packed(library: &LibraryRepo, tag: &ReleaseTag) {
+    let commit = commit_of(library, tag.commit);
+    let name = tag.name();
+    let target = match tag.released_at {
+        Some(time) => annotate(library, &commit, &Annotation { name: &name, time }),
+        None => commit.id(),
+    };
+    packed::pack_tag(library, &tag_reference(&name), target);
 }
 
 /// Writes an annotated tag named `name`, which is no `<template>@<version>`, on the commit:
@@ -90,11 +111,13 @@ pub fn tag_outside_grammar(library: &LibraryRepo, name: &str, commit: &str) {
         "{name} is a release: use `release`"
     );
     assert!(fits_one_line(name), "{name:?} would break packed-refs");
-    let commit = commit_of(library, commit).into_object();
-    let repository = library.repository();
-    let tagger = tagger(NO_RELEASE_TIME);
-    let tag = repository.tag_annotation_create(name, &commit, &tagger, MESSAGE);
-    append_packed_tag(library, name, tag.expect("a tag object"));
+    let commit = commit_of(library, commit);
+    let outside = Annotation {
+        name,
+        time: NO_RELEASE_TIME,
+    };
+    let target = annotate(library, &commit, &outside);
+    packed::pack_tag(library, &tag_reference(name), target);
     assert!(
         lists_tag(library, name),
         "{name} is not listed: no case was built"
@@ -106,23 +129,50 @@ fn commit_of<'a>(library: &'a LibraryRepo, id: &str) -> Commit<'a> {
     library.repository().find_commit(id).expect("a commit")
 }
 
+/// An annotated tag carrying the release time, or a light one for a release without a time.
 fn add_tag(library: &LibraryRepo, tag: &ReleaseTag, target: &Object) {
-    let tagger = tagger(tag.released_at);
-    let added = library
-        .repository()
-        .tag(&tag.name(), target, &tagger, MESSAGE, false);
+    let (repository, name) = (library.repository(), tag.name());
+    let added = match tag.released_at {
+        Some(time) => repository.tag(&name, target, &tagger(library, time), MESSAGE, false),
+        None => repository.tag_lightweight(&name, target, false),
+    };
     added.expect("a new tag");
 }
 
-fn tagger(released_at: i64) -> Signature<'static> {
-    let when = Time::new(released_at, 0);
-    Signature::new("Library Owner", "owner@example.test", &when).expect("signature")
+/// A tag object to make: the name it records and the time it carries.
+struct Annotation<'a> {
+    name: &'a str,
+    time: i64,
+}
+
+/// Makes the tag object on the commit; no reference names it yet.
+fn annotate(library: &LibraryRepo, commit: &Commit, annotation: &Annotation) -> Oid {
+    let tagger = tagger(library, annotation.time);
+    library
+        .repository()
+        .tag_annotation_create(annotation.name, commit.as_object(), &tagger, MESSAGE)
+        .expect("a tag object")
+}
+
+/// The library's own user (`LibraryRepo::init` names it) tagging at that second.
+fn tagger(library: &LibraryRepo, released_at: i64) -> Signature<'static> {
+    let owner = library
+        .repository()
+        .signature()
+        .expect("the library's user");
+    let (name, email) = (
+        owner.name().expect("a name"),
+        owner.email().expect("an email"),
+    );
+    Signature::new(name, email, &Time::new(released_at, 0)).expect("a signature")
 }
 
 fn released_commit(library: &LibraryRepo, name: &str) -> Oid {
-    let tag = library.repository().find_reference(&tag_reference(name));
-    let commit = tag.expect("a release to move").peel_to_commit();
-    commit.expect("a release on a commit").id()
+    let tag = library
+        .repository()
+        .find_reference(&tag_reference(name))
+        .expect("a release to move");
+    tag.peel_to_commit().expect("a release on a commit").id()
 }
 
 fn is_outside_grammar(name: &str) -> bool {
@@ -132,14 +182,6 @@ fn is_outside_grammar(name: &str) -> bool {
 /// A control character would end the line or the reading of the file, losing every later tag.
 fn fits_one_line(name: &str) -> bool {
     !name.chars().any(char::is_control)
-}
-
-fn append_packed_tag(library: &LibraryRepo, name: &str, tag: Oid) {
-    let packed = library.repository().path().join("packed-refs");
-    let mut options = OpenOptions::new();
-    let lines = options.create(true).append(true).open(packed);
-    let mut lines = lines.expect("packed-refs opens");
-    writeln!(lines, "{tag} {}", tag_reference(name)).expect("a line written");
 }
 
 fn lists_tag(library: &LibraryRepo, name: &str) -> bool {

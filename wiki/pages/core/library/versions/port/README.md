@@ -23,7 +23,7 @@ The version model (`../README.md`) is pure: a release's commit and release time 
 | `list_releases(template)` | every release of the template, one per version, in any order; empty when it has none, whether or not the library holds the template |
 | `open_commit(commit)` | the library as it was at that commit, with the commit's full id (`LibraryAtCommit`); `None` when the library holds no commit with this id |
 
-- A store lists only what it keeps under exactly `<template>@<version>`, as `TemplateReference::parse` reads it. A text outside the grammar and a release of another template (`coding-extra@1.0` for `coding`) are left out, never repaired.
+- A store lists only what it keeps under exactly `<template>@<version>`, as `TemplateReference::parse` reads it, compared as written: `Coding@9.0` is no release of `coding`. A text outside the grammar and a release of another template (`coding-extra@1.0` for `coding`) are left out, never repaired.
 - A release that records no time of its own (a tag made by hand without one) has the time of the commit it marks. A release on anything but a commit is an error, never left out.
 - `open_commit` takes a commit id as `open_at` does (`../../storage-and-pins.md`): 4 to 40 hex digits, either case. An abbreviation opens the one commit it fits and the answer names the full id, for a pin; one fitting several is an error. A branch, a tag (a release's own too) or a revision expression gives `None`.
 - A template's name reaches the store only from a `TemplateReference`, which checked it by `check_relative`: `Releases::read` and `open_version` take nothing else.

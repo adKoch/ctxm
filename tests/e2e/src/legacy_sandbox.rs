@@ -2,9 +2,16 @@
 //! templates `coding` and `nix` (`released_templates`) applied at one library commit, `coding`
 //! merged into the user's own `coding.md`.
 //!
-//! Every file is the text 0.7 wrote, kept here word for word: lock version 6 with one commit for
-//! all templates, registry version 1. Nothing goes through the binary or the core of the day,
-//! which write their own newest forms, so this project stays 0.7's whatever they become.
+//! The lock (version 6, one commit for all templates) and the registry (version 1) are kept here
+//! as the text 0.7 wrote. The managed and rendered files are built from `text_of`, the text of
+//! the templates' fragments: `nix.md` is the fragment, `coding.md` the user's text, an empty line
+//! and the fragment, which is what 0.7's Markdown merge made of them. Nothing goes through the
+//! binary or the core of the day, which write their own newest forms, so this project stays
+//! 0.7's whatever they become.
+//!
+//! No test holds this to 0.7, which the flake does not build. It was compared, byte for byte,
+//! with what the released `ctxm 0.7.0` left after `apply coding` and `apply nix` in a project
+//! holding `OWN_CODING_MD`; compare again before changing a text here.
 
 use std::fs;
 
@@ -73,10 +80,13 @@ fn write_history(sandbox: &ApplySandbox, pinned: &str) {
     sandbox.project_file(".ctxm/rendered/nix.md", nix_md().as_bytes());
 }
 
-/// The home's registry, where 0.7 listed the project under each template (`update --all`).
+/// The home's registry, where 0.7 listed the project under each template (`update --all`): the
+/// folder as the system names it, every symlink on the way resolved (a temporary folder is often
+/// behind one).
 fn write_registry(sandbox: &ApplySandbox) {
     let folder = sandbox.home().join(".local/share/ctxm");
-    let project = sandbox.project().to_str().expect("a UTF-8 path");
+    let resolved = fs::canonicalize(sandbox.project()).expect("the project folder");
+    let project = resolved.to_str().expect("a UTF-8 path");
     let registry =
         format!("version = 1\n\n[templates]\ncoding = [\"{project}\"]\nnix = [\"{project}\"]\n");
     fs::create_dir_all(&folder).expect("folders");
