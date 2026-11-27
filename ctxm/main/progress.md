@@ -126,6 +126,10 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - Commit agents' uncommitted notes in the main checkout before any `git merge` there: `git merge --abort` reset the
   reviewer's tracked note update (TSK-006 round 2, 2026-10-11). And check `git merge-tree` for conflicts before
   merging a task branch; a conflict goes back to the worker.
-- In flight (2026-11-27, after the delegation): `v0.8-W2` (librarian), `v0.8-url-upgrade` (d171475d; inspector ∥ reviewer running),
-  AD-B3 fix round 2 done (54af6f1, Q-O17's design); AD-B4 inspector r3 (Opus) running, the last round. Queued: `v0.8-archive-hidden-characters` (Q-O15) after
-  W2; the Q-O12 counted-calls AD item after AD-B3; then milestone 4 (4A) after W2.
+- In flight (2026-11-27, later): W2 merged (b949ace5), `v0.8-url-upgrade` merged (be7dfc92, 1 round; inspector nit
+  logged in decisions-0.8 point 4), AD-B3 merged in the library (8b5bf1f, 3 inspector rounds; r3 nits proposal
+  `compare-r3-nits`). W2's gaps decided (decisions-0.8.md). Milestone 2/3 task folders deleted.
+  Running, worktrees from 0a219ab9: `v0.8-W2-docs-followups` (problem-solver), `v0.8-archive-hidden-characters`
+  (problem-solver, Q-O15), `REQ-010-4A-version-pins` (foundation-worker, Opus), each round 1.
+  Next: when a slot frees, the AD items (Q-O12 counted calls; Q-O13 task-form rule with `collector-tool-line`) via
+  planner, then AD-B5, AD-T-B; sort the group's proposals (113 files) at group end; Q-O10 after 4A; 4B after 4A.
