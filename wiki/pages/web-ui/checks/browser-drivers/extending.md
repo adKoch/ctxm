@@ -1,6 +1,6 @@
 ---
 covers: [scripts/browser/**, scripts/browser-check.sh]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Adding a browser driver
 
@@ -20,10 +20,11 @@ it is: `boundary.md`.
 - **Ports** (effects): `lib/chromium.mjs`, `lib/server.mjs`, `lib/devtools.mjs`, `lib/listeners.mjs`,
   `lib/children.mjs` (starts every child), `lib/processes.mjs` (the process table, a synchronous wait). Each hands
   its stop to `lib/at-exit.mjs`; every `error:` line goes through `lib/terminal.mjs`, which escapes outside text.
-- **Decisions** (pure, no browser needed): `lib/guards.mjs`, `lib/run-plan.mjs`. The guards' abuse cases are
-  `tests/guards.test.mjs`, their calls in the start `tests/start.test.mjs`, the stops `tests/at-exit.test.mjs`
-  (`node --test`), run by the entry script before any browser starts and by `scripts/test.sh`; a new test file is
-  named in `scripts/lib/script-tests.sh`, as both refuse to run when a named one is missing (`boundary.md`).
+- **Decisions** (pure, no browser needed): `lib/guards.mjs`, `lib/run-plan.mjs`. The guards' abuse cases are in
+  `tests/`: `guards.test.mjs`, `start.test.mjs`, `children.test.mjs`, `listeners.test.mjs`, `devtools.test.mjs`,
+  `at-exit.test.mjs` (`node --test`; doubles in `doubles.mjs`), run by the entry script before any browser starts
+  and by `scripts/test.sh`; a new test file is named in `scripts/lib/script-tests.sh`, as both refuse to run when a
+  named one is missing (`boundary.md`).
 - **Page helpers**: `Page` (read, wait, click, load), `input.mjs` (keys, text, fields), `look.mjs` (size, colour
   scheme, contrast). They know nothing of ctxm.
 - **Screen steps**: `lib/screens.mjs` knows ctxm's screens; `drivers/steps/` holds checks drivers share (the CSP

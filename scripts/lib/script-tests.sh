@@ -7,7 +7,10 @@
 # The abuse cases of the browser check's guards (wiki/pages/web-ui/checks/browser-drivers/boundary.md).
 readonly BROWSER_GUARD_TESTS=(
   scripts/browser/tests/at-exit.test.mjs
+  scripts/browser/tests/children.test.mjs
+  scripts/browser/tests/devtools.test.mjs
   scripts/browser/tests/guards.test.mjs
+  scripts/browser/tests/listeners.test.mjs
   scripts/browser/tests/start.test.mjs
 )
 # shellcheck disable=SC2034 # read by scripts/test.sh, which sources this file

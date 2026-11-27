@@ -136,8 +136,9 @@ started by the shell's `setpriv` (`$CTXM_SETPRIV`, by its path), so they end wit
   failed`), a stop could not finish after a retry (`error: could not stop …` with the PIDs to stop, then a closing
   line), or the check refused to start
   (`error: …`: no `ctxm`, an unknown driver, a browser or a `setpriv` that is not the flake's, a browser that holds
-  a listening socket outside its temporary folder, a guard test that fails, is missing, is not named in
-  `scripts/lib/script-tests.sh` or holds no test). Text from outside in these lines is escaped (`\u{…}`).
+  a listening socket outside its temporary folder or whose sockets could not be seen, a guard test
+  that fails, is missing, is not named in `scripts/lib/script-tests.sh` or holds no test). Text from outside in these
+  lines is escaped (`\u{…}`).
 - Everything the browser writes is thrown away at the end: its profile and home inside the run's folder, a
   temporary folder in `/tmp`. A stop (the budget, Ctrl-C, TERM) stops the servers and browsers it started, by PID.
 - When the check's own process is killed (KILL), its servers and browsers end within a second and no listener of

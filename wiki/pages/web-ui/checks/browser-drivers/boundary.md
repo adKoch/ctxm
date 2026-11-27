@@ -1,6 +1,6 @@
 ---
 covers: [scripts/browser/lib/chromium.mjs, scripts/browser/lib/children.mjs, scripts/browser/lib/guards.mjs, scripts/browser/lib/listeners.mjs, scripts/browser/lib/at-exit.mjs, scripts/browser/lib/processes.mjs, scripts/browser/lib/server.mjs, scripts/browser/tests/**, scripts/browser-check.sh, scripts/lib/script-tests.sh]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # The browser check's boundary
 
@@ -11,12 +11,12 @@ limits: `pipe-and-children.md`.
 ## What the start gives the browser
 - The binary is `CTXM_CHROMIUM`, refused unless it is `/nix/store/<hash>-chromium-<version>/bin/chromium`, the form
   the `browser` shell exports. It is started by `CTXM_SETPRIV`, refused unless it is
-  `/nix/store/<hash>-util-linux-minimal-<version>-bin/bin/setpriv`. `startBrowser` itself refuses any other of
+  `/nix/store/<hash>-util-linux-minimal-<version>-bin/bin/setpriv`. `startBrowser` refuses any other of
   either. Nothing is looked up on `PATH`.
 - `--remote-debugging-pipe`: DevTools on two descriptors only the browser gets. The check opens no port.
 - A fresh profile and home inside the driver's folder under `.cache/browser-check/`, refused elsewhere, and a
   temporary folder in `/tmp`: the browser makes a socket there and a socket's path holds 108 bytes, so a long
-  `TMPDIR` ends it with "Socket path too long" (the hang older notes blamed on a long profile path).
+  `TMPDIR` ends it with "Socket path too long".
 - An environment of four variables: that home, that folder, and two bus addresses no bus answers. Given the host's
   own, it takes a shutdown inhibitor on the system bus and writes `~/.config/chromium` and `~/.cache/fontconfig`.
 - `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`: without it the browser opens connections to its
@@ -26,10 +26,11 @@ limits: `pipe-and-children.md`.
 - **No port (`.claude/rules/network-security.md` rule 5; owner, 2026-11-20: "Pipe, not a port").** No
   `--remote-debugging-port`, no address switch. When the browser first answers, the listening sockets its processes
   hold are read from the kernel (`listeners.mjs`); a TCP one, or a unix one outside its temporary folder, stops it
-  before a tab opens.
-- **Every child starts through `startEndingWithCheck`** (`children.mjs`; owner, 2026-11-20: "setpriv
+  before a tab opens; so does a reading without its own socket there, which did not see the browser.
+- **Every long-lived child starts through `startEndingWithCheck`** (`children.mjs`; owner, 2026-11-20: "setpriv
   (util-linux)"): the flake's `setpriv` by path, the program by its whole path, never a bare `spawn`. The kernel
-  then ends the child when the check ends, also by a KILL.
+  then ends the child when the check ends, also by a KILL. Fixture commands (`spawnSync`, `git` by name) end by
+  themselves, also after a KILL.
 - **Stop by PID (`.claude/rules/ctxm-project.md` rule 4).** The process that was started, then the processes of the
   browser's own programs whose arguments carry this run's profile or its crash-handler database. Never by name,
   never a process group.
@@ -37,13 +38,12 @@ limits: `pipe-and-children.md`.
   stop is tried even when one throws; one that cannot finish (a browser process still running, the server still up
   after TERM and KILL) is tried again at the end, then prints one `error: could not stop …` line with the PIDs; the
   check exits 1 with a closing line.
-- **Nothing leaves the budget's process group** (`../../../development/script-budgets/extending.md`): no `detached`
-  spawn.
+- **Nothing leaves the budget's process group** (`../../../development/script-budgets/extending.md`):
+  a `detached` child is refused.
 - **The token stays out of logs:** `visit.address` holds it; a log gets `withoutToken(address)`.
-- **A guard comes with its abuse case** in `tests/`, starting with `catches:`: `guards.test.mjs` (decisions),
-  `start.test.mjs` (their calls at the browser's start; the server's start, and its end with a killed check),
-  `at-exit.test.mjs` (stops), each named in `scripts/lib/script-tests.sh`. The entry script runs them first; one
-  missing, failing or holding no test starts no browser.
+- **A guard comes with its abuse case** in `tests/`, starting with `catches:`, in a file named in
+  `scripts/lib/script-tests.sh` (the files: `extending.md`). The entry script runs them first; one missing, failing
+  or empty starts no browser.
 - Two runs share nothing: port 0 for the server, a pipe per browser, a run folder from `mkdtemp`.
 
 ## Limits

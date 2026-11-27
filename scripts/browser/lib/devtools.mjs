@@ -1,7 +1,7 @@
 // The DevTools protocol over the browser's debugging pipe (no package, no port): the browser reads commands on its
 // descriptor 3 and writes answers and events on its descriptor 4, each a JSON text ended by a zero byte. One
 // connection per browser, one tab on it. It ends with the browser, which is stopped by its PID (chromium.mjs).
-// What the steps are and why: wiki/pages/web-ui/checks/browser-check.md.
+// The pipe, and what it costs when the browser ends: wiki/pages/web-ui/checks/browser-drivers/pipe-and-children.md.
 
 const ANSWER_TIMEOUT_MS = 30_000;
 const MESSAGE_END = "\0";
@@ -36,20 +36,37 @@ const CSP_COLLECTOR = `${CSP_VIOLATIONS}=[];document.addEventListener('securityp
  * @returns {DevTools}
  */
 export function connectDevTools({ toBrowser, fromBrowser }) {
-  const waiting = new Map();
+  const pending = { waiting: new Map(), closed: false };
   const events = [];
   const listeners = [];
   ignoreBrokenPipe([toBrowser, fromBrowser]);
-  deliverMessages(fromBrowser, (message) => settleOrCollect(message, waiting, { events, listeners }));
-  return { send: sender(toBrowser, waiting), events, onEvent: (listener) => listeners.push(listener) };
+  failPendingWhenClosed(fromBrowser, pending);
+  deliverMessages(fromBrowser, (message) => settleOrCollect(message, pending.waiting, { events, listeners }));
+  return { send: sender(toBrowser, pending), events, onEvent: (listener) => listeners.push(listener) };
 }
 
 /**
- * The browser is stopped by KILL in the middle of anything, so a pipe that breaks is no error of the check's: a
- * command sent after it stays unanswered and fails by its timeout.
+ * The browser is stopped by KILL in the middle of anything, so a pipe that breaks is no error of the check's own;
+ * what it means for the commands is failPendingWhenClosed's.
  */
 function ignoreBrokenPipe(ends) {
   for (const end of ends) end.on("error", () => {});
+}
+
+/** A browser that ended answers nothing more: its commands fail at once, not each after its timeout. */
+function failPendingWhenClosed(fromBrowser, pending) {
+  fromBrowser.on("close", () => {
+    pending.closed = true;
+    for (const { method, reject, unanswered } of pending.waiting.values()) {
+      clearTimeout(unanswered);
+      reject(closedBefore(method));
+    }
+    pending.waiting.clear();
+  });
+}
+
+function closedBefore(method) {
+  return new Error(`the browser's debugging pipe closed before it answered ${method}`);
 }
 
 /** Calls `deliver` with each whole message; one cut in two by the pipe waits for its rest. */
@@ -67,13 +84,17 @@ function deliverMessages(fromBrowser, deliver) {
  * A command the browser never answers fails after a while, so a driver fails with its screen instead of waiting for
  * the budget.
  */
-function sender(toBrowser, waiting) {
+function sender(toBrowser, pending) {
   let lastId = 0;
   return (method, params = {}, sessionId = undefined) =>
     new Promise((resolve, reject) => {
+      if (pending.closed) {
+        reject(closedBefore(method));
+        return;
+      }
       lastId += 1;
       const unanswered = setTimeout(reject, ANSWER_TIMEOUT_MS, new Error(`DevTools did not answer ${method}`));
-      waiting.set(lastId, { resolve, reject, unanswered });
+      pending.waiting.set(lastId, { method, resolve, reject, unanswered });
       toBrowser.write(JSON.stringify({ id: lastId, method, params, sessionId }) + MESSAGE_END);
     });
 }

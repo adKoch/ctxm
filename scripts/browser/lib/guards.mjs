@@ -56,6 +56,16 @@ export function refuseProgramByName(program) {
 }
 
 /**
+ * A child stays in the check's process group, so the budget's stop reaches it: a detached one is refused.
+ * @param {{ detached?: boolean } | undefined} options the child's spawn options
+ */
+export function refuseDetachedChild(options) {
+  if (options?.detached) {
+    throw new Refusal("a child of the check would leave its process group (detached); nothing was started");
+  }
+}
+
+/**
  * The browser's profile is a throwaway inside the cache folder, never a folder of the host's.
  * @param {string} cacheFolder @param {string} profile both absolute, with links resolved by the caller
  */
@@ -69,12 +79,19 @@ export function refuseProfileOutsideCache(cacheFolder, profile) {
  * The browser listens nowhere another user or another host could reach: no TCP socket at all (the DevTools
  * connection is a pipe), and of sockets in the file system only those in its own temporary folder, which only this
  * user can enter (the browser's own "is one already running" socket). A socket with no path, or with a name
- * outside the file system (`@…`), is refused: any process of the host could connect to it.
+ * outside the file system (`@…`), is refused: any process of the host could connect to it. A reading without that
+ * own socket did not see the browser (a process that ended, a table read wrong): it cannot vouch, so it is refused.
  * @param {{ kind: string, where: string }[]} listeners the listening sockets its processes hold (listeners.mjs)
  * @param {string} temporary the browser's throwaway temporary folder, absolute
  */
 export function refuseListeningBrowser(listeners, temporary) {
-  const reachable = listeners.filter(({ kind, where }) => kind !== "unix" || !isInside(temporary, where));
+  const own = listeners.filter(({ kind, where }) => kind === "unix" && isInside(temporary, where));
+  if (own.length === 0) {
+    throw new Refusal(
+      "the browser's listening sockets could not be seen, not even its own socket in its temporary folder; it was stopped",
+    );
+  }
+  const reachable = listeners.filter((listener) => !own.includes(listener));
   if (reachable.length > 0) {
     const shown = reachable.map(({ kind, where }) => `${kind} ${where}`).join(", ");
     throw new Refusal(`the browser holds a listening socket outside its temporary folder (${shown}); it was stopped`);

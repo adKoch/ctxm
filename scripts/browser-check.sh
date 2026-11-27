@@ -15,7 +15,7 @@ readonly BROWSER_DIR="$REPO_ROOT/scripts/browser"
 # The folder of the guards' tests, from the repository's root.
 readonly GUARD_TESTS_DIR=scripts/browser/tests
 
-# The guards keep the browser on loopback and in its throwaway folders; a check whose guards fail, or whose guards'
+# The guards keep the browser on its pipe and in its throwaway folders; a check whose guards fail, or whose guards'
 # tests are missing, not named in scripts/lib/script-tests.sh or run nothing, starts no browser.
 require_working_guards() {
   local output

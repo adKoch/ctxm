@@ -24,6 +24,10 @@ const CONNECTED = "00000000";
 const ALL_ADDRESSES_V6 = "00000000000000000000000000000000";
 const TEMPORARY = "/tmp/ctxm-browser-Ab12Cd";
 const SINGLETON = `${TEMPORARY}/org.chromium.Chromium.x1/SingletonSocket`;
+// The socket every real browser holds in its own temporary folder: a reading without it saw no browser.
+const OWN = unixListenersIn(UNIX_HEADER + unixRow(LISTENING, 80, SINGLETON));
+const refusedAsReachable = (error) =>
+  error instanceof Refusal && error.message.includes("outside its temporary folder");
 
 // catches: a browser started with a debugging port again (or any TCP listener) is driven as if it had none.
 test("a browser that holds a listening TCP socket is refused, on loopback too", () => {
@@ -34,8 +38,15 @@ test("a browser that holds a listening TCP socket is refused, on loopback too", 
     { kind: "tcp", where: "0000:0000:0000:0000:0000:0000:0000:0000:37314", inode: "72" },
   ]);
   for (const listener of listeners) {
-    assert.throws(() => refuseListeningBrowser([listener], TEMPORARY), Refusal, listener.where);
+    assert.throws(() => refuseListeningBrowser([listener, ...OWN], TEMPORARY), refusedAsReachable, listener.where);
   }
+});
+
+// catches: the check goes on when it could not see the browser's sockets at all (a reader that finds nothing).
+test("a reading without the browser's own socket is refused, as it could not see the browser", () => {
+  assert.throws(() => refuseListeningBrowser([], TEMPORARY), Refusal);
+  const connected = unixListenersIn(UNIX_HEADER + unixRow(CONNECTED, 81, SINGLETON));
+  assert.throws(() => refuseListeningBrowser(connected, TEMPORARY), Refusal);
 });
 
 // catches: a connected socket is read as a listener, so the browser's own connections to `ctxm serve` refuse the start.
@@ -57,14 +68,13 @@ test("a browser that listens on a unix socket outside its temporary folder is re
   const listeners = unixListenersIn(table);
   assert.equal(listeners.length, 5);
   for (const listener of listeners) {
-    assert.throws(() => refuseListeningBrowser([listener], TEMPORARY), Refusal, listener.where);
+    assert.throws(() => refuseListeningBrowser([listener, ...OWN], TEMPORARY), refusedAsReachable, listener.where);
   }
 });
 
 // catches: the guard refuses the socket every browser makes in its own temporary folder, so the check never runs.
 test("a browser that listens only on a socket inside its temporary folder is accepted", () => {
-  refuseListeningBrowser([], TEMPORARY);
-  refuseListeningBrowser(unixListenersIn(UNIX_HEADER + unixRow(LISTENING, 81, SINGLETON)), TEMPORARY);
+  refuseListeningBrowser(OWN, TEMPORARY);
   refuseListeningBrowser(unixListenersIn(UNIX_HEADER + unixRow(LISTENING, 81, `${TEMPORARY}/a b/socket`)), TEMPORARY);
 });
 

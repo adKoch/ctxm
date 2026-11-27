@@ -47,7 +47,7 @@ const ARGUMENTS = [
 const DESCRIPTORS = ["ignore", "ignore", "pipe", "pipe", "pipe"];
 const COMMANDS_DESCRIPTOR = 3;
 const ANSWERS_DESCRIPTOR = 4;
-/** What the start reaches outside through: the real ones here, doubles in tests/start.test.mjs. */
+/** What the start reaches outside through: the real ones here, doubles in tests/doubles.mjs. */
 const THIS_HOST = { startChild: startEndingWithCheck, listenersHeldBy };
 
 /**
@@ -143,8 +143,10 @@ async function answeredProduct(browser, devTools) {
   };
   const starting = new AbortController();
   browser.stderr.on("data", keepWords);
+  const ended = endOfStart(browser, heard, starting.signal);
   try {
-    return await Promise.race([browserProduct(devTools), endOfStart(browser, heard, starting.signal)]);
+    // A pipe that closes means the browser ended: the refusal with its last words says so, not the pipe's error.
+    return await Promise.race([browserProduct(devTools).catch(() => ended), ended]);
   } finally {
     starting.abort();
     browser.stderr.off("data", keepWords).resume();
