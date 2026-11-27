@@ -28,7 +28,7 @@ pub use plan::{
 };
 pub use projects::{outcome, project, uncommitted, unknown_working_tree};
 pub use release::{file_path, release, release_file, released, released_mode};
-pub use versions::{library_warning, version};
+pub use versions::{library_warning, versions};
 
 use crate::location::LibraryLocation;
 

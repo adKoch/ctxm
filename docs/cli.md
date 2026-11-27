@@ -380,13 +380,20 @@ exit 1: no library at the location (`ctxm library init` makes one), no home for 
 listen on.
 
 ### `ctxm library status`
-Prints one line per finding, templates in name order; for each template its release state first, then its links to older versions. The words (also the second field of the `library-warning` record):
+Prints one line per finding, templates in name order; for each template its release state first, then its links to
+older versions. The words (also the second field of the `library-warning` record):
 - `unreleased`: `` `draft` was never released ``;
-- `unversioned`: `` `coding` has changes since `coding.1-b` ``, with `: its links would be released at newer versions` when only its links without a version would change;
-- `links-older`: `` `team` links `coding.0`, but the latest is `coding.1-b` ``;
-- `unreadable`: `` `broken` cannot be read: <why> `` for a template whose `template.toml` is invalid (or links a refused name); the status lists it and goes on with the others.
+- `unversioned`: `` `coding` has changes since `coding@2.1-b` `` (the record's change word `edited`), or with
+  `: its links would be released at newer versions` when only its links without a version would change
+  (`newer-links`);
+- `links-older`: `` `team` links `coding@2.0`, but the latest is `coding@2.1-b` ``;
+- `unreadable`: `` `broken` cannot be read: <why> `` for a template whose `template.toml` is invalid (or links a
+  refused name); the status lists it and goes on with the others.
 
-A library with no finding prints `no warnings`. Exit 0 whenever the library was read, whatever it lists; exit 1 with one `error:` line for a library that cannot be read (none at the location, a store failure). It writes nothing. `ctxm show <template>` lists the template's versions after its entries, the latest first by number and then by release time, as `  2.1-b (commit <c>)`, or the word `unreleased`.
+A library with no finding prints `no warnings`. Exit 1 has one `error:` line, for a library that cannot be read
+(none at the location, a store failure). It writes nothing. `ctxm show <template>` lists the template's versions
+after its entries, the latest first by number and then by release time, as `  2.1-b (commit <c>)`, or the word
+`unreleased`.
 
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with
@@ -459,7 +466,7 @@ line (notes, prompts) goes to stderr.
 | `release` | `release`, template name, version, the latest version before it (empty for a first release), plan identifier, number of changes that can run code | `template release`, first after `library` |
 | `release-file` | `release-file`, `manifest` (the template's `template.toml`, path `template.toml`) or `fragment` (a fragment file, path relative to `local/fragments/`), path, change (`create`, `modify` or `remove`), `executable`, `plain` or `cleared` (released without the executable mark the latest version has; for a removed file, its mark at the latest version) | `template release`, after `release`, one per file the release changes: `template.toml` first, then the fragment files by path, each followed by its `mark`s (`template.toml`'s: those of every entry it adds or changes) |
 | `released` | `released`, template name, version, commit | `template release`, last, after storing: the commit the release's tag marks |
-| `library-warning` | `library-warning`, word (`unreleased`, `unversioned`, `links-older` or `unreadable`), template name, then by word: none; the latest version; the template linked, the version linked, its latest version; why the template cannot be read | `library status`, one per finding, in the order above |
+| `library-warning` | `library-warning`, word (`unreleased`, `unversioned`, `links-older` or `unreadable`), template name, then by word: none; the latest version, then how the template differs from it (`edited`, or `newer-links` when only its links without a version would be released at newer versions); the template linked, the version linked, its latest version; why the template cannot be read: the core's error message, whose names that message already escapes, escaped again as every field | `library status`, one per finding, in the order above |
 | `version` | `version`, template name, version, commit, release time (seconds since the Unix epoch) | `show`, last, one per release of the template, the latest first (none for a template never released) |
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-invalid-json`, `existing-not-utf8`, `fragment-invalid-toml`, `fragment-invalid-json` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
 | `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update, one per template of the project in their order; followed only by the `conflict` records of files not resolved yet |

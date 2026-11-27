@@ -1,8 +1,6 @@
 //! `ctxm templates` and `ctxm show <template>`.
 
-use ctxm_core::library::{
-    escaped, flatten, Library, LibraryStore, Release, Releases, TemplateName,
-};
+use ctxm_core::library::{escaped, flatten, Library, LibraryStore, Releases, TemplateName};
 
 use super::open_library;
 use crate::environment::Environment;
@@ -28,21 +26,15 @@ pub fn show(
     let flattened = flatten(Library::of(&library), template)?;
     let releases = Releases::of_template(&library, &TemplateName::parse(template)?)?;
     if output.is_porcelain() {
-        let versions = porcelain_versions(template, &releases);
         porcelain::flattened(&flattened)
             .iter()
-            .chain(&versions)
+            .chain(&porcelain::versions(template, &releases))
             .try_for_each(|line| output.line(line))?;
     } else {
         print_preview(&flattened.preview(), output)?;
         print_versions(&releases, output)?;
     }
     Ok(ExitStatus::Ok)
-}
-
-fn porcelain_versions(template: &str, releases: &Releases) -> Vec<String> {
-    let version = |release: &Release| porcelain::version(template, release);
-    releases.latest_first().iter().map(version).collect()
 }
 
 /// The versions, latest first, or `unreleased`. A version's text is grammar-checked and a

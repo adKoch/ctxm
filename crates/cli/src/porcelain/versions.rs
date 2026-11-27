@@ -2,18 +2,17 @@
 //! template that `show` lists. The human lines are the core's (`LibraryWarning`'s words) and
 //! `commands/templates.rs`'s.
 
-use ctxm_core::library::{LibraryWarning, Release};
+use ctxm_core::library::{LibraryWarning, Release, Releases};
 
 use super::record;
 
 /// `library-warning <word> <template> [<field>...]`: one finding of `library status`. The word
 /// is `unreleased`, `unversioned`, `links-older` or `unreadable`; the trailing fields follow it:
-/// - `unversioned`: the latest version the template has;
+/// - `unversioned`: the latest version the template has, then how it differs from it
+///   (`ChangeSinceLatest`'s word: `edited` or `newer-links`);
 /// - `links-older`: the template linked, the version linked, its latest version;
-/// - `unreadable`: why the status could not read the template.
-///
-/// What an `unversioned` template changed (`ChangeSinceLatest`) has no fixed word in the core,
-/// so it is not a field.
+/// - `unreadable`: the core's error message (`LibraryError`'s text, whose names it already
+///   escapes), which `record` escapes again as every field.
 pub fn library_warning(warning: &LibraryWarning) -> String {
     let mut fields = vec![warning.name().to_string(), template_of(warning).to_string()];
     fields.extend(details(warning));
@@ -21,9 +20,17 @@ pub fn library_warning(warning: &LibraryWarning) -> String {
     record("library-warning", &fields)
 }
 
-/// `version <template> <version> <commit> <released at, in seconds since the Unix epoch>`: one
-/// release of the template `show` prints, the latest first.
-pub fn version(template: &str, release: &Release) -> String {
+/// The `version` records `show` ends with: one per release of the template, the latest first.
+pub fn versions(template: &str, releases: &Releases) -> Vec<String> {
+    releases
+        .latest_first()
+        .iter()
+        .map(|release| version(template, release))
+        .collect()
+}
+
+/// `version <template> <version> <commit> <released at, in seconds since the Unix epoch>`.
+fn version(template: &str, release: &Release) -> String {
     let version = release.version.to_string();
     let released_at = release.released_at.unix_seconds().to_string();
     record(
@@ -44,7 +51,9 @@ fn template_of(warning: &LibraryWarning) -> &str {
 fn details(warning: &LibraryWarning) -> Vec<String> {
     match warning {
         LibraryWarning::Unreleased { .. } => Vec::new(),
-        LibraryWarning::Unversioned { latest, .. } => vec![latest.to_string()],
+        LibraryWarning::Unversioned { latest, change, .. } => {
+            vec![latest.to_string(), change.name().to_string()]
+        }
         LibraryWarning::LinksOlder {
             linked,
             links,

@@ -5,7 +5,7 @@
 
 use crate::apply::{ChangeKind, CodeRisk};
 use crate::handler::{ContentProblem, ContentSource, WarningKind};
-use crate::library::{LibraryWarning, ReleaseChange};
+use crate::library::{ChangeSinceLatest, LibraryWarning, ReleaseChange};
 use crate::unapply::{KeptReason, UnapplyChange};
 use crate::update::UpdateChange;
 
@@ -110,6 +110,17 @@ impl LibraryWarning {
             Self::Unversioned { .. } => "unversioned",
             Self::LinksOlder { .. } => "links-older",
             Self::Unreadable { .. } => "unreadable",
+        }
+    }
+}
+
+impl ChangeSinceLatest {
+    /// How an `unversioned` template differs from its latest version: the last field of its
+    /// `library-warning` record.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Edited => "edited",
+            Self::NewerLinks => "newer-links",
         }
     }
 }

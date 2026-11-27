@@ -18,7 +18,7 @@ The four words are the core's (`LibraryWarning::name`, `words.rs`); `docs/cli.md
 ## The version list (`commands/templates.rs`, `show`)
 After the preview, `Releases::of_template` (the template's name read whole) gives the releases the latest first: `versions, latest first:` and a line `  <version> (commit <c>)` each, or the word `unreleased`. `--porcelain` adds a `version` record per release after the `variable` records, none for a template never released. The order is the core's (`../../core/library/versions/README.md`); no adapter or command sorts.
 
-## What the records do not carry
-`ChangeSinceLatest` (edited, or only newer links) has no fixed word in the core, so `unversioned` has no field for it; the human sentence says it. An `unreadable` record's last field is the core's error text, which can span lines: the record escapes it as every field.
+## The records' last fields
+An `unversioned` record ends with how the template differs from its latest version, `ChangeSinceLatest`'s word (`words.rs`): `edited`, or `newer-links` when only its links without a version would be released at newer versions; the human sentence says the same. An `unreadable` record's last field is the core's error message (`LibraryError`'s text, which can span lines and already escapes the names it holds), escaped again by the record as every field: a script that unescapes the field once gets the message as `LibraryError` writes it, its names still escaped. The names' escape is part of `LibraryError`'s text, so the command cannot leave it out.
 
 Tests: `tests/e2e/tests/cli_library_status.rs`.
