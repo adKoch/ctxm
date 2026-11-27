@@ -26,7 +26,7 @@
 - Merged: `REQ-010-3E-release-plan` (c9682eac, 2 rounds; proposals `one-template-overlay-store`, `split-library-tests-module`, `releases-read-checked-name`, `version-suffix-accessor`, `fingerprint-own-module`, `release-name-check-read`).
 - Merged: `REQ-012-2H-lint-script-mjs` (b0c3b766, 3 rounds; r2 nits to 5T; proposal `scripts-tsconfig-strict`; Docs to W2: development/scripts.md, development/web/README.md).
   - `REQ-012-2I-shell-flake-hash` (standard-worker, scripts, from b0c3b766): running.
-  - `REQ-010-3F-library-status-core` (core): submitted c4e47ab8 on c9682eac; inspector r1 (Opus) ∥ reviewer r1 running.
+  - `REQ-010-3F-library-status-core` (core): submitted c4e47ab8 on c9682eac; reviewer r1 PASS (0 findings); inspector r1 (Opus) running.
   - `REQ-010-3G-git-release` (foundation-worker on Opus, library-git, from c9682eac): running.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
