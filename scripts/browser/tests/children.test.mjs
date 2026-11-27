@@ -22,7 +22,7 @@ await startServer({ ctxm: STANDIN, setpriv: CTXM_SETPRIV }, { PID_MARK });
 console.log("started");
 setInterval(() => {}, 1000);`;
 const ENDS_WITHIN_MS = 5_000;
-/** The shell's own setpriv: the browser shell, which these tests run in, always sets it. */
+/** The flake's setpriv: every shell of the flake sets CTXM_SETPRIV (children.mjs), so these tests always have it. */
 const SETPRIV = /** @type {string} */ (process.env.CTXM_SETPRIV);
 let place;
 let standin;
