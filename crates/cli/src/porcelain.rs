@@ -11,6 +11,7 @@ mod mode;
 mod plan;
 mod projects;
 mod release;
+mod versions;
 
 use ctxm_core::history::AppliedTemplate;
 use ctxm_core::library::{escaped, FlatEntry, Flattened};
@@ -27,6 +28,7 @@ pub use plan::{
 };
 pub use projects::{outcome, project, uncommitted, unknown_working_tree};
 pub use release::{file_path, release, release_file, released, released_mode};
+pub use versions::{library_warning, versions};
 
 use crate::location::LibraryLocation;
 
