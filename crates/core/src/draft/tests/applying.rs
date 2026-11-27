@@ -10,6 +10,7 @@ use super::project_with;
 use crate::draft::{read_draft, start_draft, Draft};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{own_layer_content_path, read_own_layer, ProjectFiles};
+use crate::library::Library;
 use crate::unapply::{plan_unapplying, TakeOut, Unapplying};
 use crate::update::{UpdateChange, UpdatePlan, UpdatedFile};
 
@@ -74,7 +75,7 @@ fn nix_taken_out(project: &MemoryProject) -> UpdatePlan {
         template,
         project: &project_builtins,
     };
-    match plan_unapplying(&library(), project, &request).unwrap() {
+    match plan_unapplying(Library::of(&library()), project, &request).unwrap() {
         Unapplying::Others(plan) => plan,
         Unapplying::Last(_) => panic!("nix is not the last template"),
     }

@@ -3,8 +3,8 @@
 //! and copying others (TSK-069) is one commit too.
 
 use ctxm_core::library::{
-    compose, compose_link, flatten, ComposeRequest, ComposeSource, CopyError, Item, LibraryStore,
-    LibraryWriter, LinkRequest, Manifest,
+    compose, compose_link, flatten, ComposeRequest, ComposeSource, CopyError, Item, Library,
+    LibraryStore, LibraryWriter, LinkRequest, Manifest,
 };
 
 use super::builder::TestRepository;
@@ -40,7 +40,11 @@ fn a_linked_template_is_one_commit_holding_only_its_template_toml() {
     let repository = TestRepository::from_fixtures();
     let before = repository.head_id();
     let library = repository.library();
-    let plan = compose_link(&library, &request("my-game", &["game", "rust"])).unwrap();
+    let plan = compose_link(
+        Library::of(&library),
+        &request("my-game", &["game", "rust"]),
+    )
+    .unwrap();
 
     let commit = library.store_copy(&plan).unwrap();
 
@@ -56,7 +60,7 @@ fn a_linked_template_is_one_commit_holding_only_its_template_toml() {
         Item::Link("rust".to_string()),
     ];
     assert_eq!(manifest.items, links);
-    let joined = flatten(&linked, "my-game").unwrap();
+    let joined = flatten(Library::of(&linked), "my-game").unwrap();
     assert!(!joined.entries.is_empty());
     assert!(repository.status().is_empty(), "{:?}", repository.status());
     let mut new_files = repository.working_files();
@@ -72,7 +76,7 @@ fn a_template_following_one_source_and_copying_another_is_one_commit() {
     repository.commit_all("design");
     let library = repository.library();
     let plan = compose(
-        &library,
+        Library::of(&library),
         &mixed(&library, &[("rust", true), ("design", false)]),
     )
     .unwrap();
@@ -99,7 +103,7 @@ fn a_refused_link_stores_nothing() {
     let repository = TestRepository::from_fixtures();
     let library = repository.library();
 
-    let error = compose_link(&library, &request("rust", &["game"])).unwrap_err();
+    let error = compose_link(Library::of(&library), &request("rust", &["game"])).unwrap_err();
 
     assert_eq!(error, CopyError::TemplateExists("rust".to_string()));
     assert_eq!(repository.commit_count(), 1);

@@ -6,6 +6,7 @@ use super::super::unapplying;
 use crate::draft::{compose_draft, plan_draft, Draft, OwnFragment, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::ProjectFiles;
+use crate::library::Library;
 use crate::unapply::{UnapplyPlan, UnapplyRequest};
 use crate::MergeType;
 
@@ -36,7 +37,7 @@ pub fn applied(templates: &[&str]) -> MemoryProject {
         commit: "c1",
         project: &project_builtins,
     };
-    let plan = plan_draft(&library(), &project, &request).unwrap();
+    let plan = plan_draft(Library::of(&library()), &project, &request).unwrap();
     project.write_all(plan.plan().write_plan()).unwrap();
     project
 }

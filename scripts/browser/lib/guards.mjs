@@ -1,15 +1,18 @@
-// The decisions that keep the browser check inside its boundary (the DevTools port is a listener). Each one takes
-// what an adapter read and answers, or throws a Refusal; none reads a file, starts a process or looks at the clock,
-// so scripts/browser/tests/guards.test.mjs sends each abuse case without a browser.
+// The decisions that keep the browser check inside its boundary: which programs it starts, where the browser
+// writes, that the browser listens nowhere, which processes a stop may signal. Each one takes what an adapter read
+// and answers, or throws a Refusal; none reads a file, starts a process or looks at the clock, so
+// scripts/browser/tests/guards.test.mjs sends each abuse case without a browser.
 
 import { isAbsolute, relative, sep } from "node:path";
 
 /** A check that said no. The caller starts nothing, or stops what it started, and reports the message. */
 export class Refusal extends Error {}
 
-// What the `browser` shell exports (flake.nix, `lib.getExe pkgs.chromium`): Chromium's own path in the store.
+// What the `browser` shell exports (nix/named-shells.nix, `lib.getExe pkgs.chromium`): Chromium's own path in the
+// store.
 const FLAKE_CHROMIUM = /^\/nix\/store\/[0-9a-z]{32}-chromium-[0-9][^/]*\/bin\/chromium$/;
-const DEVTOOLS_URL = /^ws:\/\/127\.0\.0\.1:([1-9][0-9]{0,4})\/devtools\/browser\/[0-9a-f-]+$/;
+// What every shell exports as CTXM_SETPRIV (nix/default-shell.nix, `util-linuxMinimal`'s `bin` output).
+const FLAKE_SETPRIV = /^\/nix\/store\/[0-9a-z]{32}-util-linux-minimal-[0-9][^/]*-bin\/bin\/setpriv$/;
 // The programs the browser runs as (`libexec/chromium/` of the store): a process of another program, say a shell whose
 // command line only mentions this run's profile, is never a browser process.
 const BROWSER_PROGRAMS = new Set(["chromium", "chrome_crashpad_handler"]);
@@ -28,44 +31,77 @@ export function refuseBrowserNotTheFlakes(path) {
 }
 
 /**
+ * The program that starts every child is the flake's setpriv or none: a path of the form the shells export,
+ * `/nix/store/<hash>-util-linux-minimal-<version>-bin/bin/setpriv`. A setpriv of the host's is refused.
+ * @param {string | undefined} path the value of CTXM_SETPRIV
+ */
+export function refuseSetprivNotTheFlakes(path) {
+  if (!FLAKE_SETPRIV.test(path ?? "")) {
+    throw new Refusal(
+      "setpriv is not the flake's (/nix/store/<hash>-util-linux-minimal-<version>-bin/bin/setpriv); run scripts/browser-check.sh, which enters the flake's browser shell",
+    );
+  }
+}
+
+/**
+ * A child's program is named by its whole path: setpriv looks a bare name up on PATH, where a host program may be.
+ * @param {string | undefined} program the first word of a child's command
+ */
+export function refuseProgramByName(program) {
+  if (!isAbsolute(program ?? "")) {
+    throw new Refusal(
+      "a child of the check is named without its whole path, so PATH would choose it; nothing was started",
+    );
+  }
+}
+
+/**
+ * A child stays in the check's process group, so the budget's stop reaches it: a detached one is refused.
+ * @param {{ detached?: boolean } | undefined} options the child's spawn options
+ */
+export function refuseDetachedChild(options) {
+  if (options?.detached) {
+    throw new Refusal("a child of the check would leave its process group (detached); nothing was started");
+  }
+}
+
+/**
  * The browser's profile is a throwaway inside the cache folder, never a folder of the host's.
  * @param {string} cacheFolder @param {string} profile both absolute, with links resolved by the caller
  */
 export function refuseProfileOutsideCache(cacheFolder, profile) {
-  const inside = relative(cacheFolder, profile);
-  if (!isAbsolute(cacheFolder) || inside === "" || isAbsolute(inside) || inside.split(sep).includes("..")) {
+  if (!isInside(cacheFolder, profile)) {
     throw new Refusal("the browser's profile folder is not inside the cache folder; nothing was started");
   }
 }
 
 /**
- * The address the browser announced for DevTools is its own loopback one.
- * @param {string} url the `ws://…` address from the browser's stderr
- * @returns {number} the port it names
+ * The browser listens nowhere another user or another host could reach: no TCP socket at all (the DevTools
+ * connection is a pipe), and of sockets in the file system only those in its own temporary folder, which only this
+ * user can enter (the browser's own "is one already running" socket). A socket with no path, or with a name
+ * outside the file system (`@…`), is refused: any process of the host could connect to it. A reading without that
+ * own socket did not see the browser (a process that ended, a table read wrong): it cannot vouch, so it is refused.
+ * @param {{ kind: string, where: string }[]} listeners the listening sockets its processes hold (listeners.mjs)
+ * @param {string} temporary the browser's throwaway temporary folder, absolute
  */
-export function loopbackDevToolsPort(url) {
-  const port = Number(DEVTOOLS_URL.exec(url)?.[1]);
-  if (!(port >= 1 && port <= 65535)) {
-    throw new Refusal("the browser announced a DevTools address that is not ws://127.0.0.1:<port>; it was stopped");
-  }
-  return port;
-}
-
-/**
- * The DevTools port listens on loopback only: every listener on it is a loopback address, and there is one.
- * @param {string[]} addresses the local addresses listening on the port (listeners.mjs)
- */
-export function refuseListenerBeyondLoopback(addresses) {
-  if (addresses.length === 0 || !addresses.every(isLoopback)) {
+export function refuseListeningBrowser(listeners, temporary) {
+  const own = listeners.filter(({ kind, where }) => kind === "unix" && isInside(temporary, where));
+  if (own.length === 0) {
     throw new Refusal(
-      "a listener on the DevTools port's number is not on loopback (the browser's, or another process's on that number), or none is; the browser was stopped",
+      "the browser's listening sockets could not be seen, not even its own socket in its temporary folder; it was stopped",
     );
   }
+  const reachable = listeners.filter((listener) => !own.includes(listener));
+  if (reachable.length > 0) {
+    const shown = reachable.map(({ kind, where }) => `${kind} ${where}`).join(", ");
+    throw new Refusal(`the browser holds a listening socket outside its temporary folder (${shown}); it was stopped`);
+  }
 }
 
-/** @param {string} address dotted IPv4, or IPv6 as eight groups of four hex digits */
-export function isLoopback(address) {
-  return /^127(\.\d{1,3}){3}$/.test(address) || address === "0000:0000:0000:0000:0000:0000:0000:0001";
+/** @param {string} folder @param {string} path @returns {boolean} whether the path is below the absolute folder */
+function isInside(folder, path) {
+  const inside = relative(folder, path);
+  return isAbsolute(folder) && isAbsolute(path) && inside !== "" && !inside.split(sep).includes("..");
 }
 
 /**

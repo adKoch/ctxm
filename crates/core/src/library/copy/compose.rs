@@ -8,7 +8,7 @@ use super::overlay::LinkingStore;
 use super::template_text::{Planned, TemplateText};
 use super::{check_request, flatten_sources, fragments, ComposeError, CopyPlan};
 use crate::library::flatten::flatten;
-use crate::library::{FlatEntry, Flattened, LibraryStore};
+use crate::library::{FlatEntry, Flattened, Library};
 
 /// One source of the new template: followed (joined by link) or copied (joined by copy).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,38 +37,36 @@ enum Place<'a> {
 /// Composes the new template. It flattens to what linking every source in order gives. It is
 /// refused, before anything is returned, as `compose_copy` refuses, and when a copied and a
 /// followed source set the same variable or the same fragment and target (ADR-017).
-pub fn compose(
-    store: &dyn LibraryStore,
-    request: &ComposeRequest,
-) -> Result<CopyPlan, ComposeError> {
+pub fn compose(library: Library<'_>, request: &ComposeRequest) -> Result<CopyPlan, ComposeError> {
     let names: Vec<String> = request
         .sources
         .iter()
         .map(|source| source.template.clone())
         .collect();
-    check_request(store, &request.name, &names)?;
-    let joined = flatten_sources(store, &request.name, &names)?;
-    let parts = flatten_each(&LinkingStore::new(store, &request.name, &names), request)?;
+    check_request(library.store, &request.name, &names)?;
+    let joined = flatten_sources(library, &request.name, &names)?;
+    let linking = LinkingStore::new(library.store, &request.name, &names);
+    let parts = flatten_each(library.over(&linking), request)?;
     check_clashes(&parts)?;
     let places = places(&joined, &parts);
     let owned: Vec<FlatEntry> = places.iter().flat_map(owned_in).cloned().collect();
-    let copies = fragments::copy_all(store, &request.name, &owned)?;
-    fragments::check_free(store, &copies)?;
+    let copies = fragments::copy_all(library, &request.name, &owned)?;
+    fragments::check_free(library.store, &copies)?;
     let variables = owned_variables(&joined, &parts);
     let manifest = text(request, variables, &places).render();
     Ok(CopyPlan::composed(request, manifest, copies))
 }
 
-/// Every source flattened on its own, over the store where the new template links them all.
+/// Every source flattened on its own, in the library where the new template links them all.
 fn flatten_each<'a>(
-    linking: &LinkingStore<'_>,
+    linked: Library<'_>,
     request: &'a ComposeRequest,
 ) -> Result<Vec<Part<'a>>, ComposeError> {
     request
         .sources
         .iter()
         .map(|source| {
-            let flattened = flatten(linking, &source.template)?;
+            let flattened = flatten(linked, &source.template)?;
             Ok(Part { source, flattened })
         })
         .collect()

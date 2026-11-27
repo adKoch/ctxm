@@ -5,6 +5,7 @@ use super::setup::{builtins, deleting, edit_text, library, plan_out, with_a_and_
 use super::{file, others};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, ProjectFiles};
+use crate::library::Library;
 use crate::update::{plan_update, UpdateChange, UpdateRequest};
 
 const RULE: &str = ".claude/rules/b.md";
@@ -68,7 +69,7 @@ fn nothing_of_it_comes_back_on_a_later_update() {
         values: &values,
         project: &project_builtins,
     };
-    let plan = plan_update(&newer, &project, &request).unwrap();
+    let plan = plan_update(Library::of(&newer), &project, &request).unwrap();
 
     let paths: Vec<&str> = plan
         .files()

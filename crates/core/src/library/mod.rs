@@ -13,10 +13,12 @@ mod entry;
 mod error;
 mod flatten;
 mod flattened;
+mod handle;
 mod lineage;
 mod manifest;
 mod own;
 mod paths;
+mod reading;
 mod releases;
 mod store;
 mod variables;
@@ -38,10 +40,12 @@ pub use copy::{
 pub use error::{EntryProblem, LibraryError};
 pub use flatten::{flatten, flatten_list};
 pub use flattened::{FlatEntry, Flattened};
+pub use handle::Library;
 pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
 pub use manifest::{FragmentItem, Item, Manifest};
 pub use own::{flatten_with_own, OWN_LAYER};
 pub use paths::{check_relative, check_storable, escaped, PathProblem};
+pub use reading::ReadFrom;
 pub use releases::{
     open_version, LibraryAtCommit, NewRelease, Release, ReleaseError, ReleaseStore, ReleaseWriter,
     Releases,

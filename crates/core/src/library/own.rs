@@ -6,8 +6,9 @@ use std::collections::HashSet;
 use super::error::{EntryProblem, LibraryError};
 use super::flatten::flatten_list;
 use super::flattened::{FlatEntry, Flattened};
+use super::handle::Library;
 use super::paths::check_relative;
-use super::store::LibraryStore;
+use super::reading::ReadFrom;
 use crate::draft::OwnFragment;
 use crate::history::own_fragment_path;
 
@@ -23,12 +24,12 @@ pub const OWN_LAYER: &str = ".";
 /// Own targets follow the path rules of a template's (`check_relative`, each once); the draft
 /// checks the rest (case, `.ctxm/`) when it is stored and read.
 pub fn flatten_with_own(
-    store: &dyn LibraryStore,
+    library: Library<'_>,
     templates: &[String],
     own: &[OwnFragment],
 ) -> Result<Flattened, LibraryError> {
     let own_entries = own_entries(own)?;
-    let mut whole = flatten_list(store, templates)?;
+    let mut whole = flatten_list(library, templates)?;
     whole.entries.extend(own_entries);
     Ok(whole)
 }
@@ -67,6 +68,7 @@ fn own_entry(fragment: &OwnFragment) -> FlatEntry {
         merge_type: fragment.merge_type,
         render: fragment.render,
         source: OWN_LAYER.to_string(),
+        read_from: ReadFrom::Now,
     }
 }
 

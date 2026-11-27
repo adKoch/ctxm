@@ -3,7 +3,7 @@
 
 use super::lineage::{ancestor, chain, lineage_of, linking, via};
 use super::memory_store::MemoryStore;
-use crate::library::{flatten, AncestorKind, LibraryError};
+use crate::library::{flatten, AncestorKind, Library, LibraryError};
 
 fn cycle(names: &[&str]) -> Option<LibraryError> {
     let path = names.iter().map(|name| name.to_string()).collect();
@@ -53,7 +53,7 @@ fn a_cycle_between_two_templates_linked_directly_is_reported_as_flattening_repor
     let found = lineage_of(&store, "a", &linking(&["b", "c"]));
 
     assert_eq!(found.problem, cycle(&["b", "c", "b"]));
-    assert_eq!(found.problem, flatten(&store, "a").err());
+    assert_eq!(found.problem, flatten(Library::of(&store), "a").err());
     assert_eq!(found.ancestors.len(), 2);
 }
 
@@ -68,7 +68,7 @@ fn a_cycle_between_two_templates_reached_through_a_link_is_reported_as_flattenin
     let found = lineage_of(&store, "a", &linking(&["b"]));
 
     assert_eq!(found.problem, cycle(&["c", "d", "c"]));
-    assert_eq!(found.problem, flatten(&store, "a").err());
+    assert_eq!(found.problem, flatten(Library::of(&store), "a").err());
     assert_eq!(
         found.ancestors,
         [

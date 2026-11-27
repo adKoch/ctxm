@@ -4,7 +4,8 @@
 use super::copying::request;
 use super::memory_store::MemoryStore;
 use crate::library::{
-    compose, compose_copy, flatten, ComposeRequest, ComposeSource, FragmentItem, Item, Manifest,
+    compose, compose_copy, flatten, ComposeRequest, ComposeSource, FragmentItem, Item, Library,
+    Manifest,
 };
 
 pub const COMMIT: &str = "0123456789abcdef0123456789abcdef01234567";
@@ -64,7 +65,7 @@ fn a_copied_file_and_a_directory_helper_stay_executable() {
         .with_fragment_bytes("skills/s/run.sh", b"#!/bin/sh")
         .with_executable("skills/s/run.sh");
 
-    let plan = compose_copy(&store, &request("new", &["a"])).unwrap();
+    let plan = compose_copy(Library::of(&store), &request("new", &["a"])).unwrap();
 
     let modes: Vec<_> = plan
         .fragments
@@ -86,7 +87,7 @@ fn followed_sources_are_links_and_a_copied_one_owns_its_entries_in_place() {
     let store = three_templates(&b_text());
 
     let plan = compose(
-        &store,
+        Library::of(&store),
         &mixed("t", &[("a", true), ("b", false), ("c", true)]),
     )
     .unwrap();
@@ -110,7 +111,11 @@ fn followed_sources_are_links_and_a_copied_one_owns_its_entries_in_place() {
 #[test]
 fn a_followed_source_s_later_change_reaches_the_new_template_and_a_copied_one_s_does_not() {
     let store = three_templates(&b_text());
-    let plan = compose(&store, &mixed("t", &[("a", true), ("b", false)])).unwrap();
+    let plan = compose(
+        Library::of(&store),
+        &mixed("t", &[("a", true), ("b", false)]),
+    )
+    .unwrap();
     let later_a = format!("{}{}", uses("a.md"), uses("a2.md"));
     let later_b = format!("{}{}", uses("b.md"), uses("b2.md"));
 
@@ -121,7 +126,7 @@ fn a_followed_source_s_later_change_reaches_the_new_template_and_a_copied_one_s_
         .with_template("t", &plan.manifest)
         .with_fragment_bytes("t/b.md", b"b");
 
-    let targets: Vec<_> = (flatten(&stored, "t").unwrap().entries)
+    let targets: Vec<_> = (flatten(Library::of(&stored), "t").unwrap().entries)
         .into_iter()
         .map(|entry| entry.target)
         .collect();
@@ -134,7 +139,7 @@ fn a_description_of_several_markdown_lines_is_stored_exactly() {
     let mut request = mixed("t", &[("a", true), ("b", false)]);
     request.description = Some(description.to_string());
 
-    let plan = compose(&three_templates(&b_text()), &request).unwrap();
+    let plan = compose(Library::of(&three_templates(&b_text())), &request).unwrap();
 
     let manifest = Manifest::parse("t", &plan.manifest).unwrap();
     assert_eq!(manifest.description.as_deref(), Some(description));
@@ -158,7 +163,7 @@ fn compose_stores_a_description_escaped_as_a_save_does() {
         let mut request = mixed("t", &[("a", true), ("b", false)]);
         request.description = Some(description.to_string());
 
-        let plan = compose(&three_templates(&b_text()), &request).unwrap();
+        let plan = compose(Library::of(&three_templates(&b_text())), &request).unwrap();
 
         let manifest = Manifest::parse("t", &plan.manifest).unwrap();
         assert_eq!(manifest.description.as_deref(), Some(description));

@@ -1,6 +1,6 @@
 ---
 covers: [scripts/browser/**, scripts/browser-check.sh]
-reviewed: 2026-11-21
+reviewed: 2026-11-27
 ---
 # Adding a browser driver
 
@@ -12,18 +12,19 @@ it is: `boundary.md`.
 2. `check.mjs`: which drivers, the run's folder, the summary, the exit code.
 3. `drivers/index.mjs`, then `drivers/merge-conflicts.mjs` top to bottom; `drivers/hostile-names.mjs` is the second
    case: one more fixture, the same steps.
-4. `lib/driver-run.mjs`, `lib/visit.mjs`, `lib/chromium.mjs` with `lib/guards.mjs`: how a driver gets its root,
-   server and browser, and how they are stopped.
+4. `lib/driver-run.mjs`, `lib/visit.mjs`, `lib/chromium.mjs` with `lib/guards.mjs` and `lib/children.mjs`: how a
+   driver gets its root, server and browser, and how they are stopped (`pipe-and-children.md`).
 5. `lib/page.mjs`, `input.mjs`, `look.mjs`, `screens.mjs`: what a driver can do.
 
 ## The layers
-- **Ports** (effects): `lib/chromium.mjs`, `lib/server.mjs`, `lib/devtools.mjs`, `lib/listeners.mjs`, with
-  `lib/processes.mjs` (the process table, a synchronous wait). Each hands its stop to `lib/at-exit.mjs`; every
-  `error:` line goes through `lib/terminal.mjs`, which escapes outside text.
-- **Decisions** (pure, no browser needed): `lib/guards.mjs`, `lib/run-plan.mjs`. The guards' abuse cases are
-  `tests/guards.test.mjs`, their calls in the start `tests/start.test.mjs`, the stops `tests/at-exit.test.mjs`
-  (`node --test`), run by the entry script before any browser starts and by `scripts/test.sh`; a new test file is
-  named in `scripts/lib/script-tests.sh`, as both refuse to run when a named one is missing (`boundary.md`).
+- **Ports** (effects): `lib/chromium.mjs`, `lib/server.mjs`, `lib/devtools.mjs`, `lib/listeners.mjs`,
+  `lib/children.mjs` (starts every child), `lib/processes.mjs` (the process table, a synchronous wait). Each hands
+  its stop to `lib/at-exit.mjs`; every `error:` line goes through `lib/terminal.mjs`, which escapes outside text.
+- **Decisions** (pure, no browser needed): `lib/guards.mjs`, `lib/run-plan.mjs`. The guards' abuse cases are in
+  `tests/`: `guards.test.mjs`, `start.test.mjs`, `children.test.mjs`, `listeners.test.mjs`, `devtools.test.mjs`,
+  `at-exit.test.mjs` (`node --test`; doubles in `doubles.mjs`), run by the entry script before any browser starts
+  and by `scripts/test.sh`; a new test file is named in `scripts/lib/script-tests.sh`, as both refuse to run when a
+  named one is missing (`boundary.md`).
 - **Page helpers**: `Page` (read, wait, click, load), `input.mjs` (keys, text, fields), `look.mjs` (size, colour
   scheme, contrast). They know nothing of ctxm.
 - **Screen steps**: `lib/screens.mjs` knows ctxm's screens; `drivers/steps/` holds checks drivers share (the CSP
@@ -44,8 +45,8 @@ it is: `boundary.md`.
 4. A step a second driver needs moves to `lib/screens.mjs`; a missing page helper goes into `lib/`.
 5. Try it alone: `scripts/browser-check.sh <name>`. A probe that is not a driver imports `lib/visit.mjs`
    (`browseServedRoot`, or `browse` and `page.load` for an address somebody else serves, such as the Vite dev server
-   with the stub) and gives it a folder under `.cache/` and the browser of `flakeBrowser(process.env)`; the start
-   refuses any other.
+   with the stub) and gives it a folder under `.cache/`, `flakeBrowser(process.env)` and `flakeSetpriv(process.env)`;
+   the start refuses any other.
 
 ## Porting an archive driver
 | Archive (`m1-lib`, `m2-lib`, `probe-lib`) | Now |

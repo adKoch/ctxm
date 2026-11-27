@@ -15,6 +15,7 @@ mod review;
 mod take_original;
 mod taking_out;
 
+use crate::library::Library;
 use std::collections::BTreeMap;
 
 use crate::apply::{plan_apply, ApplyRequest};
@@ -80,7 +81,7 @@ fn apply(library: &MemoryStore, mut project: MemoryProject) -> MemoryProject {
         values: &values,
         project: &builtins,
     };
-    let plan = plan_apply(library, &project, &request).unwrap();
+    let plan = plan_apply(Library::of(library), &project, &request).unwrap();
     project.write_all(plan.write_plan()).unwrap();
     project
 }

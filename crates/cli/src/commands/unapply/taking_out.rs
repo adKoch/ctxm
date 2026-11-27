@@ -7,6 +7,7 @@
 mod review;
 
 use ctxm_core::history::{AppliedTemplate, History};
+use ctxm_core::library::Library;
 use ctxm_core::unapply::{self, pin_after, plan_unapplying, TakeOut};
 use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::GitLibrary;
@@ -73,7 +74,7 @@ impl Unapplying for TakingOut<'_> {
             template: &self.template.name,
             project: &builtins,
         };
-        match plan_unapplying(self.library, &project(), &request) {
+        match plan_unapplying(Library::of(self.library), &project(), &request) {
             Ok(unapply::Unapplying::Others(plan)) => Ok(plan),
             Ok(unapply::Unapplying::Last(_)) => Err(templates_changed()),
             Err(error) => Err(CliError::Failed(error.to_string())),

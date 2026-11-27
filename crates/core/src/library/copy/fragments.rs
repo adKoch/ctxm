@@ -1,10 +1,10 @@
 //! The fragments a copy owns: read from the sources, placed under the new template's name.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use super::error::CopyError;
 use super::plan::NewFragment;
-use crate::library::{escaped, FlatEntry, LibraryStore, StoreError};
+use crate::library::{escaped, FlatEntry, Library, LibraryStore, ReadFrom, StoreError};
 
 /// Where the copy keeps a fragment of a source: below the new template's name, so two copies (or
 /// a copy and an original) never share a path unless the library already holds that path.
@@ -12,23 +12,35 @@ pub(super) fn owned_path(template: &str, fragment: &str) -> String {
     format!("{template}/{fragment}")
 }
 
-/// Every file of every fragment the entries use, once each, in path order.
+/// Every file of every fragment the entries use, once each, in path order, each read where its
+/// entry says (`FlatEntry::read_from`). One path read at two states is copied once if the states
+/// agree, and refused if they do not.
 pub(super) fn copy_all(
-    store: &dyn LibraryStore,
+    library: Library<'_>,
     template: &str,
     entries: &[FlatEntry],
 ) -> Result<Vec<NewFragment>, CopyError> {
-    let used: BTreeSet<&str> = entries
-        .iter()
-        .map(|entry| entry.fragment.as_str())
-        .collect();
     let mut copies: BTreeMap<String, NewFragment> = BTreeMap::new();
-    for fragment in used {
-        for copy in copy_fragment(store, template, fragment)? {
+    for (fragment, read_from) in used(entries) {
+        let content = read_from.open(library)?;
+        for copy in copy_fragment(content.store(), template, fragment)? {
             keep_once(&mut copies, copy)?;
         }
     }
     Ok(copies.into_values().collect())
+}
+
+/// Each fragment path the entries use and where it is read, in path order, without repeats.
+fn used(entries: &[FlatEntry]) -> Vec<(&str, &ReadFrom)> {
+    let mut used: Vec<(&str, &ReadFrom)> = Vec::new();
+    for entry in entries {
+        let pair = (entry.fragment.as_str(), &entry.read_from);
+        if !used.contains(&pair) {
+            used.push(pair);
+        }
+    }
+    used.sort_by_key(|(fragment, _)| *fragment);
+    used
 }
 
 /// A file reached twice (a directory fragment and a file inside it are both used) is one file.

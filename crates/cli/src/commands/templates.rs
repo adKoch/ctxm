@@ -1,6 +1,6 @@
 //! `ctxm templates` and `ctxm show <template>`.
 
-use ctxm_core::library::{escaped, flatten, LibraryStore};
+use ctxm_core::library::{escaped, flatten, Library, LibraryStore};
 
 use super::open_library;
 use crate::environment::Environment;
@@ -23,7 +23,7 @@ pub fn show(
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
     let library = open_library(environment, output)?;
-    let flattened = flatten(&library, template)?;
+    let flattened = flatten(Library::of(&library), template)?;
     if output.is_porcelain() {
         porcelain::flattened(&flattened)
             .iter()

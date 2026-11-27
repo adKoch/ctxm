@@ -10,6 +10,7 @@ mod refusals;
 mod shapes;
 mod variables;
 
+use crate::library::Library;
 use std::collections::BTreeMap;
 
 use crate::history::tests::memory_files::MemoryProject;
@@ -81,7 +82,7 @@ fn plan_template(
         values,
         project: &project_builtins,
     };
-    plan_apply(library, project, &request)
+    plan_apply(Library::of(library), project, &request)
 }
 
 /// Plans `go` with `lang = go`.

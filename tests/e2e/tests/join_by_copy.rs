@@ -1,14 +1,17 @@
 //! Join by copy: a new template made of copies, recorded with forked-from, in one library commit (TSK-022).
 
-use ctxm_core::library::{compose_copy, CopyPlan, LibraryStore, LibraryWriter, Manifest};
+use ctxm_core::library::{compose_copy, CopyPlan, Library, LibraryStore, LibraryWriter, Manifest};
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok, views, SKILL_SCRIPT};
 use ctxm_e2e::copy_support::copy_request as request;
 use ctxm_e2e::library_repo::LibraryRepo;
 
 fn copy_my_game(library: &LibraryRepo, commit: &str) -> (CopyPlan, String) {
     let opened = library.open_at(commit);
-    let plan =
-        compose_copy(&opened, &request("my-game", &["rust", "game"], commit)).expect("composes");
+    let plan = compose_copy(
+        Library::of(&opened),
+        &request("my-game", &["rust", "game"], commit),
+    )
+    .expect("composes");
     let id = opened.store_copy(&plan).expect("stores");
     (plan, id)
 }

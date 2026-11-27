@@ -5,7 +5,7 @@ use super::author_support::{file, kept, link, request, written};
 use super::memory_store::MemoryStore;
 use crate::library::{
     plan_new_template, plan_template_edit, AuthorError, AuthorRequest, AuthoredEntry, EntryProblem,
-    FragmentSource, LibraryError, WrittenFragment,
+    FragmentSource, Library, LibraryError, WrittenFragment,
 };
 use crate::merge_type::MergeType;
 
@@ -30,7 +30,10 @@ fn refusal(entry: &str, target: &str, handler: &'static str, merge_type: MergeTy
 
 #[test]
 fn append_on_a_markdown_target_is_refused_naming_entry_target_and_merge_type() {
-    let error = plan_new_template(&MemoryStore::default(), &one_file("CLAUDE.md", "append"));
+    let error = plan_new_template(
+        Library::of(&MemoryStore::default()),
+        &one_file("CLAUDE.md", "append"),
+    );
 
     let error = error.unwrap_err();
     assert_eq!(
@@ -61,7 +64,10 @@ fn a_format_merge_type_on_another_format_is_refused() {
         ("a.md", "prepend", "markdown", MergeType::Prepend),
     ];
     for (target, name, handler, merge_type) in pairs {
-        let error = plan_new_template(&MemoryStore::default(), &one_file(target, name));
+        let error = plan_new_template(
+            Library::of(&MemoryStore::default()),
+            &one_file(target, name),
+        );
         assert_eq!(
             error.unwrap_err(),
             refusal("entry 1", target, handler, merge_type)
@@ -81,7 +87,10 @@ fn supported_pairs_are_planned() {
         ("logo.png", "replace"),
     ];
     for (target, merge_type) in pairs {
-        let planned = plan_new_template(&MemoryStore::default(), &one_file(target, merge_type));
+        let planned = plan_new_template(
+            Library::of(&MemoryStore::default()),
+            &one_file(target, merge_type),
+        );
         assert!(planned.is_ok(), "{target} {merge_type}: {planned:?}");
     }
 }
@@ -99,7 +108,10 @@ fn append_of_binary_content_is_refused() {
         file("logo.bin", Some("append"), binary),
     ];
 
-    let error = plan_new_template(&MemoryStore::from_fixtures(), &request("notes", entries));
+    let error = plan_new_template(
+        Library::of(&MemoryStore::from_fixtures()),
+        &request("notes", entries),
+    );
 
     let expected = refusal("entry 2", "logo.bin", "whole-file", MergeType::Append);
     assert_eq!(error.unwrap_err(), expected);
@@ -116,7 +128,7 @@ fn an_edit_is_refused_by_a_file_below_a_kept_folder() {
         .with_fragment_bytes("notes/all/b.md", b"# B\n");
     let edit: Vec<AuthoredEntry> = vec![file("docs", Some("append"), kept("notes/all"))];
 
-    let error = plan_template_edit(&store, &request("notes", edit)).unwrap_err();
+    let error = plan_template_edit(Library::of(&store), &request("notes", edit)).unwrap_err();
 
     assert_eq!(
         error,

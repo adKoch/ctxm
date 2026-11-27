@@ -12,10 +12,12 @@ use std::fmt;
 
 pub use order::{ReleaseRank, ReleaseTime};
 pub use problem::{VersionError, VersionProblem};
+pub(crate) use reference::RefusedName;
 pub use reference::TemplateReference;
 
-/// The longest version read. No requirement names a length; this one leaves room for the
-/// template's name in a tag's file name, which a filesystem caps at 255 bytes.
+/// The longest version read. No requirement names a length; 64 characters hold any version an
+/// owner writes and keep a refusal's message short. It does not bound the tag's file name, which
+/// holds the template's name too.
 const MAX_LENGTH: usize = 64;
 
 /// One version of a template as its owner wrote it: `2.0`, `2.1.3`, `2.1-a`.

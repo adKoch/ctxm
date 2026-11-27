@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use ctxm_core::library::FlatEntry;
+use ctxm_core::library::{FlatEntry, ReadFrom};
 use ctxm_core::rendering::{FragmentText, ProjectBuiltins, RenderContext, Renderer};
 use ctxm_core::{
     Combination, FormatHandler, JsonHandler, MarkdownHandler, MergeOutcome, MergeType, TextHandler,
@@ -109,6 +109,7 @@ fn vector_entry() -> FlatEntry {
         merge_type: None,
         render: false,
         source: "vector".to_string(),
+        read_from: ReadFrom::Now,
     }
 }
 

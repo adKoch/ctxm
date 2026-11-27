@@ -7,6 +7,7 @@ mod author_marks;
 mod author_merge_types;
 mod author_refusals;
 mod author_support;
+pub(crate) mod changed_since_release;
 mod copy_modes;
 mod copy_refusals;
 mod copying;
@@ -22,14 +23,18 @@ mod paths;
 mod refusals;
 mod release_listing;
 mod release_writing;
+mod releases_reach_readers;
 mod version_grammar;
 mod version_order;
 mod version_reference;
 pub(crate) mod version_support;
+mod versioned_link_problems;
+mod versioned_links;
+mod versioned_reads;
 
 use memory_store::MemoryStore;
 
-use crate::library::{flatten, FlatEntry};
+use crate::library::{flatten, FlatEntry, Library, ReadFrom};
 use crate::MergeType;
 
 fn entry(source: &str, fragment: &str, target: &str, merge_type: Option<MergeType>) -> FlatEntry {
@@ -39,6 +44,7 @@ fn entry(source: &str, fragment: &str, target: &str, merge_type: Option<MergeTyp
         merge_type,
         render: false,
         source: source.to_string(),
+        read_from: ReadFrom::Now,
     }
 }
 
@@ -46,7 +52,7 @@ fn entry(source: &str, fragment: &str, target: &str, merge_type: Option<MergeTyp
 fn a_template_flattens_to_its_fragments_in_order() {
     let store = MemoryStore::from_fixtures();
 
-    let flattened = flatten(&store, "claude-base").unwrap();
+    let flattened = flatten(Library::of(&store), "claude-base").unwrap();
 
     let mut base = entry(
         "claude-base",
@@ -79,7 +85,7 @@ fn a_template_flattens_to_its_fragments_in_order() {
 fn a_linked_template_is_included_in_place_and_own_entries_override_it() {
     let store = MemoryStore::from_fixtures();
 
-    let flattened = flatten(&store, "rust").unwrap();
+    let flattened = flatten(Library::of(&store), "rust").unwrap();
 
     let fragments: Vec<_> = flattened
         .entries
@@ -105,7 +111,7 @@ fn a_linked_template_is_included_in_place_and_own_entries_override_it() {
 fn a_template_reached_twice_is_included_once_at_the_first_place() {
     let store = MemoryStore::from_fixtures();
 
-    let flattened = flatten(&store, "game").unwrap();
+    let flattened = flatten(Library::of(&store), "game").unwrap();
 
     let fragments: Vec<_> = flattened
         .entries
@@ -129,7 +135,7 @@ fn a_template_reached_twice_is_included_once_at_the_first_place() {
 fn variables_come_from_the_outer_template_last() {
     let store = MemoryStore::from_fixtures();
 
-    let flattened = flatten(&store, "game").unwrap();
+    let flattened = flatten(Library::of(&store), "game").unwrap();
 
     assert_eq!(flattened.variables["test_command"], "cargo test");
     assert_eq!(flattened.variables["engine"], "bevy");
@@ -139,7 +145,7 @@ fn variables_come_from_the_outer_template_last() {
 fn the_preview_lists_every_entry_with_its_source() {
     let store = MemoryStore::from_fixtures();
 
-    let preview = flatten(&store, "rust").unwrap().preview();
+    let preview = flatten(Library::of(&store), "rust").unwrap().preview();
 
     assert!(preview.contains("claude/workflow.md -> docs/workflow.md (markdown-replace) from rust"));
     assert!(preview
@@ -162,7 +168,7 @@ fn a_template_reached_through_two_linked_templates_is_included_once() {
         .with_template("c", &linking(&["a"]))
         .with_template("d", &linking(&["b", "c"]));
 
-    let flattened = flatten(&store, "d").unwrap();
+    let flattened = flatten(Library::of(&store), "d").unwrap();
 
     assert_eq!(flattened.entries, vec![entry("a", "a.md", "a.md", None)]);
 }
@@ -171,7 +177,7 @@ fn a_template_reached_through_two_linked_templates_is_included_once() {
 fn the_override_of_a_linked_entry_survives_a_diamond() {
     let store = MemoryStore::from_fixtures();
 
-    let flattened = flatten(&store, "game").unwrap();
+    let flattened = flatten(Library::of(&store), "game").unwrap();
 
     let workflow = &flattened.entries[1];
     assert_eq!(workflow.source, "rust");
@@ -183,7 +189,7 @@ fn an_error_cannot_be_forged_through_a_variable_name() {
     let text = "[variables]\n\"x\\ny = z\" = \"v\"\n";
     let store = MemoryStore::default().with_template("t", text);
 
-    let message = flatten(&store, "t").unwrap_err().to_string();
+    let message = flatten(Library::of(&store), "t").unwrap_err().to_string();
 
     assert_eq!(message.lines().count(), 1);
     assert!(message.contains("x\\ny = z"));
@@ -193,7 +199,7 @@ fn an_error_cannot_be_forged_through_a_variable_name() {
 fn an_entry_without_a_merge_type_keeps_none_for_the_handler_default() {
     let store = MemoryStore::from_fixtures();
 
-    let flattened = flatten(&store, "game").unwrap();
+    let flattened = flatten(Library::of(&store), "game").unwrap();
 
     let design = flattened.entries.last().unwrap();
     assert_eq!(design.merge_type, None);

@@ -12,7 +12,7 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::Response;
 use ctxm_core::draft::{preview_draft, read_draft, Draft, DraftPreview, PreviewRequest};
-use ctxm_core::library::escaped;
+use ctxm_core::library::{escaped, Library};
 use ctxm_core::rendering::ProjectBuiltins;
 use serde::Serialize;
 
@@ -65,7 +65,7 @@ fn previewed(state: &AppState, project: &Project, draft: &Draft) -> Result<Draft
         commit: &library.commit(),
         project: &builtins,
     };
-    preview_draft(&library, &project.files, &request).map_err(refusal::preview)
+    preview_draft(Library::of(&library), &project.files, &request).map_err(refusal::preview)
 }
 
 fn answer(project: &Project, draft: &Draft, preview: DraftPreview) -> DraftPreviewAnswer {

@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use ctxm_core::library::{compose_copy, CopyPlan, CopyRequest};
+use ctxm_core::library::{compose_copy, CopyPlan, CopyRequest, Library};
 use ctxm_library_git::GitLibrary;
 
 use crate::library_repo::LibraryRepo;
@@ -40,5 +40,5 @@ pub fn copy_request(name: &str, sources: &[&str], commit: &str) -> CopyRequest {
 /// The plan that copies `rust` then `game` into `my-game`, pinned to the adapter's commit.
 pub fn plan_for_my_game(opened: &GitLibrary) -> CopyPlan {
     let request = copy_request("my-game", &["rust", "game"], &opened.commit());
-    compose_copy(opened, &request).expect("composes")
+    compose_copy(Library::of(opened), &request).expect("composes")
 }

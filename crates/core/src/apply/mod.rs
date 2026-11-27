@@ -24,7 +24,7 @@ pub(crate) use plan::{applied_file, managed_file, planned_file};
 pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 
 use crate::history::{load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles};
-use crate::library::{flatten, problem_with, LibraryStore};
+use crate::library::{flatten, problem_with, Library};
 use crate::rendering::{ProjectBuiltins, RenderContext};
 use crate::update::{plan_added, planning_failure, Added, UpdatePlan, UpdateRequest};
 
@@ -54,7 +54,7 @@ pub enum Applying {
 /// applied: a template the project lists already is refused. Nothing is written: the project is
 /// only read.
 pub fn plan_applying(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
 ) -> Result<Applying, ApplyError> {
@@ -86,7 +86,7 @@ fn as_update<'a>(request: &ApplyRequest<'a>) -> UpdateRequest<'a> {
 /// has templates is refused: the same one again is an update, another one is added with
 /// `plan_applying`. Nothing is written: the project is only read.
 pub fn plan_apply(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
 ) -> Result<ApplyPlan, ApplyError> {

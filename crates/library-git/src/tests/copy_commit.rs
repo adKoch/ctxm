@@ -1,7 +1,7 @@
 //! Join by copy written to the git library (TSK-022): one commit, the user's work untouched.
 
 use ctxm_core::library::{
-    compose_copy, flatten, CopyPlan, CopyRequest, LibraryStore, LibraryWriter, Manifest,
+    compose_copy, flatten, CopyPlan, CopyRequest, Library, LibraryStore, LibraryWriter, Manifest,
 };
 
 use super::builder::TestRepository;
@@ -13,7 +13,7 @@ pub fn plan_for(library: &GitLibrary, name: &str, sources: &[&str]) -> CopyPlan 
         sources: sources.iter().map(|source| source.to_string()).collect(),
         commit: library.commit(),
     };
-    compose_copy(library, &request).expect("compose copy")
+    compose_copy(Library::of(library), &request).expect("compose copy")
 }
 
 pub fn copy(repository: &TestRepository, name: &str, sources: &[&str]) -> String {
@@ -41,7 +41,7 @@ fn a_copy_is_one_commit_holding_the_template_and_its_fragments() {
         manifest.forked_from,
         [format!("rust@{before}"), format!("game@{before}")]
     );
-    assert!(flatten(&copied, "my-game").is_ok());
+    assert!(flatten(Library::of(&copied), "my-game").is_ok());
 }
 
 #[test]

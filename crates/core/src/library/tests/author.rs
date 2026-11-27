@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use super::author_support::{file, link, read_back, rendered, request, written, written_paths};
 use super::memory_store::MemoryStore;
 use crate::library::{
-    flatten, plan_new_template, AuthorKind, AuthorRequest, FragmentItem, Item, Manifest,
+    flatten, plan_new_template, AuthorKind, AuthorRequest, FragmentItem, Item, Library, Manifest,
 };
 
 fn notes() -> AuthorRequest {
@@ -38,7 +38,7 @@ fn fragment(path: &str, target: &str, merge_type: Option<&str>, render: bool) ->
 fn a_new_template_reads_back_as_it_was_given() {
     let store = MemoryStore::from_fixtures();
 
-    let plan = plan_new_template(&store, &notes()).unwrap();
+    let plan = plan_new_template(Library::of(&store), &notes()).unwrap();
 
     let expected = Manifest {
         description: Some("Notes\n\nwith \"quotes\" and a\ttab".to_string()),
@@ -56,7 +56,7 @@ fn a_new_template_reads_back_as_it_was_given() {
 fn a_new_template_owns_its_fragments_under_its_folder() {
     let store = MemoryStore::from_fixtures();
 
-    let plan = plan_new_template(&store, &notes()).unwrap();
+    let plan = plan_new_template(Library::of(&store), &notes()).unwrap();
 
     assert_eq!(
         written_paths(&plan),
@@ -72,7 +72,11 @@ fn a_new_template_owns_its_fragments_under_its_folder() {
 /// Its `template.toml` is `""`, the same text a missing one reads as, yet it must be stored (TSK-091).
 #[test]
 fn an_empty_new_template_still_changes_the_library() {
-    let plan = plan_new_template(&MemoryStore::from_fixtures(), &request("empty", vec![])).unwrap();
+    let plan = plan_new_template(
+        Library::of(&MemoryStore::from_fixtures()),
+        &request("empty", vec![]),
+    )
+    .unwrap();
 
     assert_eq!(plan.manifest, "");
     assert!(plan.manifest_changed);
@@ -82,13 +86,13 @@ fn an_empty_new_template_still_changes_the_library() {
 
 #[test]
 fn a_planned_template_flattens_once_stored() {
-    let plan = plan_new_template(&MemoryStore::from_fixtures(), &notes()).unwrap();
+    let plan = plan_new_template(Library::of(&MemoryStore::from_fixtures()), &notes()).unwrap();
     let mut stored = MemoryStore::from_fixtures().with_template("notes", &plan.manifest);
     for write in &plan.writes {
         stored = stored.with_fragment_bytes(&write.path, &write.bytes);
     }
 
-    let flattened = flatten(&stored, "notes").unwrap();
+    let flattened = flatten(Library::of(&stored), "notes").unwrap();
 
     assert_eq!(flattened.entries.len(), 2);
     assert_eq!(flattened.variables["team"], "core");
@@ -104,7 +108,7 @@ fn two_entries_may_share_one_written_fragment() {
         ],
     );
 
-    let plan = plan_new_template(&MemoryStore::default(), &shared).unwrap();
+    let plan = plan_new_template(Library::of(&MemoryStore::default()), &shared).unwrap();
 
     assert_eq!(written_paths(&plan), ["notes/x.md"]);
     assert_eq!(plan.entries.len(), 2);
@@ -120,7 +124,7 @@ fn a_new_template_may_link_an_existing_one() {
         ],
     );
 
-    let plan = plan_new_template(&MemoryStore::from_fixtures(), &linking).unwrap();
+    let plan = plan_new_template(Library::of(&MemoryStore::from_fixtures()), &linking).unwrap();
 
     assert_eq!(
         read_back(&plan).items[0],
@@ -132,7 +136,7 @@ fn a_new_template_may_link_an_existing_one() {
 fn a_template_with_no_entries_is_a_valid_empty_template() {
     let empty = request("notes", Vec::new());
 
-    let plan = plan_new_template(&MemoryStore::default(), &empty).unwrap();
+    let plan = plan_new_template(Library::of(&MemoryStore::default()), &empty).unwrap();
 
     assert!(read_back(&plan).items.is_empty());
     assert!(plan.writes.is_empty());
@@ -143,7 +147,7 @@ fn quotes_and_brackets_in_a_target_stay_one_string() {
     let target = "a\"] [x] = \"y.md";
     let quoted = request("notes", vec![file(target, None, written("a.md", "a"))]);
 
-    let plan = plan_new_template(&MemoryStore::default(), &quoted).unwrap();
+    let plan = plan_new_template(Library::of(&MemoryStore::default()), &quoted).unwrap();
 
     assert_eq!(
         read_back(&plan).items,

@@ -11,8 +11,8 @@ import { browseServedRoot, Visit } from "./visit.mjs";
 
 /**
  * @param {import("../drivers/index.mjs").Driver} driver
- * @param {{ binary: string, ctxm: string, cacheFolder: string, folder: string }} run the browser, the `ctxm` under
- *   test, the cache folder and this run's folder in it
+ * @param {{ binary: string, setpriv: string, ctxm: string, cacheFolder: string, folder: string }} run the browser,
+ *   the setpriv that starts each child, the `ctxm` under test, the cache folder and this run's folder in it
  * @returns {Promise<{ name: string, failures: number, seconds: number, log: string, product: string | undefined }>}
  */
 export async function runDriver(driver, run) {
@@ -42,8 +42,7 @@ async function driveReporting(driver, run, { place, report }) {
   let browsing;
   try {
     const root = fixtureRoot(driver, place.root, run.ctxm);
-    const browserPlace = { binary: run.binary, cacheFolder: run.cacheFolder, folder: place.folder };
-    browsing = await browseServedRoot(browserPlace, run.ctxm, root.environment());
+    browsing = await browseServedRoot(browserPlaceIn(run, place.folder), run.ctxm, root.environment());
     report.log("BROWSER", browsing.product, run.binary);
     report.log("SERVER", withoutToken(browsing.address));
     await driver.drive(new Visit({ ...browsing, root, report, shots: place.shots }));
@@ -63,4 +62,9 @@ function fixtureRoot(driver, folder, ctxm) {
     fixture(root);
   }
   return root;
+}
+
+/** @returns {import("./chromium.mjs").BrowserPlace} the run's two programs and cache folder, the driver's own folder */
+function browserPlaceIn(run, folder) {
+  return { binary: run.binary, setpriv: run.setpriv, cacheFolder: run.cacheFolder, folder };
 }

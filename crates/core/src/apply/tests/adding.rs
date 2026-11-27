@@ -6,6 +6,7 @@ use crate::apply::{plan_applying, ApplyError, ApplyRequest, Applying, CodeRisk};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, FileChange, ProjectFiles, WritePlan};
 use crate::library::tests::memory_store::MemoryStore;
+use crate::library::Library;
 use crate::update::{UpdateChange, UpdatePlan, UpdatedFile};
 
 /// `a` and `b` both link `coding`; each adds a section to CLAUDE.md, `b` a rule file and a hook.
@@ -51,7 +52,7 @@ fn plan(project: &MemoryProject, template: &str) -> Result<Applying, ApplyError>
         values: &no_values,
         project: &project_builtins,
     };
-    plan_applying(&library(), project, &request)
+    plan_applying(Library::of(&library()), project, &request)
 }
 
 fn added(project: &MemoryProject, template: &str) -> UpdatePlan {

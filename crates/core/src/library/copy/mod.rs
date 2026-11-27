@@ -17,6 +17,7 @@ use std::collections::HashSet;
 
 use super::flatten::flatten;
 use super::flattened::Flattened;
+use super::handle::Library;
 use super::paths::check_template_name;
 use super::store::LibraryStore;
 
@@ -42,14 +43,11 @@ pub struct CopyRequest {
 /// the sources in order would (diamonds included once, later sources overriding earlier ones),
 /// but owns its fragments: they are copied under `<name>/` so the source cannot change them.
 /// Nothing is returned when the name is taken, not canonical, or a source is broken or missing.
-pub fn compose_copy(
-    store: &dyn LibraryStore,
-    request: &CopyRequest,
-) -> Result<CopyPlan, CopyError> {
-    check_request(store, &request.name, &request.sources)?;
-    let flattened = flatten_sources(store, &request.name, &request.sources)?;
-    let fragments = fragments::copy_all(store, &request.name, &flattened.entries)?;
-    fragments::check_free(store, &fragments)?;
+pub fn compose_copy(library: Library<'_>, request: &CopyRequest) -> Result<CopyPlan, CopyError> {
+    check_request(library.store, &request.name, &request.sources)?;
+    let flattened = flatten_sources(library, &request.name, &request.sources)?;
+    let fragments = fragments::copy_all(library, &request.name, &flattened.entries)?;
+    fragments::check_free(library.store, &fragments)?;
     let manifest = copy_text(&flattened, request).render();
     Ok(CopyPlan::new(request, manifest, fragments))
 }
@@ -101,10 +99,10 @@ fn check_sources(sources: &[String]) -> Result<(), CopyError> {
 /// The new template flattened as if it were stored linking `sources` in order: a missing or
 /// broken source and a cycle back to `name` are refused here.
 fn flatten_sources(
-    store: &dyn LibraryStore,
+    library: Library<'_>,
     name: &str,
     sources: &[String],
 ) -> Result<Flattened, CopyError> {
-    let linking = LinkingStore::new(store, name, sources);
-    Ok(flatten(&linking, name)?)
+    let linking = LinkingStore::new(library.store, name, sources);
+    Ok(flatten(library.over(&linking), name)?)
 }

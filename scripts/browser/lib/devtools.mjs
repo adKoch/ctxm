@@ -1,11 +1,19 @@
-// The DevTools protocol over Node's own WebSocket (no package): one connection to the browser, one tab on it. The
-// connection ends with the browser, which is stopped by its PID (chromium.mjs).
-// What the steps are and why: wiki/pages/web-ui/checks/browser-check.md.
+// The DevTools protocol over the browser's debugging pipe (no package, no port): the browser reads commands on its
+// descriptor 3 and writes answers and events on its descriptor 4, each a JSON text ended by a zero byte. One
+// connection per browser, one tab on it. It ends with the browser, which is stopped by its PID (chromium.mjs).
+// The pipe, and what it costs when the browser ends: wiki/pages/web-ui/checks/browser-drivers/pipe-and-children.md.
 
 const ANSWER_TIMEOUT_MS = 30_000;
+const MESSAGE_END = "\0";
 /** Where the collector keeps the violations in the page; page.mjs reads it. */
 export const CSP_VIOLATIONS = "window.__csp";
 const CSP_COLLECTOR = `${CSP_VIOLATIONS}=[];document.addEventListener('securitypolicyviolation',e=>${CSP_VIOLATIONS}.push(e.violatedDirective+' | '+e.blockedURI+' | '+(e.sample||'')));`;
+
+/**
+ * @typedef {object} Pipe the check's two ends of a browser's debugging pipe (chromium.mjs makes them)
+ * @property {import("node:stream").Writable} toBrowser
+ * @property {import("node:stream").Readable} fromBrowser
+ */
 
 /**
  * @typedef {object} DevTools
@@ -23,35 +31,71 @@ const CSP_COLLECTOR = `${CSP_VIOLATIONS}=[];document.addEventListener('securityp
  */
 
 /**
- * Connects to the browser's DevTools address.
- * @param {string} url the address guards.mjs accepted
- * @returns {Promise<DevTools>}
+ * Speaks DevTools over the pipe. A command may be sent at once: the browser answers when it is up.
+ * @param {Pipe} pipe
+ * @returns {DevTools}
  */
-export async function connectDevTools(url) {
-  const socket = new WebSocket(url);
-  await new Promise((resolve, reject) => {
-    socket.onopen = resolve;
-    socket.onerror = () => reject(new Error("the DevTools connection was refused"));
-  });
-  const waiting = new Map();
+export function connectDevTools({ toBrowser, fromBrowser }) {
+  const pending = { waiting: new Map(), closed: false };
   const events = [];
   const listeners = [];
-  socket.onmessage = (message) => settleOrCollect(JSON.parse(message.data), waiting, { events, listeners });
-  return { send: sender(socket, waiting), events, onEvent: (listener) => listeners.push(listener) };
+  ignoreBrokenPipe([toBrowser, fromBrowser]);
+  failPendingWhenClosed(fromBrowser, pending);
+  deliverMessages(fromBrowser, (message) => settleOrCollect(message, pending.waiting, { events, listeners }));
+  return { send: sender(toBrowser, pending), events, onEvent: (listener) => listeners.push(listener) };
+}
+
+/**
+ * The browser is stopped by KILL in the middle of anything, so a pipe that breaks is no error of the check's own;
+ * what it means for the commands is failPendingWhenClosed's.
+ */
+function ignoreBrokenPipe(ends) {
+  for (const end of ends) end.on("error", () => {});
+}
+
+/** A browser that ended answers nothing more: its commands fail at once, not each after its timeout. */
+function failPendingWhenClosed(fromBrowser, pending) {
+  fromBrowser.on("close", () => {
+    pending.closed = true;
+    for (const { method, reject, unanswered } of pending.waiting.values()) {
+      clearTimeout(unanswered);
+      reject(closedBefore(method));
+    }
+    pending.waiting.clear();
+  });
+}
+
+function closedBefore(method) {
+  return new Error(`the browser's debugging pipe closed before it answered ${method}`);
+}
+
+/** Calls `deliver` with each whole message; one cut in two by the pipe waits for its rest. */
+function deliverMessages(fromBrowser, deliver) {
+  let unfinished = "";
+  fromBrowser.setEncoding("utf8");
+  fromBrowser.on("data", (chunk) => {
+    const texts = (unfinished + chunk).split(MESSAGE_END);
+    unfinished = texts.pop() ?? "";
+    for (const text of texts) deliver(JSON.parse(text));
+  });
 }
 
 /**
  * A command the browser never answers fails after a while, so a driver fails with its screen instead of waiting for
  * the budget.
  */
-function sender(socket, waiting) {
+function sender(toBrowser, pending) {
   let lastId = 0;
   return (method, params = {}, sessionId = undefined) =>
     new Promise((resolve, reject) => {
+      if (pending.closed) {
+        reject(closedBefore(method));
+        return;
+      }
       lastId += 1;
       const unanswered = setTimeout(reject, ANSWER_TIMEOUT_MS, new Error(`DevTools did not answer ${method}`));
-      waiting.set(lastId, { resolve, reject, unanswered });
-      socket.send(JSON.stringify({ id: lastId, method, params, sessionId }));
+      pending.waiting.set(lastId, { method, resolve, reject, unanswered });
+      toBrowser.write(JSON.stringify({ id: lastId, method, params, sessionId }) + MESSAGE_END);
     });
 }
 

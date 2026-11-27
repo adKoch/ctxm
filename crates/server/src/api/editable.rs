@@ -8,7 +8,7 @@
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::library::{
-    plan_template_edit, AuthorRequest, AuthoredEntry, AuthoredFile, FragmentSource, Item,
+    plan_template_edit, AuthorRequest, AuthoredEntry, AuthoredFile, FragmentSource, Item, Library,
     LibraryStore, Manifest,
 };
 use serde::Serialize;
@@ -61,7 +61,8 @@ pub async fn get_template_for_editing(
         let library = open_library(&state)?;
         let manifest = read_manifest(&library, &query.name)?;
         let unchanged = unchanged(&query.name, &manifest);
-        let plan = plan_template_edit(&library, &unchanged).map_err(refusal::authoring)?;
+        let plan =
+            plan_template_edit(Library::of(&library), &unchanged).map_err(refusal::authoring)?;
         let placed = Entries {
             template: &query.name,
         }

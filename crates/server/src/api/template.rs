@@ -9,7 +9,7 @@ use std::str::FromStr;
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::library::{
-    check_storable, lineage, Ancestor, AncestorKind, EntryProblem, Item, LibraryError,
+    check_storable, lineage, Ancestor, AncestorKind, EntryProblem, Item, Library, LibraryError,
     LibraryStore, Manifest,
 };
 use ctxm_core::MergeType;
@@ -100,7 +100,7 @@ fn template(library: &GitLibrary, name: &str, manifest: Manifest) -> Result<Temp
         forked_from: Label::all(&manifest.forked_from),
         variables: variables(&manifest.variables),
         items,
-        lineage: lineage_answer(library, name, &manifest)?,
+        lineage: lineage_answer(Library::of(library), name, &manifest)?,
     })
 }
 
@@ -165,7 +165,7 @@ enum KindAnswer {
 
 /// A broken link or a cycle is the answer's `problem`, never a refusal.
 pub(super) fn lineage_answer(
-    library: &dyn LibraryStore,
+    library: Library<'_>,
     name: &str,
     manifest: &Manifest,
 ) -> Result<LineageAnswer, ApiError> {

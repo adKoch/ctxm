@@ -3,20 +3,20 @@
 
 import { join } from "node:path";
 import { startBrowser } from "./chromium.mjs";
-import { browserProduct, connectDevTools, openTab } from "./devtools.mjs";
+import { openTab } from "./devtools.mjs";
 import { Page } from "./page.mjs";
 import { startServer } from "./server.mjs";
 
 /**
  * Starts a browser and opens a tab.
- * @param {{ binary: string, cacheFolder: string, folder: string }} place the browser, and the driver's own folder
+ * @param {import("./chromium.mjs").BrowserPlace} place the browser, the setpriv that starts it, and the driver's
+ *   own folder
  * @returns {Promise<{ page: Page, product: string, close: () => void }>} `close` stops the browser by its PID
  */
 export async function browse(place) {
   const browser = await startBrowser(place);
   try {
-    const devTools = await connectDevTools(browser.devToolsUrl);
-    return { page: new Page(await openTab(devTools)), product: await browserProduct(devTools), close: browser.stop };
+    return { page: new Page(await openTab(browser.devTools)), product: browser.product, close: browser.stop };
   } catch (error) {
     browser.stop();
     throw error;
@@ -25,13 +25,14 @@ export async function browse(place) {
 
 /**
  * Serves the fixture root with `ctxm serve`, then starts a browser for it.
- * @param {{ binary: string, cacheFolder: string, folder: string }} place
- * @param {string} ctxm the binary to serve with @param {NodeJS.ProcessEnv} environment the fixture root's
+ * @param {import("./chromium.mjs").BrowserPlace} place its setpriv starts the server too
+ * @param {string} ctxm the binary to serve with, by its whole path
+ * @param {NodeJS.ProcessEnv} environment the fixture root's
  * @returns {Promise<{ page: Page, product: string, address: string, close: () => void }>} `address` holds the
  *   server's token: load it, never log it (server.mjs's withoutToken)
  */
 export async function browseServedRoot(place, ctxm, environment) {
-  const server = await startServer(ctxm, environment);
+  const server = await startServer({ ctxm, setpriv: place.setpriv }, environment);
   try {
     const browsing = await browse(place);
     return { ...browsing, address: server.address, close: () => closeBoth(browsing, server) };

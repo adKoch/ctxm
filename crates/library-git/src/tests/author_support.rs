@@ -6,7 +6,7 @@ use std::fs;
 
 use ctxm_core::library::{
     plan_new_template, plan_template_edit, AuthorPlan, AuthorRequest, AuthoredEntry, AuthoredFile,
-    FragmentSource, WrittenFragment,
+    FragmentSource, Library, WrittenFragment,
 };
 
 use super::builder::TestRepository;
@@ -60,7 +60,7 @@ pub fn notes_plan(repository: &TestRepository) -> AuthorPlan {
             written("check.sh", "hooks/check.sh", "#!/bin/sh\nexit 0\n", true),
         ],
     );
-    plan_new_template(&repository.library(), &notes).expect("a new template plans")
+    plan_new_template(Library::of(&repository.library()), &notes).expect("a new template plans")
 }
 
 /// An edit of `rust`: its `CLAUDE.md` rewritten, `rustfmt.toml` dropped (so removed), an
@@ -80,7 +80,7 @@ pub fn rust_edit_plan(repository: &TestRepository) -> AuthorPlan {
             ),
         ],
     );
-    plan_template_edit(&repository.library(), &rust).expect("an edit plans")
+    plan_template_edit(Library::of(&repository.library()), &rust).expect("an edit plans")
 }
 
 /// The paths that differ between two commits, sorted; the description tests use it too.

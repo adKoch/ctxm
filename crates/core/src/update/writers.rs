@@ -8,13 +8,13 @@ use std::collections::BTreeMap;
 
 use crate::apply::{fragments, ApplyError};
 use crate::history::ManagedFile;
-use crate::library::{flatten, LibraryStore};
+use crate::library::{flatten, Library};
 
 /// The project templates that target each path, in the project's order.
 pub(super) struct Writers(BTreeMap<String, Vec<String>>);
 
 impl Writers {
-    pub fn read(library: &dyn LibraryStore, templates: &[String]) -> Result<Self, ApplyError> {
+    pub fn read(library: Library<'_>, templates: &[String]) -> Result<Self, ApplyError> {
         let mut writers: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for template in templates {
             for target in targets_of(library, template)? {
@@ -40,7 +40,7 @@ impl Writers {
 }
 
 /// Every target file of `template`'s fragments, a directory fragment's files included.
-fn targets_of(library: &dyn LibraryStore, template: &str) -> Result<Vec<String>, ApplyError> {
+fn targets_of(library: Library<'_>, template: &str) -> Result<Vec<String>, ApplyError> {
     let entries = flatten(library, template)?.entries;
     let files = fragments::read(library, &entries)?;
     Ok(files.into_iter().map(|file| file.entry.target).collect())

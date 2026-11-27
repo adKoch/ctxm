@@ -34,4 +34,4 @@ The owner's example of the order is three releases of one commit:
 
 `history()` is everything a write could change, the commits and the releases; it is equal before and after a refused write. The helper `refused_leaving_history(&library, &release)` in `release_writing.rs` stores, checks that the history is unchanged and returns the error.
 
-A builder is added with the first test that needs the state it sets up (`extending.md`).
+A builder is added with the first test that needs the state it sets up (`extending/port-changes.md`).

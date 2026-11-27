@@ -3,7 +3,7 @@
 
 use std::process::Command;
 
-use ctxm_core::library::{compose_copy, flatten, CopyRequest, LibraryWriter};
+use ctxm_core::library::{compose_copy, flatten, CopyRequest, Library, LibraryWriter};
 use ctxm_e2e::claude_library::claude_workflow_library;
 
 #[test]
@@ -14,13 +14,19 @@ fn reading_flattening_and_copying_work_with_an_empty_path() {
     assert!(missing.is_err(), "the test premise: no git on PATH");
     let (library, commit) = claude_workflow_library();
     let opened = library.open_at(&commit);
-    assert_eq!(flatten(&opened, "game").expect("flattens").entries.len(), 7);
+    assert_eq!(
+        flatten(Library::of(&opened), "game")
+            .expect("flattens")
+            .entries
+            .len(),
+        7
+    );
     let request = CopyRequest {
         name: "no-git".to_string(),
         sources: vec!["rust".to_string()],
         commit: commit.clone(),
     };
-    let plan = compose_copy(&opened, &request).expect("composes");
+    let plan = compose_copy(Library::of(&opened), &request).expect("composes");
     let stored = opened.store_copy(&plan).expect("stores");
     assert_ne!(stored, commit);
 }

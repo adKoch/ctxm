@@ -2,6 +2,8 @@
 
 ## Now (2026-11-22): release 0.8, milestone 1 ending
 - ctxm runs on its templates (library commit 907e900); `records/` and `agents/` are the archive up to 0.7.0.
+- Prompts (main, 2026-11-27, Q-O13): every dispatch opens with ``Task: `<task name>` ``, the form the collector reads.
+- Models (owner 2026-11-27): until 2026-11-28 18:00 (owner: the week's limit resets then), start `inspector` and `foundation-worker` with model opus (they are Fable in their files); from then back to the files' models.
 - Plan: `ctxm/plans/v0.8.md`, planner run `v0.8-resort` (ec414e4a), after the owner's whole-replan request and
   AD-REQ-009 amendment 1 (no back-fill, approved). No dated chain. main's answers Q-M1..Q-M9 at the plan's end. Owner
   decisions: `ctxm/discussions/2026-11-20-migration-and-0-8.md` and `2026-11-21-template-metrics.md`.
@@ -17,12 +19,15 @@
 - Merged: `REQ-011-2C-own-part-defaults` (73a41f82, 1 round; nits to 4A, T-2, W2). 3K waits for 3C.
 - Merged: `REQ-010-3C-git-tags` (ffcc58a8, 2 rounds; r2 nits to 3G, 3F, W2).
 - Merged: `REQ-012-2F-default-shell-check` (649bb988, 2 rounds; r2 nits to 2G, 2H; Q-O15 to the owner).
-  - `REQ-010-3K-releases-reach-readers`: submitted a1829983; 3J inspector ∥ reviewer r1. No other crate item beside it.
+- Merged: `REQ-012-2J-browser-pipe` (43a50054, 2 rounds; r2 nits to 5T, W2).
+- Merged: `REQ-010-3K-releases-reach-readers` (0945268a, 2 rounds; r2 nits to 3D, W2).
+  - `REQ-010-3D-follow-versions` (core): r1 reviewer PASS (1 nit), inspector 1 blocking + 6 nits; fix round 1 done (9f3abedf, finding 1 + nits 2, 4-7, part of 3); inspector r2 (Opus) running. Proposal `open-each-release-once` saved.
+  - `REQ-012-2G-audit-followups` (scripts): submitted d080c7ce, 098921f9 on db6962aa; reviewer r1 PASS (1 nit: docs/scripts.md 281 lines, no reason); inspector r1 (Opus) running. Proposals `zip-name-guard-case`, `real-refresh-in-release-test` saved; its Docs: lines in its submission.md for maintenance.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
-  - `AD-REQ-009-B1-collector-rollups` (standard-worker, library, from 3ebf72c): running.
-  - `REQ-012-2J-browser-pipe` (scripts/browser): r1 reviewer PASS, inspector 1 blocking + 8 nits; problem-solver fix round 1 running.
+- Merged in the library: `AD-REQ-009-B1-collector-rollups` (7105839, 3 rounds; r3 nits saved as proposal `collector-r3-nits`). AD-B3 may start.
+  - `AD-REQ-009-B3-compare-setups` (foundation-worker on Opus, library, from 7105839): running.
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,

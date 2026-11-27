@@ -2,7 +2,7 @@
 
 use super::memory_store::MemoryStore;
 use crate::library::{
-    compose_copy, flatten, CopyPlan, CopyRequest, FlatEntry, Item, LibraryStore, Manifest,
+    compose_copy, flatten, CopyPlan, CopyRequest, FlatEntry, Item, Library, LibraryStore, Manifest,
 };
 use crate::MergeType;
 
@@ -38,12 +38,12 @@ fn linking_template(first: &str, second: &str) -> MemoryStore {
 #[test]
 fn a_copy_flattens_like_a_template_linking_the_sources() {
     let store = linking_template("rust", "game");
-    let plan = compose_copy(&store, &request("my-game", &["rust", "game"])).unwrap();
+    let plan = compose_copy(Library::of(&store), &request("my-game", &["rust", "game"])).unwrap();
     let copied = with_plan(MemoryStore::from_fixtures(), &plan);
 
-    let flattened = flatten(&copied, "my-game").unwrap();
+    let flattened = flatten(Library::of(&copied), "my-game").unwrap();
 
-    let linked = flatten(&store, "linker").unwrap();
+    let linked = flatten(Library::of(&store), "linker").unwrap();
     let effects = |entries: &[FlatEntry]| entries.iter().map(effect).collect::<Vec<_>>();
     assert_eq!(effects(&flattened.entries), effects(&linked.entries));
     assert_eq!(flattened.variables, linked.variables);
@@ -53,7 +53,7 @@ fn a_copy_flattens_like_a_template_linking_the_sources() {
 fn the_copy_has_no_links_and_records_every_source_at_the_commit() {
     let store = MemoryStore::from_fixtures();
 
-    let plan = compose_copy(&store, &request("my-game", &["rust", "game"])).unwrap();
+    let plan = compose_copy(Library::of(&store), &request("my-game", &["rust", "game"])).unwrap();
 
     let manifest = Manifest::parse("my-game", &plan.manifest).unwrap();
     assert!(manifest
@@ -68,12 +68,12 @@ fn the_copy_has_no_links_and_records_every_source_at_the_commit() {
 fn the_copy_keeps_the_original_bytes_when_a_source_fragment_changes() {
     let store = MemoryStore::from_fixtures();
     let original = store.read_fragment("rust/rustfmt.toml").unwrap();
-    let plan = compose_copy(&store, &request("my-game", &["rust"])).unwrap();
+    let plan = compose_copy(Library::of(&store), &request("my-game", &["rust"])).unwrap();
     let later = MemoryStore::from_fixtures().with_fragment_bytes("rust/rustfmt.toml", b"new");
 
     let copied = with_plan(later, &plan);
 
-    let entries = flatten(&copied, "my-game").unwrap().entries;
+    let entries = flatten(Library::of(&copied), "my-game").unwrap().entries;
     let owned = entries.iter().find(|e| e.target == "rustfmt.toml").unwrap();
     assert_eq!(owned.fragment, "my-game/rust/rustfmt.toml");
     assert_eq!(copied.read_fragment(&owned.fragment).unwrap(), original);
@@ -83,7 +83,11 @@ fn the_copy_keeps_the_original_bytes_when_a_source_fragment_changes() {
 fn variables_come_along_with_the_later_source_overriding() {
     let store = MemoryStore::from_fixtures();
 
-    let plan = compose_copy(&store, &request("my-game", &["claude-base", "game"])).unwrap();
+    let plan = compose_copy(
+        Library::of(&store),
+        &request("my-game", &["claude-base", "game"]),
+    )
+    .unwrap();
 
     let manifest = Manifest::parse("my-game", &plan.manifest).unwrap();
     assert_eq!(manifest.variables["test_command"], "cargo test");
@@ -100,7 +104,7 @@ fn a_directory_fragment_is_copied_file_by_file() {
         .with_fragment_bytes("skill/SKILL.md", b"one")
         .with_fragment_bytes("skill/deep/more.md", b"two");
 
-    let plan = compose_copy(&store, &request("mine", &["skills"])).unwrap();
+    let plan = compose_copy(Library::of(&store), &request("mine", &["skills"])).unwrap();
 
     let paths: Vec<_> = plan.fragments.iter().map(|f| f.path.as_str()).collect();
     assert_eq!(paths, ["mine/skill/SKILL.md", "mine/skill/deep/more.md"]);
@@ -123,12 +127,12 @@ fn a_directory_fragment_and_a_file_inside_it_are_copied_once() {
         .with_directory("skills/s")
         .with_fragment_bytes("skills/s/SKILL.md", b"one");
 
-    let plan = compose_copy(&store, &request("new", &["a", "b"])).unwrap();
+    let plan = compose_copy(Library::of(&store), &request("new", &["a", "b"])).unwrap();
 
     let paths: Vec<_> = plan.fragments.iter().map(|f| f.path.as_str()).collect();
     assert_eq!(paths, ["new/skills/s/SKILL.md"]);
     assert!(flatten(
-        &with_plan(store.with_directory("new/skills/s"), &plan),
+        Library::of(&with_plan(store.with_directory("new/skills/s"), &plan)),
         "new"
     )
     .is_ok());
@@ -138,7 +142,7 @@ fn a_directory_fragment_and_a_file_inside_it_are_copied_once() {
 fn the_commit_message_names_the_sources() {
     let store = MemoryStore::from_fixtures();
 
-    let plan = compose_copy(&store, &request("my-game", &["rust", "game"])).unwrap();
+    let plan = compose_copy(Library::of(&store), &request("my-game", &["rust", "game"])).unwrap();
 
     assert_eq!(plan.message, "Copy rust, game into template my-game");
 }
