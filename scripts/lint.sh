@@ -8,8 +8,10 @@ ensure_devshell "$@"
 ensure_budget "$@"
 # shellcheck source=lib/web.sh
 source "$REPO_ROOT/scripts/lib/web.sh"
+# shellcheck source=lib/script-checks.sh
+source "$REPO_ROOT/scripts/lib/script-checks.sh"
 cd "$REPO_ROOT" || exit
-shell_script_files | xargs shellcheck -x
+scripts_shell_lint
 if has_rust_workspace; then
   cargo fmt --all --check
   cargo clippy --workspace --all-targets -- -D warnings

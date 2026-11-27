@@ -6,6 +6,8 @@ ensure_devshell "$@"
 ensure_budget "$@"
 # shellcheck source=lib/web.sh
 source "$REPO_ROOT/scripts/lib/web.sh"
+# shellcheck source=lib/script-checks.sh
+source "$REPO_ROOT/scripts/lib/script-checks.sh"
 if has_rust_workspace; then
   (cd "$REPO_ROOT" && cargo fmt --all)
 fi
