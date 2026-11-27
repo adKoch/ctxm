@@ -25,7 +25,8 @@
 - Merged: `REQ-012-2G-audit-followups` (1bb6102e, 2 rounds; r2 nits a proposal `audit-scan-names-and-tool-list`; Docs to W2).
 - Merged: `REQ-010-3E-release-plan` (c9682eac, 2 rounds; proposals `one-template-overlay-store`, `split-library-tests-module`, `releases-read-checked-name`, `version-suffix-accessor`, `fingerprint-own-module`, `release-name-check-read`).
 - Merged: `REQ-012-2H-lint-script-mjs` (b0c3b766, 3 rounds; r2 nits to 5T; proposal `scripts-tsconfig-strict`; Docs to W2: development/scripts.md, development/web/README.md).
-  - `REQ-012-2I-shell-flake-hash` (scripts): submitted 61e237a2 on b0c3b766; reviewer r1 PASS; inspector r1: 0 blocking, 8 nits; fix round 1 done (a476fe49, nits 1-7; nit 8 probed, does not happen); inspector r2 (Opus) running. Proposals `flake-hash-checked-both-sides`, `audit-comments-after-2i`. Proposal `script-single-test-entry`.
+- Merged: `REQ-012-2I-shell-flake-hash` (ab49ab3c, 2 rounds; r2 nit and Docs to W2). 2A-2J all merged.
+  - `v0.8-T-2` (release-tester, milestone 2, on ab49ab3c): running.
   - `REQ-010-3F-library-status-core` (core): submitted c4e47ab8 on c9682eac; reviewer r1 PASS (0 findings); inspector r1: 1 blocking + 11 nits; fix round 1 running, with the owner's Q-O18 answer ("List and go on"): a template it cannot read is listed under a new word.
   - `REQ-010-3G-git-release` (foundation-worker on Opus, library-git, from c9682eac): 3 commits (to a8b120c5), wiki uncommitted; resumed after the session ended, submission due.
 - Merged: `REQ-011-2A-draft-values` (1 round).
