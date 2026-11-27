@@ -159,3 +159,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-27 later: AD-A10 merged in the library (99828bc, 1 round; nits and size cap to AD-B7). AD-B5 (real store)
   and AD-C3 wait for the owner's review of the collector at the RC (decisions-0.8). AD-T-B running (release-tester,
   throwaway store from 99828bc). Running workers: 5T, 4B, 4M. Next free slot: AD-B7, then 5S after 5T.
+- 2026-11-27 later: 4M submitted (2afdeb66), inspector ∥ reviewer r1 running. AD-B7 started (standard-worker,
+  library worktree from 99828bc). Running workers: 5T, 4B, AD-B7; AD-T-B testing.
