@@ -28,14 +28,18 @@ test("a CTXM_SHELL naming another shell is refused, and is printed escaped", () 
   );
 });
 
-// catches: CTXM_SCRIPT or CTXM_SETPRIV set to a path outside the store, or to the other program's, goes unseen.
+// catches: CTXM_SCRIPT or CTXM_SETPRIV set to a path outside the store, or to the other program's, goes unseen, or a
+// program path in a package whose name only starts with the right one's (`<package>-planted-1.0`) is taken for it.
 test("a program path that is not that program of util-linuxMinimal in the store is refused", () => {
   for (const [variable, value] of [
     ["CTXM_SCRIPT", "/usr/bin/script"],
     ["CTXM_SCRIPT", `${STORE}-util-linux-minimal-2.42.3-bin/bin/setpriv`],
     ["CTXM_SETPRIV", SCRIPT_PATH],
     ["CTXM_SETPRIV", `${STORE}-util-linux-2.42.3-bin/bin/setpriv`],
+    ["CTXM_SCRIPT", `${STORE}-util-linux-minimal-planted-1.0-bin/bin/script`],
+    ["CTXM_SETPRIV", `${STORE}-util-linux-minimal-planted-1.0-bin/bin/setpriv`],
     ["CTXM_CHROMIUM", "/usr/bin/chromium"],
+    ["CTXM_CHROMIUM", `${STORE}-chromium-planted-1.0/bin/chromium`],
     ["CTXM_SCRIPT", ""],
   ]) {
     const code = `require_store_path devShells.x86_64-linux.default.${variable} '${value}'`;
@@ -155,11 +159,9 @@ test("an audit shell that does not differ between the sets fails with what that 
     "audit devShells.x86_64-linux.audit /nix/store/aaa-nix-shell.drv",
     "named devShells.x86_64-linux.audit audit",
   ];
-  const files = { "derivations-first": audit, "derivations-dated": audit };
-  const { status, stderr } = runInCopy("audit-same", files, 'compare_stand_in_sets dated "the date is not seen"');
+  const files = { "derivations-first": audit, "derivations-second": audit };
+  const meaning = "this check no longer sees the inputs' use";
+  const { status, stderr } = runInCopy("audit-same", files, `compare_stand_in_sets second "${meaning}"`);
   assert.equal(status, 1);
-  assert.equal(
-    stderr,
-    "error: devShells.x86_64-linux.audit is the same with either set of stand-ins; the date is not seen\n",
-  );
+  assert.equal(stderr, `error: devShells.x86_64-linux.audit is the same with either set of stand-ins; ${meaning}\n`);
 });

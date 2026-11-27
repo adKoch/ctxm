@@ -31,8 +31,8 @@ test("a stand-in the host's Nix does not date from its files fails the check", (
   }
 });
 
-// catches: the audit shell names a tool outside the store, of another package or the other tool, and the audit
-// starts it by that path.
+// catches: the audit shell names a tool outside the store, of another package (one whose name only starts with the
+// tool's, `cargo-audit-planted-1.0`, too) or the other tool, and the audit starts it by that path.
 test("the audit shell's tool paths are store paths of their own programs", () => {
   const good = [
     `require_store_path devShells.x86_64-linux.audit.CTXM_CARGO_AUDIT ${STORE}-cargo-audit-0.22.1/bin/cargo-audit`,
@@ -42,6 +42,8 @@ test("the audit shell's tool paths are store paths of their own programs", () =>
   for (const [variable, value] of [
     ["CTXM_CARGO_AUDIT", "/usr/bin/cargo-audit"],
     ["CTXM_CARGO_AUDIT", `${STORE}-planted-1.0/bin/cargo-audit`],
+    ["CTXM_CARGO_AUDIT", `${STORE}-cargo-audit-planted-1.0/bin/cargo-audit`],
+    ["CTXM_OSV_SCANNER", `${STORE}-osv-scanner-planted-1.0/bin/osv-scanner`],
     ["CTXM_CARGO_AUDIT", `${STORE}-osv-scanner-2.3.3/bin/osv-scanner`],
     ["CTXM_OSV_SCANNER", `${STORE}-osv-scanner-2.3.3/bin/../../x/osv-scanner`],
     ["CTXM_OSV_SCANNER", ""],

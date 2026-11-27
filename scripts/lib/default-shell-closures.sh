@@ -89,18 +89,18 @@ require_store_path() {
 }
 
 # Usage: store_path_pattern <variable>; fails for a variable it does not know. util-linux's `script` and `setpriv`
-# come from util-linuxMinimal; the others from the package of the program's own name.
+# come from util-linuxMinimal; the others from the package of the program's own name. The version must start with a
+# digit, so a package whose name only starts with the program's (`cargo-audit-planted-1.0`) is not taken for it.
 store_path_pattern() {
-  local program=${1#CTXM_}
+  local program=${1#CTXM_} package
   program=${program,,}
   program=${program//_/-}
   case "$1" in
-    CTXM_SCRIPT | CTXM_SETPRIV) printf '^/nix/store/[0-9a-z]{32}-util-linux-minimal-[^/]+-bin/bin/%s$' "$program" ;;
-    CTXM_CHROMIUM | CTXM_CARGO_AUDIT | CTXM_OSV_SCANNER)
-      printf '^/nix/store/[0-9a-z]{32}-%s-[^/]+/bin/%s$' "$program" "$program"
-      ;;
+    CTXM_SCRIPT | CTXM_SETPRIV) package='util-linux-minimal-[0-9][^/]*-bin' ;;
+    CTXM_CHROMIUM | CTXM_CARGO_AUDIT | CTXM_OSV_SCANNER) package="$program-[0-9][^/]*" ;;
     *) return 1 ;;
   esac
+  printf '^/nix/store/[0-9a-z]{32}-%s/bin/%s$' "$package" "$program"
 }
 
 refuse_unknown_variable() {
