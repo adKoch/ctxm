@@ -122,7 +122,11 @@ function npmNotice(path, entry) {
 
 /** @param {string} folder @param {{license: string}} entry */
 function npmLicenseText(folder, entry) {
-  const file = existsSync(folder) ? readdirSync(folder).sort().find((name) => LICENSE_FILE.test(name)) : undefined;
+  const file = existsSync(folder)
+    ? readdirSync(folder)
+        .sort()
+        .find((name) => LICENSE_FILE.test(name))
+    : undefined;
   if (file) {
     return readFileSync(join(folder, file), "utf8");
   }

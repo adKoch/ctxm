@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { makeScratchDir } from "../../lib/tests/scratch.mjs";
-import { RAW_CONTROL, crateAdvisory, crateReport } from "./reports.mjs";
+import { crateAdvisory, crateReport, RAW_CONTROL } from "./reports.mjs";
 
 const REPORT_SCRIPT = fileURLToPath(new URL("../report.mjs", import.meta.url));
 const NO_ANSWER = 2;

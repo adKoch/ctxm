@@ -5,7 +5,7 @@
 // its id. An entry that accepts no finding is named as unmatched, which fails the audit, so the list never holds
 // more than the audit finds.
 
-import { LONGEST_FIELD, escapeField, isPlainField } from "./findings.mjs";
+import { escapeField, isPlainField, LONGEST_FIELD } from "./findings.mjs";
 
 const NAMING_FIELDS = ["lock", "package", "version", "advisory"];
 const FIELDS = [...NAMING_FIELDS, "reason"];

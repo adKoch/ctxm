@@ -3,7 +3,7 @@
 // without Nix.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { STORE, runInCopy } from "./default-shell-copy.mjs";
+import { runInCopy, STORE } from "./default-shell-copy.mjs";
 
 // catches: a host Nix that gives every path input one date (or a set whose dates were not read) passes, and a
 // checked output reading only an input's date looks the same with both sets.

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { crateFindings, escapeField, npmFindings } from "../findings.mjs";
-import { RAW_CONTROL, crateAdvisory, crateReport, npmPackage, npmReport, npmAdvisory } from "./reports.mjs";
+import { crateAdvisory, crateReport, npmAdvisory, npmPackage, npmReport, RAW_CONTROL } from "./reports.mjs";
 
 const FORGED_SUMMARY = "overflow\nCargo.lock: known vulnerabilities: 0";
 
