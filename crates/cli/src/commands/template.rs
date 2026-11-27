@@ -10,7 +10,7 @@ mod stored;
 use std::collections::BTreeMap;
 
 use ctxm_core::library::{
-    plan_new_template, AuthorError, AuthorPlan, AuthorRequest, LibraryWriter,
+    plan_new_template, AuthorError, AuthorPlan, AuthorRequest, Library, LibraryWriter,
 };
 use ctxm_library_git::GitLibrary;
 
@@ -45,7 +45,7 @@ fn new(
         variables: BTreeMap::new(),
         entries: Vec::new(),
     };
-    let plan = plan_new_template(&library, &request).map_err(refused)?;
+    let plan = plan_new_template(Library::of(&library), &request).map_err(refused)?;
     let commit = store(&library, &plan)?;
     stored::print_created(&plan, &commit, output)?;
     Ok(ExitStatus::Ok)

@@ -1,6 +1,7 @@
 //! A template written from scratch, stored as one library commit (TSK-082, REQ-004 §4) and then
 //! read by the CLI like any other.
 
+use ctxm_core::library::Library;
 use std::collections::BTreeMap;
 
 use ctxm_core::library::{
@@ -39,7 +40,7 @@ fn notes() -> AuthorRequest {
 #[test]
 fn a_new_template_is_one_commit_that_the_cli_lists_and_shows() {
     let (library, read_at) = claude_workflow_library();
-    let plan = plan_new_template(&library.open(), &notes()).unwrap();
+    let plan = plan_new_template(Library::of(&library.open()), &notes()).unwrap();
 
     library.open().store_template(&plan, &read_at).unwrap();
 

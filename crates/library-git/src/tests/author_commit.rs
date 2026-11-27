@@ -1,6 +1,7 @@
 //! An authored template stored as one commit (TSK-082, ADR-019 §2–3): a new one with its files, an
 //! edit that changes only its own, both checked out clean.
 
+use ctxm_core::library::Library;
 use ctxm_core::library::{flatten, LibraryStore, LibraryWriter};
 use git2::FileMode;
 
@@ -48,7 +49,7 @@ fn a_new_template_is_one_commit_with_its_template_toml_and_fragments() {
         .list_templates()
         .unwrap()
         .contains(&"notes".to_string()));
-    let flattened = flatten(&library, "notes").unwrap();
+    let flattened = flatten(Library::of(&library), "notes").unwrap();
     assert_eq!(flattened.entries.len(), 5);
 }
 
@@ -107,7 +108,7 @@ fn an_edit_is_one_commit_that_changes_only_its_own_files() {
         workflow
     );
     assert!(repository.status().is_empty(), "{:?}", repository.status());
-    assert!(flatten(&repository.library_at(&commit), "game").is_ok());
+    assert!(flatten(Library::of(&repository.library_at(&commit)), "game").is_ok());
 }
 
 #[test]

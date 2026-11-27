@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use ctxm_core::history::{AppliedTemplate, History};
+use ctxm_core::library::Library;
 use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
 
@@ -95,7 +96,7 @@ impl<'a> Planner<'a> {
             values: &self.values,
             project: &builtins,
         };
-        plan_update(self.library, &project(), &request)
+        plan_update(Library::of(self.library), &project(), &request)
             .map_err(|error| CliError::Failed(error.to_string()))
     }
 

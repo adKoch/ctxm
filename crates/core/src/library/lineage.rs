@@ -6,6 +6,7 @@ use std::collections::HashSet;
 
 use super::entry::EntryChecker;
 use super::error::LibraryError;
+use super::handle::Library;
 use super::manifest::{Item, Manifest};
 use super::paths::check_relative;
 use super::store::{LibraryStore, StoreError};
@@ -42,12 +43,12 @@ pub enum AncestorKind {
 /// The lineage of `template`, whose parsed `template.toml` is `manifest`. Only a store that
 /// cannot answer is an error.
 pub fn lineage(
-    store: &dyn LibraryStore,
+    library: Library,
     template: &str,
     manifest: &Manifest,
 ) -> Result<Lineage, StoreError> {
     let mut walk = Walk {
-        store,
+        store: library.store,
         stack: vec![template.to_string()],
         listed: HashSet::from([template.to_string()]),
         walked: HashSet::new(),

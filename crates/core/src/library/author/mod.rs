@@ -32,20 +32,25 @@ use usage::Usage;
 use super::flatten::flatten;
 use super::paths::check_template_name;
 use super::variables::check_names;
-use super::{LibraryStore, Manifest};
+use super::{Library, Manifest};
 
 /// Plans a new template: refused when the name is taken or malformed, or anything it holds is.
 /// Its written fragments go under `local/fragments/<name>/` on paths the library does not use.
 pub fn plan_new_template(
-    store: &dyn LibraryStore,
+    library: Library,
     request: &AuthorRequest,
 ) -> Result<AuthorPlan, AuthorError> {
     check_template_name(&request.name)?;
-    if store.read_template(&request.name)?.is_some() {
+    if library.store.read_template(&request.name)?.is_some() {
         return Err(AuthorError::TemplateExists(request.name.clone()));
     }
     let current = Manifest::parse(&request.name, "")?;
-    Planner::new(store, request, AuthorKind::New).plan(Stored {
+    Planner {
+        library,
+        request,
+        kind: AuthorKind::New,
+    }
+    .plan(Stored {
         text: "",
         manifest: &current,
     })
@@ -54,15 +59,20 @@ pub fn plan_new_template(
 /// Plans an edit of the local template `request.name` to what `request` holds. Only what differs
 /// is written; files of other templates and fragments outside the template's own folder stay.
 pub fn plan_template_edit(
-    store: &dyn LibraryStore,
+    library: Library,
     request: &AuthorRequest,
 ) -> Result<AuthorPlan, AuthorError> {
     check_template_name(&request.name)?;
-    let Some(text) = store.read_template(&request.name)? else {
+    let Some(text) = library.store.read_template(&request.name)? else {
         return Err(AuthorError::UnknownTemplate(request.name.clone()));
     };
     let current = Manifest::parse(&request.name, &text)?;
-    Planner::new(store, request, AuthorKind::Edit).plan(Stored {
+    Planner {
+        library,
+        request,
+        kind: AuthorKind::Edit,
+    }
+    .plan(Stored {
         text: &text,
         manifest: &current,
     })
@@ -79,20 +89,12 @@ struct Checked {
 }
 
 struct Planner<'a> {
-    store: &'a dyn LibraryStore,
+    library: Library<'a>,
     request: &'a AuthorRequest,
     kind: AuthorKind,
 }
 
 impl<'a> Planner<'a> {
-    fn new(store: &'a dyn LibraryStore, request: &'a AuthorRequest, kind: AuthorKind) -> Self {
-        Self {
-            store,
-            request,
-            kind,
-        }
-    }
-
     fn plan(&self, stored: Stored<'_>) -> Result<AuthorPlan, AuthorError> {
         let checked = self.check(&stored)?;
         let removals = self.removing(&stored, &checked).removals()?;
@@ -120,7 +122,7 @@ impl<'a> Planner<'a> {
         };
         let resolution = resolver.resolve(&self.request.entries)?;
         let wanted = self.wanted(stored.manifest, &resolution);
-        let usage = Usage::read(self.store, name)?;
+        let usage = Usage::read(self.library.store, name)?;
         let writes = self
             .placing(stored.manifest, &usage)
             .writes(&resolution.own)?;
@@ -147,7 +149,7 @@ impl<'a> Planner<'a> {
 
     fn placing<'b>(&'b self, current: &'b Manifest, usage: &'b Usage) -> Placing<'b> {
         Placing {
-            store: self.store,
+            store: self.library.store,
             kind: self.kind,
             current,
             usage,
@@ -158,7 +160,7 @@ impl<'a> Planner<'a> {
     /// type be one its target's handler offers, or every apply would fail.
     fn check_reads(&self, manifest: &str, resolution: &Resolution) -> Result<(), AuthorError> {
         let planned = self.planned_store(manifest, resolution);
-        flatten(&planned, &self.request.name)?;
+        flatten(self.library.over(&planned), &self.request.name)?;
         MergeTypeCheck::over(&planned, &self.request.name).check(&resolution.items)
     }
 
@@ -169,7 +171,7 @@ impl<'a> Planner<'a> {
         resolution: &'b Resolution,
     ) -> PlannedStore<'b> {
         PlannedStore {
-            inner: self.store,
+            inner: self.library.store,
             template: &self.request.name,
             manifest,
             own: &resolution.own,
@@ -178,7 +180,7 @@ impl<'a> Planner<'a> {
 
     fn removing<'b>(&'b self, stored: &'b Stored<'_>, checked: &'b Checked) -> Removing<'b> {
         Removing {
-            store: self.store,
+            store: self.library.store,
             template: &self.request.name,
             current: stored.manifest,
             planned: &checked.wanted,

@@ -109,7 +109,11 @@ fn readable_summary(
         description: manifest.description.as_deref().map(Label::of),
         made_by_copy: !manifest.forked_from.is_empty(),
         problem: None,
-        lineage: Some(lineage_answer(library, name, manifest)?),
+        lineage: Some(lineage_answer(
+            ctxm_core::library::Library::of(library),
+            name,
+            manifest,
+        )?),
     })
 }
 
@@ -150,7 +154,8 @@ pub async fn preview_template(
     blocking(move || {
         let library = open_library(&state)?;
         check_name(&query.name)?;
-        let flattened = flatten(&library, &query.name).map_err(refusal::library)?;
+        let flattened = flatten(ctxm_core::library::Library::of(&library), &query.name)
+            .map_err(refusal::library)?;
         ok(preview(&flattened, library.commit()))
     })
     .await

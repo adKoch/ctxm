@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, HashSet};
 use super::entry::EntryChecker;
 use super::error::LibraryError;
 use super::flattened::{settle, Candidate, FlatEntry, Flattened};
+use super::handle::Library;
 use super::manifest::{FragmentItem, Item, Manifest};
 use super::paths::check_relative;
 use super::store::LibraryStore;
@@ -15,20 +16,17 @@ use super::store::LibraryStore;
 ///
 /// Two entries with the same fragment and target are one entry: it keeps the position of its
 /// first appearance, and the outer template's settings win over a linked template's.
-pub fn flatten(store: &dyn LibraryStore, template: &str) -> Result<Flattened, LibraryError> {
-    flatten_list(store, &[template.to_string()])
+pub fn flatten(library: Library, template: &str) -> Result<Flattened, LibraryError> {
+    flatten_list(library, &[template.to_string()])
 }
 
 /// Resolves an ordered list of templates as one whole, as if a links-only template linked them in
 /// that order (ADR-022 §1). The whole has no name of its own: every entry's `source` is a real
 /// template and `template` lists the names (`a, b`). A missing, broken or looping template is
 /// refused as when a template links it.
-pub fn flatten_list(
-    store: &dyn LibraryStore,
-    templates: &[String],
-) -> Result<Flattened, LibraryError> {
+pub fn flatten_list(library: Library, templates: &[String]) -> Result<Flattened, LibraryError> {
     let mut walk = Walk {
-        store,
+        store: library.store,
         stack: Vec::new(),
         included: HashSet::new(),
     };

@@ -10,6 +10,7 @@ mod refusals;
 mod together;
 mod up_to_date;
 
+use crate::library::Library;
 use std::collections::BTreeMap;
 
 use crate::apply::{plan_apply, ApplyRequest};
@@ -77,7 +78,7 @@ fn applied(library: &MemoryStore, mut project: MemoryProject) -> MemoryProject {
         values: &values,
         project: &project_builtins,
     };
-    let plan = plan_apply(library, &project, &request).unwrap();
+    let plan = plan_apply(Library::of(library), &project, &request).unwrap();
     project.write_all(plan.write_plan()).unwrap();
     project
 }
@@ -114,7 +115,7 @@ fn plan_with(
         values,
         project: &project_builtins,
     };
-    plan_update(library, project, &request)
+    plan_update(Library::of(library), project, &request)
 }
 
 fn plan(library: &MemoryStore, project: &MemoryProject) -> UpdatePlan {

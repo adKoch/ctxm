@@ -4,10 +4,11 @@
 use super::copy_modes::mixed;
 use super::copying::request;
 use super::memory_store::MemoryStore;
+use crate::library::Library;
 use crate::library::{compose, compose_copy, escaped, ComposeError, CopyError, LibraryError};
 
 fn refusal(store: &MemoryStore, name: &str, sources: &[&str]) -> String {
-    compose_copy(store, &request(name, sources))
+    compose_copy(Library::of(store), &request(name, sources))
         .unwrap_err()
         .to_string()
 }
@@ -30,7 +31,7 @@ fn a_name_with_a_git_segment_is_an_invalid_name_naming_it() {
     let store = MemoryStore::from_fixtures();
 
     for name in [".git", "a/.git", ".git/b", "a/.GIT/b"] {
-        let error = compose_copy(&store, &request(name, &["rust"])).unwrap_err();
+        let error = compose_copy(Library::of(&store), &request(name, &["rust"])).unwrap_err();
         assert!(
             matches!(error, CopyError::Library(LibraryError::InvalidName { .. })),
             "{name:?}: {error}"
@@ -52,7 +53,7 @@ fn a_missing_or_listed_twice_source_is_refused() {
 fn a_broken_source_is_an_error_naming_it() {
     let store = MemoryStore::from_fixtures().with_template("broken", "[[entry]]\nlink = \"nope\"");
 
-    let error = compose_copy(&store, &request("new", &["broken"])).unwrap_err();
+    let error = compose_copy(Library::of(&store), &request("new", &["broken"])).unwrap_err();
 
     assert!(matches!(
         error,
@@ -89,7 +90,7 @@ fn a_copied_and_a_followed_source_with_the_same_fragment_and_target_clash() {
     let store = MemoryStore::from_fixtures();
 
     let error = compose(
-        &store,
+        Library::of(&store),
         &mixed("t", &[("claude-base", false), ("rust", true)]),
     );
 
@@ -117,7 +118,11 @@ fn a_copied_and_a_followed_source_setting_the_same_variable_clash() {
         .with_template("x", "[variables]\nlang = \"rust\"\n")
         .with_template("y", "[variables]\nlang = \"go\"\nother = \"1\"\n");
 
-    let error = compose(&store, &mixed("t", &[("y", true), ("x", false)])).unwrap_err();
+    let error = compose(
+        Library::of(&store),
+        &mixed("t", &[("y", true), ("x", false)]),
+    )
+    .unwrap_err();
 
     let clash = ComposeError::VariableClash {
         variable: "lang".to_string(),
@@ -135,8 +140,12 @@ fn a_copied_and_a_followed_source_setting_the_same_variable_clash() {
 fn a_mixed_template_is_refused_as_a_copy_is() {
     let store = MemoryStore::from_fixtures();
 
-    let taken = compose(&store, &mixed("rust", &[("game", true)])).unwrap_err();
-    let missing = compose(&store, &mixed("t", &[("rust", false), ("nope", true)])).unwrap_err();
+    let taken = compose(Library::of(&store), &mixed("rust", &[("game", true)])).unwrap_err();
+    let missing = compose(
+        Library::of(&store),
+        &mixed("t", &[("rust", false), ("nope", true)]),
+    )
+    .unwrap_err();
 
     assert_eq!(
         taken,

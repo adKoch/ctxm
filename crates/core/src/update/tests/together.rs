@@ -6,6 +6,7 @@ use crate::apply::{plan_apply, ApplyRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{compose_update, load_history, AppliedTemplate, ProjectFiles, UpdatedFiles};
 use crate::library::tests::memory_store::MemoryStore;
+use crate::library::Library;
 use crate::update::{plan_update, UpdateChange, UpdatePlan, UpdateRequest};
 
 const A_C1: &str = r#"
@@ -76,7 +77,7 @@ fn applied_together() -> MemoryProject {
         values: &values,
         project: &builtins(),
     };
-    let applied = plan_apply(&library, &project, &request).unwrap();
+    let applied = plan_apply(Library::of(&library), &project, &request).unwrap();
     project.write_all(applied.write_plan()).unwrap();
     list_b(&mut project);
     let together = update(&library, &project, "c1");
@@ -104,7 +105,7 @@ fn update(library: &MemoryStore, project: &MemoryProject, commit: &str) -> Updat
         values: &values,
         project: &builtins(),
     };
-    plan_update(library, project, &request).unwrap()
+    plan_update(Library::of(library), project, &request).unwrap()
 }
 
 fn templates_of(plan: &UpdatePlan, path: &str) -> Vec<String> {

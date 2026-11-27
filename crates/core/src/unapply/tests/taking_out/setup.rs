@@ -5,7 +5,8 @@ use crate::apply::{plan_applying, ApplyRequest, Applying};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{FileChange, ProjectFiles, WritePlan};
 use crate::library::tests::memory_store::MemoryStore;
-use crate::library::{LibraryStore, StoreError};
+use crate::library::Library;
+use crate::library::{LibraryAtCommit, LibraryStore, Release, ReleaseStore, StoreError};
 use crate::rendering::ProjectBuiltins;
 use crate::unapply::{plan_unapplying, TakeOut, UnapplyError, Unapplying};
 
@@ -64,7 +65,7 @@ fn applying(mut project: MemoryProject, template: &str) -> MemoryProject {
         values: &no_values,
         project: &project_builtins,
     };
-    let write_plan = match plan_applying(&library(), &project, &request).unwrap() {
+    let write_plan = match plan_applying(Library::of(&library()), &project, &request).unwrap() {
         Applying::First(plan) => plan.write_plan().clone(),
         Applying::Added(plan) => plan.write_plan().clone(),
     };
@@ -72,8 +73,8 @@ fn applying(mut project: MemoryProject, template: &str) -> MemoryProject {
     project
 }
 
-pub fn plan_out(
-    library: &dyn LibraryStore,
+pub fn plan_out<Adapter: LibraryStore + ReleaseStore>(
+    library: &Adapter,
     project: &MemoryProject,
     template: &str,
 ) -> Result<Unapplying, UnapplyError> {
@@ -82,7 +83,7 @@ pub fn plan_out(
         template,
         project: &project_builtins,
     };
-    plan_unapplying(library, project, &request)
+    plan_unapplying(Library::of(library), project, &request)
 }
 
 /// The owner replaces `from` with `to` in `path`.
@@ -124,5 +125,15 @@ impl LibraryStore for Unreadable {
 
     fn list_templates(&self) -> Result<Vec<String>, StoreError> {
         panic!("the library was read for its templates")
+    }
+}
+
+impl ReleaseStore for Unreadable {
+    fn list_releases(&self, template: &str) -> Result<Vec<Release>, StoreError> {
+        panic!("the library's releases were read for {template}")
+    }
+
+    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, StoreError> {
+        panic!("the library was opened at {commit}")
     }
 }

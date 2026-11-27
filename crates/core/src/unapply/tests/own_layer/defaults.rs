@@ -10,6 +10,7 @@ use crate::draft::{compose_draft, plan_draft, Draft, OwnFragment, PreviewRequest
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{ProjectFiles, LOCK_PATH};
 use crate::library::tests::memory_store::MemoryStore;
+use crate::library::Library;
 use crate::unapply::{UnapplyError, UnapplyRequest};
 use crate::update::{plan_update, UpdateRequest};
 use crate::MergeType;
@@ -56,7 +57,7 @@ fn applied() -> MemoryProject {
         commit: "c1",
         project: &project_builtins,
     };
-    let plan = plan_draft(&library("godot"), &project, &request).unwrap();
+    let plan = plan_draft(Library::of(&library("godot")), &project, &request).unwrap();
     project.write_all(plan.plan().write_plan()).unwrap();
     project
 }
@@ -71,7 +72,7 @@ fn updated(mut project: MemoryProject, engine: &str) -> MemoryProject {
         values: &no_values,
         project: &project_builtins,
     };
-    let plan = plan_update(&library(engine), &project, &request).unwrap();
+    let plan = plan_update(Library::of(&library(engine)), &project, &request).unwrap();
     project.write_all(plan.write_plan()).unwrap();
     project
 }

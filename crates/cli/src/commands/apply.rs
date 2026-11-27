@@ -19,6 +19,7 @@ use std::collections::BTreeMap;
 
 use ctxm_core::apply::{plan_applying, ApplyPlan, ApplyRequest, Applying};
 use ctxm_core::history::AppliedTemplate;
+use ctxm_core::library::Library;
 use ctxm_core::rendering::ProjectBuiltins;
 use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::GitLibrary;
@@ -162,7 +163,7 @@ impl<'a> Planner<'a> {
             values: &values,
             project: &builtins,
         };
-        plan_applying(self.library, &project(), &request)
+        plan_applying(Library::of(self.library), &project(), &request)
             .map_err(|error| CliError::Failed(error.to_string()))
     }
 

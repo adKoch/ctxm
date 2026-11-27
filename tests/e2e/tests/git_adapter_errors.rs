@@ -1,6 +1,7 @@
 //! The git adapter refuses what it cannot read, with errors that name the path or commit (TSK-012).
 
 use ctxm_core::library::flatten;
+use ctxm_core::library::Library;
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::library_repo::LibraryRepo;
 use ctxm_library_git::{GitLibrary, OpenError};
@@ -60,5 +61,5 @@ fn a_non_utf8_template_toml_is_an_error_not_a_lossy_read() {
         b"[template]\ndescription = \"caf\xe9\"\n",
     );
     library.commit_all("latin1");
-    assert!(flatten(&library.open(), "t").is_err());
+    assert!(flatten(Library::of(&library.open()), "t").is_err());
 }

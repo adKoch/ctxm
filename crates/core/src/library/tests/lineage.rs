@@ -2,6 +2,7 @@
 //! and the problems that never stop the walk.
 
 use super::memory_store::MemoryStore;
+use crate::library::Library;
 use crate::library::{lineage, Ancestor, AncestorKind, Lineage, Manifest};
 
 pub(super) fn linking(names: &[&str]) -> String {
@@ -13,7 +14,7 @@ pub(super) fn linking(names: &[&str]) -> String {
 
 pub(super) fn lineage_of(store: &MemoryStore, name: &str, text: &str) -> Lineage {
     let manifest = Manifest::parse(name, text).unwrap();
-    lineage(store, name, &manifest).unwrap()
+    lineage(Library::of(store), name, &manifest).unwrap()
 }
 
 pub(super) fn ancestor(template: &str, kind: AncestorKind, in_library: bool) -> Ancestor {

@@ -14,7 +14,7 @@ use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::library::{
     plan_new_template, plan_template_edit, AuthorError, AuthorKind, AuthorPlan, AuthorRequest,
-    LibraryStore, LibraryWriter, WriteError,
+    Library, LibraryWriter, WriteError,
 };
 use ctxm_library_git::GitLibrary;
 use serde::Serialize;
@@ -53,7 +53,7 @@ enum StoredEntry {
 }
 
 /// The core's planner for a new template or for an edit.
-type Planner = fn(&dyn LibraryStore, &AuthorRequest) -> Result<AuthorPlan, AuthorError>;
+type Planner = fn(Library, &AuthorRequest) -> Result<AuthorPlan, AuthorError>;
 
 pub async fn create_template(
     State(state): State<AppState>,
@@ -109,7 +109,7 @@ fn plan(
 ) -> Result<(GitLibrary, AuthorPlan), ApiError> {
     let library = open_library(state)?;
     check_fresh(&library, &authoring.read_at)?;
-    let plan = planner(&library, &authoring.request).map_err(refusal::authoring)?;
+    let plan = planner(Library::of(&library), &authoring.request).map_err(refusal::authoring)?;
     Ok((library, plan))
 }
 

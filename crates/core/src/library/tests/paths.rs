@@ -1,6 +1,7 @@
 //! The canonical path form: one spelling per path, refused rather than normalised.
 
 use super::MemoryStore;
+use crate::library::Library;
 use crate::library::{check_relative, check_storable, escaped, flatten, LibraryError, PathProblem};
 
 fn refused(path: &str) -> PathProblem {
@@ -96,7 +97,7 @@ fn the_root_template_name_is_checked_before_the_store_is_asked() {
     let store = MemoryStore::default();
 
     for name in ["../evil", "/etc/x"] {
-        let error = flatten(&store, name).unwrap_err();
+        let error = flatten(Library::of(&store), name).unwrap_err();
         assert!(matches!(error, LibraryError::InvalidName { .. }), "{name}");
     }
 }

@@ -1,5 +1,6 @@
 //! What planning an authored template refuses, each with its reason (TSK-081, REQ-004 §4).
 
+use crate::library::Library;
 use std::collections::BTreeMap;
 
 use super::author_support::{executable, file, kept, request, written};
@@ -13,7 +14,7 @@ fn one_file(name: &str, target: &str, merge_type: Option<&str>) -> AuthorRequest
 }
 
 fn refusal(request: &AuthorRequest) -> AuthorError {
-    plan_new_template(&MemoryStore::from_fixtures(), request).unwrap_err()
+    plan_new_template(Library::of(&MemoryStore::from_fixtures()), request).unwrap_err()
 }
 
 fn path_problem(error: &AuthorError) -> Option<PathProblem> {
@@ -184,7 +185,7 @@ fn a_new_file_inside_a_directory_fragment_of_another_template_is_refused() {
         vec![file("x.sh", None, executable("hooks/x.sh", "x"))],
     );
 
-    let error = plan_new_template(&store, &hook).unwrap_err();
+    let error = plan_new_template(Library::of(&store), &hook).unwrap_err();
 
     let shared = AuthorError::SharedFragment {
         path: "claude/hooks/x.sh".to_string(),

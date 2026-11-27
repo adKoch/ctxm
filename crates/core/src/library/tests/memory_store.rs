@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
-use crate::library::{LibraryStore, StoreError};
+use crate::library::{LibraryAtCommit, LibraryStore, Release, ReleaseStore, StoreError};
 
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct MemoryStore {
@@ -124,5 +124,16 @@ impl LibraryStore for MemoryStore {
         let mut names: Vec<String> = self.templates.keys().cloned().collect();
         names.sort();
         Ok(names)
+    }
+}
+
+/// A store with no past: it has no release and no commit.
+impl ReleaseStore for MemoryStore {
+    fn list_releases(&self, _template: &str) -> Result<Vec<Release>, StoreError> {
+        Ok(Vec::new())
+    }
+
+    fn open_commit(&self, _commit: &str) -> Result<Option<LibraryAtCommit<'_>>, StoreError> {
+        Ok(None)
     }
 }

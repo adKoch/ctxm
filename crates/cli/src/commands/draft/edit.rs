@@ -7,7 +7,7 @@ use std::path::Path;
 
 use ctxm_core::draft::{compose_draft, read_draft, start_draft, Draft, OwnFragment};
 use ctxm_core::history::ProjectFiles;
-use ctxm_core::library::{escaped, flatten};
+use ctxm_core::library::{escaped, flatten, Library};
 use ctxm_core::MergeType;
 use ctxm_library_git::GitLibrary;
 
@@ -27,7 +27,7 @@ pub fn add(
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
     let library = open_library(environment, output)?;
-    flatten(&library, template).map_err(refused)?;
+    flatten(Library::of(&library), template).map_err(refused)?;
     let mut draft = current(&library)?;
     if draft.templates.iter().any(|name| name == template) {
         return Err(refused(format!(

@@ -2,7 +2,7 @@
 //! directory with an executable script, settings TOML, a CI workflow full of `${{ }}`, and templates
 //! that link each other so that `game` reaches `claude-base` twice (a diamond).
 
-use ctxm_core::library::{flatten, FlatEntry, Flattened, LibraryStore};
+use ctxm_core::library::{flatten, FlatEntry, Flattened, Library, LibraryStore, ReleaseStore};
 use ctxm_core::MergeType;
 
 use crate::library_repo::LibraryRepo;
@@ -139,6 +139,6 @@ fn view(store: &dyn LibraryStore, entry: &FlatEntry) -> EntryView {
     }
 }
 
-pub fn flatten_ok(store: &dyn LibraryStore, name: &str) -> Flattened {
-    flatten(store, name).unwrap_or_else(|error| panic!("{name} flattens: {error}"))
+pub fn flatten_ok<Adapter: LibraryStore + ReleaseStore>(store: &Adapter, name: &str) -> Flattened {
+    flatten(Library::of(store), name).unwrap_or_else(|error| panic!("{name} flattens: {error}"))
 }

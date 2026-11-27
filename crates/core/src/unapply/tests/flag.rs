@@ -1,6 +1,7 @@
 //! Scenarios of TSK-040: an unapply gives an original back with the executable flag it had
 //! before the first apply (ADR-016), also after an update and with a lock that predates the record.
 
+use crate::library::Library;
 use std::collections::BTreeMap;
 
 use super::{builtins, file, library, plan, write, CLAUDE_MD};
@@ -33,7 +34,7 @@ fn apply(library: &MemoryStore, project: &mut MemoryProject) {
         values: &values,
         project: &builtins,
     };
-    let plan = plan_apply(library, project, &request).unwrap();
+    let plan = plan_apply(Library::of(library), project, &request).unwrap();
     project.write_all(plan.write_plan()).unwrap();
 }
 
@@ -46,7 +47,7 @@ fn update(library: &MemoryStore, project: &mut MemoryProject) {
         values: &values,
         project: &builtins,
     };
-    let plan = plan_update(library, project, &request).unwrap();
+    let plan = plan_update(Library::of(library), project, &request).unwrap();
     project.write_all(plan.write_plan()).unwrap();
 }
 

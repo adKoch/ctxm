@@ -1,5 +1,6 @@
 //! Hazards on the write path: locks, symlinks, detached and bare repositories, hand-made plans (TSK-022).
 
+use ctxm_core::library::Library;
 use ctxm_core::library::{CopyPlan, LibraryWriter, NewFragment, WriteError};
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::copy_support::{assert_unchanged, plan_for_my_game, snapshot};
@@ -76,7 +77,7 @@ fn a_bare_library_gets_the_commit_only() {
     let id = opened.store_copy(&plan).expect("stores");
     let reopened = GitLibrary::open_at(bare_dir.path(), &id).expect("opens at new");
     assert_ne!(reopened.commit(), commit);
-    assert!(ctxm_core::library::flatten(&reopened, "my-game").is_ok());
+    assert!(ctxm_core::library::flatten(Library::of(&reopened), "my-game").is_ok());
 }
 
 #[test]

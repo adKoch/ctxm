@@ -6,7 +6,7 @@
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::library::{
-    compose, ComposeRequest, ComposeSource, CopyPlan, LibraryWriter, Manifest,
+    compose, ComposeRequest, ComposeSource, CopyPlan, Library, LibraryWriter, Manifest,
 };
 use serde::{Deserialize, Serialize};
 
@@ -57,7 +57,7 @@ pub async fn compose_template(
         let _writing = state.writing();
         let library = open_library(&state)?;
         let request = core_request(request, library.commit());
-        let plan = compose(&library, &request).map_err(refusal::compose)?;
+        let plan = compose(Library::of(&library), &request).map_err(refusal::compose)?;
         let commit = library.store_copy(&plan).map_err(refusal::writing)?;
         created(stored(&plan, &request, commit)?)
     })

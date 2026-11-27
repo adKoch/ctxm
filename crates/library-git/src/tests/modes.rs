@@ -1,6 +1,7 @@
 //! The executable bit of a fragment is read, and kept by a copy (TSK-025). Trees are built with
 //! the tree builder, so entries a file system cannot hold (symlinks, submodules) are possible.
 
+use ctxm_core::library::Library;
 use std::collections::BTreeMap;
 
 use ctxm_core::library::{
@@ -104,7 +105,7 @@ fn copy_of(library: &GitLibrary) -> ctxm_core::library::CopyPlan {
         sources: vec!["t".to_string()],
         commit: library.commit(),
     };
-    compose_copy(library, &request).expect("compose")
+    compose_copy(Library::of(library), &request).expect("compose")
 }
 
 fn mode_in_commit(repository: &Repository, commit: &str, path: &str) -> i32 {
@@ -190,7 +191,7 @@ fn a_symlink_or_submodule_inside_a_directory_fragment_is_refused_and_nothing_is_
             commit: library.commit(),
         };
 
-        let error = compose_copy(&library, &request).unwrap_err();
+        let error = compose_copy(Library::of(&library), &request).unwrap_err();
 
         assert!(matches!(error, CopyError::Library(LibraryError::Store(_))));
         assert_eq!(test.commit_count(), 1);

@@ -1,6 +1,7 @@
 //! TSK-167 review: a draft without templates is never applied, and an applied own layer that
 //! lost its settings is a broken history, never an empty layer.
 
+use crate::library::Library;
 use std::collections::BTreeMap;
 
 use super::applying_setup::{game_setup, new_project};
@@ -24,7 +25,7 @@ fn a_draft_without_templates_is_refused_saying_it_needs_one() {
         project: &project_builtins,
     };
 
-    let error = plan_draft(&library(), &project, &request).unwrap_err();
+    let error = plan_draft(Library::of(&library()), &project, &request).unwrap_err();
 
     assert_eq!(error, PreviewError::NoTemplate);
     assert_eq!(error.to_string(), "a draft needs at least one template");
@@ -44,7 +45,7 @@ fn a_lock_marking_own_files_without_own_toml_is_a_broken_history() {
         project: &project_builtins,
     };
 
-    let update = plan_update(&library(), &project, &request).unwrap_err();
+    let update = plan_update(Library::of(&library()), &project, &request).unwrap_err();
     let start = start_draft(&project, C1).unwrap_err();
 
     let missing =

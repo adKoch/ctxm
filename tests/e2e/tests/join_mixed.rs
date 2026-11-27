@@ -2,6 +2,7 @@
 //! ADR-017): the followed source's later changes reach it, the copied one's do not, and a clash
 //! is refused before anything is written.
 
+use ctxm_core::library::Library;
 use ctxm_core::library::{
     compose, ComposeError, ComposeRequest, ComposeSource, Item, LibraryStore, LibraryWriter,
     Manifest,
@@ -41,7 +42,7 @@ fn library_with_notes() -> (LibraryRepo, String) {
 fn compose_mine(library: &LibraryRepo, commit: &str) -> String {
     let opened = library.open_at(commit);
     let sources = [("claude-base", true), ("notes", false)];
-    let plan = compose(&opened, &request("mine", &sources, commit)).expect("composes");
+    let plan = compose(Library::of(&opened), &request("mine", &sources, commit)).expect("composes");
     opened.store_copy(&plan).expect("stores")
 }
 
@@ -110,7 +111,7 @@ fn a_clash_between_a_copied_and_a_followed_source_writes_nothing() {
     let opened = library.open_at(&commit);
 
     let sources = [("rust", false), ("game", true)];
-    let error = compose(&opened, &request("mine", &sources, &commit)).unwrap_err();
+    let error = compose(Library::of(&opened), &request("mine", &sources, &commit)).unwrap_err();
 
     assert!(matches!(error, ComposeError::EntryClash { .. }), "{error}");
     let message = error.to_string();
