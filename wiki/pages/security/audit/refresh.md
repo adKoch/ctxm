@@ -1,5 +1,5 @@
 ---
-covers: [scripts/update-advisories.sh, scripts/lib/advisories*.sh, scripts/audit/describe-data.mjs, scripts/audit/tests/refresh-run.mjs, flake.lock]
+covers: [scripts/update-advisories.sh, scripts/lib/advisories*.sh, scripts/audit/describe-data.mjs, scripts/audit/tests/refresh-run.mjs, scripts/audit/tests/refresh-tools.mjs, flake.lock]
 reviewed: 2026-11-27
 ---
 # The advisory refresh
@@ -30,7 +30,8 @@ fetched or built. Everything is based on a copy of `flake.lock` in a folder of t
 8. `replace_lock`: refuses when `flake.lock` no longer equals the copy, then renames the new lock over it.
 
 A failure, or a stop, at any step leaves `flake.lock` byte for byte as it was. Tests:
-`refresh-refusals.test.mjs`, `refresh-isolation.test.mjs`.
+`refresh-refusals.test.mjs`, `refresh-installs.test.mjs` (the controls start the new shell's tools),
+`refresh-isolation.test.mjs`.
 
 ## Why it asks first
 Nix answers from its cache when GitHub cannot be reached (a warning, exit 0). So step 3 asks each upstream with

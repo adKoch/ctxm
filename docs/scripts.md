@@ -148,6 +148,7 @@ started by the shell's `setpriv` (`$CTXM_SETPRIV`, by its path), so they end wit
   first millisecond of a server's start can leave that `ctxm serve`: stop it by its PID
   (`wiki/pages/web-ui/checks/browser-drivers/pipe-and-children.md`).
 - Adding a driver, and what must not change: `wiki/pages/web-ui/checks/browser-drivers/`.
+
 ## The dependency audit
 `scripts/audit.sh` is run at every review and at the milestone and final tests, not by `scripts/check.sh`: a
 known-vulnerable dependency blocks a merge (`.claude/rules/network-security.md` rule 12). It enters the flake's
@@ -208,13 +209,10 @@ error: the locked dependencies have known vulnerabilities (1, listed above); one
   refusals.
 
 ### Accepted advisories
-`scripts/audit/accepted-advisories.jsonl` lists the advisories the audit accepts. It is empty unless the owner
-decided otherwise: an entry is added or removed only by a reviewed change, on the owner's decision
-(`.claude/rules/network-security.md` rule 12).
-
-```
-{"lock": "Cargo.lock", "package": "libz-sys", "version": "1.1.29", "advisory": "RUSTSEC-2026-0544", "reason": "ctxm never inflates outside input"}
-```
+`scripts/audit/accepted-advisories.jsonl` lists the advisories the audit accepts, one JSON object a line. It is
+empty unless the owner decided otherwise, and changes only in a reviewed change. Its format, what an entry accepts
+(one finding, never a warning or a control's advisory) and how to add one:
+`wiki/pages/security/audit/accepted-advisories.md`. What the audit prints for an accepted finding:
 
 ```
 Cargo.lock: accepted libz-sys 1.1.29 RUSTSEC-2026-0544 "libs-sys: heap buffer overflow" reason "ctxm never inflates outside input"
@@ -222,22 +220,12 @@ Cargo.lock: known vulnerabilities: 0
 no known vulnerability in the locked dependencies but the accepted ones (1, listed above)
 ```
 
-- **Format.** One entry a line, a JSON object with exactly the five fields above, each a text. Empty lines and
-  lines starting with `#` hold none. `lock`, `package`, `version` and `advisory` are spelled as the audit prints
-  the finding; the reason is at most 200 characters, so it is printed whole (escaped like every field).
-- **What an entry accepts.** That one finding: the advisory in that package at that version in that lock. Not the
-  same advisory in another package, version or lock, not another spelling of its id (`rustsec-…`), and never a
-  warning. The accepted finding is still printed, as `accepted`, with the reason, and does not fail the audit.
-- **A list that cannot be used stops the audit before it audits** (exit 1), naming the list and the line:
-  `error: scripts/audit/accepted-advisories.jsonl:7: the entry has no reason; nothing was audited; …`. So does an
-  entry without one of the fields, with a field the list does not know, on a line that is not one JSON object,
-  repeating another entry, or naming a lock the audit does not scan.
-- **An entry that matches no finding fails the audit** (exit 1): `Cargo.lock: unmatched libz-sys 1.1.29
-  RUSTSEC-2026-0544 line 7`, then one `error:` line. Take the entry out when the dependency is upgraded, in the same
-  reviewed change: the list never holds more than the audit finds.
-- **The controls never read the list**: an entry cannot stand in for data that lost a control's advisory, and an
-  entry naming a control's lock is refused.
-- Adding an entry, step by step: `wiki/pages/security/audit/accepted-advisories.md`.
+- A list that cannot be used stops the audit before it audits (exit 1), naming the list and the line:
+  `error: scripts/audit/accepted-advisories.jsonl:7: the entry has no reason; nothing was audited; …`. When the
+  check of the list fails by itself, the line says so and blames no line:
+  `error: scripts/audit/accepted-advisories.jsonl could not be checked: scripts/audit/check-accepted.mjs ended with 1 (…/accepted.log); nothing was audited; report the log`.
+- An entry that matches no finding fails the audit (exit 1): `Cargo.lock: unmatched libz-sys 1.1.29
+  RUSTSEC-2026-0544 line 7`, then one `error:` line; take it out in a reviewed change.
 
 ### Refreshing the advisory data
 `scripts/update-advisories.sh` runs `nix flake update advisories-rustsec advisories-github` into a lock of its own in a
@@ -258,14 +246,10 @@ answers with the commits it found in an earlier run and exits 0. So the refresh 
 commit (`git ls-remote https://github.com/<owner>/<repo> HEAD`), and refuses (exit 1, one `error:` line, `flake.lock`
 unchanged) when an upstream cannot be reached or the new lock does not pin those commits (Nix's cached answer, from no
 network or GitHub's rate limit, or an upstream that moved meanwhile: run it again later). Without the network it never
-prints new data nor that the data is already the newest. git runs with an empty environment and an empty home, in a
-folder that is in no repository, over HTTPS only and without redirects: no git configuration of the checkout, the
-home, the system (`GIT_CONFIG_NOSYSTEM`) or the caller (a URL rewrite, SSH, a credential helper,
-`GIT_SSL_NO_VERIFY`) reaches it, and neither does a proxy variable, so the refresh needs a direct connection to
-github.com (owner: no proxy). The server's certificate is checked against the certificate store git finds by
-itself: a store the caller names in a variable (`SSL_CERT_FILE`, `GIT_SSL_CAINFO`) is not passed on, and a
-certificate git cannot check is refused as that (`error: the certificate of the upstream of … could not be
-checked`), not as a missing network.
+prints new data nor that the data is already the newest. No git configuration of the checkout, the home, the system
+or the caller, and no proxy variable, reaches git, so the refresh needs a direct connection to github.com (owner: no
+proxy); a certificate git cannot check is refused as that (`error: the certificate of the upstream of … could not be
+checked`), not as a missing network. How the question is kept clean: `wiki/pages/security/audit/refresh.md`.
 
 ```
 before: crates 2026-11-18, 1550 advisories (RustSec); npm 2026-11-20, 8174 records (GitHub)
