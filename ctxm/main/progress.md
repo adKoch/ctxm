@@ -25,7 +25,7 @@
 - Merged: `REQ-012-2G-audit-followups` (1bb6102e, 2 rounds; r2 nits a proposal `audit-scan-names-and-tool-list`; Docs to W2).
 - Merged: `REQ-010-3E-release-plan` (c9682eac, 2 rounds; proposals `one-template-overlay-store`, `split-library-tests-module`, `releases-read-checked-name`, `version-suffix-accessor`, `fingerprint-own-module`, `release-name-check-read`).
 - Merged: `REQ-012-2H-lint-script-mjs` (b0c3b766, 3 rounds; r2 nits to 5T; proposal `scripts-tsconfig-strict`; Docs to W2: development/scripts.md, development/web/README.md).
-  - `REQ-012-2I-shell-flake-hash` (scripts): submitted 61e237a2 on b0c3b766; inspector r1 (Opus) ∥ reviewer r1 running. Proposal `script-single-test-entry`.
+  - `REQ-012-2I-shell-flake-hash` (scripts): submitted 61e237a2 on b0c3b766; reviewer r1 PASS (0 findings); inspector r1 (Opus) running. Proposal `script-single-test-entry`.
   - `REQ-010-3F-library-status-core` (core): submitted c4e47ab8 on c9682eac; reviewer r1 PASS (0 findings); inspector r1: 1 blocking + 11 nits; fix round 1 running. Q-O18 (broken template ends the status) to the owner before 3I.
   - `REQ-010-3G-git-release` (foundation-worker on Opus, library-git, from c9682eac): running.
 - Merged: `REQ-011-2A-draft-values` (1 round).
