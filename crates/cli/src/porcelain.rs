@@ -9,6 +9,7 @@ mod authored;
 mod draft;
 mod plan;
 mod projects;
+mod release;
 
 use ctxm_core::history::AppliedTemplate;
 use ctxm_core::library::{escaped, FlatEntry, Flattened};
@@ -23,6 +24,7 @@ pub use plan::{
     apply_plan, conflict, marks, unapply_marks, unapply_plan, update_marks, update_plan,
 };
 pub use projects::{outcome, project, uncommitted, unknown_working_tree};
+pub use release::{file_path, release, release_file, released, FileMode};
 
 use crate::location::LibraryLocation;
 

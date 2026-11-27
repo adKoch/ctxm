@@ -51,3 +51,4 @@ Tests: `../../testing/e2e.md` (`tests/e2e/tests/cli_library.rs`). User-facing de
 | Item | What it covers |
 |---|---|
 | `template-command.md` | `ctxm template new` and `template add`: the request, the refusals, the marks |
+| `template-release/` | `ctxm template release`: the flow, the review and its records, what it reads; how to extend it |

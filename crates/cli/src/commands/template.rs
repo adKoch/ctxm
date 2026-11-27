@@ -2,9 +2,10 @@
 //! (REQ-004 §3.1, ADR-019). The core plans each step (`plan_new_template`, `plan_template_edit`),
 //! refuses what it must and marks what can run code; the git library stores the plan as one
 //! commit. The CLI decides nothing about the template and reads only the file it is given
-//! (ADR-019 §5).
+//! (ADR-019 §5). `ctxm template release <name> <version>` is `release.rs` (REQ-010 §2.2).
 
 mod add;
+mod release;
 mod stored;
 
 use std::collections::BTreeMap;
@@ -29,6 +30,7 @@ pub fn run(
     match command {
         TemplateCommand::New(arguments) => new(arguments, environment, output),
         TemplateCommand::Add(arguments) => add::run(arguments, environment, output),
+        TemplateCommand::Release(arguments) => release::run(arguments, environment, output),
     }
 }
 
