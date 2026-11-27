@@ -157,3 +157,6 @@ file at the RC.
   the RC report.
 - B1's inspector caselist was never saved to a file (its report said "saved as caselist-inspector.md"; no such file
   is in the B1 folder). AD-T-B covers B1 from the request set's acceptance and B1's abuse cases as the plan names them.
+- 2026-11-27, slot slip: AD-B7 took 4M's slot while 4M was in review, so 4M's fix round 1 makes four writers at once
+  (5T, 4B, AD-B7, 4M's problem-solver). Their files do not overlap. From now an item keeps its slot until it merges;
+  nothing new starts until two of the four are done.

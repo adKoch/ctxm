@@ -161,3 +161,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   throwaway store from 99828bc). Running workers: 5T, 4B, 4M. Next free slot: AD-B7, then 5S after 5T.
 - 2026-11-27 later: 4M submitted (2afdeb66), inspector ∥ reviewer r1 running. AD-B7 started (standard-worker,
   library worktree from 99828bc). Running workers: 5T, 4B, AD-B7; AD-T-B testing.
+- 2026-11-27 later: 4M r1: inspector 2 blocking + 9 nits, reviewer PASS (1 nit); fix round 1 (problem-solver)
+  running. Four writers (slot slip, decisions-0.8): start nothing new until two finish.
