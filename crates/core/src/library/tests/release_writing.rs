@@ -3,8 +3,9 @@
 
 use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
+use super::release_support::refused_leaving_history;
 use super::version_support::version;
-use crate::library::{NewRelease, ReleaseError, ReleaseWriter, WriteError};
+use crate::library::{NewRelease, ReleaseError, ReleaseWriter, TemplateName, WriteError};
 
 const WRITTEN: &str = "[[entry]]\nlink = \"coding\"\n";
 const RELEASED: &str = "[[entry]]\nlink = \"coding@2.0\"\n";
@@ -21,20 +22,11 @@ fn library() -> MemoryLibrary {
 /// is.
 fn release_of(template: &str, version_text: &str, library: &MemoryLibrary) -> NewRelease {
     NewRelease {
-        template: template.to_string(),
+        template: TemplateName::parse(template).unwrap(),
         version: version(version_text),
         manifest: RELEASED.to_string(),
         read_at: library.commit(),
     }
-}
-
-/// The error of a release that must be refused, once it is checked that the refusal left the
-/// library as it was.
-fn refused_leaving_history(library: &MemoryLibrary, release: &NewRelease) -> ReleaseError {
-    let before = library.history();
-    let error = library.store_release(release).expect_err("a refusal");
-    assert_eq!(library.history(), before, "after: {error}");
-    error
 }
 
 fn is_stale(error: &ReleaseError) -> bool {

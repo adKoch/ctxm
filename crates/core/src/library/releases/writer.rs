@@ -2,17 +2,17 @@
 
 use std::fmt;
 
-use super::Release;
+use super::{Release, TemplateName};
 use crate::library::paths::escaped;
 use crate::library::version::Version;
 use crate::library::writer::WriteError;
 
 /// A release to store: a template, the version it gets and its `template.toml` as released.
+/// `plan_release` builds one (`ReleasePlan::release`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewRelease {
-    /// The local template's name, in the canonical form of `check_relative`: the core function
-    /// that builds a `NewRelease` takes it from a `TemplateReference`.
-    pub template: String,
+    /// The local template's name, checked: no unchecked name reaches `store_release`.
+    pub template: TemplateName,
     pub version: Version,
     /// The whole text of the template's `template.toml` as released: where the template links
     /// another without a version, the released text names the version it stays on (REQ-010
@@ -34,11 +34,16 @@ pub trait ReleaseWriter {
     /// change of no file. So a release always moves the library's identifier, and every plan
     /// made before it, of this template or another, is `Stale` after it.
     ///
+    /// A release made outside ctxm (a tag added by hand) moves no identifier, so a plan made
+    /// before it is not `Stale`: a link the plan wrote as the version that was the latest then
+    /// stays on it (the owner accepted this limit, Q-O11). Only the same version made by hand
+    /// is refused, as `AlreadyReleased`.
+    ///
     /// Refused: a version the template already has, which is never moved or replaced
     /// (`AlreadyReleased`, REQ-010 §3); a library that changed since `read_at` (`Stale`); a
     /// name that is no local template (`UnknownTemplate`); a `template.toml` with changes of
     /// the user that are not committed (`Unsaved`); a library with no branch checked out
-    /// (`DetachedHead`).
+    /// (`DetachedHead`); a release name only the store knows it cannot hold (`UnusableName`).
     ///
     /// Either the text and the version are both stored or nothing is: on an error the library,
     /// its releases and whatever the user keeps beside it are as they were.
@@ -50,6 +55,14 @@ pub trait ReleaseWriter {
 pub enum ReleaseError {
     /// The template already has this version, and a released version never changes.
     AlreadyReleased { template: String, version: Version },
+    /// The store cannot hold a release of this name: in git, a tag name git refuses, or a place
+    /// another release's name holds (`team@2.0/more@1.0` beside `team@2.0`). `reason` is the
+    /// store's, in its words.
+    UnusableName {
+        template: String,
+        version: Version,
+        reason: String,
+    },
     /// A reason any write to the library can have (`WriteError`).
     Write(WriteError),
 }
@@ -63,11 +76,19 @@ impl From<WriteError> for ReleaseError {
 impl fmt::Display for ReleaseError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::AlreadyReleased { template, version } => write!(
+            Self::AlreadyReleased { template, version } => {
+                already_released(formatter, template, version)
+            }
+            Self::UnusableName {
+                template,
+                version,
+                reason,
+            } => write!(
                 formatter,
-                "`{}@{version}` is already released, and a released version never changes; \
-                 release another version, nothing was written",
-                escaped(template)
+                "the library cannot hold a release named `{}@{version}`: {}; rename the \
+                 template or release another version, nothing was written",
+                escaped(template),
+                escaped(reason)
             ),
             Self::Write(error) => error.fmt(formatter),
         }
@@ -75,3 +96,17 @@ impl fmt::Display for ReleaseError {
 }
 
 impl std::error::Error for ReleaseError {}
+
+/// The one sentence for a version the template has: the store's refusal and the plan's.
+pub(crate) fn already_released(
+    formatter: &mut fmt::Formatter<'_>,
+    template: &str,
+    version: &Version,
+) -> fmt::Result {
+    write!(
+        formatter,
+        "`{}@{version}` is already released, and a released version never changes; release \
+         another version, nothing was written",
+        escaped(template)
+    )
+}

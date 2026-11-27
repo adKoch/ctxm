@@ -1,0 +1,23 @@
+---
+covers: [crates/core/src/library/releases/writer.rs, crates/core/src/library/tests/release_writing.rs, crates/core/src/library/tests/release_plan_writes.rs]
+reviewed: 2026-11-27
+---
+# Refusals of a release write
+
+Every `ReleaseError` that `ReleaseWriter::store_release` answers, when it does, and how it prints (`writes.md`).
+
+| Refusal | When |
+|---|---|
+| `AlreadyReleased { template, version }` | the template has this version |
+| `UnusableName { template, version, reason }` | the store cannot hold a release of this name: in git a tag name git refuses, or a place another release's name holds (`team@2.0/more@1.0` beside `team@2.0`) |
+| `Write(WriteError::Stale)` | the library changed since `read_at` |
+| `Write(WriteError::UnknownTemplate)` | no local template has this name |
+| `Write(WriteError::Unsaved)` | the template's `template.toml` has changes of the user that are not committed |
+| `Write(WriteError::DetachedHead)` | the library has no branch checked out, so the release's change would belong to no branch |
+| `Write(WriteError::Failed)` | as for any write to the library |
+
+- `ReleaseError` wraps `WriteError` and adds no variant to it: the server maps every `WriteError` variant to an API error word (`crates/server/src/api/refusal.rs`), so a new one there changes the API contract.
+- It prints as one line, the template's name escaped (the variants hold the name as a text, so they escape it themselves), ending "nothing was written"; `AlreadyReleased` says to release another version, `UnusableName` to rename the template or release another version, with the reason escaped. The plan's `AlreadyReleased` prints the same sentence (`already_released`).
+- `UnusableName` carries the template, the version and the store's reason; only the store knows its naming rules, so the double refuses it only when told to (`double.md`).
+
+Tests: `crates/core/src/library/tests/release_writing.rs` (`a_refused_release_changes_nothing`), `release_plan_writes.rs` (a planned release stored stale, over a hand-made tag, or under a name the store refuses).

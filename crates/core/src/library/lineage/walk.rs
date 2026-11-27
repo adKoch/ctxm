@@ -12,7 +12,7 @@ use crate::library::{Library, StoreError};
 
 pub(super) struct Walk<'a> {
     library: Library<'a>,
-    /// Templates whose links are being walked, the asked one first: a link back into one is a cycle.
+    /// Templates whose links are being walked, the asked one first: a link back to one is a cycle.
     stack: Vec<String>,
     /// Linked templates already listed, and the asked one: each is listed once.
     listed: HashSet<String>,
@@ -127,7 +127,8 @@ impl<'a> Walk<'a> {
         }
         Ok(located)
     }
-    /// The linked template's manifest; `None`, with the problem noted, when it is missing or broken.
+
+    /// The linked template's manifest; `None`, with the problem noted, when missing or broken.
     fn load(
         &mut self,
         reference: &TemplateReference,
@@ -156,8 +157,10 @@ impl<'a> Walk<'a> {
         linked: &str,
     ) -> Option<TemplateReference> {
         let label = Item::Link(linked.to_string()).label(number);
-        let checked = owner.link(&label, linked);
-        checked.map_err(|problem| self.note(problem)).ok()
+        owner
+            .link(&label, linked)
+            .map_err(|problem| self.note(problem))
+            .ok()
     }
 
     fn closes_cycle(&mut self, linked: &str) -> bool {

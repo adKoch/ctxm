@@ -8,10 +8,11 @@ What a version of a template is, how a template's versions are ordered and how `
 
 | Item | What it covers |
 |---|---|
-| `refusals.md` | Every text refused as a version, the named problem of each, and which refusals no requirement names |
-| `extending.md` | The reading order; adding a refusal, a reader of `<name>@<version>` or a record that needs the order; what must not change |
-| `port/` | The versions port: listing releases, reading the library at a version or a commit, storing a release |
-| `links/` | Flattening, the lineage and the fragment readers following a link with a version |
+| `refusals.md` | Every text refused as a version, its named problem, the refusals no requirement names |
+| `extending.md` | Reading order; adding a refusal, a reader of `<name>@<version>` or an ordered record; what must not change |
+| `port/` | The versions port: listing releases, reading at a version or a commit, storing a release |
+| `links/` | Flattening, the lineage and the readers following a link with a version |
+| `releasing/` | Planning a release: refusals, review, identifier |
 
 ## Grammar
 `Version::parse` reads a version or says why not (`VersionError`, holding a `VersionProblem`). It refuses, never repairs, so one version has one spelling and prints as it was written.
@@ -44,6 +45,6 @@ The last part is the version only when `Version::parse` accepts it; otherwise th
 `forked-from` keeps its own `<name>@<commit>` (`../lineage.md`). A commit id has no dot and a version always has one, so neither reads as the other.
 
 ## The tag
-A release is the git tag `<template>@<version>` on the commit that released it (REQ-010 A1.1): the text of `TemplateReference::at(name, version)`. Reading tags is `parse`, keeping those with a version. The grammar keeps the version within what git accepts in a tag name; a template's name may still hold what git refuses there (a space, `~`, a `.lock` segment end), which the adapter must refuse. A tag is never followed as a pin (`../storage-and-pins.md`).
+A release is the git tag `<template>@<version>` on the commit that released it (REQ-010 A1.1): the text of `TemplateReference::at(name, version)`. Reading tags is `parse`, keeping those with a version. The grammar keeps the version within what git accepts in a tag name; a template's name may still hold what git refuses there (a space, `~`, a `.lock` segment end), which the store refuses (`releasing/refusals.md`). A tag is never followed as a pin (`../storage-and-pins.md`).
 
 Tests: `crates/core/src/library/tests/version_reference.rs`, `version_order.rs`.

@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/releases.rs, crates/core/src/library/releases/**, crates/core/src/library/tests/release_listing.rs]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # The versions port
 
@@ -10,9 +10,10 @@ The version model (`../README.md`) is pure: a release's commit and release time 
 
 | Item | What it covers |
 |---|---|
-| `writes.md` | Storing a release: `ReleaseWriter`, what `store_release` is given and does, its refusals |
-| `double.md` | `MemoryLibrary`, the in-memory library with a past for core tests, and its builders |
-| `extending/` | The reading order; using releases in core code, changing the port; what must not change |
+| `writes.md` | Storing a release: what `store_release` is given and does |
+| `write-refusals.md` | Each `ReleaseError` and how it prints |
+| `double.md` | `MemoryLibrary`, the in-memory library with a past |
+| `extending/` | Reading order, using releases in core code, changing the port, what must not change |
 
 ## A release
 `Release` is one released version of a template: its `version`, its `commit` (the full id of the library commit it marks) and `released_at` (a `ReleaseTime`). `rank()` is its place in the order.
@@ -26,7 +27,7 @@ The version model (`../README.md`) is pure: a release's commit and release time 
 - A store lists only what it keeps under exactly `<template>@<version>`, as `TemplateReference::parse` reads it, compared as written: `Coding@9.0` is no release of `coding`. A text outside the grammar and a release of another template (`coding-extra@1.0` for `coding`) are left out, never repaired.
 - A release that records no time of its own (a tag made by hand without one) has the time of the commit it marks. A release on anything but a commit is an error, never left out.
 - `open_commit` takes a commit id as `open_at` does (`../../storage-and-pins.md`): 4 to 40 hex digits, either case. An abbreviation opens the one commit it fits and the answer names the full id, for a pin; one fitting several is an error. A branch, a tag (a release's own too) or a revision expression gives `None`.
-- A template's name reaches the store only from a `TemplateReference`, which checked it by `check_relative`: `Releases::read` and `open_version` take nothing else.
+- A template's name reaches the store only checked by `check_relative`: from a `TemplateReference` (`Releases::read`, `open_version`) or a `TemplateName` (`NewRelease`).
 
 ## On top of the port
 The core orders the releases and resolves a version, so no adapter does and two adapters cannot disagree.
