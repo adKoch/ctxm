@@ -24,7 +24,7 @@
 - Merged: `REQ-010-3D-follow-versions` (5fbfd324, 2 rounds; r2 nits to 3E, W2; proposal `open-each-release-once`).
 - Merged: `REQ-012-2G-audit-followups` (1bb6102e, 2 rounds; r2 nits a proposal `audit-scan-names-and-tool-list`; Docs to W2).
   - `REQ-012-2H-lint-script-mjs` (standard-worker, scripts, from 1bb6102e): running.
-  - `REQ-010-3E-release-plan` (foundation-worker on Opus, core, from 5fbfd324): running. Stopped by the usage limit once; resumed.
+  - `REQ-010-3E-release-plan` (core): submitted 6c38cb6e on 5fbfd324; inspector r1 (Opus) ∥ reviewer r1 running. Proposals `releases-read-checked-name`, `version-suffix-accessor`, `fingerprint-own-module`, `release-name-check-read`.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
