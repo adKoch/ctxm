@@ -7,6 +7,7 @@ use std::path::Path;
 
 use ctxm_e2e::apply_sandbox::{identifier_of, snapshot_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::expected_runs::ok;
 
 const GAME_CODE: &str = r#"[[entry]]
 fragment = "game.md"
@@ -50,13 +51,6 @@ fn applied_game_code_and_own() -> ApplySandbox {
     let identifier = identifier_of(&sandbox.run(&["apply", "--dry-run"]));
     ok(&sandbox, &["apply", "--yes", &identifier]);
     sandbox
-}
-
-/// Runs `ctxm` in the project; it must exit 0. Returns stdout.
-fn ok(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let output = sandbox.run(arguments);
-    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
-    stdout_of(&output)
 }
 
 #[test]

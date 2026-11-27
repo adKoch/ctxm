@@ -41,7 +41,7 @@ impl Machine {
     }
 
     pub fn registry_path(&self) -> PathBuf {
-        self.home().join(".local/share/ctxm/registry.toml")
+        self.sandbox.registry_file()
     }
 
     pub fn registry(&self) -> String {

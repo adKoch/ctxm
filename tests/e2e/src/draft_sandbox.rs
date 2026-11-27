@@ -1,9 +1,9 @@
 //! Projects for the tests of drafts and their values through the binary (REQ-011), and the two
-//! runs such a test makes: a step that must succeed (`ok`) and a refusal that must leave the
-//! project as it was (`refused`).
+//! runs such a test makes are in `expected_runs`.
 
 use crate::apply_sandbox::ApplySandbox;
-use crate::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use crate::cli_sandbox::{exit_code, stderr_of};
+use crate::expected_runs::ok;
 
 /// Where a project keeps its draft.
 pub const DRAFT_FILE: &str = ".ctxm/draft/draft.toml";
@@ -60,23 +60,4 @@ pub fn applied_own_part_reading_a_default() -> (ApplySandbox, String) {
     let applied = sandbox.answering("y\n", &["apply"]);
     assert_eq!(exit_code(&applied), 0, "{}", stderr_of(&applied));
     (sandbox, commit)
-}
-
-/// Runs `ctxm` in the project with an empty stdin; it must exit 0. Returns stdout.
-pub fn ok(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let output = sandbox.run(arguments);
-    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
-    stdout_of(&output)
-}
-
-/// Runs `ctxm` in the project with an empty stdin: it must exit 1 and leave every file of the
-/// project, `.ctxm/` included, as it was. Returns stderr.
-pub fn refused(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let before = sandbox.snapshot();
-
-    let output = sandbox.run(arguments);
-
-    assert_eq!(exit_code(&output), 1, "{arguments:?}");
-    assert_eq!(sandbox.snapshot(), before, "{arguments:?}");
-    stderr_of(&output)
 }

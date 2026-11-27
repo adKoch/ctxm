@@ -3,7 +3,7 @@
 //! scripts; a line's text is escaped as `ctxm diff` escapes file content.
 
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
-use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::expected_runs::ok;
 
 const GAME_CODE: &str = r#"[[entry]]
 fragment = "game.md"
@@ -53,13 +53,6 @@ fn applied(sandbox: &ApplySandbox, command: &[&str]) {
     let reviewed = sandbox.run(&[command, &["--dry-run"]].concat());
     let identifier = identifier_of(&reviewed);
     ok(sandbox, &[command, &["--yes", &identifier]].concat());
-}
-
-/// Runs `ctxm` in the project; it must exit 0. Returns stdout.
-fn ok(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let output = sandbox.run(arguments);
-    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
-    stdout_of(&output)
 }
 
 #[test]

@@ -6,40 +6,14 @@
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
 use ctxm_e2e::draft_sandbox::{
-    applied_own_part_reading_a_default, ok, refused, LOCK_FILE, OWN_CLAUDE_MD, OWN_PART_RENDERED,
+    applied_own_part_reading_a_default, LOCK_FILE, OWN_CLAUDE_MD, OWN_PART_RENDERED,
 };
-
-/// The lock ctxm 0.7 wrote for `applied_own_part_reading_a_default`, word for word: format 6,
-/// which keeps no template defaults.
-const LOCK_OF_0_7: &str = r#"version = 6
-
-[values]
-
-[[templates]]
-name = "engine"
-source = "local"
-commit = "{commit}"
-
-[[files]]
-path = "CLAUDE.md"
-templates = ["engine", "."]
-merge_type = "markdown-merge"
-executable = false
-base = true
-base_executable = false
-"#;
+use ctxm_e2e::expected_runs::{ok, refused};
+use ctxm_e2e::legacy_sandbox::own_part_locked_by_0_7;
 
 /// The owner's file with the own part on it and the template's section taken out.
 fn own_part_kept() -> String {
     format!("{OWN_CLAUDE_MD}\n{OWN_PART_RENDERED}")
-}
-
-/// `applied_own_part_reading_a_default` as ctxm 0.7 left it: the rest of `.ctxm/` is 0.7's too.
-fn locked_by_0_7() -> ApplySandbox {
-    let (sandbox, commit) = applied_own_part_reading_a_default();
-    let lock = LOCK_OF_0_7.replace("{commit}", &commit);
-    sandbox.project_file(LOCK_FILE, lock.as_bytes());
-    sandbox
 }
 
 /// catches: unapplying every template refuses, or changes, an own part whose variable only a
@@ -75,7 +49,7 @@ fn the_identifier_of_a_dry_run_is_refused_once_the_kept_default_differs() {
 /// or empty, or the refusal writes something, or stops naming the way out.
 #[test]
 fn a_project_locked_by_0_7_is_refused_as_before_and_told_to_update_first() {
-    let sandbox = locked_by_0_7();
+    let sandbox = own_part_locked_by_0_7();
 
     let message = refused(&sandbox, &["unapply"]);
 
@@ -87,7 +61,7 @@ fn a_project_locked_by_0_7_is_refused_as_before_and_told_to_update_first() {
 /// defaults, so its own part could not leave ctxm at all.
 #[test]
 fn an_update_records_the_defaults_so_a_project_locked_by_0_7_can_be_unapplied() {
-    let sandbox = locked_by_0_7();
+    let sandbox = own_part_locked_by_0_7();
     let identifier = identifier_of(&sandbox.run(&["update", "--dry-run"]));
     ok(&sandbox, &["update", "--yes", &identifier]);
 
@@ -117,7 +91,7 @@ fn assert_names_the_own_part_and_variable(message: &str) {
 /// update`, which fails on the missing template, so its advice loops (T-2 defect 1).
 #[test]
 fn a_project_locked_by_0_7_whose_template_is_gone_is_told_how_to_get_it_back() {
-    let sandbox = locked_by_0_7();
+    let sandbox = own_part_locked_by_0_7();
     sandbox
         .library
         .remove("local/templates/engine/template.toml");
@@ -134,7 +108,7 @@ fn a_project_locked_by_0_7_whose_template_is_gone_is_told_how_to_get_it_back() {
 /// unapply writes something.
 #[test]
 fn a_project_locked_by_0_7_with_no_library_is_told_how_to_get_its_templates_back() {
-    let sandbox = locked_by_0_7();
+    let sandbox = own_part_locked_by_0_7();
     let before = sandbox.snapshot();
 
     let output = sandbox.run_without_library(&["unapply"]);

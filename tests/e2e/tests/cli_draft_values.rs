@@ -4,11 +4,12 @@
 
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
-use ctxm_e2e::draft_sandbox::{drafted_rules as drafted, ok};
+use ctxm_e2e::draft_sandbox::drafted_rules as drafted;
+use ctxm_e2e::expected_runs::ok;
 
 /// Runs `ctxm` in the project: it must exit 1, change nothing, and say `reason`.
 fn refused(sandbox: &ApplySandbox, arguments: &[&str], reason: &str) {
-    let stderr = ctxm_e2e::draft_sandbox::refused(sandbox, arguments);
+    let stderr = ctxm_e2e::expected_runs::refused(sandbox, arguments);
 
     assert!(stderr.contains(reason), "{stderr}");
     assert!(stderr.contains("nothing was written"), "{stderr}");

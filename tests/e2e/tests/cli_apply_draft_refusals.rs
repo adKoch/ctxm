@@ -4,7 +4,7 @@
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stdout_of};
-use ctxm_e2e::draft_sandbox::refused;
+use ctxm_e2e::expected_runs::refused;
 
 const NIX: &str = r#"[[entry]]
 fragment = "nix.md"

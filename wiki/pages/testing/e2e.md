@@ -38,11 +38,12 @@ binary or server against it, and checks files on disk.
 - Libraries with releases, and a project locked by 0.7 (REQ-010): `release_tags`,
   `released_templates`, `release_writing`, `legacy_sandbox`: `library-probes/release-fixtures.md`.
 - A project with a draft or an applied own part, for the draft's values and the unapply of an own part (REQ-011):
-  `draft_sandbox::drafted_rules()`, `applied_own_part_reading_a_default()`, `ok(&sandbox, args)` (must exit 0) and
-  `refused(&sandbox, args)` (exit 1, the project snapshot unchanged, `.ctxm/` included).
+  `draft_sandbox::drafted_rules()`, `applied_own_part_reading_a_default()`; `expected_runs::ok(&sandbox, args)` (must
+  exit 0) and `refused(&sandbox, args)` (exit 1, project unchanged) serve every test file.
 - Streams: `ApplySandbox::answering_with_stdout_not_open` and `_discarded` (descriptor 1
   closed, or the null device read-write), `run_without_library`; a test needing non-UTF-8 arguments or a stdout of
-  its own builds the `Command` (`cli_template_release_streams.rs`, `cli_output_errors.rs`).
+  its own builds the `Command`: `ApplySandbox::command_with_os_arguments(&[&OsStr])` run with `apply_sandbox::answered(command, answers)`
+  (`cli_template_release_streams.rs`).
 
 - `cli_journey.rs`: one user's `CLAUDE.md` through apply, edit, update, conflict, resolve, `update --all`
   and unapply, checked against the original files; built from the sandboxes above.

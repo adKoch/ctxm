@@ -7,7 +7,8 @@ use std::fs;
 use std::path::PathBuf;
 
 use ctxm_e2e::apply_sandbox::{snapshot_of, ApplySandbox};
-use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
+use ctxm_e2e::expected_runs::ok;
 
 const GAME_CODE: &str = r#"[[entry]]
 fragment = "game.md"
@@ -54,13 +55,6 @@ fn drafted() -> ApplySandbox {
         &["draft", "add-file", "project.md", "--target", "CLAUDE.md"],
     );
     sandbox
-}
-
-/// Runs `ctxm` in the project; it must exit 0. Returns stdout.
-fn ok(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let output = sandbox.run(arguments);
-    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
-    stdout_of(&output)
 }
 
 /// The project's files outside `.ctxm/`.

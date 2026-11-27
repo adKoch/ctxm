@@ -4,7 +4,8 @@
 
 use ctxm_e2e::apply_sandbox::identifier_of;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
-use ctxm_e2e::draft_sandbox::{drafted_rules, ok, refused, DRAFT_FILE, LOCK_FILE};
+use ctxm_e2e::draft_sandbox::{drafted_rules, DRAFT_FILE, LOCK_FILE};
+use ctxm_e2e::expected_runs::{ok, refused};
 
 /// `apply --var team=wiki`: the run most tests here review, decline or write.
 const WIKI: [&str; 3] = ["apply", "--var", "team=wiki"];

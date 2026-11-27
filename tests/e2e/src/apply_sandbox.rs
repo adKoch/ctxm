@@ -2,13 +2,14 @@
 //! library and a project folder, and runs of `ctxm -C <project>` with the user's answers on stdin.
 
 use std::collections::BTreeMap;
+use std::ffi::OsStr;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
 use crate::cli_sandbox::{binary, stdout_of, Sandbox};
-use crate::library_repo::LibraryRepo;
+use crate::library_repo::{manifest_path, LibraryRepo};
 
 pub struct ApplySandbox {
     sandbox: Sandbox,
@@ -35,8 +36,7 @@ impl ApplySandbox {
 
     /// Writes `local/templates/<name>/template.toml`.
     pub fn template(&self, name: &str, toml: &str) {
-        let path = format!("local/templates/{name}/template.toml");
-        self.library.write(&path, toml.as_bytes());
+        self.library.write(&manifest_path(name), toml.as_bytes());
     }
 
     /// Writes `local/fragments/<path>`.
@@ -102,8 +102,8 @@ impl ApplySandbox {
         answered(command, "")
     }
 
-    /// Runs `ctxm -C <project> <arguments>` with `answers` as stdin and descriptor 1 not open (a shell
-    /// closes it with `>&-`), not a pipe.
+    /// Runs `ctxm -C <project> <arguments>` with `answers` as stdin and descriptor 1 not open
+    /// (a shell closes it with `>&-`), not a pipe.
     pub fn answering_with_stdout_not_open(&self, answers: &str, arguments: &[&str]) -> Output {
         self.answering_redirected(">&-", answers, arguments)
     }
@@ -124,8 +124,32 @@ impl ApplySandbox {
         answered(command, answers)
     }
 
+    /// `ctxm <arguments>` run from the home (no `-C`), arguments as the OS passes them (not
+    /// UTF-8 too), only `CTXM_LIBRARY` set, stdin and stderr piped. The caller chooses stdout and
+    /// runs it with `answered`.
+    pub fn command_with_os_arguments(&self, arguments: &[&OsStr]) -> Command {
+        let mut command = Command::new(binary());
+        command
+            .args(arguments)
+            .env_clear()
+            .env("CTXM_LIBRARY", self.library.path())
+            .current_dir(self.sandbox.home())
+            .stdin(Stdio::piped())
+            .stderr(Stdio::piped());
+        command
+    }
+
     pub fn home(&self) -> &Path {
         self.sandbox.home()
+    }
+
+    /// The folder of the home's registry and default library.
+    pub fn data_folder(&self) -> PathBuf {
+        self.sandbox.data_folder()
+    }
+
+    pub fn registry_file(&self) -> PathBuf {
+        self.sandbox.registry_file()
     }
 
     fn command(&self, folder: &Path, arguments: &[&str]) -> Command {
@@ -154,7 +178,7 @@ impl ApplySandbox {
 }
 
 /// Runs `command` with `answers` written to its stdin.
-fn answered(mut command: Command, answers: &str) -> Output {
+pub fn answered(mut command: Command, answers: &str) -> Output {
     let mut child = command.spawn().expect("ctxm starts");
     let mut stdin = child.stdin.take().expect("stdin");
     // ctxm may exit before reading everything (an error first): a closed pipe is fine.
