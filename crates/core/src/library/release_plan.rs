@@ -4,6 +4,7 @@
 //! to the library's state. The core writes nothing: `ReleaseWriter::store_release` stores the
 //! plan's `release()`. The page: `wiki/pages/core/library/versions/releasing/README.md`.
 
+mod changed;
 mod error;
 mod identity;
 mod link_text;
@@ -14,6 +15,7 @@ mod review;
 mod template_files;
 mod version_check;
 
+pub(crate) use changed::{changed_since, only_links_moved};
 pub use error::ReleasePlanError;
 pub use plan::{FileState, ReleaseChange, ReleasePlan, ReviewedFile, TemplateFile};
 

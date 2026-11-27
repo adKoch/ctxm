@@ -4,7 +4,7 @@ reviewed: 2026-11-27
 ---
 # Template versions
 
-What a version of a template is, how a template's versions are ordered and how `<name>@<version>` is read in links, arguments and git tags (REQ-010 amendment 1). The grammar, the order and the reference are pure code in `crates/core/src/library/version.rs`.
+What a version of a template is, how a template's versions are ordered and how `<name>@<version>` is read in links, arguments and git tags (REQ-010 amendment 1). The grammar, order and reference are pure code.
 
 | Item | What it covers |
 |---|---|
@@ -13,6 +13,7 @@ What a version of a template is, how a template's versions are ordered and how `
 | `port/` | The versions port: listing releases, reading at a version or a commit, storing a release |
 | `links/` | Flattening, the lineage and the readers following a link with a version |
 | `releasing/` | Planning a release: refusals, review, identifier |
+| `status.md` | Library warnings |
 
 ## Grammar
 `Version::parse` reads a version or says why not (`VersionError`, holding a `VersionProblem`). It refuses, never repairs, so one version has one spelling and prints as it was written.
@@ -25,7 +26,7 @@ The suffix follows the first `-`; its letters and digits are ASCII, and no part 
 ## Order and latest
 - **Rule (REQ-010 A1.2, a, c):** versions are ordered by their numbers, highest first, a missing third number counting as 0; versions with equal numbers by release time, newest first, with or without a suffix. The first is the *latest*; every list and status message uses this order.
 
-`ReleaseRank::of(&version, released_at)` is the sort key (`sort_by_cached_key`: a rank holds the version's text): the first is the latest, a greater rank an older release. `ReleaseTime` is seconds since the Unix epoch. Released 2.1-a, then 2.1-b, then 2.0, the order is 2.1-b, 2.1-a, 2.0. `Version` has no order of its own. Equal numbers released in one second: the later text first, so the list never depends on how a store names its tags.
+`ReleaseRank::of(&version, released_at)` is the sort key (`sort_by_cached_key`: a rank holds the version's text): the first is the latest, a greater rank an older release. `ReleaseTime` is seconds since the Unix epoch. `Version` has no order of its own. Equal numbers released in one second: the later text first, so the list never depends on how a store names its tags.
 
 ## `<name>@<version>`
 - **Rule (REQ-010 A1.1, i):** a template name may contain `@`; only the last `@` separates the version.

@@ -13,6 +13,7 @@ mod copy_refusals;
 mod copying;
 mod flatten_list;
 mod format;
+mod library_status;
 mod lineage;
 mod lineage_problems;
 mod linking;
