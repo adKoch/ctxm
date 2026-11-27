@@ -1,6 +1,6 @@
 ---
 covers: [crates/*/src/**/error.rs, crates/cli/src/error.rs, crates/server/src/api/error.rs, crates/server/src/api/refusal.rs]
-reviewed: 2026-11-20
+reviewed: 2026-11-27
 ---
 # Error types
 
@@ -9,7 +9,7 @@ The error enums of each crate, how an error reaches the user and where untrusted
 ## Per crate
 | Crate | Error types |
 |---|---|
-| `core` | one per concern, each in its module's `error.rs` unless noted: `ApplyError`, `UpdateError`, `UnapplyError`, `ResolveError`, `DraftError` (and `PreviewError` in `draft/preview.rs`), `HistoryError` (`ProjectError`, the port's, in `history/port.rs`), `RegistryError`, `LibraryError`; in `library/`: `WriteError` (`writer.rs`), `CopyError` and `ComposeError` (`copy/error.rs`), `AuthorError` (`author/error.rs`); `HandlerError` (`handler.rs`) |
+| `core` | one per concern, each in its module's `error.rs` unless noted: `ApplyError`, `UpdateError`, `UnapplyError`, `ResolveError`, `DraftError` (and `PreviewError` in `draft/preview.rs`), `HistoryError` (`ProjectError`, the port's, in `history/port.rs`), `RegistryError`, `LibraryError`; in `library/`: `WriteError` (`writer.rs`), `CopyError` and `ComposeError` (`copy/error.rs`), `AuthorError` (`author/error.rs`), `ReleaseError` and `OpenCommitError` (`releases/`), `VersionError` (`version/`); `HandlerError` (`handler.rs`) |
 | `core`, structs | `StoreError(String)` (the `LibraryStore` port's failure, `library/store.rs`), `RenderError { fragment, problem }` with `RenderProblem` (`rendering/error.rs`) |
 | `library-git` | `OpenError` (`error.rs`), `CreateError` (`create.rs`) |
 | `project-fs` | none of its own: it returns the core's `ProjectError` |
@@ -28,3 +28,5 @@ Text from a template, the library or a path is escaped where the message is made
 (`quoted` and `quoted_path` in `library-git/src/error.rs`, `shown` in `cli/src/error.rs`), and never with `{:?}`.
 Escape once: which enums hold text already escaped and which escape when printed is in
 `../cli/output-and-exit-codes/escaping.md`.
+
+`LibraryError` shows its names two ways (`Display` escaped, `raw_message()` as they are, for a porcelain field the CLI escapes once); an error that holds a template's name as text (`ReleaseError`) escapes it in its own `Display`.

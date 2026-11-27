@@ -39,6 +39,6 @@ A listed version with its commit, or a pin: give it a rank with `ReleaseRank::of
 - `Version` gets no `Ord`: equal numbers are ordered by release time, and nothing sorts versions as text.
 - Only `reference.rs` splits at `@` for a version; `forked-from` stays `<name>@<commit>`.
 - The last part after `@` is a version only when `Version::parse` accepts it: no second, looser test of what looks like one.
-- `TemplateReference` gets no way to build a name without a version from parts: `team@2.0` alone must stay `team` at 2.0.
+- `TemplateReference` gets no way to build a name without a version from parts: `team@2.0` alone must stay `team` at 2.0. A bare name that may end in `@<version>` is a `TemplateName` (`port/reading.md`).
 - The module stays pure: no clock and no store. A release time comes in from the versions port.
 - Each refusal keeps its abuse test (`.claude/rules/network-security.md`, rules 13 and 14).

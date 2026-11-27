@@ -1,5 +1,5 @@
 ---
-covers: [crates/cli/src/commands/library.rs, crates/cli/src/commands/templates.rs, crates/cli/src/porcelain/versions.rs, tests/e2e/tests/cli_library_status.rs]
+covers: [crates/cli/src/commands/library.rs, crates/cli/src/commands/templates.rs, crates/cli/src/porcelain/versions.rs, crates/core/src/library/error.rs, crates/core/src/library/error/**, tests/e2e/tests/cli_library_status*.rs]
 reviewed: 2026-11-27
 ---
 # `ctxm library status` and the version list
@@ -21,4 +21,4 @@ After the preview, `Releases::of_template` (the template's name read whole) give
 ## The records' last fields
 An `unversioned` record ends with how the template differs from its latest version, `ChangeSinceLatest`'s word (`words.rs`): `edited`, or `newer-links` when only its links without a version would be released at newer versions; the human sentence says the same. An `unreadable` record's last field is the core's error message with its names as they are (`LibraryError::raw_message`; it can span lines), escaped once by the record as every field, so a script that unescapes the field once gets the plain reason. The human line keeps `Display`'s form, its names escaped; both come from one function (`LibraryError::message`), so they cannot say different things.
 
-Tests: `tests/e2e/tests/cli_library_status.rs`.
+Tests: `tests/e2e/tests/cli_library_status.rs`, and `cli_library_status_escaping.rs` (the `unreadable` field escaped once).

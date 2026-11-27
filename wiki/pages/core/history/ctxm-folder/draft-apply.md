@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/draft/apply.rs, crates/core/src/update/whole/**]
-reviewed: 2026-11-19
+reviewed: 2026-11-27
 ---
 # Applying a draft and the own layer
 
@@ -16,6 +16,7 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
 - **One plan (REQ-009 §3):** `preview_draft` is `plan_draft`'s files and marks, and `DraftPreview.id` is the plan's
   identifier, so applying writes byte for byte what the preview showed. Both run `update::plan_drafted`, the steps
   of `plan_whole` (`../plans/update/whole.md`) with `Recording::Drafted` (`update/whole/recording.rs`).
+- **Values given with the apply (REQ-011 §2):** `Draft::with_given_values` (`draft/given.rs`) joins the `--var` values to the draft for one apply, each winning over the draft's value of its name and a later one over an earlier; a name no template could reach is `InvalidGivenValue`. `draft.toml` is not changed.
 - **The draft is the whole setup (TSK-167 Log):** the history gets the draft's templates in its order and only the
   draft's values; a value the draft does not have is gone.
 - **Left out (TSK-171; REQ-009 §6.2, extended to drafts by the owner):** a managed file no part of the draft writes
@@ -41,10 +42,10 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
 Its files, how plans read it and what it makes managed: `own-layer.md`.
 
 ## Limits
-- An own entry's flattened `fragment` still names the draft's path (`own_fragment_path`), also after apply; only
+- An own entry's flattened `fragment` names where its content was read (`own-layer.md`); only
   its content is read, from the layer.
 - Unapplying the last template, or every template, leaves the own parts in the files as plain text and removes
-  `own.toml` and `.ctxm/own/` with the lock (TSK-169, `own-layer.md`).
+  `own.toml` and `.ctxm/own/` with the lock (TSK-169, `own-layer-unapply.md`).
 
 Tests: `crates/core/src/draft/tests/applying.rs`, `applying_kept.rs`, `applying_refusals.rs`;
 `history/tests/own_layer.rs`.

@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, docs/**]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # CLI
 
@@ -9,12 +9,12 @@ merge or library logic lives in it. Commands without a page in the table: `templ
 `config library` (TSK-027); `status` and `diff` (`../core/history/status-and-diff/README.md`); `resolve`
 (`../core/history/resolve.md`); `serve` (`../server/local-server.md`: it resolves the library and the registry as
 the other commands do); `version` (prints clap's `render_version()`, so it cannot differ from `--version`).
-Crate layout: `cli.rs` (clap definitions), `commands/` (one file per command), `environment.rs`, `location.rs`,
+Crate layout: `cli.rs` (clap; `draft` and `template` sit in `commands/{draft,template}/arguments.rs`), `assignment.rs` (`NAME=VALUE`), `reviewed_run.rs` (stdout not open), `commands/` (one file per command), `environment.rs`, `location.rs`,
 `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file),
-`exit.rs`. User-facing page: `docs/cli.md`. End-to-end
-tests: `tests/e2e/tests/cli.rs` (`--version`, `--help`, `version`),
-`cli_library.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs`, `cli_resolve.rs`,
-`cli_apply*.rs`, `cli_update*.rs`, `cli_unapply*.rs`, `cli_draft*.rs`, `cli_several_templates_update.rs` and the journey `cli_journey.rs`;
+`exit.rs`. User-facing page: `docs/cli.md`. E2e
+tests: `tests/e2e/tests/cli.rs`,
+`cli_library*.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs`, `cli_resolve.rs`,
+`cli_apply*.rs`, `cli_update*.rs`, `cli_unapply*.rs`, `cli_draft*.rs`, `cli_several_templates_update.rs` and `cli_journey.rs`;
 all use `ctxm_e2e::cli_sandbox` (`tests/e2e/src/cli_sandbox.rs`), which builds the binary once and runs it with an
 empty environment holding only a temporary HOME (and the variables a test sets), so the owner's real directories are
 never touched.
@@ -28,7 +28,7 @@ one-line predicate would be copied; `kept_unmanaged` lives in `porcelain/draft.r
 
 | Item | What it covers |
 |---|---|
-| `library-commands/` | Where the library and the project history live, `library init`, `config` (`README.md`); `ctxm template new` and `template add` (`template-command.md`) |
+| `library-commands/` | Where the library and the project history live, `library init`, `config` (`README.md`); `ctxm template new` and `template add` (`template-command.md`); `ctxm template release` (`template-release/`); `ctxm library status` and the version list of `show` (`library-status.md`) |
 | `output-and-exit-codes/` | Colours, `--porcelain`, writing, exit codes (`README.md`); escaping and its grammars (`escaping.md`); the porcelain records, their modules and kinds (`porcelain.md`, `porcelain-kinds.md`) |
 | `apply-command/` | `ctxm apply`: the flow, `--dry-run`/`--yes`, tests; `review.md`: the review and question; `plans-and-questions.md`: where plans, identifiers, questions, stale plans and risky marks are described |
 | `update-command/` | `ctxm update` and `diff --incoming`: up to date, conflicts; `sharing.md`: what it takes from apply |

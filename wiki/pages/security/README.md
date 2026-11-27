@@ -1,6 +1,6 @@
 ---
 covers: [crates/**, web/**]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Security
 
@@ -20,6 +20,10 @@ so a compromised server or subscribed source must not get code running unreviewe
   keeping a folder untouched) are later research.
   Names compare ignoring ASCII case, as a case-insensitive file system would open them. The plan counts the created
   or modified files with a mark (`../core/history/plans/apply/README.md`).
+- The same `CodeRisk` marks a library write that can reach projects: `template add` marks the entries it adds
+  (`crates/cli/src/commands/template/`) and the release review marks each released file, per project path an entry
+  lands it at (`release_plan/marks.rs`), because a release is the gate to projects. The marks are in the review, the
+  records (`mark`) and the count.
 
 ## Paths and uploads
 - **Rule (ADR-008):** a target path never leaves the project folder (no `..`, no absolute paths, no symlink

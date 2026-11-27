@@ -12,7 +12,7 @@ The write side is the worked example: `store_release` came in a commit of its ow
 2. What every adapter would repeat (an order, a lookup, a comparison) goes on top of the port in `listing.rs`, not into the contract.
 3. The double: the same contract in `MemoryLibrary`, a write checking everything before it changes anything, with a `with_…` builder for each state a test sets up. A builder no test uses is not added.
 4. A test through the double: of the logic on top, and for a write that each refusal leaves `history()` equal (`a_refused_release_changes_nothing`).
-5. Its row in `../README.md` or `../writes.md`, and a new builder's in `../double.md`.
+5. Its row in `../reading.md` or `../writes.md`, and a new builder's in `../double.md`.
 
 The adapter follows in an item of its own: no item writes two crates.
 

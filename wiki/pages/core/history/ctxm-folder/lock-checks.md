@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/**]
-reviewed: 2026-11-20
+reviewed: 2026-11-27
 ---
 # The lock: checks on a committed lock, flags and copies
 
@@ -23,3 +23,4 @@ What reading a lock checks (it is outside input), the executable flags it record
 - Project value names follow the template variable-name rule by the same check (`problem_with`): identifiers, none
   reserved (`project`, `true` ...). Others give `HistoryError::InvalidValue` on save and read, with the same
   `VariableProblem` text as template variables (`../../rendering/README.md`).
+- A default's name follows the same rule (`HistoryError::InvalidDefault`, on save and read); its value is text and never a template (`own-layer-defaults.md`). `[defaults]` needs format version 7 when it holds anything.

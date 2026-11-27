@@ -1,6 +1,6 @@
 ---
 covers: [scripts/lib/budget.sh, scripts/lib/budget-group.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, docs/scripts.md]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Script time budgets
 
@@ -10,7 +10,8 @@ Every script except `install.sh` runs within a time budget and is stopped, with 
 |---|---|
 | `how-it-works.md` | How the holder runs, times and stops a run |
 | `watch.md` | The watch inside the run, which stops it when the holder is gone |
-| `extending.md` | How a new script, step or part gets its budget, and what must not change |
+| `extending.md` | How a new script, step or part gets its budget |
+| `must-not-change.md` | The rules a change to the budget's code must keep |
 | `tests.md` | The saved tests of the budget, what each catches, and what stays a probe |
 | `limits.md` | What the budgets do not cover |
 

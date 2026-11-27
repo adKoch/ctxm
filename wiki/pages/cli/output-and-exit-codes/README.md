@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, docs/**]
-reviewed: 2026-11-19
+reviewed: 2026-11-27
 ---
 # Output and exit codes
 
@@ -23,13 +23,20 @@ lines to stderr.
   exit 1 (`CliError::OutputClosed`), any other write error is `error: cannot write the output` with exit 1. Never
   `println!`, which panics (exit 101) on a closed stdout. Probes: `../../testing/probes/cli-binary-probes/README.md`.
 - Porcelain records, their modules and fixed words: `porcelain.md`.
+- A stdout that is not open when ctxm starts (descriptor 1 missing, as after `>&-`) is not a closed pipe: the runtime
+  puts the null device, read-write, in its place, so output would vanish. `apply`, `update`, `unapply` and
+  `template release` (`reviewed_run.rs`) refuse such a run before they plan when it would ask the question or is a
+  `--dry-run`: one `error: stdout is not open, ...` line, exit 1, nothing written. A `--yes <id>` run goes on: it asks
+  nothing, and its dry run showed the review. A shell's `>/dev/null` (write-only) is the user's choice; a parent that
+  discards stdout read-write (Python's `DEVNULL`, Node's `stdio: 'ignore'`, `daemon(3)`) looks like a stdout that is
+  not open and is refused unless it passes `--yes`. The text: `docs/cli.md` (Output).
 
 ## Exit codes
 - **Rule (ADR-014):** 0 ok, 1 error, 2 conflicts left, 3 aborted by the user.
 
 `exit.rs` holds one table that feeds `--help` ("Exit codes:") and `docs/cli.md` repeats the same four lines; an e2e
 test (`cli_templates.rs`) compares them. A command line clap cannot parse exits 1 (clap's own 2 would clash with
-conflicts); `--help` and `--version` exit 0. `apply`, `update` and `unapply` exit 3 unless the answer is yes. 2:
+conflicts); `--help` and `--version` exit 0. `apply`, `update`, `unapply` and `template release` exit 3 unless the answer is yes. 2:
 `status`
 while the lock records a conflicted file, `resolve` while others are left (TSK-039,
 `commands/status.rs::conflicts_status`), and `update` when files are left conflicted (`../update-command/README.md`).
