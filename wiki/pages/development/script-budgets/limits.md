@@ -1,6 +1,6 @@
 ---
 covers: [scripts/lib/budget.sh, scripts/lib/budget-group.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh, scripts/browser/**]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Limits of the script budgets
 
@@ -15,12 +15,10 @@ What the time budgets of `scripts/` do not cover, and where they behave in a way
   more time (bash has no monotonic clock; each step's clock is monotonic).
 - The watch in the run times its grace with `SECONDS` too: a clock set forward during a stop cuts the watch's grace
   short (it only acts when the holder is gone), one set back lengthens it.
-- A script in one of the flake's other shells stays in it while `CTXM_SHELL` names it: a shell entered before
-  `flake.nix` or `flake.lock` changed is used as it is (leave it and enter again), and a `CTXM_SHELL` exported on the
-  host is taken at its word.
+- A script in one of the flake's other shells stays in it while `CTXM_SHELL` names it and `CTXM_FLAKE_HASH` is the flake's now; both exported by hand are taken at their word (the audit refuses data and tools that are not the lock's, `../../security/audit/boundary.md`).
 - A stop that arrives while `budget-run.sh` forks the watch (TERM is ignored there for one fork) is not heard by
   the command: it runs until the holder's KILL at the end of the grace.
-- The budget is wall-clock time: it goes on while a script is suspended (Ctrl-Z).
+- The budget is wall-clock time: it goes on while a script is suspended (Ctrl-Z). A holder continued alone (`kill -CONT <holder>`) after a Ctrl-Z in the start window hangs past its budget with no stop line (probed; the run before the budget code hung too).
 - Under `stty tostop`, Node tools (the web steps of `build.sh`, `lint.sh`, `test.sh`) are stopped by the terminal:
   Node sets every signal back to its default when it starts, TTOU included. With the terminal's default settings
   nothing is stopped.

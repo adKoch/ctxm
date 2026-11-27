@@ -1,6 +1,6 @@
 ---
 covers: [scripts/audit.sh, scripts/update-advisories.sh, crates/server/src/guard.rs, crates/core/src/library/paths.rs, crates/project-fs/**, crates/cli/src/environment.rs, docs/api/README.md]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Trust boundaries and inputs
 
@@ -17,6 +17,8 @@ Where outside data or authority enters `ctxm`, where each input is checked and h
 | Advisory data and locks | The two advisory repositories (data pinned in `flake.lock`), `Cargo.lock`, `web/package-lock.json`; the refresh's question to the upstream | `scripts/audit.sh`, `scripts/update-advisories.sh` (`audit/boundary.md`) |
 | Terminal | Template text printed to the user | one escaping function (`../cli/output-and-exit-codes/escaping.md`) |
 | Browser page | Text from templates and the library | `Shown.svelte`, the Markdown allowlist (`../web-ui/client/README.md`, `../web-ui/markdown/README.md`) |
+| Version strings and tags | A version in a link, an argument or a tag; a library's tags, which any git user can make or move | `Version::parse` and `TemplateReference::parse`, a tag name only by `releases::release_named` and `write/release/naming.rs` (`../core/library/versions/README.md`, `../core/library/versions/port/git-adapter.md`) |
+| Browser check | The browser, the fixture servers and their processes started by `scripts/browser-check.sh`; the pages they show | `scripts/browser/lib/guards.mjs`, `listeners.mjs`, `children.mjs`: no port, flake paths only, a profile inside `.cache/` (`../web-ui/checks/browser-drivers/boundary.md`) |
 
 There is no hosted server yet (`../architecture/modes.md`); every boundary above is local.
 

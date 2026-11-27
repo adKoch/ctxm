@@ -1,6 +1,6 @@
 ---
 covers: [crates/library-git/src/write.rs, crates/library-git/src/write/**, crates/library-git/src/workdir.rs, crates/library-git/src/placement.rs]
-reviewed: 2026-11-05
+reviewed: 2026-11-27
 ---
 # Probing a copy
 

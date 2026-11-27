@@ -1,11 +1,11 @@
 ---
 covers: [crates/core/**]
-reviewed: 2026-11-16
+reviewed: 2026-11-27
 ---
 # Library model
 
 The library is a git repository of plain files holding fragments and templates (ADR-005). The core reads it through
-the `LibraryStore` port and writes it through `LibraryWriter`; templates, `template.toml`, flattening, the git adapter
+the `LibraryStore` port, reads its releases through `ReleaseStore`, and writes it through `LibraryWriter` and `ReleaseWriter`; templates, `template.toml`, flattening, the git adapter
 and join by copy are built. The three writes (a copy, a description, an authored template): `writes/`.
 
 | Item | What it covers |
@@ -16,5 +16,5 @@ and join by copy are built. The three writes (a copy, a description, an authored
 | `following-and-copying.md` | Composing that follows some sources and copies others; clashes; description |
 | `writes/` | The three writes: storing a copy, changing a description, planning and storing an authored template |
 | `storage-and-pins.md` | Git storage, sections, pins, subscriptions |
-| `versions/` | Template versions: the grammar and what it refuses, the order and the latest, `<name>@<version>` in links, arguments and tags (`README.md`, `refusals.md`); extending the model (`extending.md`) |
+| `versions/` | Template versions: the grammar, the order and the latest, `<name>@<version>` (`README.md`, `refusals.md`); the versions port, `ReleaseStore` and `ReleaseWriter`, on git too (`port/`); following a link with a version (`links/`); planning a release (`releasing/`); the library's version warnings (`status.md`); extending (`extending.md`) |
 | `git-dependencies.md` | The git adapter's `git2` features, the `idna_adapter` pin, vendored C licenses |

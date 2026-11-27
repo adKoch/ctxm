@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Wiki pages
 
@@ -28,6 +28,7 @@ The index of the wiki: every folder below has a `README.md` that lists each of i
 | A command, its output and exit codes | `cli/README.md`, `cli/output-and-exit-codes/README.md`, `cli/output-and-exit-codes/porcelain.md` |
 | Plans, the question, a stale plan | `cli/apply-command/plans-and-questions.md` |
 | Where the library and config live | `cli/library-commands/README.md` |
+| Template versions, a release, the library status | `core/library/versions/README.md`, `cli/library-commands/template-release/README.md`, `cli/library-commands/library-status.md` |
 | The API contract and the guard | `server/api-contract.md`, `server/local-security/guard.md` |
 | Trust boundaries, abuse tests, dependencies, the dependency audit | `security/README.md`, `security/audit/README.md` |
 | The web UI: screens, look, security, tests | `web-ui/README.md` |

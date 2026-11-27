@@ -1,6 +1,6 @@
 ---
 covers: [web/**, scripts/browser/lib/**]
-reviewed: 2026-11-21
+reviewed: 2026-11-27
 ---
 # Checking the page in a real browser
 
@@ -16,11 +16,12 @@ the library and commit; `echo y | ctxm -C <project> update` leaves it `conflicte
 
 ## Driving Chromium without npm packages
 The browser is the flake's, never the host's: the `browser` shell gives its path as `CTXM_CHROMIUM`
-(`../../architecture/toolchain/shells.md`). Node 24 (the dev shell's) has a global `WebSocket`, so the DevTools
-protocol needs no package. `scripts/browser/lib/` does every step below (`browser-drivers/README.md`):
-- Start `$CTXM_CHROMIUM --headless=new --remote-debugging-port=0 --user-data-dir=<throwaway folder> about:blank` and
-  read `DevTools listening on ws://...` from its stderr; what else the start gives and checks:
-  `browser-drivers/boundary.md`.
+(`../../architecture/toolchain/shells.md`). Node 24 (the dev shell's) speaks the DevTools
+protocol over the pipe itself (`devtools.mjs`), so it needs no package. `scripts/browser/lib/` does every step below (`browser-drivers/README.md`):
+- Start the browser with `startBrowser` (`scripts/browser/lib/chromium.mjs`): `$CTXM_CHROMIUM --headless=new
+  --remote-debugging-pipe --user-data-dir=<throwaway folder> about:blank`, by `setpriv` so the kernel ends it with the
+  check. DevTools runs on two descriptors only the browser gets; no port is opened and nothing is read from its
+  stderr (`browser-drivers/pipe-and-children.md`; what else the start gives and checks: `browser-drivers/boundary.md`).
 - `Target.createTarget`, then `Target.attachToTarget` with `flatten: true`; send page commands with that
   `sessionId`. Enable `Log`, `Runtime` and `Page`.
 - `Page.addScriptToEvaluateOnNewDocument` with a `securitypolicyviolation` listener that collects

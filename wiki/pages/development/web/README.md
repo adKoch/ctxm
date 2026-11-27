@@ -1,6 +1,6 @@
 ---
 covers: [flake.nix, nix/**, web/package.json, web/package-lock.json, web/tsconfig.json, web/biome.json, web/vite.config.ts, scripts/lib/web.sh]
-reviewed: 2026-10-31
+reviewed: 2026-11-27
 ---
 # The web toolchain
 
@@ -41,6 +41,9 @@ Set up in TSK-019 (ADR-002: the flake's Node toolchain). Commands: `docs/web-ui.
 The read-only store, files the flake cannot see, `import.meta.url` under Vite, Svelte in Vitest, `.ts` imports,
 invisible characters in source, TypeScript 7: `gotchas.md`.
 
+Lint and format of the scripts' own files (`.mjs`, stand-ins, shell): `script-checks.md`.
+
+
 ## Reviewing the lock (ADR-012)
 Node is not on the host: run `nix develop -c node <script> <abs path of web/package-lock.json>`. One pass over its
 `packages` gives the count, `dev` and `optional` counts, a `license` tally, `hasInstallScript` entries, the `resolved`
@@ -51,4 +54,5 @@ same-origin `/assets/` URLs.
 ## Pages here
 | Item | What it covers |
 |---|---|
+| `script-checks.md` | Lint, format and type check of `scripts/` itself: Biome, `tsc`, the stand-ins |
 | `gotchas.md` | What the web toolchain ran into: read-only store, Vite and Vitest traps, invisible characters |

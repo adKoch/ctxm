@@ -1,6 +1,6 @@
 ---
-covers: [crates/cli/src/commands/template.rs, crates/cli/src/commands/template/**, tests/e2e/tests/cli_template*.rs]
-reviewed: 2026-11-10
+covers: [crates/cli/src/commands/template.rs, crates/cli/src/commands/template/add.rs, crates/cli/src/commands/template/add/**, crates/cli/src/commands/template/stored.rs, crates/cli/src/commands/template/stored/**, tests/e2e/tests/cli_template.rs, tests/e2e/tests/cli_template_compose_source.rs, tests/e2e/tests/cli_template_folder*.rs, tests/e2e/tests/cli_template_refusals.rs]
+reviewed: 2026-11-27
 ---
 # `ctxm template new` and `ctxm template add`
 

@@ -1,6 +1,6 @@
 ---
 covers: [scripts/**/tests/**, scripts/test.sh, scripts/lib/script-tests.sh, scripts/browser-check.sh]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Tests of the scripts
 
@@ -10,8 +10,8 @@ Where the saved tests of `scripts/` live, how a new one is named and added, and 
 - Every test of `scripts/` is `scripts/<part>/tests/*.test.mjs`, on `node --test`, run by `scripts/test.sh` (the
   minimal tier): a Node module is tested directly, a bash script through a scratch copy of `scripts/`. Most checks of
   a script stay probes; a test is saved for a break that can be named.
-- `scripts/audit/tests/`: the audit's escaping, readers, agreement rule and zip count; `audit.sh` and
-  `update-advisories.sh` end to end, refusals and isolation, with the stand-in tools of `standins/` first on `PATH`
+- `scripts/audit/tests/`: the audit's escaping, readers, agreement rule, accepted list, advisory dates and zip files; `audit.sh` and
+  `update-advisories.sh` end to end, refusals and isolation; the audit's tools are named by variables, and the refresh gets no caller `PATH` (`refresh-tools.mjs` links only its own tools, so a host `cargo-audit` is not found by name)
   (`../security/audit/README.md`).
 - `scripts/browser/tests/`: the browser check's guards, its start with doubles and its stops; no browser starts
   (`../web-ui/checks/browser-drivers/boundary.md`).
@@ -34,7 +34,7 @@ Where the saved tests of `scripts/` live, how a new one is named and added, and 
    `.cache/script-tests/`, removed after the file's tests. Its test files are stand-ins, so a run of the copy's
    `test.sh` never starts the real tests again.
 3. Run the copy's script with `scriptEnvironment(root, more)`: the caller's `PATH`, a home beside the copy, nothing
-   else. The case adds the shell's mark (`CTXM_DEVSHELL=1`, `CTXM_SHELL`), and `CTXM_WITHIN_BUDGET=1` unless the
+   else. The case adds the shell's mark (`CTXM_DEVSHELL=1`, `CTXM_SHELL` and the copy's `CTXM_FLAKE_HASH`, `scratch.mjs`), and `CTXM_WITHIN_BUDGET=1` unless the
    budget is what it tests.
 4. Replace what the script would start, never the script: a stand-in tool first on `PATH` (a `standins/` folder),
    or a step of the copy written by the case. What ran is read from marks the stand-ins leave.

@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/request.rs, crates/cli/src/commands/unapply/session.rs, crates/cli/src/commands/unapply/registered.rs, crates/cli/src/commands/apply/session.rs, tests/e2e/tests/cli_unapply*.rs, tests/e2e/src/unapply_sandbox.rs, tests/e2e/src/draft_sandbox.rs]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # `ctxm unapply`
 
@@ -29,7 +29,10 @@ after planning are the apply's (`../apply-command/README.md`).
    The project's built-ins (`apply::project_builtins`) go with it for an own layer's parts (TSK-169), which the
    core renders with the template defaults the lock keeps (REQ-011 §3,
    `../../core/history/ctxm-folder/own-layer-defaults.md`): still no library. A lock from 0.7 keeps none; the
-   refusal says to run `ctxm update` first.
+   refusal names the part (`.ctxm/own/<file>`) and the variables, and says to run `ctxm update` first, which needs the
+   templates in the library: bring back one that is gone, or point ctxm at the library that holds it. `taking_out.rs`
+   refuses `--template` when the others' plan finds a variable only the leaving template filled
+   (`DefaultLeaves`): set a value on a draft first (`ctxm draft set-var`, then `ctxm apply`).
 4. `--yes` checked, review (`review.md`, or `porcelain::unapply_plan` naming the first template), dry-run hint,
    question, re-plan after `y`, write, registry: `unapply/session.rs` (below).
 5. The registry (`registered.rs`, `Unregistration`): the templates the history lists before and the plan's history

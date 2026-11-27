@@ -15,7 +15,7 @@ How flattening, the lineage and every reader of a flattened entry read a link th
 
 ## Where a template is read
 `reading.rs` decides it, for flattening (`flatten.rs`) and the lineage (`lineage/walk.rs`) alike: `locate_link` finds where, before the cycle and diamond checks, so a missing version is refused wherever its link is met; `open_linked` opens it only for a template the walk goes into.
-- **A link with a version:** the library as it was at that release. `find_release` (the version as written, as `Releases::find` finds it, `../port/README.md`) gives the release, `open_release` its content.
+- **A link with a version:** the library as it was at that release. `find_release` (the version as written, as `Releases::find` finds it, `../port/reading.md`) gives the release, `open_release` its content.
 - **A link without a version:** where the template linking it was read. For a template the caller names (`flatten_list`'s names) that is the library as it is now; inside a template read at a release it is that release, so a release's plain links do not move either.
 - The template's name is the part before the last `@` (`TemplateReference`, `../README.md`); its `template.toml`, whether its fragments exist and its links are read there.
 - A name the caller passes is a name: `flatten_list` never reads one at a version.

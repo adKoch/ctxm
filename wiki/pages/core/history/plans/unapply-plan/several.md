@@ -38,7 +38,7 @@ sends `Template` there (0.6's identifier).
 ## No template left, an own layer (TSK-169)
 `Everything`, `Template` of the only one, or `File`/`TakeOriginal` of the last file a template writes (a held file
 finished later; `leaves_no_template`) selects every file, the own layer's included, and the own parts stay as plain
-text while the layer leaves `.ctxm/` (`unapply/own.rs`, `../../ctxm-folder/own-layer.md`). `TakeOriginal` still
+text while the layer leaves `.ctxm/` (`unapply/own.rs`, `../../ctxm-folder/own-layer-unapply.md`). `TakeOriginal` still
 gives its file exactly the original, own part not kept. Hence `plan_unapply(project, request, &ProjectBuiltins)`:
 an own part is rendered without the library.
 

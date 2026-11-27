@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, docs/**]
-reviewed: 2026-10-12
+reviewed: 2026-11-27
 ---
 # Library location and configuration
 

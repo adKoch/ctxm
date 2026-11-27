@@ -1,6 +1,6 @@
 ---
 covers: [flake.nix, flake.lock, nix/**, .envrc, scripts/lib/common.sh, scripts/lib/web.sh, scripts/lib/budget.sh]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # The flake and the dev shells
 
@@ -9,7 +9,8 @@ updated (`updating.md`); the rule is `.claude/rules/nix.md`.
 
 | Item | What it covers |
 |---|---|
-| `shells.md` | The `audit` and `browser` shells, what they download and when, adding a tool, a shell or an input |
+| `shells.md` | The `audit` and `browser` shells, what they hold and download and when |
+| `adding-to-the-flake.md` | Where a new tool, a named shell or a flake input goes |
 | `npm-advisories.md` | How the npm advisory database is built from the advisory data, and what its build refuses |
 | `updating.md` | Updating the tools and the advisory data, which script enters which shell, direnv and setup |
 | `default-shell-check.md` | How `scripts/check-default-shell.sh` keeps them out of the default shell, what it does not see, what each file is handed |
@@ -29,11 +30,11 @@ updated (`updating.md`); the rule is `.claude/rules/nix.md`.
 `flake.nix` holds the inputs and outputs, importing each part by name. A part is
 `{ what the flake hands it }: pkgs: …`, under 200 lines.
 - `nix/product.nix`: the released `ctxm`, the web UI's packages and build, musl's notice, the source archive.
-- `nix/advisories.nix`: the advisory data as each tool reads it, with its day.
+- `nix/advisories.nix`: the advisory data as each tool reads it.
 - `nix/default-shell.nix`: the default shell.
 - `nix/named-shells.nix`: `audit` and `browser`.
 
-Where a new tool, shell or input goes: `shells.md`, "Adding a tool, a shell or an input". What each part is handed
+Where a new tool, shell or input goes: `adding-to-the-flake.md`. What each part is handed
 and what must not change: `default-shell-check.md`, "Beside the check".
 
 ## The default shell
@@ -53,5 +54,5 @@ Every shell also has `mkShell`'s bash, findutils, grep, sed.
 Variables: `CTXM_DEVSHELL=1` (scripts re-enter the shell unless it is set), `CTXM_WEB_NODE_MODULES` (the store's
 `node_modules`), `CTXM_WEB_LOCK_SHA256` (notices a lock changed after the shell was entered),
 `CTXM_MUSL_COPYRIGHT` (for the notices), `RUST_SRC_PATH`, `CTXM_SETPRIV` and `CTXM_SCRIPT` (util-linux
-programs by path, off `PATH`; `shells.md`): `CTXM_SETPRIV` for the browser's children, which no script reads yet,
+programs by path, off `PATH`; `shells.md`): `CTXM_SETPRIV` for the browser check, which starts the browser and its servers by it,
 and `CTXM_SCRIPT`, read by the terminal tests (`scripts/lib/tests/terminal.mjs`), which refuse any other path.

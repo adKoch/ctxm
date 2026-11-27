@@ -29,5 +29,5 @@ A step that can fail after the checks writes only what no reference names (an ob
 - A tag is created only as a new one (`force` false) and never moved, replaced or deleted, except the one this write made, while it still names this write's tag object.
 - The tag is made before the branch moves, and the branch moves only from the parent.
 - The tag is annotated, its tagger time is the release time, and the answer is the release as `list_releases` reads it back.
-- `Tag::is_valid_name` decides a name for the listing and for the write alike: a name git refuses as a tag is never a release.
+- `releases::release_named` (which calls `Tag::is_valid_name`) is the one rule for a name in the listing and in the write: a name git refuses as a tag is never a release. A change to the rule goes there.
 - The adapter stores the core's released text as it is; it never edits a link.

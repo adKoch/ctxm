@@ -25,6 +25,7 @@ is the current directory, or `-C <dir>`) holding:
 | `draft-preview.md` | Starting a draft from a project and previewing it: files, line marks, difference to the disk |
 | `draft-apply.md` | Applying a draft: the plan, what is given back, the own layer kept in `.ctxm/` and marked in the lock |
 | `own-layer.md` | The own layer once applied: `own.toml`, `own/`, how plans read it, managed as `.` |
+| `own-layer-unapply.md` | What an unapply does with the own parts when no template is left |
 | `own-layer-defaults.md` | The template defaults the lock keeps for the own layer's rendered parts, and the unapply that reads them |
 
 Pure core code; the real file system is behind `../project-files/README.md`.

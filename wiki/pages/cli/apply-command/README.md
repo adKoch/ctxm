@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, crates/cli/src/environment.rs, tests/e2e/tests/cli_apply*.rs]
-reviewed: 2026-11-18
+reviewed: 2026-11-27
 ---
 # `ctxm apply`
 
@@ -9,7 +9,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 
 ## Flow (`commands/apply.rs`)
 1. Open the library at `HEAD` (`open_library`); the pin is `(local, library.commit())`.
-2. `Planner::plan` calls `plan_applying` with the `--var` values (a later one wins), the project
+2. `Planner::plan` calls `plan_applying` with the `--var` values (a later one wins; with no template they join the draft's, `draft.md`), the project
    `ProjectDir::new(".")` after `-C`, and `ProjectBuiltins::of_folder` of the current directory (name: its last segment;
    both lossy for a non-UTF-8 path). Every `ApplyError` becomes exit 1 with the core's escaped message.
 3. `--yes <id>` is compared with `plan.id()` before anything is printed; a mismatch is exit 1.

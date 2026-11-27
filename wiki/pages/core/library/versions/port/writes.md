@@ -8,7 +8,7 @@ The write side of the versions port: `ReleaseWriter::store_release` stores a tem
 
 - **Rule (REQ-010 §3):** a released version never changes: its tag never moves, and a release with no change is refused.
 
-The port keeps the first half: a version a template already has is refused, never moved or replaced. Refusing a release with no change belongs to the plan of a release (`../releasing/README.md`). The git adapter implements the write (`../../../../testing/library-probes/git-writer-probes/releases.md`).
+The port keeps the first half: a version a template already has is refused, never moved or replaced. Refusing a release with no change belongs to the plan of a release (`../releasing/README.md`). The git adapter implements the write (`git-adapter.md`).
 
 ## What is given: `NewRelease`
 | Field | Holds |

@@ -1,10 +1,10 @@
 ---
 covers: [crates/**, web/src/**]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Domains and behaviours
 
-The domains of the code and the glossary of behaviours: ten, from REQ-010 and REQ-011, approved and not built yet.
+The domains of the code and the glossary of behaviours: ten, from REQ-010 and REQ-011.
 
 ## Domains
 A domain is a code folder; the wiki and the tests use these names and invent none.
@@ -23,12 +23,12 @@ sixteen modules sit in four wiki folders. Tests mirror the domain by path (`../.
 ## Behaviours
 A behaviour is a thing a user does in one interaction. It enters this list with an approved request set, written by
 the librarian with its meaning, domains, where it was defined and retired names; it is merged, split or retired only as
-an approved set says. The 0.8 behaviours below are approved and not built yet: their commands and screens are the
+an approved set says. The 0.8 behaviours below are approved. Built at milestone 3 (2026-11-27): the three of REQ-011, `release-template`, `check-library-versions` and, in the core, `use-two-versions`; the others come with milestones 4 and 5. Their commands and screens are the
 requests' plan.
 
 | Behaviour | Meaning | Domains | Defined in | Retired names |
 |---|---|---|---|---|
-| `release-template` | The owner tags a template's next version after reviewing what changed since the last one | cli, core, library-git | REQ-010 | |
+| `release-template` | The owner names a template's next version and tags it after reviewing what changed since the last one (`ctxm template release`) | cli, core, library-git | REQ-010 | |
 | `check-library-versions` | The owner reads which templates have unversioned changes or link an older version (`ctxm library status`) | cli, core, library-git | REQ-010 | |
 | `check-project-versions` | `ctxm status` in a project says a template it uses, or one they link, has a newer version | cli, core | REQ-010 | |
 | `use-two-versions` | A project applies templates that link different versions of one template and both are read, the later winning | core | REQ-010 | |

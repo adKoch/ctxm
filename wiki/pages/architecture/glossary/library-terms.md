@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-18
+reviewed: 2026-11-27
 ---
 # Library terms
 
@@ -30,7 +30,7 @@ The terms for fragments, templates and the library, with where each is defined a
 - **section (library)** — a part of the library: `local/` (own content) and later `sub/<name>/` (ADR-005).
 - **section (Markdown)** — a heading and its content; the unit of the Markdown handler (ADR-006).
 - **subscription** — a read-only remote source mounted under `sub/<name>/`; later release (ADR-005).
-- **pin** — `(source, commit)`: the exact library commit a project uses (ADR-005).
+- **pin** — `(source, commit)`: the exact library commit a project uses (ADR-005); a commit id only, never a tag or a version name (`version-terms.md`).
 - **library** — a git repository of plain files holding fragments and templates (ADR-005); read through `git2`
   (ADR-009).
 - **own fragment** — a fragment stored under `local/fragments/<template name>/` for one template, written when the

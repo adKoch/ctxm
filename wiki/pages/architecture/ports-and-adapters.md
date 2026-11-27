@@ -1,19 +1,20 @@
 ---
 covers: [crates/core/**, crates/library-git/**, crates/project-fs/**]
-reviewed: 2026-10-11
+reviewed: 2026-11-27
 ---
 # Ports and adapters
 
-The core talks to the outside world through two ports (ADR-002).
+The core talks to the outside world through ports (ADR-002): the two below, and the writers beside the library one.
 
 | Port | Gives the core |
 |---|---|
 | `LibraryStore` | The library: fragments, templates, their commits, the registry |
+| `ReleaseStore`, `ReleaseWriter` | A template's releases and the library as it was at one; storing a release (`../core/library/versions/port/README.md`) |
 | `ProjectFiles` | A project's files and its `.ctxm/` folder |
 
 ## Adapters
 - Local git library: a git repository of plain files on this machine (ADR-005), read and written through `git2`
-  with vendored libgit2 (ADR-009). Release 0.1 needs only this one.
+  with vendored libgit2 (ADR-009).
 - Remote HTTP library (later): the same `LibraryStore` behind a hosted server.
 
 Local and hosted modes differ only in the adapter behind the same core (ADR-002).
@@ -48,7 +49,7 @@ that returns its commit id, or fails with `WriteError` and changes nothing:
   commit
   (TSK-082): `../core/library/writes/storing-authored-templates.md`.
 
-`GitLibrary` implements both ports.
+`GitLibrary` implements all of them: `LibraryStore`, `LibraryWriter`, `ReleaseStore` and `ReleaseWriter` (REQ-010). A core function that reads a library is given a `Library` (`library/handle.rs`): the `&dyn LibraryStore` and the `&dyn ReleaseStore` of one adapter together (`../core/library/versions/port/extending/core-code.md`).
 
 The git adapter is `GitLibrary` in `crates/library-git` (package `ctxm-library-git`, TSK-012): see
 `../core/library/storage-and-pins.md` for its layout, pinning and symlink rule.

@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, docs/cli.md]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Porcelain records
 
@@ -18,11 +18,15 @@ TSK-035 review):
   `conflict`, `mark`, `warning`, `kept`) through a private `FileFacts`, and `marks`/`update_marks`/`unapply_marks`,
   which the reviews share.
 - The fixed words of classifying fields are the core's (`crates/core/src/words.rs`, TSK-047): `name()` on
-  `ChangeKind`, `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk` and `WarningKind`. The API's enums use the
+  `ChangeKind`, `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk`, `WarningKind`, `ReleaseChange`, `LibraryWarning` and `ChangeSinceLatest`. The API's enums use the
   same methods, so the UI and the CLI cannot disagree; a new word goes into `docs/api/openapi.yaml` too.
 - `porcelain/draft.rs`: `draft`'s records (TSK-161), `no-longer-managed`, and the human wording and test of a file left behind (`KEPT_UNMANAGED`, `kept_unmanaged`, `kept_unmanaged_after`, re-exported); the source field of `draft-file`/`draft-line` comes from
   `commands/draft/lines.rs` (`Origin::source`).
 - `porcelain/projects.rs`: `update --all`'s `project`, `working-tree` and `outcome`.
+- `porcelain/release.rs`: `template release`'s `release`, `release-file` and `released`; `file_path` and `released_mode` are
+  the human review's too (`commands/template/release/review.rs`), so the two cannot disagree. `porcelain/mode.rs`:
+  `FileMode` (`plain`, `executable`, `cleared`), the one word for a file's executable mark in every review.
+- `porcelain/versions.rs`: `library-warning` (`library status`) and the `version` records `show` ends with.
 - `porcelain/authored.rs`: `template new`/`add`'s `stored`, and one entry's `added` with its `mark`s from `Added`
   (`commands/template/stored.rs` builds one per appended entry from the plan; TSK-092). `added` returns no
   `stored`: the caller prints it once, after every entry (TSK-114). The human `!! CAN RUN CODE` line under the
@@ -31,4 +35,4 @@ TSK-035 review):
 ## Kinds
 The kinds and the rules for their fields: `porcelain-kinds.md`.
 
-Tests: `porcelain/tests.rs`, `porcelain/plan/tests.rs`, `porcelain/authored/tests.rs`.
+Tests: `porcelain/tests.rs`, `porcelain/plan/tests.rs`, `porcelain/authored/tests.rs`, `porcelain/release/tests.rs`.

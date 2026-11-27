@@ -23,4 +23,4 @@ Taking template B out of [A, B] (`several.md`) re-plans A as an update, so each 
 `UnapplyRequest::Everything` runs `restore.md`'s table on every file, shared or not: the stored `rendered` holds every
 template's part, so one restore takes them all out. Unlike taking one out, an edit touching a section is kept by
 the Markdown restore and an edit inside one is `Keep(Conflict)` (held, no markers), never a conflicted `Modify`.
-A file the own layer writes is restored onto its original with the own part on it (`../../ctxm-folder/own-layer.md`).
+A file the own layer writes is restored onto its original with the own part on it (`../../ctxm-folder/own-layer-unapply.md`).

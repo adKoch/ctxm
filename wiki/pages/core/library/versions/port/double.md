@@ -6,7 +6,7 @@ reviewed: 2026-11-27
 
 `MemoryLibrary` is the double of the versions port: a library with a past, for any core test that needs releases, the library at a commit or a stored release.
 
-It lives in `crates/core/src/library/tests/memory_library.rs`, its write side in `memory_library/storing.rs`, beside `MemoryStore`, the double of `LibraryStore`. A `MemoryStore` is the library's content at one moment; a `MemoryLibrary` is a row of them, one per commit, with the releases that mark them. It answers as the port's contract says (`README.md`) and knows nothing of git.
+It lives in `crates/core/src/library/tests/memory_library.rs`, its write side in `memory_library/storing.rs`, beside `MemoryStore`, the double of `LibraryStore`. A `MemoryStore` is the library's content at one moment; a `MemoryLibrary` is a row of them, one per commit, with the releases that mark them. It answers as the port's contract says (`reading.md`) and knows nothing of git. `MemoryStore` is a `ReleaseStore` too, with no release and no commit, for a test that needs no past (`extending/core-code.md`).
 
 ## Building one
 | Builder | Sets up |
@@ -22,7 +22,7 @@ The owner's example of the order is three releases of one commit:
 ## Reading it
 - `commit()` is the id of the commit the library is at, as a project or a plan records it. Ids are full, 40 hex digits in lower case: `SHARED_PREFIX` (`c0de`), then the commit's place (`01` for the first), then zeros.
 - The library as it is now is `open_commit(&library.commit())`, its `library` field; the double is not a `LibraryStore` itself.
-- `open_commit` keeps the contract's ids (`README.md`): a full id or an abbreviation of 4 or more digits, in either case, opens the one commit it fits. `SHARED_PREFIX` fits every commit, so with two commits it is the error an ambiguous abbreviation gives. A release's name, a branch name or any other text finds none.
+- `open_commit` keeps the contract's ids (`reading.md`): a full id or an abbreviation of 4 or more digits, in either case, opens the one commit it fits. `SHARED_PREFIX` fits every commit, so with two commits it is the error an ambiguous abbreviation gives. A release's name, a branch name or any other text finds none.
 - `list_releases` gives the releases in the order they were built, which is no order a test may rely on.
 
 ## Storing a release

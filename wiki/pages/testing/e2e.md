@@ -1,14 +1,14 @@
 ---
 covers: [tests/**]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # End-to-end tests
 
-Part of the full tier (`tiers.md`), run by the tester at milestones and release end (`tests/e2e/`).
+The tests of `tests/e2e/`: the Rust ones run in `scripts/test.sh` (`tiers.md`), the scripted journeys at milestones.
 
 ## Approach
-Each test builds a temporary project (a throwaway directory with a temporary library), runs the real `ctxm`
-binary or server against it, and checks files on disk. Shared fixtures keep runs fast (`.claude/rules/clean-code.md` rule 17).
+Each test builds a temporary project, runs the real `ctxm`
+binary or server against it, and checks files on disk.
 
 ## Shared support
 - Fixtures and builders live in the `ctxm-e2e` library (`tests/e2e/src/`), used as `ctxm_e2e::<module>`; a test
@@ -22,10 +22,10 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
   extends it there. `write_conflicted_project(project, &ConflictedFiles { paths, conflicted, content })` records some of
   them as conflicted, as an update leaves them; the test writes the markers into the file (`cli_resolve.rs`).
 - A project applied through the binary, for `update` and `diff --incoming`: `update_sandbox::applied_rust()`
-  (`../cli/update-command/README.md`); change the library after it and commit again.
+  (`../cli/update-command/README.md`);
 - A project with the user's own files under a template, for `unapply` and `diff --original`:
   `unapply_sandbox::applied_team()` (`../cli/unapply-command/README.md`); `registry(&sandbox)` reads the home's registry,
-  `make_plain`/`make_executable`/`is_executable` handle the flag.
+  `make_plain`, `make_executable`, `is_executable` handle the flag.
 - The local server: `server_sandbox::Served` starts `ctxm serve --port 0` and sends raw HTTP;
   `Served::start_porcelain` runs `ctxm --porcelain serve` and returns its `library` and `serving` records too
   (`cli_serve.rs`); `served_machine::ServedMachine` is two registered projects (one conflicted, one with an update
@@ -34,16 +34,17 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
 - Several projects of one home and library, for `update --all`: `update_all_sandbox::Machine::with_projects(names)`
   applies `rust` to `<home>/<name>` each (registering them); `ApplySandbox::answering_in(folder, ..)` runs `ctxm -C
   <folder>` and `apply_sandbox::snapshot_of(folder)` snapshots any folder.
-- A project with its own `.claude/settings.json` and `.mcp.json`, for the JSON journey (REQ-005):
-  `json_sandbox::applied()` applies template `tools` (a fragment for each file) to it; the fragments, the project's
-  own contents, `ok(sandbox, args)` (answers `y`, must exit 0) and `squeezed(text)` (whitespace dropped) are there
-  too. `cli_json_journey.rs` is the apply/update/unapply demo, `cli_json_resolved_journey.rs` the owner's v0.5.0
-  smoke test (a conflict resolved, then `unapply`); `cli_json_array_replace.rs` pins an array entry
-  replaced on one or both sides (TSK-125, TSK-129).
-- A library with releases, honest or hostile, and a project locked by 0.7 (REQ-010): `release_tags`,
-  `released_templates`, `legacy_sandbox`; each case and how to add one: `helper-tools.md` (Release fixtures).
+- A project with its own `.claude/settings.json` and `.mcp.json`, for the JSON journey (REQ-005): `json_sandbox::applied()` applies template `tools`; `ok(sandbox, args)` (answers `y`, must exit 0) and `squeezed(text)` are there too. `cli_json_journey.rs` is the apply/update/unapply demo, `cli_json_resolved_journey.rs` the owner's v0.5.0 smoke test, `cli_json_array_replace.rs` pins an array entry replaced on one or both sides.
+- Libraries with releases, and a project locked by 0.7 (REQ-010): `release_tags`,
+  `released_templates`, `release_writing`, `legacy_sandbox`: `library-probes/release-fixtures.md`.
+- A project with a draft or an applied own part, for the draft's values and the unapply of an own part (REQ-011):
+  `draft_sandbox::drafted_rules()`, `applied_own_part_reading_a_default()`, `ok(&sandbox, args)` (must exit 0) and
+  `refused(&sandbox, args)` (exit 1, the project snapshot unchanged, `.ctxm/` included).
+- Streams: `ApplySandbox::answering_with_stdout_not_open` and `_discarded` (descriptor 1
+  closed, or the null device read-write), `run_without_library`; a test needing non-UTF-8 arguments or a stdout of
+  its own builds the `Command` (`cli_template_release_streams.rs`, `cli_output_errors.rs`).
 
-- `cli_journey.rs` (milestone 3): one user's `CLAUDE.md` through apply, edit, update, conflict, resolve, `update --all`
+- `cli_journey.rs`: one user's `CLAUDE.md` through apply, edit, update, conflict, resolve, `update --all`
   and unapply, checked against the original files; built from the sandboxes above.
 
 ## Release 0.1 scenarios (REQ-001 section 6, outline)
@@ -52,7 +53,5 @@ binary or server against it, and checks files on disk. Shared fixtures keep runs
 - `update --all` updates every registered project and stops on conflicts.
 - `unapply` restores the original files.
 - The web UI shows the same status and resolves a conflict that the CLI then sees as resolved.
-
-The release plan details these; this list is the requirement's outline.
 
 - **Rule (ADR-004):** a failed apply or update leaves the project as it was; failure paths deserve an e2e case.

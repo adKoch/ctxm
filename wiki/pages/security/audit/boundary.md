@@ -11,7 +11,7 @@ script, the controls, the hashes in `flake.lock` and the reviewed list decide (`
 
 | Abuse case | Answer | Where |
 |---|---|---|
-| Data or tools other than `flake.lock` pins: a shell entered before a refresh, variables set by hand to other values | refused | `require_shell_of_this_lock` asks the flake, offline |
+| Data or tools other than `flake.lock` pins: variables set by hand, the flake hash too (a shell entered before a refresh is entered again first) | refused | `require_shell_of_this_lock` asks the flake, offline |
 | A `cargo-audit` or `osv-scanner` earlier on `PATH` than the shell's | never run: the tools are started by path | `run_tool`, `scan_crates`, `scan_npm` |
 | Missing, empty or cut data | refused | the controls, `require_control_found` |
 | A tool that failed, an unreadable report, a lock that is missing or lists no package, an exit code and a report that disagree | refused | `answer.mjs`, `findings.mjs`, `require_report_read` |

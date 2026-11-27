@@ -30,12 +30,12 @@ template links it. A name twice adds nothing the second time (a diamond). Overri
 (`settle`, `Candidate`).
 
 ## The project's own layer
-`flatten_with_own(library, &templates, &own)` (`own.rs`; TSK-158, REQ-009 §2.5, ADR-022 §1) is `flatten_list` with a
+`flatten_with_own(library, &templates, own)` (`own.rs`; TSK-158, REQ-009 §2.5, ADR-022 §1) is `flatten_list` with a
 draft's `OwnFragment`s (`../../history/ctxm-folder/draft.md`) added after every template's entries, in the draft's
 order. They skip `settle`: an own entry never overrides or moves a template's entry for the same target; both stay,
 the own one last. With no own fragments the result is `flatten_list`'s.
-- An own entry: `fragment` is where the draft keeps its content (`own_fragment_path(target)`, not a library path, so
-  read it from the draft, not the store), `target`, `merge_type` and `render` as the draft gives them.
+- An own entry: `fragment` is where its content was read (`OwnFolder::content_path`; `OwnLayer { fragments, folder }` is the third argument): `own_fragment_path(target)` for a draft being applied or previewed, `.ctxm/own/<target>` for the applied layer (neither is a library path,
+  so it is never read from the store); `target`, `merge_type` and `render` as the draft gives them.
 - `source` is `OWN_LAYER` (`.`), a name `check_relative` refuses, so no template is ever mistaken for it;
   `FlatEntry::is_own` asks. The preview prints it as `from .`. `Flattened::template` still lists only templates.
 - Each target is checked by `check_relative` and must appear once; a refusal is `InvalidEntry` with template `.` and
