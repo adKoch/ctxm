@@ -5,12 +5,14 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
 use super::paths::escaped;
+use super::reading::ReadAt;
 use crate::merge_type::MergeType;
 
 /// One fragment going to one target path. `merge_type` is `None` when no template set one: the
 /// handler default applies (ADR-011). `render` opts the fragment into variable rendering
 /// (ADR-007; TSK-011). `source` is the template whose settings won, or `OWN_LAYER` for the
-/// project's own fragment.
+/// project's own fragment. `read_at` is where every reader of the fragment reads it: a template
+/// a versioned link brought is read as at that release (REQ-010 §3).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FlatEntry {
     pub fragment: String,
@@ -18,6 +20,7 @@ pub struct FlatEntry {
     pub merge_type: Option<MergeType>,
     pub render: bool,
     pub source: String,
+    pub read_at: ReadAt,
 }
 
 /// A template with everything resolved, in apply order. `variables` are the defaults of the

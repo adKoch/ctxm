@@ -4,11 +4,12 @@ use super::error::{EntryProblem, LibraryError};
 use super::flattened::FlatEntry;
 use super::manifest::FragmentItem;
 use super::paths::check_relative;
-use super::store::LibraryStore;
+use super::reading::Reading;
+use super::version::{RefusedName, TemplateReference};
 
-/// Checks the entries of one template; `template` names it in every error.
+/// Checks the entries of one template, read at `reading`; `template` names it in every error.
 pub(crate) struct EntryChecker<'a> {
-    pub store: &'a dyn LibraryStore,
+    pub reading: Reading<'a>,
     pub template: &'a str,
 }
 
@@ -23,11 +24,14 @@ impl EntryChecker<'_> {
             merge_type: self.parse_merge_type(entry, item)?,
             render: item.render,
             source: self.template.to_string(),
+            read_at: self.reading.at.clone(),
         })
     }
 
-    pub fn link(&self, entry: &str, name: &str) -> Result<(), LibraryError> {
-        self.check_path(entry, "link", name)
+    /// The template a link names, and the version if it names one. Only the name is checked
+    /// (`TemplateReference`): `a/@2.0` is refused for `a/`, `a@b/c` is a name.
+    pub fn link(&self, entry: &str, text: &str) -> Result<TemplateReference, LibraryError> {
+        TemplateReference::read(text).map_err(|refused| self.refuse(entry, link_problem(refused)))
     }
 
     pub fn duplicate(&self, entry: &str) -> LibraryError {
@@ -49,7 +53,7 @@ impl EntryChecker<'_> {
     }
 
     fn check_fragment_exists(&self, entry: &str, path: &str) -> Result<(), LibraryError> {
-        if self.store.fragment_exists(path)? {
+        if self.reading.content.fragment_exists(path)? {
             return Ok(());
         }
         Err(self.refuse(entry, EntryProblem::MissingFragment(path.to_string())))
@@ -75,5 +79,26 @@ impl EntryChecker<'_> {
             entry: entry.to_string(),
             problem,
         }
+    }
+}
+
+/// A link without a version is refused as a path, as before links could name one.
+fn link_problem(refused: RefusedName) -> EntryProblem {
+    let RefusedName {
+        name,
+        version,
+        problem,
+    } = refused;
+    match version {
+        None => EntryProblem::UnsafePath {
+            field: "link",
+            path: name,
+            problem,
+        },
+        Some(version) => EntryProblem::UnsafeLinkName {
+            name,
+            version,
+            problem,
+        },
     }
 }

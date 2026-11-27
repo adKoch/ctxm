@@ -6,7 +6,7 @@ use std::fmt;
 
 use super::Version;
 use crate::library::error::LibraryError;
-use crate::library::paths::check_relative;
+use crate::library::paths::{check_relative, PathProblem};
 
 /// A template named with or without one of its versions.
 ///
@@ -18,22 +18,48 @@ pub struct TemplateReference {
     version: Option<Version>,
 }
 
+/// A reference whose name `check_relative` refuses: the name, the version read after its last
+/// `@` (which the name does not include), and why the name is refused.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct RefusedName {
+    pub name: String,
+    pub version: Option<Version>,
+    pub problem: PathProblem,
+}
+
 impl TemplateReference {
-    /// Reads a reference as written. The name is checked as a link's name is; `text` names it
-    /// in the error.
+    /// Reads a reference as written. Only the name is checked, as a link's name is; a refusal
+    /// names it without the version.
     pub fn parse(text: &str) -> Result<Self, LibraryError> {
-        let (name, version) = split_at_version(text);
-        check_name(name, text)?;
-        Ok(Self {
-            name: name.to_string(),
-            version,
+        Self::read(text).map_err(|refused| LibraryError::InvalidName {
+            name: refused.name,
+            problem: refused.problem,
         })
+    }
+
+    /// `parse`, with a refusal that keeps the version read, for a caller that names both.
+    pub(crate) fn read(text: &str) -> Result<Self, RefusedName> {
+        let (name, version) = split_at_version(text);
+        match check_relative(name) {
+            Ok(()) => Ok(Self {
+                name: name.to_string(),
+                version,
+            }),
+            Err(problem) => Err(RefusedName {
+                name: name.to_string(),
+                version,
+                problem,
+            }),
+        }
     }
 
     /// The template at one of its versions. Printed, it is the link a release writes and the
     /// name of the release's git tag.
     pub fn at(name: &str, version: Version) -> Result<Self, LibraryError> {
-        check_name(name, name)?;
+        check_relative(name).map_err(|problem| LibraryError::InvalidName {
+            name: name.to_string(),
+            problem,
+        })?;
         Ok(Self {
             name: name.to_string(),
             version: Some(version),
@@ -71,11 +97,4 @@ fn split_at_version(text: &str) -> (&str, Option<Version>) {
         Ok(version) => (name, Some(version)),
         Err(_) => (text, None),
     }
-}
-
-fn check_name(name: &str, written: &str) -> Result<(), LibraryError> {
-    check_relative(name).map_err(|problem| LibraryError::InvalidName {
-        name: written.to_string(),
-        problem,
-    })
 }

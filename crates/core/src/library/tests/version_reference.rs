@@ -1,7 +1,7 @@
 //! `<name>` and `<name>@<version>`: links, arguments and tag names (REQ-010 A1.1, decided i).
 
 use super::version_support::version;
-use crate::library::{Item, LibraryError, Manifest, TemplateReference};
+use crate::library::{Item, LibraryError, Manifest, PathProblem, TemplateReference};
 
 fn read(text: &str) -> TemplateReference {
     TemplateReference::parse(text).unwrap_or_else(|error| panic!("{error}"))
@@ -121,4 +121,29 @@ fn a_template_at_a_version_prints_what_reads_back_as_itself() {
         assert_eq!(read(text), built);
     }
     assert!(TemplateReference::at("../x", version("1.0")).is_err());
+}
+
+// catches: a refusal that names `a/@2.0`, which has no empty segment, for a problem only its
+// name `a/` has.
+#[test]
+fn a_refused_reference_names_the_name_without_the_version() {
+    let refusal = TemplateReference::parse("a/@2.0").unwrap_err();
+
+    let expected = LibraryError::InvalidName {
+        name: "a/".to_string(),
+        problem: PathProblem::NotCanonical,
+    };
+    assert_eq!(refusal, expected);
+}
+
+// catches: a refused name that floods the terminal through its message, as a refused version
+// cannot.
+#[test]
+fn a_refused_name_is_shown_cut() {
+    let flooding = format!("{}/@2.0", "a".repeat(100_000));
+
+    let message = TemplateReference::parse(&flooding).unwrap_err().to_string();
+
+    assert!(message.len() < 400, "{}", message.len());
+    assert!(message.contains("..."), "{message}");
 }

@@ -25,14 +25,16 @@ pub(crate) struct RenderedFragment {
     pub rendered: Vec<u8>,
 }
 
-/// Every fragment file of `entries`, in template order.
+/// Every fragment file of `entries`, in template order, each read where its entry says
+/// (`FlatEntry::read_at`): an entry a versioned link brought is read as at that release.
 pub(crate) fn read(
     library: Library<'_>,
     entries: &[FlatEntry],
 ) -> Result<Vec<Fragment>, ApplyError> {
     let mut fragments = Vec::new();
     for entry in entries {
-        fragments.extend(read_entry(library.store, entry)?);
+        let content = entry.read_at.open(library)?;
+        fragments.extend(read_entry(content.store(), entry)?);
     }
     Ok(fragments)
 }

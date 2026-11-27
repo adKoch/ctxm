@@ -65,9 +65,10 @@ fn find_written<'a>(releases: &'a [Release], version: &Version) -> Option<&'a Re
     releases.iter().find(|release| &release.version == version)
 }
 
-/// A release whose commit the library does not hold is the store's failure: never a version
-/// that does not exist, and never the library as it is now.
-fn open_release<'a>(
+/// The library as it was at `release` of the template `reference` names. A release whose commit
+/// the library does not hold is the store's failure: never a version that does not exist, and
+/// never the library as it is now.
+pub(crate) fn open_release<'a>(
     store: &'a dyn ReleaseStore,
     reference: &TemplateReference,
     release: &Release,
