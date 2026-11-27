@@ -5,7 +5,7 @@
 
 use crate::apply::{ChangeKind, CodeRisk};
 use crate::handler::{ContentProblem, ContentSource, WarningKind};
-use crate::library::ReleaseChange;
+use crate::library::{LibraryWarning, ReleaseChange};
 use crate::unapply::{KeptReason, UnapplyChange};
 use crate::update::UpdateChange;
 
@@ -98,6 +98,17 @@ impl ReleaseChange {
             Self::Create => "create",
             Self::Modify => "modify",
             Self::Remove => "remove",
+        }
+    }
+}
+
+impl LibraryWarning {
+    /// What the library's status found: a `library-warning` record's classifying field.
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Unreleased { .. } => "unreleased",
+            Self::Unversioned { .. } => "unversioned",
+            Self::LinksOlder { .. } => "links-older",
         }
     }
 }

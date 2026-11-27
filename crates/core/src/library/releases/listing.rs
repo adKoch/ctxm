@@ -3,7 +3,7 @@
 //! take the template as a `TemplateReference`, so its name was checked before the store sees
 //! it.
 
-use super::{Release, ReleaseStore};
+use super::{Release, ReleaseStore, TemplateName};
 use crate::library::paths::escaped;
 use crate::library::store::{LibraryStore, StoreError};
 use crate::library::version::{TemplateReference, Version};
@@ -21,7 +21,20 @@ impl Releases {
         store: &dyn ReleaseStore,
         template: &TemplateReference,
     ) -> Result<Self, StoreError> {
-        let mut latest_first = store.list_releases(template.name())?;
+        Self::ordered(store, template.name())
+    }
+
+    /// Reads the releases of a template named on its own, as a whole: `team@2.0` is the
+    /// template `team@2.0`, whose releases are `team@2.0@1.1` and the like.
+    pub fn of_template(
+        store: &dyn ReleaseStore,
+        template: &TemplateName,
+    ) -> Result<Self, StoreError> {
+        Self::ordered(store, template.as_str())
+    }
+
+    fn ordered(store: &dyn ReleaseStore, name: &str) -> Result<Self, StoreError> {
+        let mut latest_first = store.list_releases(name)?;
         // A rank holds the version's text, so each is built once, not once per comparison.
         latest_first.sort_by_cached_key(Release::rank);
         Ok(Self { latest_first })
