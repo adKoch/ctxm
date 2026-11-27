@@ -142,3 +142,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   for W3). `v0.8-archive-hidden-characters` fix r1 b363d88c, inspector r2 running (reviewer passed r1); after its
   merge run main's check with `agents/*/tmp-task/` present (its proposal). Running: 4A, AD-A10, AD-A12 (standard-worker,
   library worktree from 8b5bf1f).
+- 2026-11-27 later: `v0.8-archive-hidden-characters` merged (78eaa326, 2 rounds; main's check passed with the real
+  `agents/*/tmp-task/` present; r2 nit proposal `hidden-characters-prune-dirs-only`). AD-A12 submitted 54d5d00,
+  AD-A13 reviewer running. Next: on AD-A12's merge start 5T (wave 16); AD-B5 after AD-A10 and AD-A12.
