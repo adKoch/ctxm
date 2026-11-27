@@ -151,3 +151,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-27 later: 4A submitted (2dbb781a + d7243cf6, lock format 8); its decisions ruled in decisions-0.8.md;
   inspector (Opus, with caselist) ∥ reviewer r1 running. Free slot left empty: no crate item until 4A merges, AD-B7
   waits for AD-A10, 5S for 5T. Running workers: AD-A10, 5T.
+- 2026-11-27 later: 4A merged (ea92c38a, 1 round; nits placed in the plan; T-4 caselist saved). Q-O10 and Q-M6
+  decided. 4B started (foundation-worker, Opus, from 113f7946). Running: AD-A10, 5T, 4B (3 workers). Next free slot:
+  4M (e2e helpers), then AD-B7 after AD-A10, 5S after 5T.
