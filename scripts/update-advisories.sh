@@ -10,7 +10,9 @@
 # refusing when flake.lock changed since the copy. Nix answers from its cache when it cannot reach GitHub, so the
 # newest commits are asked of the upstream first (scripts/lib/advisories-upstream.sh) and a new lock that does not
 # pin them is refused: a refresh that did not reach the upstream reports no data and installs nothing. Afterwards run
-# scripts/audit.sh and commit flake.lock by itself (nix rule 3).
+# scripts/audit.sh and commit flake.lock by itself (nix rule 3), unless the new data brings a finding: an accepted
+# entry for it lands in the same commit, and an upgrade that clears it is committed first, by itself
+# (wiki/pages/security/audit/accepted-advisories/adding.md).
 # It runs in the default shell: it must work when the data pinned now can no longer be fetched or built.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
@@ -54,7 +56,7 @@ install_new_data() {
   describe_new_data
   require_controls_on_new_data
   replace_lock
-  printf 'flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock by itself\n'
+  printf 'flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock as docs/scripts.md says\n'
 }
 
 # A folder of this run, so two refreshes never share one (nix rule 8). What would stop the refresh at its end, or

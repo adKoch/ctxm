@@ -28,7 +28,7 @@ The table of scripts is `docs/scripts.md`; this page says when to run which.
 | Tests only | `scripts/test.sh` (unit tests, golden vectors, the scripts' Node tests, the web UI's tests) |
 | A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`packaging/README.md`); then `scripts/audit.sh` |
 | A review, a milestone test, the final test | `scripts/audit.sh`, the dependency audit; not a step of `check.sh` (`../security/audit/README.md`) |
-| The advisory data is old (the start of a release, before a release candidate) | `scripts/update-advisories.sh`, then `scripts/audit.sh`, then commit `flake.lock` by itself |
+| The advisory data is old (the start of a release, before a release candidate) | `scripts/update-advisories.sh`, then `scripts/audit.sh`, then commit `flake.lock` as `../security/audit/accepted-advisories/adding.md` says |
 | The web UI in a real browser (a milestone) | `scripts/browser-check.sh [driver ...]`, outside `check.sh` (`../web-ui/checks/browser-drivers/README.md`) |
 | A release binary | `nix build` (`packaging/README.md`) |
 | `ctxm` on your `PATH` | `scripts/install.sh [folder]` (`packaging/README.md`) |

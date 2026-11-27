@@ -4,7 +4,7 @@ reviewed: 2026-11-27
 ---
 # Extending the dependency audit
 
-How to add an ecosystem or a lock to `scripts/audit.sh` and what a change must keep; the refresh is in `refresh.md`, an accepted advisory in `accepted-advisories.md`; what the audit refuses and why is in `README.md`.
+How to add an ecosystem or a lock to `scripts/audit.sh` and what a change must keep; the refresh is in `refresh.md`, an accepted advisory in `accepted-advisories/`; what the audit refuses and why is in `README.md`.
 
 ## Adding an ecosystem
 npm is the worked example beside crates: `scan_npm`, `npmFindings`, `controls/npm.json`, `readNpmRecords`. Another
