@@ -19,20 +19,21 @@ use ctxm_library_git::GitLibrary;
 
 pub use draft::DraftCommand;
 
-use crate::cli::{Command, TemplateCommand};
+use crate::cli::Command;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::location::{self, LibraryLocation};
 use crate::output::Output;
+use crate::reviewed_run;
 
 pub fn run(
     command: &Command,
     environment: &Environment,
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
-    if shows_a_review_to_be_seen(command) {
-        output.ensure_open()?;
+    if let Some(run) = reviewed_run::of(command) {
+        output.ensure_open(run)?;
     }
     match command {
         Command::Apply(arguments) => apply::run(arguments, environment, output),
@@ -49,29 +50,6 @@ pub fn run(
         Command::Serve { port } => serve::run(*port, environment, output),
         Command::Config(command) => config::run(command, environment, output),
         Command::Version => version::print(output),
-    }
-}
-
-/// A run whose review must be seen: it asks about it, or as a dry run it is its only result. With
-/// stdout closed such a run refuses before planning (`.claude/rules/cli.md` 7). A `--yes <id>` run
-/// follows a dry run whose review was shown (rule 8), so it goes on. Every template subcommand is
-/// named, so a new one cannot compile without saying whether it asks.
-fn shows_a_review_to_be_seen(command: &Command) -> bool {
-    match command {
-        Command::Apply(arguments) => arguments.yes.is_none(),
-        Command::Update(arguments) => arguments.yes.is_none(),
-        Command::Unapply(arguments) => arguments.yes.is_none(),
-        Command::Template(TemplateCommand::New(_) | TemplateCommand::Add(_)) => false,
-        Command::Templates
-        | Command::Show { .. }
-        | Command::Status
-        | Command::Diff(_)
-        | Command::Draft(_)
-        | Command::Resolve { .. }
-        | Command::Library(_)
-        | Command::Serve { .. }
-        | Command::Config(_)
-        | Command::Version => false,
     }
 }
 

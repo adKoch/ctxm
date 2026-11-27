@@ -102,9 +102,9 @@ impl ApplySandbox {
         answered(command, "")
     }
 
-    /// Runs `ctxm -C <project> <arguments>` with `answers` as stdin and descriptor 1 closed,
-    /// not a pipe.
-    pub fn answering_with_stdout_closed(&self, answers: &str, arguments: &[&str]) -> Output {
+    /// Runs `ctxm -C <project> <arguments>` with `answers` as stdin and descriptor 1 not open (a shell
+    /// closes it with `>&-`), not a pipe.
+    pub fn answering_with_stdout_not_open(&self, answers: &str, arguments: &[&str]) -> Output {
         self.answering_redirected(">&-", answers, arguments)
     }
 

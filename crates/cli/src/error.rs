@@ -6,6 +6,8 @@ use std::path::Path;
 
 use ctxm_core::library::escaped;
 
+use crate::reviewed_run::ReviewedRun;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CliError {
     /// Neither `HOME` nor an absolute XDG directory is set.
@@ -18,8 +20,8 @@ pub enum CliError {
     LibraryExists { path: String },
     /// Stdout was closed by the reader (`ctxm templates | head`): exit 1 without a message.
     OutputClosed,
-    /// Stdout was closed before ctxm started, so a review nobody can see is refused: exit 1.
-    OutputNotOpen,
+    /// Stdout was not open when ctxm started, so this run's review would reach nobody.
+    OutputNotOpen(ReviewedRun),
     /// A failure with its own message: the library, the config file, the file system.
     Failed(String),
 }
@@ -65,12 +67,7 @@ impl fmt::Display for CliError {
                 "there is already something at {path}; nothing was changed"
             ),
             Self::OutputClosed => write!(formatter, "the output was closed"),
-            Self::OutputNotOpen => write!(
-                formatter,
-                "the output is closed, so the question would ask about a review nobody can see; \
-                 nothing was written. Run the command again with its output open (a terminal, a \
-                 pipe or a file), or with `--yes <id>` after a dry run"
-            ),
+            Self::OutputNotOpen(run) => formatter.write_str(run.refusal()),
             Self::Failed(message) => formatter.write_str(message),
         }
     }

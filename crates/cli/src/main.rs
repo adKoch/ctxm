@@ -11,6 +11,7 @@ mod location;
 mod output;
 mod porcelain;
 mod registry;
+mod reviewed_run;
 mod style;
 
 use std::process::ExitCode;
