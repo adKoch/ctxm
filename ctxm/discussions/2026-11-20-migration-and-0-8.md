@@ -256,3 +256,9 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   archive `agents/tester/` (before the templates; "add nothing") holds raw hidden characters (bidi or zero-width) in
   6 files, 7 places, among them runnable `.mjs` and `.sh`. No check reads the archive. Leave the archive as it is, or
   replace them by their escapes (a change to the archive)?
+
+## Models (2026-11-27)
+- Owner: "we are using too much fable. let's temporarily switch over our agents to opus instead of fable and next
+  week limit revert". main: the two roles on Fable (`inspector`, `foundation-worker`, both managed files written by
+  the templates) are started on Opus by main's per-call model choice; no file changes, so no ctxm draft. Back to the
+  files' models next week, from 2026-12-04. The worker already running on Fable (2G) finishes on Fable.
