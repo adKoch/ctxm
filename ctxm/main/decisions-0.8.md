@@ -93,3 +93,20 @@ file at the RC.
 - The milestone 2/3 task folders (including `REQ-011-T2-unapply-refusals`) were deleted before the planner asked to
   keep them; their nits live on in the proposal files and plan notes, which are the items' sources now.
 - The (b) proposals (51): main decides them in one pass before the RC, logged here.
+
+## 4A's decisions (foundation-worker `REQ-010-4A-version-pins`, submission 2dbb781a + d7243cf6)
+1. Test labels `"c1"`/`"c2"` renamed to `"c1c1"`/`"c2c2"` (commit d7243cf6): accepted. The approved abuse case "a
+   commit pin that is too short or not hex" makes those labels invalid input; the rename keeps every assertion's
+   meaning (two follow the label) and passes on the old code. It is not an edit to make a failing check pass, so
+   clean-code rule 19 holds; lowering the shortest commit id instead would drop an approved refusal.
+2. A version pin whose release was deleted is refused (`PinError::Gone`): accepted, fail closed; nothing shows the
+   recorded commit is still that version.
+3. Until 4C, `update` on a version-pinned template writes a commit pin and such a project is never "up to date":
+   accepted as interim (only hand-edited locks reach it); 4C must end it, and its caselist checks it.
+4. Take-out keeps the other templates' recorded pins: accepted (identical for 0.7 projects, right for mixed pins).
+5. `InvalidField` names the template: accepted.
+6. The page `version-pins.md` became the folder `version-pins/`: 4C reads `version-pins/README.md`.
+7. 2C's notes for 4A not done (all but nit i): the core parts go to 4J (core tidy), the e2e and fixture parts to 4M
+   (e2e helpers); saved as proposal `2c-notes-left-by-4a`.
+- Proposal `one-commit-id-check` (core `is_commit_id` repeated in library-git and `MemoryLibrary`): placed in 4K
+  (release store, "a commit pin must be a commit"). 4A's `Docs:` lines go to W3.

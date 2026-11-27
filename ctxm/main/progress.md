@@ -148,3 +148,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-27 later: AD-A12 merged in the library (b4890a6, 1 round, reviewer PASS). 5T started
   (`REQ-012-5T-browser-drivers-look`, foundation-worker on Opus, from ede88081). Running: 4A, AD-A10, 5T.
   AD-B5 (main) after AD-A10 merges.
+- 2026-11-27 later: 4A submitted (2dbb781a + d7243cf6, lock format 8); its decisions ruled in decisions-0.8.md;
+  inspector (Opus, with caselist) ∥ reviewer r1 running. Free slot left empty: no crate item until 4A merges, AD-B7
+  waits for AD-A10, 5S for 5T. Running workers: AD-A10, 5T.
