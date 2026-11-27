@@ -250,3 +250,9 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
 - Q-O14 answered (owner, "Accept the limit"): the early-KILL window of setpriv's children stays a documented limit
   of the browser check; no new program by path, no change to `ctxm serve` for it in 0.8 (proposals
   `early-kill-window`, `serve-ends-on-closed-pipe` stay for later).
+
+## 2F merged (2026-11-27): for the owner
+- Information and a question (Q-O15, open, not blocking): the new hidden-character check passes today's tree. The
+  archive `agents/tester/` (before the templates; "add nothing") holds raw hidden characters (bidi or zero-width) in
+  6 files, 7 places, among them runnable `.mjs` and `.sh`. No check reads the archive. Leave the archive as it is, or
+  replace them by their escapes (a change to the archive)?
