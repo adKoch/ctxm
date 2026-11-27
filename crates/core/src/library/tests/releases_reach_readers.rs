@@ -52,7 +52,7 @@ fn apply_request<'a>(
     ApplyRequest {
         template: "go",
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         values,
         project,
     }
@@ -62,7 +62,7 @@ fn draft() -> Draft {
     Draft {
         templates: vec!["go".to_string()],
         values: BTreeMap::new(),
-        commit: "c1".to_string(),
+        commit: "c1c1".to_string(),
         own: Vec::new(),
     }
 }
@@ -109,7 +109,7 @@ fn applying_and_updating_plan_the_same_with_releases() {
     let update = UpdateRequest {
         template: "go",
         source: "local",
-        commit: "c2",
+        commit: "c2c2",
         values: &values,
         project: &project,
     };
@@ -131,7 +131,7 @@ fn a_draft_plans_and_previews_the_same_with_releases() {
     let request = PreviewRequest {
         draft: &draft,
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         project: &project,
     };
 
@@ -153,7 +153,7 @@ fn copying_composing_linking_and_authoring_plan_the_same_with_releases() {
         let copy = CopyRequest {
             name: "go-copy".to_string(),
             sources: sources.clone(),
-            commit: "c1".to_string(),
+            commit: "c1c1".to_string(),
         };
         let composed = ComposeRequest {
             name: "go-mix".to_string(),
@@ -161,7 +161,7 @@ fn copying_composing_linking_and_authoring_plan_the_same_with_releases() {
                 template: "go".to_string(),
                 follow: false,
             }],
-            commit: "c1".to_string(),
+            commit: "c1c1".to_string(),
             description: None,
         };
         let link = LinkRequest {

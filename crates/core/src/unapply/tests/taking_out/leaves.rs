@@ -65,7 +65,7 @@ fn nothing_of_it_comes_back_on_a_later_update() {
     let request = UpdateRequest {
         template: "a",
         source: "local",
-        commit: "c2",
+        commit: "c2c2",
         values: &values,
         project: &project_builtins,
     };

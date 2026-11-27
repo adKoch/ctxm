@@ -14,7 +14,7 @@ fn plan_at_c1(library: &MemoryStore, project: &MemoryProject) -> UpdatePlan {
     let request = UpdateRequest {
         template: "go",
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         values: &BTreeMap::new(),
         project: &project_builtins,
     };

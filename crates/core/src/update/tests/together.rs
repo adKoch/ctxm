@@ -73,14 +73,14 @@ fn applied_together() -> MemoryProject {
     let request = ApplyRequest {
         template: "a",
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         values: &values,
         project: &builtins(),
     };
     let applied = plan_apply(Library::of(&library), &project, &request).unwrap();
     project.write_all(applied.write_plan()).unwrap();
     list_b(&mut project);
-    let together = update(&library, &project, "c1");
+    let together = update(&library, &project, "c1c1");
     project.write_all(together.write_plan()).unwrap();
     project
 }
@@ -90,7 +90,7 @@ fn list_b(project: &mut MemoryProject) {
     history.templates.push(AppliedTemplate {
         name: "b".to_string(),
         source: "local".to_string(),
-        commit: "c1".to_string(),
+        commit: "c1c1".to_string(),
     });
     let lock = compose_update(&history.sorted(), &UpdatedFiles::default()).unwrap();
     project.write_all(&lock).unwrap();
@@ -129,7 +129,7 @@ fn a_shared_file_keeps_both_templates_parts_and_the_owners_edit() {
     let mine = "# A\n\nFrom a.\n\nMy own.\n\n# B\n\nFrom b.\n";
     edit(&mut project, "CLAUDE.md", mine);
 
-    let plan = update(&b_changed(), &project, "c2");
+    let plan = update(&b_changed(), &project, "c2c2");
 
     let claude = file(&plan, "CLAUDE.md");
     let expected = "# A\n\nFrom a.\n\nMy own.\n\n# B\n\nFrom b, newer.\n";
@@ -140,20 +140,20 @@ fn a_shared_file_keeps_both_templates_parts_and_the_owners_edit() {
 
 #[test]
 fn every_template_moves_to_the_new_commit() {
-    let plan = update(&b_changed(), &applied_together(), "c2");
+    let plan = update(&b_changed(), &applied_together(), "c2c2");
 
     let templates = plan.history().templates.iter();
     let pins: Vec<(&str, &str)> = templates
         .map(|template| (template.name.as_str(), template.commit.as_str()))
         .collect();
-    assert_eq!(pins, [("a", "c2"), ("b", "c2")]);
+    assert_eq!(pins, [("a", "c2c2"), ("b", "c2c2")]);
 }
 
 #[test]
 fn a_file_only_the_dropping_template_wrote_is_dropped_as_in_0_6() {
     let library = b_changed().with_template("a", A_C2);
 
-    let plan = update(&library, &applied_together(), "c2");
+    let plan = update(&library, &applied_together(), "c2c2");
 
     let dropped = file(&plan, "notes/a.md");
     assert_eq!(
@@ -167,7 +167,7 @@ fn a_file_only_the_dropping_template_wrote_is_dropped_as_in_0_6() {
 fn a_file_a_template_joins_lists_both_templates() {
     let library = b_changed().with_template("a", A_C2);
 
-    let plan = update(&library, &applied_together(), "c2");
+    let plan = update(&library, &applied_together(), "c2c2");
 
     assert_eq!(templates_of(&plan, "shared.md"), ["b", "a"]);
     let shared = text(file(&plan, "shared.md").content.as_ref());
@@ -183,7 +183,7 @@ fn the_owners_edit_of_lines_a_template_changes_is_a_conflict() {
     let mine = "# A\n\nFrom a.\n\n# B\n\nFrom me.\n";
     edit(&mut project, "CLAUDE.md", mine);
 
-    let plan = update(&b_changed(), &project, "c2");
+    let plan = update(&b_changed(), &project, "c2c2");
 
     let claude = file(&plan, "CLAUDE.md");
     assert!(claude.conflicted);

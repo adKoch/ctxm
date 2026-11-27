@@ -30,7 +30,7 @@ fn apply(library: &MemoryStore, project: &mut MemoryProject) {
     let request = ApplyRequest {
         template: "go",
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         values: &values,
         project: &builtins,
     };
@@ -43,7 +43,7 @@ fn update(library: &MemoryStore, project: &mut MemoryProject) {
     let request = UpdateRequest {
         template: "go",
         source: "local",
-        commit: "c2",
+        commit: "c2c2",
         values: &values,
         project: &builtins,
     };
