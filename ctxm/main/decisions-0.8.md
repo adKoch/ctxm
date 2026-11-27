@@ -160,3 +160,4 @@ file at the RC.
 - 2026-11-27, slot slip: AD-B7 took 4M's slot while 4M was in review, so 4M's fix round 1 makes four writers at once
   (5T, 4B, AD-B7, 4M's problem-solver). Their files do not overlap. From now an item keeps its slot until it merges;
   nothing new starts until two of the four are done.
+- 4M fix r1 touched a seventh test file outside the plan's list (`cli_update_all_refusals.rs`), the same kind as nit 11's six: accepted.

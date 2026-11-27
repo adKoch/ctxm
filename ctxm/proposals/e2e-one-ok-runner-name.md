@@ -1,0 +1,5 @@
+# e2e-one-ok-runner-name
+Proposed by: inspector (4M r1) and problem-solver (4M fix round 1), task `REQ-010-4M-e2e-helpers`.
+
+Inspector: "Proposed: rename one of the two shared `ok` helpers (`json_sandbox::ok`, which answers `y`, and `expected_runs::ok`, which uses an empty stdin), and fold the `m07_*` copies into one of them. Two shared functions with one name and different stdin are easy to swap by mistake."
+Also (inspector): "Proposed: give the library's fragment path one owner (for example `library_repo::fragment_path`) ..." — done in 4M fix round 1.
