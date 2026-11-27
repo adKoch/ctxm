@@ -11,8 +11,8 @@ use super::record;
 /// - `unversioned`: the latest version the template has, then how it differs from it
 ///   (`ChangeSinceLatest`'s word: `edited` or `newer-links`);
 /// - `links-older`: the template linked, the version linked, its latest version;
-/// - `unreadable`: the core's error message (`LibraryError`'s text, whose names it already
-///   escapes), which `record` escapes again as every field.
+/// - `unreadable`: why the status could not read the template, the core's message with its names
+///   unescaped (`LibraryError::raw_message`), so `record` escapes it once, as every field.
 pub fn library_warning(warning: &LibraryWarning) -> String {
     let mut fields = vec![warning.name().to_string(), template_of(warning).to_string()];
     fields.extend(details(warning));
@@ -60,6 +60,6 @@ fn details(warning: &LibraryWarning) -> Vec<String> {
             latest,
             ..
         } => vec![linked.clone(), links.to_string(), latest.to_string()],
-        LibraryWarning::Unreadable { error, .. } => vec![error.to_string()],
+        LibraryWarning::Unreadable { error, .. } => vec![error.raw_message()],
     }
 }

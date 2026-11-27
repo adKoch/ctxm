@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use super::quoted;
+use super::Names;
 use crate::library::paths::PathProblem;
 use crate::library::version::Version;
 use crate::merge_type::MergeType;
@@ -37,46 +37,46 @@ pub enum EntryProblem {
         merge_type: MergeType,
     },
 }
-
-impl fmt::Display for EntryProblem {
+impl EntryProblem {
+    /// The reason, with the names it holds shown as `names` says (`LibraryError::raw_message`).
     // One match over every variant reads better than splitting it (clean-code, Exceptions).
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+    pub(crate) fn message(&self, names: Names) -> String {
         match self {
-            Self::Incomplete => {
-                formatter.write_str("an entry is a `link`, or a `fragment` with a `target`")
-            }
-            Self::LinkWithSettings => formatter.write_str("a `link` entry takes no other key"),
+            Self::Incomplete => "an entry is a `link`, or a `fragment` with a `target`".to_string(),
+            Self::LinkWithSettings => "a `link` entry takes no other key".to_string(),
             Self::MissingFragment(path) => {
-                write!(formatter, "the library has no fragment {}", quoted(path))
+                format!("the library has no fragment {}", names.quoted(path))
             }
-            Self::UnknownMergeType(name) => {
-                write!(formatter, "unknown merge type {}", quoted(name))
-            }
+            Self::UnknownMergeType(name) => format!("unknown merge type {}", names.quoted(name)),
             Self::UnsafePath {
                 field,
                 path,
                 problem,
-            } => write!(formatter, "{field} {} is refused: {problem}", quoted(path)),
+            } => format!("{field} {} is refused: {problem}", names.quoted(path)),
             Self::UnsafeLinkName {
                 name,
                 version,
                 problem,
-            } => write!(
-                formatter,
+            } => format!(
                 "the linked name {} is refused: {problem} (`{version}`, after the last `@`, is \
                  read as the version)",
-                quoted(name)
+                names.quoted(name)
             ),
-            Self::Duplicate => formatter.write_str("the same fragment and target are listed twice"),
+            Self::Duplicate => "the same fragment and target are listed twice".to_string(),
             Self::UnsupportedMergeType {
                 target,
                 handler,
                 merge_type,
-            } => write!(
-                formatter,
+            } => format!(
                 "target {}: the {handler} handler does not support the merge type `{merge_type}`",
-                quoted(target)
+                names.quoted(target)
             ),
         }
+    }
+}
+
+impl fmt::Display for EntryProblem {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.message(Names::Escaped))
     }
 }

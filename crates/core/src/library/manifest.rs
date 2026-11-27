@@ -6,7 +6,6 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 
 use super::error::{EntryProblem, LibraryError};
-use super::paths::escaped;
 use super::variables::check_names;
 
 // Changing the description in the text: `manifest/description.rs`.
@@ -138,13 +137,12 @@ impl RawEntry {
 }
 
 impl Item {
-    /// How errors point at the entry: its number and what it names.
+    /// How errors point at the entry: its number and what it names, as it is. The error that
+    /// carries it escapes it with the rest of its message (`LibraryError::InvalidEntry`).
     pub fn label(&self, number: usize) -> String {
         match self {
-            Item::Link(name) => format!("entry {number} (link `{}`)", escaped(name)),
-            Item::Fragment(item) => {
-                format!("entry {number} (fragment `{}`)", escaped(&item.fragment))
-            }
+            Item::Link(name) => format!("entry {number} (link `{name}`)"),
+            Item::Fragment(item) => format!("entry {number} (fragment `{}`)", item.fragment),
         }
     }
 }
