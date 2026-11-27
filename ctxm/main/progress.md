@@ -21,7 +21,7 @@
 - Merged: `REQ-012-2F-default-shell-check` (649bb988, 2 rounds; r2 nits to 2G, 2H; Q-O15 to the owner).
 - Merged: `REQ-012-2J-browser-pipe` (43a50054, 2 rounds; r2 nits to 5T, W2).
 - Merged: `REQ-010-3K-releases-reach-readers` (0945268a, 2 rounds; r2 nits to 3D, W2).
-  - `REQ-010-3D-follow-versions` (core): r1 reviewer PASS (1 nit), inspector 1 blocking + 6 nits; problem-solver fix round 1 running.
+  - `REQ-010-3D-follow-versions` (core): r1 reviewer PASS (1 nit), inspector 1 blocking + 6 nits; fix round 1 done (9f3abedf, finding 1 + nits 2, 4-7, part of 3); inspector r2 (Opus) running. Proposal `open-each-release-once` saved.
   - `REQ-012-2G-audit-followups` (scripts): submitted d080c7ce, 098921f9 on db6962aa; reviewer r1 PASS (1 nit: docs/scripts.md 281 lines, no reason); inspector r1 (Opus) running. Proposals `zip-name-guard-case`, `real-refresh-in-release-test` saved; its Docs: lines in its submission.md for maintenance.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
