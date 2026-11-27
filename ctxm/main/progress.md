@@ -127,5 +127,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   reviewer's tracked note update (TSK-006 round 2, 2026-10-11). And check `git merge-tree` for conflicts before
   merging a task branch; a conflict goes back to the worker.
 - In flight (2026-11-27, after the delegation): `v0.8-W2` (librarian), `v0.8-url-upgrade` (d171475d; inspector ∥ reviewer running),
-  AD-B3 fix round 2 (problem-solver, library; Q-O17's design). Queued: `v0.8-archive-hidden-characters` (Q-O15) after
+  AD-B3 fix round 2 done (54af6f1, Q-O17's design); AD-B4 inspector r3 (Opus) running, the last round. Queued: `v0.8-archive-hidden-characters` (Q-O15) after
   W2; the Q-O12 counted-calls AD item after AD-B3; then milestone 4 (4A) after W2.
