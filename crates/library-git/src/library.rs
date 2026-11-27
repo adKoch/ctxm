@@ -71,7 +71,10 @@ fn pin_error(problem: PinProblem, path: &Path, commit: &str) -> OpenError {
     let (path, commit) = (path.to_path_buf(), commit.to_string());
     match problem {
         PinProblem::NotAnId => OpenError::NotACommitId { path, commit },
-        PinProblem::Unknown => OpenError::UnknownCommit { path, commit },
+        // `OpenError` has no word for a failed read, so a pin git cannot read is unknown.
+        PinProblem::Unknown | PinProblem::Unreadable(_) => {
+            OpenError::UnknownCommit { path, commit }
+        }
         PinProblem::Ambiguous => OpenError::AmbiguousCommit { path, commit },
     }
 }

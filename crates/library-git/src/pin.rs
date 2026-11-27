@@ -20,6 +20,8 @@ pub(crate) enum PinProblem {
     NotAnId,
     Unknown,
     Ambiguous,
+    /// Git could not read the objects; its error is the cause.
+    Unreadable(git2::Error),
 }
 
 /// The commit `HEAD` points to, or `None` in a repository without commits.
@@ -50,6 +52,7 @@ pub(crate) fn commit_with_id(
         Ok(object) => Ok(object.as_commit().map(|commit| commit.id())),
         Err(PinProblem::Ambiguous) => only_commit_starting(repository, text),
         Err(PinProblem::NotAnId | PinProblem::Unknown) => Ok(None),
+        Err(PinProblem::Unreadable(error)) => Err(unreadable(error)),
     }
 }
 
@@ -64,7 +67,8 @@ fn object_with_id<'a>(repository: &'a Repository, text: &str) -> Result<Object<'
     };
     found.map_err(|error| match error.code() {
         ErrorCode::Ambiguous => PinProblem::Ambiguous,
-        _ => PinProblem::Unknown,
+        ErrorCode::NotFound => PinProblem::Unknown,
+        _ => PinProblem::Unreadable(error),
     })
 }
 

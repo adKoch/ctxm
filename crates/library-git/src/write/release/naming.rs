@@ -5,14 +5,12 @@
 
 use std::fs;
 
-use ctxm_core::library::{
-    NameRefusal, NewRelease, ReleaseError, TemplateReference, Version, WriteError,
-};
+use ctxm_core::library::{NameRefusal, NewRelease, ReleaseError, WriteError};
 use git2::{ErrorCode, Repository, Tag};
 
 use super::super::failed;
 use crate::placement::folders_of;
-use crate::releases::tag_files;
+use crate::releases::{release_named, tag_files, TAGS};
 
 const TAG_PREFIX: &str = "refs/tags/";
 
@@ -85,7 +83,8 @@ fn tags_below(repository: &Repository, name: &str) -> Result<Vec<String>, WriteE
         let reference = reference.map_err(failed)?;
         names.push(String::from_utf8_lossy(reference.name_bytes()).into_owned());
     }
-    let files = tag_files(repository).map_err(|error| WriteError::Failed(error.to_string()))?;
+    let files =
+        tag_files(repository).map_err(|error| WriteError::Failed(format!("{TAGS}: {error}")))?;
     names.extend(files.into_iter().filter(|file| file.starts_with(&folder)));
     let tag_names = names
         .iter()
@@ -93,23 +92,14 @@ fn tags_below(repository: &Repository, name: &str) -> Result<Vec<String>, WriteE
     Ok(tag_names.map(str::to_string).collect())
 }
 
-/// Beside a release, the refusal names it; beside a tag that is no release (a name outside the
-/// grammar, or one git refuses), it names the tag as a path the library uses.
+/// The refusal names what the name sits beside: a release (`releases::release_named`), or a tag
+/// that is no release (a name outside the grammar, or one git refuses).
 fn beside(release: &NewRelease, other: &str) -> ReleaseError {
-    match release_named(other) {
-        Some((template, version)) => {
-            unusable(release, NameRefusal::BesideRelease { template, version })
-        }
-        None => WriteError::Occupied(format!("{TAG_PREFIX}{other}")).into(),
-    }
-}
-
-/// The template and version a tag of this name releases, if it is a release at all.
-fn release_named(tag: &str) -> Option<(String, Version)> {
-    if !Tag::is_valid_name(tag) {
-        return None;
-    }
-    let reference = TemplateReference::parse(tag).ok()?;
-    let version = reference.version()?.clone();
-    Some((reference.name().to_string(), version))
+    let reason = match release_named(other) {
+        Some((template, version)) => NameRefusal::BesideRelease { template, version },
+        None => NameRefusal::BesideTag {
+            tag: other.to_string(),
+        },
+    };
+    unusable(release, reason)
 }

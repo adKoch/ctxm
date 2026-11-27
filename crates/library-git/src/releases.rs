@@ -33,7 +33,7 @@ use crate::tree::failure;
 const EVERY_TAG: &str = "refs/tags/*";
 const TAG_PREFIX: &str = "refs/tags/";
 /// What a failure to list the tags is about, in place of a path.
-const TAGS: &str = "the library's tags";
+pub(crate) const TAGS: &str = "the library's tags";
 /// The commit a library opened by `open_commit` reads, in its messages.
 const COMMIT_OPENED: &str = "the commit opened";
 
@@ -100,20 +100,24 @@ fn release_of(
     }))
 }
 
-/// The version of `template` that the tag with this full reference name releases, or `None`:
-/// the name must be `<template>@<version>` as the core reads that text, so the last `@` alone
-/// separates the version, and a name that only starts like the template is another template's.
-/// A name git refuses as a tag releases nothing, whatever it reads as.
+/// The version of `template` that the tag with this full reference name releases, or `None`.
 fn version_released(reference_name: &str, template: &str) -> Option<Version> {
-    let tag_name = reference_name.strip_prefix(TAG_PREFIX)?;
+    let (name, version) = release_named(reference_name.strip_prefix(TAG_PREFIX)?)?;
+    (name == template).then_some(version)
+}
+
+/// The release a tag of this name (without `refs/tags/`) is, or `None` for a tag that is no
+/// release: the one rule for the listing and for a release's write (`write/release/naming.rs`).
+/// The name must be `<template>@<version>` as the core reads that text, so the last `@` alone
+/// separates the version, and a name that only starts like a template is another template's.
+/// A name git refuses as a tag releases nothing, whatever it reads as.
+pub(crate) fn release_named(tag_name: &str) -> Option<(String, Version)> {
     if !Tag::is_valid_name(tag_name) {
         return None;
     }
     let release = TemplateReference::parse(tag_name).ok()?;
-    if release.name() != template {
-        return None;
-    }
-    release.version().cloned()
+    let version = release.version()?.clone();
+    Some((release.name().to_string(), version))
 }
 
 /// The template and the version passed the core's checks; they are quoted all the same, like

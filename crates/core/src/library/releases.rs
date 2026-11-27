@@ -8,6 +8,7 @@
 mod listing;
 mod store;
 mod template_name;
+mod unfinished;
 mod writer;
 
 use super::version::{ReleaseRank, ReleaseTime, Version};
@@ -16,6 +17,7 @@ pub(crate) use listing::{find_release, open_release};
 pub use listing::{open_version, Releases};
 pub use store::{LibraryAtCommit, OpenCommitError, ReleaseStore};
 pub use template_name::TemplateName;
+pub use unfinished::Unfinished;
 pub(crate) use writer::already_released;
 pub use writer::{NameRefusal, NewRelease, ReleaseError, ReleaseWriter};
 

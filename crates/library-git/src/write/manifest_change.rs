@@ -4,12 +4,12 @@
 //! committed file, so a change of the user there is never overwritten.
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use ctxm_core::library::WriteError;
 use git2::{Commit, Index, Oid, Repository};
 
-use super::committed::{committed_template, holds_committed, CommittedFile};
+use super::committed::{committed_template, holds_committed, read_without_symlinks, CommittedFile};
 use super::{failed, forget, fresh_index};
 use crate::placement::Placement;
 
@@ -75,21 +75,33 @@ impl<'a> ManifestChange<'a> {
         base.write_tree_to(self.repository).map_err(failed)
     }
 
-    /// Writes the new text to the working tree and stages it; a failure puts the file back. A
-    /// text equal to the committed one leaves both as they are.
+    /// The path of the template's `template.toml` in the repository.
+    pub fn path(&self) -> &str {
+        &self.committed.path
+    }
+
+    /// Writes the new text to the working tree and stages it. A text equal to the committed one
+    /// leaves both as they are. After a failure, here or in a later step, `undo_worktree` puts
+    /// back what was changed.
     pub fn apply_to_worktree(&self, edited: &Placement<'_>) -> Result<(), WriteError> {
         if edited.id == self.committed.id {
             return Ok(());
         }
         self.write_file(edited.bytes)?;
-        self.stage(edited).inspect_err(|_| self.restore_file())
+        self.stage(edited)
     }
 
-    /// Best effort, after the commit failed: the index and the file go back to the committed
-    /// version.
-    pub fn undo_worktree(&self) {
-        let _ = self.stage(&self.committed_entry());
-        self.restore_file();
+    /// The index entry and the file go back to the committed version, each only where it still
+    /// holds `edited`, so what the user staged or wrote since is kept, and a text equal to the
+    /// committed one changes nothing. An error means the file or its entry may still hold
+    /// `edited`.
+    pub fn undo_worktree(&self, edited: &Placement<'_>) -> Result<(), WriteError> {
+        if edited.id == self.committed.id {
+            return Ok(());
+        }
+        let unstaged = self.unstage(edited);
+        let restored = self.restore_file(edited);
+        unstaged.and(restored)
     }
 
     fn write_file(&self, bytes: &[u8]) -> Result<(), WriteError> {
@@ -101,18 +113,38 @@ impl<'a> ManifestChange<'a> {
             .map_err(|error| WriteError::Failed(format!("`{}`: {error}", self.committed.path)))
     }
 
-    /// Best effort: the file goes back to its committed text.
-    fn restore_file(&self) {
-        if let Some(target) = self.target() {
-            let _ = fs::write(target, &self.committed.text);
+    /// The file goes back to its committed text if it still holds `edited`.
+    fn restore_file(&self, edited: &Placement<'_>) -> Result<(), WriteError> {
+        let Some(root) = self.repository.workdir() else {
+            return Ok(());
+        };
+        if read_without_symlinks(root, &edited.path).as_deref() != Some(edited.bytes) {
+            return Ok(());
         }
+        self.write_file(self.committed.text.as_bytes())
+    }
+
+    /// The entry goes back to the committed blob if it still records `edited`.
+    fn unstage(&self, edited: &Placement<'_>) -> Result<(), WriteError> {
+        if self.repository.is_bare() {
+            return Ok(());
+        }
+        let index = fresh_index(self.repository)?;
+        let staged = index.get_path(Path::new(&edited.path), 0);
+        if staged.is_none_or(|entry| entry.id != edited.id) {
+            return Ok(());
+        }
+        self.write_entry(index, &self.committed_entry())
     }
 
     fn stage(&self, file: &Placement<'_>) -> Result<(), WriteError> {
         if self.repository.is_bare() {
             return Ok(());
         }
-        let mut index = fresh_index(self.repository)?;
+        self.write_entry(fresh_index(self.repository)?, file)
+    }
+
+    fn write_entry(&self, mut index: Index, file: &Placement<'_>) -> Result<(), WriteError> {
         index.add(&file.index_entry()).map_err(failed)?;
         index
             .write()
@@ -135,3 +167,6 @@ impl<'a> ManifestChange<'a> {
         Some(root.join(&self.committed.path))
     }
 }
+
+#[cfg(test)]
+mod tests;

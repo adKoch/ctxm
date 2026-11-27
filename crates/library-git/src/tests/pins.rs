@@ -1,5 +1,6 @@
 //! A pin is a commit id; nothing that can move is accepted.
 
+use ctxm_core::library::ReleaseStore;
 use tempfile::TempDir;
 
 use crate::{GitLibrary, OpenError};
@@ -53,4 +54,21 @@ fn errors_print_paths_escaped() {
     let message = GitLibrary::open(&hostile).err().unwrap().to_string();
 
     assert!(!message.contains('\n') && !message.contains('\x1b'));
+}
+
+// catches: a commit id whose object git cannot read answered as no commit, so the caller is
+// told to restore a commit the library holds, and git's cause is lost.
+#[test]
+fn a_full_id_whose_object_cannot_be_read_is_an_error_with_gits_cause() {
+    let repository = TestRepository::from_fixtures();
+    let id = "1234567890123456789012345678901234567890";
+    let folder = repository.path().join(".git/objects/12");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join(&id[2..]), b"not a compressed object").unwrap();
+
+    let opened = repository.library().open_commit(id).err();
+
+    let message = opened.expect("an error, not a commit").to_string();
+    assert!(message.contains("the library's objects"), "{message}");
+    assert!(message.contains("inflate"), "{message}");
 }

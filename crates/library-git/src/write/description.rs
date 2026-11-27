@@ -9,6 +9,7 @@ use git2::{Commit, Oid, Repository};
 
 use super::manifest_change::ManifestChange;
 use super::{commit, NewCommit};
+use crate::placement::Placement;
 
 /// Refuses when the branch's tip is not the commit the description was read at (a full id).
 pub(super) fn refuse_if_stale(tip: &Commit<'_>, read_at: &str) -> Result<(), WriteError> {
@@ -55,9 +56,16 @@ impl<'a> Describing<'a> {
         self.change.refuse_if_unsaved()?;
         let edited = self.change.edited(text.as_bytes())?;
         let tree = self.change.tree_with(&edited)?;
-        self.change.apply_to_worktree(&edited)?;
-        self.commit(tree)
-            .inspect_err(|_| self.change.undo_worktree())
+        self.change
+            .apply_to_worktree(&edited)
+            .and_then(|()| self.commit(tree))
+            .inspect_err(|_| self.take_back(&edited))
+    }
+
+    /// Best effort: a description save has no answer that names what a failed undo leaves (the
+    /// release has, `ReleaseError::Unfinished`).
+    fn take_back(&self, edited: &Placement<'_>) {
+        let _ = self.change.undo_worktree(edited);
     }
 
     fn commit(&self, tree: Oid) -> Result<Oid, WriteError> {
