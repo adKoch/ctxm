@@ -196,9 +196,15 @@ template the project does not have (`--template`), a file the history does not l
 conflicted (resolve it first: the error names `ctxm resolve <file>`), `--take-original` for a file ctxm created (it
 has no original) or without a file, and, when a template would leave the history, a registry that cannot be read or
 found (as for `apply`). So is taking every template out of a project applied by ctxm 0.7 whose own part reads a
-template's default: its lock keeps no defaults, the error is the render's (`undefined value`) and says to run `ctxm
-update` first, which records them (the update shows every file `unchanged` and writes the lock), then unapply again. A registry that cannot be saved after the write is exit 1: the summary (or `unapplied`
-record) is printed first, then the error says the project is still listed.
+template's default: its lock keeps no defaults, the error is the render's (`undefined value`, naming the own part
+at `.ctxm/own/<file>`), names the variables, and says to run `ctxm update` first, which records them (the update
+shows every file `unchanged` and writes the lock), then unapply again. The update needs the project's templates in
+the library: when one is gone from it, or no library is set, the error says to bring it back (`ctxm status` names
+each template and its commit) or to point ctxm at the library that holds it (`ctxm config library <path>`). Taking
+out with `--template` the template whose default a part reads, while others stay, is refused too: the error names
+the variables nothing fills once it is out and says to set them on a draft first (`ctxm draft set-var
+<name>=<value>`, then `ctxm apply`). A registry that cannot be saved after the write is exit 1: the summary (or
+`unapplied` record) is printed first, then the error says the project is still listed.
 
 ### `ctxm update --all <template>`
 Runs `ctxm update` in every project the registry lists under `<template>`, in path order, as `ctxm -C <project>

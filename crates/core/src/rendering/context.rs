@@ -46,6 +46,11 @@ impl RenderContext {
         Self { values }
     }
 
+    /// Whether a fragment reading `name` finds a value.
+    pub(crate) fn holds(&self, name: &str) -> bool {
+        self.values.contains_key(name)
+    }
+
     pub(crate) fn as_value(&self) -> Value {
         Value::from_iter(self.values.clone())
     }
