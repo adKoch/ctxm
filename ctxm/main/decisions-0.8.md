@@ -110,3 +110,25 @@ file at the RC.
    (e2e helpers); saved as proposal `2c-notes-left-by-4a`.
 - Proposal `one-commit-id-check` (core `is_commit_id` repeated in library-git and `MemoryLibrary`): placed in 4K
   (release store, "a commit pin must be a commit"). 4A's `Docs:` lines go to W3.
+
+## 4A inspection r1 nits (merged ea92c38a, 1 round, 0 blocking, 5 nits)
+- Nit 1 (on take-out the remaining templates are read at the first one's commit while each keeps its own pin) and
+  nit 3 (the CLI `Planner` and the API's incoming build their own target pins): to 4C, which makes pins differ; 4C
+  reads each template at its own pin and has the review and `getIncoming` show the pin `pins_after` records.
+- Nit 2 (an abbreviated commit beside a version is always refused as "moved"): decided, require the full 40-digit
+  commit id beside a version in `check_pin` (a tightened check, fail closed; a version pin is always written by ctxm
+  with the full id) and fix the `lock/mod.rs` example; to 4C, where ctxm starts writing version pins.
+- Nits 4, 5 (stale module doc path; the draft-commit comment): to 4J.
+- Caselist saved for T-4: `ctxm/tmp/v0.8-T-4/caselist-4A-inspector.md`. Docs lines to W3.
+
+## Q-O10: the metrics fingerprint after 0.8 (decided after 4A, as planned)
+- Decision: the fingerprint names each applied template's name, its version (none for a commit pin) and its commit;
+  the single library commit is dropped. A lock before format 8 gives each template the one commit, no version.
+- Why: comparing template versions is AD-REQ-009's goal (amendment 1.2); after 4A one project can hold templates at
+  different versions, so one library commit no longer says which setup ran.
+- Carried out: AD-A8 (after AD-B7), reading lock format 8 as 4A's submission describes it.
+
+## Q-M6: does the RC wait for AD-C6?
+- Decision: no, as the plan reads it. If AD-C6 has run, the final test covers AD-REQ-009 requirements 4-5 and the RC
+  record takes its numbers from `ctxm/metrics/v0.8.md`, marked partial; otherwise the RC record says metrics start
+  after 0.8.
