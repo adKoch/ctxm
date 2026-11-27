@@ -82,15 +82,19 @@ impl Releasing<'_> {
         made.map_err(failed)
     }
 
-    /// The tag object on the commit, carrying the release time; no reference names it yet.
+    /// The tag object on the commit, carrying the release time; no reference names it yet. Its
+    /// message ends in a line break, as `git tag -a` writes one.
     fn annotate(&self, commit: Oid, releaser: &Signature<'_>) -> Result<Oid, WriteError> {
         let target = self
             .repository
             .find_object(commit, Some(ObjectType::Commit))
             .map_err(failed)?;
-        let made =
-            self.repository
-                .tag_annotation_create(&self.tag, &target, releaser, &self.message());
+        let made = self.repository.tag_annotation_create(
+            &self.tag,
+            &target,
+            releaser,
+            &format!("{}\n", self.message()),
+        );
         made.map_err(failed)
     }
 
