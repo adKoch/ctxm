@@ -23,8 +23,9 @@ needs the network again after a garbage collection removed the download. `direnv
 Every shell has util-linux's `setpriv` and `script` (from `util-linuxMinimal`) by path only: `$CTXM_SETPRIV` and
 `$CTXM_SCRIPT`. They are started by those paths only: `script` by the terminal tests of `scripts/test.sh`, which
 refuse any other path; `setpriv` by the browser check (`scripts/browser-check.sh`), which starts the browser and
-`ctxm serve` by it, so they end with the check, and refuses any other path. Nothing of util-linux is on the shell's
-`PATH`, so no host program is hidden: `mount`, `umount`, `chsh` and the other setuid wrappers stay the host's, and `setpriv` or
+`ctxm serve` by it, so they end with the check, and refuses any other path, and by that check's guard tests in
+`scripts/test.sh` (`scripts/browser/tests/children.test.mjs`). Nothing of util-linux is on the shell's `PATH`, so no
+host program is hidden: `mount`, `umount`, `chsh` and the other setuid wrappers stay the host's, and `setpriv` or
 `script` typed by name is the host's, if it has one.
 
 ## Web UI packages

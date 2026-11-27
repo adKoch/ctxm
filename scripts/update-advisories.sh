@@ -56,8 +56,7 @@ install_new_data() {
   describe_new_data
   require_controls_on_new_data
   replace_lock
-  printf 'flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock by itself\n'
-  printf 'a new finding: commit its accepted entry with flake.lock, or its upgrade first (docs/scripts.md)\n'
+  printf 'flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock as docs/scripts.md says\n'
 }
 
 # A folder of this run, so two refreshes never share one (nix rule 8). What would stop the refresh at its end, or

@@ -265,8 +265,7 @@ before: crates 2026-11-18, 1550 advisories (RustSec); npm 2026-11-20, 8174 recor
 after:  crates 2026-11-21, 1556 advisories (RustSec); npm 2026-11-21, 8180 records (GitHub)
 control: the crates data finds time 0.1.43 RUSTSEC-2020-0071
 control: the npm data finds lodash 4.17.20 GHSA-35jh-r3h4-6jhm
-flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock by itself
-a new finding: commit its accepted entry with flake.lock, or its upgrade first (docs/scripts.md)
+flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock as docs/scripts.md says
 ```
 
 - When: at the start of each release and before each release candidate.

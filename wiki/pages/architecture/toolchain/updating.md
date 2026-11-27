@@ -1,6 +1,6 @@
 ---
 covers: [flake.nix, flake.lock, .envrc, scripts/update-advisories.sh, scripts/audit.sh, scripts/browser-check.sh, scripts/check.sh]
-reviewed: 2026-11-22
+reviewed: 2026-11-27
 ---
 # Updating the pins and setting up
 
@@ -13,10 +13,11 @@ then `scripts/check.sh`, which enters only the default shell. A commit that edit
 `flake.lock`. A new tool or a version bump is the owner's decision. Nix sees tracked files only: `git add` a new
 file before a step that needs it (`../../development/web/gotchas.md`).
 
-The advisory data alone: `scripts/update-advisories.sh`, a change of its own, then `scripts/audit.sh`
-(`../../security/audit/README.md`). When Nix cannot reach GitHub it answers a GitHub input from its saved copy and
-exits 0, so the refresh asks each upstream first and refuses a lock that does not pin the answer. Nix refuses an
-input whose content differs from its locked hash.
+The advisory data alone: `scripts/update-advisories.sh`, then `scripts/audit.sh`, a change of its own unless the new
+data brings a finding (`../../security/audit/accepted-advisories/adding.md`; the audit: `../../security/audit/README.md`).
+When Nix cannot reach GitHub it answers a GitHub input from its saved copy and exits 0, so the refresh asks each
+upstream first and refuses a lock that does not pin the answer. Nix refuses an input whose content differs from its
+locked hash.
 
 ## Which script enters which shell
 | Script | Shell |

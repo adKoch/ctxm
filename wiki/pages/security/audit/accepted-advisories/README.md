@@ -8,7 +8,8 @@ How the dependency audit accepts a known advisory: the rules, the list's format 
 
 | Item | What it covers |
 |---|---|
-| `judging.md` | How an entry is judged, and what a change must keep |
+| `judging.md` | How an entry is judged |
+| `must-not-change.md` | What a change of the list's reading must keep, and its tests |
 | `adding.md` | Adding an entry, and how it lands with a refresh of the advisory data |
 
 - **Rule (owner, 2026-11-22, Q-O5b "Add a list"; `ctxm/discussions/2026-11-20-migration-and-0-8.md`):** the
