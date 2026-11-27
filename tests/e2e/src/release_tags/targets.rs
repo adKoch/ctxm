@@ -7,8 +7,7 @@ use std::path::Path;
 use git2::ObjectType;
 
 use super::{add_tag, commit_of, tag_reference, ReleaseTag, MESSAGE};
-use crate::library_repo::LibraryRepo;
-use crate::released_templates::manifest_path;
+use crate::library_repo::{manifest_path, LibraryRepo};
 
 /// Tags the tree of `tag.commit` instead of the commit: a release that names no commit.
 pub fn release_on_tree(library: &LibraryRepo, tag: &ReleaseTag) {

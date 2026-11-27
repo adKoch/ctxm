@@ -8,7 +8,7 @@ use ctxm_core::library::{OpenCommitError, ReleaseStore};
 use ctxm_e2e::apply_sandbox::snapshot_of;
 use ctxm_e2e::library_repo::LibraryRepo;
 use ctxm_e2e::released_templates::coding_released;
-use git2::{Oid, Signature, Time};
+use git2::Oid;
 
 /// The abbreviation two objects share: four digits that no other object of the library starts
 /// with. Every id is fixed: the objects are made from their number alone.
@@ -57,8 +57,7 @@ fn objects_starting(library: &LibraryRepo, digits: &str) -> usize {
 fn numbered_commit(library: &LibraryRepo, number: u32) -> Oid {
     let repository = library.repository();
     let tree = repository.head().and_then(|head| head.peel_to_tree());
-    let signature = Signature::new("Library Owner", "owner@example.test", &Time::new(100, 0));
-    let signature = signature.expect("a signature");
+    let signature = library.signature_at(100);
     let message = format!("commit {number}");
     let made = repository.commit(
         None,

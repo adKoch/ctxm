@@ -5,8 +5,13 @@ use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 use ctxm_library_git::GitLibrary;
-use git2::{IndexAddOption, Repository, Signature, StatusOptions};
+use git2::{IndexAddOption, Repository, Signature, StatusOptions, Time};
 use tempfile::TempDir;
+
+/// Where the library keeps a template's `template.toml`, as a repository path.
+pub fn manifest_path(template: &str) -> String {
+    format!("local/templates/{template}/template.toml")
+}
 
 pub struct LibraryRepo {
     directory: TempDir,
@@ -34,6 +39,16 @@ impl LibraryRepo {
 
     pub fn repository(&self) -> &Repository {
         &self.repository
+    }
+
+    /// The library's own user, as `init` names it, signing at that second.
+    pub fn signature_at(&self, seconds: i64) -> Signature<'static> {
+        let owner = self.repository.signature().expect("the library's user");
+        let (name, email) = (
+            owner.name().expect("a name"),
+            owner.email().expect("an email"),
+        );
+        Signature::new(name, email, &Time::new(seconds, 0)).expect("a signature")
     }
 
     pub fn write(&self, relative: &str, bytes: &[u8]) {

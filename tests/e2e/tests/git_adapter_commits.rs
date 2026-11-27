@@ -2,6 +2,7 @@
 //! release's commit by the rules every commit is read by (REQ-010; ADR-005; the versions port).
 
 use ctxm_core::library::{open_version, ReleaseStore, TemplateReference};
+use ctxm_e2e::apply_sandbox::snapshot_of;
 use ctxm_e2e::library_repo::LibraryRepo;
 use ctxm_e2e::release_tags::{release, tag_outside_grammar, ReleaseTag};
 use ctxm_e2e::released_templates::commit_template;
@@ -81,7 +82,7 @@ fn nothing_but_a_commits_own_id_opens_a_commit() {
 
 // catches: a release's commit read by looser rules than the pinned commit, so a symlink
 // committed before the release leads out of the library through a version, or is refused for
-// another reason than being a symlink.
+// another reason than being a symlink, or refused after writing to the library.
 #[test]
 fn a_symlink_in_a_released_tree_is_refused_as_in_any_commit() {
     let library = LibraryRepo::init();
@@ -99,6 +100,7 @@ fn a_symlink_in_a_released_tree_is_refused_as_in_any_commit() {
     library.remove("local/fragments/coding/leak.md");
     library.commit_all("the symlink is gone from the head");
 
+    let before = snapshot_of(library.path());
     let adapter = library.open();
     let release = TemplateReference::parse("coding@2.0").expect("a reference");
     let at_release = open_version(&adapter, &release)
@@ -119,4 +121,5 @@ fn a_symlink_in_a_released_tree_is_refused_as_in_any_commit() {
     }
     let listed = at_release.list_templates().expect("listed");
     assert_eq!(listed, ["coding"]);
+    assert_eq!(snapshot_of(library.path()), before, "a refused read wrote");
 }

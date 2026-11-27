@@ -11,7 +11,7 @@ mod packed;
 mod targets;
 
 use ctxm_core::library::{TemplateReference, Version};
-use git2::{Commit, Object, Oid, Signature, Time};
+use git2::{Commit, Object, Oid};
 
 use crate::library_repo::LibraryRepo;
 
@@ -57,10 +57,16 @@ impl<'a> ReleaseTag<'a> {
 
     /// The tag's name as the core writes it; panics when the core refuses the name or the version.
     pub fn name(&self) -> String {
-        let version = Version::parse(self.version).expect("a version inside the grammar");
-        let reference = TemplateReference::at(self.template, version).expect("a template name");
-        reference.to_string()
+        release_name(self.template, self.version)
     }
+}
+
+/// The name of the release's tag as the core writes it; panics when the core refuses the name or
+/// the version.
+fn release_name(template: &str, version: &str) -> String {
+    let version = Version::parse(version).expect("a version inside the grammar");
+    let reference = TemplateReference::at(template, version).expect("a template name");
+    reference.to_string()
 }
 
 /// Tags the commit as the release. Panics when the release exists.
@@ -133,7 +139,7 @@ fn commit_of<'a>(library: &'a LibraryRepo, id: &str) -> Commit<'a> {
 fn add_tag(library: &LibraryRepo, tag: &ReleaseTag, target: &Object) {
     let (repository, name) = (library.repository(), tag.name());
     let added = match tag.released_at {
-        Some(time) => repository.tag(&name, target, &tagger(library, time), MESSAGE, false),
+        Some(time) => repository.tag(&name, target, &library.signature_at(time), MESSAGE, false),
         None => repository.tag_lightweight(&name, target, false),
     };
     added.expect("a new tag");
@@ -147,24 +153,11 @@ struct Annotation<'a> {
 
 /// Makes the tag object on the commit; no reference names it yet.
 fn annotate(library: &LibraryRepo, commit: &Commit, annotation: &Annotation) -> Oid {
-    let tagger = tagger(library, annotation.time);
+    let tagger = library.signature_at(annotation.time);
     library
         .repository()
         .tag_annotation_create(annotation.name, commit.as_object(), &tagger, MESSAGE)
         .expect("a tag object")
-}
-
-/// The library's own user (`LibraryRepo::init` names it) tagging at that second.
-fn tagger(library: &LibraryRepo, released_at: i64) -> Signature<'static> {
-    let owner = library
-        .repository()
-        .signature()
-        .expect("the library's user");
-    let (name, email) = (
-        owner.name().expect("a name"),
-        owner.email().expect("an email"),
-    );
-    Signature::new(name, email, &Time::new(released_at, 0)).expect("a signature")
 }
 
 fn released_commit(library: &LibraryRepo, name: &str) -> Oid {
