@@ -138,3 +138,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   fix r1 4d735c5c, inspector r2 running (reviewer passed r1). `AD-REQ-009-A10-counted-calls` (foundation-worker, Opus,
   library worktree from 8b5bf1f) running. Next free slot: AD-A12 (standard-worker, agents-base text), then the
   addendum's waves (4M after 4A, 4B ...). (b) proposals: main decides in one pass before the RC.
+- 2026-11-27 later: `v0.8-W2-docs-followups` merged (e8560d0a, 2 rounds; r2 nit proposal `setup-setpriv-sentence`
+  for W3). `v0.8-archive-hidden-characters` fix r1 b363d88c, inspector r2 running (reviewer passed r1); after its
+  merge run main's check with `agents/*/tmp-task/` present (its proposal). Running: 4A, AD-A10, AD-A12 (standard-worker,
+  library worktree from 8b5bf1f).
