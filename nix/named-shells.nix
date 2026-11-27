@@ -28,7 +28,7 @@
 
   # The real-browser check. Chromium is named by its path and is not on PATH, so nothing finds it by name;
   # the host's PATH stays, so a driver must start CTXM_CHROMIUM itself to never start a host browser. setpriv, for
-  # the browser's children, comes by path the same way from the default shell (CTXM_SETPRIV); no driver starts it yet.
+  # the browser check's children, comes by path the same way from the default shell (CTXM_SETPRIV); it starts each one.
   browser = default.overrideAttrs {
     CTXM_SHELL = "browser";
     CTXM_CHROMIUM = lib.getExe pkgs.chromium;

@@ -1,7 +1,7 @@
 // The port to the product: `ctxm serve` on a fixture root, on a port the server picks.
 
-import { spawn } from "node:child_process";
 import { stoppedAtExit } from "./at-exit.mjs";
+import { startEndingWithCheck } from "./children.mjs";
 import { hasEnded, waitSynchronouslyFor } from "./processes.mjs";
 
 const START_TIMEOUT_MS = 20_000;
@@ -12,12 +12,16 @@ const KILL_WAIT_MS = 1_000;
 const ADDRESS = /(http:\/\/\S+)\s/;
 
 /**
- * @param {string} ctxm the binary to serve with
+ * @param {{ ctxm: string, setpriv: string }} programs the binary to serve with, by its whole path, and the flake's
+ *   setpriv, which starts it (children.mjs)
  * @param {NodeJS.ProcessEnv} environment the fixture root's (fixtures/root.mjs, `Root.environment`)
  * @returns {Promise<{ address: string, stop: () => void }>} `address` carries this start's token: never print it
  */
-export async function startServer(ctxm, environment) {
-  const server = spawn(ctxm, ["serve", "--port", "0"], { env: environment, stdio: ["ignore", "pipe", "ignore"] });
+export async function startServer({ ctxm, setpriv }, environment) {
+  const server = startEndingWithCheck(setpriv, [ctxm, "serve", "--port", "0"], {
+    env: environment,
+    stdio: ["ignore", "pipe", "ignore"],
+  });
   const stop = stoppedAtExit("ctxm serve", () => stopServer(server));
   try {
     return { address: await printedAddress(server), stop };

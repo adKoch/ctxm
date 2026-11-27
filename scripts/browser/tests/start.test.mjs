@@ -1,27 +1,22 @@
-// The start of a browser (lib/chromium.mjs's startBrowserOn) with doubles in place of the browser and the kernel's
-// tables: each guard must be called there, before anything connects, and a refused start leaves nothing behind.
-// The double is a Node process that announces a DevTools address and listens on nothing.
+// The browser's start (lib/chromium.mjs's startBrowserOn) with doubles in place of the browser and the kernel's
+// tables (doubles.mjs): each guard must be called there, and a refused start leaves nothing behind. The server's
+// start and the children's end: children.test.mjs.
 
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { startBrowserOn } from "../lib/chromium.mjs";
 import { Refusal } from "../lib/guards.mjs";
+import { doubleHost, makeBrowserPlace, ownSocket, ownSocketOnly } from "./doubles.mjs";
 
-const FLAKE_CHROMIUM = `/nix/store/${"0".repeat(32)}-chromium-155.0.8059.39/bin/chromium`;
-const LOOPBACK_URL = "ws://127.0.0.1:37313/devtools/browser/38d95ba9-270c-40ff-9249-8266ce5dc963";
 let place;
 /** The doubles started by the test that runs: a test that failed before its stop must not leave one running. */
 let started;
 
 beforeEach(() => {
-  const cacheFolder = mkdtempSync(join(tmpdir(), "browser-start-test-"));
-  place = { binary: FLAKE_CHROMIUM, cacheFolder, folder: join(cacheFolder, "driver") };
-  mkdirSync(place.folder);
+  place = makeBrowserPlace();
   started = [];
 });
 
@@ -30,52 +25,62 @@ afterEach(() => {
   rmSync(place.cacheFolder, { recursive: true, force: true });
 });
 
-/** A host whose browser announces `announced` and whose tables show `listening` on every port. */
-function doubleHost(announced, listening) {
-  const spawnBrowser = () => {
-    const announce = `process.stderr.write(${JSON.stringify(`DevTools listening on ${announced}\n`)});setInterval(()=>{},1e3)`;
-    const child = spawn(process.execPath, ["-e", announce], { stdio: ["ignore", "ignore", "pipe"] });
-    started.push(child);
-    return child;
-  };
-  return { spawnBrowser, listenersOn: () => listening };
-}
-
-async function expectNothingLeft() {
+async function expectNothingLeft(host) {
   for (const child of started) {
     if (child.exitCode === null && child.signalCode === null) await once(child, "exit");
   }
   assert.deepEqual(readdirSync(place.folder), [], "the profile and the home are removed");
+  assert.equal(existsSync(host.temporary), false, "the temporary folder is removed");
 }
 
-// catches: the announced address is no longer checked at the start, so a browser on 0.0.0.0 is connected to.
-test("a start whose browser announces a DevTools address beyond loopback is refused and stopped", async () => {
-  const host = doubleHost("ws://0.0.0.0:37313/devtools/browser/38d95ba9", ["127.0.0.1"]);
+// catches: the browser's listening sockets are no longer read at the start, so one with a debugging port is driven.
+test("a start whose browser holds a listening TCP socket is refused and stopped", async () => {
+  const tcp = { kind: "tcp", where: "127.0.0.1:9222", inode: "71" };
+  const host = doubleHost(started, (temporary) => [ownSocket(temporary), tcp]);
   await assert.rejects(startBrowserOn(place, host), Refusal);
   assert.equal(started.length, 1);
-  await expectNothingLeft();
+  await expectNothingLeft(host);
 });
 
-// catches: the kernel's tables are no longer read at the start, so a port open to the network is used.
-test("a start whose DevTools port also listens beyond loopback is refused and stopped", async () => {
-  const host = doubleHost(LOOPBACK_URL, ["127.0.0.1", "0.0.0.0"]);
+// catches: the check goes on when it could not see the browser's sockets (a reader that finds nothing, a PID gone).
+test("a start whose browser's sockets could not be seen is refused and stopped", async () => {
+  const host = doubleHost(started, () => []);
   await assert.rejects(startBrowserOn(place, host), Refusal);
-  await expectNothingLeft();
+  await expectNothingLeft(host);
+});
+
+// catches: the start compares the browser's unix sockets with another folder than the temporary one it gave it.
+test("a start whose browser listens on a unix socket beside its temporary folder is refused", async () => {
+  const beside = (temporary) => ({ kind: "unix", where: `${temporary}-other/socket`, inode: "72" });
+  const host = doubleHost(started, (temporary) => [ownSocket(temporary), beside(temporary)]);
+  await assert.rejects(startBrowserOn(place, host), Refusal);
+  await expectNothingLeft(host);
 });
 
 // catches: a probe hands the start a host browser by name and it is started.
 test("a start with a browser that is not the flake's starts nothing", async () => {
-  const host = doubleHost(LOOPBACK_URL, ["127.0.0.1"]);
+  const host = doubleHost(started, ownSocketOnly);
   await assert.rejects(startBrowserOn({ ...place, binary: "google-chrome" }, host), Refusal);
   assert.equal(started.length, 0);
   assert.equal(existsSync(join(place.folder, "profile")), false);
 });
 
-// catches: the start refuses the normal loopback-only browser, so every refusal above would pass for no reason.
-test("a start on loopback only is accepted, and its stop leaves nothing", async () => {
-  const host = doubleHost(LOOPBACK_URL, ["127.0.0.1"]);
+// catches: a probe hands the start a host setpriv by name and the browser is started through it.
+test("a start with a setpriv that is not the flake's starts nothing", async () => {
+  const host = doubleHost(started, ownSocketOnly);
+  await assert.rejects(startBrowserOn({ ...place, setpriv: "setpriv" }, host), Refusal);
+  assert.equal(started.length, 0);
+  assert.equal(existsSync(join(place.folder, "profile")), false);
+});
+
+// catches: the start refuses the normal browser, which answers on its pipe and holds only its own socket, so every
+// refusal above would pass for no reason; or it reads the listeners of no process, so none is ever found.
+test("a start whose browser answers on its pipe is accepted, and its stop leaves nothing", async () => {
+  const host = doubleHost(started, ownSocketOnly);
   const browser = await startBrowserOn(place, host);
-  assert.equal(browser.devToolsUrl, LOOPBACK_URL);
+  assert.deepEqual(host.readFor, [started[0].pid]);
+  assert.equal(browser.product, "Double/1");
+  assert.deepEqual(await browser.devTools.send("Target.createTarget"), { product: "Double/1" });
   browser.stop();
-  await expectNothingLeft();
+  await expectNothingLeft(host);
 });
