@@ -26,9 +26,9 @@
 - Merged: `REQ-010-3E-release-plan` (c9682eac, 2 rounds; proposals `one-template-overlay-store`, `split-library-tests-module`, `releases-read-checked-name`, `version-suffix-accessor`, `fingerprint-own-module`, `release-name-check-read`).
 - Merged: `REQ-012-2H-lint-script-mjs` (b0c3b766, 3 rounds; r2 nits to 5T; proposal `scripts-tsconfig-strict`; Docs to W2: development/scripts.md, development/web/README.md).
 - Merged: `REQ-012-2I-shell-flake-hash` (ab49ab3c, 2 rounds; r2 nit and Docs to W2). 2A-2J all merged.
+- Merged: `REQ-010-3F-library-status-core` (f9790eaa, 2 rounds; r2 nits to 3I, proposals `status-r2-nits`, `one-line-error-escape`, `library-error-plan-refusal`).
   - `v0.8-T-2` (release-tester, milestone 2, on ab49ab3c): running.
-  - `REQ-010-3F-library-status-core` (core): submitted c4e47ab8 on c9682eac; reviewer r1 PASS (0 findings); inspector r1: 1 blocking + 11 nits; fix round 1 done (44b4f433: finding 1, nits 2-11, Q-O18 as `unreadable`); inspector r2 (Opus) running.
-  - `REQ-010-3G-git-release` (library-git): submitted to 5aa1a66b on c9682eac; reviewer r1 PASS (0 findings); inspector r1 (Opus) running. Main: a non-release tag in the way gets its own reason `BesideTag` in the fix round.
+  - `REQ-010-3G-git-release` (library-git): submitted to 5aa1a66b on c9682eac; reviewer r1 PASS; inspector r1: 2 blocking + 7 nits; fix round 1 running (with `BesideTag`, main merged in). Proposal `rollback-failures-visible`.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
