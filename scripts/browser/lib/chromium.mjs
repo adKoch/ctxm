@@ -154,10 +154,7 @@ async function answeredProduct(browser, devTools) {
   }
 }
 
-/**
- * Rejects with why the start ended without an answer: the browser ended, could not start, or took too long.
- * @returns {Promise<never>}
- */
+/** @returns {Promise<never>} rejected with why the start got no answer: the browser ended, failed or took too long */
 async function endOfStart(browser, heard, signal) {
   const why = await Promise.race([
     once(browser, "exit", { signal }).then(
