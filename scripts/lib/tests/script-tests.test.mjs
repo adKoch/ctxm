@@ -149,3 +149,16 @@ test("the unit tests without the built web UI run no test and say to build it fi
   assertRefused(run, "web/dist is missing: the server's tests need the built web UI", "no test was run");
   assert.ok(run.stderr.includes("; run scripts/build.sh first;"), run.stderr);
 });
+
+// catches: an empty or half-written web/dist passes for a build, and the server's tests fail on a page not served.
+test("the unit tests with an empty web/dist run no test and say its index.html is missing", () => {
+  const root = copyScripts("script-tests");
+  writeFileSync(join(root, "Cargo.toml"), "");
+  mkdirSync(join(root, "web", "dist"), { recursive: true });
+  writeFileSync(join(root, "web", "package.json"), "{}\n");
+  const run = runWithoutTools(root, "test.sh", IN_DEV_SHELL);
+  const start =
+    "web/dist has no index.html, so its build is empty or unfinished: the server's tests need the built web UI";
+  assertRefused(run, start, "no test was run");
+  assert.ok(run.stderr.includes("; run scripts/build.sh first;"), run.stderr);
+});
