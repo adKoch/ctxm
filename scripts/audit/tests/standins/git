@@ -78,7 +78,10 @@ function configFiles() {
 /** GIT_DIR, else the .git found from the working folder up, never past a ceiling. */
 function findRepository() {
   if (process.env.GIT_DIR) return process.env.GIT_DIR;
-  const ceilings = (process.env.GIT_CEILING_DIRECTORIES ?? "").split(":").filter(Boolean).map((path) => resolve(path));
+  const ceilings = (process.env.GIT_CEILING_DIRECTORIES ?? "")
+    .split(":")
+    .filter(Boolean)
+    .map((path) => resolve(path));
   for (let folder = process.cwd(); ; folder = dirname(folder)) {
     if (existsSync(join(folder, ".git"))) return join(folder, ".git");
     if (folder === dirname(folder) || ceilings.includes(dirname(folder))) return undefined;
@@ -90,7 +93,9 @@ function readFile(file) {
   if (!file || file === "/dev/null" || !existsSync(file)) return [];
   let section = "";
   const settings = [];
-  for (const line of readFileSync(file, "utf8").split("\n").map((text) => text.trim())) {
+  for (const line of readFileSync(file, "utf8")
+    .split("\n")
+    .map((text) => text.trim())) {
     const header = line.match(/^\[([^\s\]"]+)(?:\s+"([^"]*)")?\]$/);
     const entry = line.match(/^([\w-]+)\s*=\s*(.*)$/);
     if (header) section = header[1].toLowerCase() + (header[2] === undefined ? "" : `.${header[2]}`);

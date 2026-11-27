@@ -4,13 +4,7 @@ import assert from "node:assert/strict";
 import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, test } from "node:test";
-import {
-  CHECK_STEPS,
-  makeBudgetedScript,
-  startCheck,
-  startScript,
-  writeStep,
-} from "./budgeted-script.mjs";
+import { CHECK_STEPS, makeBudgetedScript, startCheck, startScript, writeStep } from "./budgeted-script.mjs";
 import { stopWhatIsLeft } from "./processes.mjs";
 
 const COMMAND_NOT_FOUND = 127;

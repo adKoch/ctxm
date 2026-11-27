@@ -10,11 +10,16 @@ has_web() {
 }
 
 # The server crate embeds web/dist when it is built (crates/server/build.rs), and its tests ask for the pages: built
-# without it, they fail on a page that was not served, saying nothing of why. The line ends with what that means for
-# the caller's run.
+# without it, they fail on a page that was not served, saying nothing of why. A folder without its index.html is an
+# empty or half-written build. The line ends with what that means for the caller's run.
 require_built_web_ui_if_any() {
-  if has_web && [[ ! -d "$WEB_DIR/dist" ]]; then
+  has_web || return 0
+  if [[ ! -d "$WEB_DIR/dist" ]]; then
     die "web/dist is missing: the server's tests need the built web UI; run scripts/build.sh first; $1"
+  fi
+  if [[ ! -f "$WEB_DIR/dist/index.html" ]]; then
+    die "web/dist has no index.html, so its build is empty or unfinished: the server's tests need the built web UI;" \
+      "run scripts/build.sh first; $1"
   fi
 }
 

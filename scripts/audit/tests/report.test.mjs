@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { makeScratchDir } from "../../lib/tests/scratch.mjs";
-import { RAW_CONTROL, crateAdvisory, crateReport } from "./reports.mjs";
+import { crateAdvisory, crateReport, RAW_CONTROL } from "./reports.mjs";
 
 const REPORT_SCRIPT = fileURLToPath(new URL("../report.mjs", import.meta.url));
 const NO_ANSWER = 2;
@@ -17,7 +17,7 @@ const REPORTS_DIR = makeScratchDir("report");
  * @param {string} ecosystem @param {string} report @param {string[]} toolStatus none, or the tool's exit code
  */
 function runReport(ecosystem, report, ...toolStatus) {
-  const reportPath = mkdtempSync(join(REPORTS_DIR, "run-")) + "/report.json";
+  const reportPath = `${mkdtempSync(join(REPORTS_DIR, "run-"))}/report.json`;
   writeFileSync(reportPath, report);
   return spawnSync(process.execPath, [REPORT_SCRIPT, ecosystem, reportPath, ...toolStatus], { encoding: "utf8" });
 }

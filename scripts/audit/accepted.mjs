@@ -5,7 +5,7 @@
 // its id. An entry that accepts no finding is named as unmatched, which fails the audit, so the list never holds
 // more than the audit finds.
 
-import { LONGEST_FIELD, escapeField, isPlainField } from "./findings.mjs";
+import { escapeField, isPlainField, LONGEST_FIELD } from "./findings.mjs";
 
 const NAMING_FIELDS = ["lock", "package", "version", "advisory"];
 const FIELDS = [...NAMING_FIELDS, "reason"];
@@ -56,7 +56,7 @@ function parseEntry(written, line) {
   for (const field of NAMING_FIELDS) {
     requireEntry(isPlainField(entry[field]), line, `the entry's ${field} is not a plain word as the audit prints one`);
   }
-  const whole = Array.from(entry.reason).length <= LONGEST_FIELD;
+  const whole = Array.from(/** @type {string} */ (entry.reason)).length <= LONGEST_FIELD;
   requireEntry(whole, line, `the entry's reason is longer than ${LONGEST_FIELD} characters`);
   return /** @type {Acceptance} */ ({ line, ...entry });
 }

@@ -2,13 +2,7 @@
 // no holder is left to stop the run, so the watch inside the run's group (scripts/lib/budget-run.sh) must.
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import {
-  leftAfter,
-  makeBudgetedScript,
-  processesOfReadyRun,
-  startScript,
-  TWO_PROCESSES,
-} from "./budgeted-script.mjs";
+import { leftAfter, makeBudgetedScript, processesOfReadyRun, startScript, TWO_PROCESSES } from "./budgeted-script.mjs";
 import { stopWhatIsLeft } from "./processes.mjs";
 
 // A run that ignores TERM and sends its own group a TERM twice a second, as a member that answers TERM with a

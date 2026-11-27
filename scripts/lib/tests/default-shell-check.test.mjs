@@ -3,7 +3,7 @@
 // alone. The real flake's evaluation is the check's own run (scripts/check.sh).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DERIVATION, NIX_STORE_STAND_IN, SCRIPT_PATH, STORE, runInCopy } from "./default-shell-copy.mjs";
+import { DERIVATION, NIX_STORE_STAND_IN, runInCopy, SCRIPT_PATH, STORE } from "./default-shell-copy.mjs";
 
 // catches: a named shell that sets no CTXM_SHELL (the evaluation prints an empty value for it) passes, as a shell
 // named `none` did when the placeholder was the word `none`.
