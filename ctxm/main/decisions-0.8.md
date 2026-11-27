@@ -132,3 +132,14 @@ file at the RC.
 - Decision: no, as the plan reads it. If AD-C6 has run, the final test covers AD-REQ-009 requirements 4-5 and the RC
   record takes its numbers from `ctxm/metrics/v0.8.md`, marked partial; otherwise the RC record says metrics start
   after 0.8.
+
+## AD-A10's decisions (foundation-worker `AD-REQ-009-A10-counted-calls`, f10ce94)
+- Compaction ids are in the counted-calls record beside call ids: accepted. They are uuids checked to their shape,
+  carry no text (requirement 4 holds as it did for session ids), and without them the `compactions` column keeps the
+  copy and chain miscounts Q-O12 set out to close.
+- The one narrow case left documented (a session ended before the start, copied with renamed records and deleted
+  before any collection saw the copy): accepted as a documented limit; nothing on disk tells the two apart.
+- Totals that depend on whether a collection ran between a fork and its resume: accepted, as written on the format
+  page; each case is the same in both id orders, as done-when asks.
+- Two concurrent collectors now leave a state the next collection refuses: accepted (fail closed, seen, not silent).
+- Its two proposals (`standins-stop-nth-rename`, `empty-metrics-file-words`): placed in AD-B7.
