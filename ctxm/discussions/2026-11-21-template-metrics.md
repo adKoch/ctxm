@@ -105,3 +105,7 @@ AD-REQ-009 amendment 1 approved (owner, 2026-11-22): "Approve".
 - Q-O12 answered (owner, 2026-11-27, "Accept the limit"): a copy that outlives its original may be counted twice;
   the limit stays documented on the format page; no record of counted call ids in `ctxm/metrics/` (proposal
   `counted-calls-file` closed by this answer).
+- Q-O13 answered (owner, 2026-11-27, "Yes, add the rule"): agents-base `CLAUDE.md` tells main to name the task in
+  every dispatch as ``Task: `<task name>` ``, the form the collector reads. A change to the template's text: it goes
+  to `planner` as an item of the AD-REQ-009 set (with proposal `collector-tool-line`, a fix inside the set), before
+  AD-B5 publishes to the store.
