@@ -28,7 +28,7 @@
 - Merged: `REQ-012-2I-shell-flake-hash` (ab49ab3c, 2 rounds; r2 nit and Docs to W2). 2A-2J all merged.
   - `v0.8-T-2` (release-tester, milestone 2, on ab49ab3c): running.
   - `REQ-010-3F-library-status-core` (core): submitted c4e47ab8 on c9682eac; reviewer r1 PASS (0 findings); inspector r1: 1 blocking + 11 nits; fix round 1 running, with the owner's Q-O18 answer ("List and go on"): a template it cannot read is listed under a new word.
-  - `REQ-010-3G-git-release` (foundation-worker on Opus, library-git, from c9682eac): 3 commits (to a8b120c5), wiki uncommitted; resumed after the session ended, submission due.
+  - `REQ-010-3G-git-release` (library-git): submitted to 5aa1a66b on c9682eac; inspector r1 (Opus) ∥ reviewer r1 running. Main: a non-release tag in the way gets its own reason `BesideTag` in the fix round.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
