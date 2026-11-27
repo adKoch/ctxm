@@ -7,6 +7,7 @@ use std::path::Path;
 
 use ctxm_core::history::{
     compose_save, AppliedFile, AppliedTemplate, BaseCopy, FileAction, History, ManagedFile,
+    TemplatePin,
 };
 use ctxm_core::MergeType;
 
@@ -53,7 +54,7 @@ fn history(paths: &[&str]) -> History {
     let template = AppliedTemplate {
         name: TEMPLATE.to_string(),
         source: "local".to_string(),
-        commit: COMMIT.to_string(),
+        pin: TemplatePin::Commit(COMMIT.to_string()),
     };
     let managed = |path: &&str| ManagedFile {
         path: path.to_string(),

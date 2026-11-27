@@ -6,12 +6,13 @@ reviewed: 2026-11-27
 
 `.ctxm/ctxm.lock` as built in TSK-013 (`crates/core/src/history/`); the folder it lives in: `README.md`.
 
-- `version = 7`, `folders` (those the apply created, only when any: `../project-files/created-folders.md`), then `[values]`, `[defaults]` (only when any, `own-layer-defaults.md`),
-  `[[templates]]` (`name`, `source`, `commit`) and `[[files]]` (`path`, `templates`, `merge_type`, `executable`,
+- `version = 8`, `folders` (those the apply created, only when any: `../project-files/created-folders.md`), then `[values]`, `[defaults]` (only when any, `own-layer-defaults.md`),
+  `[[templates]]` (`name`, `source`, `version` only for a version pin, `commit`: each template's pin,
+  `../version-pins/README.md`) and `[[files]]` (`path`, `templates`, `merge_type`, `executable`,
   `base`, `base_executable` only with a base, and `conflicted = true` only for a file an update left conflicted;
-  TSK-015). Versions 1 (no `conflicted`), 2 (no `base_executable`), 3 (no `folders`), 4 and 5 (no own layer) and 6 (no `[defaults]`) are
-  still read; a key in a version older than its own is refused as unreadable (code: `history/lock/`). The next save
-  writes version 7, which 0.7 cannot read.
+  TSK-015). Versions 1 (no `conflicted`), 2 (no `base_executable`), 3 (no `folders`), 4 and 5 (no own layer), 6 (no `[defaults]`) and 7 (no
+  template `version`: every template a commit pin) are still read; a key in a version older than its own is refused as unreadable (code: `history/lock/`). The next save
+  writes version 8, which 0.7 cannot read.
 - Version 6 (TSK-167): a file lists the own layer's mark `.` (`OWN_LAYER`) last in `templates`; before a template it
   is `Inconsistent`. The layer itself is in `own.toml` (`draft-apply.md`).
 - `templates` (version 5, TSK-152, ADR-022 §3) lists every template a file belongs to, in the order they were

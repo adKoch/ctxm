@@ -33,7 +33,7 @@ fn kept_defaults_read_back_and_are_refused_before_format_7() {
     let text = render_lock(&history).unwrap();
 
     let read = parse_lock(&text).unwrap();
-    let older = parse_lock(&text.replace("version = 7", "version = 6")).unwrap_err();
+    let older = parse_lock(&text.replace("version = 8", "version = 6")).unwrap_err();
 
     assert!(text.contains("[defaults]\nengine = \"godot\"\n"), "{text}");
     assert_eq!(read, history);

@@ -28,7 +28,7 @@ fn plan_record(template: &AppliedTemplate, id: &str, code_running: usize) -> Str
     let fields = [
         template.name.as_str(),
         &template.source,
-        &template.commit,
+        template.pin.commit(),
         id,
         &count,
     ];

@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::fmt;
 
 use crate::apply::ApplyError;
-use crate::history::{HistoryError, ProjectError};
+use crate::history::{HistoryError, PinError, ProjectError};
 use crate::library::escaped;
 use crate::rendering::RenderError;
 
@@ -24,6 +24,9 @@ pub enum UnapplyError {
     Project(ProjectError),
     /// The history is broken (a missing stored copy ...) or refused the result.
     History(HistoryError),
+    /// A template left after one is taken out is pinned to a version whose release no longer
+    /// names the commit the project recorded (REQ-010 §3): nothing is read at it.
+    Pin(PinError),
     /// Planning the templates left after one is taken out failed as an update can (reading the
     /// library, rendering, combining).
     Plan(ApplyError),
@@ -68,6 +71,7 @@ impl fmt::Display for UnapplyError {
             ),
             Self::Project(error) => error.fmt(formatter),
             Self::History(error) => error.fmt(formatter),
+            Self::Pin(error) => error.fmt(formatter),
             Self::Plan(error) => error.fmt(formatter),
             Self::OwnPartUnrendered(error) => {
                 write!(formatter, "{error}\n  {}", own_part_advice(error))

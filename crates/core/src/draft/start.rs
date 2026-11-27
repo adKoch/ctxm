@@ -28,5 +28,5 @@ pub fn start_draft(
 /// Every plan pins the whole to one commit (ADR-022 §2), so the first template's is the project's.
 fn pinned_commit(history: &History) -> Option<&str> {
     let first = history.templates.first();
-    first.map(|template| template.commit.as_str())
+    first.map(|template| template.pin.commit())
 }

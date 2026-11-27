@@ -3,6 +3,7 @@
 
 use std::fmt;
 
+use super::pin::PinProblem;
 use super::port::ProjectError;
 use crate::library::{escaped, PathProblem, VariableProblem};
 
@@ -51,10 +52,17 @@ pub enum HistoryError {
         copy: &'static str,
         path: String,
     },
-    /// A source or commit that is empty or has characters a pin never has.
+    /// A template's source or commit that is empty or has characters a pin never has.
     InvalidField {
+        template: String,
         field: &'static str,
         value: String,
+    },
+    /// A template's pin that reads as no pin: a commit that is no commit id, a version outside
+    /// the grammar (lock format 8).
+    InvalidPin {
+        template: String,
+        problem: PinProblem,
     },
     /// A save that disagrees with the history it belongs to, or a file entry with itself.
     Inconsistent {
@@ -127,10 +135,20 @@ impl fmt::Display for HistoryError {
                 "file `{}` names no template it belongs to",
                 escaped(file)
             ),
-            Self::InvalidField { field, value } => write!(
+            Self::InvalidField {
+                template,
+                field,
+                value,
+            } => write!(
                 formatter,
-                "{field} `{}` is empty or has unusable characters",
+                "template `{}` in ctxm.lock: {field} `{}` is empty or has unusable characters",
+                escaped(template),
                 escaped(value)
+            ),
+            Self::InvalidPin { template, problem } => write!(
+                formatter,
+                "template `{}` in ctxm.lock: {problem}",
+                escaped(template)
             ),
             Self::Inconsistent { path, reason } => {
                 write!(formatter, "file `{}`: {reason}", escaped(path))

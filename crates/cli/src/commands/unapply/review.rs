@@ -116,7 +116,7 @@ pub(super) fn heading(request: &Request, templates: &[AppliedTemplate]) -> Strin
     let template = &templates[0];
     let pin = format!(
         "commit {}, source {}",
-        escaped(&template.commit),
+        escaped(template.pin.commit()),
         escaped(&template.source)
     );
     let name = escaped(&template.name);

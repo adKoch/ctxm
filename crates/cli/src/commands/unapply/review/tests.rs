@@ -1,3 +1,4 @@
+use ctxm_core::history::TemplatePin;
 use ctxm_core::unapply::OriginalFlag;
 
 use super::*;
@@ -24,7 +25,7 @@ fn pin() -> AppliedTemplate {
     AppliedTemplate {
         name: "rust".to_string(),
         source: "local".to_string(),
-        commit: "c1".to_string(),
+        pin: TemplatePin::Commit("c1".to_string()),
     }
 }
 

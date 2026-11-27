@@ -32,7 +32,7 @@ fn the_new_history_records_the_new_commit_and_the_new_rendered_copy() {
 
     let history = load_history(&project).unwrap().unwrap();
     assert_eq!(&history, plan.history());
-    assert_eq!(history.templates[0].commit, "c2c2");
+    assert_eq!(history.templates[0].pin.commit(), "c2c2");
     let claude = history.file("CLAUDE.md").unwrap();
     assert!(!claude.conflicted);
     let rendered = read_rendered(&project, claude).unwrap();

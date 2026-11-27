@@ -111,9 +111,9 @@ pub(crate) struct Added<'a> {
 }
 
 /// The plan of taking `out.request.template` out of the project's templates, `out.before` (two
-/// or more): the others are planned as one whole at the request's pin (ADR-022 §2), and the
-/// files none of them writes are given back by `out.give_back`. The caller checked that the
-/// template is listed.
+/// or more): the others are planned as one whole and keep the pins they had (ADR-022 §2), the
+/// library read at the request's, and the files none of them writes are given back by
+/// `out.give_back`. The caller checked that the template is listed.
 pub(crate) fn plan_taken_out(
     library: Library<'_>,
     project: &dyn ProjectFiles,

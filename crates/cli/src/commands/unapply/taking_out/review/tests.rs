@@ -1,4 +1,4 @@
-use ctxm_core::history::ManagedFile;
+use ctxm_core::history::{ManagedFile, TemplatePin};
 
 use super::*;
 
@@ -24,7 +24,7 @@ fn applied(name: &str) -> AppliedTemplate {
     AppliedTemplate {
         name: name.to_string(),
         source: "local".to_string(),
-        commit: "c1".to_string(),
+        pin: TemplatePin::Commit("c1".to_string()),
     }
 }
 

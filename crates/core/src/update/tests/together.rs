@@ -4,7 +4,9 @@
 use super::{builtins, edit, file, text};
 use crate::apply::{plan_apply, ApplyRequest};
 use crate::history::tests::memory_files::MemoryProject;
-use crate::history::{compose_update, load_history, AppliedTemplate, ProjectFiles, UpdatedFiles};
+use crate::history::{
+    compose_update, load_history, AppliedTemplate, ProjectFiles, TemplatePin, UpdatedFiles,
+};
 use crate::library::tests::memory_store::MemoryStore;
 use crate::library::Library;
 use crate::update::{plan_update, UpdateChange, UpdatePlan, UpdateRequest};
@@ -90,7 +92,7 @@ fn list_b(project: &mut MemoryProject) {
     history.templates.push(AppliedTemplate {
         name: "b".to_string(),
         source: "local".to_string(),
-        commit: "c1c1".to_string(),
+        pin: TemplatePin::Commit("c1c1".to_string()),
     });
     let lock = compose_update(&history.sorted(), &UpdatedFiles::default()).unwrap();
     project.write_all(&lock).unwrap();
@@ -144,7 +146,7 @@ fn every_template_moves_to_the_new_commit() {
 
     let templates = plan.history().templates.iter();
     let pins: Vec<(&str, &str)> = templates
-        .map(|template| (template.name.as_str(), template.commit.as_str()))
+        .map(|template| (template.name.as_str(), template.pin.commit()))
         .collect();
     assert_eq!(pins, [("a", "c2c2"), ("b", "c2c2")]);
 }

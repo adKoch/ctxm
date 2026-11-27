@@ -2,14 +2,16 @@
 
 use std::collections::BTreeMap;
 
+use super::pin::TemplatePin;
 use crate::MergeType;
 
-/// A template applied to the project, pinned to the library commit it was applied at.
+/// A template applied to the project, with the pin it is read at: a released version and the
+/// commit its release named, or a library commit (lock format 8).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppliedTemplate {
     pub name: String,
     pub source: String,
-    pub commit: String,
+    pub pin: TemplatePin,
 }
 
 /// A file ctxm manages. Its `base` and `rendered` copies are stored beside the lock; `has_base`

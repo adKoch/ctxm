@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use ctxm_core::history::ManagedFile;
+use ctxm_core::history::{ManagedFile, TemplatePin};
 use ctxm_core::library::ReadFrom;
 use ctxm_core::status::FileState;
 use ctxm_core::MergeType;
@@ -69,7 +69,7 @@ fn rust() -> AppliedTemplate {
     AppliedTemplate {
         name: "rust".to_string(),
         source: "local".to_string(),
-        commit: "b2".to_string(),
+        pin: TemplatePin::Commit("b2".to_string()),
     }
 }
 

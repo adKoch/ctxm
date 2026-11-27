@@ -82,7 +82,7 @@ fn applied_by_0_7() -> MemoryProject {
     let mut project = applied();
     let lock = project.text(LOCK_PATH).unwrap();
     let older = lock
-        .replace("version = 7", "version = 6")
+        .replace("version = 8", "version = 6")
         .replace("[defaults]\nengine = \"godot\"\n\n", "");
     assert!(!older.contains("defaults"), "{older}");
     write(&mut project, LOCK_PATH, older.as_bytes(), false);

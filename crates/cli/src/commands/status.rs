@@ -91,7 +91,7 @@ fn applied(template: &AppliedTemplate) -> String {
     format!(
         "template {} (commit {}, source {})",
         escaped(&template.name),
-        escaped(&template.commit),
+        escaped(template.pin.commit()),
         escaped(&template.source)
     )
 }

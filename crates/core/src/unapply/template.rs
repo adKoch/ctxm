@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::history::{load_history, AppliedTemplate, History, ProjectFiles};
+use crate::history::{check_version_pins, load_history, AppliedTemplate, History, ProjectFiles};
 use crate::library::Library;
 use crate::rendering::ProjectBuiltins;
 use crate::update::{
@@ -38,7 +38,9 @@ pub enum Unapplying {
 
 /// The plan of taking `request.template` out of the project, or the one reason it cannot be
 /// planned. `library` must be at the pin of the templates left (`pin_after`); it is not read
-/// when the template is the last. Nothing is written: the project is only read.
+/// when the template is the last. A template left that is pinned to a version is checked against
+/// the version's release first (`check_version_pins`). Nothing is written: the project is only
+/// read.
 pub fn plan_unapplying(
     library: Library<'_>,
     project: &dyn ProjectFiles,
@@ -46,29 +48,39 @@ pub fn plan_unapplying(
 ) -> Result<Unapplying, UnapplyError> {
     let unapply = UnapplyRequest::Template(request.template);
     let before = unappliable_history(project, unapply)?;
-    let Some(pin) = pin_after(&before, request.template).cloned() else {
+    let others = templates_left(&before, request.template);
+    let Some(first_left) = others.first() else {
         return Ok(Unapplying::Last(plan_unapply(
             project,
             unapply,
             request.project,
         )?));
     };
+    check_version_pins(library.releases, &others).map_err(UnapplyError::Pin)?;
     let values = BTreeMap::new();
-    let update = UpdateRequest {
-        template: request.template,
-        source: &pin.source,
-        commit: &pin.commit,
-        values: &values,
-        project: request.project,
-    };
     let out = TakenOut {
+        request: update_request(request, first_left, &values),
         before,
-        request: update,
         give_back: release,
     };
     let plan = plan_taken_out(library, project, out)
         .map_err(|error| planning_error(request.template, error))?;
     Ok(Unapplying::Others(plan))
+}
+
+/// The update of the templates left, read at the pin of the first of them (`pin_after`).
+fn update_request<'a>(
+    request: &TakeOut<'a>,
+    first_left: &'a AppliedTemplate,
+    values: &'a BTreeMap<String, String>,
+) -> UpdateRequest<'a> {
+    UpdateRequest {
+        template: request.template,
+        source: &first_left.source,
+        commit: first_left.pin.commit(),
+        values,
+        project: request.project,
+    }
 }
 
 /// The history, when it lists the template and none of its files is left conflicted by an
@@ -88,6 +100,15 @@ fn unappliable_history(
 pub fn pin_after<'h>(history: &'h History, template: &str) -> Option<&'h AppliedTemplate> {
     let mut templates = history.templates.iter();
     templates.find(|applied| applied.name != template)
+}
+
+/// The templates of `history` but `template`, in its order: the templates left once it is out.
+fn templates_left(history: &History, template: &str) -> Vec<AppliedTemplate> {
+    let others = history
+        .templates
+        .iter()
+        .filter(|applied| applied.name != template);
+    others.cloned().collect()
 }
 
 /// `plan_taken_out` looks up no template, so only a failure of the plan itself comes back. A

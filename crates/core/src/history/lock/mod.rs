@@ -3,7 +3,7 @@
 //! in, REQ-009 §2.1); files are sorted by path, values by name.
 //!
 //! ```toml
-//! version = 7
+//! version = 8
 //! folders = [".claude"]
 //!
 //! [values]
@@ -15,6 +15,7 @@
 //! [[templates]]
 //! name = "docs"
 //! source = "local"
+//! version = "2.1-a"
 //! commit = "0123abc"
 //!
 //! [[templates]]
@@ -42,7 +43,9 @@
 //! the project's own layer by its mark, `.` (`OWN_LAYER`, REQ-009 §2a.8), always after its
 //! templates; the layer itself is in `.ctxm/own.toml` (`history/own/`). Version 7 added `[defaults]`,
 //! the templates' variable defaults the own layer's rendered parts read (REQ-011 §3), written only
-//! when there are some; an older lock reads as having none.
+//! when there are some; an older lock reads as having none. Version 8 added a template's `version`:
+//! with it the pin is that released version and `commit` the commit its release named, without it
+//! the pin is the commit (`history/pin.rs`); every older lock reads as commit pins.
 
 mod convert;
 mod versions;
@@ -57,7 +60,7 @@ use crate::library::escaped_keeping_lines;
 use versions::{check_version, check_version_keys};
 
 /// The version written.
-const FORMAT_VERSION: u32 = 7;
+const FORMAT_VERSION: u32 = 8;
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -83,6 +86,9 @@ struct LockFile {
 struct LockTemplate {
     name: String,
     source: String,
+    /// Version 8: the released version the template is pinned to; `None` for a commit pin.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    version: Option<String>,
     commit: String,
 }
 

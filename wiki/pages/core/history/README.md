@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, crates/project-fs/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-27
 ---
 # Project history and updates
 
@@ -12,6 +12,7 @@ the commands that use them follow.
 | Item | What it covers |
 |---|---|
 | `ctxm-folder/` | `.ctxm/`: lock, base, rendered, current; what the lock holds |
+| `version-pins/` | Each template's pin: a version and its commit, or a commit; the lock's format 8, its checks, a moved release refused |
 | `project-files/` | The `ProjectFiles` port: all-or-nothing writes, paths that stay inside the project (`README.md`); what a write refuses and how it rolls back (`write-refusals.md`); the folders an apply created (`created-folders.md`) |
 | `plans/` | Planning an apply, an update, an unapply: what each plan holds and refuses |
 | `update-and-unapply.md` | The 3-way update, resolve, unapply, dry runs, the review step |

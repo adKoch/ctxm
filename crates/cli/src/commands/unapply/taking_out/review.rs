@@ -49,7 +49,7 @@ fn heading(taken_out: &TakenOut) -> String {
     format!(
         "unapply template {} (commit {}, source {}), keeping {}",
         escaped(&template.name),
-        escaped(&template.commit),
+        escaped(template.pin.commit()),
         escaped(&template.source),
         templates_named(&others)
     )

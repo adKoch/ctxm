@@ -29,7 +29,7 @@ pub(super) fn run(
     asked: &Asked,
 ) -> Result<ExitStatus, CliError> {
     let pin = pin_after(&before, &template.name).expect("another template is left");
-    let library = open_library_at(asked, &pin.commit)?;
+    let library = open_library_at(asked, pin.pin.commit())?;
     let taking_out = TakingOut {
         library: &library,
         template,

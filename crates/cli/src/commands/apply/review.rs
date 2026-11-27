@@ -33,7 +33,7 @@ pub fn heading(applied: &AppliedTemplate) -> String {
     format!(
         "apply template {} (commit {}, source {})",
         escaped(&applied.name),
-        escaped(&applied.commit),
+        escaped(applied.pin.commit()),
         escaped(&applied.source)
     )
 }
@@ -119,7 +119,7 @@ pub fn written_line(history: &History, applied: &AppliedTemplate) -> String {
     format!(
         "Applied template {} at commit {}: {managed} managed {files}.",
         escaped(&applied.name),
-        escaped(&applied.commit)
+        escaped(applied.pin.commit())
     )
 }
 

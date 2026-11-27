@@ -7,6 +7,7 @@ use super::collision::{find_collision, Collision};
 use super::error::HistoryError;
 use super::layout::is_in_history_folder;
 use super::model::{AppliedTemplate, History, ManagedFile};
+use super::pin::{is_commit_id, PinProblem};
 use crate::library::{check_relative, problem_with, VariableProblem, OWN_LAYER};
 
 impl AppliedTemplate {
@@ -48,8 +49,7 @@ fn check_templates(templates: &[AppliedTemplate]) -> Result<(), HistoryError> {
     let mut seen = BTreeSet::new();
     for template in templates {
         check_path(&template.name)?;
-        check_field("source", &template.source)?;
-        check_field("commit", &template.commit)?;
+        check_pin(template)?;
         if !seen.insert(template.name.as_str()) {
             let name = template.name.clone();
             return Err(HistoryError::Duplicate {
@@ -154,10 +154,32 @@ fn check_path(path: &str) -> Result<(), HistoryError> {
     })
 }
 
-fn check_field(field: &'static str, value: &str) -> Result<(), HistoryError> {
+/// The source and commit fit one line of a message; the commit then names a commit by its id. A
+/// version pin's version was read by the grammar already (`lock/convert.rs`).
+fn check_pin(template: &AppliedTemplate) -> Result<(), HistoryError> {
+    check_field(template, "source", &template.source)?;
+    let commit = template.pin.commit();
+    check_field(template, "commit", commit)?;
+    if is_commit_id(commit) {
+        return Ok(());
+    }
+    Err(HistoryError::InvalidPin {
+        template: template.name.clone(),
+        problem: PinProblem::NotACommitId(commit.to_string()),
+    })
+}
+
+fn check_field(
+    template: &AppliedTemplate,
+    field: &'static str,
+    value: &str,
+) -> Result<(), HistoryError> {
     if AppliedTemplate::is_pin_field(value) {
         return Ok(());
     }
-    let value = value.to_string();
-    Err(HistoryError::InvalidField { field, value })
+    Err(HistoryError::InvalidField {
+        template: template.name.clone(),
+        field,
+        value: value.to_string(),
+    })
 }

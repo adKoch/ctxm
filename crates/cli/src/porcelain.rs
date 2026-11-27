@@ -77,8 +77,13 @@ fn entry(entry: &FlatEntry) -> String {
 /// `applied <name> <source> <commit>`: a template applied to the project, with its pin
 /// (`status`).
 pub fn applied(template: &AppliedTemplate) -> String {
-    let fields = [&template.name, &template.source, &template.commit];
-    record("applied", &fields.map(String::as_str))
+    record("applied", &pinned(template))
+}
+
+/// `<name> <source> <commit>`: the fields every record of a template with its pin starts with.
+/// The commit is the one the pin reads the library at.
+fn pinned(template: &AppliedTemplate) -> [&str; 3] {
+    [&template.name, &template.source, template.pin.commit()]
 }
 
 /// `file <path> <state> <template> [<template>]...`: a managed file and how it compares with what
@@ -106,8 +111,7 @@ pub fn resolved(path: &str, conflicts_left: usize) -> String {
 /// wrote nothing. The caller adds a `conflict` record per file still conflicted, once for all
 /// the project's templates.
 pub fn up_to_date(template: &AppliedTemplate) -> String {
-    let fields = [&template.name, &template.source, &template.commit];
-    record("up-to-date", &fields.map(String::as_str))
+    record("up-to-date", &pinned(template))
 }
 
 /// `unapplied <name> <source> <commit> <files of the template still managed> <removed|applied>`:
@@ -116,8 +120,7 @@ pub fn up_to_date(template: &AppliedTemplate) -> String {
 pub fn unapplied(template: &AppliedTemplate, left: &TemplateLeft) -> String {
     let count = left.files.to_string();
     let state = if left.applied { "applied" } else { "removed" };
-    let fields = [&template.name, &template.source, &template.commit];
-    let mut fields = fields.map(String::as_str).to_vec();
+    let mut fields = pinned(template).to_vec();
     fields.extend([count.as_str(), state]);
     record("unapplied", &fields)
 }
