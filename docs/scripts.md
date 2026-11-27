@@ -221,7 +221,7 @@ error: the locked dependencies have known vulnerabilities (1, listed above); one
 `scripts/audit/accepted-advisories.jsonl` lists the advisories the audit accepts, one JSON object a line. It is
 empty unless the owner decided otherwise, and changes only in a reviewed change. Its format, what an entry accepts
 (one finding, never a warning or a control's advisory) and how to add one:
-`wiki/pages/security/audit/accepted-advisories.md`. What the audit prints for an accepted finding:
+`wiki/pages/security/audit/accepted-advisories/`. What the audit prints for an accepted finding:
 
 ```
 Cargo.lock: accepted libz-sys 1.1.29 RUSTSEC-2026-0544 "libs-sys: heap buffer overflow" reason "ctxm never inflates outside input"
@@ -266,6 +266,7 @@ after:  crates 2026-11-21, 1556 advisories (RustSec); npm 2026-11-21, 8180 recor
 control: the crates data finds time 0.1.43 RUSTSEC-2020-0071
 control: the npm data finds lodash 4.17.20 GHSA-35jh-r3h4-6jhm
 flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock by itself
+a new finding: commit its accepted entry with flake.lock, or its upgrade first (docs/scripts.md)
 ```
 
 - When: at the start of each release and before each release candidate.
@@ -277,5 +278,8 @@ flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock by it
 - The download (about 800 MB) counts in the time budget; on a slow connection give it more:
   `CTXM_BUDGET_SECONDS=1500 scripts/update-advisories.sh`.
 - Then run `scripts/audit.sh` from a plain shell and commit `flake.lock` as a change of its own
-  (`.claude/rules/nix.md` rule 3). Each refresh leaves the old data in the Nix store (3.3 GB) until a garbage
-  collection.
+  (`.claude/rules/nix.md` rule 3), unless the audit has a new finding on the new data. An accepted entry for it lands
+  in the same commit as `flake.lock`: before that data it matches nothing and the audit fails. An upgrade that clears
+  it lands first, by itself, and `flake.lock` after it as a change of its own; both commits pass
+  (`wiki/pages/security/audit/accepted-advisories/adding.md`). Each refresh leaves the old data in the Nix store
+  (3.3 GB) until a garbage collection.

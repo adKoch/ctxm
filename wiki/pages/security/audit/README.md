@@ -10,7 +10,7 @@ How `scripts/audit.sh` decides that a locked dependency has a known vulnerabilit
 |---|---|
 | `boundary.md` | What comes from outside and how each abuse case is answered |
 | `refresh.md` | How the refresh of the advisory data is built, in which order, and why it asks the upstream first |
-| `accepted-advisories.md` | The accepted-advisory list: its format, who may add to it, adding an entry |
+| `accepted-advisories/` | The accepted-advisory list: its format, judging an entry, adding one |
 | `extending.md` | Adding an ecosystem or a lock, and what a change must keep |
 
 - **Rule (REQ-012 requirement 1; `.claude/rules/network-security.md` rule 12):** a crate or npm package in the locks
@@ -43,7 +43,7 @@ with one `error:` line; tool output stays in the run's folder. Saved tests are i
   answered, any other exit (Node's own failures too) no answer.
 - `scripts/audit/accepted.mjs`: pure, the list's reading and `splitAccepted`; `check-accepted.mjs` is its edge
   before the audit (exit 2 for a list it cannot use; any other exit is its own failure, never blamed on the list),
-  `report.mjs` while a report is read (`accepted-advisories.md`).
+  `report.mjs` while a report is read (`accepted-advisories/judging.md`).
 - `scripts/audit/advisory-dates.mjs`: pure, the newest usable date; `describe-data.mjs` is its edge: it reads the
   RustSec tree, the npm archive (`zip-files.mjs`, `zip-count.mjs`) and the clock.
 - `scripts/audit/controls/`: seeded locks with one long-known advisory each, named so no tool takes them for project

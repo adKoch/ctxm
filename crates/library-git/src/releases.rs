@@ -8,7 +8,7 @@
 //! release either: ctxm never makes one (`write/release/naming.rs`). A tag that is no release is
 //! left out before it is read and never repaired, and a release that marks no commit is an error
 //! (`tag.rs`, `loose.rs`). The tags are the repository's, whatever commit the library is pinned to.
-//! The page: `wiki/pages/core/library/versions/port/README.md`.
+//! The page: `wiki/pages/core/library/versions/port/git-adapter.md`.
 
 mod loose;
 mod tag;

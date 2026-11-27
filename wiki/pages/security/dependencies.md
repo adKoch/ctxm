@@ -32,6 +32,6 @@ How a dependency is approved, pinned and noticed; the crates themselves are in `
   (`.claude/rules/network-security.md` rule 12), and the dependency change that clears it is an item of its own, the
   owner's decision. The owner may instead accept the advisory: an entry with its reason in
   `scripts/audit/accepted-advisories.jsonl`, added in a reviewed change; the finding is then printed as accepted and
-  passes, and the entry fails the audit once the dependency no longer has it (`audit/accepted-advisories.md`). It is
+  passes, and the entry fails the audit once the dependency no longer has it (`audit/accepted-advisories/`). It is
   not a step of `scripts/check.sh`. Run it after a lock change too. How it decides: `audit/README.md`; output and the
   refresh of the data: `docs/scripts.md` (The dependency audit).
