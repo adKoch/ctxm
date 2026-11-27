@@ -1,6 +1,6 @@
 //! The canonical path form: one spelling per path, refused rather than normalised.
 
-use super::MemoryStore;
+use super::memory_store::MemoryStore;
 use crate::library::{
     check_relative, check_storable, escaped, flatten, Library, LibraryError, PathProblem,
 };
