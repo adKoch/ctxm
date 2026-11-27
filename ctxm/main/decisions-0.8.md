@@ -143,3 +143,17 @@ file at the RC.
   page; each case is the same in both id orders, as done-when asks.
 - Two concurrent collectors now leave a state the next collection refuses: accepted (fail closed, seen, not silent).
 - Its two proposals (`standins-stop-nth-rename`, `empty-metrics-file-words`): placed in AD-B7.
+- AD-A10 inspection r1 (0 blocking, 5 nits): merged. Nit 1 shows the compaction-id check is wider than the uuid shape
+  main's ruling assumed: decided, narrow `is_record_id` to the uuid shape in AD-B7 (the record holds no secret-shaped
+  value then). Nits 2-5 and the size-cap proposal to AD-B7. Caselist for AD-T-B saved.
+
+## AD-B5 (publish the collector to the store) and AD-T-B (2026-11-27)
+- Decision: AD-B5's publish to the real store (`~/.local/share/ctxm/library`) and AD-C3's `ctxm update` here wait
+  for the owner's review of the collector files at the RC. They are code-running files (network-security rule 10:
+  they run only after a local person's review; CLAUDE.md: ctxm writes only after the owner saw the plan), and the
+  delegation keeps the security rules. The release does not wait for them (Q-M6).
+- So AD-T-B runs now on library main 99828bc with a throwaway store and home of its own, built from the library's
+  `ctxm/` tree, never the real store. The library diff for the owner (collector files marked code-running) goes into
+  the RC report.
+- B1's inspector caselist was never saved to a file (its report said "saved as caselist-inspector.md"; no such file
+  is in the B1 folder). AD-T-B covers B1 from the request set's acceptance and B1's abuse cases as the plan names them.
