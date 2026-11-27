@@ -24,14 +24,6 @@ const ZIP64_END_RECORD_LIST_OFFSET = 48;
  */
 
 /**
- * The number of files the archive's end records give; throws when they cannot be read.
- * @param {Buffer} archive
- */
-export function countFiles(archive) {
-  return locateFileList(archive).files;
-}
-
-/**
  * What the archive's end records say of its list of files; throws when they cannot be read.
  * @param {Buffer} archive
  * @returns {FileList}

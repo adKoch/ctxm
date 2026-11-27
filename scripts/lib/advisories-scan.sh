@@ -34,7 +34,7 @@ require_controls_found() {
 
 require_control_found() {
   local ecosystem=$1 seeded_lock=$2 known=$3
-  write_findings "$ecosystem" "$seeded_lock" "control-$ecosystem"
+  write_control_findings "$ecosystem" "$seeded_lock" "control-$ecosystem"
   count_agreed_findings "$seeded_lock" "control-$ecosystem" >/dev/null
   grep -q "^vulnerable $known " "$WORK_DIR/control-$ecosystem.findings" \
     || die "the $ecosystem advisory data does not find $known in ${seeded_lock#"$REPO_ROOT"/}:" \
@@ -42,21 +42,31 @@ require_control_found() {
   printf 'control: the %s data finds %s\n' "$ecosystem" "$known"
 }
 
-# Scans the lock and writes its findings to <name>.findings, the answer in the last line, and the tool's exit code to
-# <name>.status. scripts/audit/report.mjs answers (exit 0) only when the tool's exit code and its report agree; any
-# other end of it is no answer. More arguments go to report.mjs: the lock as the audit prints it and the
-# accepted-advisory list, for a lock that list reaches.
-# Usage: write_findings <ecosystem> <lock> <name> [<shown lock> <accepted list>]
-write_findings() {
-  local ecosystem=$1 lock=$2 name=$3 tool_status=0 report_status=0
-  shift 3
-  "scan_$ecosystem" "$lock" >"$WORK_DIR/$name.json" 2>"$WORK_DIR/$name.log" || tool_status=$?
-  printf '%s\n' "$tool_status" >"$WORK_DIR/$name.status"
-  node "$AUDIT_PARTS/report.mjs" "$ecosystem" "$WORK_DIR/$name.json" "$tool_status" "$@" \
-    >"$WORK_DIR/$name.findings" 2>>"$WORK_DIR/$name.log" || report_status=$?
-  ((report_status == 0)) \
-    || refuse_no_answer "$lock" "$name" \
-      "the tool ended with $tool_status, the reading of its report with $report_status"
+# Scans the lock and writes the tool's report to <name>.json, what it says to <name>.log and its exit code to
+# <name>.status.
+# Usage: scan_lock <ecosystem> <lock> <name>
+scan_lock() {
+  local tool_status=0
+  "scan_$1" "$2" >"$WORK_DIR/$3.json" 2>"$WORK_DIR/$3.log" || tool_status=$?
+  printf '%s\n' "$tool_status" >"$WORK_DIR/$3.status"
+}
+
+# A control's findings: the seeded lock scanned and its report read without the accepted-advisory list, into
+# <name>.findings, the answer in the last line. scripts/audit/report.mjs answers (exit 0) only when the tool's exit
+# code and its report agree; any other end of it is no answer.
+# Usage: write_control_findings <ecosystem> <seeded lock> <name>
+write_control_findings() {
+  local report_status=0
+  scan_lock "$@"
+  node "$AUDIT_PARTS/report.mjs" "$1" "$WORK_DIR/$3.json" "$(<"$WORK_DIR/$3.status")" \
+    >"$WORK_DIR/$3.findings" 2>>"$WORK_DIR/$3.log" || report_status=$?
+  require_report_read "$2" "$3" "$report_status"
+}
+
+# Usage: require_report_read <lock> <name> <report.mjs's exit code>
+require_report_read() {
+  (($3 == 0)) \
+    || refuse_no_answer "$1" "$2" "the tool ended with $(<"$WORK_DIR/$2.status"), the reading of its report with $3"
 }
 
 # Prints the number of findings left vulnerable in <name>.findings once the findings the tool gave, vulnerable and

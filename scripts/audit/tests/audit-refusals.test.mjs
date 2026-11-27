@@ -94,3 +94,46 @@ test("advisory data that cannot be dated is refused", () => {
   assertRefused(run, /^error: the npm advisory data cannot be dated \(\.cache\/audit\/run\.[^/]+\/dates\.log\): /);
   assert.doesNotMatch(run.stdout, /^control:|^advisory data:/m);
 });
+
+const CHECK_FAILED =
+  /^error: scripts\/audit\/accepted-advisories\.jsonl could not be checked: scripts\/audit\/check-accepted\.mjs ended with \d+ \(\.cache\/audit\/run\.[^/]+\/accepted\.log\); nothing was audited; report the log\n$/;
+
+// catches: an error of the list's check itself (a bug in accepted.mjs) is reported as a list that cannot be read,
+// with the advice to correct the list.
+test("a failure of the accepted list's check that is not the list's is not blamed on the list", () => {
+  const broken = [
+    "export class ListProblem extends Error {}",
+    "export function parseAcceptedList() { return null.entries; }",
+    "export function requireScannedLocks() {}",
+    "export function splitAccepted() {}",
+    "",
+  ].join("\n");
+  let audits = "";
+  const plant = ({ root }) => {
+    writeFileSync(join(root, "scripts", "audit", "accepted.mjs"), broken);
+    audits = join(root, ".cache", "audit");
+  };
+  const run = runAudit({ ...CLEAN, plant });
+  assertRefused(run, CHECK_FAILED);
+  assert.match(run.stderr, / ended with 1 /);
+  const log = readFileSync(join(audits, run.runFolders[0], "accepted.log"), "utf8");
+  assert.match(log, /^check-accepted\.mjs: "Cannot read properties of null/);
+  assert.doesNotMatch(run.stdout, /^control:|^advisory data:/m);
+});
+
+// catches: a check that ended without a word (Node failing before it spoke) gives an `error: ;` line that blames
+// the list.
+test("a check of the accepted list that ends without a word is refused with its exit code", () => {
+  for (const status of [2, 1]) {
+    const silent = [
+      "#!/usr/bin/env bash",
+      `if [[ "$1" == */check-accepted.mjs ]]; then exit ${status}; fi`,
+      `exec ${JSON.stringify(process.execPath)} "$@"`,
+      "",
+    ].join("\n");
+    const plant = ({ firstOnPath }) => writeFileSync(join(firstOnPath, "node"), silent, { mode: 0o755 });
+    const run = runAudit({ ...CLEAN, plant });
+    assertRefused(run, CHECK_FAILED);
+    assert.match(run.stderr, new RegExp(` ended with ${status} `));
+  }
+});

@@ -35,13 +35,15 @@ with one `error:` line; tool output stays in the run's folder. Saved tests are i
 - `scripts/lib/advisories.sh`: `AUDIT_SHELL_VARIABLES` and `print_audit_shell_values`, the flake's values for the
   data and the tools, shared with the refresh.
 - `scripts/lib/advisories-scan.sh`: the scanning half both scripts share: `run_tool` starts a tool by its path,
-  `write_findings`, `count_agreed_findings`, the controls (`require_controls_found`).
+  `scan_lock`, `write_control_findings` and `require_report_read`, `count_agreed_findings`, the controls
+  (`require_controls_found`). `audit.sh` reads a project lock with the list (`write_lock_findings`).
 - `scripts/audit/findings.mjs`: pure. One reader per tool turns its JSON report into lines; `escapeField` is the only
   escaping, in the form of the CLI's (`../../cli/output-and-exit-codes/escaping.md`).
 - `scripts/audit/answer.mjs`: pure, the agreement rule; the answer is the last line. `report.mjs` is the edge: exit 0
   answered, any other exit (Node's own failures too) no answer.
 - `scripts/audit/accepted.mjs`: pure, the list's reading and `splitAccepted`; `check-accepted.mjs` is its edge
-  before the audit, `report.mjs` while a report is read (`accepted-advisories.md`).
+  before the audit (exit 2 for a list it cannot use; any other exit is its own failure, never blamed on the list),
+  `report.mjs` while a report is read (`accepted-advisories.md`).
 - `scripts/audit/advisory-dates.mjs`: pure, the newest usable date; `describe-data.mjs` is its edge: it reads the
   RustSec tree, the npm archive (`zip-files.mjs`, `zip-count.mjs`) and the clock.
 - `scripts/audit/controls/`: seeded locks with one long-known advisory each, named so no tool takes them for project

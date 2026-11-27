@@ -81,14 +81,26 @@ refuse_shell_of_other_lock() {
 # Before anything is audited: every entry of the list is whole and names a lock audited here, so each is judged.
 # The refusal names the list and the line (scripts/audit/check-accepted.mjs).
 require_accepted_list_usable() {
-  local audited locks=()
+  local audited locks=() check_status=0
   for audited in "${AUDITED_LOCKS[@]}"; do
     locks+=("${audited#* }")
   done
   (cd "$REPO_ROOT" && node "$AUDIT_PARTS/check-accepted.mjs" "$ACCEPTED_LIST" "${locks[@]}") \
-    2>"$WORK_DIR/accepted.log" \
-    || die "$(head -n 1 "$WORK_DIR/accepted.log"); nothing was audited; correct the list in a reviewed change" \
-      "(docs/scripts.md, Accepted advisories)"
+    2>"$WORK_DIR/accepted.log" || check_status=$?
+  ((check_status == 0)) || refuse_accepted_list "$check_status"
+}
+
+# check-accepted.mjs ends with 2, and says why in one line, for a list it cannot use; any other end, or 2 without a
+# word, is a failure of the check, which is not blamed on the list.
+# Usage: refuse_accepted_list <check-accepted.mjs's exit code>
+refuse_accepted_list() {
+  local said
+  said="$(head -n 1 "$WORK_DIR/accepted.log")"
+  if (($1 == 2)) && [[ -n "$said" ]]; then
+    die "$said; nothing was audited; correct the list in a reviewed change (docs/scripts.md, Accepted advisories)"
+  fi
+  die "$ACCEPTED_LIST could not be checked: scripts/audit/check-accepted.mjs ended with $1" \
+    "($SHOWN_WORK_DIR/accepted.log); nothing was audited; report the log"
 }
 
 # The dates come from the data, which the locked hash covers: the newest advisory's own date in each database.
@@ -116,13 +128,25 @@ audit_each_lock() {
 
 audit_lock() {
   local ecosystem=$1 lock=$2 found
-  write_findings "$ecosystem" "$REPO_ROOT/$lock" "$ecosystem" "$lock" "$REPO_ROOT/$ACCEPTED_LIST"
+  write_lock_findings "$ecosystem" "$lock"
   found="$(count_agreed_findings "$REPO_ROOT/$lock" "$ecosystem")"
   sed -e '/^answer /d' -e "s|^|$lock: |" "$WORK_DIR/$ecosystem.findings"
   printf '%s: known vulnerabilities: %s\n' "$lock" "$found"
   vulnerabilities=$((vulnerabilities + found))
   accepted=$((accepted + $(count_findings accepted "$ecosystem")))
   unmatched=$((unmatched + $(count_findings unmatched "$ecosystem")))
+}
+
+# The project's lock scanned and its report read with the accepted-advisory list's entries for that lock, into
+# <ecosystem>.findings, the answer in the last line (as write_control_findings, which reads without the list).
+# Usage: write_lock_findings <ecosystem> <lock from the repository's root>
+write_lock_findings() {
+  local ecosystem=$1 lock=$2 report_status=0
+  scan_lock "$ecosystem" "$REPO_ROOT/$lock" "$ecosystem"
+  node "$AUDIT_PARTS/report.mjs" "$ecosystem" "$WORK_DIR/$ecosystem.json" "$(<"$WORK_DIR/$ecosystem.status")" \
+    "$lock" "$REPO_ROOT/$ACCEPTED_LIST" >"$WORK_DIR/$ecosystem.findings" 2>>"$WORK_DIR/$ecosystem.log" \
+    || report_status=$?
+  require_report_read "$REPO_ROOT/$lock" "$ecosystem" "$report_status"
 }
 
 # Every lock answered: the run's folder is no longer needed, whatever the answer.
