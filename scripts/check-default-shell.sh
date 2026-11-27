@@ -8,13 +8,17 @@
 # `second` (other content and date) and `dated` (the content of `first`, the date of `second`). A checked output whose
 # derivation differs between them uses an input (its path, hash or date), a read of an advisory file while evaluating
 # fails, and a checked closure holding an input at the path the lock records fails too: that is a fetch by the flake's
-# own code (`builtins.fetchTree`), which no stand-in replaces. Not seen: a use that changes no derivation (an input
-# only forced, a `pathExists` with the same answer on all sets). Short of that it fetches and builds nothing, also on
-# a tree that breaks the rule; the store gets the stand-ins and derivations.
+# own code (`builtins.fetchTree`), which no stand-in replaces and which fetches while evaluating, before the check
+# refuses it. Not seen: a use that changes no derivation (an input only forced, a `pathExists` with the same answer on
+# all sets), and a fetch of its own that is not at the locked path (another revision) or only read while evaluating.
+# Short of such a fetch it fetches and builds nothing, also on a tree that breaks the rule; the store gets the
+# stand-ins and derivations.
 # Controls keep it from going blind: the audit shell must show every stand-in and its packages and differ between
 # `first` and `second` and between `first` and `dated` (a host Nix that does not date a path input from its files
-# would otherwise hide a read of an input's day), the browser shell its package. On success it prints each checked
-# derivation: equal output before and after a flake change means none of them changed.
+# would otherwise hide a read of an input's day), the browser shell its package. The `dated` control holds only while
+# the audit shell's derivation reads an input's date (the CTXM_*_ADVISORIES_DAY exports, nix/named-shells.nix): if
+# those go, it fails on every host, and this check must drop the `dated` set with them. On success it prints each
+# checked derivation: equal output before and after a flake change means none of them changed.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
@@ -29,14 +33,17 @@ readonly STAND_INS="$WORK_DIR/stand-ins"
 readonly NIX_LOG="$WORK_DIR/nix.log"
 readonly CLOSURE="$WORK_DIR/closure"
 problems=0
+# The stand-ins' content and their dates, in seconds since 1970: `dated` takes `first`'s content and `second`'s date.
+readonly FIRST_CONTENT=first SECOND_CONTENT=second
+readonly FIRST_DATE=86400 SECOND_DATE=172800
 
 main() {
   mkdir -p "$WORK_DIR"
   rm -rf "$STAND_INS"
   list_advisory_inputs >"$WORK_DIR/inputs"
-  make_stand_ins first first 86400
-  make_stand_ins second second 172800
-  make_stand_ins dated first 172800
+  make_stand_ins first "$FIRST_CONTENT" "$FIRST_DATE"
+  make_stand_ins second "$SECOND_CONTENT" "$SECOND_DATE"
+  make_stand_ins dated "$FIRST_CONTENT" "$SECOND_DATE"
   list_each_set
   write_stand_in_paths first
   require_stand_ins_placed
@@ -55,7 +62,8 @@ list_each_set() {
 
 list_changed_outputs() {
   compare_stand_in_sets second "this check no longer sees the inputs' use"
-  compare_stand_in_sets dated "this check no longer sees an input's date; the host's Nix may not date path inputs from their files"
+  compare_stand_in_sets dated \
+    "this check no longer sees an input's date; the host's Nix may not date path inputs from their files"
 }
 
 main "$@"

@@ -15,8 +15,10 @@ Where the saved tests of `scripts/` live, how a new one is named and added, and 
   (`../security/audit/README.md`).
 - `scripts/browser/tests/`: the browser check's guards, its start with doubles and its stops; no browser starts
   (`../web-ui/checks/browser-drivers/boundary.md`).
-- `scripts/lib/tests/`: the time budgets and the shell entry (`../development/script-budgets/tests.md`), the default-shell check's judging functions and `check-hidden-characters.sh` (`../architecture/toolchain/default-shell-check.md`), and the
-  refusals of `scripts/test.sh` and `scripts/browser-check.sh` over the test files themselves.
+- `scripts/lib/tests/`: the time budgets and the shell entry (`../development/script-budgets/tests.md`), the
+  default-shell check's judging functions (`../architecture/toolchain/default-shell-check.md`),
+  `check-hidden-characters.sh` (`../development/scripts.md`), and the refusals of `scripts/test.sh` and
+  `scripts/browser-check.sh` over the test files themselves.
 
 ## Naming
 - `scripts/lib/script-tests.sh` names every test file. `scripts/test.sh` and `scripts/browser-check.sh` refuse to

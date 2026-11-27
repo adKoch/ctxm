@@ -17,8 +17,8 @@ unless `scripts/test.sh` is stopped in the middle of them).
 | `scripts/check-api.sh` | validates the API contract `docs/api/openapi.yaml` as OpenAPI 3.x with vacuum (rules `docs/api/ruleset.yaml`, offline; warnings fail too) |
 | `scripts/notices.sh` | writes `THIRD-PARTY-NOTICES`: `cargo-about` for the crates, then `scripts/notices/render.mjs` for libgit2, zlib, musl, the Rust standard library and the web UI's npm packages; run it after a dependency changes (`packaging.md`) |
 | `scripts/check-notices.sh` | fails when `THIRD-PARTY-NOTICES` differs from what `scripts/notices.sh` writes from the locks: a dependency without its notice, a hand edit, or a crate license `scripts/notices/about.toml` does not accept |
-| `scripts/check-hidden-characters.sh` | fails when a raw bidirectional or zero-width character (U+202A-U+202E, U+2066-U+2069, U+200B-U+200F, U+FEFF) is committed under `scripts/`, `crates/`, `web/src/` or `tests/`, naming the file and line; a byte order mark under `tests/vectors/` (the merge cases about it) is allowed |
-| `scripts/check-default-shell.sh` | fails when the default dev shell, the released `ctxm` or its source archive would pull Chromium, the audit's tools or the advisory data (`flake.nix`'s `audit` and `browser` shells); each advisory input is replaced by a stand-in while evaluating, with three sets (two of other content and date, one of other date only), so it fetches and builds nothing and sees any use of an input that changes a checked derivation; also fails when a checked closure holds an advisory input at the path `flake.lock` records (a fetch by the flake's own code), when a named shell's `CTXM_SHELL` is not its name, or when `CTXM_SCRIPT`, `CTXM_SETPRIV` or `CTXM_CHROMIUM` is not a store path of its program; from a plain shell it first enters the tree's default shell; prints each checked derivation |
+| `scripts/check-hidden-characters.sh` | fails when a raw bidirectional or zero-width character (U+202A-U+202E, U+2066-U+2069, U+200B-U+200F, U+FEFF) sits in `scripts/`, `crates/`, `web/src/`, `web/stub/`, `web/tests/`, `tests/`, `nix/`, `flake.nix`, `wiki/`, `docs/` and `web/*.ts` (every file there, tracked or not, binary ones too), naming the file and line; a byte order mark under `tests/vectors/` (the merge cases about it) is allowed |
+| `scripts/check-default-shell.sh` | fails when the default dev shell, the released `ctxm` or its source archive would pull Chromium, the audit's tools or the advisory data (`flake.nix`'s `audit` and `browser` shells); each advisory input is replaced by a stand-in while evaluating, with three sets (two of other content and date, one of other date only), so it fetches and builds nothing (short of a fetch by the flake's own code, which happens while evaluating) and sees any use of an input that changes a checked derivation; also fails when a checked closure holds an advisory input at the path `flake.lock` records (a fetch by the flake's own code), when a named shell's `CTXM_SHELL` is not its name, or when `CTXM_SCRIPT`, `CTXM_SETPRIV` or `CTXM_CHROMIUM` is not a store path of its program; from a plain shell it first enters the tree's default shell; prints each checked derivation |
 | `scripts/check.sh` | the minimal tier: the steps above except `format.sh` and `notices.sh`, one log per step in `.cache/check/`; the summary gives each step's result, time and allowed time (Time budgets) |
 | `scripts/browser-check.sh [driver ...]` | the real-browser check, outside the minimal tier: drives the web UI of `ctxm serve` in the flake's Chromium (the `browser` shell), never a browser of the host's; runs its guards' tests first, then the drivers, each on a fresh fixture (The browser check) |
 | `scripts/audit.sh` | the dependency audit: fails when `Cargo.lock` or `web/package-lock.json` pins a package with a known vulnerability, naming the package, its version and the advisory; offline, against the advisory data `flake.lock` pins, whose days it prints; not a step of `check.sh` (The dependency audit) |
@@ -88,19 +88,19 @@ the flake shell it needs (entering a shell, which may download, is not counted).
   `scripts/install.sh` has no budget: it runs outside the dev shell, and its time is `nix build`'s.
 
 ### In `scripts/check.sh`
-The summary has one line per step: its result, the time it took and the time it was allowed. A run with
+The summary has one line per step, its name column as wide as the longest: its result, the time it took and the time it was allowed. A run with
 `CTXM_STEP_BUDGET_SECONDS=20`:
 
 ```
-build                ok       16s of 20s
-lint                 FAILED   8s of 20s (.cache/check/lint.log)
-test                 STOPPED  20s of 20s (.cache/check/test.log)
-check-wiki           ok       3s of 20s
-check-api            ok       0s of 20s
-check-notices        ok       4s of 20s
+build                   ok       16s of 20s
+lint                    FAILED   8s of 20s (.cache/check/lint.log)
+test                    STOPPED  20s of 20s (.cache/check/test.log)
+check-wiki              ok       3s of 20s
+check-api               ok       0s of 20s
+check-notices           ok       4s of 20s
 check-hidden-characters ok       0s of 20s
-check-default-shell  ok       9s of 20s
-total                         60s of 300s
+check-default-shell     ok       9s of 20s
+total                            60s of 300s
 ```
 
 - A step is allowed its own budget or what is left of the run's, whichever is less.

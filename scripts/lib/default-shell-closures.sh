@@ -22,7 +22,8 @@ check_each_derivation() {
   done
 }
 
-# Prints the text escaped, so a value from the flake never reaches a message as it is.
+# Prints the text escaped, so a value or an output name from the flake never reaches a message as it is. Store paths
+# from Nix are printed as they are: the store allows no character that needs escaping in their names.
 quoted() {
   printf '%q' "$1"
 }
@@ -47,7 +48,8 @@ require_audit_control() {
   write_closure "$1" "$2"
   require_seen "$1" "${AUDIT_PACKAGES[@]}"
   while read -r path; do
-    grep_matches -qFx "$path" "$CLOSURE" || die "$1 shows no advisory input (stand-in $path); update this check with the flake"
+    grep_matches -qFx "$path" "$CLOSURE" \
+      || die "$(quoted "$1") shows no advisory input (stand-in $path); update this check with the flake"
   done <"$WORK_DIR/stand-in-paths"
 }
 
@@ -56,7 +58,8 @@ require_seen() {
   local output=$1 name
   shift
   for name in "$@"; do
-    grep_matches -qE "$(name_pattern "$name")" "$CLOSURE" || die "$output shows no $name; update this check with the flake"
+    grep_matches -qE "$(name_pattern "$name")" "$CLOSURE" \
+      || die "$(quoted "$output") shows no $name; update this check with the flake"
   done
 }
 
@@ -71,26 +74,34 @@ name_pattern() {
 require_own_name() {
   local expected=${1##*.}
   [[ -n "$2" && "$2" == "$expected" ]] \
-    || die "$(quoted "$1") sets CTXM_SHELL to $(quoted "$2"), not to its own name; set CTXM_SHELL = \"$expected\""
+    || die "$(quoted "$1") sets CTXM_SHELL to $(quoted "$2"), not to its own name;" \
+      "set CTXM_SHELL = \"$(quoted "$expected")\""
 }
 
 # A program the shells name by path must be that program of the package, in the store: a path from anywhere else
-# would run whatever is there.
+# would run whatever is there. The pattern is taken apart from the match: a failure inside the match's `$(...)` would
+# leave an empty pattern, which matches every value.
 require_store_path() {
-  local variable=${1##*.}
-  [[ "$2" =~ $(store_path_pattern "$variable") ]] \
+  local variable=${1##*.} pattern
+  pattern="$(store_path_pattern "$variable")" || refuse_unknown_variable "$variable"
+  [[ "$2" =~ $pattern ]] \
     || die "$(quoted "$1") is $(quoted "$2"), not a store path of the program $variable names; set it with getExe"
 }
 
-# Usage: store_path_pattern <variable>; util-linux's `script` and `setpriv` come from util-linuxMinimal.
+# Usage: store_path_pattern <variable>; fails for a variable it does not know. util-linux's `script` and `setpriv`
+# come from util-linuxMinimal.
 store_path_pattern() {
   local program=${1#CTXM_}
   program=${program,,}
   case "$1" in
     CTXM_SCRIPT | CTXM_SETPRIV) printf '^/nix/store/[0-9a-z]{32}-util-linux-minimal-[^/]+-bin/bin/%s$' "$program" ;;
     CTXM_CHROMIUM) printf '^/nix/store/[0-9a-z]{32}-chromium-[^/]+/bin/chromium$' ;;
-    *) die "this check does not know the variable $(quoted "$1"); update it with the flake" ;;
+    *) return 1 ;;
   esac
+}
+
+refuse_unknown_variable() {
+  die "this check does not know the variable $(quoted "$1"); give it a store path pattern with the flake"
 }
 
 require_kept_out() {
@@ -100,7 +111,7 @@ require_kept_out() {
   if [[ -n "$found" ]]; then
     report_pulled "$1" "$found"
   else
-    printf '%s ok %s\n' "$1" "$2"
+    printf '%s ok %s\n' "$(quoted "$1")" "$2"
   fi
 }
 
@@ -120,22 +131,41 @@ list_pulled() {
 # paired by role and name.
 # Usage: compare_stand_in_sets <other set> <what the audit shell's sameness means>
 compare_stand_in_sets() {
-  local role output first second meaning=$2
-  local -A others=()
-  while read -r role output second; do
-    others["$role $output"]=$second
-  done <"$WORK_DIR/derivations-$1"
+  local role output first key meaning=$2
+  local -A others=() paired=()
+  read_derivations others "$WORK_DIR/derivations-$1"
   while read -r role output first; do
-    [[ -v others["$role $output"] ]] || die "$(quoted "$output") is in one evaluation and not in the other"
-    if [[ "$role" == checked && "$first" != "${others["$role $output"]}" ]]; then
+    key="$role $output"
+    [[ -n "${others[$key]+set}" ]] || refuse_unpaired "$output"
+    paired[$key]=1
+    if [[ "$role" == checked && "$first" != "${others[$key]}" ]]; then
       printf '%s\n' "$output"
-    elif [[ "$role" == audit && "$first" == "${others["$role $output"]}" ]]; then
+    elif [[ "$role" == audit && "$first" == "${others[$key]}" ]]; then
       die "$(quoted "$output") is the same with either set of stand-ins; $meaning"
     fi
   done <"$WORK_DIR/derivations-first"
+  for key in "${!others[@]}"; do
+    [[ -n "${paired[$key]+set}" ]] || refuse_unpaired "${key#* }"
+  done
+}
+
+# Fills the named array with each line's derivation (or value), keyed by its role and output. The keys are read with
+# `${array[$key]+set}`, never `[[ -v array[...] ]]`, which would expand a key a second time.
+# Usage: read_derivations <array name> <file>
+read_derivations() {
+  local -n derivations=$1
+  local role output derivation
+  while read -r role output derivation; do
+    # shellcheck disable=SC2034 # a name reference: the caller reads the array it fills
+    derivations["$role $output"]=$derivation
+  done <"$2"
+}
+
+refuse_unpaired() {
+  die "$(quoted "$1") is in one evaluation and not in the other"
 }
 
 report_pulled() {
-  printf '%s pulls:\n%s\n' "$1" "$2" >&2
+  printf '%s pulls:\n%s\n' "$(quoted "$1")" "$2" >&2
   problems=$((problems + 1))
 }

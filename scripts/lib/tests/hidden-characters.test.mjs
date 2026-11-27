@@ -1,5 +1,5 @@
 // scripts/check-hidden-characters.sh in a scratch copy: a raw bidirectional or zero-width character in any checked
-// folder is refused, naming the file and line and never printing it. The characters are made from their code points
+// place is refused, naming the file and line and never printing it. The characters are made from their code points
 // here, so this file holds none raw.
 import assert from "node:assert/strict";
 import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -8,24 +8,25 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { copyScripts, scriptEnvironment } from "./scratch.mjs";
 
-const CHECKED_FOLDERS = ["scripts", "crates", "web/src", "tests"];
-const HIDDEN_CODE_POINTS = [
-  ...range(0x202a, 0x202e),
-  ...range(0x2066, 0x2069),
-  ...range(0x200b, 0x200f),
-  0xfeff,
-];
+const CHECKED_FOLDERS = ["scripts", "crates", "web/src", "web/stub", "web/tests", "tests", "nix", "wiki", "docs"];
+const CHECKED_FILE = "flake.nix";
+const PLACES_LINE = "scripts crates web/src web/stub web/tests tests nix flake.nix wiki docs web/*.ts";
+const HIDDEN_CODE_POINTS = [...range(0x202a, 0x202e), ...range(0x2066, 0x2069), ...range(0x200b, 0x200f), 0xfeff];
 const BYTE_ORDER_MARK = String.fromCodePoint(0xfeff);
+const REFUSAL =
+  "error: a raw bidirectional or zero-width character is in a checked file (file:line above); remove it, or write it" +
+  " as an escape\n";
 
 /** @param {number} from @param {number} to @returns {number[]} every code point from..to */
 function range(from, to) {
   return Array.from({ length: to - from + 1 }, (_, index) => from + index);
 }
 
-/** A scratch copy holding every checked folder, as the repository does; returns its root. */
+/** A scratch copy holding every checked place, as the repository does; returns its root. */
 function makeCopy(name) {
   const root = copyScripts(name);
   for (const folder of CHECKED_FOLDERS) mkdirSync(join(root, folder), { recursive: true });
+  writeFileSync(join(root, CHECKED_FILE), "{ }\n");
   return root;
 }
 
@@ -35,23 +36,31 @@ function runCheck(root) {
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
 }
 
-const REFUSAL = "error: a raw bidirectional or zero-width character is committed (file:line above); remove it, or write it as an escape\n";
+/** Every file a seed goes into: one new file per checked folder, the checked file itself and a web configuration. */
+function seedFiles() {
+  return [...CHECKED_FOLDERS.map((folder) => `${folder}/seed.txt`), CHECKED_FILE, "web/seed.config.ts"];
+}
 
-// catches: a raw RLO or another hidden character committed unseen (1D committed one twice).
-test("each listed character, in each checked folder, is refused with its file and line and not printed", () => {
+// catches: a raw RLO or another hidden character committed unseen (1D committed one twice; a raw BOM and a raw RLO
+// sat in web/stub/ and wiki/ unchecked).
+test("each listed character, in each checked place, is refused with its file and line and not printed", () => {
   const root = makeCopy("hidden-each");
-  for (const folder of CHECKED_FOLDERS) {
-    const file = join(root, folder, "seed.txt");
+  for (const file of seedFiles()) {
     for (const codePoint of HIDDEN_CODE_POINTS) {
-      writeFileSync(file, `first line\nsecond ${String.fromCodePoint(codePoint)} line\n`);
-      const { status, stdout, stderr } = runCheck(root);
-      const label = `U+${codePoint.toString(16)} in ${folder}`;
-      assert.equal(status, 1, label);
-      assert.equal(stdout, "", label);
-      assert.equal(stderr, `${folder}/seed.txt:2\n${REFUSAL}`, label);
+      writeFileSync(join(root, file), `first line\nsecond ${String.fromCodePoint(codePoint)} line\n`);
+      const label = `U+${codePoint.toString(16)} in ${file}`;
+      assert.deepEqual(runCheck(root), { status: 1, stdout: "", stderr: `${file}:2\n${REFUSAL}` }, label);
     }
-    rmSync(file);
+    writeFileSync(join(root, file), "{ }\n");
   }
+});
+
+// catches: two characters on one line print the place twice.
+test("a line holding two hidden characters is named once", () => {
+  const root = makeCopy("hidden-twice");
+  const [overrideRight, isolateLeft] = [String.fromCodePoint(0x202e), String.fromCodePoint(0x2066)];
+  writeFileSync(join(root, "crates", "two.rs"), `a ${overrideRight} b ${isolateLeft}\n`);
+  assert.deepEqual(runCheck(root), { status: 1, stdout: "", stderr: `crates/two.rs:1\n${REFUSAL}` });
 });
 
 // catches: a tree without a hidden character fails, or a BOM of the golden merge cases is refused.
@@ -60,11 +69,7 @@ test("a clean tree passes, and a byte order mark under tests/vectors is allowed"
   mkdirSync(join(root, "tests", "vectors", "text"), { recursive: true });
   writeFileSync(join(root, "tests", "vectors", "text", "existing"), `${BYTE_ORDER_MARK}line\n`);
   writeFileSync(join(root, "crates", "plain.rs"), "fn main() {}\n");
-  assert.deepEqual(runCheck(root), {
-    status: 0,
-    stdout: "no raw hidden character under scripts crates web/src tests\n",
-    stderr: "",
-  });
+  assert.deepEqual(runCheck(root), { status: 0, stdout: `no raw hidden character in ${PLACES_LINE}\n`, stderr: "" });
 });
 
 // catches: the vectors' allowance for a BOM widens to every folder or to every hidden character.
@@ -73,29 +78,43 @@ test("a byte order mark outside tests/vectors, and another hidden character insi
   mkdirSync(join(root, "tests", "vectors"), { recursive: true });
   writeFileSync(join(root, "tests", "other.txt"), `${BYTE_ORDER_MARK}line\n`);
   writeFileSync(join(root, "tests", "vectors", "bidi"), `a ${String.fromCodePoint(0x202e)}b\n`);
-  assert.equal(runCheck(root).stderr, `tests/other.txt:1\ntests/vectors/bidi:1\n${REFUSAL}`);
+  assert.deepEqual(runCheck(root), {
+    status: 1,
+    stdout: "",
+    stderr: `tests/other.txt:1\ntests/vectors/bidi:1\n${REFUSAL}`,
+  });
 });
 
 // catches: a file grep could not read passes as clean (grep's error swallowed).
-test("a folder that cannot be read fails the check instead of passing", () => {
+test("a folder that cannot be read fails the check instead of passing", (context) => {
+  if (process.getuid?.() === 0) return context.skip("root reads a folder without permissions");
   const root = makeCopy("hidden-unreadable");
   const folder = join(root, "crates", "locked");
   mkdirSync(folder);
   chmodSync(folder, 0o000);
-  const { status, stdout, stderr } = runCheck(root);
-  chmodSync(folder, 0o755);
-  assert.equal(status, 1);
-  assert.equal(stdout, "");
-  assert.match(stderr, /^grep: .*locked.*\nerror: grep failed while reading scripts crates web\/src tests \(status 2; its message is above\)\n$/);
+  let run;
+  try {
+    run = runCheck(root);
+  } finally {
+    chmodSync(folder, 0o755);
+  }
+  assert.equal(run.status, 1);
+  assert.equal(run.stdout, "");
+  assert.match(
+    run.stderr,
+    /^grep: .*locked.*\nerror: grep failed while reading the checked places \(status 2; its message is above\)\n$/,
+  );
 });
 
-// catches: a checked folder that went missing leaves the check passing over nothing.
-test("a missing checked folder is refused", () => {
-  const root = makeCopy("hidden-missing");
-  rmSync(join(root, "web", "src"), { recursive: true });
-  assert.deepEqual(runCheck(root), {
-    status: 1,
-    stdout: "",
-    stderr: "error: web/src is missing, so it cannot be checked; restore it or update this check\n",
-  });
+// catches: a checked place that went missing leaves the check passing over nothing.
+test("a missing checked folder or file is refused", () => {
+  for (const place of ["web/src", CHECKED_FILE]) {
+    const root = makeCopy("hidden-missing");
+    rmSync(join(root, place), { recursive: true });
+    assert.deepEqual(runCheck(root), {
+      status: 1,
+      stdout: "",
+      stderr: `error: ${place} is missing, so it cannot be checked; restore it or update this check\n`,
+    });
+  }
 });

@@ -11,23 +11,21 @@ the rule of `shells.md`, what it does not see, and what the flake's files are ha
 - It reads the advisory inputs' names and locked hashes from `flake.lock` and the evaluated outputs `devShells` and
   `packages`, never the text of `flake.nix` or `nix/`: moving code between those files changes nothing it sees.
 - It checks the default shell, the released `ctxm` and its source archive, on every system, from derivations alone:
-  it fetches and builds nothing.
+  it fetches and builds nothing, short of a fetch by the flake's own code while evaluating.
 - Each `advisories-*` input is replaced by a stand-in folder while it evaluates, with three sets: `first`, `second`
   (other content and date) and `dated` (the content of `first`, the date of `second`). A checked output fails when
-  its closure shows a package of the audit or browser shell (by store name), a stand-in, or an input at the path the
-  lock records (a fetch by the flake's own code, `builtins.fetchTree`; the path is computed from the hash); when its
-  derivation differs between the sets (path, hash or date, as `pinnedDay` does); or when evaluating it reads an
-  advisory file.
-- Not seen: a use that changes no derivation (an input only forced, a `pathExists` with the same answer on
-  all sets), which would still fetch the input.
+  its closure shows a package of the audit or browser shell (by store name), a stand-in, or an input at its locked
+  path (a `builtins.fetchTree` of the flake's own); when its derivation differs between the sets (path, hash or
+  date, as `pinnedDay` does); or when evaluating it reads an advisory file.
+- Not seen: a use that changes no derivation (an input only forced, a `pathExists` with the same answer on all
+  sets); a fetch of its own at another path, or only read while evaluating.
 - Controls keep it from going blind: the audit shell must show its packages and every stand-in, and differ between
-  `first` and `second` and between `first` and `dated` (else a host Nix not dating path inputs hides a read
-  of an input's day); the browser shell must show its package; each stand-in must sit where
-  the check computes it. A `grep` that errors (not one that finds nothing) fails the check.
-- It fails when a named shell's `CTXM_SHELL` is missing or not its attribute name (`ensure_named_shell` enters a
-  shell once and refuses one that does not name itself), and when `CTXM_SCRIPT`, `CTXM_SETPRIV` (`util-linuxMinimal`,
-  by path) or `CTXM_CHROMIUM`, read from the default and browser shells, is not a store path of its program. Values
-  from the flake are printed escaped.
+  `first` and each other set (else a host Nix not dating path inputs hides a read of an input's day; this needs
+  the `CTXM_*_ADVISORIES_DAY` exports); the browser shell must show its package; each stand-in must sit where the
+  check computes it. A `grep` that errors fails the check.
+- It fails when a named shell's `CTXM_SHELL` is missing or not its attribute name, and when
+  `CTXM_SCRIPT`, `CTXM_SETPRIV` (`util-linuxMinimal`, by path) or `CTXM_CHROMIUM` is not a store path of its program,
+  or is a variable it has no pattern for. Values and output names from the flake are printed escaped.
 - On success it prints each checked derivation: equal output before and after a change means none changed.
 
 ## Beside the check

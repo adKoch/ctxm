@@ -55,7 +55,16 @@ print_step_result() {
 }
 
 print_step() {
-  printf '%-20s %-8s %s\n' "$@"
+  printf '%-*s %-8s %s\n' "$STEP_NAME_WIDTH" "$@"
+}
+
+# The summary's first column is as wide as the longest step name, and at least as wide as `total`.
+longest_step_name() {
+  local step width=${#STEPS[0]}
+  for step in "${STEPS[@]}" total; do
+    if ((${#step} > width)); then width=${#step}; fi
+  done
+  printf '%s\n' "$width"
 }
 
 # A step stopped over its own budget is a failed step; the run goes on.
@@ -67,6 +76,8 @@ end_run_over_budget() {
   die "$(stop_message "$(shown_script_path)" "$RUN_BUDGET" "$BUDGET_VARIABLE")"
 }
 
+STEP_NAME_WIDTH="$(longest_step_name)"
+readonly STEP_NAME_WIDTH
 mkdir -p "$LOG_DIR"
 for step in "${STEPS[@]}"; do run_step "$step"; done
 print_step total '' "${SECONDS}s of ${RUN_BUDGET}s"
