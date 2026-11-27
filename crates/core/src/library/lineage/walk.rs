@@ -68,8 +68,8 @@ impl<'a> Walk<'a> {
         kind: impl Fn(&str) -> AncestorKind,
     ) -> Result<Vec<Onward>, StoreError> {
         let mut onward = Vec::new();
-        for (number, linked) in links(manifest) {
-            let Some(reference) = self.checked(owner, number, linked) else {
+        for (label, linked) in links(manifest) {
+            let Some(reference) = self.noted(owner.link(&label, linked)) else {
                 continue;
             };
             let located = self.locate(owner, &reference)?;
@@ -143,24 +143,7 @@ impl<'a> Walk<'a> {
             });
             return Ok(None);
         };
-        Ok(Manifest::parse(name, &text)
-            .map_err(|problem| self.note(problem))
-            .ok())
-    }
-
-    /// The template a link names; `None`, with the problem noted, for a name the library could
-    /// never hold, refused as flattening refuses it.
-    fn checked(
-        &mut self,
-        owner: &EntryChecker,
-        number: usize,
-        linked: &str,
-    ) -> Option<TemplateReference> {
-        let label = Item::Link(linked.to_string()).label(number);
-        owner
-            .link(&label, linked)
-            .map_err(|problem| self.note(problem))
-            .ok()
+        Ok(self.noted(Manifest::parse(name, &text)))
     }
 
     fn closes_cycle(&mut self, linked: &str) -> bool {
@@ -191,13 +174,20 @@ impl<'a> Walk<'a> {
     fn note(&mut self, problem: LibraryError) {
         self.lineage.problem.get_or_insert(problem);
     }
+
+    /// The value read; `None`, with the problem noted, for a refusal: a link's name the library
+    /// could never hold, or a linked manifest that does not read, as flattening refuses them.
+    fn noted<T>(&mut self, read: Result<T, LibraryError>) -> Option<T> {
+        read.map_err(|problem| self.note(problem)).ok()
+    }
 }
 
-/// The template's links with their entry numbers, counted from 1 over all entries.
-fn links(manifest: &Manifest) -> impl Iterator<Item = (usize, &str)> {
+/// The template's links, each with the label a refusal names its entry by, its number counted
+/// from 1 over all entries.
+fn links(manifest: &Manifest) -> impl Iterator<Item = (String, &str)> {
     let numbered = manifest.items.iter().enumerate();
     numbered.filter_map(|(index, item)| match item {
-        Item::Link(name) => Some((index + 1, name.as_str())),
+        Item::Link(name) => Some((item.label(index + 1), name.as_str())),
         Item::Fragment(_) => None,
     })
 }

@@ -55,16 +55,41 @@ pub trait ReleaseWriter {
 pub enum ReleaseError {
     /// The template already has this version, and a released version never changes.
     AlreadyReleased { template: String, version: Version },
-    /// The store cannot hold a release of this name: in git, a tag name git refuses, or a place
-    /// another release's name holds (`team@2.0/more@1.0` beside `team@2.0`). `reason` is the
-    /// store's, in its words.
+    /// The store cannot hold a release of this name, for `reason` (boxed: its facts would make
+    /// every `ReleaseError` large).
     UnusableName {
         template: String,
         version: Version,
-        reason: String,
+        reason: Box<NameRefusal>,
     },
     /// A reason any write to the library can have (`WriteError`).
     Write(WriteError),
+}
+
+/// Why the store cannot hold the name `<template>@<version>` of a release. The git adapter
+/// knows these; the core cannot tell them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NameRefusal {
+    /// Git's rules for a reference name refuse the name as a tag name (`git check-ref-format`).
+    ReferenceRules,
+    /// The name sits beside the release `template@version`: as a folder of tags under that
+    /// tag's name, or as that tag's name over a folder of tags (`team@2.0/more@1.0` and
+    /// `team@2.0`), and git cannot hold a tag and a folder of tags under one name.
+    BesideRelease { template: String, version: Version },
+}
+
+impl fmt::Display for NameRefusal {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ReferenceRules => formatter.write_str("git's rules for a tag name refuse it"),
+            Self::BesideRelease { template, version } => write!(
+                formatter,
+                "it would sit beside the release `{}@{version}`, and git cannot hold a tag \
+                 and a folder of tags under one name",
+                escaped(template)
+            ),
+        }
+    }
 }
 
 impl From<WriteError> for ReleaseError {
@@ -85,10 +110,9 @@ impl fmt::Display for ReleaseError {
                 reason,
             } => write!(
                 formatter,
-                "the library cannot hold a release named `{}@{version}`: {}; rename the \
+                "the library cannot hold a release named `{}@{version}`: {reason}; rename the \
                  template or release another version, nothing was written",
-                escaped(template),
-                escaped(reason)
+                escaped(template)
             ),
             Self::Write(error) => error.fmt(formatter),
         }

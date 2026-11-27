@@ -107,6 +107,25 @@ fn a_link_without_a_version_is_released_as_the_latest_version_in_the_order() {
     );
 }
 
+// catches: a link without a version in an inline table of an `entry = [...]` array refused, or
+// released as written, where the same link in an `[[entry]]` table is released at its latest
+// version; or the rest of the array, a comment included, rewritten.
+#[test]
+fn a_link_without_a_version_in_an_inline_table_is_released_as_the_latest_version() {
+    let written = "entry = [\n  { fragment = \"game/a.md\", target = \"A.md\" },\n  \
+                   { link = \"coding\" }, # the rules\n]\n";
+    let content = MemoryStore::default()
+        .with_template("coding", "")
+        .with_template("game", written)
+        .with_fragment_bytes("game/a.md", b"A.\n");
+    let library = MemoryLibrary::new(content).with_release("coding", "2.0", 100);
+
+    let plan = plan_on(&library, "game", "1.0").unwrap();
+
+    let released = written.replace("{ link = \"coding\" }", "{ link = \"coding@2.0\" }");
+    assert_eq!(plan.release().manifest, released);
+}
+
 // catches: a link released as a version that moves to a later version of its template, so a
 // released template changes, or reads as changed, when the template it links is released
 // again (REQ-010 l, §3).

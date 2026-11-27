@@ -28,6 +28,9 @@ pub enum ReleasePlanError {
     /// The template links `linked` without a version, and `linked` was never released, so the
     /// released text has no version to write (D6).
     UnreleasedLink { template: String, linked: String },
+    /// The template's links without a version could not be written as their versions with
+    /// every other byte of its `template.toml` kept: the edited text is read back and compared.
+    LinksUnwritable { template: String },
     /// Nothing changed since the latest version (REQ-010 §3, A1.5).
     NothingChanged { template: String, latest: Version },
 }
@@ -75,6 +78,12 @@ impl fmt::Display for ReleasePlanError {
                  release `{linked}` first or link one of its versions, nothing was written",
                 escaped(template),
                 linked = escaped(linked)
+            ),
+            Self::LinksUnwritable { template } => write!(
+                formatter,
+                "`{}`'s links without a version could not be written as their versions with the \
+                 rest of its `template.toml` kept; link each one at a version, nothing was written",
+                escaped(template)
             ),
             Self::NothingChanged { template, latest } => write!(
                 formatter,

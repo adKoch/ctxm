@@ -6,10 +6,11 @@ use crate::apply::identity::Fingerprint;
 use crate::library::releases::{NewRelease, Release};
 
 /// Bumped whenever what is hashed changes, so an old identifier never matches a new plan.
-const IDENTITY_VERSION: &[u8] = b"ctxm release plan 1";
+const IDENTITY_VERSION: &[u8] = b"ctxm release plan 2";
 
 /// The release's template, version, released text and the library's identifier it was read
-/// at; the latest version before it with its commit; then each reviewed file.
+/// at; the latest version before it with its commit and its release time; then each reviewed
+/// file.
 pub(super) fn identify(
     release: &NewRelease,
     since: Option<&Release>,
@@ -33,6 +34,7 @@ fn hash_since(hash: &mut Fingerprint, since: Option<&Release>) {
     if let Some(latest) = since {
         hash.text(&latest.version.to_string());
         hash.text(&latest.commit);
+        hash.text(&latest.released_at.unix_seconds().to_string());
     }
 }
 

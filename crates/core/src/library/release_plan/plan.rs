@@ -5,7 +5,7 @@ use super::identity::identify;
 use crate::library::releases::{NewRelease, Release};
 
 /// A release of a template, checked and ready to be stored, with its review (REQ-010 §2.2).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct ReleasePlan {
     id: String,
     release: NewRelease,

@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/library/release_plan.rs, crates/core/src/library/release_plan/**, crates/core/src/library/tests/release_support.rs, crates/core/src/library/tests/release_planning.rs, crates/core/src/library/tests/release_plan_refusals.rs, crates/core/src/library/tests/release_plan_writes.rs]
+covers: [crates/core/src/library/release_plan.rs, crates/core/src/library/release_plan/**, crates/core/src/library/tests/release_support.rs, crates/core/src/library/tests/release_planning.rs, crates/core/src/library/tests/release_plan_refusals.rs, crates/core/src/library/tests/release_plan_link_refusals.rs, crates/core/src/library/tests/release_plan_writes.rs]
 reviewed: 2026-11-27
 ---
 # Extending release planning
@@ -11,12 +11,12 @@ Where to start reading the release plan, how to add a refusal or a kind of revie
 2. `release_plan/version_check.rs`, `linked_versions.rs` with `link_text.rs`, `overlay.rs`, then `template_files.rs` and `review.rs`, in call order.
 3. `release_plan/plan.rs` (the types), `identity.rs` (the identifier), `error.rs` (the refusals and their one line each).
 4. `releases/template_name.rs`: `TemplateName`, the checked name `NewRelease` holds.
-5. The tests in `crates/core/src/library/tests/`: `release_support.rs`, then `release_planning.rs`, `release_plan_refusals.rs`, `release_plan_writes.rs`; each test opens with the break it catches.
+5. The tests in `crates/core/src/library/tests/`: `release_support.rs`, then `release_planning.rs`, `release_plan_refusals.rs`, `release_plan_link_refusals.rs`, `release_plan_writes.rs`, and the read-back guard's in `release_plan/link_text/tests.rs`; each test opens with the break it catches.
 
 ## Adding a refusal to the plan
 1. A variant of `ReleasePlanError` with one sentence: what is refused, which template and version, what to do, "nothing was written".
 2. Its check as a function of its own, called from `plan_release` at its place in the order; a refusal that only the store can know goes to `ReleaseError` instead (`../port/extending/port-changes.md`), as `UnusableName` did.
-3. A test in `release_plan_refusals.rs` that sends the case through `refused_plan`, which also checks the library's history is unchanged, with an accepted look-alike beside it.
+3. A test in `release_plan_refusals.rs` (`release_plan_link_refusals.rs` for a link) that sends the case through `refused_plan`, which also checks the library's history is unchanged, with an accepted look-alike beside it.
 4. Its line in `refusals.md`.
 
 **Worked example:** `ReadsAsReleased` came with `AlreadyReleased`: `reads_alike` in `version_check.rs`, the variant, `a_version_that_reads_as_one_the_template_has_is_refused` with `2.1-b`, `2.1.1-a` and `2.1` accepted, and point 3 of `refusals.md`.
@@ -33,5 +33,5 @@ A file a template owns that the review does not show yet: a `TemplateFile` varia
 - The plan writes nothing and takes no writer; the identifier covers everything the release stores and the review shows.
 - The latest is `Releases::latest`, never the last listed or the highest text.
 - A link with a version stays as written; only the value of a versionless `link` changes in the text.
-- No fallback: a linked template never released is refused, never released as written.
+- No fallback: a linked template the library holds that was never released is refused, never released as written; a link to no template or to the template itself is refused by flattening, never told to release first.
 - A refused release changes nothing, and each refusal keeps its abuse test (`.claude/rules/network-security.md`, 13 and 14).

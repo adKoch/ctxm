@@ -1,5 +1,5 @@
-//! The refusals of planning a release (REQ-010 §2.2, §3, A1.1, A1.5, D6): each sends the case
-//! and expects its refusal, with the library as it was.
+//! The refusals of planning a release (REQ-010 §2.2, §3, A1.1, A1.5): each sends the case and
+//! expects its refusal, with the library as it was. Links: `release_plan_link_refusals.rs`.
 
 use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
@@ -20,6 +20,14 @@ fn problem_of(error: &ReleasePlanError) -> Option<VersionProblem> {
     match error {
         ReleasePlanError::Version(refused) => Some(refused.problem()),
         _ => None,
+    }
+}
+
+/// The library refusal a plan was refused with.
+fn library_error(error: ReleasePlanError) -> LibraryError {
+    match error {
+        ReleasePlanError::Library(error) => error,
+        other => panic!("{other}"),
     }
 }
 
@@ -62,6 +70,23 @@ fn a_version_that_reads_as_one_the_template_has_is_refused() {
     }
 }
 
+// catches: a version that differs from a released one only by a written zero planned, either
+// way, so an owner reads two versions as one.
+#[test]
+fn a_version_that_differs_from_a_released_one_only_by_a_written_zero_is_refused() {
+    let cases = [("2.0", "2.0.0"), ("2.1.0", "2.1")];
+
+    for (released, case) in cases {
+        let library = released_and_changed(released);
+        let reads_as = ReleasePlanError::ReadsAsReleased {
+            template: "coding".to_string(),
+            version: version(case),
+            released: version(released),
+        };
+        assert_eq!(refused_plan(&library, "coding", case), reads_as, "{case}");
+    }
+}
+
 // catches: a version outside the grammar planned, and so made part of a tag name: a path, an
 // `@`, an empty text, a second spelling of a number, a lock-file ending in another case.
 #[test]
@@ -81,28 +106,6 @@ fn a_malformed_version_is_refused() {
         let error = refused_plan(&library, "coding", case);
         assert_eq!(problem_of(&error), Some(problem), "{case:?}: {error}");
     }
-}
-
-// catches: a link without a version to a template never released planned as written, so the
-// release follows whatever that template becomes; or the refusal not naming it (D6).
-#[test]
-fn a_link_without_a_version_to_a_template_never_released_is_refused_naming_it() {
-    let content = MemoryStore::default()
-        .with_template("coding", "")
-        .with_template("game", "[[entry]]\nlink = \"coding\"\n");
-    let library = MemoryLibrary::new(content);
-
-    let error = refused_plan(&library, "game", "1.0");
-
-    let unreleased = ReleasePlanError::UnreleasedLink {
-        template: "game".to_string(),
-        linked: "coding".to_string(),
-    };
-    assert_eq!(error, unreleased);
-    assert!(
-        error.to_string().contains("release `coding` first"),
-        "{error}"
-    );
 }
 
 // catches: a release with nothing changed since the latest version planned, so a second version
@@ -125,30 +128,42 @@ fn a_release_with_nothing_changed_since_the_latest_version_is_refused() {
 }
 
 // catches: a template released that later reads cannot flatten (a link to a version its
-// template does not have), or a name outside the canonical form, or no template at all.
+// template does not have).
 #[test]
-fn a_template_that_cannot_be_released_as_it_is_is_refused() {
+fn a_template_that_would_not_flatten_as_released_is_refused() {
     let content = MemoryStore::default()
         .with_template("coding", "")
         .with_template("ahead", "[[entry]]\nlink = \"coding@9.9\"\n");
     let library = MemoryLibrary::new(content);
 
     let ahead = refused_plan(&library, "ahead", "1.0");
-    let outside = refused_plan(&library, "../coding", "1.0");
-    let missing = refused_plan(&library, "rust", "1.0");
 
-    let library_error = |error| match error {
-        ReleasePlanError::Library(error) => error,
-        other => panic!("{other}"),
-    };
     assert!(matches!(
         library_error(ahead),
         LibraryError::UnknownVersion { .. }
     ));
+}
+
+// catches: a template released under a name outside the canonical form.
+#[test]
+fn a_template_name_outside_the_canonical_form_is_refused() {
+    let library = MemoryLibrary::new(MemoryStore::default().with_template("coding", ""));
+
+    let outside = refused_plan(&library, "../coding", "1.0");
+
     assert!(matches!(
         library_error(outside),
         LibraryError::InvalidName { .. }
     ));
+}
+
+// catches: a release planned for a template the library does not hold.
+#[test]
+fn a_template_the_library_does_not_hold_is_refused() {
+    let library = MemoryLibrary::new(MemoryStore::default().with_template("coding", ""));
+
+    let missing = refused_plan(&library, "rust", "1.0");
+
     assert!(matches!(
         library_error(missing),
         LibraryError::UnknownTemplate { .. }

@@ -35,7 +35,7 @@ impl MemoryLibrary {
             Some((_, reason)) => Err(ReleaseError::UnusableName {
                 template: template.to_string(),
                 version: release.version.clone(),
-                reason: reason.clone(),
+                reason: Box::new(reason.clone()),
             }),
             None => Ok(()),
         }

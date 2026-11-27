@@ -31,7 +31,7 @@ The owner's example of the order is three releases of one commit:
 | Builder | Sets up |
 |---|---|
 | `with_failing_write(error)` | the next `store_release` fails with that error after it made the commit and marked the release, which are then dropped: a library that broke before keeping them |
-| `with_unusable_name(template, reason)` | every `store_release` of the template is refused `UnusableName` with that reason before anything changes, as a store whose naming rules refuse it; the double knows no such rule |
+| `with_unusable_name(template, reason)` | every `store_release` of the template is refused `UnusableName` with that `NameRefusal` before anything changes, as a store whose naming rules refuse it; the double knows no such rule |
 
 `history()` is everything a write could change, the commits and the releases; it is equal before and after a refused write. The helper `refused_leaving_history(&library, &release)` in `release_support.rs` stores, checks that the history is unchanged and returns the error; `refused_plan` does the same for a plan (`../releasing/extending.md`).
 

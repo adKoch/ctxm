@@ -41,6 +41,37 @@ pub fn coding_changed_since_2_0() -> MemoryLibrary {
         .with_commit(content_now())
 }
 
+/// The content of `coding_changed_since_2_0()` at commit 1, where `coding` and `base` are first
+/// released.
+fn at_2_0() -> MemoryStore {
+    MemoryStore::default()
+        .with_template("coding", CODING_AT_2_0)
+        .with_template("base", BASE)
+        .with_fragment_bytes("base/rule.md", b"Base 1.0.\n")
+        .with_fragment_bytes("coding/rule.md", b"Rule as released.\n")
+        .with_fragment_bytes("coding/hook.sh", b"echo check\n")
+        .with_executable("coding/hook.sh")
+        .with_directory("coding/skill")
+        .with_fragment_bytes("coding/skill/a.md", b"A.\n")
+        .with_fragment_bytes("coding/skill/b.md", b"B.\n")
+        .with_fragment_bytes("coding/old.md", b"Old.\n")
+}
+
+/// The content of `coding_changed_since_2_0()` now, at commit 3.
+pub fn content_now() -> MemoryStore {
+    MemoryStore::default()
+        .with_template("coding", CODING_NOW)
+        .with_template("base", BASE)
+        .with_fragment_bytes("base/rule.md", b"Base 1.1.\n")
+        .with_fragment_bytes("coding/rule.md", b"Rule edited.\n")
+        .with_fragment_bytes("coding/hook.sh", b"echo check\n")
+        .with_directory("coding/skill")
+        .with_fragment_bytes("coding/skill/a.md", b"A.\n")
+        .with_fragment_bytes("coding/skill/c.md", b"C.\n")
+        .with_fragment_bytes("coding/old.md", b"Old.\n")
+        .with_fragment_bytes("coding/new.md", b"New.\n")
+}
+
 /// Plans the release on the library as it is now, read at its commit.
 pub fn plan_on(
     library: &MemoryLibrary,
@@ -84,32 +115,4 @@ pub fn refused_leaving_history(library: &MemoryLibrary, release: &NewRelease) ->
     let error = library.store_release(release).expect_err("a refusal");
     assert_eq!(library.history(), before, "after: {error}");
     error
-}
-fn at_2_0() -> MemoryStore {
-    MemoryStore::default()
-        .with_template("coding", CODING_AT_2_0)
-        .with_template("base", BASE)
-        .with_fragment_bytes("base/rule.md", b"Base 1.0.\n")
-        .with_fragment_bytes("coding/rule.md", b"Rule as released.\n")
-        .with_fragment_bytes("coding/hook.sh", b"echo check\n")
-        .with_executable("coding/hook.sh")
-        .with_directory("coding/skill")
-        .with_fragment_bytes("coding/skill/a.md", b"A.\n")
-        .with_fragment_bytes("coding/skill/b.md", b"B.\n")
-        .with_fragment_bytes("coding/old.md", b"Old.\n")
-}
-
-/// The content of `coding_changed_since_2_0()` now, at commit 3.
-pub fn content_now() -> MemoryStore {
-    MemoryStore::default()
-        .with_template("coding", CODING_NOW)
-        .with_template("base", BASE)
-        .with_fragment_bytes("base/rule.md", b"Base 1.1.\n")
-        .with_fragment_bytes("coding/rule.md", b"Rule edited.\n")
-        .with_fragment_bytes("coding/hook.sh", b"echo check\n")
-        .with_directory("coding/skill")
-        .with_fragment_bytes("coding/skill/a.md", b"A.\n")
-        .with_fragment_bytes("coding/skill/c.md", b"C.\n")
-        .with_fragment_bytes("coding/old.md", b"Old.\n")
-        .with_fragment_bytes("coding/new.md", b"New.\n")
 }

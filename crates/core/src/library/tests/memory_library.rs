@@ -9,7 +9,8 @@ use std::cell::RefCell;
 use super::memory_store::MemoryStore;
 use super::version_support::version;
 use crate::library::{
-    escaped, LibraryAtCommit, Release, ReleaseError, ReleaseStore, ReleaseTime, StoreError, Version,
+    escaped, LibraryAtCommit, NameRefusal, Release, ReleaseError, ReleaseStore, ReleaseTime,
+    StoreError, Version,
 };
 
 /// The first digits every commit id of a `MemoryLibrary` shares, so that an abbreviation of
@@ -21,7 +22,7 @@ pub struct MemoryLibrary {
     /// What the next `store_release` answers instead of keeping what it stored.
     failure: RefCell<Option<ReleaseError>>,
     /// Templates whose releases the library cannot name, each with the reason it gives.
-    unusable_names: Vec<(String, String)>,
+    unusable_names: Vec<(String, NameRefusal)>,
 }
 
 /// The commits and the releases: everything a write to the library could change.
@@ -77,8 +78,8 @@ impl MemoryLibrary {
     /// Makes every `store_release` of the template refuse its name with `reason`, before it
     /// changes anything, as a store whose naming rules refuse it would. The double knows no
     /// such rule itself.
-    pub fn with_unusable_name(mut self, template: &str, reason: &str) -> Self {
-        let refused = (template.to_string(), reason.to_string());
+    pub fn with_unusable_name(mut self, template: &str, reason: NameRefusal) -> Self {
+        let refused = (template.to_string(), reason);
         self.unusable_names.push(refused);
         self
     }

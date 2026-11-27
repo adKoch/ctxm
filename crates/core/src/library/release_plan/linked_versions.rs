@@ -4,24 +4,27 @@
 
 use super::link_text::{write_links, PinnedLink};
 use super::ReleasePlanError;
+use crate::library::handle::Library;
 use crate::library::manifest::{Item, Manifest};
-use crate::library::releases::{ReleaseStore, Releases, TemplateName};
+use crate::library::releases::{Releases, TemplateName};
 use crate::library::version::TemplateReference;
 
 /// The text of `written` with every link without a version written at the latest version of
-/// its template; refused, naming the linked template, when that template was never released.
+/// its template; refused, naming the linked template, when the library holds that template and
+/// it was never released.
 pub(super) fn released_manifest(
-    releases: &dyn ReleaseStore,
+    library: Library<'_>,
     template: &TemplateName,
     written: &str,
 ) -> Result<String, ReleasePlanError> {
     let manifest = Manifest::parse(template.as_str(), written)?;
     let mut pinned = Vec::new();
     for (entry, linked) in versionless_links(&manifest) {
-        let latest = latest_of(releases, template, &linked)?;
-        pinned.push(PinnedLink { entry, latest });
+        if let Some(latest) = latest_of(library, template, &linked)? {
+            pinned.push(PinnedLink { entry, latest });
+        }
     }
-    Ok(write_links(template, written, &pinned)?)
+    write_links(template, written, &pinned)
 }
 
 /// Each link that names no version, with its entry's place among all entries, counted from 0.
@@ -41,21 +44,35 @@ fn versionless_links(manifest: &Manifest) -> Vec<(usize, TemplateReference)> {
         .collect()
 }
 
-/// The linked template at its latest version.
+/// The linked template at its latest version. `None` for a link to no template of the library,
+/// or to the template itself before its first release: it stays as written, and flattening the
+/// released template refuses it as it is refused now (no such template, a cycle).
 fn latest_of(
-    releases: &dyn ReleaseStore,
+    library: Library<'_>,
     template: &TemplateName,
     linked: &TemplateReference,
-) -> Result<TemplateReference, ReleasePlanError> {
-    let listed = Releases::read(releases, linked)?;
+) -> Result<Option<TemplateReference>, ReleasePlanError> {
+    let listed = Releases::read(library.releases, linked)?;
     let Some(latest) = listed.latest() else {
+        return check_unreleased(library, template, linked).map(|()| None);
+    };
+    let version = latest.version.clone();
+    Ok(Some(TemplateReference::at(linked.name(), version)?))
+}
+
+/// Refuses a link to another template the library holds that was never released (D6): the
+/// released text has no version to write, and releasing that template first gives it one.
+fn check_unreleased(
+    library: Library<'_>,
+    template: &TemplateName,
+    linked: &TemplateReference,
+) -> Result<(), ReleasePlanError> {
+    let another = linked.name() != template.as_str();
+    if another && library.store.read_template(linked.name())?.is_some() {
         return Err(ReleasePlanError::UnreleasedLink {
             template: template.to_string(),
             linked: linked.name().to_string(),
         });
-    };
-    Ok(TemplateReference::at(
-        linked.name(),
-        latest.version.clone(),
-    )?)
+    }
+    Ok(())
 }

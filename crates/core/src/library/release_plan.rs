@@ -43,7 +43,7 @@ pub fn plan_release(
     let written = template_files::read_manifest(library.store, &template)?;
     let releases = Releases::read(library.releases, &template.at(version.clone()))?;
     version_check::check_new_version(&template, &version, &releases)?;
-    let manifest = linked_versions::released_manifest(library.releases, &template, &written)?;
+    let manifest = linked_versions::released_manifest(library, &template, &written)?;
     overlay::check_flattens(library, &template, &manifest)?;
     let since = releases.latest().cloned();
     let review = review::review_since(library, &template, &manifest, since.as_ref())?;
