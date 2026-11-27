@@ -42,3 +42,4 @@ file at the RC.
 
 ## Q-O10: the metrics fingerprint per template (open since milestone 1, blocks AD-A8 only)
 - Main decides it after 4A, under the delegation, and records it here.
+- `url` floor (`url >=2.5.9` as a direct dependency, proposed by the problem-solver): not taken. It would add a direct dependency edge only to hold a floor; the audit already fails if a later lock goes back to 2.5.8.
