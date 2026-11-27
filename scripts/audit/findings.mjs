@@ -9,7 +9,8 @@
  * `vulnerable` fails the audit; `warnings` are advisories that name no vulnerability (unsound, unmaintained).
  */
 
-const LONGEST_FIELD = 200;
+/** The most characters of a field that are printed; the rest is cut. */
+export const LONGEST_FIELD = 200;
 const PLAIN_FIELD = /^[A-Za-z0-9@/._+~-]+$/;
 // Quote and backslash, every control, format, surrogate, private-use and unassigned character, and the line and
 // paragraph separators, in the form of the CLI's escaping (docs/cli.md, Output): `\n`, `\"`, `\\`, `\u{1b}`.
@@ -84,12 +85,21 @@ function formatLine(label, fields) {
  */
 export function escapeField(text) {
   requireAnswer(typeof text === "string", "a field of a finding is not text");
-  const characters = Array.from(/** @type {string} */ (text));
-  if (characters.length <= LONGEST_FIELD && PLAIN_FIELD.test(/** @type {string} */ (text))) {
+  if (isPlainField(text)) {
     return /** @type {string} */ (text);
   }
+  const characters = Array.from(/** @type {string} */ (text));
   const cut = characters.length > LONGEST_FIELD ? "..." : "";
   return `"${escapeUnsafeCharacters(characters.slice(0, LONGEST_FIELD).join(""))}"${cut}`;
+}
+
+/**
+ * Whether `escapeField` prints the text as it is: a plain word that is not cut. Only such a text can be compared
+ * with a printed field (scripts/audit/accepted.mjs).
+ * @param {unknown} text
+ */
+export function isPlainField(text) {
+  return typeof text === "string" && PLAIN_FIELD.test(text) && Array.from(text).length <= LONGEST_FIELD;
 }
 
 /** @param {string} text */

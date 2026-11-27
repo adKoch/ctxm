@@ -1,7 +1,7 @@
 // The refresh counts the npm records from the archive's end records: a wrong count would hide data that finds less.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countFiles } from "../zip-count.mjs";
+import { countFiles, locateFileList } from "../zip-count.mjs";
 
 const END_RECORD = 0x06054b50;
 const ZIP64_LOCATOR = 0x07064b50;
@@ -66,5 +66,16 @@ test("a zip64 end record cut short is refused", () => {
   record.writeUInt32LE(ZIP64_END_RECORD, 0);
   const locator = Buffer.alloc(20);
   locator.writeUInt32LE(ZIP64_LOCATOR, 0);
-  assert.throws(() => countFiles(Buffer.concat([record, locator, endRecord(0xffff)])));
+  assert.throws(
+    () => countFiles(Buffer.concat([record, locator, endRecord(0xffff)])),
+    /zip64 end record cannot be read/,
+  );
+});
+
+// catches: the files of an archive counted in its zip64 end record are looked for where the plain end record says.
+test("the list of files of a zip64 archive is located from its zip64 end record", () => {
+  const archive = zip64Archive(70000);
+  archive.writeBigUInt64LE(4096n, 64 + 48);
+  assert.deepEqual(locateFileList(archive), { files: 70000, offset: 4096 });
+  assert.deepEqual(locateFileList(Buffer.concat([Buffer.alloc(100), endRecord(8180)])), { files: 8180, offset: 0 });
 });

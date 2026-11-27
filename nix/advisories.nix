@@ -1,16 +1,14 @@
-# The dependency audit's advisory data, in the form each tool reads offline, with the day the lock records for it.
-# The only file handed the advisory inputs, and only nix/named-shells.nix is handed its result (the audit shell), so
-# `nix develop` and the product never fetch them (scripts/check-default-shell.sh).
+# The dependency audit's advisory data, in the form each tool reads offline. The only file handed the advisory
+# inputs, and only nix/named-shells.nix is handed its result (the audit shell), so `nix develop` and the product
+# never fetch them (scripts/check-default-shell.sh). It reads nothing of an input but its content, which the locked
+# hash covers: the date the audit prints is the newest advisory's own, read from the data when the audit runs
+# (scripts/audit/describe-data.mjs), never the day the lock records for the commit.
 {
   lib,
   advisories-rustsec,
   advisories-github,
 }:
 let
-  # The day (UTC, YYYY-MM-DD) the lock records for an advisory input's commit, the date the audit prints. The
-  # locked hash does not cover it: only the content is checked.
-  pinnedDay = input: lib.concatStringsSep "-" (builtins.match "(....)(..)(..).*" input.lastModifiedDate);
-
   # osv-scanner's offline database for npm, in the layout its `--local-db-path` reads (osv-scanner/npm/all.zip):
   # every advisory of advisories-github that names an npm package, unchanged. The build fails when a `.json` is
   # not a plain-named regular file, is not JSON or does not hold exactly one object (naming the file, or with jq's
@@ -50,16 +48,10 @@ let
         zip -q -X -j -MM "$out/osv-scanner/npm/all.zip" -@ < "$TMPDIR/selected"
       '';
 in
-# For one system's package set: each reader's data and its day.
+# For one system's package set: each reader's data.
 pkgs: {
   # Read by cargo-audit (`--db`, `--no-fetch`): the RustSec tree as it is.
-  rustsec = {
-    tree = advisories-rustsec;
-    day = pinnedDay advisories-rustsec;
-  };
+  rustsec = advisories-rustsec;
   # Read by osv-scanner (`--local-db-path`).
-  npm = {
-    database = npmAdvisories pkgs;
-    day = pinnedDay advisories-github;
-  };
+  npm = npmAdvisories pkgs;
 }

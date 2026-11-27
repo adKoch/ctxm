@@ -2,7 +2,7 @@
 // Stand-in for osv-scanner in the tests of scripts/audit.sh (scripts/audit/tests/audit-run.mjs). It answers
 // `scan source --offline --config <file> --local-db-path <db> --format json --lockfile package-lock.json:<lock>` from
 // <db>/npm.txt, one advisory a line: `<package> <version> <id> <summary>`.
-// It behaves as osv-scanner does where the audit's isolation matters (probed in REQ-012-1C, rounds 1 and 2):
+// It behaves as osv-scanner does where the audit's isolation matters (probed with osv-scanner 2.3.3):
 // - with --config it reads only that file; without it, osv-scanner.toml beside the lock. An `[[IgnoredVulns]]` there
 //   leaves the advisory out, and the report does not say so;
 // - without --offline it would ask the network, which here is a failure (exit 127);

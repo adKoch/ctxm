@@ -1,7 +1,7 @@
 // scripts/audit.sh's refusals: no answer is never a pass. Each case is set up so that without its refusal the audit
 // would pass (clean locks) or count fewer findings, so removing the refusal fails the test.
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { runAudit } from "./audit-run.mjs";
@@ -59,4 +59,38 @@ test("a reading that answers none while the tool said vulnerable is no answer", 
     'printf "%s\\n" "$output" | grep -v "^vulnerable " | sed "s/^answer vulnerable$/answer none/"; exit 0';
   const run = runAudit({ ...CRATES_ONLY, reading });
   assertRefused(run, /^error: no answer for Cargo\.lock: the tool ended with 1 and 0 findings were counted/);
+});
+
+// catches: only the data is compared, so a shell whose variables name other tools than the flake's audits with them.
+test("a shell naming other tools than flake.lock pins is refused", () => {
+  const run = runAudit({ ...CLEAN, flake: "other tools" });
+  assertRefused(run, /^error: this shell holds other audit tools than flake\.lock pins; leave it and run /);
+  assert.doesNotMatch(run.stdout, /^control:/m);
+});
+
+// catches: the stand-in nix answers a call that may fetch or write flake.lock, so the audit's `--offline` or
+// `--no-write-lock-file` could go unseen.
+test("the audit's question to the flake is refused by the stand-in nix without --offline or --no-write-lock-file", () => {
+  for (const [file, option] of [
+    ["scripts/audit.sh", "--offline "],
+    ["scripts/lib/advisories.sh", "--no-write-lock-file "],
+  ]) {
+    const dropOption = ({ root }) => {
+      const text = readFileSync(join(root, file), "utf8");
+      assert.ok(text.includes(option), `${file} passes ${option}`);
+      writeFileSync(join(root, file), text.replace(option, ""));
+    };
+    const run = runAudit({ ...CLEAN, plant: dropOption });
+    assertRefused(run, /^error: the audit shell of this checkout cannot be read without the network/);
+  }
+});
+
+// catches: data whose records cannot be read for their dates is audited and printed without a date.
+test("advisory data that cannot be dated is refused", () => {
+  const run = runAudit({
+    ...CLEAN,
+    plant: ({ root }) => rmSync(join(root, "..", "npm", "osv-scanner"), { recursive: true }),
+  });
+  assertRefused(run, /^error: the npm advisory data cannot be dated \(\.cache\/audit\/run\.[^/]+\/dates\.log\): /);
+  assert.doesNotMatch(run.stdout, /^control:|^advisory data:/m);
 });

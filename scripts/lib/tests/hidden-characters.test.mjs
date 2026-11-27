@@ -41,16 +41,24 @@ function seedFiles() {
   return [...CHECKED_FOLDERS.map((folder) => `${folder}/seed.txt`), CHECKED_FILE, "web/seed.config.ts"];
 }
 
-// catches: a raw RLO or another hidden character committed unseen (1D committed one twice; a raw BOM and a raw RLO
-// sat in web/stub/ and wiki/ unchecked).
-test("each listed character, in each checked place, is refused with its file and line and not printed", () => {
-  const root = makeCopy("hidden-each");
+/** Writes the character into the file's second line, runs the check and asserts it names that line alone. */
+function assertRefused(root, file, codePoint) {
+  writeFileSync(join(root, file), `first line\nsecond ${String.fromCodePoint(codePoint)} line\n`);
+  const label = `U+${codePoint.toString(16)} in ${file}`;
+  assert.deepEqual(runCheck(root), { status: 1, stdout: "", stderr: `${file}:2\n${REFUSAL}` }, label);
+}
+
+// catches: a raw RLO or another hidden character committed unseen (1D committed one twice).
+test("each listed character is refused with its file and line and not printed", () => {
+  const root = makeCopy("hidden-each-character");
+  for (const codePoint of HIDDEN_CODE_POINTS) assertRefused(root, "crates/seed.txt", codePoint);
+});
+
+// catches: a place the check claims is not searched (a raw BOM and a raw RLO sat in web/stub/ and wiki/ unchecked).
+test("a hidden character in each checked place is refused with its file and line", () => {
+  const root = makeCopy("hidden-each-place");
   for (const file of seedFiles()) {
-    for (const codePoint of HIDDEN_CODE_POINTS) {
-      writeFileSync(join(root, file), `first line\nsecond ${String.fromCodePoint(codePoint)} line\n`);
-      const label = `U+${codePoint.toString(16)} in ${file}`;
-      assert.deepEqual(runCheck(root), { status: 1, stdout: "", stderr: `${file}:2\n${REFUSAL}` }, label);
-    }
+    assertRefused(root, file, 0x202e);
     writeFileSync(join(root, file), "{ }\n");
   }
 });

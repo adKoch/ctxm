@@ -2,7 +2,7 @@
 // Stand-in for cargo-audit in the tests of scripts/audit.sh (scripts/audit/tests/audit-run.mjs). It answers
 // `audit --no-fetch --db <db> --file <lock> --json` from <db>/advisories.txt, one advisory a line:
 // `<crate> <version> <id> <kind> <title>`, kind `vulnerable` or a warning's kind.
-// It behaves as cargo-audit does where the audit's isolation matters (probed in REQ-012-1C, rounds 1 and 2):
+// It behaves as cargo-audit does where the audit's isolation matters (probed with cargo-audit 0.22.1):
 // - it reads .cargo/audit.toml of the folder it runs in and audit.toml in $CARGO_HOME (default $HOME/.cargo); an
 //   ignore there leaves the advisory out and is listed in the report's settings;
 // - without `[yanked] enabled = false` in that configuration, or without --no-fetch, it would ask the network, which

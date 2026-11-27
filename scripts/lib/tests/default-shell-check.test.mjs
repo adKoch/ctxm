@@ -2,41 +2,8 @@
 // copy on the files the evaluation would leave in the work folder: no Nix runs, so the cases are the check's refusals
 // alone. The real flake's evaluation is the check's own run (scripts/check.sh).
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
-import { copyScripts, scriptEnvironment } from "./scratch.mjs";
-
-const STORE = "/nix/store/0123456789abcdfghijklmnpqrsvwxyz";
-const SCRIPT_PATH = `${STORE}-util-linux-minimal-2.42.3-bin/bin/script`;
-const SOURCING = [
-  'cd "$(dirname "$0")"',
-  "source scripts/lib/common.sh",
-  "source scripts/lib/default-shell-closures.sh",
-  "WORK_DIR=.cache/check-default-shell",
-  "CLOSURE=$WORK_DIR/closure",
-].join("; ");
-// A nix-store that answers `--query --requisites <derivation>` with the derivation alone, so no Nix runs.
-const NIX_STORE_STAND_IN = "nix-store() { printf '%s\\n' \"$3\"; }";
-const DERIVATION = `${STORE}-nix-shell.drv`;
-
-/** Writes the work folder's files (name to lines) in a copy and runs the bash code there after sourcing the helpers. */
-function runInCopy(name, files, code) {
-  const root = copyScripts(name);
-  const work = join(root, ".cache", "check-default-shell");
-  mkdirSync(work, { recursive: true });
-  for (const [file, lines] of Object.entries(files))
-    writeFileSync(join(work, file), lines.map((line) => `${line}\n`).join(""));
-  const caseScript = join(root, "case.sh");
-  writeFileSync(caseScript, ["#!/usr/bin/env bash", SOURCING, code, ""].join("\n"), { mode: 0o755 });
-  const run = spawnSync(caseScript, {
-    cwd: root,
-    env: scriptEnvironment(root, { CTXM_DEVSHELL: "1" }),
-    encoding: "utf8",
-  });
-  return { status: run.status, stdout: run.stdout, stderr: run.stderr };
-}
+import { DERIVATION, NIX_STORE_STAND_IN, SCRIPT_PATH, STORE, runInCopy } from "./default-shell-copy.mjs";
 
 // catches: a named shell that sets no CTXM_SHELL (the evaluation prints an empty value for it) passes, as a shell
 // named `none` did when the placeholder was the word `none`.

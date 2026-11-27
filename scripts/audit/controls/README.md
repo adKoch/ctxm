@@ -2,6 +2,9 @@
 
 Seeded locks `scripts/audit.sh` scans before the project's own, each pinning one package with a long-known advisory.
 A tool that does not find it has no usable advisory data, and the audit fails instead of passing on nothing.
+`scripts/update-advisories.sh` scans them too, on the new data before it installs it, and keeps the old lock when
+one is not found. They are read without the accepted-advisory list, and the list cannot name them
+(`../accepted-advisories.jsonl`). The rows here match `AUDIT_CONTROLS` in `scripts/lib/advisories-scan.sh`.
 
 | File | Read as | Pins | Must be found |
 |---|---|---|---|

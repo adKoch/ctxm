@@ -13,17 +13,20 @@
   advisories,
 }:
 {
-  # The dependency audit (network-security rule 12): the two tools, and the advisory data they read offline.
+  # The dependency audit (network-security rule 12): the two tools, and the advisory data they read offline. The
+  # audit and the refresh start each tool by the path its variable gives, never by name
+  # (scripts/lib/advisories-scan.sh), and the audit refuses a shell whose four values are not the ones this flake
+  # gives (scripts/lib/advisories.sh).
   audit = default.overrideAttrs (shell: {
     nativeBuildInputs = shell.nativeBuildInputs ++ [
-      pkgs.cargo-audit # Cargo.lock against CTXM_RUSTSEC_ADVISORIES
-      pkgs.osv-scanner # web/package-lock.json against CTXM_NPM_ADVISORIES
+      pkgs.cargo-audit
+      pkgs.osv-scanner
     ];
     CTXM_SHELL = "audit";
-    CTXM_RUSTSEC_ADVISORIES = "${advisories.rustsec.tree}";
-    CTXM_RUSTSEC_ADVISORIES_DAY = advisories.rustsec.day;
-    CTXM_NPM_ADVISORIES = "${advisories.npm.database}";
-    CTXM_NPM_ADVISORIES_DAY = advisories.npm.day;
+    CTXM_CARGO_AUDIT = lib.getExe pkgs.cargo-audit; # Cargo.lock against CTXM_RUSTSEC_ADVISORIES
+    CTXM_OSV_SCANNER = lib.getExe pkgs.osv-scanner; # web/package-lock.json against CTXM_NPM_ADVISORIES
+    CTXM_RUSTSEC_ADVISORIES = "${advisories.rustsec}";
+    CTXM_NPM_ADVISORIES = "${advisories.npm}";
   });
 
   # The real-browser check. Chromium is named by its path and is not on PATH, so nothing finds it by name;
