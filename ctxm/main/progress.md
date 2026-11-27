@@ -2,6 +2,7 @@
 
 ## Now (2026-11-22): release 0.8, milestone 1 ending
 - ctxm runs on its templates (library commit 907e900); `records/` and `agents/` are the archive up to 0.7.0.
+- Prompts (main, 2026-11-27, Q-O13): every dispatch opens with ``Task: `<task name>` ``, the form the collector reads.
 - Models (owner 2026-11-27): until 2026-11-28 18:00 (owner: the week's limit resets then), start `inspector` and `foundation-worker` with model opus (they are Fable in their files); from then back to the files' models.
 - Plan: `ctxm/plans/v0.8.md`, planner run `v0.8-resort` (ec414e4a), after the owner's whole-replan request and
   AD-REQ-009 amendment 1 (no back-fill, approved). No dated chain. main's answers Q-M1..Q-M9 at the plan's end. Owner
@@ -25,7 +26,7 @@
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
-  - `AD-REQ-009-B1-collector-rollups` (library): submitted 5fc902f; inspector ∥ reviewer r1 (columns blocking, nits accepted).
+  - `AD-REQ-009-B1-collector-rollups` (library): r1 reviewer PASS, inspector 3 blocking + 12 nits; problem-solver fix round 1 running.
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
