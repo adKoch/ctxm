@@ -1,10 +1,12 @@
 //! Why an unapply cannot be planned. Nothing is planned after an error.
 
+use std::collections::BTreeSet;
 use std::fmt;
 
 use crate::apply::ApplyError;
 use crate::history::{HistoryError, ProjectError};
 use crate::library::escaped;
+use crate::rendering::RenderError;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum UnapplyError {
@@ -27,8 +29,16 @@ pub enum UnapplyError {
     Plan(ApplyError),
     /// An own part could not be rendered when no template is left. The lock may keep no default
     /// for a variable the part reads (one from before format 7 keeps none), which a plan with
-    /// the library records: the message says so.
+    /// the library records: the message says so, naming the variables nothing fills.
     OwnPartUnrendered(ApplyError),
+    /// Taking `template` out leaves a variable a part reads with no value: no template left
+    /// declares it and the project sets none, so only the template's default filled it. The
+    /// message names the variables and how to keep a value for them.
+    DefaultLeaves {
+        template: String,
+        /// Boxed, as the error beside the name would make every `UnapplyError` larger.
+        error: Box<ApplyError>,
+    },
 }
 
 impl fmt::Display for UnapplyError {
@@ -59,16 +69,61 @@ impl fmt::Display for UnapplyError {
             Self::Project(error) => error.fmt(formatter),
             Self::History(error) => error.fmt(formatter),
             Self::Plan(error) => error.fmt(formatter),
-            Self::OwnPartUnrendered(error) => write!(formatter, "{error}\n  {OWN_PART_ADVICE}"),
+            Self::OwnPartUnrendered(error) => {
+                write!(formatter, "{error}\n  {}", own_part_advice(error))
+            }
+            Self::DefaultLeaves { template, error } => {
+                let advice = default_leaving_advice(template, error);
+                write!(formatter, "{error}\n  {advice}")
+            }
         }
     }
 }
 
-/// What to do when an own part cannot be rendered: an update re-plans the project with the
-/// library and records the defaults the part reads, or names what is wrong with the part.
-const OWN_PART_ADVICE: &str = "the project's own part may read a template default this lock \
-    does not keep (a lock written before ctxm 0.8 keeps none): run `ctxm update` first, then \
-    unapply again";
+/// What to do when an own part cannot be rendered once no template is left: an update re-plans
+/// the project with the library and records the defaults the part reads, or names what is
+/// wrong with the part. The update needs the project's templates in the library, so the advice
+/// says where to get them back when they are gone from it.
+fn own_part_advice(error: &ApplyError) -> String {
+    let reads = match unfilled_variables(error).as_slice() {
+        [] => "may read a template default this lock does not keep".to_string(),
+        names => format!(
+            "reads {}, which this lock keeps no default for",
+            listed(names)
+        ),
+    };
+    format!(
+        "the project's own part {reads} (a lock written before ctxm 0.8 keeps none): run `ctxm \
+         update` first, then unapply again; the update needs the project's templates in the \
+         library (`ctxm status` names them and their commit): bring back any the library no \
+         longer holds, or point ctxm at the library that does (`ctxm config library <path>`)"
+    )
+}
+
+/// How to keep a value the leaving template's default gave: a value set on a draft is kept in
+/// the lock once the draft is applied, so the parts left render as before.
+fn default_leaving_advice(template: &str, error: &ApplyError) -> String {
+    format!(
+        "once template `{}` is out, nothing fills {} (only its default did): set a value on a \
+         draft first (`ctxm draft set-var <name>=<value>`, then `ctxm apply`), then unapply again",
+        escaped(template),
+        listed(&unfilled_variables(error))
+    )
+}
+
+/// The variables nothing filled, over every fragment that failed to render, sorted, each once.
+pub(super) fn unfilled_variables(error: &ApplyError) -> Vec<String> {
+    let ApplyError::Render(errors) = error else {
+        return Vec::new();
+    };
+    let names: BTreeSet<&String> = errors.iter().flat_map(RenderError::unfilled).collect();
+    names.into_iter().cloned().collect()
+}
+
+fn listed(names: &[String]) -> String {
+    let quoted = names.iter().map(|name| format!("`{}`", escaped(name)));
+    quoted.collect::<Vec<_>>().join(", ")
+}
 
 impl std::error::Error for UnapplyError {}
 

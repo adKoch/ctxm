@@ -27,15 +27,16 @@
 - Merged: `REQ-012-2H-lint-script-mjs` (b0c3b766, 3 rounds; r2 nits to 5T; proposal `scripts-tsconfig-strict`; Docs to W2: development/scripts.md, development/web/README.md).
 - Merged: `REQ-012-2I-shell-flake-hash` (ab49ab3c, 2 rounds; r2 nit and Docs to W2). 2A-2J all merged.
 - Merged: `REQ-010-3F-library-status-core` (f9790eaa, 2 rounds; r2 nits to 3I, proposals `status-r2-nits`, `one-line-error-escape`, `library-error-plan-refusal`).
-- T-2 passed (ab49ab3c; 2 minor defects as fix item `REQ-011-T2-unapply-refusals`, problem-solver running from 3d700ca8). Q-O19 (url 2.5.8 RUSTSEC-2026-0592 in the newest advisory data) to the owner.
-  - `REQ-010-3G-git-release` (library-git): submitted to 5aa1a66b on c9682eac; reviewer r1 PASS; inspector r1: 2 blocking + 7 nits; fix round 1 done (17b7dfab, main merged in, `BesideTag`, `Unfinished`); inspector r2 (Opus) running. Proposal `rollback-failures-visible`.
+- Merged: `REQ-010-3G-git-release` (eb4cca6b, 2 rounds; r2 nits proposal `release-r2-nits`; proposals `rollback-failures-visible`, `open-error-unreadable-pin`, `release-head-switch-refusal`, `template-toml-partial-write`).
+  - `REQ-010-3H-template-release` (cli): submitted 651b98f0 on eb4cca6b; reviewer r1 PASS; inspector r1: 2 blocking (B1 code-running marks, B2 re-plan refusal untested) + 9 nits; fix round 1 running (scope widened to 3E's release_plan for B1). O1: `v0.8-closed-stdout` merged (fe142783, 3 rounds); 3H places `release` in `reviewed_run::of`.
+- T-2 passed (ab49ab3c). Its 2 defects fixed and merged: `REQ-011-T2-unapply-refusals` (307344d7, 1 round; nits proposal `unapply-refusal-r1-nits`; proposals `render-errors-name-variables`, `lock6-template-lost-way-out`); retest at T-3 or the final test (caselist in `ctxm/tmp/v0.8-final/`).
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
 - Merged in the library: `AD-REQ-009-B1-collector-rollups` (7105839, 3 rounds; r3 nits saved as proposal `collector-r3-nits`). AD-B3 may start.
   - `AD-REQ-009-B3-compare-setups` (library): submitted f5c6638 on 7105839; AD-B4 reviewer PASS (0 findings); inspector 4 blocking + 10 nits; fix round 1 done (00ef49c); inspector r2: 0 blocking, 6 nits (nit 4 accepted, others proposal `compare-r2-nits`). Merges only after Q-O17 (r1 finding 4). Proposals `library-hidden-characters-lint`, `compare-unsearchable-folder`. Proposals `library-tools-sleep`, `metrics-jq-shared-seam`. Q-O16 to the owner (escaped defects and owner questions per plan, not per item). Proposals `compare-collector-readme-step`, `compare-front-pages`.
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
-- Waits on the owner: Q-O12 (asked again, metrics double count), Q-O15 (archive hidden characters), Q-O16 (AD-B3 per plan vs per item), Q-O17 (AD-B3: what stands side by side; blocks its merge); Q-O19 (advisory url 2.5.8: refresh and upgrade, or accept); Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
+- Waits on the owner: Q-O12 (asked again, metrics double count), Q-O15 (archive hidden characters), Q-O16 (AD-B3 per plan vs per item), Q-O17 (AD-B3: what stands side by side; blocks its merge); Q-O19 answered "Accept with reason": entry and refresh being drafted (`v0.8-accept-url-advisory`); Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
   nix-rule-3-update-nixpkgs, library-draft-show-doc). The library's REQ-009 request set (with amendment 1) is
   uncommitted in ai-directives main: the library session's to commit.

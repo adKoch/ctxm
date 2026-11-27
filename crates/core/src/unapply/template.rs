@@ -13,7 +13,7 @@ use crate::update::{
     plan_taken_out, planning_failure, TakenOut, UpdateError, UpdatePlan, UpdateRequest,
 };
 
-use super::error::UnapplyError;
+use super::error::{unfilled_variables, UnapplyError};
 use super::given_back::release;
 use super::plan::UnapplyPlan;
 use super::{plan_unapply, refuse_conflicted, UnapplyRequest};
@@ -66,7 +66,8 @@ pub fn plan_unapplying(
         request: update,
         give_back: release,
     };
-    let plan = plan_taken_out(library, project, out).map_err(planning_error)?;
+    let plan = plan_taken_out(library, project, out)
+        .map_err(|error| planning_error(request.template, error))?;
     Ok(Unapplying::Others(plan))
 }
 
@@ -89,7 +90,15 @@ pub fn pin_after<'h>(history: &'h History, template: &str) -> Option<&'h Applied
     templates.find(|applied| applied.name != template)
 }
 
-/// `plan_taken_out` looks up no template, so only a failure of the plan itself comes back.
-fn planning_error(error: UpdateError) -> UnapplyError {
-    UnapplyError::Plan(planning_failure(error))
+/// `plan_taken_out` looks up no template, so only a failure of the plan itself comes back. A
+/// variable nothing fills once `template` is out was filled by its default, as the last plan
+/// rendered at the same pin: that refusal says how to keep a value for it.
+fn planning_error(template: &str, error: UpdateError) -> UnapplyError {
+    let error = planning_failure(error);
+    if unfilled_variables(&error).is_empty() {
+        return UnapplyError::Plan(error);
+    }
+    let template = template.to_string();
+    let error = Box::new(error);
+    UnapplyError::DefaultLeaves { template, error }
 }

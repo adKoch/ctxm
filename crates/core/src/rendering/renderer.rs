@@ -84,7 +84,24 @@ impl Renderer {
         let text = std::str::from_utf8(fragment.bytes).map_err(|_| RenderError::not_utf8(name))?;
         self.engine
             .render_named_str(name, text, context.as_value())
-            .map_err(|error| RenderError::from_engine(name, &error))
+            .map_err(|error| RenderError::from_engine(name, &error, self.unfilled(text, context)))
+    }
+
+    /// The variables `text` reads that neither `context` nor a global holds, sorted: the
+    /// engine's strict mode fails on the first without naming it. Found without running the
+    /// text, so one only an untaken branch reads is named too.
+    fn unfilled(&self, text: &str, context: &RenderContext) -> Vec<String> {
+        let Ok(template) = self.engine.template_from_str(text) else {
+            return Vec::new();
+        };
+        let is_global = |name: &str| self.engine.globals().any(|(global, _)| global == name);
+        let mut unfilled: Vec<String> = template
+            .undeclared_variables(false)
+            .into_iter()
+            .filter(|name| !context.holds(name) && !is_global(name))
+            .collect();
+        unfilled.sort();
+        unfilled
     }
 }
 

@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use crate::apply::identity::Fingerprint;
-use crate::history::{FileChange, History};
+use crate::history::{FileChange, History, OwnFolder};
 use crate::unapply::{finish_taken_out, taken_out_id};
 
 use super::super::files::GiveBack;
@@ -73,6 +73,15 @@ impl Recording {
         match self {
             Self::Drafted(drafting) => drafting.changes.clone(),
             Self::Update | Self::TakenOut(_) => Vec::new(),
+        }
+    }
+
+    /// Where the whole's own fragments were read: a draft's from the draft, every other plan's
+    /// from the applied layer (`read_own_layer`).
+    pub fn own_folder(&self) -> OwnFolder {
+        match self {
+            Self::Drafted(_) => OwnFolder::Draft,
+            Self::Update | Self::TakenOut(_) => OwnFolder::Applied,
         }
     }
 

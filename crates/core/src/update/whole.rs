@@ -17,7 +17,7 @@ use crate::apply::fragments::{Fragment, RenderedFragment};
 use crate::apply::{check_value_names, fragments, targets, ApplyError};
 use crate::draft::OwnFragment;
 use crate::history::{own_layer_defaults, AppliedTemplate, History, ProjectFiles};
-use crate::library::{flatten_with_own, FlatEntry, Library};
+use crate::library::{flatten_with_own, FlatEntry, Library, OwnLayer};
 use crate::rendering::RenderContext;
 
 use super::error::UpdateError;
@@ -146,7 +146,11 @@ fn render(
     whole: &Whole,
     values: &BTreeMap<String, String>,
 ) -> Result<RenderedWhole, UpdateError> {
-    let flattened = flatten_with_own(library, &whole.templates, whole.own)?;
+    let own = OwnLayer {
+        fragments: whole.own,
+        folder: whole.recording.own_folder(),
+    };
+    let flattened = flatten_with_own(library, &whole.templates, own)?;
     let fragments = read_fragments(library, flattened.entries, whole.own)?;
     let context = RenderContext::new(&flattened.variables, values, whole.request.project);
     Ok(RenderedWhole {

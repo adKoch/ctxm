@@ -197,9 +197,15 @@ template the project does not have (`--template`), a file the history does not l
 conflicted (resolve it first: the error names `ctxm resolve <file>`), `--take-original` for a file ctxm created (it
 has no original) or without a file, and, when a template would leave the history, a registry that cannot be read or
 found (as for `apply`). So is taking every template out of a project applied by ctxm 0.7 whose own part reads a
-template's default: its lock keeps no defaults, the error is the render's (`undefined value`) and says to run `ctxm
-update` first, which records them (the update shows every file `unchanged` and writes the lock), then unapply again. A registry that cannot be saved after the write is exit 1: the summary (or `unapplied`
-record) is printed first, then the error says the project is still listed.
+template's default: its lock keeps no defaults, the error is the render's (`undefined value`, naming the own part
+at `.ctxm/own/<file>`), names the variables, and says to run `ctxm update` first, which records them (the update
+shows every file `unchanged` and writes the lock), then unapply again. The update needs the project's templates in
+the library: when one is gone from it, or no library is set, the error says to bring it back (`ctxm status` names
+each template and its commit) or to point ctxm at the library that holds it (`ctxm config library <path>`). Taking
+out with `--template` the template whose default a part reads, while others stay, is refused too: the error names
+the variables nothing fills once it is out and says to set them on a draft first (`ctxm draft set-var
+<name>=<value>`, then `ctxm apply`). A registry that cannot be saved after the write is exit 1: the summary (or
+`unapplied` record) is printed first, then the error says the project is still listed.
 
 ### `ctxm update --all <template>`
 Runs `ctxm update` in every project the registry lists under `<template>`, in path order, as `ctxm -C <project>
@@ -401,6 +407,13 @@ First match wins, and the command says which one it used (a note on stderr, or t
   as `\xFF`.
 - A reader that closes the pipe (`ctxm templates | head`) ends the command quietly with exit code 1; any other
   failure to write stdout prints `error: cannot write the output: ...` and exits 1.
+- A stdout that is not open when ctxm starts (descriptor 1 missing, as after `>&-`) is not a closed pipe: the
+  runtime puts the null device, read-write, in its place, so output would vanish. `apply`, `update` and `unapply`
+  refuse such a run before they plan when it would ask the question or is a `--dry-run`: one
+  `error: stdout is not open, ...` line, exit code 1, nothing written. A `--yes <id>` run is not refused: it asks
+  nothing, and its dry run showed the review. A shell's `>/dev/null` (write-only) is the user's choice and is not
+  refused; a parent that discards stdout read-write (Python's `subprocess.DEVNULL`, Node's `stdio: 'ignore'`,
+  `daemon(3)`, `1<>/dev/null`) looks the same as a stdout that is not open, and is refused unless it passes `--yes`.
 
 ## Exit codes
 ```

@@ -36,6 +36,25 @@ pub fn own_layer_content_path(target: &str) -> String {
     format!("{HISTORY_FOLDER}/own/{target}")
 }
 
+/// Where a plan read the own fragments' content: an error points the user there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OwnFolder {
+    /// The draft's, while a draft is applied or previewed (`own_fragment_path`).
+    Draft,
+    /// The applied layer's, for every other plan (`own_layer_content_path`).
+    Applied,
+}
+
+impl OwnFolder {
+    /// The project path of the content of the own fragment for `target`.
+    pub fn content_path(self, target: &str) -> String {
+        match self {
+            Self::Draft => own_fragment_path(target),
+            Self::Applied => own_layer_content_path(target),
+        }
+    }
+}
+
 /// Whether a project path is inside `.ctxm/`. A managed file or a draft's target there could
 /// overwrite the history, so none may be; the comparison ignores case for case-insensitive file
 /// systems.

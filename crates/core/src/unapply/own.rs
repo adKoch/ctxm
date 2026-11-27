@@ -10,7 +10,7 @@ use crate::apply::fragments::{self, Fragment, RenderedFragment};
 use crate::apply::targets;
 use crate::draft::OwnFragment;
 use crate::history::{
-    compose_own_layer, own_fragment_path, read_own_layer, FileChange, History, ManagedFile,
+    compose_own_layer, own_layer_content_path, read_own_layer, FileChange, History, ManagedFile,
     ProjectFile, ProjectFiles,
 };
 use crate::library::{FlatEntry, ReadFrom, OWN_LAYER};
@@ -89,7 +89,7 @@ impl OwnParts {
 /// An own fragment never runs code (`update::whole`'s `read_fragments`).
 fn fragment_of(own: &OwnFragment) -> Fragment {
     let entry = FlatEntry {
-        fragment: own_fragment_path(&own.target),
+        fragment: own_layer_content_path(&own.target),
         target: own.target.clone(),
         merge_type: own.merge_type,
         render: own.render,
