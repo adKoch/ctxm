@@ -264,3 +264,14 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   files' models next week, from 2026-12-04. The worker already running on Fable (2G) finishes on Fable.
 - Owner (2026-11-27): "next week limit is tomorrow 6pm". The revert is from 2026-11-28 18:00 (the usage week resets
   then), not 2026-12-04.
+
+## 3F inspected (2026-11-27): Q-O18
+- Q-O18 (main to the owner, open; to settle before 3I, the `library status` command): what the library status does
+  when one template cannot be read. Today the whole status ends with that template's error (exit 1 once 3I exists).
+  The inspector: "An unreleased draft with a TOML typo, which is exactly the unfinished work §1.2 is about, hides
+  every warning of the library." "The alternative, listing the broken template and going on, needs a fourth fixed word
+  that the doc map does not have." The status already goes past a missing version, a link to an unreleased template
+  and a link to a template that does not exist; it stops on invalid TOML and a refused link name. Keep it ending, or
+  list the broken template with a new word and go on?
+- Also told: under main's decision 1 (unversioned = releasing now would change a file), a template whose versionless
+  link's target gained a release shows as unversioned; the fix round makes its line say why.

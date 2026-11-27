@@ -26,7 +26,7 @@
 - Merged: `REQ-010-3E-release-plan` (c9682eac, 2 rounds; proposals `one-template-overlay-store`, `split-library-tests-module`, `releases-read-checked-name`, `version-suffix-accessor`, `fingerprint-own-module`, `release-name-check-read`).
 - Merged: `REQ-012-2H-lint-script-mjs` (b0c3b766, 3 rounds; r2 nits to 5T; proposal `scripts-tsconfig-strict`; Docs to W2: development/scripts.md, development/web/README.md).
   - `REQ-012-2I-shell-flake-hash` (scripts): submitted 61e237a2 on b0c3b766; inspector r1 (Opus) ∥ reviewer r1 running. Proposal `script-single-test-entry`.
-  - `REQ-010-3F-library-status-core` (core): submitted c4e47ab8 on c9682eac; reviewer r1 PASS (0 findings); inspector r1 (Opus) running.
+  - `REQ-010-3F-library-status-core` (core): submitted c4e47ab8 on c9682eac; reviewer r1 PASS (0 findings); inspector r1: 1 blocking + 11 nits; fix round 1 running. Q-O18 (broken template ends the status) to the owner before 3I.
   - `REQ-010-3G-git-release` (foundation-worker on Opus, library-git, from c9682eac): running.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
@@ -34,7 +34,7 @@
 - Merged in the library: `AD-REQ-009-B1-collector-rollups` (7105839, 3 rounds; r3 nits saved as proposal `collector-r3-nits`). AD-B3 may start.
   - `AD-REQ-009-B3-compare-setups` (library): submitted f5c6638 on 7105839; AD-B4 reviewer PASS (0 findings); inspector 4 blocking + 10 nits; fix round 1 done (00ef49c); inspector r2: 0 blocking, 6 nits (nit 4 accepted, others proposal `compare-r2-nits`). Merges only after Q-O17 (r1 finding 4). Proposals `library-hidden-characters-lint`, `compare-unsearchable-folder`. Proposals `library-tools-sleep`, `metrics-jq-shared-seam`. Q-O16 to the owner (escaped defects and owner questions per plan, not per item). Proposals `compare-collector-readme-step`, `compare-front-pages`.
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
-- Waits on the owner: Q-O12 (asked again, metrics double count), Q-O15 (archive hidden characters), Q-O16 (AD-B3 per plan vs per item), Q-O17 (AD-B3: what stands side by side; blocks its merge); Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
+- Waits on the owner: Q-O12 (asked again, metrics double count), Q-O15 (archive hidden characters), Q-O16 (AD-B3 per plan vs per item), Q-O17 (AD-B3: what stands side by side; blocks its merge); Q-O18 (library status on a broken template; before 3I); Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
   nix-rule-3-update-nixpkgs, library-draft-show-doc). The library's REQ-009 request set (with amendment 1) is
   uncommitted in ai-directives main: the library session's to commit.
