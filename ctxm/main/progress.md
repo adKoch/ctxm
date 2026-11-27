@@ -20,7 +20,7 @@
   - `REQ-012-2F-default-shell-check` (scripts): r1 reviewer PASS, inspector 1 blocking + 14 nits; problem-solver fix round 1 running. Raw U+FEFF in web/stub/author-request.ts:61 and a raw bidi control in wiki/pages/development/web/gotchas.md:20 on main: the fix round replaces them.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
-  - `AD-REQ-009-A5-collector-tasks` (library): r1 reviewer PASS (1 nit), inspector 1 blocking + 17 nits; fix df420ed; inspector round 2 on the fix; Q-O12 answered: "Accept the limit"; Q-O13 answered: "Yes, add the rule" (to planner as an AD item with `collector-tool-line`).
+- Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
   - `REQ-012-2J-browser-pipe` (scripts/browser): r1 reviewer PASS, inspector 1 blocking + 8 nits; problem-solver fix round 1 running.
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in

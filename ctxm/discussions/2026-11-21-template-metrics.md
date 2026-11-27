@@ -109,3 +109,14 @@ AD-REQ-009 amendment 1 approved (owner, 2026-11-22): "Approve".
   every dispatch as ``Task: `<task name>` ``, the form the collector reads. A change to the template's text: it goes
   to `planner` as an item of the AD-REQ-009 set (with proposal `collector-tool-line`, a fix inside the set), before
   AD-B5 publishes to the store.
+
+## AD-A5 merged (2026-11-27): Q-O12 again, with what the second inspection found
+- main to the owner: the collector is merged into the library (3ebf72c). The second inspection found the limit you
+  accepted is wider, and that the fix can also lose calls:
+  1. A session's own calls can be lost, silently, in a chain of copies: when session B copies A with renamed records
+     and B's line is written while A is still open, a call A made inside B's time span is later counted by neither.
+     It needs three sessions forking in a row (or a copy that is less than a whole prefix, not yet seen).
+  2. The double count also happens when a transcript can't be read whole (one broken line, or a line over 8 MiB), not
+     only when it is deleted; and in the other direction, when the fork's own transcript goes first.
+  The inspector's root fix is the one you declined: keep which calls were counted, by id, beside `tasks.csv`. Still
+  accept the limit (documented wider, with the loss case), or add the record?
