@@ -129,7 +129,8 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - In flight (2026-11-27, later): W2 merged (b949ace5), `v0.8-url-upgrade` merged (be7dfc92, 1 round; inspector nit
   logged in decisions-0.8 point 4), AD-B3 merged in the library (8b5bf1f, 3 inspector rounds; r3 nits proposal
   `compare-r3-nits`). W2's gaps decided (decisions-0.8.md). Milestone 2/3 task folders deleted.
-  Running, worktrees from 0a219ab9: `v0.8-W2-docs-followups` (problem-solver), `v0.8-archive-hidden-characters`
-  (problem-solver, Q-O15), `REQ-010-4A-version-pins` (foundation-worker, Opus), each round 1.
+  Running, worktrees from 0a219ab9: `v0.8-W2-docs-followups` (problem-solver; submitted 7211ef52; r1 reviewer PASS, inspector 1 blocking (toolchain/updating.md:16 old rule) + 4 nits; fix round 1 running), `v0.8-archive-hidden-characters`
+  (problem-solver, Q-O15; submitted d7d386b3; r1 reviewer PASS, inspector 1 blocking (tmp-task scratch in the main checkout) + 1 nit; fix round 1 running; its Docs line, the archive folders in the
+  hidden-character check's places, goes to the next maintenance batch), `REQ-010-4A-version-pins` (foundation-worker, Opus), each round 1.
   Next: when a slot frees, the AD items (Q-O12 counted calls; Q-O13 task-form rule with `collector-tool-line`) via
   planner, then AD-B5, AD-T-B; sort the group's proposals (113 files) at group end; Q-O10 after 4A; 4B after 4A.

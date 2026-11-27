@@ -74,3 +74,22 @@ file at the RC.
 - Merged on 0 blocking (library 8b5bf1f). Nit 1 (a column order across setups that follows the fingerprint, not the
   release) is left as documented ("within a setup"). Ordering setups by release needs a release order across projects
   that the set does not define. All four nits are saved as proposal `compare-r3-nits` for the group's sorting.
+- W2 point 5, correction (problem-solver `v0.8-W2-docs-followups`): only `crates/library-git/src/releases.rs` named
+  moved text; `crates/core/src/library/releases.rs` covers the whole port, whose introduction is still in
+  `port/README.md`, so it stays. Accepted. The extra stdout line `update-advisories.sh` now prints after a refresh is
+  accepted as wording, not a behaviour change (the refresh tests match the first line).
+
+## Ignored archive scratch `agents/tester/tmp-task/` (inspector, `v0.8-archive-hidden-characters` r1)
+- Decision: keep it where it is, untouched. It is the old tester's untracked scratch (hostile test inputs) in the
+  owner's main checkout; deleting or moving it is not needed for 0.8. The widened check must pass in the main checkout
+  with it present; how is the problem-solver's fix of the blocking finding.
+
+## Replan after milestones 2 and 3 (planner `v0.8-replan-m3-end`, 2026-11-27)
+- Taken as written; appended to `ctxm/plans/v0.8.md` (old waves 15-23 and "Proposals sorted" marked superseded).
+- Q-O12: the owner first answered "Accept the limit"; main's later decision under the delegation (the counted-calls
+  record, AD-A10) supersedes it. Say so in the RC report.
+- Placed (a) proposals stay as files until their item merges, so the item's worker reads them verbatim; then deleted.
+  The six the planner found done or placed are deleted now.
+- The milestone 2/3 task folders (including `REQ-011-T2-unapply-refusals`) were deleted before the planner asked to
+  keep them; their nits live on in the proposal files and plan notes, which are the items' sources now.
+- The (b) proposals (51): main decides them in one pass before the RC, logged here.
