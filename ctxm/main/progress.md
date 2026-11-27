@@ -16,7 +16,7 @@
 - Merged: `REQ-012-2E-budget-tests` (da5c88e1, 2 rounds; r2 nit 2 to 2H, others a proposal). 2F and 2J now free to start (next slots).
 - Merged: `REQ-011-2C-own-part-defaults` (73a41f82, 1 round; nits to 4A, T-2, W2). 3K waits for 3C.
 - Merged: `REQ-010-3C-git-tags` (ffcc58a8, 2 rounds; r2 nits to 3G, 3F, W2).
-  - `REQ-010-3K-releases-reach-readers` (standard-worker, core+cli+server+library-git tests): running, from ffcc58a8. No other crate item beside it.
+  - `REQ-010-3K-releases-reach-readers` (core+cli+server+tests): came back (scope); main's decisions in the plan; worker resumed. No other crate item beside it.
   - `REQ-012-2F-default-shell-check` (scripts): r1 reviewer PASS, inspector 1 blocking + 14 nits; problem-solver fix round 1 running. Raw U+FEFF in web/stub/author-request.ts:61 and a raw bidi control in wiki/pages/development/web/gotchas.md:20 on main: the fix round replaces them.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
