@@ -21,8 +21,9 @@ pub use error::ReleasePlanError;
 pub use plan::{CodeMark, FileState, ReleaseChange, ReleasePlan, ReviewedFile, TemplateFile};
 
 use super::handle::Library;
-use super::releases::{NewRelease, Releases, TemplateName};
+use super::releases::{Releases, TemplateName};
 use super::version::Version;
+use review::ReleasedTemplate;
 
 /// What to release, as an entry point is given it: the template's name, the version the owner
 /// names, both as written, and the library's identifier the entry point read the library at.
@@ -49,13 +50,12 @@ pub fn plan_release(
     let manifest = linked_versions::released_manifest(library, &template, &written)?;
     overlay::check_flattens(library, &template, &manifest)?;
     let since = releases.latest().cloned();
-    let review = marks::marked_review_since(library, &template, &manifest, since.as_ref())?;
-    review::check_changed(&template, since.as_ref(), &review)?;
-    let release = NewRelease {
-        template,
-        version,
+    let released = ReleasedTemplate {
+        name: template,
         manifest,
-        read_at: request.read_at.to_string(),
     };
+    let review = marks::marked_review_since(library, &released, since.as_ref())?;
+    review::check_changed(&released.name, since.as_ref(), &review)?;
+    let release = released.at(version, request.read_at);
     Ok(ReleasePlan::new(release, since, review))
 }

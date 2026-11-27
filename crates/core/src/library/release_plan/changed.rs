@@ -4,7 +4,7 @@
 
 use super::link_text::{write_links, PinnedLink};
 use super::linked_versions::{released_manifest, versionless_links};
-use super::review::review_since;
+use super::review::{review_since, ReleasedTemplate};
 use super::template_files::read_manifest;
 use super::ReleasePlanError;
 use crate::library::handle::Library;
@@ -27,7 +27,11 @@ pub(crate) fn changed_since(
 ) -> Result<bool, LibraryError> {
     let written = read_manifest(library.store, template)?;
     let manifest = released_or_written(library, template, written)?;
-    let review = review_since(library, template, &manifest, Some(latest))?;
+    let released = ReleasedTemplate {
+        name: template.clone(),
+        manifest,
+    };
+    let review = review_since(library, &released, Some(latest))?;
     Ok(!review.is_empty())
 }
 
@@ -43,7 +47,11 @@ pub(crate) fn only_links_moved(
     let Some(as_released) = written_as_released(library, template, latest)? else {
         return Ok(false);
     };
-    let review = review_since(library, template, &as_released, Some(latest))?;
+    let released = ReleasedTemplate {
+        name: template.clone(),
+        manifest: as_released,
+    };
+    let review = review_since(library, &released, Some(latest))?;
     Ok(review.is_empty())
 }
 

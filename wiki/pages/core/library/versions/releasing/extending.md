@@ -11,7 +11,7 @@ Where to start reading the release plan, how to add a refusal or a kind of revie
 2. `release_plan/version_check.rs`, `linked_versions.rs` with `link_text.rs`, `overlay.rs`, then `template_files.rs`, `review.rs` and `marks.rs`, in call order.
 3. `release_plan/plan.rs` (the types), `identity.rs` (the identifier), `error.rs` (the refusals and their one line each).
 4. `releases/template_name.rs`: `TemplateName`, the checked name `NewRelease` holds.
-5. The tests in `crates/core/src/library/tests/`: `release_support.rs`, then `release_planning.rs`, `release_plan_refusals.rs`, `release_plan_link_refusals.rs`, `release_plan_writes.rs`, and the read-back guard's in `release_plan/link_text/tests.rs`; each test opens with the break it catches.
+5. The tests in `crates/core/src/library/tests/`: `release_support.rs`, then `release_planning.rs`, `release_plan_refusals.rs`, `release_plan_link_refusals.rs`, `release_plan_writes.rs`, `release_plan_marks.rs` (the code marks), and the read-back guard's in `release_plan/link_text/tests.rs`; each test opens with the break it catches.
 
 ## Adding a refusal to the plan
 1. A variant of `ReleasePlanError` with one sentence: what is refused, which template and version, what to do, "nothing was written".

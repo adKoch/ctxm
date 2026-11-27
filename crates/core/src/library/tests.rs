@@ -24,6 +24,7 @@ mod paths;
 mod refusals;
 mod release_listing;
 mod release_plan_link_refusals;
+mod release_plan_marks;
 mod release_plan_refusals;
 mod release_plan_writes;
 mod release_planning;

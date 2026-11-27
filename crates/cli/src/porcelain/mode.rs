@@ -21,6 +21,7 @@ impl FileMode {
         }
     }
 
+    /// The fixed word of the records' mode field (`docs/cli.md`): `plain`, `executable` or `cleared`.
     pub fn word(self) -> &'static str {
         match self {
             Self::Plain => "plain",

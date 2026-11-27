@@ -3,7 +3,7 @@
 //! `risks_of` an apply and `template add` use (`library/author/marks.rs`). The release is the
 //! gate to projects, so its review marks what `template add` marked and what came in by hand.
 
-use super::review::review_since;
+use super::review::{review_since, ReleasedTemplate};
 use super::template_files::{fragment_file_paths, read_file};
 use super::{CodeMark, ReviewedFile, TemplateFile};
 use crate::apply::risks_of;
@@ -20,17 +20,17 @@ struct Landed {
 }
 
 /// The review since `since` (`review_since`), each file it creates or modifies marked over the
-/// template as released with `manifest`.
+/// template as `released`.
 pub(super) fn marked_review_since(
     library: Library<'_>,
-    template: &TemplateName,
-    manifest: &str,
+    released: &ReleasedTemplate,
     since: Option<&Release>,
 ) -> Result<Vec<ReviewedFile>, LibraryError> {
-    let review = review_since(library, template, manifest, since)?;
-    let released = Manifest::parse(template.as_str(), manifest)?;
-    let landed = landed_marks(library.store, &released)?;
-    let changed = changed_entries(template, &released, &review)?;
+    let review = review_since(library, released, since)?;
+    let template = &released.name;
+    let manifest = Manifest::parse(template.as_str(), &released.manifest)?;
+    let landed = landed_marks(library.store, &manifest)?;
+    let changed = changed_entries(template, &manifest, &review)?;
     let marked = |file: ReviewedFile| ReviewedFile {
         marks: marks_of(&file, &landed, &changed),
         ..file

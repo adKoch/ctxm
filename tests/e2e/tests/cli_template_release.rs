@@ -79,6 +79,7 @@ fn d_shows_the_diff_since_the_latest_version_and_asks_again() {
     assert_eq!(stderr_of(&output).matches("Release coding@3.0?").count(), 2);
     assert_eq!(snapshot_of(sandbox.library.path()), before);
 }
+
 /// `kit`, never released: one executable script, `kit/run.sh`, written to `run.sh`.
 fn kit_with_a_script() -> ApplySandbox {
     let sandbox = ApplySandbox::empty();
@@ -112,4 +113,5 @@ fn porcelain_gives_the_release_its_files_and_the_stored_release() {
         sandbox.library.head()
     );
     assert_eq!(stdout, expected);
+    assert_eq!(identifier.len(), 64, "{stdout}");
 }
