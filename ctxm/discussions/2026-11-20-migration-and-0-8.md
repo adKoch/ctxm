@@ -291,3 +291,10 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   the audit reads (Q-M7: an unmatched entry fails), so it lands together with an advisory refresh in a change of its
   own. A problem-solver drafts both in a scratch clone (the refresh, the advisory's facts, whether ctxm reaches the
   affected code, the entry and its reason); main shows the owner the reason and the refresh before anything lands.
+- Q-O19 draft ready (2026-11-27, `ctxm/tmp/v0.8-accept-url-advisory/report.md`): RUSTSEC-2026-0592, `url` <= 2.5.8,
+  a stack overflow in `Url::origin`/`quirks::origin` on nested `blob:` URLs (denial of service); patched in 2.5.9.
+  Only git2 0.20.4 pulls `url` in; neither ctxm nor git2 calls the affected functions. Drafted entry reason (140
+  characters): "Only git2 pulls url in; neither ctxm nor git2 calls Url::origin or quirks::origin, the affected functions.
+  Owner, Q-O19: Accept with reason." It lands with the advisory refresh (only the two advisory inputs of `flake.lock`
+  move) in one change. Also told: `url` 2.5.9 is within git2's requirement and would clear it without an entry
+  (`url` and `form_urlencoded` move). Waiting for the owner's yes to land it.
