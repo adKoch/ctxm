@@ -102,12 +102,38 @@ impl ApplySandbox {
         answered(command, "")
     }
 
+    /// Runs `ctxm -C <project> <arguments>` with `answers` as stdin and descriptor 1 not open (a shell
+    /// closes it with `>&-`), not a pipe.
+    pub fn answering_with_stdout_not_open(&self, answers: &str, arguments: &[&str]) -> Output {
+        self.answering_redirected(">&-", answers, arguments)
+    }
+
+    /// Runs `ctxm -C <project> <arguments>` with `answers` as stdin and stdout sent to
+    /// `/dev/null` as a shell's `>/dev/null` does.
+    pub fn answering_with_stdout_discarded(&self, answers: &str, arguments: &[&str]) -> Output {
+        self.answering_redirected(">/dev/null", answers, arguments)
+    }
+
+    /// A shell applies `redirection` to stdout, then becomes ctxm.
+    fn answering_redirected(&self, redirection: &str, answers: &str, arguments: &[&str]) -> Output {
+        let mut shell = Command::new("sh");
+        let script = format!("exec \"$0\" \"$@\" {redirection}");
+        shell.arg("-c").arg(script).arg(binary());
+        let mut command = self.prepared(shell, &self.project, arguments);
+        command.env("HOME", self.sandbox.home());
+        answered(command, answers)
+    }
+
     pub fn home(&self) -> &Path {
         self.sandbox.home()
     }
 
     fn command(&self, folder: &Path, arguments: &[&str]) -> Command {
-        let mut command = Command::new(binary());
+        self.prepared(Command::new(binary()), folder, arguments)
+    }
+
+    /// `command` given `-C <folder> <arguments>`, only `CTXM_LIBRARY` set, its streams piped.
+    fn prepared(&self, mut command: Command, folder: &Path, arguments: &[&str]) -> Command {
         command
             .arg("-C")
             .arg(folder)

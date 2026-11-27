@@ -7,10 +7,15 @@ use crate::environment::Environment;
 use crate::error::{shown, CliError};
 use crate::location::LibraryLocation;
 use crate::porcelain;
+use crate::reviewed_run::ReviewedRun;
 use crate::style::Style;
+
+mod not_open;
 
 pub struct Output {
     porcelain: bool,
+    /// Descriptor 1 was not open at the start (unlike a pipe its reader closes later).
+    not_open: bool,
     stdout: Style,
     stderr: Style,
 }
@@ -20,6 +25,7 @@ impl Output {
         let style = |is_terminal| Style::for_stream(is_terminal, environment.no_color, porcelain);
         Self {
             porcelain,
+            not_open: not_open::stdout_was_not_open(),
             stdout: style(std::io::stdout().is_terminal()),
             stderr: style(std::io::stderr().is_terminal()),
         }
@@ -31,6 +37,14 @@ impl Output {
 
     pub fn stdout_style(&self) -> Style {
         self.stdout
+    }
+
+    /// Refuses `run` when stdout was not open at the start: its review would reach nobody.
+    pub fn ensure_open(&self, run: ReviewedRun) -> Result<(), CliError> {
+        if self.not_open {
+            return Err(CliError::OutputNotOpen(run));
+        }
+        Ok(())
     }
 
     /// Writes one line to stdout. A closed pipe (`| head`) ends the command quietly; any other

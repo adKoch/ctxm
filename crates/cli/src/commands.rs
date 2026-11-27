@@ -25,12 +25,16 @@ use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::location::{self, LibraryLocation};
 use crate::output::Output;
+use crate::reviewed_run;
 
 pub fn run(
     command: &Command,
     environment: &Environment,
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
+    if let Some(run) = reviewed_run::of(command) {
+        output.ensure_open(run)?;
+    }
     match command {
         Command::Apply(arguments) => apply::run(arguments, environment, output),
         Command::Templates => templates::list(environment, output),
