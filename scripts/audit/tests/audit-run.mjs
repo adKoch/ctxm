@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { copyScripts } from "../../lib/tests/scratch.mjs";
+import { copyScripts, flakeHashOf } from "../../lib/tests/scratch.mjs";
 import { CRATES_CONTROL, NPM_CONTROL, writeAdvisoryData } from "./advisory-data.mjs";
 import { cargoLock, npmLock } from "./locks.mjs";
 import { listChanged, snapshotOutsideCache } from "./written-files.mjs";
@@ -136,6 +136,7 @@ function auditEnvironment({ root, home, cargoHome, firstOnPath }, setup) {
     HOME: home,
     CARGO_HOME: cargoHome,
     CTXM_SHELL: "audit",
+    CTXM_FLAKE_HASH: flakeHashOf(root),
     CTXM_WITHIN_BUDGET: "1",
     CTXM_TEST_FLAKE_VALUES: writeFlakeValues(scratch, held, setup.flake ?? "same"),
   };

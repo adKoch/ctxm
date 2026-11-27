@@ -39,6 +39,12 @@ instead of entered again without end (exit 1):
 (for the default shell: `set CTXM_DEVSHELL=1 in nix/default-shell.nix`). The variable is the scripts' own: a value
 set by hand gives the same refusal.
 
+A named shell also carries `CTXM_FLAKE_HASH`, the hash of `flake.nix`, `flake.lock` and `nix/*.nix`: a script run in
+one built from other files than the ones now (the flake changed after it was entered) enters it again. If the entered
+shell still differs, it is refused (exit 1) instead of entered without end:
+`error: the audit shell was entered but was built from other flake files than the ones now; git add any new nix/ file, or unset CTXM_ENTERED_SHELL if it was set outside the scripts`
+(Nix reads tracked files only, so a new `nix/` file must be added to git first).
+
 ## Exit codes
 | Code | Means |
 |---|---|
@@ -188,8 +194,9 @@ error: the locked dependencies have known vulnerabilities (1, listed above); one
 - **Exit codes.** 0: no known vulnerability but the accepted ones. 1: a known vulnerability (the `error:` line
   counts them), an accepted advisory that matches no finding, a list that cannot be used, or no answer.
 - **No answer is never a pass.** The audit fails (exit 1, one `error:` line on stderr) when
-  - the shell holds other data or names other tools than `flake.lock` pins, as one entered before a refresh does:
-    leave it and run again;
+  - the shell holds other data or names other tools than `flake.lock` pins. A shell entered before a refresh is
+    entered again before this check (`CTXM_FLAKE_HASH`, above), so this covers values set by hand, the hash too:
+    leave the shell and run again;
   - a control fails: each tool must first find a known advisory in a seeded lock (`scripts/audit/controls/`), so
     missing, empty or cut data cannot pass;
   - a tool fails, its report cannot be read or hides advisories by a setting, a lock is missing or lists no package,
