@@ -275,3 +275,6 @@ were still read. 1Q's round 2 isolates the call fully, with tests.
   list the broken template with a new word and go on?
 - Also told: under main's decision 1 (unversioned = releasing now would change a file), a template whose versionless
   link's target gained a release shows as unversioned; the fix round makes its line say why.
+- Q-O18 answered (owner, 2026-11-27): "List and go on". The library status lists a template it cannot read under a new
+  fixed word and goes on with the others, instead of ending. Main: the new word enters with this answer (the doc map
+  gains it); it goes into 3F's fix round 1 and reaches 3I's command and its exit code.
