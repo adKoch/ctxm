@@ -28,7 +28,7 @@
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
 - Merged in the library: `AD-REQ-009-B1-collector-rollups` (7105839, 3 rounds; r3 nits saved as proposal `collector-r3-nits`). AD-B3 may start.
-  - `AD-REQ-009-B3-compare-setups` (library): submitted f5c6638 on 7105839; AD-B4 inspector (Opus) ∥ reviewer running. Q-O16 to the owner (escaped defects and owner questions per plan, not per item). Proposals `compare-collector-readme-step`, `compare-front-pages`.
+  - `AD-REQ-009-B3-compare-setups` (library): submitted f5c6638 on 7105839; AD-B4 reviewer PASS (0 findings); inspector (Opus) running. Q-O16 to the owner (escaped defects and owner questions per plan, not per item). Proposals `compare-collector-readme-step`, `compare-front-pages`.
 - Owner 2026-11-22: proxy for the refresh "No, direct only".
 - Waits on the owner: Q-O12 (asked again, metrics double count), Q-O15 (archive hidden characters), Q-O16 (AD-B3 per plan vs per item); Q-O10 (after 4A, the metrics fingerprint per template; blocks AD-A8 only); proposals in
   `ctxm/proposals/` still open (terminal-handover-tool, nix-formatter-check, browser-check-variable-prefix,
