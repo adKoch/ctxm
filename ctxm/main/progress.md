@@ -134,3 +134,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   hidden-character check's places, goes to the next maintenance batch), `REQ-010-4A-version-pins` (foundation-worker, Opus), each round 1.
   Next: when a slot frees, the AD items (Q-O12 counted calls; Q-O13 task-form rule with `collector-tool-line`) via
   planner, then AD-B5, AD-T-B; sort the group's proposals (113 files) at group end; Q-O10 after 4A; 4B after 4A.
+- 2026-11-27 later: replan `v0.8-replan-m3-end` saved in the plan (addendum at its end). `v0.8-W2-docs-followups`
+  fix r1 4d735c5c, inspector r2 running (reviewer passed r1). `AD-REQ-009-A10-counted-calls` (foundation-worker, Opus,
+  library worktree from 8b5bf1f) running. Next free slot: AD-A12 (standard-worker, agents-base text), then the
+  addendum's waves (4M after 4A, 4B ...). (b) proposals: main decides in one pass before the RC.
