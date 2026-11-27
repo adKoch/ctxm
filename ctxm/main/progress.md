@@ -27,8 +27,9 @@
 - Merged: `REQ-012-2H-lint-script-mjs` (b0c3b766, 3 rounds; r2 nits to 5T; proposal `scripts-tsconfig-strict`; Docs to W2: development/scripts.md, development/web/README.md).
 - Merged: `REQ-012-2I-shell-flake-hash` (ab49ab3c, 2 rounds; r2 nit and Docs to W2). 2A-2J all merged.
 - Merged: `REQ-010-3F-library-status-core` (f9790eaa, 2 rounds; r2 nits to 3I, proposals `status-r2-nits`, `one-line-error-escape`, `library-error-plan-refusal`).
+- Merged: `REQ-010-3G-git-release` (eb4cca6b, 2 rounds; r2 nits proposal `release-r2-nits`; proposals `rollback-failures-visible`, `open-error-unreadable-pin`, `release-head-switch-refusal`, `template-toml-partial-write`).
+  - `REQ-010-3H-template-release` (foundation-worker on Opus, cli, from eb4cca6b): running.
 - T-2 passed (ab49ab3c; 2 minor defects as fix item `REQ-011-T2-unapply-refusals`, problem-solver running from 3d700ca8). Q-O19 (url 2.5.8 RUSTSEC-2026-0592 in the newest advisory data) to the owner.
-  - `REQ-010-3G-git-release` (library-git): submitted to 5aa1a66b on c9682eac; reviewer r1 PASS; inspector r1: 2 blocking + 7 nits; fix round 1 done (17b7dfab, main merged in, `BesideTag`, `Unfinished`); inspector r2 (Opus) running. Proposal `rollback-failures-visible`.
 - Merged: `REQ-011-2A-draft-values` (1 round).
 - Merged in the library: `AD-REQ-009-A3-library-check` (b53d0b8, 2 rounds; r2 nits to AD-A5).
 - Merged in the library: `AD-REQ-009-A5-collector-tasks` (3ebf72c, 2 rounds; r2 nits to AD-B1; Q-O12 asked again with r2's findings 1, 2).
