@@ -9,7 +9,7 @@ use std::path::PathBuf;
 
 use git2::Oid;
 
-use super::{add_tag, commit_of, tag_reference, ReleaseTag};
+use super::{add_tag, commit_of, release_name, tag_reference, ReleaseTag};
 use crate::library_repo::LibraryRepo;
 
 /// What a tag file holds when it holds no reference: neither an id nor `ref: <name>`.
@@ -22,13 +22,13 @@ pub fn release_on_missing_object(library: &LibraryRepo, tag: &ReleaseTag) {
     let id = Oid::from_str(tag.commit).expect("an id");
     let objects = library.repository().odb().expect("the object store");
     assert!(!objects.exists(id), "{id} is an object of the library");
-    write_tag_file(library, tag, &format!("{id}\n"));
+    write_tag_file(library, &tag.name(), &format!("{id}\n"));
 }
 
-/// Writes the release's tag file with text that is no reference, over a tag file of that name
-/// if there is one. A line of `packed-refs` with the name stays.
-pub fn release_in_damaged_file(library: &LibraryRepo, tag: &ReleaseTag) {
-    write_tag_file(library, tag, DAMAGED_TAG_FILE);
+/// Writes the tag file of the template's release of that version with text that is no reference,
+/// over a tag file of that name if there is one. A line of `packed-refs` with the name stays.
+pub fn release_in_damaged_file(library: &LibraryRepo, template: &str, version: &str) {
+    write_tag_file(library, &release_name(template, version), DAMAGED_TAG_FILE);
 }
 
 /// Tags the commit with a tag object, then breaks the object's stored bytes. Panics unless
@@ -45,8 +45,8 @@ pub fn release_on_damaged_object(library: &LibraryRepo, tag: &ReleaseTag) {
     fs::write(file, b"not a git object").expect("object broken");
 }
 
-fn write_tag_file(library: &LibraryRepo, tag: &ReleaseTag, text: &str) {
-    let file = library.repository().path().join(tag_reference(&tag.name()));
+fn write_tag_file(library: &LibraryRepo, name: &str, text: &str) {
+    let file = library.repository().path().join(tag_reference(name));
     fs::create_dir_all(file.parent().expect("a folder")).expect("tag folders");
     fs::write(file, text).expect("tag file written");
 }

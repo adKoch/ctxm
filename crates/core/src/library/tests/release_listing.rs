@@ -8,7 +8,8 @@ use super::memory_library::{MemoryLibrary, SHARED_PREFIX};
 use super::memory_store::MemoryStore;
 use super::version_support::version;
 use crate::library::{
-    open_version, LibraryAtCommit, Release, ReleaseStore, Releases, StoreError, TemplateReference,
+    open_version, LibraryAtCommit, OpenCommitError, Release, ReleaseStore, Releases, StoreError,
+    TemplateReference,
 };
 
 fn listed(releases: &Releases) -> Vec<String> {
@@ -128,7 +129,7 @@ impl ReleaseStore for AskedNames {
         Ok(Vec::new())
     }
 
-    fn open_commit(&self, _: &str) -> Result<Option<LibraryAtCommit<'_>>, StoreError> {
+    fn open_commit(&self, _: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {
         Ok(None)
     }
 }
@@ -145,4 +146,18 @@ fn the_store_is_asked_only_for_the_checked_name_of_a_reference() {
     open_version(&store, &reference("coding")).unwrap();
 
     assert_eq!(*store.0.borrow(), ["group/inner", "team@2.0"]);
+}
+
+// catches: an abbreviation that fits several commits answered as a failure of the store, so a
+// caller cannot tell the owner to give more digits.
+#[test]
+fn an_abbreviation_that_fits_several_commits_is_refused_as_ambiguous() {
+    let library = MemoryLibrary::new(holding_coding("")).with_commit(holding_coding("# later\n"));
+
+    let refused = library.open_commit(SHARED_PREFIX).err();
+
+    let expected = OpenCommitError::Ambiguous {
+        commit: SHARED_PREFIX.to_string(),
+    };
+    assert_eq!(refused, Some(expected));
 }

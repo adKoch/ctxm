@@ -53,8 +53,8 @@ pub use release_plan::{
     ReviewedFile, TemplateFile,
 };
 pub use releases::{
-    open_version, LibraryAtCommit, NameRefusal, NewRelease, Release, ReleaseError, ReleaseStore,
-    ReleaseWriter, Releases, TemplateName,
+    open_version, LibraryAtCommit, NameRefusal, NewRelease, OpenCommitError, Release, ReleaseError,
+    ReleaseStore, ReleaseWriter, Releases, TemplateName, Unfinished,
 };
 pub use status::{library_warnings, ChangeSinceLatest, LibraryWarning};
 pub use store::{LibraryStore, StoreError};

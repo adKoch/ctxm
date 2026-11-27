@@ -9,8 +9,8 @@ use std::cell::RefCell;
 use super::memory_store::MemoryStore;
 use super::version_support::version;
 use crate::library::{
-    escaped, LibraryAtCommit, NameRefusal, Release, ReleaseError, ReleaseStore, ReleaseTime,
-    StoreError, Version,
+    LibraryAtCommit, NameRefusal, OpenCommitError, Release, ReleaseError, ReleaseStore,
+    ReleaseTime, StoreError, Version,
 };
 
 /// The first digits every commit id of a `MemoryLibrary` shares, so that an abbreviation of
@@ -121,7 +121,7 @@ impl ReleaseStore for MemoryLibrary {
         Ok(of_template.map(|(_, release)| release.clone()).collect())
     }
 
-    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, StoreError> {
+    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {
         if !is_commit_id(commit) {
             return Ok(None);
         }
@@ -132,10 +132,9 @@ impl ReleaseStore for MemoryLibrary {
                 commit,
                 library: Box::new(content.clone()),
             })),
-            (Some(_), Some(_)) => Err(StoreError(format!(
-                "`{}` fits several commits",
-                escaped(commit)
-            ))),
+            (Some(_), Some(_)) => Err(OpenCommitError::Ambiguous {
+                commit: commit.to_string(),
+            }),
             (None, _) => Ok(None),
         }
     }

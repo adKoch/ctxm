@@ -8,7 +8,6 @@ use ctxm_e2e::released_templates::{
     commit_template, release_each, text_of, versions_listed, CODING_AS_ACCEPTED,
     CODING_ORDER_ACCEPTED, CODING_ORDER_BY_TIME_ALONE, CODING_TIMES_AGAINST_COMMITS,
 };
-use git2::{Signature, Time};
 
 /// When the commit of `commit_authored_earlier` was authored, and when it was committed.
 const AUTHORED_AT: i64 = 1_000;
@@ -27,17 +26,12 @@ fn coding_release(library: &LibraryRepo, version: &str) -> Release {
 /// `COMMITTED_AT`, as a rebase leaves a commit; returns its id.
 fn commit_authored_earlier(library: &LibraryRepo) -> String {
     let repository = library.repository();
-    let head = repository.head().and_then(|head| head.peel_to_commit());
-    let head = head.expect("a commit");
-    let signed_at = |seconds| {
-        Signature::new(
-            "Library Owner",
-            "owner@example.test",
-            &Time::new(seconds, 0),
-        )
-    };
-    let author = signed_at(AUTHORED_AT).expect("an author");
-    let committer = signed_at(COMMITTED_AT).expect("a committer");
+    let head = repository
+        .head()
+        .and_then(|head| head.peel_to_commit())
+        .expect("a commit");
+    let author = library.signature_at(AUTHORED_AT);
+    let committer = library.signature_at(COMMITTED_AT);
     let tree = head.tree().expect("a tree");
     let made = repository.commit(
         Some("HEAD"),

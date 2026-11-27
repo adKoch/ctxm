@@ -3,10 +3,16 @@
 use std::fs;
 use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use ctxm_library_git::GitLibrary;
-use git2::{IndexAddOption, Repository, Signature, StatusOptions};
+use git2::{IndexAddOption, Repository, Signature, StatusOptions, Time};
 use tempfile::TempDir;
+
+/// Where the library keeps a template's `template.toml`, as a repository path.
+pub fn manifest_path(template: &str) -> String {
+    format!("local/templates/{template}/template.toml")
+}
 
 pub struct LibraryRepo {
     directory: TempDir,
@@ -34,6 +40,16 @@ impl LibraryRepo {
 
     pub fn repository(&self) -> &Repository {
         &self.repository
+    }
+
+    /// The library's own user, as `init` names it, signing at that second.
+    pub fn signature_at(&self, seconds: i64) -> Signature<'static> {
+        let owner = self.repository.signature().expect("the library's user");
+        let (name, email) = (
+            owner.name().expect("a name"),
+            owner.email().expect("an email"),
+        );
+        Signature::new(name, email, &Time::new(seconds, 0)).expect("a signature")
     }
 
     pub fn write(&self, relative: &str, bytes: &[u8]) {
@@ -70,7 +86,7 @@ impl LibraryRepo {
             .repository
             .find_tree(index.write_tree().expect("tree"))
             .expect("find");
-        let signature = Signature::now("Library Owner", "owner@example.test").expect("signature");
+        let signature = self.signature_at(seconds_now());
         let parents: Vec<_> = self.head_commit().into_iter().collect();
         let parent_refs: Vec<_> = parents.iter().collect();
         let id = self
@@ -153,4 +169,12 @@ fn collect(root: &Path, relative: &Path, found: &mut Vec<PathBuf>) {
             found.push(name);
         }
     }
+}
+
+/// The clock's second, as `git commit` signs with it.
+fn seconds_now() -> i64 {
+    let since_epoch = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("a clock after 1970");
+    i64::try_from(since_epoch.as_secs()).expect("a second that fits")
 }

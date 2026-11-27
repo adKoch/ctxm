@@ -10,4 +10,4 @@ What to probe when the library's paths or its git adapter change.
 |---|---|
 | `library-path-probes.md` | Path inputs to probe in library path checks |
 | `git-adapter-probes.md` | Revspec, tree, symlink and test-environment checks for the git adapter |
-| `git-writer-probes/` | Copy-in-place and description-save checks for the git adapter: refused copies, index races, bare repositories |
+| `git-writer-probes/` | Write checks for the git adapter: refused copies, index races, bare repositories, description saves, releases and their tags |

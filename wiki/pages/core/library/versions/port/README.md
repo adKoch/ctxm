@@ -26,7 +26,7 @@ The version model (`../README.md`) is pure: a release's commit and release time 
 
 - A store lists only what it keeps under exactly `<template>@<version>`, as `TemplateReference::parse` reads it, compared as written: `Coding@9.0` is no release of `coding`. A text outside the grammar and a release of another template (`coding-extra@1.0` for `coding`) are left out, never repaired.
 - A release that records no time of its own (a tag made by hand without one) has the time of the commit it marks. A release on anything but a commit is an error, never left out.
-- `open_commit` takes a commit id as `open_at` does (`../../storage-and-pins.md`): 4 to 40 hex digits, either case. An abbreviation opens the one commit it fits and the answer names the full id, for a pin; one fitting several is an error. A branch, a tag (a release's own too) or a revision expression gives `None`.
+- `open_commit` takes a commit id as `open_at` does (`../../storage-and-pins.md`): 4 to 40 hex digits, either case. An abbreviation opens the one commit it fits and the answer names the full id, for a pin; one fitting several is refused as `OpenCommitError::Ambiguous`. A branch, a tag (a release's own too) or a revision expression gives `None`.
 - A template's name reaches the store only checked by `check_relative`: from a `TemplateReference` (`Releases::read`, `open_version`) or a `TemplateName` (`NewRelease`).
 
 ## On top of the port

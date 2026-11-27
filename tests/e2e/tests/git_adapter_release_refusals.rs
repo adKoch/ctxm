@@ -83,10 +83,10 @@ fn a_release_on_an_object_the_library_lacks_is_an_error_and_writes_nothing() {
 #[test]
 fn a_release_whose_tag_file_is_damaged_is_an_error_whatever_is_packed_below_it() {
     let (library, first) = coding_released();
-    let second = commit_template(&library, "coding", "2.1");
+    commit_template(&library, "coding", "2.1");
     release_packed(&library, &ReleaseTag::on(&first, "coding", "2.1"));
-    release_in_damaged_file(&library, &ReleaseTag::on(&second, "coding", "2.1"));
-    release_in_damaged_file(&library, &ReleaseTag::on(&second, "group/inner", "1.0"));
+    release_in_damaged_file(&library, "coding", "2.1");
+    release_in_damaged_file(&library, "group/inner", "1.0");
 
     let over_packed = refusal_writing_nothing(&library, "coding");
     let nested = refusal_writing_nothing(&library, "group/inner");

@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use super::{Release, TemplateName};
+use super::{Release, TemplateName, Unfinished};
 use crate::library::paths::escaped;
 use crate::library::version::Version;
 use crate::library::writer::WriteError;
@@ -46,11 +46,13 @@ pub trait ReleaseWriter {
     /// (`DetachedHead`); a release name only the store knows it cannot hold (`UnusableName`).
     ///
     /// Either the text and the version are both stored or nothing is: on an error the library,
-    /// its releases and whatever the user keeps beside it are as they were.
+    /// its releases and whatever the user keeps beside it are as they were. The one exception
+    /// is `Unfinished`: the store stopped after it began to write and could not take all of it
+    /// back, and it names what is left.
     fn store_release(&self, release: &NewRelease) -> Result<Release, ReleaseError>;
 }
 
-/// Why a release was not stored. Whatever the reason, nothing was written.
+/// Why a release was not stored. For every reason but `Unfinished`, nothing was written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReleaseError {
     /// The template already has this version, and a released version never changes.
@@ -64,6 +66,9 @@ pub enum ReleaseError {
     },
     /// A reason any write to the library can have (`WriteError`).
     Write(WriteError),
+    /// The release stopped after it began to write, and taking that back failed: the tag or
+    /// the file it names is left (boxed, like `UnusableName`'s reason).
+    Unfinished(Box<Unfinished>),
 }
 
 /// Why the store cannot hold the name `<template>@<version>` of a release. The git adapter
@@ -76,6 +81,9 @@ pub enum NameRefusal {
     /// tag's name, or as that tag's name over a folder of tags (`team@2.0/more@1.0` and
     /// `team@2.0`), and git cannot hold a tag and a folder of tags under one name.
     BesideRelease { template: String, version: Version },
+    /// The name sits beside the tag `tag`, which is no release, in the same way (a tag `group`
+    /// and the release `group/inner@1.0`).
+    BesideTag { tag: String },
 }
 
 impl fmt::Display for NameRefusal {
@@ -87,6 +95,12 @@ impl fmt::Display for NameRefusal {
                 "it would sit beside the release `{}@{version}`, and git cannot hold a tag \
                  and a folder of tags under one name",
                 escaped(template)
+            ),
+            Self::BesideTag { tag } => write!(
+                formatter,
+                "it would sit beside the tag `{}`, and git cannot hold a tag and a folder of \
+                 tags under one name",
+                escaped(tag)
             ),
         }
     }
@@ -115,6 +129,7 @@ impl fmt::Display for ReleaseError {
                 escaped(template)
             ),
             Self::Write(error) => error.fmt(formatter),
+            Self::Unfinished(left) => left.fmt(formatter),
         }
     }
 }

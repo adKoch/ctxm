@@ -5,7 +5,9 @@ use crate::apply::{plan_applying, ApplyRequest, Applying};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{FileChange, ProjectFiles, WritePlan};
 use crate::library::tests::memory_store::MemoryStore;
-use crate::library::{Library, LibraryAtCommit, LibraryStore, Release, ReleaseStore, StoreError};
+use crate::library::{
+    Library, LibraryAtCommit, LibraryStore, OpenCommitError, Release, ReleaseStore, StoreError,
+};
 use crate::rendering::ProjectBuiltins;
 use crate::unapply::{plan_unapplying, TakeOut, UnapplyError, Unapplying};
 
@@ -132,7 +134,7 @@ impl ReleaseStore for Unreadable {
         panic!("the library's releases were read for {template}")
     }
 
-    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, StoreError> {
+    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {
         panic!("the library was opened at {commit}")
     }
 }

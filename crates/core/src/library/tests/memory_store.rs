@@ -5,7 +5,9 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
-use crate::library::{LibraryAtCommit, LibraryStore, Release, ReleaseStore, StoreError};
+use crate::library::{
+    LibraryAtCommit, LibraryStore, OpenCommitError, Release, ReleaseStore, StoreError,
+};
 
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct MemoryStore {
@@ -134,7 +136,7 @@ impl ReleaseStore for MemoryStore {
         Ok(Vec::new())
     }
 
-    fn open_commit(&self, _commit: &str) -> Result<Option<LibraryAtCommit<'_>>, StoreError> {
+    fn open_commit(&self, _commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {
         Ok(None)
     }
 }

@@ -16,20 +16,22 @@ const TAG_FOLDER: &str = "refs/tags";
 
 /// The full reference name (`refs/tags/<name>`) of every tag file, nested ones too. A folder that
 /// is a symlink is not followed, and a name that is not UTF-8 is left out: no template has one.
-pub(super) fn tag_files(repository: &Repository) -> io::Result<Vec<String>> {
+/// A release's tag needs every name (`write/release/naming.rs`), so the tags are not filtered.
+pub(crate) fn tag_files(repository: &Repository) -> io::Result<Vec<String>> {
     let mut names = Vec::new();
-    match collect(
-        &repository.commondir().join(TAG_FOLDER),
-        TAG_FOLDER,
-        &mut names,
-    ) {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(names),
-        found => found.map(|()| names),
-    }
+    let folder = repository.commondir().join(TAG_FOLDER);
+    collect(&folder, TAG_FOLDER, &mut names)?;
+    Ok(names)
 }
 
+/// A folder that is not there holds no tag file: the library has none yet, or another process
+/// deleted the folder during the walk. Only the walk of that folder stops.
 fn collect(folder: &Path, reference_prefix: &str, names: &mut Vec<String>) -> io::Result<()> {
-    for entry in fs::read_dir(folder)? {
+    let entries = match fs::read_dir(folder) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        entries => entries?,
+    };
+    for entry in entries {
         let entry = entry?;
         let Some(name) = entry
             .file_name()
@@ -47,12 +49,12 @@ fn collect(folder: &Path, reference_prefix: &str, names: &mut Vec<String>) -> io
     Ok(())
 }
 
-/// Why the tag file of this name cannot be read, or `None` when git reads it. A name git refuses
-/// as a reference (a space in it) is left to the listing, which reads such files.
+/// Why the tag file of this name cannot be read, or `None` when git reads it. Only names git
+/// takes as a tag reach it: the listing leaves out the others before reading them.
 pub(super) fn damage(repository: &Repository, reference_name: &str) -> Option<Unreadable> {
     let error = repository.find_reference(reference_name).err()?;
     match (error.code(), error.class()) {
-        (ErrorCode::NotFound | ErrorCode::InvalidSpec, _) => None,
+        (ErrorCode::NotFound, _) => None,
         (ErrorCode::GenericError, ErrorClass::Reference) => Some(Unreadable::DamagedFile),
         _ => Some(Unreadable::Failed(error)),
     }

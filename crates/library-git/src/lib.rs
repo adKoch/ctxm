@@ -2,8 +2,9 @@
 //! `LibraryStore` over a git repository with `git2` (vendored libgit2), reading committed content
 //! at a pinned commit, the core's `ReleaseStore`, reading a template's releases from the tags
 //! `<template>@<version>` and the library as it was at any commit (`releases.rs`), and the core's
-//! `LibraryWriter`, storing a copy as one commit on the checked-out branch (`write.rs`). It never
-//! calls the `git` binary.
+//! `LibraryWriter`, storing each change as one commit on the checked-out branch (`write.rs`), and
+//! `ReleaseWriter`, storing a release as one such commit and its tag (`write/release.rs`). It
+//! never calls the `git` binary.
 //!
 //! Layout inside the repository, for the `local/` section (a `sub/<name>/` section follows the
 //! same shape when subscriptions arrive):

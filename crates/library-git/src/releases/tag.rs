@@ -6,6 +6,7 @@
 
 use std::fmt;
 
+use ctxm_core::library::escaped;
 use git2::{Commit, ErrorCode, Object, ObjectType, Oid, Reference, Repository};
 
 /// The commit a tag marks now and the release time it carries.
@@ -25,8 +26,8 @@ pub(super) enum Unreadable {
     NotACommit(ObjectType),
     /// The tag's file holds nothing git reads as a reference (`loose.rs`).
     DamagedFile,
-    /// Git could not read an object on the way, and not because it is missing: its message
-    /// says why, so a message shows it in place of this kind's words.
+    /// Git could not read an object on the way, and not because it is missing: its message,
+    /// printed as every message of git is (`tree::failure`), says why.
     Failed(git2::Error),
 }
 
@@ -37,7 +38,9 @@ impl fmt::Display for Unreadable {
             Self::MissingObject => formatter.write_str("names an object the library lacks"),
             Self::NotACommit(kind) => write!(formatter, "names a {kind}"),
             Self::DamagedFile => formatter.write_str("is a file git cannot read"),
-            Self::Failed(_) => formatter.write_str("could not be read"),
+            Self::Failed(error) => {
+                write!(formatter, "cannot be read: {}", escaped(error.message()))
+            }
         }
     }
 }
