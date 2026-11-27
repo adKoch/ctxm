@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the minimal tier (CLAUDE.md, Verification) within its time budget (.claude/rules/nix.md rule 7): build, lint,
-# unit tests (Rust and web UI), wiki check, API contract check, third-party notices check, default-shell check.
+# unit tests (Rust and web UI), wiki check, API contract check, third-party notices check, hidden-characters check,
+# default-shell check.
 # Each step's log goes to .cache/check/<step>.log; the summary lists each step's result, its time and the time it was
 # allowed. A step is allowed its own budget (CTXM_STEP_BUDGET_SECONDS, default: the run's) or what is left of the
 # run's (CTXM_BUDGET_SECONDS), whichever is less; the run ends at the step that uses up the run's budget.
@@ -10,7 +11,7 @@ ensure_devshell "$@"
 refuse_budget_inside_budget
 
 readonly LOG_DIR="$CACHE_DIR/check"
-readonly STEPS=(build lint test check-wiki check-api check-notices check-default-shell)
+readonly STEPS=(build lint test check-wiki check-api check-notices check-hidden-characters check-default-shell)
 readonly STEP_BUDGET_VARIABLE=CTXM_STEP_BUDGET_SECONDS
 RUN_BUDGET="$(budget_seconds "$BUDGET_VARIABLE" "$DEFAULT_BUDGET_SECONDS")"
 STEP_BUDGET="$(budget_seconds "$STEP_BUDGET_VARIABLE" "$RUN_BUDGET")"
@@ -54,7 +55,16 @@ print_step_result() {
 }
 
 print_step() {
-  printf '%-20s %-8s %s\n' "$@"
+  printf '%-*s %-8s %s\n' "$STEP_NAME_WIDTH" "$@"
+}
+
+# The summary's first column is as wide as the longest step name, and at least as wide as `total`.
+longest_step_name() {
+  local step width=${#STEPS[0]}
+  for step in "${STEPS[@]}" total; do
+    if ((${#step} > width)); then width=${#step}; fi
+  done
+  printf '%s\n' "$width"
 }
 
 # A step stopped over its own budget is a failed step; the run goes on.
@@ -66,6 +76,8 @@ end_run_over_budget() {
   die "$(stop_message "$(shown_script_path)" "$RUN_BUDGET" "$BUDGET_VARIABLE")"
 }
 
+STEP_NAME_WIDTH="$(longest_step_name)"
+readonly STEP_NAME_WIDTH
 mkdir -p "$LOG_DIR"
 for step in "${STEPS[@]}"; do run_step "$step"; done
 print_step total '' "${SECONDS}s of ${RUN_BUDGET}s"

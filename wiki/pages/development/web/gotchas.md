@@ -17,7 +17,7 @@ What setting up and using the web toolchain ran into; where the tools come from 
   `lifecycle_function_unavailable` (the server build is picked).
 - **Native config loading:** import TypeScript files from `vite.config.ts` with their `.ts` extension
   (`allowImportingTsExtensions`); Vite 8 warns otherwise.
-- **Invisible characters in source:** text written with `‮`-style escapes in a heredoc or an editing tool can
+- **Invisible characters in source:** text written with `\u202E`-style escapes in a heredoc or an editing tool can
   arrive as the raw character (U+2028 then breaks a regular expression literal). Build such strings with
   `String.fromCodePoint` and character classes from numeric ranges, as `src/lib/visible.ts` does; check with
   `grep -nP '[^\x00-\x7F]'`.

@@ -58,7 +58,7 @@ export function marksOf(target: string, text: string, executable: boolean): Mark
     [name === ".envrc", "envrc"],
     [name === ".mcp.json", "mcp-servers"],
     [segments.at(-2) === ".claude" && ["settings.json", "settings.local.json"].includes(name), "claude-settings"],
-    [text.replace(/^﻿/, "").startsWith("#!"), "script"],
+    [text.replace(/^\uFEFF/, "").startsWith("#!"), "script"],
     [segments.slice(0, -1).includes(".git"), "git-folder"],
   ];
   return checks.filter(([applies]) => applies).map(([, mark]) => mark);

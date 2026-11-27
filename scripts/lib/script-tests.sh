@@ -28,6 +28,8 @@ readonly SCRIPT_TESTS=(
   scripts/lib/tests/budget-start.test.mjs
   scripts/lib/tests/budget-stop.test.mjs
   scripts/lib/tests/budget-terminal.test.mjs
+  scripts/lib/tests/default-shell-check.test.mjs
+  scripts/lib/tests/hidden-characters.test.mjs
   scripts/lib/tests/script-tests.test.mjs
   scripts/lib/tests/shell-entry.test.mjs
 )
