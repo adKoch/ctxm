@@ -3,6 +3,8 @@
 use super::{LockEntry, LockFile, LockTemplate, FORMAT_VERSION};
 use crate::history::error::HistoryError;
 use crate::history::model::{AppliedTemplate, History, ManagedFile};
+use crate::history::pin::{PinProblem, TemplatePin};
+use crate::library::Version;
 use crate::MergeType;
 
 impl From<History> for LockFile {
@@ -23,7 +25,8 @@ impl From<AppliedTemplate> for LockTemplate {
         Self {
             name: template.name,
             source: template.source,
-            commit: template.commit,
+            version: template.pin.version().map(ToString::to_string),
+            commit: template.pin.commit().to_string(),
         }
     }
 }
@@ -47,13 +50,18 @@ impl TryFrom<LockFile> for History {
     type Error = HistoryError;
 
     fn try_from(lock: LockFile) -> Result<Self, HistoryError> {
+        let templates = lock
+            .templates
+            .into_iter()
+            .map(AppliedTemplate::try_from)
+            .collect::<Result<_, _>>()?;
         let files = lock
             .files
             .into_iter()
             .map(ManagedFile::try_from)
             .collect::<Result<_, _>>()?;
         Ok(Self {
-            templates: lock.templates.into_iter().map(Into::into).collect(),
+            templates,
             values: lock.values,
             defaults: lock.defaults,
             files,
@@ -62,13 +70,32 @@ impl TryFrom<LockFile> for History {
     }
 }
 
-impl From<LockTemplate> for AppliedTemplate {
-    fn from(template: LockTemplate) -> Self {
-        Self {
+impl TryFrom<LockTemplate> for AppliedTemplate {
+    type Error = HistoryError;
+
+    fn try_from(template: LockTemplate) -> Result<Self, HistoryError> {
+        let pin = pin_of(&template)?;
+        Ok(Self {
             name: template.name,
             source: template.source,
-            commit: template.commit,
-        }
+            pin,
+        })
+    }
+}
+
+/// A template with a `version` is pinned to that release, at the commit the lock records beside
+/// it; one without is pinned to the commit.
+fn pin_of(template: &LockTemplate) -> Result<TemplatePin, HistoryError> {
+    let commit = template.commit.clone();
+    let Some(text) = &template.version else {
+        return Ok(TemplatePin::Commit(commit));
+    };
+    match Version::parse(text) {
+        Ok(version) => Ok(TemplatePin::Version { version, commit }),
+        Err(error) => Err(HistoryError::InvalidPin {
+            template: template.name.clone(),
+            problem: PinProblem::Version(error),
+        }),
     }
 }
 

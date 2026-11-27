@@ -13,8 +13,8 @@ use crate::history::{FileChange, ProjectFiles, WritePlan};
 use crate::library::tests::memory_store::MemoryStore;
 use crate::rendering::ProjectBuiltins;
 
-pub(super) const C1: &str = "c1";
-pub(super) const C2: &str = "c2";
+pub(super) const C1: &str = "c1c1";
+pub(super) const C2: &str = "c2c2";
 
 /// The library at `C1`.
 pub(super) fn library() -> MemoryStore {

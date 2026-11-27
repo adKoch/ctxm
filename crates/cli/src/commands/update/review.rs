@@ -97,8 +97,8 @@ fn heading(pins: &Pins) -> String {
     format!(
         "update {} (commit {} -> {}, source {})",
         templates_named(pins.target),
-        escaped(&previous.commit),
-        escaped(&target.commit),
+        escaped(previous.pin.commit()),
+        escaped(target.pin.commit()),
         escaped(&target.source)
     )
 }
@@ -125,7 +125,7 @@ pub fn up_to_date(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> 
     };
     let mut lines = vec![format!(
         "{named} up to date at commit {}: nothing was written.",
-        escaped(&target[0].commit)
+        escaped(target[0].pin.commit())
     )];
     lines.extend(conflicts::not_resolved_yet(plan));
     lines
@@ -138,7 +138,7 @@ pub fn written(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> {
     let mut lines = vec![format!(
         "Updated {} to commit {}: {managed} managed {files}.",
         templates_named(target),
-        escaped(&target[0].commit)
+        escaped(target[0].pin.commit())
     )];
     lines.extend(conflicts::to_resolve(plan));
     lines

@@ -1,13 +1,14 @@
 ---
 covers: [crates/core/src/history/**, crates/core/src/draft/**, crates/project-fs/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-27
 ---
 # The .ctxm/ folder
 
 Approved design (ADR-004, ADR-014); model and lock built (TSK-013). Each project has `.ctxm/` at its root (the project
 is the current directory, or `-C <dir>`) holding:
 
-- `ctxm.lock`: the applied templates with their pinned `(source, commit)`, the project's variable values, and the
+- `ctxm.lock`: the applied templates with their source and pin (a version and its commit, or a commit:
+  `../version-pins/README.md`), the project's variable values, and the
   managed files.
 - Per managed file, stored copies of **base** (the file before the first apply; absent when the apply created the
   file, and the lock says so) and **rendered** (the output of the last apply).

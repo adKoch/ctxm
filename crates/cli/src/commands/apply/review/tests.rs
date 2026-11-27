@@ -1,6 +1,6 @@
 use ctxm_core::apply::{ChangeKind, CodeRisk, PlannedFile};
 use ctxm_core::handler::{Warning, WarningKind};
-use ctxm_core::history::ManagedFile;
+use ctxm_core::history::{ManagedFile, TemplatePin};
 use ctxm_core::MergeType;
 
 use super::*;
@@ -98,7 +98,7 @@ fn applied(name: &str) -> AppliedTemplate {
     AppliedTemplate {
         name: name.to_string(),
         source: "local".to_string(),
-        commit: "c0ffee1".to_string(),
+        pin: TemplatePin::Commit("c0ffee1".to_string()),
     }
 }
 

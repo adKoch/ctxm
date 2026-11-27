@@ -12,7 +12,7 @@ fn a_saved_lock_reads_back_as_the_same_history() {
     assert_eq!(parse_lock(&text).unwrap(), history);
 }
 
-pub(super) const EXPECTED_LOCK: &str = r#"version = 7
+pub(super) const EXPECTED_LOCK: &str = r#"version = 8
 folders = [".claude"]
 
 [values]
@@ -51,11 +51,11 @@ fn the_lock_holds_template_pin_values_and_files_with_merge_type_and_executable_f
 
 #[test]
 fn a_newer_lock_that_adds_keys_is_reported_as_a_newer_version() {
-    let text = "version = 8\nnewthing = true\n";
+    let text = "version = 9\nnewthing = true\n";
 
     assert_eq!(
         parse_lock(text).unwrap_err(),
-        HistoryError::UnsupportedVersion(8)
+        HistoryError::UnsupportedVersion(9)
     );
 }
 
@@ -83,9 +83,9 @@ fn files_are_saved_in_sorted_order() {
 fn a_lock_of_a_newer_format_version_is_refused() {
     let text = render_lock(&applied_history()).unwrap();
 
-    let error = parse_lock(&text.replace("version = 7", "version = 8")).unwrap_err();
+    let error = parse_lock(&text.replace("version = 8", "version = 9")).unwrap_err();
 
-    assert_eq!(error, HistoryError::UnsupportedVersion(8));
+    assert_eq!(error, HistoryError::UnsupportedVersion(9));
 }
 
 #[test]

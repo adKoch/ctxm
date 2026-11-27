@@ -4,7 +4,7 @@ use super::{compare, project_status, Current, FileState};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{
     compose_save, render_lock, AppliedFile, AppliedTemplate, BaseCopy, FileChange, History,
-    HistoryError, ManagedFile, ProjectError, ProjectFiles, WritePlan,
+    HistoryError, ManagedFile, ProjectError, ProjectFiles, TemplatePin, WritePlan,
 };
 use crate::MergeType;
 
@@ -25,7 +25,7 @@ fn history() -> History {
         templates: vec![AppliedTemplate {
             name: "rust".to_string(),
             source: "local".to_string(),
-            commit: "c0ffee1".to_string(),
+            pin: TemplatePin::Commit("c0ffee1".to_string()),
         }],
         values: Default::default(),
         defaults: Default::default(),

@@ -18,7 +18,7 @@ pub fn applied(templates: &[&str]) -> MemoryProject {
     let draft = Draft {
         templates: templates.iter().map(|name| name.to_string()).collect(),
         values: [("team".to_string(), "core".to_string())].into(),
-        commit: "c1".to_string(),
+        commit: "c1c1".to_string(),
         own: vec![
             own(
                 "CLAUDE.md",
@@ -34,7 +34,7 @@ pub fn applied(templates: &[&str]) -> MemoryProject {
     let request = PreviewRequest {
         draft: &draft,
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         project: &project_builtins,
     };
     let plan = plan_draft(Library::of(&library()), &project, &request).unwrap();

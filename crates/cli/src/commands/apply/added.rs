@@ -31,7 +31,7 @@ pub fn lines(plan: &UpdatePlan, applied: &AppliedTemplate, style: Style) -> Vec<
 
 /// `templates a, b, all at commit c2: each file is merged with the project's version`.
 fn joined(plan: &UpdatePlan, applied: &AppliedTemplate) -> String {
-    joined_setup(plan.history(), &applied.commit)
+    joined_setup(plan.history(), applied.pin.commit())
 }
 
 /// The setup a whole is planned with and its one commit: `templates a, b, then the project's

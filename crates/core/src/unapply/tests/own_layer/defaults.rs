@@ -33,7 +33,7 @@ fn draft_reading_the_default() -> Draft {
     Draft {
         templates: vec!["a".to_string()],
         values: Default::default(),
-        commit: "c1".to_string(),
+        commit: "c1c1".to_string(),
         own: vec![OwnFragment {
             target: "CLAUDE.md".to_string(),
             merge_type: Some(MergeType::MarkdownMerge),
@@ -54,7 +54,7 @@ fn applied() -> MemoryProject {
     let request = PreviewRequest {
         draft: &draft,
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         project: &project_builtins,
     };
     let plan = plan_draft(Library::of(&library("godot")), &project, &request).unwrap();
@@ -68,7 +68,7 @@ fn updated(mut project: MemoryProject, engine: &str) -> MemoryProject {
     let request = UpdateRequest {
         template: "a",
         source: "local",
-        commit: "c2",
+        commit: "c2c2",
         values: &no_values,
         project: &project_builtins,
     };
@@ -82,7 +82,7 @@ fn applied_by_0_7() -> MemoryProject {
     let mut project = applied();
     let lock = project.text(LOCK_PATH).unwrap();
     let older = lock
-        .replace("version = 7", "version = 6")
+        .replace("version = 8", "version = 6")
         .replace("[defaults]\nengine = \"godot\"\n\n", "");
     assert!(!older.contains("defaults"), "{older}");
     write(&mut project, LOCK_PATH, older.as_bytes(), false);

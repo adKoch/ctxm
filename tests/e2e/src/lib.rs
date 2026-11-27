@@ -9,6 +9,7 @@ pub mod draft_sandbox;
 pub mod json_sandbox;
 pub mod legacy_sandbox;
 pub mod library_repo;
+pub mod lock_pins;
 pub mod managed_project;
 pub mod merge_support;
 pub mod release_tags;

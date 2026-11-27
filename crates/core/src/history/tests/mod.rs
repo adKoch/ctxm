@@ -11,19 +11,22 @@ mod lock_versions;
 pub(crate) mod memory_files;
 mod messages;
 mod own_layer;
+mod pin_releases;
+pub(crate) mod pin_support;
 mod plan;
 mod refusals;
 mod save;
 mod update_save;
+mod version_pins;
 
-use crate::history::{render_lock, AppliedTemplate, History, ManagedFile};
+use crate::history::{render_lock, AppliedTemplate, History, ManagedFile, TemplatePin};
 use crate::MergeType;
 
 fn template(name: &str) -> AppliedTemplate {
     AppliedTemplate {
         name: name.to_string(),
         source: "local".to_string(),
-        commit: "c0ffee1".to_string(),
+        pin: TemplatePin::Commit("c0ffee1".to_string()),
     }
 }
 
@@ -58,6 +61,6 @@ fn applied_history() -> History {
 fn older_lock(version: u32) -> String {
     render_lock(&applied_history())
         .unwrap()
-        .replace("version = 7", &format!("version = {version}"))
+        .replace("version = 8", &format!("version = {version}"))
         .replace("templates = [\"go\"]", "template = \"go\"")
 }

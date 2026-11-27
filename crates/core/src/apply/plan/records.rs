@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::history::{AppliedFile, AppliedTemplate, BaseCopy, History, ManagedFile};
+use crate::history::{AppliedFile, AppliedTemplate, BaseCopy, History, ManagedFile, TemplatePin};
 
 use super::super::targets::Target;
 use super::super::ApplyRequest;
@@ -15,7 +15,7 @@ pub(super) fn history_of(
     let template = AppliedTemplate {
         name: request.template.to_string(),
         source: request.source.to_string(),
-        commit: request.commit.to_string(),
+        pin: TemplatePin::Commit(request.commit.to_string()),
     };
     let files = targets
         .iter()

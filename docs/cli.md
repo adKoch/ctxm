@@ -37,7 +37,9 @@ Global options: `-C <dir>` (act as if started in `<dir>`, like `git -C`), `--por
 
 `status` and `diff` act on the project in the current directory (or `-C <dir>`) and only read: they write nothing,
 `.ctxm/` included. A folder without `.ctxm/ctxm.lock` is not managed by ctxm: both (and `resolve`) say so and exit 1. A lock that
-cannot be read or a `rendered` copy missing from `.ctxm/` is an error that names it; nothing is guessed. Only the content
+cannot be read or a `rendered` copy missing from `.ctxm/` is an error that names it; nothing is guessed. Every command
+that reads the lock refuses one whose template pin is no commit id (a branch, a tag, `HEAD~1`, fewer than 4 or more
+than 40 hex digits) or holds a version outside the grammar, naming the template, and writes nothing. Only the content
 counts as a change, not the executable bit. `diff` exits 1 after printing the other files' diffs when a managed file
 cannot be read, and prints `Binary files ... differ` for content that is not UTF-8.
 
@@ -197,7 +199,9 @@ Refused with exit 1, nothing written: a folder without `.ctxm/ctxm.lock`, a hist
 template the project does not have (`--template`), a file the history does not list, a file an update left
 conflicted (resolve it first: the error names `ctxm resolve <file>`), `--take-original` for a file ctxm created (it
 has no original) or without a file, and, when a template would leave the history, a registry that cannot be read or
-found (as for `apply`). So is taking every template out of a project applied by ctxm 0.7 whose own part reads a
+found (as for `apply`), and, for `--template`, a template left pinned to a version whose release names another
+commit now, or none (the error names the template, the version and the commits, and says to put the tag back). So is
+taking every template out of a project applied by ctxm 0.7 whose own part reads a
 template's default: its lock keeps no defaults, the error is the render's (`undefined value`, naming the own part
 at `.ctxm/own/<file>`), names the variables, and says to run `ctxm update` first, which records them (the update
 shows every file `unchanged` and writes the lock), then unapply again. The update needs the project's templates in

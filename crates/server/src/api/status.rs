@@ -75,7 +75,7 @@ fn applied(template: &AppliedTemplate) -> Applied {
     Applied {
         name: Label::of(&template.name),
         source: template.source.clone(),
-        commit: template.commit.clone(),
+        commit: template.pin.commit().to_string(),
     }
 }
 

@@ -29,7 +29,7 @@ fn applied(library: &ChangedSinceRelease, project: &ProjectBuiltins) -> MemoryPr
     let request = ApplyRequest {
         template: "game",
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         values: &NO_VALUES,
         project,
     };
@@ -85,7 +85,7 @@ fn updating_reads_the_release_as_applying_does() {
     let request = UpdateRequest {
         template: "game",
         source: "local",
-        commit: "c2",
+        commit: "c2c2",
         values: &NO_VALUES,
         project: &project,
     };
@@ -103,13 +103,13 @@ fn a_draft_preview_reads_the_release() {
     let draft = Draft {
         templates: vec!["game".to_string()],
         values: BTreeMap::new(),
-        commit: "c1".to_string(),
+        commit: "c1c1".to_string(),
         own: Vec::new(),
     };
     let request = PreviewRequest {
         draft: &draft,
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         project: &project,
     };
 
@@ -126,7 +126,7 @@ fn copying_a_template_that_links_a_release_copies_the_released_fragments() {
     let request = CopyRequest {
         name: "copy".to_string(),
         sources: vec!["game".to_string()],
-        commit: "c1".to_string(),
+        commit: "c1c1".to_string(),
     };
 
     let plan = compose_copy(library.library(), &request).unwrap();
@@ -154,7 +154,7 @@ fn copying_one_fragment_path_read_now_and_at_a_release_with_other_bytes_is_refus
     let request = CopyRequest {
         name: "copy".to_string(),
         sources: vec!["both".to_string()],
-        commit: "c1".to_string(),
+        commit: "c1c1".to_string(),
     };
 
     let refused = compose_copy(library.library(), &request).unwrap_err();

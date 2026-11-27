@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use ctxm_core::history::{AppliedTemplate, History};
+use ctxm_core::history::{AppliedTemplate, History, TemplatePin};
 use ctxm_core::library::Library;
 use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
@@ -72,7 +72,7 @@ impl<'a> Planner<'a> {
     ) -> Self {
         let commit = library.commit();
         let target = applied.templates.iter().map(|template| AppliedTemplate {
-            commit: commit.clone(),
+            pin: TemplatePin::Commit(commit.clone()),
             ..template.clone()
         });
         Self {
@@ -92,7 +92,7 @@ impl<'a> Planner<'a> {
         let request = UpdateRequest {
             template: &first.name,
             source: &first.source,
-            commit: &first.commit,
+            commit: first.pin.commit(),
             values: &self.values,
             project: &builtins,
         };

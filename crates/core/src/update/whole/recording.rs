@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use crate::apply::identity::Fingerprint;
-use crate::history::{FileChange, History, OwnFolder};
+use crate::history::{AppliedTemplate, FileChange, History, OwnFolder, TemplatePin};
 use crate::unapply::{finish_taken_out, taken_out_id};
 
 use super::super::files::GiveBack;
@@ -53,6 +53,21 @@ impl Recording {
         }
     }
 
+    /// The whole's templates, in its order, with the pins the plan records: an update, an added
+    /// template and a draft move every one to the request's commit; a template taken out leaves
+    /// the others at the pins they had, which the library was opened at.
+    pub fn pins_after(
+        &self,
+        before: &History,
+        templates: &[String],
+        request: &UpdateRequest,
+    ) -> Vec<AppliedTemplate> {
+        match self {
+            Self::TakenOut(_) => kept_pins(before, templates),
+            Self::Update | Self::Drafted(_) => pinned_to_request(templates, request),
+        }
+    }
+
     /// The history's values overridden by the request's (ADR-007); a draft's replace them, as
     /// a value the draft does not have is not the project's any more.
     pub fn values_after(
@@ -93,6 +108,26 @@ impl Recording {
             Self::Drafted(_) => drafted_id(&update_id),
         }
     }
+}
+
+/// The templates of `before` the whole keeps, as `before` records them. The whole is `before`'s
+/// templates in its order but the one taken out.
+fn kept_pins(before: &History, templates: &[String]) -> Vec<AppliedTemplate> {
+    let kept = before
+        .templates
+        .iter()
+        .filter(|t| templates.contains(&t.name));
+    kept.cloned().collect()
+}
+
+/// Each of `templates` pinned to the request's commit.
+fn pinned_to_request(templates: &[String], request: &UpdateRequest) -> Vec<AppliedTemplate> {
+    let pinned = templates.iter().map(|name| AppliedTemplate {
+        name: name.clone(),
+        source: request.source.to_string(),
+        pin: TemplatePin::Commit(request.commit.to_string()),
+    });
+    pinned.collect()
 }
 
 /// The templates of `history` in its order, then those of `before` it left out: a draft adds

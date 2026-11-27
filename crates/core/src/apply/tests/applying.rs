@@ -2,7 +2,9 @@
 
 use super::{file, go_library, plan_go, project_with_claude_md, text, values};
 use crate::apply::ChangeKind;
-use crate::history::{load_history, read_base, read_rendered, AppliedTemplate, ProjectFiles};
+use crate::history::{
+    load_history, read_base, read_rendered, AppliedTemplate, ProjectFiles, TemplatePin,
+};
 use crate::MergeType;
 
 const CLAUDE_MD_AFTER: &str =
@@ -42,7 +44,7 @@ fn the_history_names_the_template_its_commit_and_the_project_values() {
     let template = AppliedTemplate {
         name: "go".to_string(),
         source: "local".to_string(),
-        commit: "c0ffee1".to_string(),
+        pin: TemplatePin::Commit("c0ffee1".to_string()),
     };
     assert_eq!(plan.history().templates, vec![template]);
     assert_eq!(plan.history().values, values(&[("lang", "go")]));

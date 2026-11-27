@@ -77,7 +77,7 @@ fn apply(library: &MemoryStore, mut project: MemoryProject) -> MemoryProject {
     let request = ApplyRequest {
         template: "go",
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         values: &values,
         project: &builtins,
     };

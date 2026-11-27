@@ -19,7 +19,7 @@ pub(super) mod session;
 use std::collections::BTreeMap;
 
 use ctxm_core::apply::{plan_applying, ApplyPlan, ApplyRequest, Applying};
-use ctxm_core::history::AppliedTemplate;
+use ctxm_core::history::{AppliedTemplate, TemplatePin};
 use ctxm_core::library::Library;
 use ctxm_core::rendering::ProjectBuiltins;
 use ctxm_core::update::UpdatePlan;
@@ -144,7 +144,7 @@ impl<'a> Planner<'a> {
         let applied = AppliedTemplate {
             name: template.to_string(),
             source: SOURCE.to_string(),
-            commit: library.commit(),
+            pin: TemplatePin::Commit(library.commit()),
         };
         Self {
             library,
@@ -160,7 +160,7 @@ impl<'a> Planner<'a> {
         let request = ApplyRequest {
             template: &self.applied.name,
             source: &self.applied.source,
-            commit: &self.applied.commit,
+            commit: self.applied.pin.commit(),
             values: &values,
             project: &builtins,
         };

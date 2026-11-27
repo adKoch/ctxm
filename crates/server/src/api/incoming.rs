@@ -10,7 +10,7 @@ use std::path::Path;
 
 use axum::extract::State;
 use axum::response::Response;
-use ctxm_core::history::{AppliedTemplate, History};
+use ctxm_core::history::{AppliedTemplate, History, TemplatePin};
 use ctxm_core::library::Library;
 use ctxm_core::rendering::ProjectBuiltins;
 use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
@@ -95,7 +95,7 @@ impl Update {
         let target: Vec<AppliedTemplate> = previous
             .iter()
             .map(|template| AppliedTemplate {
-                commit: commit.clone(),
+                pin: TemplatePin::Commit(commit.clone()),
                 ..template.clone()
             })
             .collect();
@@ -115,8 +115,8 @@ impl Update {
             template: Label::of(&first.name),
             templates: self.target.iter().map(|t| Label::of(&t.name)).collect(),
             source: first.source.clone(),
-            from_commit: previous.commit.clone(),
-            to_commit: first.commit.clone(),
+            from_commit: previous.pin.commit().to_string(),
+            to_commit: first.pin.commit().to_string(),
             up_to_date,
             plan_id: self.plan.id().to_string(),
             code_running_changes: self.plan.code_running_changes(),
@@ -143,7 +143,7 @@ fn plan(
     let request = UpdateRequest {
         template: &first.name,
         source: &first.source,
-        commit: &first.commit,
+        commit: first.pin.commit(),
         values: &BTreeMap::new(),
         project: &builtins,
     };

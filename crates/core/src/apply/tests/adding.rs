@@ -48,7 +48,7 @@ fn plan(project: &MemoryProject, template: &str) -> Result<Applying, ApplyError>
     let request = ApplyRequest {
         template,
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         values: &no_values,
         project: &project_builtins,
     };

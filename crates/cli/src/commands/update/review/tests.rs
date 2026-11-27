@@ -1,3 +1,5 @@
+use ctxm_core::history::TemplatePin;
+
 use super::*;
 
 fn plain() -> Style {
@@ -82,10 +84,10 @@ fn the_heading_names_both_commits_escaped() {
     let previous = AppliedTemplate {
         name: "ru\nst".to_string(),
         source: "local".to_string(),
-        commit: "c1".to_string(),
+        pin: TemplatePin::Commit("c1".to_string()),
     };
     let target = AppliedTemplate {
-        commit: "c2".to_string(),
+        pin: TemplatePin::Commit("c2".to_string()),
         ..previous.clone()
     };
     let pins = Pins {
@@ -103,7 +105,7 @@ fn the_heading_names_every_template_in_the_projects_order() {
     let at = |name: &str, commit: &str| AppliedTemplate {
         name: name.to_string(),
         source: "local".to_string(),
-        commit: commit.to_string(),
+        pin: TemplatePin::Commit(commit.to_string()),
     };
     let pins = Pins {
         previous: &[at("game-code", "c1"), at("nix", "c1")],

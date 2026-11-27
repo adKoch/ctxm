@@ -1,7 +1,7 @@
 //! What a lock may not say. One construct per case, so a failure names the construct.
 
 use super::applied_history;
-use crate::history::{parse_lock, render_lock, History, HistoryError};
+use crate::history::{parse_lock, render_lock, History, HistoryError, TemplatePin};
 use crate::library::{PathProblem, VariableProblem};
 
 fn with_value(name: &str) -> History {
@@ -142,7 +142,7 @@ fn an_unknown_merge_type_in_a_lock_is_refused() {
 #[test]
 fn a_commit_with_a_space_is_refused() {
     let mut history = applied_history();
-    history.templates[0].commit = "abc def".to_string();
+    history.templates[0].pin = TemplatePin::Commit("abc def".to_string());
 
     let error = render_lock(&history).unwrap_err();
 

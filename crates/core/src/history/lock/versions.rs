@@ -1,7 +1,8 @@
 //! Which format versions are read, and which keys each has: version 1 has no `conflicted` key,
 //! versions 1 and 2 no `base_executable`, versions 1 to 3 no `folders`, versions 1 to 4 have
 //! `template` where 5 has `templates`, versions 1 to 5 no own layer, versions 1 to 6 no
-//! `defaults`. A new key is one more row of `check_added_keys` and one more version read.
+//! `defaults`, versions 1 to 7 no template `version`. A new key is one more row of `added_keys`
+//! and one more version read.
 
 use serde::Deserialize;
 
@@ -9,7 +10,7 @@ use super::{unreadable, LockEntry, LockFile, FORMAT_VERSION};
 use crate::history::error::HistoryError;
 use crate::library::OWN_LAYER;
 
-const READ_VERSIONS: [u32; 7] = [1, 2, 3, 4, 5, 6, FORMAT_VERSION];
+const READ_VERSIONS: [u32; 8] = [1, 2, 3, 4, 5, 6, 7, FORMAT_VERSION];
 
 /// Read first and leniently, so a lock of a newer format that adds keys is reported as a newer
 /// version, not as an invalid file.
@@ -32,11 +33,23 @@ pub(super) fn check_version_keys(lock: &LockFile) -> Result<(), HistoryError> {
 }
 
 /// A key is read only from the version that added it: `conflicted` from 2, `base_executable`
-/// from 3, `folders` from 4, `templates` from 5, the own layer's mark from 6, `defaults` from 7.
+/// from 3, `folders` from 4, `templates` from 5, the own layer's mark from 6, `defaults` from 7,
+/// a template's `version` from 8.
 fn check_added_keys(lock: &LockFile) -> Result<(), HistoryError> {
+    let early = added_keys(lock)
+        .into_iter()
+        .find(|&(_, since, present)| present && lock.version < since);
+    match early {
+        Some((key, since, _)) => Err(needs_version(key, since)),
+        None => Ok(()),
+    }
+}
+
+/// Each key that a format version added, that version, and whether the lock holds the key.
+fn added_keys(lock: &LockFile) -> [(&'static str, u32, bool); 7] {
     let any_file = |has: fn(&LockEntry) -> bool| lock.files.iter().any(has);
     let own_layer = |entry: &LockEntry| entry.templates.iter().any(|name| name == OWN_LAYER);
-    let added = [
+    [
         ("conflicted", 2, any_file(|entry| entry.conflicted)),
         (
             "base_executable",
@@ -51,14 +64,12 @@ fn check_added_keys(lock: &LockFile) -> Result<(), HistoryError> {
         ),
         (OWN_LAYER, 6, lock.files.iter().any(own_layer)),
         ("defaults", 7, !lock.defaults.is_empty()),
-    ];
-    let early = added
-        .into_iter()
-        .find(|&(_, since, present)| present && lock.version < since);
-    match early {
-        Some((key, since, _)) => Err(needs_version(key, since)),
-        None => Ok(()),
-    }
+        (
+            "version",
+            8,
+            lock.templates.iter().any(|t| t.version.is_some()),
+        ),
+    ]
 }
 
 /// Version 5 lists a file's templates in `templates`; the single `template` of older versions

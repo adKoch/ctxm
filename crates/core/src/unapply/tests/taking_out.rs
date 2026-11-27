@@ -2,6 +2,7 @@
 //! update (REQ-009 §2.2, ADR-022 §2); the last one is unapplied as before.
 
 mod leaves;
+mod pins;
 pub(super) mod setup;
 
 use setup::{edit_text, library, plan_out, with_a, with_a_and_b, Unreadable};

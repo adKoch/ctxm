@@ -16,7 +16,7 @@ use crate::apply::attribution::LineMark;
 use crate::apply::fragments::{Fragment, RenderedFragment};
 use crate::apply::{check_value_names, fragments, targets, ApplyError};
 use crate::draft::OwnFragment;
-use crate::history::{own_layer_defaults, AppliedTemplate, History, ProjectFiles};
+use crate::history::{own_layer_defaults, History, ProjectFiles};
 use crate::library::{flatten_with_own, FlatEntry, Library, OwnLayer};
 use crate::rendering::RenderContext;
 
@@ -115,19 +115,16 @@ fn plan_files(
     })
 }
 
-/// The history before with the whole's templates in its order, each pinned to the request's
-/// commit, and the values after. The files are left out, as each is recorded on its own, and
-/// the kept template defaults, known once the whole is flattened.
+/// The history before with the whole's templates in its order, at the pins the plan records
+/// (`Recording::pins_after`), and the values after. The files are left out, as each is recorded
+/// on its own, and the kept template defaults, known once the whole is flattened.
 fn history_after(whole: &Whole) -> History {
-    let request = whole.request;
-    let pinned = whole.templates.iter().map(|name| AppliedTemplate {
-        name: name.clone(),
-        source: request.source.to_string(),
-        commit: request.commit.to_string(),
-    });
+    let (before, request) = (&whole.before, whole.request);
     History {
-        templates: pinned.collect(),
-        values: whole.recording.values_after(&whole.before, request),
+        templates: whole
+            .recording
+            .pins_after(before, &whole.templates, request),
+        values: whole.recording.values_after(before, request),
         defaults: BTreeMap::new(),
         files: Vec::new(),
         folders: whole.before.folders.clone(),

@@ -62,7 +62,7 @@ fn applying(mut project: MemoryProject, template: &str) -> MemoryProject {
     let request = ApplyRequest {
         template,
         source: "local",
-        commit: "c1",
+        commit: "c1c1",
         values: &no_values,
         project: &project_builtins,
     };
