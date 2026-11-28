@@ -74,9 +74,10 @@ written. A name is read with a version only when what follows its last `@` is a 
 
 `--dry-run` prints the review and writes nothing. `--yes <identifier>` writes without asking only when the plan is
 the one that identifier names; if anything changed since the dry run (the library's commit, a project file, a value)
-it is refused with exit 1 and nothing is written; the refusal shows the identifier escaped and, past 64 characters,
-cut with `...`. A project where the template is already applied is refused with a pointer to `ctxm update`; a
-variable name the core refuses (not an identifier, or reserved) is named. All refusals exit 1 and write nothing.
+it is refused with exit 1 and nothing is written; the refusal shows the identifier escaped and, past 64 printed
+characters (an escape counts as the characters it prints), cut with `...`. A project where the template is
+already applied is refused with a pointer to `ctxm update`; a variable name the core refuses (not an identifier, or
+reserved) is named. All refusals exit 1 and write nothing.
 
 **Adding a template.** On a project that has templates, `ctxm apply <template>` adds the template at the end of
 the project's list, and the templates the project has keep the pins they have: they are joined in the order they were
@@ -336,7 +337,8 @@ never moves.
 
 `--dry-run` prints the review and writes nothing. `--yes <identifier>` releases without asking only when the plan is
 the one that identifier names; if anything changed since the dry run (a commit, a version tagged) it is refused with
-exit 1 and nothing is written; the refusal shows the identifier escaped and, past 64 characters, cut with `...`.
+exit 1 and nothing is written; the refusal shows the identifier escaped and, past 64 printed characters (an escape
+counts as the characters it prints), cut with `...`.
 The release reads the library's committed content only: an edit that is not committed is neither reviewed nor
 released.
 

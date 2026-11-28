@@ -6,7 +6,7 @@
 use std::io::{IsTerminal, Write};
 
 use crate::environment::read_answer;
-use crate::error::{escaped_cut, CliError};
+use crate::error::{escaped_within, CliError};
 use crate::output::Output;
 
 /// Plan identifiers are short hex; a longer `--yes` is cut so a hostile one cannot flood a refusal.
@@ -85,7 +85,7 @@ impl Confirmation<'_> {
 
 /// A `--yes` identifier as every refusal echoes it: escaped and cut.
 pub fn shown_identifier(identifier: &str) -> String {
-    escaped_cut(identifier, SHOWN_IDENTIFIER_LENGTH)
+    escaped_within(identifier, SHOWN_IDENTIFIER_LENGTH)
 }
 
 /// `what` changed while the question waited, so the plan the user agreed to is gone.

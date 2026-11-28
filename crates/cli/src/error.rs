@@ -65,16 +65,10 @@ fn one_line(text: &str) -> String {
     parts.join(" ")
 }
 
-/// The text escaped, cut after `length` characters with `...`, so an input from outside cannot
-/// flood a one-line message (`.claude/rules/network-security.md` 3).
-pub fn escaped_cut(text: &str, length: usize) -> String {
-    escaped(&cut(text, length))
-}
-
-/// The text escaped, cut with `...` where it would print more than `length` characters: unlike
-/// `escaped_cut` the cut counts the escapes (a bidi mark prints as the 8 characters of
-/// `\u{202e}`), so a line promised to be at most `length` long is. An escape is kept whole or
-/// left out.
+/// The text escaped, cut with `...` where it would print more than `length` characters, so an
+/// input from outside cannot flood a one-line message (`.claude/rules/network-security.md` 3).
+/// The cut counts the escapes (a bidi mark prints as the 8 characters of `\u{202e}`), so a line
+/// promised to be at most `length` long is. An escape is kept whole or left out.
 pub fn escaped_within(text: &str, length: usize) -> String {
     let mut shown = String::new();
     let mut shown_length = 0;
