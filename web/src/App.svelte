@@ -167,7 +167,7 @@ const trail = $derived(
         {#if current.kind === "library"}
           <LibraryScreen {context} />
         {:else if current.kind === "template"}
-          <TemplateScreen {context} name={current.name} />
+          <TemplateScreen {context} name={current.name} version={current.version} />
         {:else if current.kind === "preview"}
           <PreviewScreen {context} name={current.name} />
         {:else if current.kind === "new-template" || current.kind === "edit-template"}

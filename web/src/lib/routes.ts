@@ -12,7 +12,8 @@ export type Route =
   | { kind: "library" }
   | { kind: "compose" }
   | { kind: "projects" }
-  | { kind: "template"; name: string }
+  /** `version`: an earlier version, read-only; none for the latest. */
+  | { kind: "template"; name: string; version?: string }
   | { kind: "preview"; name: string }
   | { kind: "new-template" }
   | { kind: "edit-template"; name: string }
@@ -45,7 +46,7 @@ export function addressOf(screen: Screen | Route): string {
     case "new-template":
       return `#/${screen.kind}`;
     case "template":
-      return `#/template/${segment(screen.name)}`;
+      return templateAddress(screen);
     case "preview":
       return `#/template/${segment(screen.name)}/preview`;
     case "edit-template":
@@ -61,6 +62,12 @@ export function addressOf(screen: Screen | Route): string {
     case "conflict":
       return `#/project/${segment(screen.project)}/conflict/${segment(screen.file)}`;
   }
+}
+
+/** The latest version has the template's own address; an earlier one adds `/version/<version>`. */
+function templateAddress(screen: { name: string | Label; version?: string }): string {
+  const own = `#/template/${segment(screen.name)}`;
+  return screen.version === undefined ? own : `${own}/version/${segment(screen.version)}`;
 }
 
 function segment(name: string | Label): string {
@@ -91,7 +98,7 @@ function routeOfSegments([kind, name, rest, file]: string[]): Route | null {
     return isPlainKind(kind) ? { kind } : null;
   }
   if (kind === "template") {
-    return file === undefined ? templateRoute(name, rest) : null;
+    return templateRoute(name, rest, file);
   }
   if (kind === "project") {
     return projectRoute(name, rest, file);
@@ -104,7 +111,13 @@ function isPlainKind(kind: string | undefined): kind is "library" | "compose" | 
   return kind === "library" || kind === "compose" || kind === "projects" || kind === "new-template";
 }
 
-function templateRoute(name: string, rest: string | undefined): Route | null {
+function templateRoute(name: string, rest: string | undefined, version: string | undefined): Route | null {
+  if (rest === "version") {
+    return version === undefined ? null : { kind: "template", name, version };
+  }
+  if (version !== undefined) {
+    return null;
+  }
   if (rest === undefined) {
     return { kind: "template", name };
   }
@@ -154,7 +167,7 @@ export async function screenOf(api: ApiClient, route: Route): Promise<Screen | M
 async function templateScreen(api: ApiClient, route: Extract<Route, { name: string }>): Promise<Screen | Missing> {
   const { templates } = await api.listTemplates();
   const found = templates.find((template) => template.name.raw === route.name);
-  return found === undefined ? { kind: "missing-template", name: route.name } : { kind: route.kind, name: found.name };
+  return found === undefined ? { kind: "missing-template", name: route.name } : { ...route, name: found.name };
 }
 
 async function fragmentScreen(api: ApiClient, path: string): Promise<Screen | Missing> {

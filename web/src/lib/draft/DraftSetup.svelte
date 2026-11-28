@@ -21,6 +21,13 @@ function shortCommit(commit: string): string {
     <strong>The library changed since the draft was made</strong>
     (at commit
     <code>{shortCommit(draft.draftCommit)}</code>): planned at commit <code>{draft.commit.slice(0, 12)}</code>.
+    {#if draft.changedTemplates.length > 0}
+      Templates that follow the library:
+      {#each draft.changedTemplates as template, index (template.raw)}
+        {index > 0 ? ", " : ""}<Shown label={template} wrap="anywhere" />
+      {/each}
+      .
+    {/if}
   </p>
 {/if}
 <Card label="the draft">

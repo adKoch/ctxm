@@ -59,6 +59,16 @@ impl KeptReason {
 }
 
 impl CodeRisk {
+    /// Every risk, so the words a mark can carry are listed (`mark_words`).
+    pub const ALL: [CodeRisk; 6] = [
+        Self::Executable,
+        Self::Envrc,
+        Self::McpServers,
+        Self::ClaudeSettings,
+        Self::Script,
+        Self::GitFolder,
+    ];
+
     /// Why a file can run code: a `mark` record in porcelain, a mark in the API.
     pub fn name(self) -> &'static str {
         match self {
@@ -129,5 +139,41 @@ impl Downgrade {
     /// The mark a plan puts on a template line moved to an older version: `downgrade`.
     pub fn name(&self) -> &'static str {
         "downgrade"
+    }
+}
+
+/// Every word of the API's `Mark`: a file's code risks (`downgrade` is porcelain only, `docs/cli.md`). The
+/// test comparing them with the contract and the web types reads this list.
+pub fn mark_words() -> Vec<&'static str> {
+    CodeRisk::ALL.iter().map(|risk| risk.name()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// catches: a new `CodeRisk` left out of `ALL`, so its mark word is missing from the list the
+    /// contract and the web types are compared with; the `match` stops building until it is added.
+    #[test]
+    fn every_code_risk_is_listed() {
+        let known = [
+            CodeRisk::Executable,
+            CodeRisk::Envrc,
+            CodeRisk::McpServers,
+            CodeRisk::ClaudeSettings,
+            CodeRisk::Script,
+            CodeRisk::GitFolder,
+        ];
+        for risk in known {
+            match risk {
+                CodeRisk::Executable
+                | CodeRisk::Envrc
+                | CodeRisk::McpServers
+                | CodeRisk::ClaudeSettings
+                | CodeRisk::Script
+                | CodeRisk::GitFolder => {}
+            }
+        }
+        assert_eq!(CodeRisk::ALL, known);
     }
 }

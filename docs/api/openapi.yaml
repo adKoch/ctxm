@@ -1090,6 +1090,7 @@ paths:
                     draftCommit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
                     commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
                     libraryChanged: true
+                    changedTemplates: [{ raw: nix, shown: nix }]
                     planId: 5c1d0e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff001122334455
                     files:
                       - path: { raw: CLAUDE.md, shown: CLAUDE.md }
@@ -2518,8 +2519,8 @@ components:
             $ref: '#/components/schemas/DiffLine'
     DraftPreview:
       type: object
-      description: Since 0.6.0. Porcelain `draft`, `draft-template` and `draft-own`, then one file per `draft-file`.
-      required: [project, templates, own, draftCommit, commit, libraryChanged, planId, files]
+      description: Since 0.6.0; `changedTemplates` since 0.7.0. Porcelain `draft`, `draft-template` and `draft-own`, then one file per `draft-file`.
+      required: [project, templates, own, draftCommit, commit, libraryChanged, changedTemplates, planId, files]
       properties:
         project:
           $ref: '#/components/schemas/Label'
@@ -2540,7 +2541,12 @@ components:
           $ref: '#/components/schemas/CommitId'
         libraryChanged:
           type: boolean
-          description: The library moved since the draft was made; the preview is planned at `commit` (REQ-009 section 2a.2).
+          description: The library moved since the draft was made, for a template the draft follows (one it holds no pin for); the preview is planned at `commit` (REQ-009 section 2a.2). True exactly when `changedTemplates` is not empty.
+        changedTemplates:
+          type: array
+          description: The templates the draft holds no pin for, planned at a later commit than the draft's (REQ-010 D8), in the draft's order; empty when none, or when every template is pinned.
+          items:
+            $ref: '#/components/schemas/Label'
         planId:
           $ref: '#/components/schemas/PlanId'
         files:

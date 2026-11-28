@@ -15,7 +15,10 @@ use super::{blocking, ok, refusal, ApiError};
 use crate::denylist::is_denied;
 use crate::state::AppState;
 
+/// Closed to `path`: a fragment is read as the library is now, so a `version` is refused, never
+/// ignored (a page at an earlier version never shows today's content as that version's).
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct FragmentPath {
     path: String,
 }

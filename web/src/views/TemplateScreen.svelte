@@ -1,6 +1,6 @@
 <script lang="ts">
 // One template as its template.toml writes it, links not expanded (getTemplate).
-import type { Label, Template } from "../lib/api/types";
+import type { Label, Template, Version } from "../lib/api/types";
 import EditableDescription from "../lib/description/EditableDescription.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import LineageSections from "../lib/lineage/LineageSections.svelte";
@@ -11,13 +11,18 @@ import Badge from "../lib/ui/Badge.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
+import VersionSelector from "../lib/versions/VersionSelector.svelte";
 
-let { context, name }: { context: ScreenContext; name: Label } = $props();
+/** `version`: an earlier version, shown read-only; none for the latest (REQ-010 §2.7). */
+let { context, name, version }: { context: ScreenContext; name: Label; version?: Version } = $props();
 
 // The description sits under its card's `h3`, so its `#` is an `h4`.
 setMarkdownHeading(4);
 
-const template = $derived(context.api.getTemplate(name.raw));
+const template = $derived(context.api.getTemplate(name.raw, version));
+const releases = $derived(context.api.listTemplateVersions(name.raw));
+// Only the latest can change: the server refuses a write that follows an earlier version, so no control is offered.
+const earlier = $derived(version !== undefined);
 // For the header's actions, offered once the template is read: the screen's body shows a failure.
 const templateOrNothing = $derived(template.catch(() => null));
 
@@ -25,6 +30,10 @@ const templateOrNothing = $derived(template.catch(() => null));
 let savedAt: { template: string; commit: string } | null = null;
 
 // Every template the library lists is local until subscriptions come (ADR-005), so each one offers Edit.
+function chooseVersion(chosen: Version | undefined) {
+  context.open(chosen === undefined ? { kind: "template", name } : { kind: "template", name, version: chosen });
+}
+
 async function saveDescription(found: Template, text: string): Promise<Label> {
   const readAt = savedAt?.template === found.name.raw ? savedAt.commit : found.commit;
   const saved = await context.api.setTemplateDescription({ name: found.name.raw, readAt, description: text });
@@ -40,7 +49,7 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
     {/snippet}
     {#snippet actions()}
       {#await templateOrNothing then found}
-        {#if found}
+        {#if found && !earlier}
           <Button variant="primary" onclick={() => context.open({ kind: "preview", name: found.name })}>
             Preview flattened
           </Button>
@@ -49,6 +58,13 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
       {/await}
     {/snippet}
   </PageHeader>
+  {#await releases}
+    <p>Loading the versions…</p>
+  {:then listed}
+    <VersionSelector releases={listed.versions} selected={version} choose={chooseVersion} />
+  {:catch error}
+    <ErrorBox {error} />
+  {/await}
   {#await template}
     <p>Loading the template…</p>
   {:then found}
@@ -60,7 +76,7 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
         description={found.description}
         owner={found.name.shown}
         nonce={context.nonce}
-        save={(text) => saveDescription(found, text)}
+        save={earlier ? undefined : (text) => saveDescription(found, text)}
       />
     </Card>
     {#if found.lineage.ancestors.length > 0 || found.lineage.problem !== null}
@@ -79,8 +95,13 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
     <Card>
       {#snippet header()}
         <h3>Entries</h3>
-        <Button onclick={() => context.open({ kind: "edit-template", name: found.name })}>Edit template</Button>
+        {#if !earlier}
+          <Button onclick={() => context.open({ kind: "edit-template", name: found.name })}>Edit template</Button>
+        {/if}
       {/snippet}
+      {#if earlier}
+        <p class="muted">Fragments are not opened from an earlier version: the library shows them as they are now.</p>
+      {/if}
       {#if found.items.length === 0}
         <p>No entries.</p>
       {:else}
@@ -94,9 +115,13 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
                 </Button>
               {:else}
                 <Badge tone="info">fragment</Badge>
-                <Button variant="link" onclick={() => context.open({ kind: "fragment", path: item.fragment })}>
+                {#if earlier}
                   <Shown label={item.fragment} wrap="anywhere" />
-                </Button>
+                {:else}
+                  <Button variant="link" onclick={() => context.open({ kind: "fragment", path: item.fragment })}>
+                    <Shown label={item.fragment} wrap="anywhere" />
+                  </Button>
+                {/if}
                 <span class="target">
                   <span aria-hidden="true">→</span>
                   <Shown label={item.target} wrap="anywhere" />
