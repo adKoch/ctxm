@@ -283,3 +283,4 @@ file at the RC.
   instead of making a second one. Proposals: a server contract test of `getIncoming` refusing a moved/gone release →
   5A; one layer for a commit pin at the opened commit and a version released there → 4G, before it calls
   `clashes()` with `listed_at`'s output. 4C's `Docs:` lines on CLI pages and `IncomingScreen.svelte` → 4E and W3.
+- T-B fixes merged after inspection r2 (0 blocking, 2 nits → AD-A8); retest at AD-T-C.
