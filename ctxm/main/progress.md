@@ -197,3 +197,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-28 17:10: 4J started (standard-worker, branch REQ-010-4J-core-tidy; core parts first, cli/e2e/docs after 4F merges). Writers: 4F fix, 4J.
 - 2026-11-28 17:15: 4F merged (e5a8ca45, 2 rounds; nits to 4L). 4J told 4F merged. 4H starts (cli, after 4F+4G). Writers: 4J, 4H.
 - Correction: the 17:05/17:10/17:15 times above were written ahead of the clock; 4G merged about 16:45, 4F about 17:00 (real time). 4H started 17:01 (standard-worker, from 180252f5).
+- 2026-11-28 17:16: 4H submitted (4b20ec39); inspector (Opus, before 18:00) ∥ reviewer r1. 4J running (told 4F merged).
