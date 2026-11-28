@@ -267,3 +267,12 @@ file at the RC.
     the same version reads the release, so one version can become two layers and a false clash): fixed in this
     round, since 4C's `listed_at` makes it; with a test.
   - Nits 3, 4, 6, 7, 8 and the three `Docs:` lines on pages 4C covers: in this round. T-4 caselist saved.
+
+## AD-REQ-009-TB-fixes's points (problem-solver, aa9b44d)
+- Defect 2's fix leaves out (never writes) the runs and parts under a bad setup that a later commit fixed, counted on
+  stderr: accepted; the collector cannot read their setup, and the bad setup is still refused until it is fixed.
+- A folder named like a dead collector's new file now passes and is left untouched: accepted as the documented rule
+  for foreign names (not a loosened check: the collector never makes folders there, and its own working name still
+  refuses).
+- New sourced file `metrics/places.sh` (and `project.sh`'s move): on the owner's RC list of collector files.
+- Proposal "escape the paths in the remaining raw tool lines": placed in AD-A8 (next writer in the collector area).
