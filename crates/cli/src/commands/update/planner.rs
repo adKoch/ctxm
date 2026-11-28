@@ -52,7 +52,8 @@ pub fn applied_named(history: History, template: &str) -> Option<AppliedProject>
     Some(AppliedProject { history, templates })
 }
 
-/// Plans the update of the project's templates to the library's current commit.
+/// Plans the update of every template of the project to the pin the core chooses for it, the
+/// library opened at its current commit.
 pub struct Planner<'a> {
     library: &'a GitLibrary,
     values: BTreeMap<String, String>,
@@ -95,12 +96,6 @@ impl<'a> Planner<'a> {
         };
         plan_update(Library::of(self.library), &project(), &request)
             .map_err(|error| CliError::Failed(error.to_string()))
-    }
-
-    /// The templates with the pins the plan records: what the history will say, which the
-    /// review shows.
-    pub fn target<'p>(&self, plan: &'p UpdatePlan) -> &'p [AppliedTemplate] {
-        &plan.history().templates
     }
 
     /// Nothing new: the same pin and values, and no file to write (`UpdatePlan::is_up_to_date`,

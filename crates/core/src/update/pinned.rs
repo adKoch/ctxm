@@ -21,16 +21,18 @@ pub(super) fn listed_at(
     templates.iter().map(read).collect()
 }
 
+/// A version is read at its release even when the release is the opened commit: a link to the
+/// same version reads it there too, so the two are one layer, never two layers of one version.
 fn read_from(
     library: Library<'_>,
     template: &AppliedTemplate,
     opened: &str,
 ) -> Result<ReadFrom, LibraryError> {
     match &template.pin {
-        pin if pin.commit().eq_ignore_ascii_case(opened) => Ok(ReadFrom::Now),
         TemplatePin::Version { version, .. } => {
             ReadFrom::at_version(library.releases, &template.name, version)
         }
+        TemplatePin::Commit(commit) if commit.eq_ignore_ascii_case(opened) => Ok(ReadFrom::Now),
         TemplatePin::Commit(commit) => Ok(ReadFrom::Commit(commit.clone())),
     }
 }

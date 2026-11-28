@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/unapply/**, crates/core/src/update/whole/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 ---
 # Unapplying one template of several, or every template
 
@@ -13,9 +13,10 @@ Two requests of the unapply plan beyond one template (REQ-009 §2.2, ADR-022 §2
 - **The last template:** `Unapplying::Last`, the plan of `plan_unapply(Template)` above, identifier included; the
   library is never read.
 - **Others left:** `Unapplying::Others(UpdatePlan)`: `update::plan_taken_out` plans the templates left as one whole,
-  like an update (`../update/whole.md`), the library read at `pin_after(history, template)` (the first other
-  template's source and commit; every plan but this one pins all templates to one commit, TSK-153/154). The caller
-  opens the library at that pin. The templates left keep their pins (`Recording::pins_after`), and each one pinned
+  like an update (`../update/whole.md`), the library opened at `pin_after(history, template)` (the first other
+  template's source and commit), which the caller opens. Each template left is read at its own pin, as an update
+  reads it (`listed_at`, `../update/pins.md`): a version at its release, another commit at that commit, so none is
+  read as the library is now. The templates left keep their pins (`Recording::pins_after`), and each one pinned
   to a version is checked first: a release that names another commit now, or none, is `UnapplyError::Pin`
   (`check_version_pins`, `../../version-pins/README.md`). No values change. Per file: `restore.md`, "One template of several". Planning errors are `UnapplyError::Plan`.
 - **The template always leaves (REQ-009 §6.2, TSK-169):** a file only it wrote is given back with

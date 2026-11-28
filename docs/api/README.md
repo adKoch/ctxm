@@ -1,4 +1,4 @@
-# The local server's API (contract 0.6.0, release 0.7)
+# The local server's API (contract 0.7.0, release 0.8)
 
 `openapi.yaml` beside this page is the contract between the local server (`ctxm serve`, TSK-018) and the web UI
 (TSK-019, TSK-020): every operation with its request, response and error schemas and examples. This page holds what
@@ -78,9 +78,12 @@ raw and percent-encoded.
   answer is the save's with the commit checked, and nothing is written. Any other `save` is `400 bad-request`.
 - **Incoming** makes the plan `ctxm -C <project> update --dry-run` makes (no `--var`, the same project built-ins),
   so `planId` is the identifier the CLI prints and `ctxm update --yes <planId>` applies exactly what the UI showed.
-  Every template of the project moves together, as `ctxm update` moves them (REQ-009 §2a.4): since contract 0.6.0 a
-  project with several templates is planned, never refused; `templates` lists them in order, `template` and
-  `fromCommit` are the first one's, as the `plan` record names it.
+  Every template of the project is planned as one whole, as `ctxm update` plans them (REQ-009 §2a.4): since contract
+  0.6.0 a project with several templates is planned, never refused; `templates` lists them in order, `template`,
+  `fromCommit` and `toCommit` are the first one's, as the `plan` record names it. Since contract 0.7.0 (REQ-010 §2.6)
+  each template moves to its own pin, its latest version or, never released, the library's commit, so `toCommit` is
+  the first template's pin after the update, which can be an older release commit than `fromCommit`; a recorded
+  version whose release moved or is gone is `422 plan-refused`.
 - **Several templates and the own layer** (contract 0.6.0): each `getProjectStatus` file names every template that
   writes it (`templates`, lock order) and whether the project's own layer does (`own`). The own layer is never a
   template name in an answer; the UI words it, as the CLI says "the project's own". `template` keeps its 0.5.0

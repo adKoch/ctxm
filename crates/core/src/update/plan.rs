@@ -7,12 +7,12 @@ use crate::handler::Warning;
 use crate::history::{compose_update, render_lock, History, UpdatedFiles, WritePlan};
 use crate::merge_type::MergeType;
 
-use super::error::UpdateError;
 use super::files::{FileUpdate, Review};
 use super::identity::{identify, UpdateInputs};
 use super::targets::Downgrade;
 use super::whole::Recording;
 use super::UpdateRequest;
+use crate::apply::ApplyError;
 
 /// What the update does to one file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -135,7 +135,7 @@ pub(super) struct Parts<'a> {
     pub recording: Recording,
 }
 
-pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePlan, UpdateError> {
+pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePlan, ApplyError> {
     let mut history = parts.history;
     let (saved, reviews) = record_all(updates, &mut history);
     let freed = parts.recording.finish(&parts.before, &mut history);

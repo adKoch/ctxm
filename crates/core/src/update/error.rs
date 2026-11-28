@@ -11,11 +11,13 @@ use crate::library::{escaped, LibraryError, OpenCommitError, StoreError};
 pub enum UpdateError {
     /// The project has no history of the template: it is applied first.
     NotApplied(String),
-    /// A template that stays where it is is pinned to a version whose release moved or is gone.
+    /// A template of the project is pinned to a version whose release moved or is gone: checked
+    /// for every template before any moves, so a moved or deleted tag is never followed.
     Pin(PinError),
     /// The library holds no commit with the id an update was asked to pin a template to.
     UnknownCommit(String),
-    /// The commit id could not be resolved (an abbreviation that fits several commits).
+    /// The commit id is an abbreviation that fits several commits (`OpenCommitError::Ambiguous`);
+    /// a store that cannot answer is `Plan`, as everywhere else.
     Commit(OpenCommitError),
     /// Reading the library, rendering, combining or saving failed as it can in an apply.
     Plan(ApplyError),

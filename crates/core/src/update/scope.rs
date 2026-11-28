@@ -55,10 +55,9 @@ pub fn plan_update(
     project: &dyn ProjectFiles,
     request: &UpdateRequest,
 ) -> Result<UpdatePlan, UpdateError> {
-    let scope = UpdateScope::Every;
     let scoped = ScopedUpdate {
         request: *request,
-        scope,
+        scope: UpdateScope::Every,
     };
     plan_scoped_update(library, project, &scoped)
 }
@@ -82,5 +81,5 @@ pub fn plan_scoped_update(
         request,
         recording: Recording::Update(chosen),
     };
-    plan_whole(library, project, whole)
+    Ok(plan_whole(library, project, whole)?)
 }

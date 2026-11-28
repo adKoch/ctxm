@@ -76,7 +76,7 @@ pub(crate) fn plan_added(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     added: Added,
-) -> Result<UpdatePlan, UpdateError> {
+) -> Result<UpdatePlan, ApplyError> {
     let mut templates = template_names(&added.before);
     templates.push(added.request.template.to_string());
     let own = read_own_layer(project, &added.before)?;
@@ -104,7 +104,7 @@ pub(crate) fn plan_taken_out(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     out: TakenOut,
-) -> Result<UpdatePlan, UpdateError> {
+) -> Result<UpdatePlan, ApplyError> {
     let mut templates = template_names(&out.before);
     templates.retain(|name| name != out.request.template);
     let own = read_own_layer(project, &out.before)?;
@@ -143,7 +143,7 @@ pub(crate) fn plan_drafted(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     drafted: Drafted,
-) -> Result<MarkedPlan, UpdateError> {
+) -> Result<MarkedPlan, ApplyError> {
     let whole = Whole {
         before: drafted.before,
         templates: drafted.templates,
@@ -162,20 +162,6 @@ pub(crate) fn template_names(history: &History) -> Vec<String> {
         .iter()
         .map(|template| template.name.clone());
     names.collect()
-}
-
-/// The failure of a plan that looks up no applied template (adding one, taking one out of
-/// several, previewing or applying a draft): only the planning itself can fail, as in an apply.
-pub(crate) fn planning_failure(error: UpdateError) -> ApplyError {
-    match error {
-        UpdateError::Plan(error) => error,
-        UpdateError::NotApplied(_)
-        | UpdateError::Pin(_)
-        | UpdateError::UnknownCommit(_)
-        | UpdateError::Commit(_) => {
-            unreachable!("a plan that moves no template looks up no template or pin")
-        }
-    }
 }
 
 fn applied_history(project: &dyn ProjectFiles, template: &str) -> Result<History, UpdateError> {

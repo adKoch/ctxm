@@ -75,8 +75,13 @@ impl Pinned {
 
     /// A project with `a`, `b` and `c` applied at the first commit, each pinned to it.
     pub fn applied(&self) -> MemoryProject {
+        self.applied_in(["a", "b", "c"])
+    }
+
+    /// `applied`, with the templates applied, and so listed, in `order`.
+    pub fn applied_in(&self, order: [&str; 3]) -> MemoryProject {
         let mut project = MemoryProject::default();
-        for template in ["a", "b", "c"] {
+        for template in order {
             let (project_builtins, values) = (builtins(), BTreeMap::new());
             let request = ApplyRequest {
                 template,

@@ -59,8 +59,8 @@ pub async fn get_incoming(
     .await
 }
 
-/// The project's templates in the order they were added, never none: they move together, as
-/// `ctxm update` moves them (REQ-009 §2a.4).
+/// The project's templates in the order they were added, never none: they are planned as one
+/// whole, each to its own pin, as `ctxm update` plans them (REQ-009 §2a.4, REQ-010 §2.6).
 fn the_templates(history: &History) -> Result<Vec<AppliedTemplate>, ApiError> {
     if history.templates.is_empty() {
         return Err(not_applied());

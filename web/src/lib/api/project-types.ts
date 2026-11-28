@@ -95,10 +95,12 @@ export interface Incoming {
   project: Label;
   /** The first template, as the CLI's `plan` record names it. */
   template: Label;
-  /** Every template of the project in the order they were added; the update moves them together. */
+  /** Every template of the project in the order they were added, planned as one whole, each to its own pin. */
   templates: Label[];
   source: string;
+  /** The first template's pinned commit before the update. */
   fromCommit: string;
+  /** The first template's pinned commit after it (contract 0.7.0): can be an older release commit. */
   toCommit: string;
   upToDate: boolean;
   planId: string;

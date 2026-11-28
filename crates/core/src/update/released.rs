@@ -10,15 +10,15 @@ use crate::history::{
     read_base, read_rendered, ManagedFile, ProjectFile, ProjectFiles, Release, ReleasedFile,
 };
 
-use super::error::UpdateError;
 use super::files::{FileInputs, FileUpdate, Record, Review};
 use super::plan::{UpdateChange, UpdatedFile};
+use crate::apply::ApplyError;
 
 pub(super) fn release(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
     warnings: Vec<Warning>,
-) -> Result<FileUpdate, UpdateError> {
+) -> Result<FileUpdate, ApplyError> {
     let inputs = FileInputs {
         path: managed.path.clone(),
         current: project.read(&managed.path)?,
@@ -50,7 +50,7 @@ fn release_of(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
     inputs: &FileInputs,
-) -> Result<Release, UpdateError> {
+) -> Result<Release, ApplyError> {
     let Some(current) = inputs
         .current
         .as_ref()

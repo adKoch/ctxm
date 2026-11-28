@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/update/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-28
 ---
 # Planning an update
 
@@ -13,7 +13,7 @@ apply (`../apply/README.md`). Command: `../../../../cli/update-command/README.md
 `UpdateRequest { template, source, commit, values, project }`, the fields of `ApplyRequest`. The library port is
 opened at `commit`; the old one is not needed (the stored `rendered` copy is the base). `values` override
 the history's values and are kept (ADR-007). A project without a lock, or whose lock does not
-list the template, is `UpdateError::NotApplied`; every other refusal is `UpdateError::Plan(ApplyError)`, the apply's.
+list the template, is `UpdateError::NotApplied`; pin refusals: `pins.md`; any other is `UpdateError::Plan(ApplyError)`, the apply's.
 Every template of the project moves (`whole.md`).
 
 ## Theirs: the new render

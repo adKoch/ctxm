@@ -7,16 +7,16 @@ use crate::history::{
     read_rendered, AppliedFile, BaseCopy, ManagedFile, ProjectFile, ProjectFiles, RenderedCopy,
 };
 
-use super::error::UpdateError;
 use super::files::{Before, FileInputs, FileUpdate, Record, Review, Save};
 use super::merge::{merge_file, Sides};
 use super::plan::{UpdateChange, UpdatedFile};
+use crate::apply::ApplyError;
 
 pub(super) fn update(
     before: &Before,
     managed: &ManagedFile,
     theirs: Target,
-) -> Result<FileUpdate, UpdateError> {
+) -> Result<FileUpdate, ApplyError> {
     let inputs = inputs_of(before.project, managed, &theirs)?;
     let after = After::of(managed, &inputs, &theirs);
     let managed_after = ManagedFile {
@@ -35,7 +35,7 @@ fn inputs_of(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
     theirs: &Target,
-) -> Result<FileInputs, UpdateError> {
+) -> Result<FileInputs, ApplyError> {
     Ok(FileInputs {
         path: managed.path.clone(),
         current: project.read(&managed.path)?,

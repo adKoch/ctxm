@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: ctxm local server API
-  version: 0.6.0
-  summary: What `ctxm serve` offers the web UI since release 0.7 (0.5.0 served release 0.6, 0.4.0 release 0.5, 0.3.0 release 0.4, 0.2.0 release 0.3, 0.1.0 releases 0.1 and 0.2).
+  version: 0.7.0
+  summary: What `ctxm serve` offers the web UI since release 0.8 (0.6.0 served release 0.7, 0.5.0 release 0.6, 0.4.0 release 0.5, 0.3.0 release 0.4, 0.2.0 release 0.3, 0.1.0 releases 0.1 and 0.2).
   description: |
     The contract between the local server (`ctxm serve`) and the web UI. The prose that goes with it (which need
     each operation serves, the core function and CLI command it matches, the text rule, security and what stays
@@ -860,8 +860,10 @@ paths:
         Core: `update::plan_update` without values, as `ctxm -C <project> update --dry-run` (records `plan`,
         `change`, `mark`, `warning`, `conflict`, `up-to-date`) and `ctxm diff --incoming [<file>]` (the lines).
         `ctxm update --yes <planId>` then applies exactly this plan. Nothing is written. Every template of the
-        project moves together to the library's commit (since 0.6.0 a project with several is planned, never
-        refused); `templates` lists them in order, `template` and `fromCommit` are the first one's.
+        project is planned as one whole (since 0.6.0 a project with several is planned, never refused), each
+        moved to its own pin (since 0.7.0): its latest released version, or the library's commit for a template
+        never released. `templates` lists them in order; `template`, `fromCommit` and `toCommit` are the first
+        one's. A version recorded in the lock whose release moved or is gone is `422 plan-refused`.
       parameters:
         - $ref: '#/components/parameters/Project'
         - $ref: '#/components/parameters/OptionalFile'
@@ -2331,14 +2333,16 @@ components:
           $ref: '#/components/schemas/Label'
         templates:
           type: array
-          description: Since 0.6.0. Every template of the project in the order they were added; the update moves them together.
+          description: Since 0.6.0. Every template of the project in the order they were added; the update plans them as one whole, each to its own pin (since 0.7.0).
           items:
             $ref: '#/components/schemas/Label'
         source:
           type: string
         fromCommit:
+          description: The commit the first template is pinned to before the update (a version pin's release commit).
           $ref: '#/components/schemas/CommitId'
         toCommit:
+          description: The commit the first template is pinned to after the update. Since 0.7.0 that is its latest release's commit, which can be older than `fromCommit`, and no longer always the library's commit.
           $ref: '#/components/schemas/CommitId'
         upToDate:
           type: boolean

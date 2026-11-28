@@ -1,14 +1,16 @@
 //! The pin each template of the project has after an update (REQ-010 A1.3, A1.4, h, j; D7/Q1 c).
 //! A template moved to its latest version records that version with the commit its release
 //! names; one never released is pinned to the commit the library is opened at; one moved to a
-//! commit records the commit's full id. A template that is not moved keeps its pin, which must
-//! still be what the project recorded.
+//! commit records the commit's full id. A template that is not moved keeps its pin. Every
+//! recorded version pin, of a template that moves or stays, must still be what its release
+//! names before anything is chosen: a moved or deleted tag is refused, never followed.
 
 use std::fmt;
 
 use crate::history::{check_version_pins, AppliedTemplate, History, TemplatePin};
 use crate::library::{
-    escaped, Library, LibraryError, Release, Releases, TemplateName, TemplateReference, Version,
+    escaped, Library, LibraryError, OpenCommitError, Release, Releases, TemplateName,
+    TemplateReference, Version,
 };
 
 use super::{ScopedUpdate, UpdateError, UpdateTo};
@@ -41,16 +43,15 @@ pub(crate) struct Chosen {
     pub downgrades: Vec<Downgrade>,
 }
 
-/// The pins `scoped` records for the templates of `before`. A version pin that stays must still
-/// name the commit it recorded (`check_version_pins`), as it is read there.
+/// The pins `scoped` records for the templates of `before`. Every version pin recorded must
+/// still name the commit its release names (`check_version_pins`, REQ-010 §3): one that stays is
+/// read there, and one that moves is where its move starts, so a downgrade is told from it.
 pub(super) fn choose(
     library: Library<'_>,
     before: &History,
     scoped: &ScopedUpdate,
 ) -> Result<Chosen, UpdateError> {
-    let stays = |template: &&AppliedTemplate| scoped.destination_of(&template.name).is_none();
-    let staying: Vec<AppliedTemplate> = before.templates.iter().filter(stays).cloned().collect();
-    check_version_pins(library.releases, &staying)?;
+    check_version_pins(library.releases, &before.templates)?;
     let mover = Mover {
         library,
         opened: scoped.request.commit,
@@ -128,7 +129,8 @@ fn commit_pin(library: Library<'_>, text: &str) -> Result<TemplatePin, UpdateErr
     match library.releases.open_commit(text) {
         Ok(Some(opened)) => Ok(TemplatePin::Commit(opened.commit)),
         Ok(None) => Err(UpdateError::UnknownCommit(text.to_string())),
-        Err(error) => Err(UpdateError::Commit(error)),
+        Err(OpenCommitError::Store(error)) => Err(error.into()),
+        Err(ambiguous) => Err(UpdateError::Commit(ambiguous)),
     }
 }
 

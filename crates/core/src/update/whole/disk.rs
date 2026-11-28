@@ -4,7 +4,6 @@
 use crate::apply::ApplyError;
 use crate::history::{missing_folders, read_base, ProjectFile, ProjectFiles};
 
-use super::super::error::UpdateError;
 use super::super::files::{Before, Decided};
 use super::super::plan::UpdateChange;
 
@@ -30,7 +29,7 @@ pub(super) fn combined_onto(
 pub(super) fn created_folders(
     project: &dyn ProjectFiles,
     files: &[Decided],
-) -> Result<Vec<String>, UpdateError> {
+) -> Result<Vec<String>, ApplyError> {
     let created = files.iter().map(|decided| &decided.update.review.file);
     let created = created.filter(|file| file.change == UpdateChange::Create);
     Ok(missing_folders(

@@ -20,7 +20,6 @@ use crate::history::{own_layer_defaults, History, ProjectFiles};
 use crate::library::{flatten_listed_with_own, FlatEntry, Library, Listed, OwnLayer};
 use crate::rendering::RenderContext;
 
-use super::error::UpdateError;
 use super::files::{decide, Before, Decided, FileUpdate};
 use super::pinned::listed_at;
 use super::plan::{compose, Parts};
@@ -48,7 +47,7 @@ pub(super) fn plan_whole(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     whole: Whole,
-) -> Result<UpdatePlan, UpdateError> {
+) -> Result<UpdatePlan, ApplyError> {
     Ok(plan_marked(library, project, whole)?.plan)
 }
 
@@ -57,7 +56,7 @@ pub(super) fn plan_marked(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     whole: Whole,
-) -> Result<MarkedPlan, UpdateError> {
+) -> Result<MarkedPlan, ApplyError> {
     let planned = plan_files(library, project, &whole)?;
     let (updates, marks) = split_marks(planned.files);
     let parts = Parts {
@@ -92,7 +91,7 @@ fn plan_files(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     whole: &Whole,
-) -> Result<Planned, UpdateError> {
+) -> Result<Planned, ApplyError> {
     let mut history = history_after(whole);
     check_value_names(&history.values)?;
     let listed = listed_at(library, &history.templates, whole.request.commit)?;
@@ -146,7 +145,7 @@ fn render(
     whole: &Whole,
     listed: &[Listed],
     values: &BTreeMap<String, String>,
-) -> Result<RenderedWhole, UpdateError> {
+) -> Result<RenderedWhole, ApplyError> {
     let own = OwnLayer {
         fragments: whole.own,
         folder: whole.recording.own_folder(),

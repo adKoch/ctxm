@@ -106,7 +106,7 @@ fn an_older_version_is_marked_as_a_downgrade_and_a_newer_one_is_not() {
     assert!(newer.downgrades().is_empty());
 }
 
-// catches: a move from or to a commit pin marked as a downgrade, which names no order.
+// catches: a move to a commit pin marked as a downgrade, which names no order.
 #[test]
 fn a_move_to_a_commit_names_no_downgrade() {
     let library = Pinned::new();
@@ -116,6 +116,25 @@ fn a_move_to_a_commit_names_no_downgrade() {
         .plan(&latest, "a", only(UpdateTo::Commit("c0de01".to_string())))
         .unwrap();
 
+    assert!(plan.downgrades().is_empty());
+}
+
+// catches: a move from a commit pin to a version marked as a downgrade, which names no order,
+// also when the commit is newer than the version's release.
+#[test]
+fn a_move_from_a_commit_names_no_downgrade() {
+    let library = Pinned::new();
+    let at_commit = only(UpdateTo::Commit("c0de03".to_string()));
+    let newest = library.updated(library.applied(), "a", at_commit);
+
+    let plan = library
+        .plan(&newest, "a", only(UpdateTo::Version(version("1.0"))))
+        .unwrap();
+
+    assert_eq!(
+        plan.history().templates[0].pin,
+        library.release_pin("1.0", 0)
+    );
     assert!(plan.downgrades().is_empty());
 }
 

@@ -14,10 +14,10 @@ use crate::history::{
 };
 use crate::library::OWN_LAYER;
 
-use super::error::UpdateError;
 use super::plan::UpdatedFile;
 use super::writers::Writers;
 use super::{kept, new_target, released};
+use crate::apply::ApplyError;
 
 /// One file of the update: what the history and the save get, and its review.
 pub(crate) struct FileUpdate {
@@ -80,7 +80,7 @@ pub(crate) struct FileInputs {
 
 /// How a managed file that no template of the whole writes any more leaves the project when a
 /// template is taken out: the unapply's restore of one file (ADR-022 §2).
-pub(crate) type GiveBack = fn(&dyn ProjectFiles, &ManagedFile) -> Result<FileUpdate, UpdateError>;
+pub(crate) type GiveBack = fn(&dyn ProjectFiles, &ManagedFile) -> Result<FileUpdate, ApplyError>;
 
 /// The history and the project as the update reads them, and which templates write each target
 /// now. Every managed file belongs to one of the project's templates, all of which move.
@@ -144,7 +144,7 @@ impl Decided {
     }
 }
 
-pub(super) fn decide(before: &Before, theirs: Vec<Target>) -> Result<Vec<Decided>, UpdateError> {
+pub(super) fn decide(before: &Before, theirs: Vec<Target>) -> Result<Vec<Decided>, ApplyError> {
     let targets: BTreeSet<String> = theirs.iter().map(|target| target.path.clone()).collect();
     let mut decided = Vec::new();
     for target in theirs {
@@ -158,13 +158,13 @@ pub(super) fn decide(before: &Before, theirs: Vec<Target>) -> Result<Vec<Decided
     Ok(decided)
 }
 
-fn decide_target(before: &Before, target: Target) -> Result<Decided, UpdateError> {
+fn decide_target(before: &Before, target: Target) -> Result<Decided, ApplyError> {
     let theirs = target.marked_lines();
     Ok(Decided::merged(update_target(before, target)?, &theirs))
 }
 
 /// A managed target whose fragments all skipped now is not the whole's any more: released.
-fn update_target(before: &Before, target: Target) -> Result<FileUpdate, UpdateError> {
+fn update_target(before: &Before, target: Target) -> Result<FileUpdate, ApplyError> {
     match before.history.file(&target.path) {
         Some(managed) if target.merge_type.is_some() => kept::update(before, managed, target),
         Some(managed) => released::release(before.project, managed, target.warnings),
@@ -174,7 +174,7 @@ fn update_target(before: &Before, target: Target) -> Result<FileUpdate, UpdateEr
 
 /// A managed file no part of the whole writes any more: given back when one of its writers was
 /// left out (as `unapply --template` gives it back), else dropped as an update drops it.
-fn leave(before: &Before, managed: &ManagedFile) -> Result<FileUpdate, UpdateError> {
+fn leave(before: &Before, managed: &ManagedFile) -> Result<FileUpdate, ApplyError> {
     match before.give_back {
         Some(give_back) if before.left_out(managed) => give_back(before.project, managed),
         _ => released::release(before.project, managed, Vec::new()),
