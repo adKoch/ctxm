@@ -683,3 +683,14 @@ file at the RC.
   `draft_show_warns_before_the_files_it_would_write` is the ruled order, not a weakening. The binary test of
   `update --all`'s project-named unread note goes to 4K (it owns `tests/e2e/src` next and can build the fixture).
 - 5V submitted (085d91bf); inspector ∥ reviewer r1. The wording ("warning: clash", "clashes not read … This does not mean nothing clashes.", "the library as opened" for `now`) is a feel item for RC.
+- 4Q r2: inspector 0 blocking, 9 nits. Merged (0f2a6bde, 2 rounds, check and audit 0). Two nits change what a user
+  meets, so main makes them required in a small follow-up `v0.8-cli-followups` (problem-solver, `crates/cli`, boundary
+  yes), started now as no other item holds the cli crate:
+  - finding 2: `config library` refuses a read-only config (as 0.7's `fs::write` did) and writes through a dangling
+    symbolic link to its target, or refuses it, never replacing the link by a file; `docs/cli.md` says what happens to
+    a link and a hard link; tests;
+  - finding 5: the cut counts the printed (escaped) text, so the line is bounded at 300 as the docs say; a test of 300
+    bidi marks;
+  - and the rest as written: finding 1 (the hint stops at the first word clap refused), 3 and 4 (the docs' lead
+    sentences), 6-9 (a `catches:` line, `in_form_of`, `release_manifest`'s parameters, the leftovers, the
+    `clash-warning.md` lines).
