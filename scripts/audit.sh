@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Audits the locked dependencies against the advisory data flake.lock pins (network-security rule 12; docs/scripts.md,
-# The dependency audit): Cargo.lock with cargo-audit, web/package-lock.json with osv-scanner. A known-vulnerable
+# Audits the locked dependencies against the advisory data flake.lock pins (network-security rule 12; docs/audit.md):
+# Cargo.lock with cargo-audit, web/package-lock.json with osv-scanner. A known-vulnerable
 # dependency fails it, named with its version and the advisory; advisories that name no vulnerability (unsound,
 # unmaintained) are printed as warnings. A finding the accepted-advisory list accepts is printed as accepted, with
 # its reason, and does not fail it; an entry of the list no finding matches does. It prints the newest advisory's own
 # date in each database.
 # It never fetches: the tools read only the audit shell's data, and scripts/update-advisories.sh alone moves that.
 # No answer is never a pass:
-# - the shell must hold the tools and the data this flake.lock pins (one entered before a refresh does not), and the
-#   tools are started by the paths it gives, never by name;
+# - the shell must hold the tools and the data this flake.lock pins (one entered before a refresh is entered again
+#   first, by ensure_named_shell), and the tools are started by the paths it gives, never by name;
 # - each tool must first find a known advisory in a seeded lock (scripts/audit/controls/): missing, empty or cut data
 #   fails there;
 # - a tool and the reading of its report must agree, on "nothing known" (0) or on "vulnerable" (1)
@@ -58,8 +58,8 @@ prepare_work_dir() {
 }
 
 # The flake is asked what the audit shell holds and each variable of this shell is compared with it, the tools'
-# paths too: a shell entered before a refresh is refused, and variables set by hand run the flake's tools on the
-# flake's data or nothing.
+# paths too: ensure_named_shell enters a shell of an older flake again, so a difference here means variables set by
+# hand, which are refused: they would run the flake's tools on the flake's data or nothing.
 require_shell_of_this_lock() {
   local variable pinned
   print_audit_shell_values --offline >"$WORK_DIR/pinned" 2>"$WORK_DIR/nix.log" \
@@ -97,7 +97,7 @@ refuse_accepted_list() {
   local said
   said="$(head -n 1 "$WORK_DIR/accepted.log")"
   if (($1 == 2)) && [[ -n "$said" ]]; then
-    die "$said; nothing was audited; correct the list in a reviewed change (docs/scripts.md, Accepted advisories)"
+    die "$said; nothing was audited; correct the list in a reviewed change (docs/audit.md, Accepted advisories)"
   fi
   die "$ACCEPTED_LIST could not be checked: scripts/audit/check-accepted.mjs ended with $1" \
     "($SHOWN_WORK_DIR/accepted.log); nothing was audited; report the log"

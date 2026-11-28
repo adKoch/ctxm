@@ -165,3 +165,24 @@ test("an audit shell that does not differ between the sets fails with what that 
   assert.equal(status, 1);
   assert.equal(stderr, `error: devShells.x86_64-linux.audit is the same with either set of stand-ins; ${meaning}\n`);
 });
+
+// catches: a named shell whose CTXM_FLAKE_HASH is not print_flake_hash's (the hashed file set changed on one side
+// only) passes the check, and every named-shell script is refused at its first use instead.
+test("a named shell's CTXM_FLAKE_HASH that print_flake_hash does not give is refused, and the same one is not", () => {
+  const line = (/** @type {string} */ hash) =>
+    `check_each_derivation <<<"flakehash devShells.x86_64-linux.audit ${hash}"`;
+  for (const hash of ["", "0123abc", "$(print_flake_hash | rev)"]) {
+    const { status, stdout, stderr } = runInCopy("flake-hash-differs", {}, line(hash));
+    assert.equal(status, 1, hash);
+    assert.equal(stdout, "");
+    assert.match(
+      stderr,
+      /^error: devShells\.x86_64-linux\.audit sets CTXM_FLAKE_HASH to .*, not what print_flake_hash /,
+    );
+  }
+  assert.deepEqual(runInCopy("flake-hash-same", {}, line("$(print_flake_hash)")), {
+    status: 0,
+    stdout: "",
+    stderr: "",
+  });
+});

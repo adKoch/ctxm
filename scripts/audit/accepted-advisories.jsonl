@@ -1,4 +1,4 @@
-# The advisories the dependency audit accepts (scripts/audit.sh; docs/scripts.md, Accepted advisories).
+# The advisories the dependency audit accepts (scripts/audit.sh; docs/audit.md, Accepted advisories).
 # An entry is added or removed only by a reviewed change, on the owner's decision (network-security rule 12).
 # One entry a line, a JSON object with exactly these fields, each a text:
 #   {"lock": "Cargo.lock", "package": "<name>", "version": "<version>", "advisory": "<id>", "reason": "<why>"}

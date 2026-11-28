@@ -6,6 +6,8 @@
 # The store names of the packages the audit and browser shells add; `cargo-auditable` is a different package.
 readonly AUDIT_PACKAGES=(cargo-audit osv-scanner npm-advisories)
 readonly BROWSER_PACKAGES=(chromium)
+# shellcheck source=default-shell-named.sh
+source "$(dirname "${BASH_SOURCE[0]}")/default-shell-named.sh"
 
 # Reads the lines `<role> <output> <derivation, name or value>` of the first set on standard input.
 check_each_derivation() {
@@ -15,6 +17,7 @@ check_each_derivation() {
       audit) require_audit_control "$output" "$derivation" ;;
       browser) write_closure "$output" "$derivation" && require_seen "$output" "${BROWSER_PACKAGES[@]}" ;;
       named) require_own_name "$output" "$derivation" ;;
+      flakehash) require_own_flake_hash "$output" "$derivation" ;;
       variable) require_store_path "$output" "$derivation" ;;
       checked) require_kept_out "$output" "$derivation" ;;
       *) die "the evaluation gave a line of an unknown kind ($(quoted "$role")); update this check with the flake" ;;
@@ -67,15 +70,6 @@ require_seen() {
 name_pattern() {
   local IFS='|'
   printf '/[0-9a-z]{32}-(%s)([-.]|$)' "$*"
-}
-
-# ensure_named_shell enters a shell once and refuses it when CTXM_SHELL does not name it: a shell that names itself
-# otherwise, or names nothing, is refused at its first use.
-require_own_name() {
-  local expected=${1##*.}
-  [[ -n "$2" && "$2" == "$expected" ]] \
-    || die "$(quoted "$1") sets CTXM_SHELL to $(quoted "$2"), not to its own name;" \
-      "set CTXM_SHELL = \"$(quoted "$expected")\""
 }
 
 # A program the shells name by path must be that program of the package, in the store: a path from anywhere else

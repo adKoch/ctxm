@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # The lint and format steps for scripts/' own files: shellcheck on the shell scripts and the bash stand-ins, Biome
-# (scripts/biome.json) and the type check (scripts/tsconfig.json; scripts/tsconfig.in-page.json for look.mjs, whose
-# code runs in the page) on the .mjs files and the Node stand-ins. Sourced after common.sh and web.sh, whose packages
+# (scripts/biome.json) and the type check (scripts/tsconfig.json; scripts/tsconfig.in-page.json for scripts/browser/lib/in-page/,
+# whose code runs in the page) on the .mjs files and the Node stand-ins. Sourced after common.sh and web.sh, whose packages
 # of web/ it uses; runs inside the dev shell. Every list of paths is read NUL-separated into an array, so any name
 # survives it, and a list find could not make whole ends the run.
 

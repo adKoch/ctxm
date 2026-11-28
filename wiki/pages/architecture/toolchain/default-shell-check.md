@@ -1,6 +1,6 @@
 ---
 covers: [scripts/check-default-shell.sh, scripts/lib/default-shell-*.sh, scripts/check.sh, flake.nix, flake.lock, nix/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 ---
 # The default-shell check
 
@@ -24,11 +24,11 @@ the rule of `shells.md`, what it does not see, and what the flake's files are ha
   `require_stand_ins_dated`), or a read of an input's date alone would look the same with both sets (nothing in the
   flake reads one now); the browser shell must show its package; each stand-in must sit where the check computes
   it. A `grep` that errors fails the check.
-- It fails when a named shell's `CTXM_SHELL` is missing or not its attribute name, and when `CTXM_SCRIPT`,
-  `CTXM_SETPRIV` (`util-linuxMinimal`, by path), `CTXM_CHROMIUM`, `CTXM_CARGO_AUDIT` or `CTXM_OSV_SCANNER` is not a
+- It fails when a named shell's `CTXM_SHELL` is not its name, when its `CTXM_FLAKE_HASH` is not `print_flake_hash`'s, and when
+  `CTXM_SCRIPT`, `CTXM_SETPRIV` (`util-linuxMinimal`, by path), `CTXM_CHROMIUM`, `CTXM_CARGO_AUDIT` or `CTXM_OSV_SCANNER` is not a
   store path of its program, or is a variable it has no pattern for. Values and output names from the flake are
   printed escaped.
-- On success it prints each checked derivation: equal output before and after a change means none changed.
+- On success it prints each checked derivation: equal output across a change means none changed.
 
 ## Beside the check
 A file of `nix/` (`README.md`) reaches an input only through what `flake.nix` hands it (or a fetch of its own),
@@ -37,7 +37,7 @@ so a use the check would catch shows in the hand-over first.
 | File | Is handed |
 |---|---|
 | `nix/product.nix` | `lib`, the systems |
-| `nix/advisories.nix` | `lib`, the advisory inputs |
+| `nix/advisories.nix` | the advisory inputs |
 | `nix/default-shell.nix` | the product |
 | `nix/named-shells.nix` | `lib`; per system the default shell and the advisories |
 

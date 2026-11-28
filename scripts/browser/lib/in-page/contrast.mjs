@@ -51,14 +51,17 @@ function backdropOf(element) {
     if (colour[3] > 0) layers.push(colour);
     if (colour[3] >= 1) break;
   }
-  const translucent = layers.length > 0 && layers[layers.length - 1][3] < 1;
-  return layers.reduceRight((behind, layer) => over(layer, behind), translucent ? canvasColour() : [255, 255, 255]);
+  return layers.reduceRight((behind, layer) => over(layer, behind), canvasColour());
 }
 
-/** What shows where nothing paints: white, or black under a dark colour scheme. */
+/** What shows where nothing paints: white, or black under a dark colour scheme (also the one `light dark` picks). */
 function canvasColour() {
-  const dark = getComputedStyle(document.documentElement).colorScheme.includes("dark");
-  return rgba(dark ? "#000" : "#fff").slice(0, 3);
+  return rgba(isDark() ? "#000" : "#fff").slice(0, 3);
+}
+
+function isDark() {
+  const schemes = getComputedStyle(document.documentElement).colorScheme.split(/\s+/);
+  return schemes.includes("dark") && (!schemes.includes("light") || matchMedia("(prefers-color-scheme: dark)").matches);
 }
 
 function over([red, green, blue, alpha], behind) {

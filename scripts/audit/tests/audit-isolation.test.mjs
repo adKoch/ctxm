@@ -79,3 +79,11 @@ test("a cargo-audit or osv-scanner earlier on PATH than the shell's is never run
   assert.match(run.stdout, NPM_FINDING);
   assert.deepEqual(run.writtenOutsideCache, []);
 });
+
+// catches: the caller's PATH reaches the audit's run, so a host tool found by name there stands in for the shell's.
+test("a tool of the caller's PATH that the audit shell lacks is not found by the run", () => {
+  const run = runAudit({ withoutTools: ["sed"] });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /sed: command not found/);
+  assert.deepEqual(run.writtenOutsideCache, []);
+});

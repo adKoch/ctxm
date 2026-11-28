@@ -2,12 +2,33 @@
 // start, linked from the dev shell the tests run in: the caller's PATH itself never reaches the run, so a cargo-audit
 // or osv-scanner of the host (~/.cargo/bin) is not found by name, as in the default shell. By path, each audit shell
 // (of the data pinned now, and of the new data) names copies of its own, which mark that they ran.
+// A tool the refresh, the audit or their stand-ins start by name must be listed in REFRESH_TOOLS or AUDIT_RUN_TOOLS. One
+// that is missing ends the run with bash's `<name>: command not found` in the stderr of the failing test: add that name.
 import { accessSync, chmodSync, constants, mkdirSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const STANDINS = fileURLToPath(new URL("./standins/", import.meta.url));
 const AUDIT_TOOLS = ["cargo-audit", "osv-scanner"];
+
+export const AUDIT_RUN_TOOLS = [
+  "basename",
+  "bash",
+  "cat",
+  "cut",
+  "dirname",
+  "env",
+  "find",
+  "grep",
+  "head",
+  "mkdir",
+  "mktemp",
+  "rm",
+  "sed",
+  "sha256sum",
+  "tail",
+  "tr",
+];
 
 const REFRESH_TOOLS = [
   "basename",
@@ -32,13 +53,14 @@ const REFRESH_TOOLS = [
 ];
 
 /**
- * Makes the folder `tools` in the scratch folder, holding a link to each of the refresh's tools, and returns it.
- * @param {string} scratch
+ * Makes the folder `tools` in the scratch folder, holding a link to each of the named tools (the refresh's by
+ * default), and returns it.
+ * @param {string} scratch @param {string[]} [tools]
  */
-export function writeToolFolder(scratch) {
+export function writeToolFolder(scratch, tools = REFRESH_TOOLS) {
   const folder = join(scratch, "tools");
   mkdirSync(folder);
-  for (const tool of REFRESH_TOOLS) symlinkSync(findOnCallersPath(tool), join(folder, tool));
+  for (const tool of tools) symlinkSync(findOnCallersPath(tool), join(folder, tool));
   return folder;
 }
 

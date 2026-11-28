@@ -17,8 +17,8 @@ async function drive(visit) {
   for (const screen of tour) {
     shown.push(await expectKeptByReload(visit, screen));
   }
-  await expectKeptByBackAndForward(visit, tour, shown);
-  await expectNoToken(visit);
+  const holdingToken = await expectKeptByBackAndForward(visit, tour, shown);
+  expectNoToken(visit, holdingToken);
 }
 
 /**
@@ -41,16 +41,24 @@ async function expectHostileEscaped(visit, screen, when) {
   if (screen.name === HOSTILE_SCREEN) await expectShownEscaped(visit, `the ${screen.name} ${when}`);
 }
 
-/** The tour left one history entry per screen, in its order: back walks them to the first, forward to the last. */
+/**
+ * The tour left one history entry per screen, in its order: back walks them to the first, forward to the last. Each
+ * entry is read for the token as it is shown.
+ * @returns {Promise<string[]>} where the token was found
+ */
 async function expectKeptByBackAndForward(visit, tour, shown) {
+  const holdingToken = [];
   for (let index = tour.length - 2; index >= 0; index -= 1) {
     await visit.page.back();
     await expectShownAt(visit, "back", { screen: tour[index], text: shown[index] });
+    await noteIfHoldingToken(visit, holdingToken, `back at the ${tour[index].name}`);
   }
   for (let index = 1; index < tour.length; index += 1) {
     await visit.page.forward();
     await expectShownAt(visit, "forward", { screen: tour[index], text: shown[index] });
+    await noteIfHoldingToken(visit, holdingToken, `forward at the ${tour[index].name}`);
   }
+  return holdingToken;
 }
 
 async function expectShownAt(visit, way, { screen, text }) {
@@ -66,11 +74,25 @@ function expectSame({ report }, { before, after }, what) {
   report.expect(after.address === before.address && after.text === before.text, `${what}${elsewhere}`);
 }
 
-/** The token is in the address the server printed, and nowhere the page keeps or shows once the app has read it. */
-async function expectNoToken(visit) {
+/** Whether the token the server printed is in the entry shown: its address or state, the title or the text. */
+async function holdsToken(visit) {
   const token = JSON.stringify(new URL(visit.address).hash.replace(/^#token=/, ""));
   const holding = await visit.page.evaluate(
     `[location.href,JSON.stringify(history.state),document.title,document.body.innerText].filter(t=>(t??'').includes(${token})).length`,
   );
-  visit.report.expect(holding === 0, "after the tour the token is in no address, history entry, title or text");
+  return holding > 0;
+}
+
+/** Each history entry the walk comes to is read as it is shown, so the entries between the ends are read too. */
+async function noteIfHoldingToken(visit, holdingToken, where) {
+  if (await holdsToken(visit)) holdingToken.push(where);
+}
+
+/**
+ * The token is in the address the server printed and, once the app has read it, in no entry the walk came to.
+ * @param {import("../lib/visit.mjs").Visit} visit @param {string[]} holdingToken where the walk found it
+ */
+function expectNoToken({ report }, holdingToken) {
+  const found = holdingToken.length > 0 ? `; found: ${holdingToken.join(", ")}` : "";
+  report.expect(holdingToken.length === 0, `the token is in no address, history entry, title or text${found}`);
 }

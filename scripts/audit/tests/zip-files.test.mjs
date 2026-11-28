@@ -62,3 +62,10 @@ test("catches: a file that unpacks to far more than a record fills the memory", 
   const bomb = zipOf([{ name: "GHSA-bomb.json", content: " ".repeat(17 * 1024 * 1024) }]);
   assert.throws(() => readFiles(bomb), FILE_PROBLEM);
 });
+
+test("catches: a name cut by the end of the archive, in its last entry, is read as the record's name", () => {
+  const archive = zipOf(RECORDS);
+  const lastListed = archive.lastIndexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
+  archive.writeUInt16LE(0xffff, lastListed + 28);
+  assert.throws(() => readFiles(archive), LIST_PROBLEM);
+});

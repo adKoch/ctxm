@@ -5,7 +5,7 @@
 
 import { lowContrastTexts, setColorScheme, setPhoneSize, setSize, sidewaysScrolling } from "../lib/look.mjs";
 import { openApp, openScreen, SCREEN_BOXES } from "../lib/screens.mjs";
-import { expectTheContrastControl, expectTheWidthControl } from "./steps/controls.mjs";
+import { expectTheCanvasContrastControl, expectTheContrastControl, expectTheWidthControl } from "./steps/controls.mjs";
 import { expectNoCspViolation } from "./steps/csp.mjs";
 import { expectShownEscaped } from "./steps/hostile.mjs";
 import { HOSTILE_SCREEN, TOUR_FIXTURES, tourOf } from "./steps/tour.mjs";
@@ -38,6 +38,7 @@ async function drive(visit) {
 async function expectReadableAsDesktop(visit, tour, scheme) {
   await setSize(visit.page, DESKTOP_WIDTH);
   await expectTheContrastControl(visit);
+  await expectTheCanvasContrastControl(visit, scheme);
   for (const screen of tour) {
     await openScreen(visit.page, screen);
     await expectContrast(visit, screen, `${scheme}, ${DESKTOP_WIDTH} px`);

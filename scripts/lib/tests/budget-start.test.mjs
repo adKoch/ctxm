@@ -35,6 +35,8 @@ const [LATE_STEP, ...QUICK_STEPS] = CHECK_STEPS;
 const START_WAIT_MS = 5_000;
 const SUSPEND_WAIT_MS = 3_000;
 const CLOCK_WAIT_MS = 2_000;
+// The budget of 3 s, the grace of 5 s, and the time the terminal and the scripts take.
+const OVER_BUDGET_WAIT_MS = 12_000;
 const LATE_SCRIPT = { PATH: pathWithStandIns(), LATE_RUN: "fake" };
 
 afterEach(stopWhatIsLeft);
@@ -54,7 +56,9 @@ function makeCheckWithLateStep() {
  */
 async function processesOfLateRun(script, ancestor) {
   const late = join(script.marks, "late");
-  assert.ok(await holdsWithin(() => existsSync(late), START_WAIT_MS), "the late run did not start");
+  // The stand-in creates the file before it writes its PID in it, so the file is read once it holds a number.
+  const pidWritten = () => existsSync(late) && readFileSync(late, "utf8").endsWith("\n");
+  assert.ok(await holdsWithin(pidWritten, START_WAIT_MS), "the late run did not start");
   const run = /** @type {Process} */ (readProcess(Number(readFileSync(late, "utf8"))));
   const holder = /** @type {Process} */ (readProcess(run.parent));
   const processes = descendantsOf(ancestor);
@@ -113,4 +117,21 @@ test("Ctrl-C as a run starts ends the script by INT, and the run ends with it", 
   assert.deepEqual(outlived, [], "the run outlived its script");
   await holdsWithin(() => leftOf(lateRun, script).length === 0, CLOCK_WAIT_MS);
   assert.deepEqual(leftOf(lateRun, script), []);
+});
+
+// catches: a holder continued alone (`kill -CONT`) after a Ctrl-Z in the start window leaves the run's first process
+// stopped, in the holder's group, with no group to signal: the holder waits for it past its budget and prints no stop
+// line.
+test("a holder continued alone after a Ctrl-Z as a run starts still ends within its budget, with its stop line", async () => {
+  const script = makeBudgetedScript(TWO_PROCESSES);
+  const terminal = startOnTerminal(script, { ...LATE_SCRIPT, CTXM_BUDGET_SECONDS: "3" });
+  const { holder, run } = await processesOfLateRun(script, terminal.pid);
+  terminal.press("Ctrl-Z");
+  assert.ok(await holdsWithin(() => readProcess(holder.pid)?.state === "T", SUSPEND_WAIT_MS), "no suspend");
+  process.kill(holder.pid, "SIGCONT");
+  const stopped = () => /stopped: over its budget of 3s/.test(terminal.printed.stdout + terminal.printed.stderr);
+  assert.ok(await holdsWithin(stopped, OVER_BUDGET_WAIT_MS), "the script printed no stop line within its budget");
+  await holdsWithin(() => ![run].some(stillRuns) && membersOf(run.pid).length === 0, CLOCK_WAIT_MS);
+  assert.deepEqual([run].filter(stillRuns).concat(membersOf(run.pid)), [], "the run outlived its script");
+  terminal.continueJob();
 });

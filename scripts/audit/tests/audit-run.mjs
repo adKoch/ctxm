@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { copyScripts, flakeHashOf } from "../../lib/tests/scratch.mjs";
 import { CRATES_CONTROL, NPM_CONTROL, writeAdvisoryData } from "./advisory-data.mjs";
 import { cargoLock, npmLock } from "./locks.mjs";
+import { AUDIT_RUN_TOOLS, writeToolFolder } from "./refresh-tools.mjs";
 import { listChanged, snapshotOutsideCache } from "./written-files.mjs";
 
 const STANDINS = fileURLToPath(new URL("./standins/", import.meta.url));
@@ -57,6 +58,7 @@ const NPM_ADVISORIES = [
  * @property {(places: Places) => void} [plant] files planted, or changed, before the run and after the data is
  *   written (`rustsec` and `npm` beside the copy's root)
  * @property {Record<string, string>} [callerEnvironment] more variables of the caller
+ * @property {string[]} [withoutTools] tools of AUDIT_RUN_TOOLS left out of the run's PATH, though the caller's PATH has them
  * @typedef {object} Places
  * @property {string} root the copy's root
  * @property {string} home the caller's home
@@ -132,7 +134,7 @@ function auditEnvironment({ root, home, cargoHome, firstOnPath }, setup) {
     ...caller,
     ...held,
     ...setup.callerEnvironment,
-    PATH: [firstOnPath, STANDINS, dirname(process.execPath), caller.PATH].join(":"),
+    PATH: [firstOnPath, STANDINS, dirname(process.execPath), writeToolFolder(scratch, toolsOf(setup))].join(":"),
     HOME: home,
     CARGO_HOME: cargoHome,
     CTXM_SHELL: "audit",
@@ -140,6 +142,11 @@ function auditEnvironment({ root, home, cargoHome, firstOnPath }, setup) {
     CTXM_WITHIN_BUDGET: "1",
     CTXM_TEST_FLAKE_VALUES: writeFlakeValues(scratch, held, setup.flake ?? "same"),
   };
+}
+
+/** @param {AuditSetup} setup */
+function toolsOf(setup) {
+  return AUDIT_RUN_TOOLS.filter((tool) => !setup.withoutTools?.includes(tool));
 }
 
 /**

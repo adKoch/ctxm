@@ -4,7 +4,7 @@ reviewed: 2026-11-27
 ---
 # The advisory refresh
 
-How `scripts/update-advisories.sh` moves the advisory inputs, in which order, why it asks each upstream first, and what keeps its question to the upstream clean; the output and the steps to run it are in `docs/scripts.md` (The dependency audit).
+How `scripts/update-advisories.sh` moves the advisory inputs, in which order, why it asks each upstream first, and what keeps its question to the upstream clean; the output and the steps to run it are in `docs/audit.md`.
 
 - **Rule (owner, 2026-11-22, "No, direct only"; `ctxm/discussions/2026-11-20-migration-and-0-8.md`):** the refresh
   has no proxy support: its question to the upstreams connects to github.com directly, and no proxy setting of the

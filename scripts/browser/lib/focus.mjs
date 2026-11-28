@@ -32,9 +32,10 @@ export function focusedControl(page) {
 
 /**
  * Presses Tab until the focus comes back to the first control it reached, or `most` times. The document, where Tab
- * passes on its way round, is no stop.
+ * passes on its way round, is no stop. A control that keeps the focus (a trap) ends the walk as well, unclosed.
  * @param {import("./page.mjs").Page} page @param {number} most
- * @returns {Promise<FocusedControl[]>} each control reached, once, in order
+ * @returns {Promise<{ stops: FocusedControl[], closed: boolean }>} each control reached, once, in order, and whether
+ *   the focus came round to the first, so the stops are all there are
  */
 export async function tabStops(page, most) {
   const stops = [];
@@ -42,10 +43,11 @@ export async function tabStops(page, most) {
     await press(page, "Tab");
     const focused = await focusedControl(page);
     if (focused === null) continue;
-    if (focused.position === stops[0]?.position) break;
+    if (focused.position === stops[0]?.position) return { stops, closed: true };
+    if (focused.position === stops.at(-1)?.position) break;
     stops.push(focused);
   }
-  return stops;
+  return { stops, closed: false };
 }
 
 /**

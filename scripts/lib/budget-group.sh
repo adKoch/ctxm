@@ -7,23 +7,32 @@
 # this stop: that trap stops the run anew, with a grace of its own, and ends the holder. A `sleep` ended in any other
 # way is no failure: the stop goes on.
 stop_run() {
-  local polls_left=$((STOP_GRACE_SECONDS * 10))
   signal_run TERM
+  wait_while_run_has_members "$STOP_GRACE_SECONDS"
+  if run_has_members; then
+    signal_run KILL
+    wait_while_run_has_members "$STOP_KILL_WAIT_SECONDS"
+  fi
+}
+
+# Looks every tenth of a second, for at most the given seconds, whether the run still has members. A KILL cannot be
+# refused, so a run still there after the wait is one the kernel is still ending.
+# Usage: wait_while_run_has_members <seconds>
+wait_while_run_has_members() {
+  local polls_left=$(($1 * 10))
   while run_has_members && ((polls_left > 0)); do
     sleep 0.1 || true
     polls_left=$((polls_left - 1))
   done
-  if run_has_members; then
-    signal_run KILL
-  fi
 }
 
 # Signals the run's group, once it is there: a signal that comes as the run starts would otherwise find no group and
-# be lost, and the run would start after its stop.
+# be lost, and the run would start after its stop. A first process that stopped before it made its group (a Ctrl-Z in
+# that window, the holder continued alone later) has none, and is signalled by its number.
 signal_run() {
   if [[ -n "${RUN_GROUP:-}" ]]; then
     wait_for_run_group
-    kill -"$1" -- "-$RUN_GROUP" 2>/dev/null || true
+    kill -"$1" -- "-$RUN_GROUP" 2>/dev/null || kill -"$1" -- "$RUN_GROUP" 2>/dev/null || true
   fi
 }
 
@@ -42,6 +51,7 @@ wait_for_run_group() {
   done
 }
 
+# True while the run's group has a member, or its first process, which has no group while it is stopped in the holder's.
 run_has_members() {
-  [[ -n "${RUN_GROUP:-}" ]] && kill -0 -- "-$RUN_GROUP" 2>/dev/null
+  [[ -n "${RUN_GROUP:-}" ]] && { kill -0 -- "-$RUN_GROUP" 2>/dev/null || kill -0 -- "$RUN_GROUP" 2>/dev/null; }
 }

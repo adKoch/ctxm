@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# What the flake's audit shell gives the dependency audit (docs/scripts.md, The dependency audit): its two tools and
+# What the flake's audit shell gives the dependency audit (docs/audit.md): its two tools and
 # the advisory data they read. Sourced after common.sh by scripts/audit.sh and scripts/update-advisories.sh.
 
 # The audit shell's variables: the data, the RustSec tree and osv-scanner's npm database, then the tool that reads
