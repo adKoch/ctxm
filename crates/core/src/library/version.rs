@@ -45,6 +45,11 @@ impl Version {
         read_version(text).map_err(|problem| VersionError::new(text, problem))
     }
 
+    /// The suffix after the first `-`, as written; none for a plain version.
+    pub fn suffix(&self) -> Option<&str> {
+        self.suffix.as_deref()
+    }
+
     /// The numbers the order compares: a third number that was not written counts as 0.
     pub fn numbers(&self) -> [u32; 3] {
         let Numbers {

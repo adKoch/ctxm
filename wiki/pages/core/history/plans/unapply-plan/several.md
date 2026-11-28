@@ -18,7 +18,7 @@ Two requests of the unapply plan beyond one template (REQ-009 §2.2, ADR-022 §2
   reads it (`listed_at`, `../update/pins.md`): a version at its release, another commit at that commit, so none is
   read as the library is now. The templates left keep their pins (`Recording::pins_after`), and each one pinned
   to a version is checked first: a release that names another commit now, or none, is `UnapplyError::Pin`
-  (`check_version_pins`, `../../version-pins/README.md`). No values change. Per file: `restore.md`, "One template of several". Planning errors are `UnapplyError::Plan`.
+  (`check_version_pins`, `../../version-pins/README.md`). No values change. Per file: `restore.md`, "One template of several". Planning errors are `UnapplyError::Plan`; a variable only the leaving template's default filled is `DefaultLeaves`, that default read at its own pin (`../../ctxm-folder/own-layer-defaults.md`).
 - **The template always leaves (REQ-009 §6.2, TSK-169):** a file only it wrote is given back with
   `given_back::release`, which releases a file the restore would hold (`Release::Keep`: as the owner left it, no
   longer managed), so no file names the template, it leaves the lock and a later update never plans its parts.

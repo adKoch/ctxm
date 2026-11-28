@@ -91,8 +91,10 @@ fn check_version(text: &str) -> Result<(), DraftError> {
 /// The pins are read only from the format that added them, as the lock reads a key.
 fn check_version_keys(file: &DraftFile) -> Result<(), DraftError> {
     if file.version < PINS_VERSION && !file.pins.is_empty() {
-        let message = format!("`pins` needs format version {PINS_VERSION}");
-        return Err(DraftError::Unreadable(message));
+        return Err(DraftError::NeedsVersion {
+            key: "pins",
+            version: PINS_VERSION,
+        });
     }
     Ok(())
 }

@@ -9,7 +9,6 @@ use crate::history::{ManagedFile, ProjectFile, ProjectFiles, Release, ReleasedFi
 use crate::update::files::{self, FileUpdate};
 use crate::update::{UpdateChange, UpdatedFile};
 
-use super::error::UnapplyError;
 use super::file::{self as unapplied, FileUnapply};
 use super::inputs::FileInputs;
 use super::plan::{UnappliedFile, UnapplyChange};
@@ -22,8 +21,7 @@ pub(crate) fn release(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
 ) -> Result<FileUpdate, ApplyError> {
-    let FileUnapply { record, review } =
-        unapplied::unapply(project, managed).map_err(reading_error)?;
+    let FileUnapply { record, review } = unapplied::unapply(project, managed)?;
     let file = match record {
         unapplied::Record::Released(file) => file,
         unapplied::Record::Held => ReleasedFile {
@@ -41,15 +39,6 @@ fn told(record: files::Record, review: unapplied::Review) -> FileUpdate {
         inputs: update_inputs(review.inputs),
     };
     FileUpdate { record, review }
-}
-
-/// Working out one file's unapply only reads the project and the history.
-fn reading_error(error: UnapplyError) -> ApplyError {
-    match error {
-        UnapplyError::Project(error) => error.into(),
-        UnapplyError::History(error) => error.into(),
-        other => unreachable!("reading a file's unapply cannot fail with: {other}"),
-    }
 }
 
 /// A file of the template taken out that an update left conflicted is refused before

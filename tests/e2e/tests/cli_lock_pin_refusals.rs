@@ -6,9 +6,7 @@
 use ctxm_e2e::apply_sandbox::{snapshot_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
 use ctxm_e2e::legacy_sandbox::locked_by_0_7;
-use ctxm_e2e::lock_pins::pinned_to_version;
-use ctxm_e2e::release_tags::{move_release, release, ReleaseTag};
-use ctxm_e2e::released_templates::commit_template;
+use ctxm_e2e::lock_pins::{pinned_to_a_gone_release, pinned_to_a_moved_release, pinned_to_version};
 
 const LOCK: &str = ".ctxm/ctxm.lock";
 
@@ -73,28 +71,9 @@ fn a_lock_of_a_later_format_is_refused_by_every_command() {
     refused_by_every_reader(&sandbox, "format version 9");
 }
 
-/// A project locked by 0.7 whose lock pins `coding` to version 1.0 at the library's head, and
-/// the tag `coding@1.0` then moved to a later commit: the sandbox, the recorded commit and the
-/// later one.
-fn pinned_to_a_moved_release() -> (ApplySandbox, String, String) {
-    let sandbox = locked_by_0_7();
-    let pinned = sandbox.library.head();
-    release(
-        &sandbox.library,
-        &ReleaseTag::on(&pinned, "coding", "1.0").at(100),
-    );
-    let lock = pinned_to_version(&sandbox.read(LOCK), "coding", "1.0");
-    sandbox.project_file(LOCK, lock.as_bytes());
-    let later = commit_template(&sandbox.library, "coding", "work after 1.0");
-    move_release(
-        &sandbox.library,
-        &ReleaseTag::on(&later, "coding", "1.0").at(200),
-    );
-    (sandbox, pinned, later)
-}
-
-/// Runs `command` with a Yes ready and expects exit 1 naming both `commits`, nothing written.
-fn refused_naming(sandbox: &ApplySandbox, command: &[&str], commits: [&str; 2]) {
+/// Runs `command` with a Yes ready and expects exit 1 naming both `commits` (a commit, or a
+/// tag), nothing written.
+fn refused_naming_pin_and_other(sandbox: &ApplySandbox, command: &[&str], commits: [&str; 2]) {
     let before = snapshot_of(sandbox.home());
 
     let output = sandbox.answering("y\n", command);
@@ -119,7 +98,7 @@ fn refused_naming(sandbox: &ApplySandbox, command: &[&str], commits: [&str; 2]) 
 fn a_version_whose_release_moved_is_refused_by_unapplying_another_template() {
     let (sandbox, pinned, later) = pinned_to_a_moved_release();
 
-    refused_naming(
+    refused_naming_pin_and_other(
         &sandbox,
         &["unapply", "--template", "nix"],
         [&pinned, &later],
@@ -132,21 +111,14 @@ fn a_version_whose_release_moved_is_refused_by_unapplying_another_template() {
 fn a_version_whose_release_moved_is_refused_by_update() {
     let (sandbox, pinned, later) = pinned_to_a_moved_release();
 
-    refused_naming(&sandbox, &["update"], [&pinned, &later]);
+    refused_naming_pin_and_other(&sandbox, &["update"], [&pinned, &later]);
 }
 
 /// catches: `ctxm update` moves a template whose recorded release was deleted to an older
 /// version left, silently, with no downgrade mark (4C inspection r1, finding 1).
 #[test]
 fn a_version_whose_release_is_gone_is_refused_by_update() {
-    let sandbox = locked_by_0_7();
-    let pinned = sandbox.library.head();
-    release(
-        &sandbox.library,
-        &ReleaseTag::on(&pinned, "coding", "0.9").at(100),
-    );
-    let lock = pinned_to_version(&sandbox.read(LOCK), "coding", "1.0");
-    sandbox.project_file(LOCK, lock.as_bytes());
+    let (sandbox, pinned) = pinned_to_a_gone_release();
 
-    refused_naming(&sandbox, &["update"], [&pinned, "coding@1.0"]);
+    refused_naming_pin_and_other(&sandbox, &["update"], [&pinned, "coding@1.0"]);
 }

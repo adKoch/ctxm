@@ -98,14 +98,7 @@ fn plan_files(
     let rendered = render(library, whole, &listed, &history.values)?;
     history.defaults = own_layer_defaults(whole.own, &rendered.template_variables);
     let writers = Writers::read(library, &listed)?;
-    let reading = Before {
-        project,
-        history: &whole.before,
-        writers: &writers,
-        templates: &whole.templates,
-        own: whole.own,
-        give_back: whole.recording.give_back(),
-    };
+    let reading = reading_before(project, whole, &writers);
     let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered.fragments)?;
     let files = decide(&reading, theirs)?;
     history.folders.extend(created_folders(project, &files)?);
@@ -114,6 +107,22 @@ fn plan_files(
         rendered: rendered.fragments,
         files,
     })
+}
+
+/// What the files are decided from: the project and the history before, the writers read.
+fn reading_before<'a>(
+    project: &'a dyn ProjectFiles,
+    whole: &'a Whole,
+    writers: &'a Writers,
+) -> Before<'a> {
+    Before {
+        project,
+        history: &whole.before,
+        writers,
+        templates: &whole.templates,
+        own: whole.own,
+        give_back: whole.recording.give_back(),
+    }
 }
 
 /// The history before with the whole's templates in its order, at the pins the plan records

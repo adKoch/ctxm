@@ -55,7 +55,7 @@ fn a_draft_with_a_pin_is_stored_as_format_2_and_one_without_as_format_1() {
 
 // catches: a format 1 draft read with pins, a key that format never had.
 #[test]
-fn a_format_1_draft_that_holds_pins_is_refused_as_unreadable() {
+fn a_format_1_draft_that_holds_pins_is_refused_as_needing_format_2() {
     let library = PinnedTemplates::new();
     let pinned = draft_of(
         &library,
@@ -67,8 +67,11 @@ fn a_format_1_draft_that_holds_pins_is_refused_as_unreadable() {
 
     let refused = read_draft(&project).unwrap_err();
 
-    let message = "`pins` needs format version 2".to_string();
-    assert_eq!(refused, DraftError::Unreadable(message));
+    let expected = DraftError::NeedsVersion {
+        key: "pins",
+        version: 2,
+    };
+    assert_eq!(refused, expected);
 }
 
 // catches: a pin left in `draft.toml` after its template was taken out of the draft.

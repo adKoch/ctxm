@@ -1,6 +1,7 @@
 //! Scenarios of TSK-034: planning an unapply of a project applied from an in-memory library,
 //! with local edits.
 
+mod defaults_kept;
 mod everything;
 mod flag;
 mod folders;

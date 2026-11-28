@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 
 use crate::apply::fragments::RenderedFragment;
-use crate::apply::identity::Fingerprint;
 use crate::history::WritePlan;
+use crate::identity::Fingerprint;
 
 use super::files::{FileInputs, Review};
 use super::UpdateRequest;

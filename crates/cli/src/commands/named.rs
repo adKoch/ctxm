@@ -3,11 +3,10 @@
 //! same way, and refuse a name the library lacks the same way; the core decides whether the
 //! version or the commit exists.
 
-use ctxm_core::apply::{choose_pin, ApplyError};
+use ctxm_core::apply::ApplyError;
 use ctxm_core::history::TemplatePin;
-use ctxm_core::library::{escaped, Library, LibraryError, TemplateReference};
+use ctxm_core::library::{escaped, LibraryError, TemplateReference};
 use ctxm_core::update::UpdateTo;
-use ctxm_library_git::GitLibrary;
 
 use crate::error::CliError;
 
@@ -28,12 +27,6 @@ impl Named {
             name: reference.name().to_string(),
             to,
         })
-    }
-
-    /// The pin the core chooses for the template: a name the library lacks, a template never
-    /// released, a version it has no release of and a commit it lacks are refused.
-    pub fn chosen_pin(&self, library: &GitLibrary) -> Result<TemplatePin, CliError> {
-        choose_pin(Library::of(library), &self.name, &self.to).map_err(|error| self.refused(&error))
     }
 
     /// The core's refusal, led by why a name with `@` was read as a name when the library lacks

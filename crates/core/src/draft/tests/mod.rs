@@ -9,6 +9,7 @@ mod applying_refusals;
 mod applying_setup;
 mod given;
 mod pinned;
+mod pinned_adding;
 mod pinned_started;
 mod pinned_storage;
 mod preview;

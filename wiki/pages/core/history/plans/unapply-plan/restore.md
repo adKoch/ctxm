@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/unapply/file.rs, crates/core/src/unapply/restore.rs, crates/core/src/unapply/tests/**]
+covers: [crates/core/src/unapply/file.rs, crates/core/src/unapply/after.rs, crates/core/src/unapply/restore.rs, crates/core/src/unapply/tests/**]
 reviewed: 2026-11-18
 ---
 # Unapply: the restore of one file

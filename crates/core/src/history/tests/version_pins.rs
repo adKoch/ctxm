@@ -50,7 +50,7 @@ fn a_version_in_a_lock_before_format_8_is_refused() {
     let error = parse_lock(&text).unwrap_err();
 
     assert!(
-        matches!(&error, HistoryError::Unreadable(m) if m.contains("version 8")),
+        matches!(&error, HistoryError::NeedsVersion { version: 8, .. }),
         "{error}"
     );
 }

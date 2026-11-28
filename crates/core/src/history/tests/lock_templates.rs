@@ -113,5 +113,8 @@ fn each_template_key_is_read_only_in_its_own_format_versions() {
     let list = parse_lock(&list_in_4).unwrap_err();
 
     assert!(matches!(&single, HistoryError::Unreadable(m) if m.contains("`templates`")));
-    assert!(matches!(&list, HistoryError::Unreadable(m) if m.contains("version 5")));
+    assert!(matches!(
+        &list,
+        HistoryError::NeedsVersion { version: 5, .. }
+    ));
 }

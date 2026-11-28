@@ -26,7 +26,11 @@ fn an_applied_projects_draft_has_its_templates_in_order_and_their_pins_at_the_li
 
     assert_eq!(draft.templates, ["nix", "game-code"]);
     let at_c1 = TemplatePin::Commit(C1.to_string());
-    let pins: Vec<_> = draft.pins.iter().map(|(n, p)| (n.as_str(), p)).collect();
+    let pins: Vec<_> = draft
+        .pins
+        .iter()
+        .map(|(name, pin)| (name.as_str(), pin))
+        .collect();
     assert_eq!(pins, [("game-code", &at_c1), ("nix", &at_c1)]);
     assert_eq!(draft.commit, C2);
 }

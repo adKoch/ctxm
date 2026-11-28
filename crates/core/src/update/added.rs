@@ -24,6 +24,7 @@ pub(crate) struct AddedAt<'a> {
 /// The plan of adding `added.request.template` after the project's templates, `added.before`
 /// (one or more), every template moved to the request's commit. The caller checked that the
 /// template is not listed yet.
+#[cfg_attr(not(test), allow(dead_code))] // as `plan_applying`, its only caller
 pub(crate) fn plan_added(
     library: Library<'_>,
     project: &dyn ProjectFiles,

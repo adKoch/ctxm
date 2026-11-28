@@ -37,7 +37,7 @@ fixed it. The markers' shape: `../formats/line-merge/conflict-markers.md`.
 - `risks()` is `apply::risks_of(path, content, flag after)` whenever content is given, `Unchanged` included, as an
   apply marks every planned file; empty for `plan_resolve`. `code_running_changes()` is 1 only for a written file
   (`Create`, `Modify`) with a mark.
-- `id()`: hex SHA-256 (`apply::identity::Fingerprint`, tag `ctxm resolve plan 1`) over the path, the lock before
+- `id()`: hex SHA-256 (`identity::Fingerprint`, tag `ctxm resolve plan 1`) over the path, the lock before
   (rendered), the file on disk (bytes and flag), the content and the write plan. Without content the plan has an id
   too; the CLI ignores it.
 

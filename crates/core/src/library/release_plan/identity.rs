@@ -1,8 +1,8 @@
 //! The identifier of a release plan: SHA-256 over everything the release stores and everything
-//! its review shows, as an apply plan's is made (`apply::identity::Fingerprint`).
+//! its review shows, as an apply plan's is made (`identity::Fingerprint`).
 
 use super::{FileState, ReviewedFile, TemplateFile};
-use crate::apply::identity::Fingerprint;
+use crate::identity::Fingerprint;
 use crate::library::releases::{NewRelease, Release};
 
 /// Bumped whenever what is hashed changes, so an old identifier never matches a new plan.

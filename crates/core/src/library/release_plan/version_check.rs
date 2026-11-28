@@ -40,9 +40,7 @@ fn reads_alike(one: &Version, other: &Version) -> bool {
     one.numbers() == other.numbers() && folded_suffix(one) == folded_suffix(other)
 }
 
-/// The suffix in lower case: the written version after its first `-`, since numbers hold none.
+/// The suffix in lower case.
 fn folded_suffix(version: &Version) -> Option<String> {
-    let written = version.to_string();
-    let suffix = written.split_once('-').map(|(_, suffix)| suffix);
-    suffix.map(str::to_ascii_lowercase)
+    version.suffix().map(str::to_ascii_lowercase)
 }

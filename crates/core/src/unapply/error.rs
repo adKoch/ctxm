@@ -1,6 +1,6 @@
 //! Why an unapply cannot be planned. Nothing is planned after an error.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::apply::ApplyError;
@@ -36,9 +36,12 @@ pub enum UnapplyError {
     OwnPartUnrendered(ApplyError),
     /// Taking `template` out leaves a variable a part reads with no value: no template left
     /// declares it and the project sets none, so only the template's default filled it. The
-    /// message names the variables and how to keep a value for them.
+    /// message names the variables and how to keep a value for them, with the default each had.
     DefaultLeaves {
         template: String,
+        /// The default the template gave each variable nothing fills now (none that it had no
+        /// default for), by name: the value that keeps the text as rendered.
+        defaults: BTreeMap<String, String>,
         /// Boxed, as the error beside the name would make every `UnapplyError` larger.
         error: Box<ApplyError>,
     },
@@ -76,8 +79,12 @@ impl fmt::Display for UnapplyError {
             Self::OwnPartUnrendered(error) => {
                 write!(formatter, "{error}\n  {}", own_part_advice(error))
             }
-            Self::DefaultLeaves { template, error } => {
-                let advice = default_leaving_advice(template, error);
+            Self::DefaultLeaves {
+                template,
+                defaults,
+                error,
+            } => {
+                let advice = default_leaving_advice(template, defaults, error);
                 write!(formatter, "{error}\n  {advice}")
             }
         }
@@ -100,18 +107,40 @@ fn own_part_advice(error: &ApplyError) -> String {
         "the project's own part {reads} (a lock written before ctxm 0.8 keeps none): run `ctxm \
          update` first, then unapply again; the update needs the project's templates in the \
          library (`ctxm status` names them and their commit): bring back any the library no \
-         longer holds, or point ctxm at the library that does (`ctxm config library <path>`)"
+         longer holds, or point ctxm at the library that does (`ctxm config library <path>`, or \
+         `CTXM_LIBRARY`, which wins while it is set)"
     )
 }
 
 /// How to keep a value the leaving template's default gave: a value set on a draft is kept in
-/// the lock once the draft is applied, so the parts left render as before.
-fn default_leaving_advice(template: &str, error: &ApplyError) -> String {
+/// the lock once the draft is applied, so the parts left render as before, with the default the
+/// text was rendered with.
+fn default_leaving_advice(
+    template: &str,
+    defaults: &BTreeMap<String, String>,
+    error: &ApplyError,
+) -> String {
     format!(
         "once template `{}` is out, nothing fills {} (only its default did): set a value on a \
-         draft first (`ctxm draft set-var <name>=<value>`, then `ctxm apply`), then unapply again",
+         draft first (`ctxm draft set-var <name>=<value>`, then `ctxm apply`), then unapply \
+         again{}",
         escaped(template),
-        listed(&unfilled_variables(error))
+        listed(&unfilled_variables(error)),
+        kept_as_rendered(defaults)
+    )
+}
+
+/// The values that keep the text as rendered, or nothing when the template gave none.
+fn kept_as_rendered(defaults: &BTreeMap<String, String>) -> String {
+    if defaults.is_empty() {
+        return String::new();
+    }
+    let given = defaults
+        .iter()
+        .map(|(name, value)| format!("`{}` = `{}`", escaped(name), escaped(value)));
+    format!(
+        "; the text stays as rendered with {}",
+        given.collect::<Vec<_>>().join(", ")
     )
 }
 
