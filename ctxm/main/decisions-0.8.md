@@ -176,3 +176,11 @@ file at the RC.
   against `tasks.csv`; the docs say so in the fix item. The signal wording in `metrics-format.md`: fixed there too.
 - The apply plan marks only `collect-metrics.sh` as code-running, not the sourced `metrics/*.sh` (no shebang): saved as
   proposal `sourced-scripts-risk-mark` for ctxm; the owner's review of the collector at the RC lists every script file.
+
+## 4B's choices (foundation-worker `REQ-010-4B-two-versions`, f2c8a888 + b5994be2)
+- `flatten_at` built in 4B though the item does not list it: accepted; 4F and 5A name "4B's core function" and 5A
+  has no core scope.
+- The lineage lists each template once by name while walking every layer: accepted; listing a template twice needs a
+  version on `Ancestor`, an API contract change that is 5A's.
+- Proposals placed: `UnknownVersion { linked_from: None }` as not-found in the API → 5A; top-level per-template pins
+  beside `Walk::include_reference` → 4D. 4B's `Docs:` lines (behaviours.md line 26; glossary "layer", "clash") → W3.
