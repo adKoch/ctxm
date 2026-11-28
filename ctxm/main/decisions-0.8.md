@@ -545,3 +545,4 @@ file at the RC.
     a new request, not 0.8 (kept as a proposal, listed in the RC report); the clash warning in plan reviews is
     REQ-010 d and acceptance "two versions write one entry" ("when the project is planned … a warning names the
     entry"), owned by no item: `planner` adds the item (replan).
+- 4J report 2 (f0f06934): the rest placed in 4N/4K notes; inspector ∥ reviewer r1 on 4J.
