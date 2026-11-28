@@ -1,7 +1,9 @@
 //! The library and projects the preview scenarios share: `game-code` and `nix` each add a
 //! section to CLAUDE.md and a rule file of their own.
 
-use crate::library::Library;
+use crate::library::{
+    Library, LibraryAtCommit, OpenCommitError, Release, ReleaseStore, StoreError,
+};
 use std::collections::BTreeMap;
 
 use crate::apply::{plan_applying, ApplyRequest, Applying, LineMark};
@@ -92,14 +94,14 @@ pub(super) fn game_code_edited_by_owner() -> MemoryProject {
 pub(super) fn preview_at(project: &MemoryProject, draft: &Draft, commit: &str) -> DraftPreview {
     let project_builtins = builtins();
     let request = request_at(draft, commit, &project_builtins);
-    preview_draft(Library::of(&library_at(commit)), project, &request).unwrap()
+    preview_draft(at(&library_at(commit)), project, &request).unwrap()
 }
 
 /// The plan of applying `draft` on the library at `commit`, `C1` or `C2`.
 pub(super) fn planned_at(project: &MemoryProject, draft: &Draft, commit: &str) -> DraftPlan {
     let project_builtins = builtins();
     let request = request_at(draft, commit, &project_builtins);
-    plan_draft(Library::of(&library_at(commit)), project, &request).unwrap()
+    plan_draft(at(&library_at(commit)), project, &request).unwrap()
 }
 
 pub(super) fn library_at(commit: &str) -> MemoryStore {
@@ -138,4 +140,29 @@ pub(super) fn mark_of<'a>(file: &'a PreviewFile, line: &str) -> &'a LineMark {
 
 pub(super) fn layer(source: &str) -> LineMark {
     LineMark::Layer(source.to_string())
+}
+
+/// The library's past: it holds the commits `C1` and `C2`, as a real library does, and no release.
+pub(super) struct Past;
+
+impl ReleaseStore for Past {
+    fn list_releases(&self, _template: &str) -> Result<Vec<Release>, StoreError> {
+        Ok(Vec::new())
+    }
+
+    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {
+        let found = [C1, C2].into_iter().find(|known| *known == commit);
+        Ok(found.map(|known| LibraryAtCommit {
+            commit: known.to_string(),
+            library: Box::new(library_at(known)),
+        }))
+    }
+}
+
+/// The library at `commit` with its past.
+fn at(store: &MemoryStore) -> Library<'_> {
+    Library {
+        store,
+        releases: &Past,
+    }
 }

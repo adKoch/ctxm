@@ -11,8 +11,7 @@ its difference to the file on disk, written nowhere (TSK-160; REQ-009 §2.4–2.
 `start_draft(project, library_commit)` returns a `Draft` (`draft.md`) and writes nothing; the caller stores it with
 `compose_draft`.
 - A project with templates: its templates in the history's order (`update::template_names`), its values, and the
-  commit its templates are pinned to (the first's), and each template at a version as the project has it; a template at a
-  commit stays unpinned and follows the library (`../plans/apply/pins.md`).
+  commit its templates are pinned to (the first's), and each template at the pin the project has it, a commit pin too: applying a draft moves none (`../plans/apply/pins.md`).
 - A new folder, or a lock without templates: no templates, the lock's values if any, `library_commit`.
 - The project's own layer (`read_own_layer`, `draft-apply.md`), so an own part changes through a draft.
 

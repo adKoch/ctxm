@@ -126,26 +126,52 @@ fn a_version_pin_whose_release_moved_is_refused() {
 }
 
 #[test]
-fn a_draft_started_from_a_project_keeps_the_versions_and_lets_a_commit_follow_the_library() {
+fn a_started_draft_keeps_every_pin_and_applying_it_leaves_each_template_where_it_was() {
     let library = PinnedTemplates::new();
     let mut project = MemoryProject::default();
     for (template, to) in [
         ("coding", UpdateTo::Version(version("2.0"))),
-        ("lone", UpdateTo::Commit(library.commits[2].clone())),
+        ("lone", UpdateTo::Commit(library.commits[0].clone())),
     ] {
         let plan = applied(&library, &project, template, to);
         project.write_all(&plan).unwrap();
     }
+    let recorded = load_history(&project).unwrap().unwrap();
 
     let draft = start_draft(&project, library.opened()).unwrap();
 
-    let kept: BTreeMap<_, _> = [(
-        "coding".to_string(),
-        version_pin("2.0", &library.commits[0]),
-    )]
-    .into();
-    assert_eq!(draft.pins, kept);
-    assert_eq!(load_history(&project).unwrap().unwrap().templates.len(), 2);
+    let held: Vec<_> = draft
+        .templates
+        .iter()
+        .map(|name| &draft.pins[name])
+        .collect();
+    let pins_before: Vec<_> = recorded.templates.iter().map(|t| &t.pin).collect();
+    assert_eq!(held, pins_before);
+    assert_eq!(held[1], &TemplatePin::Commit(library.commits[0].clone()));
+    let planned = previewed_on(&library, &project, &draft);
+    let pins_after: Vec<_> = planned
+        .plan()
+        .history()
+        .templates
+        .iter()
+        .map(|t| &t.pin)
+        .collect();
+    assert_eq!(pins_after, pins_before);
+}
+
+fn previewed_on(
+    library: &PinnedTemplates,
+    project: &MemoryProject,
+    draft: &Draft,
+) -> crate::draft::DraftPlan {
+    let builtins = builtins();
+    let request = PreviewRequest {
+        draft,
+        source: "local",
+        commit: library.opened(),
+        project: &builtins,
+    };
+    plan_draft(library.library(), project, &request).unwrap()
 }
 
 fn applied(

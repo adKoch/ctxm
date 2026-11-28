@@ -21,7 +21,7 @@ Which pin a template is applied or drafted at, and how a draft holds it (behavio
 `Draft.pins` maps a template name to its `TemplatePin`; `templates` stays a list of names. A caller adds a template with `choose_pin` and inserts the result, so the refusal of a never-released template is the same as apply's.
 - **Plan (`draft/apply.rs`):** `drafting` gives each template its pin, checks the version pins and records them (`Drafting.pins`); a template without a pin is recorded at the request's commit, as before pins. A moved or deleted release is `PreviewError::Plan(ApplyError::Pin)`.
 - **Library changed:** `changed_templates` lists the templates without a pin when the request's commit is not the draft's; `library_changed()` is true only then. A pinned template never changes.
-- **Start:** `start_draft` keeps the version pins of the project; a template at a commit stays unpinned and follows the library, as `ctxm update` moves it.
+- **Start:** `start_draft` keeps every pin the project holds, commit pins too: applying a draft never moves a template, only `ctxm update` does. A draft moves one by setting its pin (`draft add` at a newer pin).
 - **Store:** `draft.toml` keeps format 1 with one `[pins.<template>]` table (`version` only for a version pin, then `commit`), checked as a lock's pin is (`pin_problem`: `InvalidPin`). A pin of a template the draft lacks is not stored, and a table of one is `PinWithoutTemplate` on read. A ctxm of before pins refuses the table as an unknown key.
 
 ## Tests
