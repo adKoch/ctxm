@@ -546,3 +546,10 @@ file at the RC.
     REQ-010 d and acceptance "two versions write one entry" ("when the project is planned … a warning names the
     entry"), owned by no item: `planner` adds the item (replan).
 - 4J report 2 (f0f06934): the rest placed in 4N/4K notes; inspector ∥ reviewer r1 on 4J.
+- Replan after 4H r1 (planner, `ctxm/tmp/REQ-010-plan/replan-4H.md`): items 4P (core), 4Q (cli), 4R (server,
+  contract, web client; foundation, boundary yes), 5V (web screens) for REQ-010 d in every plan; 4K after 4P/4Q/4R;
+  4L beside 4P; T-4 and T-5 wait for them. Main's answers appended to the plan: `unapply --template` is in;
+  `diff --incoming` is out; a remedy-trial failure gives a note, not a refusal; 4P keys a layer read now at the
+  opened commit as that commit, closing the known limit for warnings. The behaviour `use-two-versions` now spans
+  core, cli, server and web (recorded for the librarian's map). Proposals `project-status-version-facts-api` and
+  `show-template-clash-warning` are new requests after 0.8 (RC report).
