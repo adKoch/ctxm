@@ -743,3 +743,4 @@ file at the RC.
     edge; the double stays under `cfg(test)`. The adapter builds its shared-prefix case its own way. Main's decision
     on the owner's delegation; it sets the pattern for future ports and is recorded for the RC report as a proposed
     ADR-023.
+- 22:40 v0.8-cli-followups merged (5e580fe0) after reviewer PASS and inspection r1 with no blocking finding. Main's ruling: the nine nits are not a fix round; they wait as proposal `cli-followups-r1-nits` and are sorted with the group's proposals (finding 1, the 40-link bound, and finding 4, the non-UTF-8 option hint, are candidates for a fix item in v0.8-docs-files-followups). Cases 45-63 join the T-4 caselist.
