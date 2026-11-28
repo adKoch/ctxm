@@ -27,6 +27,9 @@ A layer is a template read at one state of the library (`layer.rs`). `LayerPin` 
 ## For a project
 `clashes_listed(library, &listed)` is `clashes` for templates each read at its own pin; `clashes` calls it with every template `Now`. `project_versions` (`../../../history/status-and-diff/versions.md`) groups its clashes per pair of pins for `ctxm status`, and every plan the core makes carries the same groups (`../../../history/plans/update/clashes.md`). The CLI and the API do not yet show a plan's warning.
 
+The API carries a plan's warning: `getIncoming` and `getDraftPreview` answer the groups, or one fixed word when the
+clashes could not be read, in `clashes` (`../../../../server/plan-warnings/README.md`).
+
 | Item | What it covers |
 |---|---|
 | `clash.md` | The clash warning and its remedy |
