@@ -553,3 +553,7 @@ file at the RC.
   opened commit as that commit, closing the known limit for warnings. The behaviour `use-two-versions` now spans
   core, cli, server and web (recorded for the librarian's map). Proposals `project-status-version-facts-api` and
   `show-template-clash-warning` are new requests after 0.8 (RC report).
+- 4H fix r1 (3f0f9c91). Main: the redundant `assert!(porcelain.contains("\tlocal\t"))` stays (it is harmless and
+  removing a check is refused by the guard; not worth an exception). Finding 3's tests pass on 4b20ec39 because the
+  refusal already worked; accepted (the finding was the missing test). The binary test of a `clash` record with a
+  non-empty remedy goes to 4Q, which moves the two-versions fixture into `tests/e2e/src/`.
