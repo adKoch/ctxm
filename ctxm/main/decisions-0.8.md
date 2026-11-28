@@ -648,3 +648,13 @@ file at the RC.
     the unread note in update, `draft show` and `unapply --template`, and the `damage_manifest` doc). Nit 15: the
     two-versions README line names the CLI reviews only; 4R adds the API replies to it (4R's scope gains the page).
   - The inspector's `Docs:` lines in 4Q's scope are fixed.
+- 4R submitted (c81926d6). Main rules its four points: (1) `clashes` as a state union (`read` with groups, `unread`
+  alone) rather than a boolean beside a list: accepted, it carries the 4P r1 ruling across the boundary; (2) the new
+  `wiki/pages/server/plan-warnings/` folder and its `server/README.md` row: accepted (the scoped pages were full);
+  (3) `getIncoming` names no remedy (an update moves every listed template to its latest release, so none is newer):
+  accepted, 5V and T-4 expect the remedy on the draft screen only; (4) `PinKind` lists `now` though no plan sends it:
+  accepted, a total mapping of the core's words (rule 9). The two-versions README line 28 is written whole by 4Q's
+  fix round (CLI reviews and the two replies), not by 4R. Proposals: the unopenable-release fixture and the shared
+  two-versions fixture for the server tests go to 4K; core `pin_words()` and a core word for the clash state go to 4K
+  (rule 9: the state word is today the server's serde tag); 4N keeps `unread()` removable; "why clashes were not
+  read" on the web is an RC feel item.
