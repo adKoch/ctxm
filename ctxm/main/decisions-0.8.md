@@ -707,3 +707,9 @@ file at the RC.
     the labels are tested.
   - Nits 3, 4, 6, 7, 8 as written (3: a unit test of `pinWords` including `now`; the `?.` stays until 4K's `oneOf`;
     8: `pinWords` joins `draft/words.ts`). The inspector's `Docs:` lines on the web-ui pages are fixed.
+- v0.8-query-fields-refused submitted (b9548622): 14 of 20 operations had accepted an undeclared field, four of them
+  writes. Main accepts the one mechanism (`Params<T>` with a closed `T`, `NoParameters` as one extractor argument on
+  the nine operations without parameters). Main takes the wording proposal into the item before review: the server's
+  refusal says the stub's words ("unknown query parameter `x`", and its duplicate form), one line, not axum's
+  "Failed to deserialize query string: …", which reads as an internal error; the contract example and the test follow.
+  The `Docs:` lines on the server pages are fixed in the same step.
