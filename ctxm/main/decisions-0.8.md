@@ -372,3 +372,10 @@ file at the RC.
   library's commit, ruled by nit 3) and the newer-format test input 2 → 3 (format 2 is now read): accepted. The tier
   question is settled: `scripts/check.sh` runs the Rust e2e tests (`cargo test --workspace`); `tiers.md` is right.
   Proposal: `scripts/test.sh` runs one crate or test binary → `test-script-filter`.
+
+## 4E's points (standard-worker `REQ-010-4E-cli-update`, 8c5bc922)
+- The `mark` porcelain record for `downgrade` names the template in its path field: accepted (documented).
+- No test compares the fixed words across core, contract and clients (multi-component rule 9 asks for one): decided,
+  5B adds it (core `words.rs`, `openapi.yaml` enums, the web types; at least the mark words), together with adding
+  `downgrade` to the web `Mark` type. Sent to 5B.
+- "Updated template … to commit <c>" for a version pin: kept as built for 0.8; the owner judges the wording at RC.
