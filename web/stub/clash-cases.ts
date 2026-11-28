@@ -1,7 +1,7 @@
 // The stub's plan clash warnings (REQ-010 d, contract 0.7.0), from the contract's `twoVersions` and `clashesUnread`
 // examples of getIncoming and getDraftPreview. The project with several templates answers both operations with the
-// examples' groups and a group of the stub's own with hostile names; `StubProjects.loseClashes` then makes its plans
-// answer that the clashes could not be read.
+// examples' groups; the draft adds a group of the stub's own with hostile names and a remedy, which getIncoming never
+// names. `StubProjects.loseClashes` then makes its plans answer that the clashes could not be read.
 
 import type { ClashGroup, PlanClashes } from "../src/lib/api/clash-types.ts";
 import type { DraftPreview } from "../src/lib/api/draft-types.ts";
@@ -20,10 +20,10 @@ export const CLASH_HOSTILE_TEMPLATE = HOSTILE.markup;
 /** Its fragment, with an RLO, and its target, with a ZWSP. */
 export const CLASH_HOSTILE_ENTRY = { fragment: `rules/${HOSTILE.rlo}`, target: `${HOSTILE.zwsp}.md` } as const;
 
-/** The examples' groups, then the hostile group. */
+/** The examples' groups; the draft's then the hostile group. */
 export function twoVersionsClashes(examples: ContractExamples): StubClashes {
   const read = clashesOf(examples, "twoVersions");
-  return { incoming: withHostileGroup(read.incoming), draft: withHostileGroup(read.draft) };
+  return { incoming: read.incoming, draft: withHostileGroup(read.draft) };
 }
 
 /** The word alone, as the contract's `clashesUnread` examples hold it. */
@@ -44,11 +44,11 @@ function withHostileGroup(clashes: PlanClashes): PlanClashes {
   return { state: "read", groups: [...clashes.groups, hostileGroup()] };
 }
 
-/** A commit against a version, with a remedy, every name hostile. */
+/** Two versions, with a remedy, every name hostile: only two version pins have a remedy. */
 function hostileGroup(): ClashGroup {
   return {
     template: label(CLASH_HOSTILE_TEMPLATE),
-    replaced: { kind: "commit", version: null, commit: "3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4" },
+    replaced: { kind: "version", version: "2.0", commit: null },
     used: { kind: "version", version: "3.0", commit: null },
     removedBy: { release: label(`${HOSTILE.zwsp}@1.1`), links: label(`${CLASH_HOSTILE_TEMPLATE}@3.0`) },
     entries: [{ fragment: label(CLASH_HOSTILE_ENTRY.fragment), target: label(CLASH_HOSTILE_ENTRY.target) }],

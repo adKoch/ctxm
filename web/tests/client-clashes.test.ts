@@ -24,13 +24,14 @@ function named(group: ClashGroup, pin: "replaced" | "used"): string {
 }
 
 describe("a plan's clash warning", () => {
-  // catches: the stub (so every screen test) answering an update without the contract's clash groups, or with pins in another shape than the server sends.
+  // catches: the stub (so every screen test) answering an update without the contract's clash groups, with pins in another shape than the server sends, or with a remedy getIncoming never names.
   it("names the two versions an update's templates read, with no remedy", async () => {
     const { api } = recordingClient();
-    const [group] = groupsOf((await api.getIncoming(SEVERAL)).clashes);
+    const groups = groupsOf((await api.getIncoming(SEVERAL)).clashes);
+    const [group] = groups;
 
     expect(group && [named(group, "replaced"), named(group, "used")]).toEqual(["coding@2.0", "coding@3.0"]);
-    expect(group?.removedBy).toBeNull();
+    expect(groups.map((each) => each.removedBy)).toEqual(groups.map(() => null));
     expect(group?.entries.map((entry) => [entry.fragment.raw, entry.target.raw])).toEqual([
       ["coding/notes.md", "coding.md"],
     ]);
@@ -64,25 +65,26 @@ describe("a plan's clash warning", () => {
   });
 
   // catches: a hostile name of a clash given raw where a screen displays it, so markup or an RLO reaches the page.
-  it("gives hostile names of a clash as labels whose shown form is escaped", async () => {
+  it("gives hostile names of a draft's clash as labels whose shown form is escaped", async () => {
     const { api } = recordingClient();
-    for (const clashes of [(await api.getIncoming(SEVERAL)).clashes, (await api.getDraftPreview(SEVERAL)).clashes]) {
-      const hostile = groupsOf(clashes).at(-1);
+    const hostile = groupsOf((await api.getDraftPreview(SEVERAL)).clashes).at(-1);
 
-      expect(hostile?.template.raw).toBe(CLASH_HOSTILE_TEMPLATE);
-      expect(hostile?.entries[0]?.fragment.raw).toBe(CLASH_HOSTILE_ENTRY.fragment);
-      const shown = [
-        hostile?.template,
-        hostile?.entries[0]?.fragment,
-        hostile?.entries[0]?.target,
-        hostile?.removedBy?.release,
-      ];
-      expect(shown.map((label) => label?.shown)).toEqual([
-        '<img src=x onerror=\\"alert(1)\\">',
-        "rules/invoice\\u{202e}exe.md",
-        "zero\\u{200b}width.md",
-        "zero\\u{200b}width@1.1",
-      ]);
-    }
+    expect(hostile && [named(hostile, "replaced"), named(hostile, "used")]).toEqual([
+      `${CLASH_HOSTILE_TEMPLATE}@2.0`,
+      `${CLASH_HOSTILE_TEMPLATE}@3.0`,
+    ]);
+    expect(hostile?.entries[0]?.fragment.raw).toBe(CLASH_HOSTILE_ENTRY.fragment);
+    const shown = [
+      hostile?.template,
+      hostile?.entries[0]?.fragment,
+      hostile?.entries[0]?.target,
+      hostile?.removedBy?.release,
+    ];
+    expect(shown.map((label) => label?.shown)).toEqual([
+      '<img src=x onerror=\\"alert(1)\\">',
+      "rules/invoice\\u{202e}exe.md",
+      "zero\\u{200b}width.md",
+      "zero\\u{200b}width@1.1",
+    ]);
   });
 });
