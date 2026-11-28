@@ -3,8 +3,10 @@
 //! same way, and refuse a name the library lacks the same way; the core decides whether the
 //! version or the commit exists.
 
+use std::fmt::Display;
+
 use ctxm_core::apply::{choose_pin, ApplyError};
-use ctxm_core::history::TemplatePin;
+use ctxm_core::history::{AppliedTemplate, TemplatePin};
 use ctxm_core::library::{escaped, Library, LibraryError, TemplateReference};
 use ctxm_core::update::UpdateTo;
 use ctxm_library_git::GitLibrary;
@@ -36,15 +38,31 @@ impl Named {
         choose_pin(Library::of(library), &self.name, &self.to).map_err(|error| self.refused(&error))
     }
 
-    /// The core's refusal, led by why a name with `@` was read as a name when the library lacks
-    /// it, and the CLI's note that nothing was written.
+    /// The core's refusal of the plan, led by why the name was read as a name when the library
+    /// lacks the template the user named.
     pub fn refused(&self, error: &ApplyError) -> CliError {
-        let hint = match error {
-            ApplyError::Library(LibraryError::UnknownTemplate { .. }) => at_sign_hint(&self.name),
-            _ => String::new(),
-        };
-        CliError::Failed(format!("{hint}{error}; nothing was written"))
+        planning_refused(&self.at_sign_hint_for(error), error)
     }
+
+    /// The hint only where it applies: the template the user named is missing, not one it links.
+    fn at_sign_hint_for(&self, error: &ApplyError) -> String {
+        match error {
+            ApplyError::Library(LibraryError::UnknownTemplate {
+                template,
+                linked_from: None,
+            }) if *template == self.name => at_sign_hint(&self.name),
+            _ => String::new(),
+        }
+    }
+}
+
+/// The one refusal of an apply-family plan (`apply`, `draft add`, `update`): the hint, the core's
+/// text, then the CLI's note that nothing was written, once at the end. A text of several lines
+/// (a render failure lists each error) gets the note on a line of its own.
+pub fn planning_refused(hint: &str, error: &dyn Display) -> CliError {
+    let text = error.to_string();
+    let separator = if text.contains('\n') { "\n" } else { "; " };
+    CliError::Failed(format!("{hint}{text}{separator}nothing was written"))
 }
 
 /// Why `team@x` is read as a name: only what follows the last `@`, when it is a version, is one.
@@ -80,3 +98,15 @@ pub fn pin_named(name: &str, pin: &TemplatePin) -> String {
         TemplatePin::Commit(commit) => format!("{} (commit {})", escaped(name), escaped(commit)),
     }
 }
+
+/// `coding@2.1-b` for a template pinned to a version, the bare name for a commit pin: the commit
+/// is named beside it, so a version never hides which library state is read.
+pub fn named_at_pin(applied: &AppliedTemplate) -> String {
+    match applied.pin.version() {
+        Some(version) => format!("{}@{version}", escaped(&applied.name)),
+        None => escaped(&applied.name),
+    }
+}
+
+#[cfg(test)]
+mod tests;

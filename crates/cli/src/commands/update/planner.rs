@@ -11,7 +11,7 @@ use ctxm_library_git::GitLibrary;
 
 use super::moves::{named, Moves};
 use crate::commands::apply::project_builtins;
-use crate::commands::named::at_sign_hint;
+use crate::commands::named::{at_sign_hint, planning_refused};
 use crate::commands::status::{managed_history, project};
 use crate::error::CliError;
 
@@ -143,11 +143,7 @@ fn refused(error: UpdateError) -> CliError {
     }
 }
 
-/// The core's refusal, led by why a name with `@` was read as a name, and the CLI's note that
-/// nothing was written.
+/// The core's refusal, led by why a name with `@` was read as a name.
 fn not_applied(error: &UpdateError, template: &str) -> CliError {
-    CliError::Failed(format!(
-        "{}{error}; nothing was written",
-        at_sign_hint(template)
-    ))
+    planning_refused(&at_sign_hint(template), error)
 }

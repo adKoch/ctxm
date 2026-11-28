@@ -8,7 +8,7 @@ use ctxm_core::library::{escaped, OWN_LAYER};
 use ctxm_core::status::{project_status, FileState, FileStatus, ProjectStatus, ProjectVersions};
 use ctxm_project_fs::ProjectDir;
 
-use super::apply::review::named_at_pin;
+use super::named::named_at_pin;
 use crate::environment::Environment;
 use crate::error::{shown, CliError};
 use crate::exit::ExitStatus;

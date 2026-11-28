@@ -8,6 +8,7 @@ use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::escaped;
 
 use super::reviewed::ReviewedFile;
+use crate::commands::named::named_at_pin;
 use crate::style::Style;
 
 /// Where the details under a file line start: after the widest change name and a space.
@@ -36,15 +37,6 @@ pub fn heading(applied: &AppliedTemplate) -> String {
         escaped(applied.pin.commit()),
         escaped(&applied.source)
     )
-}
-
-/// `coding@2.1-b` for a template pinned to a version, the bare name for a commit pin: the commit
-/// is named beside it, so a version never hides which library state is read.
-pub fn named_at_pin(applied: &AppliedTemplate) -> String {
-    match applied.pin.version() {
-        Some(version) => format!("{}@{version}", escaped(&applied.name)),
-        None => escaped(&applied.name),
-    }
 }
 
 /// A file's line, then its marks, warnings and note, indented.
