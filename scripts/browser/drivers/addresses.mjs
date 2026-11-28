@@ -38,6 +38,11 @@ async function expectKeptByReload(visit, screen) {
   return before.text;
 }
 
+/**
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {import("../lib/screens.mjs").Screen} screen
+ * @param {string} when
+ */
 async function expectHostileEscaped(visit, screen, when) {
   if (screen.name === HOSTILE_SCREEN) await expectShownEscaped(visit, `the ${screen.name} ${when}`);
 }
@@ -46,6 +51,8 @@ async function expectHostileEscaped(visit, screen, when) {
  * The walk back reaches the entry openApp loaded only while the tour's first screen is where the app lands, so that
  * opening it added no entry: the history is then the blank page the browser starts on and one entry per screen. A
  * screen put before the first, or an app that lands elsewhere, would leave that entry unread; this fails instead.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {import("../lib/screens.mjs").Screen[]} tour
  */
 async function expectOneEntryPerScreen({ page, report }, tour) {
   const entries = await page.evaluate("history.length");
@@ -58,9 +65,13 @@ async function expectOneEntryPerScreen({ page, report }, tour) {
 /**
  * The tour left one history entry per screen, in its order: back walks them to the first, forward to the last. Each
  * entry is read for the token as it is shown.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {import("../lib/screens.mjs").Screen[]} tour
+ * @param {string[]} shown
  * @returns {Promise<string[]>} where the token was found
  */
 async function expectKeptByBackAndForward(visit, tour, shown) {
+  /** @type {string[]} */
   const holdingToken = [];
   for (let index = tour.length - 2; index >= 0; index -= 1) {
     await visit.page.back();
@@ -75,20 +86,33 @@ async function expectKeptByBackAndForward(visit, tour, shown) {
   return holdingToken;
 }
 
+/**
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {string} way
+ * @param {{ screen: import("../lib/screens.mjs").Screen, text: string }} expected
+ */
 async function expectShownAt(visit, way, { screen, text }) {
   const before = { address: screen.address, text };
   const after = await shownScreen(visit.page);
   expectSame(visit, { before, after }, `${way} comes to the ${screen.name} at its address, showing what it showed`);
 }
 
-/** The verdict names the address the tab came to when it is not the one expected, unless it holds the token. */
+/**
+ * The verdict names the address the tab came to when it is not the one expected, unless it holds the token.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {{ before: { address: string, text: string }, after: { address: string, text: string } }} changes
+ * @param {string} what
+ */
 function expectSame({ report }, { before, after }, what) {
   const shown = after.address.includes("token") ? "an address holding the token" : after.address;
   const elsewhere = after.address === before.address ? "" : `; came to ${shown}`;
   report.expect(after.address === before.address && after.text === before.text, `${what}${elsewhere}`);
 }
 
-/** Whether the token the server printed is in the entry shown: its address or state, the title or the text. */
+/**
+ * Whether the token the server printed is in the entry shown: its address or state, the title or the text.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ */
 async function holdsToken(visit) {
   const token = JSON.stringify(new URL(visit.address).hash.replace(/^#token=/, ""));
   const holding = await visit.page.evaluate(
@@ -97,7 +121,12 @@ async function holdsToken(visit) {
   return holding > 0;
 }
 
-/** Each history entry the walk comes to is read as it is shown, so the entries between the ends are read too. */
+/**
+ * Each history entry the walk comes to is read as it is shown, so the entries between the ends are read too.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {string[]} holdingToken
+ * @param {string} where
+ */
 async function noteIfHoldingToken(visit, holdingToken, where) {
   if (await holdsToken(visit)) holdingToken.push(where);
 }

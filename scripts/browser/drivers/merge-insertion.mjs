@@ -56,30 +56,34 @@ function chosenInsertion({ INSERT = "text", REPEAT = "4" }) {
   if (!/^[1-9][0-9]*$/.test(REPEAT) || Number(REPEAT) > MOST_ROUNDS) {
     throw new Refusal(`REPEAT must be a whole number from 1 to ${MOST_ROUNDS}; nothing was driven`);
   }
-  return { insert: INSERTIONS[INSERT], rounds: Number(REPEAT) };
+  return { insert: INSERTIONS[/** @type {keyof typeof INSERTIONS} */ (INSERT)], rounds: Number(REPEAT) };
 }
 
-/** A fresh load each round, so no round starts from the last one's editor. */
+/**
+ * A fresh load each round, so no round starts from the last one's editor.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {string} file
+ */
 async function openTheConflict(visit, file) {
   await openApp(visit.page, visit.address);
   await clickLeaving(visit.page, "Projects");
   const links = await projectLinks(visit.page);
-  await clickLeaving(
-    visit.page,
-    links.find((link) => link.endsWith("/game")),
-  );
+  await clickLeaving(visit.page, /** @type {string} */ (links.find((link) => link.endsWith("/game"))));
   await openConflict(visit.page, `resolve ${file}`);
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit */
 function insertAsText(visit) {
   return insertMergeResult(visit.page, INSERTED);
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit */
 async function pasteSynthetically(visit) {
   await selectMergeResult(visit.page);
   await visit.page.evaluate(SYNTHETIC_PASTE);
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit */
 async function pasteFromClipboard(visit) {
   const permissions = {
     permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"],

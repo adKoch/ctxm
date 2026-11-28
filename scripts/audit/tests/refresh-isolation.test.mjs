@@ -12,7 +12,10 @@ const NEWER = { rustsec: "c".repeat(40), github: "d".repeat(40) };
 const REWRITE = '[url "https://mirror.example/"]\n\tinsteadOf = https://github.com/\n';
 const SSH_REWRITE = '[url "git@github.com:"]\n\tinsteadOf = https://github.com/\n';
 
-/** The refresh asked the true upstreams: it installed the lock pinning their newest commits. */
+/**
+ * The refresh asked the true upstreams: it installed the lock pinning their newest commits.
+ * @param {ReturnType<typeof import("./refresh-run.mjs").runRefresh>} run
+ */
 function assertInstalled(run) {
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /^flake\.lock pins the new data;/m);
@@ -26,7 +29,9 @@ function plantFile(folder, name, text) {
   writeFileSync(join(folder, name), text);
 }
 
-/** @param {{ plant?: Parameters<typeof runRefresh>[0]["plant"], callerEnvironment?: Record<string, string> }} hostile */
+/**
+ * @param {{ plant?: Parameters<typeof runRefresh>[0]["plant"], callerEnvironment?: Record<string, string> }} hostile
+ */
 function refreshWith(hostile) {
   return runRefresh({ upstream: NEWER, resolved: NEWER, ...hostile });
 }
@@ -62,6 +67,7 @@ const SOMEONE_ELSE = { rustsec: "9".repeat(40), github: "9".repeat(40) };
 /**
  * The refresh got no answer it could use: nothing installed, though nix resolved the commits someone else answers
  * with, so without the refusal the lock pinning them would be installed.
+ * @param {ReturnType<typeof import("./refresh-run.mjs").runRefresh>} run
  */
 function assertNotAnswered(run) {
   assert.equal(run.status, 1, run.stdout);
@@ -75,6 +81,7 @@ function assertNotAnswered(run) {
 // catches: GIT_CONFIG_NOSYSTEM is dropped, and a rewrite in the system's git configuration sends the question
 // elsewhere.
 test("an insteadOf in the system's git configuration does not send the question elsewhere", () => {
+  /** @param {{ root: string, home: string, scratch: string }} places */
   const plant = ({ scratch }) => plantFile(join(scratch, "stand-in-marks"), "system-gitconfig", REWRITE);
   assertInstalled(refreshWith({ plant }));
 });

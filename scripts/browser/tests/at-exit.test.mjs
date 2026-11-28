@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 
 const AT_EXIT = new URL("../lib/at-exit.mjs", import.meta.url).href;
+/** @type {string} */
 let marks;
 
 beforeEach(() => {
@@ -20,6 +21,7 @@ afterEach(() => rmSync(marks, { recursive: true, force: true }));
 /**
  * Runs the script after the import of at-exit.mjs with `mark(name)`, and `failing(times)`: a function that throws
  * the first `times` calls. @returns {{ status: number | null, errors: string[], marked: string[] }}
+ * @param {string} script
  */
 function runWithStops(script) {
   const program = `import { stoppedAtExit, finishStops } from ${JSON.stringify(AT_EXIT)};

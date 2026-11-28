@@ -16,6 +16,7 @@ export const HOSTILE_SCREEN = "hostile project";
  * @returns {import("../../lib/screens.mjs").Screen[]} in the order of a visit
  */
 export function tourOf(root) {
+  /** @param {string} folder */
   const project = (folder) => `#/project/${encodeURIComponent(join(root.folder, folder))}`;
   return [
     { name: "library", address: "#/library", heading: "Library" },

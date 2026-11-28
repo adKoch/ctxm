@@ -24,7 +24,12 @@ const A_FLAKE_SCRIPT = "/nix/store/rfdvhfbdhrr2ijcm9vnbydbbw329wswq-util-linux-m
 
 afterEach(stopWhatIsLeft);
 
-/** Presses the key and waits for the script's end: the run must be gone by then, not only stopped later by its watch. */
+/**
+ * Presses the key and waits for the script's end: the run must be gone by then, not only stopped later by its watch.
+ * @param {ReturnType<typeof import("./terminal.mjs").startOnTerminal>} terminal
+ * @param {import("./budgeted-script.mjs").RunProcesses} run
+ * @param {keyof typeof import("./terminal.mjs").KEYS} key
+ */
 async function endByKey(terminal, run, key) {
   terminal.press(key);
   const end = await terminal.ended;
@@ -33,7 +38,11 @@ async function endByKey(terminal, run, key) {
   return end.status;
 }
 
-/** Whether the holder and every process of the run's group are stopped (state T), or none of them is. */
+/**
+ * Whether the holder and every process of the run's group are stopped (state T), or none of them is.
+ * @param {import("./budgeted-script.mjs").RunProcesses} run
+ * @param {boolean} expected
+ */
 function areSuspended(run, expected) {
   const pids = [run.holder, ...run.processes.filter((process) => process.group === run.group)].map((p) => p.pid);
   return pids.every((pid) => (readProcess(pid)?.state === "T") === expected);

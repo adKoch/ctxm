@@ -18,7 +18,10 @@ function endRecord(files, comment = "") {
   return record;
 }
 
-/** Files' bytes (left out), a zip64 end record giving `files`, its locator and a plain end record of 0xffff. */
+/**
+ * Files' bytes (left out), a zip64 end record giving `files`, its locator and a plain end record of 0xffff.
+ * @param {number} files
+ */
 function zip64Archive(files, leading = 64) {
   const record = Buffer.alloc(56);
   record.writeUInt32LE(ZIP64_END_RECORD, 0);

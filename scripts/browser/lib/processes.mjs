@@ -12,6 +12,7 @@ export function runningProcesses() {
     .map((entry) => ({ pid: Number(entry), args: argumentsOf(entry) }));
 }
 
+/** @param {number | string} pid a process number, or the name of its folder in /proc */
 function argumentsOf(pid) {
   try {
     return readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0");
@@ -20,7 +21,11 @@ function argumentsOf(pid) {
   }
 }
 
-/** Sends the signal to the PID; one that ended between the listing and the signal is no error. */
+/**
+ * Sends the signal to the PID; one that ended between the listing and the signal is no error.
+ * @param {number} pid
+ * @param {NodeJS.Signals} signal
+ */
 export function killIfAlive(pid, signal) {
   try {
     process.kill(pid, signal);
@@ -57,7 +62,10 @@ export function waitSynchronouslyFor(answer, milliseconds) {
   return answer();
 }
 
-/** Blocks the thread for the time: inside an exit handler no other wait runs. */
+/**
+ * Blocks the thread for the time: inside an exit handler no other wait runs.
+ * @param {number} milliseconds
+ */
 export function pause(milliseconds) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
 }

@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { ListProblem, parseAcceptedList, requireScannedLocks, splitAccepted } from "../accepted.mjs";
 import { RAW_CONTROL } from "./reports.mjs";
 
+/** @type {Record<string, string>} */
 const ENTRY = {
   lock: "Cargo.lock",
   package: "libz-sys",
@@ -19,7 +20,12 @@ function listOf(...entries) {
   return entries.map((entry) => `${JSON.stringify(entry)}\n`).join("");
 }
 
-/** Asserts the text is refused at the line for the reason. */
+/**
+ * Asserts the text is refused at the line for the reason.
+ * @param {string} text
+ * @param {number} line
+ * @param {RegExp} reason
+ */
 function assertRefused(text, line, reason) {
   assert.throws(
     () => parseAcceptedList(text),

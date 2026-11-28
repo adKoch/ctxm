@@ -11,13 +11,19 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { copyScripts, flakeHashOf, scriptEnvironment } from "./scratch.mjs";
 
-/** What the browser shell sets, for the copy at that root. */
+/**
+ * What the browser shell sets, for the copy at that root.
+ * @param {string} root
+ */
 const inBrowserShell = (root) => ({ CTXM_SHELL: "browser", CTXM_FLAKE_HASH: flakeHashOf(root), CTXM_DEVSHELL: "1" });
 const IN_DEV_SHELL = { CTXM_DEVSHELL: "1" };
 const ESCAPE = String.fromCharCode(27);
 const MARKING_TOOLS = ["node", "cargo"];
 
-/** Writes a `node` and a `cargo` that only leave the mark `tool-started`, and returns a PATH with them first. */
+/**
+ * Writes a `node` and a `cargo` that only leave the mark `tool-started`, and returns a PATH with them first.
+ * @param {string} root
+ */
 function pathWithMarkingTools(root) {
   const bin = join(root, "..", "bin");
   mkdirSync(bin);
@@ -28,7 +34,12 @@ function pathWithMarkingTools(root) {
   return `${bin}:${process.env.PATH ?? ""}`;
 }
 
-/** Runs the copy's script with the shell's mark set, inside a budget, and returns its status and output. */
+/**
+ * Runs the copy's script with the shell's mark set, inside a budget, and returns its status and output.
+ * @param {string} root
+ * @param {string} script
+ * @param {Record<string, string>} variables
+ */
 function runScript(root, script, variables) {
   const run = spawnSync("bash", [join(root, "scripts", script)], {
     cwd: root,
@@ -38,13 +49,23 @@ function runScript(root, script, variables) {
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
 }
 
-/** Runs it with the marking tools and returns the run and whether any `node` or `cargo` was started. */
+/**
+ * Runs it with the marking tools and returns the run and whether any `node` or `cargo` was started.
+ * @param {string} root
+ * @param {string} script
+ * @param {Record<string, string>} shellMark
+ */
 function runWithoutTools(root, script, shellMark) {
   const run = runScript(root, script, { ...shellMark, PATH: pathWithMarkingTools(root) });
   return { ...run, toolStarted: existsSync(join(root, "..", "bin", "tool-started")) };
 }
 
-/** A refusal: exit 1 and one `error:` line that starts and ends as given, and no tool started. */
+/**
+ * A refusal: exit 1 and one `error:` line that starts and ends as given, and no tool started.
+ * @param {ReturnType<typeof runWithoutTools>} run
+ * @param {string} start
+ * @param {string} consequence
+ */
 function assertRefused(run, start, consequence) {
   assert.equal(run.status, 1, run.stdout + run.stderr);
   const lines = run.stderr.trim().split("\n");

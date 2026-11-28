@@ -74,6 +74,7 @@ test("a step that ignores its stop is killed when the grace is over, before chec
   const run = await processesOfReadyRun(script);
   // The body was ready before its budget of 1 s ended; the time of its mark does not wait for the look above.
   const readyAt = statSync(join(script.marks, "ready")).mtimeMs;
+  /** @param {string} step */
   const reported = (step) => new RegExp(`^${step} `, "m").test(check.printed.stdout);
   assert.ok(await holdsWithin(() => reported(DEAF_STEP), NEXT_STEP_WAIT_MS), check.printed.stdout);
   assert.ok(Date.now() - readyAt >= GRACE_MS, "the step was killed before its grace of 5 s was over");
@@ -90,7 +91,9 @@ async function signalsIgnoredInRun() {
   assert.deepEqual(end, { status: 0, signal: null });
   const status = readFileSync(join(script.marks, "status"), "utf8");
   const mask = BigInt(`0x${/^SigIgn:\s*([0-9a-f]+)$/m.exec(status)?.[1]}`);
-  return Object.keys(SIGNAL_NUMBERS).filter((name) => (mask >> BigInt(SIGNAL_NUMBERS[name] - 1)) & 1n);
+  return Object.keys(SIGNAL_NUMBERS).filter(
+    (name) => (mask >> BigInt(SIGNAL_NUMBERS[/** @type {keyof typeof SIGNAL_NUMBERS} */ (name)] - 1)) & 1n,
+  );
 }
 
 // catches: a run starts with INT ignored, as bash starts a background command: Ctrl-C handling in a tool does nothing.

@@ -37,6 +37,7 @@ export function finishStops() {
   return unfinished.size;
 }
 
+/** @param {{ what: string, stop: () => void, failure?: unknown, reported?: boolean }} entry */
 function stopNow(entry) {
   try {
     entry.stop();

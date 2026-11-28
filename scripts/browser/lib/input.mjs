@@ -2,7 +2,10 @@
 
 import { sleep } from "./page.mjs";
 
-/** `code` and Windows key code per named key; Enter and the space carry their text, or a button does not act on them. */
+/**
+ * `code` and Windows key code per named key; Enter and the space carry their text, or a button does not act on them.
+ * @type {Record<string, { code: string, windowsVirtualKeyCode: number, text?: string }>}
+ */
 const NAMED_KEYS = {
   Tab: { code: "Tab", windowsVirtualKeyCode: 9 },
   Enter: { code: "Enter", windowsVirtualKeyCode: 13, text: "\r" },
@@ -28,7 +31,11 @@ export async function press(page, key, { shift = false } = {}) {
   await sleep(60);
 }
 
-/** A letter or a digit, whose `code` and key code follow from it; any other character has its own, not known here. */
+/**
+ * A letter or a digit, whose `code` and key code follow from it; any other character has its own, not known here.
+ * @param {string} character
+ * @param {boolean} shift
+ */
 function characterKey(character, shift) {
   const upper = character.toUpperCase();
   if (/^[A-Z]$/.test(upper)) {
@@ -40,23 +47,38 @@ function characterKey(character, shift) {
   throw new Error(`press knows letters, digits and the keys of NAMED_KEYS, not ${JSON.stringify(character)}`);
 }
 
-/** Inserts text at the selection in one go, as an input method does. */
+/**
+ * Inserts text at the selection in one go, as an input method does.
+ * @param {import("./page.mjs").Page} page
+ * @param {string} text
+ */
 export function insertText(page, text) {
   return page.command("Input.insertText", { text });
 }
 
-/** Focuses the first element the selector finds; fails when there is none. */
+/**
+ * Focuses the first element the selector finds; fails when there is none.
+ * @param {import("./page.mjs").Page} page
+ * @param {string} selector
+ */
 export function focus(page, selector) {
   const wanted = JSON.stringify(selector);
   return page.evaluate(`(document.querySelector(${wanted})||{focus(){throw new Error('no '+${wanted})}}).focus()`);
 }
 
-/** Selects all in the focused field or editor, by the browser's own command. */
+/**
+ * Selects all in the focused field or editor, by the browser's own command.
+ * @param {import("./page.mjs").Page} page
+ */
 export function selectAll(page) {
   return page.command("Input.dispatchKeyEvent", { type: "keyDown", key: "a", code: "KeyA", commands: ["selectAll"] });
 }
 
-/** Types the lines into the focused editor, Enter between them; an empty last line ends the text with a line break. */
+/**
+ * Types the lines into the focused editor, Enter between them; an empty last line ends the text with a line break.
+ * @param {import("./page.mjs").Page} page
+ * @param {string[]} lines
+ */
 export async function typeLines(page, lines) {
   for (const [index, line] of lines.entries()) {
     if (index > 0) await press(page, "Enter");
@@ -64,7 +86,12 @@ export async function typeLines(page, lines) {
   }
 }
 
-/** Replaces the content of the field the selector finds, once it is there; an empty text clears it. */
+/**
+ * Replaces the content of the field the selector finds, once it is there; an empty text clears it.
+ * @param {import("./page.mjs").Page} page
+ * @param {string} selector
+ * @param {string} text
+ */
 export async function setField(page, selector, text) {
   await page.waitFor(`!!document.querySelector(${JSON.stringify(selector)})`, `the field ${selector}`);
   await focus(page, selector);

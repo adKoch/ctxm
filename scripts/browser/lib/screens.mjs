@@ -21,7 +21,11 @@ const LEAVE_UNSAVED = `(()=>{const d=document.querySelector('dialog[open]');cons
 export const MERGE_RESULT_LINES = "[...document.querySelectorAll('.cm-merge-a .cm-line')].map(l=>l.textContent)";
 const PROJECT_LINKS = `[...document.querySelectorAll('main section.card button, main section.card a')].map(b=>b.textContent.trim())`;
 
-/** Loads the app at the address `ctxm serve` printed and waits for its navigation. */
+/**
+ * Loads the app at the address `ctxm serve` printed and waits for its navigation.
+ * @param {import("./page.mjs").Page} page
+ * @param {string} address
+ */
 export async function openApp(page, address) {
   await page.load(address);
   await page.waitFor("!!document.querySelector('nav')", "the app to load");
@@ -62,7 +66,10 @@ export async function shownScreen(page) {
   return page.evaluate(`({address:location.hash,text:${SCREEN_TEXT}})`);
 }
 
-/** Waits until the screen's text is the same twice, a moment apart: what the screen loads has come. */
+/**
+ * Waits until the screen's text is the same twice, a moment apart: what the screen loads has come.
+ * @param {import("./page.mjs").Page} page
+ */
 export async function screenSettles(page) {
   let before = await page.evaluate(SCREEN_TEXT);
   for (let waited = 0; waited < SETTLE_MS; waited += SETTLE_POLL_MS) {
@@ -74,54 +81,83 @@ export async function screenSettles(page) {
   throw new Error(`the screen's text still changed after ${SETTLE_MS / 1000} s`);
 }
 
-/** Clicks, then answers the app's question about unsaved changes with "Leave without saving" when it asks. */
+/**
+ * Clicks, then answers the app's question about unsaved changes with "Leave without saving" when it asks.
+ * @param {import("./page.mjs").Page} page
+ * @param {string} label
+ */
 export async function clickLeaving(page, label) {
   await page.click(label);
   await leaveUnsaved(page);
 }
 
-/** Goes back in history, as the app has no Back button, leaving unsaved changes when asked. */
+/**
+ * Goes back in history, as the app has no Back button, leaving unsaved changes when asked.
+ * @param {import("./page.mjs").Page} page
+ */
 export async function backLeaving(page) {
   await page.back();
   await leaveUnsaved(page);
 }
 
+/** @param {import("./page.mjs").Page} page */
 async function leaveUnsaved(page) {
   await page.evaluate(LEAVE_UNSAVED);
   await sleep(200);
 }
 
-/** @returns {Promise<string[]>} the projects screen's links, each a project's path as shown */
+/**
+ * @returns {Promise<string[]>} the projects screen's links, each a project's path as shown
+ * @param {import("./page.mjs").Page} page
+ */
 export function projectLinks(page) {
   return page.evaluate(PROJECT_LINKS);
 }
 
-/** Opens the merge view by the button with this label (`resolve <file>`) and waits for its editors. */
+/**
+ * Opens the merge view by the button with this label (`resolve <file>`) and waits for its editors.
+ * @param {import("./page.mjs").Page} page
+ * @param {string} label
+ */
 export async function openConflict(page, label) {
   await clickLeaving(page, label);
   await page.waitFor(`!!document.querySelector('${MERGE_RESULT}')`, "the merge view");
   await sleep(500);
 }
 
-/** Replaces the merge view's result by typing the lines. */
+/**
+ * Replaces the merge view's result by typing the lines.
+ * @param {import("./page.mjs").Page} page
+ * @param {string[]} lines
+ */
 export async function typeMergeResult(page, lines) {
   await selectMergeResult(page);
   await typeLines(page, lines);
 }
 
-/** Replaces the merge view's result by one insertion of the whole text. */
+/**
+ * Replaces the merge view's result by one insertion of the whole text.
+ * @param {import("./page.mjs").Page} page
+ * @param {string} text
+ */
 export async function insertMergeResult(page, text) {
   await selectMergeResult(page);
   await insertText(page, text);
 }
 
-/** Focuses the merge view's result and selects all of it. */
+/**
+ * Focuses the merge view's result and selects all of it.
+ * @param {import("./page.mjs").Page} page
+ */
 export async function selectMergeResult(page) {
   await page.evaluate(`document.querySelector('${MERGE_RESULT}').focus()`);
   await selectAll(page);
 }
 
-/** @returns {Promise<string[]>} the lines of the merge view's result as the editor shows them */
+/**
+ * @returns {Promise<string[]>} the lines of the merge view's result as the editor shows them
+ * @param {import("./page.mjs").Page} page
+ */
 export function mergeResultLines(page) {
   return page.evaluate(MERGE_RESULT_LINES);
 }

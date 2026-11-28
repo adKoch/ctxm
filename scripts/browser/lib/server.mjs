@@ -31,17 +31,21 @@ export async function startServer({ ctxm, setpriv }, environment) {
   }
 }
 
+/** @param {import("node:child_process").ChildProcess} server */
 function printedAddress(server) {
   let printed = "";
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => fail("ctxm serve printed no address in time"), START_TIMEOUT_MS);
+    /** @param {string} why */
     const fail = (why) => {
       clearTimeout(timer);
       reject(new Error(why));
     };
-    server.once("error", (error) => fail(`ctxm serve could not be started (${error.code})`));
+    server.once("error", (/** @type {NodeJS.ErrnoException} */ error) =>
+      fail(`ctxm serve could not be started (${error.code})`),
+    );
     server.once("exit", (code) => fail(`ctxm serve ended with ${code} before it printed its address`));
-    server.stdout.on("data", (chunk) => {
+    /** @type {import("node:stream").Readable} */ (server.stdout).on("data", (chunk) => {
       printed += chunk;
       const address = ADDRESS.exec(printed);
       if (address) {
@@ -52,7 +56,10 @@ function printedAddress(server) {
   });
 }
 
-/** TERM, then KILL when it does not end; throws when even KILL did not end it, as its listener may still be open. */
+/**
+ * TERM, then KILL when it does not end; throws when even KILL did not end it, as its listener may still be open.
+ * @param {import("node:child_process").ChildProcess} server
+ */
 function stopServer(server) {
   server.kill("SIGTERM");
   if (waitSynchronouslyFor(() => hasEnded(server), TERM_WAIT_MS)) return;

@@ -35,11 +35,15 @@ export function listenersHeldBy(pids) {
   ].filter(({ inode }) => held.has(inode));
 }
 
+/** @param {number} pid */
 function socketInodesOf(pid) {
   return descriptorLinksOf(pid).flatMap((link) => SOCKET_LINK.exec(link)?.[1] ?? []);
 }
 
-/** What each descriptor of the process is; one closed between the listing and the reading is skipped. */
+/**
+ * What each descriptor of the process is; one closed between the listing and the reading is skipped.
+ * @param {number} pid
+ */
 function descriptorLinksOf(pid) {
   const folder = `/proc/${pid}/fd`;
   return unlessGone(() => readdirSync(folder), []).flatMap((fd) =>
@@ -47,6 +51,12 @@ function descriptorLinksOf(pid) {
   );
 }
 
+/**
+ * @template T
+ * @param {() => T[]} read
+ * @param {T[]} gone what a read of something that is gone gives
+ * @returns {T[]}
+ */
 function unlessGone(read, gone) {
   try {
     return read();
@@ -97,6 +107,7 @@ function portOf(local) {
 /**
  * The kernel prints an address as 32-bit words in the machine's byte order; both of the flake's platforms are
  * little-endian.
+ * @param {string} local
  */
 function addressOf(local) {
   const bytes = (local.split(":")[0].match(/.{8}/g) ?? []).flatMap((word) => (word.match(/../g) ?? []).reverse());

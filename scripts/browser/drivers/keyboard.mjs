@@ -30,6 +30,7 @@ async function drive(visit) {
   await expectNoCspViolation(visit);
 }
 
+/** @param {import("../lib/screens.mjs").Screen[]} tour @param {string} name */
 function find(tour, name) {
   return tour.find((screen) => screen.name === name);
 }
@@ -52,6 +53,7 @@ async function expectEachStopShowsFocus(visit, screen) {
   if (screen.name === "library") expectSectionsReached(visit, stops);
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit @param {import("../lib/focus.mjs").FocusedControl[]} stops */
 function expectSectionsReached({ report }, stops) {
   const reached = SECTIONS.filter((section) => stops.some(({ control }) => control === `A "${section}"`));
   report.expect(

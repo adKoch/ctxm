@@ -7,12 +7,20 @@ import { inPageScript } from "./page.mjs";
 const CONTRAST = inPageScript("contrast.mjs");
 const WIDTH = inPageScript("width.mjs");
 
-/** Sets the page's width and height in CSS pixels, as a desktop window. */
+/**
+ * Sets the page's width and height in CSS pixels, as a desktop window.
+ * @param {import("./page.mjs").Page} page
+ * @param {number} width
+ */
 export function setSize(page, width, height = 900) {
   return page.command("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
 }
 
-/** Sets the page's width and height in CSS pixels, as a phone: the page's viewport tag decides its layout width. */
+/**
+ * Sets the page's width and height in CSS pixels, as a phone: the page's viewport tag decides its layout width.
+ * @param {import("./page.mjs").Page} page
+ * @param {number} width
+ */
 export function setPhoneSize(page, width, height = 780) {
   return page.command("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile: true });
 }

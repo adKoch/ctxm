@@ -13,7 +13,10 @@ const BUDGET = join(REPO_ROOT, "scripts/lib/budget.sh");
 // for the run has signalled it.
 const STOP_WAIT_MS = 8_000;
 const STATE_WAIT_MS = 2_000;
-/** The decoy of the case that runs, killed by its PID after it. */
+/**
+ * The decoy of the case that runs, killed by its PID after it.
+ * @type {import("node:child_process").ChildProcess | undefined}
+ */
 let decoy;
 
 afterEach(() => decoy?.kill("SIGKILL"));
@@ -27,7 +30,10 @@ function startDecoy() {
   return /** @type {number} */ (decoy.pid);
 }
 
-/** The holder's stop of a run, then the continue of a Ctrl-Z, with RUN_GROUP set to the decoy's number. */
+/**
+ * The holder's stop of a run, then the continue of a Ctrl-Z, with RUN_GROUP set to the decoy's number.
+ * @param {number} pid
+ */
 function stopRunNumbered(pid) {
   const program = `source "$1"; RUN_GROUP=${pid}; stop_run; signal_run CONT`;
   return spawnSync("bash", ["-c", program, "stop", BUDGET], { timeout: STOP_WAIT_MS, killSignal: "SIGKILL" });
@@ -37,7 +43,7 @@ function stopRunNumbered(pid) {
 // and TERMs, KILLs or continues another process that got the number after the first one was collected.
 test("a stop leaves alone a stopped process that got the number of the run's first process", async () => {
   const pid = startDecoy();
-  decoy.kill("SIGSTOP");
+  /** @type {import("node:child_process").ChildProcess} */ (decoy).kill("SIGSTOP");
   assert.ok(await holdsWithin(() => readProcess(pid)?.state === "T", STATE_WAIT_MS), "the decoy did not stop");
   const stop = stopRunNumbered(pid);
   assert.equal(stop.status, 0, `the stop did not end in time: ${stop.stderr}`);

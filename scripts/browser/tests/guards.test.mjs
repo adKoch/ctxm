@@ -16,9 +16,11 @@ import {
 import { tcpListenersIn, unixListenersIn } from "../lib/listeners.mjs";
 
 const TCP_HEADER = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n";
+/** @param {string} local @param {string} state @param {number} inode */
 const tcpRow = (local, state, inode) =>
   `   0: ${local} 00000000:0000 ${state} 00000000:00000000 00:00000000 00000000  1000 0 ${inode} 1 0 100 0\n`;
 const UNIX_HEADER = "Num       RefCount Protocol Flags    Type St Inode Path\n";
+/** @param {string} flags @param {number} inode @param {string} path */
 const unixRow = (flags, inode, path) => `0000000000000000: 00000002 00000000 ${flags} 0001 01 ${inode} ${path}\n`;
 const LISTENING = "00010000";
 const CONNECTED = "00000000";
@@ -27,6 +29,7 @@ const TEMPORARY = "/tmp/ctxm-browser-Ab12Cd";
 const SINGLETON = `${TEMPORARY}/org.chromium.Chromium.x1/SingletonSocket`;
 // The socket every real browser holds in its own temporary folder: a reading without it saw no browser.
 const OWN = unixListenersIn(UNIX_HEADER + unixRow(LISTENING, 80, SINGLETON));
+/** @param {unknown} error */
 const refusedAsReachable = (error) =>
   error instanceof Refusal && error.message.includes("outside its temporary folder");
 

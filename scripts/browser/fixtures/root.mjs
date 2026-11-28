@@ -15,7 +15,11 @@ const OK = 0;
 /** `ctxm update` ends with 2 when it left conflicts, which is what a conflict fixture wants. */
 export const CONFLICTS_LEFT = 2;
 
-/** Makes a new folder into a root: only its home; the first fixture makes the library. */
+/**
+ * Makes a new folder into a root: only its home; the first fixture makes the library.
+ * @param {string} folder
+ * @param {string} ctxm
+ */
 export function makeRoot(folder, ctxm) {
   mkdirSync(join(folder, "home"), { recursive: true });
   return new Root(folder, ctxm);
@@ -38,43 +42,65 @@ export class Root {
     };
   }
 
-  /** Writes a file under the root, making its folders. */
+  /**
+   * Writes a file under the root, making its folders.
+   * @param {string} path
+   * @param {string} content
+   */
   write(path, content) {
     mkdirSync(dirname(join(this.folder, path)), { recursive: true });
     writeFileSync(join(this.folder, path), content);
   }
 
-  /** @returns {string} the content of a file under the root */
+  /** @param {string} path @returns {string} the content of a file under the root */
   read(path) {
     return readFileSync(join(this.folder, path), "utf8");
   }
 
-  /** Writes a file of the library; `commit` records it. */
+  /**
+   * Writes a file of the library; `commit` records it.
+   * @param {string} path
+   * @param {string} content
+   */
   writeLibrary(path, content) {
     this.write(join("lib", "local", path), content);
   }
 
-  /** Makes a project's folder under the root, for a `ctxm apply` to it. */
+  /**
+   * Makes a project's folder under the root, for a `ctxm apply` to it.
+   * @param {string} project
+   */
   makeProject(project) {
     mkdirSync(join(this.folder, project), { recursive: true });
   }
 
-  /** Runs `ctxm` in a folder of the root, answering its question with yes; fails on a status not expected. */
+  /**
+   * Runs `ctxm` in a folder of the root, answering its question with yes; fails on a status not expected.
+   * @param {string} project
+   * @param {string[]} args
+   */
   ctxm(project, args, expected = OK) {
     return this.#run(this.ctxmPath, ["-C", join(this.folder, project), ...args], expected);
   }
 
-  /** Runs `git` in the library's repository and returns what it printed. */
+  /**
+   * Runs `git` in the library's repository and returns what it printed.
+   * @param {...string} args
+   */
   git(...args) {
     return this.#run("git", ["-C", join(this.folder, "lib"), ...args], OK);
   }
 
-  /** Records every change of the library as one commit. */
+  /**
+   * Records every change of the library as one commit.
+   * @param {string} message
+   */
   commit(message) {
     this.git("add", "-A");
     this.git("commit", "-qm", message);
   }
 
+  /** @param {string} command @param {string[]} args @param {number} expected */
   #run(command, args, expected) {
     const run = spawnSync(command, args, { env: this.environment(), input: "y\n", encoding: "utf8" });
     if (run.status !== expected) {

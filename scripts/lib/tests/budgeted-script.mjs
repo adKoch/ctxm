@@ -107,6 +107,7 @@ export function startCheck(script, variables = {}) {
   return startInCopy(script, join(script.root, "scripts", "check.sh"), variables);
 }
 
+/** @param {BudgetedScript} script @param {string} path @param {Record<string, string>} variables */
 function startInCopy(script, path, variables) {
   const child = spawn("bash", [path], {
     cwd: script.root,
@@ -132,7 +133,13 @@ export function holderOf(child) {
   return { pid, printed, ended: withinEndWait(exited, NOT_ENDED), output: withinEndWait(closed, printed) };
 }
 
-/** The promise's value, or the fallback after END_WAIT_MS; the timer keeps no finished test's process waiting. */
+/**
+ * The promise's value, or the fallback after END_WAIT_MS; the timer keeps no finished test's process waiting.
+ * @template T, U
+ * @param {Promise<T>} promise
+ * @param {U} fallback
+ * @returns {Promise<T | U>}
+ */
 function withinEndWait(promise, fallback) {
   return Promise.race([promise, pause(END_WAIT_MS, fallback, { ref: false })]);
 }
@@ -175,7 +182,10 @@ export async function leftAfter(run, milliseconds) {
   return stillRunning(run);
 }
 
-/** The run's processes that still run: the ones found when it was ready, and whatever is in its group now. */
+/**
+ * The run's processes that still run: the ones found when it was ready, and whatever is in its group now.
+ * @param {RunProcesses} run
+ */
 function stillRunning(run) {
   const pids = [...run.processes.filter(stillRuns), ...membersOf(run.group)].map((process) => process.pid);
   return [...new Set(pids)];

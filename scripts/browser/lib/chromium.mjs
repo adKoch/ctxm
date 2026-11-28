@@ -20,6 +20,8 @@ import {
 import { listenersHeldBy } from "./listeners.mjs";
 import { hasEnded, killIfAlive, pause, runningProcesses } from "./processes.mjs";
 
+/** @typedef {import("node:child_process").ChildProcess} ChildProcess */
+/** @typedef {import("./browser-surroundings.mjs").ThrowawayFolders} ThrowawayFolders */
 const START_TIMEOUT_MS = 20_000;
 const STOP_WAIT_MS = 3_000;
 const STOP_POLL_MS = 20;
@@ -50,7 +52,7 @@ export function flakeBrowser(environment) {
  * @property {string} product what the browser calls itself
  * @property {() => void} refuseLateListeners throws a Refusal when the browser holds a listener the start would have
  *   refused; call it before the stop, so one opened during the run is seen
- * @property {import("./browser-surroundings.mjs").ThrowawayFolders} folders where it writes; removed by `stop`
+ * @property {ThrowawayFolders} folders where it writes; removed by `stop`
  * @property {() => void} stop may be called twice
  */
 
@@ -86,14 +88,18 @@ export async function startBrowserOn({ binary, setpriv, cacheFolder, folder }, h
   }
 }
 
-/** The PIDs of the process that was started and of the processes it started for itself. */
+/**
+ * The PIDs of the process that was started and of the processes it started for itself.
+ * @param {ChildProcess} browser @param {ThrowawayFolders} folders
+ */
 function processesOf(browser, folders) {
-  return [browser.pid, ...processesOfBrowser(runningProcesses(), folders)];
+  return [/** @type {number} */ (browser.pid), ...processesOfBrowser(runningProcesses(), folders)];
 }
 
 /**
  * The start's guard, read again. A browser that has ended has no own socket to vouch for the reading, and nothing of
  * it may still listen once its stop has run, so it is not read.
+ * @param {ChildProcess} browser @param {ThrowawayFolders} folders @param {typeof THIS_HOST} host
  */
 function refuseLateListeners(browser, folders, host) {
   if (hasEnded(browser)) return;
@@ -104,30 +110,38 @@ function refuseLateListeners(browser, folders, host) {
  * Resolves with what the browser calls itself, its first answer on the pipe: it is up. Rejects with a Refusal, and
  * the browser's last words, when it ends, cannot start, stays silent or answers with an error. Afterwards its words
  * are only drained, so the browser never blocks on a full pipe.
+ * @param {ChildProcess} browser @param {import("./devtools.mjs").DevTools} devTools
  */
 async function answeredProduct(browser, devTools) {
   const heard = { text: "" };
-  const keepWords = (chunk) => {
+  const keepWords = (/** @type {string | Buffer} */ chunk) => {
     heard.text += chunk;
   };
   const starting = new AbortController();
-  browser.stderr.on("data", keepWords);
+  const stderr = /** @type {import("node:stream").Readable} */ (browser.stderr);
+  stderr.on("data", keepWords);
   const ended = endOfStart(browser, heard, starting.signal);
   try {
     return await Promise.race([browserProduct(devTools).catch((error) => unanswered(error, ended)), ended]);
   } finally {
     starting.abort();
-    browser.stderr.off("data", keepWords).resume();
+    stderr.off("data", keepWords).resume();
   }
 }
 
-/** A pipe that closed means the browser ended: the refusal with its last words says so, not the pipe's error. */
+/**
+ * A pipe that closed means the browser ended: the refusal with its last words says so, not the pipe's error.
+ * @param {Error} error @param {Promise<never>} ended
+ */
 function unanswered(error, ended) {
   if (error instanceof PipeClosed) return ended;
   throw new Refusal(`the browser refused its first command on its debugging pipe (${error.message}); it was stopped`);
 }
 
-/** @returns {Promise<never>} rejected with why the start got no answer: the browser ended, failed or took too long */
+/**
+ * @param {ChildProcess} browser @param {{ text: string }} heard @param {AbortSignal} signal
+ * @returns {Promise<never>} rejected with why the start got no answer: the browser ended, failed or took too long
+ */
 async function endOfStart(browser, heard, signal) {
   const why = await Promise.race([
     once(browser, "exit", { signal }).then(
@@ -139,6 +153,7 @@ async function endOfStart(browser, heard, signal) {
   throw new Refusal(`${why}; it said: ${lastLines(heard.text)}`);
 }
 
+/** @param {string} text */
 function lastLines(text) {
   return text.trim().split("\n").slice(-3).join(" | ") || "nothing";
 }
@@ -147,6 +162,7 @@ function lastLines(text) {
  * Stops by PID only: the process this file started, then what it left running. That is its children, and its crash
  * handler, which the browser starts in a session of its own and which no switch turns off (with
  * --disable-crashpad-for-testing no page loads). The folders go only once nothing of it runs.
+ * @param {ChildProcess} browser @param {ThrowawayFolders} folders
  */
 function stopBrowser(browser, folders) {
   browser.kill("SIGKILL");
@@ -156,7 +172,7 @@ function stopBrowser(browser, folders) {
 /**
  * Stops by PID what is left of a browser whose own process has ended or was never this one's to stop (the kill
  * check's), then removes its folders; throws when its processes still run.
- * @param {import("./browser-surroundings.mjs").ThrowawayFolders} folders
+ * @param {ThrowawayFolders} folders
  */
 export function stopWhatIsLeft(folders) {
   killUntilGone(folders);
@@ -165,7 +181,10 @@ export function stopWhatIsLeft(folders) {
   }
 }
 
-/** They end a moment after the browser; one still running would write into its folder after the removal. */
+/**
+ * They end a moment after the browser; one still running would write into its folder after the removal.
+ * @param {ThrowawayFolders} folders
+ */
 function killUntilGone(folders) {
   let left = processesOfBrowser(runningProcesses(), folders);
   for (let waited = 0; left.length > 0 && waited < STOP_WAIT_MS; waited += STOP_POLL_MS) {

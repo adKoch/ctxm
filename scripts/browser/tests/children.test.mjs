@@ -25,9 +25,14 @@ setInterval(() => {}, 1000);`;
 const ENDS_WITHIN_MS = 5_000;
 /** The flake's setpriv: every shell of the flake sets CTXM_SETPRIV (children.mjs), so these tests always have it. */
 const SETPRIV = /** @type {string} */ (process.env.CTXM_SETPRIV);
+/** @type {ReturnType<typeof makeBrowserPlace>} */
 let place;
+/** @type {ReturnType<typeof makeStandinServer>} */
 let standin;
-/** The processes started by the test that runs: a test that failed before its stop must not leave one running. */
+/**
+ * The processes started by the test that runs: a test that failed before its stop must not leave one running.
+ * @type {import("node:child_process").ChildProcess[]}
+ */
 let started;
 
 beforeEach(() => {
@@ -62,7 +67,11 @@ async function startCheckWithServer() {
   return { check: /** @type {number} */ (check.pid), server: Number(readFileSync(standin.PID_MARK, "utf8")) };
 }
 
-/** Whether the process named by the PID is gone before the time is up. */
+/**
+ * Whether the process named by the PID is gone before the time is up.
+ * @param {number} pid
+ * @param {number} milliseconds
+ */
 async function endsWithin(pid, milliseconds) {
   for (let waited = 0; existsSync(`/proc/${pid}`) && waited < milliseconds; waited += 20) await waitFor(20);
   return !existsSync(`/proc/${pid}`);
@@ -76,7 +85,10 @@ test("a server the check started ends when the check's process is killed", { tim
   assert.equal(await endsWithin(server, ENDS_WITHIN_MS), true, `the server (PID ${server}) ended with the check`);
 });
 
-/** A server that started where a refusal was due is stopped, so the failing test ends instead of waiting on it. */
+/**
+ * A server that started where a refusal was due is stopped, so the failing test ends instead of waiting on it.
+ * @param {Promise<{ stop: () => void }>} start
+ */
 function stopIfStarted(start) {
   start.then(
     (server) => server.stop(),
@@ -119,6 +131,7 @@ function descriptorLinksOf(pid) {
   return new Set(links);
 }
 
+/** @param {string} path */
 function linkOrNone(path) {
   try {
     return [readlinkSync(path)];

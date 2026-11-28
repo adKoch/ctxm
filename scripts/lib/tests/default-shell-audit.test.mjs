@@ -20,7 +20,11 @@ test("a stand-in the host's Nix does not date from its files fails the check", (
     [["advisories-github 172800", "advisories-rustsec null"], "null"],
     [["advisories-github 172800"], "''"],
   ]) {
-    const run = runInCopy("dates-unseen", { inputs, "dates-second": dates }, "require_stand_ins_dated second 172800");
+    const run = runInCopy(
+      "dates-unseen",
+      { inputs, "dates-second": /** @type {string[]} */ (dates) },
+      "require_stand_ins_dated second 172800",
+    );
     assert.deepEqual(run, {
       status: 1,
       stdout: "",

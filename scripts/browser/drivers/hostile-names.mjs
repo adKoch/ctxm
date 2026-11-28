@@ -58,7 +58,10 @@ async function drive(visit) {
   expectNothingReported(visit);
 }
 
-/** The control, one verdict per character: the fixture's name holds it, and the raw-character test sees it. */
+/**
+ * The control, one verdict per character: the fixture's name holds it, and the raw-character test sees it.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ */
 function expectTheFixtureHostile({ report }) {
   for (const { name, codePoint, raw } of HOSTILE_CHARACTERS) {
     const character = String.fromCodePoint(codePoint);
@@ -68,6 +71,7 @@ function expectTheFixtureHostile({ report }) {
   }
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit */
 async function previewTheTemplate(visit) {
   await clickLeaving(visit.page, "rust");
   await clickLeaving(visit.page, "Preview flattened");
@@ -98,6 +102,10 @@ async function compose(visit, { name, follow, sources, refusal }) {
   await visit.show(`compose ${JSON.stringify(name)} result`);
 }
 
+/**
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {{ name: string, refusal?: string, before: string }} outcome
+ */
 async function expectStoredOrRefused(visit, { name, refusal, before }) {
   const said = refusal ?? `Stored template ${name} `;
   visit.report.expect(await visit.page.shows(said), `composing ${JSON.stringify(name)}: the page says "${said}"`);
@@ -106,11 +114,15 @@ async function expectStoredOrRefused(visit, { name, refusal, before }) {
   }
 }
 
-/** The library's commit and its uncommitted changes: a refused composition changes neither. */
+/**
+ * The library's commit and its uncommitted changes: a refused composition changes neither.
+ * @param {import("../fixtures/root.mjs").Root} root
+ */
 function libraryState(root) {
   return root.git("rev-parse", "HEAD") + root.git("status", "--porcelain");
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit */
 async function openTheHostileProject(visit) {
   await clickLeaving(visit.page, "Projects");
   await visit.show("projects (hostile path)");
@@ -119,7 +131,7 @@ async function openTheHostileProject(visit) {
   await visit.shot("02-projects-hostile");
   await clickLeaving(
     visit.page,
-    links.find((link) => !link.endsWith("/game") && !link.endsWith("/site")),
+    /** @type {string} */ (links.find((link) => !link.endsWith("/game") && !link.endsWith("/site"))),
   );
   await visit.show("hostile project status");
   await expectShownEscaped(visit, "the hostile project's status");
@@ -130,6 +142,7 @@ async function openTheHostileProject(visit) {
   }
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit */
 async function resolveTheHostileFile(visit) {
   const label = await visit.page.evaluate(
     "[...document.querySelectorAll('button')].map(b=>b.getAttribute('aria-label')||'').find(l=>l.startsWith('resolve '))",

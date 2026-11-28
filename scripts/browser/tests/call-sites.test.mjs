@@ -17,8 +17,12 @@ import { refusedFor } from "./refusals.mjs";
 const LATE_LISTENER =
   "the browser holds a listening socket outside its temporary folder (tcp 127.0.0.1:9222); it was stopped";
 const NO_DRIVING = { name: "double", fixtures: [], inDefaultRun: false, drive: async () => {} };
+/** @type {string} */
 let scratch;
-/** The holders of the test that runs: one that outlives a failed test is killed. */
+/**
+ * The holders of the test that runs: one that outlives a failed test is killed.
+ * @type {import("node:child_process").ChildProcess[]}
+ */
 let holders;
 
 beforeEach(() => {
@@ -31,7 +35,10 @@ afterEach(() => {
   rmSync(scratch, { recursive: true, force: true });
 });
 
-/** The run as check.mjs makes it, with programs that are never started: the tests start doubles. */
+/**
+ * The run as check.mjs makes it, with programs that are never started: the tests start doubles.
+ * @param {string} folder
+ */
 function runIn(folder) {
   return { binary: "chromium", setpriv: "setpriv", ctxm: "ctxm", cacheFolder: scratch, folder };
 }
@@ -82,16 +89,21 @@ test("a driver whose browser did not listen late ends with its result and one st
  * A holder that says it holds a browser with this temporary folder, and then waits to be KILLed. It hands over no
  * end of a pipe, so a kill check that took the name throws before its removal: for names that must never reach one
  * (an empty or a relative name would be read against the test's own folder).
+ * @param {string} temporary
  */
 function holderNaming(temporary) {
   return holderSaying(temporary, { send: "process.send(said)", stdin: "ignore" });
 }
 
-/** Like holderNaming, but it hands over its end of a pipe as the real holder does, so the check reaches its removal. */
+/**
+ * Like holderNaming, but it hands over its end of a pipe as the real holder does, so the check reaches its removal.
+ * @param {string} temporary
+ */
 function holderHandingPipeNaming(temporary) {
   return holderSaying(temporary, { send: "process.send(said, process.stdin, { keepOpen: true })", stdin: "pipe" });
 }
 
+/** @param {string} temporary @param {{ send: string, stdin: "ignore" | "pipe" }} program */
 function holderSaying(temporary, { send, stdin }) {
   const said = JSON.stringify({ product: "Double/1", folders: { temporary } });
   const program = `const said = ${said}; ${send}; setInterval(() => {}, 1000);`;

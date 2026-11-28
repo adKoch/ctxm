@@ -45,6 +45,7 @@ export function conflictedProjects(root) {
   rmSync(join(root.folder, "gone"), { recursive: true });
 }
 
+/** @param {import("./root.mjs").Root} root @param {Record<string, string>} files */
 function writeFragments(root, files) {
   for (const [file, content] of Object.entries(files)) {
     root.writeLibrary(join("fragments", "rust", file), content);

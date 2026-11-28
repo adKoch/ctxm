@@ -60,6 +60,7 @@ function endAsExitOnSignals() {
   }
 }
 
+/** @param {NodeJS.ProcessEnv} environment */
 function ctxmUnderTest(environment) {
   const path = resolve(REPO_ROOT, environment.CTXM_BINARY || "target/debug/ctxm");
   try {
@@ -75,6 +76,10 @@ function makeRunFolder() {
   return { cacheFolder: CACHE_FOLDER, folder: mkdtempSync(join(CACHE_FOLDER, "browser-check", "run-")) };
 }
 
+/**
+ * @param {{ product: string | undefined, log: string, name: string, failures: number, seconds: number }[]} results
+ * @param {string} binary
+ */
 function printSummary(results, binary) {
   const product = results.find((result) => result.product)?.product ?? "not started";
   console.log(`${"browser".padEnd(20)} ${escaped(product)} (${escaped(binary)})`);
@@ -83,7 +88,10 @@ function printSummary(results, binary) {
   }
 }
 
-/** A path as the reader sees it: from the repository's root when it is inside. */
+/**
+ * A path as the reader sees it: from the repository's root when it is inside.
+ * @param {string} path
+ */
 function shown(path) {
   const inside = relative(REPO_ROOT, path);
   return inside.startsWith("..") ? path : inside;

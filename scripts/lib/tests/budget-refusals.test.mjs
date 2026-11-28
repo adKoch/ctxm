@@ -11,12 +11,18 @@ const COMMAND_NOT_FOUND = 127;
 
 afterEach(stopWhatIsLeft);
 
-/** Replaces every step of the copy's check.sh by one that only writes the mark `ran-<step>`. */
+/**
+ * Replaces every step of the copy's check.sh by one that only writes the mark `ran-<step>`.
+ * @param {import("./budgeted-script.mjs").BudgetedScript} script
+ */
 function markSteps(script) {
   for (const step of CHECK_STEPS) writeStep(script, step, `: >"$MARKS/ran-${step}"`);
 }
 
-/** Empties the file of the holder's traps, as a rename or a lost `source` line would. */
+/**
+ * Empties the file of the holder's traps, as a rename or a lost `source` line would.
+ * @param {import("./budgeted-script.mjs").BudgetedScript} script
+ */
 function loseTheTraps(script) {
   writeFileSync(join(script.root, "scripts", "lib", "budget-signals.sh"), "");
 }

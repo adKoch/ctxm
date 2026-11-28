@@ -14,14 +14,20 @@ import { copyScripts, flakeHashOf } from "./scratch.mjs";
 // before it in byte order.
 const UTF8_LOCALE = { LC_ALL: "en_US.UTF-8" };
 
-/** Makes a scratch copy whose nix/ also holds the given files, each with its name as content. */
+/**
+ * Makes a scratch copy whose nix/ also holds the given files, each with its name as content.
+ * @param {...string} names
+ */
 function copyWithNixFiles(...names) {
   const root = copyScripts("flake-hash");
   for (const name of names) writeFileSync(join(root, "nix", name), `# ${name}\n`);
   return root;
 }
 
-/** The hash by the rule Nix follows, made without the scripts. */
+/**
+ * The hash by the rule Nix follows, made without the scripts.
+ * @param {string} root
+ */
 function hashAsNixMakesIt(root) {
   const nixNames = readdirSync(join(root, "nix"))
     .filter((name) => name.endsWith(".nix"))
@@ -31,11 +37,15 @@ function hashAsNixMakesIt(root) {
   return sha256(joined);
 }
 
+/** @param {string | Buffer} content */
 function sha256(content) {
   return createHash("sha256").update(content).digest("hex");
 }
 
-/** True when the locale is reachable here and orders the two names otherwise than bytes do. */
+/**
+ * True when the locale is reachable here and orders the two names otherwise than bytes do.
+ * @param {string} root
+ */
 function localeReordersNames(root) {
   const listed = execFileSync("bash", ["-c", 'cd "$1" && echo default*.nix', "_", join(root, "nix")], {
     encoding: "utf8",
