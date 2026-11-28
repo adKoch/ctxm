@@ -46,7 +46,10 @@ fn a_version_1_lock_that_records_a_conflict_is_refused() {
 
     let error = parse_lock(&text).unwrap_err();
 
-    assert!(matches!(&error, HistoryError::Unreadable(m) if m.contains("version 2")));
+    assert!(matches!(
+        &error,
+        HistoryError::NeedsVersion { version: 2, .. }
+    ));
 }
 
 #[test]
@@ -56,7 +59,10 @@ fn an_older_lock_that_records_an_original_flag_is_refused() {
 
         let error = parse_lock(&text).unwrap_err();
 
-        assert!(matches!(&error, HistoryError::Unreadable(m) if m.contains("version 3")));
+        assert!(matches!(
+            &error,
+            HistoryError::NeedsVersion { version: 3, .. }
+        ));
     }
 }
 

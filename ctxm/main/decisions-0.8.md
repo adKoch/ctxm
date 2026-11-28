@@ -573,3 +573,29 @@ file at the RC.
   `Output` note replaces the three copies; the `status` row of `docs/cli.md:14` names exit 1; porcelain and snapshot
   checks of the note cases). The `ProjectVersionsError::Pin` doc goes to 4P. A porcelain record saying the facts were
   left out is a new request after 0.8 (proposal `status-facts-left-out-record`).
+- 4J fix r1 (6c12cfaa). Main accepts the one edge case nit 4 changed: the author checks skip a listed file the store
+  cannot then read, as the release plan already did (no store does that; one rule for both). The `LayerKey` access
+  for tests goes to 4P as a note.
+- 4L submitted. Main accepts the one behaviour change (a multi-line planning error puts "nothing was written" on its
+  own line) and the parts left (`Show`, `Resolve`, `Serve` keep one inline field each; `per-command-exit-codes` was
+  optional). Its three proposals go to 4Q's notes (cli and `tests/e2e/src`, next there). 4L carries a boundary part
+  (the `--yes` text echoed): the inspector does not skip it.
+- (17:52) The Opus rule for inspector and foundation-worker runs until 18:00 (owner). Dispatches before 18:00 use Opus
+  and finish so; from 18:00 they run on their files' models.
+- 4J r2: inspector 0 blocking, 4 nits. Merged (8adfebef, 2 rounds, check and audit 0). The 4 nits, the `covers:` line
+  of `own-layer-defaults.md` and the proposal (the "not in the draft" refusal into the core) go to 4P's notes (core,
+  next; `unapply/template.rs`, `library/landing.rs`, `draft/model.rs`).
+- 4L r1: reviewer PASS; inspector 4 blocking (3 in the `--yes` boundary), 8 nits. Rulings for fix r1 (first merge
+  main, which now holds 4J: expect the small conflict in `commands/named.rs`):
+  - Finding 1: the draft apply's refusal echoes the identifier through the same `escaped_cut`; a test.
+  - Finding 2: `ctxm config library` replaces only the value and keeps the comment above `library` (an entry API
+    that sets the value in place, within the indexing lint); a test with a comment above the key, against the file's
+    bytes.
+  - Finding 3: the `--yes` abuse tests snapshot the library too (`expected_runs::snapshots`), for release above all.
+  - Finding 4: abuse inputs with ESC, a newline and U+202E inside the first 64 characters; the echo is escaped.
+  - Nits 6-12 fixed as written; nit 9: `Confirmation`, `Identified`, `asked` and `say_aborted` move into a shared
+    `commands/confirmation.rs` (4L is the cli tidy item; not left to 4Q); nit 10: `Output::note`'s doc says it writes
+    one stderr line as given. Nit 5 and the first proposal (core's `escaped_cut` public, the CLI copy gone) go to 4N
+    (core). The inspector's two `Docs:` lines (`escaping.md` names the cut; `output-and-exit-codes/README.md` wrap and
+    `status`'s exit 1) are fixed in this round.
+- 18:00: the Opus rule ended; inspector and foundation-worker are dispatched on their files' models from now. Owner told.

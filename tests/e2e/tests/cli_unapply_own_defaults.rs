@@ -74,7 +74,8 @@ fn an_update_records_the_defaults_so_a_project_locked_by_0_7_can_be_unapplied() 
 
 /// Where the advice for a project locked by 0.7 points when the update cannot run.
 const TEMPLATES_BACK: &str = "bring back any the library no longer holds, or point ctxm at \
-    the library that does (`ctxm config library <path>`)";
+    the library that does (`ctxm config library <path>`, or `CTXM_LIBRARY`, which wins while it \
+    is set)";
 
 /// The refusal names the own part where the applied project keeps it, not in the draft's
 /// folder, which it no longer has, and the variable the user must give a value.
@@ -88,10 +89,11 @@ fn assert_names_the_own_part_and_variable(message: &str) {
 }
 
 /// catches: with the template gone from the library, the refusal still only says to run `ctxm
-/// update`, which fails on the missing template, so its advice loops (T-2 defect 1).
+/// update`, which fails on the missing template, so its advice loops.
 #[test]
 fn a_project_locked_by_0_7_whose_template_is_gone_is_told_how_to_get_it_back() {
     let sandbox = own_part_locked_by_0_7();
+    ok(&sandbox, &["update", "--dry-run"]);
     sandbox
         .library
         .remove("local/templates/engine/template.toml");
@@ -104,11 +106,12 @@ fn a_project_locked_by_0_7_whose_template_is_gone_is_told_how_to_get_it_back() {
     assert!(message.contains(TEMPLATES_BACK), "{message}");
 }
 
-/// catches: with no library configured, the refusal's advice loops as in T-2 defect 1, or the
-/// unapply writes something.
+/// catches: with no library configured, the refusal's advice loops through an update that cannot
+/// run, or the unapply writes something.
 #[test]
 fn a_project_locked_by_0_7_with_no_library_is_told_how_to_get_its_templates_back() {
     let sandbox = own_part_locked_by_0_7();
+    ok(&sandbox, &["update", "--dry-run"]);
     let before = sandbox.snapshot();
 
     let output = sandbox.run_without_library(&["unapply"]);
@@ -138,7 +141,7 @@ fn beside_notes() -> ApplySandbox {
 
 /// catches: taking out the template whose default the own part reads, with another template
 /// staying, is refused with a bare render error that names neither the variable nor a way out
-/// (T-2 defect 2).
+/// (the template's default is lost with it).
 #[test]
 fn taking_out_the_template_whose_default_an_own_part_reads_names_the_variable_and_a_way_out() {
     let sandbox = beside_notes();
@@ -154,6 +157,7 @@ fn taking_out_the_template_whose_default_an_own_part_reads_names_the_variable_an
         message.contains("`ctxm draft set-var <name>=<value>`"),
         "{message}"
     );
+    assert!(message.contains("`engine` = `godot`"), "{message}");
 }
 
 /// catches: the way out the refusal names does not lead to the template being taken out with

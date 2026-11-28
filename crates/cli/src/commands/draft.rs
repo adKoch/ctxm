@@ -7,7 +7,6 @@ mod arguments;
 mod edit;
 mod lines;
 mod out;
-mod pinned;
 mod printed;
 mod show;
 mod value;

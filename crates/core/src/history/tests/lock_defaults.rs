@@ -25,19 +25,31 @@ fn own_part(render: bool) -> OwnFragment {
     }
 }
 
-/// catches: the kept defaults are lost between a save and the next read, or a lock of an older
-/// format carrying the table is read as if its version had it.
+/// catches: the kept defaults are lost between a save and the next read.
 #[test]
-fn kept_defaults_read_back_and_are_refused_before_format_7() {
+fn kept_defaults_read_back() {
     let history = with_default("engine");
     let text = render_lock(&history).unwrap();
 
     let read = parse_lock(&text).unwrap();
-    let older = parse_lock(&text.replace("version = 8", "version = 6")).unwrap_err();
 
     assert!(text.contains("[defaults]\nengine = \"godot\"\n"), "{text}");
     assert_eq!(read, history);
-    assert!(matches!(&older, HistoryError::Unreadable(m) if m.contains("`defaults` needs")));
+}
+
+/// catches: a lock of an older format carrying the table is read as if its version had it.
+#[test]
+fn kept_defaults_are_refused_before_format_7() {
+    let text = render_lock(&with_default("engine")).unwrap();
+
+    let older = parse_lock(&text.replace("version = 8", "version = 6")).unwrap_err();
+    assert!(matches!(
+        &older,
+        HistoryError::NeedsVersion {
+            key: "defaults",
+            version: 7
+        }
+    ));
 }
 
 /// catches: a hand-edited or cloned lock gives the renderer a default under a name no template

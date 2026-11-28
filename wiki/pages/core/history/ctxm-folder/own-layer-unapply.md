@@ -11,7 +11,7 @@ file, as a held file is finished later) leaves the own parts in the files as pla
 (REQ-009 §2a.8, the Leader's reading in TSK-169's Log), so a project with only its own layer never exists. `unapply/own.rs` (`OwnParts`):
 - The layer is read and rendered once, with the template defaults the lock kept (`own-layer-defaults.md`), the project's values and
   the caller's `ProjectBuiltins`: the library is not read. A part that cannot be rendered is
-  `UnapplyError::OwnPartUnrendered`: the render error naming the part `.ctxm/own/<target>` and the variables nothing fills (`RenderError::unfilled`), then the way out: `ctxm update` first, which needs every template in the library, so the advice says to bring back a missing one or point ctxm at the library that holds it (`ctxm config library <path>`).
+  `UnapplyError::OwnPartUnrendered`: the render error naming the part `.ctxm/own/<target>` and the variables nothing fills (`RenderError::unfilled`), then the way out: `ctxm update` first, which needs every template in the library, so the advice says to bring back a missing one or point ctxm at the library that holds it (`ctxm config library <path>`, or `CTXM_LIBRARY`, which wins while it is set).
 - A file marked `.` is restored onto `plain`, its original with the own part combined on it as an apply combines it
   (`targets::combine`; a file the apply created: the part alone), instead of the original
   (`../plans/unapply-plan/restore.md`). A conflict there holds a file with an original, and keeps one without

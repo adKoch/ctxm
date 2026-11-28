@@ -3,8 +3,8 @@
 
 use std::collections::BTreeMap;
 
-use crate::apply::identity::Fingerprint;
 use crate::history::{AppliedTemplate, FileChange, History, OwnFolder, TemplatePin};
+use crate::identity::Fingerprint;
 use crate::unapply::{finish_taken_out, taken_out_id};
 
 use super::super::files::GiveBack;
@@ -16,6 +16,8 @@ const DRAFTED_VERSION: &[u8] = b"ctxm apply draft 1";
 
 pub(crate) enum Recording {
     /// A template added: every template is pinned to the request's commit.
+    // Built by `plan_added`, which only the core tests call (retired once they plan with pins).
+    #[cfg_attr(not(test), allow(dead_code))]
     Added,
     /// An update, or a template added at its pin (`plan_added_at`): each template at the pin the
     /// plan chose (`choose`, or the project's pins and the added one's).

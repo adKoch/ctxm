@@ -5,11 +5,10 @@
 
 use std::fmt::Display;
 
-use ctxm_core::apply::{choose_pin, ApplyError};
+use ctxm_core::apply::ApplyError;
 use ctxm_core::history::{AppliedTemplate, TemplatePin};
-use ctxm_core::library::{escaped, Library, LibraryError, TemplateReference};
+use ctxm_core::library::{escaped, LibraryError, TemplateReference};
 use ctxm_core::update::UpdateTo;
-use ctxm_library_git::GitLibrary;
 
 use crate::error::CliError;
 
@@ -32,14 +31,8 @@ impl Named {
         })
     }
 
-    /// The pin the core chooses for the template: a name the library lacks, a template never
-    /// released, a version it has no release of and a commit it lacks are refused.
-    pub fn chosen_pin(&self, library: &GitLibrary) -> Result<TemplatePin, CliError> {
-        choose_pin(Library::of(library), &self.name, &self.to).map_err(|error| self.refused(&error))
-    }
-
-    /// The core's refusal of the plan, led by why the name was read as a name when the library
-    /// lacks the template the user named.
+    /// The core's refusal, led by why a name with `@` was read as a name when the library lacks
+    /// the template the user named, and the CLI's note that nothing was written.
     pub fn refused(&self, error: &ApplyError) -> CliError {
         planning_refused(&self.at_sign_hint_for(error), error)
     }

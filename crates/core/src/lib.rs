@@ -11,6 +11,7 @@ mod byte_order_mark;
 pub mod draft;
 pub mod handler;
 pub mod history;
+mod identity;
 pub mod json;
 pub mod library;
 mod line_ending;

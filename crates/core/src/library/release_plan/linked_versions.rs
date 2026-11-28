@@ -29,7 +29,7 @@ pub(super) fn released_manifest(
 
 /// Each link that names no version, with its entry's place among all entries, counted from 0.
 /// A link whose name is refused is left out: it stays as written, and flattening the released
-/// template refuses it naming the entry (`overlay::check_flattens`).
+/// template refuses it naming the entry (`check_flattens`).
 pub(super) fn versionless_links(manifest: &Manifest) -> Vec<(usize, TemplateReference)> {
     let links = manifest
         .items

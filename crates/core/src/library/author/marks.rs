@@ -1,10 +1,10 @@
 //! Code marks of the planned entries (ADR-008 §2, ADR-019 §4): why a file an entry puts into a
 //! project can run code, from the same `risks_of` an apply uses.
 
-use super::landing::{landings, Landing};
 use super::overlay::PlannedStore;
 use super::PlannedEntry;
 use crate::apply::{risks_of, CodeRisk};
+use crate::library::landing::{landings, Landing};
 use crate::library::{FragmentItem, Item, LibraryStore, StoreError};
 
 /// Marks entries over the library as it will be after the save, so written content and files
@@ -43,8 +43,7 @@ impl Marking<'_> {
     }
 
     fn file_risks(&self, landing: &Landing) -> Result<Vec<CodeRisk>, StoreError> {
-        let bytes = self.store.read_fragment(&landing.file)?.unwrap_or_default();
         let executable = self.store.is_executable(&landing.file)?;
-        Ok(risks_of(&landing.target, &bytes, executable))
+        Ok(risks_of(&landing.target, &landing.bytes, executable))
     }
 }

@@ -41,7 +41,7 @@ use crate::rendering::ProjectBuiltins;
 
 pub(crate) use added::{plan_added, plan_added_at, Added, AddedAt};
 pub(crate) use files::GiveBack;
-pub(crate) use pinned::listed_at;
+pub(crate) use pinned::{listed_at, listed_at_pins};
 use whole::{plan_marked, plan_whole, Recording, Whole};
 pub(crate) use whole::{Drafting, MarkedPlan};
 

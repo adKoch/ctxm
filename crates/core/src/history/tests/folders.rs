@@ -37,9 +37,10 @@ fn a_version_3_lock_reads_without_folders_and_may_not_name_any() {
     let without = old.replace("folders = [\".claude\"]\n", "");
 
     assert!(parse_lock(&without).unwrap().folders.is_empty());
-    assert!(
-        matches!(parse_lock(&old), Err(HistoryError::Unreadable(m)) if m.contains("version 4"))
-    );
+    assert!(matches!(
+        parse_lock(&old),
+        Err(HistoryError::NeedsVersion { version: 4, .. })
+    ));
 }
 
 #[test]

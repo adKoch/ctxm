@@ -17,7 +17,7 @@ with the executable flag it had then.
   does. An update's `Drop` restore keeps the file's own flag (`exact_flag: false`): only an unapply gives the original's back.
 - **Older locks** (versions 1, 2) read with `None`: unknown.
 
-## The unapply (`unapply/file.rs`)
+## The unapply (`unapply/after.rs`)
 - A `Restore` gets the recorded flag; unknown keeps the file's own (as before TSK-040). Merged bytes equal to the file
   on disk but a different flag still make a `Restore`. Files not restored keep their own flag.
 - **Three ways (TSK-042, REQ-001 P3):** a flag the user changed after the apply is a local edit and stays

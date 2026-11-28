@@ -13,6 +13,9 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
   library commit it was made at, and the own layer.
 - `OwnFragment { target, merge_type: Option<MergeType>, render, content }`: one per target, set like a template
   entry (`None` takes the format's default). There is no executable flag.
+- Edits (`model.rs`, `pinned.rs`): `pin_for_draft` chooses a pin (`choose_pin`) and refuses a template that does not
+  read there; `Draft::add_template` refuses a listed one (`AlreadyListed`); `lists_template` asks; `remove_template`
+  removes one with its pin.
 
 ## Where it lives
 - `.ctxm/draft/draft.toml` (`DRAFT_PATH`): `version` (2 when it holds a pin, else 1), `commit`, `templates`, `[pins.<template>]`, `[values]`, `[[own]]` (`target`,
@@ -45,7 +48,7 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
   `PathProblem`, `DuplicateTarget` with case ignored, `TargetIsFolder`), then none inside `.ctxm/` in any letter case
   (`TargetInsideHistoryFolder`). An unknown merge type is `UnknownMergeType { target, merge_type }`.
 - Each listed template's pin is checked as a lock's is (`InvalidPin`); a table of an unlisted one is `PinWithoutTemplate` on
-  read, and `[pins]` in format 1 `Unreadable` (`../plans/apply/pins.md`).
+  read, and `[pins]` in format 1 `NeedsVersion` (`../plans/apply/pins.md`).
 - Versions other than 1 and 2 are `UnsupportedVersion` (read first, leniently), unknown keys `Unreadable`; every message names the
   part, escaped (ADR-008).
 

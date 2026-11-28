@@ -4,10 +4,10 @@
 //! gate to projects, so its review marks what `template add` marked and what came in by hand.
 
 use super::review::{review_since, ReleasedTemplate};
-use super::template_files::{fragment_file_paths, read_file};
 use super::{CodeMark, ReviewedFile, TemplateFile};
 use crate::apply::risks_of;
 use crate::library::handle::Library;
+use crate::library::landing::landings;
 use crate::library::manifest::{FragmentItem, Item, Manifest};
 use crate::library::releases::{Release, TemplateName};
 use crate::library::{LibraryError, LibraryStore, StoreError};
@@ -55,27 +55,18 @@ fn entry_marks(
     fragment: &FragmentItem,
 ) -> Result<Vec<Landed>, StoreError> {
     let mut landed = Vec::new();
-    for file in fragment_file_paths(store, &fragment.fragment)? {
-        let Some(state) = read_file(store, &file)? else {
-            continue;
-        };
-        let target = landing_target(fragment, &file);
-        for risk in risks_of(&target, &state.bytes, state.executable) {
+    for landing in landings(store, fragment)? {
+        let executable = store.is_executable(&landing.file)?;
+        for risk in risks_of(&landing.target, &landing.bytes, executable) {
             let mark = CodeMark {
-                target: target.clone(),
+                target: landing.target.clone(),
                 risk,
             };
-            let file = file.clone();
+            let file = landing.file.clone();
             landed.push(Landed { entry, file, mark });
         }
     }
     Ok(landed)
-}
-
-/// The fragment's target, and below it a directory fragment's file at its path in the folder.
-fn landing_target(fragment: &FragmentItem, file: &str) -> String {
-    let below = file.strip_prefix(&fragment.fragment).unwrap_or_default();
-    format!("{}{below}", fragment.target)
 }
 
 /// The entries of `released` that the reviewed `template.toml` adds or changes: every one for a

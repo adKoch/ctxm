@@ -54,7 +54,10 @@ fn the_own_layers_mark_is_refused_before_format_6_and_before_a_template() {
     let older = parse_lock(&older).unwrap_err();
     let first = render_lock(&first).unwrap_err();
 
-    assert!(matches!(&older, HistoryError::Unreadable(m) if m.contains("version 6")));
+    assert!(matches!(
+        &older,
+        HistoryError::NeedsVersion { version: 6, .. }
+    ));
     assert!(
         matches!(first, HistoryError::Inconsistent { .. }),
         "{first:?}"

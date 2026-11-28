@@ -15,9 +15,11 @@ mod error;
 mod flatten;
 mod flattened;
 mod handle;
+mod landing;
 mod layer;
 mod lineage;
 mod manifest;
+mod overlay;
 mod own;
 mod paths;
 mod reading;
@@ -25,6 +27,7 @@ mod release_plan;
 mod releases;
 mod status;
 mod store;
+mod toml_text;
 mod variables;
 mod version;
 mod writer;
@@ -57,9 +60,10 @@ pub use release_plan::{
     plan_release, CodeMark, FileState, ReleaseChange, ReleasePlan, ReleasePlanError,
     ReleaseRequest, ReviewedFile, TemplateFile,
 };
+pub(crate) use releases::full_commit_id;
 pub use releases::{
-    open_version, LibraryAtCommit, NameRefusal, NewRelease, OpenCommitError, Release, ReleaseError,
-    ReleaseStore, ReleaseWriter, Releases, TemplateName, Unfinished,
+    open_release, open_version, LibraryAtCommit, NameRefusal, NewRelease, OpenCommitError, Release,
+    ReleaseError, ReleaseStore, ReleaseWriter, Releases, TemplateName, Unfinished,
 };
 pub use status::{library_warnings, ChangeSinceLatest, LibraryWarning};
 pub use store::{LibraryStore, StoreError};

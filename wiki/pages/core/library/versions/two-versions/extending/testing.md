@@ -9,7 +9,7 @@ The test library for layers and the clash warning, and what each test file holds
 `two_versions_support.rs`: `TwoVersions::new()` is a library where `coding` was released at 2.0 and 3.0 (both write `RULE.md`; 2.0 `OLD.md`; 3.0 `NEW.md` and a plain link to `extra`), `python` links `coding@2.0` and `godot` `coding@3.0`, `python` was released at 1.0, 1.1 (linking `coding@3.0`) and 1.2. `with_template`, `with_release_of`, `library()`, `release`, `pin` (what a clash names), `coding_at` (an entry's `read_from`); `linking(&[...])` and `names(&[...])`.
 - `two_versions.rs`: layers, the winner, a commit pin, one commit, the lineage.
 - `clash_warning.rs`: the clash, the remedy, no remedy, an override, the line.
-- `clash_remedy.rs`: two linkers, another link, a linker linked from a release, every changeable place, one lookup per pair.
+- `clash_remedy.rs`: two linkers, another link, a linker linked from a release, every changeable place, one lookup per pair, a template the caller lists now never replaced by a release (`a_template_the_caller_lists_now_is_never_replaced_by_a_release`: callers of `clashes` behave as before).
 - `clash_lines.rs`: commit pins, `line_at_commit`, escaping.
 - `flatten_at.rs`: a version, none, a missing one.
 

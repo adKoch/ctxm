@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use super::error::DraftError;
 use crate::history::TemplatePin;
 use crate::MergeType;
 
@@ -39,6 +40,29 @@ pub struct OwnFragment {
 }
 
 impl Draft {
+    /// Adds `template` at the end of the templates, held at `pin`; refused, the draft as it was,
+    /// when the draft lists it already.
+    pub fn add_template(&mut self, template: String, pin: TemplatePin) -> Result<(), DraftError> {
+        if self.lists_template(&template) {
+            return Err(DraftError::AlreadyListed(template));
+        }
+        self.pins.insert(template.clone(), pin);
+        self.templates.push(template);
+        Ok(())
+    }
+
+    /// Whether the draft lists `template`.
+    pub fn lists_template(&self, template: &str) -> bool {
+        self.templates.iter().any(|name| name == template)
+    }
+
+    /// Takes `template` out of the templates with its pin; a template the draft does not list
+    /// leaves it as it was.
+    pub fn remove_template(&mut self, template: &str) {
+        self.templates.retain(|name| name != template);
+        self.pins.remove(template);
+    }
+
     /// The templates without a pin, which follow the library the draft is planned at.
     pub fn unpinned(&self) -> impl Iterator<Item = &String> {
         self.templates

@@ -10,7 +10,6 @@ mod identity;
 mod link_text;
 mod linked_versions;
 mod marks;
-mod overlay;
 mod plan;
 mod review;
 mod template_files;
@@ -20,7 +19,10 @@ pub(crate) use changed::{changed_since, only_links_moved};
 pub use error::ReleasePlanError;
 pub use plan::{CodeMark, FileState, ReleaseChange, ReleasePlan, ReviewedFile, TemplateFile};
 
+use super::error::LibraryError;
+use super::flatten::flatten;
 use super::handle::Library;
+use super::overlay::TemplateOverlay;
 use super::releases::{Releases, TemplateName};
 use super::version::Version;
 use review::ReleasedTemplate;
@@ -48,7 +50,7 @@ pub fn plan_release(
     let releases = Releases::read(library.releases, &template.at(version.clone()))?;
     version_check::check_new_version(&template, &version, &releases)?;
     let manifest = linked_versions::released_manifest(library, &template, &written)?;
-    overlay::check_flattens(library, &template, &manifest)?;
+    check_flattens(library, &template, &manifest)?;
     let since = releases.latest().cloned();
     let released = ReleasedTemplate {
         name: template,
@@ -58,4 +60,16 @@ pub fn plan_release(
     review::check_changed(&released.name, since.as_ref(), &review)?;
     let release = released.at(version, request.read_at);
     Ok(ReleasePlan::new(release, since, review))
+}
+
+/// The library as it is now with the template's `template.toml` as released: flattening the
+/// template there checks the release as every later read of it will (entries, fragments, links
+/// and their versions, cycles). Refuses with flattening's own refusal.
+fn check_flattens(
+    library: Library<'_>,
+    template: &TemplateName,
+    manifest: &str,
+) -> Result<(), LibraryError> {
+    let released = TemplateOverlay::new(library.store, template.as_str(), manifest.to_string());
+    flatten(library.over(&released), template.as_str()).map(|_| ())
 }

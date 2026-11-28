@@ -7,6 +7,7 @@
 //! the user agrees. Taking one template out of several re-plans the others (`template.rs`);
 //! taking every template out gives every file back as above (`UnapplyRequest::Everything`).
 
+mod after;
 mod compose;
 mod error;
 mod file;

@@ -11,12 +11,19 @@ pub enum DraftError {
     Project(ProjectError),
     /// `draft.toml` is not valid TOML or does not follow the format.
     Unreadable(String),
+    /// A key the draft holds is read only from the format version that added it.
+    NeedsVersion {
+        key: &'static str,
+        version: u32,
+    },
     UnsupportedVersion(u32),
     InvalidTemplate {
         name: String,
         problem: PathProblem,
     },
     DuplicateTemplate(String),
+    /// A template added to a draft that lists it already.
+    AlreadyListed(String),
     /// A pin names a template the draft does not list.
     PinWithoutTemplate(String),
     /// A template's pin is outside the rules a lock's pin is held to (`PinProblem`).
@@ -67,6 +74,10 @@ impl fmt::Display for DraftError {
         match self {
             Self::Project(error) => error.fmt(formatter),
             Self::Unreadable(message) => write!(formatter, "draft.toml is invalid: {message}"),
+            Self::NeedsVersion { key, version } => write!(
+                formatter,
+                "draft.toml is invalid: `{key}` needs format version {version}"
+            ),
             Self::UnsupportedVersion(found) => write!(
                 formatter,
                 "draft.toml has format version {found}, which this ctxm cannot read"
@@ -89,6 +100,11 @@ impl fmt::Display for DraftError {
             Self::DuplicateTemplate(name) => write!(
                 formatter,
                 "draft template `{}` is listed twice",
+                escaped(name)
+            ),
+            Self::AlreadyListed(name) => write!(
+                formatter,
+                "template `{}` is already in the draft",
                 escaped(name)
             ),
             Self::InvalidCommit(commit) => write!(

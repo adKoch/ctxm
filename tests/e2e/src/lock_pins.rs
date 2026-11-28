@@ -1,6 +1,15 @@
 //! Lock texts with a template pinned to a version (lock format 8, REQ-010 A1.4), made from the
-//! text a project's lock holds, as a later ctxm or a hand edit leaves it. Nothing here checks the
-//! pin: the version may be one the grammar refuses, for the tests of refusals.
+//! text a project's lock holds, as a later ctxm or a hand edit leaves it, and sandboxes of a
+//! project locked so against a library whose release of that version is there, moved or gone.
+//! Nothing here checks the pin: the version may be one the grammar refuses, for the tests of
+//! refusals.
+
+use crate::apply_sandbox::ApplySandbox;
+use crate::legacy_sandbox::locked_by_0_7;
+use crate::release_tags::{move_release, release, ReleaseTag};
+use crate::released_templates::commit_template;
+
+const LOCK: &str = ".ctxm/ctxm.lock";
 
 /// The format the pins below need.
 const VERSION_PIN_FORMAT: &str = "version = 8\n";
@@ -21,4 +30,32 @@ pub fn pinned_to_version(lock: &str, template: &str, version: &str) -> String {
 fn in_version_pin_format(lock: &str) -> String {
     let (_, rest) = lock.split_once('\n').expect("a format line");
     format!("{VERSION_PIN_FORMAT}{rest}")
+}
+
+/// A project locked by 0.7 whose lock pins `coding` to version `pinned`, while the library
+/// released `released` at its head: the sandbox and that commit.
+pub fn pinned_to_released(pinned: &str, released: &str) -> (ApplySandbox, String) {
+    let sandbox = locked_by_0_7();
+    let head = sandbox.library.head();
+    let tag = ReleaseTag::on(&head, "coding", released).at(100);
+    release(&sandbox.library, &tag);
+    let lock = pinned_to_version(&sandbox.read(LOCK), "coding", pinned);
+    sandbox.project_file(LOCK, lock.as_bytes());
+    (sandbox, head)
+}
+
+/// A project pinned to `coding@1.0` at the library's head, and the tag then moved to a later
+/// commit: the sandbox, the recorded commit and the later one.
+pub fn pinned_to_a_moved_release() -> (ApplySandbox, String, String) {
+    let (sandbox, pinned) = pinned_to_released("1.0", "1.0");
+    let later = commit_template(&sandbox.library, "coding", "work after 1.0");
+    let moved = ReleaseTag::on(&later, "coding", "1.0").at(200);
+    move_release(&sandbox.library, &moved);
+    (sandbox, pinned, later)
+}
+
+/// A project pinned to `coding@1.0` whose release is gone: the library holds only `coding@0.9`.
+/// The sandbox and the recorded commit.
+pub fn pinned_to_a_gone_release() -> (ApplySandbox, String) {
+    pinned_to_released("1.0", "0.9")
 }

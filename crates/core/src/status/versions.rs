@@ -8,7 +8,6 @@
 mod clash_groups;
 mod error;
 mod older_links;
-mod pinned;
 mod release_state;
 mod warning;
 
@@ -21,6 +20,7 @@ pub use warning::ProjectWarning;
 
 use crate::history::{check_version_pins, AppliedTemplate};
 use crate::library::{clashes_listed, Library};
+use crate::update::listed_at_pins;
 
 /// The version facts of a project, warnings in the order of its templates and clashes in the
 /// order their entries are flattened.
@@ -37,7 +37,7 @@ pub fn project_versions(
     templates: &[AppliedTemplate],
 ) -> Result<ProjectVersions, ProjectVersionsError> {
     check_version_pins(library.releases, templates)?;
-    let listed = pinned::listed(library, templates)?;
+    let listed = listed_at_pins(library, templates)?;
     let mut warnings = Vec::new();
     for (template, read) in templates.iter().zip(&listed) {
         warnings.extend(release_state::warning_of(library, template)?);

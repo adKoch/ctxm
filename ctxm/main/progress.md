@@ -201,3 +201,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 17:20: 4H r1: reviewer PASS, inspector 3 blocking + 11 nits; fix r1 running. Planner replan running (REQ-010 d: clash warning in plan reviews has no item). 4J finishing (2C core notes, wiki, full check).
 - 17:31: 4J r1: reviewer PASS, inspector 2 blocking + 15 nits; fix r1 running. 4H fix r1 done (3f0f9c91), inspector r2 running. Replan added 4P/4Q/4R/5V. Opus rule ends 18:00.
 - 17:35: 4H merged (c3237105, 2 rounds). 4L starts (cli, after 4H and 4M). Writers: 4J fix, 4L.
+- 17:53: 4J fix r1 done (6c12cfaa); inspector r2 (last Opus dispatch, started before 18:00). From 18:00: inspector and foundation-worker on their files' models (no model override); tell the owner. 4L running.
+- 17:53: 4L submitted (040f1ade); inspector (Opus, before 18:00) ∥ reviewer r1. 4J inspector r2 running. Next: merge 4J → 4P; merge 4L. From 18:00 no Opus override.
+- 17:59: 4J merged (8adfebef, 2 rounds; nits to 4P). 4P starts (core, after 4J). Writers: 4P, 4L (in review).
+- 18:00: Opus rule ended. Inspector and foundation-worker run on their files' models from now (no model override). Owner told. 4L fix r1 running (4 blocking ruled); 4P running.

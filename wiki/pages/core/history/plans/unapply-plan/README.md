@@ -18,7 +18,7 @@ edits discarded, released; without base `NoOriginal`). No lock or an unlisted te
 `conflicted` file `Conflicted(path)` (pointing to `ctxm resolve`). A missing stored copy is `History(MissingCopy)`,
 so a lost base is never taken for "the apply created it".
 
-## Per file (`unapply/file.rs`)
+## Per file (`unapply/file.rs`, `after.rs`)
 Each file's restore is a 3-way merge with a table of situations (restore, keep, remove; held originals): `restore.md`.
 
 ## History after (`unapply/remaining.rs`)
