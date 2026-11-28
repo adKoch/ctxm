@@ -18,8 +18,14 @@ pub(crate) struct Replacement {
 }
 
 impl Replacement {
+    /// Whether a link in a template read at `outer` to `name` at `from` reads the replacement:
+    /// only a link the project can change, one in a template read now.
     fn applies(&self, name: &str, from: &ReadFrom, outer: &ReadFrom) -> bool {
-        *outer == ReadFrom::Now && LayerKey::of(name, from) == self.layer
+        *outer == ReadFrom::Now && self.replaces(name, from)
+    }
+
+    fn replaces(&self, name: &str, from: &ReadFrom) -> bool {
+        LayerKey::of(name, from) == self.layer
     }
 }
 
@@ -30,6 +36,20 @@ struct Located {
 }
 
 impl Walk<'_> {
+    /// The release read in place of `name`, a template the caller lists at `from`, when it is
+    /// the replaced layer. The replaced layer is always a release, keyed by its commit, so a
+    /// template listed now is never it and `clashes` reads as before.
+    pub(super) fn replacing_listed(
+        &self,
+        name: &str,
+        from: &ReadFrom,
+    ) -> Option<TemplateReference> {
+        let replacement = self.replacement.as_ref()?;
+        replacement
+            .replaces(name, from)
+            .then(|| replacement.by.clone())
+    }
+
     /// The template `reference` names, for a link in a template read at `outer`. The version is
     /// looked up before the cycle and diamond checks, as the lineage looks it up (`locate_link`),
     /// and the release is opened only for a template the walk goes into.

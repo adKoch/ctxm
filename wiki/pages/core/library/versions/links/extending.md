@@ -26,7 +26,7 @@ A new walk over `template.toml` links (a status, a check) reads each link where 
 - check the link with `EntryChecker::link`, which gives the `TemplateReference` and refuses as flattening refuses;
 - find where it is read with `locate_link(library.releases, &reference, linker.from)` before any cycle or diamond check; `None` is the version its template has no release of, which the walk refuses or notes as `UnknownVersion`;
 - then open it with `open_linked(library, from, linker)`, only for a template it goes into, and walk the template in `reading()`.
-- go into each layer once, keyed by `LayerKey::of(name, &from)`, never by name (`../two-versions/extending.md`).
+- go into each layer once, keyed by `LayerKey::of(name, &from)`, never by name (`../two-versions/extending/README.md`).
 
 ## Testing
 - `ChangedSinceRelease::new()` is a library where `coding` was released at 2.0 and every file, the mark, the directory and the links changed since; `library()` hands it to the core. `with_template(name, text)` adds a template now. `game` links `coding@2.0`, `plain` links `coding`, `ahead` links `coding@9.9`.

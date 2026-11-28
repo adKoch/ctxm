@@ -9,9 +9,10 @@ mod message;
 mod remedy;
 
 pub use message::ClashLine;
+pub(crate) use message::{named, remedied};
 
 use super::error::LibraryError;
-use super::flatten::walk_list;
+use super::flatten::{listed_now, walk_listed, Listed};
 use super::handle::Library;
 use super::layer::LayerPin;
 use super::version::TemplateReference;
@@ -44,7 +45,16 @@ pub struct Remedy {
 /// `flatten_list`'s; a store that cannot list or open a release while a remedy is looked for
 /// is an error.
 pub fn clashes(library: Library<'_>, templates: &[String]) -> Result<Vec<Clash>, LibraryError> {
-    let walked = walk_list(library, templates)?;
+    clashes_listed(library, &listed_now(templates))
+}
+
+/// The clashes of `templates` each read from its own state of the library, as `flatten_listed`
+/// flattens them: the warning for a project that pinned its templates.
+pub fn clashes_listed(
+    library: Library<'_>,
+    templates: &[Listed],
+) -> Result<Vec<Clash>, LibraryError> {
+    let walked = walk_listed(library, templates)?;
     let found = find::clashing(&walked.flattened.entries, &walked.layers);
     let request = remedy::Request { library, templates };
     let mut remedies = remedy::Remedies::new(request);

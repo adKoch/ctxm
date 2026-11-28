@@ -2,7 +2,7 @@
 //! the entry, both pins, and a newer release that would remove the clash.
 
 use super::two_versions_support::{linking, names, TwoVersions};
-use crate::library::{clashes, Clash, LayerPin, Remedy, TemplateReference};
+use crate::library::{clashes, clashes_listed, Clash, LayerPin, Listed, Remedy, TemplateReference};
 
 fn clashes_of(library: &TwoVersions, templates: &[&str]) -> Vec<Clash> {
     clashes(library.library(), &names(templates)).unwrap()
@@ -103,4 +103,24 @@ fn the_warning_reads_as_one_line_naming_the_entry_both_pins_and_the_remedy() {
         "`coding@2.0` and `coding@3.0` both write `coding/rule.md` to `RULE.md`; `coding@3.0`, \
          linked later, is used; `python@1.1` links `coding@3.0` only and would remove the clash"
     );
+}
+
+// catches: a project's templates all read as the library is now, so a template pinned at
+// `coding@2.0` is warned as the library's present `coding` (REQ-010 §2.6).
+#[test]
+fn a_template_a_project_pinned_is_warned_at_its_pin_not_now() {
+    let library = TwoVersions::new();
+    let pinned = Listed {
+        name: "coding".to_string(),
+        from: library.coding_at("2.0"),
+    };
+
+    let found = clashes_listed(library.library(), &[pinned, Listed::now("godot")]).unwrap();
+
+    let expected = on_rule(
+        library.pin("coding", "3.0"),
+        library.pin("coding", "2.0"),
+        None,
+    );
+    assert_eq!(found, [expected]);
 }

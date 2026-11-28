@@ -5,7 +5,8 @@
 
 use crate::apply::{ChangeKind, CodeRisk};
 use crate::handler::{ContentProblem, ContentSource, WarningKind};
-use crate::library::{ChangeSinceLatest, LibraryWarning, ReleaseChange};
+use crate::library::{ChangeSinceLatest, LayerPin, LibraryWarning, ReleaseChange};
+use crate::status::ProjectWarning;
 use crate::unapply::{KeptReason, UnapplyChange};
 use crate::update::{Downgrade, UpdateChange};
 
@@ -120,6 +121,28 @@ impl LibraryWarning {
             Self::Unversioned { .. } => "unversioned",
             Self::LinksOlder { .. } => "links-older",
             Self::Unreadable { .. } => "unreadable",
+        }
+    }
+}
+
+impl ProjectWarning {
+    /// What a project's version facts found: a `version-warning` record's classifying field.
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Unreleased { .. } => "unreleased",
+            Self::NewerVersion { .. } => "newer-version",
+            Self::LinksOlder { .. } => "links-older",
+        }
+    }
+}
+
+impl LayerPin {
+    /// How a `clash` record names a pin: `version`, `commit`, or `now` (the library as opened).
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Version(_) => "version",
+            Self::Commit(_) => "commit",
+            Self::Now => "now",
         }
     }
 }

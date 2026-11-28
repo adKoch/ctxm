@@ -57,7 +57,9 @@ impl<'a> Walk<'a> {
     }
 
     /// A template named by the caller, not by a link, read from `from` (the library as it is now,
-    /// or where a project pinned it): its name is checked as `flatten`'s is.
+    /// or where a project pinned it): its name is checked as `flatten`'s is. The project can
+    /// change the pin of a template it lists, so a remedy's trial reads its release in the
+    /// listed layer's place (`located.rs`).
     pub(super) fn include_listed(
         &mut self,
         name: &str,
@@ -68,6 +70,14 @@ impl<'a> Walk<'a> {
             version: None,
             problem,
         })?;
+        match self.replacing_listed(name, from) {
+            Some(release) => self.include_reference(&release),
+            None => self.include_at(name, from),
+        }
+    }
+
+    /// A template the caller names, read where the caller listed it.
+    fn include_at(&mut self, name: &str, from: &ReadFrom) -> Result<Part, LibraryError> {
         if !self.enters(name, from)? {
             self.record_reach(name, from, None);
             return Ok(Part::default());

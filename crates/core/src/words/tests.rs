@@ -14,16 +14,28 @@ fn listed(risk: CodeRisk) -> CodeRisk {
     }
 }
 
-/// catches: a new `CodeRisk` left out of `ALL`, so its mark word is missing from the list the
-/// contract and the web types are compared with; the `match` in `listed` stops building until the
-/// variant has a place, and this test fails until that place in `ALL` holds it.
+/// The first place in `ALL` holding `risk`.
+fn first_place(risk: CodeRisk) -> Option<usize> {
+    CodeRisk::ALL.iter().position(|listed| *listed == risk)
+}
+
+/// catches: a `CodeRisk` left out of `ALL` (the build stops), an entry of `ALL` repeated so a
+/// variant is missing (`[…, Script, Script]` with `GitFolder` gone), or an entry out of the
+/// place `listed` gives it, so a mark word is missing from the list the contract and the web
+/// types are compared with.
 #[test]
-fn every_code_risk_is_listed() {
-    for risk in CodeRisk::ALL {
+fn every_code_risk_is_listed_once_in_its_place() {
+    for (place, risk) in CodeRisk::ALL.into_iter().enumerate() {
         assert_eq!(
             listed(risk),
             risk,
             "`ALL` holds {} in its place",
+            risk.name()
+        );
+        assert_eq!(
+            first_place(risk),
+            Some(place),
+            "`ALL` lists {} twice",
             risk.name()
         );
     }

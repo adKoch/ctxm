@@ -8,6 +8,7 @@ use std::collections::HashMap;
 
 use super::find::Pair;
 use super::{Clash, Remedy};
+use crate::library::flatten::Listed;
 use crate::library::handle::Library;
 use crate::library::layer::{Layer, LayerKey};
 use crate::library::releases::{Release, Releases, TemplateName};
@@ -20,7 +21,7 @@ use trial::{Pinned, Trial};
 #[derive(Clone, Copy)]
 pub(super) struct Request<'a> {
     pub library: Library<'a>,
-    pub templates: &'a [String],
+    pub templates: &'a [Listed],
 }
 
 /// The clashes of one flattening, each pair of layers' remedy looked up once: two versions

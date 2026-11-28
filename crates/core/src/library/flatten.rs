@@ -92,24 +92,30 @@ pub(super) fn walk_list(
     library: Library<'_>,
     templates: &[String],
 ) -> Result<Walked, LibraryError> {
-    walk_with(Walk::new(library), &listed_now(templates))
+    walk_listed(library, &listed_now(templates))
 }
 
-/// The layers `walk_list` would read with `replacement.by` read in place of its layer wherever
+/// Flattens `templates` as `flatten_listed` does, keeping the layers.
+pub(super) fn walk_listed(
+    library: Library<'_>,
+    templates: &[Listed],
+) -> Result<Walked, LibraryError> {
+    walk_with(Walk::new(library), templates)
+}
+
+/// The layers `walk_listed` would read with `replacement.by` read in place of its layer wherever
 /// the project can change the link (`walk/located.rs`): the clash remedy's trial.
 pub(super) fn layers_replacing(
     library: Library<'_>,
-    templates: &[String],
+    templates: &[Listed],
     replacement: Replacement,
 ) -> Result<Vec<Layer>, LibraryError> {
-    let walked = walk_with(
-        Walk::replacing(library, replacement),
-        &listed_now(templates),
-    )?;
+    let walked = walk_with(Walk::replacing(library, replacement), templates)?;
     Ok(walked.layers)
 }
 
-fn listed_now(templates: &[String]) -> Vec<Listed> {
+/// `templates` by name, each read as the library is now.
+pub(super) fn listed_now(templates: &[String]) -> Vec<Listed> {
     templates.iter().map(|name| Listed::now(name)).collect()
 }
 

@@ -96,6 +96,18 @@ fn a_remedy_is_named_when_every_place_linking_the_linker_can_change() {
     assert_eq!(found[0].removed_by, Some(remedy));
 }
 
+// catches: a template the caller lists as the library is now replaced by a release of the same
+// name, so a remedy is named while the caller's own `python` still links `coding@2.0`.
+#[test]
+fn a_template_the_caller_lists_now_is_never_replaced_by_a_release() {
+    let library = TwoVersions::new().with_template("game", &linking(&["python@1.0", "godot"]));
+
+    let found = clashes_of(&library, &["python", "game"]);
+
+    assert!(!found.is_empty());
+    assert!(found.iter().all(|clash| clash.removed_by.is_none()));
+}
+
 // catches: the remedy looked up again for every entry two versions share, each lookup listing
 // the linker's releases and opening every newer one through the port.
 #[test]
