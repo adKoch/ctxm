@@ -402,3 +402,25 @@ file at the RC.
 - 5B submitted (0942d03a). Main accepts: the words test covers the marks only (the other enums kept as proposal
   `api-enum-words-tests`); the shared version-grammar list instead of a `regex` dev-dependency (no new dependency);
   `routes.ts` at about 206 lines under the hard limit (inspector to judge the split).
+- 4E inspection r2: 0 blocking, 3 nits; main checked `openapi.yaml` has no diff against 270227db. Merged (40190dbe,
+  2 rounds, check and audit 0). The 3 nits go to 4F's notes (same crate, next item).
+- 5B r1: reviewer FAIL (routes.ts 206 lines, no reason), inspector 2 blocking + 12 nits. Main's rulings for fix r1:
+  - Inspector 1: the words unit test moves to `words/tests.rs` (project rule 3).
+  - Inspector 2: the page names the version it shows and its read-only state in its own words, from
+    `Template.version`, outside the selector, so a loading or failed versions list still says it; a way back to the
+    latest stays (a link "Show the latest"); a test for a failed versions list on an earlier version.
+  - Reviewer 1 / inspector 5: split `routes.ts` by its two reasons (the address grammar; the lookup against the
+    server), as `routes-history.ts` was split.
+  - Nit 3: the test makes a variant missing from `ALL` fail the build or the test (an exhaustive match that maps each
+    variant to its place in `ALL`), without a second hand list.
+  - Nit 4: the web words are read from the whole `Mark` declaration, however it wraps, quoted words only.
+  - Nit 7: "Compose a template" stays on an earlier version (it writes no part of this template); the test's two
+    concepts become two tests.
+  - Nit 8: the badge appears only once the server returned the template at that version; for a refused version the
+    selector shows a selected option worded "Version not found" beside Latest and the releases, never a blank.
+  - Nit 14 (feel): the badge reads "Released version, read-only" — true of every release, the newest included. On the
+    RC feel list.
+  - Nits 6, 9-13: fixed as the inspector wrote them; nit 9: every new test carries its `catches:` line; nit 13: a test
+    that a version outside the grammar arriving by address shows the server's `invalid-version` and no badge.
+  - The wiki lines: `server/template-versions/README.md` (the repository is opened first), `screens/template-versions.md`
+    lines 9-10. `docs/web-ui.md` stays with `v0.8-docs-files-followups`.
