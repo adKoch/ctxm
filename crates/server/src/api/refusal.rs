@@ -161,11 +161,14 @@ pub fn draft(error: DraftError) -> ApiError {
     ApiError::new(CONFLICT, "draft-unreadable", error.to_string())
 }
 
-/// A draft that cannot be previewed: unreadable, without templates, or not planned.
+/// A draft that cannot be previewed: unreadable (a pin the draft does not hold, a refused pin, a
+/// format it cannot read), without templates, or not planned (a template never released, a pin
+/// whose commit the library lacks or whose release moved, as `ctxm draft show` refuses it). Each
+/// variant is named, so a new one fails to build here until it has its word.
 pub fn preview(error: PreviewError) -> ApiError {
     match error {
         PreviewError::Draft(error) => draft(error),
-        other => plan_refused(other.to_string()),
+        PreviewError::NoTemplate | PreviewError::Plan(_) => plan_refused(error.to_string()),
     }
 }
 

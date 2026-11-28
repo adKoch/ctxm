@@ -28,6 +28,8 @@ pub mod update;
 pub mod whole_file;
 mod words;
 
+pub use words::mark_words;
+
 pub use handler::{
     Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, Warning,
     WarningKind,

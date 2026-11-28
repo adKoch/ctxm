@@ -5,8 +5,9 @@ import { onMount } from "svelte";
 import type { ApiClient } from "./lib/api/client";
 import ErrorBox from "./lib/ErrorBox.svelte";
 import type { Screen, ScreenContext } from "./lib/navigation";
-import { addressOf, isMissing, type Missing, type Route, routeAt, screenOf } from "./lib/routes";
+import { addressOf, type Route, routeAt } from "./lib/routes";
 import { entryAt, entryFor } from "./lib/routes-history";
+import { isMissing, type Missing, screenOf } from "./lib/routes-lookup";
 import Frame from "./lib/shell/Frame.svelte";
 import NotFound from "./lib/shell/NotFound.svelte";
 import { sectionOf, sectionTrail, trailOf } from "./lib/shell/trail";
@@ -167,7 +168,7 @@ const trail = $derived(
         {#if current.kind === "library"}
           <LibraryScreen {context} />
         {:else if current.kind === "template"}
-          <TemplateScreen {context} name={current.name} />
+          <TemplateScreen {context} name={current.name} version={current.version} />
         {:else if current.kind === "preview"}
           <PreviewScreen {context} name={current.name} />
         {:else if current.kind === "new-template" || current.kind === "edit-template"}

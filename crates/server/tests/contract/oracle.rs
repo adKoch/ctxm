@@ -52,6 +52,16 @@ impl Contract {
         response["content"]["application/json"]["schema"].clone()
     }
 
+    /// The words of a string schema's `enum` (the fixed words that cross the boundary).
+    pub fn words(&self, schema: &str) -> Vec<String> {
+        let words = self.document["components"]["schemas"][schema]["enum"].as_array();
+        let words = words.unwrap_or_else(|| panic!("no enum schema {schema}"));
+        words
+            .iter()
+            .map(|word| word.as_str().unwrap().to_string())
+            .collect()
+    }
+
     fn operation(&self, id: &str) -> &Value {
         let paths = self.document["paths"].as_object().expect("paths");
         let methods = paths

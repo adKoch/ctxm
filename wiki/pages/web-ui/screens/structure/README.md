@@ -14,7 +14,7 @@ Built in TSK-019 (library side) and TSK-020 (project side). One page, no router 
 | `src/main.ts` | Reads the token and the style nonce, mounts `App` |
 | `src/lib/api/` | `types.ts`, `project-types.ts` and `draft-types.ts` (the contract's schemas, by hand), `client.ts` (the only network access) |
 | `src/lib/session.ts` | Token from `#token=` and `sessionStorage`; nonce from the meta element |
-| `src/lib/navigation.ts`, `routes.ts`, `routes-history.ts` | The screens; their addresses and lookup; what a history entry keeps |
+| `src/lib/navigation.ts`, `routes.ts`, `routes-lookup.ts`, `routes-history.ts` | The screens; their addresses; their lookup; what a history entry keeps |
 | `src/lib/visible.ts`, `editor.ts`, `line-endings.ts`, `inserted-lines.ts` | Hidden set (`\u{X}`); shared editor extensions; kept line endings; multi-line inserted text (`../../editor/merge-view.md`) |
 | `src/lib/*.svelte` | `Shown`, `CodeView` (read-only), `MergeEditor`, `DiffLines`, `CodeMarks`, `WithheldNote`, `ResolutionReviewPanel`, `ErrorBox` |
 | `src/lib/markdown/` | The Markdown preview and its Original / Preview switch (`../../markdown/README.md`) |

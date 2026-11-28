@@ -31,8 +31,10 @@ export interface DraftPreview {
   draftCommit: string;
   /** The library commit the preview is planned at. */
   commit: string;
-  /** The library moved since the draft was made (REQ-009 §2a.2). */
+  /** The library moved since the draft was made, for a template the draft holds no pin for (REQ-009 §2a.2). */
   libraryChanged: boolean;
+  /** Those templates, in the draft's order: empty exactly when `libraryChanged` is false. */
+  changedTemplates: Label[];
   planId: string;
   /** The targets in the draft's order, then the managed files no part of it writes any more. */
   files: PreviewedFile[];

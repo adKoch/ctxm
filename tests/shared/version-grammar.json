@@ -1,0 +1,31 @@
+{
+  "about": "Strings both the contract's Version pattern and the core's Version::parse judge alike (crates/server/tests/contract/version_grammar.rs, web/tests/version-grammar.test.ts). A string only parse refuses (a number above 4294967295, a .lock ending, over 64 characters) is not here: the pattern cannot say it.",
+  "cases": [
+    { "text": "0.0", "valid": true },
+    { "text": "2.0", "valid": true },
+    { "text": "10.20.30", "valid": true },
+    { "text": "2.1-a", "valid": true },
+    { "text": "2.0-rc.1", "valid": true },
+    { "text": "2.0.1-a-b", "valid": true },
+    { "text": "", "valid": false },
+    { "text": "2", "valid": false },
+    { "text": "2.", "valid": false },
+    { "text": ".2", "valid": false },
+    { "text": "2.01", "valid": false },
+    { "text": "01.2", "valid": false },
+    { "text": "1.2.3.4", "valid": false },
+    { "text": "2.0-", "valid": false },
+    { "text": "2.0-a..b", "valid": false },
+    { "text": "2.0-a.", "valid": false },
+    { "text": "2.0-a b", "valid": false },
+    { "text": "2.0-a/b", "valid": false },
+    { "text": "2.0@1", "valid": false },
+    { "text": "v2.0", "valid": false },
+    { "text": "HEAD", "valid": false },
+    { "text": "..", "valid": false },
+    { "text": "2.0 ", "valid": false },
+    { "text": "2.0\n", "valid": false },
+    { "text": "２.０", "valid": false },
+    { "text": "-1.0", "valid": false }
+  ]
+}
