@@ -6,7 +6,7 @@ use super::memory_store::MemoryStore;
 use super::release_support::refused_leaving_history;
 use super::version_support::version;
 use crate::library::{
-    NameRefusal, NewRelease, ReleaseError, ReleaseWriter, TemplateName, Unfinished, WriteError,
+    LeftBehind, NameRefusal, NewRelease, ReleaseError, ReleaseWriter, TemplateName, WriteError,
 };
 
 const WRITTEN: &str = "[[entry]]\nlink = \"coding\"\n";
@@ -33,6 +33,18 @@ fn release_of(template: &str, version_text: &str, library: &MemoryLibrary) -> Ne
 
 fn is_stale(error: &ReleaseError) -> bool {
     matches!(error, ReleaseError::Write(WriteError::Stale { .. }))
+}
+
+fn stale() -> ReleaseError {
+    ReleaseError::Write(WriteError::Stale {
+        read_at: "a".to_string(),
+        current: "b".to_string(),
+    })
+}
+
+/// A release of `coding` as 3.0, for what a store answers when it stops.
+fn coding_3_0() -> NewRelease {
+    release_of("coding", "3.0", &library())
 }
 
 // catches: a release whose text equals the stored one leaving the library's identifier where
@@ -88,18 +100,12 @@ fn a_refused_release_changes_nothing() {
 // the file left behind, so the version can never be released again and nobody is told why.
 #[test]
 fn an_unfinished_release_names_what_it_left_and_never_says_nothing_was_written() {
-    let left = Unfinished {
-        template: "coding".to_string(),
-        version: version("3.0"),
-        cause: ReleaseError::Write(WriteError::Stale {
-            read_at: "a".to_string(),
-            current: "b".to_string(),
-        }),
+    let left = LeftBehind {
         tag: Some("coding@3.0".to_string()),
         file: Some("local/templates/coding/template.toml".to_string()),
     };
 
-    let message = ReleaseError::Unfinished(Box::new(left)).to_string();
+    let message = ReleaseError::stopped(&coding_3_0(), stale(), left).to_string();
 
     assert!(!message.contains("nothing was written"), "{message}");
     assert!(
@@ -136,5 +142,27 @@ fn a_name_beside_a_tag_that_is_no_release_is_refused_naming_that_tag() {
             .to_string()
             .contains("beside the tag `python@1.0/notes`"),
         "{refused}"
+    );
+}
+
+// catches: a stop that left nothing answered as unfinished, naming no tag and no file, or an
+// unfinished release whose cause is another unfinished release, printed as "the library refused
+// it" with the first cause lost.
+#[test]
+fn a_stopped_release_is_unfinished_only_when_something_is_left_and_keeps_its_first_cause() {
+    let tag_left = || LeftBehind {
+        tag: Some("coding@3.0".to_string()),
+        file: None,
+    };
+
+    let nothing_left = ReleaseError::stopped(&coding_3_0(), stale(), LeftBehind::default());
+    let once = ReleaseError::stopped(&coding_3_0(), stale(), tag_left());
+    let twice = ReleaseError::stopped(&coding_3_0(), once.clone(), tag_left());
+
+    assert_eq!(nothing_left, stale());
+    assert_eq!(twice, once);
+    assert!(
+        twice.to_string().contains("changed since it was read"),
+        "{twice}"
     );
 }

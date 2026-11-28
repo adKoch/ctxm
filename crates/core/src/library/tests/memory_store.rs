@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use crate::library::{
-    LibraryAtCommit, LibraryStore, OpenCommitError, Release, ReleaseStore, StoreError,
+    AllReleases, LibraryAtCommit, LibraryStore, OpenCommitError, Release, ReleaseStore, StoreError,
 };
 
 #[derive(Debug, Default, Clone, PartialEq)]
@@ -134,6 +134,10 @@ impl LibraryStore for MemoryStore {
 impl ReleaseStore for MemoryStore {
     fn list_releases(&self, _template: &str) -> Result<Vec<Release>, StoreError> {
         Ok(Vec::new())
+    }
+
+    fn list_all_releases(&self) -> Result<AllReleases, StoreError> {
+        Ok(AllReleases::default())
     }
 
     fn open_commit(&self, _commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {

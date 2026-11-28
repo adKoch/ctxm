@@ -15,7 +15,7 @@ pub enum OpenError {
     UnknownCommit { path: PathBuf, commit: String },
     /// The text is not a commit id: a pin is 4 to 40 hexadecimal digits, never a branch or a revision.
     NotACommitId { path: PathBuf, commit: String },
-    /// A short id that starts several objects; a longer one is needed.
+    /// A short id that starts several commits; a longer one is needed.
     AmbiguousCommit { path: PathBuf, commit: String },
 }
 

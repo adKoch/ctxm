@@ -49,7 +49,7 @@ pub use copy::{
     CopyPlan, CopyRequest, LinkRequest, NewFragment,
 };
 pub use error::{EntryProblem, LibraryError};
-pub use flatten::{flatten, flatten_at, flatten_list, flatten_listed, Listed};
+pub use flatten::{flatten, flatten_at, flatten_list, flatten_listed, FlattenedAt, Listed};
 pub use flattened::{FlatEntry, Flattened};
 pub use handle::Library;
 pub use layer::LayerPin;
@@ -64,8 +64,9 @@ pub use release_plan::{
 };
 pub(crate) use releases::full_commit_id;
 pub use releases::{
-    open_release, open_version, LibraryAtCommit, NameRefusal, NewRelease, OpenCommitError, Release,
-    ReleaseError, ReleaseStore, ReleaseWriter, Releases, TemplateName, Unfinished,
+    open_release, open_version, AllReleases, LeftBehind, LibraryAtCommit, NameRefusal, NewRelease,
+    OpenCommitError, Release, ReleaseError, ReleaseStore, ReleaseWriter, Releases, TemplateName,
+    Unfinished,
 };
 pub use status::{library_warnings, ChangeSinceLatest, LibraryWarning};
 pub use store::{LibraryStore, StoreError};

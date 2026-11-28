@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use super::Release;
+use super::{AllReleases, Release};
 use crate::library::paths::escaped;
 use crate::library::store::{LibraryStore, StoreError};
 
@@ -22,14 +22,23 @@ pub trait ReleaseStore {
     /// an error, never left out: the version exists and cannot be read.
     fn list_releases(&self, template: &str) -> Result<Vec<Release>, StoreError>;
 
+    /// Every release the library holds, of every template, from one reading of the store: for
+    /// each template what `list_releases` answers for it, its error included, so a release that
+    /// cannot be read fails its own template and no other. A caller that asks about many
+    /// templates reads the store once this way (`ListedOnce`). The error returned here is the
+    /// one every `list_releases` would give: the store cannot list its releases at all.
+    fn list_all_releases(&self) -> Result<AllReleases, StoreError>;
+
     /// The library as it was at the commit, with the commit's full id, or `None` when it holds
     /// no commit with this id.
     ///
-    /// `commit` is a commit id as `open_at` takes one: 4 to 40 hexadecimal digits in either
-    /// case, a full id or an abbreviation of one. Nothing else is looked up: a branch, a tag (a
-    /// release's own too) or a revision expression gives `None` whatever it points to, so what
-    /// is read at a commit can never move (ADR-005). An abbreviation that fits several commits
-    /// is refused as `Ambiguous`, never a guess.
+    /// `commit` is a commit id as `history::is_commit_id` reads one, the check every store uses
+    /// and `open_at` too: 4 to 40 hexadecimal digits in either case, a full id or an
+    /// abbreviation of one. Nothing else is looked up: a branch, a tag (a release's own too) or
+    /// a revision expression gives `None` whatever it points to, so what is read at a commit
+    /// can never move (ADR-005). An abbreviation that fits several commits is refused as
+    /// `Ambiguous`, never a guess. The id of anything else a store holds (in git: a tag object,
+    /// a file) opens nothing, and makes no abbreviation ambiguous.
     fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError>;
 }
 

@@ -1,14 +1,19 @@
 //! The fixed words of classifying fields, which both adapters print: the CLI's porcelain records
 //! (`docs/cli.md`) and the API's enums (`docs/api/openapi.yaml`). Each comes from a `match`, never
 //! from a `Display` sentence, so rewording a message never changes a word (TSK-037). A new word
-//! goes into `docs/cli.md` and `docs/api/openapi.yaml` too.
+//! goes into `docs/cli.md` and `docs/api/openapi.yaml` too. The words of a plan's clash warning
+//! are in `words/clash.rs`.
+
+mod clash;
 
 use crate::apply::{ChangeKind, CodeRisk};
 use crate::handler::{ContentProblem, ContentSource, WarningKind};
-use crate::library::{ChangeSinceLatest, LayerPin, LibraryWarning, ReleaseChange};
+use crate::library::{ChangeSinceLatest, LibraryWarning, ReleaseChange};
 use crate::status::ProjectWarning;
 use crate::unapply::{KeptReason, UnapplyChange};
 use crate::update::{Downgrade, UpdateChange};
+
+pub use clash::{clash_state_words, pin_words};
 
 impl ChangeKind {
     /// `create`, `modify`, `unchanged` or `skip`: the same word in the review and in porcelain.
@@ -132,17 +137,6 @@ impl ProjectWarning {
             Self::Unreleased { .. } => "unreleased",
             Self::NewerVersion { .. } => "newer-version",
             Self::LinksOlder { .. } => "links-older",
-        }
-    }
-}
-
-impl LayerPin {
-    /// How a `clash` record names a pin: `version`, `commit`, or `now` (the library as opened).
-    pub fn name(&self) -> &'static str {
-        match self {
-            Self::Version(_) => "version",
-            Self::Commit(_) => "commit",
-            Self::Now => "now",
         }
     }
 }

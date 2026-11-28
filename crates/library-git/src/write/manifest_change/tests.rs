@@ -87,3 +87,21 @@ fn an_undo_that_cannot_write_the_index_is_an_error() {
     assert!(undone.is_err());
     assert_eq!(staged_blob(&repository), edited.id);
 }
+
+// catches: the unchanged-text guard gone from applying or from the undo, so a release whose
+// text equals the committed one stages it again and fails where the index cannot be written,
+// or is answered as unfinished, naming a file it never changed.
+#[test]
+fn an_unchanged_text_is_applied_and_undone_without_writing_the_index() {
+    let library = TestRepository::from_fixtures();
+    let repository = Repository::open(library.path()).unwrap();
+    let change = change(&repository);
+    let committed = change.committed_text().as_bytes().to_vec();
+    let edited = change.edited(&committed).unwrap();
+    fs::write(repository.path().join("index.lock"), "").unwrap();
+
+    let applied = change.apply_to_worktree(&edited);
+    let undone = change.undo_worktree(&edited);
+
+    assert_eq!((applied, undone), (Ok(()), Ok(())));
+}

@@ -7,8 +7,8 @@ use std::cell::Cell;
 use super::memory_library::MemoryLibrary;
 use super::two_versions_support::{linking, names, TwoVersions};
 use crate::library::{
-    clashes, Clash, LibraryAtCommit, OpenCommitError, Release, ReleaseStore, Remedy, StoreError,
-    TemplateReference,
+    clashes, AllReleases, Clash, LibraryAtCommit, OpenCommitError, Release, ReleaseStore, Remedy,
+    StoreError, TemplateReference,
 };
 
 fn clashes_of(library: &TwoVersions, templates: &[&str]) -> Vec<Clash> {
@@ -163,6 +163,10 @@ impl ReleaseStore for Counting<'_> {
             self.listed.set(self.listed.get() + 1);
         }
         self.past.list_releases(template)
+    }
+
+    fn list_all_releases(&self) -> Result<AllReleases, StoreError> {
+        self.past.list_all_releases()
     }
 
     fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {

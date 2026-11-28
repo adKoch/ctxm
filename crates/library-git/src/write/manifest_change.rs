@@ -84,7 +84,7 @@ impl<'a> ManifestChange<'a> {
     /// leaves both as they are. After a failure, here or in a later step, `undo_worktree` puts
     /// back what was changed.
     pub fn apply_to_worktree(&self, edited: &Placement<'_>) -> Result<(), WriteError> {
-        if edited.id == self.committed.id {
+        if self.holds_already(edited) {
             return Ok(());
         }
         self.write_file(edited.bytes)?;
@@ -96,12 +96,20 @@ impl<'a> ManifestChange<'a> {
     /// committed one changes nothing. An error means the file or its entry may still hold
     /// `edited`.
     pub fn undo_worktree(&self, edited: &Placement<'_>) -> Result<(), WriteError> {
-        if edited.id == self.committed.id {
+        if self.holds_already(edited) {
             return Ok(());
         }
         let unstaged = self.unstage(edited);
         let restored = self.restore_file(edited);
         unstaged.and(restored)
+    }
+
+    /// Whether `edited` is the committed text: the working tree and the index were checked to
+    /// hold it (`refuse_if_unsaved`), so applying it and taking it back both touch neither. The
+    /// one guard for both: without it an unchanged text is written and staged again, which
+    /// fails where the index cannot be written and leaves a release unfinished over nothing.
+    fn holds_already(&self, edited: &Placement<'_>) -> bool {
+        edited.id == self.committed.id
     }
 
     fn write_file(&self, bytes: &[u8]) -> Result<(), WriteError> {

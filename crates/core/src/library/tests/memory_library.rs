@@ -8,9 +8,10 @@ use std::cell::RefCell;
 
 use super::memory_store::MemoryStore;
 use super::version_support::version;
+use crate::history::is_commit_id;
 use crate::library::{
-    LibraryAtCommit, NameRefusal, OpenCommitError, Release, ReleaseError, ReleaseStore,
-    ReleaseTime, StoreError, Version,
+    AllReleases, LibraryAtCommit, NameRefusal, OpenCommitError, Release, ReleaseError,
+    ReleaseStore, ReleaseTime, StoreError, Version,
 };
 
 /// The first digits every commit id of a `MemoryLibrary` shares, so that an abbreviation of
@@ -109,16 +110,19 @@ fn commit_id(position: usize) -> String {
     format!("{SHARED_PREFIX}{:02x}{}", position + 1, "0".repeat(34))
 }
 
-/// The texts `ReleaseStore::open_commit` takes for a commit id.
-fn is_commit_id(text: &str) -> bool {
-    (4..=40).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_hexdigit())
-}
-
 impl ReleaseStore for MemoryLibrary {
     fn list_releases(&self, template: &str) -> Result<Vec<Release>, StoreError> {
         let history = self.history.borrow();
         let of_template = history.releases.iter().filter(|(name, _)| name == template);
         Ok(of_template.map(|(_, release)| release.clone()).collect())
+    }
+
+    fn list_all_releases(&self) -> Result<AllReleases, StoreError> {
+        let mut all = AllReleases::default();
+        for (template, release) in &self.history.borrow().releases {
+            all.add(template, Ok(release.clone()));
+        }
+        Ok(all)
     }
 
     fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {

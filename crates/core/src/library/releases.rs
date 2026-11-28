@@ -5,6 +5,8 @@
 //! release time reach the core only through this port.
 //! The page: `wiki/pages/core/library/versions/port/README.md`.
 
+mod all;
+mod listed_once;
 mod listing;
 mod store;
 mod template_name;
@@ -13,11 +15,13 @@ mod writer;
 
 use super::version::{ReleaseRank, ReleaseTime, Version};
 
+pub use all::AllReleases;
+pub(crate) use listed_once::ListedOnce;
 pub(crate) use listing::{find_release, full_commit_id, open_commit_pinned};
 pub use listing::{open_release, open_version, Releases};
 pub use store::{LibraryAtCommit, OpenCommitError, ReleaseStore};
 pub use template_name::TemplateName;
-pub use unfinished::Unfinished;
+pub use unfinished::{LeftBehind, Unfinished};
 pub(crate) use writer::already_released;
 pub use writer::{NameRefusal, NewRelease, ReleaseError, ReleaseWriter};
 

@@ -3,6 +3,7 @@
 //! everything that template brings, as at that release (`reading.rs`); one template at two pins
 //! is two layers, the later one winning where both write an entry (`layer.rs`, REQ-010 §2.4a).
 
+mod at;
 mod level;
 mod named;
 mod walk;
@@ -14,8 +15,8 @@ use super::flattened::{settle, Candidate, FlatEntry, Flattened};
 use super::handle::Library;
 use super::layer::Layer;
 use super::reading::ReadFrom;
-use super::version::TemplateReference;
 
+pub use at::{flatten_at, FlattenedAt};
 pub(super) use walk::Replacement;
 use walk::Walk;
 
@@ -63,22 +64,6 @@ pub fn flatten_listed(
     templates: &[Listed],
 ) -> Result<Flattened, LibraryError> {
     walk_with(Walk::new(library), templates).map(|walked| walked.flattened)
-}
-
-/// Resolves the template `reference` names as at the release of its version, and everything it
-/// brings as `flatten` reads a link with that version (REQ-010 §3); without a version, as
-/// `flatten` does. `template` is the reference as written (`coding@2.0`). A version the
-/// template has no release of is refused (`UnknownVersion`, linked from no template).
-pub fn flatten_at(
-    library: Library<'_>,
-    reference: &TemplateReference,
-) -> Result<Flattened, LibraryError> {
-    let part = Walk::new(library).include_reference(reference)?;
-    Ok(Flattened {
-        template: reference.to_string(),
-        entries: part.entries,
-        variables: part.variables,
-    })
 }
 
 /// A flattening of a list of templates and the layers it read, for the clash warning.

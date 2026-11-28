@@ -34,17 +34,69 @@ fn revision_expressions_and_branch_names_are_not_commit_ids() {
     }
 }
 
+// catches: an abbreviation of several commits pinned as a guess at one of them, or refused
+// without the digits that were given.
 #[test]
-fn an_ambiguous_short_id_is_reported_as_ambiguous() {
+fn an_abbreviation_that_fits_several_commits_is_reported_as_ambiguous() {
     let repository = TestRepository::from_fixtures();
-    let prefix = repository.ambiguous_prefix();
+    let digits = repository.commit_sharing_digits(&repository.head_id());
 
-    let error = GitLibrary::open_at(repository.path(), &prefix)
+    let error = GitLibrary::open_at(repository.path(), &digits)
         .err()
         .unwrap();
 
     assert!(matches!(error, OpenError::AmbiguousCommit { .. }));
-    assert!(error.to_string().contains(&prefix));
+    assert!(error.to_string().contains(&digits));
+}
+
+// catches: `open_at` counting objects of any kind, so a pin `open_commit` reads as its commit
+// is refused as ambiguous where the library is opened at it (taking one template out).
+#[test]
+fn an_abbreviation_that_fits_one_commit_and_a_blob_pins_the_commit() {
+    let repository = TestRepository::from_fixtures();
+    let head = repository.head_id();
+    let digits = repository.blob_sharing_digits(&head);
+
+    let library = repository.library_at(&digits.to_ascii_uppercase());
+
+    assert_eq!(library.commit(), head);
+}
+
+// catches: an abbreviation no commit has refused as ambiguous for the blobs it fits, where
+// `open_commit` answers that no commit has it.
+#[test]
+fn an_abbreviation_that_fits_only_blobs_is_no_commit() {
+    let repository = TestRepository::from_fixtures();
+    let blob = repository.repository.blob(b"a blob").unwrap().to_string();
+    let digits = repository.blob_sharing_digits(&blob);
+
+    let error = GitLibrary::open_at(repository.path(), &digits)
+        .err()
+        .unwrap();
+
+    assert!(matches!(error, OpenError::UnknownCommit { .. }), "{error}");
+}
+
+// catches: the id of an annotated tag followed to the commit it marks, so a pin holds an id
+// that is no commit and `open_at` reads what `open_commit` refuses (REQ-010 A1.4).
+#[test]
+fn the_id_of_an_annotated_tag_is_no_commit_for_a_pin_or_for_the_port() {
+    let repository = TestRepository::from_fixtures();
+    let tag = repository.tag_head("rust@1.0", 100);
+
+    let library = repository.library();
+
+    for id in [tag.as_str(), &tag[..12]] {
+        let error = GitLibrary::open_at(repository.path(), id).err();
+        let opened = library.open_commit(id).expect("no error");
+
+        let refused = error.expect("a refusal, not the tagged commit");
+        assert!(
+            matches!(refused, OpenError::UnknownCommit { .. }),
+            "{refused}"
+        );
+        assert!(opened.is_none(), "{id} opened a commit");
+    }
 }
 
 #[test]
