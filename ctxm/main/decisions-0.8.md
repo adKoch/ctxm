@@ -582,3 +582,6 @@ file at the RC.
   (the `--yes` text echoed): the inspector does not skip it.
 - (17:52) The Opus rule for inspector and foundation-worker runs until 18:00 (owner). Dispatches before 18:00 use Opus
   and finish so; from 18:00 they run on their files' models.
+- 4J r2: inspector 0 blocking, 4 nits. Merged (8adfebef, 2 rounds, check and audit 0). The 4 nits, the `covers:` line
+  of `own-layer-defaults.md` and the proposal (the "not in the draft" refusal into the core) go to 4P's notes (core,
+  next; `unapply/template.rs`, `library/landing.rs`, `draft/model.rs`).
