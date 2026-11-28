@@ -714,3 +714,10 @@ file at the RC.
   "Failed to deserialize query string: …", which reads as an internal error; the contract example and the test follow.
   The `Docs:` lines on the server pages are fixed in the same step.
 - 5V fix r1 (edccb16d): `types.ts` 200 (main checked with wc -l). The light `--color-warning-border` moves from #bf8700 to #9a6700 for 3:1; it also darkens the withheld and fragment-screen bars (a feel item for RC). Proposal `warning-bar-one-style` kept for the next web item.
+- 5V r2: inspector 0 blocking, 4 nits. Merged (a7c95d3c, 2 rounds, check and audit 0). The nits (a header sentence,
+  two long lines, one note-finding helper in `web/tests/helpers.ts`, a bullet's wording) join proposal
+  `warning-bar-one-style` for the next web item.
+- v0.8-cli-followups report 1 (8d72d71f). Main rules its proposal: the `--yes` echo also bounds the printed text
+  (64 printed characters, an escape counting as what it prints), so every refusal that shows outside text is bounded
+  as its docs say; `docs/cli.md` 77 and 339 and the expected echo in `cli_yes_identifier_refusals.rs` follow (a stricter
+  bound, not a weakening). Done in this item before review. The core's `Names::cut` goes to 4N.
