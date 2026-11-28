@@ -379,3 +379,13 @@ file at the RC.
   5B adds it (core `words.rs`, `openapi.yaml` enums, the web types; at least the mark words), together with adding
   `downgrade` to the web `Mark` type. Sent to 5B.
 - "Updated template … to commit <c>" for a version pin: kept as built for 0.8; the owner judges the wording at RC.
+- 4E inspection r1: 2 blocking, 10 nits; reviewer PASS (1 nit). Fix round 1. Main's rulings:
+  - Finding 1: in a scoped update the porcelain records name the same templates as the human lines (`up-to-date`
+    and `applied` for the named template only); `docs/cli.md`'s rows say so. One plan, one answer (cli rule 4).
+  - Finding 2, re-ruling the 4C line: `downgrade` is not a file mark, and no API reply sends it, so it comes out of
+    the contract's `Mark` enum. It crosses only the CLI's porcelain boundary today, where `docs/cli.md` lists it. When
+    an API reply carries it, it enters the contract as a template mark of its own. 5B adds no `downgrade` to the web
+    `Mark` type; its words test compares each boundary's own words (sent to 5B).
+  - Nits 3-12 in the round (read the arguments before opening the library; doc comments; the 4-parameter function;
+    file size; indexing; a test that a plain update prints no pin line; the not-applied check where the core maps it;
+    stronger expected texts; the shared e2e runner in `tests/e2e/src/expected_runs.rs`).
