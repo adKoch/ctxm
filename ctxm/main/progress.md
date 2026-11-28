@@ -215,3 +215,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 19:26: 4R merged (33844cb4, 2 rounds). 5V (standard-worker, web) and v0.8-query-fields-refused (problem-solver, server) start. 4Q fix r1 running; told to merge main and rewrite line 28.
 - 19:43: 4Q merged (0f2a6bde, 2 rounds). v0.8-cli-followups starts (problem-solver, cli). Writers: 5V (in review), query-fields, cli-followups. 4K waits for query-fields (server) and cli-followups? no: 4K is core/library-git/server + tests/e2e/src; starts after query-fields merges.
 - 19:45: 5V r1: reviewer PASS, inspector 1 blocking (types.ts 201) + 7 nits; fix r1 running (shared warning note with 3:1 bar taken in). cli-followups and query-fields running.
+- 22:21: usage limit hit 21:xx (reset 21:40); resumed: 5V inspector r2, cli-followups (8d72d71f committed). query-fields f5d88ff9 submitted: inspector ∥ reviewer r1. Remaining axum query wording goes to 4K.
