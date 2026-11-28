@@ -173,3 +173,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-28: 5T merged (3b07ce9e, 1 round; nits to 5S). 5S started (standard-worker, from 3b07ce9e). Writers: 4B fix r1 (problem-solver), AD-B7, 5S.
 - 2026-11-28: AD-B7 submitted (814455e), AD-B8 inspector ∥ reviewer running (slot held). Writers: 4B fix r1, 5S.
 - 2026-11-28: 4B merged (d23afe60, 3 rounds; remedy rule decided by main). 4C started (standard-worker, from d23afe60). In review: 5S r1, AD-B7 fix r1 (inspector r2). Writers: 4C, plus slots held by 5S and AD-B7.
+- 2026-11-28: AD-B7 merged in the library (b346859, 2 rounds). 5S fix r1 running (nits 1-2 required). AD-REQ-009-TB-fixes started (problem-solver, library, from b346859). Writers: 4C, 5S fix, TB-fixes. Next: AD-A8 after TB-fixes (same area); 5A beside 4C when a slot frees.
