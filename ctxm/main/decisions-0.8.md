@@ -472,3 +472,24 @@ file at the RC.
     not in 4G. Placed as an item note on 4J (core tidy, the next core item), with the hand-edited abbreviated or
     uppercase commit pin it would fix. For 0.8 until 4J: a hand-edited short pin can read as a second layer; no write
     path stores one (inspector checked).
+- 4F r1: reviewer PASS; inspector 3 blocking, 14 nits. Rulings for fix r1:
+  - Finding 1: the empty-list invariant is `expect("<why>")` at every site (`update.rs`, `update/planner.rs`,
+    `pin_lines.rs`, `review.rs`), never an index (rust rule 5).
+  - Finding 2: abuse tests for a valid `--commit` with a name the library lacks, a case variant, and a template
+    absent at that commit, for `apply` and `draft add`, nothing written; the apply path's refusal goes through
+    `Named::refused` (the `@` hint, "nothing was written").
+  - Finding 3: `docs/cli.md` 91, 95-97, 361 say each template is planned at its pin, and 103-106 give the all-pinned
+    `--yes` reason.
+  - Nits: 4 one source for the pin (read it from the plan); 5 `at_sign_hint` and `Named` move to one module under
+    `commands/` both use; 6 one formatter for a pin in human text, written `coding@2.0` / `nix (commit <c>)`
+    everywhere; 7 the draft's heading and written line name pins as the template apply does (feel item for RC);
+    8 the test checks `draft.toml` holds no `[pins.coding]` after remove; 9 `follow_the_library` asserts it found the
+    pin and writes format 1 when no pins are left; 10 and the third proposal: `expected_runs::refused`,
+    `refused_despite_yes` and the show test also snapshot the sandbox library, and a successful `show` is checked too;
+    11 use `expected_runs`, add `coding/../nix` and `../x` as a commit to the draft list; 12 a test of the pinned
+    draft's porcelain order; 15 the wiki pages; 16 two tests; 17 wrap the long lines.
+  - Nits 13, 14 and the first two proposals (the draft pin check into a core `draft` function; retire or make
+    crate-private the pin-less `plan_apply`/`plan_applying`): core, 4G's turn, so they go to 4J's notes.
+  - Case "a 0.7 draft without pins holding a never-released template": accepted. Applying it records a commit pin at
+    the current commit, the review names it, and the normal question confirms it: that is "only through a commit
+    pin" (f). T-4 checks the review says so.
