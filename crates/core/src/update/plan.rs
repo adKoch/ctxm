@@ -10,6 +10,7 @@ use crate::merge_type::MergeType;
 use super::error::UpdateError;
 use super::files::{FileUpdate, Review};
 use super::identity::{identify, UpdateInputs};
+use super::targets::Downgrade;
 use super::whole::Recording;
 use super::UpdateRequest;
 
@@ -59,6 +60,7 @@ pub struct UpdatePlan {
     files: Vec<UpdatedFile>,
     history: History,
     write_plan: WritePlan,
+    downgrades: Vec<Downgrade>,
 }
 
 impl UpdatePlan {
@@ -81,6 +83,11 @@ impl UpdatePlan {
     /// The history after the update.
     pub fn history(&self) -> &History {
         &self.history
+    }
+
+    /// The templates the update moves to an older version, marked on their lines (REQ-010 h).
+    pub fn downgrades(&self) -> &[Downgrade] {
+        &self.downgrades
     }
 
     /// Managed files, stored copies and the lock, for `ProjectFiles::write_all`.
@@ -133,6 +140,7 @@ pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePl
     let (saved, reviews) = record_all(updates, &mut history);
     let freed = parts.recording.finish(&parts.before, &mut history);
     let history = history.sorted();
+    let downgrades = parts.recording.downgrades();
     let write_plan = compose_update(&history, &saved)?
         .removing_empty_folders(freed)?
         .adding(parts.recording.changes())?;
@@ -149,6 +157,7 @@ pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePl
         files: reviews.into_iter().map(|review| review.file).collect(),
         history,
         write_plan,
+        downgrades,
     })
 }
 

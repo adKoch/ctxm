@@ -7,7 +7,7 @@ use super::collision::{find_collision, Collision};
 use super::error::HistoryError;
 use super::layout::is_in_history_folder;
 use super::model::{AppliedTemplate, History, ManagedFile};
-use super::pin::{is_commit_id, PinProblem};
+use super::pin::{is_commit_id, is_full_commit_id, PinProblem, TemplatePin};
 use crate::library::{check_relative, problem_with, VariableProblem, OWN_LAYER};
 
 impl AppliedTemplate {
@@ -154,19 +154,31 @@ fn check_path(path: &str) -> Result<(), HistoryError> {
     })
 }
 
-/// The source and commit fit one line of a message; the commit then names a commit by its id. A
-/// version pin's version was read by the grammar already (`lock/convert.rs`).
+/// The source and commit fit one line of a message; the commit then names a commit by its id,
+/// and beside a version by its full id, the one the release named. A version pin's version was
+/// read by the grammar already (`lock/convert.rs`).
 fn check_pin(template: &AppliedTemplate) -> Result<(), HistoryError> {
     check_field(template, "source", &template.source)?;
     let commit = template.pin.commit();
     check_field(template, "commit", commit)?;
-    if is_commit_id(commit) {
-        return Ok(());
+    match pin_problem(&template.pin) {
+        None => Ok(()),
+        Some(problem) => Err(HistoryError::InvalidPin {
+            template: template.name.clone(),
+            problem,
+        }),
     }
-    Err(HistoryError::InvalidPin {
-        template: template.name.clone(),
-        problem: PinProblem::NotACommitId(commit.to_string()),
-    })
+}
+
+fn pin_problem(pin: &TemplatePin) -> Option<PinProblem> {
+    let commit = pin.commit().to_string();
+    match pin {
+        _ if !is_commit_id(&commit) => Some(PinProblem::NotACommitId(commit)),
+        TemplatePin::Version { .. } if !is_full_commit_id(&commit) => {
+            Some(PinProblem::NotAFullCommitId(commit))
+        }
+        TemplatePin::Version { .. } | TemplatePin::Commit(_) => None,
+    }
 }
 
 fn check_field(

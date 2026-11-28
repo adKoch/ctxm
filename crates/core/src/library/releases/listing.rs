@@ -101,6 +101,25 @@ pub(crate) fn open_release<'a>(
     Ok(at_commit.library)
 }
 
+/// The library as it was at the commit a project pinned a template to. A commit the library
+/// does not hold is the store's failure, never the library as it is now.
+pub(crate) fn open_commit_pinned<'a>(
+    store: &'a dyn ReleaseStore,
+    commit: &str,
+) -> Result<Box<dyn LibraryStore + 'a>, StoreError> {
+    let opened = store.open_commit(commit).map_err(unopened)?;
+    let at_commit = opened.ok_or_else(|| missing_commit(commit))?;
+    Ok(at_commit.library)
+}
+
+fn missing_commit(commit: &str) -> StoreError {
+    StoreError(format!(
+        "the library holds no commit `{}`, which a template of the project is pinned to; \
+         restore it from a copy of the library",
+        escaped(commit)
+    ))
+}
+
 /// A release names its commit by the full id, which fits one commit at most; a store that calls
 /// it ambiguous all the same has failed, so the refusal reaches the caller as the store's failure.
 fn unopened(error: OpenCommitError) -> StoreError {

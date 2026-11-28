@@ -2,7 +2,7 @@
 //! write the same entry (fragment and target), the later layer's entry is used, as flattening
 //! settles it; the warning names the entry, both pins, and a newer release of the template that
 //! links the older version and would leave only the newer layer. It is a result beside the
-//! flattening, never a change to it. The page: `wiki/pages/core/library/versions/two-versions.md`.
+//! flattening, never a change to it. The page: `wiki/pages/core/library/versions/two-versions/README.md`.
 
 mod find;
 mod message;

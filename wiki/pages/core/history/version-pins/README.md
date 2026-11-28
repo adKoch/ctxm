@@ -29,12 +29,13 @@ Formats 1 to 7 read as commit pins; a `version` in one of them is `Unreadable` (
 The lock is outside input; a refusal names the template, escaped, and nothing is written.
 - `source` and `commit` are printable ASCII without spaces (`InvalidField`, as before).
 - `commit` is a commit id, `is_commit_id`: 4 to 40 hex digits, either case, as `open_at` and `open_commit` take one. A branch, a tag (a release's own too), `HEAD~1`, 3 digits or 41 are `InvalidPin` with `PinProblem::NotACommitId`, for both pins.
+- **Rule (4A inspection, main):** beside a `version` the commit is the full id the release named, `is_full_commit_id`: 40 digits, else `PinProblem::NotAFullCommitId`. A commit pin may keep an abbreviation.
 - `version` follows the grammar (`../../library/versions/README.md`): else `InvalidPin` with `PinProblem::Version`.
 - A future format is `UnsupportedVersion`, as before.
 
 ## Against the releases (`pin/released.rs`)
 `check_version_pins(releases, templates)` finds each version pin's release (`Releases::of_template`, `find`): one that names another commit now is `PinError::Moved` (both commits; advice: put the tag back), none any more `PinError::Gone`. Commit ids compare in either case. Commit pins are not looked up. It reads only the port's listing and opens nothing. A moved release is refused against the project's record, as the port lists the commit a tag names now (`../../library/versions/port/reading.md`); a release that is gone is refused too, as nothing says the recorded commit is still that version.
-- Called by `plan_unapplying` for the templates left before they are planned (`UnapplyError::Pin`, `../plans/unapply-plan/several.md`).
+- Called by `plan_unapplying` and `choose` (an update) for the templates left before they are planned (`UnapplyError::Pin`, `../plans/unapply-plan/several.md`).
 
 | Item | What it covers |
 |---|---|

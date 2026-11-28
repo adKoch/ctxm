@@ -8,8 +8,8 @@ Detail of `plan_update` (`README.md`) since TSK-153 (ADR-022 §1–2): a project
 whole, so a file several templates write keeps every template's parts and the owner's edits.
 
 ## The whole
-- `UpdateRequest.template` only picks the project (it must be listed, else `NotApplied`); **every** template of the
-  project moves to the request's `source`/`commit`. Updating one template alone is not built. `ctxm update`
+- `UpdateRequest.template` picks the project (it must be listed, else `NotApplied`); `plan_update` moves **every**
+  template to its latest version, `plan_scoped_update` one alone (`pins.md`). `ctxm update`
   passes the first template (TSK-156, `../../../../cli/update-command/README.md`), as do `update --all` (TSK-166) and the
   server's `getIncoming` (TSK-162, `../../../../server/draft-api.md`).
 - The templates are flattened with `flatten_list` (`../../../library/templates/flattening.md`) in the order the history keeps

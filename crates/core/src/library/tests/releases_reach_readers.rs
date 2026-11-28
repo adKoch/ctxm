@@ -95,7 +95,8 @@ fn flattening_and_a_lineage_give_the_same_with_releases() {
     assert_eq!(with, without);
 }
 
-// catches: an apply or an update that refuses, or plans otherwise, once its library has releases.
+// catches: an apply or an update that refuses, or plans other files, once its library has releases
+// (the update's id differs: it records the release's version as the pin).
 #[test]
 fn applying_and_updating_plan_the_same_with_releases() {
     let (values, project) = (BTreeMap::new(), builtins());
@@ -118,7 +119,7 @@ fn applying_and_updating_plan_the_same_with_releases() {
         let request = apply_request(&values, &project);
         let apply = plan_apply(library, &MemoryProject::default(), &request).unwrap();
         let update = plan_update(library, &applied, &update).unwrap();
-        (apply.id().to_string(), update.id().to_string())
+        (apply.id().to_string(), format!("{:?}", update.files()))
     });
 
     assert_eq!(with, without);

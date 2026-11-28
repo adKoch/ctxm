@@ -13,6 +13,7 @@ use super::error::LibraryError;
 use super::flattened::{settle, Candidate, FlatEntry, Flattened};
 use super::handle::Library;
 use super::layer::Layer;
+use super::reading::ReadFrom;
 use super::version::TemplateReference;
 
 pub(super) use walk::Replacement;
@@ -34,6 +35,34 @@ pub fn flatten(library: Library<'_>, template: &str) -> Result<Flattened, Librar
 /// refused as when a template links it. The names are names: none is read at a version.
 pub fn flatten_list(library: Library<'_>, templates: &[String]) -> Result<Flattened, LibraryError> {
     walk_list(library, templates).map(|walked| walked.flattened)
+}
+
+/// A template the caller names, and the state of the library it is read from: the library as it
+/// is now, or the one a project pinned the template to (`ReadFrom`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Listed {
+    pub name: String,
+    pub from: ReadFrom,
+}
+
+impl Listed {
+    /// `name`, read as the library is now.
+    pub fn now(name: &str) -> Self {
+        Self {
+            name: name.to_string(),
+            from: ReadFrom::Now,
+        }
+    }
+}
+
+/// Resolves `templates` as `flatten_list` does, each read from its own state of the library, as
+/// a project reads the templates it pinned (REQ-010 §2.6). A link without a version is read where
+/// the template linking it is read.
+pub fn flatten_listed(
+    library: Library<'_>,
+    templates: &[Listed],
+) -> Result<Flattened, LibraryError> {
+    walk_with(Walk::new(library), templates).map(|walked| walked.flattened)
 }
 
 /// Resolves the template `reference` names as at the release of its version, and everything it
@@ -63,7 +92,7 @@ pub(super) fn walk_list(
     library: Library<'_>,
     templates: &[String],
 ) -> Result<Walked, LibraryError> {
-    walk_with(Walk::new(library), templates)
+    walk_with(Walk::new(library), &listed_now(templates))
 }
 
 /// The layers `walk_list` would read with `replacement.by` read in place of its layer wherever
@@ -73,20 +102,27 @@ pub(super) fn layers_replacing(
     templates: &[String],
     replacement: Replacement,
 ) -> Result<Vec<Layer>, LibraryError> {
-    let walked = walk_with(Walk::replacing(library, replacement), templates)?;
+    let walked = walk_with(
+        Walk::replacing(library, replacement),
+        &listed_now(templates),
+    )?;
     Ok(walked.layers)
 }
 
-fn walk_with(mut walk: Walk<'_>, templates: &[String]) -> Result<Walked, LibraryError> {
+fn listed_now(templates: &[String]) -> Vec<Listed> {
+    templates.iter().map(|name| Listed::now(name)).collect()
+}
+
+fn walk_with(mut walk: Walk<'_>, templates: &[Listed]) -> Result<Walked, LibraryError> {
     let mut whole = Vec::new();
     let mut variables = BTreeMap::new();
     for template in templates {
-        let part = walk.include_listed(template)?;
+        let part = walk.include_listed(&template.name, &template.from)?;
         whole.extend(part.entries.into_iter().map(Candidate::linked));
         variables.extend(part.variables);
     }
     let flattened = Flattened {
-        template: templates.join(", "),
+        template: joined(templates),
         entries: settle(whole),
         variables,
     };
@@ -101,4 +137,9 @@ fn walk_with(mut walk: Walk<'_>, templates: &[String]) -> Result<Walked, Library
 struct Part {
     entries: Vec<FlatEntry>,
     variables: BTreeMap<String, String>,
+}
+
+fn joined(templates: &[Listed]) -> String {
+    let names: Vec<&str> = templates.iter().map(|t| t.name.as_str()).collect();
+    names.join(", ")
 }

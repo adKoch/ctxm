@@ -7,7 +7,7 @@ use crate::apply::{ChangeKind, CodeRisk};
 use crate::handler::{ContentProblem, ContentSource, WarningKind};
 use crate::library::{ChangeSinceLatest, LibraryWarning, ReleaseChange};
 use crate::unapply::{KeptReason, UnapplyChange};
-use crate::update::UpdateChange;
+use crate::update::{Downgrade, UpdateChange};
 
 impl ChangeKind {
     /// `create`, `modify`, `unchanged` or `skip`: the same word in the review and in porcelain.
@@ -122,5 +122,12 @@ impl ChangeSinceLatest {
             Self::Edited => "edited",
             Self::NewerLinks => "newer-links",
         }
+    }
+}
+
+impl Downgrade {
+    /// The mark a plan puts on a template line moved to an older version: `downgrade`.
+    pub fn name(&self) -> &'static str {
+        "downgrade"
     }
 }

@@ -14,7 +14,7 @@ use crate::library::handle::Library;
 use crate::library::layer::{EntryKey, Layer, LayerKey, LayerPin, Linker};
 use crate::library::manifest::{Item, Manifest};
 use crate::library::paths::check_relative;
-use crate::library::reading::{ReadFrom, Reading};
+use crate::library::reading::{open_linked, ReadFrom, Reading};
 use crate::library::version::TemplateReference;
 
 pub(crate) use located::Replacement;
@@ -56,25 +56,30 @@ impl<'a> Walk<'a> {
         self.layers
     }
 
-    /// A template named by the caller, not by a link, read as the library is now: its name is
-    /// checked as `flatten`'s is.
-    pub(super) fn include_listed(&mut self, name: &str) -> Result<Part, LibraryError> {
+    /// A template named by the caller, not by a link, read from `from` (the library as it is now,
+    /// or where a project pinned it): its name is checked as `flatten`'s is.
+    pub(super) fn include_listed(
+        &mut self,
+        name: &str,
+        from: &ReadFrom,
+    ) -> Result<Part, LibraryError> {
         check_relative(name).map_err(|problem| LibraryError::InvalidName {
             name: name.to_string(),
             version: None,
             problem,
         })?;
-        let now = Reading::now(self.library.store);
-        if !self.enters(name, now.from)? {
-            self.record_reach(name, now.from, None);
+        if !self.enters(name, from)? {
+            self.record_reach(name, from, None);
             return Ok(Part::default());
         }
+        let now = Reading::now(self.library.store);
+        let opened = open_linked(self.library, from.clone(), now)?;
         let named = Named {
             name,
             written: name,
             linker: None,
         };
-        self.include(named, now)
+        self.include(named, opened.reading())
     }
 
     /// A template the caller names with a version, or without one: read as a link from a

@@ -10,7 +10,7 @@ use std::path::Path;
 
 use axum::extract::State;
 use axum::response::Response;
-use ctxm_core::history::{AppliedTemplate, History, TemplatePin};
+use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::Library;
 use ctxm_core::rendering::ProjectBuiltins;
 use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
@@ -76,7 +76,7 @@ fn not_applied() -> ApiError {
     )
 }
 
-/// The update's plan, from the pins the history records to the library's current commit. The
+/// The update's plan, from the pins the history records to the pins the plan records. The
 /// first template stands for the project's templates in the request and in the answer's
 /// `template`, as in `ctxm update`'s `plan` record.
 struct Update {
@@ -91,15 +91,8 @@ impl Update {
         project: &Project,
         previous: Vec<AppliedTemplate>,
     ) -> Result<Self, ApiError> {
-        let commit = library.commit();
-        let target: Vec<AppliedTemplate> = previous
-            .iter()
-            .map(|template| AppliedTemplate {
-                pin: TemplatePin::Commit(commit.clone()),
-                ..template.clone()
-            })
-            .collect();
-        let plan = plan(library, project, &target[0])?;
+        let plan = plan(library, project, &previous[0])?;
+        let target = plan.history().templates.clone();
         Ok(Self {
             previous,
             target,
@@ -143,7 +136,7 @@ fn plan(
     let request = UpdateRequest {
         template: &first.name,
         source: &first.source,
-        commit: first.pin.commit(),
+        commit: &library.commit(),
         values: &BTreeMap::new(),
         project: &builtins,
     };

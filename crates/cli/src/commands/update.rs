@@ -95,7 +95,7 @@ impl Session<'_> {
     }
 
     fn print_up_to_date(&self, plan: &UpdatePlan) -> Result<(), CliError> {
-        let target = &self.planner.target;
+        let target = self.planner.target(plan);
         if self.output.is_porcelain() {
             return self.print(&up_to_date_records(plan, target));
         }
@@ -122,11 +122,11 @@ impl Session<'_> {
 
     fn print_review(&self, plan: &UpdatePlan) -> Result<(), CliError> {
         if self.output.is_porcelain() {
-            return self.print(&porcelain::update_plan(plan, &self.planner.target[0]));
+            return self.print(&porcelain::update_plan(plan, &self.planner.target(plan)[0]));
         }
         let pins = review::Pins {
             previous: &self.planner.previous,
-            target: &self.planner.target,
+            target: self.planner.target(plan),
         };
         self.print(&review::lines(plan, &pins, self.output.stdout_style()))
     }
@@ -148,7 +148,7 @@ impl Session<'_> {
     }
 
     fn print_written(&self, plan: &UpdatePlan) -> Result<(), CliError> {
-        let target = &self.planner.target;
+        let target = self.planner.target(plan);
         if self.output.is_porcelain() {
             let records: Vec<String> = target.iter().map(porcelain::applied).collect();
             return self.print(&records);

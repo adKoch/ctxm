@@ -5,10 +5,11 @@
 //! was read, so a template named by the caller and its plain links are read as the library is
 //! now. The page: `wiki/pages/core/library/versions/links/README.md`.
 
+use super::error::LibraryError;
 use super::handle::Library;
-use super::releases::{find_release, open_release, Release, ReleaseStore};
+use super::releases::{find_release, open_commit_pinned, open_release, Release, ReleaseStore};
 use super::store::{LibraryStore, StoreError};
-use super::version::TemplateReference;
+use super::version::{TemplateReference, Version};
 
 /// Where a flattened entry's fragment is read: its bytes, its executable mark and a directory
 /// fragment's files.
@@ -23,9 +24,29 @@ pub enum ReadFrom {
         reference: TemplateReference,
         release: Release,
     },
+    /// The library as it was at a commit a project pinned a template to, whatever released it.
+    Commit(String),
 }
 
 impl ReadFrom {
+    /// Where a template pinned to `version` is read: the release of that version, as a link
+    /// with it reads. A version the template has no release of is refused (`UnknownVersion`,
+    /// linked from no template).
+    pub fn at_version(
+        releases: &dyn ReleaseStore,
+        template: &str,
+        version: &Version,
+    ) -> Result<Self, LibraryError> {
+        let reference = TemplateReference::at(template, version.clone())?;
+        match find_release(releases, &reference)? {
+            Some(release) => Ok(Self::Release { reference, release }),
+            None => Err(LibraryError::UnknownVersion {
+                reference,
+                linked_from: None,
+            }),
+        }
+    }
+
     /// The content an entry recorded here is read from. A release whose commit the library no
     /// longer holds is the store's error, never the library as it is now.
     pub(crate) fn open<'a>(&self, library: Library<'a>) -> Result<Content<'a>, StoreError> {
@@ -33,6 +54,9 @@ impl ReadFrom {
             Self::Now => Ok(Content::Held(library.store)),
             Self::Release { reference, release } => {
                 open_release(library.releases, reference, release).map(Content::Opened)
+            }
+            Self::Commit(commit) => {
+                open_commit_pinned(library.releases, commit).map(Content::Opened)
             }
         }
     }

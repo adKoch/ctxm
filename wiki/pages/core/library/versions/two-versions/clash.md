@@ -1,0 +1,13 @@
+---
+covers: [crates/core/src/library/clash.rs, crates/core/src/library/clash/**]
+reviewed: 2026-11-28
+---
+# The clash warning
+
+What `clashes` returns when two layers of one template write the same entry, and the remedy it names (`README.md`).
+
+## The warning
+`clashes(library, &templates)` (`clash.rs`) flattens as `flatten_list` does and returns the `Clash`es; the flattening is unchanged: for each entry used that another layer of its template writes too, `template`, `fragment`, `target`, `used` (the later pin), `replaced`, `removed_by`. An entry a linking template overrides is no clash. `Display` gives one escaped line: ``` `coding@2.0` and `coding@3.0` both write `coding/rule.md` to `RULE.md`; `coding@3.0`, linked later, is used; `python@1.1` links `coding@3.0` only and would remove the clash ```. A commit pin reads ``` `extra` at commit `<id>` ```, `Now` ``` `coding` without a version ```; a project prints `line_at_commit(commit)` to name its commit (A1.4).
+
+## The remedy
+`removed_by` (`clash/remedy.rs`) is a `Remedy { release, links }`: the latest newer release of the older version's linker that removes the clash. Its `template.toml` links the template only at the newer version, and the whole request, flattened again with it in the linker's place wherever the project can change the link (a listed template or one read now), reads no layer of the older version. A linker linked inside a release cannot move: no remedy. Two versions only. A release that does not read or flatten is skipped; a store failure is an error.
