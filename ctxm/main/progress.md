@@ -205,3 +205,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 17:53: 4L submitted (040f1ade); inspector (Opus, before 18:00) ∥ reviewer r1. 4J inspector r2 running. Next: merge 4J → 4P; merge 4L. From 18:00 no Opus override.
 - 17:59: 4J merged (8adfebef, 2 rounds; nits to 4P). 4P starts (core, after 4J). Writers: 4P, 4L (in review).
 - 18:00: Opus rule ended. Inspector and foundation-worker run on their files' models from now (no model override). Owner told. 4L fix r1 running (4 blocking ruled); 4P running.
+- 18:14: 4L fix r1 done (9b2529f8, main merged); inspector r2 (Fable, the file's model). 4P running.
