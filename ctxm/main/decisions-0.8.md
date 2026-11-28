@@ -239,3 +239,8 @@ file at the RC.
   files, so a foreign name is never read, and it now matches the collector's rule; an own kept file still refuses.
   Nits 2-3 (skip read back by grep; the summary's skip words untested) and the README `Docs:` line →
   `AD-REQ-009-TB-fixes`.
+- AD-B7 merged in the library (b346859, 2 rounds). AD-A8 may start (its other conditions met).
+- 5S inspection r1: 0 blocking, 6 nits; reviewer PASS. Not merged yet: nit 1 shows the "refused, nothing removed"
+  half main made required (5T nit 4) cannot fail, and nit 2 can KILL an unrelated process whose number was reused
+  (ctxm-project rule 4). Both are required in a fix round; nits 3-6 and the proposal (a control that every `named`
+  line has a `flakehash` line) inside it too. T-5 caselist saved.
