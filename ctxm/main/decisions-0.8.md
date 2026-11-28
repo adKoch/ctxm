@@ -506,3 +506,11 @@ file at the RC.
 - 4F r2: inspector 0 blocking, 5 nits. Merged (e5a8ca45, 2 rounds, check and audit 0). The 5 nits and the proposal
   (one CLI function for an apply-family planning error, the note once after the core's text, multi-line too) go to
   4H's notes where they touch `named.rs`'s refusal (nits 1-2, the proposal), the rest to 4L (cli tidy).
+- 4H submitted (4b20ec39). Main confirms: (1) the library fallback: status is read-only and lists files whatever the
+  library's state; with no library, or one that cannot read the pins, it gives no version facts and says so in a
+  `note:` (no library: silent, as other read commands); a moved or gone version pin is refused, exit 1, as 4C's check
+  requires; (2) the `applied` record's trailing version field, present only for a version pin, so 0.7 readers of a
+  commit pin's record see what they saw (cli rule 4: a trailing field is how a record grows); (3) the files outside
+  the scope line (`commands.rs`, `status/versions.rs`, `cli_apply.rs:74` `.skip(2)`) and the added expectations in
+  `cli_several_templates_status.rs`, for the inspector to read as setup or new expectations, not weakenings. The
+  moved-release refusal is to be tested through the binary as well (an inspector point if it says so).
