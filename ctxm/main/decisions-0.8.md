@@ -557,3 +557,15 @@ file at the RC.
   removing a check is refused by the guard; not worth an exception). Finding 3's tests pass on 4b20ec39 because the
   refusal already worked; accepted (the finding was the missing test). The binary test of a `clash` record with a
   non-empty remedy goes to 4Q, which moves the two-versions fixture into `tests/e2e/src/`.
+- 4J r1: reviewer PASS; inspector 2 blocking, 15 nits. Rulings for fix r1:
+  - Finding 1: `defaults_of` reads the leaving template at its own pin (the lock's pin for it), not at the opened
+    commit; a core test with two templates at different pins where the default differs.
+  - Finding 2: `docs/cli.md` unapply advice paragraph made non-conditional, as the named nit asks.
+  - Nits 3-17 fixed as written, with these choices: 5 the doc comments say what plans do (a full pin of the opened
+    commit reads `Now`; behaviour stays, main's limit 2); 6 the test compares the layer keys, or is renamed to what it
+    checks; 7 the "already in the draft" refusal moves into `Draft::add_template` (a `Result`), and
+    `remove_template` splits into a query and a command; 9 the doc line comes back with a one-line limit reason or a
+    split; 10 the old read order comes back and `original.rs` uses `read_inputs_without_own`; 13 `toml_string` gets
+    its own module. The inspector's `Docs:` lines on pages in 4J's scope or made wrong by 4J's moves are fixed too.
+  - Proposals: "inline `Named::chosen_pin`" is taken out of 4L's notes (4J removed it); `check_replaced_template`'s
+    formatted `Unreadable` into a named variant goes to 4N.
