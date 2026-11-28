@@ -8,6 +8,7 @@ use std::path::PathBuf;
 
 use ctxm_e2e::apply_sandbox::{snapshot_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
+use ctxm_e2e::draft_sandbox::follow_the_library;
 use ctxm_e2e::expected_runs::ok;
 
 const GAME_CODE: &str = r#"[[entry]]
@@ -50,6 +51,9 @@ fn drafted() -> ApplySandbox {
     let sandbox = new_folder();
     ok(&sandbox, &["draft", "add", "game-code"]);
     ok(&sandbox, &["draft", "add", "nix"]);
+    for template in ["game-code", "nix"] {
+        follow_the_library(&sandbox, template);
+    }
     ok(
         &sandbox,
         &["draft", "add-file", "project.md", "--target", "CLAUDE.md"],

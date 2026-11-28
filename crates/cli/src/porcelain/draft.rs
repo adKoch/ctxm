@@ -4,7 +4,7 @@
 //! --template` reads too.
 
 use ctxm_core::draft::{Draft, DraftPlan, DraftPreview, OwnFragment, PreviewFile};
-use ctxm_core::history::History;
+use ctxm_core::history::{History, TemplatePin};
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 
 use super::plan::update_files;
@@ -12,7 +12,7 @@ use super::record;
 
 /// `draft-template <name>` per template in the draft's order, then `draft-own <target>
 /// <merge-type|default> <rendered|plain>` per file of the project's own, in the order added, then
-/// `draft-value <name> <value>` per value, by name.
+/// `draft-value <name> <value>` per value, by name, then `draft-pin` per pinned template, by name.
 pub fn draft_setup(draft: &Draft) -> Vec<String> {
     let templates = draft.templates.iter();
     let mut lines: Vec<String> = templates
@@ -20,7 +20,18 @@ pub fn draft_setup(draft: &Draft) -> Vec<String> {
         .collect();
     lines.extend(draft.own.iter().map(own));
     lines.extend(draft.values.iter().map(value));
+    lines.extend(draft.listed_pins().map(pin));
     lines
+}
+
+/// `draft-pin <name> version <version> <commit>` or `draft-pin <name> commit  <commit>` (the version
+/// field empty): the pin the draft holds for a template it lists.
+fn pin((name, pin): (&String, &TemplatePin)) -> String {
+    let (kind, version) = match pin.version() {
+        Some(version) => ("version", version.to_string()),
+        None => ("commit", String::new()),
+    };
+    record("draft-pin", &[name, kind, &version, pin.commit()])
 }
 
 /// `draft-value <name> <value>`: a value the draft holds for a variable.

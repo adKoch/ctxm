@@ -4,6 +4,7 @@
 
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::draft_sandbox::follow_the_library;
 use ctxm_e2e::server_sandbox::{encoded, Served};
 
 pub const GAME_CODE: &str = "game-code";
@@ -38,6 +39,7 @@ pub fn game_code_applied() -> ApplySandbox {
 pub fn drafted() -> ApplySandbox {
     let sandbox = game_code_applied();
     ok(&sandbox, &["draft", "add", NIX]);
+    follow_the_library(&sandbox, NIX);
     ok(&sandbox, &own_file());
     sandbox
 }

@@ -32,10 +32,19 @@ pub fn lines(plan: &ApplyPlan, applied: &AppliedTemplate, style: Style) -> Vec<S
 pub fn heading(applied: &AppliedTemplate) -> String {
     format!(
         "apply template {} (commit {}, source {})",
-        escaped(&applied.name),
+        named_at_pin(applied),
         escaped(applied.pin.commit()),
         escaped(&applied.source)
     )
+}
+
+/// `coding@2.1-b` for a template pinned to a version, the bare name for a commit pin: the commit
+/// is named beside it, so a version never hides which library state is read.
+pub fn named_at_pin(applied: &AppliedTemplate) -> String {
+    match applied.pin.version() {
+        Some(version) => format!("{}@{version}", escaped(&applied.name)),
+        None => escaped(&applied.name),
+    }
 }
 
 /// A file's line, then its marks, warnings and note, indented.
@@ -118,7 +127,7 @@ pub fn written_line(history: &History, applied: &AppliedTemplate) -> String {
     let files = if managed == 1 { "file" } else { "files" };
     format!(
         "Applied template {} at commit {}: {managed} managed {files}.",
-        escaped(&applied.name),
+        named_at_pin(applied),
         escaped(applied.pin.commit())
     )
 }

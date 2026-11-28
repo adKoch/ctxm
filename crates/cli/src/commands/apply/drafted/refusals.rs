@@ -33,12 +33,26 @@ impl AnotherPlan<'_> {
     }
 
     fn library_moved(&self) -> String {
-        if !self.plan.library_changed() {
-            return String::new();
+        let commit = escaped(&self.plan.commit);
+        if self.plan.library_changed() {
+            return format!(
+                " (the library moved since the draft was made: it is planned at commit {commit} now)"
+            );
         }
+        if self.plan.commit != self.plan.draft_commit {
+            return self.pinned_library_moved(&commit);
+        }
+        String::new()
+    }
+
+    /// Every template of the draft is pinned, so the files read nothing new, yet the plan's
+    /// identifier holds the commit it is planned at (fail closed: a plan never matches another
+    /// commit's identifier).
+    fn pinned_library_moved(&self, commit: &str) -> String {
         format!(
-            " (the library moved since the draft was made: it is planned at commit {} now)",
-            escaped(&self.plan.commit)
+            " (the library has a new commit since the draft was made, now {commit}: every template \
+             of the draft is pinned, so it reads nothing new, but a plan's identifier holds the \
+             commit it is planned at)"
         )
     }
 

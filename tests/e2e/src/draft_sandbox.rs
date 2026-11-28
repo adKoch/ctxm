@@ -91,3 +91,35 @@ executable = false
 base = true
 base_executable = false
 "#;
+
+/// Takes `template`'s pin out of the project's draft, as a draft made before pins has none: the
+/// template then follows the library, and the draft says so when the library moves on. A draft
+/// left with no pin is in format 1, as ctxm writes one.
+pub fn follow_the_library(sandbox: &ApplySandbox, template: &str) {
+    let path = sandbox.project().join(DRAFT_FILE);
+    let text = std::fs::read_to_string(&path).expect("the draft file");
+    let header = format!("[pins.{template}]");
+    assert!(
+        text.lines().any(|line| line == header),
+        "{header} in:\n{text}"
+    );
+    let kept = without_table(&text, &header);
+    let written = match kept.contains("\n[pins.") {
+        true => kept,
+        false => kept.replacen("version = 2\n", "version = 1\n", 1),
+    };
+    std::fs::write(path, written).expect("the draft file is written");
+}
+
+/// `text` without the TOML table that starts at `header`.
+fn without_table(text: &str, header: &str) -> String {
+    let mut inside = false;
+    let kept: Vec<&str> = text
+        .lines()
+        .filter(|line| {
+            inside = (inside && !line.is_empty() && !line.starts_with('[')) || *line == header;
+            !inside
+        })
+        .collect();
+    kept.join("\n") + "\n"
+}

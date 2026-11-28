@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/draft.rs, crates/cli/src/commands/draft/**, tests/e2e/tests/cli_draft*.rs]
-reviewed: 2026-11-22
+reviewed: 2026-11-28
 ---
 # `ctxm draft`
 
@@ -20,8 +20,9 @@ The subcommands that make a project's draft and read its result before anything 
   is inside the project's real path; a `..` below the existing part (its folder cannot be resolved) is refused too.
   Then refuses a folder that is a file or not empty, creates it, and writes the present files through a
   `ProjectDir` rooted there (all or nothing, no symbolic links followed, executable flags kept).
+- `pinned.rs`: the pin `draft add` holds a template at: the core's `choose_pin` through `Named`, then the template read at it; a refusal goes through `Named::refused`, as `apply`'s.
 - `lines.rs`: `Origin` and `marked_lines`, the one place a `LineMark` becomes a line's source, shared by the plain
-  text and the porcelain. `printed.rs`: the plain text and porcelain of edits, the list and the drop.
+  text and the porcelain. `printed.rs`: the plain text and porcelain of edits, the list and the drop; the printout's `  pins: coding@2.0, nix (commit <c>)` line names each pin with `named::pin_named`.
 
 ## Words
 - The own layer is "the project's own" for people (`status::OWN`, the one name `status`, `apply` and `draft` use),
