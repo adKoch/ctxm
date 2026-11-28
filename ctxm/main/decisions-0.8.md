@@ -499,3 +499,7 @@ file at the RC.
   pinned.rs`, the CLI callers of `plan_apply`). 4J does its core parts first and touches those only after main says
   4F merged, then merges main into its branch. Its scope widens to what the notes name: `update/pinned.rs`,
   `status/versions/**`, `apply/mod.rs`, `draft/**` (core), the CLI's `draft/pinned.rs` and the tests of each.
+- 4F fix r1 (d7c3a4db). Main confirms the interpretation: the template apply's heading and written line keep
+  `named_at_pin` (the commit is printed beside the name already, so the shared formatter would say it twice). The
+  changed expected value at `cli_apply_pins.rs:78` is the ruled format, not a weakening. The proposal to deny
+  `clippy::indexing_slicing` crate-wide goes to 4L (cli tidy) as a note.
