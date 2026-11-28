@@ -600,3 +600,8 @@ file at the RC.
     `status`'s exit 1) are fixed in this round.
 - 18:00: the Opus rule ended; inspector and foundation-worker are dispatched on their files' models from now. Owner told.
 - 4P submitted (44b71bfe). The `LayerKey` re-export was optional ("may"); not needed. Inspector (file's model) ∥ reviewer r1.
+- 4L r2: inspector 0 blocking, 6 nits. Merged (dc5a79f8, 2 rounds, check and audit 0). The nits and the two
+  proposals go to 4Q's notes. Two are pre-existing defects at a boundary, so 4Q treats them as required with abuse
+  tests: clap's own error printed raw (`main.rs:66-67`: an unexpected argument or bad value echoed whole and
+  unescaped; cli rule 5, network-security 3), and `ctxm config library` dropping a comment after the value on the
+  `library` line (the doc promises every comment kept). T-4 probes clap's echo too.
