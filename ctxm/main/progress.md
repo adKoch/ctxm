@@ -217,3 +217,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 19:45: 5V r1: reviewer PASS, inspector 1 blocking (types.ts 201) + 7 nits; fix r1 running (shared warning note with 3:1 bar taken in). cli-followups and query-fields running.
 - 22:21: usage limit hit 21:xx (reset 21:40); resumed: 5V inspector r2, cli-followups (8d72d71f committed). query-fields f5d88ff9 submitted: inspector ∥ reviewer r1. Remaining axum query wording goes to 4K.
 - 22:25: 5V merged (a7c95d3c). query-fields reviewer PASS, inspector running. cli-followups: --yes echo bound taken in before review.
+- 22:30: query-fields merged (a6096226). 5V merged (a7c95d3c). cli-followups (13d1b39d) inspector ∥ reviewer r1. 4K started (standard-worker; waits on cli-followups for two_versions.rs and crates/cli). Next after: 4N (core, after 4K), then T-4, T-5, docs follow-ups, W3, AD-T-C, 6A, final test, RC.
