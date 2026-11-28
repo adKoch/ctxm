@@ -2,9 +2,9 @@
 //! a version pin as `coding@2.1-b`, a commit pin as a commit, a template never released, a newer
 //! version, a link to an older one, and two versions writing one entry, through the binary.
 
-use ctxm_e2e::apply_sandbox::{snapshot_of, ApplySandbox};
+use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
-use ctxm_e2e::expected_runs::{agreed, ok};
+use ctxm_e2e::expected_runs::{agreed, ok, snapshots};
 use ctxm_e2e::released_templates::{release_template, TemplateRelease};
 use ctxm_e2e::update_pins_sandbox::coding_at_2_1_b;
 
@@ -73,15 +73,15 @@ fn a_version_pin_is_named_with_its_version_and_a_commit_pin_as_a_commit() {
 #[test]
 fn a_template_never_released_is_warned_of_with_the_commit_it_is_used_at() {
     let sandbox = coding_at_2_1_b();
-    let nix = ok(&sandbox, &["--porcelain", "status"])
-        .lines()
-        .find(|line| line.starts_with("applied\tnix\t"))
-        .and_then(|line| line.split('\t').nth(3).map(str::to_string))
-        .expect("nix applied");
 
     let human = ok(&sandbox, &["status"]);
     let porcelain = ok(&sandbox, &["--porcelain", "status"]);
 
+    let nix = porcelain
+        .lines()
+        .find(|line| line.starts_with("applied\tnix\t"))
+        .and_then(|line| line.split('\t').nth(3))
+        .expect("nix applied");
     let sentence =
         format!("warning: `nix` was never released; the project uses it at commit `{nix}`");
     assert!(human.contains(&sentence), "{human}");
@@ -145,31 +145,40 @@ fn two_versions_writing_one_entry_are_warned_of_once_per_pair_of_pins() {
     assert!(porcelain.lines().any(|line| line == record), "{porcelain}");
 }
 
-/// catches: status writing something, or failing, because it now reads the library.
+/// catches: status writing something, to the home or the library, or failing, because it now
+/// reads the library.
 #[test]
 fn status_with_version_facts_writes_nothing_and_exits_0() {
     let sandbox = two_versions_side_by_side();
-    let before = snapshot_of(sandbox.home());
 
-    let output = sandbox.run(&["status"]);
+    for form in [&["status"][..], &["--porcelain", "status"]] {
+        let before = snapshots(&sandbox, sandbox.home());
 
-    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
-    assert!(!stdout_of(&output).is_empty());
-    assert_eq!(snapshot_of(sandbox.home()), before);
+        let output = sandbox.run(form);
+
+        assert_eq!(exit_code(&output), 0, "{form:?}: {}", stderr_of(&output));
+        assert!(!stdout_of(&output).is_empty(), "{form:?}");
+        assert_eq!(snapshots(&sandbox, sandbox.home()), before, "{form:?}");
+    }
 }
 
-/// catches: a project whose library is gone refused by `status`, or status inventing facts.
+/// catches: a project whose library is gone refused by `status`, status inventing facts, or a
+/// missing library announced or noted though nothing was read.
 #[test]
 fn without_a_library_status_lists_the_templates_and_no_version_facts() {
     let sandbox = coding_at_2_1_b();
 
     let output = sandbox.run_without_library(&["status"]);
+    let porcelain = sandbox.run_without_library(&["--porcelain", "status"]);
 
     assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
-    assert!(
-        !stdout_of(&output).contains("warning:"),
-        "{}",
-        stdout_of(&output)
-    );
-    assert!(stdout_of(&output).starts_with("template coding@2.1-b"));
+    let stdout = stdout_of(&output);
+    assert!(!stdout.contains("warning:"), "{stdout}");
+    assert!(stdout.starts_with("template coding@2.1-b"), "{stdout}");
+    assert_eq!(stderr_of(&output), "");
+    assert_eq!(exit_code(&porcelain), 0, "{}", stderr_of(&porcelain));
+    let records = stdout_of(&porcelain);
+    assert!(records.starts_with("applied\tcoding\t"), "{records}");
+    assert!(!records.contains("version-warning\t"), "{records}");
+    assert_eq!(stderr_of(&porcelain), "");
 }

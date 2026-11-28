@@ -413,12 +413,24 @@ exit 1: no library at the location (`ctxm library init` makes one), no home for 
 listen on.
 
 ### `ctxm status`: version warnings
-After the templates, one `warning:` line per fact, read at the pins the project records, never at the library as it is now (the library is announced as by every command that opens it; with no library at its location, or one that cannot be opened or no longer holds a pinned commit, the warnings are left out, the second case with a `note:` on stderr, and the exit code is as before):
+After the templates, one `warning:` line per fact, read at the pins the project records, never at the library as it
+is now. The library is announced as by every command that opens it.
 - `unreleased`: `` `draft` was never released; the project uses it at commit `<c>` ``;
-- `newer-version`: `` `coding@2.0` is used, but the latest is `coding@3.0` `` (a commit pin names no version, so it gets none);
-- `links-older`: `` `python` links `coding@2.0`, but the latest is `coding@3.0` `` (a link without a version follows its linker and is not warned);
-- two pins of one template writing the same entry, one `warning:` line per pair of pins (the later layer wins), its entries indented under it: `` `coding@2.0` and `coding@3.0` both write 1 entry; `coding@3.0`, linked later, is used `` and, when a newer release removes it, that release.
-A version pin whose release moved or is gone is refused (exit 1, nothing written), naming the template. The exit code is still 2 only while a file is conflicted.
+- `newer-version`: `` `coding@2.0` is used, but the latest is `coding@3.0` `` (a commit pin names no version, so it
+  gets none);
+- `links-older`: `` `python` links `coding@2.0`, but the latest is `coding@3.0` `` (a link without a version follows
+  its linker and is not warned);
+- two pins of one template writing the same entry, one `warning:` line per pair of pins (the later layer wins), its
+  entries indented under it: `` `coding@2.0` and `coding@3.0` both write 1 entry; `coding@3.0`, linked later, is
+  used `` and, when a newer release removes it, that release.
+
+A version pin whose release moved or is gone is refused (exit 1, one `error:` line naming the template and its tag,
+nothing written). Whatever else the library's state, the files are listed and the exit code is as before, 2 only
+while a file is conflicted; the warnings are left out:
+- silently, with no library at its location;
+- with `note: version facts left out: <why>` on stderr, when the location cannot be resolved (no home, a config file
+  that cannot be read or that names a relative path) or the library cannot be opened or read at the pins (its
+  releases cannot be listed, it no longer holds a pinned commit, a template is missing or invalid at its pin).
 
 ### `ctxm library status`
 Prints one line per finding, templates in name order; for each template its release state first, then its links to
@@ -493,9 +505,9 @@ line (notes, prompts) goes to stderr.
 | `template` | `template`, name | `templates` (one per template, sorted); `show` (its first record); for `show <name>@<version>` the name field holds the reference as written |
 | `entry` | `entry`, fragment, target, merge type (`default` when the template names none), `rendered` or `plain`, source template | `show`, one per flattened entry, in apply order |
 | `variable` | `variable`, name, value | `show`, one per variable, sorted by name |
-| `applied` | `applied`, template name, source, commit, then the version for a version pin (absent for a commit pin) | `status`, one per applied template, in the order they were added, first; `apply` and `update`, last, after writing (`update` and `apply` of the draft: one per template of the project, in their order; `update <template>`: only the template named) |
+| `applied` | `applied`, template name, source, commit, then the version for a version pin (absent for a commit pin) | `status`, one per applied template, in the order they were added, first (after the `library` record when there is a library at its location); `apply` and `update`, last, after writing (`update` and `apply` of the draft: one per template of the project, in their order; `update <template>`: only the template named) |
 | `version-warning` | `version-warning`, word (`unreleased`, `newer-version` or `links-older`), template name, then by word: the commit; the version pinned, the latest version; the template linked, the version linked, its latest version | `status`, after the `applied` records, one per fact, in the order of the project's templates |
-| `clash` | `clash`, template name, then for the replaced pin and for the used (later) pin its word (`version`, `commit` or `now`) and its version, commit or empty, then the release that removes the clash and the version it links (both empty when none), then a fragment and a target per shared entry | `status`, after the `version-warning` records, one per pair of pins |
+| `clash` | `clash`, template name, then for the replaced pin and for the used (later) pin its word (`version`, `commit` or `now`) and its version, commit or empty, then the release that removes the clash and the release it links, each as `<template>@<version>` (`python@1.1`, `coding@3.0`; both empty when none), then a fragment and a target per shared entry | `status`, after the `version-warning` records, one per pair of pins |
 | `file` | `file`, path, state (`conflicted`, `unchanged`, `modified`, `missing` or `unreadable`), template (`.` for the project's own layer: last, after its templates, or alone for a file only it writes), then one trailing field per other template the file belongs to (none in a project with one template and no own layer) | `status`, one per managed file, sorted by path; its templates in the order they were added |
 | `resolved` | `resolved`, path, number of files still conflicted | `resolve`, after writing |
 | `plan` | `plan`, template name, source, commit (for `update`, the one it goes to; for `unapply`, the one the history records), plan identifier, number of changes that can run code | `apply` and `update`, first after `library` (`update` of several templates: the first one; `apply` adding a template: the one added); `unapply`, first (of several templates: the first one; `unapply --template` of one of several: after `library`, naming the template taken out); none for `apply` of the draft, whose `draft` record holds the identifier |

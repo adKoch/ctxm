@@ -91,8 +91,10 @@ fn porcelain_status_gives_each_file_its_templates_in_trailing_fields() {
     let output = sandbox.run(&["--porcelain", "status"]);
 
     assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
+    let library = sandbox.library.path().display();
     let expected = format!(
-        "applied\tgame-code\tlocal\t{commit}\n\
+        "library\tenvironment\t{library}\n\
+         applied\tgame-code\tlocal\t{commit}\n\
          applied\tnix\tlocal\t{commit}\n\
          version-warning\tunreleased\tgame-code\t{commit}\n\
          version-warning\tunreleased\tnix\t{commit}\n\
@@ -100,10 +102,7 @@ fn porcelain_status_gives_each_file_its_templates_in_trailing_fields() {
          file\tgame.md\tunchanged\tgame-code\n\
          file\tnix.md\tunchanged\tnix\n"
     );
-    let stdout = stdout_of(&output);
-    let (library, records) = stdout.split_once('\n').expect("a library record first");
-    assert!(library.starts_with("library\tenvironment\t"), "{stdout}");
-    assert_eq!(records, expected);
+    assert_eq!(stdout_of(&output), expected);
 }
 
 #[test]
