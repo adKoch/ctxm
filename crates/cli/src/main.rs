@@ -17,10 +17,10 @@ mod porcelain;
 mod registry;
 mod reviewed_run;
 mod style;
+mod usage;
 
 use std::process::ExitCode;
 
-use clap::error::ErrorKind;
 use clap::Parser;
 
 use cli::Cli;
@@ -32,7 +32,7 @@ use output::Output;
 fn main() -> ExitCode {
     match Cli::try_parse() {
         Ok(cli) => run(&cli).into(),
-        Err(error) => report_usage(&error).into(),
+        Err(error) => usage::report(&error).into(),
     }
 }
 
@@ -59,14 +59,4 @@ fn execute(cli: &Cli, environment: &Environment, output: &Output) -> Result<Exit
 fn enter(directory: &std::path::Path) -> Result<(), CliError> {
     std::env::set_current_dir(directory)
         .map_err(|error| CliError::io("change to", directory, &error))
-}
-
-/// `--help` and `--version` succeed; a command line that cannot be understood is an error, exit
-/// code 1, because clap's own 2 is the code for conflicts (ADR-014).
-fn report_usage(error: &clap::Error) -> ExitStatus {
-    let printed = error.print().is_ok();
-    match error.kind() {
-        ErrorKind::DisplayHelp | ErrorKind::DisplayVersion if printed => ExitStatus::Ok,
-        _ => ExitStatus::Error,
-    }
 }

@@ -6,12 +6,13 @@ use std::fmt::Display;
 use std::path::Path;
 
 use ctxm_core::history::{AppliedTemplate, PinError};
-use ctxm_core::library::{escaped, ClashGroup, Library};
+use ctxm_core::library::Library;
 use ctxm_core::status::{project_versions, ProjectVersions, ProjectVersionsError};
 use ctxm_library_git::GitLibrary;
 
+use crate::commands::clashes;
 use crate::environment::Environment;
-use crate::error::CliError;
+use crate::error::{one_line, CliError};
 use crate::location;
 use crate::output::Output;
 use crate::porcelain;
@@ -36,7 +37,10 @@ pub(super) fn read(
     match announced_facts(templates, environment, output) {
         Ok(facts) => Ok(facts),
         Err(Unread::LeftOut(reason)) => {
-            output.note(&format!("note: version facts left out: {reason}"));
+            output.note(&format!(
+                "note: version facts left out: {}",
+                one_line(&reason)
+            ));
             Ok(None)
         }
         Err(Unread::Refused(error)) => Err(error),
@@ -95,17 +99,9 @@ pub(super) fn print_summary(versions: &ProjectVersions, output: &Output) -> Resu
         output.line(&format!("warning: {warning}"))?;
     }
     for group in &versions.clashes {
-        print_clash(group, output)?;
-    }
-    Ok(())
-}
-
-/// The group's headline, then each entry the two pins share, indented.
-fn print_clash(group: &ClashGroup, output: &Output) -> Result<(), CliError> {
-    output.line(&format!("warning: {}", group.headline()))?;
-    for entry in &group.entries {
-        let (fragment, target) = (escaped(&entry.fragment), escaped(&entry.target));
-        output.line(&format!("    `{fragment}` to `{target}`"))?;
+        for line in clashes::group_lines(group) {
+            output.line(&line)?;
+        }
     }
     Ok(())
 }

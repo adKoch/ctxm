@@ -41,6 +41,14 @@ impl CliError {
     }
 }
 
+/// The text on one line: its line breaks become spaces, so a note made of a message that has
+/// lines of its own (a parse error quoting the source) stays one (`.claude/rules/cli.md` 6).
+pub fn one_line(text: &str) -> String {
+    let parts = text.split(['\n', '\r']).map(str::trim);
+    let parts: Vec<&str> = parts.filter(|part| !part.is_empty()).collect();
+    parts.join(" ")
+}
+
 /// The text escaped, cut after `length` characters with `...`, so an input from outside cannot
 /// flood a one-line message (`.claude/rules/network-security.md` 3).
 pub fn escaped_cut(text: &str, length: usize) -> String {

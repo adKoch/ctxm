@@ -8,6 +8,7 @@ use ctxm_core::draft::{Draft, DraftPreview, OwnFragment, PreviewFile};
 use ctxm_core::library::escaped;
 
 use super::lines::{origins, Origin};
+use crate::commands::clashes;
 use crate::commands::named::pin_named;
 use crate::commands::status::OWN;
 use crate::error::CliError;
@@ -92,14 +93,17 @@ fn own_file(fragment: &OwnFragment) -> String {
 /// The preview: the draft, then every file applying it would write with where its lines come
 /// from.
 pub fn preview(preview: &DraftPreview, draft: &Draft, output: &Output) -> Result<(), CliError> {
+    clashes::note_unread(&preview.clashes, output);
     if output.is_porcelain() {
         let mut lines = vec![porcelain::draft_preview(preview)];
         lines.extend(porcelain::draft_setup(draft));
+        lines.extend(porcelain::plan_clashes(&preview.clashes));
         lines.extend(preview.files.iter().flat_map(file_records));
         return print(&lines, output);
     }
     let mut lines = setup(draft);
     lines.extend(library_changed(preview));
+    lines.extend(clashes::lines(&preview.clashes));
     lines.push("Applying it would write:".to_string());
     lines.extend(preview.files.iter().map(file_line));
     print(&lines, output)
@@ -114,7 +118,8 @@ pub fn file_records(file: &PreviewFile) -> Vec<String> {
     porcelain::draft_file(file, &sources)
 }
 
-/// REQ-009 §2a.2: a draft made at an older commit is planned at the current one, and says so.
+/// REQ-009 §2a.2: a draft made at an older commit plans a template without a pin at the current
+/// one, and says so; a template with a pin is planned at it.
 fn library_changed(preview: &DraftPreview) -> Option<String> {
     preview.library_changed().then(|| {
         format!(

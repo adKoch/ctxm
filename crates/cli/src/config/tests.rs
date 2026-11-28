@@ -45,6 +45,28 @@ fn only_the_value_of_library_changes_in_a_write() {
     );
 }
 
+// catches: a write of `library` that drops the comment after the value, breaks CRLF line ends or
+// rewrites a quoted key.
+#[test]
+fn a_comment_after_the_value_a_crlf_and_a_quoted_key_survive_a_write() {
+    let cases = [
+        ("library = \"/a\" # note\n", "library = \"/b\" # note\n"),
+        (
+            "# top\r\nlibrary = \"/a\"  # note\r\nother = 1\r\n",
+            "# top\r\nlibrary = \"/b\"  # note\r\nother = 1\r\n",
+        ),
+        (
+            "\"library\" = \"/a\" # note\n",
+            "\"library\" = \"/b\" # note\n",
+        ),
+    ];
+    for (before, after) in cases {
+        let (_directory, file) = write_raw(before);
+        write_library(&file, Path::new("/b")).unwrap();
+        assert_eq!(fs::read_to_string(&file).unwrap(), after);
+    }
+}
+
 fn write_raw(text: &str) -> (tempfile::TempDir, PathBuf) {
     let directory = tempfile::tempdir().unwrap();
     let file = config_in(&directory);

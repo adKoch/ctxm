@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use toml_edit::{value, DocumentMut, Item};
+use toml_edit::{DocumentMut, Item, Value};
 
 use crate::error::CliError;
 
@@ -39,23 +39,49 @@ fn absolute_path(file: &Path, text: &str) -> Result<PathBuf, CliError> {
 
 /// Stores the library path, keeping every other key and comment of the file.
 pub fn write_library(file: &Path, library: &Path) -> Result<(), CliError> {
-    let mut document = read_document(file)?.unwrap_or_default();
+    let before = read_text(file)?;
+    let mut document = parse(file, before.as_deref().unwrap_or_default())?;
     let text = library.to_str().ok_or_else(|| not_a_path(file))?;
     // `Table::insert` would reset the key's decor, the comment above `library` with it.
-    *document.entry(LIBRARY_KEY).or_insert(Item::None) = value(text);
+    let item = document.entry(LIBRARY_KEY).or_insert(Item::None);
+    let replaced = with_decor_of(item, Value::from(text));
+    *item = replaced;
     create_parent(file)?;
-    fs::write(file, document.to_string()).map_err(|error| CliError::io("write", file, &error))
+    let written = in_line_ends_of(before.as_deref(), document.to_string());
+    fs::write(file, written).map_err(|error| CliError::io("write", file, &error))
+}
+
+/// `text` with the line ends the file had: the parser reads CRLF as LF, so a file that used CRLF
+/// would otherwise be rewritten whole.
+fn in_line_ends_of(before: Option<&str>, text: String) -> String {
+    match before.is_some_and(|before| before.contains("\r\n")) {
+        true => text.replace("\r\n", "\n").replace('\n', "\r\n"),
+        false => text,
+    }
+}
+
+/// `new` dressed as `old` is: the space and the comment after a value stay when it is replaced.
+fn with_decor_of(old: &Item, mut new: Value) -> Item {
+    if let Some(decor) = old.as_value().map(|old| old.decor().clone()) {
+        *new.decor_mut() = decor;
+    }
+    Item::Value(new)
 }
 
 fn read_document(file: &Path) -> Result<Option<DocumentMut>, CliError> {
-    let text = match fs::read_to_string(file) {
-        Ok(text) => text,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(CliError::io("read", file, &error)),
-    };
-    let parsed = text.parse::<DocumentMut>();
-    parsed
-        .map(Some)
+    read_text(file)?.map(|text| parse(file, &text)).transpose()
+}
+
+fn read_text(file: &Path) -> Result<Option<String>, CliError> {
+    match fs::read_to_string(file) {
+        Ok(text) => Ok(Some(text)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(CliError::io("read", file, &error)),
+    }
+}
+
+fn parse(file: &Path, text: &str) -> Result<DocumentMut, CliError> {
+    text.parse::<DocumentMut>()
         .map_err(|error| CliError::io("parse", file, &error.message()))
 }
 

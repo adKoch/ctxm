@@ -14,7 +14,7 @@ The subcommands that make a project's draft and read its result before anything 
   `remove-var`): `edit.md`.
 - `show.rs`: reads the draft (none: `no_draft`), `preview_draft` at the library's current commit with source
   `local` (`apply::SOURCE`, the CLI's one name for the library section) and the project builtins of
-  `apply::project_builtins`.
+  `apply::project_builtins`. The whole preview (not `<file>` or `--out`) prints the plan's clash warning before the file list and the `clash` records after the setup records (`../output-and-exit-codes/clash-warning.md`).
 - `out.rs`: `--out`. Refuses a folder whose real path (`canonicalize` of the longest existing part, plus the rest)
   is inside the project's real path; a `..` below the existing part (its folder cannot be resolved) is refused too.
   Then refuses a folder that is a file or not empty, creates it, and writes the present files through a

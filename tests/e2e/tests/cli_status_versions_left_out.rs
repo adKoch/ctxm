@@ -113,6 +113,23 @@ fn with_a_config_that_cannot_be_parsed_status_lists_the_project_and_exits_2() {
     assert_eq!(snapshot_of(sandbox.home()), before);
 }
 
+/// catches: a config parse error with lines of its own making the left-out note several lines, as
+/// a refusal is one (cli rule 6).
+#[test]
+fn a_config_parse_error_with_several_lines_gives_one_note_line() {
+    let (sandbox, project) = conflicted_project();
+    write_config(&sandbox, "library = [unclosed\nmore = [\n");
+
+    let output = status_in(&sandbox, &project, &["status"]);
+
+    assert_eq!(
+        stderr_of(&output).lines().count(),
+        1,
+        "{}",
+        stderr_of(&output)
+    );
+}
+
 /// catches: a config naming a relative library refusing `status` with exit 1, so the
 /// conflicted project's files are not listed; or a write while it is only read.
 #[test]

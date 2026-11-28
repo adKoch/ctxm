@@ -8,6 +8,7 @@ use ctxm_core::history::{History, TemplatePin};
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 
 use super::plan::update_files;
+use super::plan_clashes;
 use super::record;
 
 /// `draft-template <name>` per template in the draft's order, then `draft-own <target>
@@ -60,6 +61,7 @@ pub fn draft_apply_plan(plan: &DraftPlan, draft: &Draft) -> Vec<String> {
     let fields = [&plan.draft_commit, &plan.commit, whole.id()];
     let mut lines = vec![record("draft", &fields)];
     lines.extend(draft_setup(draft));
+    lines.extend(plan_clashes(whole.clashes()));
     lines.extend(update_files(whole));
     lines.extend(no_longer_managed_files(whole));
     lines

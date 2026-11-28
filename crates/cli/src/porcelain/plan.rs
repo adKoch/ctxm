@@ -7,7 +7,7 @@ use ctxm_core::unapply::{UnappliedFile, UnapplyChange, UnapplyPlan};
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 use ctxm_core::MergeType;
 
-use super::{record, FileMode};
+use super::{plan_clashes, record, FileMode};
 
 /// The records of an apply's review, in order: `plan <template> <source> <commit> <identifier>
 /// <changes that can run code>`, then per file `change <path> <change> <merge-type|none>
@@ -19,6 +19,7 @@ pub fn apply_plan(plan: &ApplyPlan, template: &AppliedTemplate) -> Vec<String> {
         plan.id(),
         plan.code_running_changes(),
     )];
+    lines.extend(plan_clashes(plan.clashes()));
     lines.extend(plan.files().iter().flat_map(file_records));
     lines
 }
@@ -110,6 +111,7 @@ pub fn update_plan(plan: &UpdatePlan, template: &AppliedTemplate) -> Vec<String>
         plan.id(),
         plan.code_running_changes(),
     )];
+    lines.extend(plan_clashes(plan.clashes()));
     lines.extend(downgrade_marks(plan));
     lines.extend(update_files(plan));
     lines

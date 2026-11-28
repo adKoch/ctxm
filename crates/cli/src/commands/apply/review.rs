@@ -8,6 +8,7 @@ use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::escaped;
 
 use super::reviewed::ReviewedFile;
+use crate::commands::clashes;
 use crate::commands::named::named_at_pin;
 use crate::style::Style;
 
@@ -16,6 +17,7 @@ const INDENT: &str = "           ";
 
 pub fn lines(plan: &ApplyPlan, applied: &AppliedTemplate, style: Style) -> Vec<String> {
     let mut lines = vec![style.bold(&heading(applied))];
+    lines.extend(clashes::lines(plan.clashes()));
     for file in plan.files() {
         lines.extend(file_lines(file, style));
     }

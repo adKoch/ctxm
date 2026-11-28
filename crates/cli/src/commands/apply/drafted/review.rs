@@ -9,6 +9,7 @@ use super::super::added::{joined_setup, read_at, setup_named};
 use super::super::review::{code_running_count, file_lines};
 use super::super::SOURCE;
 use super::reviewed::DraftedFile;
+use crate::commands::clashes;
 use crate::commands::draft::values_shown;
 use crate::commands::update::review::conflicts;
 use crate::output::Output;
@@ -26,6 +27,7 @@ pub fn lines(plan: &DraftPlan, draft: &Draft, output: &Output) -> Vec<String> {
     lines.push(joined_setup(whole.history(), &plan.commit));
     lines.extend(values_review(draft));
     lines.extend(library_moved(plan));
+    lines.extend(clashes::lines(whole.clashes()));
     let after = whole.history();
     for file in whole.files() {
         lines.extend(file_lines(&DraftedFile { file, after }, style));

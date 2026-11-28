@@ -29,7 +29,7 @@ exit codes).
 | `ctxm draft drop` | throws the draft away; the project and its applied setup stay as they are |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
 | `ctxm library status` | lists what the library says about its versions, one line per finding, templates in name order (below); exits 0 whenever the library was read, whatever it lists; reads only |
-| `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`; without a path prints the stored one |
+| `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`, keeping every other key and comment (also one after the value, and CRLF line ends); without a path prints the stored one |
 | `ctxm serve [--port <n>]` | starts the local web UI and its API on `127.0.0.1` only (port 7400 by default, `0` picks a free one) and prints its address with this start's token, `http://127.0.0.1:<port>/#token=<64 hex digits>`; runs until stopped (Ctrl-C). Opens no browser (below) |
 | `ctxm version` | prints the version, exactly as `ctxm --version` (and `-V`) does; needs no library, config or project, takes no arguments and writes nothing |
 
@@ -427,6 +427,7 @@ is now. The library is announced as by every command that opens it.
   entries indented under it: `` `coding@2.0` and `coding@3.0` both write 1 entry; `coding@3.0`, linked later, is
   used `` and, when a newer release removes it, that release.
 
+Every review of a project's templates warns the same way, after its heading and before the file list, in `--porcelain` as `clash` records: `apply` of a first or an added template or of the draft, `draft show`, `update` in every form (up to date too, and per project with `--all`) and `unapply --template` of one of several. A plan whose clashes could not be read prints no warning and says `note: version clashes left out: <why>` on stderr; the review, the question and the exit code are as they were.
 A version pin whose release moved or is gone is refused (exit 1, one `error:` line naming the template and its tag,
 nothing written). Whatever else the library's state, the files are listed and the exit code is as before, 2 only
 while a file is conflicted; the warnings are left out:
@@ -497,6 +498,8 @@ First match wins, and the command says which one it used (a note on stderr, or t
 3  aborted by the user
 ```
 
+A command line that could not be understood prints one `error:` line on stderr with the first line of what the parser found, escaped and cut after 200 characters, then `; see `ctxm --help``; nothing is written.
+
 ## `--porcelain` format
 Stable, line-based, for scripts and the web UI. One record per line; fields are separated by a single tab; the first
 field names the kind of record; every field is escaped as above, so a field never contains a tab or a line break.
@@ -511,7 +514,7 @@ line (notes, prompts) goes to stderr.
 | `variable` | `variable`, name, value | `show`, one per variable, sorted by name |
 | `applied` | `applied`, template name, source, commit, then the version for a version pin (absent for a commit pin) | `status`, one per applied template, in the order they were added, first (after the `library` record when there is a library at its location); `apply` and `update`, last, after writing (`update` and `apply` of the draft: one per template of the project, in their order; `update <template>`: only the template named) |
 | `version-warning` | `version-warning`, word (`unreleased`, `newer-version` or `links-older`), template name, then by word: the commit; the version pinned, the latest version; the template linked, the version linked, its latest version | `status`, after the `applied` records, one per fact, in the order of the project's templates |
-| `clash` | `clash`, template name, then for the replaced pin and for the used (later) pin its word (`version`, `commit` or `now`) and its version, commit or empty, then the release that removes the clash and the release it links, each as `<template>@<version>` (`python@1.1`, `coding@3.0`; both empty when none), then a fragment and a target per shared entry | `status`, after the `version-warning` records, one per pair of pins |
+| `clash` | `clash`, template name, then for the replaced pin and for the used (later) pin its word (`version`, `commit` or `now`) and its version, commit or empty, then the release that removes the clash and the release it links, each as `<template>@<version>` (`python@1.1`, `coding@3.0`; both empty when none), then a fragment and a target per shared entry | `status`, after the `version-warning` records, one per pair of pins; every review of a project's templates (`apply` of a first or an added template or of the draft, `draft show`, `update` in every form, `unapply --template` of one of several), one per pair of pins, right after its `plan` (or `draft`, `draft-*` or `up-to-date`) records and before the `change` (or `conflict`) records |
 | `file` | `file`, path, state (`conflicted`, `unchanged`, `modified`, `missing` or `unreadable`), template (`.` for the project's own layer: last, after its templates, or alone for a file only it writes), then one trailing field per other template the file belongs to (none in a project with one template and no own layer) | `status`, one per managed file, sorted by path; its templates in the order they were added |
 | `resolved` | `resolved`, path, number of files still conflicted | `resolve`, after writing |
 | `plan` | `plan`, template name, source, commit (for `update`, the one it goes to; for `unapply`, the one the history records), plan identifier, number of changes that can run code | `apply` and `update`, first after `library` (`update` of several templates: the first one; `apply` adding a template: the one added); `unapply`, first (of several templates: the first one; `unapply --template` of one of several: after `library`, naming the template taken out); none for `apply` of the draft, whose `draft` record holds the identifier |

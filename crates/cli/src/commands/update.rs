@@ -22,7 +22,8 @@ use ctxm_library_git::GitLibrary;
 
 use super::apply::session;
 use super::apply::{review::dry_run_hint, LIBRARY_INPUTS};
-use super::confirmation::{say_aborted, Confirmation};
+use super::clashes;
+use super::confirmation::{say_aborted, Confirmation, THE_PROJECT};
 use super::open_library;
 use crate::environment::Environment;
 use crate::error::CliError;
@@ -120,6 +121,7 @@ impl Session<'_> {
 
     fn print_up_to_date(&self, plan: &UpdatePlan) -> Result<(), CliError> {
         let moved = self.moved(plan);
+        clashes::note_unread(plan.clashes(), self.output);
         if self.output.is_porcelain() {
             return self.print(&up_to_date_records(plan, &moved));
         }
@@ -146,6 +148,7 @@ impl Session<'_> {
 
     fn print_review(&self, plan: &UpdatePlan) -> Result<(), CliError> {
         let target = self.moved(plan);
+        clashes::note_unread(plan.clashes(), self.output);
         if self.output.is_porcelain() {
             let first = target
                 .first()
@@ -173,7 +176,7 @@ impl Session<'_> {
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
             command: "ctxm update".to_string(),
-            changed_while_asked: "the project",
+            changed_while_asked: THE_PROJECT,
             inputs: LIBRARY_INPUTS,
             yes: self.arguments.yes.as_deref(),
         }
@@ -198,6 +201,7 @@ impl Session<'_> {
 fn up_to_date_records(plan: &UpdatePlan, moved: &[AppliedTemplate]) -> Vec<String> {
     let mut records: Vec<String> = moved.iter().map(porcelain::up_to_date).collect();
     let conflicted = plan.files().iter().filter(|file| file.conflicted);
+    records.extend(porcelain::plan_clashes(plan.clashes()));
     records.extend(conflicted.map(|file| porcelain::conflict(&file.path)));
     records
 }

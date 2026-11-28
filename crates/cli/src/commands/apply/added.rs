@@ -8,6 +8,7 @@ use ctxm_core::library::escaped;
 use ctxm_core::update::UpdatePlan;
 
 use super::review::{code_running_count, file_lines, heading, nothing_managed, written_line};
+use crate::commands::clashes;
 use crate::commands::named::pin_named;
 use crate::commands::status::{has_own_layer, OWN};
 use crate::commands::update::review::{conflicts, templates_named};
@@ -15,6 +16,7 @@ use crate::style::Style;
 
 pub fn lines(plan: &UpdatePlan, applied: &AppliedTemplate, style: Style) -> Vec<String> {
     let mut lines = vec![style.bold(&heading(applied)), joined(plan, applied)];
+    lines.extend(clashes::lines(plan.clashes()));
     for file in plan.files() {
         lines.extend(file_lines(file, style));
     }

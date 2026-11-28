@@ -12,6 +12,10 @@ use crate::output::Output;
 /// Plan identifiers are short hex; a longer `--yes` is cut so a hostile one cannot flood a refusal.
 const SHOWN_IDENTIFIER_LENGTH: usize = 64;
 
+/// What a command that changes the project calls it in a refusal; `template release` changes the
+/// library and says so.
+pub const THE_PROJECT: &str = "the project";
+
 /// A plan with the identifier a dry run prints and `--yes` names.
 pub trait Identified {
     fn id(&self) -> &str;
@@ -49,7 +53,8 @@ impl Confirmation<'_> {
     }
 
     /// `--yes` with this plan's identifier agrees already; otherwise `ask` asks the user, and a
-    /// `y` counts only while `plan_again` still gives the reviewed plan.
+    /// `y` counts only while `plan_again` still gives the reviewed plan. `apply/session.rs` adds
+    /// `agreed`, the question about the plan's files, on top of this.
     pub fn agreed_when_asked<P: Identified>(
         &self,
         plan: &P,
@@ -74,7 +79,7 @@ impl Confirmation<'_> {
         if now.id() == reviewed.id() {
             return Ok(());
         }
-        Err(changed_while_asked(self.changed_while_asked, &self.command))
+        Err(refuse_changed_plan(self.changed_while_asked, &self.command))
     }
 }
 
@@ -84,7 +89,7 @@ pub fn shown_identifier(identifier: &str) -> String {
 }
 
 /// `what` changed while the question waited, so the plan the user agreed to is gone.
-pub fn changed_while_asked(what: &str, command: &str) -> CliError {
+pub fn refuse_changed_plan(what: &str, command: &str) -> CliError {
     CliError::Failed(format!(
         "{what} changed while the question was asked; nothing was written. Run `{command}` again \
          to review the new plan"
