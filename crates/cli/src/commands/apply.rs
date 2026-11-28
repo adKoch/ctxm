@@ -23,6 +23,7 @@ use ctxm_core::rendering::ProjectBuiltins;
 
 use applied::AppliedPlan;
 
+use super::confirmation::{say_aborted, Confirmation};
 use super::named::Named;
 use super::open_library;
 use crate::environment::Environment;
@@ -33,7 +34,7 @@ use crate::porcelain;
 use crate::registry::Registration;
 pub use arguments::ApplyArguments;
 use planner::Planner;
-use session::{print_dry_run, Confirmation};
+use session::print_dry_run;
 
 /// Where the template comes from: the `local/` section of the library (ADR-005). The one name
 /// `apply` and `draft` use.
@@ -89,7 +90,7 @@ impl Session<'_> {
         }
         let registration = Registration::prepare(&applied.name, self.environment)?;
         if !confirmation.agreed(plan, plan_again, self.output)? {
-            question::say_aborted(self.output);
+            say_aborted(self.output);
             return Ok(ExitStatus::Aborted);
         }
         self.write(plan, registration)

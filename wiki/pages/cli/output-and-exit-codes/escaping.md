@@ -30,3 +30,8 @@ Every text a template or a path supplies is printed through the core's escaping 
 - File content has its own grammar beside it, `ctxm_core::library::escaped_keeping_lines` (public since TSK-172;
   quotes and backslashes stay, control and invisible characters become `\u{X}`): `diff` (in the core) and
   `draft show <file>`'s line text use it, never a copy.
+- A `--yes` identifier that names no plan is echoed in the refusal through `confirmation::shown_identifier`
+  (`commands/confirmation.rs`): `error::escaped_cut` escapes it and, past 64 characters, cuts it with `...`, so a
+  hostile `--yes` cannot flood the `error:` line. Every refusal of one uses it: the shared `Confirmation` (`apply`,
+  `update`, `unapply`, `template release`) and the draft apply's `AnotherPlan` (`apply/drafted/refusals.rs`). The
+  cut counts characters, so it never splits one.

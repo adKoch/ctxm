@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use ctxm_core::draft::{Draft, DraftError, DraftPlan};
 use ctxm_core::library::escaped;
 
+use crate::commands::confirmation::shown_identifier;
 use crate::commands::draft::values_shown;
 use crate::error::CliError;
 
@@ -26,7 +27,7 @@ impl AnotherPlan<'_> {
     pub fn refusal(&self) -> CliError {
         CliError::Failed(format!(
             "the plan changed since `--yes {}` was shown{}; nothing was written. {}",
-            escaped(self.identifier),
+            shown_identifier(self.identifier),
             self.library_moved(),
             self.advice()
         ))

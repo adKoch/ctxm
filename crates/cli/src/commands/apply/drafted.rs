@@ -19,8 +19,9 @@ use ctxm_core::update::{UpdatePlan, UpdatedFile};
 use ctxm_library_git::GitLibrary;
 
 use super::applied::AppliedPlan;
-use super::session::{self, print_dry_run, Confirmation, Identified, ReviewedPlan};
-use super::{project_builtins, question, LIBRARY_INPUTS, SOURCE};
+use super::session::{self, print_dry_run, ReviewedPlan};
+use super::{project_builtins, LIBRARY_INPUTS, SOURCE};
+use crate::commands::confirmation::{say_aborted, Confirmation, Identified};
 use crate::commands::open_library;
 use crate::commands::status::project;
 use crate::commands::ApplyArguments;
@@ -77,7 +78,7 @@ impl Session<'_> {
         }
         let registered = Registered::prepare(plan, self.environment)?;
         if !confirmation.agreed(plan, plan_again, self.output)? {
-            question::say_aborted(self.output);
+            say_aborted(self.output);
             return Ok(ExitStatus::Aborted);
         }
         self.write(plan, registered)

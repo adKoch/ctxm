@@ -74,9 +74,9 @@ written. A name is read with a version only when what follows its last `@` is a 
 
 `--dry-run` prints the review and writes nothing. `--yes <identifier>` writes without asking only when the plan is
 the one that identifier names; if anything changed since the dry run (the library's commit, a project file, a value)
-it is refused with exit 1 and nothing is written. A project where the template is already applied is refused with a
-pointer to `ctxm update`; a variable name the core refuses (not an identifier, or reserved) is named. All refusals
-exit 1 and write nothing.
+it is refused with exit 1 and nothing is written; the refusal shows the identifier escaped and, past 64 characters,
+cut with `...`. A project where the template is already applied is refused with a pointer to `ctxm update`; a
+variable name the core refuses (not an identifier, or reserved) is named. All refusals exit 1 and write nothing.
 
 **Adding a template.** On a project that has templates, `ctxm apply <template>` adds the template at the end of
 the project's list, and the templates the project has keep the pins they have: they are joined in the order they were
@@ -336,8 +336,9 @@ never moves.
 
 `--dry-run` prints the review and writes nothing. `--yes <identifier>` releases without asking only when the plan is
 the one that identifier names; if anything changed since the dry run (a commit, a version tagged) it is refused with
-exit 1 and nothing is written. The release reads the library's committed content only: an edit that is not committed
-is neither reviewed nor released.
+exit 1 and nothing is written; the refusal shows the identifier escaped and, past 64 characters, cut with `...`.
+The release reads the library's committed content only: an edit that is not committed is neither reviewed nor
+released.
 
 Refused with exit 1, one `error:` line and nothing written (no commit, no tag): a malformed version (`..`, `2.0/x`,
 `@`, an empty one); a version the template has, or one that reads as it (equal numbers, a missing third counting as
@@ -485,8 +486,8 @@ First match wins, and the command says which one it used (a note on stderr, or t
   `error: stdout is not open, ...` line, exit code 1, nothing written. A `--yes <id>` run is not refused: it asks
   nothing, and its dry run showed the review. A shell's `>/dev/null` (write-only) is the user's choice and is not
   refused; a parent that discards stdout read-write (Python's `subprocess.DEVNULL`, Node's `stdio: 'ignore'`,
-  `daemon(3)`, `1<>/dev/null`) looks the same as a stdout that is not open, and is refused unless it passes `--yes` (`update --all`
-  has none: it is always refused).
+  `daemon(3)`, `1<>/dev/null`) looks the same as a stdout that is not open, and is refused unless it passes
+  `--yes` (`update --all` has none: it is always refused).
 
 ## Exit codes
 ```

@@ -3,6 +3,7 @@
 
 mod apply;
 mod config;
+mod confirmation;
 mod diff;
 mod draft;
 mod library;

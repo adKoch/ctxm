@@ -9,7 +9,7 @@ Where to start reading the command, the pattern it sets for a command that write
 ## Reading order
 1. `crates/cli/src/commands/template/arguments.rs`: `TemplateReleaseArguments`, kept beside the command as `ctxm draft`'s are.
 2. `crates/cli/src/commands/template/release.rs`: `run`, then `Releasing::run`, which holds the whole flow, then `plan`, `store` and `refused`.
-3. `release/review.rs`, `release/question.rs`, in call order; the `Confirmation` is apply's (`apply/session.rs`).
+3. `release/review.rs`, `release/question.rs`, in call order; the `Confirmation` is the shared one (`commands/confirmation.rs`).
 4. `crates/cli/src/porcelain/release.rs`: the records and `released_mode`; `porcelain/mode.rs`: `FileMode`, the mode words every review shares.
 5. The tests, `tests/e2e/tests/cli_template_release.rs`, `cli_template_release_refusals.rs`, `cli_template_release_streams.rs`, `cli_template_release_marks.rs`; each opens with the break it catches.
 
@@ -17,7 +17,7 @@ Where to start reading the command, the pattern it sets for a command that write
 For a command that writes the library from a plan the owner reviews:
 - A struct named for the step (`Releasing`) holds the opened adapter, the arguments and the output. Its `run` decides and delegates, in this order: plan, `--yes` check, review, dry run, agreement, store.
 - `plan()` is the one core call. It is called again after a `y` with the same adapter, and the identifiers are compared.
-- `Confirmation` (apply's: `check_same_plan` before the review is printed, `agreed_when_asked(plan, plan_again, ask)`) names the command to run again in its refusals (`command_line`) and shows a `--yes` identifier cut and escaped.
+- `Confirmation` (shared, `commands/confirmation.rs`: `check_same_plan` before the review is printed, `agreed_when_asked(plan, plan_again, ask)`) names the command to run again in its refusals (`command_line`) and shows a `--yes` identifier cut and escaped.
 - `review.rs` prints from one plan: `print` (records or lines), `print_dry_run`, `print_released`. The records live in `porcelain/<command>.rs`; a classifying word is decided once (`released_mode`, giving a shared `FileMode`) and both outputs match on it.
 - What can run code is the core's: each `ReviewedFile` carries its `CodeMark`s (target and `CodeRisk`). The review prints apply's `code_mark` and `code_running_count`, the `d` diff the mark above each file's diff, porcelain a `mark` per `CodeMark`.
 - The core's and the store's refusals are their own `Display`, through one `refused`. The CLI words three lines itself, each naming the command to run again: the two stale plans (`--yes` for another plan, the library changed while the question was asked) in `Confirmation`, and a store write that failed (`ReleaseError::Write(WriteError::Failed)`: nothing was released, what to do) in `store_refused`.

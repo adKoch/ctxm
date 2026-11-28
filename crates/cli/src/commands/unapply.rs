@@ -21,7 +21,7 @@ use ctxm_core::unapply::{plan_unapply, UnapplyPlan, UnapplyRequest};
 
 use super::apply::project_builtins;
 use super::apply::review::dry_run_hint;
-use super::apply::session::Confirmation;
+use super::confirmation::Confirmation;
 use super::status::project;
 use super::update::planner::applied_project;
 use crate::environment::Environment;

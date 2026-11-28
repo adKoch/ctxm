@@ -15,8 +15,7 @@ use ctxm_core::library::{
 use ctxm_library_git::GitLibrary;
 
 use super::open_library;
-use crate::commands::apply::question::say_aborted;
-use crate::commands::apply::session::Confirmation;
+use crate::commands::confirmation::{say_aborted, Confirmation, Identified};
 use crate::commands::template::arguments::TemplateReleaseArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
@@ -121,4 +120,10 @@ fn command_line(arguments: &TemplateReleaseArguments) -> String {
 /// was written: nothing, or for `ReleaseError::Unfinished` what is left and how to remove it.
 fn refused(error: impl std::error::Error) -> CliError {
     CliError::Failed(error.to_string())
+}
+
+impl Identified for ReleasePlan {
+    fn id(&self) -> &str {
+        ReleasePlan::id(self)
+    }
 }

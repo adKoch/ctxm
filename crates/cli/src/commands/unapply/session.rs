@@ -6,8 +6,8 @@ use ctxm_core::history::History;
 
 use super::registered::Unregistration;
 use super::Asked;
-use crate::commands::apply::question;
-use crate::commands::apply::session::{self, Identified, ReviewedPlan};
+use crate::commands::apply::session::{self, ReviewedPlan};
+use crate::commands::confirmation::{say_aborted, Identified};
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 
@@ -56,7 +56,7 @@ fn ask_and_write<U: Unapplying>(unapplying: &U, plan: &U::Plan) -> Result<ExitSt
         .confirmation()
         .agreed(plan, plan_again, asked.output)?
     {
-        question::say_aborted(asked.output);
+        say_aborted(asked.output);
         return Ok(ExitStatus::Aborted);
     }
     session::write(plan)?;

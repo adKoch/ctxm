@@ -20,8 +20,9 @@ use ctxm_core::history::AppliedTemplate;
 use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::GitLibrary;
 
-use super::apply::session::{self, Confirmation};
-use super::apply::{question, review::dry_run_hint, LIBRARY_INPUTS};
+use super::apply::session;
+use super::apply::{review::dry_run_hint, LIBRARY_INPUTS};
+use super::confirmation::{say_aborted, Confirmation};
 use super::open_library;
 use crate::environment::Environment;
 use crate::error::CliError;
@@ -135,7 +136,7 @@ impl Session<'_> {
         }
         let plan_again = || self.planner.plan();
         if !self.confirmation().agreed(plan, plan_again, self.output)? {
-            question::say_aborted(self.output);
+            say_aborted(self.output);
             return Ok(Outcome::of(Finish::Declined, plan));
         }
         session::write(plan)?;

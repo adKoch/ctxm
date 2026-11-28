@@ -1,12 +1,12 @@
 //! `Release <name>@<version>? [y/N/d=show diff]` (ADR-014 §3, `.claude/rules/cli.md` 9): the
-//! apply's question (`commands/apply/question.rs`) with the release's words and diff. `d` prints
+//! shared question loop (`commands/confirmation.rs`) with the release's words and diff. `d` prints
 //! the release's diff and asks again.
 
 use ctxm_core::library::{escaped, NewRelease, ReleasePlan, ReviewedFile};
 use ctxm_core::status::ChangeSides;
 
 use super::review;
-use crate::commands::apply::question::asked;
+use crate::commands::confirmation::asked;
 use crate::error::CliError;
 use crate::output::Output;
 use crate::porcelain::file_path;

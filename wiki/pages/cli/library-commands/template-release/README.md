@@ -18,10 +18,10 @@ The core's rules for a release (the review since the latest version, a version t
 
 ## The flow (`commands/template/release.rs`, `Releasing::run`)
 1. `open_library`, then `plan_release` over `Library::of(&GitLibrary)`, read at the commit the library was opened at. A `ReleasePlanError` is printed as the core words it.
-2. `Confirmation::check_same_plan` (apply's, in `apply/session.rs`): a `--yes` identifier is compared with the plan's before the review is printed (after the `library` record, under `--porcelain`).
+2. `Confirmation::check_same_plan` (shared, in `commands/confirmation.rs`): a `--yes` identifier is compared with the plan's before the review is printed (after the `library` record, under `--porcelain`).
 3. `review::print`: the review's lines with their `!! CAN RUN CODE` marks and count, or the `release`, `release-file` and `mark` records.
 4. `--dry-run`: apply's `dry_run_hint`, exit 0.
-5. `Confirmation::agreed_when_asked`: `--yes` agrees already; otherwise `release/question.rs` asks through apply's `question::asked`. After a `y` the plan is made again with the same `GitLibrary`: its content stays at the opened commit, but its releases are read as they are now, so a version tagged meanwhile gives another identifier and is refused. A commit meanwhile is refused by the store (`Stale`).
+5. `Confirmation::agreed_when_asked`: `--yes` agrees already; otherwise `release/question.rs` asks through the shared `confirmation::asked`. After a `y` the plan is made again with the same `GitLibrary`: its content stays at the opened commit, but its releases are read as they are now, so a version tagged meanwhile gives another identifier and is refused. A commit meanwhile is refused by the store (`Stale`).
 6. `ReleaseWriter::store_release(plan.release())`, then `Released <name>@<version> at commit <c>.` or the `released` record.
 
 A `ReleaseError` is printed through its own `Display`, by one function (`refused`): `UnusableName` names the release and its `NameRefusal` (`ReferenceRules`, `BesideRelease`, `BesideTag`); `Unfinished` names the tag or `template.toml` left and how to remove it, and never says nothing was written (`../../../core/library/versions/port/write-refusals.md`). A write git could not do (`WriteError::Failed`) leaves no commit and no tag, so `store_refused` adds that nothing was released and to run the command again once git's reason is fixed. Exit codes: 0 released or a dry run, 1 every refusal (`Unfinished` too), 3 not confirmed; no new code (`../../output-and-exit-codes/README.md`).
