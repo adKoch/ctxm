@@ -51,7 +51,7 @@ fn a_template_added_with_its_pin_leaves_with_it() {
     assert_eq!(draft.pins.get("nix"), Some(&pin));
 
     assert!(draft.lists_template("nix"));
-    draft.remove_template("nix");
+    draft.remove_template("nix").unwrap();
     assert!(draft.templates.is_empty() && draft.pins.is_empty());
     assert!(!draft.lists_template("nix"));
 }

@@ -27,7 +27,7 @@ marks (`draft-apply.md`): it checks the draft (`Draft::validate`, `PreviewError:
 - An own entry's bytes come from the draft (`OwnFragment::content`), never from the library; an own fragment is
   never executable.
 - The draft's values replace the history's: the draft is the whole setup (`draft-apply.md`).
-- `DraftPreview { draft_commit, commit, changed_templates, id, files }`: the request's commit is the one planned at, each
+- `DraftPreview { draft_commit, commit, changed_templates, id, files, clashes }` (`clashes`: the plan's, `../plans/update/clashes.md`): the request's commit is the one planned at, each
   template with no pin in the draft; one with a pin is read at it. `changed_templates` names those planned at a commit
   other than the draft's, and `library_changed()` says there are any (REQ-009 §2a.2, REQ-010 D8). The library store
   must be opened at the request's commit.

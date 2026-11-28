@@ -7,7 +7,7 @@ use std::fmt;
 
 use crate::apply::{ApplyError, LineMark};
 use crate::history::ProjectFiles;
-use crate::library::Library;
+use crate::library::{Library, PlanClashes};
 use crate::rendering::ProjectBuiltins;
 use crate::status::ChangeSides;
 use crate::update::{UpdatePlan, UpdatedFile};
@@ -41,6 +41,9 @@ pub struct DraftPreview {
     pub id: String,
     /// The targets in the whole's order, then the managed files no template writes any more.
     pub files: Vec<PreviewFile>,
+    /// The clashes of the templates the plan reads, or why they could not be read; the plan's
+    /// own, so applying the draft warns of the same.
+    pub clashes: PlanClashes,
 }
 
 impl DraftPreview {
@@ -92,12 +95,14 @@ pub fn preview_draft(
     let changed_templates = planned.changed_templates.clone();
     let (plan, marks) = planned.into_parts();
     let id = plan.id().to_string();
+    let clashes = plan.clashes().clone();
     Ok(DraftPreview {
         draft_commit,
         commit,
         changed_templates,
         id,
         files: preview_files(plan, marks),
+        clashes,
     })
 }
 

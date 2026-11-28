@@ -53,7 +53,7 @@ pub fn plan_unapplying(
         return plan_unapply(project, unapply, request.project).map(Unapplying::Last);
     };
     check_version_pins(library.releases, &others).map_err(UnapplyError::Pin)?;
-    let leaving = leaving(&before, unapply, first_left)?;
+    let leaving = read_leaving(&before, request.template, first_left);
     let values = BTreeMap::new();
     let out = TakenOut {
         request: update_request(request, first_left, &values),
@@ -92,8 +92,8 @@ fn unappliable_history(
 }
 
 /// The pin the templates left after `template` is taken out are planned at: that of the first
-/// of them (an update or an added template moves every template to one pin). `None` when no
-/// other template is left.
+/// of them, the library being opened at its commit; each of the others is read at its own pin.
+/// `None` when no other template is left.
 pub fn pin_after<'h>(history: &'h History, template: &str) -> Option<&'h AppliedTemplate> {
     let mut templates = history.templates.iter();
     templates.find(|applied| applied.name != template)
@@ -111,22 +111,25 @@ fn templates_left(history: &History, template: &str) -> Vec<AppliedTemplate> {
 /// The template taken out, with the pin the project records for it, and the commit the library
 /// is opened at for the templates left (`pin_after`).
 struct Leaving<'a> {
-    template: AppliedTemplate,
+    name: &'a str,
+    /// The history's record of it; the caller checked the history lists the template, and a
+    /// defaults lookup that finds none gives no defaults.
+    template: Option<AppliedTemplate>,
     opened: &'a str,
 }
 
-/// The template `unapply` takes out as `history` records it, read beside `first_left`.
-fn leaving<'a>(
+/// The template `name` as `history` records it, read beside `first_left`.
+fn read_leaving<'a>(
     history: &History,
-    unapply: UnapplyRequest,
+    name: &'a str,
     first_left: &'a AppliedTemplate,
-) -> Result<Leaving<'a>, UnapplyError> {
+) -> Leaving<'a> {
     let mut templates = history.templates.iter();
-    let template = templates.find(|applied| unapply == UnapplyRequest::Template(&applied.name));
-    Ok(Leaving {
-        template: template.ok_or_else(|| unapply.not_found())?.clone(),
+    Leaving {
+        name,
+        template: templates.find(|applied| applied.name == name).cloned(),
         opened: first_left.pin.commit(),
-    })
+    }
 }
 
 /// A failure of planning the templates left. A variable nothing fills once the template is out
@@ -138,7 +141,7 @@ fn planning_error(library: Library<'_>, leaving: &Leaving, error: ApplyError) ->
         return UnapplyError::Plan(error);
     }
     UnapplyError::DefaultLeaves {
-        template: leaving.template.name.clone(),
+        template: leaving.name.to_string(),
         defaults: defaults_of(library, leaving, &unfilled),
         error: Box::new(error),
     }
@@ -152,7 +155,10 @@ fn defaults_of(
     leaving: &Leaving,
     names: &[String],
 ) -> BTreeMap<String, String> {
-    let at_its_pin = listed_at(library, slice::from_ref(&leaving.template), leaving.opened);
+    let Some(template) = &leaving.template else {
+        return BTreeMap::new();
+    };
+    let at_its_pin = listed_at(library, slice::from_ref(template), leaving.opened);
     let Ok(flattened) = at_its_pin.and_then(|listed| flatten_listed(library, &listed)) else {
         return BTreeMap::new();
     };

@@ -5,6 +5,7 @@ use crate::apply::fragments::RenderedFragment;
 use crate::apply::CodeRisk;
 use crate::handler::Warning;
 use crate::history::{compose_update, render_lock, History, UpdatedFiles, WritePlan};
+use crate::library::PlanClashes;
 use crate::merge_type::MergeType;
 
 use super::files::{FileUpdate, Review};
@@ -61,6 +62,7 @@ pub struct UpdatePlan {
     history: History,
     write_plan: WritePlan,
     downgrades: Vec<Downgrade>,
+    clashes: PlanClashes,
 }
 
 impl UpdatePlan {
@@ -88,6 +90,12 @@ impl UpdatePlan {
     /// The templates the update moves to an older version, marked on their lines (REQ-010 h).
     pub fn downgrades(&self) -> &[Downgrade] {
         &self.downgrades
+    }
+
+    /// The clashes of the templates the plan reads, or why they could not be read: a warning
+    /// beside the plan, which its identifier does not cover (its inputs are the same).
+    pub fn clashes(&self) -> &PlanClashes {
+        &self.clashes
     }
 
     /// Managed files, stored copies and the lock, for `ProjectFiles::write_all`.
@@ -133,6 +141,7 @@ pub(super) struct Parts<'a> {
     pub history: History,
     pub fragments: &'a [RenderedFragment],
     pub recording: Recording,
+    pub clashes: PlanClashes,
 }
 
 pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePlan, ApplyError> {
@@ -158,6 +167,7 @@ pub(super) fn compose(parts: Parts, updates: Vec<FileUpdate>) -> Result<UpdatePl
         history,
         write_plan,
         downgrades,
+        clashes: parts.clashes,
     })
 }
 

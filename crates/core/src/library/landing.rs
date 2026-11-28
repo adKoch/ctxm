@@ -28,6 +28,7 @@ pub(super) fn landings(
 }
 
 /// The files below a directory fragment, each at its target's path below the fragment's target.
+/// A listed file the store cannot read (it vanished since the listing) is skipped.
 fn landings_below(
     store: &dyn LibraryStore,
     fragment: &FragmentItem,

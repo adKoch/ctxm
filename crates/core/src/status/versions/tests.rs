@@ -4,9 +4,9 @@ mod order;
 mod refusals;
 mod remedies;
 
-use super::clash_groups::group;
 use super::{project_versions, ClashEntry, ProjectWarning};
 use crate::history::{AppliedTemplate, TemplatePin};
+use crate::library::group_clashes as group;
 use crate::library::tests::two_versions_support::{linking, TwoVersions};
 use crate::library::tests::version_support::version;
 use crate::library::{Clash, LayerPin};

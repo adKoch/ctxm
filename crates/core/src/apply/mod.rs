@@ -32,7 +32,7 @@ pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 use crate::history::{
     load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles, TemplatePin,
 };
-use crate::library::{flatten_listed, problem_with, Library};
+use crate::library::{clashes_of_plan, flatten_listed, problem_with, Library, PlanClashes};
 use crate::rendering::{ProjectBuiltins, RenderContext};
 use crate::update::{listed_at, plan_added, Added, UpdatePlan, UpdateRequest};
 
@@ -125,6 +125,7 @@ fn plan_apply_at(
         targets,
         folders,
         template,
+        clashes: clashes_of_plan(library, &listed, request.commit),
     };
     plan::compose(&request, &rendered, after)
 }
@@ -137,6 +138,7 @@ struct ProjectAfter {
     folders: Vec<String>,
     /// The template as the lock records it.
     template: AppliedTemplate,
+    clashes: PlanClashes,
 }
 
 /// The managed files the write creates: their folders are recorded if the write makes them.

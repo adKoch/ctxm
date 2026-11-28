@@ -1,4 +1,4 @@
-//! The clashes of a project, one group per pair of pins (main's decision, from 4B's inspection):
+//! The clashes of a project or a plan, one group per pair of pins (main's decision, from 4B's inspection):
 //! the pair is named once, its entries under it.
 
 use crate::library::{named_pin, remedied, Clash, LayerPin, Remedy};
@@ -47,7 +47,7 @@ impl ClashGroup {
 
 /// `found` grouped by template and pair of pins, in the order the pairs first appear, each
 /// group's entries in the order found.
-pub(super) fn group(found: Vec<Clash>) -> Vec<ClashGroup> {
+pub(crate) fn group_clashes(found: Vec<Clash>) -> Vec<ClashGroup> {
     let mut groups: Vec<ClashGroup> = Vec::new();
     for clash in found {
         let (pair, entry) = split(clash);

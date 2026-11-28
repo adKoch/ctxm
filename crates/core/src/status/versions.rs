@@ -5,7 +5,6 @@
 //! now. Pure: the library is only read.
 //! The page: `wiki/pages/core/history/status-and-diff/versions.md`.
 
-mod clash_groups;
 mod error;
 mod older_links;
 mod release_state;
@@ -14,12 +13,12 @@ mod warning;
 #[cfg(test)]
 mod tests;
 
-pub use clash_groups::{ClashEntry, ClashGroup};
+pub use crate::library::{ClashEntry, ClashGroup};
 pub use error::ProjectVersionsError;
 pub use warning::ProjectWarning;
 
 use crate::history::{check_version_pins, AppliedTemplate};
-use crate::library::{clashes_listed, Library};
+use crate::library::{clashes_listed, group_clashes, Library};
 use crate::update::listed_at_pins;
 
 /// The version facts of a project, warnings in the order of its templates and clashes in the
@@ -46,6 +45,6 @@ pub fn project_versions(
     let found = clashes_listed(library, &listed)?;
     Ok(ProjectVersions {
         warnings,
-        clashes: clash_groups::group(found),
+        clashes: group_clashes(found),
     })
 }

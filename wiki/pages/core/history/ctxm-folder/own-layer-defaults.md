@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/history/own/defaults.rs, crates/core/src/history/lock/versions.rs, crates/core/src/unapply/own.rs, crates/core/src/unapply/error.rs]
+covers: [crates/core/src/history/own/defaults.rs, crates/core/src/history/lock/versions.rs, crates/core/src/unapply/own.rs, crates/core/src/unapply/error.rs, crates/core/src/unapply/template.rs, crates/core/src/unapply/tests/own_layer/leaving_default.rs]
 reviewed: 2026-11-27
 ---
 # The template defaults kept for the own layer
@@ -27,7 +27,9 @@ was rendered when every template leaves (REQ-011 §3; 0.7 refused that unapply).
 ## A lock from before format 7
 It keeps no defaults (a non-empty `[defaults]` in a lock of version 6 or older is `NeedsVersion`: "`defaults` needs format
 version 7"). A part reading a default is then refused as 0.7 refused it, with nothing planned:
-`UnapplyError::OwnPartUnrendered` prints the render error naming `.ctxm/own/<target>` and the variables nothing fills, and the way out: `ctxm update` first, then unapply again; a template the library no longer holds is to be brought back, or ctxm pointed at the library that holds it. That
+`UnapplyError::OwnPartUnrendered` prints the render error naming `.ctxm/own/<target>` and the variables nothing fills,
+and the way out: `ctxm update` first, then unapply again; a template the library no longer holds is to be brought
+back, or ctxm pointed at the library that holds it. That
 update is not up to date once (`is_up_to_date` compares histories, for `update`, `update --all` and the API's incoming alike; untested for the last two): its files are `unchanged` and it writes the
 lock with the table.
 
@@ -37,10 +39,14 @@ lock with the table.
 - The identifier of an unapply plan hashes the lock before, re-rendered (`unapply-plan/README.md`), and the own
   part on the original (`plain`), so it changes whenever the kept text would.
 - One template of several taken out (`unapply --template`) re-plans the others with the library; an own part
-  reading a default only the leaving template declares fails there as `UnapplyError::DefaultLeaves`: the render error, then that nothing fills the variable once the template is out and to set a value on a draft first (`ctxm draft set-var <name>=<value>`, `ctxm apply`), with the default each had, read at the pin recorded for it. A held file keeps `[defaults]` only with an own-layer file.
+reading a default only the leaving template declares fails there as `UnapplyError::DefaultLeaves`: the render error,
+  then that nothing fills the variable once the template is out and to set a value on a draft first (`ctxm draft
+  set-var <name>=<value>`, `ctxm apply`), with the default each had, read at the pin recorded for it. A held file
+  keeps `[defaults]` only with an own-layer file.
 
 ## Tests
-`unapply/tests/own_layer/defaults.rs` (kept as rendered, after an update, a 0.7 lock refused), `leaving_default.rs` (the advice's default at the leaving pin),
+`unapply/tests/own_layer/defaults.rs` (kept as rendered, after an update, a 0.7 lock refused), `leaving_default.rs`
+(the advice's default at the leaving pin),
 `history/tests/lock_defaults.rs` (the table reads back, refused before format 7 and under a hostile name; kept only
 with a rendered part), `tests/e2e/tests/cli_unapply_own_defaults.rs` (the acceptance, a stale identifier, a project
 locked by 0.7 before and after an update; fixture `draft_sandbox::applied_own_part_reading_a_default`).

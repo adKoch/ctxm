@@ -24,6 +24,8 @@ pub enum DraftError {
     DuplicateTemplate(String),
     /// A template added to a draft that lists it already.
     AlreadyListed(String),
+    /// A template taken out of a draft that does not list it.
+    NotListed(String),
     /// A pin names a template the draft does not list.
     PinWithoutTemplate(String),
     /// A template's pin is outside the rules a lock's pin is held to (`PinProblem`).
@@ -105,6 +107,11 @@ impl fmt::Display for DraftError {
             Self::AlreadyListed(name) => write!(
                 formatter,
                 "template `{}` is already in the draft",
+                escaped(name)
+            ),
+            Self::NotListed(name) => write!(
+                formatter,
+                "template `{}` is not in the draft",
                 escaped(name)
             ),
             Self::InvalidCommit(commit) => write!(

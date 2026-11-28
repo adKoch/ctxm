@@ -50,13 +50,7 @@ pub fn remove(
 ) -> Result<ExitStatus, CliError> {
     let library = open_library(environment, output)?;
     let mut draft = current(&library)?;
-    if !draft.lists_template(template) {
-        return Err(refused(format!(
-            "template `{}` is not in the draft",
-            escaped(template)
-        )));
-    }
-    draft.remove_template(template);
+    draft.remove_template(template).map_err(refused)?;
     store(&draft, output)
 }
 
