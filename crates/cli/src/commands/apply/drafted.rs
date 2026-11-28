@@ -77,7 +77,7 @@ impl Session<'_> {
         }
         let registered = Registered::prepare(plan, self.environment)?;
         if !confirmation.agreed(plan, plan_again, self.output)? {
-            question::say_aborted();
+            question::say_aborted(self.output);
             return Ok(ExitStatus::Aborted);
         }
         self.write(plan, registered)
@@ -110,7 +110,7 @@ impl Session<'_> {
     fn write(&self, plan: &DraftPlan, registered: Registered) -> Result<ExitStatus, CliError> {
         session::write(plan)?;
         // The files are written: that is reported even when the registry cannot be saved.
-        let recorded = registered.record(self.environment);
+        let recorded = registered.record(self.environment, self.output);
         self.print(&review::written(plan, self.output))?;
         recorded?;
         Ok(plan.plan().written_status())

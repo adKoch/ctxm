@@ -56,7 +56,7 @@ fn ask_and_write<U: Unapplying>(unapplying: &U, plan: &U::Plan) -> Result<ExitSt
         .confirmation()
         .agreed(plan, plan_again, asked.output)?
     {
-        question::say_aborted();
+        question::say_aborted(asked.output);
         return Ok(ExitStatus::Aborted);
     }
     session::write(plan)?;

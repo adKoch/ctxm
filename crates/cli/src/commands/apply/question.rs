@@ -59,8 +59,8 @@ fn end_question_line() {
     let _ = writeln!(std::io::stderr());
 }
 
-pub fn say_aborted() {
-    let _ = writeln!(std::io::stderr(), "Aborted: nothing was written.");
+pub fn say_aborted(output: &Output) {
+    output.note("Aborted: nothing was written.");
 }
 
 fn answer(typed: Option<&str>) -> Answer {

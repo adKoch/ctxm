@@ -57,7 +57,7 @@ impl Releasing<'_> {
         }
         let ask = || question::confirmed(&plan, self.output);
         if !confirmation.agreed_when_asked(&plan, || self.plan(), ask)? {
-            say_aborted();
+            say_aborted(self.output);
             return Ok(ExitStatus::Aborted);
         }
         self.store(&plan)

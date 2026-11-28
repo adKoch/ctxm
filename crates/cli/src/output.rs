@@ -65,8 +65,9 @@ impl Output {
         Ok(())
     }
 
-    /// A note for people on stderr; nobody can act on a failure to print it.
-    fn note(&self, text: &str) {
+    /// The one way to say a note or an error to people, on stderr (with `--porcelain` too);
+    /// nobody can act on a failure to print it.
+    pub fn note(&self, text: &str) {
         let _ = writeln!(std::io::stderr(), "{text}");
     }
 

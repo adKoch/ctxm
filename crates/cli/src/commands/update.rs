@@ -135,7 +135,7 @@ impl Session<'_> {
         }
         let plan_again = || self.planner.plan();
         if !self.confirmation().agreed(plan, plan_again, self.output)? {
-            question::say_aborted();
+            question::say_aborted(self.output);
             return Ok(Outcome::of(Finish::Declined, plan));
         }
         session::write(plan)?;
