@@ -439,3 +439,12 @@ file at the RC.
   changes behaviour; the remedy trial carries `Listed`. The one-layer case is built in `status/` with
   `ReadFrom::Commit(opened)`; `update/pinned.rs` stays as it is. Reason: core is 4G's turn under the crate rule, so a
   separate item would only add a hand-over.
+- 4F stopped (WIP 83c8dc5e): with D7 in the CLI, 259 existing e2e tests in 45 binaries fail, because their fixtures
+  apply templates they never release. Main decides: D7 stays (the owner's 2026-11-20 f: "a project uses it only
+  through a commit pin"). Option 1, inside 4F: its scope widens to `tests/e2e/src/**` and the setup lines of the
+  failing tests (CLI e2e, `server_*`, the server's contract fixtures). One named helper in `tests/e2e/src/` applies or
+  drafts an unreleased fixture template with `--commit` at the library's head, which is what those tests meant before
+  (the template at the current commit). Only setup changes: no expected value, assertion or refusal is edited; a test
+  whose meaning was "apply with no pin" is reported to main, not rewritten. The fixtures cannot change before 4F (the
+  flag does not exist yet), so they land in 4F's branch. Server test files 5B also touches (`contract/words.rs`,
+  `draft_pins.rs`) are left alone; 4F merges main after 5B merges.
