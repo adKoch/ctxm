@@ -71,7 +71,7 @@ fn three_fragments_merge_into_an_existing_claude_md_and_the_history_records_the_
     assert_eq!(exit_code(&status), 0, "{}", stderr_of(&status));
     let states: Vec<String> = stdout_of(&status)
         .lines()
-        .skip(1)
+        .skip(2) // the template line and its never-released warning
         .map(str::to_string)
         .collect();
     assert_eq!(states, ["unchanged  CLAUDE.md", "unchanged  rustfmt.toml"]);

@@ -1,8 +1,9 @@
-//! The records of the versions (D4): what the library's status warns of, and the versions of a
-//! template that `show` lists. The human lines are the core's (`LibraryWarning`'s words) and
-//! `commands/templates.rs`'s.
+//! The records of the versions (D4): what the library's status and a project's status warn of,
+//! and the versions of a template that `show` lists. The human lines are the core's
+//! (`LibraryWarning`'s and `ProjectWarning`'s words) and `commands/templates.rs`'s.
 
-use ctxm_core::library::{LibraryWarning, Release, Releases};
+use ctxm_core::library::{LayerPin, LibraryWarning, Release, Releases, Remedy};
+use ctxm_core::status::{ClashGroup, ProjectWarning};
 
 use super::record;
 
@@ -61,5 +62,71 @@ fn details(warning: &LibraryWarning) -> Vec<String> {
             ..
         } => vec![linked.clone(), links.to_string(), latest.to_string()],
         LibraryWarning::Unreadable { error, .. } => vec![error.raw_message()],
+    }
+}
+
+/// `version-warning <word> <template> [<field>...]`: one version fact of `status`. The word is
+/// `newer-version`, `links-older` or `unreleased`; the trailing fields follow it:
+/// - `newer-version`: the version pinned, the latest version;
+/// - `links-older`: the template linked, the version linked, its latest version;
+/// - `unreleased`: the commit the project uses the template at.
+pub fn version_warning(warning: &ProjectWarning) -> String {
+    let (template, details) = match warning {
+        ProjectWarning::Unreleased { template, commit } => (template, vec![commit.clone()]),
+        ProjectWarning::NewerVersion {
+            template,
+            pinned,
+            latest,
+        } => (template, vec![pinned.to_string(), latest.to_string()]),
+        ProjectWarning::LinksOlder {
+            template,
+            linked,
+            links,
+            latest,
+        } => (
+            template,
+            vec![linked.clone(), links.to_string(), latest.to_string()],
+        ),
+    };
+    let mut fields = vec![warning.name(), template];
+    fields.extend(details.iter().map(String::as_str));
+    record("version-warning", &fields)
+}
+
+/// `clash <template> <replaced word> <replaced pin> <used word> <used pin> <remedy release>
+/// <remedy links> [<fragment> <target>]...`: two pins of one template writing the entries that
+/// follow, in pairs. The pin words are `version`, `commit` or `now`; a pin is its version, its
+/// commit or empty for `now`. The remedy fields are empty when no release removes the clash.
+pub fn clash(group: &ClashGroup) -> String {
+    let replaced = pin_fields(&group.replaced);
+    let used = pin_fields(&group.used);
+    let remedy = remedy_fields(group.removed_by.as_ref());
+    let mut fields = vec![group.template.as_str()];
+    fields.extend(
+        replaced
+            .iter()
+            .chain(&used)
+            .chain(&remedy)
+            .map(String::as_str),
+    );
+    for entry in &group.entries {
+        fields.extend([entry.fragment.as_str(), entry.target.as_str()]);
+    }
+    record("clash", &fields)
+}
+
+fn pin_fields(pin: &LayerPin) -> [String; 2] {
+    let value = match pin {
+        LayerPin::Version(release) => release.version.to_string(),
+        LayerPin::Commit(commit) => commit.clone(),
+        LayerPin::Now => String::new(),
+    };
+    [pin.name().to_string(), value]
+}
+
+fn remedy_fields(remedy: Option<&Remedy>) -> [String; 2] {
+    match remedy {
+        Some(remedy) => [remedy.release.to_string(), remedy.links.to_string()],
+        None => [String::new(), String::new()],
     }
 }

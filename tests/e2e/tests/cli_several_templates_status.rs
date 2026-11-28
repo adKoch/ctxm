@@ -74,6 +74,8 @@ fn status_lists_both_templates_and_the_templates_of_each_file() {
     let expected = format!(
         "template game-code (commit {commit}, source local)\n\
          template nix (commit {commit}, source local)\n\
+         warning: `game-code` was never released; the project uses it at commit `{commit}`\n\
+         warning: `nix` was never released; the project uses it at commit `{commit}`\n\
          unchanged  CLAUDE.md (game-code, nix)\n\
          unchanged  game.md (game-code)\n\
          unchanged  nix.md (nix)\n"
@@ -92,11 +94,16 @@ fn porcelain_status_gives_each_file_its_templates_in_trailing_fields() {
     let expected = format!(
         "applied\tgame-code\tlocal\t{commit}\n\
          applied\tnix\tlocal\t{commit}\n\
+         version-warning\tunreleased\tgame-code\t{commit}\n\
+         version-warning\tunreleased\tnix\t{commit}\n\
          file\tCLAUDE.md\tunchanged\tgame-code\tnix\n\
          file\tgame.md\tunchanged\tgame-code\n\
          file\tnix.md\tunchanged\tnix\n"
     );
-    assert_eq!(stdout_of(&output), expected);
+    let stdout = stdout_of(&output);
+    let (library, records) = stdout.split_once('\n').expect("a library record first");
+    assert!(library.starts_with("library\tenvironment\t"), "{stdout}");
+    assert_eq!(records, expected);
 }
 
 #[test]
