@@ -4,11 +4,11 @@
 use std::collections::BTreeMap;
 
 use crate::history::tests::memory_files::MemoryProject;
-use crate::library::tests::plan_clash_support::{
-    at_commit, builtins, library, opened, project_of, released,
+use crate::history::tests::plan_clash_support::{
+    at_commit, builtins, library, opened, project_of, read_groups, released,
 };
 use crate::library::tests::two_versions_support::TwoVersions;
-use crate::library::{ClashGroup, LayerPin, Version};
+use crate::library::{ClashGroup, LayerPin, PlanClashes, Version};
 use crate::update::{plan_scoped_update, ScopedUpdate, UpdateRequest, UpdateScope, UpdateTo};
 
 /// The groups of the update of `template` by `scope`, the library opened at its latest commit.
@@ -27,7 +27,7 @@ fn clashes_of(
     };
     let scoped = ScopedUpdate { request, scope };
     let plan = plan_scoped_update(library.library(), project, &scoped).unwrap();
-    plan.clashes().groups().to_vec()
+    read_groups(plan.clashes()).to_vec()
 }
 
 fn only_pair(groups: &[ClashGroup], library: &TwoVersions) {
@@ -74,8 +74,8 @@ fn an_update_of_one_template_names_the_release_that_removes_the_clash() {
     assert_eq!(remedy.links.to_string(), "coding@3.0");
 }
 
-// catches: a template moved to a named version read from the library as it is now, so the
-// pair of pins the plan reads is not the pair the warning names.
+// catches: the warning found from the pins before the move: `python@1.1` links `coding@3.0` as
+// `godot` does, so the clash `python@1.0` brings beside `godot` goes unwarned.
 #[test]
 fn an_update_to_a_named_version_warns_of_the_pins_after_the_move() {
     let library = library();
@@ -84,6 +84,21 @@ fn an_update_to_a_named_version_warns_of_the_pins_after_the_move() {
         released(&library, "godot", "1.0"),
     ];
     let to = UpdateTo::Version(Version::parse("1.0").unwrap());
+    let scope = UpdateScope::Only(to);
+    let groups = clashes_of(&library, &project_of(templates), ("python", scope));
+    only_pair(&groups, &library);
+}
+
+// catches: a template moved to a named commit whose warning is found from its pin before the
+// move: `python@1.1` links `coding@3.0`, so the clash of `python` at that commit goes unwarned.
+#[test]
+fn an_update_to_a_named_commit_warns_of_the_template_as_read_at_that_commit() {
+    let library = library();
+    let templates = vec![
+        released(&library, "python", "1.1"),
+        released(&library, "godot", "1.0"),
+    ];
+    let to = UpdateTo::Commit(library.release("python", "1.0").commit);
     let scope = UpdateScope::Only(to);
     let groups = clashes_of(&library, &project_of(templates), ("python", scope));
     only_pair(&groups, &library);
@@ -133,6 +148,5 @@ fn a_commit_pin_at_the_opened_commit_and_a_link_to_a_version_released_there_do_n
     let scoped = ScopedUpdate { request, scope };
     let project = project_of(templates);
     let plan = plan_scoped_update(library.library(), &project, &scoped).unwrap();
-    assert_eq!(plan.clashes().groups(), []);
-    assert_eq!(plan.clashes().unread(), None);
+    assert_eq!(plan.clashes(), &PlanClashes::Read(Vec::new()));
 }

@@ -5,7 +5,9 @@ use std::collections::BTreeMap;
 
 use crate::apply::{plan_applying_to, ApplyRequest, Applying, PinnedApply};
 use crate::history::tests::memory_files::MemoryProject;
-use crate::library::tests::plan_clash_support::{builtins, library, opened, project_of, released};
+use crate::history::tests::plan_clash_support::{
+    builtins, library, opened, project_of, read_groups, released,
+};
 use crate::library::tests::two_versions_support::{linking, TwoVersions};
 use crate::update::UpdateTo;
 
@@ -38,7 +40,7 @@ fn the_first_template_warns_of_two_versions_it_links() {
         panic!("both is the project's first template");
     };
 
-    let [group] = plan.clashes().groups() else {
+    let [group] = read_groups(plan.clashes()) else {
         panic!("one pair of pins: {:?}", plan.clashes())
     };
     assert_eq!(group.replaced, library.pin("coding", "2.0"));
@@ -56,7 +58,7 @@ fn an_added_template_warns_of_the_version_beside_one_the_project_reads() {
         panic!("godot is added");
     };
 
-    let [group] = plan.clashes().groups() else {
+    let [group] = read_groups(plan.clashes()) else {
         panic!("one pair of pins: {:?}", plan.clashes())
     };
     assert_eq!(group.replaced, library.pin("coding", "2.0"));

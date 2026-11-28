@@ -3,7 +3,7 @@
 
 use crate::draft::{plan_draft, preview_draft, Draft, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
-use crate::library::tests::plan_clash_support::{builtins, library, opened, released};
+use crate::history::tests::plan_clash_support::{builtins, library, opened, read_groups, released};
 
 fn clashing_draft() -> (
     crate::library::tests::two_versions_support::TwoVersions,
@@ -39,7 +39,7 @@ fn a_draft_preview_and_its_plan_warn_of_the_same_clash() {
     let preview = preview_draft(library.library(), &project, &request).unwrap();
     let planned = plan_draft(library.library(), &project, &request).unwrap();
 
-    let [group] = preview.clashes.groups() else {
+    let [group] = read_groups(&preview.clashes) else {
         panic!("one pair of pins: {:?}", preview.clashes)
     };
     assert_eq!(group.replaced, library.pin("coding", "2.0"));

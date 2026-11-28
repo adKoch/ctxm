@@ -4,7 +4,8 @@ reviewed: 2026-11-28
 ---
 # What an update does to each file
 
-An update decides each managed file, new target and dropped file of the whole one by one (`README.md` has the whole's steps).
+An update decides each managed file, new target and dropped file of the whole one by one (`README.md` has the
+whole's steps).
 
 - **Managed, still in the whole:** 3-way merge, base `rendered`, ours the file on disk, theirs the new render
   (`update/merge.rs`). Ours equal to base or theirs gives theirs; theirs equal to base keeps ours; otherwise the

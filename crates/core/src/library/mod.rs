@@ -44,7 +44,6 @@ pub use clash::{
     clashes, clashes_listed, Clash, ClashEntry, ClashGroup, ClashLine, PlanClashes, Remedy,
 };
 pub(crate) use clash::{clashes_of_plan, group_clashes};
-pub(crate) use clash::{named as named_pin, remedied};
 pub use copy::{
     compose, compose_copy, compose_link, ComposeError, ComposeRequest, ComposeSource, CopyError,
     CopyPlan, CopyRequest, LinkRequest, NewFragment,

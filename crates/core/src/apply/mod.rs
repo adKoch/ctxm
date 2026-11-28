@@ -105,7 +105,9 @@ pub(crate) fn plan_apply(
     plan_apply_at(library, project, ApplyingAt::new(*request, pin))
 }
 
-/// `plan_apply` for `at.template`, read at the pin it records (`choose_pin`).
+/// `plan_apply` for `at.template`, read at the pin it records (`choose_pin`), with the clashes
+/// found from the very templates it flattened.
+// One step per stage of the apply reads better than parts taking four arguments each: 23 lines.
 fn plan_apply_at(
     library: Library<'_>,
     project: &dyn ProjectFiles,
@@ -130,7 +132,7 @@ fn plan_apply_at(
     plan::compose(&request, &rendered, after)
 }
 
-/// What the apply leaves in the project.
+/// What the apply leaves in the project, and the clash warning of the templates it reads.
 struct ProjectAfter {
     values: BTreeMap<String, String>,
     targets: Vec<targets::Target>,

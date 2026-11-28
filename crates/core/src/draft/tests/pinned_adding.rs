@@ -105,8 +105,8 @@ fn a_template_the_draft_lists_already_is_refused_and_the_draft_kept() {
     assert_eq!(draft, before);
 }
 
-// catches: taking a template out of a draft that does not list it passing silently, as the CLI's
-// own check once did before the refusal moved into the core.
+// catches: a template the draft does not list taken out without a refusal, so the user is told
+// it was removed.
 #[test]
 fn a_template_the_draft_does_not_list_is_refused_and_the_draft_stays() {
     let mut draft = Draft::default();

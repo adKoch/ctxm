@@ -13,12 +13,11 @@ mod warning;
 #[cfg(test)]
 mod tests;
 
-pub use crate::library::{ClashEntry, ClashGroup};
 pub use error::ProjectVersionsError;
 pub use warning::ProjectWarning;
 
 use crate::history::{check_version_pins, AppliedTemplate};
-use crate::library::{clashes_listed, group_clashes, Library};
+use crate::library::{clashes_listed, group_clashes, ClashGroup, Library};
 use crate::update::listed_at_pins;
 
 /// The version facts of a project, warnings in the order of its templates and clashes in the

@@ -1,8 +1,8 @@
 //! Taking one template out of several carries the clash warning of the templates left
 //! (REQ-010 d).
 
-use crate::library::tests::plan_clash_support::{
-    at_commit, builtins, library, opened, project_of, released,
+use crate::history::tests::plan_clash_support::{
+    at_commit, builtins, library, opened, project_of, read_groups, released,
 };
 use crate::unapply::{plan_unapplying, TakeOut, Unapplying};
 
@@ -27,7 +27,7 @@ fn the_templates_left_warn_of_their_clash() {
         panic!("two templates are left");
     };
 
-    let [group] = plan.clashes().groups() else {
+    let [group] = read_groups(plan.clashes()) else {
         panic!("one pair of pins: {:?}", plan.clashes())
     };
     assert_eq!(group.replaced, library.pin("coding", "2.0"));

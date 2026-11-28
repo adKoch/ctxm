@@ -83,7 +83,7 @@ fn split_marks(files: Vec<Decided>) -> (Vec<FileUpdate>, BTreeMap<String, Vec<Li
     (updates.collect(), marks)
 }
 
-/// Every file of a whole, before the plan records them.
+/// Every file of a whole, before the plan records them, and the clash warning of its templates.
 struct Planned {
     history: History,
     rendered: Vec<RenderedFragment>,
@@ -91,6 +91,8 @@ struct Planned {
     clashes: PlanClashes,
 }
 
+/// The whole's files, and the clashes found from the very templates they were flattened from.
+// One step per stage of the whole reads better than parts taking four arguments each: 22 lines.
 fn plan_files(
     library: Library<'_>,
     project: &dyn ProjectFiles,

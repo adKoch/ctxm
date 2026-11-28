@@ -9,7 +9,8 @@ use crate::library::reading::ReadFrom;
 use crate::library::releases::full_commit_id;
 
 /// The clashes of a plan's templates, or why they could not be read. The plan itself does not
-/// depend on them: the warning informs and never decides the write.
+/// depend on them: the warning informs and never decides the write. No accessor answers the
+/// groups alone: a caller matches, so it cannot show "no clash" where they were not read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PlanClashes {
     Read(Vec<ClashGroup>),
@@ -18,14 +19,6 @@ pub enum PlanClashes {
 }
 
 impl PlanClashes {
-    /// The clash groups; none when they could not be read.
-    pub fn groups(&self) -> &[ClashGroup] {
-        match self {
-            Self::Read(groups) => groups,
-            Self::Unread(_) => &[],
-        }
-    }
-
     /// Why the clashes could not be read; `None` when they were.
     pub fn unread(&self) -> Option<&LibraryError> {
         match self {

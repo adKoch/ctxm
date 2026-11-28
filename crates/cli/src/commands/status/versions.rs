@@ -7,8 +7,8 @@ use std::io::Write;
 use std::path::Path;
 
 use ctxm_core::history::{AppliedTemplate, PinError};
-use ctxm_core::library::{escaped, Library};
-use ctxm_core::status::{project_versions, ClashGroup, ProjectVersions, ProjectVersionsError};
+use ctxm_core::library::{escaped, ClashGroup, Library};
+use ctxm_core::status::{project_versions, ProjectVersions, ProjectVersionsError};
 use ctxm_library_git::GitLibrary;
 
 use crate::environment::Environment;

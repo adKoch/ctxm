@@ -2,8 +2,8 @@
 //! and the versions of a template that `show` lists. The human lines are the core's
 //! (`LibraryWarning`'s and `ProjectWarning`'s words) and `commands/templates.rs`'s.
 
-use ctxm_core::library::{LayerPin, LibraryWarning, Release, Releases, Remedy};
-use ctxm_core::status::{ClashGroup, ProjectWarning};
+use ctxm_core::library::{ClashGroup, LayerPin, LibraryWarning, Release, Releases, Remedy};
+use ctxm_core::status::ProjectWarning;
 
 use super::record;
 

@@ -1,7 +1,9 @@
 //! The clashes of a project or a plan, one group per pair of pins (main's decision, from 4B's inspection):
 //! the pair is named once, its entries under it.
 
-use crate::library::{named_pin, remedied, Clash, LayerPin, Remedy};
+use super::message::{named, remedied};
+use super::{Clash, Remedy};
+use crate::library::layer::LayerPin;
 
 /// An entry two pins of one template both write.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -25,8 +27,8 @@ impl ClashGroup {
     /// The group's one line, its names escaped: the two pins, how many entries they share, and
     /// the remedy if a release gives one. A project's pin is a version or a commit, never "now".
     pub fn headline(&self) -> String {
-        let replaced = named_pin(&self.template, &self.replaced, None);
-        let used = named_pin(&self.template, &self.used, None);
+        let replaced = named(&self.template, &self.replaced, None);
+        let used = named(&self.template, &self.used, None);
         let line = format!(
             "{replaced} and {used} both write {}; {used}, linked later, is used",
             self.shared()

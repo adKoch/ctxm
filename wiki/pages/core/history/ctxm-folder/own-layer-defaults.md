@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/own/defaults.rs, crates/core/src/history/lock/versions.rs, crates/core/src/unapply/own.rs, crates/core/src/unapply/error.rs, crates/core/src/unapply/template.rs, crates/core/src/unapply/tests/own_layer/leaving_default.rs]
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 ---
 # The template defaults kept for the own layer
 
@@ -39,7 +39,7 @@ lock with the table.
 - The identifier of an unapply plan hashes the lock before, re-rendered (`unapply-plan/README.md`), and the own
   part on the original (`plain`), so it changes whenever the kept text would.
 - One template of several taken out (`unapply --template`) re-plans the others with the library; an own part
-reading a default only the leaving template declares fails there as `UnapplyError::DefaultLeaves`: the render error,
+  reading a default only the leaving template declares fails there as `UnapplyError::DefaultLeaves`: the render error,
   then that nothing fills the variable once the template is out and to set a value on a draft first (`ctxm draft
   set-var <name>=<value>`, `ctxm apply`), with the default each had, read at the pin recorded for it. A held file
   keeps `[defaults]` only with an own-layer file.

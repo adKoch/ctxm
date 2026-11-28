@@ -108,26 +108,20 @@ fn templates_left(history: &History, template: &str) -> Vec<AppliedTemplate> {
     others.cloned().collect()
 }
 
-/// The template taken out, with the pin the project records for it, and the commit the library
-/// is opened at for the templates left (`pin_after`).
+/// The template taken out, as the project records it, and the commit the library is opened at
+/// for the templates left (`pin_after`).
 struct Leaving<'a> {
-    name: &'a str,
-    /// The history's record of it; the caller checked the history lists the template, and a
-    /// defaults lookup that finds none gives no defaults.
-    template: Option<AppliedTemplate>,
+    template: AppliedTemplate,
     opened: &'a str,
 }
 
 /// The template `name` as `history` records it, read beside `first_left`.
-fn read_leaving<'a>(
-    history: &History,
-    name: &'a str,
-    first_left: &'a AppliedTemplate,
-) -> Leaving<'a> {
+fn read_leaving<'a>(history: &History, name: &str, first_left: &'a AppliedTemplate) -> Leaving<'a> {
     let mut templates = history.templates.iter();
+    let template = templates.find(|applied| applied.name == name).cloned();
     Leaving {
-        name,
-        template: templates.find(|applied| applied.name == name).cloned(),
+        template: template
+            .expect("`unappliable_history` refused a template the history does not list"),
         opened: first_left.pin.commit(),
     }
 }
@@ -141,7 +135,7 @@ fn planning_error(library: Library<'_>, leaving: &Leaving, error: ApplyError) ->
         return UnapplyError::Plan(error);
     }
     UnapplyError::DefaultLeaves {
-        template: leaving.name.to_string(),
+        template: leaving.template.name.clone(),
         defaults: defaults_of(library, leaving, &unfilled),
         error: Box::new(error),
     }
@@ -155,10 +149,7 @@ fn defaults_of(
     leaving: &Leaving,
     names: &[String],
 ) -> BTreeMap<String, String> {
-    let Some(template) = &leaving.template else {
-        return BTreeMap::new();
-    };
-    let at_its_pin = listed_at(library, slice::from_ref(template), leaving.opened);
+    let at_its_pin = listed_at(library, slice::from_ref(&leaving.template), leaving.opened);
     let Ok(flattened) = at_its_pin.and_then(|listed| flatten_listed(library, &listed)) else {
         return BTreeMap::new();
     };
