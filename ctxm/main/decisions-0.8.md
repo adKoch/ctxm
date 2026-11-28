@@ -448,3 +448,5 @@ file at the RC.
   whose meaning was "apply with no pin" is reported to main, not rewritten. The fixtures cannot change before 4F (the
   flag does not exist yet), so they land in 4F's branch. Server test files 5B also touches (`contract/words.rs`,
   `draft_pins.rs`) are left alone; 4F merges main after 5B merges.
+- 5B r2: reviewer PASS, inspector 0 blocking, 1 nit (`words/tests.rs` does not check that `ALL`'s entries are
+  distinct). Merged (22f8b1ac, 2 rounds, check and audit 0). The nit goes to 4G, which edits `words.rs` next.
