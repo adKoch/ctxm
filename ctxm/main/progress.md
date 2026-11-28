@@ -199,3 +199,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - Correction: the 17:05/17:10/17:15 times above were written ahead of the clock; 4G merged about 16:45, 4F about 17:00 (real time). 4H started 17:01 (standard-worker, from 180252f5).
 - 2026-11-28 17:16: 4H submitted (4b20ec39); inspector (Opus, before 18:00) ∥ reviewer r1. 4J running (told 4F merged).
 - 17:20: 4H r1: reviewer PASS, inspector 3 blocking + 11 nits; fix r1 running. Planner replan running (REQ-010 d: clash warning in plan reviews has no item). 4J finishing (2C core notes, wiki, full check).
+- 17:31: 4J r1: reviewer PASS, inspector 2 blocking + 15 nits; fix r1 running. 4H fix r1 done (3f0f9c91), inspector r2 running. Replan added 4P/4Q/4R/5V. Opus rule ends 18:00.
