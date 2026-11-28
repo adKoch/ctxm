@@ -10,19 +10,22 @@ What it shares with `apply`: `sharing.md`.
 
 ## Flow (`commands/update.rs`, `update/planner.rs`)
 1. The arguments are read first (`Moves::read`, `update/moves.rs`: `[<template>[@<version>]] [--commit <id>]`, a
-   name by `TemplateReference`, a version with `--commit` refused); the history is read **before** the library is
-   opened (`applied_project`): no lock is "not managed by ctxm", a lock with no template is refused. No template
-   argument (REQ-009 §2a.4): every template moves to its latest; a name moves that one alone (REQ-010 A1.3).
+   name by `TemplateReference`, a version with `--commit` refused), so a refused one opens nothing; the history is
+   read **before** the library is opened (`applied_project`): no lock is "not managed by ctxm", a lock with no
+   template is refused. No template argument (REQ-009 §2a.4): every template moves to its latest; a name moves that
+   one alone (REQ-010 A1.3).
 2. `Planner` (`previous`: the lock's templates) calls `plan_scoped_update` with `Moves::scope()`, the named template
    (or the first) as the request's and the `--var` values; the core chooses each pin and a downgrade
    (`../../core/history/plans/update/pins.md`; the review `review/pin_lines.rs`, the porcelain `mark <template>
-   downgrade`) and moves them (`../../core/history/plans/update/whole.md`). Every `UpdateError` is exit 1 with the core's
-   message. `applied_named` (`update --all`) gives a project with several templates whole, too (TSK-166).
+   downgrade`) and moves them (`../../core/history/plans/update/whole.md`). Every `UpdateError` is exit 1 with the
+   core's message; a template not applied (`NotApplied`, the core's check) is led by why a name with `@` was read as
+   a name. `applied_named` (`update --all`) gives a project with several templates whole, too (TSK-166).
 3. `--yes <id>` is compared before anything is printed, then **up to date** is checked (`UpdatePlan::is_up_to_date`,
-   which the API's `getIncoming` uses too): the plan's history equals
-   the sorted history before (same pin, values, files) and every file is `Unchanged` or `Skip`. It prints one line
-   (porcelain `up-to-date`) and the files still conflicted ("Edit it" for one, porcelain `conflict` records), does
-   not ask, and exits 0, or 2 if old conflicts are still marked.
+   which the API's `getIncoming` uses too): the plan's history equals the sorted history before (same pin, values,
+   files) and every file is `Unchanged` or `Skip`. It prints one line and the files still conflicted ("Edit it" for
+   one, porcelain `conflict` records), does not ask, and exits 0, or 2 if old conflicts are still marked. The
+   porcelain `up-to-date` records, like the `applied` ones after a write, name the templates moved, as the human
+   lines do: the one named, or all (`Session::moved`).
 4. Otherwise the apply's steps through a `Session` (planner, arguments, output, notices): review, notices (only
    `--all` has any), dry-run hint, question, re-plan after `y`, `write_all`, summary.
 5. `Session::run` returns an `Outcome` (`update/outcome.rs`); `Outcome::exit_status` gives 3 when declined, 2 when
@@ -38,11 +41,14 @@ file `unchanged` and asks.
 `library` record) is printed. Exit 0, conflicts or not.
 
 ## Tests
-Unit: `update/review/tests.rs`, `porcelain/plan/tests.rs` (on `UpdatedFile` values), `outcome/tests.rs`. E2e:
-`cli_update.rs` (merge,
-up to date, conflict, porcelain), `cli_update_review.rs` (dry run, `--yes`, drop, keep, `d`, end of input, `--var`),
+Unit: `update/review/tests.rs`, `update/moves/tests.rs` (which templates move, the refused pairs),
+`porcelain/plan/tests.rs` (on `UpdatedFile` values), `outcome/tests.rs`. E2e: `cli_update.rs` (merge, up to date,
+conflict, porcelain), `cli_update_review.rs` (dry run, `--yes`, drop, keep, `d`, end of input, `--var`),
 `cli_update_refusals.rs` (each refusal for both commands), `cli_diff.rs` (`--incoming`),
-`cli_several_templates_update.rs` (two templates, `../unapply-command/taking-out.md`), `cli_update_pins.rs` and `cli_update_pin_refusals.rs` (one template, a version, a downgrade, a commit, each refusal; `update_pins_sandbox`). The first four share
+`cli_several_templates_update.rs` (two templates, `../unapply-command/taking-out.md`), `cli_update_pins.rs` and
+`cli_update_pin_refusals.rs` (one template, a version, a downgrade, a commit, each refusal; `update_pins_sandbox`,
+`expected_runs::agreed` and `refused_despite_yes`), `cli_update_scoped_output.rs` (a scoped update's records name
+only its template; a plain update prints no pin line). The first four share
 `ctxm_e2e::update_sandbox`: template `rust` (rendered `CLAUDE.md` with two sections, an executable `check.sh`,
 `old.md`) applied through the binary at a first commit; `next_claude_md` commits a change, `WITHOUT_OLD` drops
 `old.md`, `lock_without_templates` writes an empty lock.

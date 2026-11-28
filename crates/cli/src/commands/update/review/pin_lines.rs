@@ -6,6 +6,7 @@ use ctxm_core::history::{AppliedTemplate, TemplatePin};
 use ctxm_core::library::escaped;
 use ctxm_core::update::UpdatePlan;
 
+use super::Review;
 use crate::style::Style;
 
 const INDENT: &str = "  ";
@@ -19,13 +20,10 @@ struct Moved<'a> {
 
 /// A line per template that moves, unless the heading already tells every move: all of them
 /// from one commit to another commit, the two commits it names.
-pub fn lines(
-    before: &[AppliedTemplate],
-    plan: &UpdatePlan,
-    heading: [&TemplatePin; 2],
-    style: Style,
-) -> Vec<String> {
-    let moved = moved(before, &plan.history().templates);
+pub fn lines(review: &Review, plan: &UpdatePlan, style: Style) -> Vec<String> {
+    let pins = &review.pins;
+    let heading = [&pins.previous[0].pin, &pins.target[0].pin];
+    let moved = moved(review.before, &plan.history().templates);
     if moved.iter().all(|one| told_by(heading, one)) {
         return Vec::new();
     }

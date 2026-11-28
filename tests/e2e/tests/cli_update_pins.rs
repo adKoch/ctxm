@@ -4,8 +4,9 @@
 
 use ctxm_e2e::apply_sandbox::snapshot_of;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::expected_runs::agreed;
 use ctxm_e2e::released_templates::{commit_template, release_template, TemplateRelease};
-use ctxm_e2e::update_pins_sandbox::{coding_at_2_1_b, planned, succeeded, LOCK};
+use ctxm_e2e::update_pins_sandbox::{coding_at_2_1_b, planned, LOCK};
 
 fn coding_pin(lock: &str) -> &str {
     let (_, rest) = lock
@@ -27,7 +28,7 @@ fn a_template_named_is_updated_alone() {
     release_template(&sandbox.library, &third);
     let nix_before = sandbox.read("nix.md");
 
-    let out = succeeded(&sandbox, &["update", "coding"]);
+    let out = agreed(&sandbox, &["update", "coding"]);
 
     assert!(out.contains("Updated template coding"), "{out}");
     assert!(coding_pin(&sandbox.read(LOCK)).contains("version = \"3.0\""));
@@ -57,7 +58,7 @@ fn an_older_version_is_marked_a_downgrade_and_asked() {
 fn an_agreed_downgrade_pins_the_older_version() {
     let sandbox = coding_at_2_1_b();
 
-    succeeded(&sandbox, &["update", "coding@2.0"]);
+    agreed(&sandbox, &["update", "coding@2.0"]);
 
     assert!(coding_pin(&sandbox.read(LOCK)).contains("version = \"2.0\""));
     assert!(sandbox.read("coding.md").contains("As of 2.0"));
@@ -95,7 +96,7 @@ fn a_template_is_pinned_to_a_commit() {
     let sandbox = coding_at_2_1_b();
     let commit = sandbox.library.head();
 
-    let out = succeeded(&sandbox, &["update", "coding", "--commit", &commit]);
+    let out = agreed(&sandbox, &["update", "coding", "--commit", &commit]);
 
     assert!(out.contains(&format!("commit {commit}")), "{out}");
     let pin = coding_pin(&sandbox.read(LOCK)).to_string();

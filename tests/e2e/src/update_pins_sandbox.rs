@@ -2,7 +2,7 @@
 //! (REQ-010 A1.3, A1.4): `coding` pinned to its latest release 2.1-b, `nix` never released.
 
 use crate::apply_sandbox::{identifier_of, ApplySandbox};
-use crate::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use crate::expected_runs::agreed;
 use crate::released_templates::{commit_template, release_each, CODING_AS_ACCEPTED};
 
 /// The lock the sandbox's project keeps.
@@ -15,22 +15,10 @@ pub fn coding_at_2_1_b() -> ApplySandbox {
     release_each(&sandbox.library, &CODING_AS_ACCEPTED);
     commit_template(&sandbox.library, "nix", "its first commit");
     for template in ["coding", "nix"] {
-        succeeded(&sandbox, &["apply", template]);
+        agreed(&sandbox, &["apply", template]);
     }
-    succeeded(&sandbox, &["update"]);
+    agreed(&sandbox, &["update"]);
     sandbox
-}
-
-/// Runs the command answering `y` and expects exit 0.
-pub fn succeeded(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let output = sandbox.answering("y\n", arguments);
-    assert_eq!(
-        exit_code(&output),
-        0,
-        "{arguments:?}: {}",
-        stderr_of(&output)
-    );
-    stdout_of(&output)
 }
 
 /// The identifier a dry run of the command prints.

@@ -1,25 +1,28 @@
-//! The review people read before an update: the apply's (ADR-014 §3), with the pin the template
-//! moves from and to, the files the template dropped (`drop`, `keep`), and the files the update
-//! leaves conflicted (`CONFLICT`). A project's templates move together (REQ-009 §2a.4), so the
-//! review names them all. Every name from the template is escaped.
+//! The review people read before an update: the apply's (ADR-014 §3), with the pins the moved
+//! templates go from and to, the files the template dropped (`drop`, `keep`), and the files the
+//! update leaves conflicted (`CONFLICT`). The review names the templates the update moves: every
+//! one of the project, or the one named (REQ-009 §2a.4, REQ-010 A1.3). Every name from the
+//! template is escaped.
 
 pub mod conflicts;
 mod pin_lines;
 
 use ctxm_core::apply::CodeRisk;
 use ctxm_core::handler::Warning;
-use ctxm_core::history::AppliedTemplate;
+use ctxm_core::history::{AppliedTemplate, WritePlan};
 use ctxm_core::library::escaped;
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 use ctxm_core::MergeType;
 
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
+use crate::commands::apply::session::ReviewedPlan;
 use crate::porcelain::update_marks;
 use crate::style::Style;
 
-/// The project's templates (never none) with the pin the history records now, and with the one
-/// the update records. They share one pin (ADR-022 §2), so the first one's is shown.
+/// The templates the update moves (never none) with the pin the history records now, and with
+/// the one the update records. The heading shows the first one's commits; a move it cannot tell
+/// gets a pin line of its own (`pin_lines`).
 pub struct Pins<'a> {
     pub previous: &'a [AppliedTemplate],
     pub target: &'a [AppliedTemplate],
@@ -88,11 +91,25 @@ impl ReviewedFile for UpdatedFile {
     }
 }
 
+impl ReviewedPlan for UpdatePlan {
+    type File = UpdatedFile;
+
+    fn id(&self) -> &str {
+        UpdatePlan::id(self)
+    }
+
+    fn files(&self) -> &[Self::File] {
+        UpdatePlan::files(self)
+    }
+
+    fn write_plan(&self) -> &WritePlan {
+        UpdatePlan::write_plan(self)
+    }
+}
+
 pub fn lines(plan: &UpdatePlan, review: &Review, style: Style) -> Vec<String> {
-    let pins = &review.pins;
-    let mut lines = vec![style.bold(&heading(pins))];
-    let tells = [&pins.previous[0].pin, &pins.target[0].pin];
-    lines.extend(pin_lines::lines(review.before, plan, tells, style));
+    let mut lines = vec![style.bold(&heading(&review.pins))];
+    lines.extend(pin_lines::lines(review, plan, style));
     for file in plan.files() {
         lines.extend(file_lines(file, style));
     }

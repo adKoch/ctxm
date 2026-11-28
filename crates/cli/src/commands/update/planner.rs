@@ -1,10 +1,11 @@
-//! Which templates an update plans, and the plan itself: every template of the project, moved
-//! together to the pins the core chooses (`plan_update`, ADR-004, REQ-010 §2.6).
+//! Which templates an update plans, and the plan itself: every template of the project, or the
+//! one named, moved to the pins the core chooses (`plan_scoped_update`, ADR-004, REQ-010 §2.6).
+//! The project is always planned as one whole.
 
 use std::collections::BTreeMap;
 
 use ctxm_core::history::{AppliedTemplate, History};
-use ctxm_core::library::Library;
+use ctxm_core::library::{escaped, Library};
 use ctxm_core::update::{plan_scoped_update, ScopedUpdate, UpdateError, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
 
@@ -69,30 +70,29 @@ pub struct Planner<'a> {
     before: History,
     /// The templates with the pin the history records now.
     pub previous: Vec<AppliedTemplate>,
-    /// The template that stands for the update in the request: the one named, or the first (the
-    /// core chooses each template's pin).
-    requested: AppliedTemplate,
+    requested: Requested,
     commit: String,
 }
 
+/// The template that stands for the update in the request: the one named, or the first (the
+/// core chooses each template's pin), with the source the project reads it from.
+struct Requested {
+    name: String,
+    source: String,
+}
+
 impl<'a> Planner<'a> {
-    /// A template named but not applied to the project is refused here, before the library is
-    /// read.
-    pub fn new(
-        library: &'a GitLibrary,
-        applied: AppliedProject,
-        wanted: Wanted,
-    ) -> Result<Self, CliError> {
-        let requested = requested_template(&applied.templates, &wanted.moves)?;
-        Ok(Self {
+    /// A template named but not applied to the project is refused by the core when it plans.
+    pub fn new(library: &'a GitLibrary, applied: AppliedProject, wanted: Wanted) -> Self {
+        Self {
             library,
             values: wanted.values.iter().cloned().collect(),
+            requested: requested(&applied.templates, &wanted.moves),
             moves: wanted.moves,
             before: applied.history.sorted(),
-            requested,
             commit: library.commit(),
             previous: applied.templates,
-        })
+        }
     }
 
     /// The core moves the templates the request names to the pins it chooses.
@@ -118,35 +118,45 @@ impl<'a> Planner<'a> {
     }
 }
 
-fn requested_template(
-    templates: &[AppliedTemplate],
-    moves: &Moves,
-) -> Result<AppliedTemplate, CliError> {
-    match moves {
-        Moves::Every => Ok(templates[0].clone()),
-        Moves::One { template, .. } => named(templates, template)
-            .cloned()
-            .ok_or_else(|| not_applied(template)),
+/// The name the user gave is passed on even when the project lacks it, for the core to refuse;
+/// the source is then the first template's, as the project reads one library.
+fn requested(templates: &[AppliedTemplate], moves: &Moves) -> Requested {
+    let first = &templates[0];
+    let name = match moves {
+        Moves::Every => &first.name,
+        Moves::One { template, .. } => template,
+    };
+    let applied = named(templates, name).unwrap_or(first);
+    Requested {
+        name: name.clone(),
+        source: applied.source.clone(),
     }
 }
 
-fn not_applied(template: &str) -> CliError {
-    let refusal = UpdateError::NotApplied(template.to_string()).to_string();
+fn refused(error: UpdateError) -> CliError {
+    match &error {
+        UpdateError::NotApplied(template) => not_applied(&error, template),
+        _ => CliError::Failed(error.to_string()),
+    }
+}
+
+/// The core's refusal, led by why a name with `@` was read as a name, and the CLI's note that
+/// nothing was written.
+fn not_applied(error: &UpdateError, template: &str) -> CliError {
     CliError::Failed(format!(
-        "{refusal}{}; nothing was written",
+        "{}{error}; nothing was written",
         at_sign_hint(template)
     ))
 }
 
 /// Why `team@x` is read as a name: only what follows the last `@`, when it is a version, is one.
-fn at_sign_hint(template: &str) -> &'static str {
-    if template.contains('@') {
-        "; a name is read with a version only when what follows its last `@` is a version"
-    } else {
-        ""
+fn at_sign_hint(template: &str) -> String {
+    if !template.contains('@') {
+        return String::new();
     }
-}
-
-fn refused(error: UpdateError) -> CliError {
-    CliError::Failed(error.to_string())
+    format!(
+        "`{}` is read as one name, as a name is read with a version only when what follows its \
+         last `@` is a version: ",
+        escaped(template)
+    )
 }

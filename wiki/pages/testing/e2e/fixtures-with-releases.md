@@ -10,4 +10,6 @@ Libraries with releases, projects with pins, drafts and own parts.
   `released_templates`, `release_writing`, `legacy_sandbox`: `../library-probes/release-fixtures.md`.
 - A project with a draft or an applied own part (REQ-011): `draft_sandbox::drafted_rules()`,
   `applied_own_part_reading_a_default()`, `own_part_locked_by_0_7()` (its lock as 0.7 wrote it). The draft tests run
-  them with `expected_runs::ok(&sandbox, args)` (empty stdin, exit 0) and `refused` (exit 1, project unchanged).
+  them with `expected_runs::ok(&sandbox, args)` (empty stdin, exit 0) and `refused` (exit 1, project unchanged); the update pin tests use
+  `agreed` (answers `y`, exit 0) and `refused_despite_yes` (a Yes ready, exit 1, the reason in stderr, the whole home
+  unchanged).
