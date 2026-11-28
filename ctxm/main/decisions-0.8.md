@@ -682,3 +682,4 @@ file at the RC.
   a space, not "; ") and `ctxm -C x` as a one-line refusal naming the subcommands. The changed order assertion in
   `draft_show_warns_before_the_files_it_would_write` is the ruled order, not a weakening. The binary test of
   `update --all`'s project-named unread note goes to 4K (it owns `tests/e2e/src` next and can build the fixture).
+- 5V submitted (085d91bf); inspector ∥ reviewer r1. The wording ("warning: clash", "clashes not read … This does not mean nothing clashes.", "the library as opened" for `now`) is a feel item for RC.
