@@ -4,7 +4,7 @@ reviewed: 2026-11-28
 ---
 # Extending two versions side by side
 
-Where to start reading layers and the clash warning, how to show the warning, add a pin form or a remedy, how to test one, and what a change must keep (`two-versions.md`).
+Where to start reading layers and the clash warning, how to show the warning, add a pin form or a remedy, how to test one, and what a change must keep (`README.md`).
 
 ## Reading order
 1. `crates/core/src/library/layer.rs`: `LayerPin` and `LayerPin::of`, `LayerKey`, then `Layer` and `Linker`, what the walk records.
@@ -21,7 +21,7 @@ Call `clashes(library, &templates)` with the library and templates the caller fl
 - For a project, `LayerPin::Now` is the template's recorded commit pin: print `line_at_commit(commit)`, never `Display` (A1.4).
 
 ## Adding a pin form
-A template the caller names at a pin of its own (a project's version or commit pin per template): a start beside `include_reference` that reads it at a `ReadFrom` from `reading.rs`, so `LayerPin::of` names it and `LayerKey` keys it by its commit. Add a variant to `LayerPin` only for a state no existing one names, with its words in `message.rs`.
+A template a project pins is read by `Listed` (`include_listed`) at a `ReadFrom` (`Now`, `Release` by `at_version`, `Commit`): `LayerPin::of` names it and `LayerKey` keys it by commit, so a new form is a variant of `ReadFrom` with its `open` and its `LayerPin::of` arm. Add a `LayerPin` variant only for a state no other names, with its words in `message.rs`.
 
 ## Adding a remedy
 A new way a clash goes away (say, a newer release of the template itself): a function beside `latest_removing` in `remedy.rs` that checks what the release holds and what flattening it reads (`Trial::removes_clash`), never guesses, with cases in `clash_remedy.rs` where it must not be named.

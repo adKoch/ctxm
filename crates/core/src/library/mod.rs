@@ -43,13 +43,13 @@ pub use copy::{
     CopyPlan, CopyRequest, LinkRequest, NewFragment,
 };
 pub use error::{EntryProblem, LibraryError};
-pub use flatten::{flatten, flatten_at, flatten_list};
+pub use flatten::{flatten, flatten_at, flatten_list, flatten_listed, Listed};
 pub use flattened::{FlatEntry, Flattened};
 pub use handle::Library;
 pub use layer::LayerPin;
 pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
 pub use manifest::{FragmentItem, Item, Manifest};
-pub use own::{flatten_with_own, OwnLayer, OWN_LAYER};
+pub use own::{flatten_listed_with_own, flatten_with_own, OwnLayer, OWN_LAYER};
 pub use paths::{check_relative, check_storable, escaped, PathProblem};
 pub use reading::ReadFrom;
 pub use release_plan::{

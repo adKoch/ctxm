@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 
 use super::error::{EntryProblem, LibraryError};
-use super::flatten::flatten_list;
+use super::flatten::{flatten_listed, Listed};
 use super::flattened::{FlatEntry, Flattened};
 use super::handle::Library;
 use super::paths::check_relative;
@@ -35,8 +35,18 @@ pub fn flatten_with_own(
     templates: &[String],
     own: OwnLayer<'_>,
 ) -> Result<Flattened, LibraryError> {
+    let listed: Vec<Listed> = templates.iter().map(|name| Listed::now(name)).collect();
+    flatten_listed_with_own(library, &listed, own)
+}
+
+/// `flatten_with_own` for templates read each from its own state of the library (`flatten_listed`).
+pub fn flatten_listed_with_own(
+    library: Library<'_>,
+    templates: &[Listed],
+    own: OwnLayer<'_>,
+) -> Result<Flattened, LibraryError> {
     let own_entries = own_entries(own)?;
-    let mut whole = flatten_list(library, templates)?;
+    let mut whole = flatten_listed(library, templates)?;
     whole.entries.extend(own_entries);
     Ok(whole)
 }

@@ -1,12 +1,13 @@
 //! Every path that flattens a template is given the library with its releases: through a library
-//! that has releases each path plans what it plans through the same content with none. Until
-//! flattening reads a release these cannot see a path that drops the releases; they hold that
-//! passing them changes nothing.
+//! that has releases each path plans what it plans through the same content with none. An update
+//! reads the releases, so a path that drops them shows in its pin; for the other paths these
+//! hold that passing the releases changes nothing.
 
 use std::collections::BTreeMap;
 
 use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
+use super::version_support::version;
 use crate::apply::{plan_apply, ApplyRequest};
 use crate::draft::{plan_draft, preview_draft, Draft, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
@@ -95,7 +96,9 @@ fn flattening_and_a_lineage_give_the_same_with_releases() {
     assert_eq!(with, without);
 }
 
-// catches: an apply or an update that refuses, or plans otherwise, once its library has releases.
+// catches: an apply or an update that refuses, or plans other files, once its library has
+// releases, or an update whose library lost them, so its pin is not the release's version (its id
+// differs for that pin).
 #[test]
 fn applying_and_updating_plan_the_same_with_releases() {
     let (values, project) = (BTreeMap::new(), builtins());
@@ -117,11 +120,16 @@ fn applying_and_updating_plan_the_same_with_releases() {
     let (with, without) = with_and_without(|library| {
         let request = apply_request(&values, &project);
         let apply = plan_apply(library, &MemoryProject::default(), &request).unwrap();
-        let update = plan_update(library, &applied, &update).unwrap();
-        (apply.id().to_string(), update.id().to_string())
+        (
+            apply.id().to_string(),
+            plan_update(library, &applied, &update).unwrap(),
+        )
     });
 
-    assert_eq!(with, without);
+    assert_eq!(with.0, without.0);
+    assert_eq!(with.1.files(), without.1.files());
+    let pin = &with.1.history().templates[0].pin;
+    assert_eq!(pin.version(), Some(&version("1.0")), "{pin:?}");
 }
 
 // catches: a draft's plan or preview that refuses, or plans otherwise, once its library has releases.

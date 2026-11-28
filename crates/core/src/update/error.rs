@@ -4,13 +4,21 @@ use std::fmt;
 
 use crate::apply::ApplyError;
 use crate::handler::HandlerError;
-use crate::history::{HistoryError, ProjectError};
-use crate::library::{escaped, LibraryError, StoreError};
+use crate::history::{HistoryError, PinError, ProjectError};
+use crate::library::{escaped, LibraryError, OpenCommitError, StoreError};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum UpdateError {
     /// The project has no history of the template: it is applied first.
     NotApplied(String),
+    /// A template of the project is pinned to a version whose release moved or is gone: checked
+    /// for every template before any moves, so a moved or deleted tag is never followed.
+    Pin(PinError),
+    /// The library holds no commit with the id an update was asked to pin a template to.
+    UnknownCommit(String),
+    /// The commit id is an abbreviation that fits several commits (`OpenCommitError::Ambiguous`);
+    /// a store that cannot answer is `Plan`, as everywhere else.
+    Commit(OpenCommitError),
     /// Reading the library, rendering, combining or saving failed as it can in an apply.
     Plan(ApplyError),
 }
@@ -23,6 +31,13 @@ impl fmt::Display for UpdateError {
                 "template `{}` is not applied to this project; use `ctxm apply` first",
                 escaped(template)
             ),
+            Self::Pin(error) => error.fmt(formatter),
+            Self::UnknownCommit(commit) => write!(
+                formatter,
+                "the library holds no commit `{}`; name a commit by its id, never a branch, a tag or a revision",
+                escaped(commit)
+            ),
+            Self::Commit(error) => error.fmt(formatter),
             Self::Plan(error) => error.fmt(formatter),
         }
     }
@@ -33,6 +48,12 @@ impl std::error::Error for UpdateError {}
 impl From<ApplyError> for UpdateError {
     fn from(error: ApplyError) -> Self {
         Self::Plan(error)
+    }
+}
+
+impl From<PinError> for UpdateError {
+    fn from(error: PinError) -> Self {
+        Self::Pin(error)
     }
 }
 

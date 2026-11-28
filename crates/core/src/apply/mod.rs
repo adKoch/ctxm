@@ -26,7 +26,7 @@ pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 use crate::history::{load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles};
 use crate::library::{flatten, problem_with, Library};
 use crate::rendering::{ProjectBuiltins, RenderContext};
-use crate::update::{plan_added, planning_failure, Added, UpdatePlan, UpdateRequest};
+use crate::update::{plan_added, Added, UpdatePlan, UpdateRequest};
 
 /// What to apply and with which values. `source` and `commit` pin the library the store reads
 /// (the adapter chose the commit when it was opened); they go into the history as they are.
@@ -67,7 +67,7 @@ pub fn plan_applying(
         before,
         request: as_update(request),
     };
-    let plan = plan_added(library, project, added).map_err(planning_failure)?;
+    let plan = plan_added(library, project, added)?;
     Ok(Applying::Added(plan))
 }
 

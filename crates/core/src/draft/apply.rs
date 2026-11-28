@@ -11,7 +11,7 @@ use crate::apply::{ApplyError, LineMark};
 use crate::history::{compose_own_layer, load_history, FileChange, ProjectFiles};
 use crate::library::Library;
 use crate::unapply::release;
-use crate::update::{plan_drafted, planning_failure, Drafted, Drafting, UpdatePlan, UpdateRequest};
+use crate::update::{plan_drafted, Drafted, Drafting, UpdatePlan, UpdateRequest};
 
 use super::model::Draft;
 use super::preview::{PreviewError, PreviewRequest};
@@ -63,7 +63,7 @@ pub fn plan_draft(
     check_applicable(draft)?;
     let changes = setup_changes(project, request)?;
     let drafted = drafted(project, request, changes).map_err(PreviewError::Plan)?;
-    let marked = plan_drafted(library, project, drafted).map_err(planning_failure);
+    let marked = plan_drafted(library, project, drafted);
     let marked = marked.map_err(PreviewError::Plan)?;
     Ok(DraftPlan {
         draft_commit: draft.commit.clone(),

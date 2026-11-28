@@ -17,11 +17,11 @@ use crate::apply::fragments::{Fragment, RenderedFragment};
 use crate::apply::{check_value_names, fragments, targets, ApplyError};
 use crate::draft::OwnFragment;
 use crate::history::{own_layer_defaults, History, ProjectFiles};
-use crate::library::{flatten_with_own, FlatEntry, Library, OwnLayer};
+use crate::library::{flatten_listed_with_own, FlatEntry, Library, Listed, OwnLayer};
 use crate::rendering::RenderContext;
 
-use super::error::UpdateError;
 use super::files::{decide, Before, Decided, FileUpdate};
+use super::pinned::listed_at;
 use super::plan::{compose, Parts};
 use super::writers::Writers;
 use super::{UpdatePlan, UpdateRequest};
@@ -47,7 +47,7 @@ pub(super) fn plan_whole(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     whole: Whole,
-) -> Result<UpdatePlan, UpdateError> {
+) -> Result<UpdatePlan, ApplyError> {
     Ok(plan_marked(library, project, whole)?.plan)
 }
 
@@ -56,7 +56,7 @@ pub(super) fn plan_marked(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     whole: Whole,
-) -> Result<MarkedPlan, UpdateError> {
+) -> Result<MarkedPlan, ApplyError> {
     let planned = plan_files(library, project, &whole)?;
     let (updates, marks) = split_marks(planned.files);
     let parts = Parts {
@@ -91,12 +91,13 @@ fn plan_files(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     whole: &Whole,
-) -> Result<Planned, UpdateError> {
+) -> Result<Planned, ApplyError> {
     let mut history = history_after(whole);
     check_value_names(&history.values)?;
-    let rendered = render(library, whole, &history.values)?;
+    let listed = listed_at(library, &history.templates, whole.request.commit)?;
+    let rendered = render(library, whole, &listed, &history.values)?;
     history.defaults = own_layer_defaults(whole.own, &rendered.template_variables);
-    let writers = Writers::read(library, &whole.templates)?;
+    let writers = Writers::read(library, &listed)?;
     let reading = Before {
         project,
         history: &whole.before,
@@ -137,17 +138,19 @@ struct RenderedWhole {
     template_variables: BTreeMap<String, String>,
 }
 
-/// The whole's fragments at the new commit, rendered with the history's values (ADR-007).
+/// The whole's fragments, each template read as `listed` says, rendered with the history's values
+/// (ADR-007).
 fn render(
     library: Library<'_>,
     whole: &Whole,
+    listed: &[Listed],
     values: &BTreeMap<String, String>,
-) -> Result<RenderedWhole, UpdateError> {
+) -> Result<RenderedWhole, ApplyError> {
     let own = OwnLayer {
         fragments: whole.own,
         folder: whole.recording.own_folder(),
     };
-    let flattened = flatten_with_own(library, &whole.templates, own)?;
+    let flattened = flatten_listed_with_own(library, listed, own)?;
     let fragments = read_fragments(library, flattened.entries, whole.own)?;
     let context = RenderContext::new(&flattened.variables, values, whole.request.project);
     Ok(RenderedWhole {

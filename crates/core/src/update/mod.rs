@@ -13,8 +13,11 @@ mod identity;
 mod kept;
 pub(crate) mod merge;
 mod new_target;
+mod pinned;
 mod plan;
 mod released;
+mod scope;
+mod targets;
 mod up_to_date;
 mod whole;
 mod writers;
@@ -26,6 +29,8 @@ use std::collections::BTreeMap;
 
 pub use error::UpdateError;
 pub use plan::{UpdateChange, UpdatePlan, UpdatedFile};
+pub use scope::{plan_scoped_update, plan_update, ScopedUpdate, UpdateScope, UpdateTo};
+pub use targets::Downgrade;
 
 use crate::apply::{ApplyError, ApplyRequest};
 use crate::draft::OwnFragment;
@@ -37,11 +42,12 @@ pub(crate) use files::GiveBack;
 use whole::{plan_marked, plan_whole, Recording, Whole};
 pub(crate) use whole::{Drafting, MarkedPlan};
 
-/// The pin every template of the project goes to. `source` and `commit` pin the library the
-/// store reads; they go into the history as they are.
+/// The library an update is planned in: `source` and `commit` pin the state the store reads, the
+/// commit a template never released, or one added, is pinned to (`plan_update` moves the others
+/// to their latest version).
 #[derive(Debug, Clone, Copy)]
 pub struct UpdateRequest<'a> {
-    /// A template the project must have applied; every template of the project is updated.
+    /// A template the project must have applied; `plan_update` moves every template of the project.
     pub template: &'a str,
     pub source: &'a str,
     pub commit: &'a str,
@@ -62,26 +68,6 @@ impl<'a> UpdateRequest<'a> {
     }
 }
 
-/// The plan of updating every template of the project that applied `request.template`, or the
-/// one reason it cannot be planned. Nothing is written: the project is only read.
-pub fn plan_update(
-    library: Library<'_>,
-    project: &dyn ProjectFiles,
-    request: &UpdateRequest,
-) -> Result<UpdatePlan, UpdateError> {
-    let before = applied_history(project, request.template)?;
-    let templates = template_names(&before);
-    let own = read_own_layer(project, &before)?;
-    let whole = Whole {
-        before,
-        templates,
-        own: &own,
-        request,
-        recording: Recording::Update,
-    };
-    plan_whole(library, project, whole)
-}
-
 /// The plan of adding `request.template` at the end of the project's templates, `before` (one
 /// or more): the new whole is planned as an update to the request's commit (ADR-022 §1–2), so
 /// the owner's edits and the other templates' parts are kept. The caller checked that the
@@ -90,7 +76,7 @@ pub(crate) fn plan_added(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     added: Added,
-) -> Result<UpdatePlan, UpdateError> {
+) -> Result<UpdatePlan, ApplyError> {
     let mut templates = template_names(&added.before);
     templates.push(added.request.template.to_string());
     let own = read_own_layer(project, &added.before)?;
@@ -99,7 +85,7 @@ pub(crate) fn plan_added(
         templates,
         own: &own,
         request: &added.request,
-        recording: Recording::Update,
+        recording: Recording::Added,
     };
     plan_whole(library, project, whole)
 }
@@ -118,7 +104,7 @@ pub(crate) fn plan_taken_out(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     out: TakenOut,
-) -> Result<UpdatePlan, UpdateError> {
+) -> Result<UpdatePlan, ApplyError> {
     let mut templates = template_names(&out.before);
     templates.retain(|name| name != out.request.template);
     let own = read_own_layer(project, &out.before)?;
@@ -157,7 +143,7 @@ pub(crate) fn plan_drafted(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     drafted: Drafted,
-) -> Result<MarkedPlan, UpdateError> {
+) -> Result<MarkedPlan, ApplyError> {
     let whole = Whole {
         before: drafted.before,
         templates: drafted.templates,
@@ -176,17 +162,6 @@ pub(crate) fn template_names(history: &History) -> Vec<String> {
         .iter()
         .map(|template| template.name.clone());
     names.collect()
-}
-
-/// The failure of a plan that looks up no applied template (adding one, taking one out of
-/// several, previewing or applying a draft): only the planning itself can fail, as in an apply.
-pub(crate) fn planning_failure(error: UpdateError) -> ApplyError {
-    match error {
-        UpdateError::Plan(error) => error,
-        UpdateError::NotApplied(template) => {
-            unreachable!("no applied template `{template}` is looked up")
-        }
-    }
 }
 
 fn applied_history(project: &dyn ProjectFiles, template: &str) -> Result<History, UpdateError> {

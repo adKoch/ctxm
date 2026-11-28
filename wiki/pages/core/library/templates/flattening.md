@@ -9,7 +9,7 @@ reviewed: 2026-11-27
 `flatten(library, name)` returns the ordered entries (`fragment`, `target`, `merge_type`, `render`, `source`,
 `read_from`) and the merged variables, or one error and nothing.
 - A link is expanded in place. A template reached again at one pin (a diamond) adds nothing; at another pin it is
-  another layer (`../versions/two-versions.md`, also for `flatten_at`).
+  another layer (`../versions/two-versions/README.md`, also for `flatten_at`).
 - A link with a version (`coding@2.0`) reads its template, and every entry and plain link it brings, as the library
   was at that release; one without a version is read where its linking template was, so the caller's templates
   and their plain links are read as the library is now. Each entry records it in `read_from`, and every reader of

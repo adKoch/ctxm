@@ -6,7 +6,12 @@ mod directories;
 mod dropped_and_added;
 mod identity;
 mod merging;
+mod pin_layers;
+mod pin_refusals;
+mod pin_support;
+mod pins;
 mod refusals;
+mod released_pins;
 mod together;
 mod up_to_date;
 

@@ -31,7 +31,10 @@ pub use lock::{parse_lock, render_lock};
 pub use model::{AppliedTemplate, History, ManagedFile};
 pub(crate) use own::own_layer_defaults;
 pub use own::{compose_own_layer, read_own_layer};
-pub use pin::{check_version_pins, is_commit_id, PinError, PinProblem, RecordedPin, TemplatePin};
+pub use pin::{
+    check_version_pins, is_commit_id, is_full_commit_id, PinError, PinProblem, RecordedPin,
+    TemplatePin,
+};
 pub use plan::{FileAction, FileChange, WritePlan};
 pub use port::{ProjectError, ProjectFile, ProjectFiles};
 pub use save::{

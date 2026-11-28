@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/src/api/draft.rs, crates/server/src/api/draft/**, crates/server/src/api/status.rs, crates/server/src/api/incoming.rs, crates/server/tests/contract/drafts.rs, crates/server/tests/contract/several_templates.rs, crates/server/tests/contract/draft_support.rs]
-reviewed: 2026-11-19
+reviewed: 2026-11-28
 ---
 # Several templates, the own layer and the draft's preview in the API
 
@@ -16,10 +16,12 @@ layer and their draft, read-only: the web UI never writes a draft (TSK-163 reads
   contract test rebuilds the porcelain record from `template`, the rest of `templates` and `own`.
 
 ## Incoming update (`getIncoming`)
-- Every template moves together to the library's commit, as `ctxm update` plans it (`update::plan_update` with the
-  first template as the request's, `../core/history/plans/update/whole.md`); several templates are no refusal any
-  more. A project with none is `409 not-applied`.
-- `templates` lists them in order; `template` and `fromCommit` are the first one's, as the CLI's `plan` record.
+- Every template is planned as one whole, as `ctxm update` plans it (`update::plan_update` with the first template
+  as the request's, `../core/history/plans/update/whole.md`); several templates are no refusal any more. Since
+  contract 0.7.0 each moves to its own pin (`../core/history/plans/update/pins.md`). A project with none is
+  `409 not-applied`; a recorded version whose release moved or is gone is `422 plan-refused`.
+- `templates` lists them in order; `template`, `fromCommit` and `toCommit` are the first one's, as the CLI's `plan`
+  record: `toCommit` is its pin after the update, which can be an older release commit than `fromCommit`.
 
 ## Draft preview (`getDraftPreview`, `GET /projects/draft?project=`)
 - `api/draft.rs`: `read_draft`, then `preview_draft` (`../core/history/ctxm-folder/draft-preview.md`) at the

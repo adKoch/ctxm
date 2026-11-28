@@ -6,12 +6,11 @@
 
 use std::collections::BTreeMap;
 
+use crate::apply::ApplyError;
 use crate::history::{check_version_pins, load_history, AppliedTemplate, History, ProjectFiles};
 use crate::library::Library;
 use crate::rendering::ProjectBuiltins;
-use crate::update::{
-    plan_taken_out, planning_failure, TakenOut, UpdateError, UpdatePlan, UpdateRequest,
-};
+use crate::update::{plan_taken_out, TakenOut, UpdatePlan, UpdateRequest};
 
 use super::error::{unfilled_variables, UnapplyError};
 use super::given_back::release;
@@ -111,11 +110,10 @@ fn templates_left(history: &History, template: &str) -> Vec<AppliedTemplate> {
     others.cloned().collect()
 }
 
-/// `plan_taken_out` looks up no template, so only a failure of the plan itself comes back. A
-/// variable nothing fills once `template` is out was filled by its default, as the last plan
-/// rendered at the same pin: that refusal says how to keep a value for it.
-fn planning_error(template: &str, error: UpdateError) -> UnapplyError {
-    let error = planning_failure(error);
+/// A failure of planning the templates left. A variable nothing fills once `template` is out
+/// was filled by its default, as the last plan rendered at the same pin: that refusal says how
+/// to keep a value for it.
+fn planning_error(template: &str, error: ApplyError) -> UnapplyError {
     if unfilled_variables(&error).is_empty() {
         return UnapplyError::Plan(error);
     }

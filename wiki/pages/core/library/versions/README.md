@@ -14,8 +14,7 @@ What a version of a template is, how a template's versions are ordered and how `
 | `links/` | Flattening, the lineage and readers following a versioned link |
 | `releasing/` | Planning a release: refusals, review, identifier |
 | `status.md` | Library warnings |
-| `two-versions.md` | One template at two pins, the clash warning, `flatten_at` |
-| `two-versions-extending.md` | Showing the warning, a pin form, a remedy |
+| `two-versions/` | One template at two pins, the clash warning, `flatten_at`, templates a project pinned; extending it |
 
 ## Grammar
 `Version::parse` reads a version or says why not (`VersionError`, holding a `VersionProblem`). It refuses, never repairs: one version has one spelling, printed as written.

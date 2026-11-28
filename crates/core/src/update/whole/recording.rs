@@ -8,14 +8,17 @@ use crate::history::{AppliedTemplate, FileChange, History, OwnFolder, TemplatePi
 use crate::unapply::{finish_taken_out, taken_out_id};
 
 use super::super::files::GiveBack;
+use super::super::targets::{Chosen, Downgrade};
 use super::super::UpdateRequest;
 
 /// Bumped whenever what is hashed changes; never equal to an update's or an unapply's tag.
 const DRAFTED_VERSION: &[u8] = b"ctxm apply draft 1";
 
 pub(crate) enum Recording {
-    /// An update, or a template added.
-    Update,
+    /// A template added: every template is pinned to the request's commit.
+    Added,
+    /// An update: each template at the pin the plan chose (`choose`).
+    Update(Chosen),
     /// A template taken out (ADR-022 §2): its files go as `GiveBack` says, which releases every
     /// one (REQ-009 §6.2), so the template always leaves.
     TakenOut(GiveBack),
@@ -36,7 +39,7 @@ impl Recording {
     /// How a managed file of a template left out is given back; `None` drops it as an update.
     pub fn give_back(&self) -> Option<GiveBack> {
         match self {
-            Self::Update => None,
+            Self::Added | Self::Update(_) => None,
             Self::TakenOut(give_back) => Some(*give_back),
             Self::Drafted(drafting) => Some(drafting.give_back),
         }
@@ -47,15 +50,15 @@ impl Recording {
     /// §6.2, TSK-171). Returns the recorded folders to remove when empty.
     pub fn finish(&self, before: &History, history: &mut History) -> Vec<String> {
         match self {
-            Self::Update => Vec::new(),
+            Self::Added | Self::Update(_) => Vec::new(),
             Self::TakenOut(_) => finish_taken_out(before, history),
             Self::Drafted(_) => finish_taken_out(&listed_first(before, history), history),
         }
     }
 
-    /// The whole's templates, in its order, with the pins the plan records: an update, an added
-    /// template and a draft move every one to the request's commit; a template taken out leaves
-    /// the others at the pins they had, which the library was opened at.
+    /// The whole's templates, in its order, with the pins the plan records: an update, the ones
+    /// it chose; a template added and a draft move every one to the request's commit; a template
+    /// taken out leaves the others at the pins they had.
     pub fn pins_after(
         &self,
         before: &History,
@@ -64,7 +67,16 @@ impl Recording {
     ) -> Vec<AppliedTemplate> {
         match self {
             Self::TakenOut(_) => kept_pins(before, templates),
-            Self::Update | Self::Drafted(_) => pinned_to_request(templates, request),
+            Self::Update(chosen) => chosen.pins.clone(),
+            Self::Added | Self::Drafted(_) => pinned_to_request(templates, request),
+        }
+    }
+
+    /// The moves to an older version an update makes.
+    pub fn downgrades(&self) -> Vec<Downgrade> {
+        match self {
+            Self::Update(chosen) => chosen.downgrades.clone(),
+            Self::Added | Self::TakenOut(_) | Self::Drafted(_) => Vec::new(),
         }
     }
 
@@ -77,7 +89,7 @@ impl Recording {
     ) -> BTreeMap<String, String> {
         let mut values = match self {
             Self::Drafted(_) => BTreeMap::new(),
-            Self::Update | Self::TakenOut(_) => before.values.clone(),
+            Self::Added | Self::Update(_) | Self::TakenOut(_) => before.values.clone(),
         };
         values.extend(request.values.clone());
         values
@@ -87,7 +99,7 @@ impl Recording {
     pub fn changes(&self) -> Vec<FileChange> {
         match self {
             Self::Drafted(drafting) => drafting.changes.clone(),
-            Self::Update | Self::TakenOut(_) => Vec::new(),
+            Self::Added | Self::Update(_) | Self::TakenOut(_) => Vec::new(),
         }
     }
 
@@ -96,14 +108,14 @@ impl Recording {
     pub fn own_folder(&self) -> OwnFolder {
         match self {
             Self::Drafted(_) => OwnFolder::Draft,
-            Self::Update | Self::TakenOut(_) => OwnFolder::Applied,
+            Self::Added | Self::Update(_) | Self::TakenOut(_) => OwnFolder::Applied,
         }
     }
 
     /// The plan's identifier from the update's, under the tag of what it does (ADR-014).
     pub fn identifier(&self, update_id: String) -> String {
         match self {
-            Self::Update => update_id,
+            Self::Added | Self::Update(_) => update_id,
             Self::TakenOut(_) => taken_out_id(&update_id),
             Self::Drafted(_) => drafted_id(&update_id),
         }

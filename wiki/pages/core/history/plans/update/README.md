@@ -1,19 +1,19 @@
 ---
 covers: [crates/core/src/update/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-28
 ---
 # Planning an update
 
 Built in TSK-015 (ADR-004, ADR-007, ADR-008, ADR-014), for every template of a project together since TSK-153
-(`whole.md`). `plan_update(library, project, &UpdateRequest)` works out everything an update to a newer pin
-does and writes nothing; the caller runs `ProjectFiles::write_all(plan.write_plan())` after the review, as for an
+(`whole.md`). `plan_update(library, project, &UpdateRequest)` works out what an update to newer pins
+does and writes nothing (`pins.md`); the caller runs `ProjectFiles::write_all(plan.write_plan())` after the review, as for an
 apply (`../apply/README.md`). Command: `../../../../cli/update-command/README.md`.
 
 ## Input
 `UpdateRequest { template, source, commit, values, project }`, the fields of `ApplyRequest`. The library port is
-opened at the new commit; the old one is not needed, as the stored `rendered` copy is the base. `values` override
-the history's values and are kept in the new history (ADR-007). A project without a lock, or whose lock does not
-list the template, is `UpdateError::NotApplied`; every other refusal is `UpdateError::Plan(ApplyError)`, the apply's.
+opened at `commit`; the old one is not needed (the stored `rendered` copy is the base). `values` override
+the history's values and are kept (ADR-007). A project without a lock, or whose lock does not
+list the template, is `UpdateError::NotApplied`; pin refusals: `pins.md`; any other is `UpdateError::Plan(ApplyError)`, the apply's.
 Every template of the project moves (`whole.md`).
 
 ## Theirs: the new render
@@ -56,5 +56,6 @@ with `plan_apply`, then edited through `write_all`; two templates: `whole.md`).
 | Item | What it covers |
 |---|---|
 | `whole.md` | Every template of a project updated as one whole |
+| `pins.md` | Which pin each template moves to, one template alone, a downgrade |
 | `adding-and-own-layer.md` | A template added later, the own layer, a draft |
 | `dropped-files.md` | Files an update drops |

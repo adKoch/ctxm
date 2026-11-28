@@ -8,13 +8,13 @@ use crate::history::tests::memory_files::MemoryProject;
 use crate::history::tests::pin_support::{repinned, version_pin};
 use crate::history::PinError;
 use crate::library::tests::memory_library::MemoryLibrary;
-use crate::library::tests::memory_store::MemoryStore;
 use crate::library::Library;
 use crate::unapply::{plan_unapplying, TakeOut, UnapplyError, Unapplying};
 
-/// The releases: `a` 1.0, at the library's only commit.
+/// The releases: `a` 1.0, at the library's only commit, which holds what `library()` holds, as
+/// the commit a caller opens does.
 fn a_released() -> MemoryLibrary {
-    MemoryLibrary::new(MemoryStore::default()).with_release("a", "1.0", 100)
+    MemoryLibrary::new(library()).with_release("a", "1.0", 100)
 }
 
 /// `a` and `b` applied, then `a` pinned to 1.0 at `commit`.

@@ -1,20 +1,20 @@
 ---
-covers: [crates/core/src/update/whole/recording.rs, crates/core/src/history/tests/pin_support.rs, tests/e2e/src/lock_pins.rs]
-reviewed: 2026-11-27
+covers: [crates/core/src/update/whole/recording.rs, crates/core/src/update/targets.rs, crates/core/src/update/pinned.rs, crates/core/src/history/tests/pin_support.rs, tests/e2e/src/lock_pins.rs]
+reviewed: 2026-11-28
 ---
 # Version pins: who records them, and extending them
 
 Which plan records which pin today, and how to record, read or add a pin without breaking what a project recorded (`README.md`).
 
 ## Who records which pin
-One place decides: `Recording::pins_after` (`crates/core/src/update/whole/recording.rs`). An update, an added template and a draft record every template as a commit pin at the request's commit (`pinned_to_request`); a template taken out leaves the others' pins as recorded (`kept_pins`). A first apply records a commit pin (`apply/plan/records.rs`). So an update of a version-pinned template still writes a commit pin at the library's current commit; moving templates to versions is not built yet. The entry points build commit pins too: `TemplatePin::Commit(library.commit())` in the CLI's apply and update `Planner`s and the API's incoming.
+One place decides: `Recording::pins_after` (`crates/core/src/update/whole/recording.rs`). An update records the pins `choose` made (`update/targets.rs`: the latest version, a named one or a commit; `../plans/update/pins.md`); an added template and a draft record every template as a commit pin at the request's commit (`pinned_to_request`); a template taken out leaves the others' pins as recorded (`kept_pins`) and reads each at its own. A first apply records a commit pin (`apply/plan/records.rs`). The apply's entry point builds a commit pin too (`TemplatePin::Commit(library.commit())`); the update's `Planner` and the API's incoming show `plan.history()`, never a pin of their own.
 
 ## Reading order
-`history/pin.rs` (the type, `is_commit_id`, `PinProblem`), `history/pin/released.rs` (`check_version_pins`), `history/lock/convert.rs` (`pin_of`), `history/validate.rs` (`check_pin`), then `Recording::pins_after`.
+`history/pin.rs` (the type, `is_commit_id`, `PinProblem`), `history/pin/released.rs` (`check_version_pins`), `history/lock/convert.rs` (`pin_of`), `history/validate.rs` (`check_pin`), then `Recording::pins_after`, `update/targets.rs` (`choose`) and `update/pinned.rs`.
 
 ## Adding the next case
 - **Recording a version:** build `TemplatePin::Version` from the `Release` that was read (`version`, `commit`: the full id the release names), and choose it in `pins_after` or in the request, never in an adapter, so the CLI and the API cannot disagree.
-- **Reading a template at a recorded version:** call `check_version_pins` first, then open the recorded commit, never the tag (`../../library/storage-and-pins.md`).
+- **Reading a template at its pin:** call `check_version_pins` first, then `listed_at` (`update/pinned.rs`) builds each `Listed` at the recorded commit, never the tag (`../../library/storage-and-pins.md`).
 - **A new pin form:** a variant of `TemplatePin` and its `commit()`; its lock key in `LockTemplate` with a row in `lock/versions.rs`'s `added_keys` and a new format version; its check in `check_pin`; a round trip test and a refusal test naming the template.
 
 ## What must not change

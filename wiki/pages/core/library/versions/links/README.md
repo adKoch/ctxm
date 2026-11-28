@@ -19,7 +19,7 @@ How flattening, the lineage and every reader of a flattened entry read a link th
 - **A link without a version:** where the template linking it was read. For a template the caller names (`flatten_list`'s names) that is the library as it is now; inside a template read at a release it is that release, so a release's plain links do not move either.
 - The template's name is the part before the last `@` (`TemplateReference`, `../README.md`); its `template.toml`, whether its fragments exist and its links are read there.
 - A name the caller passes is a name: `flatten_list` never reads one at a version; `flatten_at` takes a `TemplateReference`.
-- A template reached again at one pin is a diamond; at another pin, another layer; a cycle is found by name (`../two-versions.md`).
+- A template reached again at one pin is a diamond; at another pin, another layer; a cycle is found by name (`../two-versions/README.md`).
 
 ## Where an entry is read
 Each `FlatEntry` records `read_from`: `ReadFrom::Now`, or `ReadFrom::Release` with the link's reference and its `Release`, whose commit the template was read at. A reader opens it (`read_from.open(library)`) and reads the bytes, the executable mark and a directory fragment's files there:

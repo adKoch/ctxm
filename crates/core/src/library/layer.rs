@@ -1,7 +1,7 @@
 //! A layer: one template read at one state of the library. What tells two versions of a template
 //! side by side (two layers, REQ-010 §2.4a, g) from one template reached twice (a diamond, one
 //! layer), for flattening, the lineage and the clash warning alike.
-//! The page: `wiki/pages/core/library/versions/two-versions.md`.
+//! The page: `wiki/pages/core/library/versions/two-versions/README.md`.
 
 use std::collections::HashSet;
 
@@ -16,8 +16,8 @@ pub enum LayerPin {
     Now,
     /// A released version of the template, named by a link (`coding@2.0`).
     Version(Release),
-    /// The commit of another template's release: the template was reached inside that release
-    /// by a link without a version.
+    /// A commit: the one a project pinned the template to, or the commit of another template's
+    /// release, which the template was reached inside by a link without a version.
     Commit(String),
 }
 
@@ -30,6 +30,7 @@ impl LayerPin {
                 Self::Version(release.clone())
             }
             ReadFrom::Release { release, .. } => Self::Commit(release.commit.clone()),
+            ReadFrom::Commit(commit) => Self::Commit(commit.clone()),
         }
     }
 

@@ -16,7 +16,7 @@
 //! name = "docs"
 //! source = "local"
 //! version = "2.1-a"
-//! commit = "0123abc"
+//! commit = "0123456789abcdef0123456789abcdef01234567"
 //!
 //! [[templates]]
 //! name = "rust"

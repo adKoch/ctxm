@@ -1,9 +1,9 @@
 //! Which templates an update plans, and the plan itself: every template of the project, moved
-//! together to the library's current commit (`plan_update`, ADR-004, REQ-009 §2a.4).
+//! together to the pins the core chooses (`plan_update`, ADR-004, REQ-010 §2.6).
 
 use std::collections::BTreeMap;
 
-use ctxm_core::history::{AppliedTemplate, History, TemplatePin};
+use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::Library;
 use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
@@ -52,7 +52,8 @@ pub fn applied_named(history: History, template: &str) -> Option<AppliedProject>
     Some(AppliedProject { history, templates })
 }
 
-/// Plans the update of the project's templates to the library's current commit.
+/// Plans the update of every template of the project to the pin the core chooses for it, the
+/// library opened at its current commit.
 pub struct Planner<'a> {
     library: &'a GitLibrary,
     values: BTreeMap<String, String>,
@@ -60,8 +61,10 @@ pub struct Planner<'a> {
     before: History,
     /// The templates with the pin the history records now.
     pub previous: Vec<AppliedTemplate>,
-    /// The templates with the pin the library was opened at: what the history will record.
-    pub target: Vec<AppliedTemplate>,
+    /// The first template and the library's current commit: what stands for the project's
+    /// templates in the request (the core chooses each template's pin).
+    first: AppliedTemplate,
+    commit: String,
 }
 
 impl<'a> Planner<'a> {
@@ -70,29 +73,24 @@ impl<'a> Planner<'a> {
         applied: AppliedProject,
         values: &[(String, String)],
     ) -> Self {
-        let commit = library.commit();
-        let target = applied.templates.iter().map(|template| AppliedTemplate {
-            pin: TemplatePin::Commit(commit.clone()),
-            ..template.clone()
-        });
         Self {
             library,
             values: values.iter().cloned().collect(),
             before: applied.history.sorted(),
-            target: target.collect(),
+            first: applied.templates[0].clone(),
+            commit: library.commit(),
             previous: applied.templates,
         }
     }
 
-    /// The core moves every template of the project to the request's pin; the first template
+    /// The core moves every template of the project to the pin it chooses; the first template
     /// stands for the project's templates in the request.
     pub fn plan(&self) -> Result<UpdatePlan, CliError> {
         let builtins = project_builtins()?;
-        let first = &self.target[0];
         let request = UpdateRequest {
-            template: &first.name,
-            source: &first.source,
-            commit: first.pin.commit(),
+            template: &self.first.name,
+            source: &self.first.source,
+            commit: &self.commit,
             values: &self.values,
             project: &builtins,
         };

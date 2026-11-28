@@ -1,9 +1,10 @@
-//! `ctxm update [--var name=value] [--dry-run | --yes <identifier>]`: brings the library's current
-//! commit of every template of the project into it, together (REQ-009 §2a.4), keeping local
-//! edits and marking conflicts (ADR-004, ADR-008, ADR-014). The plan, its conflicts and its
-//! identifier come from `plan_update`; the review and the question are the apply's; the write
-//! goes through the project adapter. Exit code 2 when the update leaves conflicts. `--all <template>` repeats the same
-//! update for every registered project (`all.rs`).
+//! `ctxm update [--var name=value] [--dry-run | --yes <identifier>]`: moves every template of the
+//! project to its latest version, a template never released to the library's current commit
+//! (REQ-010 §2.6; D7/Q1 c), as one whole (REQ-009 §2a.4), keeping local edits and marking
+//! conflicts (ADR-004, ADR-008, ADR-014). The plan, its pins, its conflicts and its identifier
+//! come from `plan_update`; the review and the question are the apply's; the write goes through
+//! the project adapter. Exit code 2 when the update leaves conflicts. `--all <template>` repeats
+//! the same update for every registered project (`all.rs`).
 
 mod all;
 mod outcome;
@@ -95,7 +96,7 @@ impl Session<'_> {
     }
 
     fn print_up_to_date(&self, plan: &UpdatePlan) -> Result<(), CliError> {
-        let target = &self.planner.target;
+        let target = &plan.history().templates;
         if self.output.is_porcelain() {
             return self.print(&up_to_date_records(plan, target));
         }
@@ -122,11 +123,11 @@ impl Session<'_> {
 
     fn print_review(&self, plan: &UpdatePlan) -> Result<(), CliError> {
         if self.output.is_porcelain() {
-            return self.print(&porcelain::update_plan(plan, &self.planner.target[0]));
+            return self.print(&porcelain::update_plan(plan, &plan.history().templates[0]));
         }
         let pins = review::Pins {
             previous: &self.planner.previous,
-            target: &self.planner.target,
+            target: &plan.history().templates,
         };
         self.print(&review::lines(plan, &pins, self.output.stdout_style()))
     }
@@ -148,7 +149,7 @@ impl Session<'_> {
     }
 
     fn print_written(&self, plan: &UpdatePlan) -> Result<(), CliError> {
-        let target = &self.planner.target;
+        let target = &plan.history().templates;
         if self.output.is_porcelain() {
             let records: Vec<String> = target.iter().map(porcelain::applied).collect();
             return self.print(&records);

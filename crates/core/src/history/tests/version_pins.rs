@@ -129,3 +129,22 @@ fn not_a_commit_id(template: &str, commit: &str) -> HistoryError {
         problem: PinProblem::NotACommitId(commit.to_string()),
     }
 }
+
+/// catches: an abbreviated commit beside a version is read, so the release's full id is never
+/// compared against what the project recorded (4A's inspection, nit 2); and a commit pin that
+/// may stay an abbreviation is refused with it.
+#[test]
+fn a_version_pins_commit_must_be_the_full_id_and_a_commit_pins_need_not() {
+    let mut history = applied_history();
+    history.templates[0].pin = version_pin("2.0", "c0ffee1");
+
+    let error = render_lock(&history).unwrap_err();
+
+    let expected = PinProblem::NotAFullCommitId("c0ffee1".to_string());
+    let refused = HistoryError::InvalidPin {
+        template: "go".to_string(),
+        problem: expected,
+    };
+    assert_eq!(error, refused);
+    assert!(render_lock(&applied_history()).is_ok());
+}
