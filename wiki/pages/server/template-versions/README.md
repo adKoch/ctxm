@@ -19,7 +19,7 @@ The server lists a template's versions the latest first and reads a template at 
 6. The tests (`extending.md`, Testing).
 
 ## How it is built
-- **Order of checks** on a read at a version: the query (`bad-request` for a parameter the operation does not name or one given twice), the name (`check_name`, `invalid-name`), the version (`Version::parse`, `invalid-version`), the release (`Releases::find`, `version-not-found`), then the read. Nothing reaches the store before the grammar passed.
+- **Order of checks** on a read at a version: the query (`bad-request` for a parameter the operation does not name or one given twice), the name (`check_name`, `invalid-name`), the version (`Version::parse`, `invalid-version`), the release (`Releases::find`, `version-not-found`), then the read. The repository is opened first (`open_library` runs before `checked()`); nothing is read from the store before the grammar passed.
 - **Where a version is read.** `getTemplate` opens the library at the release's own commit (`ReleaseStore::open_commit`), so the answer's `commit` is what was read; its lineage reads through the same releases, its plain links at that commit. `previewTemplate` calls `flatten_at`, which looks the release up again.
 - **Read-only.** The editor's read (`getTemplateForEditing`) takes `TemplateName`, closed to `name`, so `version=` is refused rather than ignored; write bodies are closed already; a write's `readAt` from a read at a version is stale unless the library is still at that commit (`setTemplateDescription`, `saveTemplate`, `checkTemplate`: `library-changed`).
 - **Names stay whole.** `name` is the template's raw name and the version travels in its own parameter, so `team@2.0` is always the template `team@2.0`.

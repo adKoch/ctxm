@@ -14,6 +14,11 @@ let { draft }: { draft: DraftPreview } = $props();
 function shortCommit(commit: string): string {
   return typedText(Array.from(commit).slice(0, 12).join(""));
 }
+
+/** What follows a followed template's name in the note: a comma, or the sentence's full stop after the last. */
+function punctuationAfter(index: number): string {
+  return index === draft.changedTemplates.length - 1 ? "." : ",";
+}
 </script>
 
 {#if draft.libraryChanged}
@@ -21,6 +26,11 @@ function shortCommit(commit: string): string {
     <strong>The library changed since the draft was made</strong>
     (at commit
     <code>{shortCommit(draft.draftCommit)}</code>): planned at commit <code>{draft.commit.slice(0, 12)}</code>.
+    <!-- The contract makes the flag true exactly when this list is not empty. -->
+    Templates that follow the library:
+    {#each draft.changedTemplates as template, index (template.raw)}
+      <Shown label={template} wrap="anywhere" />{punctuationAfter(index)}
+    {/each}
   </p>
 {/if}
 <Card label="the draft">

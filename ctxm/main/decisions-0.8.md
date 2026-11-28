@@ -424,3 +424,29 @@ file at the RC.
     that a version outside the grammar arriving by address shows the server's `invalid-version` and no badge.
   - The wiki lines: `server/template-versions/README.md` (the repository is opened first), `screens/template-versions.md`
     lines 9-10. `docs/web-ui.md` stays with `v0.8-docs-files-followups`.
+- A8-followups: reviewer PASS, inspector 0 blocking, 3 nits (cosmetic: a paragraph's wrap, two comments, a `catches:`
+  word). Merged in the library (467bd66, check 0, 1 round); the nits and the lock-size proposal kept in
+  `ctxm/proposals/a8-followups-nits.md` for the next library batch.
+- 4G starts now, while 5B's fix round still edits `crates/core/src/words.rs` (moving its test to `words/tests.rs`).
+  Both scopes name that file; the rest is disjoint (5B: web, server; 4G: `core/src/status/**`). Accepted rather than
+  holding the slot: 4G leaves `words.rs` until main says 5B merged, then merges main into its branch before adding
+  its words.
+- 4G stopped before code: `clashes()` takes names only and reads every template now; the plan's notes assumed it took
+  `Listed`. Main decides within REQ-010 (the clash warning at the project's pins is in the set): option (a), 4G's scope
+  widens to `crates/core/src/library/clash.rs`, `clash/**`, `library/flatten.rs` (only `walk_list`/`layers_replacing`
+  and what carries `Listed` to them) and `wiki/pages/core/library/versions/two-versions/**` (split first, 599 of 600
+  words). `clashes_listed(library, &[Listed])`, with `clashes` calling it through `Listed::now`, so no existing caller
+  changes behaviour; the remedy trial carries `Listed`. The one-layer case is built in `status/` with
+  `ReadFrom::Commit(opened)`; `update/pinned.rs` stays as it is. Reason: core is 4G's turn under the crate rule, so a
+  separate item would only add a hand-over.
+- 4F stopped (WIP 83c8dc5e): with D7 in the CLI, 259 existing e2e tests in 45 binaries fail, because their fixtures
+  apply templates they never release. Main decides: D7 stays (the owner's 2026-11-20 f: "a project uses it only
+  through a commit pin"). Option 1, inside 4F: its scope widens to `tests/e2e/src/**` and the setup lines of the
+  failing tests (CLI e2e, `server_*`, the server's contract fixtures). One named helper in `tests/e2e/src/` applies or
+  drafts an unreleased fixture template with `--commit` at the library's head, which is what those tests meant before
+  (the template at the current commit). Only setup changes: no expected value, assertion or refusal is edited; a test
+  whose meaning was "apply with no pin" is reported to main, not rewritten. The fixtures cannot change before 4F (the
+  flag does not exist yet), so they land in 4F's branch. Server test files 5B also touches (`contract/words.rs`,
+  `draft_pins.rs`) are left alone; 4F merges main after 5B merges.
+- 5B r2: reviewer PASS, inspector 0 blocking, 1 nit (`words/tests.rs` does not check that `ALL`'s entries are
+  distinct). Merged (22f8b1ac, 2 rounds, check and audit 0). The nit goes to 4G, which edits `words.rs` next.

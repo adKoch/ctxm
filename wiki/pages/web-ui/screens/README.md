@@ -14,6 +14,7 @@ The screens of the web UI, their addresses, the shell and the look.
 | `shell.md` | The frame: sidebar, breadcrumb, links that open screens |
 | `screens-0-2/` | The library screens in the look of 0.2 (layout, wrapping names, `screens-0-2/library-gotchas.md`) and `screens-0-2/projects.md`: the project screens and merge view (cards, badges, diffs, narrow windows) |
 | `shortcuts/` | The filter of Library and Projects (README); the keyboard shortcuts and when they never fire (keys) |
+| `template-versions.md` | A template page's version selector: address, read-only state, parts, tests |
 | `views/` | The Library's views (`library.md`), a project's draft screen (`draft.md`), the API operations the UI calls (`operations.md`) |
 
 ## Where new content goes
