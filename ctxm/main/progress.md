@@ -192,3 +192,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-28 13:50: 4G submitted (1b04b1f8); inspector ∥ reviewer r1. 4F inspector ∥ reviewer r1 running. Next: merge 4F/4G; then 4H (cli, after both) and 4J (core, after 4G).
 - 2026-11-28 14:10: 4G r1: reviewer PASS, inspector 1 blocking (remedy never named at a project's pins) + 10 nits; fix r1 running. 4F reviewer PASS, inspector r1 running. 4J gains the one-Listed-builder note.
 - 2026-11-28 14:30: 4F r1: reviewer PASS, inspector 3 blocking + 14 nits; fix r1 running (nits 13-14 to 4J). 4G fix r1 running. Writers: 4F fix, 4G fix; one slot free (4H waits on both, 4J on 4G).
+- 2026-11-28 16:42: session resumed; 4G fix r1 (158e3fd4 committed) and 4F fix r1 (uncommitted edits) resumed. Opus rule ends 18:00: inspector and foundation-worker back to their files' models after.
