@@ -81,6 +81,16 @@ pub(super) fn walk_list(
     })
 }
 
+/// The layers flattening the template `reference` names reads, as `flatten_at` reads them.
+pub(super) fn layers_at(
+    library: Library<'_>,
+    reference: &TemplateReference,
+) -> Result<Vec<Layer>, LibraryError> {
+    let mut walk = Walk::new(library);
+    walk.include_reference(reference)?;
+    Ok(walk.into_layers())
+}
+
 /// What one template contributes, settled, with what it links.
 #[derive(Default)]
 struct Part {

@@ -51,6 +51,7 @@ impl<'a> Walk<'a> {
         })?;
         let now = Reading::now(self.library.store);
         if !self.enters(name, now.from)? {
+            self.record_reach(name, now.from, None);
             return Ok(Part::default());
         }
         let named = Named {
@@ -97,6 +98,7 @@ impl<'a> Walk<'a> {
         let located = locate_link(self.library.releases, reference, outer.from)?;
         let from = located.ok_or_else(|| unknown_version(reference, linker.as_ref()))?;
         if !self.enters(reference.name(), &from)? {
+            self.record_reach(reference.name(), &from, linker);
             return Ok(Part::default());
         }
         let opened = open_linked(self.library, from, outer)?;
@@ -116,6 +118,14 @@ impl<'a> Walk<'a> {
             return Err(LibraryError::Cycle { path });
         }
         Ok(!self.included.contains(&LayerKey::of(name, from)))
+    }
+
+    /// Records who reached a layer already flattened: a diamond adds nothing else.
+    fn record_reach(&mut self, name: &str, from: &ReadFrom, by: Option<Linker>) {
+        let key = LayerKey::of(name, from);
+        if let Some(layer) = self.layers.iter_mut().find(|layer| layer.key() == key) {
+            layer.reached_again(by);
+        }
     }
 
     /// Flattens the named template read at `reading` and records it as a layer.

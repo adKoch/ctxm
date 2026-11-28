@@ -8,6 +8,8 @@ mod author_merge_types;
 mod author_refusals;
 mod author_support;
 pub(crate) mod changed_since_release;
+mod clash_lines;
+mod clash_remedy;
 mod clash_warning;
 mod copy_modes;
 mod copy_refusals;

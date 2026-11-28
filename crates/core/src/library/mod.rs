@@ -37,7 +37,7 @@ pub use author::{
     plan_new_template, plan_template_edit, AuthorError, AuthorKind, AuthorPlan, AuthorRequest,
     AuthoredEntry, AuthoredFile, FragmentSource, PlannedEntry, WrittenFragment,
 };
-pub use clash::{clashes, Clash, Remedy};
+pub use clash::{clashes, Clash, ClashLine, Remedy};
 pub use copy::{
     compose, compose_copy, compose_link, ComposeError, ComposeRequest, ComposeSource, CopyError,
     CopyPlan, CopyRequest, LinkRequest, NewFragment,

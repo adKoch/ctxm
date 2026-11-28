@@ -62,7 +62,10 @@ pub(crate) struct LayerKey {
 
 impl LayerKey {
     pub(crate) fn of(template: &str, from: &ReadFrom) -> Self {
-        let pin = LayerPin::of(template, from);
+        Self::at(template, &LayerPin::of(template, from))
+    }
+
+    fn at(template: &str, pin: &LayerPin) -> Self {
         Self {
             template: template.to_string(),
             commit: pin.commit().map(str::to_string),
@@ -73,15 +76,38 @@ impl LayerKey {
 /// The fragment and target of an entry: what makes two entries the same (REQ-010 k).
 pub(crate) type EntryKey = (String, String);
 
-/// One layer as a flattening read it, for the clash warning: the template, its pin, the layer
-/// whose link brought it, and the entries it writes itself.
+/// One layer as a flattening read it, for the clash warning: the template, its pin, every
+/// layer whose link brought it, and the entries it writes itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Layer {
     pub template: String,
     pub pin: LayerPin,
-    /// `None` for a template the caller named.
-    pub linker: Option<Linker>,
+    /// Who reached the layer, the first first, each once: a linking layer, or `None` for the
+    /// caller naming the template. A diamond adds to it.
+    pub reached_by: Vec<Option<Linker>>,
     pub writes: HashSet<EntryKey>,
+}
+
+impl Layer {
+    pub(crate) fn key(&self) -> LayerKey {
+        LayerKey::at(&self.template, &self.pin)
+    }
+
+    /// The one layer whose link alone brings this one in; `None` when the caller named the
+    /// template or several layers link it, as then no single linker can take it out.
+    pub(crate) fn sole_linker(&self) -> Option<&Linker> {
+        match self.reached_by.as_slice() {
+            [Some(linker)] => Some(linker),
+            _ => None,
+        }
+    }
+
+    /// Records that `by` reached the layer again, unless it already had.
+    pub(crate) fn reached_again(&mut self, by: Option<Linker>) {
+        if !self.reached_by.contains(&by) {
+            self.reached_by.push(by);
+        }
+    }
 }
 
 /// The template whose link brought a layer, at the pin it was read at.

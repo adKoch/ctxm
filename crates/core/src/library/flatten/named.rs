@@ -34,7 +34,7 @@ impl Named<'_> {
         Layer {
             template: self.name.to_string(),
             pin: LayerPin::of(self.name, from),
-            linker: self.linker,
+            reached_by: vec![self.linker],
             writes,
         }
     }

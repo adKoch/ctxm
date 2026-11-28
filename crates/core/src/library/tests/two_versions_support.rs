@@ -21,6 +21,8 @@ const EXTRA: &str = "[[entry]]\nfragment = \"extra/rule.md\"\ntarget = \"EXTRA.m
 pub struct TwoVersions {
     pub now: MemoryStore,
     pub past: MemoryLibrary,
+    /// The second the latest release was made at.
+    second: i64,
 }
 
 impl TwoVersions {
@@ -36,13 +38,30 @@ impl TwoVersions {
             .with_release("python", "1.1", 210)
             .with_commit(now.clone())
             .with_release("python", "1.2", 300);
-        Self { now, past }
+        Self {
+            now,
+            past,
+            second: 300,
+        }
     }
 
     /// The same library with one more template now, which no release holds.
     pub fn with_template(self, name: &str, text: &str) -> Self {
         let now = self.now.with_template(name, text);
         Self { now, ..self }
+    }
+
+    /// The same library with `template` released at `version_text`, holding `text`, on a commit
+    /// after every other, its other templates as they are now; the library now is unchanged.
+    pub fn with_release_of(self, template: &str, text: &str, version_text: &str) -> Self {
+        let commit = self.now.clone().with_template(template, text);
+        let second = self.second + 1;
+        let past = self.past.with_commit(commit);
+        Self {
+            past: past.with_release(template, version_text, second),
+            second,
+            ..self
+        }
     }
 
     /// The library as an entry point hands it to the core: its content now and its releases.

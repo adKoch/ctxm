@@ -1,12 +1,14 @@
 //! The clash warning (REQ-010 §2.4a, d, g, k): where two layers of one template, at two pins,
 //! write the same entry (fragment and target), the later layer's entry is used, as flattening
 //! settles it; the warning names the entry, both pins, and a newer release of the template that
-//! links the older version whose links would make the two layers one. It is a result beside the
+//! links the older version and would leave only the newer layer. It is a result beside the
 //! flattening, never a change to it. The page: `wiki/pages/core/library/versions/two-versions.md`.
 
 mod find;
 mod message;
 mod remedy;
+
+pub use message::ClashLine;
 
 use super::error::LibraryError;
 use super::flatten::walk_list;
@@ -29,7 +31,8 @@ pub struct Clash {
 }
 
 /// A newer release of the template whose link names the older of two versions (`python@1.1`),
-/// linking the template only at the newer one (`coding@3.0`): with it, the two layers are one.
+/// linking the template only at the newer one (`coding@3.0`): read in its place, nothing reads the
+/// older version, so the two layers are one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Remedy {
     pub release: TemplateReference,
@@ -43,8 +46,9 @@ pub struct Remedy {
 pub fn clashes(library: Library<'_>, templates: &[String]) -> Result<Vec<Clash>, LibraryError> {
     let walked = walk_list(library, templates)?;
     let found = find::clashing(&walked.flattened.entries, &walked.layers);
+    let mut remedies = remedy::Remedies::new(library);
     found
         .into_iter()
-        .map(|pair| remedy::with_remedy(library.releases, pair))
+        .map(|pair| remedies.clash_of(pair))
         .collect()
 }
