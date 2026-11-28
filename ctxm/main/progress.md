@@ -188,3 +188,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-28 11:45: A8-followups merged in the library (467bd66). 4G started (standard-worker, branch REQ-010-4G-project-status-core, leaves words.rs until 5B merges). Writers: 4F, 5B fix, 4G.
 - 2026-11-28 12:20: 4F stopped (259 e2e tests fail: fixtures apply unreleased templates); ruled option 1 inside 4F (shared helper with --commit at head, setup only), resumed. 4G resumed with scope widened for clashes_listed. 5B fix r1 done (570b5ca7); inspector ∥ reviewer r2. Writers: 4F, 4G, 5B.
 - 2026-11-28 12:45: 5B merged (22f8b1ac, 2 rounds). 4G told to merge main and add its words, plus 5B's r2 nit. Writers: 4F, 4G; one slot free.
+- 2026-11-28 13:30: 4F submitted (6d9c3739); inspector ∥ reviewer r1. 4G running (told 5B merged). One slot free (next items wait on 4F/4G).
