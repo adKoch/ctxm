@@ -63,6 +63,7 @@ export function membersOf(group) {
 export function descendantsOf(ancestor) {
   const processes = runningProcesses();
   const found = new Map();
+  /** @param {number} pid */
   const isFound = (pid) => pid === ancestor || found.has(pid);
   for (let before = -1; before !== found.size; ) {
     before = found.size;

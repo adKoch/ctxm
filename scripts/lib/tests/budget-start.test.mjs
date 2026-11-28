@@ -70,7 +70,11 @@ async function processesOfLateRun(script, ancestor) {
   return { holder, run, processes };
 }
 
-/** What is left of the late run: its body, the processes found at its start, and whatever is in a group they lead. */
+/**
+ * What is left of the late run: its body, the processes found at its start, and whatever is in a group they lead.
+ * @param {{ processes: Process[] }} lateRun
+ * @param {import("./budgeted-script.mjs").BudgetedScript} script
+ */
 function leftOf(lateRun, script) {
   const body = readMarkedPids(script).filter((pid) => (readProcess(pid)?.state ?? "Z") !== "Z");
   const found = [...lateRun.processes.filter(stillRuns), ...lateRun.processes.flatMap((p) => membersOf(p.pid))];

@@ -14,7 +14,11 @@ const NEWEST = { rustsec: "e".repeat(40), github: "f".repeat(40) };
 const INSTALLED = /^flake\.lock pins the new data;/m;
 const STAND_IN_NIX = fileURLToPath(new URL("./standins/nix", import.meta.url));
 
-/** A refusal: exit 1, one `error:` line matching the reason, no data reported, flake.lock unchanged. */
+/**
+ * A refusal: exit 1, one `error:` line matching the reason, no data reported, flake.lock unchanged.
+ * @param {ReturnType<typeof import("./refresh-run.mjs").runRefresh>} run
+ * @param {RegExp} reason
+ */
 function assertRefused(run, reason) {
   assert.equal(run.status, 1, run.stdout);
   assert.match(run.stderr, reason);
@@ -71,6 +75,7 @@ test("new data without a control's advisory is refused, and flake.lock stays byt
 
 // catches: a refresh stopped after the fetch leaves flake.lock half written, or already replaced.
 test("a refresh interrupted after the new data was fetched keeps the old lock", () => {
+  /** @param {{ root: string, home: string, scratch: string }} places */
   const stopWhenBuildingNewData = ({ scratch }) => {
     const nix = [
       "#!/usr/bin/env bash",
@@ -102,9 +107,10 @@ test("a refresh interrupted after the new data was fetched keeps the old lock", 
 // words lost and without saying the lock is as it was.
 test("an advisory input that is not a GitHub input on its default branch is refused", () => {
   for (const change of [
-    (lock) => Object.assign(lock.nodes["advisories-rustsec"].original, { ref: "main" }),
-    (lock) => Object.assign(lock.nodes["advisories-rustsec"].original, { type: "git", url: "https://example.org/x" }),
-    (lock) => delete lock.nodes.root.inputs["advisories-rustsec"],
+    (/** @type {any} */ lock) => Object.assign(lock.nodes["advisories-rustsec"].original, { ref: "main" }),
+    (/** @type {any} */ lock) =>
+      Object.assign(lock.nodes["advisories-rustsec"].original, { type: "git", url: "https://example.org/x" }),
+    (/** @type {any} */ lock) => delete lock.nodes.root.inputs["advisories-rustsec"],
   ]) {
     const run = runRefresh({ upstream: NEWER, resolved: NEWER, changeLock: change });
     assertRefused(
@@ -118,6 +124,7 @@ test("an advisory input that is not a GitHub input on its default branch is refu
 // rewrite) reaches the question to the upstream.
 test("a checkout whose path holds a colon is refused before any upstream is asked", () => {
   const rewrite = '[url "https://mirror.example/"]\n\tinsteadOf = https://github.com/\n';
+  /** @param {{ root: string, home: string, scratch: string }} places */
   const plant = ({ root }) => {
     mkdirSync(join(root, ".git"));
     writeFileSync(join(root, ".git", "config"), rewrite);
@@ -152,6 +159,7 @@ test("a certificate git's own store does not vouch for is refused as that, not a
 test("a .cache/ on another file system than flake.lock is refused before any upstream is asked", () => {
   const otherDevice = '#!/usr/bin/env bash\nif [[ "$*" == *update-advisories/run.* ]]; then echo 99; else echo 1; fi\n';
   let gitAsked = "";
+  /** @param {{ root: string, home: string, scratch: string }} places */
   const plant = ({ scratch }) => {
     writeFileSync(join(scratch, "bin", "stat"), otherDevice, { mode: 0o755 });
     gitAsked = join(scratch, MARKS, "git-settings");

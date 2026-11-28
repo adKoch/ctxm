@@ -35,6 +35,11 @@ async function drive(visit) {
   await expectNoCspViolation(visit);
 }
 
+/**
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {import("../lib/screens.mjs").Screen[]} tour
+ * @param {"light" | "dark"} scheme
+ */
 async function expectReadableAsDesktop(visit, tour, scheme) {
   await setSize(visit.page, DESKTOP_WIDTH);
   await expectTheContrastControl(visit);
@@ -46,6 +51,11 @@ async function expectReadableAsDesktop(visit, tour, scheme) {
   }
 }
 
+/**
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {import("../lib/screens.mjs").Screen[]} tour
+ * @param {"light" | "dark"} scheme
+ */
 async function expectReadableAtPhoneWidth(visit, tour, scheme) {
   await setPhoneSize(visit.page, PHONE_WIDTH);
   const width = await visit.page.evaluate("innerWidth");
@@ -58,7 +68,11 @@ async function expectReadableAtPhoneWidth(visit, tour, scheme) {
   }
 }
 
-/** @param {import("../lib/visit.mjs").Visit} visit @param {import("../lib/screens.mjs").Screen} screen */
+/**
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {import("../lib/screens.mjs").Screen} screen
+ * @param {string} where
+ */
 async function expectContrast(visit, screen, where) {
   const low = await lowContrastTexts(visit.page);
   await visit.shot(`${where.replace(/\W+/g, "-")}-${screen.name.replace(/\W+/g, "-")}`);
@@ -66,7 +80,11 @@ async function expectContrast(visit, screen, where) {
   visit.report.expect(low.length === 0, `every text of the ${screen.name} meets its contrast limit (${where})${named}`);
 }
 
-/** @param {import("../lib/visit.mjs").Visit} visit @param {import("../lib/screens.mjs").Screen} screen */
+/**
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {import("../lib/screens.mjs").Screen} screen
+ * @param {"light" | "dark"} scheme
+ */
 async function expectNoSidewaysScroll(visit, screen, scheme) {
   const { scrolling, sticking } = await sidewaysScrolling(visit.page, SCREEN_BOXES);
   const named =

@@ -8,7 +8,10 @@ import { connectDevTools } from "../lib/devtools.mjs";
 // The test's own limit, well under the 30 s a command waits for its answer.
 const AT_ONCE_MS = 2_000;
 
-/** Whether the promise rejects before the test's limit: a timeout's rejection would come only after it. */
+/**
+ * Whether the promise rejects before the test's limit: a timeout's rejection would come only after it.
+ * @param {Promise<unknown>} promise
+ */
 function rejectsAtOnce(promise) {
   return Promise.race([
     promise.then(

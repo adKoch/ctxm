@@ -67,6 +67,7 @@ test("the caller's proxy and token variables do not reach the tools", () => {
 // catches: the audit starts its tools by name, so whatever is first on PATH scans the locks and answers "nothing
 // known".
 test("a cargo-audit or osv-scanner earlier on PATH than the shell's is never run", () => {
+  /** @param {import("./audit-run.mjs").Places} places */
   const plantTools = ({ firstOnPath }) => {
     for (const tool of ["cargo-audit", "osv-scanner"]) {
       const marking = `#!/usr/bin/env bash\n: >"$(dirname "$0")/../ran-${tool}"\nprintf '{}'\n`;

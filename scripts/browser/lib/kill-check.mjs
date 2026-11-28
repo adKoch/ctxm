@@ -38,7 +38,12 @@ export async function checkBrowserEndsWithKill(run, start = startHolder) {
   return { name: NAME, failures: report.failures, seconds: Math.round((Date.now() - started) / 1000), log, product };
 }
 
-/** An error fails the check and a refusal ends the run, as a driver's do. What is left is stopped by PID. */
+/**
+ * An error fails the check and a refusal ends the run, as a driver's do. What is left is stopped by PID.
+ * @param {Parameters<typeof checkBrowserEndsWithKill>[0]} run
+ * @param {import("./report.mjs").Report} report
+ * @param {typeof startHolder} start
+ */
 async function killReporting(run, report, start) {
   const folder = join(run.folder, NAME);
   mkdirSync(folder);
@@ -58,7 +63,11 @@ async function killReporting(run, report, start) {
   }
 }
 
-/** The holder: a process of its own that starts the real browser and hands over its end of the pipe. */
+/**
+ * The holder: a process of its own that starts the real browser and hands over its end of the pipe.
+ * @param {Parameters<typeof checkBrowserEndsWithKill>[0]} run
+ * @param {string} folder
+ */
 function startHolder(run, folder) {
   return startEndingWithCheck(run.setpriv, [process.execPath, HOLDER, run.cacheFolder, folder], {
     env: { CTXM_CHROMIUM: run.binary, CTXM_SETPRIV: run.setpriv },
@@ -66,7 +75,10 @@ function startHolder(run, folder) {
   });
 }
 
-/** Lets go of the pipe and stops what is left of the browser by PID: nothing, when the check passed. */
+/**
+ * Lets go of the pipe and stops what is left of the browser by PID: nothing, when the check passed.
+ * @param {Awaited<ReturnType<typeof heldBrowser>>} held
+ */
 function stopHeldBrowser({ pipeEnd, folders }) {
   pipeEnd.destroy();
   stoppedAtExit("the kill check's browser", () => stopWhatIsLeft(folders))();
@@ -75,6 +87,8 @@ function stopHeldBrowser({ pipeEnd, folders }) {
 /**
  * Waits for the holder's message. Of its folders only the temporary one is taken, in the browser's form; the others
  * are the holder's folder's own.
+ * @param {import("node:child_process").ChildProcess} holder
+ * @param {string} folder
  * @returns {Promise<{ product: string, folders: import("./browser-surroundings.mjs").ThrowawayFolders,
  *   pipeEnd: import("node:net").Socket }>}
  */
@@ -85,10 +99,13 @@ async function heldBrowser(holder, folder) {
   return { product: String(message.product), folders: { ...throwawayFoldersIn(folder), temporary }, pipeEnd };
 }
 
-/** @returns {Promise<any[]>} the message and its handle; rejects with the holder's words when it ends first */
+/**
+ * @returns {Promise<any[]>} the message and its handle; rejects with the holder's words when it ends first
+ * @param {import("node:child_process").ChildProcess} holder
+ */
 async function holderMessage(holder) {
   const words = { said: "" };
-  holder.stderr.on("data", (chunk) => {
+  /** @type {import("node:stream").Readable} */ (holder.stderr).on("data", (chunk) => {
     words.said += chunk;
   });
   const signal = AbortSignal.timeout(HOLDER_START_MS);
@@ -104,7 +121,11 @@ async function holderMessage(holder) {
   }
 }
 
-/** The control first: the browser runs while its holder does, or its end would prove nothing. */
+/**
+ * The control first: the browser runs while its holder does, or its end would prove nothing.
+ * @param {{ holder: import("node:child_process").ChildProcess, held: Awaited<ReturnType<typeof heldBrowser>>,
+ *   report: import("./report.mjs").Report }} parts
+ */
 function expectEndsWithKill({ holder, held, report }) {
   const browserProcesses = () => processesOfBrowser(runningProcesses(), held.folders);
   report.expect(browserProcesses().length > 0, "the held browser runs while its holder does");
@@ -113,7 +134,10 @@ function expectEndsWithKill({ holder, held, report }) {
   report.expect(ended, `no process of the browser is left ${ENDS_WITHIN_MS} ms after a KILL of its holder`);
 }
 
-/** Its browser ends with it; a holder still up after its KILL would still hold one. */
+/**
+ * Its browser ends with it; a holder still up after its KILL would still hold one.
+ * @param {import("node:child_process").ChildProcess} holder
+ */
 function killHolder(holder) {
   holder.kill("SIGKILL");
   if (!waitSynchronouslyFor(() => hasEnded(holder), ENDS_WITHIN_MS)) {

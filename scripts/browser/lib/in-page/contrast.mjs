@@ -22,17 +22,20 @@ export function textsBelowTheirLimit() {
   return low;
 }
 
+/** @param {Element} element */
 function isShown(element) {
   const box = element.getBoundingClientRect();
   return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== "hidden";
 }
 
+/** @param {Element} element @param {number[]} canvas */
 function contrastOf(element, canvas) {
   const behind = backdropOf(element, canvas);
   const lights = [luminance(over(rgba(getComputedStyle(element).color), behind)), luminance(behind)];
   return (Math.max(...lights) + 0.05) / (Math.min(...lights) + 0.05);
 }
 
+/** @param {Element} element */
 function contrastLimit(element) {
   const style = getComputedStyle(element);
   const pixels = Number.parseFloat(style.fontSize);
@@ -40,15 +43,20 @@ function contrastLimit(element) {
   return large ? 3 : 4.5;
 }
 
+/** @param {Element} element @param {Node} node @param {number[]} canvas */
 function described(element, node, canvas) {
   const classes = element.className.toString().replace(/svelte-\w+/g, "");
-  return `${contrastOf(element, canvas).toFixed(2)} ${element.tagName}.${classes} "${node.textContent.trim().slice(0, 30)}"`;
+  return `${contrastOf(element, canvas).toFixed(2)} ${element.tagName}.${classes} "${/** @type {string} */ (node.textContent).trim().slice(0, 30)}"`;
 }
 
-/** The colour behind an element: its backgrounds and its ancestors', up to the first opaque one, over the canvas. */
+/**
+ * The colour behind an element: its backgrounds and its ancestors', up to the first opaque one, over the canvas.
+ * @param {Element} element
+ * @param {number[]} canvas
+ */
 function backdropOf(element, canvas) {
   const layers = [];
-  for (let current = element; current; current = current.parentElement) {
+  for (let current = /** @type {Element | null} */ (element); current; current = current.parentElement) {
     const colour = rgba(getComputedStyle(current).backgroundColor);
     if (colour[3] > 0) layers.push(colour);
     if (colour[3] >= 1) break;
@@ -70,10 +78,12 @@ function canvasColour() {
   return colour;
 }
 
+/** @param {[number, number, number, number]} colourAndAlpha @param {number[]} behind */
 function over([red, green, blue, alpha], behind) {
   return [red, green, blue].map((channel, index) => channel * alpha + behind[index] * (1 - alpha));
 }
 
+/** @param {number[]} colour */
 function luminance(colour) {
   const [red, green, blue] = colour.map((channel) => {
     const share = channel / 255;
@@ -85,6 +95,7 @@ function luminance(colour) {
 /**
  * Any CSS colour as [red, green, blue, alpha], read back from one painted pixel.
  * @returns {[number, number, number, number]}
+ * @param {string} colour
  */
 function rgba(colour) {
   pixel.clearRect(0, 0, 1, 1);

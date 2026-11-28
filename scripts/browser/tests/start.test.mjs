@@ -14,8 +14,12 @@ import { refusedFor } from "./refusals.mjs";
 
 /** Well under the 20 s the start waits for a browser that does not answer. */
 const AT_ONCE_MS = 5_000;
+/** @type {ReturnType<typeof makeBrowserPlace>} */
 let place;
-/** The doubles started by the test that runs: a test that failed before its stop must not leave one running. */
+/**
+ * The doubles started by the test that runs: a test that failed before its stop must not leave one running.
+ * @type {import("node:child_process").ChildProcess[]}
+ */
 let started;
 
 beforeEach(() => {
@@ -28,12 +32,13 @@ afterEach(() => {
   rmSync(place.cacheFolder, { recursive: true, force: true });
 });
 
+/** @param {ReturnType<typeof import("./doubles.mjs").doubleHost>} host */
 async function expectNothingLeft(host) {
   for (const child of started) {
     if (child.exitCode === null && child.signalCode === null) await once(child, "exit");
   }
   assert.deepEqual(readdirSync(place.folder), [], "the profile and the home are removed");
-  assert.equal(existsSync(host.temporary), false, "the temporary folder is removed");
+  assert.equal(existsSync(/** @type {string} */ (host.temporary)), false, "the temporary folder is removed");
 }
 
 // catches: the browser's listening sockets are no longer read at the start, so one with a debugging port is driven.

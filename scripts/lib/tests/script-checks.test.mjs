@@ -24,17 +24,24 @@ const SOURCING = [
 // No case waits without a limit: one that hangs ends here, with no status.
 const LONGEST_CASE_MILLISECONDS = 120_000;
 
-/** A copy with web/'s packages linked in and the two twins written, and how to read a file of it. */
+/**
+ * A copy with web/'s packages linked in and the two twins written, and how to read a file of it.
+ * @param {string} name
+ */
 function copyWithTwins(name) {
   const root = copyScripts(`script checks ${name}`);
   mkdirSync(join(root, "web"));
   symlinkSync(join(REPO_ROOT, "web", "node_modules"), join(root, "web", "node_modules"));
   writeFileSync(join(root, UNTIDY_PATH), UNTIDY_TWIN);
   writeFileSync(join(root, TIDY_PATH), TIDY_TWIN);
-  return { root, read: (path) => readFileSync(join(root, path), "utf8") };
+  return { root, read: (/** @type {string} */ path) => readFileSync(join(root, path), "utf8") };
 }
 
-/** Runs the bash code in the copy after sourcing the helpers, inside the dev shell. */
+/**
+ * Runs the bash code in the copy after sourcing the helpers, inside the dev shell.
+ * @param {string} root
+ * @param {string} code
+ */
 function runInCopy(root, code) {
   const caseScript = join(root, "case.sh");
   writeFileSync(caseScript, ["#!/usr/bin/env bash", SOURCING, code, ""].join("\n"), { mode: 0o755 });
@@ -47,6 +54,7 @@ function runInCopy(root, code) {
   return { status: run.status, output: run.stdout + run.stderr, stderr: run.stderr };
 }
 
+/** @param {string} root */
 function copiesLeft(root) {
   return readdirSync(join(root, ".cache", "script-standins"));
 }
@@ -73,7 +81,10 @@ test("format of two Node stand-ins of one name changes the badly formatted one a
   assert.deepEqual(copiesLeft(root), []);
 });
 
-/** Runs the copy's scripts/lint.sh inside the dev shell and a budget, so no shell is entered. */
+/**
+ * Runs the copy's scripts/lint.sh inside the dev shell and a budget, so no shell is entered.
+ * @param {string} root
+ */
 function runLint(root) {
   const run = spawnSync("bash", [join(root, "scripts", "lint.sh")], {
     timeout: LONGEST_CASE_MILLISECONDS,

@@ -54,6 +54,7 @@ export async function browseServedRoot(place, ctxm, environment) {
 
 /** A stop never throws: one that fails is kept and reported by at-exit.mjs. The `finally` keeps the server's stop
  * should that ever change. */
+/** @param {Browsing} browsing @param {{ stop: () => void }} server */
 function closeBoth(browsing, server) {
   try {
     browsing.close();
@@ -80,13 +81,19 @@ export class Visit {
     this.shots = shots;
   }
 
-  /** Writes the page's text to the log under a title, for the reader. */
+  /**
+   * Writes the page's text to the log under a title, for the reader.
+   * @param {string} title
+   */
   async show(title) {
     this.report.log(`\n=== ${title} ===`);
     this.report.log(await this.page.text());
   }
 
-  /** Saves a screenshot as `<name>.png` in the driver's shots folder. */
+  /**
+   * Saves a screenshot as `<name>.png` in the driver's shots folder.
+   * @param {string} name
+   */
   shot(name) {
     return this.page.saveScreenshot(join(this.shots, `${name}.png`));
   }

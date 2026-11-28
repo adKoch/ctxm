@@ -27,10 +27,12 @@ export function sidewaysScroll(selectors) {
 /** @param {Element} box @returns {Element[]} the deepest elements whose right edge is past the box's */
 function stickingOut(box) {
   const edge = box === document.documentElement ? box.clientWidth : box.getBoundingClientRect().left + box.clientWidth;
+  /** @param {Element} element */
   const isPast = (element) => element.getBoundingClientRect().right > edge + 1;
   return [...box.querySelectorAll("*")].filter((element) => isPast(element) && ![...element.children].some(isPast));
 }
 
+/** @param {Element} element */
 function described(element) {
   const classes = element.className.toString().replace(/svelte-\w+/g, "");
   const right = Math.round(element.getBoundingClientRect().right);

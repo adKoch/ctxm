@@ -59,6 +59,7 @@ export function startOnTerminal(script, variables = {}) {
     env: environment,
     stdio: ["pipe", "pipe", "pipe"],
   });
+  /** @param {keyof typeof KEYS} key */
   const press = (key) => child.stdin.write(Buffer.from([KEYS[key]]));
   return { ...holderOf(child), press, continueJob: () => writeFileSync(join(script.marks, "continue"), "") };
 }

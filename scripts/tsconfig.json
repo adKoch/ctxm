@@ -7,7 +7,6 @@
     "types": ["node"],
     "typeRoots": ["../web/node_modules/@types"],
     "strict": true,
-    "noImplicitAny": false,
     "noEmit": true,
     "skipLibCheck": true,
     "allowJs": true,

@@ -32,6 +32,7 @@ async function drive(visit) {
   expectNoConflictLeft(visit);
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit */
 async function walkTheLibrary(visit) {
   await visit.show("library");
   await visit.shot("01-library");
@@ -41,6 +42,7 @@ async function walkTheLibrary(visit) {
   await visit.show("compose");
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit */
 async function walkTheProjects(visit) {
   await clickLeaving(visit.page, "Projects");
   await visit.show("projects");
@@ -51,12 +53,14 @@ async function walkTheProjects(visit) {
   await showProject(visit, links, "game");
 }
 
-/** Opens the project and shows its status, its local diff and its incoming changes, ending on its status. */
+/**
+ * Opens the project and shows its status, its local diff and its incoming changes, ending on its status.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ * @param {string[]} links
+ * @param {string} name
+ */
 async function showProject(visit, links, name) {
-  await clickLeaving(
-    visit.page,
-    links.find((link) => link.endsWith(`/${name}`)),
-  );
+  await clickLeaving(visit.page, /** @type {string} */ (links.find((link) => link.endsWith(`/${name}`))));
   await visit.show(`${name} status`);
   await visit.shot(`03-${name}-status`);
   for (const view of ["Local diff", "Incoming changes"]) {
@@ -66,7 +70,10 @@ async function showProject(visit, links, name) {
   }
 }
 
-/** win.txt has CRLF line ends; the lines are typed with Enter between them. */
+/**
+ * win.txt has CRLF line ends; the lines are typed with Enter between them.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ */
 async function resolveByTyping(visit) {
   await openConflict(visit.page, "resolve win.txt");
   await visit.shot("04-merge-win");
@@ -78,7 +85,10 @@ async function resolveByTyping(visit) {
   await expectText(visit, "Resolved win.txt; 2 conflicts left.");
 }
 
-/** The revert arrows act on `mousedown`; a script's click does nothing. Each takes the template's side of a chunk. */
+/**
+ * The revert arrows act on `mousedown`; a script's click does nothing. Each takes the template's side of a chunk.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ */
 async function resolveByRevertArrows(visit) {
   await openConflict(visit.page, "resolve tabs.txt");
   const arrows = await visit.page.evaluate(PRESS_REVERT_ARROWS);
@@ -92,7 +102,10 @@ async function resolveByRevertArrows(visit) {
   await expectText(visit, "Resolved tabs.txt; 1 conflict left.");
 }
 
-/** The file changes on disk between the review and the confirmation: the server must refuse and write nothing. */
+/**
+ * The file changes on disk between the review and the confirmation: the server must refuse and write nothing.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ */
 async function resolveAfterStaleReview(visit) {
   await openConflict(visit.page, "resolve CLAUDE.md");
   await typeMergeResult(visit.page, ["# Rules", "", "Be merged.", ""]);
@@ -112,22 +125,28 @@ async function resolveAfterStaleReview(visit) {
   await expectText(visit, "Resolved CLAUDE.md; 0 conflicts left.");
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit @param {string} file */
 async function reviewAndConfirm(visit, file) {
   await clickLeaving(visit.page, "Review the resolution");
   await confirmShownReview(visit, file);
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit @param {string} file */
 async function confirmShownReview(visit, file) {
   await visit.show(`review ${file}`);
   await clickLeaving(visit.page, "Confirm and resolve");
   await visit.show(`after resolve ${file}`);
 }
 
+/** @param {import("../lib/visit.mjs").Visit} visit @param {string} words */
 async function expectText(visit, words) {
   visit.report.expect(await visit.page.shows(words), `the page says "${words}"`);
 }
 
-/** The resolutions reached the project: `ctxm status` ends with 0 only when no file is conflicted. */
+/**
+ * The resolutions reached the project: `ctxm status` ends with 0 only when no file is conflicted.
+ * @param {import("../lib/visit.mjs").Visit} visit
+ */
 function expectNoConflictLeft(visit) {
   const status = visit.root.ctxm("game", ["status"]);
   visit.report.log(`\nctxm status of game:\n${status}`);

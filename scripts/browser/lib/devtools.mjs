@@ -16,17 +16,37 @@ const CSP_COLLECTOR = `${CSP_VIOLATIONS}=[];document.addEventListener('securityp
  */
 
 /**
+ * @typedef {object} DevToolsEvent a message of the browser that answers no command
+ * @property {string} method
+ * @property {any} [params]
+ */
+
+/**
+ * @typedef {object} Waiting a command sent and not yet answered
+ * @property {string} method
+ * @property {(result: any) => void} resolve
+ * @property {(reason: unknown) => void} reject
+ * @property {NodeJS.Timeout} unanswered the timer that fails it
+ */
+
+/**
+ * @typedef {object} Pending
+ * @property {Map<number, Waiting>} waiting by the command's number
+ * @property {boolean} closed whether the browser ended
+ */
+
+/**
  * @typedef {object} DevTools
  * @property {(method: string, params?: object, sessionId?: string) => Promise<any>} send resolves with the
  *   command's result, rejects with its error
- * @property {object[]} events every event so far, oldest first
- * @property {(listener: (event: any) => void) => void} onEvent calls the listener for each later event
+ * @property {DevToolsEvent[]} events every event so far, oldest first
+ * @property {(listener: (event: DevToolsEvent) => void) => void} onEvent calls the listener for each later event
  */
 
 /**
  * @typedef {object} Tab
  * @property {(method: string, params?: object) => Promise<any>} command a DevTools command on this tab
- * @property {object[]} events the connection's events
+ * @property {DevToolsEvent[]} events the connection's events
  * @property {DevTools["onEvent"]} onEvent
  */
 
@@ -37,7 +57,9 @@ const CSP_COLLECTOR = `${CSP_VIOLATIONS}=[];document.addEventListener('securityp
  */
 export function connectDevTools({ toBrowser, fromBrowser }) {
   const pending = { waiting: new Map(), closed: false };
+  /** @type {DevToolsEvent[]} */
   const events = [];
+  /** @type {((event: DevToolsEvent) => void)[]} */
   const listeners = [];
   ignoreBrokenPipe([toBrowser, fromBrowser]);
   failPendingWhenClosed(fromBrowser, pending);
@@ -48,12 +70,17 @@ export function connectDevTools({ toBrowser, fromBrowser }) {
 /**
  * The browser is stopped by KILL in the middle of anything, so a pipe that breaks is no error of the check's own;
  * what it means for the commands is failPendingWhenClosed's.
+ * @param {(import("node:stream").Writable | import("node:stream").Readable)[]} ends
  */
 function ignoreBrokenPipe(ends) {
   for (const end of ends) end.on("error", () => {});
 }
 
-/** A browser that ended answers nothing more: its commands fail at once, not each after its timeout. */
+/**
+ * A browser that ended answers nothing more: its commands fail at once, not each after its timeout.
+ * @param {import("node:stream").Readable} fromBrowser
+ * @param {Pending} pending
+ */
 function failPendingWhenClosed(fromBrowser, pending) {
   fromBrowser.on("close", () => {
     pending.closed = true;
@@ -68,11 +95,16 @@ function failPendingWhenClosed(fromBrowser, pending) {
 /** The browser ended, or its pipe broke: a command that fails so got no answer, which is not a refused one. */
 export class PipeClosed extends Error {}
 
+/** @param {string} method */
 function closedBefore(method) {
   return new PipeClosed(`the browser's debugging pipe closed before it answered ${method}`);
 }
 
-/** Calls `deliver` with each whole message; one cut in two by the pipe waits for its rest. */
+/**
+ * Calls `deliver` with each whole message; one cut in two by the pipe waits for its rest.
+ * @param {import("node:stream").Readable} fromBrowser
+ * @param {(message: any) => void} deliver
+ */
 function deliverMessages(fromBrowser, deliver) {
   let unfinished = "";
   fromBrowser.setEncoding("utf8");
@@ -86,6 +118,8 @@ function deliverMessages(fromBrowser, deliver) {
 /**
  * A command the browser never answers fails after a while, so a driver fails with its screen instead of waiting for
  * the budget.
+ * @param {import("node:stream").Writable} toBrowser
+ * @param {Pending} pending
  * @returns {DevTools["send"]}
  */
 function sender(toBrowser, pending) {
@@ -103,6 +137,11 @@ function sender(toBrowser, pending) {
     });
 }
 
+/**
+ * @param {any} message
+ * @param {Pending["waiting"]} waiting
+ * @param {{ events: DevToolsEvent[], listeners: ((event: DevToolsEvent) => void)[] }} collected
+ */
 function settleOrCollect(message, waiting, { events, listeners }) {
   const asked = waiting.get(message.id);
   if (asked) {
@@ -114,6 +153,7 @@ function settleOrCollect(message, waiting, { events, listeners }) {
   }
 }
 
+/** @param {Waiting} asked @param {any} message */
 function settle(asked, message) {
   clearTimeout(asked.unanswered);
   if (message.error) {
@@ -132,6 +172,7 @@ function settle(asked, message) {
 export async function openTab(devTools) {
   const { targetId } = await devTools.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await devTools.send("Target.attachToTarget", { targetId, flatten: true });
+  /** @param {string} method @param {object} [params] */
   const command = (method, params) => devTools.send(method, params, sessionId);
   for (const domain of ["Log", "Runtime", "Page"]) {
     await command(`${domain}.enable`);

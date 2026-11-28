@@ -33,7 +33,11 @@ function boxesAround(control) {
   return boxes;
 }
 
-/** A box an unfocused look was kept for must have changed; the control itself, new since, must draw an outline. */
+/**
+ * A box an unfocused look was kept for must have changed; the control itself, new since, must draw an outline.
+ * @param {Element} box
+ * @param {Element} control
+ */
 function drawsFocus(box, control) {
   const before = /** @type {any} */ (window)[KEPT]?.get(box);
   const now = lookOf(box);
@@ -55,10 +59,12 @@ function lookOf(element) {
   };
 }
 
+/** @param {string} colour */
 function isTransparent(colour) {
   return colour === "transparent" || /^rgba\(.*,\s*0\)$/.test(colour);
 }
 
+/** @param {Element} control */
 function described(control) {
   const name = control.getAttribute("aria-label") || control.textContent || control.getAttribute("name") || "";
   return `${control.tagName} "${name.trim().slice(0, 40)}"`;

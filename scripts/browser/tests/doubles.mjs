@@ -56,15 +56,21 @@ export function doubleHost(started, listenersIn, answer = ANSWERS.product) {
   const host = {
     startChild,
     listenersHeldBy,
-    readFor: undefined,
+    readFor: /** @type {number[] | undefined} */ (undefined),
     temporary: /** @type {string | undefined} */ (undefined),
   };
+  /**
+   * @param {string} _setpriv
+   * @param {string[]} _command
+   * @param {import("node:child_process").SpawnOptions} surroundings
+   */
   function startChild(_setpriv, _command, surroundings) {
-    host.temporary = surroundings.env.TMPDIR;
+    host.temporary = /** @type {NodeJS.ProcessEnv} */ (surroundings.env).TMPDIR;
     const child = spawn(process.execPath, ["-e", answeringBrowser(answer)], surroundings);
     started.push(child);
     return child;
   }
+  /** @param {number[]} pids */
   function listenersHeldBy(pids) {
     host.readFor = pids;
     return listenersIn(/** @type {string} */ (host.temporary));

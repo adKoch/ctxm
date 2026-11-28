@@ -10,9 +10,17 @@ import { withoutToken } from "./server.mjs";
 import { browseServedRoot, Visit } from "./visit.mjs";
 
 /**
+ * @typedef {object} DriverRun
+ * @property {string} binary the browser
+ * @property {string} setpriv the setpriv that starts each child
+ * @property {string} ctxm the `ctxm` under test
+ * @property {string} cacheFolder
+ * @property {string} folder this run's folder in the cache folder
+ */
+
+/**
  * @param {import("../drivers/index.mjs").Driver} driver
- * @param {{ binary: string, setpriv: string, ctxm: string, cacheFolder: string, folder: string }} run the browser,
- *   the setpriv that starts each child, the `ctxm` under test, the cache folder and this run's folder in it
+ * @param {DriverRun} run
  * @param {typeof browseServedRoot} [browse] starts the server and the browser; the tests give one of doubles
  * @returns {Promise<{ name: string, failures: number, seconds: number, log: string, product: string | undefined }>}
  */
@@ -25,6 +33,7 @@ export async function runDriver(driver, run, browse = browseServedRoot) {
   return { name: driver.name, failures: report.failures, seconds, log: place.log, product };
 }
 
+/** @param {string} runFolder @param {string} name */
 function makeDriverFolders(runFolder, name) {
   const folder = join(runFolder, name);
   const place = {
@@ -41,6 +50,10 @@ function makeDriverFolders(runFolder, name) {
 /**
  * An error ends the driver as failed, with a screenshot when there is a page; a refusal of a guard ends the check, at
  * the start or when the browser's listeners are read again at the end.
+ * @param {import("../drivers/index.mjs").Driver} driver
+ * @param {DriverRun} run
+ * @param {{ place: ReturnType<typeof makeDriverFolders>, report: import("./report.mjs").Report,
+ *   browse: typeof browseServedRoot }} parts
  */
 async function driveReporting(driver, run, { place, report, browse }) {
   let browsing;
@@ -60,7 +73,11 @@ async function driveReporting(driver, run, { place, report, browse }) {
   return browsing?.product;
 }
 
-/** A listener the browser opened during the run is refused as one at its start; the refusal comes after the stop. */
+/**
+ * A listener the browser opened during the run is refused as one at its start; the refusal comes after the stop.
+ * @param {import("./visit.mjs").Browsing} browsing
+ * @param {import("../drivers/index.mjs").Driver} driver
+ */
 function endBrowsing(browsing, driver) {
   try {
     browsing.refuseLateListeners();
@@ -71,11 +88,16 @@ function endBrowsing(browsing, driver) {
   }
 }
 
-/** Tells which driver's browser a refusal is about: drivers run at once, and each has a log of its own. */
+/**
+ * Tells which driver's browser a refusal is about: drivers run at once, and each has a log of its own.
+ * @param {unknown} error
+ * @param {import("../drivers/index.mjs").Driver} driver
+ */
 function namedForDriver(error, driver) {
   return error instanceof Refusal ? new Refusal(`the driver ${driver.name}: ${error.message}`) : error;
 }
 
+/** @param {import("../drivers/index.mjs").Driver} driver @param {string} folder @param {string} ctxm */
 function fixtureRoot(driver, folder, ctxm) {
   const root = makeRoot(folder, ctxm);
   for (const fixture of driver.fixtures) {
@@ -84,7 +106,11 @@ function fixtureRoot(driver, folder, ctxm) {
   return root;
 }
 
-/** @returns {import("./chromium.mjs").BrowserPlace} the run's two programs and cache folder, the driver's own folder */
+/**
+ * @returns {import("./chromium.mjs").BrowserPlace} the run's two programs and cache folder, the driver's own folder
+ * @param {DriverRun} run
+ * @param {string} folder
+ */
 function browserPlaceIn(run, folder) {
   return { binary: run.binary, setpriv: run.setpriv, cacheFolder: run.cacheFolder, folder };
 }

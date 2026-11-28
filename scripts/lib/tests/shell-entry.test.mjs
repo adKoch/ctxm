@@ -19,7 +19,10 @@ const STALE_QUIET_SHELL = { CTXM_SHELL: "quiet", CTXM_FLAKE_HASH: "0".repeat(64)
 
 afterEach(stopWhatIsLeft);
 
-/** A script that enters shells with the given calls, then leaves the mark `ran`. */
+/**
+ * A script that enters shells with the given calls, then leaves the mark `ran`.
+ * @param {...string} entryCalls
+ */
 function makeScriptEntering(...entryCalls) {
   const script = makeBudgetedScript("");
   writeFileSync(script.path, `${["#!/usr/bin/env bash", SOURCE_COMMON, ...entryCalls, LEAVE_MARK].join("\n")}\n`);
@@ -29,6 +32,7 @@ function makeScriptEntering(...entryCalls) {
 /**
  * Starts the script outside the dev shell, with the stand-in nix and the case's variables, and returns its end, its
  * stderr and the entries made.
+ * @param {import("./budgeted-script.mjs").BudgetedScript} script
  */
 async function runOnHost(script, variables = {}) {
   const holder = startScript(script, { CTXM_DEVSHELL: "", PATH: pathWithStandIns(), ...variables });

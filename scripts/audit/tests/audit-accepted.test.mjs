@@ -23,7 +23,12 @@ function listOf(...entries) {
   return entries.map((entry) => `${JSON.stringify({ reason: "not reachable from ctxm", ...entry })}\n`).join("");
 }
 
-/** A list the audit refuses to use: exit 1, one `error:` line naming the list and the line, nothing audited. */
+/**
+ * A list the audit refuses to use: exit 1, one `error:` line naming the list and the line, nothing audited.
+ * @param {ReturnType<typeof import("./audit-run.mjs").runAudit>} run
+ * @param {number} line
+ * @param {string} problem
+ */
 function assertListRefused(run, line, problem) {
   assert.equal(run.status, 1, run.stdout);
   assert.equal(run.stderr.trim().split("\n").length, 1, run.stderr);

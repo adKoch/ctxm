@@ -9,7 +9,11 @@ import { runAudit } from "./audit-run.mjs";
 const CLEAN = { vulnerableCrates: false, vulnerableNpm: false };
 const CRATES_ONLY = { vulnerableCrates: true, vulnerableNpm: false };
 
-/** A refusal: exit 1, one `error:` line matching the reason, no pass printed and the run's folder kept for its log. */
+/**
+ * A refusal: exit 1, one `error:` line matching the reason, no pass printed and the run's folder kept for its log.
+ * @param {ReturnType<typeof import("./audit-run.mjs").runAudit>} run
+ * @param {RegExp} reason
+ */
 function assertRefused(run, reason) {
   assert.equal(run.status, 1, run.stdout);
   assert.match(run.stderr, reason);
@@ -75,6 +79,7 @@ test("the audit's question to the flake is refused by the stand-in nix without -
     ["scripts/audit.sh", "--offline "],
     ["scripts/lib/advisories.sh", "--no-write-lock-file "],
   ]) {
+    /** @param {import("./audit-run.mjs").Places} places */
     const dropOption = ({ root }) => {
       const text = readFileSync(join(root, file), "utf8");
       assert.ok(text.includes(option), `${file} passes ${option}`);
@@ -109,6 +114,7 @@ test("a failure of the accepted list's check that is not the list's is not blame
     "",
   ].join("\n");
   let audits = "";
+  /** @param {import("./audit-run.mjs").Places} places */
   const plant = ({ root }) => {
     writeFileSync(join(root, "scripts", "audit", "accepted.mjs"), broken);
     audits = join(root, ".cache", "audit");
@@ -131,6 +137,7 @@ test("a check of the accepted list that ends without a word is refused with its 
       `exec ${JSON.stringify(process.execPath)} "$@"`,
       "",
     ].join("\n");
+    /** @param {import("./audit-run.mjs").Places} places */
     const plant = ({ firstOnPath }) => writeFileSync(join(firstOnPath, "node"), silent, { mode: 0o755 });
     const run = runAudit({ ...CLEAN, plant });
     assertRefused(run, CHECK_FAILED);

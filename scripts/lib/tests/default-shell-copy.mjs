@@ -20,7 +20,12 @@ export const DERIVATION = `${STORE}-nix-shell.drv`;
 // No case waits without a limit: one that hangs ends here, with no status.
 const LONGEST_CASE_MILLISECONDS = 60_000;
 
-/** Writes the work folder's files (name to lines) in a copy and runs the bash code there after sourcing the helpers. */
+/**
+ * Writes the work folder's files (name to lines) in a copy and runs the bash code there after sourcing the helpers.
+ * @param {string} name
+ * @param {Record<string, string[]>} files
+ * @param {string} code
+ */
 export function runInCopy(name, files, code) {
   const root = copyScripts(name);
   const work = join(root, ".cache", "check-default-shell");

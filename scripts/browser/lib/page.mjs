@@ -8,6 +8,7 @@ import { CSP_VIOLATIONS } from "./devtools.mjs";
 const POLL_MS = 100;
 const WAIT_MS = 10_000;
 const LOADED = "Page.loadEventFired";
+/** @param {number} milliseconds */
 export const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 /**
@@ -24,6 +25,7 @@ export class Page {
   /** How a JavaScript dialog (alert, confirm, beforeunload) is answered: true accepts, false dismisses, null waits. */
   dialogAnswer = true;
   /** Every dialog the page opened, oldest first (the parameters of `Page.javascriptDialogOpening`). */
+  /** @type {object[]} */
   dialogs = [];
 
   /** @param {import("./devtools.mjs").Tab} tab from openTab */
@@ -33,6 +35,7 @@ export class Page {
     tab.onEvent((event) => this.#answerDialog(event));
   }
 
+  /** @param {import("./devtools.mjs").DevToolsEvent} event */
   #answerDialog(event) {
     if (event.method !== "Page.javascriptDialogOpening") return;
     this.dialogs.push(event.params);
@@ -41,7 +44,10 @@ export class Page {
     }
   }
 
-  /** The value of a JavaScript expression in the page. Return `!!node`, never a DOM node (the reply cannot carry one). */
+  /**
+   * The value of a JavaScript expression in the page. Return `!!node`, never a DOM node (the reply cannot carry one).
+   * @param {string} expression
+   */
   async evaluate(expression) {
     const reply = await this.command("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
     if (reply.exceptionDetails) {
@@ -63,7 +69,10 @@ export class Page {
     return this.evaluate(`(()=>{${script}\nreturn ${call}})()`);
   }
 
-  /** Waits until the expression is true in the page; fails with what was awaited and the page's text. */
+  /**
+   * Waits until the expression is true in the page; fails with what was awaited and the page's text.
+   * @param {string} expression @param {string} awaited
+   */
   async waitFor(expression, awaited) {
     if (!(await this.becomes(expression))) {
       throw new Error(`timeout: ${awaited}\n${(await this.text()).slice(0, 500)}`);
@@ -73,6 +82,7 @@ export class Page {
   /**
    * Whether the expression becomes true in the page before the wait is over: for a verdict, so a slow moment of
    * the host is waited for and never read as a FAIL.
+   * @param {string} expression
    */
   async becomes(expression) {
     for (let waited = 0; waited < WAIT_MS; waited += POLL_MS) {
@@ -82,12 +92,18 @@ export class Page {
     return false;
   }
 
-  /** Whether the page's text comes to hold the words. */
+  /**
+   * Whether the page's text comes to hold the words.
+   * @param {string} words
+   */
   shows(words) {
     return this.becomes(`document.body.innerText.includes(${JSON.stringify(words)})`);
   }
 
-  /** Clicks the button or link with this text or `aria-label`, as a user finds it; waits until it is there. */
+  /**
+   * Clicks the button or link with this text or `aria-label`, as a user finds it; waits until it is there.
+   * @param {string} label
+   */
   async click(label, scope = "document") {
     const wanted = JSON.stringify(label);
     await this.waitFor(
@@ -100,6 +116,7 @@ export class Page {
   /**
    * Loads the address in the tab from scratch (through about:blank, so the same address loads again). The empty
    * tab is awaited: a second navigation sent while the first is still leaving a screen is never answered.
+   * @param {string} address
    */
   async load(address) {
     await this.command("Page.navigate", { url: "about:blank" });
@@ -108,7 +125,10 @@ export class Page {
     await this.waitFor("document.readyState==='complete'&&location.href!=='about:blank'", "the page to load");
   }
 
-  /** Moves to another screen of the loaded app; the tab keeps its token, a new tab would have none. */
+  /**
+   * Moves to another screen of the loaded app; the tab keeps its token, a new tab would have none.
+   * @param {string} hash
+   */
   async goToHash(hash) {
     await this.evaluate(`location.hash=${JSON.stringify(hash)}`);
     await sleep(300);
@@ -131,11 +151,15 @@ export class Page {
     await this.#until(() => this.#count(LOADED) > loads, "the page to load again");
   }
 
+  /** @param {string} method */
   #count(method) {
     return this.events.filter((event) => event.method === method).length;
   }
 
-  /** Waits in Node, not in the page: while its document is replaced, the page answers no evaluation. */
+  /**
+   * Waits in Node, not in the page: while its document is replaced, the page answers no evaluation.
+   * @param {() => boolean} answer @param {string} awaited
+   */
   async #until(answer, awaited) {
     for (let waited = 0; !answer(); waited += POLL_MS) {
       if (waited >= WAIT_MS) throw new Error(`timeout: ${awaited}`);
@@ -148,7 +172,10 @@ export class Page {
     return this.evaluate(CSP_VIOLATIONS);
   }
 
-  /** Whether the collector comes to hold at least this many violations. */
+  /**
+   * Whether the collector comes to hold at least this many violations.
+   * @param {number} count
+   */
   reportsCspViolations(count) {
     return this.becomes(`${CSP_VIOLATIONS}.length>=${Number(count)}`);
   }
@@ -164,6 +191,7 @@ export class Page {
       .map(({ params: { entry } }) => `${entry.source}/${entry.level}: ${entry.text} ${entry.url || ""}`);
   }
 
+  /** @param {string} path */
   async saveScreenshot(path) {
     const { data } = await this.command("Page.captureScreenshot", { format: "png" });
     writeFileSync(path, Buffer.from(data, "base64"));

@@ -12,7 +12,10 @@ export function escaped(text) {
   );
 }
 
-/** Prints one `error: …` line to stderr, the message escaped. */
+/**
+ * Prints one `error: …` line to stderr, the message escaped.
+ * @param {string} message
+ */
 export function printError(message) {
   process.stderr.write(`error: ${escaped(message)}\n`);
 }

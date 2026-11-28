@@ -95,6 +95,7 @@ function makeScratchCopy(name) {
  * @param {string} scratch @param {RefreshSetup} setup
  */
 function prepareStandIns(scratch, setup) {
+  /** @type {Record<string, string>} */
   const environment = {
     PATH: [writeStandInFolder(scratch, setup), writeToolFolder(scratch), dirname(process.execPath)].join(":"),
     CTXM_DEVSHELL: "1",
@@ -128,7 +129,11 @@ function writeStandInFolder(scratch, { upstream, upstreamAsks = "" }) {
   return bin;
 }
 
-/** Writes an executable that starts the command with its own arguments after it. @param {string[]} command */
+/**
+ * Writes an executable that starts the command with its own arguments after it.
+ * @param {string[]} command
+ * @param {string} file
+ */
 function writeStarter(file, command) {
   const words = command.map((word) => JSON.stringify(word)).join(" ");
   writeFileSync(file, `#!/usr/bin/env bash\nexec ${words} "$@"\n`);
@@ -137,6 +142,7 @@ function writeStarter(file, command) {
 
 /** One `<url> <commit> [<what the upstream asks first>]` a line. @param {Commits} commits @param {string} asks */
 function heads(commits, asks) {
+  /** @param {string} repository @param {string} commit */
   const line = (repository, commit) => `https://github.com/${repository} ${commit} ${asks}`.trimEnd();
   return `${line(UPSTREAMS.rustsec, commits.rustsec)}\n${line(UPSTREAMS.github, commits.github)}\n`;
 }
@@ -166,6 +172,7 @@ function writeFlakeValues(scratch, shell, withoutControl) {
  * @param {Commits} commits @param {(lock: any) => void} [change]
  */
 function lockPinning(commits, change) {
+  /** @param {string} repository @param {string} rev */
   const node = (repository, rev) => {
     const [owner, repo] = repository.split("/");
     return { flake: false, locked: { owner, repo, rev, type: "github" }, original: { owner, repo, type: "github" } };

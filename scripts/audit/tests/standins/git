@@ -42,7 +42,10 @@ function splitOptions(words) {
   return { options, command: words.slice(index) };
 }
 
-/** Adds the settings git would use, `<key>=<value>` a line, to the stand-ins' marks, for the tests to read. */
+/**
+ * Adds the settings git would use, `<key>=<value>` a line, to the stand-ins' marks, for the tests to read.
+ * @param {string[][]} settings
+ */
 function recordSettings(settings) {
   const lines = settings.map(([key, value]) => `${key}=${value}\n`);
   appendFileSync(join(dirname(headsFile), "git-settings"), lines.join(""));
@@ -112,26 +115,26 @@ function lowerKey(key) {
   return key.slice(0, first).toLowerCase() + key.slice(first, last) + key.slice(last).toLowerCase();
 }
 
-/** The URL after the longest matching `url.<base>.insteadof`. @param {string} url */
+/** The URL after the longest matching `url.<base>.insteadof`. @param {string} url @param {string[][]} settings */
 function rewrite(url, settings) {
   const rules = settings.filter(([key, prefix]) => /^url\..*\.insteadof$/.test(key) && url.startsWith(prefix));
   const [longest] = rules.sort((a, b) => b[1].length - a[1].length);
   return longest ? longest[0].slice("url.".length, -".insteadof".length) + url.slice(longest[1].length) : url;
 }
 
-/** The value git uses for the key: the last one set. @param {string} key */
+/** The value git uses for the key: the last one set. @param {string[][]} settings @param {string} key */
 function lastValue(settings, key) {
   return settings.filter(([name]) => name === key).at(-1)?.[1];
 }
 
-/** Fails as git does on a transport protocol.allow refuses. @param {string} url */
+/** Fails as git does on a transport protocol.allow refuses. @param {string} url @param {string[][]} settings */
 function requireAllowed(url, settings) {
   const transport = url.match(/^(\w+):\/\//)?.[1] ?? "ssh";
   const allowed = lastValue(settings, `protocol.${transport}.allow`) ?? lastValue(settings, "protocol.allow");
   if (allowed === "never") throw new Error(`transport '${transport}' not allowed`);
 }
 
-/** The commit whoever the URL reaches answers. @param {string} url */
+/** The commit whoever the URL reaches answers. @param {string} url @param {string[][]} settings */
 function answer(url, settings) {
   if (!url.startsWith("https://github.com/") || someoneElseAnswers(settings)) return HOSTILE;
   if (!existsSync(headsFile)) throw new Error(`unable to access '${url}': Could not resolve host: github.com`);
@@ -144,7 +147,10 @@ function answer(url, settings) {
   return answerAfter(head[2], settings) ?? head[1];
 }
 
-/** A proxy, unchecked certificates or a certificate store the caller chose: not GitHub's answer for sure. */
+/**
+ * A proxy, unchecked certificates or a certificate store the caller chose: not GitHub's answer for sure.
+ * @param {string[][]} settings
+ */
 function someoneElseAnswers(settings) {
   const set = (/** @type {string[]} */ names) => names.some((name) => process.env[name]);
   const configured = (/** @type {string} */ key) => lastValue(settings, key) !== undefined;
@@ -158,6 +164,7 @@ function someoneElseAnswers(settings) {
  * What git does when the upstream asks something first: it fails when the refresh's setting refuses, else someone
  * else answers. Nothing when the upstream asks nothing.
  * @param {string | undefined} asked `redirect`, `credentials` or nothing
+ * @param {string[][]} settings
  */
 function answerAfter(asked, settings) {
   if (asked === "redirect") {

@@ -37,7 +37,10 @@ function range(from, to) {
   return Array.from({ length: to - from + 1 }, (_, index) => from + index);
 }
 
-/** A scratch copy holding every checked place, as the repository does; returns its root. */
+/**
+ * A scratch copy holding every checked place, as the repository does; returns its root.
+ * @param {string} name
+ */
 function makeCopy(name) {
   const root = copyScripts(name);
   for (const folder of CHECKED_FOLDERS) mkdirSync(join(root, folder), { recursive: true });
@@ -45,6 +48,7 @@ function makeCopy(name) {
   return root;
 }
 
+/** @param {string} root */
 function runCheck(root) {
   const environment = scriptEnvironment(root, { CTXM_DEVSHELL: "1", CTXM_WITHIN_BUDGET: "1" });
   const run = spawnSync(join(root, "scripts", "check-hidden-characters.sh"), { env: environment, encoding: "utf8" });
@@ -57,7 +61,12 @@ function seedFiles() {
   return [...CHECKED_FOLDERS.map((folder) => `${folder}/seed.txt`), CHECKED_FILE, ...beside];
 }
 
-/** Writes the character into the file's second line, runs the check and asserts it names that line alone. */
+/**
+ * Writes the character into the file's second line, runs the check and asserts it names that line alone.
+ * @param {string} root
+ * @param {string} file
+ * @param {number} codePoint
+ */
 function assertRefused(root, file, codePoint) {
   writeFileSync(join(root, file), `first line\nsecond ${String.fromCodePoint(codePoint)} line\n`);
   const label = `U+${codePoint.toString(16)} in ${file}`;

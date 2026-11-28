@@ -16,6 +16,7 @@ const SHORT_FOLDER_PARENT = "/tmp";
 /**
  * A server of this process, listening, kept in `opened` before it listens, so one that fails to is closed too.
  * @param {import("node:net").Server[]} opened @returns {Promise<import("node:net").Server>}
+ * @param {string | import("node:net").ListenOptions} where
  */
 async function listeningOn(opened, where) {
   const server = createServer();
@@ -25,6 +26,7 @@ async function listeningOn(opened, where) {
   return server;
 }
 
+/** @param {import("node:net").Server} server */
 function portOf(server) {
   return /** @type {import("node:net").AddressInfo} */ (server.address()).port;
 }
