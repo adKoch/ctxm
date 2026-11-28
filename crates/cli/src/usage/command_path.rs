@@ -9,7 +9,9 @@ use clap::{Command, CommandFactory};
 use crate::cli::Cli;
 
 /// The names of the commands `arguments` (the program's name first) reach, `ctxm` first. An
-/// option's separate value is skipped, so `-C draft` is a directory, not the `draft` command.
+/// option's separate value is skipped, so `-C draft` is a directory, not the `draft` command; the
+/// walk stops at a word that names none of the subcommands its command needs, where clap refused
+/// the line, so `ctxm drfat show` points to `ctxm --help`, not to `show`'s.
 pub fn of(arguments: &[OsString]) -> Vec<String> {
     let root = Cli::command();
     let mut command = root.clone();
@@ -21,16 +23,23 @@ pub fn of(arguments: &[OsString]) -> Vec<String> {
             Some(word) if takes_separate_value(&root, &command, word) => {
                 words.next();
             }
-            Some(word) => {
-                if let Some(subcommand) = command.find_subcommand(word).cloned() {
+            Some(word) if word.starts_with('-') => {}
+            word => match subcommand_named(&command, word) {
+                Some(subcommand) => {
                     path.push(subcommand.get_name().to_string());
                     command = subcommand;
                 }
-            }
-            None => {}
+                None if command.has_subcommands() => break,
+                None => {}
+            },
         }
     }
     path
+}
+
+/// The subcommand of `command` that `word` names; a word that is not UTF-8 names none.
+fn subcommand_named(command: &Command, word: Option<&str>) -> Option<Command> {
+    command.find_subcommand(word?).cloned()
 }
 
 /// Whether `word` is an option of `command` (or a global one of `root`) whose value is the next

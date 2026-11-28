@@ -2,7 +2,8 @@
 //! (REQ-010 d; behaviour `use-two-versions`), as `ctxm status` warns: `apply` of a first template
 //! and of an added one, `update` (every template, one, up to date or not) and `unapply
 //! --template`, human and `--porcelain`, through the binary. The draft's reviews are in
-//! `cli_plan_clashes_draft.rs`, the remedy and the clashes left out in `cli_plan_clashes_remedy.rs`.
+//! `cli_plan_clashes_draft.rs`, the remedy in `cli_plan_clashes_remedy.rs`, the clashes left out
+//! in `cli_plan_clashes_unread.rs` and the records' order in `cli_plan_clashes_order.rs`.
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::expected_runs::{agreed, ok, snapshots};

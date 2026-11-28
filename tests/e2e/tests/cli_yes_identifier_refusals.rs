@@ -19,13 +19,14 @@ const HUGE: usize = 100_000;
 /// characters: printed raw, each would forge or hide what the terminal shows.
 const HOSTILE_START: &str = "ab\u{1b}[31m\n\u{202e}";
 
-/// The echo of `--yes <HOSTILE_START><x...>`: its first 64 characters escaped, then `...`.
+/// `HOSTILE_START` as the refusal prints it: 22 characters.
+const HOSTILE_START_ESCAPED: &str = "ab\\u{1b}[31m\\n\\u{202e}";
+
+/// The echo of `--yes <HOSTILE_START><x...>`: escaped, cut after 64 printed characters, then
+/// `...`.
 fn hostile_echo() -> String {
-    let rest = 64 - HOSTILE_START.chars().count();
-    format!(
-        "`--yes ab\\u{{1b}}[31m\\n\\u{{202e}}{}...`",
-        "x".repeat(rest)
-    )
+    let rest = 64 - HOSTILE_START_ESCAPED.chars().count();
+    format!("`--yes {HOSTILE_START_ESCAPED}{}...`", "x".repeat(rest))
 }
 
 fn hostile_yes() -> String {
@@ -137,4 +138,21 @@ fn a_yes_that_is_not_utf8_is_refused_before_anything_is_planned() {
             "{command:?} wrote"
         );
     }
+}
+
+// catches: a `--yes` cut by its raw characters, so 64 bidi marks echo as 512 printed characters
+// where the docs promise 64.
+#[test]
+fn a_yes_of_bidi_marks_is_echoed_within_64_printed_characters() {
+    let sandbox = library();
+    let before = snapshots(&sandbox, sandbox.home());
+    let yes = "\u{202e}".repeat(100);
+    let output = sandbox.answering("y\n", &["apply", "coding", "--yes", &yes]);
+    let stderr = stderr_of(&output);
+
+    assert_eq!(exit_code(&output), 1, "{stderr}");
+    let echo = format!("`--yes {}...`", "\\u{202e}".repeat(8));
+    assert!(stderr.contains(&echo), "{stderr}");
+    assert!(!stderr.contains('\u{202e}'), "{stderr}");
+    assert_eq!(snapshots(&sandbox, sandbox.home()), before, "apply wrote");
 }

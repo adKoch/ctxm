@@ -31,7 +31,7 @@ Every text a template or a path supplies is printed through the core's escaping 
   quotes and backslashes stay, control and invisible characters become `\u{X}`): `diff` (in the core) and
   `draft show <file>`'s line text use it, never a copy.
 - A `--yes` identifier that names no plan is echoed in the refusal through `confirmation::shown_identifier`
-  (`commands/confirmation.rs`): `error::escaped_cut` escapes it and, past 64 characters, cuts it with `...`, so a
-  hostile `--yes` cannot flood the `error:` line. Every refusal of one uses it: the shared `Confirmation` (`apply`,
+  (`commands/confirmation.rs`): `error::escaped_within` escapes it and, past 64 printed characters, cuts it with
+  `...`, so a hostile `--yes` cannot flood the `error:` line. Every refusal of one uses it: the shared `Confirmation` (`apply`,
   `update`, `unapply`, `template release`) and the draft apply's `AnotherPlan` (`apply/drafted/refusals.rs`). The
-  cut counts characters, so it never splits one.
+  cut counts the printed characters, an escape as what it prints, and never splits one.

@@ -10,6 +10,9 @@ use crate::replacement;
 
 const LIBRARY_KEY: &str = "library";
 
+/// As many symbolic links as Linux follows in one path (`MAXSYMLINKS`).
+const MOST_LINKS_FOLLOWED: usize = 40;
+
 /// The library path the file names, or `None` when the file or the key is absent.
 pub fn read_library(file: &Path) -> Result<Option<PathBuf>, CliError> {
     let Some(document) = read_document(file)? else {
@@ -84,12 +87,48 @@ fn with_decor_of(old: &Item, mut new: Value) -> Item {
     Item::Value(new)
 }
 
-/// Replaces the file where it is, at the end of a symbolic link to it, with its permissions.
+/// Replaces the file where its content lives, at the end of its symbolic links, with its
+/// permissions; a file the user may not write is refused, as writing it in place would be.
 fn replace(file: &Path, text: &str) -> Result<(), CliError> {
-    let target = fs::canonicalize(file).unwrap_or_else(|_| file.to_path_buf());
+    let target = content_path(file)?;
+    refuse_unwritable(file, &target)?;
     let permissions = fs::metadata(&target).ok().map(|found| found.permissions());
     replacement::replace(&target, text, permissions.as_ref())
         .map_err(|error| CliError::io("write", file, &error))
+}
+
+/// The end of `file`'s chain of symbolic links, also where it does not exist yet: a dangling link
+/// is written through, never replaced by a file of its own.
+fn content_path(file: &Path) -> Result<PathBuf, CliError> {
+    let mut path = file.to_path_buf();
+    for _ in 0..MOST_LINKS_FOLLOWED {
+        match fs::read_link(&path) {
+            Ok(target) => path = path.parent().unwrap_or(Path::new("")).join(target),
+            Err(error) if not_a_link(&error) => return Ok(path),
+            Err(error) => return Err(CliError::io("read", file, &error)),
+        }
+    }
+    Err(CliError::io("write", file, &"too many symbolic links"))
+}
+
+/// What `read_link` says of a path that is no link: there is nothing there, or it is a file.
+fn not_a_link(error: &std::io::Error) -> bool {
+    matches!(
+        error.kind(),
+        std::io::ErrorKind::NotFound | std::io::ErrorKind::InvalidInput
+    )
+}
+
+/// Refuses a file that exists and cannot be opened for writing (read-only, another user's):
+/// the rename could replace it all the same. Opening it changes nothing.
+fn refuse_unwritable(file: &Path, target: &Path) -> Result<(), CliError> {
+    if fs::symlink_metadata(target).is_err() {
+        return Ok(());
+    }
+    match fs::OpenOptions::new().write(true).open(target) {
+        Ok(_) => Ok(()),
+        Err(error) => Err(CliError::io("write", file, &error)),
+    }
 }
 
 fn read_document(file: &Path) -> Result<Option<DocumentMut>, CliError> {
