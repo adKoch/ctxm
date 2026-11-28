@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/apply/drafted.rs, crates/cli/src/commands/apply/drafted/**, tests/e2e/tests/cli_apply_draft*.rs]
-reviewed: 2026-11-22
+reviewed: 2026-11-28
 ---
 # `ctxm apply` of the draft
 
@@ -14,15 +14,15 @@ description: `docs/cli.md` ("Applying the draft"). The core plan: `../../core/hi
    joins the `--var` values (`Draft::with_given_values`, REQ-011 §2: given beats the draft's, later beats earlier)
    for the plan, review, identifier and lock; `draft.toml` is only read. A refused name: `` `--var <name>` is
    refused `` (`drafted/refusals.rs`).
-3. `plan_draft` at `library.commit()` with source `local` and `project_builtins`, the request `draft show` builds
+3. `plan_draft` (pins: `pins.md`) at `library.commit()` with source `local` and `project_builtins`, the request `draft show` builds
    (one planning path, REQ-009 §3). Without `--var` the identifier is the one `draft show --porcelain` prints in
    its `draft` record and the files are byte for byte the preview's; with `--var` both differ.
 4. `--yes` is checked by `Session::check_named_plan`, not `Confirmation::check_same_plan`, so the message
-   (`refusals.rs`, `AnotherPlan`) can add that the library moved (`DraftPlan::library_changed`) and, with `--var`,
+   (`refusals.rs`, `AnotherPlan`) can add that the library moved (`DraftPlan::library_changed`; all pinned: says the identifier holds the commit) and, with `--var`,
    name the values and keep them in its advice. Then `Confirmation` (with
    the same `--yes`, which then always agrees), `session::write` and `session::print_dry_run`, shared with every apply.
    `DraftPlan` implements `ReviewedPlan` through its `UpdatePlan`.
-5. Exit code: `AppliedPlan::written_status` of the `UpdatePlan` (2 when conflicts are left).
+5. Exit code: `AppliedPlan::written_status` of the `UpdatePlan` (2 when conflicts remain).
 
 ## Decisions
 - **Words:** the review and the written line name the setup with `added::setup_named` (`template a` / `templates a,
@@ -36,7 +36,7 @@ description: `docs/cli.md` ("Applying the draft"). The core plan: `../../core/hi
   `no-longer-managed` record per such file after every file's records (`plan::update_files` is per plan, not per
   file).
 - **Porcelain:** no `plan` record (its template field has no value for a draft; ADR-014 keeps its fields). The review
-  is `draft` (made at, planned at, identifier) and the setup's `draft-template`/`draft-own`/`draft-value`, as `draft
+  is `draft` (made at, planned at, identifier) and the setup's `draft-template`/`draft-own`/`draft-value`/`draft-pin`, as `draft
   show` (with `--var`, `draft-value` gives the joined values), then
   `porcelain::plan::update_files`. After the write, an `applied` record per template.
 - **Values line:** `values: <name>=<value>, ...` at the margin (an indented line is a file's note);
@@ -49,7 +49,7 @@ description: `docs/cli.md` ("Applying the draft"). The core plan: `../../core/hi
 ## Tests
 E2e only (a `DraftPlan` comes only from the core): `cli_apply_draft.rs` (dry run, `--yes` against `draft show --out`,
 porcelain, the `y` answer, status, a template added on top) and `cli_apply_draft_refusals.rs` (library moved, project
-file changed, no draft, `--var` without one), each with its own small library on `ApplySandbox`;
+file changed, no draft, `--var` without one), each with its own library on `ApplySandbox`;
 `cli_apply_draft_values.rs` (`--var` with a draft, one concept per test, on `ctxm_e2e::draft_sandbox`). The file
 left behind:
 `cli_draft_kept.rs` (it shows the review beside `draft show`; the scope glob `cli_apply_draft*` does not cover it).

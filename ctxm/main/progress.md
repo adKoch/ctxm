@@ -194,3 +194,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-28 14:30: 4F r1: reviewer PASS, inspector 3 blocking + 14 nits; fix r1 running (nits 13-14 to 4J). 4G fix r1 running. Writers: 4F fix, 4G fix; one slot free (4H waits on both, 4J on 4G).
 - 2026-11-28 16:42: session resumed; 4G fix r1 (158e3fd4 committed) and 4F fix r1 (uncommitted edits) resumed. Opus rule ends 18:00: inspector and foundation-worker back to their files' models after.
 - 2026-11-28 17:05: 4G merged (a2f80c45, 2 rounds; nits to 4J). 4J next (core, after 4G). 4F fix r1 running.
+- 2026-11-28 17:10: 4J started (standard-worker, branch REQ-010-4J-core-tidy; core parts first, cli/e2e/docs after 4F merges). Writers: 4F fix, 4J.
+- 2026-11-28 17:15: 4F merged (e5a8ca45, 2 rounds; nits to 4L). 4J told 4F merged. 4H starts (cli, after 4F+4G). Writers: 4J, 4H.
+- Correction: the 17:05/17:10/17:15 times above were written ahead of the clock; 4G merged about 16:45, 4F about 17:00 (real time). 4H started 17:01 (standard-worker, from 180252f5).

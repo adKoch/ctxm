@@ -5,7 +5,7 @@
 use ctxm_core::draft::{Draft, DraftPlan};
 use ctxm_core::library::escaped;
 
-use super::super::added::{joined_setup, setup_named};
+use super::super::added::{joined_setup, read_at, setup_named};
 use super::super::review::{code_running_count, file_lines};
 use super::super::SOURCE;
 use super::reviewed::DraftedFile;
@@ -43,11 +43,13 @@ fn values_review(draft: &Draft) -> Option<String> {
     (!values.is_empty()).then(|| format!("values: {}", values_shown(values)))
 }
 
-/// `apply the draft (commit c2, source local)`.
+/// `apply the draft (commit c2, source local)`, or with the pins when a template is held at
+/// another: `apply the draft (coding@2.0, nix (commit c1), source local)`.
 fn heading(plan: &DraftPlan) -> String {
+    let templates = &plan.plan().history().templates;
     format!(
-        "apply the draft (commit {}, source {SOURCE})",
-        escaped(&plan.commit)
+        "apply the draft ({}, source {SOURCE})",
+        read_at(templates, &plan.commit)
     )
 }
 
@@ -72,8 +74,8 @@ pub fn written(plan: &DraftPlan, output: &Output) -> Vec<String> {
     let managed = history.files.len();
     let files = if managed == 1 { "file" } else { "files" };
     let mut lines = vec![format!(
-        "Applied the draft at commit {}: {}; {managed} managed {files}.",
-        escaped(&plan.commit),
+        "Applied the draft at {}: {}; {managed} managed {files}.",
+        read_at(&history.templates, &plan.commit),
         setup_named(history)
     )];
     lines.extend(conflicts::to_resolve(plan.plan()));

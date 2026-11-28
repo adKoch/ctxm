@@ -54,6 +54,8 @@ fn a_plain_update_of_commit_pinned_templates_prints_no_pin_line() {
     let sandbox = ApplySandbox::empty();
     for template in ["coding", "nix"] {
         commit_template(&sandbox.library, template, "its first commit");
+    }
+    for template in ["coding", "nix"] {
         agreed(&sandbox, &["apply", template]);
     }
     for template in ["coding", "nix"] {

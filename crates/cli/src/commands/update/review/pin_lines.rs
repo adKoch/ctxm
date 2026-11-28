@@ -7,6 +7,7 @@ use ctxm_core::library::escaped;
 use ctxm_core::update::UpdatePlan;
 
 use super::Review;
+use crate::commands::named::pin_named;
 use crate::style::Style;
 
 const INDENT: &str = "  ";
@@ -22,7 +23,15 @@ struct Moved<'a> {
 /// from one commit to another commit, the two commits it names.
 pub fn lines(review: &Review, plan: &UpdatePlan, style: Style) -> Vec<String> {
     let pins = &review.pins;
-    let heading = [&pins.previous[0].pin, &pins.target[0].pin];
+    let previous = pins
+        .previous
+        .first()
+        .expect("an update moves only a template the project had");
+    let target = pins
+        .target
+        .first()
+        .expect("the core plans only a template the project has");
+    let heading = [&previous.pin, &target.pin];
     let moved = moved(review.before, &plan.history().templates);
     if moved.iter().all(|one| told_by(heading, one)) {
         return Vec::new();
@@ -74,13 +83,5 @@ fn line(one: &Moved, plan: &UpdatePlan, style: Style) -> String {
             style.red(&style.bold(&format!("{text}  !! {}", downgrade.name().to_uppercase())))
         }
         None => text,
-    }
-}
-
-/// `coding@2.1-b` for a version, `commit <c>` for a commit.
-fn pin_named(name: &str, pin: &TemplatePin) -> String {
-    match pin {
-        TemplatePin::Version { version, .. } => format!("{}@{version}", escaped(name)),
-        TemplatePin::Commit(commit) => format!("commit {}", escaped(commit)),
     }
 }

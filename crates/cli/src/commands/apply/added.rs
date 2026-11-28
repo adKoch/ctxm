@@ -3,11 +3,12 @@
 //! conflicted (`CONFLICT`), as an update's review shows them. Every name from the template is
 //! escaped.
 
-use ctxm_core::history::{AppliedTemplate, History};
+use ctxm_core::history::{AppliedTemplate, History, TemplatePin};
 use ctxm_core::library::escaped;
 use ctxm_core::update::UpdatePlan;
 
 use super::review::{code_running_count, file_lines, heading, nothing_managed, written_line};
+use crate::commands::named::pin_named;
 use crate::commands::status::{has_own_layer, OWN};
 use crate::commands::update::review::{conflicts, templates_named};
 use crate::style::Style;
@@ -34,14 +35,46 @@ fn joined(plan: &UpdatePlan, applied: &AppliedTemplate) -> String {
     joined_setup(plan.history(), applied.pin.commit())
 }
 
-/// The setup a whole is planned with and its one commit: `templates a, b, then the project's
-/// own, all at commit c2: each file is merged with the project's version`.
+/// The setup a whole is planned with and the pins it is read at: `templates a, b, then the project's
+/// own, all at commit c2: each file is merged with the project's version`, or, when a template
+/// is held at another pin, `templates a, b, each at its pin (a@2.0, b (commit c1)): ...`.
 pub(super) fn joined_setup(history: &History, commit: &str) -> String {
     format!(
-        "{}, all at commit {}: each file is merged with the project's version",
+        "{}, {}: each file is merged with the project's version",
         setup_named(history),
-        escaped(commit)
+        pins_told(&history.templates, commit)
     )
+}
+
+fn pins_told(templates: &[AppliedTemplate], commit: &str) -> String {
+    if all_at_commit(templates, commit) {
+        return format!("all at commit {}", escaped(commit));
+    }
+    format!("each at its pin ({})", pins_named(templates))
+}
+
+/// What the whole is read at, for a heading or a written line: `commit c2` when every template
+/// is a commit pin at it, else every pin, `coding@2.0, nix (commit c1)`, so a version never hides
+/// which library state is read.
+pub(super) fn read_at(templates: &[AppliedTemplate], commit: &str) -> String {
+    if all_at_commit(templates, commit) {
+        return format!("commit {}", escaped(commit));
+    }
+    pins_named(templates)
+}
+
+fn all_at_commit(templates: &[AppliedTemplate], commit: &str) -> bool {
+    let at_commit = |template: &AppliedTemplate| matches!(&template.pin, TemplatePin::Commit(pinned) if pinned == commit);
+    templates.iter().all(at_commit)
+}
+
+/// `coding@2.0, nix (commit <c>)`: every template at its pin, in the project's order.
+fn pins_named(templates: &[AppliedTemplate]) -> String {
+    let pins: Vec<String> = templates
+        .iter()
+        .map(|template| pin_named(&template.name, &template.pin))
+        .collect();
+    pins.join(", ")
 }
 
 /// `templates a, b` (or `template a`), with `, then the project's own` when its own layer writes a
@@ -60,3 +93,6 @@ pub fn written(plan: &UpdatePlan, applied: &AppliedTemplate) -> Vec<String> {
     lines.extend(conflicts::to_resolve(plan));
     lines
 }
+
+#[cfg(test)]
+mod tests;

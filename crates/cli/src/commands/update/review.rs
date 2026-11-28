@@ -121,7 +121,14 @@ pub fn lines(plan: &UpdatePlan, review: &Review, style: Style) -> Vec<String> {
 
 /// `update template rust (commit a1 -> b2, source local)`, `update templates a, b (...)`.
 fn heading(pins: &Pins) -> String {
-    let (previous, target) = (&pins.previous[0], &pins.target[0]);
+    let previous = pins
+        .previous
+        .first()
+        .expect("an update moves only a template the project had");
+    let target = pins
+        .target
+        .first()
+        .expect("the core plans only a template the project has");
     format!(
         "update {} (commit {} -> {}, source {})",
         templates_named(pins.target),
@@ -151,9 +158,12 @@ pub fn up_to_date(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> 
         [one] => format!("Template {} is", escaped(&one.name)),
         several => format!("Templates {} are", names(several)),
     };
+    let first = target
+        .first()
+        .expect("the core plans only a template the project has");
     let mut lines = vec![format!(
         "{named} up to date at commit {}: nothing was written.",
-        escaped(target[0].pin.commit())
+        escaped(first.pin.commit())
     )];
     lines.extend(conflicts::not_resolved_yet(plan));
     lines
@@ -163,10 +173,13 @@ pub fn up_to_date(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> 
 pub fn written(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> {
     let managed = plan.history().files.len();
     let files = if managed == 1 { "file" } else { "files" };
+    let first = target
+        .first()
+        .expect("the core plans only a template the project has");
     let mut lines = vec![format!(
         "Updated {} to commit {}: {managed} managed {files}.",
         templates_named(target),
-        escaped(target[0].pin.commit())
+        escaped(first.pin.commit())
     )];
     lines.extend(conflicts::to_resolve(plan));
     lines

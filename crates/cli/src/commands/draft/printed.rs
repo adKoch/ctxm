@@ -8,6 +8,7 @@ use ctxm_core::draft::{Draft, DraftPreview, OwnFragment, PreviewFile};
 use ctxm_core::library::escaped;
 
 use super::lines::{origins, Origin};
+use crate::commands::named::pin_named;
 use crate::commands::status::OWN;
 use crate::error::CliError;
 use crate::output::Output;
@@ -31,6 +32,7 @@ fn setup(draft: &Draft) -> Vec<String> {
         escaped(&draft.commit)
     )];
     lines.push(format!("  templates: {}", templates(draft)));
+    lines.extend(pins_line(draft));
     if !draft.own.is_empty() {
         let own = draft.own.iter().map(own_file).collect::<Vec<_>>();
         lines.push(format!("  {OWN}: {}", own.join(", ")));
@@ -68,6 +70,17 @@ fn templates(draft: &Draft) -> String {
     }
     let names = draft.templates.iter().map(|name| escaped(name));
     names.collect::<Vec<_>>().join(", ")
+}
+
+/// `  pins: coding@2.1-b, nix (commit <c>)`: the pin of each template the draft holds one for, in
+/// the draft's order; none when no template is pinned.
+fn pins_line(draft: &Draft) -> Option<String> {
+    let pinned = draft.templates.iter().filter_map(|name| {
+        let pin = draft.pins.get(name)?;
+        Some(pin_named(name, pin))
+    });
+    let pinned: Vec<String> = pinned.collect();
+    (!pinned.is_empty()).then(|| format!("  pins: {}", pinned.join(", ")))
 }
 
 fn own_file(fragment: &OwnFragment) -> String {

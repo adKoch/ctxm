@@ -20,6 +20,7 @@ pub mod rendering_support;
 pub mod served_machine;
 pub mod server_sandbox;
 pub mod unapply_sandbox;
+pub mod unreleased_at_head;
 pub mod update_all_sandbox;
 pub mod update_pins_sandbox;
 pub mod update_sandbox;

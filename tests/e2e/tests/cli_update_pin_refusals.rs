@@ -17,7 +17,11 @@ fn a_name_with_a_bad_version_part_is_refused() {
             "is not applied to this project",
         );
     }
-    refused_despite_yes(&sandbox, &["update", "coding@.."], "is refused");
+    refused_despite_yes(
+        &sandbox,
+        &["update", "coding@.."],
+        "template name `coding@..` is refused: a path segment ends in a dot or a space",
+    );
 }
 
 /// catches: the hint on why `@` did not read as a version is lost.
@@ -56,7 +60,7 @@ fn a_commit_the_library_lacks_is_refused() {
     refused_despite_yes(
         &coding_at_2_1_b(),
         &["update", "coding", "--commit", id],
-        "no commit",
+        "the library holds no commit",
     );
 }
 

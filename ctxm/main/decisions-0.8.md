@@ -495,3 +495,14 @@ file at the RC.
     pin" (f). T-4 checks the review says so.
 - 4G r2: inspector 0 blocking, 2 nits (the no-remedy test never reaches the trial; a test page line). Merged
   (a2f80c45, 2 rounds, check and audit 0). Both nits go to 4J's notes (core, next).
+- 4J starts now beside 4F's fix round. Its notes reach into 4F's files (`docs/cli.md`, `crates/cli/src/commands/draft/
+  pinned.rs`, the CLI callers of `plan_apply`). 4J does its core parts first and touches those only after main says
+  4F merged, then merges main into its branch. Its scope widens to what the notes name: `update/pinned.rs`,
+  `status/versions/**`, `apply/mod.rs`, `draft/**` (core), the CLI's `draft/pinned.rs` and the tests of each.
+- 4F fix r1 (d7c3a4db). Main confirms the interpretation: the template apply's heading and written line keep
+  `named_at_pin` (the commit is printed beside the name already, so the shared formatter would say it twice). The
+  changed expected value at `cli_apply_pins.rs:78` is the ruled format, not a weakening. The proposal to deny
+  `clippy::indexing_slicing` crate-wide goes to 4L (cli tidy) as a note.
+- 4F r2: inspector 0 blocking, 5 nits. Merged (e5a8ca45, 2 rounds, check and audit 0). The 5 nits and the proposal
+  (one CLI function for an apply-family planning error, the note once after the core's text, multi-line too) go to
+  4H's notes where they touch `named.rs`'s refusal (nits 1-2, the proposal), the rest to 4L (cli tidy).

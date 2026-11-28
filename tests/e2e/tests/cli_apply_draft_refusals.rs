@@ -4,6 +4,7 @@
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stdout_of};
+use ctxm_e2e::draft_sandbox::follow_the_library;
 use ctxm_e2e::expected_runs::refused;
 
 const NIX: &str = r#"[[entry]]
@@ -26,6 +27,7 @@ fn sandbox() -> ApplySandbox {
 fn shown_draft() -> (ApplySandbox, String) {
     let sandbox = sandbox();
     assert_eq!(exit_code(&sandbox.run(&["draft", "add", "nix"])), 0);
+    follow_the_library(&sandbox, "nix");
     let shown = stdout_of(&sandbox.run(&["--porcelain", "draft", "show"]));
     let draft = shown.lines().find(|line| line.starts_with("draft\t"));
     let identifier = draft.and_then(|line| line.split('\t').nth(3));

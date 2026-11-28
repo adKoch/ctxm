@@ -7,12 +7,13 @@ use std::path::Path;
 
 use ctxm_core::draft::{compose_draft, read_draft, start_draft, Draft, OwnFragment};
 use ctxm_core::history::ProjectFiles;
-use ctxm_core::library::{escaped, flatten, Library};
+use ctxm_core::library::escaped;
 use ctxm_core::MergeType;
 use ctxm_library_git::GitLibrary;
 
-use super::arguments::DraftAddFileArguments;
-use super::{failed, printed, refused};
+use super::arguments::{DraftAddArguments, DraftAddFileArguments};
+use super::{failed, pinned, printed, refused};
+use crate::commands::named::Named;
 use crate::commands::open_library;
 use crate::commands::status::project;
 use crate::environment::Environment;
@@ -20,22 +21,25 @@ use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 
-/// Adds a template the library has at the end of the draft's templates: the last one flattened.
+/// Adds a template at the end of the draft's templates, pinned to the version or commit the user
+/// named, or to its latest version.
 pub fn add(
-    template: &str,
+    arguments: &DraftAddArguments,
     environment: &Environment,
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
+    let named = Named::read(&arguments.template, arguments.commit.as_deref())?;
     let library = open_library(environment, output)?;
-    flatten(Library::of(&library), template).map_err(refused)?;
+    let pin = pinned::chosen(&library, &named)?;
     let mut draft = current(&library)?;
-    if draft.templates.iter().any(|name| name == template) {
+    if draft.templates.contains(&named.name) {
         return Err(refused(format!(
             "template `{}` is already in the draft",
-            escaped(template)
+            escaped(&named.name)
         )));
     }
-    draft.templates.push(template.to_string());
+    draft.pins.insert(named.name.clone(), pin);
+    draft.templates.push(named.name);
     store(&draft, output)
 }
 
@@ -53,6 +57,7 @@ pub fn remove(
         )));
     };
     draft.templates.remove(index);
+    draft.pins.remove(template);
     store(&draft, output)
 }
 
