@@ -350,3 +350,9 @@ file at the RC.
     text of `libraryChanged` → W3 and 5B (5A holds the contract now).
   - Run the `cli_draft*` and `cli_apply_draft*` e2e tests too, and report whether `scripts/check.sh` runs the e2e
     tier (the reviewer says it did not run `m07_3`; W2's `tiers.md` says the Rust e2e tests are in the minimal tier).
+- 5A: inspector 0 blocking, 8 nits; reviewer PASS (1 nit, the refusal echoes the escaped input, as `invalid-name`
+  does: accepted, escaped and only to the caller). Merged. Placed: nit 4 and its proposal (`getFragment` takes and
+  ignores `version=`) → 5B, required before 5B links fragments from an earlier version's page; nits 1-3, 8 and the
+  `open_release` proposal → 4J (core) and 5B (server side); nits 5-6 and the regex/`Version::parse` shared test → 5B;
+  `Docs:` lines → W3. 4D's server jobs (map the new `ApplyError`/`DraftError` variants; show
+  `DraftPreview.changed_templates`) → 5B, since 5A was cut before 4D.
