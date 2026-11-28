@@ -389,3 +389,7 @@ file at the RC.
   - Nits 3-12 in the round (read the arguments before opening the library; doc comments; the 4-parameter function;
     file size; indexing; a test that a plain update prints no pin line; the not-applied check where the core maps it;
     stronger expected texts; the shared e2e runner in `tests/e2e/src/expected_runs.rs`).
+- AD-A8 fix r2 (05b8c91): multi-line strings in tables not read are skipped whole; `files = []` read; names the
+  fingerprint cannot hold (`_`, a leading `.`, `+`, `@`, space) are refused with their own message, though ctxm accepts
+  some. Accepted for 0.8: the collector fails closed on a name it cannot record; widening `tasks.csv` is a format
+  change, kept as proposal `collector-template-name-underscore`. Inspector round 3, the last, on the fix.
