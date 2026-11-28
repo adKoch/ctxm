@@ -323,3 +323,8 @@ file at the RC.
     `source`, the format 6/7 commit rule), it follows ctxm's verdict or refuses. Nits 3-5, 7-9 in the round.
   - Proposal "one shared list of version and commit strings with ctxm's verdict, read by both repositories' tests":
     kept as `shared-pin-vectors` (crosses two repositories, after 0.8).
+- 4D review r1: PASS, 1 nit (the CLI still calls the pin-less `plan_applying`, so draft pins are honoured only in
+  core until 4F): already 4F's (plan note). The reviewer's scratch `git add -A` committed the owner's untracked
+  `.codex/`, `AGENTS.md`, `reports/`, `research_notes/` in the main checkout (c66d2deb, never pushed); it reset to
+  7b0bb7d0 itself. Main checked: HEAD = origin/main = 7b0bb7d0, the same four paths untracked, nothing lost. For the
+  RC report: reviewers' probes run in their own folders only (a lesson in progress.md).
