@@ -1,8 +1,8 @@
 //! Join by link (ADR-003): a new template whose `template.toml` links its sources in order, so it
 //! follows their updates. It owns no fragment; the plan is stored like a copy's.
 
-use super::overlay::links_to;
 use super::{check_request, flatten_sources, CopyError, CopyPlan};
+use crate::library::overlay::toml_string;
 use crate::library::Library;
 
 /// What to link: the sources in the order they are applied, into a template of a new name.
@@ -21,4 +21,16 @@ pub fn compose_link(library: Library<'_>, request: &LinkRequest) -> Result<CopyP
     flatten_sources(library, &request.name, &request.sources)?;
     let manifest = links_to(&request.sources);
     Ok(CopyPlan::linked(&request.name, &request.sources, manifest))
+}
+
+/// `template.toml` text with one link per source. A source name is written as a TOML string, so
+/// no name can add keys or entries. A template composed by link is stored with exactly this text.
+pub(super) fn links_to(sources: &[String]) -> String {
+    let mut text = String::new();
+    for source in sources {
+        text.push_str("[[entry]]\nlink = ");
+        text.push_str(&toml_string(source));
+        text.push('\n');
+    }
+    text
 }

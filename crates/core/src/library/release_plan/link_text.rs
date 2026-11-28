@@ -8,6 +8,7 @@ use toml_edit::{ImDocument, Item as TomlItem, Value};
 
 use super::ReleasePlanError;
 use crate::library::manifest::{Item, Manifest};
+use crate::library::overlay::toml_string;
 use crate::library::releases::TemplateName;
 use crate::library::version::TemplateReference;
 
@@ -83,10 +84,6 @@ fn with_links(mut manifest: Manifest, pinned: &[PinnedLink]) -> Manifest {
     manifest
 }
 
-/// A name written as a TOML string, as `compose_link` writes one, so no name adds a key.
-fn toml_string(text: &str) -> String {
-    Value::from(text).to_string()
-}
 
 fn unwritable(template: &TemplateName) -> ReleasePlanError {
     ReleasePlanError::LinksUnwritable {

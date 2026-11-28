@@ -4,7 +4,8 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use super::clash::{check_clashes, key, Key, Part};
-use super::overlay::LinkingStore;
+use super::links_to;
+use crate::library::overlay::TemplateOverlay;
 use super::template_text::{Planned, TemplateText};
 use super::{check_request, flatten_sources, fragments, ComposeError, CopyPlan};
 use crate::library::flatten::flatten;
@@ -45,7 +46,7 @@ pub fn compose(library: Library<'_>, request: &ComposeRequest) -> Result<CopyPla
         .collect();
     check_request(library.store, &request.name, &names)?;
     let joined = flatten_sources(library, &request.name, &names)?;
-    let linking = LinkingStore::new(library.store, &request.name, &names);
+    let linking = TemplateOverlay::new(library.store, &request.name, links_to(&names));
     let parts = flatten_each(library.over(&linking), request)?;
     check_clashes(&parts)?;
     let places = places(&joined, &parts);

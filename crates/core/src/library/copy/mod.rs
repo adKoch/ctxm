@@ -9,7 +9,6 @@ mod compose;
 mod error;
 mod fragments;
 mod link;
-mod overlay;
 mod plan;
 mod template_text;
 
@@ -26,7 +25,8 @@ pub use error::{ComposeError, CopyError};
 pub use link::{compose_link, LinkRequest};
 pub use plan::{CopyPlan, NewFragment};
 
-use overlay::LinkingStore;
+use link::links_to;
+use super::overlay::TemplateOverlay;
 use template_text::{Planned, TemplateText};
 
 /// What to copy: the sources in the order they are applied, into a template of a new name.
@@ -103,6 +103,6 @@ fn flatten_sources(
     name: &str,
     sources: &[String],
 ) -> Result<Flattened, CopyError> {
-    let linking = LinkingStore::new(library.store, name, sources);
+    let linking = TemplateOverlay::new(library.store, name, links_to(sources));
     Ok(flatten(library.over(&linking), name)?)
 }

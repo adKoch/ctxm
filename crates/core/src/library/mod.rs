@@ -18,6 +18,7 @@ mod handle;
 mod layer;
 mod lineage;
 mod manifest;
+mod overlay;
 mod own;
 mod paths;
 mod reading;
