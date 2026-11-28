@@ -9,6 +9,7 @@
 //! of several taken out opens it, at their pin, to re-plan the others (`taking_out.rs`). A
 //! template that leaves the project's history leaves the registry too (`registered.rs`).
 
+mod arguments;
 mod registered;
 mod request;
 mod review;
@@ -20,15 +21,15 @@ use ctxm_core::unapply::{plan_unapply, UnapplyPlan, UnapplyRequest};
 
 use super::apply::project_builtins;
 use super::apply::review::dry_run_hint;
-use super::apply::session::Confirmation;
+use super::confirmation::Confirmation;
 use super::status::project;
 use super::update::planner::applied_project;
-use crate::cli::UnapplyArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
+pub use arguments::UnapplyArguments;
 use request::Request;
 use review::template_left;
 use session::Unapplying;
@@ -68,7 +69,8 @@ struct Asked<'a> {
 impl Asked<'_> {
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
-            command: "unapply",
+            command: "ctxm unapply".to_string(),
+            changed_while_asked: "the project",
             inputs: "the project's files",
             yes: self.arguments.yes.as_deref(),
         }
@@ -111,7 +113,9 @@ impl Unapply<'_> {
 
     /// The template porcelain's `plan` record names: the first, as an update of several does.
     fn first_template(&self) -> &AppliedTemplate {
-        &self.templates[0]
+        self.templates
+            .first()
+            .expect("an unapply plans a project that holds a template")
     }
 }
 

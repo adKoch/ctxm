@@ -39,11 +39,16 @@ fn templates_at_several_pins_name_each_pin() {
     );
 }
 
+// catches: a whole held only at the planned commit read as `a (commit c1)` instead of `commit c1`.
+#[test]
+fn a_whole_at_one_commit_is_read_at_that_commit() {
+    let same = [at("a", commit("c1"))];
+    assert_eq!(read_at(&same, "c1"), "commit c1");
+}
+
 // catches: a draft's heading or written line naming only the library commit while a template
 // is held at a version, so the version hides which library state is read.
 #[test]
-fn what_a_whole_is_read_at_names_the_pins_unless_one_commit_tells_them() {
-    let same = [at("a", commit("c1"))];
-    assert_eq!(read_at(&same, "c1"), "commit c1");
+fn a_whole_with_a_version_pin_is_read_at_its_pins() {
     assert_eq!(read_at(&mixed(), "c1"), "a@2.0, b (commit c1)");
 }

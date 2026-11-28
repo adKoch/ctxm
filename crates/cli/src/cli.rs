@@ -1,12 +1,14 @@
-//! The command line: what `ctxm` accepts (ADR-014). The `draft` and `template` subcommands are
-//! kept beside their commands (`commands/draft/arguments.rs`, `commands/template/arguments.rs`).
+//! The command line: what `ctxm` accepts (ADR-014). What each command takes is kept beside it
+//! (`commands/<command>/arguments.rs`); this file lists the commands.
 
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
-use crate::assignment::variable_value;
-use crate::commands::{DraftCommand, TemplateCommand};
+use crate::commands::{
+    ApplyArguments, ConfigCommand, DiffArguments, DraftCommand, LibraryCommand, TemplateCommand,
+    UnapplyArguments, UpdateArguments,
+};
 use crate::exit;
 
 /// A library of combinable project files applied with format-aware merging.
@@ -81,108 +83,4 @@ pub enum Command {
     Config(ConfigCommand),
     /// Print ctxm's version, as `--version` does.
     Version,
-}
-
-#[derive(clap::Args)]
-pub struct ApplyArguments {
-    /// The template's name, or `<name>@<version>` for one of its versions; without one, the
-    /// project's draft (`ctxm draft`) is applied. Without a version the template's latest is used.
-    #[arg(value_name = "TEMPLATE[@VERSION]")]
-    pub template: Option<String>,
-    /// Apply the template pinned to this library commit (4 to 40 hex digits; never a branch, a tag
-    /// or a revision) instead of a version: the way to apply a template never released.
-    #[arg(long, value_name = "ID", requires = "template")]
-    pub commit: Option<String>,
-    /// A value for one of the variables of the template, or of the draft's templates, kept in
-    /// the project's lock; with the draft it wins over the draft's value for this apply and is not
-    /// saved to the draft. Repeat for more (a later one wins).
-    #[arg(long = "var", value_name = "NAME=VALUE", value_parser = variable_value)]
-    pub values: Vec<(String, String)>,
-    /// Show the plan and its identifier; write nothing.
-    #[arg(long, conflicts_with = "yes")]
-    pub dry_run: bool,
-    /// Write without asking, only if the plan is still the one a `--dry-run` printed.
-    #[arg(long, value_name = "IDENTIFIER")]
-    pub yes: Option<String>,
-}
-
-#[derive(clap::Args)]
-pub struct DiffArguments {
-    /// Show what you changed since ctxm wrote the files (the default).
-    #[arg(long, conflicts_with = "incoming")]
-    pub local: bool,
-    /// Show what `ctxm update` would change on disk, from the files now to after the update.
-    #[arg(long, conflicts_with = "original")]
-    pub incoming: bool,
-    /// Show the file's original, as it was before the first apply, against the file on disk:
-    /// what `ctxm unapply --take-original <file>` gives back.
-    #[arg(long, conflicts_with = "local", requires = "file")]
-    pub original: bool,
-    /// Only this file, as a path relative to the project.
-    pub file: Option<String>,
-}
-
-#[derive(clap::Args)]
-pub struct UnapplyArguments {
-    /// Only this managed file, as a path relative to the project; the others stay managed.
-    pub file: Option<String>,
-    /// Only this template; the project's other templates stay, with their parts of shared
-    /// files.
-    #[arg(long, value_name = "NAME", conflicts_with_all = ["file", "take_original"])]
-    pub template: Option<String>,
-    /// Give the file back exactly as its original was before the first apply (content and
-    /// executable flag), discarding your edits to it.
-    #[arg(long)]
-    pub take_original: bool,
-    /// Show the plan and its identifier; write nothing.
-    #[arg(long, conflicts_with = "yes")]
-    pub dry_run: bool,
-    /// Write without asking, only if the plan is still the one a `--dry-run` printed.
-    #[arg(long, value_name = "IDENTIFIER")]
-    pub yes: Option<String>,
-}
-
-#[derive(clap::Args)]
-pub struct UpdateArguments {
-    /// Update only this template, to its latest version: `<name>`, or `<name>@<version>` for
-    /// that version (an older one is a downgrade, marked in the review). Without it every
-    /// template of the project moves.
-    #[arg(value_name = "TEMPLATE[@VERSION]", conflicts_with = "all")]
-    pub template: Option<String>,
-    /// Move the template to this library commit (4 to 40 hex digits; never a branch, a tag or a
-    /// revision) instead of a version.
-    #[arg(long, value_name = "ID", requires = "template")]
-    pub commit: Option<String>,
-    /// Update every project on this machine that uses this template, one after the other, each
-    /// reviewed and asked; stops at the first one left with conflicts.
-    #[arg(long, value_name = "TEMPLATE")]
-    pub all: Option<String>,
-    /// A value for one of the template's variables, kept for later updates; repeat for more.
-    #[arg(long = "var", value_name = "NAME=VALUE", value_parser = variable_value)]
-    pub values: Vec<(String, String)>,
-    /// Show the plan and its identifier; write nothing.
-    #[arg(long, conflicts_with = "yes")]
-    pub dry_run: bool,
-    /// Write without asking, only if the plan is still the one a `--dry-run` printed.
-    #[arg(long, value_name = "IDENTIFIER")]
-    pub yes: Option<String>,
-}
-
-#[derive(Subcommand)]
-pub enum LibraryCommand {
-    /// Create the library (a git repository with `local/templates` and `local/fragments`).
-    Init,
-    /// List what the library says about its versions: a template never released, one with changes
-    /// since its latest version, one linking an older version of another, one that cannot be read.
-    /// Exits 0 when the library was read, whatever it lists; 1 when it cannot be read.
-    Status,
-}
-
-#[derive(Subcommand)]
-pub enum ConfigCommand {
-    /// Set the library path in the config file; without a path, show the configured one.
-    Library {
-        /// Where the library lives.
-        path: Option<PathBuf>,
-    },
 }

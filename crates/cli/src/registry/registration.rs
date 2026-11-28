@@ -2,14 +2,13 @@
 //! its template, so `ctxm update --all <template>` reaches it; and what an unapply that took the
 //! template out removes.
 
-use std::io::Write;
-
 use ctxm_core::library::escaped;
 use ctxm_core::registry::Registry;
 
 use super::RegistryFile;
 use crate::environment::Environment;
 use crate::error::{shown, CliError};
+use crate::output::Output;
 
 pub struct Registration {
     file: RegistryFile,
@@ -38,9 +37,9 @@ impl Registration {
     }
 
     /// Adds the project, unless it is listed already; the apply has written its files by now.
-    pub fn record(mut self) -> Result<(), CliError> {
+    pub fn record(mut self, output: &Output) -> Result<(), CliError> {
         let Some(project) = self.project.take() else {
-            say_not_registered();
+            say_not_registered(output);
             return Ok(());
         };
         if self.registry.contains(&self.template, &project) {
@@ -68,12 +67,10 @@ impl Registration {
     }
 }
 
-/// A note for people on stderr; nobody can act on a failure to print it.
-fn say_not_registered() {
-    let _ = writeln!(
-        std::io::stderr(),
+fn say_not_registered(output: &Output) {
+    output.note(
         "note: the project's path is not UTF-8 text, so it is not registered: `ctxm update --all` \
-         will not reach it"
+         will not reach it",
     );
 }
 

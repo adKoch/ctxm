@@ -19,11 +19,12 @@ use ctxm_core::update::{UpdatePlan, UpdatedFile};
 use ctxm_library_git::GitLibrary;
 
 use super::applied::AppliedPlan;
-use super::session::{self, print_dry_run, Confirmation, ReviewedPlan};
-use super::{project_builtins, question, LIBRARY_INPUTS, SOURCE};
-use crate::cli::ApplyArguments;
+use super::session::{self, print_dry_run, ReviewedPlan};
+use super::{project_builtins, LIBRARY_INPUTS, SOURCE};
+use crate::commands::confirmation::{say_aborted, Confirmation, Identified};
 use crate::commands::open_library;
 use crate::commands::status::project;
+use crate::commands::ApplyArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
@@ -77,7 +78,7 @@ impl Session<'_> {
         }
         let registered = Registered::prepare(plan, self.environment)?;
         if !confirmation.agreed(plan, plan_again, self.output)? {
-            question::say_aborted();
+            say_aborted(self.output);
             return Ok(ExitStatus::Aborted);
         }
         self.write(plan, registered)
@@ -85,7 +86,8 @@ impl Session<'_> {
 
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
-            command: "apply",
+            command: "ctxm apply".to_string(),
+            changed_while_asked: "the project",
             inputs: LIBRARY_INPUTS,
             yes: self.arguments.yes.as_deref(),
         }
@@ -109,7 +111,7 @@ impl Session<'_> {
     fn write(&self, plan: &DraftPlan, registered: Registered) -> Result<ExitStatus, CliError> {
         session::write(plan)?;
         // The files are written: that is reported even when the registry cannot be saved.
-        let recorded = registered.record(self.environment);
+        let recorded = registered.record(self.environment, self.output);
         self.print(&review::written(plan, self.output))?;
         recorded?;
         Ok(plan.plan().written_status())
@@ -120,7 +122,8 @@ impl Session<'_> {
     }
 }
 
-/// Plans the draft at the library's current commit, as `ctxm draft show` does.
+/// Plans the draft as `ctxm draft show` does: each template at its pin, one without a pin at the
+/// library's current commit.
 struct Planner<'a> {
     library: &'a GitLibrary,
     draft: &'a Draft,
@@ -139,12 +142,14 @@ impl Planner<'_> {
     }
 }
 
-impl ReviewedPlan for DraftPlan {
-    type File = UpdatedFile;
-
+impl Identified for DraftPlan {
     fn id(&self) -> &str {
         UpdatePlan::id(self.plan())
     }
+}
+
+impl ReviewedPlan for DraftPlan {
+    type File = UpdatedFile;
 
     fn files(&self) -> &[Self::File] {
         UpdatePlan::files(self.plan())

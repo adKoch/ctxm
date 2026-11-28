@@ -10,7 +10,8 @@ The review, question and write that `ctxm update` takes from `apply`, and the re
   `diffed` → `Sides { before, after }`), implemented for `PlannedFile` there and `UpdatedFile` in `update/review.rs`.
   `apply/review.rs` (`file_lines`, `code_running_count`, `dry_run_hint`) and `apply/question.rs` (`confirmed`,
   `print_diff`) are generic over it, so a change to the review reaches both commands (and `unapply`). `--yes`, the
-  question with its re-plan and the write are `apply/session.rs` (`../unapply-command/README.md`).
+  question with its re-plan and the write are `apply/session.rs` over the shared `commands/confirmation.rs`
+  (`../unapply-command/README.md`).
 - The diff of a removed file goes to `/dev/null` (`Current::Missing`), a created one from `/dev/null`.
 - Porcelain: `update_plan` reuses the `plan`, `change`, `mark` and `warning` records through a private `FileFacts`
   (`porcelain/plan.rs`, `../output-and-exit-codes/porcelain.md`);

@@ -17,6 +17,7 @@ use super::Request;
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
 use crate::commands::apply::session::ReviewedPlan;
+use crate::commands::confirmation::Identified;
 use crate::commands::update::review::templates_named;
 use crate::porcelain::unapply_marks;
 use crate::style::Style;
@@ -94,12 +95,14 @@ fn held(file: &UnappliedFile) -> bool {
     matches!(file.change, UnapplyChange::Keep(reason) if is_held(reason))
 }
 
-impl ReviewedPlan for UnapplyPlan {
-    type File = UnappliedFile;
-
+impl Identified for UnapplyPlan {
     fn id(&self) -> &str {
         UnapplyPlan::id(self)
     }
+}
+
+impl ReviewedPlan for UnapplyPlan {
+    type File = UnappliedFile;
 
     fn files(&self) -> &[Self::File] {
         UnapplyPlan::files(self)
@@ -113,7 +116,9 @@ impl ReviewedPlan for UnapplyPlan {
 /// `unapply template rust (commit c1, source local)` (`templates a, b` for every template of
 /// several, with their one pin), or the file the request names.
 pub(super) fn heading(request: &Request, templates: &[AppliedTemplate]) -> String {
-    let template = &templates[0];
+    let template = templates
+        .first()
+        .expect("an unapply names the project's templates, and a project holds one at least");
     let pin = format!(
         "commit {}, source {}",
         escaped(template.pin.commit()),

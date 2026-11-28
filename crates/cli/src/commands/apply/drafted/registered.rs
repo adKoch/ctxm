@@ -8,6 +8,7 @@ use ctxm_core::history::{load_history, History};
 use crate::commands::status::{broken_history, project};
 use crate::environment::Environment;
 use crate::error::CliError;
+use crate::output::Output;
 use crate::registry::{Registration, RegistryFile};
 
 /// The templates the project is registered under, and those it leaves, once the plan is written.
@@ -31,10 +32,10 @@ impl Registered {
 
     /// Lists and unlists the project, template by template; the files are written by now. Each
     /// step reads the registry again, so none undoes another.
-    pub fn record(self, environment: &Environment) -> Result<(), CliError> {
+    pub fn record(self, environment: &Environment, output: &Output) -> Result<(), CliError> {
         let registration = |template: &String| Registration::prepare(template, environment);
         for template in &self.kept {
-            registration(template)?.record()?;
+            registration(template)?.record(output)?;
         }
         self.gone
             .iter()

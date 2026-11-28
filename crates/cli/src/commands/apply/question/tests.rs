@@ -17,17 +17,6 @@ fn planned(change: ChangeKind, before: Option<&[u8]>, content: &[u8]) -> Planned
 }
 
 #[test]
-fn only_y_or_yes_agrees_and_d_asks_for_the_diff() {
-    assert_eq!(answer(Some("y")), Answer::Yes);
-    assert_eq!(answer(Some(" YES \r")), Answer::Yes);
-    assert_eq!(answer(Some("d")), Answer::ShowDiff);
-    for other in ["", "n", "no", "yy", "ja", "diff"] {
-        assert_eq!(answer(Some(other)), Answer::No, "{other:?}");
-    }
-    assert_eq!(answer(None), Answer::No);
-}
-
-#[test]
 fn a_created_file_is_diffed_from_dev_null() {
     let file = planned(ChangeKind::Create, None, b"one\n");
     let lines = file_diff(&file);

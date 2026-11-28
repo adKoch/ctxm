@@ -34,6 +34,17 @@ fn other_keys_and_comments_survive_a_write() {
     assert_eq!(read_library(&file), Ok(Some(PathBuf::from("/b"))));
 }
 
+// catches: a write of `library` that drops the comment and blank line above the key.
+#[test]
+fn only_the_value_of_library_changes_in_a_write() {
+    let (_directory, file) = write_raw("other = 1\n\n# where my library lives\nlibrary = \"/a\"\n");
+    write_library(&file, Path::new("/b")).unwrap();
+    assert_eq!(
+        fs::read_to_string(&file).unwrap(),
+        "other = 1\n\n# where my library lives\nlibrary = \"/b\"\n"
+    );
+}
+
 fn write_raw(text: &str) -> (tempfile::TempDir, PathBuf) {
     let directory = tempfile::tempdir().unwrap();
     let file = config_in(&directory);

@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use toml_edit::{value, DocumentMut};
+use toml_edit::{value, DocumentMut, Item};
 
 use crate::error::CliError;
 
@@ -41,7 +41,8 @@ fn absolute_path(file: &Path, text: &str) -> Result<PathBuf, CliError> {
 pub fn write_library(file: &Path, library: &Path) -> Result<(), CliError> {
     let mut document = read_document(file)?.unwrap_or_default();
     let text = library.to_str().ok_or_else(|| not_a_path(file))?;
-    document[LIBRARY_KEY] = value(text);
+    // `Table::insert` would reset the key's decor, the comment above `library` with it.
+    *document.entry(LIBRARY_KEY).or_insert(Item::None) = value(text);
     create_parent(file)?;
     fs::write(file, document.to_string()).map_err(|error| CliError::io("write", file, &error))
 }

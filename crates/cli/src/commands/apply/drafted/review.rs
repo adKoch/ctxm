@@ -53,7 +53,8 @@ fn heading(plan: &DraftPlan) -> String {
     )
 }
 
-/// REQ-009 §2a.2: a draft made at an older commit is planned at the current one, and says so.
+/// REQ-009 §2a.2: a draft made at an older commit is planned at the current one for a template
+/// without a pin, and says so.
 fn library_moved(plan: &DraftPlan) -> Option<String> {
     plan.library_changed().then(|| {
         format!(

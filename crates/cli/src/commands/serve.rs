@@ -3,8 +3,6 @@
 //! request. Prints the UI's address with this start's token and never opens a browser: passing
 //! the address to one would show the token in the process list to other local users.
 
-use std::io::Write;
-
 use ctxm_core::registry::Registry;
 use ctxm_server::{LibraryPlace, RegistryReader, Server, Settings};
 
@@ -30,7 +28,7 @@ pub fn run(port: u16, environment: &Environment, output: &Output) -> Result<Exit
         port,
     };
     let server = Server::bind(settings).map_err(failed)?;
-    note_without_web_ui();
+    note_without_web_ui(output);
     print_address(&server, output)?;
     server.run().map_err(failed)?;
     Ok(ExitStatus::Ok)
@@ -57,11 +55,10 @@ fn failed(error: ctxm_server::ServeError) -> CliError {
 
 /// A binary built by `cargo` alone, without `scripts/build.sh`, holds no web UI; the API still
 /// answers.
-fn note_without_web_ui() {
+fn note_without_web_ui(output: &Output) {
     if !ctxm_server::has_web_ui() {
-        let _ = writeln!(
-            std::io::stderr(),
-            "note: this ctxm was built without its web UI (scripts/build.sh builds it); only the API answers"
+        output.note(
+            "note: this ctxm was built without its web UI (scripts/build.sh builds it); only the API answers",
         );
     }
 }

@@ -11,9 +11,10 @@ use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::GitLibrary;
 
 use super::{project_builtins, SOURCE};
-use crate::cli::ApplyArguments;
+use crate::commands::confirmation;
 use crate::commands::named::Named;
 use crate::commands::status::project;
+use crate::commands::ApplyArguments;
 use crate::error::CliError;
 
 pub struct Planner<'a> {
@@ -72,9 +73,5 @@ impl<'a> Planner<'a> {
 
 /// The templates of the project changed while the question waited: the plan is another kind.
 fn changed_while_asked() -> CliError {
-    CliError::Failed(
-        "the project changed while the question was asked; nothing was written. Run `ctxm apply` \
-         again to review the new plan"
-            .to_string(),
-    )
+    confirmation::changed_while_asked("the project", "ctxm apply")
 }

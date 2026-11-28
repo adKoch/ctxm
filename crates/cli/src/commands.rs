@@ -1,16 +1,12 @@
 //! The commands. Each is a thin wiring of an adapter to the core (ADR-002): no merge or
 //! library logic lives here.
 
-// catches: a fallible index (`target[0]`) back in the apply, draft or update commands; their
-// empty-list invariants are `expect("<why>")` (rust rule 5).
-#[cfg_attr(not(test), deny(clippy::indexing_slicing))]
 mod apply;
 mod config;
+mod confirmation;
 mod diff;
-#[cfg_attr(not(test), deny(clippy::indexing_slicing))]
 mod draft;
 mod library;
-#[cfg_attr(not(test), deny(clippy::indexing_slicing))]
 mod named;
 mod resolve;
 mod serve;
@@ -18,14 +14,19 @@ mod status;
 mod template;
 mod templates;
 mod unapply;
-#[cfg_attr(not(test), deny(clippy::indexing_slicing))]
 mod update;
 mod version;
 
 use ctxm_library_git::GitLibrary;
 
+pub use apply::ApplyArguments;
+pub use config::ConfigCommand;
+pub use diff::DiffArguments;
 pub use draft::DraftCommand;
+pub use library::LibraryCommand;
 pub use template::TemplateCommand;
+pub use unapply::UnapplyArguments;
+pub use update::UpdateArguments;
 
 use crate::cli::Command;
 use crate::environment::Environment;

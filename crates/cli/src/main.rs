@@ -1,5 +1,9 @@
 //! The `ctxm` command (ADR-014). `main` only parses, runs and turns the result into an exit code.
 
+// catches: a fallible index (`target[0]`, `text[..n]`) back in the CLI; an invariant that an index
+// would assume is `expect("<why>")` or a pattern, so a hostile input cannot panic (rust rule 5).
+#![cfg_attr(not(test), deny(clippy::indexing_slicing))]
+
 mod assignment;
 mod cli;
 mod commands;

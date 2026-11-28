@@ -1,8 +1,9 @@
 //! `ctxm config library [<path>]`.
 
+mod arguments;
+
 use std::path::{Path, PathBuf};
 
-use crate::cli::ConfigCommand;
 use crate::config;
 use crate::environment::Environment;
 use crate::error::{shown, CliError};
@@ -10,6 +11,7 @@ use crate::exit::ExitStatus;
 use crate::location::{LibraryLocation, Origin};
 use crate::output::Output;
 use crate::porcelain;
+pub use arguments::ConfigCommand;
 
 pub fn run(
     command: &ConfigCommand,

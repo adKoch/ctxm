@@ -19,7 +19,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
    exits 2 when it leaves conflicts, as an update. `applied.rs` (`AppliedPlan`) picks per plan; `Session::run`
    is the same for both.
 5. `--dry-run` stops here (exit 0; `session::print_dry_run`, shared with the draft's apply). Otherwise the
-   question (`question.rs`), unless `--yes` matched.
+   question (`question.rs`, asked through the shared loop in `commands/confirmation.rs`), unless `--yes` matched.
 6. After a `y`, the plan is made again and its identifier compared: a file edited while the question waited is
    never overwritten unseen (exit 1). `--yes` skips this, as it just compared.
 7. `ProjectFiles::write_all(plan.write_plan())`; a `ProjectError` is printed as it is (it says whether anything was

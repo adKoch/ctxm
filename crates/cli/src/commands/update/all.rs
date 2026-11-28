@@ -11,8 +11,8 @@ use ctxm_core::library::{escaped, LibraryStore};
 use ctxm_library_git::GitLibrary;
 
 use super::{Moves, Run};
-use crate::cli::UpdateArguments;
 use crate::commands::open_library;
+use crate::commands::UpdateArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;

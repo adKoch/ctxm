@@ -17,6 +17,7 @@ use ctxm_core::MergeType;
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
 use crate::commands::apply::session::ReviewedPlan;
+use crate::commands::confirmation::Identified;
 use crate::porcelain::update_marks;
 use crate::style::Style;
 
@@ -91,12 +92,14 @@ impl ReviewedFile for UpdatedFile {
     }
 }
 
-impl ReviewedPlan for UpdatePlan {
-    type File = UpdatedFile;
-
+impl Identified for UpdatePlan {
     fn id(&self) -> &str {
         UpdatePlan::id(self)
     }
+}
+
+impl ReviewedPlan for UpdatePlan {
+    type File = UpdatedFile;
 
     fn files(&self) -> &[Self::File] {
         UpdatePlan::files(self)

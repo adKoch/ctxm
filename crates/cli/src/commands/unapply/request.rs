@@ -3,7 +3,7 @@
 use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::unapply::{pin_after, UnapplyError};
 
-use crate::cli::UnapplyArguments;
+use crate::commands::UnapplyArguments;
 use crate::error::CliError;
 
 /// What the user asked to unapply.

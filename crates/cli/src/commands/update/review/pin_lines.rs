@@ -1,5 +1,5 @@
 //! The lines of an update's review that name the pin each template moves from and to, as
-//! `coding@2.1-b` or `commit <c>`, and mark a move to an older version `!! DOWNGRADE`
+//! `coding@2.1-b` or `nix (commit <c>)`, and mark a move to an older version `!! DOWNGRADE`
 //! (REQ-010 A1.3 h): what the heading's one commit pair cannot say.
 
 use ctxm_core::history::{AppliedTemplate, TemplatePin};

@@ -10,6 +10,7 @@
 
 mod added;
 mod applied;
+mod arguments;
 mod drafted;
 mod planner;
 pub(super) mod question;
@@ -22,17 +23,18 @@ use ctxm_core::rendering::ProjectBuiltins;
 
 use applied::AppliedPlan;
 
+use super::confirmation::{say_aborted, Confirmation};
 use super::named::Named;
 use super::open_library;
-use crate::cli::ApplyArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 use crate::registry::Registration;
+pub use arguments::ApplyArguments;
 use planner::Planner;
-use session::{print_dry_run, Confirmation};
+use session::print_dry_run;
 
 /// Where the template comes from: the `local/` section of the library (ADR-005). The one name
 /// `apply` and `draft` use.
@@ -88,7 +90,7 @@ impl Session<'_> {
         }
         let registration = Registration::prepare(&applied.name, self.environment)?;
         if !confirmation.agreed(plan, plan_again, self.output)? {
-            question::say_aborted();
+            say_aborted(self.output);
             return Ok(ExitStatus::Aborted);
         }
         self.write(plan, registration)
@@ -96,7 +98,8 @@ impl Session<'_> {
 
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
-            command: "apply",
+            command: "ctxm apply".to_string(),
+            changed_while_asked: "the project",
             inputs: LIBRARY_INPUTS,
             yes: self.planner.arguments.yes.as_deref(),
         }
@@ -110,7 +113,7 @@ impl Session<'_> {
     ) -> Result<ExitStatus, CliError> {
         session::write(plan)?;
         // The files are written: that is reported even when the registry cannot be saved.
-        let registered = registration.record();
+        let registered = registration.record(self.output);
         self.print_written(plan)?;
         registered?;
         Ok(plan.written_status())

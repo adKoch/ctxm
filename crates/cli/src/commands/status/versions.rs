@@ -3,7 +3,6 @@
 //! (REQ-010 f, g). They are read against the library, when there is one.
 
 use std::fmt::Display;
-use std::io::Write;
 use std::path::Path;
 
 use ctxm_core::history::{AppliedTemplate, PinError};
@@ -37,7 +36,7 @@ pub(super) fn read(
     match announced_facts(templates, environment, output) {
         Ok(facts) => Ok(facts),
         Err(Unread::LeftOut(reason)) => {
-            write_left_out_note(&reason);
+            output.note(&format!("note: version facts left out: {reason}"));
             Ok(None)
         }
         Err(Unread::Refused(error)) => Err(error),
@@ -79,11 +78,6 @@ fn unread(error: ProjectVersionsError) -> Unread {
 
 fn left_out(reason: &dyn Display) -> Unread {
     Unread::LeftOut(reason.to_string())
-}
-
-/// A note for people on stderr; nobody can act on a failure to print it.
-fn write_left_out_note(reason: &str) {
-    let _ = writeln!(std::io::stderr(), "note: version facts left out: {reason}");
 }
 
 pub(super) fn print_records(versions: &ProjectVersions, output: &Output) -> Result<(), CliError> {
