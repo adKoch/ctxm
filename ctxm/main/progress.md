@@ -175,3 +175,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-28: 4B merged (d23afe60, 3 rounds; remedy rule decided by main). 4C started (standard-worker, from d23afe60). In review: 5S r1, AD-B7 fix r1 (inspector r2). Writers: 4C, plus slots held by 5S and AD-B7.
 - 2026-11-28: AD-B7 merged in the library (b346859, 2 rounds). 5S fix r1 running (nits 1-2 required). AD-REQ-009-TB-fixes started (problem-solver, library, from b346859). Writers: 4C, 5S fix, TB-fixes. Next: AD-A8 after TB-fixes (same area); 5A beside 4C when a slot frees.
 - 2026-11-28 08:52: 5S merged (3ecdb8a9, 2 rounds; r2 nits proposal 5s-r2-nits). 4C fix r1 running (problem-solver, Opus). 5U started (standard-worker, from 3ecdb8a9). Writers: 4C fix, TB-fixes, 5U. 5A waits for 4C (both touch openapi.yaml).
+- 2026-11-28: 4C fix r1 ff4c2d0f (contract 0.7.0), inspector r2 running. T-B fixes fix r1 ec29e8e, inspector r2 running. 5U running.
