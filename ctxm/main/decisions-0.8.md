@@ -461,3 +461,14 @@ file at the RC.
   the same commit only if one can reach the lock: the inspector checks whether apply, draft and update always store
   the full id; if any can store an abbreviated one, it is a finding (layers compare full ids); (4) the words reach
   `docs/cli.md` and the contract in 4H (note added to the plan).
+- 4G r1: reviewer PASS; inspector 1 blocking, 10 nits. Rulings for fix r1:
+  - Finding 1: the remedy trial replaces a template the project lists too (REQ-010 d; 4B r2 ruling; `clash.md:13`).
+    Scope widens to `crates/core/src/library/flatten/walk.rs` and `walk/located.rs`. A test asserts `removed_by` names
+    `python@1.1` in the item's own case, and one that no remedy is named when every newer release links the older
+    version again. `clashes` callers keep their behaviour (a top-level `Now` template has no release); a test says so.
+  - Nits 2-8, 10, 11: fixed as written (nit 2: tests for a moved and a gone pin refused with `Pin`; nit 3: a test of
+    the older-links order and dedup).
+  - Nit 9 and the proposal (one builder of a project's `Listed` from its pins, full ids as the store resolves them):
+    not in 4G. Placed as an item note on 4J (core tidy, the next core item), with the hand-edited abbreviated or
+    uppercase commit pin it would fix. For 0.8 until 4J: a hand-edited short pin can read as a second layer; no write
+    path stores one (inspector checked).
