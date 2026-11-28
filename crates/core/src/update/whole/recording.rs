@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::apply::identity::Fingerprint;
+use crate::identity::Fingerprint;
 use crate::history::{AppliedTemplate, FileChange, History, OwnFolder, TemplatePin};
 use crate::unapply::{finish_taken_out, taken_out_id};
 

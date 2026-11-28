@@ -2,7 +2,7 @@
 //! it writes, as an apply's (ADR-014), with its own version tag so it never equals an apply's or
 //! an update's.
 
-use crate::apply::identity::Fingerprint;
+use crate::identity::Fingerprint;
 use crate::history::WritePlan;
 
 use super::file::Review;
