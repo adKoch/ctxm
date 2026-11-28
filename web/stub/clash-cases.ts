@@ -1,9 +1,9 @@
 // The stub's plan clash warnings (REQ-010 d, contract 0.7.0), from the contract's `twoVersions` and `clashesUnread`
 // examples of getIncoming and getDraftPreview. The project with several templates answers both operations with the
-// examples' groups; the draft adds a group of the stub's own with hostile names and a remedy, which getIncoming never
-// names. `StubProjects.loseClashes` then makes its plans answer that the clashes could not be read.
+// examples' groups, then a group of the stub's own with hostile names; the draft's has a remedy, which getIncoming
+// never names. `StubProjects.loseClashes` then makes its plans answer that the clashes could not be read.
 
-import type { ClashGroup, PlanClashes } from "../src/lib/api/clash-types.ts";
+import type { ClashGroup, ClashRemedy, PlanClashes } from "../src/lib/api/clash-types.ts";
 import type { DraftPreview } from "../src/lib/api/draft-types.ts";
 import type { Incoming } from "../src/lib/api/types.ts";
 import type { ContractExamples } from "./examples.ts";
@@ -23,7 +23,7 @@ export const CLASH_HOSTILE_ENTRY = { fragment: `rules/${HOSTILE.rlo}`, target: `
 /** The examples' groups; the draft's then the hostile group. */
 export function twoVersionsClashes(examples: ContractExamples): StubClashes {
   const read = clashesOf(examples, "twoVersions");
-  return { incoming: read.incoming, draft: withHostileGroup(read.draft) };
+  return { incoming: withHostileGroup(read.incoming, null), draft: withHostileGroup(read.draft, hostileRemedy()) };
 }
 
 /** The word alone, as the contract's `clashesUnread` examples hold it. */
@@ -37,20 +37,25 @@ function clashesOf(examples: ContractExamples, example: string): StubClashes {
   return { incoming: incoming.clashes, draft: draft.clashes };
 }
 
-function withHostileGroup(clashes: PlanClashes): PlanClashes {
+function withHostileGroup(clashes: PlanClashes, removedBy: ClashRemedy | null): PlanClashes {
   if (clashes.state === "unread") {
     throw new Error("the contract's twoVersions example lost its groups");
   }
-  return { state: "read", groups: [...clashes.groups, hostileGroup()] };
+  return { state: "read", groups: [...clashes.groups, hostileGroup(removedBy)] };
 }
 
-/** Two versions, with a remedy, every name hostile: only two version pins have a remedy. */
-function hostileGroup(): ClashGroup {
+/** The remedy of the draft's hostile group, its names hostile: only two version pins have one. */
+function hostileRemedy(): ClashRemedy {
+  return { release: label(`${HOSTILE.zwsp}@1.1`), links: label(`${CLASH_HOSTILE_TEMPLATE}@3.0`) };
+}
+
+/** Two versions, every name hostile. */
+function hostileGroup(removedBy: ClashRemedy | null): ClashGroup {
   return {
     template: label(CLASH_HOSTILE_TEMPLATE),
     replaced: { kind: "version", version: "2.0", commit: null },
     used: { kind: "version", version: "3.0", commit: null },
-    removedBy: { release: label(`${HOSTILE.zwsp}@1.1`), links: label(`${CLASH_HOSTILE_TEMPLATE}@3.0`) },
+    removedBy,
     entries: [{ fragment: label(CLASH_HOSTILE_ENTRY.fragment), target: label(CLASH_HOSTILE_ENTRY.target) }],
   };
 }

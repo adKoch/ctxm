@@ -4,6 +4,7 @@
 // order. Updating stays with the CLI; the screen names the command that applies exactly this plan.
 import type { Label } from "../lib/api/types";
 import DiffLines from "../lib/DiffLines.svelte";
+import ClashWarning from "../lib/draft/ClashWarning.svelte";
 import ReviewNotes from "../lib/draft/ReviewNotes.svelte";
 import WrittenBy from "../lib/draft/WrittenBy.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
@@ -40,6 +41,7 @@ const incoming = $derived(context.api.getIncoming(project.raw));
     {#if found.upToDate}
       <p class="up-to-date" role="status">Up to date: the library has nothing new for this project.</p>
     {/if}
+    <ClashWarning clashes={found.clashes} />
     {#if found.files.length > 0}
       <Card label="files of the update">
         <div class="scroll">

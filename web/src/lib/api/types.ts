@@ -1,6 +1,6 @@
-// The API contract, docs/api/openapi.yaml (components/schemas): the shared schemas and the library side here, the
-// project side in `project-types.ts`, the template editor's in `author-types.ts`. Field names and fixed words are
-// the contract's; keep them in step with it.
+// The API contract, docs/api/openapi.yaml (components/schemas): the shared schemas and the library side here; the
+// template editor's, a plan's clashes, the project side and the versions in the four files re-exported below.
+// Field names and fixed words are the contract's; keep them in step with it.
 
 export type * from "./author-types";
 export type * from "./clash-types";
