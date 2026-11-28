@@ -393,3 +393,12 @@ file at the RC.
   fingerprint cannot hold (`_`, a leading `.`, `+`, `@`, space) are refused with their own message, though ctxm accepts
   some. Accepted for 0.8: the collector fails closed on a name it cannot record; widening `tasks.csv` is a format
   change, kept as proposal `collector-template-name-underscore`. Inspector round 3, the last, on the fix.
+- AD-A8 inspection r3 (last round): 0 blocking, 4 nits. Merged in the library (b6a9e6c, check 0). Nits 1-2 are
+  untested guards against a smuggled template (network-security rule 13: a boundary rule without its abuse test is
+  not done), nit 3 a missing size cap (rule 1), nit 4 untested refusal branches. Main places all 4 as a follow-up item
+  `AD-REQ-009-A8-followups` (problem-solver, library), done before AD-T-C, rather than a fourth round on the merged
+  item. Nit 3: cap template names at 255 bytes in the collector (fail closed, its own message), documented in
+  `docs/metrics-format.md`.
+- 5B submitted (0942d03a). Main accepts: the words test covers the marks only (the other enums kept as proposal
+  `api-enum-words-tests`); the shared version-grammar list instead of a `regex` dev-dependency (no new dependency);
+  `routes.ts` at about 206 lines under the hard limit (inspector to judge the split).
