@@ -493,3 +493,5 @@ file at the RC.
   - Case "a 0.7 draft without pins holding a never-released template": accepted. Applying it records a commit pin at
     the current commit, the review names it, and the normal question confirms it: that is "only through a commit
     pin" (f). T-4 checks the review says so.
+- 4G r2: inspector 0 blocking, 2 nits (the no-remedy test never reaches the trial; a test page line). Merged
+  (a2f80c45, 2 rounds, check and audit 0). Both nits go to 4J's notes (core, next).
