@@ -4,8 +4,9 @@
 //! review was shown (rule 8), so it is none of them.
 
 use crate::cli::Command;
-use crate::commands::TemplateCommand;
+use crate::commands::{TemplateCommand, UpdateArguments};
 
+/// Which review a run's user must see before anything is written, and so what its refusal says.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReviewedRun {
     /// `--dry-run`: the review is all it prints.
@@ -40,17 +41,14 @@ impl ReviewedRun {
 
 /// The run `command` makes, when its review must be seen. Every template subcommand is named, so
 /// a new one cannot compile without saying whether it asks.
+// Over 20 lines for the reason above: one arm per command, no wildcard (clean-code 22).
 pub fn of(command: &Command) -> Option<ReviewedRun> {
     match command {
         Command::Apply(arguments) => {
             unless_yes(&arguments.yes, arguments.dry_run, ReviewedRun::Asked)
         }
         Command::Update(arguments) => {
-            let asked = match arguments.all {
-                Some(_) => ReviewedRun::AskedPerProject,
-                None => ReviewedRun::Asked,
-            };
-            unless_yes(&arguments.yes, arguments.dry_run, asked)
+            unless_yes(&arguments.yes, arguments.dry_run, update_asks(arguments))
         }
         Command::Unapply(arguments) => {
             unless_yes(&arguments.yes, arguments.dry_run, ReviewedRun::Asked)
@@ -69,6 +67,14 @@ pub fn of(command: &Command) -> Option<ReviewedRun> {
         | Command::Serve { .. }
         | Command::Config(_)
         | Command::Version => None,
+    }
+}
+
+/// `update --all` asks once per project, which no `--yes` answers; one template asks once.
+fn update_asks(arguments: &UpdateArguments) -> ReviewedRun {
+    match arguments.all {
+        Some(_) => ReviewedRun::AskedPerProject,
+        None => ReviewedRun::Asked,
     }
 }
 

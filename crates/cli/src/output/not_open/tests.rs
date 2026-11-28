@@ -10,6 +10,8 @@ fn the_access_mode_is_the_low_bits_of_the_octal_flags() {
     assert_eq!(access_mode_of(reopened), Some(0o2));
 }
 
+// catches: fdinfo without a readable `flags:` line given an access mode (write-only above all), so
+// a stdout that was not open passes as a shell redirect.
 #[test]
 fn fdinfo_without_readable_flags_has_no_access_mode() {
     assert_eq!(access_mode_of("pos:\t0\n"), None);

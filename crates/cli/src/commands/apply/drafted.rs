@@ -121,7 +121,8 @@ impl Session<'_> {
     }
 }
 
-/// Plans the draft at the library's current commit, as `ctxm draft show` does.
+/// Plans the draft as `ctxm draft show` does: each template at its pin, one without a pin at the
+/// library's current commit.
 struct Planner<'a> {
     library: &'a GitLibrary,
     draft: &'a Draft,
