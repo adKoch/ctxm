@@ -530,3 +530,18 @@ file at the RC.
   Also in 4J before it submits: the wiki lines its own moves made wrong (its `Docs:` lines: `covers:` paths, the
   `Fingerprint` path, the D1 and `DefaultLeaves` advice, `NeedsVersion`), and a full `scripts/check.sh` on the
   last commit.
+- 4H r1: reviewer PASS; inspector 3 blocking, 11 nits. Rulings for fix r1:
+  - Finding 1: a library location that cannot be resolved (no home, a config that cannot be read, a relative path)
+    leaves the facts out with a `note:` saying why; the files are listed and the exit code is as before. A test
+    through the binary with no home and no `CTXM_LIBRARY` on a conflicted project: exit 2.
+  - Finding 2: only `Pin(Moved | Gone)` is refused; every other library error, `Pin(Library(_))` included, gives the
+    `note:`.
+  - Finding 3: binary tests of the moved and the gone version pin in `status`, human and `--porcelain`, through
+    `expected_runs::refused` (project and library unchanged).
+  - Nits 4-13: fixed as written (5: the note is written by a function named for writing it, the query returns only a
+    value; 10: scope widens to `crates/cli/src/cli.rs` for `status --help`). Nit 14 (one invalid template drops every
+    template's facts) is a feel item for RC.
+  - Proposals: `named_at_pin` into the shared module goes to 4L; the trailing version on `up-to-date`/`unapplied` is
+    a new request, not 0.8 (kept as a proposal, listed in the RC report); the clash warning in plan reviews is
+    REQ-010 d and acceptance "two versions write one entry" ("when the project is planned … a warning names the
+    entry"), owned by no item: `planner` adds the item (replan).
