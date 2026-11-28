@@ -728,3 +728,18 @@ file at the RC.
   the bad-value echo.
 - v0.8-cli-followups report 2 (13d1b39d): the `--yes` echo bounded at 64 printed characters; `escaped_cut` removed
   from the cli crate. Inspector ∥ reviewer r1 on 8d72d71f + 13d1b39d.
+- 4K stopped before any change (too large: four crates, the contract and the stub, about 25 asks; and the shared
+  contract cases need a pattern none exists for). Main splits it as proposed, keeping the crate rule:
+  - `REQ-010-4Ka-release-store-core` (foundation-worker; core + library-git, boundary yes): the original 4K parts,
+    `one-commit-id-check`, core `pin_words()` and the clash-state words, `flatten_at` returning its release (a return
+    type that derefs to `Flattened`, so the CLI compiles untouched), the abuse cases through the binary in
+    `tests/e2e/src/lock_pins.rs`.
+  - `REQ-010-4Kb-server-followups` (standard-worker; server, contract, stub, web tests, boundary yes; after 4Ka):
+    every server, contract and stub note given to 4K.
+  - `REQ-010-4Kc-e2e-fixtures` (standard-worker; `tests/e2e/src` and the server tests' fixtures; after 4Ka and
+    `v0.8-cli-followups`): the fixture notes.
+  - The shared contract cases: one generic case file over the `ReleaseStore` port, included with `#[path]` by the
+    core's tests (on the double) and by `library-git`'s tests (on the adapter). No new crate and no new dependency
+    edge; the double stays under `cfg(test)`. The adapter builds its shared-prefix case its own way. Main's decision
+    on the owner's delegation; it sets the pattern for future ports and is recorded for the RC report as a proposed
+    ADR-023.
