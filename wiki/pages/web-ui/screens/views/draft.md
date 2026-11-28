@@ -5,7 +5,7 @@ reviewed: 2026-11-28
 # A project's templates and its draft in the web UI
 
 How the UI shows several templates, the project's own layer and a draft's preview, read-only (TSK-163; REQ-009 §2.4,
-§2a.7), from contract 0.6.0's answers (`../../../server/draft-api.md`).
+§2a.7), from contract 0.7.0's answers (`../../../server/draft-api.md`).
 
 ## Project page
 - Each file's writers come from `FileStatus.templates` and `own` through `lib/draft/WrittenBy.svelte`: template names
@@ -21,21 +21,20 @@ How the UI shows several templates, the project's own layer and a draft's previe
 
 ## Draft screen (`#/project/<path>/draft`)
 - `lib/draft/`: `words.ts` (the CLI's words: `OWN`, `EXISTING`, `NO_LONGER_MANAGED`; `writersOf`, `markedLines`,
-  `isLeftBehind`), `DraftSetup` (templates in order, own targets, the library-moved note), `DraftFileTable` (one row
-  per file, *Show*), `DraftFile` (the opened file), `MarkedLines`, `ReviewNotes` (also used by the incoming review),
-  `ClashWarning` (also the incoming screen's).
+  `isLeftBehind`; the screen's own `pinWords`), `DraftSetup` (templates in order, own targets, the library-moved
+  note), `DraftFileTable` (one row per file, *Show*), `DraftFile` (the opened file), `MarkedLines`, `ReviewNotes`
+  (also used by the incoming review), `ClashWarning` (also the incoming screen's).
 - A file left behind is `change === "keep" && !managed`, the CLI's `kept_unmanaged` (`crates/cli/src/porcelain/draft.rs`)
   (`../../../cli/draft-command/README.md`): a warning badge in its row and a note when opened.
 - `markedLines` splits content as the contract counts `lineSources` (after each LF, a last line without one counted)
   and drops a CRLF's CR; other hidden characters show as `\u{X}` (`typedText`). Base64 content gets no lines.
 - Each line's source is a `Badge` holding the words (or the template's name), tone info / accent / neutral as a second
   sign only. A template line can name a linked template not in `DraftPreview.templates`.
-- `ClashWarning` (with `pinWords` of `clash-words.ts`) shows a plan's `clashes` on this screen and the incoming one: per
-  group the
-  template, its two pins in words (`version 2.0`, `commit 3f2c1a9e0b7d`), the entries as `fragment → target`, and the
-  remedy (`removedBy`) or "No newer release removes this clash."; a remedy only the draft's plan has (`getIncoming`
-  names none). `unread` shows a `role="status"` note headed by the badge "clashes not read", saying this does not mean
-  nothing clashes; no groups shows nothing. Names are `Shown` labels; the `warning: clash` badge is the word beside the
+- `ClashWarning` shows a plan's `clashes` on this screen and the incoming one: per group the template, its two pins
+  in words (`version 2.0`, `commit 3f2c1a9e0b7d`), the entries as `fragment → target`, and the remedy (`removedBy`)
+  or "No newer release removes this clash."; a remedy only the draft's plan has (`getIncoming` names none). `unread`
+  shows a `WarningNote` (`role="status"`) headed by the badge "clashes not read", saying this does not mean nothing
+  clashes; no groups shows nothing. Names are `Shown` labels; the `warning: clash` badge is the word beside the
   warning tone.
 - `draftCommit` is text from outside (`draft.toml`): shown through `typedText`, never as a Label.
 - `409 no-draft` shows a `role="status"` note, not an error box.
@@ -47,4 +46,6 @@ Projects › project › Draft.
 ## Stub and tests
 `stub/draft-cases.ts`: `/home/me/shooter` (`SEVERAL`) from the examples `severalTemplates` (status, incoming) and
 `addingNix` (draft), plus `rules.md` (a `claude-base` line, hostile own lines) and a withheld `.env`. Every other
-stub project answers `no-draft`. Tests: `draft.test.ts`, `draft-words.test.ts`, `project-templates.test.ts`.
+stub project answers `no-draft`. `stub/clash-cases.ts` gives `SEVERAL`'s plans the examples' clash groups and one of
+names the server can send (markup, quotes, an NBSP); `loseClashes` makes them `unread`. Tests: `draft.test.ts`,
+`draft-words.test.ts`, `clash-warning.test.ts`, `project-templates.test.ts`.

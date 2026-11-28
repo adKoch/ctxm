@@ -1,23 +1,24 @@
 <script lang="ts">
-// A plan's clash warning (`clashes` of getIncoming and getDraftPreview; REQ-010 d), as `ctxm status` words it: per
-// template and pair of pins, the entries both write and the newer release that removes the clash. Clashes the plan
-// could not read are said in words, never shown as "nothing clashes"; none to show says nothing. The incoming update
-// and the draft both show it.
+// A plan's clash warning (`clashes` of getIncoming and getDraftPreview; REQ-010 d), what `ctxm status` warns of in the
+// screen's own words: per template and pair of pins, the entries both write and the newer release that removes the
+// clash. Clashes the plan could not read are said in words, never shown as "nothing clashes"; none to show says
+// nothing. The incoming update and the draft both show it.
 import type { PlanClashes } from "../api/clash-types";
 import Shown from "../Shown.svelte";
 import Badge from "../ui/Badge.svelte";
 import Card from "../ui/Card.svelte";
-import { pinWords } from "./clash-words";
+import WarningNote from "../ui/WarningNote.svelte";
+import { pinWords } from "./words";
 
 let { clashes }: { clashes: PlanClashes } = $props();
 </script>
 
 {#if clashes.state === "unread"}
-  <p class="clashes-unread" role="status">
+  <WarningNote role="status">
     <Badge tone="warning">clashes not read</Badge>
     The library could not be read to check whether two versions of a template write the same entries. This does not mean
     nothing clashes.
-  </p>
+  </WarningNote>
 {:else if clashes.groups.length > 0}
   <Card label="clash warning">
     {#snippet header()}
@@ -55,13 +56,6 @@ let { clashes }: { clashes: PlanClashes } = $props();
 {/if}
 
 <style>
-.clashes-unread {
-  border-left: 4px solid var(--color-warning-border);
-  background: var(--badge-warning-bg);
-  color: var(--badge-warning-text);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
-}
 .clash-groups {
   margin: 0;
   padding: 0;

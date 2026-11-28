@@ -1,7 +1,9 @@
-// How the UI words a project's parts and a draft's lines, as the CLI does (`ctxm status`, `ctxm draft show`): the
-// project's own layer is "the project's own", never the lock's `.`; a line on disk already is "already in the file";
-// a file a dropped part leaves behind is "kept as it is; no longer managed" (wiki: cli/draft-command/README.md).
+// How the UI words a project's parts, a draft's lines and a clash's pins, as the CLI does where it names them
+// (`ctxm status`, `ctxm draft show`): the project's own layer is "the project's own", never the lock's `.`; a line on
+// disk already is "already in the file"; a file a dropped part leaves behind is "kept as it is; no longer managed"
+// (wiki: cli/draft-command/README.md). A pin is the screen's own: a version, a commit, or the library as opened.
 
+import type { ClashPin } from "../api/clash-types";
 import type { LineSource, PreviewedFile } from "../api/draft-types";
 import type { Content, Label } from "../api/types";
 import { typedText } from "../visible";
@@ -64,4 +66,18 @@ export function linesOf(text: string): string[] {
     lines.pop();
   }
   return lines.map((line) => (line.endsWith("\r") ? line.slice(0, -1) : line));
+}
+
+/**
+ * `version 2.0`, `commit 3f2c1a9e0b7d` (a full id is long) or `the library as opened`; version and commit are plain
+ * ASCII. The `?.` stays until the contract ties a pin's kind to its field.
+ */
+export function pinWords(pin: ClashPin): string {
+  if (pin.kind === "version") {
+    return `version ${pin.version}`;
+  }
+  if (pin.kind === "commit") {
+    return `commit ${pin.commit?.slice(0, 12)}`;
+  }
+  return "the library as opened";
 }

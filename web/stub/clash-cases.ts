@@ -1,7 +1,8 @@
 // The stub's plan clash warnings (REQ-010 d, contract 0.7.0), from the contract's `twoVersions` and `clashesUnread`
 // examples of getIncoming and getDraftPreview. The project with several templates answers both operations with the
-// examples' groups, then a group of the stub's own with hostile names; the draft's has a remedy, which getIncoming
-// never names. `StubProjects.loseClashes` then makes its plans answer that the clashes could not be read.
+// examples' groups, then a group of the stub's own with hostile names the server can send (markup, quotes, an NBSP;
+// it refuses control and invisible characters in a path before any plan); the draft's has a remedy, which
+// getIncoming never names. `StubProjects.loseClashes` then makes its plans answer that the clashes could not be read.
 
 import type { ClashGroup, ClashRemedy, PlanClashes } from "../src/lib/api/clash-types.ts";
 import type { DraftPreview } from "../src/lib/api/draft-types.ts";
@@ -15,12 +16,14 @@ export interface StubClashes {
   draft: PlanClashes;
 }
 
+const NBSP = String.fromCodePoint(0xa0);
+
 /** The template of the stub's hostile clash group: markup in its name. */
 export const CLASH_HOSTILE_TEMPLATE = HOSTILE.markup;
-/** Its fragment, with an RLO, and its target, with a ZWSP. */
-export const CLASH_HOSTILE_ENTRY = { fragment: `rules/${HOSTILE.rlo}`, target: `${HOSTILE.zwsp}.md` } as const;
+/** Its fragment, with quotes and an NBSP, and its target, with an NBSP. */
+export const CLASH_HOSTILE_ENTRY = { fragment: `rules/"quoted"${NBSP}notes.md`, target: `no${NBSP}break.md` } as const;
 
-/** The examples' groups; the draft's then the hostile group. */
+/** The examples' groups, then the hostile group: the draft's with a remedy, the update's without. */
 export function twoVersionsClashes(examples: ContractExamples): StubClashes {
   const read = clashesOf(examples, "twoVersions");
   return { incoming: withHostileGroup(read.incoming, null), draft: withHostileGroup(read.draft, hostileRemedy()) };
@@ -46,7 +49,7 @@ function withHostileGroup(clashes: PlanClashes, removedBy: ClashRemedy | null): 
 
 /** The remedy of the draft's hostile group, its names hostile: only two version pins have one. */
 function hostileRemedy(): ClashRemedy {
-  return { release: label(`${HOSTILE.zwsp}@1.1`), links: label(`${CLASH_HOSTILE_TEMPLATE}@3.0`) };
+  return { release: label(`no${NBSP}break@1.1`), links: label(`${CLASH_HOSTILE_TEMPLATE}@3.0`) };
 }
 
 /** Two versions, every name hostile. */

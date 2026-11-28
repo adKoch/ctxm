@@ -5,6 +5,7 @@
 import type { DraftPreview } from "../api/draft-types";
 import Shown from "../Shown.svelte";
 import Card from "../ui/Card.svelte";
+import WarningNote from "../ui/WarningNote.svelte";
 import { typedText } from "../visible";
 import { OWN } from "./words";
 
@@ -22,7 +23,7 @@ function punctuationAfter(index: number): string {
 </script>
 
 {#if draft.libraryChanged}
-  <p class="library-changed" role="status">
+  <WarningNote role="status">
     <strong>The library changed since the draft was made</strong>
     (at commit
     <code>{shortCommit(draft.draftCommit)}</code>): planned at commit <code>{draft.commit.slice(0, 12)}</code>.
@@ -31,7 +32,7 @@ function punctuationAfter(index: number): string {
     {#each draft.changedTemplates as template, index (template.raw)}
       <Shown label={template} wrap="anywhere" />{punctuationAfter(index)}
     {/each}
-  </p>
+  </WarningNote>
 {/if}
 <Card label="the draft">
   {#snippet header()}
@@ -70,13 +71,6 @@ function punctuationAfter(index: number): string {
 </Card>
 
 <style>
-.library-changed {
-  border-left: 4px solid var(--color-warning-border);
-  background: var(--badge-warning-bg);
-  color: var(--badge-warning-text);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
-}
 .setup {
   margin: 0;
 }
