@@ -221,3 +221,9 @@ file at the RC.
   writes less. The inspector's two proposals (tag characters and variation selectors; hidden characters in file
   names) are inside `library-hidden-characters-lint` and tighten it: taken into the fix round.
 - 4B fix r1: "linked later" kept for templates the caller lists directly (ADR-022 §1 reads a list as linked in order); the owner judges the wording at RC acceptance. W3: the glossary note "layer" vs "own layer".
+- 4B inspection r2: 1 blocking (the remedy is still false when the linker itself is reached twice, or reached from
+  inside a release), 1 nit. Decided, so the rule stops depending on the shape: a remedy is named only when the whole
+  request, flattened again with the candidate release read in place of the linker at every place the project can
+  change (a template the caller lists, or one reached without a version), leaves no layer of the older version; a
+  linker reached from inside a release is not changeable, so no remedy is named. A false "would remove" is worse
+  than none. Fix round 2; inspector round 3 is the item's last.
