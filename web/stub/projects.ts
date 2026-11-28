@@ -2,6 +2,7 @@
 // lock and the conflicted flag; a resolution is written only when its plan identifier is the reviewed one.
 
 import type { ConflictView, ProjectList, ProjectStatus, Resolved } from "../src/lib/api/types.ts";
+import { unreadClashes } from "./clash-cases.ts";
 import type { ContractExamples } from "./examples.ts";
 import { isDenylisted, label, refusal, type StubResponse, shownOf } from "./names.ts";
 import { COMMIT, type StubFile, type StubProject, stubProjects } from "./project-cases.ts";
@@ -89,6 +90,17 @@ export class StubProjects {
   /** Makes the next `resolveConflict` that passes its checks fail with this refusal, writing nothing. */
   failNextWrite(response: StubResponse): void {
     this.#nextWriteFailure = response;
+  }
+
+  /** Makes the project's plans answer that their clashes could not be read, as after a library that failed. */
+  loseClashes(project: string): void {
+    const found = this.#projects.get(project);
+    if (found?.incoming === undefined || found.draft === undefined) {
+      throw new Error(`the stub has no update and draft for ${project}`);
+    }
+    const unread = unreadClashes(this.#examples);
+    found.incoming = { ...found.incoming, clashes: unread.incoming };
+    found.draft = { ...found.draft, clashes: unread.draft };
   }
 
   #present(raw: string, then: (project: StubProject) => StubResponse): StubResponse {

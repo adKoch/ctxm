@@ -16,6 +16,7 @@ use ctxm_core::library::{escaped, Library};
 use ctxm_core::rendering::ProjectBuiltins;
 use serde::Serialize;
 
+use super::incoming::clashes::Clashes;
 use super::library::open_library;
 use super::project::Project;
 use super::request::Params;
@@ -40,6 +41,7 @@ struct DraftPreviewAnswer {
     changed_templates: Vec<Label>,
     plan_id: String,
     files: Vec<PreviewedFile>,
+    clashes: Clashes,
 }
 
 pub async fn get_draft_preview(
@@ -79,6 +81,7 @@ fn answer(project: &Project, draft: &Draft, preview: DraftPreview) -> DraftPrevi
         changed_templates: Label::all(&preview.changed_templates),
         draft_commit: preview.draft_commit,
         commit: preview.commit,
+        clashes: Clashes::of(&preview.clashes),
         plan_id: preview.id,
         files: preview.files.iter().map(PreviewedFile::of).collect(),
     }

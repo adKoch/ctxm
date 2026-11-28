@@ -109,6 +109,18 @@ raw and percent-encoded.
   entry per line (`template` with its name, `own`, or `existing`: already in the file) and `diff` against the file
   on disk. Reading only: the UI never writes a draft. No draft is `409 no-draft`; a stored draft that does not read
   `409 draft-unreadable`; a draft without templates, or one that cannot be planned, `422 plan-refused`.
+- **Clash warning** (`clashes` on `getIncoming` and `getDraftPreview`, contract 0.7.0; REQ-010 d): the warning the
+  plan carries (`UpdatePlan::clashes`, `DraftPreview::clashes`), as the `clash` record of `ctxm status` names it.
+  `{ state: read, groups }` lists one group per template and pair of pins whose layers write the same entries: the
+  `template`, the `replaced` pin and the `used` one (the layer linked later, whose entries are written), each a
+  word (`version`, `commit`, `now`: the core's `LayerPin::name`) with its version or commit, `removedBy` (a newer
+  release that would remove the clash and what it links, each `<template>@<version>`, or null) and the `entries`
+  (fragment and target). No group means nothing clashes. `{ state: unread }` means the library could not be read
+  for the clashes: it is never "nothing clashes", it carries no reason (the store's words can name paths of the
+  machine; `ctxm status` in the project gives it), and the plan, its `planId` and the status are the same either
+  way: the warning informs and never decides the write. `getIncoming` plans every template at its latest release,
+  so a remedy shows where a draft holds a template at an older version. Names and paths are labels; an entry is
+  its two paths and never content, so a clash on a denylisted target names the path alone.
 - **Resolve** with `content` writes that content to the conflicted file and clears its flag in one all-or-nothing
   `write_all`: the refusals are `plan_resolve`'s, checked against the content as if it were on disk (no marker may
   be left). Without `content` it is `ctxm resolve`: the file on disk is checked and only the lock changes. Either way
@@ -219,6 +231,7 @@ not be able to drive it.
   | `getLocalDiff` | listed with its state, `withheld: true` and no `lines`; also when asked for with `file=` |
   | `getIncoming` | its `ReviewedFile` has `withheld: true`; `lines` hold no line of its diff |
   | `getDraftPreview` | its file has `withheld: true`, `content: null`, no `lineSources` and no `diff` |
+  | `clashes` of both plan replies | named as an entry's `target` (a path only; a clash carries no content) |
   | `getFragment` | `withheld: true`, `content: null` (a directory's file list is names only and stays) |
   | `getConflict` | `403 denied-path` |
   | `planResolution`, `resolveConflict` | with `content`: `403 denied-path`; without: allowed (only the lock changes), `lines` empty |

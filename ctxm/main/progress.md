@@ -209,3 +209,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 18:20: 4L merged (dc5a79f8, 2 rounds; nits and two boundary defects to 4Q). 4P reviewer PASS, inspector r1 running. Next after 4P: 4Q (cli, after 4P and 4L) ∥ 4R (server, after 4P).
 - 18:25: 4P r1: reviewer PASS, inspector 1 blocking (wiki note) + 12 nits; fix r1 running. Only writer now: 4P fix. 4Q/4R wait for 4P.
 - 18:42: 4P merged (37c4a2b5, 2 rounds). 4Q (standard-worker, cli) and 4R (foundation-worker, server/contract/web client, boundary yes) start from main.
+- 19:03: 4Q submitted (451bf126); inspector ∥ reviewer r1. 4R running.
+- 19:11: 4Q r1: reviewer PASS, inspector 2 blocking + 13 nits; fix r1 running (two proposals taken in). 4R submitted (c81926d6), four points ruled; inspector ∥ reviewer r1.
+- 19:18: 4R r1: reviewer PASS, inspector 1 blocking (README contradiction) + 8 nits; merge held; fix r1 running (finding 1, nits 2-3; rest to 4K). 4Q told to leave line 28 until 4R merges. 4Q fix r1 running.
+- 19:26: 4R merged (33844cb4, 2 rounds). 5V (standard-worker, web) and v0.8-query-fields-refused (problem-solver, server) start. 4Q fix r1 running; told to merge main and rewrite line 28.

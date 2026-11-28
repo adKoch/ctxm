@@ -3,6 +3,7 @@
 // the contract's; keep them in step with it.
 
 export type * from "./author-types";
+export type * from "./clash-types";
 export type * from "./project-types";
 export type * from "./version-types";
 

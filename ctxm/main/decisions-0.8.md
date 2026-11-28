@@ -624,3 +624,57 @@ file at the RC.
   line to say where the CLI and API show it (4R's names the API side in its own pages). Nit 2 joins 4N's
   `line_at_commit` removal.
 - 4Q and 4R start (both after 4P; no shared area). 4R is a foundation item, now on its file's model.
+- 4Q submitted (451bf126). Main accepts the files outside the scope line (the 4L notes name them; the boundary fixes
+  need `main.rs`, `config.rs`, `error.rs`). `NO_COLOR` and a closed pipe are not saved tests (status has none; the
+  warning is plain text, and a test asserts no ESC): T-4 checks both through the binary. `config library`'s byte tests
+  stand for its abuse case; T-4 adds a binary run with a snapshot. Proposals kept: `diff-incoming-help-no-warning`,
+  `shared-left-out-note`.
+- 4Q r1: reviewer PASS (1 nit); inspector 2 blocking, 13 nits. Rulings for fix r1:
+  - Finding 1: a clap refusal keeps clap's whole error statement (its lines up to the usage or tip block, joined with
+    "; "), escaped and cut at 300, so a missing argument is named; the hint names the command's own help (`ctxm
+    <command> --help`). A missing subcommand prints the command's help on stderr with exit 1, as before 4Q (ctxm's own
+    text). Tests: each missing-argument command names its argument; bare `ctxm`, `ctxm draft` print help, exit 1.
+  - Finding 2: records keep the order 0.7 documented; the `clash` records go after them: after the downgrade `mark`
+    records of an update plan, after the `conflict` records of `up-to-date`, after every `draft-*` record of `draft
+    show` and the draft apply, before `change`/`conflict` of a plan. `docs/cli.md`'s rows say so; tests pin each.
+    The human order stays (the warning before the files).
+  - Nit 3: `draft show --out` gives the warning with its summary (and the records in porcelain); `draft show <file>`
+    stays without (its stdout is the file); the docs qualify both.
+  - Nit 6: line ends are restored to CRLF only when every line end of the file is CRLF; a file with mixed ends keeps
+    toml_edit's; a `library` key that is a table is refused, one line, nothing written. Tests.
+  - The two proposals are taken here (4Q touches both and is `boundary: yes`): `config library` writes through a
+    temporary file and a rename (cli rule 10), and the reason of the `left out` notes is cut as refusals are.
+  - Nits 4, 5, 7-14 fixed as written (5: the note names the project in `update --all`; 13: `update --all` porcelain,
+    the unread note in update, `draft show` and `unapply --template`, and the `damage_manifest` doc). Nit 15: the
+    two-versions README line names the CLI reviews only; 4R adds the API replies to it (4R's scope gains the page).
+  - The inspector's `Docs:` lines in 4Q's scope are fixed.
+- 4R submitted (c81926d6). Main rules its four points: (1) `clashes` as a state union (`read` with groups, `unread`
+  alone) rather than a boolean beside a list: accepted, it carries the 4P r1 ruling across the boundary; (2) the new
+  `wiki/pages/server/plan-warnings/` folder and its `server/README.md` row: accepted (the scoped pages were full);
+  (3) `getIncoming` names no remedy (an update moves every listed template to its latest release, so none is newer):
+  accepted, 5V and T-4 expect the remedy on the draft screen only; (4) `PinKind` lists `now` though no plan sends it:
+  accepted, a total mapping of the core's words (rule 9). The two-versions README line 28 is written whole by 4Q's
+  fix round (CLI reviews and the two replies), not by 4R. Proposals: the unopenable-release fixture and the shared
+  two-versions fixture for the server tests go to 4K; core `pin_words()` and a core word for the clash state go to 4K
+  (rule 9: the state word is today the server's serde tag); 4N keeps `unread()` removable; "why clashes were not
+  read" on the web is an RC feel item.
+- 4R added the API paragraph under the two-versions README line 28 itself (0770d9c1, its earlier queued note); main's line about 4Q writing it whole is withdrawn: 4Q's line 28 names the CLI reviews only, as first ruled. Inspector and reviewer told to judge at 0770d9c1.
+- 4R review r1: PASS. Its observation: an undeclared query field (`&evil=1`) is ignored with 200 on every operation.
+  Network-security rule 1 says reject undeclared properties, so this is a defect from before 4R, not a choice. Main
+  places it as a small fix item `v0.8-query-fields-refused` (problem-solver, `crates/server`, boundary yes): every
+  operation refuses a query field the contract does not declare with 400 `bad-request`, nothing written, a test per
+  operation group; runs after 4R merges (same crate), before T-4.
+- 4R r1: reviewer PASS; inspector 1 blocking (the two-versions README contradicts itself: line 28 says the API does
+  not yet show the warning beside 4R's new paragraph saying it does), 8 nits. Main had first ruled the line 4Q's, then
+  4R's paragraph landed; the merge is held until it is fixed (an inspector's blocking finding is not overruled).
+  Rulings for 4R fix r1: line 28 loses "and the API" (it says only the CLI does not yet show it); 4Q leaves line 28
+  alone and rewrites it after 4R merges, merging main first. Nits 2 (`types.ts` re-exports `clash-types.ts`) and 3
+  (the stub's hostile group: two version pins, in the draft reply only) are fixed here, since 5V builds on them.
+  Nits 4-9 and the proposals go to 4K's notes (the shared module out of `incoming/`, a forced `pin_words()`, the
+  4 KB test's sizes, `ClashPin` as a `oneOf` over `kind` inside the unreleased 0.7.0, the test support, the stale
+  headers, the `Docs:` lines).
+- 4R r2: inspector 0 blocking, 2 nits. Merged (33844cb4, 2 rounds, check and audit 0). Both nits go to 5V (web, next
+  in `web/`): `types.ts` back to 200 lines or its reason line, with a true header; a hostile clash group without a
+  remedy in the stub's `getIncoming` if the update screen draws groups itself, and a test of the hostile `links`.
+- 5V starts (web, after 4R); `v0.8-query-fields-refused` starts (server, after 4R). 4Q is told to merge main and
+  rewrite the two-versions README line 28.

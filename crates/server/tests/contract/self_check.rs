@@ -65,3 +65,67 @@ fn the_check_refuses_a_version_outside_the_grammar() {
         );
     }
 }
+
+/// A `getIncoming` reply whose plan changes nothing, with `clashes` as given.
+fn incoming_with(clashes: &str) -> Reply {
+    let label = r#"{"raw":"a","shown":"a"}"#;
+    let commit = "0123456789abcdef0123456789abcdef01234567";
+    let plan = format!(
+        r#""source":"local","fromCommit":"{commit}","toCommit":"{commit}","upToDate":true,"planId":"{commit}{}","codeRunningChanges":0,"conflictedFiles":0,"files":[],"lines":[]"#,
+        &commit[..24]
+    );
+    let body = format!(
+        r#"{{"project":{label},"template":{label},"templates":[{label}],{plan},"clashes":{clashes}}}"#
+    );
+    reply(200, &body)
+}
+
+/// One clash group between two version pins, with `extra` added to the group, to its replaced
+/// pin and to its entry.
+fn clash_group([in_group, in_pin, in_entry]: [&str; 3]) -> String {
+    let label = r#"{"raw":"a","shown":"a"}"#;
+    let pin = |version: &str| format!(r#"{{"kind":"version","version":"{version}","commit":null"#);
+    format!(
+        r#"{{"state":"read","groups":[{{"template":{label},"replaced":{}{in_pin}}},"used":{}}},"removedBy":null,"entries":[{{"fragment":{label},"target":{label}{in_entry}}}]{in_group}}}]}}"#,
+        pin("2.0"),
+        pin("3.0")
+    )
+}
+
+/// catches: the contract check accepting a plan reply whose unread word carries the store's
+/// error text, or a clash with a field, a pin word or a state the contract does not name, so the
+/// server could send any of them unseen.
+#[test]
+fn the_check_refuses_an_undeclared_field_word_or_state_in_a_plans_clashes() {
+    let accepted = [
+        r#"{"state":"unread"}"#.to_string(),
+        r#"{"state":"read","groups":[]}"#.to_string(),
+        clash_group(["", "", ""]),
+    ];
+    for clashes in accepted {
+        assert!(
+            !is_refused("getIncoming", incoming_with(&clashes)),
+            "{clashes}"
+        );
+    }
+    let refused = [
+        r#"{"state":"unread","reason":"cannot open /home/owner/library"}"#.to_string(),
+        r#"{"state":"unread","groups":[]}"#.to_string(),
+        r#"{"state":"failed"}"#.to_string(),
+        r#"{"state":"read"}"#.to_string(),
+        r#"[]"#.to_string(),
+        clash_group([r#","headline":"h""#, "", ""]),
+        clash_group(["", r#","tag":"coding@2.0""#, ""]),
+        clash_group(["", "", r#","content":"KEY=1""#]),
+        clash_group(["", "", ""]).replace(
+            r#""kind":"version","version":"2.0""#,
+            r#""kind":"tag","version":"2.0""#,
+        ),
+    ];
+    for clashes in refused {
+        assert!(
+            is_refused("getIncoming", incoming_with(&clashes)),
+            "{clashes}"
+        );
+    }
+}

@@ -152,6 +152,7 @@ function hostileIncoming(): Incoming {
       stillConflicted(CRLF_FILE),
     ],
     lines: [],
+    clashes: { state: "read", groups: [] },
   };
 }
 
