@@ -184,3 +184,17 @@ file at the RC.
   version on `Ancestor`, an API contract change that is 5A's.
 - Proposals placed: `UnknownVersion { linked_from: None }` as not-found in the API → 5A; top-level per-template pins
   beside `Walk::include_reference` → 4D. 4B's `Docs:` lines (behaviours.md line 26; glossary "layer", "clash") → W3.
+
+## 5T's points (foundation-worker `REQ-012-5T-browser-drivers-look`, b684e805)
+- The kill check removes the `/tmp/ctxm-browser-XXXXXX` folder its own browser was given, guarded by form: not a new
+  write operation, the same delete `stopBrowser` already does, limited to the folder it created. Accepted.
+- The worker removed 5 folders its own KILL probe left (by exact name, all created 23:18:13). Main checked: the
+  owner's 30 folders of 2026-11-22 are all still there; one of 2026-11-27 (`ctxm-browser-I6loIe`) is left.
+- Edits outside the listed scope (`scripts/tsconfig.json`, `scripts/tsconfig.in-page.json`, `docs/scripts.md`):
+  accepted, named in 2H's note and the shared doc.
+- Changed existing tests: the refusal checks made to assert their kind (tightened), and `listeners.test.mjs`
+  making its socket folder in `/tmp` (a socket path is limited to 108 bytes): accepted.
+- Web-ui rule 12 read as "neither the page nor `main` scrolls sideways", a box that scrolls on purpose allowed:
+  accepted.
+- Proposals: the `script-checks.sh:3` comment → 5S; porting the remaining archive checks → T-5's needs, kept as a
+  proposal (`browser-archive-checks-left`). `Docs:` lines → W3.
