@@ -1,8 +1,7 @@
-//! Where the files of a planned fragment land in a project: a file fragment at its target, a
-//! directory fragment as one file per file below it, written files included.
+//! Where the files of a fragment land in a project: a file fragment at its target, a
+//! directory fragment as one file per file below it, in whatever store it is asked of.
 
-use super::overlay::PlannedStore;
-use crate::library::{FragmentItem, LibraryStore, StoreError};
+use super::{FragmentItem, LibraryStore, StoreError};
 
 /// One fragment file and the project path an apply writes it to.
 pub(super) struct Landing {
@@ -11,7 +10,7 @@ pub(super) struct Landing {
 }
 
 pub(super) fn landings(
-    store: &PlannedStore<'_>,
+    store: &dyn LibraryStore,
     fragment: &FragmentItem,
 ) -> Result<Vec<Landing>, StoreError> {
     let path = &fragment.fragment;

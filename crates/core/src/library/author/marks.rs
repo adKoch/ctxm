@@ -1,7 +1,7 @@
 //! Code marks of the planned entries (ADR-008 §2, ADR-019 §4): why a file an entry puts into a
 //! project can run code, from the same `risks_of` an apply uses.
 
-use super::landing::{landings, Landing};
+use crate::library::landing::{landings, Landing};
 use super::overlay::PlannedStore;
 use super::PlannedEntry;
 use crate::apply::{risks_of, CodeRisk};
