@@ -277,3 +277,9 @@ file at the RC.
 - New sourced file `metrics/places.sh` (and `project.sh`'s move): on the owner's RC list of collector files.
 - Proposal "escape the paths in the remaining raw tool lines": placed in AD-A8 (next writer in the collector area).
 - T-B fixes inspection r1: 1 blocking (the write check refuses a collection with nothing to write in a read-only metrics folder, which passed before), 4 nits; reviewer PASS. Decided: the write check runs only when the collection writes something; that run passes again, tested. Nits 2-5 in the same fix round.
+- 4C fix r1 (ff4c2d0f): the changed fixture in `unapply/tests/taking_out/pins.rs` (a release whose content differed
+  from the library at the same commit, a state a real library cannot have) accepted; its assertions are unchanged.
+  Contract 0.6.0 → 0.7.0 (minor, `toCommit`'s meaning described, no field changed): accepted; 5A joins this bump
+  instead of making a second one. Proposals: a server contract test of `getIncoming` refusing a moved/gone release →
+  5A; one layer for a commit pin at the opened commit and a version released there → 4G, before it calls
+  `clashes()` with `listed_at`'s output. 4C's `Docs:` lines on CLI pages and `IncomingScreen.svelte` → 4E and W3.
