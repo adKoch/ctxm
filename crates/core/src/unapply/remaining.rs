@@ -6,6 +6,7 @@
 use std::collections::BTreeSet;
 
 use crate::history::{freed_folders, AppliedTemplate, History, ReleasedFile};
+use crate::library::OWN_LAYER;
 
 use super::UnapplyRequest;
 
@@ -24,6 +25,7 @@ pub(super) fn history_after(
     for name in touched {
         remove_template_without_files(&mut history, &name);
     }
+    keep_defaults_for_own_parts(&mut history);
     (!history.templates.is_empty()).then_some(history)
 }
 
@@ -48,6 +50,13 @@ fn requested_templates(before: &History, request: UnapplyRequest) -> Vec<String>
         UnapplyRequest::Template(name) => vec![name.to_string()],
         UnapplyRequest::Everything => before.templates.iter().map(|t| t.name.clone()).collect(),
         UnapplyRequest::File(_) | UnapplyRequest::TakeOriginal(_) => Vec::new(),
+    }
+}
+
+/// The kept template defaults are for rendered own parts (`History::defaults`): none left, none kept.
+fn keep_defaults_for_own_parts(history: &mut History) {
+    if !history.files.iter().any(|file| file.belongs_to(OWN_LAYER)) {
+        history.defaults.clear();
     }
 }
 

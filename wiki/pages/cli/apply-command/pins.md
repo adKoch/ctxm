@@ -1,5 +1,5 @@
 ---
-covers: [crates/cli/src/commands/named.rs, crates/cli/src/commands/apply/planner.rs, crates/cli/src/commands/apply/applied.rs, crates/cli/src/commands/apply/added.rs, crates/cli/src/commands/draft/pinned.rs, tests/e2e/tests/cli_pin_commit_refusals.rs, tests/e2e/tests/cli_show_versions.rs]
+covers: [crates/cli/src/commands/named.rs, crates/cli/src/commands/apply/planner.rs, crates/cli/src/commands/apply/applied.rs, crates/cli/src/commands/apply/added.rs, crates/core/src/draft/pinned.rs, tests/e2e/tests/cli_pin_commit_refusals.rs, tests/e2e/tests/cli_show_versions.rs]
 reviewed: 2026-11-28
 ---
 # Pins in `apply`, `draft add` and their reviews
@@ -14,7 +14,7 @@ How the CLI reads a template's pin from the command line, refuses one it cannot 
   `applied` record and the registry take it from the plan's history (`AppliedPlan::applied`), so a release landing
   between two steps cannot make them disagree with the lock.
 - `--commit` names a commit the library has, but the template may not be in it (a name the library lacks, a case
-  variant, a template added later). `apply` refuses that when it plans, and `draft add` when `draft/pinned.rs` reads
+  variant, a template added later). `apply` refuses that when it plans, and `draft add` when `pin_for_draft` (`core/draft/pinned.rs`) reads
   the template at the pin. Both refusals go through `Named::refused`: the `@` hint for a name read as one name, then
   `; nothing was written`. The `update` refusal of a template not applied uses the same `named::at_sign_hint`.
 

@@ -23,7 +23,7 @@ source = "local"
 version = "2.1-a"
 commit = "0123456789abcdef0123456789abcdef01234567"
 ```
-Formats 1 to 7 read as commit pins; a `version` in one of them is `Unreadable` ("needs format version 8"). The next save writes format 8, which 0.7 cannot read. Keys and the other versions: `../ctxm-folder/lock.md`.
+Formats 1 to 7 read as commit pins; a `version` in one of them is `HistoryError::NeedsVersion { key: "version", version: 8 }` ("needs format version 8"). The next save writes format 8, which 0.7 cannot read. Keys and the other versions: `../ctxm-folder/lock.md`.
 
 ## Checks (`history/validate.rs`, `lock/convert.rs`)
 The lock is outside input; a refusal names the template, escaped, and nothing is written.
