@@ -112,6 +112,15 @@ pub(crate) fn open_commit_pinned<'a>(
     Ok(at_commit.library)
 }
 
+/// The full id, in lower case, of the commit a project pinned a template to, as the store holds it,
+/// however the pin was written: an abbreviation or capitals read as the commit they name, so one
+/// commit is one layer. A commit the library does not hold is the store's failure.
+pub(crate) fn full_commit_id(store: &dyn ReleaseStore, commit: &str) -> Result<String, StoreError> {
+    let opened = store.open_commit(commit).map_err(unopened)?;
+    let at_commit = opened.ok_or_else(|| missing_commit(commit))?;
+    Ok(at_commit.commit)
+}
+
 fn missing_commit(commit: &str) -> StoreError {
     StoreError(format!(
         "the library holds no commit `{}`, which a template of the project is pinned to; \

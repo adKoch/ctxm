@@ -37,7 +37,13 @@ fn kept_defaults_read_back_and_are_refused_before_format_7() {
 
     assert!(text.contains("[defaults]\nengine = \"godot\"\n"), "{text}");
     assert_eq!(read, history);
-    assert!(matches!(&older, HistoryError::Unreadable(m) if m.contains("`defaults` needs")));
+    assert!(matches!(
+        &older,
+        HistoryError::NeedsVersion {
+            key: "defaults",
+            version: 7
+        }
+    ));
 }
 
 /// catches: a hand-edited or cloned lock gives the renderer a default under a name no template
