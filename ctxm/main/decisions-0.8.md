@@ -338,3 +338,15 @@ file at the RC.
 - Proposals: one shared moved/gone-release fixture in `tests/e2e/src/lock_pins.rs` → 4J (with the e2e nits there);
   a web client test for `listTemplateVersions` and its refusals → 5B. `Docs:` lines → W3, `docs/web-ui.md` →
   `v0.8-docs-files-followups`.
+- 4D inspection r1: 2 blocking, 8 nits; reviewer PASS (1 nit). Fix round 1. Main's rulings:
+  - Finding 1: a name the library holds neither as a template nor as a release is `UnknownTemplate`, checked before
+    "never released"; `UpdateTo::Version` on it too. Tested.
+  - Finding 2: `draft.toml` moves to format 2 for pins, written only when the draft holds a pin (as the lock writes
+    its new format only when needed); formats 1 and 2 are read; an older ctxm then reports a newer format.
+  - Nit 3: `Draft.commit` is the library commit the draft was made at (the request's), not a template's pin.
+  - Nit 4 (an all-pinned draft's `--yes` refused after a library commit with no reason): keep failing closed; 4F gives
+    the refusal its reason. Placed in 4F.
+  - Nits 5-8 in the round; nit 9: `UpdateRequest::as_apply` stays (the 4F note corrected). Nit 10 and the contract
+    text of `libraryChanged` → W3 and 5B (5A holds the contract now).
+  - Run the `cli_draft*` and `cli_apply_draft*` e2e tests too, and report whether `scripts/check.sh` runs the e2e
+    tier (the reviewer says it did not run `m07_3`; W2's `tiers.md` says the Rust e2e tests are in the minimal tier).
