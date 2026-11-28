@@ -145,7 +145,10 @@ impl Session<'_> {
     fn print_review(&self, plan: &UpdatePlan) -> Result<(), CliError> {
         let target = self.moved(plan);
         if self.output.is_porcelain() {
-            return self.print(&porcelain::update_plan(plan, &target[0]));
+            let first = target
+                .first()
+                .expect("the core plans only a template the project has");
+            return self.print(&porcelain::update_plan(plan, first));
         }
         let review = review::Review {
             pins: review::Pins {

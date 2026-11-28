@@ -1,7 +1,7 @@
 use ctxm_core::history::{AppliedTemplate, TemplatePin};
 use ctxm_core::library::Version;
 
-use super::pins_told;
+use super::{pins_told, read_at};
 
 fn at(name: &str, pin: TemplatePin) -> AppliedTemplate {
     AppliedTemplate {
@@ -15,18 +15,35 @@ fn commit(id: &str) -> TemplatePin {
     TemplatePin::Commit(id.to_string())
 }
 
-// catches: a whole held at several pins is said to be all at one commit.
-#[test]
-fn templates_at_the_one_commit_are_all_at_it_and_others_name_their_pins() {
-    let same = [at("a", commit("c1")), at("b", commit("c1"))];
-    assert_eq!(pins_told(&same, "c1"), "all at commit c1");
+fn mixed() -> [AppliedTemplate; 2] {
     let version = TemplatePin::Version {
         version: Version::parse("2.0").unwrap(),
         commit: "c0".to_string(),
     };
-    let mixed = [at("a", version), at("b", commit("c1"))];
+    [at("a", version), at("b", commit("c1"))]
+}
+
+// catches: templates all at the planned commit named one by one instead of by that commit.
+#[test]
+fn templates_at_the_one_commit_are_said_to_be_all_at_it() {
+    let same = [at("a", commit("c1")), at("b", commit("c1"))];
+    assert_eq!(pins_told(&same, "c1"), "all at commit c1");
+}
+
+// catches: a whole held at several pins is said to be all at one commit.
+#[test]
+fn templates_at_several_pins_name_each_pin() {
     assert_eq!(
-        pins_told(&mixed, "c1"),
-        "each at its pin (a@2.0; b commit c1)"
+        pins_told(&mixed(), "c1"),
+        "each at its pin (a@2.0, b (commit c1))"
     );
+}
+
+// catches: a draft's heading or written line naming only the library commit while a template
+// is held at a version, so the version hides which library state is read.
+#[test]
+fn what_a_whole_is_read_at_names_the_pins_unless_one_commit_tells_them() {
+    let same = [at("a", commit("c1"))];
+    assert_eq!(read_at(&same, "c1"), "commit c1");
+    assert_eq!(read_at(&mixed(), "c1"), "a@2.0, b (commit c1)");
 }

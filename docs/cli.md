@@ -49,11 +49,11 @@ current directory (or `-C <dir>`). `--var name=value` sets a variable (repeat it
 The template is applied at its latest version; `<template>@<version>` applies that version and `--commit <id>` pins it to
 that library commit (4 to 40 hex digits, never a branch, a tag or a revision; the lock records the full id). A template
 never released is applied only with `--commit`; without it, a version the template has no release of, a commit the
-library lacks, a version with `--commit`, `--commit` without a template and a name the library refuses (a path, an
+library lacks or one the template is not in, a version with `--commit`, `--commit` without a template and a name the library refuses (a path, an
 absolute path) are refused with exit 1 and nothing written. A name is read with a version only when what follows its
 last `@` is a version. A commit pin of an unreleased template goes through the same review and question.
-1. **Review**, on stdout: `apply template <name> (commit <c>, source local)` (`<name>@<version>` for a template pinned to a version), then one line per target file:
-   `create`, `modify`, `unchanged` (managed from now on as it is) or `skip` (every fragment was skipped, the file is
+1. **Review**, on stdout: `apply template <name> (commit <c>, source local)` (`<name>@<version>` for a template
+   pinned to a version, `<c>` then its release's commit), then one line per target file: `create`, `modify`, `unchanged` (managed from now on as it is) or `skip` (every fragment was skipped, the file is
    left alone and not managed), the path and the merge type, `EXECUTABLE` for a file written executable. Under each
    created or modified file that can run code (executable, a script, `.envrc`, `.mcp.json`, `.claude/settings.json`
    or `settings.local.json`, anything in `.git`) a `!! CAN RUN CODE: <reasons>` line; under a file with a skipped
@@ -64,8 +64,8 @@ last `@` is a version. A commit pin of an unreleased template goes through the s
    again; Enter, `n`, any other answer and the end of the input write nothing and exit 3. If the project changed
    while the question waited, nothing is written (exit 1).
 3. **Write**: the files, then `.ctxm/` (the lock with the template, its commit and the values, the copies), all or
-   nothing; `Applied template <name> at commit <c>: <n> managed files.` (`<name>@<version>` for a version pin). Then the project's absolute path is added
-   to the registry under the template (below), so `ctxm update --all` reaches it. A registry that cannot be read
+   nothing; `Applied template <name> at commit <c>: <n> managed files.` (`<name>@<version>` for a version pin).
+   Then the project's absolute path is added to the registry under the template (below), so `ctxm update --all` reaches it. A registry that cannot be read
    refuses the apply before the question, with nothing written; so does a missing home directory (no `HOME` and no
    absolute `XDG_DATA_HOME`: the error says to set one). A registry that cannot be saved after the write is exit 1:
    the `Applied template ...` line (or `applied` record) is printed first, then the error says the project was not
@@ -78,34 +78,44 @@ pointer to `ctxm update`; a variable name the core refuses (not an identifier, o
 exit 1 and write nothing.
 
 **Adding a template.** On a project that has templates, `ctxm apply <template>` adds the template at the end of
-the project's list, and the templates the project has keep the pins they have: they are
-joined in the order they were added, and each file is merged with the project's version as by `ctxm update` (below),
-so your edits and the other templates' parts of a shared file stay. The review's second line names them all:
-`templates <a>, <b>, all at commit <c>: each file is merged with the project's version` when every template is a commit pin at that commit, else `templates <a>, <b>, each at its pin (<a>@<version>; <b> commit <c>): ...` (`templates <a>, <b>, then
-the project's own, ...` when the project has its own layer, which stays on top); the files have the
-update's words (`drop`, `keep`), and a file left conflicted has `CONFLICT` with a line naming every such file. After
-the write, `Applied template <name> at commit <c>: <n> managed files.`, then the conflicted files with a pointer to
-`ctxm resolve`; **exit code 2** when any is left. The project is registered under the added template.
+the project's list, and the templates the project has keep the pins they have: they are joined in the order they were
+added, and each file is merged with the project's version as by `ctxm update` (below), so your edits and the other
+templates' parts of a shared file stay. The review's second line names them all: `templates <a>, <b>, all at commit
+<c>: each file is merged with the project's version` when every template is a commit pin at that commit, else
+`templates <a>, <b>, each at its pin (<a>@<version>, <b> (commit <c>)): ...` (`templates <a>, <b>, then the
+project's own, ...` when the project has its own layer, which stays on top); the files have the update's words
+(`drop`, `keep`), and a file left conflicted has `CONFLICT` with a line naming every such file. After the write,
+`Applied template <name> at commit <c>: <n> managed files.` (`<name>@<version>` for a version pin), then the
+conflicted files with a pointer to `ctxm resolve`; **exit code 2** when any is left. The project is registered under the added template.
 
 **Applying the draft.** `ctxm apply` with no template name applies the project's draft (`ctxm draft`, below): its
-templates in its order, its values and the project's own files on top, at the library's current commit, planned as
-`ctxm draft show` previews it: without `--var` the files written are byte for byte the ones it showed.
-`--var name=value` joins the draft's values for this apply, a later one winning and a `--var` beating the draft's
-value; the plan, its identifier and the lock hold them, the files and the identifier then differ from the
-preview's, and `apply` never writes `draft.toml`. The review: `apply the draft (commit <c>, source local)`, then
-`template <a>` or `templates <a>, <b>`, followed by `, then the project's own` when the draft has own files, `, all
-at commit <c>: each file is merged with the project's version`; `values: <name>=<value>, ...` when the draft or
-`--var` gives values (quoted as `ctxm draft` prints them, below); `The library changed since the draft was made at
-commit <old>: planned at commit <c>.` when the library moved since; then the files, marks, conflicts, count and
+templates in its order, each planned at its pin (`draft add`, below; a template without a pin, from a draft made
+before pins, at the library's current commit), its values and the project's own files on top, planned as `ctxm
+draft show` previews it: without `--var` the files written are byte for byte the ones it showed. `--var
+name=value` joins the draft's values for this apply, a later one winning and a `--var` beating the draft's value;
+the plan, its identifier and the lock hold them, the files and the identifier then differ from the preview's, and
+`apply` never writes `draft.toml`. The review: `apply the draft (commit <c>, source local)` when every template is a
+commit pin at the library's current commit `<c>`, else `apply the draft (<a>@<version>, <b> (commit <c>), source
+local)`; then `template <a>` or `templates <a>, <b>`, followed by `, then the project's own` when the draft has own
+files, and the pins as when adding a template: `, all at commit <c>: each file is merged with the project's
+version`, or `, each at its pin (<a>@<version>, <b> (commit <c>)): ...`; `values: <name>=<value>, ...` when the
+draft or `--var` gives values (quoted as `ctxm draft` prints them, below); `The library changed since the draft was
+made at commit <old>: planned at commit <c>.` when the library moved since and a template follows it (has no pin);
+then the files, marks, conflicts, count and
 `plan <identifier>` as when adding a template (a file a dropped template or own file leaves behind has the line
 `kept as it is; no longer managed`, as in `ctxm draft show`). The question, `--dry-run` and `--yes <identifier>` are
 an apply's; without `--var` the identifier is the one `draft show --porcelain` prints in its `draft` record. A
 `--yes` identifier whose plan changed since it was shown (the library, a project file, the draft or a `--var` value
-moved) is refused with exit 1 and nothing written, saying `the plan changed since ...`, when the library moved since
-the draft was made the commit it is planned at now, and with `--var` the values it is planned with (`It is planned
-with the `--var` values <name>=<value>, ...: run `ctxm apply --dry-run` again with the same `--var` ...`). After the write the draft is
-gone, `.ctxm/own.toml` and `.ctxm/own/` hold the project's own files (the lock marks the files they write with `.`),
-and it prints `Applied the draft at commit <c>: templates <a>, <b>, then the project's own; <n> managed files.`, then
+moved) is refused with exit 1 and nothing written, saying `the plan changed since ...`; when the library moved since
+the draft was made, it names the commit it is planned at now: for a template that follows the library `(the library
+moved since the draft was made: it is planned at commit <c> now)`, and when every template is pinned `(the library
+has a new commit since the draft was made, now <c>: every template of the draft is pinned, so it reads nothing new,
+but a plan's identifier holds the commit it is planned at)`; with `--var` it names the values it is planned with
+(`It is planned with the `--var` values <name>=<value>, ...: run `ctxm apply --dry-run` again with the same `--var`
+...`). After the write the draft is gone, `.ctxm/own.toml` and `.ctxm/own/` hold the project's own files (the lock
+marks the files they write with `.`), and it prints `Applied the draft at commit <c>: templates <a>, <b>, then the
+project's own; <n> managed files.` (`at <a>@<version>, <b> (commit <c>)` in place of `at commit <c>` as in the
+review's heading), then
 the conflicted files as above (**exit code 2** when any is left). The project is registered under each of its
 templates and leaves the registry of a template the draft took out. Refused with exit 1, nothing written: no draft
 (name a template, or make a draft with `ctxm draft add <template>`), a draft without templates, a `--var` name
@@ -127,12 +137,12 @@ updates.
 1. **Review**, on stdout, as an apply's: `update template <name> (commit <old> -> <new>, source local)` (with
    several, `update templates <a>, <b> (...)`; with one template named, only that one), then, when a template moves
    between versions or commits that the heading does not say, one line each: `  template <name>: <name>@<version>
-   -> <name>@<version>` or `commit <c>`, ending `!! DOWNGRADE` when the version is older (porcelain: `mark <name>
-   downgrade` after `plan`). Then one line per file with the apply's words and marks, and also `drop` (the template no longer has the file and you never
-   edited it: removed when ctxm created it, restored to how it was otherwise) or `keep` (the template no longer has
-   it but you edited or deleted it: left as it is), each with a line saying so. A file the update leaves conflicted
-   has `CONFLICT` after its merge type, and a line names every such file. Then how many changes can run code, and
-   `plan <identifier>`.
+   -> <name>@<version>`, a commit pin written `<name> (commit <c>)`, ending `!! DOWNGRADE` when the version is older
+   (porcelain: `mark <name> downgrade` after `plan`). Then one line per file with the apply's words and marks, and
+   also `drop` (the template no longer has the file and you never edited it: removed when ctxm created it, restored
+   to how it was otherwise) or `keep` (the template no longer has it but you edited or deleted it: left as it is),
+   each with a line saying so. A file the update leaves conflicted has `CONFLICT` after its merge type, and a line
+   names every such file. Then how many changes can run code, and `plan <identifier>`.
 2. **Question**, the apply's, with the same answers, diff and exit code 3.
 3. **Write**, all or nothing: `Updated template <name> to commit <c>: <n> managed files.` (`Updated templates <a>,
    <b> ...`), then the conflicted files with a pointer to `ctxm resolve`. **Exit code 2** when any file is left
@@ -347,7 +357,10 @@ are added (the order they are combined in, the last on top) and the project's ow
 project. The first step that changes it starts it from the project's applied templates, values and own files, or
 empty in a new folder. Each step prints the draft: `Draft at library commit <c>:`, then `  templates: <names>` and
 `  the project's own: <path> (<merge type or default>[, rendered])...`.
-- `draft add <template>[@<version>] [--commit <id>]` puts a template the library has at the end, held at a pin as `apply` pins it (its latest version, `<version>`, or the library commit `<id>`; a template never released needs `--commit`); `draft show` and `apply` plan each template at its pin. The printout adds `  pins: <name>@<version>, <name> (commit <c>)` for the templates it pins. `draft remove <template>` takes it out with its pin.
+- `draft add <template>[@<version>] [--commit <id>]` puts a template the library has at the end, held at a pin as
+  `apply` pins it (its latest version, `<version>`, or the library commit `<id>`; a template never released needs
+  `--commit`); `draft show` and `apply` plan each template at its pin. The printout adds `  pins: <name>@<version>,
+  <name> (commit <c>)` for the templates it pins. `draft remove <template>` takes it out with its pin.
 - `draft add-file <file> --target <path> [--merge-type <type>] [--render]` stores `<file>`'s content (relative to the
   current directory, or `-C <dir>`; the only file ctxm reads) as the project's own part of `<path>`; without
   `--merge-type` the format's default applies, as for a template entry. A target the draft already has gets the
@@ -358,8 +371,9 @@ empty in a new folder. Each step prints the draft: `Draft at library commit <c>:
   `  values: <name>=<value>, ...` (by name; a value holding `, ` or `=`, an empty one, and one starting or ending
   with a space are quoted), and applying the draft keeps them in the lock. `--porcelain` adds a `draft-value` record
   per value.
-- `draft show` previews the draft with the planning an apply uses, at the library's current commit: the draft, a
-  `The library changed since the draft was made: planned at commit <c>.` line when the commit moved, then
+- `draft show` previews the draft with the planning an apply uses, each template at its pin (one without a pin at
+  the library's current commit): the draft, a `The library changed since the draft was made: planned at commit <c>.`
+  line when the commit moved and a template follows it, then
   `Applying it would write:` and one line per file, `  <change> <path>  (<sources>)` (`conflicted` after it when it
   would be), the change being one of `update`'s (`create`, `modify`, `unchanged`, `skip`, `drop`, `keep`) and the
   sources the templates of its lines, `the project's own`, and `already in the file`, in the order they first occur.
@@ -376,9 +390,10 @@ empty in a new folder. Each step prints the draft: `Draft at library commit <c>:
 - `draft drop` removes `.ctxm/draft/` (and `.ctxm/` when nothing else is in it).
 
 Refused with exit 1 and nothing written: a template the library does not have (named in the message), one already in
-the draft (at any version), a template never released without `--commit`, a version the template has no release of, a commit the library lacks, a version with `--commit`, removing a template, own file or value the draft does not hold, a value name that is not an identifier or
-is reserved, a `set-var` argument with no `=`, an own target inside `.ctxm/` or one the path
-rules refuse, an unknown merge type, a `<file>` that cannot be read; `show` and `drop` without a draft, `show` of a
+the draft (at any version), a template never released without `--commit`, a version the template has no release
+of, a commit the library lacks or one the template is not in, a version with `--commit`, removing a template, own file
+or value the draft does not hold, a value name that is not an identifier or is reserved, a `set-var` argument with
+no `=`, an own target inside `.ctxm/` or one the path rules refuse, an unknown merge type, a `<file>` that cannot be read; `show` and `drop` without a draft, `show` of a
 draft without templates (a project is never managed by its own files alone), `show <file>` of a file the draft does
 not write; `--out` into the project (or a folder whose real path is in it), into a folder that is not empty or is a
 file, or with `..` below its existing folders.

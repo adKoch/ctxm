@@ -11,7 +11,6 @@
 mod added;
 mod applied;
 mod drafted;
-pub(super) mod named;
 mod planner;
 pub(super) mod question;
 pub(super) mod review;
@@ -23,6 +22,7 @@ use ctxm_core::rendering::ProjectBuiltins;
 
 use applied::AppliedPlan;
 
+use super::named::Named;
 use super::open_library;
 use crate::cli::ApplyArguments;
 use crate::environment::Environment;
@@ -31,7 +31,6 @@ use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 use crate::registry::Registration;
-use named::Named;
 use planner::Planner;
 use session::{print_dry_run, Confirmation};
 
@@ -52,7 +51,7 @@ pub fn run(
     };
     let named = Named::read(template, arguments.commit.as_deref())?;
     let library = open_library(environment, output)?;
-    let planner = Planner::open(&library, named, arguments)?;
+    let planner = Planner::new(&library, named, arguments);
     let session = Session {
         planner: &planner,
         environment,
@@ -82,11 +81,12 @@ impl Session<'_> {
         let arguments = self.planner.arguments;
         let confirmation = self.confirmation();
         confirmation.check_same_plan(plan)?;
-        self.print(&plan.review(&self.planner.applied, self.output))?;
+        let applied = plan.applied(&self.planner.named.name);
+        self.print(&plan.review(applied, self.output))?;
         if arguments.dry_run {
             return print_dry_run(plan, self.output);
         }
-        let registration = Registration::prepare(&self.planner.applied.name, self.environment)?;
+        let registration = Registration::prepare(&applied.name, self.environment)?;
         if !confirmation.agreed(plan, plan_again, self.output)? {
             question::say_aborted();
             return Ok(ExitStatus::Aborted);
@@ -117,7 +117,7 @@ impl Session<'_> {
     }
 
     fn print_written(&self, plan: &impl AppliedPlan) -> Result<(), CliError> {
-        let applied = &self.planner.applied;
+        let applied = plan.applied(&self.planner.named.name);
         if self.output.is_porcelain() {
             return self.output.line(&porcelain::applied(applied));
         }

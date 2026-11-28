@@ -3,7 +3,7 @@
 //! ADR-022 §2).
 
 use ctxm_core::apply::ApplyPlan;
-use ctxm_core::history::AppliedTemplate;
+use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::update::UpdatePlan;
 
 use super::session::ReviewedPlan;
@@ -13,12 +13,22 @@ use crate::output::Output;
 use crate::porcelain;
 
 pub trait AppliedPlan: ReviewedPlan {
+    /// What the project records after the write.
+    fn history(&self) -> &History;
     /// The review before the question, for people or for scripts.
     fn review(&self, applied: &AppliedTemplate, output: &Output) -> Vec<String>;
     /// What is said after the write, for people.
     fn written(&self, applied: &AppliedTemplate) -> Vec<String>;
     /// Whether the write leaves conflicts to resolve (ADR-014: exit code 2).
     fn leaves_conflicts(&self) -> bool;
+
+    /// The template the apply names, at the pin the plan records: the one source of the pin the
+    /// review, the written line, the porcelain record and the registry name.
+    fn applied(&self, name: &str) -> &AppliedTemplate {
+        let templates = &self.history().templates;
+        let named = templates.iter().find(|template| template.name == name);
+        named.expect("the plan records the template it applies")
+    }
 
     fn written_status(&self) -> ExitStatus {
         if self.leaves_conflicts() {
@@ -30,6 +40,10 @@ pub trait AppliedPlan: ReviewedPlan {
 }
 
 impl AppliedPlan for ApplyPlan {
+    fn history(&self) -> &History {
+        ApplyPlan::history(self)
+    }
+
     fn review(&self, applied: &AppliedTemplate, output: &Output) -> Vec<String> {
         if output.is_porcelain() {
             return porcelain::apply_plan(self, applied);
@@ -47,6 +61,10 @@ impl AppliedPlan for ApplyPlan {
 }
 
 impl AppliedPlan for UpdatePlan {
+    fn history(&self) -> &History {
+        UpdatePlan::history(self)
+    }
+
     fn review(&self, applied: &AppliedTemplate, output: &Output) -> Vec<String> {
         if output.is_porcelain() {
             return porcelain::update_plan(self, applied);

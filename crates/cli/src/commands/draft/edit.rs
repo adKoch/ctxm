@@ -13,7 +13,7 @@ use ctxm_library_git::GitLibrary;
 
 use super::arguments::{DraftAddArguments, DraftAddFileArguments};
 use super::{failed, pinned, printed, refused};
-use crate::commands::apply::named::Named;
+use crate::commands::named::Named;
 use crate::commands::open_library;
 use crate::commands::status::project;
 use crate::environment::Environment;

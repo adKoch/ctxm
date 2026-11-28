@@ -90,14 +90,62 @@ fn a_draft_with_a_named_version_previews_and_applies_at_it() {
     assert!(sandbox.read(LOCK).contains("version = \"2.0\""));
 }
 
-/// catches: a pin outlives its template, so adding it again keeps the old version.
+/// catches: a pin outlives its template in `draft.toml`, so a later step reads it again.
 #[test]
 fn taking_a_template_out_takes_its_pin_out() {
-    let (sandbox, _) = library();
+    let (sandbox, nix) = library();
     ok(&sandbox, &["draft", "add", "coding@2.0"]);
-    ok(&sandbox, &["draft", "remove", "coding"]);
+    ok(&sandbox, &["draft", "add", "nix", "--commit", &nix]);
 
-    let printed = ok(&sandbox, &["draft", "add", "coding"]);
+    let printed = ok(&sandbox, &["draft", "remove", "coding"]);
 
-    assert!(printed.contains("  pins: coding@2.1-b"), "{printed}");
+    let stored = sandbox.read(DRAFT_FILE);
+    assert!(stored.contains("[pins.nix]"), "{stored}");
+    assert!(!stored.contains("[pins.coding]"), "{stored}");
+    assert!(!printed.contains("coding@2.0"), "{printed}");
+}
+
+/// catches: the `draft-pin` records printed before the `draft-value` records, or a kind out of
+/// the documented order (`docs/cli.md`, Output).
+#[test]
+fn the_porcelain_draft_prints_its_pins_after_its_values() {
+    let (sandbox, _) = library();
+    sandbox.project_file("project.md", b"Own.\n");
+    ok(&sandbox, &["draft", "add", "coding@2.0"]);
+    ok(
+        &sandbox,
+        &["draft", "add-file", "project.md", "--target", "OWN.md"],
+    );
+
+    let printed = ok(&sandbox, &["--porcelain", "draft", "set-var", "team=wiki"]);
+
+    let draft_kinds = printed
+        .lines()
+        .map(kind_of)
+        .filter(|kind| kind.starts_with("draft-"));
+    let kinds: Vec<&str> = draft_kinds.collect();
+    let expected = ["draft-template", "draft-own", "draft-value", "draft-pin"];
+    assert_eq!(kinds, expected, "{printed}");
+}
+
+fn kind_of(record: &str) -> &str {
+    record.split('\t').next().unwrap_or_default()
+}
+
+/// catches: the draft's heading or written line naming only the library commit while a template
+/// is held at a version, so the version hides which library state is read.
+#[test]
+fn applying_a_pinned_draft_names_its_pins_in_the_heading_and_the_written_line() {
+    let (sandbox, nix) = library();
+    ok(&sandbox, &["draft", "add", "coding@2.0"]);
+    ok(&sandbox, &["draft", "add", "nix", "--commit", &nix]);
+    let pins = format!("coding@2.0, nix (commit {nix})");
+
+    let reviewed = ok(&sandbox, &["apply", "--dry-run"]);
+    let written = agreed(&sandbox, &["apply"]);
+
+    let heading = format!("apply the draft ({pins}, source local)");
+    assert!(reviewed.starts_with(&heading), "{reviewed}");
+    let applied = format!("Applied the draft at {pins}: templates coding, nix;");
+    assert!(written.contains(&applied), "{written}");
 }

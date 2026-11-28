@@ -5,10 +5,10 @@
 use std::collections::BTreeMap;
 
 use ctxm_core::draft::{Draft, DraftPreview, OwnFragment, PreviewFile};
-use ctxm_core::history::TemplatePin;
 use ctxm_core::library::escaped;
 
 use super::lines::{origins, Origin};
+use crate::commands::named::pin_named;
 use crate::commands::status::OWN;
 use crate::error::CliError;
 use crate::output::Output;
@@ -77,12 +77,7 @@ fn templates(draft: &Draft) -> String {
 fn pins_line(draft: &Draft) -> Option<String> {
     let pinned = draft.templates.iter().filter_map(|name| {
         let pin = draft.pins.get(name)?;
-        Some(match pin {
-            TemplatePin::Version { version, .. } => format!("{}@{version}", escaped(name)),
-            TemplatePin::Commit(commit) => {
-                format!("{} (commit {})", escaped(name), escaped(commit))
-            }
-        })
+        Some(pin_named(name, pin))
     });
     let pinned: Vec<String> = pinned.collect();
     (!pinned.is_empty()).then(|| format!("  pins: {}", pinned.join(", ")))

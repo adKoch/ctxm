@@ -5,12 +5,13 @@
 use std::collections::BTreeMap;
 
 use ctxm_core::history::{AppliedTemplate, History};
-use ctxm_core::library::{escaped, Library};
+use ctxm_core::library::Library;
 use ctxm_core::update::{plan_scoped_update, ScopedUpdate, UpdateError, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
 
 use super::moves::{named, Moves};
 use crate::commands::apply::project_builtins;
+use crate::commands::named::at_sign_hint;
 use crate::commands::status::{managed_history, project};
 use crate::error::CliError;
 
@@ -121,7 +122,9 @@ impl<'a> Planner<'a> {
 /// The name the user gave is passed on even when the project lacks it, for the core to refuse;
 /// the source is then the first template's, as the project reads one library.
 fn requested(templates: &[AppliedTemplate], moves: &Moves) -> Requested {
-    let first = &templates[0];
+    let first = templates
+        .first()
+        .expect("an applied project has a template (`applied_project`, `applied_named`)");
     let name = match moves {
         Moves::Every => &first.name,
         Moves::One { template, .. } => template,
@@ -147,16 +150,4 @@ fn not_applied(error: &UpdateError, template: &str) -> CliError {
         "{}{error}; nothing was written",
         at_sign_hint(template)
     ))
-}
-
-/// Why `team@x` is read as a name: only what follows the last `@`, when it is a version, is one.
-pub(in crate::commands) fn at_sign_hint(template: &str) -> String {
-    if !template.contains('@') {
-        return String::new();
-    }
-    format!(
-        "`{}` is read as one name, as a name is read with a version only when what follows its \
-         last `@` is a version: ",
-        escaped(template)
-    )
 }

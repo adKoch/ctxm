@@ -75,7 +75,7 @@ fn a_template_added_keeps_the_pins_of_the_others() {
 
     let review = stdout_of(&review);
     assert!(
-        review.contains(&format!("each at its pin (coding@2.0; nix commit {nix})")),
+        review.contains(&format!("each at its pin (coding@2.0, nix (commit {nix}))")),
         "{review}"
     );
     assert!(!review.contains("all at commit"), "{review}");
