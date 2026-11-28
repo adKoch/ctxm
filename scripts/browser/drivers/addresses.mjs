@@ -17,6 +17,7 @@ async function drive(visit) {
   for (const screen of tour) {
     shown.push(await expectKeptByReload(visit, screen));
   }
+  await expectOneEntryPerScreen(visit, tour);
   const holdingToken = await expectKeptByBackAndForward(visit, tour, shown);
   expectNoToken(visit, holdingToken);
 }
@@ -39,6 +40,19 @@ async function expectKeptByReload(visit, screen) {
 
 async function expectHostileEscaped(visit, screen, when) {
   if (screen.name === HOSTILE_SCREEN) await expectShownEscaped(visit, `the ${screen.name} ${when}`);
+}
+
+/**
+ * The walk back reaches the entry openApp loaded only while the tour's first screen is where the app lands, so that
+ * opening it added no entry: the history is then the blank page the browser starts on and one entry per screen. A
+ * screen put before the first, or an app that lands elsewhere, would leave that entry unread; this fails instead.
+ */
+async function expectOneEntryPerScreen({ page, report }, tour) {
+  const entries = await page.evaluate("history.length");
+  report.expect(
+    entries === tour.length + 1,
+    `the history holds ${tour.length + 1} entries, the blank page and one per screen of the tour; it holds ${entries}`,
+  );
 }
 
 /**

@@ -32,26 +32,51 @@ wait_while_run_has_members() {
 signal_run() {
   if [[ -n "${RUN_GROUP:-}" ]]; then
     wait_for_run_group
-    kill -"$1" -- "-$RUN_GROUP" 2>/dev/null || kill -"$1" -- "$RUN_GROUP" 2>/dev/null || true
+    kill -"$1" -- "-$RUN_GROUP" 2>/dev/null || signal_first_process_without_group "$1" || true
   fi
 }
 
 # Waits until the run's first process leads a group of its own (`timeout 0` makes it as it starts), has ended, or is
 # stopped. Until then that process is in the holder's group, and a signal to the run's group reaches nothing. A
 # Ctrl-Z in that window stops it there with the holder (the terminal's foreground job); it makes no group while
-# stopped, and the continue of the holder's job continues it too, so it is not waited for.
+# stopped, and the continue of the holder's job continues it too, so it is not waited for. A process of that number
+# that is not the holder's child is another one, which got the number after the first process was collected: it is
+# not waited for either.
 wait_for_run_group() {
-  local stat state group
-  while { read -r stat <"/proc/$RUN_GROUP/stat"; } 2>/dev/null; do
-    read -r state _ group _ <<<"${stat##*) }"
-    if [[ "$state" == [ZT] || "$group" == "$RUN_GROUP" ]]; then
+  local state parent group
+  while read -r state parent group _ < <(first_process_fields); do
+    if [[ "$parent" != "$$" || "$state" == [ZT] || "$group" == "$RUN_GROUP" ]]; then
       return
     fi
     sleep 0.01 || true
   done
 }
 
-# True while the run's group has a member, or its first process, which has no group while it is stopped in the holder's.
+# True while the run's group has a member, or its first process has no group.
 run_has_members() {
-  [[ -n "${RUN_GROUP:-}" ]] && { kill -0 -- "-$RUN_GROUP" 2>/dev/null || kill -0 -- "$RUN_GROUP" 2>/dev/null; }
+  [[ -n "${RUN_GROUP:-}" ]] && { kill -0 -- "-$RUN_GROUP" 2>/dev/null || is_first_process_without_group; }
+}
+
+# Usage: signal_first_process_without_group <signal>
+signal_first_process_without_group() {
+  is_first_process_without_group && kill -"$1" -- "$RUN_GROUP" 2>/dev/null
+}
+
+# Whether the run's first process is stopped in the holder's group, before it made its own. Its number alone does not
+# say so: once the holder collected the ended process, the number may be another process's, which is never signalled.
+# A child of the holder, stopped, outside the group its number names, is the first process: while the holder looks,
+# its only other child is the clock, which leads a group of its own and was started before the run. A number the
+# kernel still uses as a group is not given to a new process, so the group's own signal needs no such look.
+is_first_process_without_group() {
+  local state parent group
+  read -r state parent group _ < <(first_process_fields) &&
+    [[ "$parent" == "$$" && "$state" == T && "$group" != "$RUN_GROUP" ]]
+}
+
+# Prints the state, parent and process group of the process RUN_GROUP numbers, from /proc, or nothing when none is
+# there. The command's name, in brackets, may hold spaces: the fields are read after its last bracket.
+first_process_fields() {
+  local stat
+  { read -r stat <"/proc/$RUN_GROUP/stat"; } 2>/dev/null || return 0
+  printf '%s\n' "${stat##*) }"
 }

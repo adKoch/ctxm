@@ -78,29 +78,47 @@ test("a driver whose browser did not listen late ends with its result and one st
   assert.equal(browsing.stops, 1);
 });
 
-/** A holder that says it holds a browser with this temporary folder, and then waits to be KILLed. */
+/**
+ * A holder that says it holds a browser with this temporary folder, and then waits to be KILLed. It hands over no
+ * end of a pipe, so a kill check that took the name throws before its removal: for names that must never reach one
+ * (an empty or a relative name would be read against the test's own folder).
+ */
 function holderNaming(temporary) {
+  return holderSaying(temporary, { send: "process.send(said)", stdin: "ignore" });
+}
+
+/** Like holderNaming, but it hands over its end of a pipe as the real holder does, so the check reaches its removal. */
+function holderHandingPipeNaming(temporary) {
+  return holderSaying(temporary, { send: "process.send(said, process.stdin, { keepOpen: true })", stdin: "pipe" });
+}
+
+function holderSaying(temporary, { send, stdin }) {
   const said = JSON.stringify({ product: "Double/1", folders: { temporary } });
-  const program = `process.send(${said}); setInterval(() => {}, 1000);`;
+  const program = `const said = ${said}; ${send}; setInterval(() => {}, 1000);`;
   return () => {
-    const holder = spawn(process.execPath, ["-e", program], { stdio: ["ignore", "ignore", "pipe", "ipc"] });
+    const holder = spawn(process.execPath, ["-e", program], { stdio: [stdin, "ignore", "pipe", "ipc"] });
     holders.push(holder);
     return holder;
   };
 }
 
 // catches: the kill check removes whatever folder its holder names (here the folder of a file that must stay), as
-// the check of the holder's folder was dropped from the call (guards.test.mjs tests the check itself).
+// the check of the holder's folder was dropped from the call (guards.test.mjs tests the check itself). What was
+// removed is read before the refusal, so a check that removes the folder fails on that, refused or not.
 test("a holder naming a folder that is not the browser's temporary one is refused, and nothing is removed", async () => {
   const precious = join(scratch, "precious");
   mkdirSync(precious);
   writeFileSync(join(precious, "keep.txt"), "kept\n");
-  for (const named of [precious, `${precious}/`, "relative", ""]) {
+  const named = [precious, `${precious}/`].map((name) => ({ name, start: holderHandingPipeNaming(name) }));
+  named.push(...["relative", ""].map((name) => ({ name, start: holderNaming(name) })));
+  for (const { name, start } of named) {
     const run = runIn(mkdtempSync(join(scratch, "run-")));
-    await assert.rejects(
-      checkBrowserEndsWithKill(run, holderNaming(named)),
-      refusedFor("is not of the browser's form"),
+    const refusal = await checkBrowserEndsWithKill(run, start).then(
+      () => undefined,
+      (error) => error,
     );
-    assert.ok(existsSync(join(precious, "keep.txt")), `a folder named ${JSON.stringify(named)} was removed`);
+    assert.ok(existsSync(join(precious, "keep.txt")), `a folder named ${JSON.stringify(name)} was removed`);
+    const refused = refusedFor("is not of the browser's form")(refusal);
+    assert.ok(refused, `a folder named ${JSON.stringify(name)} gave ${refusal}`);
   }
 });

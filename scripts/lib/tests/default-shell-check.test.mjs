@@ -5,29 +5,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DERIVATION, NIX_STORE_STAND_IN, runInCopy, SCRIPT_PATH, STORE } from "./default-shell-copy.mjs";
 
-// catches: a named shell that sets no CTXM_SHELL (the evaluation prints an empty value for it) passes, as a shell
-// named `none` did when the placeholder was the word `none`.
-test("a shell that sets no CTXM_SHELL is refused, whatever its name", () => {
-  const { status, stderr } = runInCopy("shell-none", {}, "require_own_name devShells.x86_64-linux.none ''");
-  assert.equal(status, 1);
-  assert.equal(
-    stderr,
-    "error: devShells.x86_64-linux.none sets CTXM_SHELL to '', not to its own name; set CTXM_SHELL = \"none\"\n",
-  );
-  assert.equal(runInCopy("shell-unnamed", {}, "require_own_name devShells.x86_64-linux. ''").status, 1);
-});
-
-// catches: a CTXM_SHELL from the flake reaches the message as it is, control characters included.
-test("a CTXM_SHELL naming another shell is refused, and is printed escaped", () => {
-  const { status, stderr } = runInCopy("shell-escaped", {}, "require_own_name devShells.x86_64-linux.audit $'a\\tb'");
-  assert.equal(status, 1);
-  assert.equal(
-    stderr,
-    "error: devShells.x86_64-linux.audit sets CTXM_SHELL to $'a\\tb', not to its own name;" +
-      ' set CTXM_SHELL = "audit"\n',
-  );
-});
-
 // catches: CTXM_SCRIPT or CTXM_SETPRIV set to a path outside the store, or to the other program's, goes unseen, or a
 // program path in a package whose name only starts with the right one's (`<package>-planted-1.0`) is taken for it.
 test("a program path that is not that program of util-linuxMinimal in the store is refused", () => {
@@ -164,25 +141,4 @@ test("an audit shell that does not differ between the sets fails with what that 
   const { status, stderr } = runInCopy("audit-same", files, `compare_stand_in_sets second "${meaning}"`);
   assert.equal(status, 1);
   assert.equal(stderr, `error: devShells.x86_64-linux.audit is the same with either set of stand-ins; ${meaning}\n`);
-});
-
-// catches: a named shell whose CTXM_FLAKE_HASH is not print_flake_hash's (the hashed file set changed on one side
-// only) passes the check, and every named-shell script is refused at its first use instead.
-test("a named shell's CTXM_FLAKE_HASH that print_flake_hash does not give is refused, and the same one is not", () => {
-  const line = (/** @type {string} */ hash) =>
-    `check_each_derivation <<<"flakehash devShells.x86_64-linux.audit ${hash}"`;
-  for (const hash of ["", "0123abc", "$(print_flake_hash | rev)"]) {
-    const { status, stdout, stderr } = runInCopy("flake-hash-differs", {}, line(hash));
-    assert.equal(status, 1, hash);
-    assert.equal(stdout, "");
-    assert.match(
-      stderr,
-      /^error: devShells\.x86_64-linux\.audit sets CTXM_FLAKE_HASH to .*, not what print_flake_hash /,
-    );
-  }
-  assert.deepEqual(runInCopy("flake-hash-same", {}, line("$(print_flake_hash)")), {
-    status: 0,
-    stdout: "",
-    stderr: "",
-  });
 });

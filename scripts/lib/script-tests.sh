@@ -34,11 +34,13 @@ readonly SCRIPT_TESTS=(
   "${BROWSER_GUARD_TESTS[@]}"
   scripts/lib/tests/budget-holder-kill.test.mjs
   scripts/lib/tests/budget-refusals.test.mjs
+  scripts/lib/tests/budget-reused-number.test.mjs
   scripts/lib/tests/budget-start.test.mjs
   scripts/lib/tests/budget-stop.test.mjs
   scripts/lib/tests/budget-terminal.test.mjs
   scripts/lib/tests/default-shell-audit.test.mjs
   scripts/lib/tests/default-shell-check.test.mjs
+  scripts/lib/tests/default-shell-named.test.mjs
   scripts/lib/tests/flake-hash.test.mjs
   scripts/lib/tests/hidden-characters.test.mjs
   scripts/lib/tests/script-checks.test.mjs

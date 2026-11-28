@@ -58,7 +58,8 @@ const NPM_ADVISORIES = [
  * @property {(places: Places) => void} [plant] files planted, or changed, before the run and after the data is
  *   written (`rustsec` and `npm` beside the copy's root)
  * @property {Record<string, string>} [callerEnvironment] more variables of the caller
- * @property {string[]} [withoutTools] tools of AUDIT_RUN_TOOLS left out of the run's PATH, though the caller's PATH has them
+ * @property {string[]} [withoutTools] tools of AUDIT_RUN_TOOLS left out of the run's PATH, though the caller's PATH
+ *   has them
  * @typedef {object} Places
  * @property {string} root the copy's root
  * @property {string} home the caller's home

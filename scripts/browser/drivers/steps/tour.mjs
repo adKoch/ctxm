@@ -1,6 +1,7 @@
 // The screens the addresses, look and keyboard drivers visit: one of each kind, on the root the two fixtures below
-// make, the hostile project's among them. A new kind of screen, or a new address of one (a template's version), is one
-// entry here, with a fixture that makes what it shows (wiki/pages/web-ui/checks/browser-drivers/screens-tour/extending.md).
+// make, the hostile project's among them. A new kind of screen, or a new address of one (a template's version), is
+// one entry here, with a fixture that makes what it shows
+// (wiki/pages/web-ui/checks/browser-drivers/screens-tour/extending.md).
 
 import { join } from "node:path";
 import { conflictedProjects } from "../../fixtures/conflicts.mjs";
