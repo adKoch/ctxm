@@ -424,3 +424,10 @@ file at the RC.
     that a version outside the grammar arriving by address shows the server's `invalid-version` and no badge.
   - The wiki lines: `server/template-versions/README.md` (the repository is opened first), `screens/template-versions.md`
     lines 9-10. `docs/web-ui.md` stays with `v0.8-docs-files-followups`.
+- A8-followups: reviewer PASS, inspector 0 blocking, 3 nits (cosmetic: a paragraph's wrap, two comments, a `catches:`
+  word). Merged in the library (467bd66, check 0, 1 round); the nits and the lock-size proposal kept in
+  `ctxm/proposals/a8-followups-nits.md` for the next library batch.
+- 4G starts now, while 5B's fix round still edits `crates/core/src/words.rs` (moving its test to `words/tests.rs`).
+  Both scopes name that file; the rest is disjoint (5B: web, server; 4G: `core/src/status/**`). Accepted rather than
+  holding the slot: 4G leaves `words.rs` until main says 5B merged, then merges main into its branch before adding
+  its words.
