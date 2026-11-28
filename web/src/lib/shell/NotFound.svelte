@@ -2,7 +2,7 @@
 // "Not found" (REQ-002 §2.1): what an address names that is not there, each name as the user typed it, and the way to
 // a section's list.
 import type { Screen } from "../navigation";
-import type { Missing } from "../routes";
+import type { Missing } from "../routes-lookup";
 import Shown from "../Shown.svelte";
 
 let { missing, open }: { missing: Missing; open: (screen: Screen) => void } = $props();

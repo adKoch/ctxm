@@ -1,9 +1,9 @@
 <script lang="ts">
 // The version of a template a page shows: a labelled native `select`, so the keyboard uses it as any field. The first
 // choice is the latest, the template as the library holds it now; then every release, the latest first as the server
-// lists them (REQ-010 A1.2). An earlier version says in words that it is read-only. Versions are plain ASCII.
+// lists them (REQ-010 A1.2). A version the releases do not hold (an address the server refuses) is a choice of its
+// own, worded "Version not found", so the field never shows a blank. Versions are plain ASCII.
 import type { Release, Version } from "../api/types";
-import Badge from "../ui/Badge.svelte";
 
 interface Props {
   releases: Release[];
@@ -14,6 +14,8 @@ interface Props {
 
 let { releases, selected, choose }: Props = $props();
 
+const unknown = $derived(selected !== undefined && !releases.some((release) => release.version === selected));
+
 // Read from the field's `value`, as the sort choice does: happy-dom does not match `:checked`, so a bound field
 // could never be picked in a component test.
 function pick(event: Event & { currentTarget: HTMLSelectElement }) {
@@ -22,20 +24,18 @@ function pick(event: Event & { currentTarget: HTMLSelectElement }) {
 }
 </script>
 
-<div class="versions">
-  <label>
-    <span>Version</span>
-    <select value={selected ?? ""} onchange={pick}>
-      <option value="">Latest</option>
-      {#each releases as release (release.commit + release.version)}
-        <option value={release.version}>{release.version}</option>
-      {/each}
-    </select>
-  </label>
-  {#if selected !== undefined}
-    <Badge tone="warning">Earlier version, read-only</Badge>
-  {/if}
-</div>
+<label class="versions">
+  <span>Version</span>
+  <select value={selected ?? ""} onchange={pick}>
+    <option value="">Latest</option>
+    {#each releases as release (release.commit + release.version)}
+      <option value={release.version}>{release.version}</option>
+    {/each}
+    {#if unknown}
+      <option value={selected}>Version not found</option>
+    {/if}
+  </select>
+</label>
 
 <style>
 .versions {
@@ -44,12 +44,6 @@ function pick(event: Event & { currentTarget: HTMLSelectElement }) {
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
-}
-label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
   font-size: var(--text-sm);
   font-weight: 600;
 }

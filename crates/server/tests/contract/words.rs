@@ -6,15 +6,31 @@ use std::path::PathBuf;
 
 use super::oracle::contract;
 
-/// The quoted words of `export type <name> = "a" | "b";` in a web types file.
+/// The quoted words of `export type <name> = "a" | "b";` in a web types file, however the
+/// formatter wraps it.
 fn web_words(file: &str, name: &str) -> BTreeSet<String> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/src/lib/api");
     let text = std::fs::read_to_string(path.join(file)).expect("the web types are readable");
-    let declaration = format!("export type {name} =");
-    let line = text.lines().find(|line| line.starts_with(&declaration));
-    let line = line.unwrap_or_else(|| panic!("{file} declares no {name}"));
-    let quoted = line.split('"').skip(1).step_by(2);
-    quoted.map(str::to_string).collect()
+    declared_words(&text, name).unwrap_or_else(|| panic!("{file} declares no {name}"))
+}
+
+/// The quoted words from a line starting `export type <name> =` to the `;` that ends it, so a
+/// comment after the declaration is not read; none without the declaration.
+fn declared_words(text: &str, name: &str) -> Option<BTreeSet<String>> {
+    let declaration = format!("\nexport type {name} =");
+    let start = text.find(&declaration)? + declaration.len();
+    let body = text[start..].split(';').next()?;
+    let quoted = body.split('"').skip(1).step_by(2);
+    Some(quoted.map(str::to_string).collect())
+}
+
+/// catches: the web words read from the declaration's first line only, so a `Mark` the formatter
+/// wraps loses its later words, or a quoted comment after it is read as a word.
+#[test]
+fn the_web_words_are_read_from_the_whole_declaration_however_it_wraps() {
+    let text = "// types\nexport type Mark =\n  | \"a\"\n  | \"b\"; // \"c\"\nexport type Other = \"d\";\n";
+    let words = declared_words(text, "Mark").expect("Mark is declared");
+    assert_eq!(words, BTreeSet::from(["a".to_string(), "b".to_string()]));
 }
 
 /// catches: a mark word added to (or left out of) the core, the contract's `Mark` or the web `Mark`

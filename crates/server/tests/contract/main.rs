@@ -13,6 +13,7 @@ mod author_support;
 mod author_writes;
 mod cli;
 mod description_writes;
+mod draft_pins;
 mod draft_support;
 mod drafts;
 mod incoming_pins;

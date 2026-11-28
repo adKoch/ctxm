@@ -11,6 +11,7 @@ import Badge from "../lib/ui/Badge.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
+import ReleasedVersion from "../lib/versions/ReleasedVersion.svelte";
 import VersionSelector from "../lib/versions/VersionSelector.svelte";
 
 /** `version`: an earlier version, shown read-only; none for the latest (REQ-010 §2.7). */
@@ -29,11 +30,11 @@ const templateOrNothing = $derived(template.catch(() => null));
 // The library's commit after this screen's last save: the next save is read at it (a save moves the library on).
 let savedAt: { template: string; commit: string } | null = null;
 
-// Every template the library lists is local until subscriptions come (ADR-005), so each one offers Edit.
 function chooseVersion(chosen: Version | undefined) {
   context.open(chosen === undefined ? { kind: "template", name } : { kind: "template", name, version: chosen });
 }
 
+// Every template the library lists is local until subscriptions come (ADR-005), so each one offers Edit.
 async function saveDescription(found: Template, text: string): Promise<Label> {
   const readAt = savedAt?.template === found.name.raw ? savedAt.commit : found.commit;
   const saved = await context.api.setTemplateDescription({ name: found.name.raw, readAt, description: text });
@@ -53,6 +54,9 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
           <Button variant="primary" onclick={() => context.open({ kind: "preview", name: found.name })}>
             Preview flattened
           </Button>
+        {/if}
+        <!-- Composing writes a new template, no part of this one, so a released version offers it too. -->
+        {#if found}
           <Button onclick={() => context.open({ kind: "compose" })}>Compose a template</Button>
         {/if}
       {/await}
@@ -68,6 +72,9 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
   {#await template}
     <p>Loading the template…</p>
   {:then found}
+    {#if found.version !== null}
+      <ReleasedVersion version={found.version} showLatest={() => chooseVersion(undefined)} />
+    {/if}
     <Card>
       {#snippet header()}
         <h3>Description</h3>
@@ -100,7 +107,7 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
         {/if}
       {/snippet}
       {#if earlier}
-        <p class="muted">Fragments are not opened from an earlier version: the library shows them as they are now.</p>
+        <p class="muted">Fragments are not opened from a released version: the library shows them as they are now.</p>
       {/if}
       {#if found.items.length === 0}
         <p>No entries.</p>

@@ -18,18 +18,21 @@ async function refusalOf(call: Promise<unknown>): Promise<[number, string]> {
 }
 
 describe("listTemplateVersions", () => {
+  // catches: the versions listed out of the server's order, so the selector's newest is not the latest release.
   it("lists a released template's versions, the latest first", async () => {
     const { api } = recordingClient();
     const listed = await api.listTemplateVersions("rust");
     expect(listed.versions.map((release) => release.version)).toEqual(["2.1-b", "2.1-a", "2.0"]);
   });
 
+  // catches: a template never released answered with a version or a refusal, so its page offers no Latest.
   it("lists no version for a template never released", async () => {
     const { api } = recordingClient();
     const listed = await api.listTemplateVersions("claude-base");
     expect(listed.versions).toEqual([]);
   });
 
+  // catches: an unknown template or a git name answered with versions, or refused with another word than the server's.
   it("refuses a template the library does not hold, and a git name", async () => {
     const { api } = recordingClient();
     expect(await refusalOf(api.listTemplateVersions("no-such-template"))).toEqual([404, "template-not-found"]);
@@ -38,6 +41,7 @@ describe("listTemplateVersions", () => {
 });
 
 describe("a read at a version", () => {
+  // catches: the version dropped from the request, so a released version's page shows the library as it is now.
   it("answers the release it names, and the library as it is now without one", async () => {
     const { api } = recordingClient();
     const earlier = await api.getTemplate("rust", "2.0");
@@ -45,6 +49,7 @@ describe("a read at a version", () => {
     expect((await api.getTemplate("rust")).version).toBeNull();
   });
 
+  // catches: a version outside the grammar answered or refused with another word, so a page shows what the server never sends.
   it("refuses a malformed version as invalid-version, naming no commit", async () => {
     const { api } = recordingClient();
     for (const version of ["..", "2.0@1", "2.01", "2.0-a.lock", ""]) {
@@ -52,6 +57,7 @@ describe("a read at a version", () => {
     }
   });
 
+  // catches: an unknown version answered with the latest, so a page shows the library now as a release.
   it("refuses a version the template has no release of as version-not-found", async () => {
     const { api } = recordingClient();
     expect(await refusalOf(api.getTemplate("rust", "9.9"))).toEqual([404, "version-not-found"]);

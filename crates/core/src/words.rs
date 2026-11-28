@@ -149,31 +149,4 @@ pub fn mark_words() -> Vec<&'static str> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// catches: a new `CodeRisk` left out of `ALL`, so its mark word is missing from the list the
-    /// contract and the web types are compared with; the `match` stops building until it is added.
-    #[test]
-    fn every_code_risk_is_listed() {
-        let known = [
-            CodeRisk::Executable,
-            CodeRisk::Envrc,
-            CodeRisk::McpServers,
-            CodeRisk::ClaudeSettings,
-            CodeRisk::Script,
-            CodeRisk::GitFolder,
-        ];
-        for risk in known {
-            match risk {
-                CodeRisk::Executable
-                | CodeRisk::Envrc
-                | CodeRisk::McpServers
-                | CodeRisk::ClaudeSettings
-                | CodeRisk::Script
-                | CodeRisk::GitFolder => {}
-            }
-        }
-        assert_eq!(CodeRisk::ALL, known);
-    }
-}
+mod tests;
