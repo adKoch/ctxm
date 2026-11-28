@@ -1,6 +1,6 @@
 ---
 covers: [web/src/lib/api/**, docs/api/openapi.yaml]
-reviewed: 2026-10-31
+reviewed: 2026-11-28
 ---
 # The operations the UI calls
 
@@ -20,5 +20,7 @@ status and diff, merge and resolve.
   `planResolution`, `resolveConflict`.
 - TSK-163 (0.7, contract 0.6.0): `getDraftPreview` (`draft-types.ts`, not re-exported by `types.ts`); the status's
   and incoming's `templates` and the status's `own` are read, the status's `template` never shown (`draft.md`).
+- REQ-010 d (0.8, contract 0.7.0): `getIncoming` and `getDraftPreview` carry `clashes` (`PlanClashes`, `clash-types.ts`,
+  re-exported by `types.ts`); both screens show it through `lib/draft/ClashWarning.svelte` (`draft.md`).
 - Apply, update, unapply and `update --all` are CLI-only in 0.1 (`../../../server/api-writes.md`). An update is shown
   read-only (`getIncoming`), with the command `ctxm update --yes <planId>` that applies exactly what was shown.

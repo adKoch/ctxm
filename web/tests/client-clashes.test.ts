@@ -17,7 +17,7 @@ function groupsOf(clashes: PlanClashes): ClashGroup[] {
   return clashes.groups;
 }
 
-/** A pin as a screen names it: `coding@2.0`, or the commit. */
+/** A pin in one string to compare: `coding@2.0`, or `commit` and its full id. */
 function named(group: ClashGroup, pin: "replaced" | "used"): string {
   const { kind, version, commit } = group[pin];
   return kind === "version" ? `${group.template.raw}@${version}` : `${kind} ${commit}`;
@@ -64,7 +64,7 @@ describe("a plan's clash warning", () => {
     expect((await api.getDraftPreview(SEVERAL)).clashes).toEqual({ state: "unread" });
   });
 
-  // catches: a hostile name of a clash given raw where a screen displays it, so markup or an RLO reaches the page.
+  // catches: a hostile name of a clash given raw where a screen displays it, so markup, quotes or an NBSP show raw.
   it("gives hostile names of a draft's clash as labels whose shown form is escaped", async () => {
     const { api } = recordingClient();
     const hostile = groupsOf((await api.getDraftPreview(SEVERAL)).clashes).at(-1);
@@ -82,9 +82,9 @@ describe("a plan's clash warning", () => {
     ];
     expect(shown.map((label) => label?.shown)).toEqual([
       '<img src=x onerror=\\"alert(1)\\">',
-      "rules/invoice\\u{202e}exe.md",
-      "zero\\u{200b}width.md",
-      "zero\\u{200b}width@1.1",
+      'rules/\\"quoted\\"\\u{a0}notes.md',
+      "no\\u{a0}break.md",
+      "no\\u{a0}break@1.1",
     ]);
   });
 });

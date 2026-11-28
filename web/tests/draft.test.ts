@@ -22,6 +22,13 @@ function sources(root: HTMLElement): string[] {
   return texts(root, ".marked-lines .source").map((text) => text.trim());
 }
 
+/** The text of the status note that says the library moved since the draft, or "" when there is none. */
+function libraryChangedNote(root: HTMLElement): string {
+  return (
+    texts(root, '[role="status"]').find((text) => text.includes("The library changed since the draft was made")) ?? ""
+  );
+}
+
 function row(root: HTMLElement, path: string): Element | undefined {
   return [...root.querySelectorAll(".drafted tbody tr")].find(
     (candidate) => candidate.querySelector(".path")?.textContent?.trim() === path,
@@ -54,8 +61,7 @@ describe("the draft screen", () => {
   it("says the library moved since the draft, with both commits", async () => {
     app = await draftOf(SEVERAL);
 
-    const note = app.root.querySelector(".library-changed")?.textContent ?? "";
-    expect(note).toContain("The library changed since the draft was made");
+    const note = libraryChangedNote(app.root);
     expect(note).toContain("3f2c1a9e0b7d");
     expect(note).toContain("9a8b7c6d5e4f");
   });
@@ -65,7 +71,7 @@ describe("the draft screen", () => {
   it("names the templates that follow the library in the library-changed note", async () => {
     app = await draftOf(SEVERAL);
 
-    const note = app.root.querySelector(".library-changed")?.textContent ?? "";
+    const note = libraryChangedNote(app.root);
     expect(note.replace(/\s+/g, " ")).toContain("Templates that follow the library: nix.");
   });
 
@@ -75,7 +81,7 @@ describe("the draft screen", () => {
     expect(row(app.root, "CLAUDE.md")?.querySelector(".unmanaged")).toBeNull();
 
     await click(app.root, "show docs.md");
-    expect(app.root.querySelector(".left-behind")?.textContent).toContain("kept as it is; no longer managed");
+    expect(texts(app.root, '[role="note"]').join("\n")).toContain("kept as it is; no longer managed");
     expect(sources(app.root)).toEqual(["already in the file"]);
     expect(app.root.querySelector(".no-difference")).not.toBeNull();
   });

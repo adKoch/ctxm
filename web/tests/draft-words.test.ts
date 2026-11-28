@@ -1,9 +1,9 @@
-// The draft's words and lines: a file's writers as the CLI names them, the contract's line split, and the one test of
-// a file left behind.
+// The draft's words and lines: a file's writers as the CLI names them, the contract's line split, a clash's pins
+// in words, and the one test of a file left behind.
 
 import { describe, expect, it } from "vitest";
 import type { PreviewedFile } from "../src/lib/api/draft-types.ts";
-import { isLeftBehind, linesOf, markedLines, writersOf } from "../src/lib/draft/words.ts";
+import { isLeftBehind, linesOf, markedLines, pinWords, writersOf } from "../src/lib/draft/words.ts";
 import { label } from "../stub/contract.ts";
 
 function previewed(change: PreviewedFile["change"], managed: boolean): PreviewedFile {
@@ -60,5 +60,18 @@ describe("a file left behind", () => {
     expect(isLeftBehind(previewed("keep", false))).toBe(true);
     expect(isLeftBehind(previewed("keep", true))).toBe(false);
     expect(isLeftBehind(previewed("drop", false))).toBe(false);
+  });
+});
+
+describe("a clash's pin", () => {
+  // catches: a pin worded as another kind, a commit given in full, or a pin to the library as opened without words.
+  it("is worded by its kind: a version, a commit's first 12 digits, or the library as opened", () => {
+    const commit = "3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4";
+
+    expect([
+      pinWords({ kind: "version", version: "2.0", commit: null }),
+      pinWords({ kind: "commit", version: null, commit }),
+      pinWords({ kind: "now", version: null, commit: null }),
+    ]).toEqual(["version 2.0", "commit 3f2c1a9e0b7d", "the library as opened"]);
   });
 });

@@ -1,9 +1,11 @@
 <script lang="ts">
 // What applying the project's draft would write, read-only (getDraftPreview; REQ-009 §2.4, §2a.7): the draft's
-// templates and own files, whether the library moved since it was made, every resulting file with its review, and an
-// opened file's lines marked by where each comes from with its difference to the file on disk. Making and applying a
-// draft stay with the CLI; the screen names the command that applies exactly this plan.
+// templates and own files, whether the library moved since it was made, the warning when two versions of a template
+// write the same entries, every resulting file with its review, and an opened file's lines marked by where each comes
+// from with its difference to the file on disk. Making and applying a draft stay with the CLI; the screen names the
+// command that applies exactly this plan.
 import type { Label } from "../lib/api/types";
+import ClashWarning from "../lib/draft/ClashWarning.svelte";
 import DraftFile from "../lib/draft/DraftFile.svelte";
 import DraftFileTable from "../lib/draft/DraftFileTable.svelte";
 import DraftSetup from "../lib/draft/DraftSetup.svelte";
@@ -35,6 +37,7 @@ let opened = $state<string | null>(null);
   {:then draft}
     {@const shown = draft.files.find((file) => file.path.raw === opened)}
     <DraftSetup {draft} />
+    <ClashWarning clashes={draft.clashes} />
     <h3>Files</h3>
     <DraftFileTable files={draft.files} {opened} open={(path) => (opened = path)} />
     {#if shown !== undefined}

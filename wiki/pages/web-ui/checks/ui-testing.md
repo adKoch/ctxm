@@ -1,6 +1,6 @@
 ---
 covers: [web/tests/**]
-reviewed: 2026-11-04
+reviewed: 2026-11-28
 ---
 # Testing the web UI with happy-dom and CodeMirror
 
@@ -9,6 +9,8 @@ Component tests mount `App` in happy-dom and click through it, and CodeMirror an
 - Component tests mount `App` and click through it; a button or link is found by its text or `aria-label`
   (`click`). Two controls with one text (the sidebar's "Compose", a confirm button) make it click the wrong one:
   name them apart.
+- A part that is not a control: a note by its role and words (`texts(root, '[role="status"]')`, the one saying
+  them), a card by its label (`labelled`), its parts from there; a class only as a last resort.
 - The address and `history` live as long as the test file in happy-dom: `mountApp` starts a test at `/` with no
   history entry (a new tab); `reloadApp` mounts again in the same tab (a reload, or after `history.replaceState` a
   typed or bookmarked address). `history.back()`/`forward()` fire `popstate`; a `settle()` lets the screen show.

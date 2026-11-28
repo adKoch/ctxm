@@ -5,6 +5,7 @@ import type { PreviewedFile } from "../api/draft-types";
 import DiffLines from "../DiffLines.svelte";
 import Shown from "../Shown.svelte";
 import Card from "../ui/Card.svelte";
+import WarningNote from "../ui/WarningNote.svelte";
 import WithheldNote from "../WithheldNote.svelte";
 import MarkedLines from "./MarkedLines.svelte";
 import { isLeftBehind, markedLines, NO_LONGER_MANAGED } from "./words";
@@ -19,7 +20,7 @@ const lines = $derived(markedLines(file.content, file.lineSources));
     <Shown label={file.path} wrap="anywhere" />
   {/snippet}
   {#if isLeftBehind(file)}
-    <p class="left-behind" role="note">{NO_LONGER_MANAGED}: ctxm leaves the file on disk as it is.</p>
+    <WarningNote role="note">{NO_LONGER_MANAGED}: ctxm leaves the file on disk as it is.</WarningNote>
   {/if}
   {#if file.withheld}
     <WithheldNote command="ctxm draft show" />
@@ -40,13 +41,3 @@ const lines = $derived(markedLines(file.content, file.lineSources));
     {/if}
   {/if}
 </Card>
-
-<style>
-.left-behind {
-  border-left: 4px solid var(--color-warning-border);
-  background: var(--badge-warning-bg);
-  color: var(--badge-warning-text);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
-}
-</style>
