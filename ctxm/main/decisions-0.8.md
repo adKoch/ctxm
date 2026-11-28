@@ -599,3 +599,4 @@ file at the RC.
     (core). The inspector's two `Docs:` lines (`escaping.md` names the cut; `output-and-exit-codes/README.md` wrap and
     `status`'s exit 1) are fixed in this round.
 - 18:00: the Opus rule ended; inspector and foundation-worker are dispatched on their files' models from now. Owner told.
+- 4P submitted (44b71bfe). The `LayerKey` re-export was optional ("may"); not needed. Inspector (file's model) ∥ reviewer r1.
