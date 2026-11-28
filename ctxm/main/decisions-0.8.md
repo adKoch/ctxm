@@ -673,3 +673,8 @@ file at the RC.
   Nits 4-9 and the proposals go to 4K's notes (the shared module out of `incoming/`, a forced `pin_words()`, the
   4 KB test's sizes, `ClashPin` as a `oneOf` over `kind` inside the unreleased 0.7.0, the test support, the stale
   headers, the `Docs:` lines).
+- 4R r2: inspector 0 blocking, 2 nits. Merged (33844cb4, 2 rounds, check and audit 0). Both nits go to 5V (web, next
+  in `web/`): `types.ts` back to 200 lines or its reason line, with a true header; a hostile clash group without a
+  remedy in the stub's `getIncoming` if the update screen draws groups itself, and a test of the hostile `links`.
+- 5V starts (web, after 4R); `v0.8-query-fields-refused` starts (server, after 4R). 4Q is told to merge main and
+  rewrite the two-versions README line 28.
