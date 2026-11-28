@@ -244,3 +244,12 @@ file at the RC.
   half main made required (5T nit 4) cannot fail, and nit 2 can KILL an unrelated process whose number was reused
   (ctxm-project rule 4). Both are required in a fix round; nits 3-6 and the proposal (a control that every `named`
   line has a `flakehash` line) inside it too. T-5 caselist saved.
+
+## 4C's points (standard-worker `REQ-010-4C-update-pins`, 25eb4fc1)
+- The changed existing test (`releases_reach_readers.rs`, update half now compares the planned files, not the plan
+  id): accepted. REQ-010 §2.6 (approved) reverses "one commit per project", so with a release the lock and the plan id
+  must differ; the files planned are the part that must stay the same, and that is what it now asserts.
+- The new word `downgrade` is in the core only; no adapter emits it yet. 4E must add it to `docs/cli.md`,
+  `openapi.yaml` and the comparing test in the same change that first shows it (multi-component rule 9).
+- Edits to the CLI `Planner` and the API's `incoming` (4A nit 3, placed here): accepted.
+- The version-pins rule's source "4A inspection, main": confirmed (main's decision on 4A's nit 2).
