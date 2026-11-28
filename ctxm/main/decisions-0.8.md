@@ -311,3 +311,4 @@ file at the RC.
 3. Not building a new start beside `Walk::include_reference` (`Listed` + `listed_at` already do it): accepted.
 - Edits outside the scope line (`update/**`, `history/{mod,validate}.rs`, `library/tests.rs`): accepted, the plan note
   needs them. Proposals (retire the pin-less apply entry points; `draft add`/`remove` handle pins) → 4F.
+- 4D: `a_conflicts_markers_and_the_owners_side_are_marked_as_in_the_file` assumed a started draft moves a commit-pinned template; under the ruling it does not. Decided: keep the test's concept (conflict marks in a draft preview) and give it a move the new rule allows: the test sets the draft's pin for `game-code` to C2 itself (as `draft add` at a newer pin will) before previewing. Its assertions stay.
