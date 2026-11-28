@@ -3,9 +3,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use toml_edit::{value, DocumentMut, Item};
+use toml_edit::{DocumentMut, Item, Value};
 
 use crate::error::CliError;
+use crate::replacement;
 
 const LIBRARY_KEY: &str = "library";
 
@@ -37,25 +38,74 @@ fn absolute_path(file: &Path, text: &str) -> Result<PathBuf, CliError> {
     ))
 }
 
-/// Stores the library path, keeping every other key and comment of the file.
+/// Stores the library path, keeping every other key and comment of the file; the file is
+/// replaced all or nothing.
 pub fn write_library(file: &Path, library: &Path) -> Result<(), CliError> {
-    let mut document = read_document(file)?.unwrap_or_default();
+    let before = read_text(file)?;
+    let mut document = parse(file, before.as_deref().unwrap_or_default())?;
     let text = library.to_str().ok_or_else(|| not_a_path(file))?;
-    // `Table::insert` would reset the key's decor, the comment above `library` with it.
-    *document.entry(LIBRARY_KEY).or_insert(Item::None) = value(text);
+    set_library(file, &mut document, text)?;
     create_parent(file)?;
-    fs::write(file, document.to_string()).map_err(|error| CliError::io("write", file, &error))
+    let written = in_line_ends_of(before.as_deref(), document.to_string());
+    replace(file, &written)
+}
+
+/// Sets the value of `library` in place; a `library` table is refused, as replacing it would
+/// drop the keys it holds.
+fn set_library(file: &Path, document: &mut DocumentMut, text: &str) -> Result<(), CliError> {
+    // `Table::insert` would reset the key's decor, the comment above `library` with it.
+    let item = document.entry(LIBRARY_KEY).or_insert(Item::None);
+    if item.is_table_like() || item.is_array_of_tables() {
+        return Err(a_table(file));
+    }
+    *item = with_decor_of(item, Value::from(text));
+    Ok(())
+}
+
+/// `text` with the line ends the file had: the parser reads CRLF as LF, so a file that used CRLF
+/// throughout would otherwise be rewritten whole. A file with mixed line ends keeps the parser's.
+fn in_line_ends_of(before: Option<&str>, text: String) -> String {
+    match before.is_some_and(only_crlf) {
+        true => text.replace("\r\n", "\n").replace('\n', "\r\n"),
+        false => text,
+    }
+}
+
+fn only_crlf(text: &str) -> bool {
+    let line_ends = text.matches('\n').count();
+    line_ends > 0 && text.matches("\r\n").count() == line_ends
+}
+
+/// `new` dressed as `old` is: the space and the comment after a value stay when it is replaced.
+fn with_decor_of(old: &Item, mut new: Value) -> Item {
+    if let Some(decor) = old.as_value().map(|old| old.decor().clone()) {
+        *new.decor_mut() = decor;
+    }
+    Item::Value(new)
+}
+
+/// Replaces the file where it is, at the end of a symbolic link to it, with its permissions.
+fn replace(file: &Path, text: &str) -> Result<(), CliError> {
+    let target = fs::canonicalize(file).unwrap_or_else(|_| file.to_path_buf());
+    let permissions = fs::metadata(&target).ok().map(|found| found.permissions());
+    replacement::replace(&target, text, permissions.as_ref())
+        .map_err(|error| CliError::io("write", file, &error))
 }
 
 fn read_document(file: &Path) -> Result<Option<DocumentMut>, CliError> {
-    let text = match fs::read_to_string(file) {
-        Ok(text) => text,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(CliError::io("read", file, &error)),
-    };
-    let parsed = text.parse::<DocumentMut>();
-    parsed
-        .map(Some)
+    read_text(file)?.map(|text| parse(file, &text)).transpose()
+}
+
+fn read_text(file: &Path) -> Result<Option<String>, CliError> {
+    match fs::read_to_string(file) {
+        Ok(text) => Ok(Some(text)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(CliError::io("read", file, &error)),
+    }
+}
+
+fn parse(file: &Path, text: &str) -> Result<DocumentMut, CliError> {
+    text.parse::<DocumentMut>()
         .map_err(|error| CliError::io("parse", file, &error.message()))
 }
 
@@ -68,6 +118,14 @@ fn create_parent(file: &Path) -> Result<(), CliError> {
 
 fn not_a_path(file: &Path) -> CliError {
     CliError::io("use", file, &"`library` must be a path in UTF-8 text")
+}
+
+fn a_table(file: &Path) -> CliError {
+    CliError::io(
+        "write",
+        file,
+        &"`library` is a table there, not a path; nothing was written",
+    )
 }
 
 #[cfg(test)]

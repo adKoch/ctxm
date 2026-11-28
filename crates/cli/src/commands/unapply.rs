@@ -21,7 +21,7 @@ use ctxm_core::unapply::{plan_unapply, UnapplyPlan, UnapplyRequest};
 
 use super::apply::project_builtins;
 use super::apply::review::dry_run_hint;
-use super::confirmation::Confirmation;
+use super::confirmation::{Confirmation, THE_PROJECT};
 use super::status::project;
 use super::update::planner::applied_project;
 use crate::environment::Environment;
@@ -70,7 +70,7 @@ impl Asked<'_> {
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
             command: "ctxm unapply".to_string(),
-            changed_while_asked: "the project",
+            changed_while_asked: THE_PROJECT,
             inputs: "the project's files",
             yes: self.arguments.yes.as_deref(),
         }

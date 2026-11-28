@@ -8,6 +8,7 @@ use ctxm_core::history::{History, TemplatePin};
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 
 use super::plan::update_files;
+use super::plan_clashes;
 use super::record;
 
 /// `draft-template <name>` per template in the draft's order, then `draft-own <target>
@@ -53,13 +54,15 @@ pub fn draft_preview(preview: &DraftPreview) -> String {
 }
 
 /// The review of applying the draft (`apply` with no template): the `draft` record and the
-/// draft's setup, as `draft show` prints them, then an update's records file by file, then a
-/// `no-longer-managed` record per file kept as it is that the lock no longer names.
+/// draft's setup, as `draft show` prints them, the `clash` records, then an update's records file
+/// by file, then a `no-longer-managed` record per file kept as it is that the lock no longer
+/// names.
 pub fn draft_apply_plan(plan: &DraftPlan, draft: &Draft) -> Vec<String> {
     let whole = plan.plan();
     let fields = [&plan.draft_commit, &plan.commit, whole.id()];
     let mut lines = vec![record("draft", &fields)];
     lines.extend(draft_setup(draft));
+    lines.extend(plan_clashes(whole.clashes()));
     lines.extend(update_files(whole));
     lines.extend(no_longer_managed_files(whole));
     lines

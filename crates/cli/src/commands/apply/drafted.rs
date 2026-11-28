@@ -20,8 +20,9 @@ use ctxm_library_git::GitLibrary;
 
 use super::applied::AppliedPlan;
 use super::session::{self, print_dry_run, ReviewedPlan};
-use super::{project_builtins, LIBRARY_INPUTS, SOURCE};
-use crate::commands::confirmation::{say_aborted, Confirmation, Identified};
+use super::{project_builtins, COMMAND, LIBRARY_INPUTS, SOURCE};
+use crate::commands::clashes;
+use crate::commands::confirmation::{say_aborted, Confirmation, Identified, THE_PROJECT};
 use crate::commands::open_library;
 use crate::commands::status::project;
 use crate::commands::ApplyArguments;
@@ -72,6 +73,7 @@ impl Session<'_> {
     ) -> Result<ExitStatus, CliError> {
         let confirmation = self.confirmation();
         self.check_named_plan(plan, draft)?;
+        clashes::note_unread(plan.plan().clashes(), self.output);
         self.print(&review::lines(plan, draft, self.output))?;
         if self.arguments.dry_run {
             return print_dry_run(plan, self.output);
@@ -86,8 +88,8 @@ impl Session<'_> {
 
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
-            command: "ctxm apply".to_string(),
-            changed_while_asked: "the project",
+            command: COMMAND.to_string(),
+            changed_while_asked: THE_PROJECT,
             inputs: LIBRARY_INPUTS,
             yes: self.arguments.yes.as_deref(),
         }

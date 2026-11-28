@@ -23,7 +23,8 @@ use ctxm_core::rendering::ProjectBuiltins;
 
 use applied::AppliedPlan;
 
-use super::confirmation::{say_aborted, Confirmation};
+use super::clashes;
+use super::confirmation::{say_aborted, Confirmation, THE_PROJECT};
 use super::named::Named;
 use super::open_library;
 use crate::environment::Environment;
@@ -39,6 +40,9 @@ use session::print_dry_run;
 /// Where the template comes from: the `local/` section of the library (ADR-005). The one name
 /// `apply` and `draft` use.
 pub(super) const SOURCE: &str = "local";
+
+/// The command line every apply names in its refusals.
+pub(super) const COMMAND: &str = "ctxm apply";
 
 /// What can change an apply's or an update's plan between a dry run and `--yes`.
 pub(super) const LIBRARY_INPUTS: &str = "the library, the project's files or the values";
@@ -84,6 +88,7 @@ impl Session<'_> {
         let confirmation = self.confirmation();
         confirmation.check_same_plan(plan)?;
         let applied = plan.applied(&self.planner.named.name);
+        clashes::note_unread(plan.clashes(), self.output);
         self.print(&plan.review(applied, self.output))?;
         if arguments.dry_run {
             return print_dry_run(plan, self.output);
@@ -98,8 +103,8 @@ impl Session<'_> {
 
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
-            command: "ctxm apply".to_string(),
-            changed_while_asked: "the project",
+            command: COMMAND.to_string(),
+            changed_while_asked: THE_PROJECT,
             inputs: LIBRARY_INPUTS,
             yes: self.planner.arguments.yes.as_deref(),
         }

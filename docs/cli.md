@@ -29,7 +29,7 @@ exit codes).
 | `ctxm draft drop` | throws the draft away; the project and its applied setup stay as they are |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
 | `ctxm library status` | lists what the library says about its versions, one line per finding, templates in name order (below); exits 0 whenever the library was read, whatever it lists; reads only |
-| `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`; without a path prints the stored one |
+| `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`, keeping every other key and comment (also one after the value, and CRLF line ends in a file that uses only CRLF); replaces the file all or nothing, at the end of a symbolic link to it; refuses a `library` table, writing nothing; without a path prints the stored one |
 | `ctxm serve [--port <n>]` | starts the local web UI and its API on `127.0.0.1` only (port 7400 by default, `0` picks a free one) and prints its address with this start's token, `http://127.0.0.1:<port>/#token=<64 hex digits>`; runs until stopped (Ctrl-C). Opens no browser (below) |
 | `ctxm version` | prints the version, exactly as `ctxm --version` (and `-V`) does; needs no library, config or project, takes no arguments and writes nothing |
 
@@ -427,13 +427,21 @@ is now. The library is announced as by every command that opens it.
   entries indented under it: `` `coding@2.0` and `coding@3.0` both write 1 entry; `coding@3.0`, linked later, is
   used `` and, when a newer release removes it, that release.
 
+Every review of a project's templates warns the same way, after its heading and before the file list, in
+`--porcelain` as `clash` records (where they come among the records: the `clash` row below): `apply` of a first or an
+added template or of the draft, `draft show` (its preview; with `--out`, after the summary; `draft show <file>`
+prints only the file), `update` in every form (up to date too, and per project with `--all`) and `unapply --template`
+of one of several. A plan whose clashes could not be read prints no warning and says
+`note: version clashes left out: <why>` on stderr (with `--all`, `` left out in project "<path>": ``), the reason on
+one line and cut after 300 characters; the review, the question and the exit code are as they were.
 A version pin whose release moved or is gone is refused (exit 1, one `error:` line naming the template and its tag,
 nothing written). Whatever else the library's state, the files are listed and the exit code is as before, 2 only
 while a file is conflicted; the warnings are left out:
 - silently, with no library at its location;
 - with `note: version facts left out: <why>` on stderr, when the location cannot be resolved (no home, a config file
   that cannot be read or that names a relative path) or the library cannot be opened or read at the pins (its
-  releases cannot be listed, it no longer holds a pinned commit, a template is missing or invalid at its pin).
+  releases cannot be listed, it no longer holds a pinned commit, a template is missing or invalid at its pin); the
+  reason is on one line and cut after 300 characters.
 
 ### `ctxm library status`
 Prints one line per finding, templates in name order; for each template its release state first, then its links to
@@ -497,6 +505,11 @@ First match wins, and the command says which one it used (a note on stderr, or t
 3  aborted by the user
 ```
 
+A command line that could not be understood prints one `error:` line on stderr: what the parser found (its lines
+before its usage and tips, joined into one, so a missing argument is named), escaped and cut after 300 characters,
+then `` ; see `ctxm <command> --help` `` naming the help of the command it was for; nothing is written. A command
+given without its subcommand (`ctxm`, `ctxm draft`) prints that command's help on stderr instead, with exit code 1.
+
 ## `--porcelain` format
 Stable, line-based, for scripts and the web UI. One record per line; fields are separated by a single tab; the first
 field names the kind of record; every field is escaped as above, so a field never contains a tab or a line break.
@@ -511,7 +524,7 @@ line (notes, prompts) goes to stderr.
 | `variable` | `variable`, name, value | `show`, one per variable, sorted by name |
 | `applied` | `applied`, template name, source, commit, then the version for a version pin (absent for a commit pin) | `status`, one per applied template, in the order they were added, first (after the `library` record when there is a library at its location); `apply` and `update`, last, after writing (`update` and `apply` of the draft: one per template of the project, in their order; `update <template>`: only the template named) |
 | `version-warning` | `version-warning`, word (`unreleased`, `newer-version` or `links-older`), template name, then by word: the commit; the version pinned, the latest version; the template linked, the version linked, its latest version | `status`, after the `applied` records, one per fact, in the order of the project's templates |
-| `clash` | `clash`, template name, then for the replaced pin and for the used (later) pin its word (`version`, `commit` or `now`) and its version, commit or empty, then the release that removes the clash and the release it links, each as `<template>@<version>` (`python@1.1`, `coding@3.0`; both empty when none), then a fragment and a target per shared entry | `status`, after the `version-warning` records, one per pair of pins |
+| `clash` | `clash`, template name, then for the replaced pin and for the used (later) pin its word (`version`, `commit` or `now`) and its version, commit or empty, then the release that removes the clash and the release it links, each as `<template>@<version>` (`python@1.1`, `coding@3.0`; both empty when none), then a fragment and a target per shared entry | `status`, after the `version-warning` records, one per pair of pins; every review of a project's templates (`apply` of a first or an added template or of the draft, `draft show` and `draft show --out`, `update` in every form, `unapply --template` of one of several), one per pair of pins, after a review's leading records and before its files' records: after `plan` (and an update's downgrade `mark` records); after the `draft` and every `draft-*` record of the draft's apply; after the `conflict` records that follow `up-to-date`; in `draft show`, last, after every `draft-file` and `no-longer-managed` record; in `draft show --out`, after `draft-out`; none in `draft show <file>` |
 | `file` | `file`, path, state (`conflicted`, `unchanged`, `modified`, `missing` or `unreadable`), template (`.` for the project's own layer: last, after its templates, or alone for a file only it writes), then one trailing field per other template the file belongs to (none in a project with one template and no own layer) | `status`, one per managed file, sorted by path; its templates in the order they were added |
 | `resolved` | `resolved`, path, number of files still conflicted | `resolve`, after writing |
 | `plan` | `plan`, template name, source, commit (for `update`, the one it goes to; for `unapply`, the one the history records), plan identifier, number of changes that can run code | `apply` and `update`, first after `library` (`update` of several templates: the first one; `apply` adding a template: the one added); `unapply`, first (of several templates: the first one; `unapply --template` of one of several: after `library`, naming the template taken out); none for `apply` of the draft, whose `draft` record holds the identifier |
@@ -528,16 +541,16 @@ line (notes, prompts) goes to stderr.
 | `library-warning` | `library-warning`, word (`unreleased`, `unversioned`, `links-older` or `unreadable`), template name, then by word: none; the latest version, then how the template differs from it (`edited`, or `newer-links` when only its links without a version would be released at newer versions); the template linked, the version linked, its latest version; why the template cannot be read (the error message, escaped once like every field) | `library status`, one per finding, in the order above |
 | `version` | `version`, template name, version, commit, release time (seconds since the Unix epoch) | `show`, last, one per release of the template, the latest first (none for a template never released) |
 | `warning` | `warning`, path, kind (`exists`: `skip-if-exists` met an existing file; `no-merge-type`: the file exists and no merge type is set; `existing-invalid-toml`, `existing-invalid-json`, `existing-not-utf8`, `fragment-invalid-toml`, `fragment-invalid-json` or `fragment-not-utf8`: that input could not be read) | `apply` and `update`, after the file's `change` (and `mark`s), one per skipped fragment; the review's `warning:` sentence is not in porcelain |
-| `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update, one per template of the project in their order (`update <template>`: only the template named); followed only by the `conflict` records of files not resolved yet |
+| `up-to-date` | `up-to-date`, template name, source, commit | `update`, after `library` (or the `project` record), when there is nothing to update, one per template of the project in their order (`update <template>`: only the template named); followed by the `conflict` records of files not resolved yet, then the `clash` records |
 | `draft` | `draft`, commit the draft was made at, commit it is planned at (another one when the library changed), plan identifier | `draft show` without a file, and `apply` with no template (its review), first after `library` |
 | `draft-template` | `draft-template`, template name | `draft add`, `remove`, `add-file`, `remove-file`, after `library`, one per template of the draft in its order; `draft show` without a file and `apply` with no template, after `draft` |
 | `draft-pin` | `draft-pin`, template name, `version` or `commit`, the version (empty for a commit pin), the commit | `draft add`, `remove`, `add-file`, `remove-file`, `set-var`, `remove-var`, after the `draft-value` records, one per template of the draft that holds a pin, by name; `draft show` without a file and `apply` with no template, in the same place |
 | `draft-own` | `draft-own`, target, merge type (`default` when none is set), `rendered` or `plain` | after the `draft-template` records, one per own file of the draft in the order added |
 | `draft-value` | `draft-value`, name, value | after the `draft-own` records, one per value of the draft, by name (`draft set-var`, `remove-var`; also in `draft show` and the review of applying the draft, where a value given with `--var` is one of them) |
-| `draft-file` | `draft-file`, path, change (as `update`'s), `conflicted` or `clean`, then one trailing field per source of its lines in the order they first occur: a template name, or `.` for the project's own | `draft show` without a file, last, one per file in the plan's order; `draft show <file>`, first after `library` |
+| `draft-file` | `draft-file`, path, change (as `update`'s), `conflicted` or `clean`, then one trailing field per source of its lines in the order they first occur: a template name, or `.` for the project's own | `draft show` without a file, after the `draft-*` records of the setup, one per file in the plan's order (each with its `no-longer-managed` record), then the `clash` records; `draft show <file>`, first after `library` |
 | `no-longer-managed` | `no-longer-managed`, path: a file the draft keeps as it is (`keep`) that the lock no longer names after applying it, left behind by a template or own file the draft drops | `draft show` (with or without a file), right after the file's `draft-file`; `apply` with no template, after the records of every file, one per such file in the plan's order |
 | `draft-line` | `draft-line`, path, line number (from 1), source (a template name, `.` for the project's own, empty for a line already in the file), the line's text without its line break | `draft show <file>`, after `draft-file`, one per line; none for a file that is not text or absent after |
-| `draft-out` | `draft-out`, folder, number of files written | `draft show --out`, after `library` |
+| `draft-out` | `draft-out`, folder, number of files written | `draft show --out`, after `library`, followed by the `clash` records |
 | `draft-dropped` | `draft-dropped` | `draft drop` |
 | `serving` | `serving`, address (`http://127.0.0.1:<port>/#token=<64 hex digits>`), port, token | `serve`, after `library`, once it listens; the API takes the token as `Authorization: Bearer <token>` |
 | `project` | `project`, absolute path | `update --all`, first for each registered project: the records up to the next `project` or the `outcome`s are this project's (none for a skipped one) |

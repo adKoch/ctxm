@@ -106,14 +106,18 @@ fn a_hostile_yes_is_cut_and_escaped_in_the_refusal_of_a_release() {
     assert_cut_refusal(&library(), &["template", "release", "coding", "3.0"]);
 }
 
-// catches: a `--yes` that is not UTF-8 read lossily and compared, or echoed raw.
+// catches: a `--yes` that is not UTF-8 read lossily and compared, or echoed raw, by any command
+// that takes it: the draft's apply, update and unapply included.
 #[test]
 fn a_yes_that_is_not_utf8_is_refused_before_anything_is_planned() {
     let sandbox = library();
     let before = snapshots(&sandbox, sandbox.home());
     let yes = OsStr::from_bytes(b"ab\xff");
-    let commands: [&[&str]; 2] = [
+    let commands: [&[&str]; 5] = [
         &["apply", "coding"],
+        &["apply"],
+        &["update"],
+        &["unapply"],
         &["template", "release", "coding", "3.0"],
     ];
     for command in commands {
@@ -123,6 +127,10 @@ fn a_yes_that_is_not_utf8_is_refused_before_anything_is_planned() {
 
         assert_eq!(exit_code(&output), 1, "{command:?}: {}", stderr_of(&output));
         assert!(stderr_of(&output).contains("error: invalid UTF-8"));
+        assert!(
+            !output.stderr.contains(&0xff),
+            "{command:?}: a raw byte reached stderr"
+        );
         assert_eq!(
             snapshots(&sandbox, sandbox.home()),
             before,

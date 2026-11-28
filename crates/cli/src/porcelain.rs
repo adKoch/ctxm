@@ -16,6 +16,7 @@ mod versions;
 use ctxm_core::history::AppliedTemplate;
 use ctxm_core::library::{escaped, FlatEntry, Flattened};
 use ctxm_core::status::FileStatus;
+use ctxm_core::update::UpdatePlan;
 
 pub use authored::{added, stored, Added};
 pub use draft::{
@@ -28,7 +29,7 @@ pub use plan::{
 };
 pub use projects::{outcome, project, uncommitted, unknown_working_tree};
 pub use release::{file_path, release, release_file, released, released_mode};
-pub use versions::{clash, library_warning, version_warning, versions};
+pub use versions::{clash, library_warning, plan_clashes, version_warning, versions};
 
 use crate::location::LibraryLocation;
 
@@ -111,9 +112,19 @@ pub fn resolved(path: &str, conflicts_left: usize) -> String {
     record("resolved", &[path, &conflicts_left.to_string()])
 }
 
+/// The records of an update with nothing to do: an `up-to-date` record per template `moved`, a
+/// `conflict` record per file still conflicted, once for all the project's templates, then the
+/// `clash` records of the project as planned.
+pub fn up_to_date_plan(plan: &UpdatePlan, moved: &[AppliedTemplate]) -> Vec<String> {
+    let mut records: Vec<String> = moved.iter().map(up_to_date).collect();
+    let conflicted = plan.files().iter().filter(|file| file.conflicted);
+    records.extend(conflicted.map(|file| conflict(&file.path)));
+    records.extend(plan_clashes(plan.clashes()));
+    records
+}
+
 /// `up-to-date <name> <source> <commit>`: an update found nothing to change in the template and
-/// wrote nothing. The caller adds a `conflict` record per file still conflicted, once for all
-/// the project's templates.
+/// wrote nothing.
 pub fn up_to_date(template: &AppliedTemplate) -> String {
     record("up-to-date", &pinned(template))
 }

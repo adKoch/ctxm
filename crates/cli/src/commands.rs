@@ -2,6 +2,7 @@
 //! library logic lives here.
 
 mod apply;
+mod clashes;
 mod config;
 mod confirmation;
 mod diff;

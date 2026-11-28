@@ -13,7 +13,7 @@ The error enums of each crate, how an error reaches the user and where untrusted
 | `core`, structs | `StoreError(String)` (the `LibraryStore` port's failure, `library/store.rs`), `RenderError { fragment, problem }` with `RenderProblem` (`rendering/error.rs`) |
 | `library-git` | `OpenError` (`error.rs`), `CreateError` (`create.rs`) |
 | `project-fs` | none of its own: it returns the core's `ProjectError` |
-| `cli` | `CliError` (`error.rs`): `NoHomeDirectory`, `NoDataHome`, `NoLibrary`, `LibraryExists`, `OutputClosed`, `Failed(String)`; a core error is turned into `Failed` with its message |
+| `cli` | `CliError` (`error.rs`): `NoHomeDirectory`, `NoDataHome`, `NoLibrary`, `LibraryExists`, `OutputClosed`, `OutputNotOpen`, `Failed(String)`, `NotUnderstood` (a command line clap refused: its statement and the help to read); a core error is turned into `Failed` with its message |
 | `server` | `ApiError` (`api/error.rs`) with the constructors in `api/refusal.rs`: a status and a word per core refusal (`../security/trust-boundaries.md`) |
 
 ## How an error is printed

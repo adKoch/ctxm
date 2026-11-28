@@ -1,11 +1,15 @@
 ---
-covers: [crates/cli/src/commands/apply/**, crates/cli/src/environment.rs, crates/core/src/words.rs]
-reviewed: 2026-11-09
+covers: [crates/cli/src/commands/apply/**, crates/cli/src/commands/update/review.rs, crates/cli/src/environment.rs, crates/core/src/words.rs]
+reviewed: 2026-11-28
 ---
 # The apply's review and question: decisions
 
 Decisions on the review and the question of `ctxm apply` (the flow: `README.md`).
 
+- A review's lines, in order: the heading; an update's pin lines or the draft's setup and library move; the clash
+  warning (`../output-and-exit-codes/clash-warning.md`); each file with its marks, warnings and note; the conflicts;
+  "No file will be managed" (an apply's); the count of changes that can run code; `plan <identifier>`. Notices
+  (`update --all`'s working tree) and the question follow.
 - The review and the question work on any `ReviewedFile` (`apply/reviewed.rs`), so `update` shares them
   (`../update-command/README.md`); the words stay the apply's.
 - Marks follow `ApplyPlan::code_running_changes`: only created or modified files get `!! CAN RUN CODE`, so the

@@ -23,7 +23,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 6. After a `y`, the plan is made again and its identifier compared: a file edited while the question waited is
    never overwritten unseen (exit 1). `--yes` skips this, as it just compared.
 7. `ProjectFiles::write_all(plan.write_plan())`; a `ProjectError` is printed as it is (it says whether anything was
-   left changed, `../../core/history/project-files/write-refusals.md`). Steps 3, 6 and 7 are `apply/session.rs`, shared with
+   left changed, `../../core/history/project-files/write-refusals.md`). Steps 3 and 6 are `Confirmation::check_same_plan` and `agreed_when_asked` (`commands/confirmation.rs`, with `Identified`); step 7 and the question's wrapper `agreed` are `apply/session.rs`. All are shared with
    `update` and `unapply` (`../unapply-command/README.md`).
 8. The project is registered under the template (`registry::Registration`: read before the question, saved after
    the write; `../update-all/README.md`). The written summary is printed whatever the save gives, then a save error
@@ -32,14 +32,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 ## Decisions
 The review's marks and words, the question's streams and answers, and the `d` diff: `review.md`. `ctxm apply` with
 no template (the project's draft): `draft.md`. A template added keeps the pins of the others, so the review says `all at commit <c>` only when every template is a commit pin at that commit, else `each at its pin (...)` (`added.rs`, `pins_told`). How pins are written: `pins.md`.
-A map of where plans, identifiers, stale plans and risky marks are described: `plans-and-questions.md`.
+A map of where plans, identifiers, stale plans and risky marks are described: `plans-and-questions.md`. The clash warning every review prints (after the heading, before the files; `clash` records in porcelain): `../output-and-exit-codes/clash-warning.md`.
 
 ## Tests
-Unit: `commands/apply/review/tests.rs`, `question/tests.rs` (on `PlannedFile` values: an `ApplyPlan` can only come
-from `plan_apply`), `porcelain/tests.rs`, `environment/tests.rs`. E2e: `cli_apply.rs`, `cli_apply_refusals.rs`,
-`cli_apply_json.rs` (TSK-108: `template add --merge-type json-override`, the invalid JSON warning in the review and
-porcelain), `cli_apply_adds.rs` (TSK-154: a second template joins; the added review and the plan of a whole cannot
-be built in a unit test, as an `UpdatePlan` only comes from the core) and `cli_apply_registry.rs` (a read-only registry folder; `answering_without_home`: no HOME, only `CTXM_LIBRARY` and
-`XDG_CONFIG_HOME`) use `ctxm_e2e::apply_sandbox`, which wraps `ctxm_e2e::cli_sandbox` with a temporary library
-(`LibraryRepo`) and runs `ctxm -C <project>` with piped stdin; `Sandbox::run`'s `output()` gives the binary a null
-stdin, so the question always reads end of input there.
+`tests.md`.

@@ -2,7 +2,9 @@
 //! and the versions of a template that `show` lists. The human lines are the core's
 //! (`LibraryWarning`'s and `ProjectWarning`'s words) and `commands/templates.rs`'s.
 
-use ctxm_core::library::{ClashGroup, LayerPin, LibraryWarning, Release, Releases, Remedy};
+use ctxm_core::library::{
+    ClashGroup, LayerPin, LibraryWarning, PlanClashes, Release, Releases, Remedy,
+};
 use ctxm_core::status::ProjectWarning;
 
 use super::record;
@@ -128,5 +130,14 @@ fn remedy_fields(remedy: Option<&Remedy>) -> [String; 2] {
     match remedy {
         Some(remedy) => [remedy.release.to_string(), remedy.links.to_string()],
         None => [String::new(), String::new()],
+    }
+}
+
+/// The `clash` records of a plan's review, one per group in the plan's order; none when the
+/// plan's clashes could not be read (the review says so in a note).
+pub fn plan_clashes(clashes: &PlanClashes) -> Vec<String> {
+    match clashes {
+        PlanClashes::Read(groups) => groups.iter().map(clash).collect(),
+        PlanClashes::Unread(_) => Vec::new(),
     }
 }

@@ -104,8 +104,8 @@ impl ApplySandbox {
         answered(command, answers)
     }
 
-    /// Runs `ctxm -C <project> <arguments>` with an empty stdin and no library configured: only
-    /// `HOME` is set, and the default library under it does not exist.
+    /// Runs `ctxm -C <project> <arguments>` with an empty stdin and no library configured:
+    /// only `HOME` is set, and the default library under it does not exist.
     pub fn run_without_library(&self, arguments: &[&str]) -> Output {
         let mut command = self.command(&self.project, arguments);
         command

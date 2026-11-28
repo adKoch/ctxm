@@ -10,8 +10,8 @@ use ctxm_core::library::Library;
 use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::GitLibrary;
 
-use super::{project_builtins, SOURCE};
-use crate::commands::confirmation;
+use super::{project_builtins, COMMAND, SOURCE};
+use crate::commands::confirmation::{self, THE_PROJECT};
 use crate::commands::named::Named;
 use crate::commands::status::project;
 use crate::commands::ApplyArguments;
@@ -58,7 +58,7 @@ impl<'a> Planner<'a> {
     pub fn first(&self) -> Result<ApplyPlan, CliError> {
         match self.plan()? {
             Applying::First(plan) => Ok(plan),
-            Applying::Added(_) => Err(changed_while_asked()),
+            Applying::Added(_) => Err(another_kind_of_plan()),
         }
     }
 
@@ -66,12 +66,12 @@ impl<'a> Planner<'a> {
     pub fn added(&self) -> Result<UpdatePlan, CliError> {
         match self.plan()? {
             Applying::Added(plan) => Ok(plan),
-            Applying::First(_) => Err(changed_while_asked()),
+            Applying::First(_) => Err(another_kind_of_plan()),
         }
     }
 }
 
 /// The templates of the project changed while the question waited: the plan is another kind.
-fn changed_while_asked() -> CliError {
-    confirmation::changed_while_asked("the project", "ctxm apply")
+fn another_kind_of_plan() -> CliError {
+    confirmation::refuse_changed_plan(THE_PROJECT, COMMAND)
 }

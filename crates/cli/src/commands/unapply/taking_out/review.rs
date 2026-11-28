@@ -14,6 +14,7 @@ use ctxm_core::MergeType;
 
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
+use crate::commands::clashes;
 use crate::commands::update::review::{conflicts, templates_named};
 use crate::porcelain::{kept_unmanaged_after, KEPT_UNMANAGED};
 use crate::style::Style;
@@ -26,6 +27,7 @@ pub struct TakenOut<'a> {
 
 pub fn lines(plan: &UpdatePlan, taken_out: &TakenOut, style: Style) -> Vec<String> {
     let mut lines = vec![style.bold(&heading(taken_out))];
+    lines.extend(clashes::lines(plan.clashes()));
     let after = plan.history();
     for file in plan.files() {
         lines.extend(file_lines(&TakenOutFile { file, after }, style));
