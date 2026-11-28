@@ -39,6 +39,32 @@ export class ContractExamples {
     return new RegExp(pattern);
   }
 
+  /** The query parameters the operation at `method` and `path` (`/templates/detail`) declares; undefined for none. */
+  queryParameters(method: string, path: string): string[] | undefined {
+    const paths = this.#document.paths as Record<string, Record<string, Node>>;
+    const operation = paths[path]?.[method.toLowerCase()];
+    if (operation === undefined) {
+      return undefined;
+    }
+    const parameters = (operation.parameters ?? []) as Node[];
+    return parameters
+      .map((parameter) => this.#resolvedParameter(parameter))
+      .filter((parameter) => parameter.in === "query")
+      .map((parameter) => String(parameter.name));
+  }
+
+  /** The parameter, following a `$ref` to `components/parameters`. */
+  #resolvedParameter(parameter: Node): Node {
+    const ref = parameter.$ref;
+    const components = this.#document.components as Record<string, Record<string, Node>>;
+    const resolved =
+      typeof ref === "string" ? components.parameters?.[ref.replace("#/components/parameters/", "")] : parameter;
+    if (resolved === undefined) {
+      throw new Error(`no parameter ${String(ref)} in the contract`);
+    }
+    return resolved;
+  }
+
   #operation(operationId: string): Node {
     const paths = this.#document.paths as Record<string, Record<string, Node>>;
     const found = Object.values(paths)

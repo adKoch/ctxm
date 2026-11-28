@@ -62,14 +62,33 @@ impl Contract {
             .collect()
     }
 
+    /// The `operationId` of every operation tagged `tag`, in the document's order.
+    pub fn operations_tagged(&self, tag: &str) -> Vec<String> {
+        let tagged = |method: &&Value| {
+            method["tags"]
+                .as_array()
+                .is_some_and(|tags| tags.contains(&tag.into()))
+        };
+        let ids = self
+            .operations()
+            .filter(tagged)
+            .filter_map(|method| method["operationId"].as_str());
+        ids.map(str::to_string).collect()
+    }
+
     fn operation(&self, id: &str) -> &Value {
+        let mut found = self
+            .operations()
+            .filter(|method| method["operationId"] == id);
+        found.next().unwrap_or_else(|| panic!("no operation {id}"))
+    }
+
+    fn operations(&self) -> impl Iterator<Item = &Value> {
         let paths = self.document["paths"].as_object().expect("paths");
-        let methods = paths
+        paths
             .values()
             .filter_map(Value::as_object)
-            .flat_map(|m| m.values());
-        let mut found = methods.filter(|method| method["operationId"] == id);
-        found.next().unwrap_or_else(|| panic!("no operation {id}"))
+            .flat_map(|m| m.values())
     }
 
     fn resolved<'a>(&'a self, value: &'a Value) -> &'a Value {

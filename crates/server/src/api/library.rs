@@ -8,6 +8,7 @@ use ctxm_library_git::GitLibrary;
 use serde::{Deserialize, Serialize};
 
 use super::lineage::{lineage_answer, LineageAnswer};
+use super::request::{NoParameters, Params};
 use super::text::Label;
 use super::{blocking, ok, refusal, ApiError};
 use crate::state::AppState;
@@ -36,7 +37,7 @@ struct LibraryAnswer {
     commit: String,
 }
 
-pub async fn get_library(State(state): State<AppState>) -> Response {
+pub async fn get_library(State(state): State<AppState>, _: Params<NoParameters>) -> Response {
     blocking(move || {
         let library = open_library(&state)?;
         let place = state.library();
@@ -66,7 +67,7 @@ struct TemplateSummary {
     lineage: Option<LineageAnswer>,
 }
 
-pub async fn list_templates(State(state): State<AppState>) -> Response {
+pub async fn list_templates(State(state): State<AppState>, _: Params<NoParameters>) -> Response {
     blocking(move || {
         let library = open_library(&state)?;
         let names = library.list_templates().map_err(refusal::store)?;

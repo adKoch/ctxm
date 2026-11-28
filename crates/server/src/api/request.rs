@@ -8,10 +8,13 @@ use axum::http::StatusCode;
 use axum::Json;
 use ctxm_core::library::escaped;
 use serde::de::DeserializeOwned;
+use serde::Deserialize;
 
 use super::ApiError;
 
-/// The query parameters, raw and percent-decoded (`docs/api/README.md`, Operations).
+/// The query parameters, raw and percent-decoded (`docs/api/README.md`, Operations). Every
+/// operation reads its query through one, of a type with `deny_unknown_fields`, so a field its
+/// contract entry does not declare is refused before the operation runs, never ignored.
 pub struct Params<T>(pub T);
 
 impl<S: Send + Sync, T: DeserializeOwned> FromRequestParts<S> for Params<T> {
@@ -28,6 +31,11 @@ impl<S: Send + Sync, T: DeserializeOwned> FromRequestParts<S> for Params<T> {
 fn malformed_query(rejection: QueryRejection) -> ApiError {
     ApiError::bad_request(escaped(&rejection.body_text()))
 }
+
+/// The query of an operation whose contract entry declares no parameter: any field is refused.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NoParameters {}
 
 /// A JSON body of the operation's request schema, unknown fields refused.
 pub struct Body<T>(pub T);

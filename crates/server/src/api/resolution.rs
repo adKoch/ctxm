@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use super::error::CliExit;
 use super::project::Project;
-use super::request::Body;
+use super::request::{Body, NoParameters, Params};
 use super::text::{Content, Label};
 use super::{blocking, ok, refusal, ApiError};
 use crate::denylist::is_denied;
@@ -68,6 +68,7 @@ struct Resolution<'a> {
 
 pub async fn plan_resolution(
     State(state): State<AppState>,
+    _: Params<NoParameters>,
     Body(request): Body<ResolutionRequest>,
 ) -> Response {
     blocking(move || {
@@ -79,6 +80,7 @@ pub async fn plan_resolution(
 
 pub async fn resolve_conflict(
     State(state): State<AppState>,
+    _: Params<NoParameters>,
     Body(request): Body<ResolveRequest>,
 ) -> Response {
     blocking(move || {

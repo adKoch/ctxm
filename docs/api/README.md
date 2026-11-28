@@ -12,7 +12,9 @@ ADR-022. The CLI's behaviour
 
 ## Operations
 All paths are under `/api/v1`. Names and paths go in query parameters (a template name or file path may hold `/`),
-raw and percent-encoded.
+raw and percent-encoded. An operation takes only the parameters its row shows, none where it shows none; any other,
+or one given twice, is `400 bad-request` before anything is read or written (network-security rules 1 and 3,
+contract 0.7.0): the message names the parameter escaped, as every message is, and never its value.
 
 | Need (REQ-001 §4.8, §6) | Operation | Method and path | Core (`ctxm_core`) | CLI |
 |---|---|---|---|---|

@@ -11,7 +11,7 @@ use ctxm_core::library::{
 use serde::{Deserialize, Serialize};
 
 use super::library::open_library;
-use super::request::Body;
+use super::request::{Body, NoParameters, Params};
 use super::text::Label;
 use super::{blocking, created, refusal, ApiError};
 use crate::state::AppState;
@@ -51,6 +51,7 @@ struct StoredSource {
 
 pub async fn compose_template(
     State(state): State<AppState>,
+    _: Params<NoParameters>,
     Body(request): Body<Request>,
 ) -> Response {
     blocking(move || {
