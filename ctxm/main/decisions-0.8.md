@@ -227,3 +227,10 @@ file at the RC.
   change (a template the caller lists, or one reached without a version), leaves no layer of the older version; a
   linker reached from inside a release is not changeable, so no remedy is named. A false "would remove" is worse
   than none. Fix round 2; inspector round 3 is the item's last.
+
+## 5S's points (standard-worker `REQ-012-5S-script-followups`, 984835c9)
+- `flake.nix` edited only to drop an unused `lib` argument, `flake.lock` unchanged: accepted (no tool change, nix
+  rule 3 not touched). The `timeout` stand-in's inner wait changed from `sleep 2` to `read -t 2`, same delay: accepted.
+- No saved test for the wait after KILL and for `tabStops`' closed round (no way to make them fail reliably / no page
+  double): accepted, recorded in `limits.md` by W3. Proposal "drivers name the count of entries read" → W3's sorting
+  (kept as `browser-tour-entry-count`). `Docs:` lines → W3.
