@@ -580,5 +580,5 @@ file at the RC.
   own line) and the parts left (`Show`, `Resolve`, `Serve` keep one inline field each; `per-command-exit-codes` was
   optional). Its three proposals go to 4Q's notes (cli and `tests/e2e/src`, next there). 4L carries a boundary part
   (the `--yes` text echoed): the inspector does not skip it.
-- 18:00: the Opus rule for inspector and foundation-worker ended (owner, until 2026-11-28 18:00). From now on they run
-  on their files' models; the 4J inspector r2 started 17:52 on Opus and finishes so.
+- (17:52) The Opus rule for inspector and foundation-worker runs until 18:00 (owner). Dispatches before 18:00 use Opus
+  and finish so; from 18:00 they run on their files' models.
