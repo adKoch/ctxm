@@ -1,9 +1,20 @@
-// Steps that know ctxm's screens, shared by the drivers: opening the app, leaving a screen with unsaved changes,
-// finding a project, working in the merge view. A step a second driver needs moves here from the first.
+// Steps that know ctxm's screens, shared by the drivers: opening the app or a screen by its address, leaving a screen
+// with unsaved changes, finding a project, working in the merge view. A step a second driver needs moves here from
+// the first.
 
 import { insertText, selectAll, typeLines } from "./input.mjs";
 import { sleep } from "./page.mjs";
 
+/** The text of the screen shown, without the sidebar, as an expression of the page. */
+export const SCREEN_TEXT = "(document.querySelector('main')?.innerText??'')";
+/**
+ * The boxes that would scroll sideways if a screen were too wide: the page, and `main`, which scrolls by itself so
+ * the page does not (web/src/lib/shell/Frame.svelte). A box inside a screen that scrolls on purpose (a graph, an
+ * editor) is not among them.
+ */
+export const SCREEN_BOXES = [":root", "main"];
+const SETTLE_POLL_MS = 200;
+const SETTLE_MS = 5_000;
 const MERGE_RESULT = ".cm-merge-a .cm-content";
 const LEAVE_UNSAVED = `(()=>{const d=document.querySelector('dialog[open]');const b=d&&[...d.querySelectorAll('button')].find(x=>x.textContent.trim()==='Leave without saving');if(b)b.click()})()`;
 /** The lines of the merge view's result as the editor shows them, as an expression of the page. */
@@ -14,6 +25,53 @@ const PROJECT_LINKS = `[...document.querySelectorAll('main section.card button, 
 export async function openApp(page, address) {
   await page.load(address);
   await page.waitFor("!!document.querySelector('nav')", "the app to load");
+}
+
+/**
+ * @typedef {object} Screen one screen of the app, as a driver visits it
+ * @property {string} name for the verdicts and the log
+ * @property {string} address its `#/…` address
+ * @property {string} heading how its title starts
+ */
+
+/**
+ * Moves the loaded app to the screen's address and waits until the screen shows its title and its text stops
+ * changing.
+ * @param {import("./page.mjs").Page} page @param {Screen} screen
+ */
+export async function openScreen(page, screen) {
+  await page.goToHash(screen.address);
+  await page.waitFor(titleStarts(screen.heading), `the screen ${screen.name}`);
+  await screenSettles(page);
+}
+
+/** @param {string} heading @returns {string} an expression of the page: the screen's title starts with the words */
+export function titleStarts(heading) {
+  return `(document.querySelector('main h2')?.textContent??'').trim().startsWith(${JSON.stringify(heading)})`;
+}
+
+/**
+ * Waits until the app shows a screen, whichever, and the screen's text stops changing: after a reload or a step in
+ * history, where the driver expects one screen and a break would show another.
+ * @param {import("./page.mjs").Page} page @returns {Promise<{ address: string, text: string }>} where the tab is, and
+ *   what the screen shows
+ */
+export async function shownScreen(page) {
+  await page.waitFor("!!document.querySelector('main h2')", "a screen with a title");
+  await screenSettles(page);
+  return page.evaluate(`({address:location.hash,text:${SCREEN_TEXT}})`);
+}
+
+/** Waits until the screen's text is the same twice, a moment apart: what the screen loads has come. */
+export async function screenSettles(page) {
+  let before = await page.evaluate(SCREEN_TEXT);
+  for (let waited = 0; waited < SETTLE_MS; waited += SETTLE_POLL_MS) {
+    await sleep(SETTLE_POLL_MS);
+    const now = await page.evaluate(SCREEN_TEXT);
+    if (now === before) return;
+    before = now;
+  }
+  throw new Error(`the screen's text still changed after ${SETTLE_MS / 1000} s`);
 }
 
 /** Clicks, then answers the app's question about unsaved changes with "Leave without saving" when it asks. */

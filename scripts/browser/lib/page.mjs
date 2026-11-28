@@ -1,13 +1,24 @@
 // What a driver does with the page: read it, wait for it, click, move, and collect what the browser reported.
-// Keys and text are in input.mjs, sizes, themes and contrast in look.mjs, steps that know ctxm's screens in
-// screens.mjs.
+// Keys and text are in input.mjs, sizes, themes, contrast and width in look.mjs, the focus in focus.mjs, steps that
+// know ctxm's screens in screens.mjs.
 
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { CSP_VIOLATIONS } from "./devtools.mjs";
 
 const POLL_MS = 100;
 const WAIT_MS = 10_000;
+const LOADED = "Page.loadEventFired";
 export const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+/**
+ * The text of a file of lib/in-page/, for Page.callInPage. Such a file runs in the page, not in Node: it imports
+ * nothing, uses only the page's globals and its own functions, and exports the ones a caller names. It is typed with
+ * the DOM's types (scripts/tsconfig.in-page.json) and no Node file imports it, so no Node code sees those types.
+ * @param {string} file its name in lib/in-page/ @returns {string} its text, without the word `export`
+ */
+export function inPageScript(file) {
+  return readFileSync(new URL(`./in-page/${file}`, import.meta.url), "utf8").replace(/^export /gm, "");
+}
 
 export class Page {
   /** How a JavaScript dialog (alert, confirm, beforeunload) is answered: true accepts, false dismisses, null waits. */
@@ -41,6 +52,15 @@ export class Page {
 
   text() {
     return this.evaluate("document.body.innerText");
+  }
+
+  /**
+   * What a function of an in-page script returns (inPageScript): the script and the call go as one expression.
+   * @param {string} script @param {string} name the function to call @param {unknown[]} [values] its arguments
+   */
+  callInPage(script, name, values = []) {
+    const call = `${name}(${values.map((value) => JSON.stringify(value)).join(",")})`;
+    return this.evaluate(`(()=>{${script}\nreturn ${call}})()`);
   }
 
   /** Waits until the expression is true in the page; fails with what was awaited and the page's text. */
@@ -97,6 +117,30 @@ export class Page {
   async back() {
     await this.evaluate("history.back()");
     await sleep(300);
+  }
+
+  async forward() {
+    await this.evaluate("history.forward()");
+    await sleep(300);
+  }
+
+  /** Loads the document again, as the browser's reload button does, and waits until it has loaded. */
+  async reload() {
+    const loads = this.#count(LOADED);
+    await this.command("Page.reload");
+    await this.#until(() => this.#count(LOADED) > loads, "the page to load again");
+  }
+
+  #count(method) {
+    return this.events.filter((event) => event.method === method).length;
+  }
+
+  /** Waits in Node, not in the page: while its document is replaced, the page answers no evaluation. */
+  async #until(answer, awaited) {
+    for (let waited = 0; !answer(); waited += POLL_MS) {
+      if (waited >= WAIT_MS) throw new Error(`timeout: ${awaited}`);
+      await sleep(POLL_MS);
+    }
   }
 
   /** @returns {Promise<string[]>} `directive | blocked address | sample` per CSP violation since the document loaded */

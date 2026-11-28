@@ -65,8 +65,11 @@ function failPendingWhenClosed(fromBrowser, pending) {
   });
 }
 
+/** The browser ended, or its pipe broke: a command that fails so got no answer, which is not a refused one. */
+export class PipeClosed extends Error {}
+
 function closedBefore(method) {
-  return new Error(`the browser's debugging pipe closed before it answered ${method}`);
+  return new PipeClosed(`the browser's debugging pipe closed before it answered ${method}`);
 }
 
 /** Calls `deliver` with each whole message; one cut in two by the pipe waits for its rest. */

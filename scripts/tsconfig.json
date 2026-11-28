@@ -14,5 +14,5 @@
     "checkJs": true
   },
   "include": ["**/*.mjs"],
-  "exclude": ["browser/lib/look.mjs"]
+  "exclude": ["browser/lib/in-page/*.mjs"]
 }

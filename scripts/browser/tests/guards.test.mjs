@@ -11,6 +11,7 @@ import {
   refuseProfileOutsideCache,
   refuseProgramByName,
   refuseSetprivNotTheFlakes,
+  refuseTemporaryNotTheBrowsers,
 } from "../lib/guards.mjs";
 import { tcpListenersIn, unixListenersIn } from "../lib/listeners.mjs";
 
@@ -181,4 +182,16 @@ test("a process of another program that names this run's profile switch is not s
     { pid: 33, args: ["sleep", `--database=${home}/x`] },
   ];
   assert.deepEqual(processesOfBrowser(processes, { profile, home }), [10]);
+});
+
+// catches: the kill check removes whatever folder its holder names (the home, /tmp itself, a path through `..`) as if
+// it were the browser's temporary folder.
+test("a temporary folder to remove that is not of the browser's form is refused", () => {
+  refuseTemporaryNotTheBrowsers("/tmp/ctxm-browser-Ab12Cd");
+  const otherNames = [undefined, "", "/tmp", "/home/user", "/tmp/ctxm-browser-", "/tmp/ctxm-browser-Ab12C"];
+  const elsewhere = ["/var/tmp/ctxm-browser-Ab12Cd", "/tmp/../home/ctxm-browser-Ab12Cd", "/tmp/ctxm-browser-Ab12Cd\n"];
+  const inside = ["/tmp/ctxm-browser-Ab12Cd/..", "/tmp/ctxm-browser-Ab12Cd/sub"];
+  for (const path of [...otherNames, ...elsewhere, ...inside]) {
+    assert.throws(() => refuseTemporaryNotTheBrowsers(path), Refusal, String(path));
+  }
 });
