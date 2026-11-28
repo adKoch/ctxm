@@ -9,8 +9,7 @@ The subcommands that make a project's draft and read its result before anything 
 `draft-preview.md`); user-facing description: `docs/cli.md`. Applying a draft is TSK-170.
 
 ## Modules (`commands/draft/`)
-- `arguments.rs`: the clap `DraftCommand`, kept beside the command (re-exported by `commands.rs`) because `cli.rs`
-  is already past 200 lines.
+- `arguments.rs`: the clap `DraftCommand`, kept beside the command (re-exported by `commands.rs`), as every command's arguments are.
 - `edit.rs` and `value.rs`: the steps that change the draft (`add`, `remove`, `add-file`, `remove-file`, `set-var`,
   `remove-var`): `edit.md`.
 - `show.rs`: reads the draft (none: `no_draft`), `preview_draft` at the library's current commit with source

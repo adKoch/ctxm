@@ -9,7 +9,7 @@ merge or library logic lives in it. Commands without a page in the table: `templ
 `config library` (TSK-027); `status` and `diff` (`../core/history/status-and-diff/README.md`); `resolve`
 (`../core/history/resolve.md`); `serve` (`../server/local-server.md`: it resolves the library and the registry as
 the other commands do); `version` (prints clap's `render_version()`, so it cannot differ from `--version`).
-Crate layout: `cli.rs` (clap; `draft` and `template` sit in `commands/{draft,template}/arguments.rs`), `assignment.rs` (`NAME=VALUE`), `reviewed_run.rs` (stdout not open), `commands/` (one file per command), `environment.rs`, `location.rs`,
+Crate layout: `cli.rs` (clap: the commands; arguments in `commands/<command>/arguments.rs`), `assignment.rs` (`NAME=VALUE`), `reviewed_run.rs` (stdout not open), `commands/` (one file per command), `environment.rs`, `location.rs`,
 `config.rs`, `library_init.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file),
 `exit.rs`. User-facing page: `docs/cli.md`. E2e
 tests: `tests/e2e/tests/cli.rs`,

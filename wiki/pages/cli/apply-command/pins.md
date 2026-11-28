@@ -23,7 +23,7 @@ How the CLI reads a template's pin from the command line, refuses one it cannot 
   in the added and draft reviews (`each at its pin (coding@2.0, nix (commit <c>))`), in the update's move lines and
   on the draft printout's `  pins:` line.
 - A heading or written line that already prints the commit names the one template beside it
-  (`review::named_at_pin`: `coding@2.1-b`, or the bare name for a commit pin).
+  (`named::named_at_pin`: `coding@2.1-b`, or the bare name for a commit pin).
 - A whole (the draft) is named by `added::read_at`: `commit <c>` when every template is a commit pin at the planned
   commit, else every pin. So `apply the draft (coding@2.0, nix (commit <c>), source local)` and `Applied the draft
   at coding@2.0, nix (commit <c>): ...` never hide a version behind the library's commit.
@@ -34,5 +34,5 @@ How the CLI reads a template's pin from the command line, refuses one it cannot 
   printout, the porcelain order, the draft's heading and written line, a pin taken out with its template),
   `cli_draft_pin_refusals.rs`, and `cli_show_versions.rs` (`show <template>@<version>`, which writes nothing).
 - Unit: `apply/added/tests.rs` (`pins_told`, `read_at`).
-- `commands.rs` denies `clippy::indexing_slicing` in `apply`, `draft`, `named` and `update` outside tests: an
-  empty-list invariant there is `expect("<why>")` (rust rule 5).
+- `main.rs` denies `clippy::indexing_slicing` in the whole crate outside tests: an empty-list invariant is
+  `expect("<why>")` (rust rule 5).
