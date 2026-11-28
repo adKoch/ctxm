@@ -166,3 +166,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-28 07:41: the previous session ended mid-work; resumed 5T, 4B, AD-B7, AD-T-B and the 4M r2 inspector by
   SendMessage (worktrees checked: 5T uncommitted, 4B f2c8a888 + uncommitted, AD-B7 staged, 4M 2930747c). Opus for
   inspector and foundation-worker until 18:00 today, then the files' models (tell the owner).
+- 2026-11-28: 4M merged (2a8c28ae, 2 rounds). AD-T-B done: all acceptance passed, 2 defects → fix item
+  `AD-REQ-009-TB-fixes` (problem-solver, library) after AD-B7 merges. 4B submitted (b5994be2), inspector (caselist) ∥
+  reviewer r1 running. Writers in flight: 5T, AD-B7 (4B's slot held until it merges).
