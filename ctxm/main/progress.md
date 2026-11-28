@@ -190,3 +190,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 2026-11-28 12:45: 5B merged (22f8b1ac, 2 rounds). 4G told to merge main and add its words, plus 5B's r2 nit. Writers: 4F, 4G; one slot free.
 - 2026-11-28 13:30: 4F submitted (6d9c3739); inspector ∥ reviewer r1. 4G running (told 5B merged). One slot free (next items wait on 4F/4G).
 - 2026-11-28 13:50: 4G submitted (1b04b1f8); inspector ∥ reviewer r1. 4F inspector ∥ reviewer r1 running. Next: merge 4F/4G; then 4H (cli, after both) and 4J (core, after 4G).
+- 2026-11-28 14:10: 4G r1: reviewer PASS, inspector 1 blocking (remedy never named at a project's pins) + 10 nits; fix r1 running. 4F reviewer PASS, inspector r1 running. 4J gains the one-Listed-builder note.
