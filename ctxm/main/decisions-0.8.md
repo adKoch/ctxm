@@ -206,3 +206,12 @@ file at the RC.
   (scripts follow-ups, boundary yes), where nit 4 (saved tests of the two new guards at their call sites, "refused,
   nothing removed") and nit 1 (the token checked in every history entry, with a seeded break) are required, not
   optional (network-security rule 13). T-5 caselist saved.
+
+## AD-B7's choices (standard-worker `AD-REQ-009-B7-library-followups`, 8977fb5 + 814455e)
+- The 16 MiB cap on `tasks.csv` and `counted.csv`: accepted (network-security rule 1; a refusal that writes
+  nothing). Raising it against a real project's size later: kept as a note for AD-C6.
+- The "last rename" test's expected count 4 → 6: accepted; the old value tested the record's rename, the new stops
+  the last one (a test made truer, not looser).
+- The hidden-character lint refusing zero-width, separator and BOM ranges beyond "control and bidi": accepted.
+- Proposal "cap `start` and the roll-up files before they are read": placed in `AD-REQ-009-TB-fixes` (same area,
+  next writer there).
