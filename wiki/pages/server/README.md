@@ -28,5 +28,6 @@ pages here summarise them for the server's builders.
 | `local-server.md` | `crates/server` as built (TSK-018): layout, what it takes from the CLI, conventions |
 | `server-tests.md` | The server's contract tests, e2e guard and hostile-request tests, and their fixtures |
 | `template-editor/` | The template editor's read, create and save (TSK-084): order of checks, marks (`README.md`); what the contract stub repeats of them (`stub.md`) |
+| `template-versions/` | A template's versions and reads at one, read-only (REQ-010 §2.7, contract 0.7.0): order of checks, the stub (`README.md`); adding a versioned read and its tests (`extending.md`) |
 
 See `../architecture/modes.md`, `../web-ui/README.md`, `../security/README.md`.

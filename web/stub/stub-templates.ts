@@ -35,7 +35,7 @@ export function plainSummary(raw: string): TemplateSummary {
 
 /** A template stored while the stub runs, before it is read: its commit and lineage are set on reading. */
 export function storedTemplate(name: string, parts: Pick<Template, "description" | "forkedFrom" | "items">): Template {
-  return { name: label(name), commit: "", variables: [], lineage: noLineage(), ...parts };
+  return { name: label(name), commit: "", variables: [], lineage: noLineage(), version: null, ...parts };
 }
 
 /** A listed name's template: its own fragments and the contract's two examples, copied from the sources it lists. */
@@ -57,6 +57,7 @@ export function madeUp(summary: TemplateSummary): Template {
     variables: [],
     items,
     lineage,
+    version: null,
   };
 }
 
@@ -83,6 +84,7 @@ export function markdownSamples(): Template {
     variables: [],
     items,
     lineage: noLineage(),
+    version: null,
   };
 }
 

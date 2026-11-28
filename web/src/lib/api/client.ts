@@ -27,6 +27,8 @@ import type {
   ResolveRequest,
   Template,
   TemplateList,
+  TemplateVersions,
+  Version,
 } from "./types";
 
 export { ApiError } from "./error";
@@ -63,13 +65,18 @@ export class ApiClient {
     return this.#request("GET", "/templates");
   }
 
-  /** `name` is a Label's `raw`. */
-  getTemplate(name: string): Promise<Template> {
-    return this.#request("GET", "/templates/detail", { name });
+  /** `name` is a Label's `raw`; with `version`, the template as that release holds it, read-only. */
+  getTemplate(name: string, version?: Version): Promise<Template> {
+    return this.#request("GET", "/templates/detail", withVersion({ name }, version));
   }
 
-  previewTemplate(name: string): Promise<Flattened> {
-    return this.#request("GET", "/templates/preview", { name });
+  previewTemplate(name: string, version?: Version): Promise<Flattened> {
+    return this.#request("GET", "/templates/preview", withVersion({ name }, version));
+  }
+
+  /** The template's released versions, the latest first; empty for one never released. */
+  listTemplateVersions(name: string): Promise<TemplateVersions> {
+    return this.#request("GET", "/templates/versions", { name });
   }
 
   getFragment(path: string): Promise<Fragment> {
@@ -178,4 +185,8 @@ export class ApiClient {
 
 function withFile(query: Query, file: string | undefined): Query {
   return file === undefined ? query : { ...query, file };
+}
+
+function withVersion(query: Query, version: Version | undefined): Query {
+  return version === undefined ? query : { ...query, version };
 }

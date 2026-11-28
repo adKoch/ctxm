@@ -53,3 +53,7 @@ export function refusal(status: number, word: string, message: string): StubResp
   const body: ErrorBody = { error: word, message, cli: { code: 1, meaning: "error" } };
   return { status, body };
 }
+
+export function templateNotFound(raw: string): StubResponse {
+  return refusal(404, "template-not-found", `template \`${shownOf(raw)}\` does not exist`);
+}

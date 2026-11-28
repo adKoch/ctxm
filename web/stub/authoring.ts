@@ -163,7 +163,16 @@ function templateOf(request: AuthorRequest, forkedFrom: Label[]): Template {
     .sort((one, other) => (one.name < other.name ? -1 : 1))
     .map((variable) => ({ name: label(variable.name), value: label(variable.value) }));
   const items = request.entries.map((entry) => item(request.name, entry));
-  return { name: label(request.name), commit: "", description, forkedFrom, variables, items, lineage: noLineage() };
+  return {
+    name: label(request.name),
+    commit: "",
+    description,
+    forkedFrom,
+    variables,
+    items,
+    lineage: noLineage(),
+    version: null,
+  };
 }
 
 function sameTemplate(before: Template | undefined, after: Template): boolean {

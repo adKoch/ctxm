@@ -108,9 +108,8 @@ export class StubLibrary {
       return this.#examples.of("previewTemplate", "200", "rust") as Flattened;
     }
     const found = this.template(raw);
-    return (
-      found && { template: found.name, commit: this.#commit, entries: this.#flatten(found), variables: found.variables }
-    );
+    const flattened = found && { template: found.name, entries: this.#flatten(found), variables: found.variables };
+    return flattened && { ...flattened, commit: this.#commit, version: null };
   }
 
   fragment(raw: string): Fragment | undefined {

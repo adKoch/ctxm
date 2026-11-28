@@ -4,6 +4,9 @@
 
 export type * from "./author-types";
 export type * from "./project-types";
+export type * from "./version-types";
+
+import type { Version } from "./version-types";
 
 /** Text from a template or library: display `shown` only, send `raw` back only (ADR-014 section 4). */
 export interface Label {
@@ -118,8 +121,10 @@ export type TemplateItem = LinkItem | FragmentItem;
 
 export interface Template {
   name: Label;
-  /** The library commit the template was read at: `readAt` of a description save. */
+  /** The library commit read, at a version the release's: `readAt` of a description save. */
   commit: string;
+  /** The version read; null for the template as the library holds it now. */
+  version: Version | null;
   description: Label | null;
   forkedFrom: Label[];
   variables: Variable[];
@@ -138,6 +143,8 @@ export interface FlatEntry {
 export interface Flattened {
   template: Label;
   commit: string;
+  /** The version read; null for the template as the library holds it now. */
+  version: Version | null;
   entries: FlatEntry[];
   variables: Variable[];
 }

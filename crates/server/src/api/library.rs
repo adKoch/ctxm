@@ -1,14 +1,13 @@
-//! `getLibrary`, `listTemplates` and `previewTemplate`: the library at its current commit, read
-//! as `ctxm templates` and `ctxm show` read it; each listed template says what it inherits from.
+//! `getLibrary` and `listTemplates`: the library at its current commit, read
+//! as `ctxm templates` reads it; each listed template says what it inherits from.
 
 use axum::extract::State;
 use axum::response::Response;
-use ctxm_core::library::{escaped, flatten, FlatEntry, Flattened, Library, LibraryStore, Manifest};
+use ctxm_core::library::{escaped, Library, LibraryStore, Manifest};
 use ctxm_library_git::GitLibrary;
 use serde::{Deserialize, Serialize};
 
-use super::request::Params;
-use super::template::{check_name, lineage_answer, LineageAnswer};
+use super::lineage::{lineage_answer, LineageAnswer};
 use super::text::Label;
 use super::{blocking, ok, refusal, ApiError};
 use crate::state::AppState;
@@ -113,67 +112,19 @@ fn readable_summary(
     })
 }
 
-/// `?name=`: the template's raw name.
+/// `?name=`: the template's raw name. Any other parameter is refused (`bad-request`): a
+/// `version` too, so an operation that reads only the library as it is now never seems to read
+/// a release.
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct TemplateName {
     pub name: String,
-}
-
-#[derive(Serialize)]
-struct Preview {
-    template: Label,
-    commit: String,
-    entries: Vec<PreviewEntry>,
-    variables: Vec<Variable>,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct PreviewEntry {
-    fragment: Label,
-    target: Label,
-    merge_type: &'static str,
-    rendered: bool,
-    source: Label,
 }
 
 #[derive(Serialize)]
 pub struct Variable {
     name: Label,
     value: Label,
-}
-
-pub async fn preview_template(
-    State(state): State<AppState>,
-    Params(query): Params<TemplateName>,
-) -> Response {
-    blocking(move || {
-        let library = open_library(&state)?;
-        check_name(&query.name)?;
-        let flattened = flatten(Library::of(&library), &query.name).map_err(refusal::library)?;
-        ok(preview(&flattened, library.commit()))
-    })
-    .await
-}
-
-fn preview(flattened: &Flattened, commit: String) -> Preview {
-    Preview {
-        template: Label::of(&flattened.template),
-        commit,
-        entries: flattened.entries.iter().map(preview_entry).collect(),
-        variables: variables(&flattened.variables),
-    }
-}
-
-/// `default` when no template names a merge type, as porcelain prints it.
-fn preview_entry(entry: &FlatEntry) -> PreviewEntry {
-    PreviewEntry {
-        fragment: Label::of(&entry.fragment),
-        target: Label::of(&entry.target),
-        merge_type: entry.merge_type.map_or("default", |kind| kind.name()),
-        rendered: entry.render,
-        source: Label::of(&entry.source),
-    }
 }
 
 /// Sorted by name: the map is.

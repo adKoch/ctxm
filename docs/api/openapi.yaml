@@ -29,7 +29,7 @@ security:
   - startToken: []
 tags:
   - name: library
-    description: Browse, preview, compose, describe, create and edit templates (REQ-001 section 4.8; REQ-003 sections 2.3, 2.5; REQ-004).
+    description: Browse, preview, compose, describe, create and edit templates, and read them at their versions (REQ-001 section 4.8; REQ-003 sections 2.3, 2.5; REQ-004; REQ-010 section 2.7).
   - name: projects
     description: Status, diffs, incoming changes, merge and resolve for registered projects (REQ-001 sections 4.8, 6).
 paths:
@@ -104,10 +104,16 @@ paths:
     get:
       operationId: getTemplate
       tags: [library]
-      summary: One template as its `template.toml` writes it (links not expanded), and the library commit read.
-      description: 'Core: `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`.'
+      summary: One template as its `template.toml` writes it (links not expanded), and the library commit read; at one of its versions when `version` names one.
+      description: |
+        Core: `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`. With `version` (REQ-010 §2.7):
+        the release `Releases::find` names, then the same reads in the library as it was at that release
+        (`ReleaseStore::open_commit`), read-only. A version outside the grammar is `400 invalid-version`, one the
+        template has no release of `404 version-not-found`; a query parameter the operation does not name is
+        `400 bad-request`.
       parameters:
         - $ref: '#/components/parameters/TemplateName'
+        - $ref: '#/components/parameters/OptionalVersion'
       responses:
         '200':
           description: The template.
@@ -143,6 +149,24 @@ paths:
                           via: { raw: claude-base, shown: claude-base }
                           inLibrary: true
                       problem: null
+                    version: null
+                atVersion:
+                  value:
+                    name: { raw: rust, shown: rust }
+                    commit: 5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a99887766
+                    description: { raw: Rust projects (2.0), shown: Rust projects (2.0) }
+                    forkedFrom: []
+                    variables: []
+                    items:
+                      - kind: fragment
+                        fragment: { raw: rust/CLAUDE.md, shown: rust/CLAUDE.md }
+                        target: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        mergeType: markdown-merge
+                        render: false
+                    lineage:
+                      ancestors: []
+                      problem: null
+                    version: '2.0'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -159,10 +183,16 @@ paths:
     get:
       operationId: previewTemplate
       tags: [library]
-      summary: The flattened template, everything resolved, in apply order (ADR-003).
-      description: 'Core: `library::flatten` (`Flattened`). CLI: `ctxm show <template>` (records `entry`, `variable`).'
+      summary: The flattened template, everything resolved, in apply order (ADR-003); at one of its versions when `version` names one.
+      description: |
+        Core: `library::flatten` (`Flattened`); with `version`, `library::flatten_at`, which reads the template as
+        a link to that version does (REQ-010 §3), read-only. CLI: `ctxm show <template>` and
+        `ctxm show <template>@<version>` (records `entry`, `variable`). A version outside the grammar is
+        `400 invalid-version`, one the template has no release of `404 version-not-found`; a query parameter the
+        operation does not name is `400 bad-request`.
       parameters:
         - $ref: '#/components/parameters/TemplateName'
+        - $ref: '#/components/parameters/OptionalVersion'
       responses:
         '200':
           description: The flattened entries and the merged variable defaults, sorted by name.
@@ -189,6 +219,19 @@ paths:
                     variables:
                       - name: { raw: lang, shown: lang }
                         value: { raw: rust, shown: rust }
+                    version: null
+                atVersion:
+                  value:
+                    template: { raw: rust, shown: rust }
+                    commit: 5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a99887766
+                    entries:
+                      - fragment: { raw: rust/CLAUDE.md, shown: rust/CLAUDE.md }
+                        target: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        mergeType: markdown-merge
+                        rendered: false
+                        source: { raw: rust, shown: rust }
+                    variables: []
+                    version: '2.0'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -199,6 +242,54 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /templates/versions:
+    get:
+      operationId: listTemplateVersions
+      tags: [library]
+      summary: A template's released versions, the latest first (REQ-010 §2.7, A1.2).
+      description: |
+        Core: `Releases::of_template`, `Releases::latest_first`: ordered by `x.y[.z]` as numbers, highest first, and
+        equal numbers by release time, newest first; the first is the latest. CLI: `ctxm show <template>` (records
+        `version`). Empty for a template never released; `404 template-not-found` when the library holds neither
+        the template nor a release of it. The name is read as a whole: `team@2.0` is the template `team@2.0`.
+        Read-only. A query parameter the operation does not name is `400 bad-request`.
+      parameters:
+        - $ref: '#/components/parameters/TemplateName'
+      responses:
+        '200':
+          description: The versions, the latest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateVersions'
+              examples:
+                several:
+                  value:
+                    template: { raw: rust, shown: rust }
+                    versions:
+                      - version: 2.1-b
+                        commit: 7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a099887
+                        releasedAt: 1763700000
+                      - version: 2.1-a
+                        commit: 6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b9a8877
+                        releasedAt: 1763600000
+                      - version: '2.0'
+                        commit: 5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a99887766
+                        releasedAt: 1763800000
+                unreleased:
+                  value:
+                    template: { raw: claude-base, shown: claude-base }
+                    versions: []
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/ServerError'
   /templates/compose:
@@ -331,7 +422,9 @@ paths:
         section 4). A file fragment comes with its content, a directory fragment (a skill) with its files. Content
         of a denylisted fragment path or target is withheld. `commit` is the `readAt` of `saveTemplate`. A name
         that is no local template is `404 template-not-found`; a template the core cannot plan (a missing link or
-        fragment, a cycle) is refused as `previewTemplate` refuses it.
+        fragment, a cycle) is refused as `previewTemplate` refuses it. Only the template as the library holds it
+        now is edited (REQ-010 §2.7): a query parameter the operation does not name, `version` among them, is
+        `400 bad-request`.
       parameters:
         - $ref: '#/components/parameters/TemplateName'
       responses:
@@ -1250,6 +1343,17 @@ components:
         `400 invalid-name`, as `composeTemplate` and `setTemplateDescription` answer it.
       schema:
         type: string
+    OptionalVersion:
+      name: version
+      in: query
+      required: false
+      description: >-
+        One of the template's versions, as `listTemplateVersions` lists it; the template as the library holds it
+        now when absent. Checked by the core's grammar before the library is read: `..`, `2.0/x`, `2.0@1`, `2.01`
+        or an empty one is `400 invalid-version`. A read at a version is read-only: its `commit` is the release's, which a
+        write refuses as `readAt` (`409 library-changed`) unless the library is still at that commit.
+      schema:
+        $ref: '#/components/schemas/Version'
     Project:
       name: project
       in: query
@@ -1273,7 +1377,7 @@ components:
         type: string
   responses:
     BadRequest:
-      description: A malformed request, or a name the core refuses.
+      description: A malformed request, or a name or version the core refuses.
       content:
         application/json:
           schema:
@@ -1314,7 +1418,7 @@ components:
                 message: '`.env` is on the denylist; use the ctxm command line for it'
                 cli: { code: 1, meaning: error }
     NotFound:
-      description: The template, fragment, project or file is not there.
+      description: The template, version, fragment, project or file is not there.
       content:
         application/json:
           schema:
@@ -1489,12 +1593,14 @@ components:
           enum:
             - bad-request
             - invalid-name
+            - invalid-version
             - no-sources
             - duplicate-source
             - unauthorized
             - forbidden
             - denied-path
             - template-not-found
+            - version-not-found
             - fragment-not-found
             - not-registered
             - not-listed
@@ -1693,13 +1799,18 @@ components:
           $ref: '#/components/schemas/Label'
     Template:
       type: object
-      required: [name, commit, description, forkedFrom, variables, items, lineage]
+      required: [name, commit, description, forkedFrom, variables, items, lineage, version]
       properties:
         name:
           $ref: '#/components/schemas/Label'
         commit:
           $ref: '#/components/schemas/CommitId'
-          description: The library commit the template was read at; `setTemplateDescription` takes it as `readAt`.
+          description: The library commit the template was read at, at a version the release's; `setTemplateDescription` takes it as `readAt`.
+        version:
+          description: The version read (contract 0.7.0); null for the template as the library holds it now.
+          oneOf:
+            - $ref: '#/components/schemas/Version'
+            - type: 'null'
         description:
           oneOf:
             - $ref: '#/components/schemas/Label'
@@ -1759,12 +1870,19 @@ components:
           type: boolean
     Flattened:
       type: object
-      required: [template, commit, entries, variables]
+      required: [template, commit, entries, variables, version]
       properties:
         template:
+          description: The template's name, without the version.
           $ref: '#/components/schemas/Label'
         commit:
+          description: The library commit read, at a version the release's.
           $ref: '#/components/schemas/CommitId'
+        version:
+          description: The version read (contract 0.7.0); null for the template as the library holds it now.
+          oneOf:
+            - $ref: '#/components/schemas/Version'
+            - type: 'null'
         entries:
           type: array
           description: In apply order (porcelain `entry`).
@@ -1794,6 +1912,39 @@ components:
           description: The fragment opts into variable rendering (porcelain `rendered` or `plain`).
         source:
           $ref: '#/components/schemas/Label'
+    Version:
+      type: string
+      description: >-
+        A template's version as its owner wrote it (REQ-010 A1.1): `x.y` or `x.y.z`, numbers without a leading zero,
+        then an optional `-suffix` of ASCII letters, digits, `-` and `.`, with no empty part between dots. The core's
+        grammar (`Version::parse`) decides; it also refuses a number above 4294967295 and a suffix ending in `.lock`.
+        A pattern, never a list: the versions are the library's. Plain ASCII, so it is never escaped.
+      pattern: '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+      maxLength: 64
+    Release:
+      type: object
+      description: One released version (porcelain `version`).
+      required: [version, commit, releasedAt]
+      properties:
+        version:
+          $ref: '#/components/schemas/Version'
+        commit:
+          description: The library commit the release marks, its full id.
+          $ref: '#/components/schemas/CommitId'
+        releasedAt:
+          type: integer
+          description: When it was released, in seconds since the Unix epoch; it orders versions with equal numbers.
+    TemplateVersions:
+      type: object
+      required: [template, versions]
+      properties:
+        template:
+          $ref: '#/components/schemas/Label'
+        versions:
+          type: array
+          description: The latest first (REQ-010 A1.2); empty for a template never released.
+          items:
+            $ref: '#/components/schemas/Release'
     ComposeRequest:
       type: object
       required: [name, sources]
