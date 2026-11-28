@@ -299,3 +299,15 @@ file at the RC.
   guards "the next unknown format".
 - Proposals: wrap `mv`'s failure words → proposal `collector-mv-escaped`; the version-pin commit rule already matches
   the Rust side (40 digits beside a version, 4-40 for a commit pin), nothing to do.
+
+## 4D's judgement calls (standard-worker `REQ-010-4D-apply-draft-pins`, 82c93fb5)
+1. `start_draft` keeping only version pins: not taken. A started draft keeps every pin the project holds, commit pins
+   included: applying a draft must not move a template the owner pinned on purpose (A1.4); `ctxm update` is the one
+   command that moves pins (4C ruling). The two existing tests that broke (`a_preview_writes_nothing`, the
+   conflict-marks test) start at C1 and preview at C2 with a store double that cannot open C1, a state a real git
+   library never has: their double gets C1 (fixture made true, assertions unchanged). Sent back to the worker before
+   review.
+2. "Library changed since" per template, counting only unpinned templates: accepted.
+3. Not building a new start beside `Walk::include_reference` (`Listed` + `listed_at` already do it): accepted.
+- Edits outside the scope line (`update/**`, `history/{mod,validate}.rs`, `library/tests.rs`): accepted, the plan note
+  needs them. Proposals (retire the pin-less apply entry points; `draft add`/`remove` handle pins) → 4F.
