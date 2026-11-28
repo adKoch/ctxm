@@ -26,19 +26,24 @@ fn fragment(path: &str) -> TemplateFile {
 }
 
 // catches: a fragment file landed by two entries marked by its first landing only, so the
-// `.envrc` that a second entry writes it to goes unmarked.
+// marks of the second entry (`.envrc`) go missing beside those of the first (`notes/env`).
 #[test]
 fn a_fragment_landed_by_two_entries_carries_the_marks_of_both() {
     let manifest = "[[entry]]\nfragment = \"kit/env\"\ntarget = \"notes/env\"\n\n\
                     [[entry]]\nfragment = \"kit/env\"\ntarget = \".envrc\"\n";
     let store = MemoryStore::default()
         .with_template("kit", manifest)
-        .with_fragment_bytes("kit/env", b"export A=1\n");
+        .with_fragment_bytes("kit/env", b"export A=1\n")
+        .with_executable("kit/env");
 
     let plan = plan_on(&MemoryLibrary::new(store), "kit", "1.0").unwrap();
 
-    let envrc = vec![mark(".envrc", CodeRisk::Envrc)];
-    assert_eq!(marks(&plan, &fragment("kit/env")), envrc);
+    let both = vec![
+        mark("notes/env", CodeRisk::Executable),
+        mark(".envrc", CodeRisk::Executable),
+        mark(".envrc", CodeRisk::Envrc),
+    ];
+    assert_eq!(marks(&plan, &fragment("kit/env")), both);
 }
 
 // catches: `template.toml` given the marks of every entry, so an unchanged `.envrc` entry is

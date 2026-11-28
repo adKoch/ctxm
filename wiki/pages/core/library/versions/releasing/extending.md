@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/library/release_plan.rs, crates/core/src/library/release_plan/**, crates/core/src/library/tests/release_support.rs, crates/core/src/library/tests/release_planning.rs, crates/core/src/library/tests/release_plan_refusals.rs, crates/core/src/library/tests/release_plan_link_refusals.rs, crates/core/src/library/tests/release_plan_writes.rs]
+covers: [crates/core/src/library/release_plan.rs, crates/core/src/library/release_plan/**, crates/core/src/library/tests/release_support.rs, crates/core/src/library/tests/release_planning.rs, crates/core/src/library/tests/release_plan_refusals.rs, crates/core/src/library/tests/release_plan_link_refusals.rs, crates/core/src/library/tests/release_plan_writes.rs, crates/core/src/library/tests/release_plan_marks.rs]
 reviewed: 2026-11-27
 ---
 # Extending release planning
