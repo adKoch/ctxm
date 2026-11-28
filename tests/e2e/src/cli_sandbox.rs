@@ -44,8 +44,18 @@ impl Sandbox {
         self.home.path()
     }
 
+    /// Where ctxm keeps its data: the default library and the registry.
+    pub fn data_folder(&self) -> PathBuf {
+        self.home().join(".local/share/ctxm")
+    }
+
     pub fn default_library(&self) -> PathBuf {
-        self.home().join(".local/share/ctxm/library")
+        self.data_folder().join("library")
+    }
+
+    /// The home's registry, where ctxm lists each project under its templates.
+    pub fn registry_file(&self) -> PathBuf {
+        self.data_folder().join("registry.toml")
     }
 
     pub fn config_file(&self) -> PathBuf {

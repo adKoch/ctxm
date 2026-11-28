@@ -22,7 +22,7 @@ fn rules_library() -> ApplySandbox {
 /// Runs `ctxm <arguments>` answered `y` while the registry's folder is read-only: the registry
 /// reads as empty, and saving it fails.
 fn apply_with_a_read_only_registry(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let folder = sandbox.home().join(".local/share/ctxm");
+    let folder = sandbox.data_folder();
     fs::create_dir_all(&folder).expect("registry folder");
     set_mode(&folder, 0o555);
     let output = sandbox.answering("y\n", arguments);

@@ -40,12 +40,8 @@ impl Machine {
         home.join(name)
     }
 
-    pub fn registry_path(&self) -> PathBuf {
-        self.home().join(".local/share/ctxm/registry.toml")
-    }
-
     pub fn registry(&self) -> String {
-        fs::read_to_string(self.registry_path()).expect("a registry")
+        fs::read_to_string(self.sandbox.registry_file()).expect("a registry")
     }
 
     /// Runs `ctxm update --all rust <arguments>` from the home, `answers` on stdin.

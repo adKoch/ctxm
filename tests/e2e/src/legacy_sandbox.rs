@@ -84,13 +84,13 @@ fn write_history(sandbox: &ApplySandbox, pinned: &str) {
 /// folder as the system names it, every symlink on the way resolved (a temporary folder is often
 /// behind one).
 fn write_registry(sandbox: &ApplySandbox) {
-    let folder = sandbox.home().join(".local/share/ctxm");
+    let file = sandbox.registry_file();
     let resolved = fs::canonicalize(sandbox.project()).expect("the project folder");
     let project = resolved.to_str().expect("a UTF-8 path");
     let registry =
         format!("version = 1\n\n[templates]\ncoding = [\"{project}\"]\nnix = [\"{project}\"]\n");
-    fs::create_dir_all(&folder).expect("folders");
-    fs::write(folder.join("registry.toml"), registry).expect("written");
+    fs::create_dir_all(file.parent().expect("the data folder")).expect("folders");
+    fs::write(file, registry).expect("written");
 }
 
 /// The user's text with the section `coding` added below it.

@@ -5,7 +5,7 @@
 use ctxm_core::library::{flatten, FlatEntry, Flattened, Library, LibraryStore, ReleaseStore};
 use ctxm_core::MergeType;
 
-use crate::library_repo::LibraryRepo;
+use crate::library_repo::{fragment_path, manifest_path, LibraryRepo};
 
 pub const CLAUDE_FRAGMENT: &[u8] =
     b"## Testing\r\n\r\nRun `{{ test_command }}` for {{ project.name }} ({{ lang }}).\r\n";
@@ -88,27 +88,21 @@ const RUST_THEN_GAME: &str = "[[entry]]\nlink = \"rust\"\n\n[[entry]]\nlink = \"
 /// Builds the library and commits it; returns the repository and the commit id.
 pub fn claude_workflow_library() -> (LibraryRepo, String) {
     let library = LibraryRepo::init();
+    library.write(&manifest_path("claude-base"), CLAUDE_BASE.as_bytes());
+    library.write(&manifest_path("rust"), RUST.as_bytes());
+    library.write(&manifest_path("game"), GAME.as_bytes());
+    library.write(&manifest_path("rust-then-game"), RUST_THEN_GAME.as_bytes());
+    library.write(&fragment_path("claude/CLAUDE.md"), CLAUDE_FRAGMENT);
+    library.write(&fragment_path("claude/settings.toml"), SETTINGS_FRAGMENT);
+    library.write_executable(&fragment_path("claude/skills/review/run.sh"), SKILL_SCRIPT);
     library.write(
-        "local/templates/claude-base/template.toml",
-        CLAUDE_BASE.as_bytes(),
-    );
-    library.write("local/templates/rust/template.toml", RUST.as_bytes());
-    library.write("local/templates/game/template.toml", GAME.as_bytes());
-    library.write(
-        "local/templates/rust-then-game/template.toml",
-        RUST_THEN_GAME.as_bytes(),
-    );
-    library.write("local/fragments/claude/CLAUDE.md", CLAUDE_FRAGMENT);
-    library.write("local/fragments/claude/settings.toml", SETTINGS_FRAGMENT);
-    library.write_executable("local/fragments/claude/skills/review/run.sh", SKILL_SCRIPT);
-    library.write(
-        "local/fragments/claude/skills/review/SKILL.md",
+        &fragment_path("claude/skills/review/SKILL.md"),
         b"# Review\n",
     );
-    library.write("local/fragments/rust/CLAUDE.md", RUST_FRAGMENT);
-    library.write("local/fragments/rust/rustfmt.toml", RUSTFMT_FRAGMENT);
-    library.write("local/fragments/rust/ci.yml", CI_FRAGMENT);
-    library.write("local/fragments/game/rustfmt.toml", GAME_RUSTFMT_FRAGMENT);
+    library.write(&fragment_path("rust/CLAUDE.md"), RUST_FRAGMENT);
+    library.write(&fragment_path("rust/rustfmt.toml"), RUSTFMT_FRAGMENT);
+    library.write(&fragment_path("rust/ci.yml"), CI_FRAGMENT);
+    library.write(&fragment_path("game/rustfmt.toml"), GAME_RUSTFMT_FRAGMENT);
     let commit = library.commit_all("initial library");
     (library, commit)
 }

@@ -6,6 +6,7 @@ pub mod claude_library;
 pub mod cli_sandbox;
 pub mod copy_support;
 pub mod draft_sandbox;
+pub mod expected_runs;
 pub mod json_sandbox;
 pub mod legacy_sandbox;
 pub mod library_repo;

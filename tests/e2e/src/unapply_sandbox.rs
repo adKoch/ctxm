@@ -83,6 +83,6 @@ pub fn is_executable(sandbox: &ApplySandbox, path: &str) -> bool {
 
 /// The registry of the sandbox's home, empty when there is none.
 pub fn registry(sandbox: &ApplySandbox) -> String {
-    let path = sandbox.home().join(".local/share/ctxm/registry.toml");
+    let path = sandbox.registry_file();
     fs::read_to_string(path).unwrap_or_default()
 }

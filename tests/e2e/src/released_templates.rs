@@ -5,7 +5,7 @@
 
 use ctxm_core::library::{Releases, TemplateReference};
 
-use crate::library_repo::{manifest_path, LibraryRepo};
+use crate::library_repo::{fragment_path, manifest_path, LibraryRepo};
 use crate::release_tags::{release, ReleaseTag};
 
 /// A release made in one call: the template as of `version`, its commit and its tag.
@@ -76,7 +76,7 @@ pub fn coding_released() -> (LibraryRepo, String) {
 /// alone it is unreleased work: `commit_template(&library, "coding", "work after 2.0")`.
 pub fn commit_template(library: &LibraryRepo, name: &str, state: &str) -> String {
     library.write(&manifest_path(name), manifest_of(name).as_bytes());
-    let fragment = format!("local/fragments/{name}/notes.md");
+    let fragment = fragment_path(&format!("{name}/notes.md"));
     library.write(&fragment, text_of(name, state).as_bytes());
     library.commit_all(&format!("{name} as of {state}"))
 }

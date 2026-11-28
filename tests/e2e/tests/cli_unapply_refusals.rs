@@ -80,7 +80,7 @@ fn take_original_without_a_file_is_refused() {
 #[test]
 fn a_registry_that_cannot_be_saved_still_reports_what_was_written() {
     let sandbox = applied_team();
-    let folder = sandbox.home().join(".local/share/ctxm");
+    let folder = sandbox.data_folder();
     set_mode(&folder, 0o555);
     let output = sandbox.answering("y\n", &["unapply"]);
     set_mode(&folder, 0o755);

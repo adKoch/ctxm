@@ -9,8 +9,8 @@ The tools that build a scenario to check, how a probe is written and where it go
 ## The tools
 | Tool | Expresses |
 |---|---|
-| `ctxm_e2e` sandboxes (`tests/e2e/src/`): `cli_sandbox`, `apply_sandbox`, `update_sandbox`, `unapply_sandbox`, `update_all_sandbox`, `json_sandbox`, `draft_sandbox` | a throwaway home, library and project; runs the real binary with piped answers; snapshots a folder |
-| `managed_project`, `library_repo`, `claude_library`, `copy_support`, `merge_support`, `rendering_support` | a project with a recorded history (some files conflicted), a library repository, a template to copy, a merge or render case |
+| `ctxm_e2e` sandboxes (`tests/e2e/src/`): `cli_sandbox`, `apply_sandbox`, `update_sandbox`, `unapply_sandbox`, `update_all_sandbox`, `json_sandbox`, `draft_sandbox`, `expected_runs` | a throwaway home, library and project; runs the real binary with piped answers; snapshots a folder; names the home's paths (`Sandbox::data_folder()`, `registry_file()`, `default_library()`) |
+| `managed_project`, `library_repo`, `claude_library`, `copy_support`, `merge_support`, `rendering_support` | a project with a recorded history (some files conflicted), a library repository and its layout (`library_repo::manifest_path`, `fragment_path`), a template to copy, a merge or render case |
 | `release_tags`, `released_templates`, `release_writing`, `legacy_sandbox` | a library with releases, hostile tags among them, a release stored through the adapter, and a project locked by 0.7 (`library-probes/release-fixtures.md`) |
 | `server_sandbox::Served`, `served_machine::ServedMachine` | `ctxm serve --port 0`, raw HTTP, two registered projects |
 | `tests/e2e/release/journey.sh`, `scenarios.sh` | scripted journeys against a release binary |

@@ -1,9 +1,9 @@
-//! Projects for the tests of drafts and their values through the binary (REQ-011), and the two
-//! runs such a test makes: a step that must succeed (`ok`) and a refusal that must leave the
-//! project as it was (`refused`).
+//! Projects for the tests of drafts and their values through the binary (REQ-011). The two runs
+//! such a test makes, `ok` and `refused`, are in `expected_runs`.
 
 use crate::apply_sandbox::ApplySandbox;
-use crate::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use crate::cli_sandbox::{exit_code, stderr_of};
+use crate::expected_runs::ok;
 
 /// Where a project keeps its draft.
 pub const DRAFT_FILE: &str = ".ctxm/draft/draft.toml";
@@ -62,21 +62,32 @@ pub fn applied_own_part_reading_a_default() -> (ApplySandbox, String) {
     (sandbox, commit)
 }
 
-/// Runs `ctxm` in the project with an empty stdin; it must exit 0. Returns stdout.
-pub fn ok(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let output = sandbox.run(arguments);
-    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
-    stdout_of(&output)
+/// `applied_own_part_reading_a_default` with the lock ctxm 0.7 wrote for it in place of today's.
+/// Only the lock is 0.7's: the rest of `.ctxm/` is what today's binary wrote, unlike the
+/// `legacy_sandbox` project, which holds no output of the binary.
+pub fn own_part_locked_by_0_7() -> ApplySandbox {
+    let (sandbox, commit) = applied_own_part_reading_a_default();
+    let lock = OWN_PART_LOCK_OF_0_7.replace("{commit}", &commit);
+    sandbox.project_file(LOCK_FILE, lock.as_bytes());
+    sandbox
 }
 
-/// Runs `ctxm` in the project with an empty stdin: it must exit 1 and leave every file of the
-/// project, `.ctxm/` included, as it was. Returns stderr.
-pub fn refused(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let before = sandbox.snapshot();
+/// The lock ctxm 0.7 wrote for `applied_own_part_reading_a_default`, word for word: format 6,
+/// which keeps no template defaults.
+const OWN_PART_LOCK_OF_0_7: &str = r#"version = 6
 
-    let output = sandbox.run(arguments);
+[values]
 
-    assert_eq!(exit_code(&output), 1, "{arguments:?}");
-    assert_eq!(sandbox.snapshot(), before, "{arguments:?}");
-    stderr_of(&output)
-}
+[[templates]]
+name = "engine"
+source = "local"
+commit = "{commit}"
+
+[[files]]
+path = "CLAUDE.md"
+templates = ["engine", "."]
+merge_type = "markdown-merge"
+executable = false
+base = true
+base_executable = false
+"#;
