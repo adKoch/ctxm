@@ -678,3 +678,7 @@ file at the RC.
   remedy in the stub's `getIncoming` if the update screen draws groups itself, and a test of the hostile `links`.
 - 5V starts (web, after 4R); `v0.8-query-fields-refused` starts (server, after 4R). 4Q is told to merge main and
   rewrite the two-versions README line 28.
+- 4Q fix r1 (fc97780d, main with 4R merged). Main accepts the joining choice (a clap line ending in `:` is followed by
+  a space, not "; ") and `ctxm -C x` as a one-line refusal naming the subcommands. The changed order assertion in
+  `draft_show_warns_before_the_files_it_would_write` is the ruled order, not a weakening. The binary test of
+  `update --all`'s project-named unread note goes to 4K (it owns `tests/e2e/src` next and can build the fixture).
