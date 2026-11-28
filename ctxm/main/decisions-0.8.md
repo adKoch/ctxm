@@ -605,3 +605,17 @@ file at the RC.
   tests: clap's own error printed raw (`main.rs:66-67`: an unexpected argument or bad value echoed whole and
   unescaped; cli rule 5, network-security 3), and `ctxm config library` dropping a comment after the value on the
   `library` line (the doc promises every comment kept). T-4 probes clap's echo too.
+- 4P r1: reviewer PASS; inspector 1 blocking (the two-versions extension note and `clash.md` still send plans to
+  `listed_at` + `line_at_commit`), 12 nits. Rulings for fix r1:
+  - Finding 1: the extension note, `clash.md:10` and `line_at_commit`'s doc name `clashes_of_plan` as the way a plan
+    finds its clashes.
+  - Nit 5: `PlanClashes::groups()` goes; callers match the enum, so a caller cannot show "no clash" for "not read".
+  - Nits 2-4, 6-13 fixed as written (2: a test of `UpdateTo::Commit`; 3: the `catches:` line names what it catches; 4:
+    the unread test compares the plan with the same plan on a healthy store; 6: the plan functions back to 20 lines
+    or a reason line, docs naming the clashes; 8: the grouping test moves to `library`, one public path; 9: `expect`
+    for the invariant; 11: the support moves under `update/tests` or `history/tests`; 12: the rule sources name main
+    on the owner's delegation and `ctxm/plans/v0.8.md`, "Main's answers (2026-11-28)").
+  - The inspector's `Docs:` lines in scope are fixed (`draft.md` `NotListed`, `plans/apply/` and
+    `unapply-plan/several.md` name the clashes). The wiki line-length rule is the librarian's (W3).
+  - Proposals: removing `line_at_commit`/`ClashLine` goes to 4N; T-4's known-limit line corrected by main now (no clash
+    in the plan and none in status).
