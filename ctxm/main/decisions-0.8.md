@@ -202,3 +202,7 @@ file at the RC.
   (problem-solver). Proposal "group the clash lines per pair of pins" (owner feel, delegated): decided yes, for 4G/4H:
   one line per pair of pins naming its entries' count, the entries under it, so a plan with many shared entries stays
   readable; the owner judges the feel at RC acceptance. T-4 caselist saved.
+- 5T inspection r1: 0 blocking, 7 nits; reviewer PASS. Merged. All seven nits and both proposals go to 5S
+  (scripts follow-ups, boundary yes), where nit 4 (saved tests of the two new guards at their call sites, "refused,
+  nothing removed") and nit 1 (the token checked in every history entry, with a seeded break) are required, not
+  optional (network-security rule 13). T-5 caselist saved.
