@@ -45,7 +45,6 @@ pub(super) fn unapply(
     Ok(finish(managed, inputs, after))
 }
 
-/// `unapply` keeping the own part `own` has for the file as plain text.
 pub(super) fn unapply_keeping(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
