@@ -3,8 +3,8 @@
 //! plan's. The local server writes a resolution only when the plan made again has the reviewed
 //! identifier, so a file edited since the review is never overwritten.
 
-use crate::identity::Fingerprint;
 use crate::history::{ProjectFile, WritePlan};
+use crate::identity::Fingerprint;
 
 /// Bumped whenever what is hashed changes, so an old identifier never matches a new plan.
 const IDENTITY_VERSION: &[u8] = b"ctxm resolve plan 1";

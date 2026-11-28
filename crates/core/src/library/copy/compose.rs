@@ -5,10 +5,10 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use super::clash::{check_clashes, key, Key, Part};
 use super::links_to;
-use crate::library::overlay::TemplateOverlay;
 use super::template_text::{Planned, TemplateText};
 use super::{check_request, flatten_sources, fragments, ComposeError, CopyPlan};
 use crate::library::flatten::flatten;
+use crate::library::overlay::TemplateOverlay;
 use crate::library::{FlatEntry, Flattened, Library};
 
 /// One source of the new template: followed (joined by link) or copied (joined by copy).

@@ -25,8 +25,8 @@ pub use error::{ComposeError, CopyError};
 pub use link::{compose_link, LinkRequest};
 pub use plan::{CopyPlan, NewFragment};
 
-use link::links_to;
 use super::overlay::TemplateOverlay;
+use link::links_to;
 use template_text::{Planned, TemplateText};
 
 /// What to copy: the sources in the order they are applied, into a template of a new name.

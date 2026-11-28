@@ -12,7 +12,7 @@ use crate::history::{ManagedFile, ProjectFile, ProjectFiles, Release, ReleasedFi
 use crate::update::merge::Sides;
 
 use super::error::UnapplyError;
-use super::inputs::{read_inputs, FileInputs};
+use super::inputs::{read_inputs, read_inputs_without_own, FileInputs, ReadingError};
 use super::own::OwnParts;
 use super::plan::{KeptReason, OriginalFlag, UnappliedFile, UnapplyChange};
 use super::restore::restore;
@@ -36,11 +36,14 @@ pub(super) struct Review {
     pub inputs: FileInputs,
 }
 
+/// The unapply of a file no own part is kept on: reading it only asks the project and the history.
 pub(super) fn unapply(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
-) -> Result<FileUnapply, UnapplyError> {
-    unapply_keeping(project, managed, &OwnParts::none())
+) -> Result<FileUnapply, ReadingError> {
+    let inputs = read_inputs_without_own(project, managed)?;
+    let after = After::of(&inputs);
+    Ok(finish(managed, inputs, after))
 }
 
 /// `unapply`, keeping the own part `own` has for the file as plain text.

@@ -1,10 +1,10 @@
 //! Code marks of the planned entries (ADR-008 §2, ADR-019 §4): why a file an entry puts into a
 //! project can run code, from the same `risks_of` an apply uses.
 
-use crate::library::landing::{landings, Landing};
 use super::overlay::PlannedStore;
 use super::PlannedEntry;
 use crate::apply::{risks_of, CodeRisk};
+use crate::library::landing::{landings, Landing};
 use crate::library::{FragmentItem, Item, LibraryStore, StoreError};
 
 /// Marks entries over the library as it will be after the save, so written content and files

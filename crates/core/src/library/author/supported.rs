@@ -1,11 +1,11 @@
 //! Each entry's merge type must be one its target's format handler offers (ADR-011), checked by
 //! the handler an apply uses, so a template is refused when saved rather than at every apply.
 
-use crate::library::landing::landings;
 use super::overlay::PlannedStore;
 use super::AuthorError;
 use crate::apply::format::handler_for;
 use crate::handler::HandlerError;
+use crate::library::landing::landings;
 use crate::library::{EntryProblem, FragmentItem, Item, LibraryError, LibraryStore};
 use crate::merge_type::MergeType;
 

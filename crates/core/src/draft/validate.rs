@@ -48,7 +48,8 @@ fn check_pins(draft: &Draft) -> Result<(), DraftError> {
     Ok(())
 }
 
-/// A commit id as the lock pins it (`AppliedTemplate::is_pin_field`).
+/// The commit the draft was made at is only shown and compared, never opened or recorded (a lock's
+/// pin is held to `is_commit_id`), so any printable text without spaces fits.
 fn check_commit(commit: &str) -> Result<(), DraftError> {
     if AppliedTemplate::is_pin_field(commit) {
         return Ok(());

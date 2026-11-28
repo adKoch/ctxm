@@ -84,7 +84,6 @@ fn with_links(mut manifest: Manifest, pinned: &[PinnedLink]) -> Manifest {
     manifest
 }
 
-
 fn unwritable(template: &TemplateName) -> ReleasePlanError {
     ReleasePlanError::LinksUnwritable {
         template: template.to_string(),
