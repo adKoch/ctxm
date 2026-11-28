@@ -450,3 +450,8 @@ file at the RC.
   `draft_pins.rs`) are left alone; 4F merges main after 5B merges.
 - 5B r2: reviewer PASS, inspector 0 blocking, 1 nit (`words/tests.rs` does not check that `ALL`'s entries are
   distinct). Merged (22f8b1ac, 2 rounds, check and audit 0). The nit goes to 4G, which edits `words.rs` next.
+- 4F submitted (6d9c3739, main merged as 562ba024). Main accepts the three `follow_the_library` setups
+  (`cli_apply_draft_refusals.rs`, the server's `drafts.rs` `previewed()`, `cli_draft.rs`): those tests are about a
+  template that follows the library, which a draft without its pin is (as drafts before pins were); keeping their
+  meaning is the setup-only rule. The `unreleased_at_head` helper applies only when the library holds the template and
+  no release of it; `ApplySandbox::exact()` keeps the refusal visible.
