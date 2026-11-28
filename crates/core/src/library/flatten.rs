@@ -15,6 +15,7 @@ use super::handle::Library;
 use super::layer::Layer;
 use super::version::TemplateReference;
 
+pub(super) use walk::Replacement;
 use walk::Walk;
 
 /// Resolves `template` and everything it links into one ordered list. Nothing is returned when
@@ -62,7 +63,21 @@ pub(super) fn walk_list(
     library: Library<'_>,
     templates: &[String],
 ) -> Result<Walked, LibraryError> {
-    let mut walk = Walk::new(library);
+    walk_with(Walk::new(library), templates)
+}
+
+/// The layers `walk_list` would read with `replacement.by` read in place of its layer wherever
+/// the project can change the link (`walk/located.rs`): the clash remedy's trial.
+pub(super) fn layers_replacing(
+    library: Library<'_>,
+    templates: &[String],
+    replacement: Replacement,
+) -> Result<Vec<Layer>, LibraryError> {
+    let walked = walk_with(Walk::replacing(library, replacement), templates)?;
+    Ok(walked.layers)
+}
+
+fn walk_with(mut walk: Walk<'_>, templates: &[String]) -> Result<Walked, LibraryError> {
     let mut whole = Vec::new();
     let mut variables = BTreeMap::new();
     for template in templates {
@@ -79,16 +94,6 @@ pub(super) fn walk_list(
         flattened,
         layers: walk.into_layers(),
     })
-}
-
-/// The layers flattening the template `reference` names reads, as `flatten_at` reads them.
-pub(super) fn layers_at(
-    library: Library<'_>,
-    reference: &TemplateReference,
-) -> Result<Vec<Layer>, LibraryError> {
-    let mut walk = Walk::new(library);
-    walk.include_reference(reference)?;
-    Ok(walk.into_layers())
 }
 
 /// What one template contributes, settled, with what it links.

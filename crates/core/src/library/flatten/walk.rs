@@ -1,10 +1,12 @@
 //! The walk flattening runs over a template's links: each layer, a template at one pin, entered
 //! once (`layer.rs`), a cycle found by name.
 
+mod located;
+
 use std::collections::HashSet;
 
 use super::level::Level;
-use super::named::{unknown_version, Named};
+use super::named::Named;
 use super::Part;
 use crate::library::entry::EntryChecker;
 use crate::library::error::LibraryError;
@@ -12,8 +14,10 @@ use crate::library::handle::Library;
 use crate::library::layer::{EntryKey, Layer, LayerKey, LayerPin, Linker};
 use crate::library::manifest::{Item, Manifest};
 use crate::library::paths::check_relative;
-use crate::library::reading::{locate_link, open_linked, ReadFrom, Reading};
+use crate::library::reading::{ReadFrom, Reading};
 use crate::library::version::TemplateReference;
+
+pub(crate) use located::Replacement;
 
 pub(super) struct Walk<'a> {
     library: Library<'a>,
@@ -25,6 +29,7 @@ pub(super) struct Walk<'a> {
     included: HashSet<LayerKey>,
     /// Every layer flattened, each after the layers it links.
     layers: Vec<Layer>,
+    replacement: Option<Replacement>,
 }
 
 impl<'a> Walk<'a> {
@@ -34,6 +39,16 @@ impl<'a> Walk<'a> {
             stack: Vec::new(),
             included: HashSet::new(),
             layers: Vec::new(),
+            replacement: None,
+        }
+    }
+
+    /// A walk that reads `replacement.by` in place of its layer where the project can change the
+    /// link (`located.rs`).
+    pub(super) fn replacing(library: Library<'a>, replacement: Replacement) -> Self {
+        Self {
+            replacement: Some(replacement),
+            ..Self::new(library)
         }
     }
 
@@ -86,31 +101,6 @@ impl<'a> Walk<'a> {
         self.include_located(reference, Some(linking), linker)
     }
 
-    /// The template `reference` names, for a link in a template read at `outer`. The version is
-    /// looked up before the cycle and diamond checks, as the lineage looks it up (`locate_link`),
-    /// and the release is opened only for a template the walk goes into.
-    fn include_located(
-        &mut self,
-        reference: &TemplateReference,
-        linker: Option<Linker>,
-        outer: Reading<'_>,
-    ) -> Result<Part, LibraryError> {
-        let located = locate_link(self.library.releases, reference, outer.from)?;
-        let from = located.ok_or_else(|| unknown_version(reference, linker.as_ref()))?;
-        if !self.enters(reference.name(), &from)? {
-            self.record_reach(reference.name(), &from, linker);
-            return Ok(Part::default());
-        }
-        let opened = open_linked(self.library, from, outer)?;
-        let written = reference.to_string();
-        let named = Named {
-            name: reference.name(),
-            written: &written,
-            linker,
-        };
-        self.include(named, opened.reading())
-    }
-
     /// Whether the walk goes into `name` read at `from`: a link back into a template being
     /// flattened is a cycle; a layer already flattened (a diamond) is not gone into again.
     fn enters(&self, name: &str, from: &ReadFrom) -> Result<bool, LibraryError> {
@@ -124,7 +114,7 @@ impl<'a> Walk<'a> {
     fn record_reach(&mut self, name: &str, from: &ReadFrom, by: Option<Linker>) {
         let key = LayerKey::of(name, from);
         if let Some(layer) = self.layers.iter_mut().find(|layer| layer.key() == key) {
-            layer.reached_again(by);
+            layer.reached_by.again(by);
         }
     }
 

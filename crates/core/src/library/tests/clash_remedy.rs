@@ -1,5 +1,6 @@
 //! The clash warning's remedy (REQ-010 d): a release is named only when reading it in its
-//! linker's place leaves no layer of the older version, and it is looked up once per pair.
+//! linker's place, wherever the project can change the link, leaves no layer of the older
+//! version; it is looked up once per pair.
 
 use std::cell::Cell;
 
@@ -42,6 +43,51 @@ fn a_release_that_still_reaches_the_older_version_through_another_link_is_no_rem
         .with_template("game", &linking(&["python@1.0", "godot"]));
 
     let found = clashes_of(&library, &["game"]);
+
+    let remedy = Remedy {
+        release: reference("python@1.1"),
+        links: reference("coding@3.0"),
+    };
+    assert_eq!(found[0].removed_by, Some(remedy));
+}
+
+// catches: a remedy named though the linker is reached a second time from inside a release
+// (`tools@1.0` links `python@1.0`), which keeps bringing `coding@2.0` in when `game` moves on.
+#[test]
+fn no_remedy_is_named_when_a_release_also_links_the_older_versions_linker() {
+    let library = TwoVersions::new()
+        .with_release_of("tools", &linking(&["python@1.0"]), "1.0")
+        .with_template("game", &linking(&["python@1.0", "tools@1.0", "godot"]));
+
+    let found = clashes_of(&library, &["game"]);
+
+    assert!(!found.is_empty());
+    assert!(found.iter().all(|clash| clash.removed_by.is_none()));
+}
+
+// catches: a remedy named for a linker only a release links, which no change in the project can
+// move to the newer release.
+#[test]
+fn no_remedy_is_named_for_a_linker_reached_only_from_inside_a_release() {
+    let library = TwoVersions::new()
+        .with_release_of("tools", &linking(&["python@1.0"]), "1.0")
+        .with_template("game", &linking(&["tools@1.0", "godot"]));
+
+    let found = clashes_of(&library, &["game"]);
+
+    assert!(!found.is_empty());
+    assert!(found.iter().all(|clash| clash.removed_by.is_none()));
+}
+
+// catches: the candidate tried in only one of the places the project links the linker from, so a
+// true remedy is left out or a false one named.
+#[test]
+fn a_remedy_is_named_when_every_place_linking_the_linker_can_change() {
+    let library = TwoVersions::new()
+        .with_template("game", &linking(&["python@1.0", "godot"]))
+        .with_template("other", &linking(&["python@1.0"]));
+
+    let found = clashes_of(&library, &["game", "other"]);
 
     let remedy = Remedy {
         release: reference("python@1.1"),

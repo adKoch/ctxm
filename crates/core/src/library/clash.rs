@@ -46,7 +46,8 @@ pub struct Remedy {
 pub fn clashes(library: Library<'_>, templates: &[String]) -> Result<Vec<Clash>, LibraryError> {
     let walked = walk_list(library, templates)?;
     let found = find::clashing(&walked.flattened.entries, &walked.layers);
-    let mut remedies = remedy::Remedies::new(library);
+    let request = remedy::Request { library, templates };
+    let mut remedies = remedy::Remedies::new(request);
     found
         .into_iter()
         .map(|pair| remedies.clash_of(pair))

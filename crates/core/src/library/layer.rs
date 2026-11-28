@@ -76,15 +76,13 @@ impl LayerKey {
 /// The fragment and target of an entry: what makes two entries the same (REQ-010 k).
 pub(crate) type EntryKey = (String, String);
 
-/// One layer as a flattening read it, for the clash warning: the template, its pin, every
-/// layer whose link brought it, and the entries it writes itself.
+/// One layer as a flattening read it, for the clash warning: the template, its pin, who
+/// reached it, and the entries it writes itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Layer {
     pub template: String,
     pub pin: LayerPin,
-    /// Who reached the layer, the first first, each once: a linking layer, or `None` for the
-    /// caller naming the template. A diamond adds to it.
-    pub reached_by: Vec<Option<Linker>>,
+    pub reached_by: Reaches,
     pub writes: HashSet<EntryKey>,
 }
 
@@ -92,21 +90,29 @@ impl Layer {
     pub(crate) fn key(&self) -> LayerKey {
         LayerKey::at(&self.template, &self.pin)
     }
+}
 
-    /// The one layer whose link alone brings this one in; `None` when the caller named the
-    /// template or several layers link it, as then no single linker can take it out.
-    pub(crate) fn sole_linker(&self) -> Option<&Linker> {
-        match self.reached_by.as_slice() {
-            [Some(linker)] => Some(linker),
-            _ => None,
-        }
+/// Who reached a layer, in the order they did, each once: a linking layer, or `None` for the
+/// caller naming the template. A diamond adds to it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Reaches(Vec<Option<Linker>>);
+
+impl Reaches {
+    /// The reach that first brought the layer in.
+    pub(crate) fn first(by: Option<Linker>) -> Self {
+        Self(vec![by])
     }
 
     /// Records that `by` reached the layer again, unless it already had.
-    pub(crate) fn reached_again(&mut self, by: Option<Linker>) {
-        if !self.reached_by.contains(&by) {
-            self.reached_by.push(by);
+    pub(crate) fn again(&mut self, by: Option<Linker>) {
+        if !self.0.contains(&by) {
+            self.0.push(by);
         }
+    }
+
+    /// The linking layers among them, in the order they reached it.
+    pub(crate) fn linkers(&self) -> impl Iterator<Item = &Linker> {
+        self.0.iter().flatten()
     }
 }
 
@@ -115,4 +121,11 @@ impl Layer {
 pub(crate) struct Linker {
     pub template: String,
     pub pin: LayerPin,
+}
+
+impl Linker {
+    /// The linker's own layer.
+    pub(crate) fn key(&self) -> LayerKey {
+        LayerKey::at(&self.template, &self.pin)
+    }
 }

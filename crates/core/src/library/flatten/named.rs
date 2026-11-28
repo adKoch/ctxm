@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 
 use crate::library::error::LibraryError;
-use crate::library::layer::{EntryKey, Layer, LayerPin, Linker};
+use crate::library::layer::{EntryKey, Layer, LayerPin, Linker, Reaches};
 use crate::library::manifest::Manifest;
 use crate::library::reading::{ReadFrom, Reading};
 use crate::library::version::TemplateReference;
@@ -34,7 +34,7 @@ impl Named<'_> {
         Layer {
             template: self.name.to_string(),
             pin: LayerPin::of(self.name, from),
-            reached_by: vec![self.linker],
+            reached_by: Reaches::first(self.linker),
             writes,
         }
     }
