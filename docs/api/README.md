@@ -104,7 +104,7 @@ raw and percent-encoded.
 - **Draft preview** (`getDraftPreview`, contract 0.6.0): the project's draft previewed by `preview_draft` at the
   library's current commit with source `local`, the plan `ctxm apply` of the draft runs, so `planId` is the one
   `ctxm draft show --porcelain` prints and `ctxm apply --yes <planId>` applies. It lists the draft's `templates`
-  and own targets (`own`), `draftCommit`, `commit`, `libraryChanged`, and every file: its review (as
+  and own targets (`own`), `draftCommit`, `commit`, `libraryChanged` (the library moved for a template the draft holds no pin for) with those templates (`changedTemplates`, contract 0.7.0), and every file: its review (as
   `getIncoming`'s), `managed` (false for a file the applied draft no longer manages), `content`, one `lineSources`
   entry per line (`template` with its name, `own`, or `existing`: already in the file) and `diff` against the file
   on disk. Reading only: the UI never writes a draft. No draft is `409 no-draft`; a stored draft that does not read

@@ -4,7 +4,8 @@
 
 import type { Label } from "../api/types";
 import type { Screen } from "../navigation";
-import type { Missing, Route } from "../routes";
+import type { Route } from "../routes";
+import type { Missing } from "../routes-lookup";
 
 /** The sidebar's sections, in its order. */
 export type Section = "library" | "projects" | "compose";

@@ -60,6 +60,15 @@ describe("the draft screen", () => {
     expect(note).toContain("9a8b7c6d5e4f");
   });
 
+  // catches: the note naming no template that follows the library, or one the draft pins, or a stray space before
+  // its full stop.
+  it("names the templates that follow the library in the library-changed note", async () => {
+    app = await draftOf(SEVERAL);
+
+    const note = app.root.querySelector(".library-changed")?.textContent ?? "";
+    expect(note.replace(/\s+/g, " ")).toContain("Templates that follow the library: nix.");
+  });
+
   it("marks the file a dropped template leaves behind as no longer managed, unchanged on disk", async () => {
     app = await draftOf(SEVERAL);
     expect(row(app.root, "docs.md")?.querySelector(".unmanaged")?.textContent).toBe("kept as it is; no longer managed");

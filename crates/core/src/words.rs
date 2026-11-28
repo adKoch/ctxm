@@ -59,6 +59,16 @@ impl KeptReason {
 }
 
 impl CodeRisk {
+    /// Every risk, so the words a mark can carry are listed (`mark_words`).
+    pub const ALL: [CodeRisk; 6] = [
+        Self::Executable,
+        Self::Envrc,
+        Self::McpServers,
+        Self::ClaudeSettings,
+        Self::Script,
+        Self::GitFolder,
+    ];
+
     /// Why a file can run code: a `mark` record in porcelain, a mark in the API.
     pub fn name(self) -> &'static str {
         match self {
@@ -131,3 +141,12 @@ impl Downgrade {
         "downgrade"
     }
 }
+
+/// Every word of the API's `Mark`: a file's code risks (`downgrade` is porcelain only, `docs/cli.md`). The
+/// test comparing them with the contract and the web types reads this list.
+pub fn mark_words() -> Vec<&'static str> {
+    CodeRisk::ALL.iter().map(|risk| risk.name()).collect()
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,11 +1,12 @@
 // The UI's screens. Names and paths are Labels: `raw` goes to the server, `shown` to the screen.
 
 import type { ApiClient } from "./api/client";
-import type { Label, Resolved } from "./api/types";
+import type { Label, Resolved, Version } from "./api/types";
 
 export type Screen =
   | { kind: "library" }
-  | { kind: "template"; name: Label }
+  /** `version`: an earlier version, shown read-only; none for the latest. The address names it, so reload keeps it. */
+  | { kind: "template"; name: Label; version?: Version }
   | { kind: "preview"; name: Label }
   /** The template editor (REQ-004): a template written from scratch, or a local one changed. */
   | { kind: "new-template" }

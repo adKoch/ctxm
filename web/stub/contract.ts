@@ -7,7 +7,7 @@ import { StubAuthoring } from "./authoring.ts";
 import { ContractExamples } from "./examples.ts";
 import { StubLibrary } from "./library.ts";
 import { refusal, type StubResponse, shownOf, templateNotFound } from "./names.ts";
-import { NAME_ONLY, parameterRefusal } from "./parameters.ts";
+import { NAME_ONLY, PATH_ONLY, parameterRefusal } from "./parameters.ts";
 import { ProjectRoutes } from "./project-routes.ts";
 import type { StubProjects } from "./projects.ts";
 import { gitNameRefusal } from "./template-names.ts";
@@ -75,7 +75,7 @@ export class ContractStub {
       case "GET /api/v1/templates/versions":
         return this.#versions.list(url);
       case "GET /api/v1/fragments":
-        return fragmentAnswer(query, this.library.fragment(query));
+        return parameterRefusal(url, PATH_ONLY) ?? fragmentAnswer(query, this.library.fragment(query));
       case "POST /api/v1/templates/compose":
         return this.#compose(request);
       case "POST /api/v1/templates/description":

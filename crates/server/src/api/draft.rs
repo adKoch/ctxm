@@ -37,6 +37,7 @@ struct DraftPreviewAnswer {
     draft_commit: String,
     commit: String,
     library_changed: bool,
+    changed_templates: Vec<Label>,
     plan_id: String,
     files: Vec<PreviewedFile>,
 }
@@ -75,6 +76,7 @@ fn answer(project: &Project, draft: &Draft, preview: DraftPreview) -> DraftPrevi
         templates: Label::all(&draft.templates),
         own: own.collect(),
         library_changed: preview.library_changed(),
+        changed_templates: Label::all(&preview.changed_templates),
         draft_commit: preview.draft_commit,
         commit: preview.commit,
         plan_id: preview.id,

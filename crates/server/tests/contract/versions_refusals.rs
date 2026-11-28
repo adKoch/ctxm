@@ -93,6 +93,7 @@ fn a_parameter_a_read_does_not_name_is_a_bad_request() {
             "listTemplateVersions",
             "/templates/versions?name=coding&version=2.0",
         ),
+        ("getFragment", "/fragments?path=extra.md&version=2.0"),
         (
             "getTemplate",
             "/templates/detail?name=coding&version=2.0&version=3.0",

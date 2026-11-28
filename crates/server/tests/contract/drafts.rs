@@ -47,6 +47,16 @@ fn the_preview_is_the_plan_of_ctxm_draft_show_after_the_library_moved() {
     let answered = answered.map(|field| field.as_str().unwrap().to_string());
     assert_eq!(answered.as_slice(), draft.as_slice());
     assert_eq!(body["libraryChanged"], true);
+    let changed = body["changedTemplates"].as_array().unwrap();
+    let changed: Vec<_> = changed
+        .iter()
+        .map(|label| label["raw"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        changed,
+        [NIX],
+        "only nix follows the library; game-code is pinned by its apply"
+    );
 }
 
 #[test]
