@@ -569,3 +569,7 @@ file at the RC.
     its own module. The inspector's `Docs:` lines on pages in 4J's scope or made wrong by 4J's moves are fixed too.
   - Proposals: "inline `Named::chosen_pin`" is taken out of 4L's notes (4J removed it); `check_replaced_template`'s
     formatted `Unreadable` into a named variant goes to 4N.
+- 4H r2: inspector 0 blocking, 3 nits. Merged (c3237105, 2 rounds, check and audit 0). Nits 1-3 go to 4L (the shared
+  `Output` note replaces the three copies; the `status` row of `docs/cli.md:14` names exit 1; porcelain and snapshot
+  checks of the note cases). The `ProjectVersionsError::Pin` doc goes to 4P. A porcelain record saying the facts were
+  left out is a new request after 0.8 (proposal `status-facts-left-out-record`).
