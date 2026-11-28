@@ -215,3 +215,8 @@ file at the RC.
 - The hidden-character lint refusing zero-width, separator and BOM ranges beyond "control and bidi": accepted.
 - Proposal "cap `start` and the roll-up files before they are read": placed in `AD-REQ-009-TB-fixes` (same area,
   next writer there).
+- AD-B7 inspection r1: 1 blocking, 11 nits; reviewer PASS. Finding 1 (empty-file refusal now refuses runs that used
+  to pass): decided, narrow it to the case refused before (an empty file whose partner is full), as the item says no
+  passing run changes; the size cap stays as ruled. Finding 5 (foreign `.new.<digits>` now left alone): accepted, it
+  writes less. The inspector's two proposals (tag characters and variation selectors; hidden characters in file
+  names) are inside `library-hidden-characters-lint` and tighten it: taken into the fix round.
