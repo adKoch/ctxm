@@ -659,3 +659,8 @@ file at the RC.
   (rule 9: the state word is today the server's serde tag); 4N keeps `unread()` removable; "why clashes were not
   read" on the web is an RC feel item.
 - 4R added the API paragraph under the two-versions README line 28 itself (0770d9c1, its earlier queued note); main's line about 4Q writing it whole is withdrawn: 4Q's line 28 names the CLI reviews only, as first ruled. Inspector and reviewer told to judge at 0770d9c1.
+- 4R review r1: PASS. Its observation: an undeclared query field (`&evil=1`) is ignored with 200 on every operation.
+  Network-security rule 1 says reject undeclared properties, so this is a defect from before 4R, not a choice. Main
+  places it as a small fix item `v0.8-query-fields-refused` (problem-solver, `crates/server`, boundary yes): every
+  operation refuses a query field the contract does not declare with 400 `bad-request`, nothing written, a test per
+  operation group; runs after 4R merges (same crate), before T-4.
