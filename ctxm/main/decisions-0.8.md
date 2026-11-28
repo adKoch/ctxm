@@ -514,3 +514,19 @@ file at the RC.
   the scope line (`commands.rs`, `status/versions.rs`, `cli_apply.rs:74` `.skip(2)`) and the added expectations in
   `cli_several_templates_status.rs`, for the inspector to read as setup or new expectations, not weakenings. The
   moved-release refusal is to be tested through the binary as well (an inspector point if it says so).
+- 4J report 1 (0038eff1, "done in part"). Main decides:
+  1. `plan_apply`/`plan_applying` crate-private with the reason line: accepted for 0.8. Moving the ~12 core test files
+     to `plan_applying_to` and deleting the four goes to 4N (core, after 4K) as a note.
+  2. Plans still read a commit pin at the opened commit as `Now` (202 core tests apply at commits the store does not
+     hold). Accepted for 0.8 as a known limit, listed in the RC report: in a plan only, a commit pin at the opened
+     commit beside a link to a version released at that commit can read as two layers. Status is right. Proposal
+     `plans-read-opened-commit-as-commit` keeps the fix (fixtures that hold their commits).
+  3-4. `flatten_at` returning its release, one release listing path in the server, and the server's
+     `incoming_pins.rs` on the shared `lock_pins` fixtures go to 4K (it crosses core, library and server) as a note.
+  5. The core 2C notes (the 4A placement: `unapply/remaining.rs` keeping `[defaults]`, the `OwnPartUnrendered`
+     advice, `plan_files` at 27 lines, the test nits in core) stay in 4J: it checks which are done and does the rest;
+     the e2e parts were 4M's.
+  6. The plan's read line is main's file; main fixes it.
+  Also in 4J before it submits: the wiki lines its own moves made wrong (its `Docs:` lines: `covers:` paths, the
+  `Fingerprint` path, the D1 and `DefaultLeaves` advice, `NeedsVersion`), and a full `scripts/check.sh` on the
+  last commit.
