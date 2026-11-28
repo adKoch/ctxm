@@ -1,11 +1,10 @@
 //! What the unapply does to one managed file. A file the apply created is removed when the user
 //! never edited it. One that existed before goes back to its stored base, merged with the user's
 //! edits (base `rendered`, ours the file on disk, theirs the stored base; `restore.rs`), with the
-//! executable flag the history recorded for it unless the user changed the flag (ADR-016). When
-//! no template is left, a file the own layer writes goes back to its original with the own part
-//! on it instead (`own.rs`). Whatever cannot be given back cleanly is left on disk as it is; a
-//! file whose original could not be restored stays managed, so that original stays in `.ctxm/`
-//! (ADR-004, REQ-001 P1).
+//! executable flag the history recorded unless the user changed it (ADR-016). When no template is
+//! left, a file the own layer writes goes back to its original with the own part on it instead
+//! (`own.rs`). What cannot be given back cleanly is left on disk as it is; a file whose original
+//! could not be restored stays managed, so it stays in `.ctxm/` (ADR-004, REQ-001 P1).
 
 use crate::apply::code::risks_of;
 use crate::history::{ManagedFile, ProjectFile, ProjectFiles, Release, ReleasedFile};
@@ -36,7 +35,7 @@ pub(super) struct Review {
     pub inputs: FileInputs,
 }
 
-/// The unapply of a file no own part is kept on: reading it only asks the project and the history.
+/// The unapply of a file no own part is kept on, so reading it only asks the project and the history.
 pub(super) fn unapply(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
@@ -46,7 +45,7 @@ pub(super) fn unapply(
     Ok(finish(managed, inputs, after))
 }
 
-/// `unapply`, keeping the own part `own` has for the file as plain text.
+/// `unapply` keeping the own part `own` has for the file as plain text.
 pub(super) fn unapply_keeping(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
