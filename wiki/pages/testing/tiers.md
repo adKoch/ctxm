@@ -31,6 +31,6 @@ The core's port doubles serve every core test module: `crate::history::tests::me
 `crate::library::tests::memory_store::MemoryStore`; a test that needs releases or a library with a past takes `MemoryLibrary` (`../core/library/versions/port/double.md`). Their test modules are `pub(crate)` under `#[cfg(test)]`, so
 test support stays out of product code. Import them by that path; never load a file again with `#[path]`, which
 compiles a second copy and needs `dead_code` and `clippy::duplicate_mod` allowances (TSK-033). E2e fixtures:
-`e2e.md`.
+`e2e/README.md`.
 
-See `e2e.md`, `../development/scripts.md`.
+See `e2e/README.md`, `../development/scripts.md`.

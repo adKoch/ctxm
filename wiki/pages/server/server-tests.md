@@ -41,9 +41,9 @@ the e2e tests send hostile requests and the writes' guards. Split from `local-se
 
 ## Fixtures
 - `ctxm_e2e::server_sandbox::Served` starts `ctxm serve --port 0` and parses the printed address
-  (`start_porcelain`: `../testing/e2e.md`); its `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin`
+  (`start_porcelain`: `../testing/e2e/servers.md`); its `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin`
   or `Content-Length`.
 - `served_machine::ServedMachine` is two registered projects, `game` conflicted and `site` with an update incoming.
 - Page tests need `web/dist/` (`scripts/build.sh` before `cargo test`).
 
-See `local-server.md`, `local-security/guard.md`, `../testing/e2e.md`.
+See `local-server.md`, `local-security/guard.md`, `../testing/e2e/README.md`.

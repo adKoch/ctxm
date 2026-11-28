@@ -13,7 +13,7 @@ How the project is verified: the tiers, golden vectors, end-to-end tests and the
 | `script-tests.md` | Tests of the scripts: where they live, naming in `scripts/lib/script-tests.sh`, how a test of a bash script is added, `node --test` arguments |
 | `helper-tools.md` | Sandboxes, stub and probe crates; writing a probe; from probe to test |
 | `golden-vectors.md` | What golden vectors are and when they are required |
-| `e2e.md` | End-to-end tests of the CLI, server and web UI |
+| `e2e/` | End-to-end tests of the CLI, server and web UI |
 | `method/` | How to probe: inputs to try in handlers (`probe-matrices.md`), probing a refused construct (`probing-refusals.md`) |
 | `library-probes/` | Path checks of the library and the git adapter: revspec, tree, symlinks, copy-in-place, description saves, release tags and release fixtures |
 | `probes/` | Probe topics from milestones 3 and 4: CLI binary, BOM, history lock and apply plan, mutations, section merges, unapply, the server |

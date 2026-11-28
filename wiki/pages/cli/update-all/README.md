@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/update/all.rs, crates/cli/src/commands/update/all/**, crates/cli/src/commands/update/working_tree.rs, crates/cli/src/commands/update/outcome.rs, crates/cli/src/registry.rs, crates/cli/src/registry/**, tests/e2e/tests/cli_update_all*.rs, tests/e2e/src/update_all_sandbox.rs]
-reviewed: 2026-10-12
+reviewed: 2026-11-28
 ---
 # `ctxm update --all <template>`
 
@@ -15,7 +15,7 @@ Built in TSK-016 (ADR-004 decisions 7-8). User-facing description: `docs/cli.md`
    (`None`: `not-managed`), `applied_named` (another or no template: `not-using`), the git warning, then
    `Run::update`, the same call `ctxm update` makes. A project with several templates (TSK-166, REQ-009 §2a.4) is listed under each in the
    registry; `--all` reads one template's list, so it is visited once, and `applied_named` gives every template of
-   its history, which the update moves together. Test: `cli_several_templates_status.rs`.
+   its history, which `--all` updates as `ctxm update` does (every template to its latest, never one alone). Test: `cli_several_templates_status.rs`.
 3. A turn's error is printed with `Output::report_error` and ends it `failed`. `Ending::stops` (`conflicts`,
    `failed`) ends the run; the rest are `not-done`. The summary (`all/summary.rs`) prints one line per project, or
    `outcome` records, and gives the exit code.
@@ -48,4 +48,4 @@ Unit: `all/summary/tests.rs`, `outcome/tests.rs`, `working_tree/tests.rs` (a tem
 porcelain), `cli_update_all_stops.rs` (conflict stop, flags, git warning, untracked files),
 `cli_update_all_refusals.rs`, and
 `cli_apply_registry.rs` (registry save failure, no home directory); the update ones share
-`ctxm_e2e::update_all_sandbox::Machine` (`../../testing/e2e.md`).
+`ctxm_e2e::update_all_sandbox::Machine` (`../../testing/e2e/sandboxes.md`).

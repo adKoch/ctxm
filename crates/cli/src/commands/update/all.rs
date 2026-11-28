@@ -10,7 +10,7 @@ mod visit;
 use ctxm_core::library::{escaped, LibraryStore};
 use ctxm_library_git::GitLibrary;
 
-use super::Run;
+use super::{Moves, Run};
 use crate::cli::UpdateArguments;
 use crate::commands::open_library;
 use crate::environment::Environment;
@@ -33,6 +33,7 @@ pub fn run(
     let run = Run {
         library: &library,
         arguments,
+        moves: Moves::Every,
         output,
     };
     let summary = update_each(&run, template, &registry.projects(template));

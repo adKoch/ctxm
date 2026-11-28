@@ -1,22 +1,25 @@
-//! `ctxm update [--var name=value] [--dry-run | --yes <identifier>]`: moves every template of the
-//! project to its latest version, a template never released to the library's current commit
-//! (REQ-010 §2.6; D7/Q1 c), as one whole (REQ-009 §2a.4), keeping local edits and marking
-//! conflicts (ADR-004, ADR-008, ADR-014). The plan, its pins, its conflicts and its identifier
-//! come from `plan_update`; the review and the question are the apply's; the write goes through
-//! the project adapter. Exit code 2 when the update leaves conflicts. `--all <template>` repeats
-//! the same update for every registered project (`all.rs`).
+//! `ctxm update [<template>[@<version>]] [--commit <id>] [--var name=value] [--dry-run | --yes
+//! <identifier>]`: moves every template of the project to its latest version, a template never
+//! released to the library's current commit (REQ-010 §2.6; D7/Q1 c), or the one named alone to
+//! its latest, a version or a commit (A1.3, A1.4). The project is planned as one whole (REQ-009
+//! §2a.4), keeping local edits and marking conflicts (ADR-004, ADR-008, ADR-014). The plan, its
+//! pins, its conflicts and its identifier come from `plan_scoped_update`; the review and the
+//! question are the apply's; the write goes through the project adapter. Exit code 2 when the
+//! update leaves conflicts. `--all <template>` repeats the same update for every registered
+//! project (`all.rs`).
 
 mod all;
+mod moves;
 mod outcome;
 pub(super) mod planner;
 pub(super) mod review;
 mod working_tree;
 
-use ctxm_core::history::{AppliedTemplate, WritePlan};
-use ctxm_core::update::{UpdatePlan, UpdatedFile};
+use ctxm_core::history::AppliedTemplate;
+use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::GitLibrary;
 
-use super::apply::session::{self, Confirmation, ReviewedPlan};
+use super::apply::session::{self, Confirmation};
 use super::apply::{question, review::dry_run_hint, LIBRARY_INPUTS};
 use super::open_library;
 use crate::cli::UpdateArguments;
@@ -25,9 +28,11 @@ use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
+use moves::Moves;
 use outcome::{Finish, Outcome};
-use planner::{applied_project, AppliedProject, Planner};
+use planner::{applied_project, AppliedProject, Planner, Wanted};
 
+/// The arguments are read first, so a refused one never waits on the project or the library.
 pub fn run(
     arguments: &UpdateArguments,
     environment: &Environment,
@@ -36,11 +41,13 @@ pub fn run(
     if let Some(template) = &arguments.all {
         return all::run(template, arguments, environment, output);
     }
+    let moves = Moves::read(arguments)?;
     let applied = applied_project()?;
     let library = open_library(environment, output)?;
     let run = Run {
         library: &library,
         arguments,
+        moves,
         output,
     };
     Ok(run.update(applied, &[])?.exit_status())
@@ -50,7 +57,11 @@ pub fn run(
 pub(super) fn incoming(environment: &Environment, output: &Output) -> Result<UpdatePlan, CliError> {
     let applied = applied_project()?;
     let library = open_library(environment, output)?;
-    Planner::new(&library, applied, &[]).plan()
+    let wanted = Wanted {
+        moves: Moves::Every,
+        values: &[],
+    };
+    Planner::new(&library, applied, wanted).plan()
 }
 
 /// What every project's update in one command shares: the library at one commit, the user's
@@ -58,6 +69,7 @@ pub(super) fn incoming(environment: &Environment, output: &Output) -> Result<Upd
 struct Run<'a> {
     library: &'a GitLibrary,
     arguments: &'a UpdateArguments,
+    moves: Moves,
     output: &'a Output,
 }
 
@@ -65,9 +77,12 @@ impl Run<'_> {
     /// Updates the project in the current directory. `notices` are printed after its review,
     /// before the question.
     fn update(&self, applied: AppliedProject, notices: &[String]) -> Result<Outcome, CliError> {
-        let values = &self.arguments.values;
+        let wanted = Wanted {
+            moves: self.moves.clone(),
+            values: &self.arguments.values,
+        };
         let session = Session {
-            planner: Planner::new(self.library, applied, values),
+            planner: Planner::new(self.library, applied, wanted),
             arguments: self.arguments,
             output: self.output,
             notices,
@@ -95,12 +110,18 @@ impl Session<'_> {
         self.review_and_write(&plan)
     }
 
+    /// The templates the update moves, with the pins the plan records. Every line and record
+    /// names these, so the human output and the porcelain cannot disagree (cli rule 4).
+    fn moved(&self, plan: &UpdatePlan) -> Vec<AppliedTemplate> {
+        self.planner.moves.among(&plan.history().templates)
+    }
+
     fn print_up_to_date(&self, plan: &UpdatePlan) -> Result<(), CliError> {
-        let target = &plan.history().templates;
+        let moved = self.moved(plan);
         if self.output.is_porcelain() {
-            return self.print(&up_to_date_records(plan, target));
+            return self.print(&up_to_date_records(plan, &moved));
         }
-        self.print(&review::up_to_date(plan, target))
+        self.print(&review::up_to_date(plan, &moved))
     }
 
     /// The apply's steps: review, dry run or question, write, summary.
@@ -122,14 +143,21 @@ impl Session<'_> {
     }
 
     fn print_review(&self, plan: &UpdatePlan) -> Result<(), CliError> {
+        let target = self.moved(plan);
         if self.output.is_porcelain() {
-            return self.print(&porcelain::update_plan(plan, &plan.history().templates[0]));
+            let first = target
+                .first()
+                .expect("the core plans only a template the project has");
+            return self.print(&porcelain::update_plan(plan, first));
         }
-        let pins = review::Pins {
-            previous: &self.planner.previous,
-            target: &plan.history().templates,
+        let review = review::Review {
+            pins: review::Pins {
+                previous: &self.planner.moves.among(&self.planner.previous),
+                target: &target,
+            },
+            before: &self.planner.previous,
         };
-        self.print(&review::lines(plan, &pins, self.output.stdout_style()))
+        self.print(&review::lines(plan, &review, self.output.stdout_style()))
     }
 
     /// `--all` takes no `--yes`, so it has no hint to give per project.
@@ -149,12 +177,12 @@ impl Session<'_> {
     }
 
     fn print_written(&self, plan: &UpdatePlan) -> Result<(), CliError> {
-        let target = &plan.history().templates;
+        let moved = self.moved(plan);
         if self.output.is_porcelain() {
-            let records: Vec<String> = target.iter().map(porcelain::applied).collect();
+            let records: Vec<String> = moved.iter().map(porcelain::applied).collect();
             return self.print(&records);
         }
-        self.print(&review::written(plan, target))
+        self.print(&review::written(plan, &moved))
     }
 
     fn print(&self, lines: &[String]) -> Result<(), CliError> {
@@ -162,26 +190,11 @@ impl Session<'_> {
     }
 }
 
-/// An `up-to-date` record per template, then a `conflict` record per file still conflicted.
-fn up_to_date_records(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> {
-    let mut records: Vec<String> = target.iter().map(porcelain::up_to_date).collect();
+/// An `up-to-date` record per template moved, then a `conflict` record per file still
+/// conflicted.
+fn up_to_date_records(plan: &UpdatePlan, moved: &[AppliedTemplate]) -> Vec<String> {
+    let mut records: Vec<String> = moved.iter().map(porcelain::up_to_date).collect();
     let conflicted = plan.files().iter().filter(|file| file.conflicted);
     records.extend(conflicted.map(|file| porcelain::conflict(&file.path)));
     records
-}
-
-impl ReviewedPlan for UpdatePlan {
-    type File = UpdatedFile;
-
-    fn id(&self) -> &str {
-        UpdatePlan::id(self)
-    }
-
-    fn files(&self) -> &[Self::File] {
-        UpdatePlan::files(self)
-    }
-
-    fn write_plan(&self) -> &WritePlan {
-        UpdatePlan::write_plan(self)
-    }
 }

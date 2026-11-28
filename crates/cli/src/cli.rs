@@ -43,9 +43,9 @@ pub enum Command {
     /// Show local changes to managed files as a unified diff, from what ctxm wrote to the disk;
     /// or the incoming update, or a file's stored original.
     Diff(DiffArguments),
-    /// Bring the library's newer version of the project's template (or, with `--all`, of every
-    /// project using a template): keeps local edits, marks conflicts, shows what changes and asks
-    /// first.
+    /// Bring the library's newer version of the project's templates, one template alone (to its
+    /// latest, a named version or a commit), or, with `--all`, of every project using a template:
+    /// keeps local edits, marks conflicts, shows what changes and asks first.
     Update(UpdateArguments),
     /// Take the project's template out (or, with a file, only that file): gives the original files
     /// back with your edits kept where they merge cleanly; shows what changes and asks first.
@@ -135,6 +135,15 @@ pub struct UnapplyArguments {
 
 #[derive(clap::Args)]
 pub struct UpdateArguments {
+    /// Update only this template, to its latest version: `<name>`, or `<name>@<version>` for
+    /// that version (an older one is a downgrade, marked in the review). Without it every
+    /// template of the project moves.
+    #[arg(value_name = "TEMPLATE[@VERSION]", conflicts_with = "all")]
+    pub template: Option<String>,
+    /// Move the template to this library commit (4 to 40 hex digits; never a branch, a tag or a
+    /// revision) instead of a version.
+    #[arg(long, value_name = "ID", requires = "template")]
+    pub commit: Option<String>,
     /// Update every project on this machine that uses this template, one after the other, each
     /// reviewed and asked; stops at the first one left with conflicts.
     #[arg(long, value_name = "TEMPLATE")]

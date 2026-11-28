@@ -13,7 +13,7 @@ The workspace is a Rust workspace with the members below (ADR-002).
 | `server` | The local REST API with axum (`ctxm serve`), serves the web UI; reads and writes the library through the core |
 | `library-git` | The git adapter of `LibraryStore` (`git2`) |
 | `project-fs` | The adapter of `ProjectFiles`: the project folder on disk (std only) |
-| `tests/e2e` | End-to-end tests and their fixtures (`../testing/e2e.md`) |
+| `tests/e2e` | End-to-end tests and their fixtures (`../testing/e2e/README.md`) |
 
 Adapters of the ports are separate crates under `crates/`; a remote HTTP library would get its own (packages `ctxm-library-git`, `ctxm-project-fs`; `ProjectDir`, TSK-028).
 
