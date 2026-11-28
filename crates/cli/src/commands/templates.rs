@@ -1,6 +1,9 @@
-//! `ctxm templates` and `ctxm show <template>`.
+//! `ctxm templates` and `ctxm show <template>[@<version>]`: the template as of one of its versions
+//! (REQ-010 A1.3), through the core's `flatten_at` that the API reads a version with.
 
-use ctxm_core::library::{escaped, flatten, Library, LibraryStore, Releases, TemplateName};
+use ctxm_core::library::{
+    escaped, flatten_at, Library, LibraryStore, Releases, TemplateName, TemplateReference,
+};
 
 use super::open_library;
 use crate::environment::Environment;
@@ -22,13 +25,14 @@ pub fn show(
     environment: &Environment,
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
+    let reference = TemplateReference::parse(template)?;
     let library = open_library(environment, output)?;
-    let flattened = flatten(Library::of(&library), template)?;
-    let releases = Releases::of_template(&library, &TemplateName::parse(template)?)?;
+    let flattened = flatten_at(Library::of(&library), &reference)?;
+    let releases = Releases::of_template(&library, &TemplateName::parse(reference.name())?)?;
     if output.is_porcelain() {
         porcelain::flattened(&flattened)
             .iter()
-            .chain(&porcelain::versions(template, &releases))
+            .chain(&porcelain::versions(reference.name(), &releases))
             .try_for_each(|line| output.line(line))?;
     } else {
         print_preview(&flattened.preview(), output)?;

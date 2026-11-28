@@ -1,8 +1,10 @@
 //! `ctxm templates`, `ctxm show`, colours, `--porcelain` and exit codes (TSK-027).
 
+use ctxm_e2e::apply_sandbox::snapshot_of;
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
-use ctxm_e2e::library_repo::LibraryRepo;
+use ctxm_e2e::library_repo::{manifest_path, LibraryRepo};
+use ctxm_e2e::released_templates::coding_released;
 
 /// A sandbox whose environment points at the Claude-workflow library.
 fn with_library() -> (Sandbox, LibraryRepo) {
@@ -142,4 +144,52 @@ fn help_and_the_docs_list_the_same_exit_codes() {
     for line in code_lines {
         assert!(docs.contains(line), "docs/cli.md lacks {line:?}");
     }
+}
+
+/// `coding` released as 2.0 writing `coding.md`, then changed to write `other.md`.
+fn coding_changed_after_2_0() -> (Sandbox, LibraryRepo) {
+    let (library, _) = coding_released();
+    library.write(
+        &manifest_path("coding"),
+        b"[[entry]]\nfragment = \"coding/notes.md\"\ntarget = \"other.md\"\n",
+    );
+    library.commit_all("coding after 2.0");
+    (Sandbox::with_empty_home(), library)
+}
+
+/// catches: `show coding@2.0` shows the library as it is now, or drops the version.
+#[test]
+fn show_with_a_version_prints_the_template_as_of_that_version() {
+    let (sandbox, library) = coding_changed_after_2_0();
+
+    let at_2_0 = stdout_of(&run_in(&sandbox, &library, &["show", "coding@2.0"]));
+    let now = stdout_of(&run_in(&sandbox, &library, &["show", "coding"]));
+
+    assert!(at_2_0.contains("coding/notes.md -> coding.md"), "{at_2_0}");
+    assert!(now.contains("coding/notes.md -> other.md"), "{now}");
+    assert!(at_2_0.contains("coding@2.0"), "{at_2_0}");
+}
+
+/// catches: a version, a path or a malformed version part is shown, or something is written.
+#[test]
+fn show_refuses_a_bad_version_or_name_and_writes_nothing() {
+    let (sandbox, library) = coding_changed_after_2_0();
+    let before = snapshot_of(sandbox.home());
+    let refusals = [
+        ("coding@9.9", "9.9"),
+        ("coding@2.0@x", "template `coding@2.0@x` does not exist"),
+        ("../coding@2.0", "the path leaves its folder through `..`"),
+        ("/etc/passwd@2.0", "the path is absolute"),
+    ];
+    for (name, reason) in refusals {
+        let output = run_in(&sandbox, &library, &["show", name]);
+        assert_eq!(exit_code(&output), 1, "{name}");
+        assert!(
+            stderr_of(&output).contains(reason),
+            "{name}: {}",
+            stderr_of(&output)
+        );
+        assert!(stdout_of(&output).is_empty(), "{name}");
+    }
+    assert_eq!(snapshot_of(sandbox.home()), before);
 }

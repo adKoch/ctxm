@@ -3,10 +3,10 @@
 //! (REQ-010 §2.6, A1.3, A1.4). The core decides whether the version or the commit exists.
 
 use ctxm_core::history::AppliedTemplate;
-use ctxm_core::library::TemplateReference;
 use ctxm_core::update::{UpdateScope, UpdateTo};
 
 use crate::cli::UpdateArguments;
+use crate::commands::apply::named::Named;
 use crate::error::CliError;
 
 /// The templates an update moves.
@@ -23,11 +23,10 @@ impl Moves {
         let Some(text) = &arguments.template else {
             return Ok(Self::Every);
         };
-        let reference = TemplateReference::parse(text)?;
-        let to = destination(&reference, arguments.commit.as_deref())?;
+        let named = Named::read(text, arguments.commit.as_deref())?;
         Ok(Self::One {
-            template: reference.name().to_string(),
-            to,
+            template: named.name,
+            to: named.to,
         })
     }
 
@@ -50,19 +49,6 @@ impl Moves {
 /// The applied template called `name`, if the project has it.
 pub fn named<'a>(all: &'a [AppliedTemplate], name: &str) -> Option<&'a AppliedTemplate> {
     all.iter().find(|applied| applied.name == name)
-}
-
-fn destination(reference: &TemplateReference, commit: Option<&str>) -> Result<UpdateTo, CliError> {
-    match (reference.version(), commit) {
-        (Some(_), Some(_)) => Err(CliError::Failed(
-            "a template is moved to a version or to a commit, not both: name `--commit` or \
-             `@<version>`; nothing was written"
-                .to_string(),
-        )),
-        (Some(version), None) => Ok(UpdateTo::Version(version.clone())),
-        (None, Some(commit)) => Ok(UpdateTo::Commit(commit.to_string())),
-        (None, None) => Ok(UpdateTo::Latest),
-    }
 }
 
 #[cfg(test)]

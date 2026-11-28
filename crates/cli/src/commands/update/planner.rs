@@ -150,7 +150,7 @@ fn not_applied(error: &UpdateError, template: &str) -> CliError {
 }
 
 /// Why `team@x` is read as a name: only what follows the last `@`, when it is a version, is one.
-fn at_sign_hint(template: &str) -> String {
+pub(in crate::commands) fn at_sign_hint(template: &str) -> String {
     if !template.contains('@') {
         return String::new();
     }

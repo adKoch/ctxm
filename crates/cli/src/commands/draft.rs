@@ -7,6 +7,7 @@ mod arguments;
 mod edit;
 mod lines;
 mod out;
+mod pinned;
 mod printed;
 mod show;
 mod value;
@@ -33,7 +34,7 @@ pub fn run(
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
     match command {
-        DraftCommand::Add { template } => edit::add(template, environment, output),
+        DraftCommand::Add(arguments) => edit::add(arguments, environment, output),
         DraftCommand::Remove { template } => edit::remove(template, environment, output),
         DraftCommand::AddFile(arguments) => edit::add_file(arguments, environment, output),
         DraftCommand::RemoveFile { target } => edit::remove_file(target, environment, output),

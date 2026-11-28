@@ -1,34 +1,29 @@
-//! `ctxm apply [<template>] [--var name=value]`: plans the apply in the core, shows the review,
-//! asks, and writes the files and the history all or nothing (ADR-008, ADR-014 §3). The CLI
-//! decides nothing about content: the plan, its identifier and its code-running marks come from
-//! `plan_applying`, the write goes through the project adapter. A template added to a project's
-//! templates is planned as an update of the whole (ADR-022 §2), so it can leave conflicts (exit
-//! code 2, as an update); so is the project's draft, applied when no template is named
-//! (`drafted`, REQ-009 §2.6). A written apply registers the project for `ctxm update --all`
-//! (ADR-004 decision 7).
-// Over 200 lines: the session and the planner it asks; apart, neither reads without the other.
+//! `ctxm apply [<template>[@<version>]] [--commit <id>] [--var name=value]`: plans the apply in
+//! the core, at the template's latest version, a version or a commit (REQ-010 A1.3, A1.4), shows
+//! the review, asks, and writes the files and the history all or nothing (ADR-008, ADR-014 §3).
+//! The CLI decides nothing about content: the plan, its identifier and its code-running marks
+//! come from `plan_applying_to` (`planner.rs`), the write goes through the project adapter. A
+//! template added to a project's templates is planned as an update of the whole (ADR-022 §2), so
+//! it can leave conflicts (exit code 2, as an update); so is the project's draft, applied when no
+//! template is named (`drafted`, REQ-009 §2.6). A written apply registers the project for `ctxm
+//! update --all` (ADR-004 decision 7).
 
 mod added;
 mod applied;
 mod drafted;
+pub(super) mod named;
+mod planner;
 pub(super) mod question;
 pub(super) mod review;
 pub(super) mod reviewed;
 pub(super) mod session;
 
-use std::collections::BTreeMap;
-
-use ctxm_core::apply::{plan_applying, ApplyPlan, ApplyRequest, Applying};
-use ctxm_core::history::{AppliedTemplate, TemplatePin};
-use ctxm_core::library::Library;
+use ctxm_core::apply::Applying;
 use ctxm_core::rendering::ProjectBuiltins;
-use ctxm_core::update::UpdatePlan;
-use ctxm_library_git::GitLibrary;
 
 use applied::AppliedPlan;
 
 use super::open_library;
-use super::status::project;
 use crate::cli::ApplyArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
@@ -36,6 +31,8 @@ use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 use crate::registry::Registration;
+use named::Named;
+use planner::Planner;
 use session::{print_dry_run, Confirmation};
 
 /// Where the template comes from: the `local/` section of the library (ADR-005). The one name
@@ -53,8 +50,9 @@ pub fn run(
     let Some(template) = &arguments.template else {
         return drafted::run(arguments, environment, output);
     };
+    let named = Named::read(template, arguments.commit.as_deref())?;
     let library = open_library(environment, output)?;
-    let planner = Planner::new(&library, template, arguments);
+    let planner = Planner::open(&library, named, arguments)?;
     let session = Session {
         planner: &planner,
         environment,
@@ -129,69 +127,6 @@ impl Session<'_> {
     fn print(&self, lines: &[String]) -> Result<(), CliError> {
         lines.iter().try_for_each(|line| self.output.line(line))
     }
-}
-
-/// Plans the requested apply against the library at its pinned commit.
-struct Planner<'a> {
-    library: &'a GitLibrary,
-    arguments: &'a ApplyArguments,
-    /// The template with the pin the library was opened at: what the history will record.
-    applied: AppliedTemplate,
-}
-
-impl<'a> Planner<'a> {
-    fn new(library: &'a GitLibrary, template: &str, arguments: &'a ApplyArguments) -> Self {
-        let applied = AppliedTemplate {
-            name: template.to_string(),
-            source: SOURCE.to_string(),
-            pin: TemplatePin::Commit(library.commit()),
-        };
-        Self {
-            library,
-            arguments,
-            applied,
-        }
-    }
-
-    /// The project's first template, or one added to its templates.
-    fn plan(&self) -> Result<Applying, CliError> {
-        let values: BTreeMap<String, String> = self.arguments.values.iter().cloned().collect();
-        let builtins = project_builtins()?;
-        let request = ApplyRequest {
-            template: &self.applied.name,
-            source: &self.applied.source,
-            commit: self.applied.pin.commit(),
-            values: &values,
-            project: &builtins,
-        };
-        plan_applying(Library::of(self.library), &project(), &request)
-            .map_err(|error| CliError::Failed(error.to_string()))
-    }
-
-    /// The plan again after a `y`, when the first one was the project's first template.
-    fn first(&self) -> Result<ApplyPlan, CliError> {
-        match self.plan()? {
-            Applying::First(plan) => Ok(plan),
-            Applying::Added(_) => Err(changed_while_asked()),
-        }
-    }
-
-    /// The plan again after a `y`, when the first one added a template.
-    fn added(&self) -> Result<UpdatePlan, CliError> {
-        match self.plan()? {
-            Applying::Added(plan) => Ok(plan),
-            Applying::First(_) => Err(changed_while_asked()),
-        }
-    }
-}
-
-/// The project's templates changed while the question waited: the plan is another kind.
-fn changed_while_asked() -> CliError {
-    CliError::Failed(
-        "the project changed while the question was asked; nothing was written. Run `ctxm apply` \
-         again to review the new plan"
-            .to_string(),
-    )
 }
 
 /// `project.name` and `project.path`: the project folder (after `-C`) and its name.

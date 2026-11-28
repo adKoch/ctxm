@@ -9,12 +9,9 @@ use crate::assignment::variable_value;
 
 #[derive(Subcommand)]
 pub enum DraftCommand {
-    /// Add a template at the end of the draft's templates; starts a draft from the project when
-    /// there is none.
-    Add {
-        /// The template's name.
-        template: String,
-    },
+    /// Add a template at the end of the draft's templates, pinned to its latest version, a version or a
+    /// commit; starts a draft from the project when there is none.
+    Add(DraftAddArguments),
     /// Take a template out of the draft.
     Remove {
         /// The template's name.
@@ -72,4 +69,16 @@ pub struct DraftShowArguments {
     /// Write every resulting file into this folder (new or empty, outside the project) instead.
     #[arg(long, value_name = "DIR")]
     pub out: Option<PathBuf>,
+}
+
+#[derive(clap::Args)]
+pub struct DraftAddArguments {
+    /// The template's name, or `<name>@<version>` for one of its versions; without a version
+    /// its latest is used.
+    #[arg(value_name = "TEMPLATE[@VERSION]")]
+    pub template: String,
+    /// Pin the template to this library commit (4 to 40 hex digits; never a branch, a tag or a
+    /// revision) instead of a version: the way to add a template never released.
+    #[arg(long, value_name = "ID")]
+    pub commit: Option<String>,
 }

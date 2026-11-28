@@ -3,7 +3,7 @@
 //! conflicted (`CONFLICT`), as an update's review shows them. Every name from the template is
 //! escaped.
 
-use ctxm_core::history::{AppliedTemplate, History};
+use ctxm_core::history::{AppliedTemplate, History, TemplatePin};
 use ctxm_core::library::escaped;
 use ctxm_core::update::UpdatePlan;
 
@@ -34,14 +34,34 @@ fn joined(plan: &UpdatePlan, applied: &AppliedTemplate) -> String {
     joined_setup(plan.history(), applied.pin.commit())
 }
 
-/// The setup a whole is planned with and its one commit: `templates a, b, then the project's
-/// own, all at commit c2: each file is merged with the project's version`.
+/// The setup a whole is planned with and the pins it is read at: `templates a, b, then the project's
+/// own, all at commit c2: each file is merged with the project's version`, or, when a template
+/// is held at another pin, `templates a, b, each at its pin (a@2.0; b commit c1): ...`.
 pub(super) fn joined_setup(history: &History, commit: &str) -> String {
     format!(
-        "{}, all at commit {}: each file is merged with the project's version",
+        "{}, {}: each file is merged with the project's version",
         setup_named(history),
-        escaped(commit)
+        pins_told(&history.templates, commit)
     )
+}
+
+fn pins_told(templates: &[AppliedTemplate], commit: &str) -> String {
+    let at_commit = |template: &AppliedTemplate| matches!(&template.pin, TemplatePin::Commit(pinned) if pinned == commit);
+    if templates.iter().all(at_commit) {
+        return format!("all at commit {}", escaped(commit));
+    }
+    let pins: Vec<String> = templates.iter().map(pin_told).collect();
+    format!("each at its pin ({})", pins.join("; "))
+}
+
+/// `coding@2.1-b`, or `nix commit <c>` for a commit pin.
+fn pin_told(template: &AppliedTemplate) -> String {
+    match &template.pin {
+        TemplatePin::Version { version, .. } => format!("{}@{version}", escaped(&template.name)),
+        TemplatePin::Commit(commit) => {
+            format!("{} commit {}", escaped(&template.name), escaped(commit))
+        }
+    }
 }
 
 /// `templates a, b` (or `template a`), with `, then the project's own` when its own layer writes a
