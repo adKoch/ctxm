@@ -13,13 +13,14 @@ import { browseServedRoot, Visit } from "./visit.mjs";
  * @param {import("../drivers/index.mjs").Driver} driver
  * @param {{ binary: string, setpriv: string, ctxm: string, cacheFolder: string, folder: string }} run the browser,
  *   the setpriv that starts each child, the `ctxm` under test, the cache folder and this run's folder in it
+ * @param {typeof browseServedRoot} [browse] starts the server and the browser; the tests give one of doubles
  * @returns {Promise<{ name: string, failures: number, seconds: number, log: string, product: string | undefined }>}
  */
-export async function runDriver(driver, run) {
+export async function runDriver(driver, run, browse = browseServedRoot) {
   const started = Date.now();
   const place = makeDriverFolders(run.folder, driver.name);
   const report = new Report(place.log);
-  const product = await driveReporting(driver, run, { place, report });
+  const product = await driveReporting(driver, run, { place, report, browse });
   const seconds = Math.round((Date.now() - started) / 1000);
   return { name: driver.name, failures: report.failures, seconds, log: place.log, product };
 }
@@ -41,31 +42,38 @@ function makeDriverFolders(runFolder, name) {
  * An error ends the driver as failed, with a screenshot when there is a page; a refusal of a guard ends the check, at
  * the start or when the browser's listeners are read again at the end.
  */
-async function driveReporting(driver, run, { place, report }) {
+async function driveReporting(driver, run, { place, report, browse }) {
   let browsing;
   try {
     const root = fixtureRoot(driver, place.root, run.ctxm);
-    browsing = await browseServedRoot(browserPlaceIn(run, place.folder), run.ctxm, root.environment());
+    browsing = await browse(browserPlaceIn(run, place.folder), run.ctxm, root.environment());
     report.log("BROWSER", browsing.product, run.binary);
     report.log("SERVER", withoutToken(browsing.address));
     await driver.drive(new Visit({ ...browsing, root, report, shots: place.shots }));
   } catch (error) {
-    if (error instanceof Refusal) throw error;
+    if (error instanceof Refusal) throw namedForDriver(error, driver);
     report.fail(error);
     await browsing?.page.saveScreenshot(join(place.shots, "failed.png")).catch(() => {});
   } finally {
-    if (browsing) endBrowsing(browsing);
+    if (browsing) endBrowsing(browsing, driver);
   }
   return browsing?.product;
 }
 
 /** A listener the browser opened during the run is refused as one at its start; the refusal comes after the stop. */
-function endBrowsing(browsing) {
+function endBrowsing(browsing, driver) {
   try {
     browsing.refuseLateListeners();
+  } catch (error) {
+    throw namedForDriver(error, driver);
   } finally {
     browsing.close();
   }
+}
+
+/** Tells which driver's browser a refusal is about: drivers run at once, and each has a log of its own. */
+function namedForDriver(error, driver) {
+  return error instanceof Refusal ? new Refusal(`the driver ${driver.name}: ${error.message}`) : error;
 }
 
 function fixtureRoot(driver, folder, ctxm) {

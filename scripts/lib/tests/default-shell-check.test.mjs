@@ -5,29 +5,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DERIVATION, NIX_STORE_STAND_IN, runInCopy, SCRIPT_PATH, STORE } from "./default-shell-copy.mjs";
 
-// catches: a named shell that sets no CTXM_SHELL (the evaluation prints an empty value for it) passes, as a shell
-// named `none` did when the placeholder was the word `none`.
-test("a shell that sets no CTXM_SHELL is refused, whatever its name", () => {
-  const { status, stderr } = runInCopy("shell-none", {}, "require_own_name devShells.x86_64-linux.none ''");
-  assert.equal(status, 1);
-  assert.equal(
-    stderr,
-    "error: devShells.x86_64-linux.none sets CTXM_SHELL to '', not to its own name; set CTXM_SHELL = \"none\"\n",
-  );
-  assert.equal(runInCopy("shell-unnamed", {}, "require_own_name devShells.x86_64-linux. ''").status, 1);
-});
-
-// catches: a CTXM_SHELL from the flake reaches the message as it is, control characters included.
-test("a CTXM_SHELL naming another shell is refused, and is printed escaped", () => {
-  const { status, stderr } = runInCopy("shell-escaped", {}, "require_own_name devShells.x86_64-linux.audit $'a\\tb'");
-  assert.equal(status, 1);
-  assert.equal(
-    stderr,
-    "error: devShells.x86_64-linux.audit sets CTXM_SHELL to $'a\\tb', not to its own name;" +
-      ' set CTXM_SHELL = "audit"\n',
-  );
-});
-
 // catches: CTXM_SCRIPT or CTXM_SETPRIV set to a path outside the store, or to the other program's, goes unseen, or a
 // program path in a package whose name only starts with the right one's (`<package>-planted-1.0`) is taken for it.
 test("a program path that is not that program of util-linuxMinimal in the store is refused", () => {

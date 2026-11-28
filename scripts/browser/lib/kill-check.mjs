@@ -26,25 +26,23 @@ const ENDS_WITHIN_MS = 1_000;
 
 /**
  * @param {{ binary: string, setpriv: string, cacheFolder: string, folder: string }} run as check.mjs makes it
+ * @param {typeof startHolder} [start] starts the holder; the tests give a holder of doubles
  * @returns {Promise<{ name: string, failures: number, seconds: number, log: string, product: string | undefined }>}
  *   a line of the summary, like a driver's (driver-run.mjs)
  */
-export async function checkBrowserEndsWithKill(run) {
+export async function checkBrowserEndsWithKill(run, start = startHolder) {
   const started = Date.now();
   const log = join(run.folder, `${NAME}.log`);
   const report = new Report(log);
-  const product = await killReporting(run, report);
+  const product = await killReporting(run, report, start);
   return { name: NAME, failures: report.failures, seconds: Math.round((Date.now() - started) / 1000), log, product };
 }
 
 /** An error fails the check and a refusal ends the run, as a driver's do. What is left is stopped by PID. */
-async function killReporting(run, report) {
+async function killReporting(run, report, start) {
   const folder = join(run.folder, NAME);
   mkdirSync(folder);
-  const holder = startEndingWithCheck(run.setpriv, [process.execPath, HOLDER, run.cacheFolder, folder], {
-    env: { CTXM_CHROMIUM: run.binary, CTXM_SETPRIV: run.setpriv },
-    stdio: ["ignore", "ignore", "pipe", "ipc"],
-  });
+  const holder = start(run, folder);
   const stopHolder = stoppedAtExit("the kill check's holder", () => killHolder(holder));
   let held;
   try {
@@ -58,6 +56,14 @@ async function killReporting(run, report) {
     stopHolder();
     if (held) stopHeldBrowser(held);
   }
+}
+
+/** The holder: a process of its own that starts the real browser and hands over its end of the pipe. */
+function startHolder(run, folder) {
+  return startEndingWithCheck(run.setpriv, [process.execPath, HOLDER, run.cacheFolder, folder], {
+    env: { CTXM_CHROMIUM: run.binary, CTXM_SETPRIV: run.setpriv },
+    stdio: ["ignore", "ignore", "pipe", "ipc"],
+  });
 }
 
 /** Lets go of the pipe and stops what is left of the browser by PID: nothing, when the check passed. */

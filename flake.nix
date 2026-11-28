@@ -44,7 +44,7 @@
       # Each part takes what the flake hands it once, then what it needs of one system. The advisory inputs go to
       # `advisories` and its result to `namedShells` alone: the product and the default shell are never handed them.
       product = import ./nix/product.nix { inherit lib systems; };
-      advisories = import ./nix/advisories.nix { inherit lib advisories-rustsec advisories-github; };
+      advisories = import ./nix/advisories.nix { inherit advisories-rustsec advisories-github; };
       defaultShell = import ./nix/default-shell.nix { inherit product; };
       namedShells = import ./nix/named-shells.nix { inherit lib; };
     in

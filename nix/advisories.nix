@@ -4,7 +4,6 @@
 # hash covers: the date the audit prints is the newest advisory's own, read from the data when the audit runs
 # (scripts/audit/describe-data.mjs), never the day the lock records for the commit.
 {
-  lib,
   advisories-rustsec,
   advisories-github,
 }:

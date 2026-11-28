@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "lib": ["ES2024", "DOM"] },
+  "compilerOptions": { "lib": ["ES2024", "DOM"], "types": [] },
   "include": ["browser/lib/in-page/*.mjs"],
   "exclude": []
 }

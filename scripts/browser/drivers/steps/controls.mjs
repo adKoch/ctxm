@@ -9,6 +9,7 @@ import { SCREEN_BOXES } from "../../lib/screens.mjs";
 const PLANTED = "ctxm-planted-control";
 const REMOVE_PLANTED = `document.getElementById('${PLANTED}')?.remove()`;
 const FAINT_TEXT = "a planted faint text";
+const INVISIBLE_TEXT = "a planted invisible text";
 const PLAIN_BUTTON = "a planted button";
 
 /** @param {import("../../lib/visit.mjs").Visit} visit */
@@ -17,6 +18,18 @@ export async function expectTheContrastControl({ page, report }) {
   const found = (await lowContrastTexts(page)).some((text) => text.includes(FAINT_TEXT));
   await page.evaluate(REMOVE_PLANTED);
   report.expect(found, "the contrast check finds a planted faint text");
+}
+
+/**
+ * A text the colour of the page's canvas (the system colour Canvas) is invisible in either scheme: the check must read
+ * what is behind it, where nothing paints too, as the scheme paints it.
+ * @param {import("../../lib/visit.mjs").Visit} visit @param {"light" | "dark"} scheme
+ */
+export async function expectTheCanvasContrastControl({ page, report }, scheme) {
+  await plant(page, { tag: "p", text: INVISIBLE_TEXT, look: { color: "Canvas", background: "transparent" } });
+  const found = (await lowContrastTexts(page)).some((text) => text.includes(INVISIBLE_TEXT));
+  await page.evaluate(REMOVE_PLANTED);
+  report.expect(found, `the contrast check finds a planted text the colour of the canvas (${scheme})`);
 }
 
 /** @param {import("../../lib/visit.mjs").Visit} visit */

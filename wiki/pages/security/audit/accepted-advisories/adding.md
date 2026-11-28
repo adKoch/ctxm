@@ -23,7 +23,7 @@ How an accepted entry is added and taken out, and which commit it lands in when 
 5. When the dependency is upgraded, the entry no longer matches and the audit fails: take it out in the same change.
 
 ## Landing with a refresh
-`scripts/update-advisories.sh` may bring an advisory that fails the audit (`docs/scripts.md`, Refreshing the advisory
+`scripts/update-advisories.sh` may bring an advisory that fails the audit (`docs/audit.md`, Refreshing the advisory
 data). Each commit must pass `scripts/audit.sh`, so:
 - **Accepted:** the entry and the new `flake.lock` are one commit. The entry alone matches nothing on the old data
   (`unmatched`), and the refresh alone fails on the finding.

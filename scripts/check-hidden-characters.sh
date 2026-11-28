@@ -12,9 +12,12 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
 ensure_budget "$@"
 
-readonly CHECKED_PLACES=(scripts crates web/src web/stub web/tests tests nix flake.nix wiki docs agents records)
-# The web UI's own configuration files beside the folders (vite.config.ts); none of them is required to exist.
-readonly CHECKED_WEB_FILES_PATTERN='web/*.ts'
+readonly CHECKED_PLACES=(
+  scripts crates web/src web/stub web/tests web/scripts tests nix flake.nix wiki docs agents records
+)
+# The files beside the folders (the web UI's vite.config.ts, index.html and package files; the workspace's
+# Cargo.toml), as patterns; none of them is required to exist.
+readonly CHECKED_FILES_PATTERN='web/*.ts web/*.json web/index.html Cargo.toml'
 readonly VECTORS_FOLDER=tests/vectors/
 readonly AGENTS_FOLDER=agents
 # The archive's agent scratch folders, one level below agents/ (.gitignore: /agents/*/tmp-task/), as find paths.
@@ -30,7 +33,7 @@ main() {
   matches="$(find_hidden_characters)"
   found="$(list_refused_places "$matches" | LC_ALL=C sort -u)"
   [[ -z "$found" ]] || refuse_hidden_characters "$found"
-  printf 'no raw hidden character in %s %s\n' "${CHECKED_PLACES[*]}" "$CHECKED_WEB_FILES_PATTERN"
+  printf 'no raw hidden character in %s %s\n' "${CHECKED_PLACES[*]}" "$CHECKED_FILES_PATTERN"
 }
 
 require_places_present() {
@@ -52,14 +55,14 @@ find_hidden_characters() (
   ((status < 2)) || die "grep failed while reading the checked places (status $status; its message is above)"
 )
 
-# The checked places, relative to the repository root and NUL-separated: each one but agents/, the web UI's
-# configuration files that exist, then the files of agents/. Its status is that of listing agents/.
+# The checked places, relative to the repository root and NUL-separated: each one but agents/, the files
+# of the pattern that exist, then the files of agents/. Its status is that of listing agents/.
 list_checked_places() {
   local place file
   for place in "${CHECKED_PLACES[@]}"; do
     [[ "$place" == "$AGENTS_FOLDER" ]] || printf '%s\0' "$place"
   done
-  for file in $CHECKED_WEB_FILES_PATTERN; do
+  for file in $CHECKED_FILES_PATTERN; do
     [[ -f "$file" ]] && printf '%s\0' "$file"
   done
   list_agents_files
@@ -68,8 +71,8 @@ list_checked_places() {
 # Every file of agents/ outside its agent scratch folders, NUL-separated; a folder it cannot read fails it. A
 # symlinked agents/ is followed (-H), as grep follows a symlinked place.
 list_agents_files() {
-  LC_ALL=C find -H "$AGENTS_FOLDER" \( -path "$AGENTS_SCRATCH_PATH" ! -path "$BELOW_AGENTS_SCRATCH_LEVEL" \) -prune \
-    -o -type f -print0
+  LC_ALL=C find -H "$AGENTS_FOLDER" \
+    \( -type d -path "$AGENTS_SCRATCH_PATH" ! -path "$BELOW_AGENTS_SCRATCH_LEVEL" \) -prune -o -type f -print0
 }
 
 # Prints `<file>:<line>` (escaped) for each match that is not an allowed mark: the characters themselves are read

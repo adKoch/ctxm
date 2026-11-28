@@ -4,7 +4,8 @@
 # and NIX_LOG set.
 
 # Per system, Nix functions printing each output with its role and its derivation; for a named shell (every one but
-# `default`) its CTXM_SHELL, empty when it sets none; and the variables that must be store paths. The `${…}` are Nix's.
+# `default`) its CTXM_SHELL and its CTXM_FLAKE_HASH, each empty when it sets none; and the variables that must be
+# store paths. The `${…}` are Nix's.
 # shellcheck disable=SC2016
 readonly SHELL_ROLES='system: shells: "audit devShells.${system}.audit ${shells.audit.drvPath}
 browser devShells.${system}.browser ${shells.browser.drvPath}
@@ -17,6 +18,7 @@ variable devShells.${system}.browser.CTXM_CHROMIUM ${shells.browser.CTXM_CHROMIU
 variable devShells.${system}.audit.CTXM_CARGO_AUDIT ${shells.audit.CTXM_CARGO_AUDIT or ""}
 variable devShells.${system}.audit.CTXM_OSV_SCANNER ${shells.audit.CTXM_OSV_SCANNER or ""}
 " + builtins.concatStringsSep "" (map (name: "named devShells.${system}.${name} ${shells.${name}.CTXM_SHELL or ""}
+flakehash devShells.${system}.${name} ${shells.${name}.CTXM_FLAKE_HASH or ""}
 ") (builtins.filter (name: name != "default") (builtins.attrNames shells)))'
 # shellcheck disable=SC2016
 readonly PACKAGE_ROLES='system: packages: "checked packages.${system}.ctxm ${packages.ctxm.drvPath}

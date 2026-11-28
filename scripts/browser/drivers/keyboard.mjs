@@ -40,7 +40,7 @@ async function expectEachStopShowsFocus(visit, screen) {
   if (screen.name === HOSTILE_SCREEN) await expectShownEscaped(visit, `the ${screen.name}`);
   await visit.page.evaluate(BLUR);
   await rememberUnfocusedLooks(visit.page);
-  const stops = await tabStops(visit.page, MOST_STOPS);
+  const { stops, closed } = await tabStops(visit.page, MOST_STOPS);
   visit.report.log(`TAB STOPS of the ${screen.name}: ${stops.map(({ control }) => control).join(", ")}`);
   const hidden = stops.filter(({ shown }) => !shown).map(({ control }) => control);
   const named = hidden.length > 0 ? `; not shown: ${hidden.join(", ")}` : "";
@@ -48,6 +48,7 @@ async function expectEachStopShowsFocus(visit, screen) {
     stops.length > 0 && hidden.length === 0,
     `each of the ${stops.length} Tab stops of the ${screen.name} shows its focus${named}`,
   );
+  visit.report.expect(closed, `Tab comes round to the first stop of the ${screen.name}, so no stop is left unchecked`);
   if (screen.name === "library") expectSectionsReached(visit, stops);
 }
 

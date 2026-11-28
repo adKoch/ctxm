@@ -14,6 +14,7 @@ const CHECKED_FOLDERS = [
   "web/src",
   "web/stub",
   "web/tests",
+  "web/scripts",
   "tests",
   "nix",
   "wiki",
@@ -22,7 +23,9 @@ const CHECKED_FOLDERS = [
   "records",
 ];
 const CHECKED_FILE = "flake.nix";
-const PLACES_LINE = "scripts crates web/src web/stub web/tests tests nix flake.nix wiki docs agents records web/*.ts";
+const PLACES_LINE =
+  "scripts crates web/src web/stub web/tests web/scripts tests nix flake.nix wiki docs agents records" +
+  " web/*.ts web/*.json web/index.html Cargo.toml";
 const HIDDEN_CODE_POINTS = [...range(0x202a, 0x202e), ...range(0x2066, 0x2069), ...range(0x200b, 0x200f), 0xfeff];
 const BYTE_ORDER_MARK = String.fromCodePoint(0xfeff);
 const REFUSAL =
@@ -48,9 +51,10 @@ function runCheck(root) {
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
 }
 
-/** Every file a seed goes into: one new file per checked folder, the checked file itself and a web configuration. */
+/** Every file a seed goes into: one new file per checked folder, the checked file and the files beside the folders. */
 function seedFiles() {
-  return [...CHECKED_FOLDERS.map((folder) => `${folder}/seed.txt`), CHECKED_FILE, "web/seed.config.ts"];
+  const beside = ["web/seed.config.ts", "web/package.json", "web/index.html", "Cargo.toml"];
+  return [...CHECKED_FOLDERS.map((folder) => `${folder}/seed.txt`), CHECKED_FILE, ...beside];
 }
 
 /** Writes the character into the file's second line, runs the check and asserts it names that line alone. */
@@ -173,4 +177,13 @@ test("a missing checked folder or file is refused", () => {
       stderr: `error: ${place} is missing, so it cannot be checked; restore it or update this check\n`,
     });
   }
+});
+
+// catches: a regular file named like an agent's scratch folder (agents/<role>/tmp-task, which .gitignore ignores only
+// as a folder) is pruned unread, and a hidden character lands with it.
+test("a file named like an agent's scratch folder is read", () => {
+  const root = makeCopy("hidden-scratch-name-file");
+  mkdirSync(join(root, "agents", "tester"), { recursive: true });
+  writeFileSync(join(root, "agents", "tester", "tmp-task"), `a ${String.fromCodePoint(0x202e)}b\n`);
+  assert.deepEqual(runCheck(root), { status: 1, stdout: "", stderr: `agents/tester/tmp-task:1\n${REFUSAL}` });
 });

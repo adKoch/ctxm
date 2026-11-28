@@ -56,11 +56,11 @@ scan_lock() {
 # code and its report agree; any other end of it is no answer.
 # Usage: write_control_findings <ecosystem> <seeded lock> <name>
 write_control_findings() {
-  local report_status=0
-  scan_lock "$@"
-  node "$AUDIT_PARTS/report.mjs" "$1" "$WORK_DIR/$3.json" "$(<"$WORK_DIR/$3.status")" \
-    >"$WORK_DIR/$3.findings" 2>>"$WORK_DIR/$3.log" || report_status=$?
-  require_report_read "$2" "$3" "$report_status"
+  local ecosystem=$1 seeded_lock=$2 name=$3 report_status=0
+  scan_lock "$ecosystem" "$seeded_lock" "$name"
+  node "$AUDIT_PARTS/report.mjs" "$ecosystem" "$WORK_DIR/$name.json" "$(<"$WORK_DIR/$name.status")" \
+    >"$WORK_DIR/$name.findings" 2>>"$WORK_DIR/$name.log" || report_status=$?
+  require_report_read "$seeded_lock" "$name" "$report_status"
 }
 
 # Usage: require_report_read <lock> <name> <report.mjs's exit code>

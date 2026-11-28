@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Refreshes the advisory data the dependency audit reads (docs/scripts.md, The dependency audit): moves the two
+# Refreshes the advisory data the dependency audit reads (docs/audit.md): moves the two
 # advisory inputs of flake.lock, and no other input, to their newest commits. It is the only script that fetches
 # advisory data, and the fetch counts in its time budget. It prints the newest advisory's date and the number of
 # records of both sources before and after: no lower bound is set for them, so a sharp drop is the only sign of data
@@ -56,7 +56,7 @@ install_new_data() {
   describe_new_data
   require_controls_on_new_data
   replace_lock
-  printf 'flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock as docs/scripts.md says\n'
+  printf 'flake.lock pins the new data; run scripts/audit.sh, then commit flake.lock as docs/audit.md says\n'
 }
 
 # A folder of this run, so two refreshes never share one (nix rule 8). What would stop the refresh at its end, or

@@ -9,6 +9,11 @@ PATH="${PATH#*:}"
 if [[ "$1" == 0 && -n "${LATE_RUN:-}" && " $* " == *"/scripts/$LATE_RUN.sh "* ]]; then
   trap '' HUP
   printf '%s\n' "$$" >"$MARKS/late"
-  sleep 2
+  # The wait is bash's own `read` on a pipe nothing writes to, not a `sleep`: a child of this process would be stopped
+  # by a Ctrl-Z too, which the real timeout has none of, so a continue of this process alone would not let it go on.
+  mkfifo "$MARKS/late-wait"
+  exec 3<>"$MARKS/late-wait"
+  read -r -t 2 -u 3 || true
+  exec 3<&-
 fi
 exec timeout "$@"

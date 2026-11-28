@@ -19,6 +19,8 @@ readonly DEFAULT_BUDGET_SECONDS=300
 readonly LONGEST_BUDGET_SECONDS=99999
 # How long a stopped run gets to end by itself (TERM) before what is left of it is killed (KILL).
 readonly STOP_GRACE_SECONDS=5
+# How long a stop waits, after its KILL, for the run to be gone before it reports the run ended.
+readonly STOP_KILL_WAIT_SECONDS=1
 # What run_within_budget leaves in RUN_STATUS for a run it stopped over its budget; a command's own 124 becomes 1.
 readonly OVER_BUDGET=124
 # How the clock (a `timeout`) ends when its time is up.

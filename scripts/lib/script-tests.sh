@@ -7,6 +7,7 @@
 # The abuse cases of the browser check's guards (wiki/pages/web-ui/checks/browser-drivers/boundary.md).
 readonly BROWSER_GUARD_TESTS=(
   scripts/browser/tests/at-exit.test.mjs
+  scripts/browser/tests/call-sites.test.mjs
   scripts/browser/tests/children.test.mjs
   scripts/browser/tests/devtools.test.mjs
   scripts/browser/tests/guards.test.mjs
@@ -33,11 +34,13 @@ readonly SCRIPT_TESTS=(
   "${BROWSER_GUARD_TESTS[@]}"
   scripts/lib/tests/budget-holder-kill.test.mjs
   scripts/lib/tests/budget-refusals.test.mjs
+  scripts/lib/tests/budget-reused-number.test.mjs
   scripts/lib/tests/budget-start.test.mjs
   scripts/lib/tests/budget-stop.test.mjs
   scripts/lib/tests/budget-terminal.test.mjs
   scripts/lib/tests/default-shell-audit.test.mjs
   scripts/lib/tests/default-shell-check.test.mjs
+  scripts/lib/tests/default-shell-named.test.mjs
   scripts/lib/tests/flake-hash.test.mjs
   scripts/lib/tests/hidden-characters.test.mjs
   scripts/lib/tests/script-checks.test.mjs

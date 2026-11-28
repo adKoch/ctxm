@@ -10,12 +10,14 @@ const pixel = /** @type {CanvasRenderingContext2D} */ (
 export function textsBelowTheirLimit() {
   const low = [];
   const seen = new Set();
+  const canvas = canvasColour();
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = texts.nextNode(); node; node = texts.nextNode()) {
     const element = /** @type {HTMLElement} */ (node.parentElement);
     if (!(/** @type {string} */ (node.textContent).trim()) || seen.has(element)) continue;
     seen.add(element);
-    if (isShown(element) && contrastOf(element) < contrastLimit(element)) low.push(described(element, node));
+    if (isShown(element) && contrastOf(element, canvas) < contrastLimit(element))
+      low.push(described(element, node, canvas));
   }
   return low;
 }
@@ -25,8 +27,8 @@ function isShown(element) {
   return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== "hidden";
 }
 
-function contrastOf(element) {
-  const behind = backdropOf(element);
+function contrastOf(element, canvas) {
+  const behind = backdropOf(element, canvas);
   const lights = [luminance(over(rgba(getComputedStyle(element).color), behind)), luminance(behind)];
   return (Math.max(...lights) + 0.05) / (Math.min(...lights) + 0.05);
 }
@@ -38,27 +40,34 @@ function contrastLimit(element) {
   return large ? 3 : 4.5;
 }
 
-function described(element, node) {
+function described(element, node, canvas) {
   const classes = element.className.toString().replace(/svelte-\w+/g, "");
-  return `${contrastOf(element).toFixed(2)} ${element.tagName}.${classes} "${node.textContent.trim().slice(0, 30)}"`;
+  return `${contrastOf(element, canvas).toFixed(2)} ${element.tagName}.${classes} "${node.textContent.trim().slice(0, 30)}"`;
 }
 
-/** The colour behind an element: its backgrounds and its ancestors', up to the first opaque one, over the page's. */
-function backdropOf(element) {
+/** The colour behind an element: its backgrounds and its ancestors', up to the first opaque one, over the canvas. */
+function backdropOf(element, canvas) {
   const layers = [];
   for (let current = element; current; current = current.parentElement) {
     const colour = rgba(getComputedStyle(current).backgroundColor);
     if (colour[3] > 0) layers.push(colour);
     if (colour[3] >= 1) break;
   }
-  const translucent = layers.length > 0 && layers[layers.length - 1][3] < 1;
-  return layers.reduceRight((behind, layer) => over(layer, behind), translucent ? canvasColour() : [255, 255, 255]);
+  return layers.reduceRight((behind, layer) => over(layer, behind), canvas);
 }
 
-/** What shows where nothing paints: white, or black under a dark colour scheme. */
+/**
+ * What shows where nothing paints: the system colour Canvas under the page's colour scheme, as the browser paints it
+ * (in Chromium's dark scheme rgb(18, 18, 18), not black). Only an element in the page resolves it under that scheme,
+ * so one is put in the root, outside the body the texts are read from, and removed again.
+ */
 function canvasColour() {
-  const dark = getComputedStyle(document.documentElement).colorScheme.includes("dark");
-  return rgba(dark ? "#000" : "#fff").slice(0, 3);
+  const probe = document.createElement("div");
+  probe.style.backgroundColor = "Canvas";
+  document.documentElement.append(probe);
+  const colour = rgba(getComputedStyle(probe).backgroundColor).slice(0, 3);
+  probe.remove();
+  return colour;
 }
 
 function over([red, green, blue, alpha], behind) {
