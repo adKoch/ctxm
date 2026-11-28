@@ -198,3 +198,7 @@ file at the RC.
   accepted.
 - Proposals: the `script-checks.sh:3` comment → 5S; porting the remaining archive checks → T-5's needs, kept as a
   proposal (`browser-archive-checks-left`). `Docs:` lines → W3.
+- 4B inspection r1: 1 blocking (the remedy can claim a removal that does not happen), 4 nits → fix round 1
+  (problem-solver). Proposal "group the clash lines per pair of pins" (owner feel, delegated): decided yes, for 4G/4H:
+  one line per pair of pins naming its entries' count, the entries under it, so a plan with many shared entries stays
+  readable; the owner judges the feel at RC acceptance. T-4 caselist saved.
