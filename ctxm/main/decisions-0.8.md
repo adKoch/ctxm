@@ -694,3 +694,16 @@ file at the RC.
   - and the rest as written: finding 1 (the hint stops at the first word clap refused), 3 and 4 (the docs' lead
     sentences), 6-9 (a `catches:` line, `in_form_of`, `release_manifest`'s parameters, the leftovers, the
     `clash-warning.md` lines).
+- 5V r1: reviewer PASS; inspector 1 blocking (`types.ts` still 201 lines, though the report said 200), 7 nits.
+  Rulings for fix r1:
+  - Finding 1: `types.ts` at 200 lines, checked with `wc -l` in the report.
+  - Nit 2 and its proposal, taken here: one shared warning note (a component in `web/src/lib/ui/` or one class)
+    replaces the copies in `DraftSetup.svelte`, `DraftFile.svelte` and `ClashWarning.svelte`; its bar against the
+    note's own background reaches 3:1 in both themes (web-ui rule 10: the inspector's arithmetic gives 2.9:1 in the
+    light theme), and the pair joins `ui-contrast.test.ts`.
+  - Nit 5: the stub sends only names the server can send (markup, quotes, U+00A0); the control and invisible
+    characters leave the clash group. Tests that pinned them follow the stub (not a weakening: the server refuses
+    those characters before any plan, 4R's case 17); the escaping of such characters stays tested where `Shown` and
+    the labels are tested.
+  - Nits 3, 4, 6, 7, 8 as written (3: a unit test of `pinWords` including `now`; the `?.` stays until 4K's `oneOf`;
+    8: `pinWords` joins `draft/words.ts`). The inspector's `Docs:` lines on the web-ui pages are fixed.
