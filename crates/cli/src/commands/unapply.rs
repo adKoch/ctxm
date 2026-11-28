@@ -9,6 +9,7 @@
 //! of several taken out opens it, at their pin, to re-plan the others (`taking_out.rs`). A
 //! template that leaves the project's history leaves the registry too (`registered.rs`).
 
+mod arguments;
 mod registered;
 mod request;
 mod review;
@@ -23,12 +24,12 @@ use super::apply::review::dry_run_hint;
 use super::apply::session::Confirmation;
 use super::status::project;
 use super::update::planner::applied_project;
-use crate::cli::UnapplyArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
+pub use arguments::UnapplyArguments;
 use request::Request;
 use review::template_left;
 use session::Unapplying;

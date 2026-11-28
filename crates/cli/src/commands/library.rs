@@ -1,16 +1,18 @@
 //! `ctxm library init` and `ctxm library status`.
 
+mod arguments;
+
 use ctxm_core::library::{library_warnings, Library};
 use ctxm_library_git::GitLibrary;
 
 use super::open_library;
-use crate::cli::LibraryCommand;
 use crate::environment::Environment;
 use crate::error::{shown, CliError};
 use crate::exit::ExitStatus;
 use crate::location;
 use crate::output::Output;
 use crate::porcelain;
+pub use arguments::LibraryCommand;
 
 pub fn run(
     command: &LibraryCommand,

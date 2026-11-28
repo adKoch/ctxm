@@ -10,6 +10,7 @@
 
 mod added;
 mod applied;
+mod arguments;
 mod drafted;
 mod planner;
 pub(super) mod question;
@@ -24,13 +25,13 @@ use applied::AppliedPlan;
 
 use super::named::Named;
 use super::open_library;
-use crate::cli::ApplyArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 use crate::registry::Registration;
+pub use arguments::ApplyArguments;
 use planner::Planner;
 use session::{print_dry_run, Confirmation};
 

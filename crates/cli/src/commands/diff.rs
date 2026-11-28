@@ -3,6 +3,8 @@
 //! `ctxm update` would change on disk; with `--original <file>`, the file's stored original
 //! against the disk. Reads only.
 
+mod arguments;
+
 use ctxm_core::history::{read_base, History, ManagedFile, ProjectError};
 use ctxm_core::library::escaped;
 use ctxm_core::status::{compare, local_diff, Comparison, Current};
@@ -12,11 +14,11 @@ use ctxm_core::update::UpdatedFile;
 use super::apply::question;
 use super::status::{broken_history, managed_history, project};
 use super::update;
-use crate::cli::DiffArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
+pub use arguments::DiffArguments;
 
 pub fn show(
     arguments: &DiffArguments,

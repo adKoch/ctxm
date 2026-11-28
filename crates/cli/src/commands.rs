@@ -24,8 +24,14 @@ mod version;
 
 use ctxm_library_git::GitLibrary;
 
+pub use apply::ApplyArguments;
+pub use config::ConfigCommand;
+pub use diff::DiffArguments;
 pub use draft::DraftCommand;
+pub use library::LibraryCommand;
 pub use template::TemplateCommand;
+pub use unapply::UnapplyArguments;
+pub use update::UpdateArguments;
 
 use crate::cli::Command;
 use crate::environment::Environment;

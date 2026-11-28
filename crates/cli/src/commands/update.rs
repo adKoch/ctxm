@@ -9,6 +9,7 @@
 //! project (`all.rs`).
 
 mod all;
+mod arguments;
 mod moves;
 mod outcome;
 pub(super) mod planner;
@@ -22,12 +23,12 @@ use ctxm_library_git::GitLibrary;
 use super::apply::session::{self, Confirmation};
 use super::apply::{question, review::dry_run_hint, LIBRARY_INPUTS};
 use super::open_library;
-use crate::cli::UpdateArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
+pub use arguments::UpdateArguments;
 use moves::Moves;
 use outcome::{Finish, Outcome};
 use planner::{applied_project, AppliedProject, Planner, Wanted};

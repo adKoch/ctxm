@@ -11,9 +11,9 @@ use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::GitLibrary;
 
 use super::{project_builtins, SOURCE};
-use crate::cli::ApplyArguments;
 use crate::commands::named::Named;
 use crate::commands::status::project;
+use crate::commands::ApplyArguments;
 use crate::error::CliError;
 
 pub struct Planner<'a> {

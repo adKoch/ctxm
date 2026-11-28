@@ -5,8 +5,8 @@
 use ctxm_core::history::AppliedTemplate;
 use ctxm_core::update::{UpdateScope, UpdateTo};
 
-use crate::cli::UpdateArguments;
 use crate::commands::named::Named;
+use crate::commands::UpdateArguments;
 use crate::error::CliError;
 
 /// The templates an update moves.
