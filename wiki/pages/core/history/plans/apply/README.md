@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/apply/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-28
 ---
 # Planning an apply
 
@@ -38,6 +38,10 @@ The change, merge type, executable flag and code-running marks of each planned f
 
 ## The identifier
 `ApplyPlan::id` is a hex SHA-256 of the whole plan: `identifier.md`.
+
+## The clash warning
+`ApplyPlan::clashes()` names the versions of one template the apply reads together, found from the templates it
+flattened; the identifier does not cover it (`../update/clashes.md`).
 
 ## Tests and update
 Tests: `crates/core/src/apply/tests/`, over the shared in-memory doubles

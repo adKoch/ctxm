@@ -51,7 +51,7 @@ fn a_template_added_with_its_pin_leaves_with_it() {
     assert_eq!(draft.pins.get("nix"), Some(&pin));
 
     assert!(draft.lists_template("nix"));
-    draft.remove_template("nix");
+    draft.remove_template("nix").unwrap();
     assert!(draft.templates.is_empty() && draft.pins.is_empty());
     assert!(!draft.lists_template("nix"));
 }
@@ -102,5 +102,20 @@ fn a_template_the_draft_lists_already_is_refused_and_the_draft_kept() {
     );
 
     assert_eq!(refused, Err(DraftError::AlreadyListed("nix".to_string())));
+    assert_eq!(draft, before);
+}
+
+// catches: a template the draft does not list taken out without a refusal, so the user is told
+// it was removed.
+#[test]
+fn a_template_the_draft_does_not_list_is_refused_and_the_draft_stays() {
+    let mut draft = Draft::default();
+    let pin = TemplatePin::Commit("c0ffee1".to_string());
+    draft.add_template("nix".to_string(), pin).unwrap();
+    let before = draft.clone();
+
+    let refused = draft.remove_template("go");
+
+    assert_eq!(refused, Err(DraftError::NotListed("go".to_string())));
     assert_eq!(draft, before);
 }

@@ -3,8 +3,9 @@
 
 use super::at_version;
 use crate::library::tests::two_versions_support::{linking, TwoVersions};
+use crate::library::ClashGroup;
 use crate::library::{Remedy, TemplateReference};
-use crate::status::versions::{project_versions, ClashGroup};
+use crate::status::versions::project_versions;
 
 fn reference(text: &str) -> TemplateReference {
     TemplateReference::parse(text).unwrap()

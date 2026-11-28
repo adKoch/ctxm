@@ -53,7 +53,7 @@ pub fn plan_unapplying(
         return plan_unapply(project, unapply, request.project).map(Unapplying::Last);
     };
     check_version_pins(library.releases, &others).map_err(UnapplyError::Pin)?;
-    let leaving = leaving(&before, unapply, first_left)?;
+    let leaving = read_leaving(&before, request.template, first_left);
     let values = BTreeMap::new();
     let out = TakenOut {
         request: update_request(request, first_left, &values),
@@ -92,8 +92,8 @@ fn unappliable_history(
 }
 
 /// The pin the templates left after `template` is taken out are planned at: that of the first
-/// of them (an update or an added template moves every template to one pin). `None` when no
-/// other template is left.
+/// of them, the library being opened at its commit; each of the others is read at its own pin.
+/// `None` when no other template is left.
 pub fn pin_after<'h>(history: &'h History, template: &str) -> Option<&'h AppliedTemplate> {
     let mut templates = history.templates.iter();
     templates.find(|applied| applied.name != template)
@@ -108,25 +108,22 @@ fn templates_left(history: &History, template: &str) -> Vec<AppliedTemplate> {
     others.cloned().collect()
 }
 
-/// The template taken out, with the pin the project records for it, and the commit the library
-/// is opened at for the templates left (`pin_after`).
+/// The template taken out, as the project records it, and the commit the library is opened at
+/// for the templates left (`pin_after`).
 struct Leaving<'a> {
     template: AppliedTemplate,
     opened: &'a str,
 }
 
-/// The template `unapply` takes out as `history` records it, read beside `first_left`.
-fn leaving<'a>(
-    history: &History,
-    unapply: UnapplyRequest,
-    first_left: &'a AppliedTemplate,
-) -> Result<Leaving<'a>, UnapplyError> {
+/// The template `name` as `history` records it, read beside `first_left`.
+fn read_leaving<'a>(history: &History, name: &str, first_left: &'a AppliedTemplate) -> Leaving<'a> {
     let mut templates = history.templates.iter();
-    let template = templates.find(|applied| unapply == UnapplyRequest::Template(&applied.name));
-    Ok(Leaving {
-        template: template.ok_or_else(|| unapply.not_found())?.clone(),
+    let template = templates.find(|applied| applied.name == name).cloned();
+    Leaving {
+        template: template
+            .expect("`unappliable_history` refused a template the history does not list"),
         opened: first_left.pin.commit(),
-    })
+    }
 }
 
 /// A failure of planning the templates left. A variable nothing fills once the template is out

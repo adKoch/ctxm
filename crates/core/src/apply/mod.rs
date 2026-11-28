@@ -32,7 +32,7 @@ pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 use crate::history::{
     load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles, TemplatePin,
 };
-use crate::library::{flatten_listed, problem_with, Library};
+use crate::library::{clashes_of_plan, flatten_listed, problem_with, Library, PlanClashes};
 use crate::rendering::{ProjectBuiltins, RenderContext};
 use crate::update::{listed_at, plan_added, Added, UpdatePlan, UpdateRequest};
 
@@ -105,7 +105,9 @@ pub(crate) fn plan_apply(
     plan_apply_at(library, project, ApplyingAt::new(*request, pin))
 }
 
-/// `plan_apply` for `at.template`, read at the pin it records (`choose_pin`).
+/// `plan_apply` for `at.template`, read at the pin it records (`choose_pin`), with the clashes
+/// found from the very templates it flattened.
+// One step per stage of the apply reads better than parts taking four arguments each: 23 lines.
 fn plan_apply_at(
     library: Library<'_>,
     project: &dyn ProjectFiles,
@@ -125,11 +127,12 @@ fn plan_apply_at(
         targets,
         folders,
         template,
+        clashes: clashes_of_plan(library, &listed, request.commit),
     };
     plan::compose(&request, &rendered, after)
 }
 
-/// What the apply leaves in the project.
+/// What the apply leaves in the project, and the clash warning of the templates it reads.
 struct ProjectAfter {
     values: BTreeMap<String, String>,
     targets: Vec<targets::Target>,
@@ -137,6 +140,7 @@ struct ProjectAfter {
     folders: Vec<String>,
     /// The template as the lock records it.
     template: AppliedTemplate,
+    clashes: PlanClashes,
 }
 
 /// The managed files the write creates: their folders are recorded if the write makes them.

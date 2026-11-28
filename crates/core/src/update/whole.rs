@@ -17,7 +17,9 @@ use crate::apply::fragments::{Fragment, RenderedFragment};
 use crate::apply::{check_value_names, fragments, targets, ApplyError};
 use crate::draft::OwnFragment;
 use crate::history::{own_layer_defaults, History, ProjectFiles};
-use crate::library::{flatten_listed_with_own, FlatEntry, Library, Listed, OwnLayer};
+use crate::library::{
+    clashes_of_plan, flatten_listed_with_own, FlatEntry, Library, Listed, OwnLayer, PlanClashes,
+};
 use crate::rendering::RenderContext;
 
 use super::files::{decide, Before, Decided, FileUpdate};
@@ -65,6 +67,7 @@ pub(super) fn plan_marked(
         history: planned.history,
         fragments: &planned.rendered,
         recording: whole.recording,
+        clashes: planned.clashes,
     };
     let plan = compose(parts, updates)?;
     Ok(MarkedPlan { plan, marks })
@@ -80,13 +83,16 @@ fn split_marks(files: Vec<Decided>) -> (Vec<FileUpdate>, BTreeMap<String, Vec<Li
     (updates.collect(), marks)
 }
 
-/// Every file of a whole, before the plan records them.
+/// Every file of a whole, before the plan records them, and the clash warning of its templates.
 struct Planned {
     history: History,
     rendered: Vec<RenderedFragment>,
     files: Vec<Decided>,
+    clashes: PlanClashes,
 }
 
+/// The whole's files, and the clashes found from the very templates they were flattened from.
+// One step per stage of the whole reads better than parts taking four arguments each: 22 lines.
 fn plan_files(
     library: Library<'_>,
     project: &dyn ProjectFiles,
@@ -106,6 +112,7 @@ fn plan_files(
         history,
         rendered: rendered.fragments,
         files,
+        clashes: clashes_of_plan(library, &listed, whole.request.commit),
     })
 }
 

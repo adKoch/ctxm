@@ -9,6 +9,7 @@ mod identity;
 mod pinned;
 mod pinned_added;
 mod pinned_refusals;
+mod plan_clashes;
 mod refusals;
 mod shapes;
 mod variables;

@@ -4,12 +4,10 @@ mod order;
 mod refusals;
 mod remedies;
 
-use super::clash_groups::group;
-use super::{project_versions, ClashEntry, ProjectWarning};
+use super::{project_versions, ProjectWarning};
 use crate::history::{AppliedTemplate, TemplatePin};
 use crate::library::tests::two_versions_support::{linking, TwoVersions};
 use crate::library::tests::version_support::version;
-use crate::library::{Clash, LayerPin};
 
 fn applied(name: &str, pin: TemplatePin) -> AppliedTemplate {
     AppliedTemplate {
@@ -130,42 +128,4 @@ fn a_commit_pin_at_a_releases_commit_and_a_link_to_it_are_one_layer() {
     let found = project_versions(library.library(), &templates).unwrap();
 
     assert_eq!(found.clashes, []);
-}
-
-fn clash(fragment: &str, replaced: &LayerPin, used: &LayerPin) -> Clash {
-    Clash {
-        template: "coding".to_string(),
-        fragment: fragment.to_string(),
-        target: fragment.to_uppercase(),
-        used: used.clone(),
-        replaced: replaced.clone(),
-        removed_by: None,
-    }
-}
-
-// catches: the warning printed once per entry, not once per pair of pins (main's decision, 4B).
-#[test]
-fn clashes_of_one_pair_of_pins_are_one_group_and_other_pairs_another() {
-    let library = TwoVersions::new();
-    let (two, three) = (library.pin("coding", "2.0"), library.pin("coding", "3.0"));
-    let commit = LayerPin::Commit("abcd".to_string());
-
-    let groups = group(vec![
-        clash("a", &two, &three),
-        clash("b", &two, &commit),
-        clash("c", &two, &three),
-    ]);
-
-    let entries = |index: usize| -> Vec<String> {
-        let each = |entry: &ClashEntry| entry.fragment.clone();
-        groups[index].entries.iter().map(each).collect()
-    };
-    assert_eq!(
-        (groups.len(), entries(0), entries(1)),
-        (
-            2,
-            vec!["a".to_string(), "c".to_string()],
-            vec!["b".to_string()]
-        )
-    );
 }

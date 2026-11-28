@@ -11,9 +11,7 @@ mod tests;
 
 pub use change::ChangeSides;
 pub use diff::local_diff;
-pub use versions::{
-    project_versions, ClashEntry, ClashGroup, ProjectVersions, ProjectVersionsError, ProjectWarning,
-};
+pub use versions::{project_versions, ProjectVersions, ProjectVersionsError, ProjectWarning};
 
 use crate::history::{
     load_history, read_rendered, AppliedTemplate, HistoryError, ManagedFile, ProjectError,

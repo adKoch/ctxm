@@ -7,6 +7,7 @@ pub(crate) use records::{applied_file, managed_file};
 
 use crate::handler::Warning;
 use crate::history::{compose_save, History, WritePlan};
+use crate::library::PlanClashes;
 use crate::merge_type::MergeType;
 
 use super::attribution::{FileMarks, LineMark};
@@ -54,6 +55,7 @@ pub struct ApplyPlan {
     marks: Vec<FileMarks>,
     history: History,
     write_plan: WritePlan,
+    clashes: PlanClashes,
 }
 
 impl ApplyPlan {
@@ -77,6 +79,12 @@ impl ApplyPlan {
     /// Managed files, stored copies and the lock, for `ProjectFiles::write_all`.
     pub fn write_plan(&self) -> &WritePlan {
         &self.write_plan
+    }
+
+    /// The clashes of the templates the plan reads, or why they could not be read: a warning
+    /// beside the plan, which its identifier does not cover (its inputs are the same).
+    pub fn clashes(&self) -> &PlanClashes {
+        &self.clashes
     }
 
     /// Where each line of the file at `path` comes from, one mark per line of its planned
@@ -127,6 +135,7 @@ pub(super) fn compose(
         marks,
         history,
         write_plan,
+        clashes: after.clashes,
     })
 }
 

@@ -10,6 +10,7 @@ mod kept;
 mod markdown;
 mod one_file;
 mod own_layer;
+mod plan_clashes;
 mod refusals;
 mod restore;
 mod review;

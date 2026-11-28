@@ -56,11 +56,15 @@ impl Draft {
         self.templates.iter().any(|name| name == template)
     }
 
-    /// Takes `template` out of the templates with its pin; a template the draft does not list
-    /// leaves it as it was.
-    pub fn remove_template(&mut self, template: &str) {
+    /// Takes `template` out of the templates with its pin; refused, the draft as it was, when
+    /// the draft does not list it.
+    pub fn remove_template(&mut self, template: &str) -> Result<(), DraftError> {
+        if !self.lists_template(template) {
+            return Err(DraftError::NotListed(template.to_string()));
+        }
         self.templates.retain(|name| name != template);
         self.pins.remove(template);
+        Ok(())
     }
 
     /// The templates without a pin, which follow the library the draft is planned at.

@@ -13,6 +13,7 @@ mod pinned_adding;
 mod pinned_started;
 mod pinned_storage;
 mod preview;
+mod preview_clashes;
 mod preview_library;
 mod preview_marks;
 mod refusals;

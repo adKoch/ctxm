@@ -7,7 +7,8 @@ use crate::library::LibraryError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProjectVersionsError {
-    /// A version pin whose release moved or is gone.
+    /// A version pin whose release moved or is gone, or a pin the library refused or could not
+    /// read (`PinError::Library`).
     Pin(PinError),
     /// The library refused a template, or its store failed.
     Library(LibraryError),

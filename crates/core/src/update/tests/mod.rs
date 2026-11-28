@@ -10,6 +10,8 @@ mod pin_layers;
 mod pin_refusals;
 mod pin_support;
 mod pins;
+mod plan_clashes;
+mod plan_clashes_unread;
 mod refusals;
 mod released_pins;
 mod together;

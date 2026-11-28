@@ -15,6 +15,6 @@ In the lock's order, per template its release state first, then its links to old
 - `LinksOlder { linked, links, latest }` (`links-older`): a link of the template, read as pinned, names a version of `linked` that is not its latest. A link without a version is read where its linker is read, so it names no version to compare and is not warned.
 
 ## Clashes
-`clashes_listed` over the pinned templates (`../../library/versions/two-versions/clash.md`), grouped per template and pair of pins (`ClashGroup`: both pins, the remedy, its `entries`), in the order the pairs first appear. `headline()` is the group's one line. The remedy is tried at the project's pins: a newer release of a template the project lists at a version is read in its place. Main's decision (4B inspection): one line per pair, its entries under it.
+`clashes_listed` over the pinned templates (`../../library/versions/two-versions/clash.md`), grouped per template and pair of pins (`ClashGroup` in `library/clash/groups.rs`, shared with the plans: both pins, the remedy, its `entries`), in the order the pairs first appear. `headline()` is the group's one line. The remedy is tried at the project's pins: a newer release of a template the project lists at a version is read in its place. Main's decision (4B inspection): one line per pair, its entries under it.
 
-Tests: `crates/core/src/status/versions/tests.rs` and `tests/` beside it (the remedy, the pin refusals, the order of older links).
+Tests: `crates/core/src/status/versions/tests.rs` and `tests/` beside it (the remedy, the pin refusals, the order of older links); the grouping is tested in `crates/core/src/library/tests/clash_groups.rs`.

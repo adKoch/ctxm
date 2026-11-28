@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/draft/**, crates/core/src/history/layout.rs]
-reviewed: 2026-11-18
+reviewed: 2026-11-28
 ---
 # The draft
 
@@ -15,7 +15,7 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
   entry (`None` takes the format's default). There is no executable flag.
 - Edits (`model.rs`, `pinned.rs`): `pin_for_draft` chooses a pin (`choose_pin`) and refuses a template that does not
   read there; `Draft::add_template` refuses a listed one (`AlreadyListed`); `lists_template` asks; `remove_template`
-  removes one with its pin.
+  takes one out with its pin and refuses one the draft does not list (`NotListed`).
 
 ## Where it lives
 - `.ctxm/draft/draft.toml` (`DRAFT_PATH`): `version` (2 when it holds a pin, else 1), `commit`, `templates`, `[pins.<template>]`, `[values]`, `[[own]]` (`target`,
@@ -26,7 +26,7 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
 
 ## Calls
 - `read_draft(files)`: `None` when there is no `draft.toml` (nothing is written); else the checked draft with every
-  content read. A listed content that is missing is `DraftError::MissingContent(target)`.
+  content read. A listed content missing is `DraftError::MissingContent(target)`.
 - `compose_draft(files, &draft)` returns the `WritePlan` storing it: `draft.toml`, each content, and removals of the
   contents the stored draft lists and this one does not (case ignored). The caller runs `write_all`, as with
   `compose_save` (`../project-files/README.md`), so writes are all or nothing and stay inside `.ctxm/`.
@@ -34,7 +34,7 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
   `draft-apply.md`.
 - `compose_draft_removal(files)` removes `draft.toml` and every content it lists; the lock and stored copies stay.
   The adapter removes the folders that empties inside `.ctxm/`, `.ctxm/` itself when nothing else is in it
-  (`../project-files/write-refusals.md`). With no draft the plan only removes an absent file, which is no error.
+  (`../project-files/write-refusals.md`). With no draft the plan removes only an absent file: no error.
 - Both compose calls read the stored target list leniently (no checks, only canonical targets, each once with case
   ignored), so a draft that no longer reads can still be replaced or dropped. Limit: a content file the list does not
   name (a hand-made file under `own/`) is not removed, as the port cannot list a folder. A stored list that is not
