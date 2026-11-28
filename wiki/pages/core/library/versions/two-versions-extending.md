@@ -9,9 +9,9 @@ Where to start reading layers and the clash warning, how to show the warning, ad
 ## Reading order
 1. `crates/core/src/library/layer.rs`: `LayerPin` and `LayerPin::of`, `LayerKey`, then `Layer` and `Linker`, what the walk records.
 2. `flatten.rs`: `flatten_list` and `flatten_at` over `walk_list`, which keeps the layers (`Walked`).
-3. `flatten/walk.rs`: `include_listed`, `include_reference` and `include_link`, each into `include_located`, then `enters` (cycle by name, diamond by `LayerKey`), `record_reach` (diamonds) and `include`, which records the layer; `flatten/named.rs`, `flatten/level.rs` `settled`.
+3. `flatten/walk.rs`: `include_listed`, `include_reference` and `include_link`, each into `include_located` (`walk/located.rs`, `Replacement`), then `enters` (cycle by name, diamond by `LayerKey`), `record_reach` (diamonds) and `include`, which records the layer; `flatten/named.rs`, `flatten/level.rs` `settled`.
 4. `lineage/walk.rs` `expand`: the second walk keyed by layer.
-5. `clash.rs` `clashes`, then `clash/find.rs` (pure), `clash/remedy.rs` (the versions port), `clash/message.rs`.
+5. `clash.rs` `clashes`, then `clash/find.rs` (pure), `clash/remedy.rs` (the versions port) and `remedy/trial.rs`, `clash/message.rs`.
 6. The tests below; each opens with the break it catches.
 
 ## Showing the warning (plans, `ctxm status`)
@@ -24,7 +24,7 @@ Call `clashes(library, &templates)` with the library and templates the caller fl
 A template the caller names at a pin of its own (a project's version or commit pin per template): a start beside `include_reference` that reads it at a `ReadFrom` from `reading.rs`, so `LayerPin::of` names it and `LayerKey` keys it by its commit. Add a variant to `LayerPin` only for a state no existing one names, with its words in `message.rs`.
 
 ## Adding a remedy
-A new way a clash goes away (say, a newer release of the template itself): a function beside `latest_removing` in `remedy.rs` that checks what the release holds and what flattening it reads (`removes_clash`), never guesses, with cases in `clash_remedy.rs` where it must not be named.
+A new way a clash goes away (say, a newer release of the template itself): a function beside `latest_removing` in `remedy.rs` that checks what the release holds and what flattening it reads (`Trial::removes_clash`), never guesses, with cases in `clash_remedy.rs` where it must not be named.
 
 ## Adding a walk over links
 Enter each layer once with `LayerKey::of(name, &from)`, after `locate_link` and the cycle check by name (`../links/extending.md`). **Worked example:** the lineage's `walked` was a set of names; keying it by layer is the whole change, and `the_lineage_walks_both_versions_as_flattening_does` catches the name key.
@@ -33,7 +33,7 @@ Enter each layer once with `LayerKey::of(name, &from)`, after `locate_link` and 
 `two_versions_support.rs`: `TwoVersions::new()` is a library where `coding` was released at 2.0 and 3.0 (both write `RULE.md`; 2.0 `OLD.md`; 3.0 `NEW.md` and a plain link to `extra`), `python` links `coding@2.0` and `godot` `coding@3.0`, `python` was released at 1.0, 1.1 (linking `coding@3.0`) and 1.2. `with_template`, `with_release_of`, `library()`, `release`, `pin` (what a clash names), `coding_at` (an entry's `read_from`); `linking(&[...])` and `names(&[...])`.
 - `two_versions.rs`: layers, the winner, a commit pin, one commit, the lineage.
 - `clash_warning.rs`: the clash, the remedy, no remedy, an override, the line.
-- `clash_remedy.rs`: two linkers, another link, one lookup per pair.
+- `clash_remedy.rs`: two linkers, another link, a linker linked from a release, every changeable place, one lookup per pair.
 - `clash_lines.rs`: commit pins, `line_at_commit`, escaping.
 - `flatten_at.rs`: a version, none, a missing one.
 
@@ -42,4 +42,4 @@ Enter each layer once with `LayerKey::of(name, &from)`, after `locate_link` and 
 - A cycle is found by name.
 - The warning is a result beside the flattening: no entry depends on it.
 - The later layer in link order wins (`settle`); the warning never picks another.
-- A remedy is named only when its `template.toml` links the template only at the newer version, flattening it reads no other commit of the template, and the older layer has that linker alone.
+- A remedy is named only when its `template.toml` links the template only at the newer version and the request, flattened again with it where the project can change the link, reads no older layer.
