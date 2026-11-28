@@ -721,3 +721,10 @@ file at the RC.
   (64 printed characters, an escape counting as what it prints), so every refusal that shows outside text is bounded
   as its docs say; `docs/cli.md` 77 and 339 and the expected echo in `cli_yes_identifier_refusals.rs` follow (a stricter
   bound, not a weakening). Done in this item before review. The core's `Names::cut` goes to 4N.
+- v0.8-query-fields-refused: reviewer PASS, inspector 0 blocking, 10 nits. Merged (a6096226, 1 round, check and audit
+  0). The nits and proposals go to 4K's notes (server, next): tags covering every operation, the stub's 415 order and
+  `guard.md`, the echoed name cut and its backtick quoting, the words compared with the contract example, the web
+  test tied to the contract, failure texts naming the call, the docs' two sentences, the stub's dead hand lists, and
+  the bad-value echo.
+- v0.8-cli-followups report 2 (13d1b39d): the `--yes` echo bounded at 64 printed characters; `escaped_cut` removed
+  from the cli crate. Inspector ∥ reviewer r1 on 8d72d71f + 13d1b39d.
