@@ -15,6 +15,7 @@ use crate::update::UpdateChange;
 fn new_game_draft() -> Draft {
     Draft {
         templates: vec!["game-code".to_string(), "nix".to_string()],
+        pins: Default::default(),
         values: BTreeMap::new(),
         commit: C1.to_string(),
         own: vec![own("CLAUDE.md", b"# Project\n\nOur rules.\n")],

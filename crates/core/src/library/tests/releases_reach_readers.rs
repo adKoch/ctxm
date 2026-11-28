@@ -62,6 +62,7 @@ fn apply_request<'a>(
 fn draft() -> Draft {
     Draft {
         templates: vec!["go".to_string()],
+        pins: Default::default(),
         values: BTreeMap::new(),
         commit: "c1c1".to_string(),
         own: Vec::new(),

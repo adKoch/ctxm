@@ -33,6 +33,9 @@ pub struct DraftPreview {
     pub draft_commit: String,
     /// The commit it was planned at.
     pub commit: String,
+    /// The templates the draft holds no pin for, planned at a later commit than the draft's: the
+    /// library changed for them (REQ-010 D8).
+    pub changed_templates: Vec<String>,
     /// The identifier of the plan applying the draft would run (`DraftPlan`, ADR-014): it
     /// differs once the library or the project moved.
     pub id: String,
@@ -41,10 +44,10 @@ pub struct DraftPreview {
 }
 
 impl DraftPreview {
-    /// The library changed since the draft was made: the preview is planned at the current
-    /// commit and says so (REQ-009 §2a.2).
+    /// The library changed since the draft was made, for a template it follows: the preview is
+    /// planned at the current commit and says so (REQ-009 §2a.2).
     pub fn library_changed(&self) -> bool {
-        self.draft_commit != self.commit
+        !self.changed_templates.is_empty()
     }
 
     pub fn file(&self, path: &str) -> Option<&PreviewFile> {
@@ -86,11 +89,13 @@ pub fn preview_draft(
 ) -> Result<DraftPreview, PreviewError> {
     let planned = plan_draft(library, project, request)?;
     let (draft_commit, commit) = (planned.draft_commit.clone(), planned.commit.clone());
+    let changed_templates = planned.changed_templates.clone();
     let (plan, marks) = planned.into_parts();
     let id = plan.id().to_string();
     Ok(DraftPreview {
         draft_commit,
         commit,
+        changed_templates,
         id,
         files: preview_files(plan, marks),
     })

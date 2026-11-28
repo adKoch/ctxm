@@ -108,7 +108,7 @@ pub(super) fn compose(
     after: ProjectAfter,
 ) -> Result<ApplyPlan, ApplyError> {
     let targets = after.targets;
-    let mut history = history_of(request, after.values, &targets);
+    let mut history = history_of(after.template, after.values, &targets);
     history.folders = after.folders;
     let write_plan = compose_save(&history, &applied_files(&targets))?;
     let inputs = PlanInputs {

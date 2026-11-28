@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-use crate::history::ProjectError;
+use crate::history::{PinProblem, ProjectError};
 use crate::library::{escaped, PathProblem, VariableProblem};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,6 +17,13 @@ pub enum DraftError {
         problem: PathProblem,
     },
     DuplicateTemplate(String),
+    /// A pin names a template the draft does not list.
+    PinWithoutTemplate(String),
+    /// A template's pin is outside the rules a lock's pin is held to (`PinProblem`).
+    InvalidPin {
+        template: String,
+        problem: PinProblem,
+    },
     /// A commit that is empty or has characters a commit id never has.
     InvalidCommit(String),
     /// A value name a template could not reach, or a reserved one (`library::variables`).
@@ -68,6 +75,16 @@ impl fmt::Display for DraftError {
                 formatter,
                 "draft template `{}` is refused: {problem}",
                 escaped(name)
+            ),
+            Self::PinWithoutTemplate(name) => write!(
+                formatter,
+                "draft pins template `{}`, which the draft does not list",
+                escaped(name)
+            ),
+            Self::InvalidPin { template, problem } => write!(
+                formatter,
+                "draft template `{}` has a pin that is refused: {problem}",
+                escaped(template)
             ),
             Self::DuplicateTemplate(name) => write!(
                 formatter,

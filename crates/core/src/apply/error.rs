@@ -3,8 +3,8 @@
 use std::fmt;
 
 use crate::handler::HandlerError;
-use crate::history::{HistoryError, ProjectError};
-use crate::library::{escaped, LibraryError, StoreError};
+use crate::history::{HistoryError, PinError, ProjectError};
+use crate::library::{escaped, LibraryError, OpenCommitError, StoreError};
 use crate::rendering::RenderError;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -17,6 +17,15 @@ pub enum ApplyError {
         applied: String,
         requested: String,
     },
+    /// The template has no release to apply or draft at (REQ-010 D7): the owner releases it, or
+    /// names a commit on purpose.
+    NeverReleased(String),
+    /// A pin names a commit the library does not hold.
+    UnknownCommit(String),
+    /// A commit id is an abbreviation that fits several commits.
+    Commit(Box<OpenCommitError>),
+    /// A template is pinned to a version whose release moved or is gone: it is not read.
+    Pin(Box<PinError>),
     Library(LibraryError),
     /// Every fragment that failed to render (ADR-007: reported before anything is written).
     Render(Vec<RenderError>),
@@ -43,6 +52,18 @@ impl fmt::Display for ApplyError {
                 escaped(requested),
                 escaped(applied)
             ),
+            Self::NeverReleased(template) => write!(
+                formatter,
+                "template `{}` was never released; release it with `ctxm template release` or name a library commit with `--commit <id>`",
+                escaped(template)
+            ),
+            Self::UnknownCommit(commit) => write!(
+                formatter,
+                "the library holds no commit `{}`; name a commit by its id, never a branch, a tag or a revision",
+                escaped(commit)
+            ),
+            Self::Commit(error) => error.fmt(formatter),
+            Self::Pin(error) => error.fmt(formatter),
             Self::Library(error) => error.fmt(formatter),
             Self::Render(errors) => write_render_errors(formatter, errors),
             Self::Handler(error) => error.fmt(formatter),
@@ -65,6 +86,12 @@ impl std::error::Error for ApplyError {}
 impl From<LibraryError> for ApplyError {
     fn from(error: LibraryError) -> Self {
         Self::Library(error)
+    }
+}
+
+impl From<PinError> for ApplyError {
+    fn from(error: PinError) -> Self {
+        Self::Pin(Box::new(error))
     }
 }
 

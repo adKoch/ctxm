@@ -32,6 +32,7 @@ fn library(engine: &str) -> MemoryStore {
 fn draft_reading_the_default() -> Draft {
     Draft {
         templates: vec!["a".to_string()],
+        pins: Default::default(),
         values: Default::default(),
         commit: "c1c1".to_string(),
         own: vec![OwnFragment {

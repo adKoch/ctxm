@@ -17,7 +17,8 @@ const DRAFTED_VERSION: &[u8] = b"ctxm apply draft 1";
 pub(crate) enum Recording {
     /// A template added: every template is pinned to the request's commit.
     Added,
-    /// An update: each template at the pin the plan chose (`choose`).
+    /// An update, or a template added at its pin (`plan_added_at`): each template at the pin the
+    /// plan chose (`choose`, or the project's pins and the added one's).
     Update(Chosen),
     /// A template taken out (ADR-022 §2): its files go as `GiveBack` says, which releases every
     /// one (REQ-009 §6.2), so the template always leaves.
@@ -31,6 +32,8 @@ pub(crate) struct Drafting {
     /// How a file of a template or own fragment the draft left out is given back: released, as
     /// a template taken out (TSK-171).
     pub give_back: GiveBack,
+    /// Each of the draft's templates at the pin the draft holds for it, in its order.
+    pub pins: Vec<AppliedTemplate>,
     /// The own layer stored and the draft removed, written with the plan.
     pub changes: Vec<FileChange>,
 }
@@ -57,8 +60,8 @@ impl Recording {
     }
 
     /// The whole's templates, in its order, with the pins the plan records: an update, the ones
-    /// it chose; a template added and a draft move every one to the request's commit; a template
-    /// taken out leaves the others at the pins they had.
+    /// it chose; a template added by `plan_added` moves every one to the request's commit; a
+    /// draft records the pins it holds; a template taken out leaves the others at the pins they had.
     pub fn pins_after(
         &self,
         before: &History,
@@ -68,7 +71,8 @@ impl Recording {
         match self {
             Self::TakenOut(_) => kept_pins(before, templates),
             Self::Update(chosen) => chosen.pins.clone(),
-            Self::Added | Self::Drafted(_) => pinned_to_request(templates, request),
+            Self::Drafted(drafting) => drafting.pins.clone(),
+            Self::Added => pinned_to_request(templates, request),
         }
     }
 

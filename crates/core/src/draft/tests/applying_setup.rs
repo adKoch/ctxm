@@ -10,6 +10,7 @@ use crate::history::{load_history, FileChange, History, ProjectFiles, WritePlan}
 pub(super) fn game_setup() -> Draft {
     Draft {
         templates: vec!["game-code".to_string(), "nix".to_string()],
+        pins: Default::default(),
         values: [
             ("engine".to_string(), "unity".to_string()),
             ("team".to_string(), "core".to_string()),

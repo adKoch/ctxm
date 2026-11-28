@@ -8,13 +8,14 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
 `crates/core/src/draft/`; REQ-009 §2.3, §2a.2–2a.3, §2a.7; ADR-022 §4).
 
 ## What it holds
-- `Draft { templates, values, commit, own }`: template names in the order they were added (never sorted: it is the
-  flattening order, REQ-009 §2.1), the project values, the library commit it was made at, and the own layer.
+- `Draft { templates, pins, values, commit, own }`: template names in the order they were added (never sorted: it is the
+  flattening order, REQ-009 §2.1), each template's pin when it has one (`plans/apply/pins.md`), the project values, the
+  library commit it was made at, and the own layer.
 - `OwnFragment { target, merge_type: Option<MergeType>, render, content }`: one per target, set like a template
   entry (`None` takes the format's default). There is no executable flag.
 
 ## Where it lives
-- `.ctxm/draft/draft.toml` (`DRAFT_PATH`): `version = 1`, `commit`, `templates`, `[values]`, `[[own]]` (`target`,
+- `.ctxm/draft/draft.toml` (`DRAFT_PATH`): `version` (2 when it holds a pin, else 1), `commit`, `templates`, `[pins.<template>]`, `[values]`, `[[own]]` (`target`,
   `merge_type` only when set, `render`). Contents are not in it.
 - Each own fragment's content, byte for byte, at `.ctxm/draft/own/<target>` (`own_fragment_path`), so a BOM, CRLF or
   non-UTF-8 bytes survive and a git diff of the project shows it as a file.
@@ -43,7 +44,9 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
 - Own targets: the rules apply holds template targets to, by building a `WritePlan` of them (`UnsafeTarget` with its
   `PathProblem`, `DuplicateTarget` with case ignored, `TargetIsFolder`), then none inside `.ctxm/` in any letter case
   (`TargetInsideHistoryFolder`). An unknown merge type is `UnknownMergeType { target, merge_type }`.
-- Other versions are `UnsupportedVersion` (read first, leniently), unknown keys `Unreadable`; every message names the
+- Each listed template's pin is checked as a lock's is (`InvalidPin`); a table of an unlisted one is `PinWithoutTemplate` on
+  read, and `[pins]` in format 1 `Unreadable` (`../plans/apply/pins.md`).
+- Versions other than 1 and 2 are `UnsupportedVersion` (read first, leniently), unknown keys `Unreadable`; every message names the
   part, escaped (ADR-008).
 
 ## Tests

@@ -42,3 +42,4 @@ pub use save::{
     RenderedCopy, UpdatedFiles,
 };
 pub use store::{load_history, read_base, read_rendered};
+pub(crate) use validate::pin_problem;

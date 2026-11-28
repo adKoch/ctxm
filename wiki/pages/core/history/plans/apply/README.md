@@ -48,3 +48,4 @@ modules; an apply's rendered copy equals what went on disk, so it is the update'
 | `planned-file.md` | What a planned file says: change, merge type, executable flag, code-running marks |
 | `attribution.md` | Line marks: which template, the own layer or the file before each planned line comes from |
 | `identifier.md` | How the apply plan identifier is built |
+| `pins.md` | The pin a template is applied or drafted at: latest, a version or a commit; a never-released template; a draft's pins |

@@ -11,7 +11,7 @@ its difference to the file on disk, written nowhere (TSK-160; REQ-009 §2.4–2.
 `start_draft(project, library_commit)` returns a `Draft` (`draft.md`) and writes nothing; the caller stores it with
 `compose_draft`.
 - A project with templates: its templates in the history's order (`update::template_names`), its values, and the
-  commit its templates are pinned to (the first's: every plan pins the whole to one commit).
+  commit its templates are pinned to (the first's), and each template at the pin the project has it, a commit pin too: applying a draft moves none (`../plans/apply/pins.md`).
 - A new folder, or a lock without templates: no templates, the lock's values if any, `library_commit`.
 - The project's own layer (`read_own_layer`, `draft-apply.md`), so an own part changes through a draft.
 
@@ -27,9 +27,10 @@ marks (`draft-apply.md`): it checks the draft (`Draft::validate`, `PreviewError:
 - An own entry's bytes come from the draft (`OwnFragment::content`), never from the library; an own fragment is
   never executable.
 - The draft's values replace the history's: the draft is the whole setup (`draft-apply.md`).
-- `DraftPreview { draft_commit, commit, id, files }`: the request's commit is the one planned at;
-  `library_changed()` says when the draft was made at another (REQ-009 §2a.2). The library store must be opened at
-  that commit.
+- `DraftPreview { draft_commit, commit, changed_templates, id, files }`: the request's commit is the one planned at, each
+  template with no pin in the draft; one with a pin is read at it. `changed_templates` names those planned at a commit
+  other than the draft's, and `library_changed()` says there are any (REQ-009 §2a.2, REQ-010 D8). The library store
+  must be opened at the request's commit.
 - Each `PreviewFile` holds the `UpdatedFile` an update reports (`change`, `before` = the file on disk, `content`,
   `conflicted`, risks, warnings), `marks`, one `LineMark` per content line, and `managed`: whether the lock names
   the file after the apply (a left-out file is released, never held; `draft-apply.md`). `diff()` is `ChangeSides`'s

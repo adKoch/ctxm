@@ -28,7 +28,8 @@ fn applied(s: &ApplySandbox, cmd: &[&str]) {
 }
 
 /// [game-code, nix] applied, owner edit of flake.nix, own fragment with quotes, backslash, tab;
-/// draft removes nix and adds the fragment; library moved after the draft.
+/// draft removes nix and adds the fragment; library moved after the draft, which keeps
+/// game-code at the commit it was applied at.
 fn project() -> ApplySandbox {
     let s = ApplySandbox::empty();
     s.template("game-code", GAME);
@@ -52,6 +53,9 @@ fn project() -> ApplySandbox {
 }
 
 #[test]
+// catches: a draft whose templates are all pinned reporting a library change (REQ-010 D8: the
+// notice is per template, and a draft from a project keeps its pins, so the moved library changes
+// none of them); the API and `draft show` disagreeing about it.
 fn api_preview_equals_draft_show() {
     let s = project();
     let served = Served::start(&s);
@@ -60,7 +64,9 @@ fn api_preview_equals_draft_show() {
     let body = r.text();
     eprintln!("{} {body}", r.status);
     assert_eq!(r.status, 200);
-    assert!(body.contains("\"libraryChanged\":true"), "{body}");
+    assert!(body.contains("\"libraryChanged\":false"), "{body}");
+    let shown = ok(&s, &["draft", "show"]);
+    assert!(!shown.contains("library changed"), "{shown}");
     let por = ok(&s, &["--porcelain", "draft", "show"]);
     eprintln!("{por}");
     let plan = por.lines().find(|l| l.starts_with("draft")).unwrap();

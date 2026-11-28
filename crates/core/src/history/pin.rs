@@ -42,6 +42,19 @@ impl TemplatePin {
             Self::Commit(_) => None,
         }
     }
+
+    /// The pin a stored `version` and `commit` name, the form the lock and a draft both keep: a
+    /// version pin when `version` is given, else a commit pin. The commit is checked apart
+    /// (`pin_problem`), so a refused version is the only problem here.
+    pub(crate) fn from_stored(version: Option<&str>, commit: String) -> Result<Self, PinProblem> {
+        let Some(text) = version else {
+            return Ok(Self::Commit(commit));
+        };
+        match Version::parse(text) {
+            Ok(version) => Ok(Self::Version { version, commit }),
+            Err(error) => Err(PinProblem::Version(error)),
+        }
+    }
 }
 
 /// Whether `text` names a commit by its id, full or abbreviated: 4 to 40 hex digits, either

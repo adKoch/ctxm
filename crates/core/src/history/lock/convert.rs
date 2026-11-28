@@ -3,8 +3,7 @@
 use super::{LockEntry, LockFile, LockTemplate, FORMAT_VERSION};
 use crate::history::error::HistoryError;
 use crate::history::model::{AppliedTemplate, History, ManagedFile};
-use crate::history::pin::{PinProblem, TemplatePin};
-use crate::library::Version;
+use crate::history::pin::TemplatePin;
 use crate::MergeType;
 
 impl From<History> for LockFile {
@@ -87,16 +86,12 @@ impl TryFrom<LockTemplate> for AppliedTemplate {
 /// it; one without is pinned to the commit.
 fn pin_of(template: &LockTemplate) -> Result<TemplatePin, HistoryError> {
     let commit = template.commit.clone();
-    let Some(text) = &template.version else {
-        return Ok(TemplatePin::Commit(commit));
-    };
-    match Version::parse(text) {
-        Ok(version) => Ok(TemplatePin::Version { version, commit }),
-        Err(error) => Err(HistoryError::InvalidPin {
+    TemplatePin::from_stored(template.version.as_deref(), commit).map_err(|problem| {
+        HistoryError::InvalidPin {
             template: template.name.clone(),
-            problem: PinProblem::Version(error),
-        }),
-    }
+            problem,
+        }
+    })
 }
 
 impl TryFrom<LockEntry> for ManagedFile {

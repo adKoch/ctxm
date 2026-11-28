@@ -8,10 +8,9 @@
 use std::fmt;
 
 use crate::history::{check_version_pins, AppliedTemplate, History, TemplatePin};
-use crate::library::{
-    escaped, Library, LibraryError, OpenCommitError, Release, Releases, TemplateName,
-    TemplateReference, Version,
-};
+use crate::library::{escaped, Library, Releases, TemplateName, Version};
+
+use crate::apply::{self, pinned_to, ApplyError};
 
 use super::{ScopedUpdate, UpdateError, UpdateTo};
 
@@ -102,36 +101,21 @@ fn latest_pin(releases: &Releases, library_commit: &str) -> TemplatePin {
     }
 }
 
-fn pinned_to(release: &Release) -> TemplatePin {
-    TemplatePin::Version {
-        version: release.version.clone(),
-        commit: release.commit.clone(),
-    }
-}
-
 fn version_pin(
     releases: &Releases,
     template: &str,
     version: &Version,
 ) -> Result<TemplatePin, UpdateError> {
-    match releases.find(version) {
-        Some(release) => Ok(pinned_to(release)),
-        None => Err(LibraryError::UnknownVersion {
-            reference: TemplateReference::at(template, version.clone())?,
-            linked_from: None,
-        }
-        .into()),
-    }
+    apply::version_pin(releases, template, version).map_err(UpdateError::Plan)
 }
 
 /// The commit `text` names, by its full id: a branch, a tag or a revision names none.
 fn commit_pin(library: Library<'_>, text: &str) -> Result<TemplatePin, UpdateError> {
-    match library.releases.open_commit(text) {
-        Ok(Some(opened)) => Ok(TemplatePin::Commit(opened.commit)),
-        Ok(None) => Err(UpdateError::UnknownCommit(text.to_string())),
-        Err(OpenCommitError::Store(error)) => Err(error.into()),
-        Err(ambiguous) => Err(UpdateError::Commit(ambiguous)),
-    }
+    apply::commit_pin(library, text).map_err(|error| match error {
+        ApplyError::UnknownCommit(commit) => UpdateError::UnknownCommit(commit),
+        ApplyError::Commit(ambiguous) => UpdateError::Commit(*ambiguous),
+        other => UpdateError::Plan(other),
+    })
 }
 
 /// The move from `template`'s version to the older version `pin` names, if it is one; a move

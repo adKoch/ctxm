@@ -26,6 +26,7 @@ pub(crate) mod memory_library;
 pub(crate) mod memory_store;
 mod own_layer;
 mod paths;
+pub(crate) mod pinned_templates_support;
 mod refusals;
 mod release_listing;
 mod release_plan_link_refusals;
