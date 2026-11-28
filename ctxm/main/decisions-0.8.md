@@ -664,3 +664,12 @@ file at the RC.
   places it as a small fix item `v0.8-query-fields-refused` (problem-solver, `crates/server`, boundary yes): every
   operation refuses a query field the contract does not declare with 400 `bad-request`, nothing written, a test per
   operation group; runs after 4R merges (same crate), before T-4.
+- 4R r1: reviewer PASS; inspector 1 blocking (the two-versions README contradicts itself: line 28 says the API does
+  not yet show the warning beside 4R's new paragraph saying it does), 8 nits. Main had first ruled the line 4Q's, then
+  4R's paragraph landed; the merge is held until it is fixed (an inspector's blocking finding is not overruled).
+  Rulings for 4R fix r1: line 28 loses "and the API" (it says only the CLI does not yet show it); 4Q leaves line 28
+  alone and rewrites it after 4R merges, merging main first. Nits 2 (`types.ts` re-exports `clash-types.ts`) and 3
+  (the stub's hostile group: two version pins, in the draft reply only) are fixed here, since 5V builds on them.
+  Nits 4-9 and the proposals go to 4K's notes (the shared module out of `incoming/`, a forced `pin_words()`, the
+  4 KB test's sizes, `ClashPin` as a `oneOf` over `kind` inside the unreleased 0.7.0, the test support, the stale
+  headers, the `Docs:` lines).
