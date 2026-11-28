@@ -80,3 +80,6 @@ pub fn written(plan: &UpdatePlan, applied: &AppliedTemplate) -> Vec<String> {
     lines.extend(conflicts::to_resolve(plan));
     lines
 }
+
+#[cfg(test)]
+mod tests;

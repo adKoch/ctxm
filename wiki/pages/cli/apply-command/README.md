@@ -1,5 +1,5 @@
 ---
-covers: [crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/**, crates/cli/src/environment.rs, tests/e2e/tests/cli_apply*.rs]
+covers: [crates/cli/src/commands/apply.rs, crates/cli/src/commands/apply/named.rs, crates/cli/src/commands/apply/planner.rs, crates/cli/src/commands/apply/**, crates/cli/src/environment.rs, tests/e2e/tests/cli_apply*.rs]
 reviewed: 2026-11-27
 ---
 # `ctxm apply`
@@ -8,8 +8,8 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 `../../core/history/update-and-unapply.md`; what the plan holds: `../../core/history/plans/apply/README.md`.
 
 ## Flow (`commands/apply.rs`)
-1. Open the library at `HEAD` (`open_library`); the pin is `(local, library.commit())`.
-2. `Planner::plan` calls `plan_applying` with the `--var` values (a later one wins; with no template they join the draft's, `draft.md`), the project
+1. Read `<template>[@<version>] [--commit]` (`apply/named.rs`, the reader `update` uses too: a version with a commit is refused), then open the library at `HEAD` (`open_library`). `Planner::open` (`apply/planner.rs`, split from `apply.rs`) has the core choose the pin (`choose_pin`: the latest release, a version, or a commit; a template never released is refused naming `--commit`), with source `local`; the pin is what the review and the history record.
+2. `Planner::plan` calls `plan_applying_to` (the pin chosen again by the core, the library's current commit as what the plan reads unreleased parts at) with the `--var` values (a later one wins; with no template they join the draft's, `draft.md`), the project
    `ProjectDir::new(".")` after `-C`, and `ProjectBuiltins::of_folder` of the current directory (name: its last segment;
    both lossy for a non-UTF-8 path). Every `ApplyError` becomes exit 1 with the core's escaped message.
 3. `--yes <id>` is compared with `plan.id()` before anything is printed; a mismatch is exit 1.
@@ -31,7 +31,7 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
 
 ## Decisions
 The review's marks and words, the question's streams and answers, and the `d` diff: `review.md`. `ctxm apply` with
-no template (the project's draft): `draft.md`.
+no template (the project's draft): `draft.md`. A template added keeps the pins of the others, so the review says `all at commit <c>` only when every template is a commit pin at that commit, else `each at its pin (...)` (`added.rs`, `pins_told`).
 A map of where plans, identifiers, stale plans and risky marks are described: `plans-and-questions.md`.
 
 ## Tests
