@@ -32,6 +32,7 @@ fn setup(draft: &Draft) -> Vec<String> {
         escaped(&draft.commit)
     )];
     lines.push(format!("  templates: {}", templates(draft)));
+    lines.extend(pins_line(draft));
     if !draft.own.is_empty() {
         let own = draft.own.iter().map(own_file).collect::<Vec<_>>();
         lines.push(format!("  {OWN}: {}", own.join(", ")));
@@ -67,23 +68,24 @@ fn templates(draft: &Draft) -> String {
     if draft.templates.is_empty() {
         return "none yet (add one with `ctxm draft add <template>`)".to_string();
     }
-    let names = draft
-        .templates
-        .iter()
-        .map(|name| template_named(draft, name));
+    let names = draft.templates.iter().map(|name| escaped(name));
     names.collect::<Vec<_>>().join(", ")
 }
 
-/// `coding@2.1-b` for a version pin, `nix (commit <c>)` for a commit pin, the bare name when the
-/// draft holds no pin for it.
-fn template_named(draft: &Draft, name: &str) -> String {
-    match draft.pins.get(name) {
-        Some(TemplatePin::Version { version, .. }) => format!("{}@{version}", escaped(name)),
-        Some(TemplatePin::Commit(commit)) => {
-            format!("{} (commit {})", escaped(name), escaped(commit))
-        }
-        None => escaped(name),
-    }
+/// `  pins: coding@2.1-b, nix (commit <c>)`: the pin of each template the draft holds one for, in
+/// the draft's order; none when no template is pinned.
+fn pins_line(draft: &Draft) -> Option<String> {
+    let pinned = draft.templates.iter().filter_map(|name| {
+        let pin = draft.pins.get(name)?;
+        Some(match pin {
+            TemplatePin::Version { version, .. } => format!("{}@{version}", escaped(name)),
+            TemplatePin::Commit(commit) => {
+                format!("{} (commit {})", escaped(name), escaped(commit))
+            }
+        })
+    });
+    let pinned: Vec<String> = pinned.collect();
+    (!pinned.is_empty()).then(|| format!("  pins: {}", pinned.join(", ")))
 }
 
 fn own_file(fragment: &OwnFragment) -> String {

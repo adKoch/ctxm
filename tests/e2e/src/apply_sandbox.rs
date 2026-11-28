@@ -9,6 +9,7 @@ use std::process::{Command, Output, Stdio};
 
 use crate::cli_sandbox::{binary, stdout_of, Sandbox};
 use crate::library_repo::{fragment_path, manifest_path, LibraryRepo};
+use crate::unreleased_at_head::pinned_at_head;
 
 mod streams;
 
@@ -16,6 +17,9 @@ pub struct ApplySandbox {
     sandbox: Sandbox,
     pub library: LibraryRepo,
     project: PathBuf,
+    /// Whether runs reach the binary as written (`exact`), not with an unreleased template pinned
+    /// at the library's head (`unreleased_at_head`).
+    exact: bool,
 }
 
 impl ApplySandbox {
@@ -28,7 +32,15 @@ impl ApplySandbox {
             sandbox,
             library: LibraryRepo::init(),
             project,
+            exact: false,
         }
+    }
+
+    /// Runs reach the binary as written, so a template never released is refused as it is for a
+    /// user (REQ-010 D7).
+    pub fn exact(mut self) -> Self {
+        self.exact = true;
+        self
     }
 
     pub fn project(&self) -> &Path {
@@ -125,7 +137,7 @@ impl ApplySandbox {
         command
             .arg("-C")
             .arg(folder)
-            .args(arguments)
+            .args(self.written(arguments))
             .env_clear()
             .env("CTXM_LIBRARY", self.library.path())
             .current_dir(self.sandbox.home())
@@ -133,6 +145,14 @@ impl ApplySandbox {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         command
+    }
+
+    /// The arguments of a run: as given, or with an unreleased template pinned at the head.
+    fn written(&self, arguments: &[&str]) -> Vec<String> {
+        if self.exact {
+            return arguments.iter().map(ToString::to_string).collect();
+        }
+        pinned_at_head(&self.library, arguments)
     }
 
     /// Every file of the project with its bytes, `.ctxm/` included.

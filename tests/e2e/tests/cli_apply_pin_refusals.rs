@@ -11,7 +11,7 @@ use ctxm_e2e::released_templates::{
 
 /// `coding` released as 2.1-a, 2.1-b and 2.0, and `nix` never released.
 fn library() -> ApplySandbox {
-    let sandbox = ApplySandbox::empty();
+    let sandbox = ApplySandbox::empty().exact();
     release_each(&sandbox.library, &CODING_AS_ACCEPTED);
     commit_template(&sandbox.library, "nix", "its first commit");
     sandbox

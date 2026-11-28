@@ -26,7 +26,7 @@ fn a_template_added_with_no_version_is_held_at_its_latest() {
 
     let printed = ok(&sandbox, &["draft", "add", "coding"]);
 
-    assert!(printed.contains("  templates: coding@2.1-b"), "{printed}");
+    assert!(printed.contains("  pins: coding@2.1-b"), "{printed}");
     assert!(sandbox.read(DRAFT_FILE).contains("version = \"2.1-b\""));
 }
 
@@ -38,7 +38,7 @@ fn the_printout_names_each_pin() {
 
     let printed = ok(&sandbox, &["draft", "add", "nix", "--commit", &nix]);
 
-    let expected = format!("  templates: coding@2.0, nix (commit {nix})");
+    let expected = format!("  pins: coding@2.0, nix (commit {nix})");
     assert!(printed.contains(&expected), "{printed}");
 }
 
@@ -99,5 +99,5 @@ fn taking_a_template_out_takes_its_pin_out() {
 
     let printed = ok(&sandbox, &["draft", "add", "coding"]);
 
-    assert!(printed.contains("  templates: coding@2.1-b"), "{printed}");
+    assert!(printed.contains("  pins: coding@2.1-b"), "{printed}");
 }

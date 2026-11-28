@@ -91,3 +91,20 @@ executable = false
 base = true
 base_executable = false
 "#;
+
+/// Takes `template`'s pin out of the project's draft, as a draft made before pins has none: the
+/// template then follows the library, and the draft says so when the library moves on.
+pub fn follow_the_library(sandbox: &ApplySandbox, template: &str) {
+    let path = sandbox.project().join(DRAFT_FILE);
+    let text = std::fs::read_to_string(&path).expect("the draft file");
+    let header = format!("[pins.{template}]");
+    let mut inside = false;
+    let kept: Vec<&str> = text
+        .lines()
+        .filter(|line| {
+            inside = (inside && !line.is_empty() && !line.starts_with('[')) || *line == header;
+            !inside
+        })
+        .collect();
+    std::fs::write(path, kept.join("\n") + "\n").expect("the draft file is written");
+}

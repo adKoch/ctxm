@@ -10,18 +10,17 @@ use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 use super::plan::update_files;
 use super::record;
 
-/// `draft-template <name>` per template in the draft's order, then `draft-pin` per pinned template,
-/// then `draft-own <target>
+/// `draft-template <name>` per template in the draft's order, then `draft-own <target>
 /// <merge-type|default> <rendered|plain>` per file of the project's own, in the order added, then
-/// `draft-value <name> <value>` per value, by name.
+/// `draft-value <name> <value>` per value, by name, then `draft-pin` per pinned template, by name.
 pub fn draft_setup(draft: &Draft) -> Vec<String> {
     let templates = draft.templates.iter();
     let mut lines: Vec<String> = templates
         .map(|name| record("draft-template", &[name]))
         .collect();
-    lines.extend(draft.listed_pins().map(pin));
     lines.extend(draft.own.iter().map(own));
     lines.extend(draft.values.iter().map(value));
+    lines.extend(draft.listed_pins().map(pin));
     lines
 }
 
