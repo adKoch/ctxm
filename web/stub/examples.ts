@@ -29,6 +29,16 @@ export class ContractExamples {
     return structuredClone(found.value);
   }
 
+  /** The `pattern` of a schema in `components/schemas`: `examples.pattern("Version")`; throws when it has none. */
+  pattern(schema: string): RegExp {
+    const components = this.#document.components as Record<string, Record<string, Node>>;
+    const pattern = components.schemas?.[schema]?.pattern;
+    if (typeof pattern !== "string") {
+      throw new Error(`no pattern for the schema ${schema}`);
+    }
+    return new RegExp(pattern);
+  }
+
   #operation(operationId: string): Node {
     const paths = this.#document.paths as Record<string, Record<string, Node>>;
     const found = Object.values(paths)

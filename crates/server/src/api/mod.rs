@@ -13,6 +13,8 @@ mod error;
 mod fragment;
 mod incoming;
 mod library;
+mod lineage;
+mod preview;
 mod project;
 mod projects;
 mod refusal;
@@ -21,6 +23,7 @@ mod resolution;
 mod status;
 mod template;
 mod text;
+mod versions;
 
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Json, Response};
@@ -44,7 +47,8 @@ fn library_routes() -> Router<AppState> {
         .route("/library", get(library::get_library))
         .route("/templates", get(library::list_templates))
         .route("/templates/detail", get(template::get_template))
-        .route("/templates/preview", get(library::preview_template))
+        .route("/templates/preview", get(preview::preview_template))
+        .route("/templates/versions", get(versions::list_template_versions))
         .route("/templates/compose", post(compose::compose_template))
         .route(
             "/templates/description",

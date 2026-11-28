@@ -1,11 +1,19 @@
 //! The part of JSON Schema the contract uses: `$ref`, `oneOf`, `const`, `enum`, `type`,
-//! `pattern` (hex only), `minimum`, `required`, `properties` and `items`. A keyword it does not
-//! know fails the check, so a new one in the contract is noticed here.
+//! `pattern` (hex, and the version's), `minimum`, `maxLength`, `required`, `properties` and
+//! `items`. A keyword or pattern it does not know fails the check, so a new one in the contract is
+//! noticed here.
 
+use ctxm_core::library::Version;
 use serde_json::Value;
 
 /// Keywords that describe and never constrain.
 const NOTES: [&str; 4] = ["description", "summary", "discriminator", "examples"];
+
+/// The `Version` schema's pattern, which stands for the core's grammar: a value is checked by
+/// `Version::parse` itself, which also refuses what the pattern cannot say (a number too large, a
+/// `.lock` ending).
+const VERSION_PATTERN: &str =
+    r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$";
 
 pub struct Schemas<'a> {
     document: &'a Value,
@@ -60,7 +68,12 @@ impl<'a> Schemas<'a> {
             "const" => value == rule,
             "enum" => rule.as_array().expect("a list").contains(value),
             "type" => is_type(rule, value),
-            "pattern" => value.as_str().is_none_or(|text| is_hex_pattern(rule, text)),
+            "pattern" => value
+                .as_str()
+                .is_none_or(|text| matches_pattern(rule, text)),
+            "maxLength" => value
+                .as_str()
+                .is_none_or(|text| text.chars().count() as u64 <= rule.as_u64().unwrap()),
             "minimum" => value
                 .as_f64()
                 .is_none_or(|number| number >= rule.as_f64().unwrap()),
@@ -128,7 +141,14 @@ fn is_complete(rule: &Value, value: &Value) -> bool {
         .all(|name| object.contains_key(name))
 }
 
-/// `^[0-9a-f]{n}$` or `^[0-9a-f]{m,n}$`, the only patterns the contract has.
+fn matches_pattern(rule: &Value, text: &str) -> bool {
+    match rule.as_str() {
+        Some(VERSION_PATTERN) => Version::parse(text).is_ok(),
+        _ => is_hex_pattern(rule, text),
+    }
+}
+
+/// `^[0-9a-f]{n}$` or `^[0-9a-f]{m,n}$`, the contract's other patterns.
 fn is_hex_pattern(rule: &Value, text: &str) -> bool {
     let pattern = rule.as_str().expect("a pattern is text");
     let counts = pattern

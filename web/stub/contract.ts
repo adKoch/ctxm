@@ -6,10 +6,12 @@ import { CREATING, EDITING } from "./author-checks.ts";
 import { StubAuthoring } from "./authoring.ts";
 import { ContractExamples } from "./examples.ts";
 import { StubLibrary } from "./library.ts";
-import { refusal, type StubResponse, shownOf } from "./names.ts";
+import { refusal, type StubResponse, shownOf, templateNotFound } from "./names.ts";
+import { NAME_ONLY, parameterRefusal } from "./parameters.ts";
 import { ProjectRoutes } from "./project-routes.ts";
 import type { StubProjects } from "./projects.ts";
 import { gitNameRefusal } from "./template-names.ts";
+import { StubVersions } from "./versions.ts";
 
 export { DRAFT_HOSTILE_FILE, LINKED_TEMPLATE, SEVERAL } from "./draft-cases.ts";
 export { ContractExamples } from "./examples.ts";
@@ -34,12 +36,14 @@ export class ContractStub {
   /** The templates; tests change them through it (`deleteOnDisk`). */
   readonly library: StubLibrary;
   readonly #authoring: StubAuthoring;
+  readonly #versions: StubVersions;
   readonly #projectRoutes: ProjectRoutes;
 
   constructor(examples = new ContractExamples()) {
     this.examples = examples;
     this.library = new StubLibrary(examples);
     this.#authoring = new StubAuthoring(this.library);
+    this.#versions = new StubVersions(examples, this.library);
     this.#projectRoutes = new ProjectRoutes(examples);
     this.projects = this.#projectRoutes.projects;
   }
@@ -53,28 +57,31 @@ export class ContractStub {
     if (url.pathname.startsWith("/api/v1/projects")) {
       return this.#projectRoutes.answer(request, url);
     }
-    const query = url.searchParams.get("name") ?? url.searchParams.get("path") ?? "";
-    return this.#route(`${request.method} ${url.pathname}`, query, request);
+    return this.#route(request, url);
   }
 
-  #route(operation: string, query: string, request: StubRequest): StubResponse {
+  #route(request: StubRequest, url: URL): StubResponse {
+    const operation = `${request.method} ${url.pathname}`;
+    const query = url.searchParams.get("name") ?? url.searchParams.get("path") ?? "";
     switch (operation) {
       case "GET /api/v1/library":
         return { status: 200, body: this.examples.of("getLibrary", "200", "library") };
       case "GET /api/v1/templates":
         return { status: 200, body: this.library.list() };
       case "GET /api/v1/templates/detail":
-        return gitNameRefusal(query) ?? found(this.library.template(query)) ?? templateNotFound(query);
+        return this.#versions.template(url);
       case "GET /api/v1/templates/preview":
-        return gitNameRefusal(query) ?? found(this.library.preview(query)) ?? templateNotFound(query);
+        return this.#versions.preview(url);
+      case "GET /api/v1/templates/versions":
+        return this.#versions.list(url);
       case "GET /api/v1/fragments":
-        return found(this.library.fragment(query)) ?? fragmentNotFound(query);
+        return fragmentAnswer(query, this.library.fragment(query));
       case "POST /api/v1/templates/compose":
         return this.#compose(request);
       case "POST /api/v1/templates/description":
         return this.#describe(request);
       case "GET /api/v1/templates/edit":
-        return gitNameRefusal(query) ?? this.#authoring.read(query);
+        return parameterRefusal(url, NAME_ONLY) ?? gitNameRefusal(query) ?? this.#authoring.read(query);
       case "POST /api/v1/templates/new":
         return this.#jsonOnly(request, "createTemplate") ?? this.#authoring.save(request.body, CREATING);
       case "POST /api/v1/templates/edit":
@@ -149,16 +156,9 @@ export class ContractStub {
   }
 }
 
-function found(body: unknown): StubResponse | undefined {
-  return body === undefined ? undefined : { status: 200, body };
-}
-
-function templateNotFound(raw: string): StubResponse {
-  return refusal(404, "template-not-found", `template \`${shownOf(raw)}\` does not exist`);
-}
-
-function fragmentNotFound(raw: string): StubResponse {
-  return refusal(404, "fragment-not-found", `fragment \`${shownOf(raw)}\` does not exist`);
+function fragmentAnswer(raw: string, fragment: unknown): StubResponse {
+  const missing = refusal(404, "fragment-not-found", `fragment \`${shownOf(raw)}\` does not exist`);
+  return fragment === undefined ? missing : { status: 200, body: fragment };
 }
 
 /** The request, when it holds exactly the contract's fields (the server refuses unknown ones). */

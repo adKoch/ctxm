@@ -43,3 +43,25 @@ fn the_check_refuses_a_status_the_operation_does_not_list() {
     let error = r#"{"error":"forbidden","message":"m","cli":{"code":1,"meaning":"error"}}"#;
     assert!(is_refused("getLibrary", reply(418, error)));
 }
+
+/// catches: the schema check accepts any text where the contract says `Version`, so a reply with a
+/// malformed version, or a commit in its place, passes the contract tests.
+#[test]
+fn the_check_refuses_a_version_outside_the_grammar() {
+    let versions = |version: &str| {
+        let release = format!(
+            r#"{{"version":"{version}","commit":"0123456789abcdef0123456789abcdef01234567","releasedAt":1}}"#
+        );
+        format!(r#"{{"template":{{"raw":"a","shown":"a"}},"versions":[{release}]}}"#)
+    };
+    assert!(!is_refused(
+        "listTemplateVersions",
+        reply(200, &versions("2.1-b"))
+    ));
+    for refused in ["2.01", "2.0-a.lock", "0123456789abcdef", "2.0@1"] {
+        assert!(
+            is_refused("listTemplateVersions", reply(200, &versions(refused))),
+            "{refused}"
+        );
+    }
+}

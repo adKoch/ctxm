@@ -6,7 +6,7 @@ the schemas cannot: which need each operation serves, the core function and the 
 escaped, how the server keeps other web pages out, and what stays CLI-only. `scripts/check-api.sh` validates the
 document as OpenAPI 3.x (it runs in `scripts/check.sh`).
 
-Sources: REQ-001 §4.8 and §6, REQ-003 §2.3, REQ-004, REQ-009 §2.4, §2a.4, §2a.7, ADR-002, ADR-008, ADR-014, ADR-017,
+Sources: REQ-001 §4.8 and §6, REQ-003 §2.3, REQ-004, REQ-009 §2.4, §2a.4, §2a.7, REQ-010 §2.7 and A1.2, ADR-002, ADR-008, ADR-014, ADR-017,
 ADR-022. The CLI's behaviour
 (`../cli.md`) is the reference: an operation answers what the matching command prints, in the same words.
 
@@ -18,9 +18,10 @@ raw and percent-encoded.
 |---|---|---|---|---|
 | browse | `getLibrary` | `GET /library` | the CLI's library resolution, `GitLibrary::commit` | the `library` record |
 | browse | `listTemplates` | `GET /templates` | `LibraryStore::list_templates`, `Manifest::parse`, `library::lineage` | `templates` |
-| browse | `getTemplate` | `GET /templates/detail?name=` | `LibraryStore::read_template`, `Manifest::parse`, `library::lineage` | (the `template.toml`) |
+| browse | `getTemplate` | `GET /templates/detail?name=[&version=]` | `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`; at a version in the library `ReleaseStore::open_commit` opens at its release (`Releases::find`) | (the `template.toml`) |
+| browse (REQ-010 §2.7) | `listTemplateVersions` | `GET /templates/versions?name=` | `Releases::of_template`, `Releases::latest_first` | `show` (records `version`) |
 | browse | `getFragment` | `GET /fragments?path=` | `LibraryStore::{fragment_exists, read_fragment, is_executable, list_fragment_files}` | none |
-| preview | `previewTemplate` | `GET /templates/preview?name=` | `library::flatten` (`Flattened`) | `show` |
+| preview | `previewTemplate` | `GET /templates/preview?name=[&version=]` | `library::flatten` (`Flattened`); at a version `library::flatten_at` | `show`, `show <template>@<version>` |
 | compose | `composeTemplate` | `POST /templates/compose` | `library::compose` (a `follow` flag per source), then `LibraryWriter::store_copy` | none |
 | describe (REQ-003 §2.3) | `setTemplateDescription` | `POST /templates/description` | `LibraryWriter::store_description` | none |
 | author (REQ-004) | `getTemplateForEditing` | `GET /templates/edit?name=` | `LibraryStore::{read_template, read_fragment, is_executable, list_fragment_files}`, `plan_template_edit` (marks) | none |
@@ -41,8 +42,8 @@ raw and percent-encoded.
 - **Projects** are only the registered ones (`../cli.md`, the registry). `project` is the absolute path as the
   registry lists it; any other path is `not-registered`, so the server never reads or writes a folder the user did
   not apply a template to. A registered folder that is gone is listed `missing`, never an error (ADR-004).
-- **Template names** are checked alike on every template operation (read, preview, compose, describe, create,
-  save, check): a malformed
+- **Template names** are checked alike on every template operation (read, preview, versions, compose, describe,
+  create, save, check): a malformed
   one (`../x`, `a/.git`, `.GIT/x`) is `400 invalid-name`, never `404`, as the library can never hold it.
 - **Lineage** (REQ-006, contract 0.5.0): each `listTemplates` entry and the `getTemplate` answer carry `lineage`,
   what the template inherits from: its `direct` links, the templates reached through them (`indirect`, with the
@@ -50,7 +51,19 @@ raw and percent-encoded.
   `forked-from` sources (`forked`, with their commit). `inLibrary` says whether the library holds the template now
   (a deleted copy source, a missing link). A link cycle, a missing or unreadable linked template is the lineage's
   `problem` (the preview's words), never a refusal; a listed template whose `template.toml` cannot be read has
-  `lineage: null` beside its `problem`.
+  `lineage: null` beside its `problem`. At a version (below), `inLibrary` and the links are the release's.
+- **Versions** (REQ-010 §2.7, A1.2, contract 0.7.0): `listTemplateVersions` lists a template's releases (`version`,
+  its `commit`, `releasedAt` in Unix seconds) the latest first, in the order `ctxm show` prints them: `x.y[.z]` as
+  numbers, highest first, equal numbers by release time, newest first. Empty for a template never released;
+  `404 template-not-found` when the library holds neither the template nor a release of it. `getTemplate` and
+  `previewTemplate` take `version=` and then answer the template as that release holds it, everything it links
+  included, with the release's `commit` and the `version` read (`null` without one). The version is a pattern in
+  the contract, never a list, and the core's grammar decides: `..`, `2.0/x`, `2.0@1` or `2.01` is
+  `400 invalid-version`, a version the template has no release of `404 version-not-found`. A read at a version is
+  read-only: `getTemplateForEditing` and the writes take no version (a `version` parameter or field is
+  `400 bad-request`, as any the operation does not name), and a write sent with a release's `commit` as `readAt` is
+  `409 library-changed` unless the library is still at that commit, where the release and the template now are one
+  content: only the template as the library holds it now is ever written.
 - **Compose** takes `sources: [{ template, follow }]` in order and an optional `description` (ADR-017): a followed
   source becomes a `link` entry and follows that template's changes, a copied one's entries are copied and recorded
   in `forked-from`. A copied and a followed source that set one variable, or use one fragment for one target, are
@@ -233,10 +246,10 @@ An error is `{ "error": <word>, "message": <escaped text>, "cli": {"code": 1, "m
 
 | Status | Words |
 |---|---|
-| 400 | `bad-request`, `invalid-name`, `no-sources`, `duplicate-source` |
+| 400 | `bad-request`, `invalid-name`, `invalid-version`, `no-sources`, `duplicate-source` |
 | 401 | `unauthorized` |
 | 403 | `forbidden`, `denied-path` |
-| 404 | `template-not-found`, `fragment-not-found`, `not-registered`, `not-listed` |
+| 404 | `template-not-found`, `version-not-found`, `fragment-not-found`, `not-registered`, `not-listed` |
 | 409 | `missing`, `not-managed`, `not-applied`, `not-conflicted`, `markers-left`, `unreadable`, `template-exists`, `fragment-exists`, `conflicting-fragment`, `variable-clash`, `entry-clash`, `not-kept`, `overlapping-fragments`, `shared-fragment`, `occupied`, `detached-head`, `plan-changed`, `library-changed`, `unsaved-changes`, `no-draft`, `draft-unreadable` |
 | 413, 415 | `too-large`, `unsupported-media-type` |
 | 422 | `library-error`, `nothing-to-copy`, `plan-refused` |

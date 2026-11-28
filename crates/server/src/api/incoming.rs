@@ -141,5 +141,5 @@ fn plan(
         project: &builtins,
     };
     let planned = plan_update(Library::of(library), &project.files, &request);
-    planned.map_err(|error| refusal::plan_refused(error.to_string()))
+    planned.map_err(refusal::update)
 }

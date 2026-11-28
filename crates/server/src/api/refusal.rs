@@ -5,9 +5,11 @@ use axum::http::StatusCode;
 use ctxm_core::draft::{DraftError, PreviewError};
 use ctxm_core::history::HistoryError;
 use ctxm_core::library::{
-    escaped, AuthorError, ComposeError, CopyError, LibraryError, StoreError, WriteError,
+    escaped, AuthorError, ComposeError, CopyError, LibraryError, StoreError, VersionError,
+    WriteError,
 };
 use ctxm_core::resolve::ResolveError;
+use ctxm_core::update::UpdateError;
 use ctxm_library_git::OpenError;
 
 use super::ApiError;
@@ -27,12 +29,25 @@ pub fn library(error: LibraryError) -> ApiError {
         LibraryError::UnknownTemplate {
             linked_from: None, ..
         } => ApiError::new(NOT_FOUND, "template-not-found", message),
+        LibraryError::UnknownVersion {
+            linked_from: None, ..
+        } => ApiError::new(NOT_FOUND, "version-not-found", message),
         _ => ApiError::new(UNPROCESSABLE, "library-error", message),
     }
 }
 
 pub fn store(error: StoreError) -> ApiError {
     library(LibraryError::Store(error))
+}
+
+/// A version a request names that the grammar refuses: malformed, as a name is, before the
+/// library is read (REQ-010 A1.1).
+pub fn version(error: VersionError) -> ApiError {
+    ApiError::new(
+        StatusCode::BAD_REQUEST,
+        "invalid-version",
+        error.to_string(),
+    )
 }
 
 pub fn opening(error: OpenError) -> ApiError {
@@ -121,7 +136,21 @@ pub fn resolve(error: ResolveError) -> ApiError {
     }
 }
 
-/// An update that cannot be planned (`plan_update`'s refusal), as `ctxm update --dry-run` fails.
+/// An update that cannot be planned, as `ctxm update --dry-run` refuses it: a recorded version
+/// whose release moved or is gone (`Pin`), a commit the library does not hold or cannot tell
+/// apart (`UnknownCommit`, `Commit`), a template not applied, a plan that fails. Each variant is
+/// named, so a new one fails to build here until it has its word.
+pub fn update(error: UpdateError) -> ApiError {
+    match &error {
+        UpdateError::Pin(_)
+        | UpdateError::UnknownCommit(_)
+        | UpdateError::Commit(_)
+        | UpdateError::NotApplied(_)
+        | UpdateError::Plan(_) => plan_refused(error.to_string()),
+    }
+}
+
+/// A project state the update or the draft cannot be planned from.
 pub fn plan_refused(message: String) -> ApiError {
     ApiError::new(UNPROCESSABLE, "plan-refused", message)
 }
