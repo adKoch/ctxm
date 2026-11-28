@@ -11,6 +11,11 @@ pub enum DraftError {
     Project(ProjectError),
     /// `draft.toml` is not valid TOML or does not follow the format.
     Unreadable(String),
+    /// A key the draft holds is read only from the format version that added it.
+    NeedsVersion {
+        key: &'static str,
+        version: u32,
+    },
     UnsupportedVersion(u32),
     InvalidTemplate {
         name: String,
@@ -67,6 +72,10 @@ impl fmt::Display for DraftError {
         match self {
             Self::Project(error) => error.fmt(formatter),
             Self::Unreadable(message) => write!(formatter, "draft.toml is invalid: {message}"),
+            Self::NeedsVersion { key, version } => write!(
+                formatter,
+                "draft.toml is invalid: `{key}` needs format version {version}"
+            ),
             Self::UnsupportedVersion(found) => write!(
                 formatter,
                 "draft.toml has format version {found}, which this ctxm cannot read"

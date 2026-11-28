@@ -12,6 +12,11 @@ pub enum HistoryError {
     Project(ProjectError),
     /// The lock is not valid TOML or does not follow the format.
     Unreadable(String),
+    /// A key the lock holds is read only from the format version that added it.
+    NeedsVersion {
+        key: &'static str,
+        version: u32,
+    },
     /// `.ctxm/own.toml`, the applied own layer, is not valid TOML, of another version, or does
     /// not follow the format.
     OwnLayerUnreadable(String),
@@ -83,6 +88,10 @@ impl fmt::Display for HistoryError {
         match self {
             Self::Project(error) => error.fmt(formatter),
             Self::Unreadable(message) => write!(formatter, "ctxm.lock is invalid: {message}"),
+            Self::NeedsVersion { key, version } => write!(
+                formatter,
+                "ctxm.lock is invalid: `{key}` needs format version {version}"
+            ),
             Self::OwnLayerUnreadable(message) => {
                 write!(formatter, "own.toml is invalid: {message}")
             }

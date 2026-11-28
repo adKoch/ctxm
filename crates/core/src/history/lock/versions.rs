@@ -83,6 +83,6 @@ fn check_replaced_template(lock: &LockFile) -> Result<(), HistoryError> {
     Ok(())
 }
 
-fn needs_version(key: &str, version: u32) -> HistoryError {
-    HistoryError::Unreadable(format!("`{key}` needs format version {version}"))
+fn needs_version(key: &'static str, version: u32) -> HistoryError {
+    HistoryError::NeedsVersion { key, version }
 }

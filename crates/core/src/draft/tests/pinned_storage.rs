@@ -67,8 +67,11 @@ fn a_format_1_draft_that_holds_pins_is_refused_as_unreadable() {
 
     let refused = read_draft(&project).unwrap_err();
 
-    let message = "`pins` needs format version 2".to_string();
-    assert_eq!(refused, DraftError::Unreadable(message));
+    let expected = DraftError::NeedsVersion {
+        key: "pins",
+        version: 2,
+    };
+    assert_eq!(refused, expected);
 }
 
 // catches: a pin left in `draft.toml` after its template was taken out of the draft.
