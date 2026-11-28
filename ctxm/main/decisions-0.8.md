@@ -576,3 +576,9 @@ file at the RC.
 - 4J fix r1 (6c12cfaa). Main accepts the one edge case nit 4 changed: the author checks skip a listed file the store
   cannot then read, as the release plan already did (no store does that; one rule for both). The `LayerKey` access
   for tests goes to 4P as a note.
+- 4L submitted. Main accepts the one behaviour change (a multi-line planning error puts "nothing was written" on its
+  own line) and the parts left (`Show`, `Resolve`, `Serve` keep one inline field each; `per-command-exit-codes` was
+  optional). Its three proposals go to 4Q's notes (cli and `tests/e2e/src`, next there). 4L carries a boundary part
+  (the `--yes` text echoed): the inspector does not skip it.
+- 18:00: the Opus rule for inspector and foundation-worker ended (owner, until 2026-11-28 18:00). From now on they run
+  on their files' models; the 4J inspector r2 started 17:52 on Opus and finishes so.
