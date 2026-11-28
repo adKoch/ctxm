@@ -210,3 +210,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 18:25: 4P r1: reviewer PASS, inspector 1 blocking (wiki note) + 12 nits; fix r1 running. Only writer now: 4P fix. 4Q/4R wait for 4P.
 - 18:42: 4P merged (37c4a2b5, 2 rounds). 4Q (standard-worker, cli) and 4R (foundation-worker, server/contract/web client, boundary yes) start from main.
 - 19:03: 4Q submitted (451bf126); inspector ∥ reviewer r1. 4R running.
+- 19:11: 4Q r1: reviewer PASS, inspector 2 blocking + 13 nits; fix r1 running (two proposals taken in). 4R submitted (c81926d6), four points ruled; inspector ∥ reviewer r1.
