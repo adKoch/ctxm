@@ -47,7 +47,7 @@ pub fn run(
         Command::Apply(arguments) => apply::run(arguments, environment, output),
         Command::Templates => templates::list(environment, output),
         Command::Show { template } => templates::show(template, environment, output),
-        Command::Status => status::show(output),
+        Command::Status => status::show(environment, output),
         Command::Diff(arguments) => diff::show(arguments, environment, output),
         Command::Update(arguments) => update::run(arguments, environment, output),
         Command::Unapply(arguments) => unapply::run(arguments, environment, output),

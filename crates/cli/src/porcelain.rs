@@ -28,7 +28,7 @@ pub use plan::{
 };
 pub use projects::{outcome, project, uncommitted, unknown_working_tree};
 pub use release::{file_path, release, release_file, released, released_mode};
-pub use versions::{library_warning, versions};
+pub use versions::{clash, library_warning, version_warning, versions};
 
 use crate::location::LibraryLocation;
 
@@ -74,10 +74,14 @@ fn entry(entry: &FlatEntry) -> String {
     record("entry", &fields)
 }
 
-/// `applied <name> <source> <commit>`: a template applied to the project, with its pin
-/// (`status`).
+/// `applied <name> <source> <commit> [<version>]`: a template applied to the project, with its
+/// pin (`status`). The version is the trailing field of a version pin and is absent for a commit
+/// pin, so the record of a commit pin is the one 0.7 printed.
 pub fn applied(template: &AppliedTemplate) -> String {
-    record("applied", &pinned(template))
+    let version = template.pin.version().map(ToString::to_string);
+    let mut fields = pinned(template).to_vec();
+    fields.extend(version.as_deref());
+    record("applied", &fields)
 }
 
 /// `<name> <source> <commit>`: the fields every record of a template with its pin starts with.

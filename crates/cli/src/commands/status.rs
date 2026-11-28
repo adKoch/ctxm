@@ -1,28 +1,34 @@
 //! `ctxm status`: which managed files are conflicted, and which the user changed since ctxm
 //! wrote them (ADR-014 §2). Reads only; the project is the current directory (after `-C`).
-//! Exits 2 while a conflict is left.
+//! Exits 2 while a conflict is left. Beside them it warns of the versions the templates are at
+//! (REQ-010 f, g), read against the library when there is one.
 
 use ctxm_core::history::{load_history, AppliedTemplate, History, HistoryError, ManagedFile};
 use ctxm_core::library::{escaped, OWN_LAYER};
-use ctxm_core::status::{project_status, FileState, FileStatus, ProjectStatus};
+use ctxm_core::status::{project_status, FileState, FileStatus, ProjectStatus, ProjectVersions};
 use ctxm_project_fs::ProjectDir;
 
+use super::apply::review::named_at_pin;
+use crate::environment::Environment;
 use crate::error::{shown, CliError};
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
 
+mod versions;
+
 /// The project's own layer, for people (REQ-009 §2a.7); the lock and porcelain write `.`. The
 /// one name `status`, `apply` and `draft` use.
 pub(super) const OWN: &str = "the project's own";
 
-pub fn show(output: &Output) -> Result<ExitStatus, CliError> {
+pub fn show(environment: &Environment, output: &Output) -> Result<ExitStatus, CliError> {
     let status = project_status(&project()).map_err(broken_history)?;
     let status = status.ok_or_else(not_managed)?;
+    let facts = versions::read(&status.templates, environment, output)?;
     if output.is_porcelain() {
-        print_records(&status, output)?;
+        print_records(&status, facts.as_ref(), output)?;
     } else {
-        print_summary(&status, output)?;
+        print_summary(&status, facts.as_ref(), output)?;
     }
     Ok(conflicts_status(status.conflicted_files()))
 }
@@ -60,9 +66,16 @@ pub(super) fn not_managed() -> CliError {
     ))
 }
 
-fn print_records(status: &ProjectStatus, output: &Output) -> Result<(), CliError> {
+fn print_records(
+    status: &ProjectStatus,
+    facts: Option<&ProjectVersions>,
+    output: &Output,
+) -> Result<(), CliError> {
     for template in &status.templates {
         output.line(&porcelain::applied(template))?;
+    }
+    if let Some(facts) = facts {
+        versions::print_records(facts, output)?;
     }
     for file in &status.files {
         output.line(&porcelain::managed_file(file))?;
@@ -70,9 +83,16 @@ fn print_records(status: &ProjectStatus, output: &Output) -> Result<(), CliError
     Ok(())
 }
 
-fn print_summary(status: &ProjectStatus, output: &Output) -> Result<(), CliError> {
+fn print_summary(
+    status: &ProjectStatus,
+    facts: Option<&ProjectVersions>,
+    output: &Output,
+) -> Result<(), CliError> {
     for template in &status.templates {
         output.line(&output.stdout_style().bold(&applied(template)))?;
+    }
+    if let Some(facts) = facts {
+        versions::print_summary(facts, output)?;
     }
     let files = status.files.iter().map(|file| &file.file);
     let several = status.templates.len() > 1 || has_own_layer(files);
@@ -90,7 +110,7 @@ fn print_summary(status: &ProjectStatus, output: &Output) -> Result<(), CliError
 fn applied(template: &AppliedTemplate) -> String {
     format!(
         "template {} (commit {}, source {})",
-        escaped(&template.name),
+        named_at_pin(template),
         escaped(template.pin.commit()),
         escaped(&template.source)
     )

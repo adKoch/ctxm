@@ -38,8 +38,10 @@ pub enum Command {
         #[arg(value_name = "TEMPLATE[@VERSION]")]
         template: String,
     },
-    /// List the project's managed files: conflicted, or unchanged, modified or missing since ctxm
-    /// wrote them.
+    /// List the project's templates with their versions, warnings of the versions they are at
+    /// (never released, a newer version, a link to an older one, two versions writing one entry),
+    /// and the managed files: conflicted, or unchanged, modified or missing since ctxm wrote them.
+    /// Exits 2 while a file is conflicted, else 0; 1 when a version's release moved or is gone.
     Status,
     /// Show local changes to managed files as a unified diff, from what ctxm wrote to the disk;
     /// or the incoming update, or a file's stored original.
