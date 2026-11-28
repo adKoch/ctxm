@@ -431,3 +431,11 @@ file at the RC.
   Both scopes name that file; the rest is disjoint (5B: web, server; 4G: `core/src/status/**`). Accepted rather than
   holding the slot: 4G leaves `words.rs` until main says 5B merged, then merges main into its branch before adding
   its words.
+- 4G stopped before code: `clashes()` takes names only and reads every template now; the plan's notes assumed it took
+  `Listed`. Main decides within REQ-010 (the clash warning at the project's pins is in the set): option (a), 4G's scope
+  widens to `crates/core/src/library/clash.rs`, `clash/**`, `library/flatten.rs` (only `walk_list`/`layers_replacing`
+  and what carries `Listed` to them) and `wiki/pages/core/library/versions/two-versions/**` (split first, 599 of 600
+  words). `clashes_listed(library, &[Listed])`, with `clashes` calling it through `Listed::now`, so no existing caller
+  changes behaviour; the remedy trial carries `Listed`. The one-layer case is built in `status/` with
+  `ReadFrom::Commit(opened)`; `update/pinned.rs` stays as it is. Reason: core is 4G's turn under the crate rule, so a
+  separate item would only add a hand-over.
