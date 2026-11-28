@@ -43,8 +43,7 @@ impl Marking<'_> {
     }
 
     fn file_risks(&self, landing: &Landing) -> Result<Vec<CodeRisk>, StoreError> {
-        let bytes = self.store.read_fragment(&landing.file)?.unwrap_or_default();
         let executable = self.store.is_executable(&landing.file)?;
-        Ok(risks_of(&landing.target, &bytes, executable))
+        Ok(risks_of(&landing.target, &landing.bytes, executable))
     }
 }

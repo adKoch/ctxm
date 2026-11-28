@@ -4,7 +4,6 @@
 //! gate to projects, so its review marks what `template add` marked and what came in by hand.
 
 use super::review::{review_since, ReleasedTemplate};
-use super::template_files::read_file;
 use super::{CodeMark, ReviewedFile, TemplateFile};
 use crate::apply::risks_of;
 use crate::library::handle::Library;
@@ -57,10 +56,8 @@ fn entry_marks(
 ) -> Result<Vec<Landed>, StoreError> {
     let mut landed = Vec::new();
     for landing in landings(store, fragment)? {
-        let Some(state) = read_file(store, &landing.file)? else {
-            continue;
-        };
-        for risk in risks_of(&landing.target, &state.bytes, state.executable) {
+        let executable = store.is_executable(&landing.file)?;
+        for risk in risks_of(&landing.target, &landing.bytes, executable) {
             let mark = CodeMark {
                 target: landing.target.clone(),
                 risk,

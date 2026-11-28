@@ -6,7 +6,7 @@ use super::AuthorError;
 use crate::apply::format::handler_for;
 use crate::handler::HandlerError;
 use crate::library::landing::landings;
-use crate::library::{EntryProblem, FragmentItem, Item, LibraryError, LibraryStore};
+use crate::library::{EntryProblem, FragmentItem, Item, LibraryError};
 use crate::merge_type::MergeType;
 
 /// Checks the entries of template `template` over the library as it will be after the save.
@@ -37,10 +37,9 @@ impl<'a> MergeTypeCheck<'a> {
             return Ok(());
         };
         for landing in landings(self.store, fragment)? {
-            let bytes = self.store.read_fragment(&landing.file)?.unwrap_or_default();
-            let handler = handler_for(&landing.target, &[], &bytes);
+            let handler = handler_for(&landing.target, &[], &landing.bytes);
             handler
-                .check_merge_type(&landing.target, &bytes, merge_type)
+                .check_merge_type(&landing.target, &landing.bytes, merge_type)
                 .map_err(|error| self.refuse(number, error))?;
         }
         Ok(())
