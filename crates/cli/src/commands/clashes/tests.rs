@@ -28,6 +28,7 @@ fn the_unread_note_of_a_turn_names_its_project() {
     );
 }
 
+// catches: a plan whose clashes were read getting a "left out" note, as if they were not.
 #[test]
 fn clashes_that_were_read_give_no_note() {
     assert_eq!(

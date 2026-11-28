@@ -7,7 +7,7 @@ use std::ffi::OsString;
 
 use clap::error::ErrorKind;
 
-use crate::error::{escaped_cut, CliError};
+use crate::error::{escaped_within, CliError};
 use crate::exit::ExitStatus;
 use crate::output::Output;
 
@@ -49,8 +49,8 @@ fn refuse(error: &clap::Error, arguments: &[OsString], output: &Output) -> ExitS
 /// clap's statement of what is wrong, escaped and cut, with the help of the command it is about.
 fn refusal(error: &clap::Error, arguments: &[OsString]) -> CliError {
     CliError::NotUnderstood {
-        statement: escaped_cut(&statement_of(&error.to_string()), SHOWN_LENGTH),
-        help: format!("{} --help", command_path::of(arguments).join(" ")),
+        statement: escaped_within(&statement_of(&error.to_string()), SHOWN_LENGTH),
+        command: command_path::of(arguments),
     }
 }
 

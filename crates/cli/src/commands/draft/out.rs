@@ -5,10 +5,12 @@
 //! warning (or `clash` records), as `draft show` gives it.
 
 use std::fs;
+use std::iter::once;
 use std::path::{Path, PathBuf};
 
 use ctxm_core::draft::DraftPreview;
 use ctxm_core::history::{FileChange, ProjectFiles, WritePlan};
+use ctxm_core::library::PlanClashes;
 use ctxm_project_fs::ProjectDir;
 
 use super::printed::print;
@@ -27,8 +29,12 @@ pub fn write(preview: &DraftPreview, folder: &Path, output: &Output) -> Result<(
     fs::create_dir_all(&folder).map_err(|error| CliError::io("create", &folder, &error))?;
     ProjectDir::new(&folder).write_all(&plan).map_err(failed)?;
     clashes::note_unread(&preview.clashes, output);
-    print_written(&folder, plan.changes().len(), output)?;
-    print(&clashes::in_form_of(&preview.clashes, output), output)
+    let files = plan.changes().len();
+    let lines = match output.is_porcelain() {
+        true => records(&folder, files, &preview.clashes),
+        false => summary(&folder, files, &preview.clashes),
+    };
+    print(&lines, output)
 }
 
 fn current_folder() -> Result<PathBuf, CliError> {
@@ -100,16 +106,19 @@ fn result_plan(preview: &DraftPreview) -> Result<WritePlan, CliError> {
     WritePlan::new(changes.collect()).map_err(failed)
 }
 
-fn print_written(folder: &Path, files: usize, output: &Output) -> Result<(), CliError> {
-    if output.is_porcelain() {
-        let line = porcelain::draft_out(&folder.to_string_lossy(), files);
-        return output.line(&line);
-    }
-    print(
-        &[format!(
-            "Wrote {files} files of the draft's result to {}; the project is unchanged.",
-            shown(folder)
-        )],
-        output,
-    )
+/// The `draft-out` record, then the plan's `clash` records.
+fn records(folder: &Path, files: usize, clashes: &PlanClashes) -> Vec<String> {
+    let record = porcelain::draft_out(&folder.to_string_lossy(), files);
+    once(record)
+        .chain(porcelain::plan_clashes(clashes))
+        .collect()
+}
+
+/// The summary, then the plan's clash warning.
+fn summary(folder: &Path, files: usize, clashes: &PlanClashes) -> Vec<String> {
+    let summary = format!(
+        "Wrote {files} files of the draft's result to {}; the project is unchanged.",
+        shown(folder)
+    );
+    once(summary).chain(clashes::lines(clashes)).collect()
 }

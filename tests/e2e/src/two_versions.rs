@@ -52,11 +52,11 @@ pub const CLASH_RECORD: &str =
 /// where a newer release, `python@1.1`, links `coding@3.0` only and so removes the clash.
 pub fn two_versions_with_a_remedy() -> ApplySandbox {
     let sandbox = two_versions_library();
-    release_manifest(&sandbox, "1.0", "coding@2.0", 100);
+    release_python(&sandbox, &PYTHON_1_0);
     for template in ["python@1.0", "godot"] {
         agreed(&sandbox, &["apply", template]);
     }
-    release_manifest(&sandbox, "1.1", "coding@3.0", 300);
+    release_python(&sandbox, &PYTHON_1_1_ON_3_0);
     sandbox
 }
 
@@ -64,20 +64,51 @@ pub fn two_versions_with_a_remedy() -> ApplySandbox {
 /// 1.1 does: an update back to it is a downgrade that keeps the clash.
 pub fn two_versions_after_a_second_release() -> ApplySandbox {
     let sandbox = two_versions_library();
-    release_manifest(&sandbox, "1.0", "coding@2.0", 100);
-    release_manifest(&sandbox, "1.1", "coding@2.0", 300);
+    release_python(&sandbox, &PYTHON_1_0);
+    release_python(&sandbox, &PYTHON_1_1_ON_2_0);
     for template in ["python@1.1", "godot"] {
         agreed(&sandbox, &["apply", template]);
     }
     sandbox
 }
 
-/// Writes `python` linking `link` under a comment of its own, so no other release shares its
-/// file; commits it and tags the commit as `python@<version>`.
-fn release_manifest(sandbox: &ApplySandbox, version: &str, link: &str, released_at: i64) {
+/// A release of `python` that links one version of `coding`.
+struct PythonRelease {
+    version: &'static str,
+    link: &'static str,
+    /// Seconds since the Unix epoch: a greater one is a newer release.
+    released_at: i64,
+}
+
+const PYTHON_1_0: PythonRelease = PythonRelease {
+    version: "1.0",
+    link: "coding@2.0",
+    released_at: 100,
+};
+
+const PYTHON_1_1_ON_3_0: PythonRelease = PythonRelease {
+    version: "1.1",
+    link: "coding@3.0",
+    released_at: 300,
+};
+
+const PYTHON_1_1_ON_2_0: PythonRelease = PythonRelease {
+    version: "1.1",
+    link: "coding@2.0",
+    released_at: 300,
+};
+
+/// Writes `python` linking the release's link under a comment of its own, so no other release
+/// shares its file; commits it and tags the commit as `python@<version>`.
+fn release_python(sandbox: &ApplySandbox, made: &PythonRelease) {
+    let PythonRelease {
+        version,
+        link,
+        released_at,
+    } = made;
     let manifest = format!("# python@{version}\n[[entry]]\nlink = \"{link}\"\n");
     sandbox.template("python", &manifest);
     let commit = sandbox.commit();
-    let tag = ReleaseTag::on(&commit, "python", version).at(released_at);
+    let tag = ReleaseTag::on(&commit, "python", version).at(*released_at);
     release(&sandbox.library, &tag);
 }

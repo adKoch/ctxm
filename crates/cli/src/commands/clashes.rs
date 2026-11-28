@@ -9,7 +9,6 @@ use ctxm_core::library::{escaped, ClashGroup, PlanClashes};
 
 use crate::error::{note_reason, shown};
 use crate::output::Output;
-use crate::porcelain;
 
 /// The group's headline, then each entry the two pins share, indented.
 pub fn group_lines(group: &ClashGroup) -> Vec<String> {
@@ -53,15 +52,6 @@ pub fn unread_note(clashes: &PlanClashes, project: Option<&str>) -> Option<Strin
         ),
         None => format!("note: version clashes left out: {reason}"),
     })
-}
-
-/// The warning in the form `output` prints: the `clash` records with `--porcelain`, else the
-/// lines (`lines`).
-pub fn in_form_of(clashes: &PlanClashes, output: &Output) -> Vec<String> {
-    match output.is_porcelain() {
-        true => porcelain::plan_clashes(clashes),
-        false => lines(clashes),
-    }
 }
 
 #[cfg(test)]

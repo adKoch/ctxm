@@ -41,3 +41,28 @@ fn the_value_of_an_option_is_not_read_as_a_command() {
     let line = refusal_of(&["ctxm", "-C", "draft", "apply", "--nope"]);
     assert!(line.ends_with("; see `ctxm apply --help`"), "{line}");
 }
+
+// catches: a mistyped command followed by a root command's name (`ctxm drfat show`) giving a hint
+// to the help of a command the line never reached.
+#[test]
+fn the_hint_stops_at_the_word_clap_refused() {
+    for line in [["ctxm", "drfat", "show"], ["ctxm", "tempalte", "status"]] {
+        let refusal = refusal_of(&line);
+        assert!(refusal.ends_with("; see `ctxm --help`"), "{refusal}");
+    }
+}
+
+// catches: the cut counting the text before escaping, so 300 bidi marks print as about 2,400
+// characters where the docs promise 300.
+#[test]
+fn three_hundred_bidi_marks_print_at_most_three_hundred_characters() {
+    let refusal = refusal_of(&["ctxm", &"\u{202e}".repeat(300)]);
+    let (statement, _hint) = refusal.split_once("; see `").expect("a hint");
+    assert!(!statement.contains('\u{202e}'), "{statement}");
+    assert!(statement.ends_with("..."), "{statement}");
+    assert!(
+        statement.chars().count() <= 303,
+        "{}",
+        statement.chars().count()
+    );
+}

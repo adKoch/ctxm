@@ -167,3 +167,6 @@ fn a_broken_file_is_an_error_and_is_not_overwritten() {
     assert!(write_library(&file, Path::new("/a")).is_err());
     assert_eq!(fs::read_to_string(&file).unwrap(), "library = [");
 }
+
+#[cfg(unix)]
+mod files;

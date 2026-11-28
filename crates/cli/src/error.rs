@@ -25,8 +25,11 @@ pub enum CliError {
     /// A failure with its own message: the library, the config file, the file system.
     Failed(String),
     /// A command line clap cannot understand: clap's statement, already escaped and cut, and the
-    /// help command of the command it was for.
-    NotUnderstood { statement: String, help: String },
+    /// names of the command it was for, `ctxm` first, whose help the refusal points to.
+    NotUnderstood {
+        statement: String,
+        command: Vec<String>,
+    },
 }
 
 impl CliError {
@@ -68,6 +71,24 @@ pub fn escaped_cut(text: &str, length: usize) -> String {
     escaped(&cut(text, length))
 }
 
+/// The text escaped, cut with `...` where it would print more than `length` characters: unlike
+/// `escaped_cut` the cut counts the escapes (a bidi mark prints as the 8 characters of
+/// `\u{202e}`), so a line promised to be at most `length` long is. An escape is kept whole or
+/// left out.
+pub fn escaped_within(text: &str, length: usize) -> String {
+    let mut shown = String::new();
+    let mut shown_length = 0;
+    for character in text.chars() {
+        let next = escaped(character.encode_utf8(&mut [0; 4]));
+        shown_length += next.chars().count();
+        if shown_length > length {
+            return format!("{shown}...");
+        }
+        shown.push_str(&next);
+    }
+    shown
+}
+
 /// The text's first `length` characters, with `...` when there were more.
 fn cut(text: &str, length: usize) -> String {
     let start: String = text.chars().take(length).collect();
@@ -105,8 +126,8 @@ impl fmt::Display for CliError {
             Self::OutputClosed => write!(formatter, "the output was closed"),
             Self::OutputNotOpen(run) => formatter.write_str(run.refusal()),
             Self::Failed(message) => formatter.write_str(message),
-            Self::NotUnderstood { statement, help } => {
-                write!(formatter, "{statement}; see `{help}`")
+            Self::NotUnderstood { statement, command } => {
+                write!(formatter, "{statement}; see `{} --help`", command.join(" "))
             }
         }
     }
