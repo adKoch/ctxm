@@ -1,12 +1,20 @@
 // The decisions that keep the browser check inside its boundary: which programs it starts, where the browser
-// writes, that the browser listens nowhere, which processes a stop may signal. Each one takes what an adapter read
-// and answers, or throws a Refusal; none reads a file, starts a process or looks at the clock, so
-// scripts/browser/tests/guards.test.mjs sends each abuse case without a browser.
+// writes, that the browser listens nowhere, which processes a stop may signal, which folder a stop may remove. Each
+// one takes what an adapter read and answers, or throws a Refusal; none reads a file, starts a process or looks at
+// the clock. Where their abuse cases are sent, all in scripts/browser/tests/: guards.test.mjs to each guard itself;
+// start.test.mjs through the browser's start and its second reading of the listeners, with doubles (chromium.mjs);
+// children.test.mjs through the children's port and the server's start; listeners.test.mjs to the kernel's tables.
+// The kill check (kill-check.mjs) sends the KILL to the real browser in every run of scripts/browser-check.sh.
 
 import { isAbsolute, relative, sep } from "node:path";
 
 /** A check that said no. The caller starts nothing, or stops what it started, and reports the message. */
 export class Refusal extends Error {}
+
+// The browser's temporary folder (browser-surroundings.mjs makes it): in /tmp, because a socket's path holds 108
+// bytes at most, then mkdtemp's six characters.
+export const BROWSER_TEMPORARY_PREFIX = "/tmp/ctxm-browser-";
+const BROWSER_TEMPORARY = new RegExp(`^${BROWSER_TEMPORARY_PREFIX}[0-9A-Za-z]{6}$`);
 
 // What the `browser` shell exports (nix/named-shells.nix, `lib.getExe pkgs.chromium`): Chromium's own path in the
 // store.
@@ -72,6 +80,19 @@ export function refuseDetachedChild(options) {
 export function refuseProfileOutsideCache(cacheFolder, profile) {
   if (!isInside(cacheFolder, profile)) {
     throw new Refusal("the browser's profile folder is not inside the cache folder; nothing was started");
+  }
+}
+
+/**
+ * A temporary folder the check removes on another process's word (the kill check's holder) has the form of the
+ * browser's, `/tmp/ctxm-browser-` and six letters or digits, or is not removed.
+ * @param {string | undefined} path
+ */
+export function refuseTemporaryNotTheBrowsers(path) {
+  if (!BROWSER_TEMPORARY.test(path ?? "")) {
+    throw new Refusal(
+      `a temporary folder to remove is not of the browser's form (${BROWSER_TEMPORARY_PREFIX}XXXXXX); nothing was removed`,
+    );
   }
 }
 

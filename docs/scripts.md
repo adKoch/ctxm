@@ -13,7 +13,7 @@ is stopped in the middle).
 |---|---|
 | `scripts/build.sh` | the web UI into `web/dist/` (`vite build`, then a check of the page against the server's CSP), then `cargo build` of the workspace |
 | `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of `scripts/` (`node --test` on the files `scripts/lib/script-tests.sh` names), then the web UI's tests (`vitest run`); before any test it refuses (exit 1) when a named test file is missing, a `*.test.mjs` under `scripts/` is not named there, or `web/dist/` or its `index.html` is missing (the server's tests need the built web UI: run `scripts/build.sh` first), and it fails, naming the files, when a test file holds no test |
-| `scripts/lint.sh` | refuses (exit 1), naming them, stand-ins (extension-less, `tests/standins/`) whose first line is neither `#!/usr/bin/env node` nor `#!/usr/bin/env bash`, and folders under `scripts/` it cannot read (as does `scripts/format.sh`); shellcheck on every `scripts/**/*.sh` and the bash stand-ins; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text; for the scripts' `.mjs` and the Node stand-ins (each checked as a copy at its own path with `.mjs` added, which the findings name): `biome ci` with `scripts/biome.json` and `tsc` with `scripts/tsconfig.json` (`checkJs`, strict but for `noImplicitAny`: a parameter without a type is allowed; a wrong type, a value that may be `undefined` or `null` where a type without them is declared, and an unknown name or property are not; no DOM types, but for `scripts/browser/lib/look.mjs`, whose code runs in the page: `scripts/tsconfig.in-page.json`), both using the packages of `web/` |
+| `scripts/lint.sh` | refuses (exit 1), naming them, stand-ins (extension-less, `tests/standins/`) whose first line is neither `#!/usr/bin/env node` nor `#!/usr/bin/env bash`, and folders under `scripts/` it cannot read (as does `scripts/format.sh`); shellcheck on every `scripts/**/*.sh` and the bash stand-ins; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text; for the scripts' `.mjs` and the Node stand-ins (each checked as a copy at its own path with `.mjs` added, which the findings name): `biome ci` with `scripts/biome.json` and `tsc` with `scripts/tsconfig.json` (`checkJs`, strict but for `noImplicitAny`: a parameter without a type is allowed; a wrong type, a value that may be `undefined` or `null` where a type without them is declared, and an unknown name or property are not; no DOM types, but for `scripts/browser/lib/in-page/`, whose code runs in the page: `scripts/tsconfig.in-page.json`), both using the packages of `web/` |
 | `scripts/format.sh` | `cargo fmt`, `biome check --write` (in `web/`) and `biome check --write` of the scripts' `.mjs` and Node stand-ins (formatting and import order) in place |
 | `scripts/check-wiki.sh` | the wiki's limits, front matter and READMEs (`wiki/guidelines.md`) and that every page opens with a one-sentence summary under its title; any of these failing fails the check |
 | `scripts/check-api.sh` | validates the API contract `docs/api/openapi.yaml` as OpenAPI 3.x with vacuum (rules `docs/api/ruleset.yaml`, offline; warnings fail too) |
@@ -22,7 +22,7 @@ is stopped in the middle).
 | `scripts/check-hidden-characters.sh` | fails when a raw bidirectional or zero-width character (U+202A-U+202E, U+2066-U+2069, U+200B-U+200F, U+FEFF) sits in `scripts/`, `crates/`, `web/src/`, `web/stub/`, `web/tests/`, `tests/`, `nix/`, `flake.nix`, `wiki/`, `docs/`, the archive `agents/` and `records/`, and `web/*.ts` (every file there, tracked or not, binary ones too, but for the agents' git-ignored scratch folders `agents/<role>/tmp-task/`), naming the file and line; a byte order mark under `tests/vectors/` (the merge cases about it) is allowed |
 | `scripts/check-default-shell.sh` | fails when the default dev shell, the released `ctxm` or its source archive would pull Chromium, the audit's tools or the advisory data (`flake.nix`'s `audit` and `browser` shells); each advisory input is replaced by a stand-in while evaluating, with two sets (of other content and another date), so it fetches and builds nothing (short of a fetch by the flake's own code, which happens while evaluating) and sees any use of an input that changes a checked derivation; also fails when a checked closure holds an advisory input at the path `flake.lock` records (a fetch by the flake's own code), when the host's Nix does not date a stand-in from its files (a use of an input's date alone would go unseen), when a named shell's `CTXM_SHELL` is not its name, or when `CTXM_SCRIPT`, `CTXM_SETPRIV`, `CTXM_CHROMIUM`, `CTXM_CARGO_AUDIT` or `CTXM_OSV_SCANNER` is not a store path of its program; from a plain shell it first enters the tree's default shell; prints each checked derivation |
 | `scripts/check.sh` | the minimal tier: the steps above except `format.sh` and `notices.sh`, one log per step in `.cache/check/`; the summary gives each step's result, time and allowed time (Time budgets) |
-| `scripts/browser-check.sh [driver ...]` | the real-browser check, outside the minimal tier: drives the web UI of `ctxm serve` in the flake's Chromium (the `browser` shell), never a browser of the host's; runs its guards' tests first, then the drivers, each on a fresh fixture (The browser check) |
+| `scripts/browser-check.sh [driver ...]` | the real-browser check, outside the minimal tier: drives the web UI of `ctxm serve` in the flake's Chromium (the `browser` shell), never a browser of the host's; runs its guards' tests first, then the kill check, then the drivers, each on a fresh fixture (The browser check) |
 | `scripts/audit.sh` | the dependency audit: fails when `Cargo.lock` or `web/package-lock.json` pins a package with a known vulnerability, naming the package, its version and the advisory; a finding the accepted-advisory list accepts is printed as accepted, with its reason, and does not fail it; offline, against the advisory data `flake.lock` pins, with the tools the audit shell names by path; prints the newest advisory's date of each database; not a step of `check.sh` (The dependency audit) |
 | `scripts/update-advisories.sh` | refreshes that advisory data: moves the two advisory inputs of `flake.lock`, and only those, to their newest commits; the only script that fetches advisory data; runs the audit's controls on the new data before it replaces `flake.lock`; prints the newest advisory's date and the number of records before and after (The dependency audit) |
 | `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH`; `--help` / `-h` prints the usage (`packaging.md`) |
@@ -127,15 +127,24 @@ started by the shell's `setpriv` (`$CTXM_SETPRIV`, by its path), so they end wit
 
 | Run | Does |
 |---|---|
-| `scripts/browser-check.sh` | every driver of the default run, all at once (about 25 s) |
-| `scripts/browser-check.sh <driver> ...` | only the named drivers; an unknown name is refused and lists the names |
+| `scripts/browser-check.sh` | the kill check, then every driver of the default run, all at once (about 50 s) |
+| `scripts/browser-check.sh <driver> ...` | the kill check, then only the named drivers; an unknown name is refused and lists the names |
 | `CTXM_BINARY=<path> scripts/browser-check.sh` | checks that `ctxm` (a release build, `result/bin/ctxm`) instead of `target/debug/ctxm` |
 
 | Driver | Drives |
 |---|---|
 | `merge-conflicts` | the library and the projects, then resolves three conflicts in the merge view: typed (a CRLF file), by the revert arrows, and after a review that went stale; the page's CSP with a control violation |
 | `hostile-names` | preview and Compose (by link, by copy, with refused names), then a project whose folder, file and content hold RLO, ZWSP and NBSP: none may show raw |
+| `addresses` | every kind of screen by its address: a reload, then back and forward over all of them, keep the address and what the screen shows; the token is in no address, history entry or text |
+| `look` | every kind of screen in the light and the dark scheme, at 1280 px and as a 360 px phone: each text meets its contrast limit (4.5:1, 3:1 when large), and at 360 px neither the page nor the screen scrolls sideways; screenshots of each |
+| `keyboard` | every kind of screen from the keyboard: each Tab stop shows its focus, Tab reaches the sidebar, Enter follows a link |
 | `merge-insertion` | not in the default run: with `INSERT` (`text`, `paste` or `native`) and `REPEAT=<n>` (1 to 100) it repeats a three-line insertion into the merge view and reads it back; another value is refused |
+
+The drivers `addresses`, `look` and `keyboard` visit the same screens, the hostile project's among them; `look` and
+`keyboard` first check that their check sees a planted break (a faint text, a wide box, a button without a focus
+ring). The kill check runs first in every run, alone: a browser started as a driver's is held by a process of its own,
+which is KILLed; no process of the browser may be left a second later (`kill-check` in the summary, counted as a
+driver when it fails).
 
 - Each run writes a folder `.cache/browser-check/run-<id>/`: `<driver>.log` (the text of every screen, `PASS` and
   `FAIL` lines), `<driver>/shots/` (screenshots; `failed.png` after an error) and `<driver>/root/` (the fixture's
@@ -144,11 +153,10 @@ started by the shell's `setpriv` (`$CTXM_SETPRIV`, by its path), so they end wit
   fails by a `FAIL` line or by an error (a `FAILED` line: a control that never came, a server that did not start).
 - Exit 0 when every driver passed and all it started was stopped; 1 when one failed (`error: <n> driver(s)
   failed`), a stop could not finish after a retry (`error: could not stop …` with the PIDs to stop, then a closing
-  line), or the check refused to start
-  (`error: …`: no `ctxm`, an unknown driver, a browser or a `setpriv` that is not the flake's, a browser that holds
-  a listening socket outside its temporary folder or whose sockets could not be seen, a guard test
-  that fails, is missing, is not named in `scripts/lib/script-tests.sh` or holds no test). Text from outside in these
-  lines is escaped (`\u{…}`).
+  line), or the check refused (`error: …`: no `ctxm`, an unknown driver, a browser or a `setpriv` that is not the
+  flake's, a browser that holds a listening socket outside its temporary folder, at its start or when its driver
+  ends, or whose sockets could not be seen, a guard test that fails, is missing, is not named in
+  `scripts/lib/script-tests.sh` or holds no test). Text from outside in these lines is escaped (`\u{…}`).
 - Everything the browser writes is thrown away at the end: its profile and home inside the run's folder, a
   temporary folder in `/tmp`. A stop (the budget, Ctrl-C, TERM) stops the servers and browsers it started, by PID.
 - When the check's own process is killed (KILL), its servers and browsers end within a second and no listener of

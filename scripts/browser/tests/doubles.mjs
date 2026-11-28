@@ -9,12 +9,20 @@ import { join } from "node:path";
 
 const FLAKE_CHROMIUM = `/nix/store/${"0".repeat(32)}-chromium-155.0.8059.39/bin/chromium`;
 const FLAKE_SETPRIV = `/nix/store/${"0".repeat(32)}-util-linux-minimal-2.42.3-bin/bin/setpriv`;
-// Answers every command on the debugging pipe (its descriptors 3 and 4) as a browser called Double/1.
-const ANSWERING_BROWSER = `const net = require("node:net");
+/** What the double browser answers every command with: a browser called Double/1, or one that refuses each. */
+export const ANSWERS = {
+  product: { result: { product: "Double/1" } },
+  error: { error: { code: -32601, message: "'Browser.getVersion' wasn't found" } },
+};
+/**
+ * @param {object} answer one of ANSWERS
+ * @returns {string} a program that answers so every command on its debugging pipe (its descriptors 3 and 4)
+ */
+const answeringBrowser = (answer) => `const net = require("node:net");
 const answers = new net.Socket({ fd: 4 });
 new net.Socket({ fd: 3 }).on("data", (commands) => {
   for (const command of String(commands).split("\\0").filter(Boolean)) {
-    answers.write(JSON.stringify({ id: JSON.parse(command).id, result: { product: "Double/1" } }) + "\\0");
+    answers.write(JSON.stringify({ id: JSON.parse(command).id, ...${JSON.stringify(answer)} }) + "\\0");
   }
 });`;
 // Prints an address as `ctxm serve` does, after leaving its PID in the file PID_MARK names; then it stays.
@@ -39,10 +47,12 @@ export function makeBrowserPlace() {
 /**
  * A host that starts the answering double for any command, and whose tables show `listenersIn(temporary)` for
  * whatever processes they are read for, `temporary` being the TMPDIR the double was given; `readFor` keeps those PIDs.
+ * The double answers with ANSWERS.product unless another answer is given.
  * @param {import("node:child_process").ChildProcess[]} started where each double goes, so a test can stop it
  * @param {(temporary: string) => import("../lib/listeners.mjs").Listener[]} listenersIn
+ * @param {object} [answer] one of ANSWERS
  */
-export function doubleHost(started, listenersIn) {
+export function doubleHost(started, listenersIn, answer = ANSWERS.product) {
   const host = {
     startChild,
     listenersHeldBy,
@@ -51,7 +61,7 @@ export function doubleHost(started, listenersIn) {
   };
   function startChild(_setpriv, _command, surroundings) {
     host.temporary = surroundings.env.TMPDIR;
-    const child = spawn(process.execPath, ["-e", ANSWERING_BROWSER], surroundings);
+    const child = spawn(process.execPath, ["-e", answeringBrowser(answer)], surroundings);
     started.push(child);
     return child;
   }

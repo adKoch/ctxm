@@ -1,0 +1,35 @@
+// The screens the addresses, look and keyboard drivers visit: one of each kind, on the root the two fixtures below
+// make, the hostile project's among them. A new kind of screen, or a new address of one (a template's version), is one
+// entry here, with a fixture that makes what it shows (wiki/pages/web-ui/checks/browser-drivers/screens-tour.md).
+
+import { join } from "node:path";
+import { conflictedProjects } from "../../fixtures/conflicts.mjs";
+import { HOSTILE_PROJECT, hostileProject } from "../../fixtures/hostile.mjs";
+
+/** What the tour needs on its root, in order. */
+export const TOUR_FIXTURES = [conflictedProjects, hostileProject];
+export const HOSTILE_SCREEN = "hostile project";
+
+/**
+ * @param {import("../../fixtures/root.mjs").Root} root made by TOUR_FIXTURES
+ * @returns {import("../../lib/screens.mjs").Screen[]} in the order of a visit
+ */
+export function tourOf(root) {
+  const project = (folder) => `#/project/${encodeURIComponent(join(root.folder, folder))}`;
+  return [
+    { name: "library", address: "#/library", heading: "Library" },
+    { name: "template page", address: "#/template/rust", heading: "Template rust" },
+    { name: "preview", address: "#/template/rust/preview", heading: "Preview of rust" },
+    { name: "template editor", address: "#/template/rust/edit", heading: "Edit template rust" },
+    { name: "new-template editor", address: "#/new-template", heading: "New template" },
+    { name: "fragment", address: `#/fragment/${encodeURIComponent("rust/CLAUDE.md")}`, heading: "Fragment rust/" },
+    { name: "compose screen", address: "#/compose", heading: "Compose a template" },
+    { name: "projects list", address: "#/projects", heading: "Projects" },
+    { name: "project", address: project("game"), heading: "Project " },
+    { name: "local diff", address: `${project("site")}/local-diff`, heading: "Local diff of " },
+    { name: "incoming changes", address: `${project("game")}/incoming`, heading: "Incoming changes for " },
+    { name: "merge view", address: `${project("game")}/conflict/CLAUDE.md`, heading: "Resolve CLAUDE.md in " },
+    { name: HOSTILE_SCREEN, address: project(HOSTILE_PROJECT), heading: "Project " },
+    { name: "not-found screen", address: "#/no-such-screen", heading: "Not found" },
+  ];
+}

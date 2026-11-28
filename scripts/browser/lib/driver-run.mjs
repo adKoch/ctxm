@@ -37,7 +37,10 @@ function makeDriverFolders(runFolder, name) {
   return place;
 }
 
-/** An error ends the driver as failed, with a screenshot when there is a page; a refusal of a guard ends the check. */
+/**
+ * An error ends the driver as failed, with a screenshot when there is a page; a refusal of a guard ends the check, at
+ * the start or when the browser's listeners are read again at the end.
+ */
 async function driveReporting(driver, run, { place, report }) {
   let browsing;
   try {
@@ -51,9 +54,18 @@ async function driveReporting(driver, run, { place, report }) {
     report.fail(error);
     await browsing?.page.saveScreenshot(join(place.shots, "failed.png")).catch(() => {});
   } finally {
-    browsing?.close();
+    if (browsing) endBrowsing(browsing);
   }
   return browsing?.product;
+}
+
+/** A listener the browser opened during the run is refused as one at its start; the refusal comes after the stop. */
+function endBrowsing(browsing) {
+  try {
+    browsing.refuseLateListeners();
+  } finally {
+    browsing.close();
+  }
 }
 
 function fixtureRoot(driver, folder, ctxm) {

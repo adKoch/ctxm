@@ -73,26 +73,3 @@ export async function setField(page, selector, text) {
   else await insertText(page, text);
   await sleep(60);
 }
-
-/** Replaces the text of the CodeMirror editor with this `aria-label`. */
-export async function setEditorText(page, label, lines) {
-  await focus(page, `[aria-label=${JSON.stringify(label)}]`);
-  await selectAll(page);
-  await press(page, "Delete");
-  await typeLines(page, lines);
-  await sleep(100);
-}
-
-/** Chooses the value in the select with this `aria-label`, with the events a user's choice gives. */
-export function chooseOption(page, label, value) {
-  const select = `document.querySelector('[aria-label=${JSON.stringify(label)}]')`;
-  return page.evaluate(
-    `(()=>{const s=${select};s.value=${JSON.stringify(value)};s.dispatchEvent(new Event('change',{bubbles:true}));s.dispatchEvent(new Event('input',{bubbles:true}))})()`,
-  );
-}
-
-/** Turns the checkbox with this `aria-label` on or off by a click, when it is not already so. */
-export function setCheckbox(page, label, on) {
-  const checkbox = `document.querySelector('[aria-label=${JSON.stringify(label)}]')`;
-  return page.evaluate(`(()=>{const c=${checkbox};if(c.checked!==${Boolean(on)})c.click()})()`);
-}

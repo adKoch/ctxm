@@ -1,53 +1,28 @@
-// The port to the browser: starts the flake's Chromium headless for one driver, on a debugging pipe, and stops it.
-// The browser opens no port: the check speaks DevTools over two descriptors only the browser gets (devtools.mjs).
-// Everything the browser may write is a throwaway: its profile and its home inside the driver's folder under
-// .cache/, its temporary folder in /tmp. It gets no variable of the host's environment, so no session, keyring or
-// display of the host's. The decisions are in guards.mjs; this file only reads, starts and stops.
+// The port to the browser: starts the flake's Chromium headless for one driver, on a debugging pipe, reads its
+// listeners at its start and again before its stop, and stops it. The browser opens no port: the check speaks DevTools
+// over two descriptors only the browser gets (devtools.mjs). What it is given: browser-surroundings.mjs. The decisions
+// are in guards.mjs; this file only reads, starts and stops.
 
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { rmSync } from "node:fs";
 import { setTimeout as waitFor } from "node:timers/promises";
 import { stoppedAtExit } from "./at-exit.mjs";
+import { browserCommand, browserSurroundings, debuggingPipeOf, makeThrowawayFolders } from "./browser-surroundings.mjs";
 import { startEndingWithCheck } from "./children.mjs";
-import { browserProduct, connectDevTools } from "./devtools.mjs";
+import { browserProduct, connectDevTools, PipeClosed } from "./devtools.mjs";
 import {
   processesOfBrowser,
   Refusal,
   refuseBrowserNotTheFlakes,
   refuseListeningBrowser,
-  refuseProfileOutsideCache,
   refuseSetprivNotTheFlakes,
 } from "./guards.mjs";
 import { listenersHeldBy } from "./listeners.mjs";
-import { killIfAlive, pause, runningProcesses } from "./processes.mjs";
+import { hasEnded, killIfAlive, pause, runningProcesses } from "./processes.mjs";
 
 const START_TIMEOUT_MS = 20_000;
 const STOP_WAIT_MS = 3_000;
 const STOP_POLL_MS = 20;
-// The browser makes a socket in its temporary folder, and a socket's path holds 108 bytes at most: under a long
-// folder (a worktree's .cache/) it ends at once with "Socket path too long". So this one folder is not in .cache/.
-const SHORT_TEMPORARY_PARENT = "/tmp";
-// The pipe switch names no address: the browser takes descriptors 3 and 4 and listens on no port.
-// The resolver rule makes every name but loopback unknown: without it the browser calls its maker's servers at start.
-// An address no bus listens on: left to itself the browser finds the host's system bus by its usual path and takes a
-// shutdown inhibitor there ("Saving browser state") for as long as it runs.
-const NO_BUS = "unix:path=/nonexistent/no-bus-for-the-browser-check";
-const ARGUMENTS = [
-  "--headless=new",
-  "--remote-debugging-pipe",
-  "--window-size=1400,1000",
-  "--no-first-run",
-  "--disable-background-networking",
-  "--disable-component-update",
-  "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
-];
-// No input, no output, its words on a pipe, then the debugging pipe: the browser reads commands on its descriptor 3
-// and writes its answers on 4. Node makes each end here close-on-exec, so no other child of the check inherits one.
-/** @type {import("node:child_process").StdioOptions} */
-const DESCRIPTORS = ["ignore", "ignore", "pipe", "pipe", "pipe"];
-const COMMANDS_DESCRIPTOR = 3;
-const ANSWERS_DESCRIPTOR = 4;
 /** What the start reaches outside through: the real ones here, doubles in tests/doubles.mjs. */
 const THIS_HOST = { startChild: startEndingWithCheck, listenersHeldBy };
 
@@ -69,10 +44,19 @@ export function flakeBrowser(environment) {
  */
 
 /**
+ * @typedef {object} StartedBrowser
+ * @property {import("./devtools.mjs").DevTools} devTools
+ * @property {import("./devtools.mjs").Pipe} pipe the check's ends of its debugging pipe, which devTools speaks on
+ * @property {string} product what the browser calls itself
+ * @property {() => void} refuseLateListeners throws a Refusal when the browser holds a listener the start would have
+ *   refused; call it before the stop, so one opened during the run is seen
+ * @property {import("./browser-surroundings.mjs").ThrowawayFolders} folders where it writes; removed by `stop`
+ * @property {() => void} stop may be called twice
+ */
+
+/**
  * Starts the browser with a fresh profile inside `place.folder` and waits until it answers on its debugging pipe.
- * @param {BrowserPlace} place
- * @returns {Promise<{ devTools: import("./devtools.mjs").DevTools, product: string, stop: () => void }>} `product`
- *   is what the browser calls itself; `stop` may be called twice
+ * @param {BrowserPlace} place @returns {Promise<StartedBrowser>}
  */
 export function startBrowser(place) {
   return startBrowserOn(place, THIS_HOST);
@@ -81,8 +65,7 @@ export function startBrowser(place) {
 /**
  * startBrowser through the given ports. Every guard of the start is here, so a test with doubles sees each one; the
  * two programs are refused before a folder is made.
- * @param {BrowserPlace} place
- * @param {typeof THIS_HOST} host
+ * @param {BrowserPlace} place @param {typeof THIS_HOST} host @returns {Promise<StartedBrowser>}
  */
 export async function startBrowserOn({ binary, setpriv, cacheFolder, folder }, host) {
   refuseBrowserNotTheFlakes(binary);
@@ -91,40 +74,16 @@ export async function startBrowserOn({ binary, setpriv, cacheFolder, folder }, h
   const browser = host.startChild(setpriv, browserCommand(binary, folders), browserSurroundings(folders));
   const stop = stoppedAtExit("the browser", () => stopBrowser(browser, folders));
   try {
-    const devTools = connectDevTools(debuggingPipeOf(browser));
+    const pipe = debuggingPipeOf(browser);
+    const devTools = connectDevTools(pipe);
     const product = await answeredProduct(browser, devTools);
     refuseListeningBrowser(host.listenersHeldBy(processesOf(browser, folders)), folders.temporary);
-    return { devTools, product, stop };
+    const refuseLate = () => refuseLateListeners(browser, folders, host);
+    return { devTools, pipe, product, folders, refuseLateListeners: refuseLate, stop };
   } catch (error) {
     stop();
     throw error;
   }
-}
-
-/** The temporary folder with its links resolved: the browser's socket there is compared with it by path. */
-function makeThrowawayFolders(cacheFolder, folder) {
-  const profile = join(realpathSync(folder), "profile");
-  refuseProfileOutsideCache(realpathSync(cacheFolder), profile);
-  const home = join(realpathSync(folder), "browser-home");
-  mkdirSync(profile);
-  mkdirSync(home);
-  return { profile, home, temporary: realpathSync(mkdtempSync(join(SHORT_TEMPORARY_PARENT, "ctxm-browser-"))) };
-}
-
-function browserCommand(binary, { profile }) {
-  return [binary, ...ARGUMENTS, `--user-data-dir=${profile}`, "about:blank"];
-}
-
-function browserSurroundings({ home, temporary }) {
-  return {
-    env: { HOME: home, TMPDIR: temporary, DBUS_SESSION_BUS_ADDRESS: NO_BUS, DBUS_SYSTEM_BUS_ADDRESS: NO_BUS },
-    stdio: DESCRIPTORS,
-  };
-}
-
-/** @returns {import("./devtools.mjs").Pipe} the check's ends of the browser's descriptors 3 and 4 */
-function debuggingPipeOf(browser) {
-  return { toBrowser: browser.stdio[COMMANDS_DESCRIPTOR], fromBrowser: browser.stdio[ANSWERS_DESCRIPTOR] };
 }
 
 /** The PIDs of the process that was started and of the processes it started for itself. */
@@ -133,9 +92,18 @@ function processesOf(browser, folders) {
 }
 
 /**
+ * The start's guard, read again. A browser that has ended has no own socket to vouch for the reading, and nothing of
+ * it may still listen once its stop has run, so it is not read.
+ */
+function refuseLateListeners(browser, folders, host) {
+  if (hasEnded(browser)) return;
+  refuseListeningBrowser(host.listenersHeldBy(processesOf(browser, folders)), folders.temporary);
+}
+
+/**
  * Resolves with what the browser calls itself, its first answer on the pipe: it is up. Rejects with a Refusal, and
- * the browser's last words, when it ends, cannot start or stays silent. Afterwards its words are only drained, so
- * the browser never blocks on a full pipe.
+ * the browser's last words, when it ends, cannot start, stays silent or answers with an error. Afterwards its words
+ * are only drained, so the browser never blocks on a full pipe.
  */
 async function answeredProduct(browser, devTools) {
   const heard = { text: "" };
@@ -146,12 +114,17 @@ async function answeredProduct(browser, devTools) {
   browser.stderr.on("data", keepWords);
   const ended = endOfStart(browser, heard, starting.signal);
   try {
-    // A pipe that closes means the browser ended: the refusal with its last words says so, not the pipe's error.
-    return await Promise.race([browserProduct(devTools).catch(() => ended), ended]);
+    return await Promise.race([browserProduct(devTools).catch((error) => unanswered(error, ended)), ended]);
   } finally {
     starting.abort();
     browser.stderr.off("data", keepWords).resume();
   }
+}
+
+/** A pipe that closed means the browser ended: the refusal with its last words says so, not the pipe's error. */
+function unanswered(error, ended) {
+  if (error instanceof PipeClosed) return ended;
+  throw new Refusal(`the browser refused its first command on its debugging pipe (${error.message}); it was stopped`);
 }
 
 /** @returns {Promise<never>} rejected with why the start got no answer: the browser ended, failed or took too long */
@@ -177,6 +150,15 @@ function lastLines(text) {
  */
 function stopBrowser(browser, folders) {
   browser.kill("SIGKILL");
+  stopWhatIsLeft(folders);
+}
+
+/**
+ * Stops by PID what is left of a browser whose own process has ended or was never this one's to stop (the kill
+ * check's), then removes its folders; throws when its processes still run.
+ * @param {import("./browser-surroundings.mjs").ThrowawayFolders} folders
+ */
+export function stopWhatIsLeft(folders) {
   killUntilGone(folders);
   for (const folder of Object.values(folders)) {
     rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });

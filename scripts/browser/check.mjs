@@ -1,10 +1,12 @@
 // The real-browser check (scripts/browser-check.sh): drives the web UI of `ctxm serve` in the flake's Chromium.
-// Usage: node check.mjs [driver ...]   Without a name it runs the default drivers (drivers/index.mjs), all at once.
+// Usage: node check.mjs [driver ...]   Without a name it runs the default drivers (drivers/index.mjs), all at once,
+// after the kill check (lib/kill-check.mjs), which runs first and alone in every run.
 // Reads CTXM_CHROMIUM and CTXM_SETPRIV (the `browser` shell's) and CTXM_BINARY (the ctxm to check; default
 // target/debug/ctxm).
 // Everything it writes is in .cache/browser-check/<run>/: a log per driver, its screenshots and its fixture root.
-// Exit: 0 when every driver passed and everything it started was stopped; 1 when a driver failed, a stop could not
-// finish (each says so, then one closing line), or the check refused to start.
+// Exit: 0 when the kill check and every driver passed and everything they started was stopped; 1 when one of them
+// failed, a stop could not finish (each says so, then one closing line), or the check refused: at the start, or when
+// a browser listened where it must not at the end of its driver.
 
 import { accessSync, constants, mkdirSync, mkdtempSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -15,6 +17,7 @@ import { flakeSetpriv } from "./lib/children.mjs";
 import { flakeBrowser } from "./lib/chromium.mjs";
 import { runDriver } from "./lib/driver-run.mjs";
 import { Refusal } from "./lib/guards.mjs";
+import { checkBrowserEndsWithKill } from "./lib/kill-check.mjs";
 import { chosenDrivers, failedDrivers, summaryLine } from "./lib/run-plan.mjs";
 import { escaped, printError } from "./lib/terminal.mjs";
 
@@ -40,7 +43,8 @@ async function main() {
     ctxm: ctxmUnderTest(process.env),
     ...makeRunFolder(),
   };
-  const results = await Promise.all(drivers.map((driver) => runDriver(driver, run)));
+  const killCheck = await checkBrowserEndsWithKill(run);
+  const results = [killCheck, ...(await Promise.all(drivers.map((driver) => runDriver(driver, run))))];
   printSummary(results, run.binary);
   const failed = failedDrivers(results);
   if (failed > 0) printError(`${failed} driver(s) failed`);

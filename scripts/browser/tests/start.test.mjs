@@ -9,8 +9,11 @@ import { join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { startBrowserOn } from "../lib/chromium.mjs";
 import { Refusal } from "../lib/guards.mjs";
-import { doubleHost, makeBrowserPlace, ownSocket, ownSocketOnly } from "./doubles.mjs";
+import { ANSWERS, doubleHost, makeBrowserPlace, ownSocket, ownSocketOnly } from "./doubles.mjs";
+import { refusedFor } from "./refusals.mjs";
 
+/** Well under the 20 s the start waits for a browser that does not answer. */
+const AT_ONCE_MS = 5_000;
 let place;
 /** The doubles started by the test that runs: a test that failed before its stop must not leave one running. */
 let started;
@@ -38,7 +41,7 @@ test("a start whose browser holds a listening TCP socket is refused and stopped"
   /** @type {import("../lib/listeners.mjs").Listener} */
   const tcp = { kind: "tcp", where: "127.0.0.1:9222", inode: "71" };
   const host = doubleHost(started, (temporary) => [ownSocket(temporary), tcp]);
-  await assert.rejects(startBrowserOn(place, host), Refusal);
+  await assert.rejects(startBrowserOn(place, host), refusedFor("outside its temporary folder"));
   assert.equal(started.length, 1);
   await expectNothingLeft(host);
 });
@@ -46,7 +49,7 @@ test("a start whose browser holds a listening TCP socket is refused and stopped"
 // catches: the check goes on when it could not see the browser's sockets (a reader that finds nothing, a PID gone).
 test("a start whose browser's sockets could not be seen is refused and stopped", async () => {
   const host = doubleHost(started, () => []);
-  await assert.rejects(startBrowserOn(place, host), Refusal);
+  await assert.rejects(startBrowserOn(place, host), refusedFor("could not be seen"));
   await expectNothingLeft(host);
 });
 
@@ -55,7 +58,7 @@ test("a start whose browser listens on a unix socket beside its temporary folder
   /** @type {(temporary: string) => import("../lib/listeners.mjs").Listener} */
   const beside = (temporary) => ({ kind: "unix", where: `${temporary}-other/socket`, inode: "72" });
   const host = doubleHost(started, (temporary) => [ownSocket(temporary), beside(temporary)]);
-  await assert.rejects(startBrowserOn(place, host), Refusal);
+  await assert.rejects(startBrowserOn(place, host), refusedFor("outside its temporary folder"));
   await expectNothingLeft(host);
 });
 
@@ -83,6 +86,30 @@ test("a start whose browser answers on its pipe is accepted, and its stop leaves
   assert.deepEqual(host.readFor, [started[0].pid]);
   assert.equal(browser.product, "Double/1");
   assert.deepEqual(await browser.devTools.send("Target.createTarget"), { product: "Double/1" });
+  browser.stop();
+  await expectNothingLeft(host);
+});
+
+// catches: an error answer to the start's first command is taken for no answer, so the start waits 20 s for nothing.
+test("a start whose browser answers its first command with an error is refused at once and stopped", async () => {
+  const host = doubleHost(started, ownSocketOnly, ANSWERS.error);
+  const startedAt = Date.now();
+  await assert.rejects(startBrowserOn(place, host), refusedFor("refused its first command"));
+  assert.ok(Date.now() - startedAt < AT_ONCE_MS, `refused after ${Date.now() - startedAt} ms`);
+  await expectNothingLeft(host);
+});
+
+// catches: the listeners are read only at the start, so one the browser opens during a run is never seen; or the
+// second reading refuses the browser's own socket, so every run ends refused.
+test("a listener opened after the start is refused at the second reading, and the stop leaves nothing", async () => {
+  /** @type {import("../lib/listeners.mjs").Listener[]} */
+  const openedLate = [];
+  const host = doubleHost(started, (temporary) => [ownSocket(temporary), ...openedLate]);
+  const browser = await startBrowserOn(place, host);
+  browser.refuseLateListeners();
+  openedLate.push({ kind: "tcp", where: "127.0.0.1:9222", inode: "73" });
+  assert.throws(() => browser.refuseLateListeners(), refusedFor("outside its temporary folder"));
+  assert.deepEqual(host.readFor, [started[0].pid]);
   browser.stop();
   await expectNothingLeft(host);
 });

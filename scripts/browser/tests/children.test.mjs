@@ -13,6 +13,7 @@ import { startBrowserOn } from "../lib/chromium.mjs";
 import { Refusal } from "../lib/guards.mjs";
 import { startServer } from "../lib/server.mjs";
 import { doubleHost, makeBrowserPlace, makeStandinServer, ownSocketOnly } from "./doubles.mjs";
+import { refusedFor } from "./refusals.mjs";
 
 const SERVER = new URL("../lib/server.mjs", import.meta.url).href;
 // Stands for the check: starts the stand-in server as the check starts `ctxm serve`, says so, and stays.
@@ -87,7 +88,7 @@ function stopIfStarted(start) {
 test("a server start with a setpriv that is not the flake's starts nothing", async () => {
   const start = startServer({ ctxm: standin.STANDIN, setpriv: "setpriv" }, standin);
   stopIfStarted(start);
-  await assert.rejects(start, Refusal);
+  await assert.rejects(start, refusedFor("setpriv is not the flake's"));
   assert.equal(existsSync(standin.PID_MARK), false);
 });
 
@@ -95,7 +96,7 @@ test("a server start with a setpriv that is not the flake's starts nothing", asy
 test("a server start whose program is named without its whole path starts nothing", async () => {
   const start = startServer({ ctxm: "ctxm-by-name-only", setpriv: SETPRIV }, standin);
   stopIfStarted(start);
-  await assert.rejects(start, Refusal);
+  await assert.rejects(start, refusedFor("without its whole path"));
   assert.equal(existsSync(standin.PID_MARK), false);
 });
 

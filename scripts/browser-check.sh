@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the real-browser check: drives the web UI of `ctxm serve` in the flake's Chromium (the `browser` shell's
-# CTXM_CHROMIUM), never a browser of the host's. First the guards' own tests, then the drivers of scripts/browser/.
+# CTXM_CHROMIUM), never a browser of the host's. First the guards' own tests, then the kill check (a real browser must
+# end when the process that started it is KILLed), then the drivers of scripts/browser/.
 # Usage: scripts/browser-check.sh [driver ...]   (docs/scripts.md; the drivers: scripts/browser/drivers/index.mjs)
 # CTXM_BINARY names the ctxm to check (default target/debug/ctxm; scripts/build.sh makes it).
 # Logs, screenshots and fixtures go to .cache/browser-check/<run>/, a folder per run.

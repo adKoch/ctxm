@@ -15,6 +15,7 @@ import {
   typeMergeResult,
 } from "../lib/screens.mjs";
 import { expectNoCspViolation, expectNothingReported } from "./steps/csp.mjs";
+import { expectShownEscaped, RAW_RLO_OR_ZWSP } from "./steps/hostile.mjs";
 
 export const hostileNames = {
   name: "hostile-names",
@@ -23,18 +24,14 @@ export const hostileNames = {
   drive,
 };
 
-// Escape sequences, never the characters themselves: an editor or a formatter cannot drop what it cannot see.
-const RAW_RLO_OR_ZWSP = /[\u202E\u200B]/;
 /** What the fixture plants; `raw` marks the ones the page must never show as they are. */
 const HOSTILE_CHARACTERS = [
   { name: "RLO", codePoint: 0x202e, raw: true },
   { name: "ZWSP", codePoint: 0x200b, raw: true },
   { name: "NBSP", codePoint: 0xa0, raw: false },
 ];
-/** The hostile project's folder as the UI must show it; written here, not derived, so a fixture that planted
- * nothing makes it fail. */
-const SHOWN_PROJECT = String.raw`ho\u{202e}st\u{200b}d\u{a0}ir`;
-/** The hostile file's content as the merge view and the review must show it, written here like SHOWN_PROJECT. */
+/** The hostile file's content as the merge view and the review must show it, written here like SHOWN_PROJECT
+ * (steps/hostile.mjs). */
 const SHOWN_CONTENT = [String.raw`base\u{202e}base`, String.raw`local\u{200b}`];
 /** @type {{ name: string, follow: boolean, sources: string[], refusal?: string }[]} */
 const COMPOSITIONS = [
@@ -149,13 +146,4 @@ async function resolveTheHostileFile(visit) {
   await clickLeaving(visit.page, "Confirm and resolve");
   await visit.show("hostile after resolve");
   await expectShownEscaped(visit, "the screen after the resolution");
-}
-
-/** The escaped name must be there first, so a screen the hostile text never reached cannot pass. */
-async function expectShownEscaped(visit, where, content = []) {
-  visit.report.expect(await visit.page.shows(SHOWN_PROJECT), `${where} shows the project's name escaped`);
-  for (const text of content) {
-    visit.report.expect(await visit.page.shows(text), `${where} shows the file's content escaped: ${text}`);
-  }
-  visit.report.expect(!RAW_RLO_OR_ZWSP.test(await visit.page.text()), `${where} shows no raw RLO or ZWSP`);
 }

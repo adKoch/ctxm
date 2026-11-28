@@ -1,12 +1,12 @@
 ---
-covers: [scripts/browser/lib/chromium.mjs, scripts/browser/lib/children.mjs, scripts/browser/lib/guards.mjs, scripts/browser/lib/listeners.mjs, scripts/browser/lib/at-exit.mjs, scripts/browser/lib/processes.mjs, scripts/browser/lib/server.mjs, scripts/browser/tests/**, scripts/browser-check.sh, scripts/lib/script-tests.sh]
+covers: [scripts/browser/lib/chromium.mjs, scripts/browser/lib/browser-surroundings.mjs, scripts/browser/lib/kill-check.mjs, scripts/browser/lib/children.mjs, scripts/browser/lib/guards.mjs, scripts/browser/lib/listeners.mjs, scripts/browser/lib/at-exit.mjs, scripts/browser/lib/processes.mjs, scripts/browser/lib/server.mjs, scripts/browser/tests/**, scripts/browser-check.sh, scripts/lib/script-tests.sh]
 reviewed: 2026-11-27
 ---
 # The browser check's boundary
 
 The check starts browsers and servers and answers for their processes, so it crosses a trust boundary (`CLAUDE.md`,
 Security); this page says what keeps it in and what a change must keep. The pipe, the children's end and their
-limits: `pipe-and-children.md`.
+limits: `pipe-and-children.md`; the second reading and the kill check: `kill-check.md`.
 
 ## What the start gives the browser
 - The binary is `CTXM_CHROMIUM`, refused unless it is `/nix/store/<hash>-chromium-<version>/bin/chromium`, the form
@@ -26,7 +26,8 @@ limits: `pipe-and-children.md`.
 - **No port (`.claude/rules/network-security.md` rule 5; owner, 2026-11-20: "Pipe, not a port").** No
   `--remote-debugging-port`, no address switch. When the browser first answers, the listening sockets its processes
   hold are read from the kernel (`listeners.mjs`); a TCP one, or a unix one outside its temporary folder, stops it
-  before a tab opens; so does a reading without its own socket there, which did not see the browser.
+  before a tab opens; so does a reading without its own socket there, which did not see the browser. They are read
+  again when its driver ends (`kill-check.md`).
 - **Every long-lived child starts through `startEndingWithCheck`** (`children.mjs`; owner, 2026-11-20: "setpriv
   (util-linux)"): the flake's `setpriv` by path, the program by its whole path, never a bare `spawn`. The kernel
   then ends the child when the check ends, also by a KILL. Fixture commands (`spawnSync`, `git` by name) end by
@@ -49,5 +50,4 @@ limits: `pipe-and-children.md`.
 ## Limits
 - A KILL's leftovers, a KILL that comes too early, the socket a browser keeps: `pipe-and-children.md`.
 - Text outside the UI's own fonts renders with the host's fonts.
-- The `.mjs` files are not covered by `scripts/lint.sh`; they pass Biome with `web/biome.json` when run by hand.
 - Not checked: Firefox, Safari, a host without `/proc` (the flake's platforms are Linux).

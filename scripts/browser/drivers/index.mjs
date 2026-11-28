@@ -1,7 +1,10 @@
 // Every driver the check knows, in the order of the summary. A new driver is one file here and one line below
 // (wiki/pages/web-ui/checks/browser-drivers/extending.md).
 
+import { addresses } from "./addresses.mjs";
 import { hostileNames } from "./hostile-names.mjs";
+import { keyboard } from "./keyboard.mjs";
+import { look } from "./look.mjs";
 import { mergeConflicts } from "./merge-conflicts.mjs";
 import { mergeInsertion } from "./merge-insertion.mjs";
 
@@ -17,4 +20,4 @@ import { mergeInsertion } from "./merge-insertion.mjs";
  */
 
 /** @type {Driver[]} */
-export const DRIVERS = [mergeConflicts, hostileNames, mergeInsertion];
+export const DRIVERS = [mergeConflicts, hostileNames, addresses, look, keyboard, mergeInsertion];
