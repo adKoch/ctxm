@@ -21,6 +21,7 @@ pub mod served_machine;
 pub mod server_sandbox;
 pub mod unapply_sandbox;
 pub mod update_all_sandbox;
+pub mod update_pins_sandbox;
 pub mod update_sandbox;
 
 use ctxm_core::{Combination, Combined, FormatHandler, MergeOutcome, MergeType};

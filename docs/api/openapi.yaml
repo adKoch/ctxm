@@ -1656,8 +1656,8 @@ components:
         - json-override
     Mark:
       type: string
-      description: Why a file can run code (porcelain `mark`; ADR-008), shown prominently.
-      enum: [executable, script, envrc, mcp-servers, claude-settings, git-folder]
+      description: Why a file can run code (porcelain `mark`; ADR-008), shown prominently; `downgrade` marks a template moved to an older version, never a file.
+      enum: [executable, script, envrc, mcp-servers, claude-settings, git-folder, downgrade]
     Warning:
       type: string
       description: Why a fragment was skipped (porcelain `warning`).

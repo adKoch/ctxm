@@ -7,6 +7,7 @@
 //! the same update for every registered project (`all.rs`).
 
 mod all;
+mod moves;
 mod outcome;
 pub(super) mod planner;
 pub(super) mod review;
@@ -25,8 +26,9 @@ use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 use crate::porcelain;
+use moves::Moves;
 use outcome::{Finish, Outcome};
-use planner::{applied_project, AppliedProject, Planner};
+use planner::{applied_project, AppliedProject, Planner, Wanted};
 
 pub fn run(
     arguments: &UpdateArguments,
@@ -41,6 +43,7 @@ pub fn run(
     let run = Run {
         library: &library,
         arguments,
+        moves: Moves::read(arguments)?,
         output,
     };
     Ok(run.update(applied, &[])?.exit_status())
@@ -50,7 +53,11 @@ pub fn run(
 pub(super) fn incoming(environment: &Environment, output: &Output) -> Result<UpdatePlan, CliError> {
     let applied = applied_project()?;
     let library = open_library(environment, output)?;
-    Planner::new(&library, applied, &[]).plan()
+    let wanted = Wanted {
+        moves: Moves::Every,
+        values: &[],
+    };
+    Planner::new(&library, applied, wanted)?.plan()
 }
 
 /// What every project's update in one command shares: the library at one commit, the user's
@@ -58,6 +65,7 @@ pub(super) fn incoming(environment: &Environment, output: &Output) -> Result<Upd
 struct Run<'a> {
     library: &'a GitLibrary,
     arguments: &'a UpdateArguments,
+    moves: Moves,
     output: &'a Output,
 }
 
@@ -65,9 +73,12 @@ impl Run<'_> {
     /// Updates the project in the current directory. `notices` are printed after its review,
     /// before the question.
     fn update(&self, applied: AppliedProject, notices: &[String]) -> Result<Outcome, CliError> {
-        let values = &self.arguments.values;
+        let wanted = Wanted {
+            moves: self.moves.clone(),
+            values: &self.arguments.values,
+        };
         let session = Session {
-            planner: Planner::new(self.library, applied, values),
+            planner: Planner::new(self.library, applied, wanted)?,
             arguments: self.arguments,
             output: self.output,
             notices,
@@ -100,7 +111,8 @@ impl Session<'_> {
         if self.output.is_porcelain() {
             return self.print(&up_to_date_records(plan, target));
         }
-        self.print(&review::up_to_date(plan, target))
+        let named = self.planner.moves.among(target);
+        self.print(&review::up_to_date(plan, &named))
     }
 
     /// The apply's steps: review, dry run or question, write, summary.
@@ -122,14 +134,19 @@ impl Session<'_> {
     }
 
     fn print_review(&self, plan: &UpdatePlan) -> Result<(), CliError> {
+        let moves = &self.planner.moves;
+        let target = moves.among(&plan.history().templates);
         if self.output.is_porcelain() {
-            return self.print(&porcelain::update_plan(plan, &plan.history().templates[0]));
+            return self.print(&porcelain::update_plan(plan, &target[0]));
         }
-        let pins = review::Pins {
-            previous: &self.planner.previous,
-            target: &plan.history().templates,
+        let review = review::Review {
+            pins: review::Pins {
+                previous: &moves.among(&self.planner.previous),
+                target: &target,
+            },
+            before: &self.planner.previous,
         };
-        self.print(&review::lines(plan, &pins, self.output.stdout_style()))
+        self.print(&review::lines(plan, &review, self.output.stdout_style()))
     }
 
     /// `--all` takes no `--yes`, so it has no hint to give per project.
@@ -154,7 +171,8 @@ impl Session<'_> {
             let records: Vec<String> = target.iter().map(porcelain::applied).collect();
             return self.print(&records);
         }
-        self.print(&review::written(plan, target))
+        let named = self.planner.moves.among(target);
+        self.print(&review::written(plan, &named))
     }
 
     fn print(&self, lines: &[String]) -> Result<(), CliError> {

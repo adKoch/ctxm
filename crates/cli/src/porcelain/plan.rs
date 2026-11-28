@@ -100,7 +100,8 @@ pub fn marks(file: &PlannedFile) -> &[CodeRisk] {
 }
 
 /// The records of an update's review: the `plan` record as an apply's, with the commit the
-/// update goes to, then per file a `change` record (its change may also be `drop` or `keep`), a
+/// update goes to, a `mark <template> downgrade` per template moved to an older
+/// version, then per file a `change` record (its change may also be `drop` or `keep`), a
 /// `conflict <path>` when the update leaves the file conflicted, a `mark` per reason a created,
 /// modified or restored file can run code, and a `warning` per handler warning.
 pub fn update_plan(plan: &UpdatePlan, template: &AppliedTemplate) -> Vec<String> {
@@ -109,8 +110,15 @@ pub fn update_plan(plan: &UpdatePlan, template: &AppliedTemplate) -> Vec<String>
         plan.id(),
         plan.code_running_changes(),
     )];
+    lines.extend(downgrade_marks(plan));
     lines.extend(update_files(plan));
     lines
+}
+
+/// `mark <template> downgrade`: the template is the first field, where a file's mark has its path.
+fn downgrade_marks(plan: &UpdatePlan) -> impl Iterator<Item = String> + '_ {
+    let marked = plan.downgrades().iter();
+    marked.map(|downgrade| record("mark", &[&downgrade.template, downgrade.name()]))
 }
 
 /// The update's records after its `plan` record, file by file; applying a draft prints them too.

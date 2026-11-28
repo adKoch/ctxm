@@ -45,7 +45,7 @@ never inside one (`Environment::registry_file`; `../../core/history/registry.md`
 `XDG_DATA_HOME`, `apply` and `update --all` fail with `CliError::NoDataHome`, which names those two; the library
 lookup and `config` keep `NoHomeDirectory` (HOME, or CTXM_LIBRARY and XDG_CONFIG_HOME).
 
-Tests: `../../testing/e2e.md` (`tests/e2e/tests/cli_library.rs`). User-facing description: `docs/cli.md`.
+Tests: `../../testing/e2e/README.md` (`tests/e2e/tests/cli_library.rs`). User-facing description: `docs/cli.md`.
 
 ## Pages here
 | Item | What it covers |

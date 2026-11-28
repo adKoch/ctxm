@@ -4,6 +4,7 @@
 //! review names them all. Every name from the template is escaped.
 
 pub mod conflicts;
+mod pin_lines;
 
 use ctxm_core::apply::CodeRisk;
 use ctxm_core::handler::Warning;
@@ -22,6 +23,13 @@ use crate::style::Style;
 pub struct Pins<'a> {
     pub previous: &'a [AppliedTemplate],
     pub target: &'a [AppliedTemplate],
+}
+
+/// What the review shows: the pins of the templates the update names (the heading), and the
+/// project's templates before it, whose moves get a line each.
+pub struct Review<'a> {
+    pub pins: Pins<'a>,
+    pub before: &'a [AppliedTemplate],
 }
 
 impl ReviewedFile for UpdatedFile {
@@ -80,8 +88,11 @@ impl ReviewedFile for UpdatedFile {
     }
 }
 
-pub fn lines(plan: &UpdatePlan, pins: &Pins, style: Style) -> Vec<String> {
+pub fn lines(plan: &UpdatePlan, review: &Review, style: Style) -> Vec<String> {
+    let pins = &review.pins;
     let mut lines = vec![style.bold(&heading(pins))];
+    let tells = [&pins.previous[0].pin, &pins.target[0].pin];
+    lines.extend(pin_lines::lines(review.before, plan, tells, style));
     for file in plan.files() {
         lines.extend(file_lines(file, style));
     }

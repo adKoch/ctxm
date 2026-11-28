@@ -19,7 +19,7 @@ The tools that build a scenario to check, how a probe is written and where it go
 | Browser drivers, `scripts/browser/` (`scripts/browser-check.sh`) | the web UI of `ctxm serve` in the flake's Chromium: fixtures (a conflicted project, hostile names), page helpers (click by text, keys, sizes, themes, contrast), CSP counts (`../web-ui/checks/browser-drivers/README.md`) |
 | Probe crate | a throwaway binary crate on `ctxm-core` for one function (`../development/git-work/worktrees.md`) |
 
-What each does in detail: `e2e.md`. There are no state dump or diff tools beyond the sandboxes' snapshots and
+What each does in detail: `e2e/README.md`. There are no state dump or diff tools beyond the sandboxes' snapshots and
 `ctxm diff`.
 
 ## Writing and running a probe
@@ -36,5 +36,5 @@ gate and no tag; the reviewer decides which probe stays. A probe that passes is 
 
 ## A missing tool
 Add it to `tests/e2e/src/` (shared by every test, never copied or loaded with `#[path]`) or `web/stub/`, in the
-same task as the first test that needs it, and list it in `e2e.md`. A fixture built ahead of its tests (the release fixtures, REQ-010 3T) is the planned exception: its own item says which later item uses it. A browser helper goes into `scripts/browser/lib/`
+same task as the first test that needs it, and list it in `e2e/README.md`. A fixture built ahead of its tests (the release fixtures, REQ-010 3T) is the planned exception: its own item says which later item uses it. A browser helper goes into `scripts/browser/lib/`
 (`../web-ui/checks/browser-drivers/extending.md`).

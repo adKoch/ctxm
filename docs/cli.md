@@ -16,7 +16,7 @@ exit codes).
 | `ctxm diff [--local \| --incoming] [<file>]` | prints a unified diff from what ctxm wrote (`a/<path>`) to what is on disk (`b/<path>`, or `/dev/null` for a deleted file), for every changed managed file or only `<file>` (a path relative to the project); nothing for unchanged files. `--local` is the default. `--incoming` prints what `ctxm update` would change on disk instead (below) |
 | `ctxm diff --original <file>` | prints the file's stored original, as it was before the first apply (`a/<path>`), against the file on disk (`b/<path>`, or `/dev/null` when deleted): what `ctxm unapply --take-original <file>` gives back. A file ctxm created has no original (exit 1). Only the content is compared, not the executable flag |
 | `ctxm unapply [<file> \| --template <name>] [--take-original] [--dry-run \| --yes <identifier>]` | takes the project's templates out (or only `<file>`, or only the template `<name>` of several), giving the original files back with your edits kept where they merge cleanly; reviewed and asked as an apply (below) |
-| `ctxm update [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | brings the library's current commit of every template of the project into the project, keeping local edits; reviewed and asked as an apply (below) |
+| `ctxm update [<template>[@<version>] [--commit <id>]] [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | brings the library into the project, keeping local edits: every template to its latest version, or only `<template>` (to its latest, to `<version>`, or pinned to the library commit `<id>`); reviewed and asked as an apply (below) |
 | `ctxm update --all <template> [--var <name>=<value>]... [--dry-run]` | updates every project on this machine that uses the template, one after the other, each reviewed and asked; stops at the first one left with conflicts (below) |
 | `ctxm template new <name> [--description <text>]` | creates a local template with no files yet, as one library commit (below) |
 | `ctxm template add <name> <file> --target <path> --merge-type <type> [--render] [--as <path>]` | adds a file to a local template, its content read from `<file>`, as one library commit; marks it when it can run code (below) |
@@ -106,15 +106,23 @@ templates and leaves the registry of a template the draft took out. Refused with
 that is not an identifier or is reserved (`` `--var <name>` is refused: ...``).
 
 ### `ctxm update`
-Updates the templates applied to the project in the current directory (or `-C <dir>`) to the library's current
-commit, all of them together: it takes no template name. Each managed file is merged three ways: what ctxm wrote
+Updates the templates applied to the project in the current directory (or `-C <dir>`). Without a template name every
+template moves to its latest version, a template never released to the library's current commit. `ctxm update
+<template>` moves only that template, to its latest; `<template>@<version>` to that version (an older one is a
+**downgrade**); `<template> --commit <id>` pins it to that library commit (4 to 40 hex digits, never a branch, a tag
+or a revision; the lock records the full id). The others keep their pins. A name is read with a version only when what
+follows its last `@` is a version. A version with `--commit`, a version the template has no release of, a commit the
+library lacks, a template not applied, `--commit` without a template, and a template with `--all` are refused with
+exit 1; nothing is written. Each managed file is merged three ways: what ctxm wrote
 last time is the base, the file on disk is yours, the new render is the template's. Your edits stay; the template's
 changes arrive; where both changed the same lines the file gets both sides between `<<<<<<< ours`, `||||||| original`,
 `=======` and `>>>>>>> theirs`. `--var name=value` overrides a value the project recorded, and is kept for later
 updates.
 1. **Review**, on stdout, as an apply's: `update template <name> (commit <old> -> <new>, source local)` (with
-   several, `update templates <a>, <b> (...)`: they share one commit), then one
-   line per file with the apply's words and marks, and also `drop` (the template no longer has the file and you never
+   several, `update templates <a>, <b> (...)`; with one template named, only that one), then, when a template moves
+   between versions or commits that the heading does not say, one line each: `  template <name>: <name>@<version>
+   -> <name>@<version>` or `commit <c>`, ending `!! DOWNGRADE` when the version is older (porcelain: `mark <name>
+   downgrade` after `plan`). Then one line per file with the apply's words and marks, and also `drop` (the template no longer has the file and you never
    edited it: removed when ctxm created it, restored to how it was otherwise) or `keep` (the template no longer has
    it but you edited or deleted it: left as it is), each with a line saying so. A file the update leaves conflicted
    has `CONFLICT` after its merge type, and a line names every such file. Then how many changes can run code, and
@@ -464,7 +472,7 @@ line (notes, prompts) goes to stderr.
 | `kept` | `kept`, path, reason (`conflict`: your edits conflict with taking the template's part out; `deleted`: you deleted a file that existed before; both keep the original in `.ctxm/`; `created-and-edited`: ctxm created it and you edited it) | `unapply`, right after the `change` of a file it leaves as it is |
 | `unapplied` | `unapplied`, template name, source, commit, number of the template's files still managed, `removed` (the template left the history, and the registry) or `applied` | `unapply`, last, after writing (one per template taken out, in the project's order) |
 | `conflict` | `conflict`, path | `update` (and `apply` adding a template or of the draft, `unapply --template` of one of several), right after the `change` of a file it leaves conflicted; after `up-to-date`, one per file still conflicted, in the order of the `change` records |
-| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`) | `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code; `template add`, after each `added`, with the entry's target as path; `template release`, after a created or modified file's `release-file`, one per project path an entry lands it at (its target) and reason it can run code there |
+| `mark` | `mark`, path, reason (`executable`, `script`, `envrc`, `mcp-servers`, `claude-settings` or `git-folder`; `downgrade` with the template name in the path field) | `update` of a template moved to an older version, right after `plan` (one per such template); `apply`, `update` and `unapply`, after a created, modified (or, by `update` and `unapply`, restored) file's `change`, one per reason it can run code; `template add`, after each `added`, with the entry's target as path; `template release`, after a created or modified file's `release-file`, one per project path an entry lands it at (its target) and reason it can run code there |
 | `added` | `added`, fragment (relative to `local/fragments/`), target, merge type, `rendered` or `plain`, `executable` or `plain` | `template add`, after `library`: one per entry it appended, in order, each followed by its `mark`s |
 | `stored` | `stored`, template name, `created` or `changed`, commit | `template new` and `template add`, last: the library commit that holds the step |
 | `release` | `release`, template name, version, the latest version before it (empty for a first release), plan identifier, number of changes that can run code | `template release`, first after `library` |
