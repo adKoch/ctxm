@@ -14,8 +14,8 @@ impl<'a> Added<'a> {
     /// The plan's last entries, the ones `template add` appends, one per executable bit given
     /// (each added file's, in order).
     pub fn appended(plan: &'a AuthorPlan, executables: &[bool]) -> Vec<Self> {
-        let first = plan.entries.len() - executables.len();
-        let entries = plan.entries[first..].iter().zip(executables);
+        let before = plan.entries.len().saturating_sub(executables.len());
+        let entries = plan.entries.iter().skip(before).zip(executables);
         entries
             .map(|(entry, executable)| Self::of(&plan.template, entry, *executable))
             .collect()

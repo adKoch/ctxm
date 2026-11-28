@@ -113,7 +113,9 @@ impl Unapply<'_> {
 
     /// The template porcelain's `plan` record names: the first, as an update of several does.
     fn first_template(&self) -> &AppliedTemplate {
-        &self.templates[0]
+        self.templates
+            .first()
+            .expect("an unapply plans a project that holds a template")
     }
 }
 

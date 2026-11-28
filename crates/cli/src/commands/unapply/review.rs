@@ -115,7 +115,9 @@ impl ReviewedPlan for UnapplyPlan {
 /// `unapply template rust (commit c1, source local)` (`templates a, b` for every template of
 /// several, with their one pin), or the file the request names.
 pub(super) fn heading(request: &Request, templates: &[AppliedTemplate]) -> String {
-    let template = &templates[0];
+    let template = templates
+        .first()
+        .expect("an unapply names the project's templates, and a project holds one at least");
     let pin = format!(
         "commit {}, source {}",
         escaped(template.pin.commit()),

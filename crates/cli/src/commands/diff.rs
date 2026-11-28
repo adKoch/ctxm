@@ -59,8 +59,8 @@ fn show_incoming(
 }
 
 fn one_incoming<'a>(files: &'a [UpdatedFile], path: &str) -> Result<&'a [UpdatedFile], CliError> {
-    match files.iter().position(|file| file.path == path) {
-        Some(at) => Ok(&files[at..=at]),
+    match files.iter().find(|file| file.path == path) {
+        Some(file) => Ok(std::slice::from_ref(file)),
         None => Err(CliError::Failed(format!(
             "`{}` is neither a file ctxm manages in this project nor a target of its template",
             escaped(path)
@@ -92,7 +92,7 @@ fn original_unreadable(problem: &ProjectError) -> CliError {
 fn original_comparison(file: &str) -> Result<Comparison, CliError> {
     let project = project();
     let history = managed_history(&project)?;
-    let managed = selected(&history, Some(file))?[0];
+    let managed = managed_file(&history, file)?;
     let original = read_base(&project, managed).map_err(broken_history)?;
     let original = original.ok_or_else(|| no_original(file))?;
     let comparison = compare(&project, managed).map_err(broken_history)?;
@@ -121,16 +121,19 @@ fn selected<'a>(
     history: &'a History,
     file: Option<&str>,
 ) -> Result<Vec<&'a ManagedFile>, CliError> {
-    let Some(path) = file else {
-        return Ok(history.files.iter().collect());
-    };
-    match history.file(path) {
-        Some(managed) => Ok(vec![managed]),
-        None => Err(CliError::Failed(format!(
+    match file {
+        Some(path) => Ok(vec![managed_file(history, path)?]),
+        None => Ok(history.files.iter().collect()),
+    }
+}
+
+fn managed_file<'a>(history: &'a History, path: &str) -> Result<&'a ManagedFile, CliError> {
+    history.file(path).ok_or_else(|| {
+        CliError::Failed(format!(
             "`{}` is not a file ctxm manages in this project",
             escaped(path)
-        ))),
-    }
+        ))
+    })
 }
 
 /// A file that cannot be read (a symlink, which is never followed, a folder, or a file the user

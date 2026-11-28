@@ -41,7 +41,7 @@ fn absolute_path(file: &Path, text: &str) -> Result<PathBuf, CliError> {
 pub fn write_library(file: &Path, library: &Path) -> Result<(), CliError> {
     let mut document = read_document(file)?.unwrap_or_default();
     let text = library.to_str().ok_or_else(|| not_a_path(file))?;
-    document[LIBRARY_KEY] = value(text);
+    document.insert(LIBRARY_KEY, value(text));
     create_parent(file)?;
     fs::write(file, document.to_string()).map_err(|error| CliError::io("write", file, &error))
 }
