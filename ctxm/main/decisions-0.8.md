@@ -619,3 +619,8 @@ file at the RC.
     `unapply-plan/several.md` name the clashes). The wiki line-length rule is the librarian's (W3).
   - Proposals: removing `line_at_commit`/`ClashLine` goes to 4N; T-4's known-limit line corrected by main now (no clash
     in the plan and none in status).
+- 4P r2: inspector 0 blocking, 2 nits. Merged (37c4a2b5, 2 rounds, check and audit 0). Nit 1 (the two-versions
+  README line 28 says the CLI and API "do not yet show" the warning): 4Q's wiki scope gains that page and rewrites the
+  line to say where the CLI and API show it (4R's names the API side in its own pages). Nit 2 joins 4N's
+  `line_at_commit` removal.
+- 4Q and 4R start (both after 4P; no shared area). 4R is a foundation item, now on its file's model.

@@ -208,3 +208,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 18:14: 4L fix r1 done (9b2529f8, main merged); inspector r2 (Fable, the file's model). 4P running.
 - 18:20: 4L merged (dc5a79f8, 2 rounds; nits and two boundary defects to 4Q). 4P reviewer PASS, inspector r1 running. Next after 4P: 4Q (cli, after 4P and 4L) ∥ 4R (server, after 4P).
 - 18:25: 4P r1: reviewer PASS, inspector 1 blocking (wiki note) + 12 nits; fix r1 running. Only writer now: 4P fix. 4Q/4R wait for 4P.
+- 18:42: 4P merged (37c4a2b5, 2 rounds). 4Q (standard-worker, cli) and 4R (foundation-worker, server/contract/web client, boundary yes) start from main.
