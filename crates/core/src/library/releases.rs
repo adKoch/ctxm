@@ -13,8 +13,8 @@ mod writer;
 
 use super::version::{ReleaseRank, ReleaseTime, Version};
 
-pub(crate) use listing::{find_release, full_commit_id, open_commit_pinned, open_release};
-pub use listing::{open_version, Releases};
+pub(crate) use listing::{find_release, full_commit_id, open_commit_pinned};
+pub use listing::{open_release, open_version, Releases};
 pub use store::{LibraryAtCommit, OpenCommitError, ReleaseStore};
 pub use template_name::TemplateName;
 pub use unfinished::Unfinished;
