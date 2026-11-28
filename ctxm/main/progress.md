@@ -163,3 +163,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   library worktree from 99828bc). Running workers: 5T, 4B, AD-B7; AD-T-B testing.
 - 2026-11-27 later: 4M r1: inspector 2 blocking + 9 nits, reviewer PASS (1 nit); fix round 1 (problem-solver)
   running. Four writers (slot slip, decisions-0.8): start nothing new until two finish.
+- 2026-11-28 07:41: the previous session ended mid-work; resumed 5T, 4B, AD-B7, AD-T-B and the 4M r2 inspector by
+  SendMessage (worktrees checked: 5T uncommitted, 4B f2c8a888 + uncommitted, AD-B7 staged, 4M 2930747c). Opus for
+  inspector and foundation-worker until 18:00 today, then the files' models (tell the owner).
