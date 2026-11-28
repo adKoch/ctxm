@@ -658,3 +658,4 @@ file at the RC.
   two-versions fixture for the server tests go to 4K; core `pin_words()` and a core word for the clash state go to 4K
   (rule 9: the state word is today the server's serde tag); 4N keeps `unread()` removable; "why clashes were not
   read" on the web is an RC feel item.
+- 4R added the API paragraph under the two-versions README line 28 itself (0770d9c1, its earlier queued note); main's line about 4Q writing it whole is withdrawn: 4Q's line 28 names the CLI reviews only, as first ruled. Inspector and reviewer told to judge at 0770d9c1.
