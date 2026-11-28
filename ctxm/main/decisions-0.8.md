@@ -161,3 +161,18 @@ file at the RC.
   (5T, 4B, AD-B7, 4M's problem-solver). Their files do not overlap. From now an item keeps its slot until it merges;
   nothing new starts until two of the four are done.
 - 4M fix r1 touched a seventh test file outside the plan's list (`cli_update_all_refusals.rs`), the same kind as nit 11's six: accepted.
+
+## AD-T-B (library 99828bc): 2 defects, observations (2026-11-28)
+- Every acceptance bullet passed. Defects go to `problem-solver` as one fix item in the library,
+  `AD-REQ-009-TB-fixes`, after AD-B7 merges (one writer in the collector area); retested at AD-T-C.
+- Defect 1 (no way to collect again a project collected before `counted.csv`): no project has such metrics (none
+  collected before A10, as the tester confirms), so no migration is built. The fix item makes the comparison's
+  refusal and the docs say what to do with such a folder; the problem-solver picks the words.
+- Defect 2 (one bad agent-file commit blocks every later collection while its transcripts exist): a defect; fixed in
+  the same item. Recovery must not drop the refusal of the bad setup itself.
+- Observations 1 (raw tool output before the `error:` line; a folder-shaped leftover stops every run) and 3 (no
+  `sleep`: the budget is not kept, stderr repeats): into the same fix item. Observation 2 (a changed number cell in a
+  roll-up is accepted): accepted as documented behaviour, the comparison checks the roll-up's form, not its numbers
+  against `tasks.csv`; the docs say so in the fix item. The signal wording in `metrics-format.md`: fixed there too.
+- The apply plan marks only `collect-metrics.sh` as code-running, not the sourced `metrics/*.sh` (no shebang): saved as
+  proposal `sourced-scripts-risk-mark` for ctxm; the owner's review of the collector at the RC lists every script file.
