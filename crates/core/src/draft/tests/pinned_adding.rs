@@ -104,3 +104,18 @@ fn a_template_the_draft_lists_already_is_refused_and_the_draft_kept() {
     assert_eq!(refused, Err(DraftError::AlreadyListed("nix".to_string())));
     assert_eq!(draft, before);
 }
+
+// catches: taking a template out of a draft that does not list it passing silently, as the CLI's
+// own check once did before the refusal moved into the core.
+#[test]
+fn a_template_the_draft_does_not_list_is_refused_and_the_draft_stays() {
+    let mut draft = Draft::default();
+    let pin = TemplatePin::Commit("c0ffee1".to_string());
+    draft.add_template("nix".to_string(), pin).unwrap();
+    let before = draft.clone();
+
+    let refused = draft.remove_template("go");
+
+    assert_eq!(refused, Err(DraftError::NotListed("go".to_string())));
+    assert_eq!(draft, before);
+}
