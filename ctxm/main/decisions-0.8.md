@@ -328,3 +328,13 @@ file at the RC.
   `.codex/`, `AGENTS.md`, `reports/`, `research_notes/` in the main checkout (c66d2deb, never pushed); it reset to
   7b0bb7d0 itself. Main checked: HEAD = origin/main = 7b0bb7d0, the same four paths untracked, nothing lost. For the
   RC report: reviewers' probes run in their own folders only (a lesson in progress.md).
+
+## 5A's decisions (foundation-worker `REQ-010-5A-api-versions`, 8990236c)
+- Contract stays 0.7.0 with a new operation and a required `version` field on `Template`/`Flattened`: accepted; 0.7.0
+  is this release's unreleased bump (4C), so 5A's additions join it (rule 10 counts released versions).
+- Read-only authority (version reads; writes refuse `version` and a `readAt` from a versioned read): accepted.
+- `previewTemplate` at a version looks the release up twice (a tag moved between them could mismatch): accepted for
+  0.8 (tags never move, §3; a moved one is refused elsewhere); proposal "flatten_at returns the release" → 4J.
+- Proposals: one shared moved/gone-release fixture in `tests/e2e/src/lock_pins.rs` → 4J (with the e2e nits there);
+  a web client test for `listTemplateVersions` and its refusals → 5B. `Docs:` lines → W3, `docs/web-ui.md` →
+  `v0.8-docs-files-followups`.
