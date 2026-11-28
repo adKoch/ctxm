@@ -2,6 +2,7 @@
 //! files as plain text, and nothing of ctxm (REQ-009 §2a.8).
 
 mod defaults;
+mod leaving_default;
 mod setup;
 
 use setup::{applied, unapplied, OWN_RULE};

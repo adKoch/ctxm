@@ -5,12 +5,13 @@
 //! last template is unapplied as before, without the library.
 
 use std::collections::BTreeMap;
+use std::slice;
 
 use crate::apply::ApplyError;
 use crate::history::{check_version_pins, load_history, AppliedTemplate, History, ProjectFiles};
-use crate::library::{flatten, Library};
+use crate::library::{flatten_listed, Library};
 use crate::rendering::ProjectBuiltins;
-use crate::update::{plan_taken_out, TakenOut, UpdatePlan, UpdateRequest};
+use crate::update::{listed_at, plan_taken_out, TakenOut, UpdatePlan, UpdateRequest};
 
 use super::error::{unfilled_variables, UnapplyError};
 use super::given_back::release;
@@ -49,13 +50,10 @@ pub fn plan_unapplying(
     let before = unappliable_history(project, unapply)?;
     let others = templates_left(&before, request.template);
     let Some(first_left) = others.first() else {
-        return Ok(Unapplying::Last(plan_unapply(
-            project,
-            unapply,
-            request.project,
-        )?));
+        return plan_unapply(project, unapply, request.project).map(Unapplying::Last);
     };
     check_version_pins(library.releases, &others).map_err(UnapplyError::Pin)?;
+    let leaving = leaving(&before, unapply, first_left)?;
     let values = BTreeMap::new();
     let out = TakenOut {
         request: update_request(request, first_left, &values),
@@ -63,7 +61,7 @@ pub fn plan_unapplying(
         give_back: release,
     };
     let plan = plan_taken_out(library, project, out)
-        .map_err(|error| planning_error(library, request.template, error))?;
+        .map_err(|error| planning_error(library, &leaving, error))?;
     Ok(Unapplying::Others(plan))
 }
 
@@ -110,25 +108,52 @@ fn templates_left(history: &History, template: &str) -> Vec<AppliedTemplate> {
     others.cloned().collect()
 }
 
-/// A failure of planning the templates left. A variable nothing fills once `template` is out
-/// was filled by its default, as the last plan rendered at the same pin: that refusal says how
-/// to keep a value for it, and the default that keeps the text as rendered.
-fn planning_error(library: Library<'_>, template: &str, error: ApplyError) -> UnapplyError {
+/// The template taken out, with the pin the project records for it, and the commit the library
+/// is opened at for the templates left (`pin_after`).
+struct Leaving<'a> {
+    template: AppliedTemplate,
+    opened: &'a str,
+}
+
+/// The template `unapply` takes out as `history` records it, read beside `first_left`.
+fn leaving<'a>(
+    history: &History,
+    unapply: UnapplyRequest,
+    first_left: &'a AppliedTemplate,
+) -> Result<Leaving<'a>, UnapplyError> {
+    let mut templates = history.templates.iter();
+    let template = templates.find(|applied| unapply == UnapplyRequest::Template(&applied.name));
+    Ok(Leaving {
+        template: template.ok_or_else(|| unapply.not_found())?.clone(),
+        opened: first_left.pin.commit(),
+    })
+}
+
+/// A failure of planning the templates left. A variable nothing fills once the template is out
+/// was filled by its default, as the last plan read the template at its own pin: that refusal
+/// says how to keep a value for it, and the default that keeps the text as rendered.
+fn planning_error(library: Library<'_>, leaving: &Leaving, error: ApplyError) -> UnapplyError {
     let unfilled = unfilled_variables(&error);
     if unfilled.is_empty() {
         return UnapplyError::Plan(error);
     }
     UnapplyError::DefaultLeaves {
-        template: template.to_string(),
-        defaults: defaults_of(library, template, &unfilled),
+        template: leaving.template.name.clone(),
+        defaults: defaults_of(library, leaving, &unfilled),
         error: Box::new(error),
     }
 }
 
-/// The default `template` gives each of `names`; a name it declares none for is left out, and so
-/// is every name when the template cannot be read (the advice still stands without them).
-fn defaults_of(library: Library<'_>, template: &str, names: &[String]) -> BTreeMap<String, String> {
-    let Ok(flattened) = flatten(library, template) else {
+/// The default the leaving template gives each of `names`, read at its own pin: the templates
+/// left may be pinned where its default differs. A name it declares none for is left out, and so
+/// is every name when the template cannot be read there (the advice still stands without them).
+fn defaults_of(
+    library: Library<'_>,
+    leaving: &Leaving,
+    names: &[String],
+) -> BTreeMap<String, String> {
+    let at_its_pin = listed_at(library, slice::from_ref(&leaving.template), leaving.opened);
+    let Ok(flattened) = at_its_pin.and_then(|listed| flatten_listed(library, &listed)) else {
         return BTreeMap::new();
     };
     names
