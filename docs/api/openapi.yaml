@@ -957,6 +957,9 @@ paths:
         moved to its own pin (since 0.7.0): its latest released version, or the library's commit for a template
         never released. `templates` lists them in order; `template`, `fromCommit` and `toCommit` are the first
         one's. A version recorded in the lock whose release moved or is gone is `422 plan-refused`.
+        `clashes` (since 0.7.0) is the plan's clash warning (`UpdatePlan::clashes`, porcelain `clash`): the pairs
+        of pins of one template that write the same entry, or the word that they could not be read. It never
+        changes the plan, its identifier or the status, and it is the whole plan's whatever `file` names.
       parameters:
         - $ref: '#/components/parameters/Project'
         - $ref: '#/components/parameters/OptionalFile'
@@ -1012,6 +1015,7 @@ paths:
                       - ' #!/bin/sh'
                       - '-cargo test'
                       - '+cargo test --workspace'
+                    clashes: { state: read, groups: [] }
                 severalTemplates:
                   value:
                     project: { raw: /home/me/game, shown: /home/me/game }
@@ -1045,6 +1049,48 @@ paths:
                       - ' '
                       - '-Use nix.'
                       - '+Use nix, newer.'
+                    clashes: { state: read, groups: [] }
+                twoVersions:
+                  summary: Nothing new, but the project's templates read two versions of `coding` (`tools` links `python@1.0`, which links `coding@2.0`; `godot` links `coding@3.0`). No release removes the clash, as the project cannot change a link inside `tools`.
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    template: { raw: tools, shown: tools }
+                    templates: [{ raw: tools, shown: tools }, { raw: godot, shown: godot }]
+                    source: local
+                    fromCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    toCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    upToDate: true
+                    planId: 8e3f2a4b5c6d7e8f90112233445566778899aabbccddeeff0011223344556677
+                    codeRunningChanges: 0
+                    conflictedFiles: 0
+                    files: []
+                    lines: []
+                    clashes:
+                      state: read
+                      groups:
+                        - template: { raw: coding, shown: coding }
+                          replaced: { kind: version, version: '2.0', commit: null }
+                          used: { kind: version, version: '3.0', commit: null }
+                          removedBy: null
+                          entries:
+                            - fragment: { raw: coding/notes.md, shown: coding/notes.md }
+                              target: { raw: coding.md, shown: coding.md }
+                clashesUnread:
+                  summary: The same plan when the library could not be read for its clashes; the plan and its identifier are as they would be, and `clashes` says only that they were not read.
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    template: { raw: tools, shown: tools }
+                    templates: [{ raw: tools, shown: tools }, { raw: godot, shown: godot }]
+                    source: local
+                    fromCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    toCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    upToDate: true
+                    planId: 8e3f2a4b5c6d7e8f90112233445566778899aabbccddeeff0011223344556677
+                    codeRunningChanges: 0
+                    conflictedFiles: 0
+                    files: []
+                    lines: []
+                    clashes: { state: unread }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1071,6 +1117,8 @@ paths:
         draft; nothing is written. A project without a draft is `409 no-draft`; a stored draft that does not read
         is `409 draft-unreadable`; a draft without templates, or one that cannot be planned, is
         `422 plan-refused`.
+        `clashes` (since 0.7.0) is the plan's clash warning (`DraftPreview::clashes`, porcelain `clash`), as
+        `getIncoming` gives it.
       parameters:
         - $ref: '#/components/parameters/Project'
       responses:
@@ -1131,6 +1179,95 @@ paths:
                         lineSources:
                           - { origin: existing }
                         diff: []
+                    clashes: { state: read, groups: [] }
+                twoVersions:
+                  summary: A draft that adds `godot` (linking `coding@3.0`) to a project with `python` held at 1.0 (linking `coding@2.0`) and `coding` itself at a commit. Moving `python` to 1.1 would remove one clash; the other, a commit against a version, has no remedy.
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    templates: [{ raw: python, shown: python }, { raw: coding, shown: coding }, { raw: godot, shown: godot }]
+                    own: []
+                    draftCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    libraryChanged: false
+                    changedTemplates: []
+                    planId: 9f4a3b5c6d7e8f90112233445566778899aabbccddeeff001122334455667788
+                    files:
+                      - path: { raw: coding.md, shown: coding.md }
+                        change: modify
+                        mergeType: replace
+                        executable: false
+                        conflicted: false
+                        marks: []
+                        warnings: []
+                        withheld: false
+                        managed: true
+                        content: { encoding: utf-8, text: "## coding\n\nAs of 3.0.\n" }
+                        lineSources:
+                          - { origin: template, template: { raw: coding, shown: coding } }
+                          - { origin: template, template: { raw: coding, shown: coding } }
+                          - { origin: template, template: { raw: coding, shown: coding } }
+                        diff:
+                          - '--- a/coding.md'
+                          - '+++ b/coding.md'
+                          - '@@ -1,3 +1,3 @@'
+                          - ' ## coding'
+                          - ' '
+                          - '-As of 2.0.'
+                          - '+As of 3.0.'
+                    clashes:
+                      state: read
+                      groups:
+                        - template: { raw: coding, shown: coding }
+                          replaced: { kind: version, version: '2.0', commit: null }
+                          used: { kind: version, version: '3.0', commit: null }
+                          removedBy:
+                            release: { raw: python@1.1, shown: python@1.1 }
+                            links: { raw: coding@3.0, shown: coding@3.0 }
+                          entries:
+                            - fragment: { raw: coding/notes.md, shown: coding/notes.md }
+                              target: { raw: coding.md, shown: coding.md }
+                        - template: { raw: coding, shown: coding }
+                          replaced: { kind: commit, version: null, commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4 }
+                          used: { kind: version, version: '3.0', commit: null }
+                          removedBy: null
+                          entries:
+                            - fragment: { raw: coding/notes.md, shown: coding/notes.md }
+                              target: { raw: coding.md, shown: coding.md }
+                clashesUnread:
+                  summary: The same draft when the library could not be read for its clashes; the preview and its identifier are as they would be.
+                  value:
+                    project: { raw: /home/me/game, shown: /home/me/game }
+                    templates: [{ raw: python, shown: python }, { raw: coding, shown: coding }, { raw: godot, shown: godot }]
+                    own: []
+                    draftCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
+                    libraryChanged: false
+                    changedTemplates: []
+                    planId: 9f4a3b5c6d7e8f90112233445566778899aabbccddeeff001122334455667788
+                    files:
+                      - path: { raw: coding.md, shown: coding.md }
+                        change: modify
+                        mergeType: replace
+                        executable: false
+                        conflicted: false
+                        marks: []
+                        warnings: []
+                        withheld: false
+                        managed: true
+                        content: { encoding: utf-8, text: "## coding\n\nAs of 3.0.\n" }
+                        lineSources:
+                          - { origin: template, template: { raw: coding, shown: coding } }
+                          - { origin: template, template: { raw: coding, shown: coding } }
+                          - { origin: template, template: { raw: coding, shown: coding } }
+                        diff:
+                          - '--- a/coding.md'
+                          - '+++ b/coding.md'
+                          - '@@ -1,3 +1,3 @@'
+                          - ' ## coding'
+                          - ' '
+                          - '-As of 2.0.'
+                          - '+As of 3.0.'
+                    clashes: { state: unread }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2476,7 +2613,7 @@ components:
           description: The path is denylisted; `Incoming.lines` hold no line of its diff (`docs/api/README.md`, Denylist).
     Incoming:
       type: object
-      required: [project, template, templates, source, fromCommit, toCommit, upToDate, planId, codeRunningChanges, conflictedFiles, files, lines]
+      required: [project, template, templates, source, fromCommit, toCommit, upToDate, planId, codeRunningChanges, conflictedFiles, files, lines, clashes]
       properties:
         project:
           $ref: '#/components/schemas/Label'
@@ -2517,10 +2654,13 @@ components:
           description: The diff `ctxm diff --incoming` prints, conflict markers included.
           items:
             $ref: '#/components/schemas/DiffLine'
+        clashes:
+          description: Since 0.7.0. The clash warning of the templates the plan reads after the update.
+          $ref: '#/components/schemas/PlanClashes'
     DraftPreview:
       type: object
-      description: Since 0.6.0; `changedTemplates` since 0.7.0. Porcelain `draft`, `draft-template` and `draft-own`, then one file per `draft-file`.
-      required: [project, templates, own, draftCommit, commit, libraryChanged, changedTemplates, planId, files]
+      description: Since 0.6.0; `changedTemplates` and `clashes` since 0.7.0. Porcelain `draft`, `draft-template` and `draft-own`, then one file per `draft-file`.
+      required: [project, templates, own, draftCommit, commit, libraryChanged, changedTemplates, planId, files, clashes]
       properties:
         project:
           $ref: '#/components/schemas/Label'
@@ -2554,6 +2694,109 @@ components:
           description: The targets in the draft's order, then the managed files no part of it writes any more.
           items:
             $ref: '#/components/schemas/PreviewedFile'
+        clashes:
+          description: Since 0.7.0. The clash warning of the templates the draft's plan reads.
+          $ref: '#/components/schemas/PlanClashes'
+    PlanClashes:
+      description: |
+        Since 0.7.0. The clash warning a project's plan carries (REQ-010 d; the core's `PlanClashes`): `read` with
+        the pairs of pins found, none when the plan reads one version of every template, or `unread` when the
+        library could not be read for them. `unread` is never "no clash": a client says the clashes are not known.
+        The warning informs and never decides the write; the plan beside it is the same either way.
+      oneOf:
+        - $ref: '#/components/schemas/ReadClashes'
+        - $ref: '#/components/schemas/UnreadClashes'
+      discriminator:
+        propertyName: state
+        mapping:
+          read: '#/components/schemas/ReadClashes'
+          unread: '#/components/schemas/UnreadClashes'
+    ReadClashes:
+      type: object
+      description: The clashes were read.
+      required: [state, groups]
+      properties:
+        state:
+          type: string
+          const: read
+        groups:
+          type: array
+          description: One per template and pair of pins, in the order the pairs are first met; empty when nothing clashes.
+          items:
+            $ref: '#/components/schemas/ClashGroup'
+    UnreadClashes:
+      type: object
+      description: The clashes could not be read. A fixed word and nothing else; why is never sent (the store's words can name paths of the machine), and `ctxm status` in the project says it.
+      required: [state]
+      properties:
+        state:
+          type: string
+          const: unread
+    ClashGroup:
+      type: object
+      description: Porcelain `clash`. Two pins of one template whose layers both write the entries listed; the entries of `used`, the layer later in link order, are the ones written.
+      required: [template, replaced, used, removedBy, entries]
+      properties:
+        template:
+          description: The template read at two pins; often one the project's templates link, so it need not be one of the reply's `templates`.
+          $ref: '#/components/schemas/Label'
+        replaced:
+          description: The pin whose entries are not used.
+          $ref: '#/components/schemas/ClashPin'
+        used:
+          description: The pin whose entries are written.
+          $ref: '#/components/schemas/ClashPin'
+        removedBy:
+          description: A newer release, of a template the plan lists, that would remove the clash; null when none does, or when the two pins are not both versions.
+          oneOf:
+            - $ref: '#/components/schemas/ClashRemedy'
+            - type: 'null'
+        entries:
+          type: array
+          description: The entries both pins write, in the plan's order; never empty.
+          items:
+            $ref: '#/components/schemas/ClashEntry'
+    ClashPin:
+      type: object
+      description: The state of the library one layer of a clash is read at (porcelain `clash`, a pin's word and its version or commit).
+      required: [kind, version, commit]
+      properties:
+        kind:
+          $ref: '#/components/schemas/PinKind'
+        version:
+          description: The version read, for `version`; null for the other kinds.
+          oneOf:
+            - $ref: '#/components/schemas/Version'
+            - type: 'null'
+        commit:
+          description: The commit read, its full id, for `commit`; null for the other kinds (a version's release commit is not given here).
+          oneOf:
+            - $ref: '#/components/schemas/CommitId'
+            - type: 'null'
+    PinKind:
+      type: string
+      description: Since 0.7.0. How a clash names a pin (porcelain `clash`; the core's `LayerPin::name`). `version` is a released version and `commit` a commit. `now` is the library as it was opened, with neither; a project's plan reads every template at a version or a commit, so these replies do not send it, and it is listed because the core's pin has it.
+      enum: [version, commit, now]
+    ClashRemedy:
+      type: object
+      description: A newer release of a template that links the older of two versions; read in its place, only the newer version is left (porcelain `clash`'s two remedy fields).
+      required: [release, links]
+      properties:
+        release:
+          description: The release to move to, as `<template>@<version>` (`python@1.1`).
+          $ref: '#/components/schemas/Label'
+        links:
+          description: What that release links, as `<template>@<version>` (`coding@3.0`).
+          $ref: '#/components/schemas/Label'
+    ClashEntry:
+      type: object
+      description: One entry two pins both write. Paths only; a fragment's content is never part of a clash, whatever its target.
+      required: [fragment, target]
+      properties:
+        fragment:
+          $ref: '#/components/schemas/Label'
+        target:
+          $ref: '#/components/schemas/Label'
     PreviewedFile:
       type: object
       description: |

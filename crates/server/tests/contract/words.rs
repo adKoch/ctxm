@@ -4,6 +4,8 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
+use ctxm_core::library::{LayerPin, Release, ReleaseTime, Version};
+
 use super::oracle::contract;
 
 /// The quoted words of `export type <name> = "a" | "b";` in a web types file, however the
@@ -47,5 +49,41 @@ fn the_mark_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
     assert_eq!(
         web, contract,
         "the web `Mark` type and the contract's `Mark`"
+    );
+}
+
+/// Every pin the core has, by its word. The `match` names each variant, so a pin added to the
+/// core does not compile here until it joins the list.
+fn core_pin_words() -> BTreeSet<String> {
+    let release = Release {
+        version: Version::parse("1.0").expect("a version"),
+        commit: String::new(),
+        released_at: ReleaseTime::from_unix_seconds(0),
+    };
+    let pins = [
+        LayerPin::Version(release),
+        LayerPin::Commit(String::new()),
+        LayerPin::Now,
+    ];
+    let word = |pin: &LayerPin| match pin {
+        LayerPin::Version(_) | LayerPin::Commit(_) | LayerPin::Now => pin.name().to_string(),
+    };
+    pins.iter().map(word).collect()
+}
+
+/// catches: a pin word added to (or left out of) the core's `LayerPin`, the contract's `PinKind`
+/// or the web `PinKind` type alone, so a plan reply's clash names a pin the page does not know.
+#[test]
+fn the_pin_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
+    let contract: BTreeSet<String> = contract().words("PinKind").into_iter().collect();
+    let web = web_words("clash-types.ts", "PinKind");
+    assert_eq!(
+        core_pin_words(),
+        contract,
+        "the core's words and the contract's `PinKind`"
+    );
+    assert_eq!(
+        web, contract,
+        "the web `PinKind` type and the contract's `PinKind`"
     );
 }

@@ -26,6 +26,7 @@ pages here summarise them for the server's builders.
 | `draft-api.md` | Several templates, the own layer and the draft's preview in the answers (contract 0.6.0, TSK-162) |
 | `local-security/` | How the local server keeps other web pages and origins out (`README.md`); what it may write and send, the denylist (`writes.md`); the request guard as built: check order, headers, token and nonce, its tests (`guard.md`) |
 | `local-server.md` | `crates/server` as built (TSK-018): layout, what it takes from the CLI, conventions |
+| `plan-warnings/` | The clash warning in the plan replies (`clashes`, REQ-010 d, contract 0.7.0): what a reply holds, reading order (`README.md`); adding a plan warning to a reply and its tests (`extending.md`) |
 | `server-tests.md` | The server's contract tests, e2e guard and hostile-request tests, and their fixtures |
 | `template-editor/` | The template editor's read, create and save (TSK-084): order of checks, marks (`README.md`); what the contract stub repeats of them (`stub.md`) |
 | `template-versions/` | A template's versions and reads at one, read-only (REQ-010 §2.7, contract 0.7.0): order of checks, the stub (`README.md`); adding a versioned read and its tests (`extending.md`) |
