@@ -1,6 +1,6 @@
 ---
-covers: [crates/server/src/guard.rs, crates/server/src/secret.rs, tests/e2e/tests/server_security.rs, tests/e2e/tests/server_ui.rs, tests/e2e/tests/server_refused_writes.rs, tests/e2e/tests/server_library_write_guards.rs, crates/server/tests/contract/author_check_guards.rs]
-reviewed: 2026-11-02
+covers: [crates/server/src/guard.rs, crates/server/src/secret.rs, crates/server/src/api/request.rs, crates/server/src/api/request/**, crates/server/tests/contract/query_fields.rs, crates/server/tests/contract/query_calls.rs, tests/e2e/tests/server_security.rs, tests/e2e/tests/server_ui.rs, tests/e2e/tests/server_refused_writes.rs, tests/e2e/tests/server_library_write_guards.rs, crates/server/tests/contract/author_check_guards.rs]
+reviewed: 2026-11-28
 ---
 # The request guard (as built)
 
@@ -22,5 +22,13 @@ The rules are in `README.md` (ADR-008); this page is how TSK-018 built them.
   the stub copies.
   Checks run in that order, so a test of one rule sends only that construct: a foreign Origin hides the OPTIONS
   rule (TSK-018 review).
+- **Closed queries** (network-security rules 1 and 3): past the guard, every operation reads its query through
+  `Params<T>` (`crates/server/src/api/request.rs`), before the body and before the operation runs. A field `T` does
+  not declare is `400 bad-request` with the message "unknown query parameter `x`", the name escaped and the value
+  never shown; a field given twice is "a query parameter is given twice". The declared names are read from `T`'s
+  `Deserialize` (`request/declared.rs`), and `T` keeps `deny_unknown_fields` as well. An operation that declares none takes
+  `_: Params<NoParameters>`; a new operation takes one of the two and lists `400` in the contract. The stub's
+  `queryRefusal` (`web/stub/parameters.ts`) reads each operation's parameters from the contract and says the same
+  words. Tests: `query_fields.rs` (`../server-tests.md`).
 
 See `../local-server.md`.

@@ -24,7 +24,7 @@ pub use entry::{Entries, PlacedEntry, Placement};
 use request::{check_denied, AuthorBody, Authoring};
 
 use super::library::open_library;
-use super::request::Body;
+use super::request::{Body, NoParameters, Params};
 use super::template::check_name;
 use super::text::Label;
 use super::{blocking, created, ok, refusal, ApiError};
@@ -57,6 +57,7 @@ type Planner = fn(Library<'_>, &AuthorRequest) -> Result<AuthorPlan, AuthorError
 
 pub async fn create_template(
     State(state): State<AppState>,
+    _: Params<NoParameters>,
     Body(body): Body<AuthorBody>,
 ) -> Response {
     blocking(move || {
@@ -68,6 +69,7 @@ pub async fn create_template(
 
 pub async fn save_template(
     State(state): State<AppState>,
+    _: Params<NoParameters>,
     Body(body): Body<AuthorBody>,
 ) -> Response {
     blocking(move || {

@@ -19,6 +19,7 @@ use crate::state::AppState;
 
 /// `?project=&file=`: a managed file, raw, as the lock lists it.
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ConflictedFile {
     project: String,
     file: String,

@@ -10,7 +10,7 @@ use ctxm_core::library::LibraryWriter;
 use serde::{Deserialize, Serialize};
 
 use super::library::open_library;
-use super::request::Body;
+use super::request::{Body, NoParameters, Params};
 use super::template::check_name;
 use super::text::Label;
 use super::{blocking, ok, refusal};
@@ -33,6 +33,7 @@ struct Described {
 
 pub async fn set_template_description(
     State(state): State<AppState>,
+    _: Params<NoParameters>,
     Body(request): Body<Request>,
 ) -> Response {
     blocking(move || {

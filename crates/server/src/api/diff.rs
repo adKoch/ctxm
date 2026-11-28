@@ -19,6 +19,7 @@ use crate::state::AppState;
 
 /// `?project=[&file=]`: all managed files, or only `file` (raw, as the lock lists it).
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ProjectFiles {
     pub project: String,
     pub file: Option<String>,

@@ -1,6 +1,6 @@
 ---
 covers: [docs/api/**]
-reviewed: 2026-11-17
+reviewed: 2026-11-28
 ---
 # The API contract
 
@@ -12,7 +12,7 @@ The contract is `docs/api/openapi.yaml`; the table of operations, needs, core fu
 
 ## Shape
 - OpenAPI 3.1, base `/api/v1`. Names and paths travel in query parameters (`name`, `path`, `project`, `file`), raw:
-  names and paths may hold `/`.
+  names and paths may hold `/`. Each operation's query is closed (`local-security/guard.md`).
 - Each operation names its core function and the CLI command it mirrors. The server is an
   adapter like the CLI (`../architecture/ports-and-adapters.md`): it opens `GitLibrary` and `ProjectDir` and calls
   the same core functions, so the UI and the CLI cannot disagree.

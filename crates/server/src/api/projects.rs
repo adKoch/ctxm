@@ -9,6 +9,7 @@ use ctxm_core::registry::RegisteredProject;
 use serde::Serialize;
 
 use super::project::read_registry;
+use super::request::{NoParameters, Params};
 use super::text::Label;
 use super::{blocking, ok};
 use crate::state::AppState;
@@ -25,7 +26,7 @@ struct ProjectSummary {
     presence: &'static str,
 }
 
-pub async fn list_projects(State(state): State<AppState>) -> Response {
+pub async fn list_projects(State(state): State<AppState>, _: Params<NoParameters>) -> Response {
     blocking(move || {
         let registry = read_registry(&state)?;
         let projects = registry.every_project().iter().map(summary).collect();

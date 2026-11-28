@@ -7,7 +7,7 @@ import { StubAuthoring } from "./authoring.ts";
 import { ContractExamples } from "./examples.ts";
 import { StubLibrary } from "./library.ts";
 import { refusal, type StubResponse, shownOf, templateNotFound } from "./names.ts";
-import { NAME_ONLY, PATH_ONLY, parameterRefusal } from "./parameters.ts";
+import { NAME_ONLY, PATH_ONLY, parameterRefusal, queryRefusal } from "./parameters.ts";
 import { ProjectRoutes } from "./project-routes.ts";
 import type { StubProjects } from "./projects.ts";
 import { gitNameRefusal } from "./template-names.ts";
@@ -54,10 +54,9 @@ export class ContractStub {
       return { status: 401, body: this.examples.of("getLibrary", "401", "noToken") };
     }
     const url = new URL(request.url, "http://127.0.0.1");
-    if (url.pathname.startsWith("/api/v1/projects")) {
-      return this.#projectRoutes.answer(request, url);
-    }
-    return this.#route(request, url);
+    const projects = url.pathname.startsWith("/api/v1/projects");
+    const routed = () => (projects ? this.#projectRoutes.answer(request, url) : this.#route(request, url));
+    return queryRefusal(this.examples, request.method, url) ?? routed();
   }
 
   #route(request: StubRequest, url: URL): StubResponse {

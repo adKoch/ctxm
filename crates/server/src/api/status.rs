@@ -17,6 +17,7 @@ use crate::state::AppState;
 
 /// `?project=`: the registered path, raw.
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ProjectPath {
     pub project: String,
 }
