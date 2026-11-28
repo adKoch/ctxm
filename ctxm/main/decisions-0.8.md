@@ -220,3 +220,4 @@ file at the RC.
   passing run changes; the size cap stays as ruled. Finding 5 (foreign `.new.<digits>` now left alone): accepted, it
   writes less. The inspector's two proposals (tag characters and variation selectors; hidden characters in file
   names) are inside `library-hidden-characters-lint` and tighten it: taken into the fix round.
+- 4B fix r1: "linked later" kept for templates the caller lists directly (ADR-022 §1 reads a list as linked in order); the owner judges the wording at RC acceptance. W3: the glossary note "layer" vs "own layer".
