@@ -455,3 +455,9 @@ file at the RC.
   template that follows the library, which a draft without its pin is (as drafts before pins were); keeping their
   meaning is the setup-only rule. The `unreleased_at_head` helper applies only when the library holds the template and
   no release of it; `ApplySandbox::exact()` keeps the refusal visible.
+- 4G submitted. Main confirms its interpretations: (1) "a newer version of a linked template" is `LinksOlder`, a
+  versioned link below the latest; a versionless link follows its linker's pin and is not warned; (2) a commit pin
+  names no version, so it gets no `NewerVersion`; (3) an abbreviated commit pin is a separate layer from a release at
+  the same commit only if one can reach the lock: the inspector checks whether apply, draft and update always store
+  the full id; if any can store an abbreviated one, it is a finding (layers compare full ids); (4) the words reach
+  `docs/cli.md` and the contract in 4H (note added to the plan).
