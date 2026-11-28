@@ -356,3 +356,14 @@ file at the RC.
   `open_release` proposal → 4J (core) and 5B (server side); nits 5-6 and the regex/`Version::parse` shared test → 5B;
   `Docs:` lines → W3. 4D's server jobs (map the new `ApplyError`/`DraftError` variants; show
   `DraftPreview.changed_templates`) → 5B, since 5A was cut before 4D.
+- AD-A8 inspection r2: 1 blocking (the triple-quote refusal catches locks ctxm writes for any value with a line
+  break, and never clears), 3 nits. Main's rulings for fix round 2 (inspector round 3 is the last):
+  - Finding 1: the collector reads ctxm's multi-line strings where ctxm writes them. In a table it does not read
+    (`[values]`, `[defaults]`, `[[files]]`), a value that opens a `"""` or `'''` string is skipped up to its closing
+    delimiter, and nothing inside it is read as a header or key. A multi-line string at the top level or in
+    `[[templates]]`, or one never closed, is refused. One-line strings holding a triple quote in those tables are
+    read as one value.
+  - Nit 2: `files = []` before the tables is read. Nit 4: the template name follows ctxm's name check
+    (`check_relative`/`check_storable`). Nit 3: a CRLF lock gets a test.
+  - Tests use locks written by the real `ctxm` binary for these forms (a value with a line break, a path with quotes,
+    a history with no files), besides the hand-built ones. The `shared-pin-vectors` proposal gains them.
