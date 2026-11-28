@@ -24,6 +24,9 @@ pub enum CliError {
     OutputNotOpen(ReviewedRun),
     /// A failure with its own message: the library, the config file, the file system.
     Failed(String),
+    /// A command line clap cannot understand: clap's statement, already escaped and cut, and the
+    /// help command of the command it was for.
+    NotUnderstood { statement: String, help: String },
 }
 
 impl CliError {
@@ -41,9 +44,19 @@ impl CliError {
     }
 }
 
+/// The most of a reason a `note:` line shows, as much as a refusal shows of clap's statement.
+const NOTE_REASON_LENGTH: usize = 300;
+
+/// A message as the reason of a one-line note: on one line, cut as a refusal is cut, so a
+/// library error quoting a long source line cannot flood stderr. The message is escaped already,
+/// as every message is.
+pub fn note_reason(message: &str) -> String {
+    cut(&one_line(message), NOTE_REASON_LENGTH)
+}
+
 /// The text on one line: its line breaks become spaces, so a note made of a message that has
 /// lines of its own (a parse error quoting the source) stays one (`.claude/rules/cli.md` 6).
-pub fn one_line(text: &str) -> String {
+fn one_line(text: &str) -> String {
     let parts = text.split(['\n', '\r']).map(str::trim);
     let parts: Vec<&str> = parts.filter(|part| !part.is_empty()).collect();
     parts.join(" ")
@@ -52,10 +65,15 @@ pub fn one_line(text: &str) -> String {
 /// The text escaped, cut after `length` characters with `...`, so an input from outside cannot
 /// flood a one-line message (`.claude/rules/network-security.md` 3).
 pub fn escaped_cut(text: &str, length: usize) -> String {
+    escaped(&cut(text, length))
+}
+
+/// The text's first `length` characters, with `...` when there were more.
+fn cut(text: &str, length: usize) -> String {
     let start: String = text.chars().take(length).collect();
     match start.len() < text.len() {
-        true => format!("{}...", escaped(&start)),
-        false => escaped(&start),
+        true => format!("{start}..."),
+        false => start,
     }
 }
 
@@ -87,6 +105,9 @@ impl fmt::Display for CliError {
             Self::OutputClosed => write!(formatter, "the output was closed"),
             Self::OutputNotOpen(run) => formatter.write_str(run.refusal()),
             Self::Failed(message) => formatter.write_str(message),
+            Self::NotUnderstood { statement, help } => {
+                write!(formatter, "{statement}; see `{help}`")
+            }
         }
     }
 }

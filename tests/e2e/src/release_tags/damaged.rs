@@ -45,9 +45,10 @@ pub fn release_on_damaged_object(library: &LibraryRepo, tag: &ReleaseTag) {
     fs::write(file, b"not a git object").expect("object broken");
 }
 
-/// Breaks the stored bytes of `template`'s `template.toml` as `commit` holds it, so that nothing can
-/// read the template there although a release tag still names the commit. Panics when the same
-/// bytes are in another commit the test needs: the file is shared by every commit that holds it.
+/// Breaks the stored bytes of `template`'s `template.toml` as `commit` holds it, so that nothing
+/// can read the template there although a release tag still names the commit. git keeps equal
+/// bytes once, so every other commit holding the same `template.toml` is broken with it: a test
+/// that reads one of those commits gives the file there bytes of its own.
 pub fn damage_manifest(library: &LibraryRepo, template: &str, commit: &str) {
     let tree = commit_of(library, commit).tree().expect("a tree");
     let manifest = tree

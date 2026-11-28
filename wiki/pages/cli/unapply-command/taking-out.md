@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/unapply/taking_out.rs, crates/cli/src/commands/unapply/taking_out/**, tests/e2e/tests/cli_several_templates_update*.rs, tests/e2e/tests/cli_several_templates_unapply_held.rs]
-reviewed: 2026-11-22
+reviewed: 2026-11-28
 ---
 # Taking one template out of several
 
@@ -29,11 +29,13 @@ the core's `plan_unapplying` (`../../core/history/plans/unapply-plan/several.md`
   holds (1L, REQ-009 §6.2) gets `update`'s note, `no longer in the template: kept as it is (edited or deleted here)`
   (`UpdatedFile::note`, one source; owner: "Same as update").
   The `EXECUTABLE BIT REMOVED` mark is not shown: an `UpdatedFile` does not carry the flag before.
+- The clash warning of the templates that stay, after the heading and before the files, as every review gives it
+  (`../output-and-exit-codes/clash-warning.md`); the note when it could not be read.
 - The conflict line and the code-running count as in an update's review.
 - After the write: `Unapplied template <name>: the project no longer uses it; <n> managed files left.`, then the
   conflicts with the resolve hint. No held files of the template taken out, so no finishing hint (`held_line` and `FINISH_HINT` are the 0.6
   summary's only).
-- Porcelain: `porcelain::update_plan` with the taken-out template (its pin), then `unapplied` counting its files
+- Porcelain: `porcelain::update_plan` with the taken-out template (its pin; the `clash` records after `plan`), then `unapplied` counting its files
   still managed. No `kept` records: the core has no reason to give.
 
 ## Tests

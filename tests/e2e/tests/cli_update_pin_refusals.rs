@@ -89,7 +89,7 @@ fn a_commit_needs_a_template_and_all_takes_none() {
     refused_despite_yes(
         &sandbox,
         &["update", "--commit", "abcd"],
-        "required arguments were not provided",
+        "required arguments were not provided: <TEMPLATE[@VERSION]>",
     );
     refused_despite_yes(
         &sandbox,

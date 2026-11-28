@@ -12,7 +12,7 @@ use ctxm_library_git::GitLibrary;
 
 use crate::commands::clashes;
 use crate::environment::Environment;
-use crate::error::{one_line, CliError};
+use crate::error::{note_reason, CliError};
 use crate::location;
 use crate::output::Output;
 use crate::porcelain;
@@ -39,7 +39,7 @@ pub(super) fn read(
         Err(Unread::LeftOut(reason)) => {
             output.note(&format!(
                 "note: version facts left out: {}",
-                one_line(&reason)
+                note_reason(&reason)
             ));
             Ok(None)
         }

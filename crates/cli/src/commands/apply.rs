@@ -88,8 +88,8 @@ impl Session<'_> {
         let confirmation = self.confirmation();
         confirmation.check_same_plan(plan)?;
         let applied = plan.applied(&self.planner.named.name);
-        self.print(&plan.review(applied, self.output))?;
         clashes::note_unread(plan.clashes(), self.output);
+        self.print(&plan.review(applied, self.output))?;
         if arguments.dry_run {
             return print_dry_run(plan, self.output);
         }

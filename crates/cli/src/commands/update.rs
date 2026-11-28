@@ -14,6 +14,7 @@ mod moves;
 mod outcome;
 pub(super) mod planner;
 pub(super) mod review;
+pub(super) mod turn;
 mod working_tree;
 
 use ctxm_core::history::AppliedTemplate;
@@ -22,7 +23,6 @@ use ctxm_library_git::GitLibrary;
 
 use super::apply::session;
 use super::apply::{review::dry_run_hint, LIBRARY_INPUTS};
-use super::clashes;
 use super::confirmation::{say_aborted, Confirmation, THE_PROJECT};
 use super::open_library;
 use crate::environment::Environment;
@@ -34,6 +34,7 @@ pub use arguments::UpdateArguments;
 use moves::Moves;
 use outcome::{Finish, Outcome};
 use planner::{applied_project, AppliedProject, Planner, Wanted};
+use turn::Turn;
 
 /// The arguments are read first, so a refused one never waits on the project or the library.
 pub fn run(
@@ -53,7 +54,7 @@ pub fn run(
         moves,
         output,
     };
-    Ok(run.update(applied, &[])?.exit_status())
+    Ok(run.update(applied, &Turn::ALONE)?.exit_status())
 }
 
 /// What `ctxm diff --incoming` shows: the update's plan, made as `ctxm update` makes it.
@@ -77,9 +78,9 @@ struct Run<'a> {
 }
 
 impl Run<'_> {
-    /// Updates the project in the current directory. `notices` are printed after its review,
-    /// before the question.
-    fn update(&self, applied: AppliedProject, notices: &[String]) -> Result<Outcome, CliError> {
+    /// Updates the project in the current directory, in `turn`: alone, or one project of
+    /// `update --all`.
+    fn update(&self, applied: AppliedProject, turn: &Turn) -> Result<Outcome, CliError> {
         let wanted = Wanted {
             moves: self.moves.clone(),
             values: &self.arguments.values,
@@ -88,7 +89,7 @@ impl Run<'_> {
             planner: Planner::new(self.library, applied, wanted),
             arguments: self.arguments,
             output: self.output,
-            notices,
+            turn,
         };
         session.run()
     }
@@ -99,7 +100,7 @@ struct Session<'a> {
     planner: Planner<'a>,
     arguments: &'a UpdateArguments,
     output: &'a Output,
-    notices: &'a [String],
+    turn: &'a Turn<'a>,
 }
 
 impl Session<'_> {
@@ -121,9 +122,9 @@ impl Session<'_> {
 
     fn print_up_to_date(&self, plan: &UpdatePlan) -> Result<(), CliError> {
         let moved = self.moved(plan);
-        clashes::note_unread(plan.clashes(), self.output);
+        self.turn.note_unread(plan.clashes(), self.output);
         if self.output.is_porcelain() {
-            return self.print(&up_to_date_records(plan, &moved));
+            return self.print(&porcelain::up_to_date_plan(plan, &moved));
         }
         self.print(&review::up_to_date(plan, &moved))
     }
@@ -131,7 +132,7 @@ impl Session<'_> {
     /// The apply's steps: review, dry run or question, write, summary.
     fn review_and_write(&self, plan: &UpdatePlan) -> Result<Outcome, CliError> {
         self.print_review(plan)?;
-        self.print(self.notices)?;
+        self.print(self.turn.notices)?;
         if self.arguments.dry_run {
             self.print_dry_run(plan)?;
             return Ok(Outcome::of(Finish::Reviewed, plan));
@@ -148,7 +149,7 @@ impl Session<'_> {
 
     fn print_review(&self, plan: &UpdatePlan) -> Result<(), CliError> {
         let target = self.moved(plan);
-        clashes::note_unread(plan.clashes(), self.output);
+        self.turn.note_unread(plan.clashes(), self.output);
         if self.output.is_porcelain() {
             let first = target
                 .first()
@@ -194,14 +195,4 @@ impl Session<'_> {
     fn print(&self, lines: &[String]) -> Result<(), CliError> {
         lines.iter().try_for_each(|line| self.output.line(line))
     }
-}
-
-/// An `up-to-date` record per template moved, then a `conflict` record per file still
-/// conflicted.
-fn up_to_date_records(plan: &UpdatePlan, moved: &[AppliedTemplate]) -> Vec<String> {
-    let mut records: Vec<String> = moved.iter().map(porcelain::up_to_date).collect();
-    let conflicted = plan.files().iter().filter(|file| file.conflicted);
-    records.extend(porcelain::plan_clashes(plan.clashes()));
-    records.extend(conflicted.map(|file| porcelain::conflict(&file.path)));
-    records
 }

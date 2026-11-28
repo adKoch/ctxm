@@ -90,15 +90,16 @@ fn own_file(fragment: &OwnFragment) -> String {
     format!("{} ({merge_type}{rendering})", escaped(&fragment.target))
 }
 
-/// The preview: the draft, then every file applying it would write with where its lines come
-/// from.
+/// The preview: the draft, the clash warning, then every file applying it would write with where
+/// its lines come from; in `--porcelain` the `clash` records come last, after every `draft-*`
+/// record.
 pub fn preview(preview: &DraftPreview, draft: &Draft, output: &Output) -> Result<(), CliError> {
     clashes::note_unread(&preview.clashes, output);
     if output.is_porcelain() {
         let mut lines = vec![porcelain::draft_preview(preview)];
         lines.extend(porcelain::draft_setup(draft));
-        lines.extend(porcelain::plan_clashes(&preview.clashes));
         lines.extend(preview.files.iter().flat_map(file_records));
+        lines.extend(porcelain::plan_clashes(&preview.clashes));
         return print(&lines, output);
     }
     let mut lines = setup(draft);

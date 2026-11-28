@@ -73,8 +73,8 @@ impl Session<'_> {
     ) -> Result<ExitStatus, CliError> {
         let confirmation = self.confirmation();
         self.check_named_plan(plan, draft)?;
-        self.print(&review::lines(plan, draft, self.output))?;
         clashes::note_unread(plan.plan().clashes(), self.output);
+        self.print(&review::lines(plan, draft, self.output))?;
         if self.arguments.dry_run {
             return print_dry_run(plan, self.output);
         }

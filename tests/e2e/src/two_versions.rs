@@ -60,7 +60,20 @@ pub fn two_versions_with_a_remedy() -> ApplySandbox {
     sandbox
 }
 
-/// Writes `python` linking `link` under a comment of its own, so no other template shares its file; commits it and tags the commit as `python@<version>`.
+/// A project holding `python@1.1` and `godot`, where the older `python@1.0` links `coding@2.0` as
+/// 1.1 does: an update back to it is a downgrade that keeps the clash.
+pub fn two_versions_after_a_second_release() -> ApplySandbox {
+    let sandbox = two_versions_library();
+    release_manifest(&sandbox, "1.0", "coding@2.0", 100);
+    release_manifest(&sandbox, "1.1", "coding@2.0", 300);
+    for template in ["python@1.1", "godot"] {
+        agreed(&sandbox, &["apply", template]);
+    }
+    sandbox
+}
+
+/// Writes `python` linking `link` under a comment of its own, so no other release shares its
+/// file; commits it and tags the commit as `python@<version>`.
 fn release_manifest(sandbox: &ApplySandbox, version: &str, link: &str, released_at: i64) {
     let manifest = format!("# python@{version}\n[[entry]]\nlink = \"{link}\"\n");
     sandbox.template("python", &manifest);

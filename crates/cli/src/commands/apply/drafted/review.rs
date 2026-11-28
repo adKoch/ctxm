@@ -15,8 +15,9 @@ use crate::commands::update::review::conflicts;
 use crate::output::Output;
 use crate::porcelain;
 
-/// The review: `apply the draft (...)`, the setup, the library's move, every file with its
-/// change and marks, the conflicts, how many changes can run code, and `plan <identifier>`.
+/// The review: `apply the draft (...)`, the setup, the library's move, the clash warning, every
+/// file with its change and marks, the conflicts, how many changes can run code, and
+/// `plan <identifier>`.
 pub fn lines(plan: &DraftPlan, draft: &Draft, output: &Output) -> Vec<String> {
     if output.is_porcelain() {
         return porcelain::draft_apply_plan(plan, draft);
