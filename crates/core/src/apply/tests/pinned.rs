@@ -1,9 +1,9 @@
 //! REQ-010 A1.3, A1.4, D7: a template is applied at its latest version, a version it is given or
-//! a commit; one never released is refused unless a commit is named.
+//! a commit; one never released is applied only when a commit is named.
 
 use std::collections::BTreeMap;
 
-use crate::apply::{choose_pin, plan_applying_to, ApplyError, ApplyRequest, Applying, PinnedApply};
+use crate::apply::{plan_applying_to, ApplyError, ApplyRequest, Applying, PinnedApply};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::tests::pin_support::version_pin;
 use crate::history::{History, TemplatePin};
@@ -12,7 +12,7 @@ use crate::library::tests::version_support::version;
 use crate::rendering::ProjectBuiltins;
 use crate::update::UpdateTo;
 
-fn applying(
+pub(super) fn applying(
     library: &PinnedTemplates,
     project: &MemoryProject,
     template: &str,
@@ -34,7 +34,7 @@ fn applying(
 }
 
 /// The history and file `path` after the plan, whether it was the first template or an added one.
-fn after(applying: Applying, path: &str) -> (History, String) {
+pub(super) fn after(applying: Applying, path: &str) -> (History, String) {
     let (history, files) = match applying {
         Applying::First(plan) => {
             let files = plan.files().iter();
@@ -51,7 +51,7 @@ fn after(applying: Applying, path: &str) -> (History, String) {
     (history, String::from_utf8(content).unwrap())
 }
 
-fn pin_of<'a>(history: &'a History, template: &str) -> &'a TemplatePin {
+pub(super) fn pin_of<'a>(history: &'a History, template: &str) -> &'a TemplatePin {
     &history
         .templates
         .iter()
@@ -60,6 +60,8 @@ fn pin_of<'a>(history: &'a History, template: &str) -> &'a TemplatePin {
         .pin
 }
 
+// catches: an apply without a version that reads the library as it is now, or records a commit
+// pin, instead of the latest release (A1.3).
 #[test]
 fn a_template_with_no_version_named_is_applied_at_its_latest() {
     let library = PinnedTemplates::new();
@@ -78,6 +80,7 @@ fn a_template_with_no_version_named_is_applied_at_its_latest() {
     );
 }
 
+// catches: a named version that is ignored, or only found when it is the latest.
 #[test]
 fn a_named_version_is_applied_even_when_it_is_older() {
     let library = PinnedTemplates::new();
@@ -91,6 +94,7 @@ fn a_named_version_is_applied_even_when_it_is_older() {
     );
 }
 
+// catches: a commit pin that records the abbreviation given, or reads the library as it is now.
 #[test]
 fn a_commit_is_applied_as_a_commit_pin_with_its_full_id() {
     let library = PinnedTemplates::new();
@@ -110,24 +114,8 @@ fn a_commit_is_applied_as_a_commit_pin_with_its_full_id() {
     );
 }
 
-#[test]
-fn a_template_never_released_is_refused_naming_release_and_commit() {
-    let library = PinnedTemplates::new();
-    let refused = applying(
-        &library,
-        &MemoryProject::default(),
-        "lone",
-        UpdateTo::Latest,
-    )
-    .unwrap_err();
-    assert_eq!(refused, ApplyError::NeverReleased("lone".to_string()));
-    let words = refused.to_string();
-    assert!(
-        words.contains("ctxm template release") && words.contains("--commit <id>"),
-        "{words}"
-    );
-}
-
+// catches: the never-released refusal (D7) applied also to a template pinned on purpose to a
+// commit.
 #[test]
 fn a_template_never_released_is_applied_when_a_commit_is_named() {
     let library = PinnedTemplates::new();
@@ -137,44 +125,5 @@ fn a_template_never_released_is_applied_when_a_commit_is_named() {
     assert_eq!(
         pin_of(&history, "lone"),
         &TemplatePin::Commit(library.commits[2].clone())
-    );
-}
-
-#[test]
-fn a_version_the_template_has_no_release_of_is_refused() {
-    let library = PinnedTemplates::new();
-    let to = UpdateTo::Version(version("9.9"));
-    let refused = choose_pin(library.library(), "coding", &to).unwrap_err();
-    assert!(matches!(refused, ApplyError::Library(_)), "{refused}");
-}
-
-#[test]
-fn a_branch_or_revision_is_not_a_commit() {
-    let library = PinnedTemplates::new();
-    let to = UpdateTo::Commit("HEAD~1".to_string());
-    let refused = choose_pin(library.library(), "coding", &to).unwrap_err();
-    assert_eq!(refused, ApplyError::UnknownCommit("HEAD~1".to_string()));
-}
-
-#[test]
-fn a_template_added_keeps_the_pins_the_others_have() {
-    let library = PinnedTemplates::new();
-    let mut project = MemoryProject::default();
-    let to = UpdateTo::Version(version("2.0"));
-    let Applying::First(first) = applying(&library, &project, "coding", to).unwrap() else {
-        panic!("coding was not the first template");
-    };
-    crate::history::ProjectFiles::write_all(&mut project, first.write_plan()).unwrap();
-
-    let plan = applying(&library, &project, "nix", UpdateTo::Latest).unwrap();
-
-    let (history, _) = after(plan, "nix.txt");
-    assert_eq!(
-        pin_of(&history, "coding"),
-        &version_pin("2.0", &library.commits[0])
-    );
-    assert_eq!(
-        pin_of(&history, "nix"),
-        &version_pin("1.0", &library.commits[0])
     );
 }

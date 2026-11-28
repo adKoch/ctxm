@@ -24,6 +24,7 @@ pub use code::{risks_of, CodeRisk};
 pub use error::ApplyError;
 pub use pin::choose_pin;
 pub(crate) use pin::{commit_pin, pinned_to, version_pin};
+use pinned::ApplyingAt;
 pub use pinned::{plan_applying_to, PinnedApply};
 pub(crate) use plan::{applied_file, managed_file, planned_file};
 pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
@@ -98,17 +99,17 @@ pub fn plan_apply(
     request: &ApplyRequest,
 ) -> Result<ApplyPlan, ApplyError> {
     let pin = TemplatePin::Commit(request.commit.to_string());
-    plan_apply_at(library, project, request, applied_at(request, pin))
+    plan_apply_at(library, project, ApplyingAt::new(*request, pin))
 }
 
-/// `plan_apply` for `template`, read at the pin it records (`choose_pin`).
+/// `plan_apply` for `at.template`, read at the pin it records (`choose_pin`).
 fn plan_apply_at(
     library: Library<'_>,
     project: &dyn ProjectFiles,
-    request: &ApplyRequest,
-    template: AppliedTemplate,
+    at: ApplyingAt,
 ) -> Result<ApplyPlan, ApplyError> {
-    let values = project_values(project, request)?;
+    let ApplyingAt { request, template } = at;
+    let values = project_values(project, &request)?;
     let listed = listed_at(library, std::slice::from_ref(&template), request.commit)?;
     let flattened = flatten_listed(library, &listed)?;
     let fragments = fragments::read(library, &flattened.entries)?;
@@ -122,16 +123,7 @@ fn plan_apply_at(
         folders,
         template,
     };
-    plan::compose(request, &rendered, after)
-}
-
-/// The request's template as the history records it at `pin`.
-fn applied_at(request: &ApplyRequest, pin: TemplatePin) -> AppliedTemplate {
-    AppliedTemplate {
-        name: request.template.to_string(),
-        source: request.source.to_string(),
-        pin,
-    }
+    plan::compose(&request, &rendered, after)
 }
 
 /// What the apply leaves in the project.

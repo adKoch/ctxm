@@ -7,6 +7,7 @@
 //! the user agrees. A draft's whole, with the project's own layer on top, is planned with the
 //! same steps (`plan_drafted`, ADR-022 §4).
 
+mod added;
 mod error;
 pub(crate) mod files;
 mod identity;
@@ -34,13 +35,13 @@ pub use targets::Downgrade;
 
 use crate::apply::{ApplyError, ApplyRequest};
 use crate::draft::OwnFragment;
-use crate::history::{load_history, read_own_layer, AppliedTemplate, History, ProjectFiles};
+use crate::history::{load_history, read_own_layer, History, ProjectFiles};
 use crate::library::Library;
 use crate::rendering::ProjectBuiltins;
 
+pub(crate) use added::{plan_added, plan_added_at, Added, AddedAt};
 pub(crate) use files::GiveBack;
 pub(crate) use pinned::listed_at;
-use targets::Chosen;
 use whole::{plan_marked, plan_whole, Recording, Whole};
 pub(crate) use whole::{Drafting, MarkedPlan};
 
@@ -68,60 +69,6 @@ impl<'a> UpdateRequest<'a> {
             project: self.project,
         }
     }
-}
-
-/// The plan of adding `request.template` at the end of the project's templates, `before` (one
-/// or more): the new whole is planned as an update to the request's commit (ADR-022 §1–2), so
-/// the owner's edits and the other templates' parts are kept. The caller checked that the
-/// template is not listed yet.
-pub(crate) fn plan_added(
-    library: Library<'_>,
-    project: &dyn ProjectFiles,
-    added: Added,
-) -> Result<UpdatePlan, ApplyError> {
-    plan_added_as(library, project, added, Recording::Added)
-}
-
-/// `plan_added` with the new template at `pin`, the pin its request chose, and the others at the
-/// pins they have; every version pin the project records must still be what its release names.
-pub(crate) fn plan_added_pinned(
-    library: Library<'_>,
-    project: &dyn ProjectFiles,
-    added: Added,
-    pin: AppliedTemplate,
-) -> Result<UpdatePlan, ApplyError> {
-    let mut pins = added.before.templates.clone();
-    pins.push(pin);
-    let chosen = Chosen {
-        pins,
-        downgrades: Vec::new(),
-    };
-    plan_added_as(library, project, added, Recording::Update(chosen))
-}
-
-fn plan_added_as(
-    library: Library<'_>,
-    project: &dyn ProjectFiles,
-    added: Added,
-    recording: Recording,
-) -> Result<UpdatePlan, ApplyError> {
-    let mut templates = template_names(&added.before);
-    templates.push(added.request.template.to_string());
-    let own = read_own_layer(project, &added.before)?;
-    let whole = Whole {
-        before: added.before,
-        templates,
-        own: &own,
-        request: &added.request,
-        recording,
-    };
-    plan_whole(library, project, whole)
-}
-
-/// A template added to a project: the history before, and the apply's request as an update's.
-pub(crate) struct Added<'a> {
-    pub before: History,
-    pub request: UpdateRequest<'a>,
 }
 
 /// The plan of taking `out.request.template` out of the project's templates, `out.before` (two

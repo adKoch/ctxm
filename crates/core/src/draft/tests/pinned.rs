@@ -1,21 +1,14 @@
 //! REQ-010 D8: a draft holds a pin per template; previewing and applying plan at those pins, and
 //! the library changed only for the templates that follow it.
 
-use std::collections::BTreeMap;
-
-use crate::apply::{plan_applying_to, ApplyRequest, Applying, PinnedApply};
-use crate::draft::{
-    plan_draft, preview_draft, start_draft, Draft, DraftPreview, PreviewError, PreviewRequest,
-};
+use crate::draft::{plan_draft, preview_draft, Draft, DraftPreview, PreviewError, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::tests::pin_support::version_pin;
-use crate::history::{load_history, PinError, ProjectFiles, TemplatePin};
+use crate::history::{PinError, TemplatePin};
 use crate::library::tests::pinned_templates_support::PinnedTemplates;
-use crate::library::tests::version_support::version;
 use crate::rendering::ProjectBuiltins;
-use crate::update::UpdateTo;
 
-fn builtins() -> ProjectBuiltins {
+pub(super) fn builtins() -> ProjectBuiltins {
     ProjectBuiltins {
         name: "demo".to_string(),
         path: "/work/demo".to_string(),
@@ -34,7 +27,12 @@ pub(super) fn draft_of(library: &PinnedTemplates, pins: &[(&str, TemplatePin)]) 
     }
 }
 
-fn previewed(library: &PinnedTemplates, draft: &Draft) -> Result<DraftPreview, PreviewError> {
+/// `draft` previewed on `project` with the library open at its third commit.
+pub(super) fn previewed_on(
+    library: &PinnedTemplates,
+    project: &MemoryProject,
+    draft: &Draft,
+) -> Result<DraftPreview, PreviewError> {
     let builtins = builtins();
     let request = PreviewRequest {
         draft,
@@ -42,7 +40,11 @@ fn previewed(library: &PinnedTemplates, draft: &Draft) -> Result<DraftPreview, P
         commit: library.opened(),
         project: &builtins,
     };
-    preview_draft(library.library(), &MemoryProject::default(), &request)
+    preview_draft(library.library(), project, &request)
+}
+
+fn previewed(library: &PinnedTemplates, draft: &Draft) -> Result<DraftPreview, PreviewError> {
+    previewed_on(library, &MemoryProject::default(), draft)
 }
 
 fn content(preview: &DraftPreview, path: &str) -> String {
@@ -50,6 +52,7 @@ fn content(preview: &DraftPreview, path: &str) -> String {
     String::from_utf8(file.unwrap()).unwrap()
 }
 
+// catches: a draft's version pin ignored, so its template previews as the library is now.
 #[test]
 fn a_draft_with_a_version_pin_previews_at_that_version_and_the_others_at_the_library() {
     let library = PinnedTemplates::new();
@@ -64,6 +67,8 @@ fn a_draft_with_a_version_pin_previews_at_that_version_and_the_others_at_the_lib
     assert_eq!(content(&preview, "nix.txt"), "nix");
 }
 
+// catches: a template without a pin read at the draft's commit or a release, not at the commit
+// the library is opened at, as a draft was planned before pins.
 #[test]
 fn a_draft_without_a_pin_plans_a_template_at_the_commit_the_library_is_opened_at() {
     let library = PinnedTemplates::new();
@@ -71,6 +76,8 @@ fn a_draft_without_a_pin_plans_a_template_at_the_commit_the_library_is_opened_at
     assert_eq!(content(&preview, "coding.txt"), "v3");
 }
 
+// catches: an applied draft that records every template at the request's commit, losing the
+// version pins it held.
 #[test]
 fn applying_a_draft_records_each_templates_pin() {
     let library = PinnedTemplates::new();
@@ -97,6 +104,8 @@ fn applying_a_draft_records_each_templates_pin() {
     assert_eq!(recorded, [&pin, &followed]);
 }
 
+// catches: "the library changed" reported for a pinned template, which a later commit never
+// changes, or not reported for one that follows the library.
 #[test]
 fn the_library_changed_only_for_the_templates_that_follow_it() {
     let library = PinnedTemplates::new();
@@ -111,6 +120,8 @@ fn the_library_changed_only_for_the_templates_that_follow_it() {
     assert!(all.changed_templates.is_empty() && !all.library_changed());
 }
 
+// catches: a draft's version pin whose tag moved read at the commit it records, or at the one
+// the tag names now, instead of refused.
 #[test]
 fn a_version_pin_whose_release_moved_is_refused() {
     let library = PinnedTemplates::new();
@@ -123,73 +134,4 @@ fn a_version_pin_whose_release_moved_is_refused() {
         panic!("not refused as a moved release: {refused}");
     };
     assert!(matches!(*error, PinError::Moved { .. }));
-}
-
-#[test]
-fn a_started_draft_keeps_every_pin_and_applying_it_leaves_each_template_where_it_was() {
-    let library = PinnedTemplates::new();
-    let mut project = MemoryProject::default();
-    for (template, to) in [
-        ("coding", UpdateTo::Version(version("2.0"))),
-        ("lone", UpdateTo::Commit(library.commits[0].clone())),
-    ] {
-        let plan = applied(&library, &project, template, to);
-        project.write_all(&plan).unwrap();
-    }
-    let recorded = load_history(&project).unwrap().unwrap();
-
-    let draft = start_draft(&project, library.opened()).unwrap();
-
-    let held: Vec<_> = draft
-        .templates
-        .iter()
-        .map(|name| &draft.pins[name])
-        .collect();
-    let pins_before: Vec<_> = recorded.templates.iter().map(|t| &t.pin).collect();
-    assert_eq!(held, pins_before);
-    assert_eq!(held[1], &TemplatePin::Commit(library.commits[0].clone()));
-    let planned = previewed_on(&library, &project, &draft);
-    let pins_after: Vec<_> = planned
-        .plan()
-        .history()
-        .templates
-        .iter()
-        .map(|t| &t.pin)
-        .collect();
-    assert_eq!(pins_after, pins_before);
-}
-
-fn previewed_on(
-    library: &PinnedTemplates,
-    project: &MemoryProject,
-    draft: &Draft,
-) -> crate::draft::DraftPlan {
-    let builtins = builtins();
-    let request = PreviewRequest {
-        draft,
-        source: "local",
-        commit: library.opened(),
-        project: &builtins,
-    };
-    plan_draft(library.library(), project, &request).unwrap()
-}
-
-fn applied(
-    library: &PinnedTemplates,
-    project: &MemoryProject,
-    template: &str,
-    to: UpdateTo,
-) -> crate::history::WritePlan {
-    let (builtins, values) = (builtins(), BTreeMap::new());
-    let request = ApplyRequest {
-        template,
-        source: "local",
-        commit: library.opened(),
-        values: &values,
-        project: &builtins,
-    };
-    match plan_applying_to(library.library(), project, &PinnedApply { request, to }).unwrap() {
-        Applying::First(plan) => plan.write_plan().clone(),
-        Applying::Added(plan) => plan.write_plan().clone(),
-    }
 }

@@ -102,8 +102,8 @@ fn an_empty_commit_is_refused() {
 
 #[test]
 fn a_newer_format_version_is_named_as_such() {
-    let error = read_edited("version = 1", "version = 2\nnew_key = true");
-    assert_eq!(error, DraftError::UnsupportedVersion(2));
+    let error = read_edited("version = 1", "version = 3\nnew_key = true");
+    assert_eq!(error, DraftError::UnsupportedVersion(3));
 }
 
 #[test]

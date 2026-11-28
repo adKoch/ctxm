@@ -17,7 +17,8 @@ const DRAFTED_VERSION: &[u8] = b"ctxm apply draft 1";
 pub(crate) enum Recording {
     /// A template added: every template is pinned to the request's commit.
     Added,
-    /// An update: each template at the pin the plan chose (`choose`).
+    /// An update, or a template added at its pin (`plan_added_at`): each template at the pin the
+    /// plan chose (`choose`, or the project's pins and the added one's).
     Update(Chosen),
     /// A template taken out (ADR-022 §2): its files go as `GiveBack` says, which releases every
     /// one (REQ-009 §6.2), so the template always leaves.

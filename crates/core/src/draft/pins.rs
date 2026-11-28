@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use super::error::DraftError;
 use super::model::Draft;
-use crate::history::{PinProblem, TemplatePin};
+use crate::history::TemplatePin;
 use crate::library::Version;
 
 #[derive(Serialize, Deserialize)]
@@ -21,10 +21,7 @@ pub(super) struct PinEntry {
 /// The tables to store: only a listed template keeps its pin, so a template taken out of the
 /// draft leaves no pin behind.
 pub(super) fn entries_of(draft: &Draft) -> BTreeMap<String, PinEntry> {
-    let listed = draft
-        .pins
-        .iter()
-        .filter(|(name, _)| draft.templates.contains(name));
+    let listed = draft.listed_pins();
     listed
         .map(|(name, pin)| (name.clone(), PinEntry::from(pin)))
         .collect()
@@ -55,15 +52,10 @@ impl From<&TemplatePin> for PinEntry {
 }
 
 fn pin_of(template: &str, entry: PinEntry) -> Result<TemplatePin, DraftError> {
-    let commit = entry.commit;
-    let Some(text) = entry.version else {
-        return Ok(TemplatePin::Commit(commit));
-    };
-    match Version::parse(&text) {
-        Ok(version) => Ok(TemplatePin::Version { version, commit }),
-        Err(error) => Err(DraftError::InvalidPin {
+    TemplatePin::from_stored(entry.version.as_deref(), entry.commit).map_err(|problem| {
+        DraftError::InvalidPin {
             template: template.to_string(),
-            problem: PinProblem::Version(error),
-        }),
-    }
+            problem,
+        }
+    })
 }

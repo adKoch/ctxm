@@ -2,7 +2,7 @@
 //! keep the order they were added in; the own fragments' contents are stored as files beside it.
 //!
 //! ```toml
-//! version = 1
+//! version = 2
 //! commit = "0123abc"
 //! templates = ["game-code", "nix"]
 //!
@@ -21,7 +21,9 @@
 //!
 //! `merge_type` is written only when the fragment has one. A pin has a `version` only when it
 //! is a version pin (the lock's form, `../history/pin.rs`); a template without a pin has no
-//! table, and the format version stays 1, which a ctxm of before pins reads as an unknown key.
+//! table. Format 2 added the pins (REQ-010 D8). A draft without pins is written as format 1, so a
+//! ctxm of before pins still reads it; one with pins as format 2, which such a ctxm reports as a
+//! newer format rather than as an invalid file.
 
 use std::collections::BTreeMap;
 
@@ -33,8 +35,11 @@ use super::pins::{entries_of, pins_of, PinEntry};
 use crate::history::own::OwnEntry;
 use crate::library::escaped_keeping_lines;
 
-/// The one version written and read.
-const FORMAT_VERSION: u32 = 1;
+/// The format a draft without pins is written in.
+const FIRST_VERSION: u32 = 1;
+/// The format that added the `[pins.<template>]` tables, written only when there is a pin.
+const PINS_VERSION: u32 = 2;
+const READ_VERSIONS: [u32; 2] = [FIRST_VERSION, PINS_VERSION];
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -62,6 +67,7 @@ pub(super) fn render_draft(draft: &Draft) -> Result<String, DraftError> {
 pub(super) fn parse_draft(text: &str) -> Result<Draft, DraftError> {
     check_version(text)?;
     let file: DraftFile = toml::from_str(text).map_err(|error| unreadable(&error.to_string()))?;
+    check_version_keys(&file)?;
     let draft = Draft::try_from(file)?;
     draft.validate()?;
     Ok(draft)
@@ -76,10 +82,19 @@ fn check_version(text: &str) -> Result<(), DraftError> {
     }
     let found: VersionOnly =
         toml::from_str(text).map_err(|error| unreadable(&error.to_string()))?;
-    match found.version {
-        FORMAT_VERSION => Ok(()),
-        other => Err(DraftError::UnsupportedVersion(other)),
+    match READ_VERSIONS.contains(&found.version) {
+        true => Ok(()),
+        false => Err(DraftError::UnsupportedVersion(found.version)),
     }
+}
+
+/// The pins are read only from the format that added them, as the lock reads a key.
+fn check_version_keys(file: &DraftFile) -> Result<(), DraftError> {
+    if file.version < PINS_VERSION && !file.pins.is_empty() {
+        let message = format!("`pins` needs format version {PINS_VERSION}");
+        return Err(DraftError::Unreadable(message));
+    }
+    Ok(())
 }
 
 /// The parser quotes the untrusted text it read, so the message is escaped (ADR-008).
@@ -89,14 +104,23 @@ fn unreadable(message: &str) -> DraftError {
 
 impl From<&Draft> for DraftFile {
     fn from(draft: &Draft) -> Self {
+        let pins = entries_of(draft);
         Self {
-            version: FORMAT_VERSION,
+            version: version_for(&pins),
             commit: draft.commit.clone(),
             templates: draft.templates.clone(),
-            pins: entries_of(draft),
+            pins,
             values: draft.values.clone(),
             own: draft.own.iter().map(OwnEntry::from).collect(),
         }
+    }
+}
+
+/// The oldest format that holds `pins`.
+fn version_for(pins: &BTreeMap<String, PinEntry>) -> u32 {
+    match pins.is_empty() {
+        true => FIRST_VERSION,
+        false => PINS_VERSION,
     }
 }
 

@@ -35,10 +35,11 @@ fn check_templates(templates: &[String]) -> Result<(), DraftError> {
     Ok(())
 }
 
-/// Each pin follows the rules a lock's pin is held to. A pin of a template the draft does not
-/// list is not stored (`format.rs`), so removing a template needs no second edit.
+/// Each pin of a listed template follows the rules a lock's pin is held to. A pin of a template
+/// the draft does not list counts for nothing and is not stored (`format.rs`), so removing a
+/// template needs no second edit, and its pin is not checked.
 fn check_pins(draft: &Draft) -> Result<(), DraftError> {
-    for (name, pin) in &draft.pins {
+    for (name, pin) in draft.listed_pins() {
         if let Some(problem) = pin_problem(pin) {
             let template = name.clone();
             return Err(DraftError::InvalidPin { template, problem });

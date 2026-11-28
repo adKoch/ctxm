@@ -13,7 +13,9 @@ pub struct Draft {
     /// The pin each template is planned and applied at (REQ-010 D8), by template name, chosen
     /// with `choose_pin`. A template without one is planned at the commit the library is opened
     /// at, as a draft was before pins, and the draft says so when the library moved
-    /// (`DraftPreview::changed_templates`).
+    /// (`DraftPreview::changed_templates`). A pin of a template not in `templates` counts for
+    /// nothing: it is neither planned, checked nor stored, so taking a template out needs no
+    /// second edit.
     pub pins: BTreeMap<String, TemplatePin>,
     /// The project's variable values (ADR-007: they win over template defaults).
     pub values: BTreeMap<String, String>,
@@ -42,5 +44,11 @@ impl Draft {
         self.templates
             .iter()
             .filter(|name| !self.pins.contains_key(*name))
+    }
+
+    /// The pins of the templates the draft lists; any other pin counts for nothing.
+    pub fn listed_pins(&self) -> impl Iterator<Item = (&String, &TemplatePin)> {
+        let pins = self.pins.iter();
+        pins.filter(|(name, _)| self.templates.contains(name))
     }
 }
