@@ -629,3 +629,22 @@ file at the RC.
   warning is plain text, and a test asserts no ESC): T-4 checks both through the binary. `config library`'s byte tests
   stand for its abuse case; T-4 adds a binary run with a snapshot. Proposals kept: `diff-incoming-help-no-warning`,
   `shared-left-out-note`.
+- 4Q r1: reviewer PASS (1 nit); inspector 2 blocking, 13 nits. Rulings for fix r1:
+  - Finding 1: a clap refusal keeps clap's whole error statement (its lines up to the usage or tip block, joined with
+    "; "), escaped and cut at 300, so a missing argument is named; the hint names the command's own help (`ctxm
+    <command> --help`). A missing subcommand prints the command's help on stderr with exit 1, as before 4Q (ctxm's own
+    text). Tests: each missing-argument command names its argument; bare `ctxm`, `ctxm draft` print help, exit 1.
+  - Finding 2: records keep the order 0.7 documented; the `clash` records go after them: after the downgrade `mark`
+    records of an update plan, after the `conflict` records of `up-to-date`, after every `draft-*` record of `draft
+    show` and the draft apply, before `change`/`conflict` of a plan. `docs/cli.md`'s rows say so; tests pin each.
+    The human order stays (the warning before the files).
+  - Nit 3: `draft show --out` gives the warning with its summary (and the records in porcelain); `draft show <file>`
+    stays without (its stdout is the file); the docs qualify both.
+  - Nit 6: line ends are restored to CRLF only when every line end of the file is CRLF; a file with mixed ends keeps
+    toml_edit's; a `library` key that is a table is refused, one line, nothing written. Tests.
+  - The two proposals are taken here (4Q touches both and is `boundary: yes`): `config library` writes through a
+    temporary file and a rename (cli rule 10), and the reason of the `left out` notes is cut as refusals are.
+  - Nits 4, 5, 7-14 fixed as written (5: the note names the project in `update --all`; 13: `update --all` porcelain,
+    the unread note in update, `draft show` and `unapply --template`, and the `damage_manifest` doc). Nit 15: the
+    two-versions README line names the CLI reviews only; 4R adds the API replies to it (4R's scope gains the page).
+  - The inspector's `Docs:` lines in 4Q's scope are fixed.
