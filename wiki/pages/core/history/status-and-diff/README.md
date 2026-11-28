@@ -34,6 +34,8 @@ Approved design (ADR-004, ADR-014 §2); built in TSK-030 (`ctxm status`). Local 
   own layer last as "the project's own" (`writer_named`, `OWN`; REQ-009 §2a.7); the `file` record keeps `.`.
   E2e: `cli_apply_draft.rs` (a project made by applying a draft).
 
+Version facts: `versions.md`.
+
 Clearing the flag: `../resolve.md`.
 
 Tests: `crates/core/src/status/tests.rs` and `diff/tests.rs` (over the shared `MemoryProject`,

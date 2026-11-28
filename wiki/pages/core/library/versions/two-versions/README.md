@@ -24,10 +24,10 @@ A layer is a template read at one state of the library (`layer.rs`). `LayerPin` 
 ## Templates a project pinned
 `flatten_listed(library, &[Listed])` flattens the templates a caller names, each from its own `ReadFrom` (`Now`, a release by `ReadFrom::at_version`, or `Commit`), as a project reads what it pinned (`../../../history/plans/update/pins.md`); a plain link inside one is read where its linker is.
 
-## Not yet
-No `ctxm status`, porcelain kind or API field shows the warning yet; `clashes` reads every template `Now`.
+## For a project
+`clashes_listed(library, &listed)` is `clashes` for templates each read at its own pin; `clashes` calls it with every template `Now`. `project_versions` (`../../../history/status-and-diff/versions.md`) groups its clashes per pair of pins. No `ctxm status` record or API field shows the warning yet.
 
 | Item | What it covers |
 |---|---|
 | `clash.md` | The clash warning and its remedy |
-| `extending.md` | Reading order, showing the warning, a pin form, a remedy, tests |
+| `extending/` | Reading order, showing the warning, a pin form, a remedy, tests |
