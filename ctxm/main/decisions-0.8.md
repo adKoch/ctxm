@@ -713,3 +713,4 @@ file at the RC.
   refusal says the stub's words ("unknown query parameter `x`", and its duplicate form), one line, not axum's
   "Failed to deserialize query string: …", which reads as an internal error; the contract example and the test follow.
   The `Docs:` lines on the server pages are fixed in the same step.
+- 5V fix r1 (edccb16d): `types.ts` 200 (main checked with wc -l). The light `--color-warning-border` moves from #bf8700 to #9a6700 for 3:1; it also darkens the withheld and fragment-screen bars (a feel item for RC). Proposal `warning-bar-one-style` kept for the next web item.
