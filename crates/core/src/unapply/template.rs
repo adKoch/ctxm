@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 
 use crate::apply::ApplyError;
 use crate::history::{check_version_pins, load_history, AppliedTemplate, History, ProjectFiles};
-use crate::library::Library;
+use crate::library::{flatten, Library};
 use crate::rendering::ProjectBuiltins;
 use crate::update::{plan_taken_out, TakenOut, UpdatePlan, UpdateRequest};
 
@@ -63,7 +63,7 @@ pub fn plan_unapplying(
         give_back: release,
     };
     let plan = plan_taken_out(library, project, out)
-        .map_err(|error| planning_error(request.template, error))?;
+        .map_err(|error| planning_error(library, request.template, error))?;
     Ok(Unapplying::Others(plan))
 }
 
@@ -112,12 +112,27 @@ fn templates_left(history: &History, template: &str) -> Vec<AppliedTemplate> {
 
 /// A failure of planning the templates left. A variable nothing fills once `template` is out
 /// was filled by its default, as the last plan rendered at the same pin: that refusal says how
-/// to keep a value for it.
-fn planning_error(template: &str, error: ApplyError) -> UnapplyError {
-    if unfilled_variables(&error).is_empty() {
+/// to keep a value for it, and the default that keeps the text as rendered.
+fn planning_error(library: Library<'_>, template: &str, error: ApplyError) -> UnapplyError {
+    let unfilled = unfilled_variables(&error);
+    if unfilled.is_empty() {
         return UnapplyError::Plan(error);
     }
-    let template = template.to_string();
-    let error = Box::new(error);
-    UnapplyError::DefaultLeaves { template, error }
+    UnapplyError::DefaultLeaves {
+        template: template.to_string(),
+        defaults: defaults_of(library, template, &unfilled),
+        error: Box::new(error),
+    }
+}
+
+/// The default `template` gives each of `names`; a name it declares none for is left out, and so
+/// is every name when the template cannot be read (the advice still stands without them).
+fn defaults_of(library: Library<'_>, template: &str, names: &[String]) -> BTreeMap<String, String> {
+    let Ok(flattened) = flatten(library, template) else {
+        return BTreeMap::new();
+    };
+    names
+        .iter()
+        .filter_map(|name| Some((name.clone(), flattened.variables.get(name)?.clone())))
+        .collect()
 }
