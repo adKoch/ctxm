@@ -25,7 +25,7 @@ pub(super) fn history_after(
     for name in touched {
         remove_template_without_files(&mut history, &name);
     }
-    keep_defaults_for_own_parts(&mut history);
+    drop_defaults_without_own_parts(&mut history);
     (!history.templates.is_empty()).then_some(history)
 }
 
@@ -53,8 +53,9 @@ fn requested_templates(before: &History, request: UnapplyRequest) -> Vec<String>
     }
 }
 
-/// The kept template defaults are for rendered own parts (`History::defaults`): none left, none kept.
-fn keep_defaults_for_own_parts(history: &mut History) {
+/// The kept template defaults are for rendered own parts (`History::defaults`): with no own-layer
+/// file left, they are cleared.
+fn drop_defaults_without_own_parts(history: &mut History) {
     if !history.files.iter().any(|file| file.belongs_to(OWN_LAYER)) {
         history.defaults.clear();
     }

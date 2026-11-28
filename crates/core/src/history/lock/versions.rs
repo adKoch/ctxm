@@ -40,7 +40,7 @@ fn check_added_keys(lock: &LockFile) -> Result<(), HistoryError> {
         .into_iter()
         .find(|&(_, since, present)| present && lock.version < since);
     match early {
-        Some((key, since, _)) => Err(needs_version(key, since)),
+        Some((key, version, _)) => Err(HistoryError::NeedsVersion { key, version }),
         None => Ok(()),
     }
 }
@@ -81,8 +81,4 @@ fn check_replaced_template(lock: &LockFile) -> Result<(), HistoryError> {
         return Err(HistoryError::Unreadable(message.to_string()));
     }
     Ok(())
-}
-
-fn needs_version(key: &'static str, version: u32) -> HistoryError {
-    HistoryError::NeedsVersion { key, version }
 }

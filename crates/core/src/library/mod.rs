@@ -27,6 +27,7 @@ mod release_plan;
 mod releases;
 mod status;
 mod store;
+mod toml_text;
 mod variables;
 mod version;
 mod writer;

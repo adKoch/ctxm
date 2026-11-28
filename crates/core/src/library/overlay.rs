@@ -15,11 +15,6 @@ impl<'a> TemplateOverlay<'a> {
     }
 }
 
-/// A name written as a TOML string, so no name can add keys or entries.
-pub(super) fn toml_string(text: &str) -> String {
-    toml_edit::Value::from(text).to_string()
-}
-
 impl LibraryStore for TemplateOverlay<'_> {
     fn read_template(&self, name: &str) -> Result<Option<String>, StoreError> {
         if name == self.name {

@@ -2,7 +2,7 @@
 //! follows their updates. It owns no fragment; the plan is stored like a copy's.
 
 use super::{check_request, flatten_sources, CopyError, CopyPlan};
-use crate::library::overlay::toml_string;
+use crate::library::toml_text::toml_string;
 use crate::library::Library;
 
 /// What to link: the sources in the order they are applied, into a template of a new name.

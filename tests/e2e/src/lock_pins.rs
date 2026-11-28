@@ -1,6 +1,8 @@
 //! Lock texts with a template pinned to a version (lock format 8, REQ-010 A1.4), made from the
-//! text a project's lock holds, as a later ctxm or a hand edit leaves it. Nothing here checks the
-//! pin: the version may be one the grammar refuses, for the tests of refusals.
+//! text a project's lock holds, as a later ctxm or a hand edit leaves it, and sandboxes of a
+//! project locked so against a library whose release of that version is there, moved or gone.
+//! Nothing here checks the pin: the version may be one the grammar refuses, for the tests of
+//! refusals.
 
 use crate::apply_sandbox::ApplySandbox;
 use crate::legacy_sandbox::locked_by_0_7;

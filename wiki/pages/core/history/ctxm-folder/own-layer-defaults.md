@@ -37,10 +37,10 @@ lock with the table.
 - The identifier of an unapply plan hashes the lock before, re-rendered (`unapply-plan/README.md`), and the own
   part on the original (`plain`), so it changes whenever the kept text would.
 - One template of several taken out (`unapply --template`) re-plans the others with the library; an own part
-  reading a default only the leaving template declares fails there as `UnapplyError::DefaultLeaves`: the render error, then that nothing fills the variable once the template is out and to set a value on a draft first (`ctxm draft set-var <name>=<value>`, `ctxm apply`), with the default each had. A held file keeps `[defaults]` only with an own-layer file.
+  reading a default only the leaving template declares fails there as `UnapplyError::DefaultLeaves`: the render error, then that nothing fills the variable once the template is out and to set a value on a draft first (`ctxm draft set-var <name>=<value>`, `ctxm apply`), with the default each had, read at the pin recorded for it. A held file keeps `[defaults]` only with an own-layer file.
 
 ## Tests
-`unapply/tests/own_layer/defaults.rs` (kept as rendered, after an update, a 0.7 lock refused),
+`unapply/tests/own_layer/defaults.rs` (kept as rendered, after an update, a 0.7 lock refused), `leaving_default.rs` (the advice's default at the leaving pin),
 `history/tests/lock_defaults.rs` (the table reads back, refused before format 7 and under a hostile name; kept only
 with a rendered part), `tests/e2e/tests/cli_unapply_own_defaults.rs` (the acceptance, a stale identifier, a project
 locked by 0.7 before and after an update; fixture `draft_sandbox::applied_own_part_reading_a_default`).

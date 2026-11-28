@@ -4,7 +4,7 @@
 //! name was checked before the store sees it. `Releases::read` and `Releases::of_template`
 //! list the same releases; only the second reads a name holding `@` as a whole.
 
-use super::{OpenCommitError, Release, ReleaseStore, TemplateName};
+use super::{LibraryAtCommit, OpenCommitError, Release, ReleaseStore, TemplateName};
 use crate::library::paths::escaped;
 use crate::library::store::{LibraryStore, StoreError};
 use crate::library::version::{TemplateReference, Version};
@@ -107,18 +107,22 @@ pub(crate) fn open_commit_pinned<'a>(
     store: &'a dyn ReleaseStore,
     commit: &str,
 ) -> Result<Box<dyn LibraryStore + 'a>, StoreError> {
-    let opened = store.open_commit(commit).map_err(unopened)?;
-    let at_commit = opened.ok_or_else(|| missing_commit(commit))?;
-    Ok(at_commit.library)
+    Ok(opened_pinned(store, commit)?.library)
 }
 
 /// The full id, in lower case, of the commit a project pinned a template to, as the store holds it,
 /// however the pin was written: an abbreviation or capitals read as the commit they name, so one
 /// commit is one layer. A commit the library does not hold is the store's failure.
 pub(crate) fn full_commit_id(store: &dyn ReleaseStore, commit: &str) -> Result<String, StoreError> {
+    Ok(opened_pinned(store, commit)?.commit)
+}
+
+fn opened_pinned<'a>(
+    store: &'a dyn ReleaseStore,
+    commit: &str,
+) -> Result<LibraryAtCommit<'a>, StoreError> {
     let opened = store.open_commit(commit).map_err(unopened)?;
-    let at_commit = opened.ok_or_else(|| missing_commit(commit))?;
-    Ok(at_commit.commit)
+    opened.ok_or_else(|| missing_commit(commit))
 }
 
 fn missing_commit(commit: &str) -> StoreError {
@@ -129,8 +133,10 @@ fn missing_commit(commit: &str) -> StoreError {
     ))
 }
 
-/// A release names its commit by the full id, which fits one commit at most; a store that calls
-/// it ambiguous all the same has failed, so the refusal reaches the caller as the store's failure.
+/// A commit the store could not open, as the store's failure in its words. A release names its
+/// commit by the full id, which fits one commit at most, so an ambiguous one there means the store
+/// failed; a project's pin can be a hand-written abbreviation that fits several commits, and the
+/// refusal names it.
 fn unopened(error: OpenCommitError) -> StoreError {
     match error {
         OpenCommitError::Store(error) => error,

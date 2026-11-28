@@ -53,8 +53,9 @@ pub struct ApplyRequest<'a> {
 #[derive(Debug)]
 pub enum Applying {
     First(ApplyPlan),
-    /// The new whole planned as an update: every template at the request's commit, merged three
-    /// ways with the files on disk, so it can leave conflicts and drop files as an update does.
+    /// The new whole planned as an update: the templates there were stay at their pins and the
+    /// added one is read at its own (`plan_applying_to`), merged three ways with the files on
+    /// disk, so it can leave conflicts and drop files as an update does.
     Added(UpdatePlan),
 }
 

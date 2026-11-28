@@ -55,7 +55,7 @@ fn a_draft_with_a_pin_is_stored_as_format_2_and_one_without_as_format_1() {
 
 // catches: a format 1 draft read with pins, a key that format never had.
 #[test]
-fn a_format_1_draft_that_holds_pins_is_refused_as_unreadable() {
+fn a_format_1_draft_that_holds_pins_is_refused_as_needing_format_2() {
     let library = PinnedTemplates::new();
     let pinned = draft_of(
         &library,

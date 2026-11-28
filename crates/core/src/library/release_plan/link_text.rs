@@ -8,8 +8,8 @@ use toml_edit::{ImDocument, Item as TomlItem, Value};
 
 use super::ReleasePlanError;
 use crate::library::manifest::{Item, Manifest};
-use crate::library::overlay::toml_string;
 use crate::library::releases::TemplateName;
+use crate::library::toml_text::toml_string;
 use crate::library::version::TemplateReference;
 
 /// A link without a version, by its entry's place among all entries (from 0), and the latest

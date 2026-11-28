@@ -77,12 +77,13 @@ pub(super) fn read_inputs_without_own(
     project: &dyn ProjectFiles,
     managed: &ManagedFile,
 ) -> Result<FileInputs, ReadingError> {
+    let base = read_base(project, managed)?;
     Ok(FileInputs {
         path: managed.path.clone(),
         current: project.read(&managed.path)?,
         rendered: read_rendered(project, managed)?,
         plain: None,
-        base: read_base(project, managed)?,
+        base,
         base_executable: managed.base_executable,
         written_executable: managed.executable,
     })
