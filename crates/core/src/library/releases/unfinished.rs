@@ -4,25 +4,56 @@
 
 use std::fmt;
 
-use super::writer::ReleaseError;
+use super::writer::{NewRelease, ReleaseError};
 use crate::library::paths::escaped;
 use crate::library::version::Version;
 use crate::library::writer::WriteError;
 
-/// What a stopped release leaves behind. At least one of `tag` and `file` is set; the branch
-/// never holds the release's commit.
+/// What a stopped release leaves behind. Only `ReleaseError::stopped` makes one, and keeps its
+/// two rules: at least one of the tag and the file is left, and the cause is never itself an
+/// unfinished release. The branch never holds the release's commit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unfinished {
-    pub template: String,
-    pub version: Version,
-    /// Why the release stopped.
-    pub cause: ReleaseError,
+    template: String,
+    version: Version,
+    cause: ReleaseError,
+    left: LeftBehind,
+}
+
+/// What a store could not take back of a release it stopped.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LeftBehind {
     /// The release's tag, still marking the release's commit, which no branch holds: the
     /// version cannot be released again until it is deleted.
     pub tag: Option<String>,
     /// The template's `template.toml`, which the working tree or the index may still hold with
     /// the released text.
     pub file: Option<String>,
+}
+
+impl ReleaseError {
+    /// What a release that stopped for `cause` answers once the store tried to take its writes
+    /// back, leaving `left`: the cause alone when nothing is left, whose words say that nothing
+    /// was written, and `Unfinished` naming what is left otherwise.
+    pub fn stopped(release: &NewRelease, cause: Self, left: LeftBehind) -> Self {
+        if left.tag.is_none() && left.file.is_none() {
+            return cause;
+        }
+        Self::Unfinished(Box::new(Unfinished {
+            template: release.template.to_string(),
+            version: release.version.clone(),
+            cause: first_cause(cause),
+            left,
+        }))
+    }
+}
+
+/// Why the release stopped first: a cause that is an unfinished release has a cause of its own.
+fn first_cause(cause: ReleaseError) -> ReleaseError {
+    match cause {
+        ReleaseError::Unfinished(earlier) => first_cause(earlier.cause),
+        cause => cause,
+    }
 }
 
 impl fmt::Display for Unfinished {
@@ -34,10 +65,10 @@ impl fmt::Display for Unfinished {
             self.version,
             stopped_because(&self.cause)
         )?;
-        if let Some(tag) = &self.tag {
+        if let Some(tag) = &self.left.tag {
             write_tag_left(formatter, tag)?;
         }
-        if let Some(file) = &self.file {
+        if let Some(file) = &self.left.file {
             write_file_left(formatter, file)?;
         }
         formatter.write_str(" then read the library again")

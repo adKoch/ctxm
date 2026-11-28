@@ -1,7 +1,8 @@
-//! Every template of the library with its releases, listed once for the whole status. A store
-//! lists a template's releases by walking its tags; the status asks again only where this list
-//! cannot answer: for each link without a version, when it asks whether a template changed
-//! (`release_plan::changed_since`), and for a linked template the library no longer holds.
+//! Every template of the library with its releases, read once for the whole status. Where this
+//! list cannot answer, the status asks the versions port again: for each link without a version,
+//! when it asks whether a template changed (`release_plan::changed_since`), and for a linked
+//! template the library no longer holds. Every such question is answered from the one listing
+//! `library_warnings` put in front of the store (`releases/listed_once.rs`).
 
 use crate::library::error::LibraryError;
 use crate::library::handle::Library;

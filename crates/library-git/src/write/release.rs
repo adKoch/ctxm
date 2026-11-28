@@ -15,7 +15,7 @@ mod naming;
 mod publish;
 
 use ctxm_core::library::{
-    NewRelease, Release, ReleaseError, ReleaseTime, ReleaseWriter, Unfinished, WriteError,
+    LeftBehind, NewRelease, Release, ReleaseError, ReleaseTime, ReleaseWriter, WriteError,
 };
 use git2::{Commit, ObjectType, Oid, Repository, Signature};
 
@@ -135,19 +135,15 @@ impl Releasing<'_> {
     }
 
     /// The working tree and the index go back; the answer is the cause alone when nothing is
-    /// left, and `Unfinished` naming the tag or the file when something is.
+    /// left, and `Unfinished` naming the tag or the file when something is
+    /// (`ReleaseError::stopped`).
     fn taken_back(&self, stopped: Stopped, edited: &Placement<'_>) -> ReleaseError {
         let file_left = self.change.undo_worktree(edited).is_err();
-        if !stopped.tag_left && !file_left {
-            return *stopped.cause;
-        }
-        ReleaseError::Unfinished(Box::new(Unfinished {
-            template: self.release.template.to_string(),
-            version: self.release.version.clone(),
-            cause: *stopped.cause,
+        let left = LeftBehind {
             tag: stopped.tag_left.then(|| self.tag.clone()),
             file: file_left.then(|| self.change.path().to_string()),
-        }))
+        };
+        ReleaseError::stopped(self.release, *stopped.cause, left)
     }
 
     /// The commit's and the tag's message: the release's name.

@@ -1,6 +1,6 @@
 ---
 covers: [crates/library-git/src/releases.rs, crates/library-git/src/releases/**, crates/library-git/src/library_at.rs, crates/library-git/src/pin.rs, crates/library-git/src/write/release.rs, crates/library-git/src/write/release/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 ---
 # The versions port on git
 
@@ -12,7 +12,8 @@ How `GitLibrary` implements `ReleaseStore` and `ReleaseWriter` (`reading.md`, `w
 - A tag marks a commit when it is light (the tag is the commit's id) or annotated (a tag object, or a row of them, ending at a commit). Anything else is an error that names the tag: a tree or blob, a missing or unreadable object, a symbolic reference (it would move), a tag file git cannot read. A damaged tag file is never read as no release: libgit2's listing skips it, so each tag file is found and looked up by its name.
 - The release time is the one an annotated tag records; a light tag, or a tag object without a tagger line, has the time of its commit.
 - `LibraryAt` reads one commit as a library by the rules the pin is read by: committed content only, no symlink followed. The pin and a version use it alike.
-- `open_commit` opens a commit by its full id or an abbreviation of 4 or more digits. An abbreviation is ambiguous when it fits several commits; objects of other kinds sharing it are ignored. `open_at` (the pin) is stricter: an abbreviation fitting several objects of any kind is `AmbiguousCommit`. A tag object's id, a tag name or a branch opens nothing.
+- `open_commit` and `open_at` (the pin) find their commit by one rule (`pin.rs`, `commit_with_id`): a full id or an abbreviation of 4 or more digits (`history::is_commit_id`), ambiguous only when it fits several commits; objects of other kinds sharing it are ignored. The id of an annotated tag object, a tag name or a branch opens nothing: `None` from `open_commit`, `UnknownCommit` from `open_at`.
+- `list_releases` and `list_all_releases` are one reading of the tags (`releases/listing.rs`), for one template or for every template: the tag files git cannot read, then each tag git lists, read once. A release that cannot be read is its own template's error.
 - No read writes anything, not even in the repository.
 
 ## Writing

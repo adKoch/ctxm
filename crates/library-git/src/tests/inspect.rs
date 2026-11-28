@@ -22,6 +22,23 @@ impl TestRepository {
         self.head_commit().expect("head").id().to_string()
     }
 
+    /// Every reference with what it names, `HEAD` included, sorted by name: a commit's or tag
+    /// object's id, or the reference a symbolic one follows.
+    pub fn references(&self) -> Vec<(String, String)> {
+        let named = |reference: git2::Reference<'_>| {
+            let name = reference.name().unwrap_or("?").to_string();
+            let target = reference.target().map(|id| id.to_string());
+            let follows = reference.symbolic_target().map(str::to_string);
+            (name, target.or(follows).unwrap_or_default())
+        };
+        let head = self.repository.find_reference("HEAD").expect("HEAD");
+        let others = self.repository.references().expect("references");
+        let others = others.map(|reference| named(reference.expect("a reference")));
+        let mut all: Vec<_> = std::iter::once(named(head)).chain(others).collect();
+        all.sort();
+        all
+    }
+
     /// The number of commits reachable from `HEAD`.
     pub fn commit_count(&self) -> usize {
         let mut walk = self.repository.revwalk().expect("revwalk");

@@ -14,6 +14,7 @@ pub use warning::{ChangeSinceLatest, LibraryWarning};
 
 use super::error::LibraryError;
 use super::handle::Library;
+use super::releases::ListedOnce;
 use template_releases::TemplateReleases;
 
 /// The warnings of every template of the library, templates in name order; for each, its release
@@ -25,7 +26,19 @@ use template_releases::TemplateReleases;
 /// link whose name is refused. A link to a missing version or template, or one that cannot be
 /// written as a version, is no failure. A store that cannot be read (a release whose commit is
 /// lost included) and a template name the store gives that is refused end the status.
+///
+/// The store lists its releases once for the whole status (`ListedOnce`), whatever the number of
+/// templates and links.
 pub fn library_warnings(library: Library<'_>) -> Result<Vec<LibraryWarning>, LibraryError> {
+    let listed = ListedOnce::of(library.releases);
+    warnings_listed(Library {
+        releases: &listed,
+        ..library
+    })
+}
+
+/// The warnings of every template, each question about releases asked of `library.releases`.
+fn warnings_listed(library: Library<'_>) -> Result<Vec<LibraryWarning>, LibraryError> {
     let templates = template_releases::read_all(library)?;
     let mut warnings = Vec::new();
     for template in &templates {

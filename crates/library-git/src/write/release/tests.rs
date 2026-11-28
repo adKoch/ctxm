@@ -3,7 +3,7 @@
 
 use std::fs;
 
-use ctxm_core::library::{NewRelease, ReleaseError, TemplateName, Unfinished, Version, WriteError};
+use ctxm_core::library::{LeftBehind, NewRelease, ReleaseError, TemplateName, Version, WriteError};
 use git2::Repository;
 
 use super::publish::Stopped;
@@ -52,13 +52,11 @@ fn taken_back_after(stopped: Stopped, before_undo: impl FnOnce(&Repository)) -> 
 }
 
 fn unfinished(tag: Option<&str>, file: Option<&str>) -> ReleaseError {
-    ReleaseError::Unfinished(Box::new(Unfinished {
-        template: "rust".to_string(),
-        version: Version::parse("1.0").unwrap(),
-        cause: stale(),
+    let left = LeftBehind {
         tag: tag.map(str::to_string),
         file: file.map(str::to_string),
-    }))
+    };
+    ReleaseError::stopped(&rust_at_1_0(String::new()), stale(), left)
 }
 
 // catches: a stop that took everything back answered as unfinished, or with another cause.

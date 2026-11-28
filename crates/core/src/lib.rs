@@ -29,7 +29,7 @@ pub mod update;
 pub mod whole_file;
 mod words;
 
-pub use words::mark_words;
+pub use words::{clash_state_words, mark_words, pin_words};
 
 pub use handler::{
     Combination, Combined, ContentProblem, ContentSource, FormatHandler, HandlerError, Warning,

@@ -1,19 +1,13 @@
 //! Finding a commit by its id. A pin is a commit id, never a name that can move (ADR-005), so
 //! branches, tags and revision expressions such as `HEAD~1` are not accepted, by `open_at` or by
-//! the versions port's `open_commit`.
+//! the versions port's `open_commit`: both find their commit by the one rule here.
 
 use std::collections::BTreeSet;
 
-use ctxm_core::library::OpenCommitError;
-use git2::{ErrorCode, Object, ObjectType, Odb, Oid, Repository};
+use ctxm_core::history::is_commit_id;
+use git2::{Commit, ErrorCode, Object, ObjectType, Odb, Oid, Repository};
 
-use crate::tree::failure;
-
-const SHORTEST_ID: usize = 4;
-const LONGEST_ID: usize = 40;
-/// What a failure to read the objects while telling their kinds apart is about, in place of a
-/// path.
-const OBJECTS: &str = "the library's objects";
+const FULL_ID: usize = 40;
 
 /// Why no commit was found for a text.
 pub(crate) enum PinProblem {
@@ -30,37 +24,27 @@ pub(crate) fn current(repository: &Repository) -> Option<Oid> {
     head.peel_to_commit().ok().map(|commit| commit.id())
 }
 
-/// The commit a pin names by a full or abbreviated hexadecimal id: the commit with this id, or
-/// the commit an annotated tag with this id marks. An abbreviation that fits several objects of
-/// any kind is `Ambiguous`.
-pub(crate) fn by_id(repository: &Repository, text: &str) -> Result<Oid, PinProblem> {
-    let object = object_with_id(repository, text)?;
-    let commit = object.peel_to_commit().map_err(|_| PinProblem::Unknown)?;
-    Ok(commit.id())
-}
-
-/// The commit whose own id this is, full or abbreviated, or `None`: the id of anything else
-/// opens nothing, an annotated tag's too, since the versions port answers with the full form of
-/// the id it was asked for, never with the id of another object. As the port's contract says,
-/// an abbreviation is `Ambiguous` only when it fits several commits; other objects sharing it do
-/// not count.
-pub(crate) fn commit_with_id(
-    repository: &Repository,
-    text: &str,
-) -> Result<Option<Oid>, OpenCommitError> {
+/// The commit whose own id this is, full or abbreviated: the one rule for a pin (`open_at`) and
+/// for the versions port (`open_commit`). The id of anything else is `Unknown`, an annotated
+/// tag's too: a pin names a commit, never an object that leads to one, and the answer is the
+/// full form of the id asked for, never the id of another object. An abbreviation is `Ambiguous`
+/// only when it fits several commits; other objects sharing it do not count.
+pub(crate) fn commit_with_id(repository: &Repository, text: &str) -> Result<Oid, PinProblem> {
     match object_with_id(repository, text) {
-        Ok(object) => Ok(object.as_commit().map(|commit| commit.id())),
+        Ok(object) => {
+            let commit = object.as_commit().map(Commit::id);
+            commit.ok_or(PinProblem::Unknown)
+        }
         Err(PinProblem::Ambiguous) => only_commit_starting(repository, text),
-        Err(PinProblem::NotAnId | PinProblem::Unknown) => Ok(None),
-        Err(PinProblem::Unreadable(error)) => Err(unreadable(error)),
+        Err(problem) => Err(problem),
     }
 }
 
 fn object_with_id<'a>(repository: &'a Repository, text: &str) -> Result<Object<'a>, PinProblem> {
-    if !looks_like_id(text) {
+    if !is_commit_id(text) {
         return Err(PinProblem::NotAnId);
     }
-    let found = if text.len() == LONGEST_ID {
+    let found = if text.len() == FULL_ID {
         Oid::from_str(text).and_then(|id| repository.find_object(id, None))
     } else {
         repository.find_object_by_prefix(text, None)
@@ -72,31 +56,22 @@ fn object_with_id<'a>(repository: &'a Repository, text: &str) -> Result<Object<'
     })
 }
 
-fn looks_like_id(text: &str) -> bool {
-    (SHORTEST_ID..=LONGEST_ID).contains(&text.len()) && text.bytes().all(|b| b.is_ascii_hexdigit())
-}
-
 /// libgit2 calls an abbreviation ambiguous before it knows what the objects are, so their kinds
 /// are read here. This reads every id the library holds, which only an ambiguous abbreviation
-/// costs. An object that cannot be read may be a commit, so a failed read is an error with
+/// costs. An object that cannot be read may be a commit, so a failed read is `Unreadable` with
 /// git's cause, never an answer.
-fn only_commit_starting(
-    repository: &Repository,
-    text: &str,
-) -> Result<Option<Oid>, OpenCommitError> {
-    let objects = repository.odb().map_err(unreadable)?;
-    let fitting = ids_starting(&objects, &text.to_ascii_lowercase()).map_err(unreadable)?;
+fn only_commit_starting(repository: &Repository, text: &str) -> Result<Oid, PinProblem> {
+    let objects = repository.odb().map_err(PinProblem::Unreadable)?;
+    let fitting = ids_starting(&objects, &text.to_ascii_lowercase());
     let mut commits = Vec::new();
-    for id in fitting {
-        let (_, kind) = objects.read_header(id).map_err(unreadable)?;
+    for id in fitting.map_err(PinProblem::Unreadable)? {
+        let (_, kind) = objects.read_header(id).map_err(PinProblem::Unreadable)?;
         commits.extend((kind == ObjectType::Commit).then_some(id));
     }
     match commits.as_slice() {
-        [commit] => Ok(Some(*commit)),
-        [] => Ok(None),
-        _ => Err(OpenCommitError::Ambiguous {
-            commit: text.to_string(),
-        }),
+        [commit] => Ok(*commit),
+        [] => Err(PinProblem::Unknown),
+        _ => Err(PinProblem::Ambiguous),
     }
 }
 
@@ -110,8 +85,4 @@ fn ids_starting(objects: &Odb<'_>, prefix: &str) -> Result<BTreeSet<Oid>, git2::
         true
     })?;
     Ok(fitting)
-}
-
-fn unreadable(error: git2::Error) -> OpenCommitError {
-    OpenCommitError::Store(failure(OBJECTS, error))
 }

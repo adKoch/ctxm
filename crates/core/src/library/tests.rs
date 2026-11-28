@@ -35,6 +35,7 @@ mod release_plan_marks;
 mod release_plan_refusals;
 mod release_plan_writes;
 mod release_planning;
+mod release_store_contract;
 pub(crate) mod release_support;
 mod release_writing;
 mod releases_reach_readers;

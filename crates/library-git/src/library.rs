@@ -41,10 +41,12 @@ impl GitLibrary {
 
     /// Opens the repository at `path`, pinned to `commit`: a full or abbreviated (4 to 40
     /// digits) commit id. Branch names, tags and revision expressions are refused, because a
-    /// pin must not move.
+    /// pin must not move; so is the id of anything but a commit, an annotated tag's too
+    /// (`UnknownCommit`). An abbreviation is `AmbiguousCommit` only when it fits several
+    /// commits, as the versions port's `open_commit` counts them (`pin.rs`).
     pub fn open_at(path: &Path, commit: &str) -> Result<Self, OpenError> {
         let repository = open_repository(path)?;
-        let found = pin::by_id(&repository, commit);
+        let found = pin::commit_with_id(&repository, commit);
         let commit = found.map_err(|problem| pin_error(problem, path, commit))?;
         Ok(Self { repository, commit })
     }

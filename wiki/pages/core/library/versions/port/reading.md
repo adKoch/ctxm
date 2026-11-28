@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/releases/store.rs, crates/core/src/library/releases/listing.rs, crates/core/src/library/tests/release_listing.rs]
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 ---
 # Reading releases
 
@@ -10,11 +10,12 @@ reviewed: 2026-11-27
 | Operation | Answers |
 |---|---|
 | `list_releases(template)` | every release of the template, one per version, in any order; empty when it has none, whether or not the library holds the template |
+| `list_all_releases()` | every release of every template from one reading of the store, each template answered as `list_releases` answers it (`listing-all.md`) |
 | `open_commit(commit)` | the library as it was at that commit, with the commit's full id (`LibraryAtCommit`); `None` when the library holds no commit with this id |
 
 - A store lists only what it keeps under exactly `<template>@<version>`, as `TemplateReference::parse` reads it, compared as written: `Coding@9.0` is no release of `coding`. A text outside the grammar and a release of another template (`coding-extra@1.0` for `coding`) are left out, never repaired.
 - A release that records no time of its own (a tag made by hand without one) has the time of the commit it marks. A release on anything but a commit is an error, never left out.
-- `open_commit` takes a commit id as `open_at` does (`../../storage-and-pins.md`): 4 to 40 hex digits, either case. An abbreviation opens the one commit it fits and the answer names the full id, for a pin; one fitting several commits is refused as `OpenCommitError::Ambiguous` ("use more digits"). A branch, a tag (a release's own too) or a revision expression gives `None`.
+- `open_commit` takes a commit id as `open_at` does (`../../storage-and-pins.md`): 4 to 40 hex digits, either case, read by the one check `history::is_commit_id`. An abbreviation opens the one commit it fits and the answer names the full id, for a pin; one fitting several commits is refused as `OpenCommitError::Ambiguous` ("use more digits"). A branch, a tag (a release's own too) or a revision expression gives `None`.
 - A template's name reaches the store only checked by `check_relative`: from a `TemplateReference` or a `TemplateName`.
 
 ## On top of the port
@@ -26,4 +27,4 @@ The core orders the releases and resolves a version, so no adapter does and two 
 - A release whose commit the library does not hold is a `StoreError`. It is never read as a missing version, and never as the library as it is now.
 - The port reports the commit a release names now. Per-template pins (planned) record that commit beside the version, so a release that later names another commit is refused as moved.
 
-Tests: `crates/core/src/library/tests/release_listing.rs`.
+Tests: what the port answers, `crates/core/tests/contract/release_store/reads.rs`, on the double and on the adapter (`extending/contract-cases.md`); the logic on top, `crates/core/src/library/tests/release_listing.rs`.

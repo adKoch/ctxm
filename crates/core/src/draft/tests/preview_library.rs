@@ -2,7 +2,7 @@
 //! section to CLAUDE.md and a rule file of their own.
 
 use crate::library::{
-    Library, LibraryAtCommit, OpenCommitError, Release, ReleaseStore, StoreError,
+    AllReleases, Library, LibraryAtCommit, OpenCommitError, Release, ReleaseStore, StoreError,
 };
 use std::collections::BTreeMap;
 
@@ -148,6 +148,10 @@ pub(super) struct Past;
 impl ReleaseStore for Past {
     fn list_releases(&self, _template: &str) -> Result<Vec<Release>, StoreError> {
         Ok(Vec::new())
+    }
+
+    fn list_all_releases(&self) -> Result<AllReleases, StoreError> {
+        Ok(AllReleases::default())
     }
 
     fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {

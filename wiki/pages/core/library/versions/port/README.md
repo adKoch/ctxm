@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/releases.rs, crates/core/src/library/releases/**, crates/core/src/library/tests/release_listing.rs]
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 ---
 # The versions port
 
@@ -11,11 +11,12 @@ The version model (`../README.md`) is pure: a release's commit and release time 
 | Item | What it covers |
 |---|---|
 | `reading.md` | `ReleaseStore`, `Releases`, `open_version`: listing, order, reading at a version or a commit |
+| `listing-all.md` | `list_all_releases`, `AllReleases`, `ListedOnce`: every template's releases from one reading of the store |
 | `writes.md` | Storing a release: what `store_release` is given and does |
 | `write-refusals.md` | Each `ReleaseError` and how it prints |
 | `git-adapter.md` | How `GitLibrary` implements the two traits |
 | `double.md` | `MemoryLibrary`, the in-memory library with a past |
-| `extending/` | Reading order, using releases in core code, changing the port, what must not change |
+| `extending/` | Reading order, using releases in core code, changing the port, the shared contract cases, what must not change |
 
 ## A release
 `Release` is one released version of a template: its `version`, its `commit` (the full id of the library commit it marks) and `released_at` (a `ReleaseTime`). `rank()` is its place in the order.
