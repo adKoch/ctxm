@@ -284,3 +284,9 @@ file at the RC.
   5A; one layer for a commit pin at the opened commit and a version released there → 4G, before it calls
   `clashes()` with `listed_at`'s output. 4C's `Docs:` lines on CLI pages and `IncomingScreen.svelte` → 4E and W3.
 - T-B fixes merged after inspection r2 (0 blocking, 2 nits → AD-A8); retest at AD-T-C.
+- 4C merged (479965b8, 2 rounds). T-B fixes merged in the library (c44bbf6, 2 rounds).
+- 5U: reviewer PASS (1 nit), inspector 0 blocking, 6 nits; merged. Process gap the inspector found: `Docs:` lines on
+  `docs/` files were sent to librarian batches, but the librarian writes only `wiki/`. Decided: one problem-solver
+  item `v0.8-docs-files-followups` before the final test collects every `docs/` line agents raised since W2 (5U's
+  `docs/scripts.md:16` among them) and fixes them; W3 keeps the `wiki/` lines. 5U's nits 1-5 and its proposal go to
+  that item's scripts part if small, else proposals.
