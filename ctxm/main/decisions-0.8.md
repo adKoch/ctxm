@@ -276,3 +276,4 @@ file at the RC.
   refuses).
 - New sourced file `metrics/places.sh` (and `project.sh`'s move): on the owner's RC list of collector files.
 - Proposal "escape the paths in the remaining raw tool lines": placed in AD-A8 (next writer in the collector area).
+- T-B fixes inspection r1: 1 blocking (the write check refuses a collection with nothing to write in a read-only metrics folder, which passed before), 4 nits; reviewer PASS. Decided: the write check runs only when the collection writes something; that run passes again, tested. Nits 2-5 in the same fix round.
