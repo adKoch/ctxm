@@ -3,7 +3,7 @@
 use std::fmt;
 
 use crate::history::PinError;
-use crate::library::{LibraryError, StoreError};
+use crate::library::LibraryError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProjectVersionsError {
@@ -22,12 +22,6 @@ impl From<PinError> for ProjectVersionsError {
 impl From<LibraryError> for ProjectVersionsError {
     fn from(error: LibraryError) -> Self {
         Self::Library(error)
-    }
-}
-
-impl From<StoreError> for ProjectVersionsError {
-    fn from(error: StoreError) -> Self {
-        Self::Library(error.into())
     }
 }
 

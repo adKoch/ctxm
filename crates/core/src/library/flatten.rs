@@ -114,7 +114,8 @@ pub(super) fn layers_replacing(
     Ok(walked.layers)
 }
 
-fn listed_now(templates: &[String]) -> Vec<Listed> {
+/// `templates` by name, each read as the library is now.
+pub(super) fn listed_now(templates: &[String]) -> Vec<Listed> {
     templates.iter().map(|name| Listed::now(name)).collect()
 }
 

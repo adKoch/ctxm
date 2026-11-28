@@ -1,5 +1,9 @@
 //! A project's version facts (REQ-010 §2.5, f, g): each template read at its pin, never now.
 
+mod order;
+mod refusals;
+mod remedies;
+
 use super::clash_groups::group;
 use super::{project_versions, ClashEntry, ProjectWarning};
 use crate::history::{AppliedTemplate, TemplatePin};

@@ -12,7 +12,7 @@ pub use message::ClashLine;
 pub(crate) use message::{named, remedied};
 
 use super::error::LibraryError;
-use super::flatten::{walk_listed, Listed};
+use super::flatten::{listed_now, walk_listed, Listed};
 use super::handle::Library;
 use super::layer::LayerPin;
 use super::version::TemplateReference;
@@ -45,8 +45,7 @@ pub struct Remedy {
 /// `flatten_list`'s; a store that cannot list or open a release while a remedy is looked for
 /// is an error.
 pub fn clashes(library: Library<'_>, templates: &[String]) -> Result<Vec<Clash>, LibraryError> {
-    let now: Vec<Listed> = templates.iter().map(|name| Listed::now(name)).collect();
-    clashes_listed(library, &now)
+    clashes_listed(library, &listed_now(templates))
 }
 
 /// The clashes of `templates` each read from its own state of the library, as `flatten_listed`

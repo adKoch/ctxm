@@ -50,32 +50,42 @@ impl ClashGroup {
 pub(super) fn group(found: Vec<Clash>) -> Vec<ClashGroup> {
     let mut groups: Vec<ClashGroup> = Vec::new();
     for clash in found {
-        let entry = ClashEntry {
-            fragment: clash.fragment.clone(),
-            target: clash.target.clone(),
-        };
-        match groups.iter_mut().find(|group| group.is_pair_of(&clash)) {
+        let (pair, entry) = split(clash);
+        match groups.iter_mut().find(|group| group.is_pair_of(&pair)) {
             Some(group) => group.entries.push(entry),
-            None => groups.push(ClashGroup::starting_with(clash, entry)),
+            None => groups.push(ClashGroup {
+                entries: vec![entry],
+                ..pair
+            }),
         }
     }
     groups
 }
 
-impl ClashGroup {
-    fn is_pair_of(&self, clash: &Clash) -> bool {
-        self.template == clash.template
-            && self.replaced == clash.replaced
-            && self.used == clash.used
-    }
+/// The group a clash would start, its entries still empty, and the clash's entry.
+fn split(clash: Clash) -> (ClashGroup, ClashEntry) {
+    let Clash {
+        template,
+        fragment,
+        target,
+        used,
+        replaced,
+        removed_by,
+    } = clash;
+    let pair = ClashGroup {
+        template,
+        replaced,
+        used,
+        removed_by,
+        entries: Vec::new(),
+    };
+    (pair, ClashEntry { fragment, target })
+}
 
-    fn starting_with(clash: Clash, entry: ClashEntry) -> Self {
-        Self {
-            template: clash.template,
-            replaced: clash.replaced,
-            used: clash.used,
-            removed_by: clash.removed_by,
-            entries: vec![entry],
-        }
+impl ClashGroup {
+    fn is_pair_of(&self, other: &ClashGroup) -> bool {
+        self.template == other.template
+            && self.replaced == other.replaced
+            && self.used == other.used
     }
 }

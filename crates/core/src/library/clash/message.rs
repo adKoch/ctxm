@@ -14,9 +14,10 @@ pub struct ClashLine<'c> {
 }
 
 impl Clash {
-    /// The line for a caller that read the library at a commit of its own: a project's plans
-    /// and status, which read its templates at the project's commit pin (REQ-010 A1.4). `Now`
-    /// is named as that commit, never as "without a version".
+    /// The line for a caller that read the library at a commit of its own: a project's plans,
+    /// which read its templates at the project's commit pin as the library now (REQ-010 A1.4).
+    /// `Now` is named as that commit, never as "without a version". Status reads a commit pin
+    /// as that commit, so its clashes never name `Now`.
     pub fn line_at_commit<'c>(&'c self, commit: &'c str) -> ClashLine<'c> {
         ClashLine {
             clash: self,

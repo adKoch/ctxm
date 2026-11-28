@@ -9,18 +9,16 @@ Where to start reading layers and the clash warning, how to show the warning, an
 ## Reading order
 1. `crates/core/src/library/layer.rs`: `LayerPin` and `LayerPin::of`, `LayerKey`, then `Layer` and `Linker`, what the walk records.
 2. `flatten.rs`: `flatten_list`, `flatten_listed` and `flatten_at` over `walk_listed`, which keeps the layers (`Walked`).
-3. `flatten/walk.rs`: `include_listed`, `include_reference` and `include_link`, each into `include_located` (`walk/located.rs`, `Replacement`), then `enters` (cycle by name, diamond by `LayerKey`), `record_reach` (diamonds) and `include`, which records the layer; `flatten/named.rs`, `flatten/level.rs` `settled`.
+3. `flatten/walk.rs`: `include_listed` (into `include_reference` when it is the trial's replaced layer, `replacing_listed`), `include_reference` and `include_link`, each into `include_located` (`walk/located.rs`, `Replacement`), then `enters` (cycle by name, diamond by `LayerKey`), `record_reach` (diamonds) and `include`, which records the layer; `flatten/named.rs`, `flatten/level.rs` `settled`.
 4. `lineage/walk.rs` `expand`: the second walk keyed by layer.
 5. `clash.rs` `clashes` and `clashes_listed`, then `clash/find.rs` (pure), `clash/remedy.rs` (the versions port) and `remedy/trial.rs`, `clash/message.rs`.
 6. The tests (`testing.md`); each opens with the break it catches.
-
 
 ## Showing the warning (plans, `ctxm status`)
 Call `clashes(library, &templates)` with the library and the names the caller flattens, or `clashes_listed(library, &listed)` with the `Listed` templates a project pinned (`ReadFrom` per template, `status/versions/pinned.rs`), so the two agree; the core decides, the adapter prints. A project reads a commit pin as `ReadFrom::Commit`, never `Now`, so a version released at that commit is the same layer.
 - A line: the `Clash`'s `Display`, escaped already (`show`).
 - A record: print the fields; escape names once (CLI rule 5). A fixed word for the pin's kind (a version, a commit, read now) goes into `words.rs` with `docs/cli.md` and `docs/api/openapi.yaml`, as their header says.
-- A project reads every template at its pin (`clashes_listed`), a commit pin as `Commit`: the warning names a commit, never `Now`. `line_at_commit` is for a caller that reads the library `Now` at a commit it holds.
-
+- `line_at_commit` is for a caller that reads the library `Now` at a commit it holds (plans); status never reads `Now`, so its warning names a commit.
 
 ## What must not change
 - Only `LayerKey` decides what one layer is, for flattening and the lineage alike.

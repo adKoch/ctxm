@@ -1,6 +1,7 @@
 //! The links of a template, as the project pinned it, that name a version which is not the
-//! latest of the linked template. A link without a version follows the latest, and a link to a
-//! version the library lacks is flattening's refusal; neither is warned about here.
+//! latest of the linked template. A link without a version is read where its linker is read,
+//! so it has no version of its own to compare, and a link to a version the library lacks is
+//! flattening's refusal; neither is warned about here.
 
 use super::ProjectWarning;
 use crate::library::{
@@ -8,8 +9,19 @@ use crate::library::{
     TemplateReference,
 };
 
-/// An older link with where its version stands, so the nearest the latest comes first.
-type Ranked = (ReleaseRank, ProjectWarning);
+/// An older link's warning, with what orders it: the linked template, then the version nearest
+/// the latest first.
+struct OlderLink {
+    linked: String,
+    rank: ReleaseRank,
+    warning: ProjectWarning,
+}
+
+impl OlderLink {
+    fn order(&self) -> (&str, &ReleaseRank) {
+        (&self.linked, &self.rank)
+    }
+}
 
 /// The warnings of `template`'s versioned links, by linked template and then the version
 /// nearest the latest first, each once.
@@ -17,13 +29,13 @@ pub(super) fn warnings_of(
     library: Library<'_>,
     template: &Listed,
 ) -> Result<Vec<ProjectWarning>, LibraryError> {
-    let mut found: Vec<Ranked> = Vec::new();
+    let mut found: Vec<OlderLink> = Vec::new();
     for link in versioned_links(library, template)? {
         found.extend(older_than_latest(library, template, &link)?);
     }
-    found.sort_by_cached_key(|(rank, warning)| (linked_of(warning), rank.clone()));
-    found.dedup();
-    Ok(found.into_iter().map(|(_, warning)| warning).collect())
+    found.sort_by(|one, other| one.order().cmp(&other.order()));
+    found.dedup_by(|one, other| one.warning == other.warning);
+    Ok(found.into_iter().map(|older| older.warning).collect())
 }
 
 /// The links of the template as it is read, those naming a version; a link that does not read
@@ -48,7 +60,7 @@ fn older_than_latest(
     library: Library<'_>,
     template: &Listed,
     link: &TemplateReference,
-) -> Result<Option<Ranked>, LibraryError> {
+) -> Result<Option<OlderLink>, LibraryError> {
     let releases = Releases::of_template(library.releases, &TemplateName::parse(link.name())?)?;
     let (Some(version), Some(latest)) = (link.version(), releases.latest()) else {
         return Ok(None);
@@ -56,18 +68,15 @@ fn older_than_latest(
     let Some(links) = releases.find(version) else {
         return Ok(None);
     };
-    let older = ProjectWarning::LinksOlder {
+    let warning = ProjectWarning::LinksOlder {
         template: template.name.clone(),
         linked: link.name().to_string(),
         links: links.version.clone(),
         latest: latest.version.clone(),
     };
-    Ok((links != latest).then(|| (links.rank(), older)))
-}
-
-fn linked_of(warning: &ProjectWarning) -> String {
-    match warning {
-        ProjectWarning::LinksOlder { linked, .. } => linked.clone(),
-        _ => String::new(),
-    }
+    Ok((links != latest).then(|| OlderLink {
+        linked: link.name().to_string(),
+        rank: links.rank(),
+        warning,
+    }))
 }
