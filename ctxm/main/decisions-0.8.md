@@ -234,3 +234,8 @@ file at the RC.
 - No saved test for the wait after KILL and for `tabStops`' closed round (no way to make them fail reliably / no page
   double): accepted, recorded in `limits.md` by W3. Proposal "drivers name the count of entries read" → W3's sorting
   (kept as `browser-tour-entry-count`). `Docs:` lines → W3.
+- AD-B7 inspection r2: 0 blocking, 3 nits; merged. Nit 1 is a loosened check (the comparison no longer refuses a
+  foreign `*.old.<digits>` in `ctxm/metrics/`): decided, accept it. The comparison reads only the collector's own
+  files, so a foreign name is never read, and it now matches the collector's rule; an own kept file still refuses.
+  Nits 2-3 (skip read back by grep; the summary's skip words untested) and the README `Docs:` line →
+  `AD-REQ-009-TB-fixes`.
