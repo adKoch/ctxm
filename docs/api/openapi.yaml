@@ -1539,7 +1539,7 @@ components:
             undeclaredParameter:
               value:
                 error: bad-request
-                message: 'Failed to deserialize query string: evil: unknown field `evil`, there are no fields'
+                message: 'unknown query parameter `evil`'
                 cli: { code: 1, meaning: error }
     Unauthorized:
       description: The start token is missing or wrong.

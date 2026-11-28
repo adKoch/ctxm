@@ -1,8 +1,8 @@
 //! A query field an operation's contract entry does not declare is outside input the operation
 //! must refuse, not ignore (network-security rules 1, 3 and 13): every operation, one test per
-//! tag of the contract, answers it `400 bad-request`, names the field escaped and its value not
-//! at all, and writes nothing to the home, its projects or the library. The calls:
-//! `query_calls.rs`.
+//! tag of the contract, answers it `400 bad-request` in the stub's words, naming the field
+//! escaped and its value not at all; a declared field given twice is refused too. Nothing is
+//! written to the home, its projects or the library. The calls: `query_calls.rs`.
 
 use std::collections::BTreeSet;
 
@@ -53,8 +53,9 @@ fn assert_every_operation_tagged(tag: &str, calls: &[Call]) {
     assert_eq!(called, tagged, "the operations tagged {tag}");
 }
 
-/// Every call, with each of `FIELDS` added, is refused as `bad-request` naming the field escaped,
-/// and the home (with its projects and registry) and the library are as they were.
+/// Every call, with each of `FIELDS` added and with its first declared field given twice, is
+/// refused as `bad-request` in the stub's words, and the home (with its projects and registry)
+/// and the library are as they were.
 fn assert_each_refused(served: &ServedMachine, calls: &[Call]) {
     let sandbox = &served.machine.sandbox;
     let before = snapshots(sandbox, sandbox.home());
@@ -63,6 +64,11 @@ fn assert_each_refused(served: &ServedMachine, calls: &[Call]) {
             let refused = refusal_of(served, call, field);
             assert_eq!(refused["error"], "bad-request", "{}", call.target);
             assert_named_escaped(&refused, name, &call.target);
+        }
+        if let Some(field) = first_declared(call) {
+            let refused = refusal_of(served, call, field);
+            assert_eq!(refused["error"], "bad-request", "{}", call.target);
+            assert_eq!(refused["message"], "a query parameter is given twice");
         }
     }
     let after = snapshots(sandbox, sandbox.home());
@@ -85,8 +91,16 @@ fn refusal_of(served: &ServedMachine, call: &Call, field: &str) -> Value {
 
 fn assert_named_escaped(refused: &Value, name: &str, target: &str) {
     let message = refused["message"].as_str().expect("a message");
-    assert!(message.contains(&escaped(name)), "{target}: {message}");
+    let expected = format!("unknown query parameter `{}`", escaped(name));
+    assert_eq!(message, expected, "{target}");
     for kept_out in NEVER_SHOWN {
         assert!(!message.contains(kept_out), "{target}: {message}");
     }
+}
+
+/// The call's first declared field as its query sends it (`name=rust`); none for an operation
+/// that declares none.
+fn first_declared(call: &Call) -> Option<&str> {
+    let (_, query) = call.target.split_once('?')?;
+    query.split('&').next()
 }

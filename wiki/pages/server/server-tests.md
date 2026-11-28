@@ -1,6 +1,6 @@
 ---
-covers: [crates/server/tests/**, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs]
-reviewed: 2026-11-05
+covers: [crates/server/tests/**, web/tests/query-fields.test.ts, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs]
+reviewed: 2026-11-28
 ---
 # Testing the local server
 
@@ -22,6 +22,9 @@ the e2e tests send hostile requests and the writes' guards. Split from `local-se
   contract binary can send raw requests too: `Served::request` with `.without(...)` or `.header(...)`.
 - Several templates, the own layer and the draft's preview (TSK-162): `several_templates.rs`, `drafts.rs` on
   `draft_support.rs` (`draft-api.md`).
+- Closed queries: `query_fields.rs` sends every operation, one test per contract tag, an undeclared field and a
+  declared one twice, with home and library snapshots (`local-security/guard.md`). The calls are in `query_calls.rs`;
+  each test checks they are its tag's operations (`Contract::operations_tagged`), so a new operation joins there; the stub's side is `web/tests/query-fields.test.ts`.
 - Reviewing: the contract tests check replies only, so a request schema (`AuthorRequest` and its `discriminator`) is
   compared by hand with the serde structs (`api/author/request.rs`) and the stub's `author-request.ts`. A refusal
   table in a test is a long data file, not a long function: build it from small functions (30 lines).
