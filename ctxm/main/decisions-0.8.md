@@ -624,3 +624,8 @@ file at the RC.
   line to say where the CLI and API show it (4R's names the API side in its own pages). Nit 2 joins 4N's
   `line_at_commit` removal.
 - 4Q and 4R start (both after 4P; no shared area). 4R is a foundation item, now on its file's model.
+- 4Q submitted (451bf126). Main accepts the files outside the scope line (the 4L notes name them; the boundary fixes
+  need `main.rs`, `config.rs`, `error.rs`). `NO_COLOR` and a closed pipe are not saved tests (status has none; the
+  warning is plain text, and a test asserts no ESC): T-4 checks both through the binary. `config library`'s byte tests
+  stand for its abuse case; T-4 adds a binary run with a snapshot. Proposals kept: `diff-incoming-help-no-warning`,
+  `shared-left-out-note`.
