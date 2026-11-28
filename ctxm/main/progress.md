@@ -170,3 +170,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
   `AD-REQ-009-TB-fixes` (problem-solver, library) after AD-B7 merges. 4B submitted (b5994be2), inspector (caselist) ∥
   reviewer r1 running. Writers in flight: 5T, AD-B7 (4B's slot held until it merges).
 - 2026-11-28: 5T submitted (b684e805), inspector ∥ reviewer r1 running. Writers: AD-B7; 4B and 5T in review (slots held). /tmp/ctxm-browser-* count 31 (owner's 30 of 11-22 intact).
+- 2026-11-28: 5T merged (3b07ce9e, 1 round; nits to 5S). 5S started (standard-worker, from 3b07ce9e). Writers: 4B fix r1 (problem-solver), AD-B7, 5S.
