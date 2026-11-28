@@ -367,3 +367,8 @@ file at the RC.
     (`check_relative`/`check_storable`). Nit 3: a CRLF lock gets a test.
   - Tests use locks written by the real `ctxm` binary for these forms (a value with a line break, a path with quotes,
     a history with no files), besides the hand-built ones. The `shared-pin-vectors` proposal gains them.
+- 4D fix r1 (7f348fe3): accepted the nit-8 alternative (no invariant on `Draft.pins`; a pin of an unlisted template
+  counts for nothing, `listed_pins()` is what is read). Changed expected values: `draft/tests/start.rs` (C1 → the
+  library's commit, ruled by nit 3) and the newer-format test input 2 → 3 (format 2 is now read): accepted. The tier
+  question is settled: `scripts/check.sh` runs the Rust e2e tests (`cargo test --workspace`); `tiers.md` is right.
+  Proposal: `scripts/test.sh` runs one crate or test binary → `test-script-filter`.
