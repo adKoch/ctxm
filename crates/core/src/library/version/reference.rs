@@ -33,6 +33,7 @@ impl TemplateReference {
     pub fn parse(text: &str) -> Result<Self, LibraryError> {
         Self::read(text).map_err(|refused| LibraryError::InvalidName {
             name: refused.name,
+            version: refused.version,
             problem: refused.problem,
         })
     }
@@ -58,6 +59,7 @@ impl TemplateReference {
     pub fn at(name: &str, version: Version) -> Result<Self, LibraryError> {
         check_relative(name).map_err(|problem| LibraryError::InvalidName {
             name: name.to_string(),
+            version: None,
             problem,
         })?;
         Ok(Self {

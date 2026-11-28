@@ -95,7 +95,7 @@ fn a_link_to_a_version_its_template_has_no_release_of_is_refused_naming_it() {
 
     let expected = LibraryError::UnknownVersion {
         reference: TemplateReference::parse("coding@9.9").unwrap(),
-        linked_from: "ahead".to_string(),
+        linked_from: Some("ahead".to_string()),
     };
     assert_eq!(refused, expected);
     assert!(refused.to_string().contains("`coding@9.9`"), "{refused}");

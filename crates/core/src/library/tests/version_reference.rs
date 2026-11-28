@@ -131,9 +131,22 @@ fn a_refused_reference_names_the_name_without_the_version() {
 
     let expected = LibraryError::InvalidName {
         name: "a/".to_string(),
+        version: Some(version("2.0")),
         problem: PathProblem::NotCanonical,
     };
     assert_eq!(refusal, expected);
+}
+
+// catches: a refusal of `a/@2.0` that does not say `2.0` was read as the version, so the owner
+// looks for the problem in the whole text (3A note 4).
+#[test]
+fn a_refused_reference_says_what_was_read_as_its_version() {
+    let message = TemplateReference::parse("a/@2.0").unwrap_err().to_string();
+
+    assert!(
+        message.contains("(`2.0`, after the last `@`, is read as the version)"),
+        "{message}"
+    );
 }
 
 // catches: a refused name that floods the terminal through its message, as a refused version

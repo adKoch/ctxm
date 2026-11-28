@@ -19,6 +19,7 @@ impl TemplateName {
             Ok(()) => Ok(Self(text.to_string())),
             Err(problem) => Err(LibraryError::InvalidName {
                 name: text.to_string(),
+                version: None,
                 problem,
             }),
         }

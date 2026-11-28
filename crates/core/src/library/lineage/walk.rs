@@ -5,6 +5,7 @@ use std::collections::HashSet;
 use super::{Ancestor, AncestorKind, Lineage};
 use crate::library::entry::EntryChecker;
 use crate::library::error::LibraryError;
+use crate::library::layer::LayerKey;
 use crate::library::manifest::{Item, Manifest};
 use crate::library::reading::{locate_link, open_linked, ReadFrom, Reading};
 use crate::library::version::TemplateReference;
@@ -16,8 +17,10 @@ pub(super) struct Walk<'a> {
     stack: Vec<String>,
     /// Linked templates already listed, and the asked one: each is listed once.
     listed: HashSet<String>,
-    /// Templates whose links were walked, or are being walked: each is walked once.
-    walked: HashSet<String>,
+    /// Layers, templates at one pin, whose links were walked or are being walked: each is walked
+    /// once, as flattening enters each once (`layer.rs`), so two versions of one template are
+    /// both walked.
+    walked: HashSet<LayerKey>,
     lineage: Lineage,
 }
 
@@ -85,10 +88,10 @@ impl<'a> Walk<'a> {
     }
 
     /// Lists the templates the onward link's template links, read where the link says, then walks
-    /// each in turn. A template walked before (a diamond) adds nothing and is not opened again.
+    /// each in turn. A layer walked before (a diamond) adds nothing and is not opened again.
     fn expand(&mut self, onward: Onward, linker: Reading<'_>) -> Result<(), StoreError> {
         let name = onward.reference.name();
-        if !self.walked.insert(name.to_string()) {
+        if !self.walked.insert(LayerKey::of(name, &onward.from)) {
             return Ok(());
         }
         let opened = open_linked(self.library, onward.from, linker)?;
@@ -122,7 +125,7 @@ impl<'a> Walk<'a> {
         if located.is_none() {
             self.note(LibraryError::UnknownVersion {
                 reference: reference.clone(),
-                linked_from: owner.template.to_string(),
+                linked_from: Some(owner.template.to_string()),
             });
         }
         Ok(located)

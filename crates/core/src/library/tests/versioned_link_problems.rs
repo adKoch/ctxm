@@ -11,7 +11,7 @@ use crate::library::{flatten, Library, LibraryError, TemplateReference};
 fn unknown_version(reference: &str, linked_from: &str) -> LibraryError {
     LibraryError::UnknownVersion {
         reference: TemplateReference::parse(reference).unwrap(),
-        linked_from: linked_from.to_string(),
+        linked_from: Some(linked_from.to_string()),
     }
 }
 

@@ -10,7 +10,7 @@ use std::fmt;
 use super::paths::PathProblem;
 use super::store::StoreError;
 use super::variables::VariableProblem;
-use super::version::TemplateReference;
+use super::version::{TemplateReference, Version};
 
 pub use entry_problem::EntryProblem;
 pub(crate) use names::Names;
@@ -23,9 +23,11 @@ const SHOWN_NAME_LENGTH: usize = 255;
 pub enum LibraryError {
     Store(StoreError),
     /// The name asked for is not a canonical template name. For a name followed by a version
-    /// (`<name>@<version>`) it is the name alone.
+    /// (`<name>@<version>`) it is the name alone, and `version` is what was read after its last
+    /// `@`; `None` for a name read as a whole.
     InvalidName {
         name: String,
+        version: Option<Version>,
         problem: PathProblem,
     },
     /// The template, or one it links, is not in the library.
@@ -33,10 +35,11 @@ pub enum LibraryError {
         template: String,
         linked_from: Option<String>,
     },
-    /// A link names a version its template has no release of.
+    /// A link, or a caller (`linked_from` is `None`), names a version its template has no
+    /// release of.
     UnknownVersion {
         reference: TemplateReference,
-        linked_from: String,
+        linked_from: Option<String>,
     },
     /// `template.toml` is not valid TOML or does not follow the format.
     Unreadable {
@@ -72,7 +75,11 @@ impl LibraryError {
     fn message(&self, names: Names) -> String {
         match self {
             Self::Store(error) => error.to_string(),
-            Self::InvalidName { name, problem } => refused_name(names, name, *problem),
+            Self::InvalidName {
+                name,
+                version,
+                problem,
+            } => refused_name(names, name, version.as_ref(), *problem),
             Self::UnknownTemplate {
                 template,
                 linked_from,
@@ -80,7 +87,7 @@ impl LibraryError {
             Self::UnknownVersion {
                 reference,
                 linked_from,
-            } => unknown_version(names, reference, linked_from),
+            } => unknown_version(names, reference, linked_from.as_deref()),
             Self::Unreadable { template, message } => unreadable(names, template, message),
             Self::Cycle { path } => cycle(names, path),
             Self::InvalidEntry {
@@ -124,9 +131,20 @@ pub(crate) fn escaped_cut(text: &str, length: usize) -> String {
     Names::Escaped.cut(text, length)
 }
 
-fn refused_name(names: Names, name: &str, problem: PathProblem) -> String {
+fn refused_name(
+    names: Names,
+    name: &str,
+    version: Option<&Version>,
+    problem: PathProblem,
+) -> String {
     let shown = names.cut(name, SHOWN_NAME_LENGTH);
-    format!("template name `{shown}` is refused: {problem}")
+    let refused = format!("template name `{shown}` is refused: {problem}");
+    match version {
+        Some(version) => {
+            format!("{refused} (`{version}`, after the last `@`, is read as the version)")
+        }
+        None => refused,
+    }
 }
 
 fn unknown_template(names: Names, template: &str, linked_from: Option<&str>) -> String {
@@ -140,13 +158,22 @@ fn unknown_template(names: Names, template: &str, linked_from: Option<&str>) -> 
     }
 }
 
-fn unknown_version(names: Names, reference: &TemplateReference, linked_from: &str) -> String {
-    format!(
-        "template {} links {}, which is no release of {}; link a version it has",
-        names.quoted(linked_from),
+fn unknown_version(
+    names: Names,
+    reference: &TemplateReference,
+    linked_from: Option<&str>,
+) -> String {
+    let (written, name) = (
         names.quoted(&reference.to_string()),
-        names.quoted(reference.name())
-    )
+        names.quoted(reference.name()),
+    );
+    match linked_from {
+        Some(from) => format!(
+            "template {} links {written}, which is no release of {name}; link a version it has",
+            names.quoted(from)
+        ),
+        None => format!("{written} is no release of {name}; name a version it has"),
+    }
 }
 
 fn unreadable(names: Names, template: &str, message: &str) -> String {

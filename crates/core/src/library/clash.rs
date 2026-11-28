@@ -1,0 +1,50 @@
+//! The clash warning (REQ-010 §2.4a, d, g, k): where two layers of one template, at two pins,
+//! write the same entry (fragment and target), the later layer's entry is used, as flattening
+//! settles it; the warning names the entry, both pins, and a newer release of the template that
+//! links the older version whose links would make the two layers one. It is a result beside the
+//! flattening, never a change to it. The page: `wiki/pages/core/library/versions/two-versions.md`.
+
+mod find;
+mod message;
+mod remedy;
+
+use super::error::LibraryError;
+use super::flatten::walk_list;
+use super::handle::Library;
+use super::layer::LayerPin;
+use super::version::TemplateReference;
+
+/// Two pins of one template writing one entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Clash {
+    pub template: String,
+    pub fragment: String,
+    pub target: String,
+    /// The pin whose entry the flattening uses: the layer later in link order.
+    pub used: LayerPin,
+    /// The other pin writing the entry, whose entry is not used.
+    pub replaced: LayerPin,
+    /// `None` when no release removes the clash, or the two pins are not both versions.
+    pub removed_by: Option<Remedy>,
+}
+
+/// A newer release of the template whose link names the older of two versions (`python@1.1`),
+/// linking the template only at the newer one (`coding@3.0`): with it, the two layers are one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Remedy {
+    pub release: TemplateReference,
+    pub links: TemplateReference,
+}
+
+/// Every clash flattening `templates` meets, as `flatten_list` flattens them, in the order of the
+/// entries it gives, each pin replaced in the order the layers were read. A refusal is
+/// `flatten_list`'s; a store that cannot list or open a release while a remedy is looked for
+/// is an error.
+pub fn clashes(library: Library<'_>, templates: &[String]) -> Result<Vec<Clash>, LibraryError> {
+    let walked = walk_list(library, templates)?;
+    let found = find::clashing(&walked.flattened.entries, &walked.layers);
+    found
+        .into_iter()
+        .map(|pair| remedy::with_remedy(library.releases, pair))
+        .collect()
+}

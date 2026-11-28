@@ -8,12 +8,14 @@
 //! adapter implements the ports. The `rendering` module fills the variables this one declares.
 
 mod author;
+mod clash;
 mod copy;
 mod entry;
 mod error;
 mod flatten;
 mod flattened;
 mod handle;
+mod layer;
 mod lineage;
 mod manifest;
 mod own;
@@ -35,14 +37,16 @@ pub use author::{
     plan_new_template, plan_template_edit, AuthorError, AuthorKind, AuthorPlan, AuthorRequest,
     AuthoredEntry, AuthoredFile, FragmentSource, PlannedEntry, WrittenFragment,
 };
+pub use clash::{clashes, Clash, Remedy};
 pub use copy::{
     compose, compose_copy, compose_link, ComposeError, ComposeRequest, ComposeSource, CopyError,
     CopyPlan, CopyRequest, LinkRequest, NewFragment,
 };
 pub use error::{EntryProblem, LibraryError};
-pub use flatten::{flatten, flatten_list};
+pub use flatten::{flatten, flatten_at, flatten_list};
 pub use flattened::{FlatEntry, Flattened};
 pub use handle::Library;
+pub use layer::LayerPin;
 pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
 pub use manifest::{FragmentItem, Item, Manifest};
 pub use own::{flatten_with_own, OwnLayer, OWN_LAYER};
