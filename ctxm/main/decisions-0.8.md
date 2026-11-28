@@ -598,3 +598,4 @@ file at the RC.
     one stderr line as given. Nit 5 and the first proposal (core's `escaped_cut` public, the CLI copy gone) go to 4N
     (core). The inspector's two `Docs:` lines (`escaping.md` names the cut; `output-and-exit-codes/README.md` wrap and
     `status`'s exit 1) are fixed in this round.
+- 18:00: the Opus rule ended; inspector and foundation-worker are dispatched on their files' models from now. Owner told.
