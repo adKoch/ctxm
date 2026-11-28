@@ -253,3 +253,17 @@ file at the RC.
   `openapi.yaml` and the comparing test in the same change that first shows it (multi-component rule 9).
 - Edits to the CLI `Planner` and the API's `incoming` (4A nit 3, placed here): accepted.
 - The version-pins rule's source "4A inspection, main": confirmed (main's decision on 4A's nit 2).
+- 4C inspection r1: 1 blocking (a moving template's recorded version pin is never checked, so a moved tag is followed
+  and a deleted one moves silently), 7 nits; reviewer PASS. Fix round 1. Main's rulings for it:
+  - Finding 1: every recorded version pin is checked against its release before any template moves, moving ones
+    included; a moved or deleted release refuses the update, naming both commits, nothing written (4A's abuse case,
+    REQ-010 §3).
+  - Nit 2 (a never-released template pinned on purpose to an older commit moves to the head on `ctxm update`): kept
+    as built. `ctxm update` means every template to its latest (§2.6); a pin the owner wants kept is kept by updating
+    the others by name (`update <template>`). The docs say so; the owner judges at RC acceptance.
+  - Nit 5 (`getIncoming`'s `toCommit` changed meaning, `openapi.yaml` text stale): fixed in this round, with the
+    contract versioned per multi-component rule 10.
+  - The inspector's proposal (a template listed at a version released at the opened commit reads `Now`, a link to
+    the same version reads the release, so one version can become two layers and a false clash): fixed in this
+    round, since 4C's `listed_at` makes it; with a test.
+  - Nits 3, 4, 6, 7, 8 and the three `Docs:` lines on pages 4C covers: in this round. T-4 caselist saved.
