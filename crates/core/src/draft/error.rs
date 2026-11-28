@@ -22,6 +22,8 @@ pub enum DraftError {
         problem: PathProblem,
     },
     DuplicateTemplate(String),
+    /// A template added to a draft that lists it already.
+    AlreadyListed(String),
     /// A pin names a template the draft does not list.
     PinWithoutTemplate(String),
     /// A template's pin is outside the rules a lock's pin is held to (`PinProblem`).
@@ -98,6 +100,11 @@ impl fmt::Display for DraftError {
             Self::DuplicateTemplate(name) => write!(
                 formatter,
                 "draft template `{}` is listed twice",
+                escaped(name)
+            ),
+            Self::AlreadyListed(name) => write!(
+                formatter,
+                "template `{}` is already in the draft",
                 escaped(name)
             ),
             Self::InvalidCommit(commit) => write!(

@@ -17,16 +17,22 @@ pub(super) fn landings(
     store: &dyn LibraryStore,
     fragment: &FragmentItem,
 ) -> Result<Vec<Landing>, StoreError> {
+    let Some(bytes) = store.read_fragment(&fragment.fragment)? else {
+        return landings_below(store, fragment);
+    };
+    Ok(vec![Landing {
+        target: fragment.target.clone(),
+        file: fragment.fragment.clone(),
+        bytes,
+    }])
+}
+
+/// The files below a directory fragment, each at its target's path below the fragment's target.
+fn landings_below(
+    store: &dyn LibraryStore,
+    fragment: &FragmentItem,
+) -> Result<Vec<Landing>, StoreError> {
     let path = &fragment.fragment;
-    if let Some(bytes) = store.read_fragment(path)? {
-        let target = fragment.target.clone();
-        let file = path.clone();
-        return Ok(vec![Landing {
-            target,
-            file,
-            bytes,
-        }]);
-    }
     let mut landed = Vec::new();
     for file in store.list_fragment_files(path)? {
         if let Some(bytes) = store.read_fragment(&file)? {

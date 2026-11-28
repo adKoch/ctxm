@@ -32,14 +32,15 @@ pub fn add(
     let library = open_library(environment, output)?;
     let pin = chosen_pin(&library, &named)?;
     let mut draft = current(&library)?;
-    if draft.templates.contains(&named.name) {
-        return Err(refused(format!(
-            "template `{}` is already in the draft",
-            escaped(&named.name)
-        )));
-    }
-    draft.add_template(named.name, pin);
+    draft.add_template(named.name, pin).map_err(refused)?;
     store(&draft, output)
+}
+
+/// The pin the core chooses for the named template, which it has read there; a refusal says that
+/// nothing was written, as `apply`'s does.
+fn chosen_pin(library: &GitLibrary, named: &Named) -> Result<TemplatePin, CliError> {
+    pin_for_draft(Library::of(library), &named.name, &named.to)
+        .map_err(|error| named.refused(&error))
 }
 
 pub fn remove(
@@ -49,12 +50,13 @@ pub fn remove(
 ) -> Result<ExitStatus, CliError> {
     let library = open_library(environment, output)?;
     let mut draft = current(&library)?;
-    if !draft.remove_template(template) {
+    if !draft.lists_template(template) {
         return Err(refused(format!(
             "template `{}` is not in the draft",
             escaped(template)
         )));
     }
+    draft.remove_template(template);
     store(&draft, output)
 }
 
@@ -135,11 +137,4 @@ fn merge_type(name: &str) -> Result<MergeType, CliError> {
 
 fn read_content(file: &Path) -> Result<Vec<u8>, CliError> {
     fs::read(file).map_err(|error| CliError::io("read", file, &error))
-}
-
-/// The pin the core chooses for the named template, which it has read there; a refusal says that
-/// nothing was written, as `apply`'s does.
-fn chosen_pin(library: &GitLibrary, named: &Named) -> Result<TemplatePin, CliError> {
-    pin_for_draft(Library::of(library), &named.name, &named.to)
-        .map_err(|error| named.refused(&error))
 }

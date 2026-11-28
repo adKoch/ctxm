@@ -1,14 +1,18 @@
 //! Where each template of a project is read: at the pin the project records for it (REQ-010
 //! §2.6), so a template left at a version or a commit is not read as the library is now. Plans
-//! and the project's status both list their templates here; a commit pin is always resolved to
-//! the full lower-case id the store holds, so a hand-written short or capitalised pin is never a
-//! second layer.
+//! and the project's status both list their templates here. In status a commit pin is always
+//! resolved to the full lower-case id the store holds, so a hand-written short or capitalised pin
+//! is never a second layer. A plan reads a pin spelled as the commit it opened (in any case) as
+//! the library it holds, and resolves any other spelling, so there a short pin of the opened
+//! commit is a layer of its own.
 
 use crate::history::{AppliedTemplate, TemplatePin};
 use crate::library::{full_commit_id, Library, LibraryError, Listed, ReadFrom};
 
 /// `templates` in order, each with the state of the library its pin names. The library is
-/// opened at `opened`: a template pinned to that commit is read from it, as the caller holds it.
+/// opened at `opened`: a commit pin spelled as `opened`, in any case, is read from it as the
+/// caller holds it (`ReadFrom::Now`); a short spelling of the same commit is resolved and read
+/// as that commit, a layer apart.
 pub(crate) fn listed_at(
     library: Library<'_>,
     templates: &[AppliedTemplate],

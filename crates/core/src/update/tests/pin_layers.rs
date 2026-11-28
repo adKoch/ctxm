@@ -4,7 +4,7 @@
 use super::pin_support::Pinned;
 use crate::history::{AppliedTemplate, TemplatePin};
 use crate::library::tests::version_support::version;
-use crate::library::{LayerPin, ReadFrom};
+use crate::library::{LayerPin, Listed, ReadFrom};
 use crate::update::pinned::{listed_at, listed_at_pins};
 
 // catches: a version pin released at the commit the library is opened at that is read as the
@@ -58,6 +58,13 @@ fn a_commit_pin_is_the_layer_a_version_released_at_that_commit_reads() {
     let pinned = listed_at_pins(library.library(), &[pinned_to("a", commit_pin(&commit))]).unwrap();
 
     assert_eq!(pinned[0].from, ReadFrom::Commit(commit));
+    // A layer is keyed by its template and the commit its pin reads (`LayerKey`).
+    let layer_commit = |listed: &[Listed]| {
+        LayerPin::of("a", &listed[0].from)
+            .commit()
+            .map(str::to_string)
+    };
+    assert_eq!(layer_commit(&pinned), layer_commit(&released));
 }
 
 // catches: a hand-edited abbreviated or upper-case commit pin read as a commit of its own, a
