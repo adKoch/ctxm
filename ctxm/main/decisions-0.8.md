@@ -313,3 +313,13 @@ file at the RC.
   needs them. Proposals (retire the pin-less apply entry points; `draft add`/`remove` handle pins) → 4F.
 - 4D: `a_conflicts_markers_and_the_owners_side_are_marked_as_in_the_file` assumed a started draft moves a commit-pinned template; under the ruling it does not. Decided: keep the test's concept (conflict marks in a draft preview) and give it a move the new rule allows: the test sets the draft's pin for `game-code` to C2 itself (as `draft add` at a newer pin will) before previewing. Its assertions stay.
 - 4D: `api_preview_equals_draft_show` (e2e, from 0.7) expects `libraryChanged: true` for a draft whose templates are all commit-pinned. Decided option (a): the 4D item itself makes the notice per template (approved REQ-010, D8), so a draft whose templates are all pinned has no library change; the test's concept (the API's preview equals `draft show`) stays, and it now expects `false` from both and asserts they agree. The worker edits it in 4D, the change named in its submission. Option (b) rejected: a notice that says the plan is made at the current commit would be untrue for pinned templates.
+- AD-A8 inspection r1: 2 blocking, 7 nits; reviewer PASS. Fix round 1. Main's rulings:
+  - Finding 1: the collector does not parse full TOML; it fails closed. Any line inside a `[[templates]]` table that is
+    not blank, a full-line comment, or exactly one of the recognised `name`/`source`/`version`/`commit` forms refuses
+    the setup; any table header other than the exact recognised ones refuses it too. Never skip a line silently.
+  - Finding 2: the version grammar matches `Version::parse` exactly (u32 numbers, no leading zero, no `.lock` suffix,
+    the length limit); the test that lists `1234567.1` as bad is corrected to ctxm's verdict.
+  - Nit 6: where the collector reads more loosely than ctxm (a doubled top-level `version`, a template without
+    `source`, the format 6/7 commit rule), it follows ctxm's verdict or refuses. Nits 3-5, 7-9 in the round.
+  - Proposal "one shared list of version and commit strings with ctxm's verdict, read by both repositories' tests":
+    kept as `shared-pin-vectors` (crosses two repositories, after 0.8).
