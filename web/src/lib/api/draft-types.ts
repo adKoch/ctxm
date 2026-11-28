@@ -1,6 +1,7 @@
 // The draft's preview in the API contract, docs/api/openapi.yaml (components/schemas): getDraftPreview, what applying
 // a project's draft would write (REQ-009 §2.4, §2a.7). Read-only: the UI never writes a draft.
 
+import type { PlanClashes } from "./clash-types";
 import type { DiffLine, ReviewedFile } from "./project-types";
 import type { Content, Label } from "./types";
 
@@ -38,4 +39,6 @@ export interface DraftPreview {
   planId: string;
   /** The targets in the draft's order, then the managed files no part of it writes any more. */
   files: PreviewedFile[];
+  /** The clash warning of the templates the draft's plan reads (contract 0.7.0). */
+  clashes: PlanClashes;
 }

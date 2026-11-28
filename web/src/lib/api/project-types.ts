@@ -1,7 +1,8 @@
 // The project side of the API contract, docs/api/openapi.yaml (components/schemas): listProjects, getProjectStatus,
 // getLocalDiff, getIncoming, getConflict, planResolution, resolveConflict. Re-exported by `types.ts`; the
-// draft's preview is in `draft-types.ts`.
+// draft's preview is in `draft-types.ts`, a plan's clash warning in `clash-types.ts`.
 
+import type { PlanClashes } from "./clash-types";
 import type { CliExit, Content, Label, MergeType } from "./types";
 
 /** Why a file can run code (ADR-008); shown prominently wherever it appears. */
@@ -108,6 +109,8 @@ export interface Incoming {
   conflictedFiles: number;
   files: ReviewedFile[];
   lines: DiffLine[];
+  /** The clash warning of the templates the plan reads after the update (contract 0.7.0). */
+  clashes: PlanClashes;
 }
 
 export interface Marker {

@@ -3,6 +3,7 @@
 //! project, no values, the same project built-ins), so its identifier is the one
 //! `ctxm update --yes <planId>` applies. Nothing is written.
 
+pub mod clashes;
 pub mod reviewed;
 
 use std::collections::BTreeMap;
@@ -24,6 +25,7 @@ use super::request::Params;
 use super::text::Label;
 use super::{blocking, ok, refusal, ApiError};
 use crate::state::AppState;
+use clashes::Clashes;
 use reviewed::{diff_lines, ReviewedFile, Selection};
 
 #[derive(Serialize)]
@@ -41,6 +43,7 @@ struct Incoming {
     conflicted_files: usize,
     files: Vec<ReviewedFile>,
     lines: Vec<String>,
+    clashes: Clashes,
 }
 
 pub async fn get_incoming(
@@ -100,6 +103,7 @@ impl Update {
         })
     }
 
+    // One literal of the reply's fields reads better whole than split (clean-code rule 22).
     fn incoming(&self, project: &Project, history: &History, selection: &Selection) -> Incoming {
         let up_to_date = self.plan.is_up_to_date(history);
         let (previous, first) = (&self.previous[0], &self.target[0]);
@@ -120,6 +124,7 @@ impl Update {
                 selection.reviewed()
             },
             lines: diff_lines(selection.files()),
+            clashes: Clashes::of(self.plan.clashes()),
         }
     }
 }

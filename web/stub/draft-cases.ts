@@ -1,10 +1,11 @@
 // The stub's project with several templates and the project's own layer (REQ-009, contract 0.6.0): its status, update
 // and draft are the contract's `severalTemplates` and `addingNix` examples, under a path of the stub's own, plus the
 // draft's cases the example lacks: a line of a linked template not in the draft's list, hostile content, a withheld
-// file.
+// file. Both plans read two versions of a template (`clash-cases.ts`).
 
 import type { DraftPreview, PreviewedFile } from "../src/lib/api/draft-types.ts";
 import type { Incoming, ProjectStatus } from "../src/lib/api/types.ts";
+import { twoVersionsClashes } from "./clash-cases.ts";
 import type { ContractExamples } from "./examples.ts";
 import { HOSTILE_CONTENT, label } from "./names.ts";
 import type { StubFile, StubProject } from "./project-cases.ts";
@@ -20,12 +21,13 @@ export const LINKED_TEMPLATE = "claude-base";
 export function severalTemplatesProject(examples: ContractExamples): StubProject {
   const status = examples.of("getProjectStatus", "200", "severalTemplates") as ProjectStatus;
   const incoming = examples.of("getIncoming", "200", "severalTemplates") as Incoming;
+  const clashes = twoVersionsClashes(examples);
   return {
     presence: "present",
     templates: status.templates.map((template) => template.name.raw),
     files: new Map(status.files.map((file) => [file.path.raw, stubFile(file)])),
-    incoming: { ...incoming, project: label(SEVERAL) },
-    draft: draftOf(examples),
+    incoming: { ...incoming, project: label(SEVERAL), clashes: clashes.incoming },
+    draft: { ...draftOf(examples), clashes: clashes.draft },
   };
 }
 

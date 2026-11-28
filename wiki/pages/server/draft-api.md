@@ -22,13 +22,14 @@ layer and their draft, read-only: the web UI never writes a draft (TSK-163 reads
   `409 not-applied`; a recorded version whose release moved or is gone is `422 plan-refused`.
 - `templates` lists them in order; `template`, `fromCommit` and `toCommit` are the first one's, as the CLI's `plan`
   record: `toCommit` is its pin after the update, which can be an older release commit than `fromCommit`.
+- `clashes` is the plan's clash warning (`plan-warnings/README.md`).
 
 ## Draft preview (`getDraftPreview`, `GET /projects/draft?project=`)
 - `api/draft.rs`: `read_draft`, then `preview_draft` (`../core/history/ctxm-folder/draft-preview.md`) at the
   library's `HEAD` with source `local` and `ProjectBuiltins::of_folder(<registered path>)`, so `planId` is the one
   `ctxm -C <project> draft show --porcelain` prints in its `draft` record and `ctxm apply --yes` applies.
 - The answer: the draft's `templates` and `own` targets, `draftCommit` (plain text: `draft.toml` is input from
-  outside, so it need not be hex), `commit`, `libraryChanged`, `planId`, `files`.
+  outside, so it need not be hex), `commit`, `libraryChanged`, `planId`, `files`, `clashes` (`plan-warnings/README.md`).
 - Each file (`api/draft/previewed.rs`) is an incoming `ReviewedFile` (flattened; `marks` are the code marks) plus
   `managed` (`PreviewFile::managed`: false once the draft drops what writes it), `content` (`Content`, null when
   absent after), `lineSources` (one per content line: `template` with its name, which can be a linked template's
