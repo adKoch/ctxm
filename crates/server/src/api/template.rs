@@ -70,6 +70,7 @@ pub(super) fn check_name(name: &str) -> Result<(), ApiError> {
     check_storable(name).map_err(|problem| {
         refusal::library(LibraryError::InvalidName {
             name: name.to_string(),
+            version: None,
             problem,
         })
     })

@@ -40,8 +40,8 @@ reports them.
 The order of discovery decides which problem is first: the direct links are checked before any is walked, so a
 refused direct link name comes before a broken template further down.
 
-**Listing and walking are kept apart.** `listed` decides that a template appears once; `walked` that its links are
-read once. Every link is still followed from each template that has it, unless that template was walked, so the
+**Listing and walking are kept apart.** `listed` decides that a template appears once; `walked` that each layer's
+links are read once (`versions/two-versions.md`). Every link is still followed from each template that has it, unless that layer was walked, so the
 check against the stack sees a cycle between two templates that were both listed first (`a` links `b` and `c`,
 `b` ↔ `c`: `b -> c -> b`, as `flatten` reports). Skipping a link because its template is already listed misses
 that cycle (review of TSK-131).

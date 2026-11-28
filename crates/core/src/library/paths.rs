@@ -57,6 +57,7 @@ pub fn check_storable(path: &str) -> Result<(), PathProblem> {
 pub(crate) fn check_template_name(name: &str) -> Result<(), LibraryError> {
     check_storable(name).map_err(|problem| LibraryError::InvalidName {
         name: name.to_string(),
+        version: None,
         problem,
     })
 }

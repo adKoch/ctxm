@@ -1,6 +1,6 @@
 //! Broken and unsafe templates are refused with an error that names template, entry and reason.
 
-use super::MemoryStore;
+use super::memory_store::MemoryStore;
 use crate::library::{flatten, EntryProblem, Library, LibraryError, PathProblem};
 
 fn one_entry(fields: &str) -> String {

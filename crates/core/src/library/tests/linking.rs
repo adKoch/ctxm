@@ -131,6 +131,7 @@ fn a_name_with_a_git_segment_is_an_invalid_name() {
     for name in [".git", "a/.git/b"] {
         let expected = LibraryError::InvalidName {
             name: name.to_string(),
+            version: None,
             problem: PathProblem::GitFolder,
         };
         let error = refusal(&store, name, &["rust"]);
