@@ -290,3 +290,12 @@ file at the RC.
   item `v0.8-docs-files-followups` before the final test collects every `docs/` line agents raised since W2 (5U's
   `docs/scripts.md:16` among them) and fixes them; W3 keeps the `wiki/` lines. 5U's nits 1-5 and its proposal go to
   that item's scripts part if small, else proposals.
+
+## AD-A8's points (standard-worker `AD-REQ-009-A8-collector-0-8-lock`, 44fc6a0)
+- The per-template version goes into the existing `templates` field (`name@version@commit`), not a new column:
+  accepted. Q-O10 is met (the fingerprint names each template's version and commit), a commit pin keeps the old form
+  so older lines still compare, and the roll-ups and the comparison stay unchanged.
+- The fixture `later-lock-format.json` 7 → 9 and its expected words ("versions 6 to 8"): accepted, the test still
+  guards "the next unknown format".
+- Proposals: wrap `mv`'s failure words → proposal `collector-mv-escaped`; the version-pin commit rule already matches
+  the Rust side (40 digits beside a version, 4-40 for a commit pin), nothing to do.
