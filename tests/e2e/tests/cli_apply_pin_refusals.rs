@@ -111,7 +111,7 @@ fn a_commit_needs_a_template() {
     refused_despite_yes(
         &library(),
         &["apply", "--commit", "abcd"],
-        "required arguments were not provided",
+        "required arguments were not provided: <TEMPLATE[@VERSION]>",
     );
 }
 

@@ -5,8 +5,8 @@
 
 mod registration;
 
-use std::fs::{self, OpenOptions};
-use std::io::{ErrorKind, Write};
+use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use ctxm_core::registry::{parse_registry, render_registry, Registry, RegistryError};
@@ -15,6 +15,7 @@ pub use registration::Registration;
 
 use crate::environment::Environment;
 use crate::error::{shown, CliError};
+use crate::replacement;
 
 pub struct RegistryFile {
     path: PathBuf,
@@ -47,31 +48,14 @@ impl RegistryFile {
     pub fn save(&self, registry: &Registry) -> Result<(), CliError> {
         let folder = self.path.parent().unwrap_or(Path::new("."));
         fs::create_dir_all(folder).map_err(|error| CliError::io("create", folder, &error))?;
-        let staged = self.staged_path();
-        let replaced = write_new(&staged, &render_registry(registry))
-            .and_then(|()| fs::rename(&staged, &self.path));
-        replaced.map_err(|error| self.not_saved(&staged, &error))
+        let replaced = replacement::replace(&self.path, &render_registry(registry), None);
+        replaced.map_err(|error| self.not_saved(&error))
     }
 
-    /// Unique per process, so two `ctxm` runs never write the same staged file.
-    fn staged_path(&self) -> PathBuf {
-        let mut name = self.path.clone().into_os_string();
-        name.push(format!(".{}.new", std::process::id()));
-        PathBuf::from(name)
-    }
-
-    fn not_saved(&self, staged: &Path, error: &std::io::Error) -> CliError {
-        let _ = fs::remove_file(staged);
+    fn not_saved(&self, error: &std::io::Error) -> CliError {
         CliError::Failed(format!(
             "cannot write the registry {}: {error}; it is unchanged",
             shown(&self.path)
         ))
     }
-}
-
-/// Creates `path` (never one that exists) with `text`, on the disk before it is renamed.
-fn write_new(path: &Path, text: &str) -> std::io::Result<()> {
-    let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
-    file.write_all(text.as_bytes())?;
-    file.sync_all()
 }

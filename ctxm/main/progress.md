@@ -213,3 +213,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 19:11: 4Q r1: reviewer PASS, inspector 2 blocking + 13 nits; fix r1 running (two proposals taken in). 4R submitted (c81926d6), four points ruled; inspector ∥ reviewer r1.
 - 19:18: 4R r1: reviewer PASS, inspector 1 blocking (README contradiction) + 8 nits; merge held; fix r1 running (finding 1, nits 2-3; rest to 4K). 4Q told to leave line 28 until 4R merges. 4Q fix r1 running.
 - 19:26: 4R merged (33844cb4, 2 rounds). 5V (standard-worker, web) and v0.8-query-fields-refused (problem-solver, server) start. 4Q fix r1 running; told to merge main and rewrite line 28.
+- 19:43: 4Q merged (0f2a6bde, 2 rounds). v0.8-cli-followups starts (problem-solver, cli). Writers: 5V (in review), query-fields, cli-followups. 4K waits for query-fields (server) and cli-followups? no: 4K is core/library-git/server + tests/e2e/src; starts after query-fields merges.
+- 19:45: 5V r1: reviewer PASS, inspector 1 blocking (types.ts 201) + 7 nits; fix r1 running (shared warning note with 3:1 bar taken in). cli-followups and query-fields running.

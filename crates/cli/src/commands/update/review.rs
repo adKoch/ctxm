@@ -17,6 +17,7 @@ use ctxm_core::MergeType;
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
 use crate::commands::apply::session::ReviewedPlan;
+use crate::commands::clashes;
 use crate::commands::confirmation::Identified;
 use crate::porcelain::update_marks;
 use crate::style::Style;
@@ -113,6 +114,7 @@ impl ReviewedPlan for UpdatePlan {
 pub fn lines(plan: &UpdatePlan, review: &Review, style: Style) -> Vec<String> {
     let mut lines = vec![style.bold(&heading(&review.pins))];
     lines.extend(pin_lines::lines(review, plan, style));
+    lines.extend(clashes::lines(plan.clashes()));
     for file in plan.files() {
         lines.extend(file_lines(file, style));
     }
@@ -168,6 +170,7 @@ pub fn up_to_date(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> 
         "{named} up to date at commit {}: nothing was written.",
         escaped(first.pin.commit())
     )];
+    lines.extend(clashes::lines(plan.clashes()));
     lines.extend(conflicts::not_resolved_yet(plan));
     lines
 }

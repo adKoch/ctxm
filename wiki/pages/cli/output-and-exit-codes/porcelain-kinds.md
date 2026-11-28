@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, docs/cli.md]
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 ---
 # Porcelain records: the kinds
 
@@ -16,8 +16,10 @@ Which record kinds each command prints and the rules for their fields; the layou
 a `--var` value), `draft-file`, `draft-line` (source: template, `.` for the
 project's own, empty for a line on disk), `draft-out`, `draft-dropped`, `no-longer-managed` (path; a `keep` file the
 lock no longer names after the draft: after its `draft-file` in `draft show`, after every file's records in `apply`
-of the draft; TSK-172); `apply` of the draft adds no other: `draft` and the setup's records, then an update's
-(`draft_apply_plan`, `plan::update_files`; no `plan` record, TSK-170);
+of the draft; TSK-172); `apply` of the draft adds no other: `draft` and the setup's records, the `clash` records,
+then an update's (`draft_apply_plan`, `plan::update_files`; no `plan` record, TSK-170); every review of a project's
+templates (`apply`, the draft's apply, `draft show` and `--out`, `update`, `unapply --template`) adds `clash`, as
+`status` prints it, in the place `clash-warning.md` names;
 `template release` adds `release` (template, version, the latest version before it, plan identifier, number of changes
 that can run code), a `release-file` per file it changes (`manifest` or `fragment`, path, `create`, `modify` or `remove`,
 `executable`, `plain` or `cleared`; `template.toml` first, each followed by its `mark`s) and `released` last (template,
@@ -36,9 +38,9 @@ time in seconds), the latest first (`porcelain/versions.rs`);
 - A trailing field is how a record grows (TSK-166): `file` gives a file's templates after the third field, which
   stays the first one, so a project with one template prints 0.6's records. The own layer is `.` there, last
   (alone for a file only it writes), as in the lock.
-- An up-to-date `update` prints `up-to-date` (one per template; `porcelain::up_to_date` gives only that record,
-  `commands/update.rs` adds the conflicts) and then a `conflict` per file still conflicted, as the human output
-  names them (TSK-016); before, scripts had to ask `status`.
+- An up-to-date `update` prints `up-to-date` (one per template), then a `conflict` per file still conflicted, as the
+  human output names them (TSK-016; before, scripts had to ask `status`), then the `clash` records
+  (`porcelain::up_to_date_plan`).
 - `update --all` prints each project's records after its `project` record (a skipped project has none), and the
   `outcome`s last, one per registered project in path order.
 

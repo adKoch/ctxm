@@ -678,3 +678,32 @@ file at the RC.
   remedy in the stub's `getIncoming` if the update screen draws groups itself, and a test of the hostile `links`.
 - 5V starts (web, after 4R); `v0.8-query-fields-refused` starts (server, after 4R). 4Q is told to merge main and
   rewrite the two-versions README line 28.
+- 4Q fix r1 (fc97780d, main with 4R merged). Main accepts the joining choice (a clap line ending in `:` is followed by
+  a space, not "; ") and `ctxm -C x` as a one-line refusal naming the subcommands. The changed order assertion in
+  `draft_show_warns_before_the_files_it_would_write` is the ruled order, not a weakening. The binary test of
+  `update --all`'s project-named unread note goes to 4K (it owns `tests/e2e/src` next and can build the fixture).
+- 5V submitted (085d91bf); inspector ∥ reviewer r1. The wording ("warning: clash", "clashes not read … This does not mean nothing clashes.", "the library as opened" for `now`) is a feel item for RC.
+- 4Q r2: inspector 0 blocking, 9 nits. Merged (0f2a6bde, 2 rounds, check and audit 0). Two nits change what a user
+  meets, so main makes them required in a small follow-up `v0.8-cli-followups` (problem-solver, `crates/cli`, boundary
+  yes), started now as no other item holds the cli crate:
+  - finding 2: `config library` refuses a read-only config (as 0.7's `fs::write` did) and writes through a dangling
+    symbolic link to its target, or refuses it, never replacing the link by a file; `docs/cli.md` says what happens to
+    a link and a hard link; tests;
+  - finding 5: the cut counts the printed (escaped) text, so the line is bounded at 300 as the docs say; a test of 300
+    bidi marks;
+  - and the rest as written: finding 1 (the hint stops at the first word clap refused), 3 and 4 (the docs' lead
+    sentences), 6-9 (a `catches:` line, `in_form_of`, `release_manifest`'s parameters, the leftovers, the
+    `clash-warning.md` lines).
+- 5V r1: reviewer PASS; inspector 1 blocking (`types.ts` still 201 lines, though the report said 200), 7 nits.
+  Rulings for fix r1:
+  - Finding 1: `types.ts` at 200 lines, checked with `wc -l` in the report.
+  - Nit 2 and its proposal, taken here: one shared warning note (a component in `web/src/lib/ui/` or one class)
+    replaces the copies in `DraftSetup.svelte`, `DraftFile.svelte` and `ClashWarning.svelte`; its bar against the
+    note's own background reaches 3:1 in both themes (web-ui rule 10: the inspector's arithmetic gives 2.9:1 in the
+    light theme), and the pair joins `ui-contrast.test.ts`.
+  - Nit 5: the stub sends only names the server can send (markup, quotes, U+00A0); the control and invisible
+    characters leave the clash group. Tests that pinned them follow the stub (not a weakening: the server refuses
+    those characters before any plan, 4R's case 17); the escaping of such characters stays tested where `Shown` and
+    the labels are tested.
+  - Nits 3, 4, 6, 7, 8 as written (3: a unit test of `pinWords` including `now`; the `?.` stays until 4K's `oneOf`;
+    8: `pinWords` joins `draft/words.ts`). The inspector's `Docs:` lines on the web-ui pages are fixed.

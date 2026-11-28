@@ -4,6 +4,7 @@
 
 use ctxm_core::apply::ApplyPlan;
 use ctxm_core::history::{AppliedTemplate, History};
+use ctxm_core::library::PlanClashes;
 use ctxm_core::update::UpdatePlan;
 
 use super::session::ReviewedPlan;
@@ -15,6 +16,8 @@ use crate::porcelain;
 pub trait AppliedPlan: ReviewedPlan {
     /// What the project records after the write.
     fn history(&self) -> &History;
+    /// The clashes the plan warns of, or why they were not read.
+    fn clashes(&self) -> &PlanClashes;
     /// The review before the question, for people or for scripts.
     fn review(&self, applied: &AppliedTemplate, output: &Output) -> Vec<String>;
     /// What is said after the write, for people.
@@ -44,6 +47,10 @@ impl AppliedPlan for ApplyPlan {
         ApplyPlan::history(self)
     }
 
+    fn clashes(&self) -> &PlanClashes {
+        ApplyPlan::clashes(self)
+    }
+
     fn review(&self, applied: &AppliedTemplate, output: &Output) -> Vec<String> {
         if output.is_porcelain() {
             return porcelain::apply_plan(self, applied);
@@ -63,6 +70,10 @@ impl AppliedPlan for ApplyPlan {
 impl AppliedPlan for UpdatePlan {
     fn history(&self) -> &History {
         UpdatePlan::history(self)
+    }
+
+    fn clashes(&self) -> &PlanClashes {
+        UpdatePlan::clashes(self)
     }
 
     fn review(&self, applied: &AppliedTemplate, output: &Output) -> Vec<String> {

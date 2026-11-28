@@ -4,8 +4,9 @@
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
-use ctxm_e2e::expected_runs::{agreed, ok, snapshots};
+use ctxm_e2e::expected_runs::{ok, snapshots};
 use ctxm_e2e::released_templates::{release_template, TemplateRelease};
+use ctxm_e2e::two_versions::two_versions_side_by_side;
 use ctxm_e2e::update_pins_sandbox::coding_at_2_1_b;
 
 fn coding_3_0(sandbox: &ApplySandbox) {
@@ -15,27 +16,6 @@ fn coding_3_0(sandbox: &ApplySandbox) {
         released_at: 900,
     };
     release_template(&sandbox.library, &third);
-}
-
-/// `coding` released as 2.0 and 3.0 and `python` (never released) linking `coding@2.0`, both
-/// applied, `python` first, then `godot` linking `coding@3.0`.
-fn two_versions_side_by_side() -> ApplySandbox {
-    let sandbox = ApplySandbox::empty();
-    for (version, released_at) in [("2.0", 100), ("3.0", 200)] {
-        let made = TemplateRelease {
-            template: "coding",
-            version,
-            released_at,
-        };
-        release_template(&sandbox.library, &made);
-    }
-    sandbox.template("python", "[[entry]]\nlink = \"coding@2.0\"\n");
-    sandbox.template("godot", "[[entry]]\nlink = \"coding@3.0\"\n");
-    sandbox.commit();
-    for template in ["python", "godot"] {
-        agreed(&sandbox, &["apply", template]);
-    }
-    sandbox
 }
 
 /// catches: a version pin shown as a bare name, a commit pin shown as a version, or the

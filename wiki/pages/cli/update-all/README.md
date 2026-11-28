@@ -32,6 +32,7 @@ Built in TSK-016 (ADR-004 decisions 7-8). User-facing description: `docs/cli.md`
 - `notices` (the git warning) are printed by `Session` after the review, before the dry-run stop and the question.
   With `--all` the per-project `--yes` hint is not printed (it would be refused); the summary says "Dry run".
 - Declining one project goes on to the next; the run then exits 3 (unless 1 or 2 came first).
+- **Clash warning:** each project's review prints its plan's clash warning, as `ctxm update` does.
 - **Git status** (`update/working_tree.rs`): `git2` (`Repository::discover`, `statuses`), no git binary (ADR-009).
   Untracked files count (git cannot give them back), file by file (`recurse_untracked_dirs`), except under a `.ctxm`
   component: an uncommitted `.ctxm/` (the project's or a nested one's) would warn on every run. The pathspec limits

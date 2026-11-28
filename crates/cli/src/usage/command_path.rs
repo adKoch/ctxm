@@ -1,0 +1,58 @@
+//! Which command a refused command line was for, so its refusal can name that command's own help
+//! (`ctxm template release --help`). The words come from ctxm's own command tree, never from the
+//! command line, so nothing typed reaches the hint.
+
+use std::ffi::OsString;
+
+use clap::{Command, CommandFactory};
+
+use crate::cli::Cli;
+
+/// The names of the commands `arguments` (the program's name first) reach, `ctxm` first. An
+/// option's separate value is skipped, so `-C draft` is a directory, not the `draft` command.
+pub fn of(arguments: &[OsString]) -> Vec<String> {
+    let root = Cli::command();
+    let mut command = root.clone();
+    let mut path = vec![root.get_name().to_string()];
+    let mut words = arguments.iter().skip(1).map(|word| word.to_str());
+    while let Some(word) = words.next() {
+        match word {
+            Some("--") => break,
+            Some(word) if takes_separate_value(&root, &command, word) => {
+                words.next();
+            }
+            Some(word) => {
+                if let Some(subcommand) = command.find_subcommand(word).cloned() {
+                    path.push(subcommand.get_name().to_string());
+                    command = subcommand;
+                }
+            }
+            None => {}
+        }
+    }
+    path
+}
+
+/// Whether `word` is an option of `command` (or a global one of `root`) whose value is the next
+/// word: `--name value` or `-C value`, not `--name=value` or `-Cvalue`.
+fn takes_separate_value(root: &Command, command: &Command, word: &str) -> bool {
+    let named = |candidate: &Command| -> bool {
+        candidate.get_arguments().any(|argument| {
+            let long = word
+                .strip_prefix("--")
+                .map(|long| argument.get_long() == Some(long));
+            let short = short_option(word).map(|short| argument.get_short() == Some(short));
+            (long.or(short) == Some(true)) && argument.get_action().takes_values()
+        })
+    };
+    named(command) || named(root)
+}
+
+/// The letter of `-X` alone: a short option written with its value apart.
+fn short_option(word: &str) -> Option<char> {
+    let mut letters = word.strip_prefix('-')?.chars();
+    match (letters.next(), letters.next()) {
+        (Some(letter), None) if letter != '-' => Some(letter),
+        _ => None,
+    }
+}

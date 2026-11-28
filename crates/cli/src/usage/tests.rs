@@ -1,0 +1,43 @@
+use std::ffi::OsString;
+
+use clap::Parser;
+
+use super::*;
+use crate::cli::Cli;
+
+fn refusal_of(arguments: &[&str]) -> String {
+    let arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
+    let Err(error) = Cli::try_parse_from(&arguments) else {
+        panic!("the line is refused");
+    };
+    refusal(&error, &arguments).to_string()
+}
+
+// catches: a stray argument or a bad value that reaches stderr with a raw escape, a bidi mark, a
+// line break or its whole length, as clap's own print would.
+#[test]
+fn a_hostile_argument_gives_one_escaped_and_cut_line() {
+    let hostile = format!("--x\u{1b}[31m\u{202e}\nforged{}", "a".repeat(100_000));
+    let line = refusal_of(&["ctxm", &hostile]);
+    assert!(!line.contains(['\u{1b}', '\u{202e}', '\n']), "{line}");
+    assert!(line.len() < 400, "{}", line.len());
+    assert!(line.ends_with("...; see `ctxm --help`"), "{line}");
+}
+
+// catches: a refusal cut at clap's first line, so the argument a command is missing is not named.
+#[test]
+fn a_missing_argument_is_named_with_the_commands_own_help() {
+    let line = refusal_of(&["ctxm", "template", "release", "coding"]);
+    assert_eq!(
+        line,
+        "the following required arguments were not provided: <VERSION>; \
+         see `ctxm template release --help`"
+    );
+}
+
+// catches: the value of `-C` taken for a command, so the hint names a help the line was not for.
+#[test]
+fn the_value_of_an_option_is_not_read_as_a_command() {
+    let line = refusal_of(&["ctxm", "-C", "draft", "apply", "--nope"]);
+    assert!(line.ends_with("; see `ctxm apply --help`"), "{line}");
+}

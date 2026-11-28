@@ -1,13 +1,14 @@
-//! The review people read before an apply (ADR-014 §3): the template and its pin, one line per
-//! file (change, path, merge type, `EXECUTABLE`), a prominent mark under each change that can run
-//! code, the handler's warnings, how many changes can run code, and the plan's identifier.
-//! Every name from the template is escaped.
+//! The review people read before an apply (ADR-014 §3): the template and its pin, the clash
+//! warning (REQ-010 d), one line per file (change, path, merge type, `EXECUTABLE`), a prominent
+//! mark under each change that can run code, the handler's warnings, how many changes can run
+//! code, and the plan's identifier. Every name from the template is escaped.
 
 use ctxm_core::apply::{ApplyPlan, CodeRisk};
 use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::escaped;
 
 use super::reviewed::ReviewedFile;
+use crate::commands::clashes;
 use crate::commands::named::named_at_pin;
 use crate::style::Style;
 
@@ -16,6 +17,7 @@ const INDENT: &str = "           ";
 
 pub fn lines(plan: &ApplyPlan, applied: &AppliedTemplate, style: Style) -> Vec<String> {
     let mut lines = vec![style.bold(&heading(applied))];
+    lines.extend(clashes::lines(plan.clashes()));
     for file in plan.files() {
         lines.extend(file_lines(file, style));
     }

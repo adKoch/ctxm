@@ -1,7 +1,8 @@
 //! `ctxm draft show --out <dir>`: every resulting file, as the preview has it, written into a
 //! folder outside the project (REQ-009 §2.4). The folder must be new or empty, so nothing of the
 //! user's is overwritten; the files go through the project adapter, all or nothing and never
-//! through a symbolic link.
+//! through a symbolic link. Its summary (or `draft-out` record) is followed by the plan's clash
+//! warning (or `clash` records), as `draft show` gives it.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -12,6 +13,7 @@ use ctxm_project_fs::ProjectDir;
 
 use super::printed::print;
 use super::{failed, refused};
+use crate::commands::clashes;
 use crate::error::{shown, CliError};
 use crate::output::Output;
 use crate::porcelain;
@@ -24,7 +26,9 @@ pub fn write(preview: &DraftPreview, folder: &Path, output: &Output) -> Result<(
     let plan = result_plan(preview)?;
     fs::create_dir_all(&folder).map_err(|error| CliError::io("create", &folder, &error))?;
     ProjectDir::new(&folder).write_all(&plan).map_err(failed)?;
-    print_written(&folder, plan.changes().len(), output)
+    clashes::note_unread(&preview.clashes, output);
+    print_written(&folder, plan.changes().len(), output)?;
+    print(&clashes::in_form_of(&preview.clashes, output), output)
 }
 
 fn current_folder() -> Result<PathBuf, CliError> {

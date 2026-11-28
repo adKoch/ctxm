@@ -15,6 +15,7 @@ use ctxm_library_git::GitLibrary;
 use super::session::{self, Unapplying};
 use super::Asked;
 use crate::commands::apply::project_builtins;
+use crate::commands::clashes;
 use crate::commands::ensure_exists;
 use crate::commands::status::project;
 use crate::error::CliError;
@@ -82,6 +83,7 @@ impl Unapplying for TakingOut<'_> {
     }
 
     fn print_review(&self, plan: &UpdatePlan) -> Result<(), CliError> {
+        clashes::note_unread(plan.clashes(), self.asked.output);
         if self.asked.output.is_porcelain() {
             return self
                 .asked

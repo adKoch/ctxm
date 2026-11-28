@@ -10,6 +10,7 @@ use ctxm_core::library::escaped;
 use super::summary::Ending;
 use crate::commands::status::{broken_history, project};
 use crate::commands::update::planner::applied_named;
+use crate::commands::update::turn::Turn;
 use crate::commands::update::working_tree::{working_tree, WorkingTree};
 use crate::commands::update::Run;
 use crate::error::CliError;
@@ -41,7 +42,11 @@ fn update_project(run: &Run, template: &str, path: &str) -> Result<Ending, CliEr
         return skip(run.output, Ending::NotUsing);
     };
     let notices = notices(run.output, path);
-    Ok(Ending::after(run.update(applied, &notices)?))
+    let turn = Turn {
+        notices: &notices,
+        project: Some(path),
+    };
+    Ok(Ending::after(run.update(applied, &turn)?))
 }
 
 fn print_heading(output: &Output, path: &str) -> Result<(), CliError> {

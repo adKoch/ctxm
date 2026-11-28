@@ -7,18 +7,20 @@ use ctxm_core::unapply::{UnappliedFile, UnapplyChange, UnapplyPlan};
 use ctxm_core::update::{UpdateChange, UpdatePlan, UpdatedFile};
 use ctxm_core::MergeType;
 
-use super::{record, FileMode};
+use super::{plan_clashes, record, FileMode};
 
 /// The records of an apply's review, in order: `plan <template> <source> <commit> <identifier>
-/// <changes that can run code>`, then per file `change <path> <change> <merge-type|none>
-/// <executable|plain>`, a `mark <path> <reason>` per reason a created or modified file can run
-/// code, and a `warning <path> <kind>` per handler warning.
+/// <changes that can run code>`, a `clash` record per pair of pins writing one entry,
+/// then per file `change <path> <change> <merge-type|none> <executable|plain>`, a `mark <path>
+/// <reason>` per reason a created or modified file can run code, and a `warning <path> <kind>`
+/// per handler warning.
 pub fn apply_plan(plan: &ApplyPlan, template: &AppliedTemplate) -> Vec<String> {
     let mut lines = vec![plan_record(
         template,
         plan.id(),
         plan.code_running_changes(),
     )];
+    lines.extend(plan_clashes(plan.clashes()));
     lines.extend(plan.files().iter().flat_map(file_records));
     lines
 }
@@ -100,8 +102,8 @@ pub fn marks(file: &PlannedFile) -> &[CodeRisk] {
 }
 
 /// The records of an update's review: the `plan` record as an apply's, with the commit the
-/// update goes to, a `mark <template> downgrade` per template moved to an older
-/// version, then per file a `change` record (its change may also be `drop` or `keep`), a
+/// update goes to, a `mark <template> downgrade` per template moved to an older version, the
+/// `clash` records, then per file a `change` record (its change may also be `drop` or `keep`), a
 /// `conflict <path>` when the update leaves the file conflicted, a `mark` per reason a created,
 /// modified or restored file can run code, and a `warning` per handler warning.
 pub fn update_plan(plan: &UpdatePlan, template: &AppliedTemplate) -> Vec<String> {
@@ -111,6 +113,7 @@ pub fn update_plan(plan: &UpdatePlan, template: &AppliedTemplate) -> Vec<String>
         plan.code_running_changes(),
     )];
     lines.extend(downgrade_marks(plan));
+    lines.extend(plan_clashes(plan.clashes()));
     lines.extend(update_files(plan));
     lines
 }

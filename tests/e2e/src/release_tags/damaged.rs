@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use git2::Oid;
 
 use super::{add_tag, commit_of, release_name, tag_reference, ReleaseTag};
-use crate::library_repo::LibraryRepo;
+use crate::library_repo::{manifest_path, LibraryRepo};
 
 /// What a tag file holds when it holds no reference: neither an id nor `ref: <name>`.
 const DAMAGED_TAG_FILE: &str = "not a reference\n";
@@ -41,6 +41,20 @@ pub fn release_on_damaged_object(library: &LibraryRepo, tag: &ReleaseTag) {
         .find_reference(&tag_reference(&tag.name()));
     let annotation = reference.expect("the new tag").target().expect("an id");
     let file = loose_object_file(library, annotation);
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).expect("writable object");
+    fs::write(file, b"not a git object").expect("object broken");
+}
+
+/// Breaks the stored bytes of `template`'s `template.toml` as `commit` holds it, so that nothing
+/// can read the template there although a release tag still names the commit. git keeps equal
+/// bytes once, so every other commit holding the same `template.toml` is broken with it: a test
+/// that reads one of those commits gives the file there bytes of its own.
+pub fn damage_manifest(library: &LibraryRepo, template: &str, commit: &str) {
+    let tree = commit_of(library, commit).tree().expect("a tree");
+    let manifest = tree
+        .get_path(std::path::Path::new(&manifest_path(template)))
+        .expect("the template in the commit");
+    let file = loose_object_file(library, manifest.id());
     fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).expect("writable object");
     fs::write(file, b"not a git object").expect("object broken");
 }
