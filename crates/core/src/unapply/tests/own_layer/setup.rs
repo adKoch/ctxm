@@ -17,6 +17,7 @@ pub fn applied(templates: &[&str]) -> MemoryProject {
     let mut project = MemoryProject::default().with_file("CLAUDE.md", "# Mine\n\nMy notes.\n");
     let draft = Draft {
         templates: templates.iter().map(|name| name.to_string()).collect(),
+        pins: Default::default(),
         values: [("team".to_string(), "core".to_string())].into(),
         commit: "c1c1".to_string(),
         own: vec![

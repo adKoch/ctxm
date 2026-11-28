@@ -5,12 +5,15 @@ use std::collections::BTreeSet;
 
 use super::error::DraftError;
 use super::model::Draft;
-use crate::history::{is_in_history_folder, AppliedTemplate, FileChange, ProjectError, WritePlan};
+use crate::history::{
+    is_in_history_folder, pin_problem, AppliedTemplate, FileChange, ProjectError, WritePlan,
+};
 use crate::library::{check_relative, problem_with};
 
 impl Draft {
     pub fn validate(&self) -> Result<(), DraftError> {
         check_templates(&self.templates)?;
+        check_pins(self)?;
         check_commit(&self.commit)?;
         check_values(self)?;
         check_targets(self)
@@ -27,6 +30,18 @@ fn check_templates(templates: &[String]) -> Result<(), DraftError> {
         })?;
         if !seen.insert(name.as_str()) {
             return Err(DraftError::DuplicateTemplate(name.clone()));
+        }
+    }
+    Ok(())
+}
+
+/// Each pin follows the rules a lock's pin is held to. A pin of a template the draft does not
+/// list is not stored (`format.rs`), so removing a template needs no second edit.
+fn check_pins(draft: &Draft) -> Result<(), DraftError> {
+    for (name, pin) in &draft.pins {
+        if let Some(problem) = pin_problem(pin) {
+            let template = name.clone();
+            return Err(DraftError::InvalidPin { template, problem });
         }
     }
     Ok(())

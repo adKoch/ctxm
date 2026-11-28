@@ -6,6 +6,10 @@
 //! commit = "0123abc"
 //! templates = ["game-code", "nix"]
 //!
+//! [pins.nix]
+//! version = "2.1-a"
+//! commit = "0123456789abcdef0123456789abcdef01234567"
+//!
 //! [values]
 //! lang = "gdscript"
 //!
@@ -15,7 +19,9 @@
 //! render = false
 //! ```
 //!
-//! `merge_type` is written only when the fragment has one.
+//! `merge_type` is written only when the fragment has one. A pin has a `version` only when it
+//! is a version pin (the lock's form, `../history/pin.rs`); a template without a pin has no
+//! table, and the format version stays 1, which a ctxm of before pins reads as an unknown key.
 
 use std::collections::BTreeMap;
 
@@ -23,6 +29,7 @@ use serde::{Deserialize, Serialize};
 
 use super::error::DraftError;
 use super::model::{Draft, OwnFragment};
+use super::pins::{entries_of, pins_of, PinEntry};
 use crate::history::own::OwnEntry;
 use crate::library::escaped_keeping_lines;
 
@@ -36,6 +43,8 @@ struct DraftFile {
     commit: String,
     #[serde(default)]
     templates: Vec<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pins: BTreeMap<String, PinEntry>,
     #[serde(default)]
     values: BTreeMap<String, String>,
     #[serde(default)]
@@ -84,6 +93,7 @@ impl From<&Draft> for DraftFile {
             version: FORMAT_VERSION,
             commit: draft.commit.clone(),
             templates: draft.templates.clone(),
+            pins: entries_of(draft),
             values: draft.values.clone(),
             own: draft.own.iter().map(OwnEntry::from).collect(),
         }
@@ -96,6 +106,7 @@ impl TryFrom<DraftFile> for Draft {
     fn try_from(file: DraftFile) -> Result<Self, DraftError> {
         let own = file.own.into_iter().map(fragment_of);
         Ok(Self {
+            pins: pins_of(&file.templates, file.pins)?,
             templates: file.templates,
             values: file.values,
             commit: file.commit,

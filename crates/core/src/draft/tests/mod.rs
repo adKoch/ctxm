@@ -8,6 +8,8 @@ mod applying_kept;
 mod applying_refusals;
 mod applying_setup;
 mod given;
+mod pinned;
+mod pinned_storage;
 mod preview;
 mod preview_library;
 mod preview_marks;
@@ -37,6 +39,7 @@ fn own(target: &str, content: &[u8]) -> OwnFragment {
 fn game_draft() -> Draft {
     Draft {
         templates: vec!["nix".to_string(), "game-code".to_string()],
+        pins: Default::default(),
         values: [("engine".to_string(), "godot".to_string())].into(),
         commit: "0123abc".to_string(),
         own: vec![own("CLAUDE.md", CLAUDE_SECTION)],

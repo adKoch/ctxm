@@ -9,6 +9,8 @@ mod error;
 pub(crate) mod format;
 pub(crate) mod fragments;
 pub(crate) mod identity;
+mod pin;
+mod pinned;
 mod plan;
 pub(crate) mod targets;
 
@@ -20,13 +22,18 @@ use std::collections::BTreeMap;
 pub use attribution::{FileMarks, LineMark};
 pub use code::{risks_of, CodeRisk};
 pub use error::ApplyError;
+pub use pin::choose_pin;
+pub(crate) use pin::{commit_pin, pinned_to, version_pin};
+pub use pinned::{plan_applying_to, PinnedApply};
 pub(crate) use plan::{applied_file, managed_file, planned_file};
 pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 
-use crate::history::{load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles};
-use crate::library::{flatten, problem_with, Library};
+use crate::history::{
+    load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles, TemplatePin,
+};
+use crate::library::{flatten_listed, problem_with, Library};
 use crate::rendering::{ProjectBuiltins, RenderContext};
-use crate::update::{plan_added, Added, UpdatePlan, UpdateRequest};
+use crate::update::{listed_at, plan_added, Added, UpdatePlan, UpdateRequest};
 
 /// What to apply and with which values. `source` and `commit` pin the library the store reads
 /// (the adapter chose the commit when it was opened); they go into the history as they are.
@@ -90,8 +97,20 @@ pub fn plan_apply(
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
 ) -> Result<ApplyPlan, ApplyError> {
+    let pin = TemplatePin::Commit(request.commit.to_string());
+    plan_apply_at(library, project, request, applied_at(request, pin))
+}
+
+/// `plan_apply` for `template`, read at the pin it records (`choose_pin`).
+fn plan_apply_at(
+    library: Library<'_>,
+    project: &dyn ProjectFiles,
+    request: &ApplyRequest,
+    template: AppliedTemplate,
+) -> Result<ApplyPlan, ApplyError> {
     let values = project_values(project, request)?;
-    let flattened = flatten(library, request.template)?;
+    let listed = listed_at(library, std::slice::from_ref(&template), request.commit)?;
+    let flattened = flatten_listed(library, &listed)?;
     let fragments = fragments::read(library, &flattened.entries)?;
     let context = RenderContext::new(&flattened.variables, &values, request.project);
     let rendered = fragments::render(fragments, &context)?;
@@ -101,8 +120,18 @@ pub fn plan_apply(
         values,
         targets,
         folders,
+        template,
     };
     plan::compose(request, &rendered, after)
+}
+
+/// The request's template as the history records it at `pin`.
+fn applied_at(request: &ApplyRequest, pin: TemplatePin) -> AppliedTemplate {
+    AppliedTemplate {
+        name: request.template.to_string(),
+        source: request.source.to_string(),
+        pin,
+    }
 }
 
 /// What the apply leaves in the project.
@@ -111,6 +140,8 @@ struct ProjectAfter {
     targets: Vec<targets::Target>,
     /// The folders the write creates for the targets (DEF-002).
     folders: Vec<String>,
+    /// The template as the lock records it.
+    template: AppliedTemplate,
 }
 
 /// The managed files the write creates: their folders are recorded if the write makes them.

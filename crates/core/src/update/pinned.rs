@@ -6,7 +6,7 @@ use crate::library::{Library, LibraryError, Listed, ReadFrom};
 
 /// `templates` in order, each with the state of the library its pin names. The library is
 /// opened at `opened`: a template pinned to that commit is read from it, as the caller holds it.
-pub(super) fn listed_at(
+pub(crate) fn listed_at(
     library: Library<'_>,
     templates: &[AppliedTemplate],
     opened: &str,

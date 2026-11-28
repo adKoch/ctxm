@@ -10,6 +10,7 @@ mod error;
 mod format;
 mod given;
 mod model;
+mod pins;
 mod preview;
 mod start;
 mod store;

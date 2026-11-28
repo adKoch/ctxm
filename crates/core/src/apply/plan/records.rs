@@ -2,24 +2,18 @@
 
 use std::collections::BTreeMap;
 
-use crate::history::{AppliedFile, AppliedTemplate, BaseCopy, History, ManagedFile, TemplatePin};
+use crate::history::{AppliedFile, AppliedTemplate, BaseCopy, History, ManagedFile};
 
 use super::super::targets::Target;
-use super::super::ApplyRequest;
 
 pub(super) fn history_of(
-    request: &ApplyRequest,
+    template: AppliedTemplate,
     values: BTreeMap<String, String>,
     targets: &[Target],
 ) -> History {
-    let template = AppliedTemplate {
-        name: request.template.to_string(),
-        source: request.source.to_string(),
-        pin: TemplatePin::Commit(request.commit.to_string()),
-    };
     let files = targets
         .iter()
-        .filter_map(|target| managed_file(&[request.template.to_string()], target))
+        .filter_map(|target| managed_file(std::slice::from_ref(&template.name), target))
         .collect();
     History {
         templates: vec![template],

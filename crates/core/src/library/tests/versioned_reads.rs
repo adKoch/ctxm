@@ -102,6 +102,7 @@ fn a_draft_preview_reads_the_release() {
     let (library, project) = (ChangedSinceRelease::new(), builtins());
     let draft = Draft {
         templates: vec!["game".to_string()],
+        pins: Default::default(),
         values: BTreeMap::new(),
         commit: "c1c1".to_string(),
         own: Vec::new(),

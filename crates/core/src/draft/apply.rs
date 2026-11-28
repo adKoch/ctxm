@@ -8,7 +8,10 @@
 use std::collections::BTreeMap;
 
 use crate::apply::{ApplyError, LineMark};
-use crate::history::{compose_own_layer, load_history, FileChange, ProjectFiles};
+use crate::history::{
+    check_version_pins, compose_own_layer, load_history, AppliedTemplate, FileChange, ProjectFiles,
+    TemplatePin,
+};
 use crate::library::Library;
 use crate::unapply::release;
 use crate::update::{plan_drafted, Drafted, Drafting, UpdatePlan, UpdateRequest};
@@ -25,15 +28,18 @@ pub struct DraftPlan {
     pub draft_commit: String,
     /// The commit it was planned at.
     pub commit: String,
+    /// The templates the draft holds no pin for, which this plan reads at a commit later than the
+    /// draft's: the library changed for them (REQ-009 §2a.2, REQ-010 D8).
+    pub changed_templates: Vec<String>,
     plan: UpdatePlan,
     marks: BTreeMap<String, Vec<LineMark>>,
 }
 
 impl DraftPlan {
-    /// The library changed since the draft was made: the plan is made at the current commit and
-    /// says so, and its identifier is not the one shown before (REQ-009 §2a.2).
+    /// The library changed since the draft was made, for a template it follows: the plan is made
+    /// at the current commit and says so, and its identifier is not the one shown before.
     pub fn library_changed(&self) -> bool {
-        self.draft_commit != self.commit
+        !self.changed_templates.is_empty()
     }
 
     /// The files, history, write plan and identifier (ADR-014).
@@ -62,15 +68,27 @@ pub fn plan_draft(
     let draft = request.draft;
     check_applicable(draft)?;
     let changes = setup_changes(project, request)?;
-    let drafted = drafted(project, request, changes).map_err(PreviewError::Plan)?;
+    let drafting = drafting(library, request, changes).map_err(PreviewError::Plan)?;
+    let drafted = drafted(project, request, drafting).map_err(PreviewError::Plan)?;
     let marked = plan_drafted(library, project, drafted);
     let marked = marked.map_err(PreviewError::Plan)?;
     Ok(DraftPlan {
         draft_commit: draft.commit.clone(),
         commit: request.commit.to_string(),
+        changed_templates: changed_templates(request),
         plan: marked.plan,
         marks: marked.marks,
     })
+}
+
+/// The templates that follow the library (no pin) when it is planned at a commit later than the
+/// draft's.
+fn changed_templates(request: &PreviewRequest) -> Vec<String> {
+    let draft = request.draft;
+    if draft.commit == request.commit {
+        return Vec::new();
+    }
+    draft.unpinned().cloned().collect()
 }
 
 /// The rules of a stored draft, and at least one template: a lock without templates is an
@@ -96,12 +114,42 @@ fn setup_changes(
     Ok(changes)
 }
 
+/// How the draft is recorded: each template at the pin the draft holds for it, a version pin
+/// checked against its release first; a template without a pin at the request's commit.
+fn drafting(
+    library: Library<'_>,
+    request: &PreviewRequest,
+    changes: Vec<FileChange>,
+) -> Result<Drafting, ApplyError> {
+    let pins = pins_of(request);
+    check_version_pins(library.releases, &pins)?;
+    Ok(Drafting {
+        give_back: release,
+        pins,
+        changes,
+    })
+}
+
+fn pins_of(request: &PreviewRequest) -> Vec<AppliedTemplate> {
+    let draft = request.draft;
+    let pinned = draft.templates.iter().map(|name| AppliedTemplate {
+        name: name.clone(),
+        source: request.source.to_string(),
+        pin: draft
+            .pins
+            .get(name)
+            .cloned()
+            .unwrap_or_else(|| TemplatePin::Commit(request.commit.to_string())),
+    });
+    pinned.collect()
+}
+
 /// The draft's templates and own layer as one whole onto the project's history, the draft's
 /// values replacing the history's.
 fn drafted<'a>(
     project: &dyn ProjectFiles,
     request: &PreviewRequest<'a>,
-    changes: Vec<FileChange>,
+    drafting: Drafting,
 ) -> Result<Drafted<'a>, ApplyError> {
     let draft = request.draft;
     Ok(Drafted {
@@ -115,9 +163,6 @@ fn drafted<'a>(
             values: &draft.values,
             project: request.project,
         },
-        drafting: Drafting {
-            give_back: release,
-            changes,
-        },
+        drafting,
     })
 }

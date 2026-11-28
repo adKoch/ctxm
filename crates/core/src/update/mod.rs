@@ -34,11 +34,13 @@ pub use targets::Downgrade;
 
 use crate::apply::{ApplyError, ApplyRequest};
 use crate::draft::OwnFragment;
-use crate::history::{load_history, read_own_layer, History, ProjectFiles};
+use crate::history::{load_history, read_own_layer, AppliedTemplate, History, ProjectFiles};
 use crate::library::Library;
 use crate::rendering::ProjectBuiltins;
 
 pub(crate) use files::GiveBack;
+pub(crate) use pinned::listed_at;
+use targets::Chosen;
 use whole::{plan_marked, plan_whole, Recording, Whole};
 pub(crate) use whole::{Drafting, MarkedPlan};
 
@@ -77,6 +79,32 @@ pub(crate) fn plan_added(
     project: &dyn ProjectFiles,
     added: Added,
 ) -> Result<UpdatePlan, ApplyError> {
+    plan_added_as(library, project, added, Recording::Added)
+}
+
+/// `plan_added` with the new template at `pin`, the pin its request chose, and the others at the
+/// pins they have; every version pin the project records must still be what its release names.
+pub(crate) fn plan_added_pinned(
+    library: Library<'_>,
+    project: &dyn ProjectFiles,
+    added: Added,
+    pin: AppliedTemplate,
+) -> Result<UpdatePlan, ApplyError> {
+    let mut pins = added.before.templates.clone();
+    pins.push(pin);
+    let chosen = Chosen {
+        pins,
+        downgrades: Vec::new(),
+    };
+    plan_added_as(library, project, added, Recording::Update(chosen))
+}
+
+fn plan_added_as(
+    library: Library<'_>,
+    project: &dyn ProjectFiles,
+    added: Added,
+    recording: Recording,
+) -> Result<UpdatePlan, ApplyError> {
     let mut templates = template_names(&added.before);
     templates.push(added.request.template.to_string());
     let own = read_own_layer(project, &added.before)?;
@@ -85,7 +113,7 @@ pub(crate) fn plan_added(
         templates,
         own: &own,
         request: &added.request,
-        recording: Recording::Added,
+        recording,
     };
     plan_whole(library, project, whole)
 }

@@ -170,7 +170,7 @@ fn check_pin(template: &AppliedTemplate) -> Result<(), HistoryError> {
     }
 }
 
-fn pin_problem(pin: &TemplatePin) -> Option<PinProblem> {
+pub(crate) fn pin_problem(pin: &TemplatePin) -> Option<PinProblem> {
     let commit = pin.commit().to_string();
     match pin {
         _ if !is_commit_id(&commit) => Some(PinProblem::NotACommitId(commit)),
