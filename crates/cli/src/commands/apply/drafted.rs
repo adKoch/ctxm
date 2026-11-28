@@ -19,7 +19,7 @@ use ctxm_core::update::{UpdatePlan, UpdatedFile};
 use ctxm_library_git::GitLibrary;
 
 use super::applied::AppliedPlan;
-use super::session::{self, print_dry_run, Confirmation, ReviewedPlan};
+use super::session::{self, print_dry_run, Confirmation, Identified, ReviewedPlan};
 use super::{project_builtins, question, LIBRARY_INPUTS, SOURCE};
 use crate::commands::open_library;
 use crate::commands::status::project;
@@ -85,7 +85,8 @@ impl Session<'_> {
 
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
-            command: "apply",
+            command: "ctxm apply".to_string(),
+            changed_while_asked: "the project",
             inputs: LIBRARY_INPUTS,
             yes: self.arguments.yes.as_deref(),
         }
@@ -139,12 +140,14 @@ impl Planner<'_> {
     }
 }
 
-impl ReviewedPlan for DraftPlan {
-    type File = UpdatedFile;
-
+impl Identified for DraftPlan {
     fn id(&self) -> &str {
         UpdatePlan::id(self.plan())
     }
+}
+
+impl ReviewedPlan for DraftPlan {
+    type File = UpdatedFile;
 
     fn files(&self) -> &[Self::File] {
         UpdatePlan::files(self.plan())

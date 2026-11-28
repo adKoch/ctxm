@@ -171,7 +171,8 @@ impl Session<'_> {
 
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
-            command: "update",
+            command: "ctxm update".to_string(),
+            changed_while_asked: "the project",
             inputs: LIBRARY_INPUTS,
             yes: self.arguments.yes.as_deref(),
         }

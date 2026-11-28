@@ -7,7 +7,7 @@ use ctxm_core::history::History;
 use super::registered::Unregistration;
 use super::Asked;
 use crate::commands::apply::question;
-use crate::commands::apply::session::{self, ReviewedPlan};
+use crate::commands::apply::session::{self, Identified, ReviewedPlan};
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 

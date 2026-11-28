@@ -69,7 +69,8 @@ struct Asked<'a> {
 impl Asked<'_> {
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
-            command: "unapply",
+            command: "ctxm unapply".to_string(),
+            changed_while_asked: "the project",
             inputs: "the project's files",
             yes: self.arguments.yes.as_deref(),
         }

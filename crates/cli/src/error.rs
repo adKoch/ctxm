@@ -41,6 +41,16 @@ impl CliError {
     }
 }
 
+/// The text escaped, cut after `length` characters with `...`, so an input from outside cannot
+/// flood a one-line message (`.claude/rules/network-security.md` 3).
+pub fn escaped_cut(text: &str, length: usize) -> String {
+    let start: String = text.chars().take(length).collect();
+    match start.len() < text.len() {
+        true => format!("{}...", escaped(&start)),
+        false => escaped(&start),
+    }
+}
+
 /// A path for a message: escaped and quoted.
 pub fn shown(path: &Path) -> String {
     format!("\"{}\"", escaped(&path.to_string_lossy()))

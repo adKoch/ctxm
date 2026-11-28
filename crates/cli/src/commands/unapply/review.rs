@@ -16,7 +16,7 @@ pub(super) use summary::{template_left, written};
 use super::Request;
 use crate::commands::apply::review::{code_running_count, file_lines};
 use crate::commands::apply::reviewed::{ReviewedFile, Sides};
-use crate::commands::apply::session::ReviewedPlan;
+use crate::commands::apply::session::{Identified, ReviewedPlan};
 use crate::commands::update::review::templates_named;
 use crate::porcelain::unapply_marks;
 use crate::style::Style;
@@ -94,12 +94,14 @@ fn held(file: &UnappliedFile) -> bool {
     matches!(file.change, UnapplyChange::Keep(reason) if is_held(reason))
 }
 
-impl ReviewedPlan for UnapplyPlan {
-    type File = UnappliedFile;
-
+impl Identified for UnapplyPlan {
     fn id(&self) -> &str {
         UnapplyPlan::id(self)
     }
+}
+
+impl ReviewedPlan for UnapplyPlan {
+    type File = UnappliedFile;
 
     fn files(&self) -> &[Self::File] {
         UnapplyPlan::files(self)

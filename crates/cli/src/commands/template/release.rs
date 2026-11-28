@@ -5,7 +5,6 @@
 //! nothing (`ReleaseWriter::store_release`). The CLI decides nothing about the release.
 //! The page: `wiki/pages/cli/library-commands/template-release/README.md`.
 
-mod confirmation;
 mod question;
 mod review;
 
@@ -17,12 +16,12 @@ use ctxm_library_git::GitLibrary;
 
 use super::open_library;
 use crate::commands::apply::question::say_aborted;
+use crate::commands::apply::session::Confirmation;
 use crate::commands::template::arguments::TemplateReleaseArguments;
 use crate::environment::Environment;
 use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
-use confirmation::Confirmation;
 
 pub fn run(
     arguments: &TemplateReleaseArguments,
@@ -49,18 +48,28 @@ impl Releasing<'_> {
     /// The plan and its review, then the dry run, or the question and the store.
     fn run(&self) -> Result<ExitStatus, CliError> {
         let plan = self.plan()?;
-        let confirmation = Confirmation::of(self.arguments);
+        let confirmation = self.confirmation();
         confirmation.check_same_plan(&plan)?;
         review::print(&plan, self.output)?;
         if self.arguments.dry_run {
             review::print_dry_run(&plan, self.output)?;
             return Ok(ExitStatus::Ok);
         }
-        if !confirmation.agreed(&plan, || self.plan(), self.output)? {
+        let ask = || question::confirmed(&plan, self.output);
+        if !confirmation.agreed_when_asked(&plan, || self.plan(), ask)? {
             say_aborted();
             return Ok(ExitStatus::Aborted);
         }
         self.store(&plan)
+    }
+
+    fn confirmation(&self) -> Confirmation<'_> {
+        Confirmation {
+            command: command_line(self.arguments),
+            inputs: "the library",
+            changed_while_asked: "the library",
+            yes: self.arguments.yes.as_deref(),
+        }
     }
 
     /// The core's plan over the library at the commit it was opened at. Planned again with the

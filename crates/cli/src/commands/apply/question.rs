@@ -1,5 +1,5 @@
-//! `Apply? [y/N/d=show diff]`: asked on stderr, answered on stdin, default No (ADR-014 §3).
-//! `d` prints the plan's diff, in `ctxm diff`'s format, and asks again; only `y` writes.
+//! `Apply? [y/N/d=show diff]`, and the release's question: asked on stderr, answered on stdin,
+//! default No (ADR-014 §3). `d` prints the plan's diff and asks again; only `y` writes.
 
 use std::io::{IsTerminal, Write};
 
@@ -19,12 +19,22 @@ enum Answer {
     No,
 }
 
-/// Whether the user agreed. Enter, `n`, any other answer and the end of the input are No.
+/// Whether the user agreed to what `files` change.
 pub fn confirmed(files: &[impl ReviewedFile], output: &Output) -> Result<bool, CliError> {
+    asked(QUESTION, || print_diff(files, output))
+}
+
+/// Whether the user agreed to `question`; `show_diff` prints the diff when it is asked for. Enter,
+/// `n`, any other answer and the end of the input are No. Every command that writes asks through
+/// this loop.
+pub fn asked(
+    question: &str,
+    show_diff: impl Fn() -> Result<(), CliError>,
+) -> Result<bool, CliError> {
     let mut input = std::io::stdin().lock();
     let echoed = input.is_terminal();
     loop {
-        ask();
+        ask(question);
         let typed = read_answer(&mut input)?;
         if !echoed {
             end_question_line();
@@ -32,19 +42,18 @@ pub fn confirmed(files: &[impl ReviewedFile], output: &Output) -> Result<bool, C
         match answer(typed.as_deref()) {
             Answer::Yes => return Ok(true),
             Answer::No => return Ok(false),
-            Answer::ShowDiff => print_diff(files, output)?,
+            Answer::ShowDiff => show_diff()?,
         }
     }
 }
 
 /// The question and the abort note are for people, so they go to stderr (with `--porcelain`
 /// too); nobody can act on a failure to print them.
-fn ask() {
+fn ask(question: &str) {
     let mut stderr = std::io::stderr();
-    let _ = write!(stderr, "{QUESTION}");
+    let _ = write!(stderr, "{question}");
     let _ = stderr.flush();
 }
-
 /// A terminal echoes the user's Enter; an answer from a pipe leaves the question's line open.
 fn end_question_line() {
     let _ = writeln!(std::io::stderr());

@@ -1,44 +1,20 @@
-//! `Release <name>@<version>? [y/N/d=show diff]`: asked on stderr, answered on stdin, default No
-//! (ADR-014 §3, `.claude/rules/cli.md` 9). `d` prints the release's diff and asks again; only `y`
-//! or `yes` releases. The answers mean what they mean in an apply's question
-//! (`commands/apply/question.rs`); only the question's words and the diff differ.
-
-use std::io::{IsTerminal, Write};
+//! `Release <name>@<version>? [y/N/d=show diff]` (ADR-014 §3, `.claude/rules/cli.md` 9): the
+//! apply's question (`commands/apply/question.rs`) with the release's words and diff. `d` prints
+//! the release's diff and asks again.
 
 use ctxm_core::library::{escaped, NewRelease, ReleasePlan, ReviewedFile};
 use ctxm_core::status::ChangeSides;
 
 use super::review;
-use crate::environment::read_answer;
+use crate::commands::apply::question::asked;
 use crate::error::CliError;
 use crate::output::Output;
 use crate::porcelain::file_path;
 use crate::style::Style;
 
-#[derive(Debug, PartialEq, Eq)]
-enum Answer {
-    Yes,
-    ShowDiff,
-    No,
-}
-
-/// Whether the owner agreed. Enter, `n`, any other answer and the end of the input are No.
+/// Whether the owner agreed to the release.
 pub fn confirmed(plan: &ReleasePlan, output: &Output) -> Result<bool, CliError> {
-    let question = question_for(plan.release());
-    let mut input = std::io::stdin().lock();
-    let echoed = input.is_terminal();
-    loop {
-        ask(&question);
-        let typed = read_answer(&mut input)?;
-        if !echoed {
-            end_question_line();
-        }
-        match answer(typed.as_deref()) {
-            Answer::Yes => return Ok(true),
-            Answer::No => return Ok(false),
-            Answer::ShowDiff => print_diff(plan, output)?,
-        }
-    }
+    asked(&question_for(plan.release()), || print_diff(plan, output))
 }
 
 fn question_for(release: &NewRelease) -> String {
@@ -47,28 +23,6 @@ fn question_for(release: &NewRelease) -> String {
         escaped(release.template.as_str()),
         release.version
     )
-}
-
-/// The question is for people, so it goes to stderr (with `--porcelain` too); nobody can act on
-/// a failure to print it.
-fn ask(question: &str) {
-    let mut stderr = std::io::stderr();
-    let _ = write!(stderr, "{question}");
-    let _ = stderr.flush();
-}
-
-/// A terminal echoes the owner's Enter; an answer from a pipe leaves the question's line open.
-fn end_question_line() {
-    let _ = writeln!(std::io::stderr());
-}
-
-fn answer(typed: Option<&str>) -> Answer {
-    let typed = typed.map(str::trim).unwrap_or_default().to_lowercase();
-    match typed.as_str() {
-        "y" | "yes" => Answer::Yes,
-        "d" => Answer::ShowDiff,
-        _ => Answer::No,
-    }
 }
 
 /// Every reviewed file's diff, in the review's order, from the latest version (`a/`, or

@@ -97,7 +97,8 @@ impl Session<'_> {
 
     fn confirmation(&self) -> Confirmation<'_> {
         Confirmation {
-            command: "apply",
+            command: "ctxm apply".to_string(),
+            changed_while_asked: "the project",
             inputs: LIBRARY_INPUTS,
             yes: self.planner.arguments.yes.as_deref(),
         }
