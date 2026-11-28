@@ -573,3 +573,6 @@ file at the RC.
   `Output` note replaces the three copies; the `status` row of `docs/cli.md:14` names exit 1; porcelain and snapshot
   checks of the note cases). The `ProjectVersionsError::Pin` doc goes to 4P. A porcelain record saying the facts were
   left out is a new request after 0.8 (proposal `status-facts-left-out-record`).
+- 4J fix r1 (6c12cfaa). Main accepts the one edge case nit 4 changed: the author checks skip a listed file the store
+  cannot then read, as the release plan already did (no store does that; one rule for both). The `LayerKey` access
+  for tests goes to 4P as a note.
