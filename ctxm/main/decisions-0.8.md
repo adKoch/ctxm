@@ -495,3 +495,7 @@ file at the RC.
     pin" (f). T-4 checks the review says so.
 - 4G r2: inspector 0 blocking, 2 nits (the no-remedy test never reaches the trial; a test page line). Merged
   (a2f80c45, 2 rounds, check and audit 0). Both nits go to 4J's notes (core, next).
+- 4J starts now beside 4F's fix round. Its notes reach into 4F's files (`docs/cli.md`, `crates/cli/src/commands/draft/
+  pinned.rs`, the CLI callers of `plan_apply`). 4J does its core parts first and touches those only after main says
+  4F merged, then merges main into its branch. Its scope widens to what the notes name: `update/pinned.rs`,
+  `status/versions/**`, `apply/mod.rs`, `draft/**` (core), the CLI's `draft/pinned.rs` and the tests of each.
