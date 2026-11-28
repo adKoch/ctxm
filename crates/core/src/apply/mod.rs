@@ -61,7 +61,8 @@ pub enum Applying {
 /// The plan of applying `request.template` to the project, or the one reason it cannot be
 /// applied: a template the project lists already is refused. Nothing is written: the project is
 /// only read.
-pub fn plan_applying(
+#[cfg_attr(not(test), allow(dead_code))] // the pin-less path only the core tests still plan through
+pub(crate) fn plan_applying(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
@@ -93,7 +94,8 @@ fn as_update<'a>(request: &ApplyRequest<'a>) -> UpdateRequest<'a> {
 /// The plan of the project's first template (`plan_applying` plans both cases). A project that
 /// has templates is refused: the same one again is an update, another one is added with
 /// `plan_applying`. Nothing is written: the project is only read.
-pub fn plan_apply(
+#[cfg_attr(not(test), allow(dead_code))] // as `plan_applying`
+pub(crate) fn plan_apply(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &ApplyRequest,

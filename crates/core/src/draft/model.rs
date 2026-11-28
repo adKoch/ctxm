@@ -39,6 +39,22 @@ pub struct OwnFragment {
 }
 
 impl Draft {
+    /// Adds `template` at the end of the templates, held at `pin`.
+    pub fn add_template(&mut self, template: String, pin: TemplatePin) {
+        self.pins.insert(template.clone(), pin);
+        self.templates.push(template);
+    }
+
+    /// Takes `template` out of the templates with its pin; whether it was there.
+    pub fn remove_template(&mut self, template: &str) -> bool {
+        let Some(index) = self.templates.iter().position(|name| name == template) else {
+            return false;
+        };
+        self.templates.remove(index);
+        self.pins.remove(template);
+        true
+    }
+
     /// The templates without a pin, which follow the library the draft is planned at.
     pub fn unpinned(&self) -> impl Iterator<Item = &String> {
         self.templates
