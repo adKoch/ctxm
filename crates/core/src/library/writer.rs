@@ -36,14 +36,7 @@ pub trait LibraryWriter {
     /// replace or remove that has changes of the user not committed (`Unsaved`). A plan that
     /// `changes_nothing` writes nothing and returns the current identifier. Either everything is
     /// stored or nothing.
-    ///
-    /// A library that cannot store one yet answers `Failed`; the git library does (TSK-082).
-    fn store_template(&self, plan: &AuthorPlan, read_at: &str) -> Result<String, WriteError> {
-        let _ = (plan, read_at);
-        Err(WriteError::Failed(
-            "this library cannot store an authored template yet".to_string(),
-        ))
-    }
+    fn store_template(&self, plan: &AuthorPlan, read_at: &str) -> Result<String, WriteError>;
 }
 
 /// Why a plan or a description was not stored.
