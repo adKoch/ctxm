@@ -1,0 +1,31 @@
+---
+covers: [scripts/*.sh, docs/scripts.md]
+reviewed: 2026-11-29
+---
+# When to run which script
+
+The situation each script is for; what a script does is in `docs/scripts.md`.
+
+| When | Run |
+|---|---|
+| After any change (worker) | `scripts/check.sh`, the minimal tier |
+| Only formatting wrong | `scripts/format.sh` |
+| A wiki page changed | `scripts/check-wiki.sh` (it fails on a page without a one-sentence summary; `../wiki-pages.md`) |
+| The API contract changed | `scripts/check-api.sh` (`../../server/api-contract.md`) |
+| `flake.nix`, `nix/` or `flake.lock` changed | `scripts/check-default-shell.sh`, also a step of `check.sh` (`../../architecture/toolchain/default-shell-check.md`) |
+| Before any commit | `scripts/check-hidden-characters.sh`, also a step of `check.sh`: no raw bidirectional or zero-width character (where it reads: `docs/scripts.md`); write the escape's text instead |
+| Tests only | `scripts/test.sh` (unit tests, golden vectors, the scripts' Node tests, the web UI's tests) |
+| A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`../packaging/README.md`); then `scripts/audit.sh` |
+| A review, a milestone test, the final test | `scripts/audit.sh`, the dependency audit; not a step of `check.sh` (`../../security/audit/README.md`) |
+| The advisory data is old (the start of a release, before a release candidate) | `scripts/update-advisories.sh`, then `scripts/audit.sh`, then commit `flake.lock` as `../../security/audit/accepted-advisories/adding.md` says |
+| The web UI in a real browser (a milestone) | `scripts/browser-check.sh [driver ...]`, outside `check.sh` (`../../web-ui/checks/browser-drivers/README.md`) |
+| A release binary | `nix build` (`../packaging/README.md`) |
+| `ctxm` on your `PATH` | `scripts/install.sh [folder]` (`../packaging/README.md`) |
+
+`scripts/check.sh` writes one log per step in `.cache/check/` and prints each step's time and the time it was
+allowed; its step `check-notices` fails until
+`THIRD-PARTY-NOTICES` matches the locks. The full tier (end-to-end tests) is run by the
+tester; see `../../testing/tiers.md`.
+
+- `--help` and `docs/cli.md` must agree: the exit-code lines come from one table in `crates/cli/src/exit.rs`, and
+  `tests/e2e/tests/cli_templates.rs` fails when `docs/cli.md` lacks one of them. Change both together.

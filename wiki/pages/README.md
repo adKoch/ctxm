@@ -22,7 +22,7 @@ page is reachable from here; how the wiki works is in `../guidelines.md`. A page
 ## Where to look first
 | Question | Page |
 |---|---|
-| Which script, how long, where do logs go, what a budget stop does | `development/scripts.md`, `development/script-budgets/README.md`, `development/git-work/worktrees.md` |
+| Which script, how long, where do logs go, what a budget stop does | `development/scripts/README.md`, `development/script-budgets/README.md`, `development/git-work/worktrees.md` |
 | What does the flake pin, how is it updated | `architecture/toolchain/README.md`, `architecture/toolchain/updating.md` |
 | Crates, features, error types, shared words | `architecture/dependencies.md`, `architecture/error-types.md`, `architecture/shared-words.md` |
 | Which tests run where, tags, probes, tests of the scripts | `testing/tests-and-tags.md`, `testing/script-tests.md`, `testing/helper-tools.md`, `testing/tiers.md` |

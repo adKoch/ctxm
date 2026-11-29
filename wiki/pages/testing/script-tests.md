@@ -20,7 +20,7 @@ arguments.
   (`../web-ui/checks/browser-drivers/boundary.md`).
 - `scripts/lib/tests/`: the time budgets and the shell entry (`../development/script-budgets/tests.md`), the
   default-shell check's judging functions (`../architecture/toolchain/default-shell-check.md`),
-  `check-hidden-characters.sh` (`../development/scripts.md`), and the refusals of `scripts/test.sh` and
+  `check-hidden-characters.sh` (`../development/scripts/when-to-run.md`), and the refusals of `scripts/test.sh` and
   `scripts/browser-check.sh` over the test files themselves.
 - Git-ignored scratch in a checked place exists only in the main checkout, so a run in a worktree cannot show it;
   `check-hidden-characters.sh` reads it, tracked or not, except `agents/<role>/tmp-task/`.
