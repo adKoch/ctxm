@@ -21,7 +21,7 @@ How to let another read take `version=` as `getTemplate` and `previewTemplate` d
 - `versions.rs`: the order against `ctxm show`'s `version` records (`CODING_AS_ACCEPTED`), unreleased and unknown templates, each read against its release, the preview against `flatten_at`.
 - `versions_refusals.rs`: every read in `READS_AT_VERSION` gets each `malformed()` and unknown version; a parameter a read does not name; the guard. A new versioned read joins `READS_AT_VERSION`.
 - `versions_writes.rs`: `following` and `naming` list the writes a page could send after reading an earlier version, each refused with the library's folder byte for byte unchanged.
-- `incoming_pins.rs`: `getIncoming` on a moved and a gone release, home and library unchanged.
+- `incoming_pins.rs`: `getIncoming` on a moved and a gone release (the e2e `lock_pins` sandboxes), home and library unchanged.
 - `schema.rs` checks a `Version` field with `Version::parse` itself (`VERSION_PATTERN` must equal the contract's pattern, or the check fails loudly); `self_check.rs` proves it refuses one.
 
 ## What must not change

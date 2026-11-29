@@ -8,9 +8,9 @@
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::expected_runs::{agreed, refused_despite_yes};
 use ctxm_e2e::legacy_sandbox::locked_by_0_7;
-use ctxm_e2e::lock_pins::{
-    blob_sharing_digits_with_head, commit_sharing_digits_with_head, pin_coding_to,
-    tag_object_on_head,
+use ctxm_e2e::lock_pins::pin_coding_to;
+use ctxm_e2e::object_ids::{
+    blob_sharing_digits_with_head, commit_sharing_digits_with_head, tag_object_on_head,
 };
 use ctxm_e2e::released_templates::commit_template;
 

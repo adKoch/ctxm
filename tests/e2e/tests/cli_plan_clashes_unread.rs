@@ -6,39 +6,11 @@
 
 use std::process::Output;
 
-use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
-use ctxm_e2e::expected_runs::{agreed, ok, snapshots};
-use ctxm_e2e::release_tags::damage_manifest;
-use ctxm_e2e::two_versions::two_versions_with_a_remedy;
+use ctxm_e2e::expected_runs::{ok, snapshots};
+use ctxm_e2e::unread_clashes::unreadable_remedy;
 
 const NOTE: &str = "note: version clashes left out";
-
-/// `two_versions_with_a_remedy` with `docs` applied, where `python@1.1`, the release the remedy
-/// reads, can no longer be read; the project's pins (`python@1.0`, the head) still can.
-fn unreadable_remedy() -> ApplySandbox {
-    let sandbox = two_versions_with_a_remedy();
-    sandbox.template(
-        "docs",
-        "[[entry]]\nfragment = \"docs.md\"\ntarget = \"docs.md\"\n",
-    );
-    sandbox.fragment("docs.md", b"Docs.\n");
-    sandbox.commit();
-    agreed(&sandbox, &["apply", "docs"]);
-    sandbox.template(
-        "python",
-        "# python at the head\n[[entry]]\nlink = \"coding@3.0\"\n",
-    );
-    sandbox.commit();
-    agreed(&sandbox, &["update", "docs"]);
-    let release = sandbox
-        .library
-        .repository()
-        .revparse_single("python@1.1^{commit}");
-    let commit = release.expect("a release").id().to_string();
-    damage_manifest(&sandbox.library, "python", &commit);
-    sandbox
-}
 
 /// One note line, nothing of the clash on stdout, and the exit code `expected`.
 fn assert_noted_once(output: &Output, expected: i32) {

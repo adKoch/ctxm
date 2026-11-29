@@ -1,25 +1,28 @@
 //! A project whose templates read two versions of `coding` that write one entry (REQ-010 d, g),
-//! for the tests of what `status` and every review warn of through the binary.
+//! for the tests of what `status` and every review warn of through the binary, and the server's
+//! tests of its plan replies, which give the clashing template names of their own
+//! (`two_versions_library_of`).
+
+mod clashing;
 
 use crate::apply_sandbox::ApplySandbox;
 use crate::expected_runs::agreed;
 use crate::release_tags::{release, ReleaseTag};
-use crate::released_templates::{release_template, TemplateRelease};
+
+pub use clashing::{at, link, Clashing, CODING, CONTENT_MARK};
 
 /// A library with `coding` released as 2.0 and 3.0, `python` (never released) linking `coding@2.0`
 /// and `godot` linking `coding@3.0`, and an empty project.
 pub fn two_versions_library() -> ApplySandbox {
+    two_versions_library_of(&CODING)
+}
+
+/// `two_versions_library` with the clashing template named as `clashing` says.
+pub fn two_versions_library_of(clashing: &Clashing) -> ApplySandbox {
     let sandbox = ApplySandbox::empty();
-    for (version, released_at) in [("2.0", 100), ("3.0", 200)] {
-        let made = TemplateRelease {
-            template: "coding",
-            version,
-            released_at,
-        };
-        release_template(&sandbox.library, &made);
-    }
-    sandbox.template("python", "[[entry]]\nlink = \"coding@2.0\"\n");
-    sandbox.template("godot", "[[entry]]\nlink = \"coding@3.0\"\n");
+    clashing::release_clashing(&sandbox, clashing);
+    sandbox.template("python", &link(&at(clashing.template, "2.0")));
+    sandbox.template("godot", &link(&at(clashing.template, "3.0")));
     sandbox.commit();
     sandbox
 }
@@ -52,11 +55,11 @@ pub const CLASH_RECORD: &str =
 /// where a newer release, `python@1.1`, links `coding@3.0` only and so removes the clash.
 pub fn two_versions_with_a_remedy() -> ApplySandbox {
     let sandbox = two_versions_library();
-    release_python(&sandbox, &PYTHON_1_0);
+    release_python_1_0(&sandbox, "coding");
     for template in ["python@1.0", "godot"] {
         agreed(&sandbox, &["apply", template]);
     }
-    release_python(&sandbox, &PYTHON_1_1_ON_3_0);
+    release_python_1_1_on_3_0(&sandbox, "coding");
     sandbox
 }
 
@@ -64,49 +67,60 @@ pub fn two_versions_with_a_remedy() -> ApplySandbox {
 /// 1.1 does: an update back to it is a downgrade that keeps the clash.
 pub fn two_versions_after_a_second_release() -> ApplySandbox {
     let sandbox = two_versions_library();
-    release_python(&sandbox, &PYTHON_1_0);
-    release_python(&sandbox, &PYTHON_1_1_ON_2_0);
+    release_python_1_0(&sandbox, "coding");
+    release_python(&sandbox, "coding", &PYTHON_1_1_ON_2_0);
     for template in ["python@1.1", "godot"] {
         agreed(&sandbox, &["apply", template]);
     }
     sandbox
 }
 
-/// A release of `python` that links one version of `coding`.
-struct PythonRelease {
-    version: &'static str,
-    link: &'static str,
+/// A release of `python` that links one version of the clashing template.
+pub struct PythonRelease {
+    pub version: &'static str,
+    /// The version of the clashing template it links.
+    pub links: &'static str,
     /// Seconds since the Unix epoch: a greater one is a newer release.
-    released_at: i64,
+    pub released_at: i64,
 }
 
 const PYTHON_1_0: PythonRelease = PythonRelease {
     version: "1.0",
-    link: "coding@2.0",
+    links: "2.0",
     released_at: 100,
 };
 
 const PYTHON_1_1_ON_3_0: PythonRelease = PythonRelease {
     version: "1.1",
-    link: "coding@3.0",
+    links: "3.0",
     released_at: 300,
 };
 
 const PYTHON_1_1_ON_2_0: PythonRelease = PythonRelease {
     version: "1.1",
-    link: "coding@2.0",
+    links: "2.0",
     released_at: 300,
 };
 
-/// Writes `python` linking the release's link under a comment of its own, so no other release
-/// shares its file; commits it and tags the commit as `python@<version>`.
-fn release_python(sandbox: &ApplySandbox, made: &PythonRelease) {
+/// Releases `python` 1.0, which links version 2.0 of `clashing`.
+pub fn release_python_1_0(sandbox: &ApplySandbox, clashing: &str) {
+    release_python(sandbox, clashing, &PYTHON_1_0);
+}
+
+/// Releases `python` 1.1, which links version 3.0 of `clashing` only: the remedy of the clash.
+pub fn release_python_1_1_on_3_0(sandbox: &ApplySandbox, clashing: &str) {
+    release_python(sandbox, clashing, &PYTHON_1_1_ON_3_0);
+}
+
+/// Writes `python` linking the release's version of `clashing` under a comment of its own, so no
+/// other release shares its file; commits it and tags the commit as `python@<version>`.
+pub fn release_python(sandbox: &ApplySandbox, clashing: &str, made: &PythonRelease) {
     let PythonRelease {
         version,
-        link,
+        links,
         released_at,
     } = made;
-    let manifest = format!("# python@{version}\n[[entry]]\nlink = \"{link}\"\n");
+    let manifest = format!("# python@{version}\n{}", link(&at(clashing, links)));
     sandbox.template("python", &manifest);
     let commit = sandbox.commit();
     let tag = ReleaseTag::on(&commit, "python", version).at(*released_at);

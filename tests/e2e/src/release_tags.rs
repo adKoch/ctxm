@@ -16,7 +16,8 @@ use git2::{Commit, Object, Oid};
 use crate::library_repo::LibraryRepo;
 
 pub use damaged::{
-    damage_manifest, release_in_damaged_file, release_on_damaged_object, release_on_missing_object,
+    damage_manifest, lose_release_tree, release_in_damaged_file, release_on_damaged_object,
+    release_on_missing_object,
 };
 pub use targets::{
     release_following_branch, release_on_blob, release_on_tree, release_without_tagger,

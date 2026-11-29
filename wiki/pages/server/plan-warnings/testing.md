@@ -6,9 +6,9 @@ reviewed: 2026-11-29
 
 The tests a plan warning in a reply needs (`extending.md` step 3 onward; `README.md`). Each opens with the break it catches.
 
-- `clash_support.rs`: `two_versions_library(&Clashing)` takes the clashing template's name, fragment and target, so
+- `clash_support.rs`: `two_versions_library(&Clashing)` is the e2e crate's `two_versions_library_of` with `python` released and `tools` added; it takes the clashing template's name, fragment and target, so
   a hostile case names its own; `side_by_side` (no remedy, both replies), `python_held_godot_drafted` (a remedy),
-  `lose_newest_python` (a release that lists and cannot be opened: the unread state); `PLAN_REPLIES`, `asked` and
+  `lose_newest_python` (a release that lists and cannot be opened, through `release_tags::lose_release_tree`: the unread state); `PLAN_REPLIES`, `asked` and
   `answered` (home and library unchanged), both on a server the test starts once, `porcelain_clash` and
   `status_clashes` (the `clash` records, as the CLI prints them). A new reply joins `PLAN_REPLIES`.
 - `plan_clashes.rs`: both replies against `ctxm status`'s `clash` record, the remedy, a commit
