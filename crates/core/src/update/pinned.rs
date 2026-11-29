@@ -63,7 +63,8 @@ fn read_from(
             Ok(ReadFrom::Now)
         }
         TemplatePin::Commit(commit) => {
-            Ok(ReadFrom::Commit(full_commit_id(library.releases, commit)?))
+            let full = full_commit_id(library.releases, &template.name, commit)?;
+            Ok(ReadFrom::Commit(full))
         }
     }
 }

@@ -14,6 +14,7 @@ mod author_writes;
 mod clash_support;
 mod cli;
 mod description_writes;
+mod draft_commit_pins;
 mod draft_pins;
 mod draft_support;
 mod drafts;

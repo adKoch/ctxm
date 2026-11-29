@@ -1,6 +1,6 @@
 //! Commit ids that read like a pin and name no single commit, in a library built to hold them:
 //! the id of a tag object, which leads to a commit and is none, and digits an object shares with
-//! a commit or with another commit (`lock_pins::pin_coding_to` writes one into a lock).
+//! a commit or with another commit (`lock_pins::pin_template_to` writes one into a lock).
 //!
 //! Every abbreviation here has at least four digits and fits exactly the objects the helper
 //! made it for: a longer one is taken where the head's first four are also another object's.

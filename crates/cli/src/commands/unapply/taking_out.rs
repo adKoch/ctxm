@@ -7,7 +7,7 @@
 mod review;
 
 use ctxm_core::history::{AppliedTemplate, History};
-use ctxm_core::library::{escaped, Library};
+use ctxm_core::library::{CommitPin, CommitProblem, Library, PinOrigin};
 use ctxm_core::unapply::{self, pin_after, plan_unapplying, TakeOut};
 use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::{GitLibrary, OpenError};
@@ -50,12 +50,21 @@ fn open_library_at(asked: &Asked, left: &AppliedTemplate) -> Result<GitLibrary, 
         .map_err(|error| pin_refused(&left.name, error))
 }
 
-/// A pin the library cannot be opened at is refused naming the template that holds it.
+/// A pin the library cannot be opened at is refused naming the template that holds it, in the
+/// core's words for a recorded commit pin; the library's path was announced already.
 fn pin_refused(template: &str, error: OpenError) -> CliError {
-    match error {
-        OpenError::NotARepository { .. } => error.into(),
-        pin => CliError::Failed(format!("template `{}`: {pin}", escaped(template))),
-    }
+    let (commit, problem) = match &error {
+        OpenError::NotARepository { .. } => return error.into(),
+        OpenError::UnknownCommit { commit, .. } => (commit, CommitProblem::NotHeld),
+        OpenError::AmbiguousCommit { commit, .. } => (commit, CommitProblem::Ambiguous),
+        OpenError::NotACommitId { commit, .. } => (commit, CommitProblem::NotACommitId),
+    };
+    let pin = CommitPin {
+        template,
+        commit,
+        origin: PinOrigin::Recorded,
+    };
+    CliError::Failed(pin.refused(problem).to_string())
 }
 
 /// One template taken out: the library at the others' pin, the template with its pin, the

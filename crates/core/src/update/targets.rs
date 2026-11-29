@@ -117,13 +117,7 @@ fn commit_pin(
     text: &str,
 ) -> Result<TemplatePin, UpdateError> {
     apply::commit_pin(library, template, text).map_err(|error| match error {
-        ApplyError::UnknownCommit { template, commit } => {
-            UpdateError::UnknownCommit { template, commit }
-        }
-        ApplyError::Commit { template, error } => UpdateError::Commit {
-            template,
-            error: *error,
-        },
+        ApplyError::CommitPin(refusal) => UpdateError::CommitPin(*refusal),
         other => UpdateError::Plan(other),
     })
 }

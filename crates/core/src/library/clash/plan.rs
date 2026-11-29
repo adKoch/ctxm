@@ -46,10 +46,14 @@ fn held_as_commit(
     listed: &[Listed],
     opened: &str,
 ) -> Result<Vec<Listed>, LibraryError> {
-    if listed.iter().all(|template| template.from != ReadFrom::Now) {
+    // The first template read as held names the pin `opened` is, should it be refused.
+    let Some(held) = listed
+        .iter()
+        .find(|template| template.from == ReadFrom::Now)
+    else {
         return Ok(listed.to_vec());
-    }
-    let commit = full_commit_id(library.releases, opened)?;
+    };
+    let commit = full_commit_id(library.releases, &held.name, opened)?;
     let at_commit = |template: &Listed| match template.from {
         ReadFrom::Now => Listed {
             name: template.name.clone(),

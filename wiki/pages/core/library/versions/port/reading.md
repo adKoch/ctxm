@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/releases/store.rs, crates/core/src/library/releases/listing.rs, crates/core/src/library/tests/release_listing.rs]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # Reading releases
 
@@ -20,10 +20,10 @@ reviewed: 2026-11-28
 
 ## On top of the port
 The core orders the releases and resolves a version, so no adapter does and two adapters cannot disagree.
-- `Releases::of_template(store, &template_name)` holds the releases of a template named on its own, as a whole, the latest first (`../README.md`, Order and latest): `latest()` is `None` for a template never released, `find(&version)` gives one release, `latest_first()` all of them. A `TemplateName` ending in `@<version>` (`team@2.0`) is that template, whose releases are `team@2.0@1.1` and the like. A caller holding a reference passes `TemplateName::parse(reference.name())`, which drops its version, as the release plan does.
+- `Releases::of_template(store, &template_name)` holds the releases of a template named on its own, as a whole, the latest first (`../README.md`, Order and latest): `latest()` is `None` for a template never released, `find(&version)` gives one release, `latest_first()` all of them. A `TemplateName` ending in `@<version>` (`team@2.0`) is that template, whose releases are `team@2.0@1.1` and the like. A caller holding a reference passes `TemplateName::of_reference(&reference)`, which drops its version and checks nothing again, as the release plan does.
 - `find` takes the version as written: `2.1` does not find `2.1.0`, which is another version.
 - `open_version(store, &reference)` is the library as it was when the referenced version was released: it finds the release and opens its commit. `None` means the template has no such version, or the reference names none: unreleased work is read from the library as it is now.
-- A release whose commit the library does not hold is a `StoreError`. It is never read as a missing version, and never as the library as it is now.
+- A release whose commit the library does not hold is a `StoreError`. It is never read as a missing version, and never as the library as it is now. A commit pin a project wrote is refused naming its template (`commit-pins.md`).
 - The port reports the commit a release names now. Per-template pins (planned) record that commit beside the version, so a release that later names another commit is refused as moved.
 
 Tests: what the port answers, `crates/core/tests/contract/release_store/reads.rs`, on the double and on the adapter (`extending/contract-cases.md`); the logic on top, `crates/core/src/library/tests/release_listing.rs`.

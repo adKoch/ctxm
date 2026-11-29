@@ -11,6 +11,7 @@ mod sentences;
 use std::fmt;
 
 use super::paths::PathProblem;
+use super::releases::CommitPinRefusal;
 use super::store::StoreError;
 use super::variables::VariableProblem;
 use super::version::{TemplateReference, Version};
@@ -24,6 +25,8 @@ use sentences::{
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LibraryError {
     Store(StoreError),
+    /// A commit the project pins a template to that the library cannot open (`CommitPinRefusal`).
+    CommitPin(CommitPinRefusal),
     /// The name asked for is not a canonical template name. For a name followed by a version
     /// (`<name>@<version>`) it is the name alone, and `version` is what was read after its last
     /// `@`; `None` for a name read as a whole.
@@ -78,6 +81,7 @@ impl LibraryError {
     pub(crate) fn message(&self, names: Names) -> String {
         match self {
             Self::Store(error) => error.to_string(),
+            Self::CommitPin(refusal) => refusal.message(names),
             Self::InvalidName {
                 name,
                 version,

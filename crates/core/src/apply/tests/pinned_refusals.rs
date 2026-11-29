@@ -3,9 +3,10 @@
 use super::pinned::applying;
 use crate::apply::{choose_pin, ApplyError};
 use crate::history::tests::memory_files::MemoryProject;
+use crate::library::tests::memory_library::SHARED_PREFIX;
 use crate::library::tests::pinned_templates_support::PinnedTemplates;
 use crate::library::tests::version_support::version;
-use crate::library::LibraryError;
+use crate::library::{CommitPin, CommitProblem, LibraryError, PinOrigin};
 use crate::update::UpdateTo;
 
 // catches: a template without releases applied at the library as it is now, or refused in words
@@ -61,10 +62,12 @@ fn a_branch_or_revision_is_not_a_commit() {
     let library = PinnedTemplates::new();
     let to = UpdateTo::Commit("HEAD~1".to_string());
     let refused = choose_pin(library.library(), "coding", &to).unwrap_err();
-    let unknown = ApplyError::UnknownCommit {
-        template: "coding".to_string(),
-        commit: "HEAD~1".to_string(),
+    let pin = CommitPin {
+        template: "coding",
+        commit: "HEAD~1",
+        origin: PinOrigin::Asked,
     };
+    let unknown = ApplyError::CommitPin(Box::new(pin.refused(CommitProblem::NotHeld)));
     assert_eq!(refused, unknown);
 }
 
@@ -75,17 +78,19 @@ fn a_branch_or_revision_is_not_a_commit() {
 fn a_commit_refusal_names_the_template_escaped() {
     let library = PinnedTemplates::new();
     let hostile = "a\nb\u{1b}[31m";
-    let to = UpdateTo::Commit("ffffffff".to_string());
+    for commit in ["ffffffff", SHARED_PREFIX] {
+        let to = UpdateTo::Commit(commit.to_string());
 
-    let refused = choose_pin(library.library(), hostile, &to).unwrap_err();
+        let refused = choose_pin(library.library(), hostile, &to).unwrap_err();
 
-    let words = refused.to_string();
-    assert!(
-        words.starts_with("template `a\\nb\\u{1b}[31m`: "),
-        "{words}"
-    );
-    assert!(
-        !words.contains('\n') && !words.contains('\u{1b}'),
-        "{words:?}"
-    );
+        let words = refused.to_string();
+        assert!(
+            words.starts_with("template `a\\nb\\u{1b}[31m`: "),
+            "{words}"
+        );
+        assert!(
+            !words.contains('\n') && !words.contains('\u{1b}'),
+            "{words:?}"
+        );
+    }
 }

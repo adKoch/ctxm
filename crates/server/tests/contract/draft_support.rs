@@ -17,7 +17,10 @@ const NIX_TOML: &str =
 
 /// The library with both templates, and the owner's own part in the project (not yet drafted).
 pub fn library() -> ApplySandbox {
-    let sandbox = ApplySandbox::empty();
+    library_in(ApplySandbox::empty())
+}
+
+fn library_in(sandbox: ApplySandbox) -> ApplySandbox {
     sandbox.template(GAME_CODE, GAME_CODE_TOML);
     sandbox.template(NIX, NIX_TOML);
     sandbox.fragment("game.md", b"# Game\n\nGame rules.\n");
@@ -29,7 +32,10 @@ pub fn library() -> ApplySandbox {
 
 /// `game-code` applied and registered; no draft.
 pub fn game_code_applied() -> ApplySandbox {
-    let sandbox = library();
+    game_code_applied_in(library())
+}
+
+fn game_code_applied_in(sandbox: ApplySandbox) -> ApplySandbox {
     let applied = sandbox.answering("y\n", &["apply", GAME_CODE]);
     assert_eq!(exit_code(&applied), 0, "{}", stderr_of(&applied));
     sandbox
@@ -37,7 +43,17 @@ pub fn game_code_applied() -> ApplySandbox {
 
 /// `game-code` applied, then a draft adding `nix` and the project's own `CLAUDE.md` part.
 pub fn drafted() -> ApplySandbox {
-    let sandbox = game_code_applied();
+    drafted_in(game_code_applied())
+}
+
+/// As `drafted`, with the library's commits signed at a fixed second, so their ids are the same
+/// on every run (`object_ids` needs them so).
+pub fn drafted_at_a_fixed_second() -> ApplySandbox {
+    let library = library_in(ApplySandbox::empty().signing_at_a_fixed_second());
+    drafted_in(game_code_applied_in(library))
+}
+
+fn drafted_in(sandbox: ApplySandbox) -> ApplySandbox {
     ok(&sandbox, &["draft", "add", NIX]);
     follow_the_library(&sandbox, NIX);
     ok(&sandbox, &own_file());

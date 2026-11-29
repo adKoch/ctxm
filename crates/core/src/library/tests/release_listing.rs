@@ -122,7 +122,7 @@ impl ReleaseStore for AskedNames {
 // catches: a template name reaching the versions port unchecked (a line break or an escape
 // sequence the adapter builds a tag name from), or with the version still on it.
 #[test]
-fn the_store_is_asked_only_for_the_checked_name_of_a_reference() {
+fn the_store_is_asked_only_for_the_checked_name_of_a_name_or_a_reference() {
     let store = AskedNames::default();
 
     assert!(TemplateReference::parse("a\nb\u{1b}[31m@2.0").is_err());
@@ -131,4 +131,15 @@ fn the_store_is_asked_only_for_the_checked_name_of_a_reference() {
     open_version(&store, &reference("coding")).unwrap();
 
     assert_eq!(*store.0.borrow(), ["group/inner", "team@2.0"]);
+}
+
+// catches: `of_template` reading a name that holds `@` as a reference and asking the store for
+// the part before it, so `team@2.0` lists the releases of `team` (4Kd inspection r1, nit 7).
+#[test]
+fn a_name_holding_an_at_is_asked_for_as_a_whole() {
+    let store = AskedNames::default();
+
+    Releases::of_template(&store, &name("team@2.0")).unwrap();
+
+    assert_eq!(*store.0.borrow(), ["team@2.0"]);
 }

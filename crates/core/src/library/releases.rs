@@ -6,6 +6,7 @@
 //! The page: `wiki/pages/core/library/versions/port/README.md`.
 
 mod all;
+mod commit_pin;
 mod listed_once;
 mod listing;
 mod store;
@@ -16,6 +17,8 @@ mod writer;
 use super::version::{ReleaseRank, ReleaseTime, Version};
 
 pub use all::AllReleases;
+pub(crate) use commit_pin::PinOpenError;
+pub use commit_pin::{CommitPin, CommitPinRefusal, CommitProblem, PinOrigin};
 pub(crate) use listed_once::read_listed_once;
 pub(crate) use listing::{find_release, full_commit_id, open_commit_pinned};
 pub use listing::{open_release, open_version, Releases};

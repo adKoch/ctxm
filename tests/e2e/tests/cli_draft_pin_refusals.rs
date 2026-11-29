@@ -58,7 +58,8 @@ fn a_commit_that_is_no_commit_id_or_is_unknown_is_refused() {
     let unknown = "0123456789abcdef0123456789abcdef01234567";
     for hostile in ["HEAD~1", "main", "coding@2.0", "HEAD", "../x", unknown] {
         let arguments = ["draft", "add", "nix", "--commit", hostile];
-        refused_despite_yes(&sandbox, &arguments, "the library holds no commit");
+        let reason = format!("template `nix`: the library holds no commit `{hostile}`");
+        refused_despite_yes(&sandbox, &arguments, &reason);
     }
 }
 

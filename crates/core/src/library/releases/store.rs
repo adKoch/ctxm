@@ -7,8 +7,9 @@ use crate::library::paths::escaped;
 use crate::library::store::{LibraryStore, StoreError};
 
 /// Read access to a library's releases and to its past. A template's name reaches the store
-/// only from a `TemplateReference`, which checked it by `check_relative` as for `LibraryStore`;
-/// the core functions on top (`Releases::of_template`, `open_version`) take nothing else.
+/// only checked by `check_relative`, as for `LibraryStore`: the core functions on top take a
+/// `TemplateName` (`Releases::of_template`) or a `TemplateReference` (`open_version`), and
+/// nothing else.
 pub trait ReleaseStore {
     /// Every release of the template, one per version, in any order: the core orders them
     /// (`Releases::of_template`). Empty when the template has no release, whether or not the library
