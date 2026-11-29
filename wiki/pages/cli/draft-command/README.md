@@ -13,7 +13,7 @@ The subcommands that make a project's draft and read its result before anything 
   arguments are.
 - `edit.rs` and `value.rs`: the steps that change the draft (`add`, `remove`, `add-file`, `remove-file`, `set-var`,
 `remove-var`): `edit.md`; the pin `draft add` holds a template at is the core's `pin_for_draft`
-  (`core/draft/pinned.rs`), not a CLI file.
+  (`crates/core/src/draft/pinned.rs`), not a CLI file.
 - `show.rs`: reads the draft (none: `no_draft`), `preview_draft` at the library's current commit with source
   `local` (`apply::SOURCE`, the CLI's one name for the library section) and the project builtins of
 `apply::project_builtins`. The whole preview (not `<file>` or `--out`) prints the plan's clash warning before the file

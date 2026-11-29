@@ -1,6 +1,6 @@
 ---
 covers: [tests/vectors/**, crates/core/tests/vectors/**]
-reviewed: 2026-11-10
+reviewed: 2026-11-29
 ---
 # Golden vector layout
 
@@ -26,5 +26,5 @@ The test target, its operations, byte comparison, `.gitattributes` and the harne
 - To check `.gitattributes` keeps CRLF and binary bytes, clone the branch with
   `git -c core.autocrlf=true clone --no-local -b <branch> <worktree> clone` (in `ctxm/tmp/<task-name>/`), run
   `git config core.autocrlf true` in the clone to avoid status noise, then `git ls-files --eol tests/vectors`.
-  Break expected files there and run the `vectors` test as in `working-in-worktrees.md`.
+  Break expected files there and run the `vectors` test as in `../git-work/worktrees.md`.
 - The host has no `python3`: `od -c <file> | head` shows a BOM (`357 273 277`) or `\r` in a vector file.

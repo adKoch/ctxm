@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/template/arguments.rs, crates/cli/src/commands/template/release.rs, crates/cli/src/commands/template/release/**, crates/cli/src/porcelain/release.rs, crates/cli/src/porcelain/mode.rs, tests/e2e/tests/cli_template_release*.rs]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Extending `ctxm template release`
 
@@ -44,7 +44,8 @@ For a command that writes the library from a plan the owner reviews:
 2. A binary test in `cli_template_release_refusals.rs`: `assert_refused(&sandbox, arguments, reason)` answers `y`,
    checks exit 1, one `error:` line holding `reason`, and the library folder byte for byte. A case about what the
    process is given (stdin and its timing, stdout, an argument's bytes, the environment) goes in
-   `cli_template_release_streams.rs`, with `release_command`, `answered_yes`, and `read_until` for a change made while
+`cli_template_release_streams.rs`, with `release_command`, `answered` (`apply_sandbox`), and `read_until` for a change
+   made while
    the question waits.
 3. Its words in the refusal paragraph of `docs/cli.md`.
 

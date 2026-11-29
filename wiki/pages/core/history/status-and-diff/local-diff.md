@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/status/**, crates/cli/src/commands/diff.rs]
-reviewed: 2026-11-18
+reviewed: 2026-11-29
 ---
 # The local diff and `ctxm diff`
 
@@ -26,4 +26,4 @@ The diff lines the core makes from two sides of a file, and the command that pri
   the stored base (`read_base`) as the old side: the original against the disk, flag not shown. A file without base
   is refused with the core's `UnapplyError::NoOriginal` text (exit 1).
 
-Tests: `crates/core/src/diff/tests.rs`; e2e `tests/e2e/tests/cli_diff.rs` (project setup: `README.md`).
+Tests: `crates/core/src/status/diff/tests.rs`; e2e `tests/e2e/tests/cli_diff.rs` (project setup: `README.md`).

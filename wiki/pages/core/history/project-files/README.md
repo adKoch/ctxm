@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/**, crates/project-fs/**]
-reviewed: 2026-10-12
+reviewed: 2026-11-29
 ---
 # Project files port
 
@@ -11,7 +11,7 @@ its `.ctxm/` folder (`../../../architecture/ports-and-adapters.md` has the signa
 ## What it does
 - `read(path)` returns a `ProjectFile { bytes, executable }` or `None`. The history is not a special call: the lock
   and the copies are files at `.ctxm/ctxm.lock`, `.ctxm/base/<path>` and `.ctxm/rendered/<path>`, read by
-  `load_history` and `read_copy` (`../ctxm-folder/README.md`), so the adapter knows no TOML.
+  `load_history`, `read_base` and `read_rendered` (`../ctxm-folder/README.md`), so the adapter knows no TOML.
 - `is_folder(path)` (TSK-045): whether a folder is there (false for nothing; a file is `NotAFile`, a symlink
   `ThroughSymlink`), so an apply records the folders it creates (`created-folders.md`).
 - `write_all(&WritePlan)` applies a plan of `FileChange`s (`Write { bytes, executable }` or `Remove`, plus
