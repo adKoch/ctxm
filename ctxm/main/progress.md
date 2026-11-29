@@ -222,3 +222,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 23:12: 4Ka submitted (72f4eac7); inspector ∥ reviewer r1 (round 1). Rulings: 4Kd added (refusals name the template), lock-pin follow-up to the owner at RC. Next: 4Kb and 4Kc after 4Ka merges, then 4Kd, 4N.
 - 23:15: 4Ka review r1 PASS (no defects; check 87 s at the default budget); inspector r1 running.
 - 23:40: 4Ka merged (e5046bb3). Started 4Kb (worktree ../context-manager-wt/REQ-010-4Kb-server-followups) ∥ 4N (../context-manager-wt/REQ-010-4N-library-read-nits), both from e5046bb3. Queue: 4Kc after 4Kb; 4Kd after 4Kb and 4N; then T-4 ∥ T-5, docs follow-ups, W3, AD-T-C, 6A, final test, RC.
+- 2026-11-29 08:52: session restarted; 4Kb and 4N had stopped with uncommitted work in their worktrees; both resumed (round 1, no submission yet).
