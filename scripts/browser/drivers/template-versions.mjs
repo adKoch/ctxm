@@ -4,7 +4,6 @@
 // the new selector; after Stay on the leave question the selector shows the version the page still shows. On the
 // hostile template, whose target's NBSP shows escaped on every version.
 
-import { conflictedProjects } from "../fixtures/conflicts.mjs";
 import { hostileProject } from "../fixtures/hostile.mjs";
 import { emptyLibrary } from "../fixtures/root.mjs";
 import { tabTo } from "../lib/focus.mjs";
@@ -15,7 +14,7 @@ import { expectNoCspViolation, expectNothingReported } from "./steps/csp.mjs";
 export const templateVersions = {
   name: "template-versions",
   inDefaultRun: true,
-  fixtures: [emptyLibrary, conflictedProjects, hostileProject],
+  fixtures: [emptyLibrary, hostileProject],
   drive,
 };
 
@@ -25,7 +24,7 @@ const RELEASES = ["1.1", "1.0"];
 /** The template's target as the page must show it, and as it must never show; written here, not derived, so a
  * fixture that planted nothing fails. The library refuses RLO and ZWSP in a target, so NBSP is its one. */
 const SHOWN_TARGET = String.raw`ev\u{a0}il.txt`;
-const RAW_TARGET = "ev il.txt";
+const RAW_TARGET = "ev\u00a0il.txt";
 const READ_ONLY = "Released version, read-only";
 const SHOW_LATEST = "Show the latest";
 const TYPED = "typed by the driver";
@@ -52,11 +51,11 @@ async function drive(visit) {
   for (const version of RELEASES) {
     await expectArrowDownOpens(visit, version);
   }
-  await expectNoCspViolation(visit);
+  await expectNoCspViolation(visit, "the document before the reload");
   await expectKeptThroughHistory(visit);
   await expectShowTheLatestFocusesTheSelector(visit);
   await expectStayKeepsTheLatest(visit);
-  await expectNoCspViolation(visit);
+  await expectNoCspViolation(visit, "the document after the reload");
   expectNothingReported(visit);
 }
 

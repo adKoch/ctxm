@@ -1,6 +1,6 @@
-// Adds to a root with a library (conflicts.mjs) a template `hostile` and a project whose folder name, and whose
-// managed file's name and content, hold RLO (U+202E), ZWSP (U+200B) and NBSP (U+00A0); an update leaves its file
-// conflicted. The library refuses RLO and ZWSP in a template's target, so the file's name holds only NBSP.
+// Adds to a root with a library (`emptyLibrary`, root.mjs) a template `hostile` and a project whose folder name, and
+// whose managed file's name and content, hold RLO (U+202E), ZWSP (U+200B) and NBSP (U+00A0); an update leaves its
+// file conflicted. The library refuses RLO and ZWSP in a template's target, so the file's name holds only NBSP.
 
 import { join } from "node:path";
 import { CONFLICTS_LEFT } from "./root.mjs";

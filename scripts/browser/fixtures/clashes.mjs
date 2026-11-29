@@ -8,9 +8,9 @@
 //   the check for a release that removes the clash opens it and cannot, so the clashes stay unread. No move of the
 //   project's own reaches `ruby@1.1` (the link is inside `tools`), so the library still lists its templates.
 
-import { realpathSync, rmSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { join } from "node:path";
 import { HOSTILE_PROJECT } from "./hostile.mjs";
+import { deleteLibraryFile } from "./library-file.mjs";
 
 /** The three projects' folders under the root. */
 export const CLASH_PROJECTS = {
@@ -108,20 +108,5 @@ function loseReleaseTree(root, release) {
     throw new Error(`fixture: ${release} has the library head's tree; release another template after it`);
   }
   const object = root.git("rev-parse", "--git-path", `objects/${tree.slice(0, 2)}/${tree.slice(2)}`).trim();
-  rmSync(libraryFile(root, object));
-}
-
-/**
- * The file a path git answered names, resolved through any link, refused unless it lies under the root's library: a
- * fixture deletes nothing outside its own root, whatever repository git found. A missing file is refused too.
- * @param {import("./root.mjs").Root} root @param {string} path as git printed it, from the library's folder
- */
-function libraryFile(root, path) {
-  const library = realpathSync(join(root.folder, "lib"));
-  const file = realpathSync(resolve(library, path));
-  const inside = relative(library, file);
-  if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) {
-    throw new Error("fixture: git named a file outside the root's library; nothing was deleted");
-  }
-  return file;
+  deleteLibraryFile(join(root.folder, "lib"), object);
 }
