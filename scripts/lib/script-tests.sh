@@ -10,6 +10,7 @@ readonly BROWSER_GUARD_TESTS=(
   scripts/browser/tests/call-sites.test.mjs
   scripts/browser/tests/children.test.mjs
   scripts/browser/tests/devtools.test.mjs
+  scripts/browser/tests/fixtures.test.mjs
   scripts/browser/tests/guards.test.mjs
   scripts/browser/tests/listeners.test.mjs
   scripts/browser/tests/start.test.mjs

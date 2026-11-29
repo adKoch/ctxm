@@ -4,11 +4,17 @@
 
 import { join } from "node:path";
 import { conflictedProjects } from "../fixtures/conflicts.mjs";
+import { emptyLibrary } from "../fixtures/root.mjs";
 import { sleep } from "../lib/page.mjs";
 import { backLeaving, clickLeaving, openApp, openConflict, projectLinks, typeMergeResult } from "../lib/screens.mjs";
 import { expectNoCspViolation, expectOnlyTheControlReported, expectTheControlViolation } from "./steps/csp.mjs";
 
-export const mergeConflicts = { name: "merge-conflicts", inDefaultRun: true, fixtures: [conflictedProjects], drive };
+export const mergeConflicts = {
+  name: "merge-conflicts",
+  inDefaultRun: true,
+  fixtures: [emptyLibrary, conflictedProjects],
+  drive,
+};
 
 const MERGE_VIEW_LAYOUT = `(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect();return [Math.round(b.x),Math.round(b.y),Math.round(b.width),Math.round(b.height)]};return {merge:r('.merge'),a:r('.cm-merge-a'),b:r('.cm-merge-b'),gutterA:r('.cm-merge-a .cm-gutters'),changed:document.querySelectorAll('.cm-changedLine').length,revert:document.querySelectorAll('.cm-merge-revert button').length,tab:getComputedStyle(document.querySelector('.cm-merge-a .cm-content')).tabSize,textA:document.querySelector('.cm-merge-a .cm-content').innerText,textB:document.querySelector('.cm-merge-b .cm-content').innerText}})()`;
 const PRESS_REVERT_ARROWS = `(()=>{const bs=[...document.querySelectorAll('.cm-merge-revert button')];bs.reverse().forEach(b=>b.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0})));return bs.length})()`;

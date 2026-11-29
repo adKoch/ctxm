@@ -5,13 +5,14 @@ import EditableDescription from "../lib/description/EditableDescription.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import LineageSections from "../lib/lineage/LineageSections.svelte";
 import { setMarkdownHeading } from "../lib/markdown/headings";
-import type { ScreenContext } from "../lib/navigation";
+import type { Screen, ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
-import Badge from "../lib/ui/Badge.svelte";
+import TemplateEntries from "../lib/template-page/TemplateEntries.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
 import ReleasedVersion from "../lib/versions/ReleasedVersion.svelte";
+import { askSelectorFocus, forgetSelectorFocus, selectorFocusAsked } from "../lib/versions/selector-focus";
 import VersionSelector from "../lib/versions/VersionSelector.svelte";
 
 /** `version`: an earlier version, shown read-only; none for the latest (REQ-010 §2.7). */
@@ -30,8 +31,19 @@ const templateOrNothing = $derived(template.catch(() => null));
 // The library's commit after this screen's last save: the next save is read at it (a save moves the library on).
 let savedAt: { template: string; commit: string } | null = null;
 
-function chooseVersion(chosen: Version | undefined) {
-  context.open(chosen === undefined ? { kind: "template", name } : { kind: "template", name, version: chosen });
+const selectorFocused = selectorFocusAsked();
+forgetSelectorFocus();
+
+/**
+ * Opens the template at a version, none for the latest. The control that asked (the selector, "Show the latest") goes
+ * with this screen, so the new screen's selector takes the focus (web-ui rule 11).
+ */
+function openVersionFocusingSelector(chosen: Version | undefined) {
+  context.open(atVersion(chosen), askSelectorFocus);
+}
+
+function atVersion(chosen: Version | undefined): Screen {
+  return chosen === undefined ? { kind: "template", name } : { kind: "template", name, version: chosen };
 }
 
 // Every template the library lists is local until subscriptions come (ADR-005), so each one offers Edit.
@@ -65,7 +77,12 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
   {#await releases}
     <p>Loading the versions…</p>
   {:then listed}
-    <VersionSelector releases={listed.versions} selected={version} choose={chooseVersion} />
+    <VersionSelector
+      releases={listed.versions}
+      selected={version}
+      choose={openVersionFocusingSelector}
+      focused={selectorFocused}
+    />
   {:catch error}
     <ErrorBox {error} />
   {/await}
@@ -73,7 +90,7 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
     <p>Loading the template…</p>
   {:then found}
     {#if found.version !== null}
-      <ReleasedVersion version={found.version} showLatest={() => chooseVersion(undefined)} />
+      <ReleasedVersion version={found.version} showLatest={() => openVersionFocusingSelector(undefined)} />
     {/if}
     <Card>
       {#snippet header()}
@@ -99,50 +116,7 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
       </Card>
     {/if}
 
-    <Card>
-      {#snippet header()}
-        <h3>Entries</h3>
-        {#if !earlier}
-          <Button onclick={() => context.open({ kind: "edit-template", name: found.name })}>Edit template</Button>
-        {/if}
-      {/snippet}
-      {#if earlier}
-        <p class="muted">Fragments are not opened from a released version: the library shows them as they are now.</p>
-      {/if}
-      {#if found.items.length === 0}
-        <p>No entries.</p>
-      {:else}
-        <ol class="items">
-          {#each found.items as item, index (index)}
-            <li>
-              {#if item.kind === "link"}
-                <Badge tone="accent">link</Badge>
-                <Button variant="link" onclick={() => context.open({ kind: "template", name: item.template })}>
-                  <Shown label={item.template} wrap="anywhere" />
-                </Button>
-              {:else}
-                <Badge tone="info">fragment</Badge>
-                {#if earlier}
-                  <Shown label={item.fragment} wrap="anywhere" />
-                {:else}
-                  <Button variant="link" onclick={() => context.open({ kind: "fragment", path: item.fragment })}>
-                    <Shown label={item.fragment} wrap="anywhere" />
-                  </Button>
-                {/if}
-                <span class="target">
-                  <span aria-hidden="true">→</span>
-                  <Shown label={item.target} wrap="anywhere" />
-                </span>
-                <Badge>{item.mergeType ?? "default"}</Badge>
-                {#if item.render}
-                  <Badge tone="warning">rendered</Badge>
-                {/if}
-              {/if}
-            </li>
-          {/each}
-        </ol>
-      {/if}
-    </Card>
+    <TemplateEntries name={found.name} items={found.items} {earlier} open={context.open} />
 
     {#if found.variables.length > 0}
       <Card>
@@ -165,21 +139,5 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
 <style>
 h3 {
   margin: 0;
-}
-.items {
-  list-style: none;
-  padding: 0;
-}
-.items li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--color-border);
-  min-width: 0;
-}
-.items li:last-child {
-  border-bottom: none;
 }
 </style>

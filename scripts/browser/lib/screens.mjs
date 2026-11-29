@@ -55,6 +55,15 @@ export function titleStarts(heading) {
 }
 
 /**
+ * An address the tab came to, as a verdict may name it: one holding the token is only said to (the token stays out of
+ * logs, wiki/pages/web-ui/checks/browser-drivers/boundary.md).
+ * @param {string} address
+ */
+export function addressInVerdict(address) {
+  return address.includes("token") ? "an address holding the token" : address;
+}
+
+/**
  * Waits until the app shows a screen, whichever, and the screen's text stops changing: after a reload or a step in
  * history, where the driver expects one screen and a break would show another.
  * @param {import("./page.mjs").Page} page @returns {Promise<{ address: string, text: string }>} where the tab is, and

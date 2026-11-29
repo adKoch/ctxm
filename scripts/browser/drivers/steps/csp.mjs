@@ -41,13 +41,14 @@ export function expectNothingReported({ page, report }) {
 }
 
 /**
- * The collector in the page saw no violation since the document loaded (or since the control).
- * @param {import("../../lib/visit.mjs").Visit} visit
+ * The collector in the page saw no violation since the document loaded (or since the control); `document` says which
+ * one, for a driver that checks more than the last.
+ * @param {import("../../lib/visit.mjs").Visit} visit @param {string} [document] the document the verdict names
  */
-export async function expectNoCspViolation({ page, report }) {
+export async function expectNoCspViolation({ page, report }, document = "the last document") {
   const reported = await page.cspViolations();
   report.log("CSP VIOLATIONS:", JSON.stringify(reported));
-  report.expect(reported.length === 0, "no CSP violation on the last document");
+  report.expect(reported.length === 0, `no CSP violation on ${document}`);
 }
 
 /** @param {string} entry */

@@ -1,6 +1,6 @@
 ---
 covers: [scripts/browser/drivers/steps/tour.mjs, scripts/browser/drivers/steps/controls.mjs, scripts/browser/lib/in-page/**, scripts/browser/lib/look.mjs, scripts/browser/lib/focus.mjs, scripts/browser/lib/screens.mjs]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Adding a screen to the tour
 
@@ -9,9 +9,10 @@ and what those drivers must keep; what they check is in `README.md`.
 
 ## Adding a screen, or an address of one
 1. Add `{ name, address, heading }` to `tourOf` in `drivers/steps/tour.mjs`; `name` reads after "the" in a verdict.
-2. When the screen shows something the two fixtures do not make, add a fixture to `TOUR_FIXTURES`. A template's
-   version (REQ-010 §2.7) is one such entry: a fixture that releases `rust` (`root.ctxm(".", ["template", "release",
-   …])`), then `{ name: "template version", address: "#/template/rust/<the version's form>", heading: … }`.
+2. When the screen shows something the fixtures do not make, add a fixture to `TOUR_FIXTURES`; a template it adds
+   is released (`root.release`) before a project applies it. The template version entry
+   (`#/template/rust/version/1.0`) uses the release `conflictedProjects` makes; the clash entries use
+   `clashedProjects`.
 3. Run `scripts/browser-check.sh addresses look keyboard`. A new kind of box that scrolls by itself so the page does
    not joins `SCREEN_BOXES` (`lib/screens.mjs`); one that scrolls on purpose (a graph, an editor) does not.
 4. A check of the page's look that runs in the page goes into a file of `lib/in-page/` (no imports, its entry

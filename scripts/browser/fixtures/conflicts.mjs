@@ -1,6 +1,7 @@
-// The projects the merge drivers resolve: a template `rust` of three files (LF, CRLF, tab-indented) applied to
-// `game`, `site` and `gone`; `game` edited and left conflicted in all three by an update, `site` with a local edit
-// and an incoming update, `gone` deleted from disk. A driver resolves the conflicts, so every run needs a fresh root.
+// The projects the merge drivers resolve: a template `rust` of three files (LF, CRLF, tab-indented) released at 1.0
+// and applied to `game`, `site` and `gone`; `game` edited and left conflicted in all three by an update to 1.1,
+// `site` with a local edit and an incoming update, `gone` deleted from disk. A driver resolves the conflicts, so every
+// run needs a fresh root.
 
 import { rmSync } from "node:fs";
 import { join } from "node:path";
@@ -25,12 +26,12 @@ const SECOND = {
   "tabs.txt": "a\n\tb LIB\n\t\tc\n",
 };
 
-/** @param {import("./root.mjs").Root} root a new root */
+/** @param {import("./root.mjs").Root} root a root that has a library (`emptyLibrary`) */
 export function conflictedProjects(root) {
-  root.ctxm(".", ["library", "init"]);
   root.writeLibrary("templates/rust/template.toml", TEMPLATE);
   writeFragments(root, FIRST);
   root.commit("first");
+  root.release("rust", "1.0");
   for (const project of ["game", "site", "gone"]) {
     root.makeProject(project);
     root.ctxm(project, ["apply", "rust"]);
@@ -41,6 +42,7 @@ export function conflictedProjects(root) {
   root.write("site/CLAUDE.md", "# Rules\n\nBe precise.\nlocal line\n");
   writeFragments(root, SECOND);
   root.commit("second");
+  root.release("rust", "1.1");
   root.ctxm("game", ["update"], CONFLICTS_LEFT);
   rmSync(join(root.folder, "gone"), { recursive: true });
 }

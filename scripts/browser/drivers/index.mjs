@@ -2,11 +2,13 @@
 // (wiki/pages/web-ui/checks/browser-drivers/extending.md).
 
 import { addresses } from "./addresses.mjs";
+import { clashWarning } from "./clash-warning.mjs";
 import { hostileNames } from "./hostile-names.mjs";
 import { keyboard } from "./keyboard.mjs";
 import { look } from "./look.mjs";
 import { mergeConflicts } from "./merge-conflicts.mjs";
 import { mergeInsertion } from "./merge-insertion.mjs";
+import { templateVersions } from "./template-versions.mjs";
 
 /**
  * @typedef {object} Driver
@@ -20,4 +22,13 @@ import { mergeInsertion } from "./merge-insertion.mjs";
  */
 
 /** @type {Driver[]} */
-export const DRIVERS = [mergeConflicts, hostileNames, addresses, look, keyboard, mergeInsertion];
+export const DRIVERS = [
+  mergeConflicts,
+  hostileNames,
+  templateVersions,
+  clashWarning,
+  addresses,
+  look,
+  keyboard,
+  mergeInsertion,
+];
