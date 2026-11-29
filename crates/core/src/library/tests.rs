@@ -18,6 +18,7 @@ mod copy_modes;
 mod copy_refusals;
 mod copying;
 pub(crate) mod counted_listings;
+mod escaped_vector;
 mod flatten_at;
 mod flatten_list;
 mod flattening;

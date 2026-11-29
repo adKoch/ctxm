@@ -3,8 +3,15 @@
 
 import type { ErrorBody, Label } from "../src/lib/api/types.ts";
 
-const ESCAPED_AS_WORD: Record<string, string> = { "\\": "\\\\", '"': '\\"', "\n": "\\n", "\t": "\\t", "\r": "\\r" };
-const ESCAPED_AS_CODE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|(?! )\p{Zs}/u;
+const ESCAPED_AS_WORD: Record<string, string> = {
+  "\0": "\\0",
+  "\\": "\\\\",
+  '"': '\\"',
+  "\n": "\\n",
+  "\t": "\\t",
+  "\r": "\\r",
+};
+const ESCAPED_AS_CODE = /[\p{Cc}\p{Cf}\p{Cn}\p{Co}\p{Cs}\p{Zl}\p{Zp}\p{Grapheme_Extend}]|(?! )\p{Zs}/u;
 
 /** The core's `escaped` (Rust `escape_debug`), as far as the stub's names need it. */
 export function shownOf(raw: string): string {

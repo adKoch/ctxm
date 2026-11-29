@@ -64,7 +64,7 @@ export class ContractExamples {
     return parameters
       .map((parameter) => this.#resolvedParameter(parameter))
       .filter((parameter) => parameter.in === "query")
-      .map(queryParameter);
+      .map((parameter) => queryParameter(parameter, this.#schemas()));
   }
 
   /** Every operation of the contract: its id, its method, its path (`/templates/compose`) and its declared query. */
@@ -88,6 +88,11 @@ export class ContractExamples {
   #operationAt(method: string, path: string): Node | undefined {
     const paths = this.#document.paths as Record<string, Record<string, Node>>;
     return paths[path]?.[method.toLowerCase()];
+  }
+
+  #schemas(): Record<string, Node> {
+    const components = this.#document.components as Record<string, Record<string, Node>>;
+    return components.schemas ?? {};
   }
 
   /** The parameter, following a `$ref` to `components/parameters`. */
@@ -128,11 +133,11 @@ export class ContractExamples {
   }
 }
 
-/** A resolved parameter of the contract as the stub reads it; `values` only for a schema with an inline `enum`. */
-function queryParameter(parameter: Node): QueryParameter {
+/** A resolved parameter of the contract as the stub reads it; `values` only for a schema with an `enum`, inline or behind a `$ref`. */
+function queryParameter(parameter: Node, schemas: Record<string, Node>): QueryParameter {
   const name = String(parameter.name);
   const required = parameter.required === true;
-  const values = (parameter.schema as Node | undefined)?.enum;
+  const values = schemaOf(parameter.schema as Node | undefined, schemas)?.enum;
   return Array.isArray(values) ? { name, required, values: values.map(String) } : { name, required };
 }
 
@@ -181,3 +186,9 @@ export const HOSTILE_MARKDOWN = [
   `an RLO ${String.fromCodePoint(0x202e)} here, a ZWSP ${String.fromCodePoint(0x200b)} here`,
   "",
 ].join("\n");
+
+/** The schema, following a `$ref` to `components/schemas`. */
+function schemaOf(schema: Node | undefined, schemas: Record<string, Node>): Node | undefined {
+  const ref = schema?.$ref;
+  return typeof ref === "string" ? schemas[ref.replace("#/components/schemas/", "")] : schema;
+}
