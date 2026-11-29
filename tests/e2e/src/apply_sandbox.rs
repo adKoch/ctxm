@@ -1,7 +1,6 @@
 //! The sandbox of the `cli_apply*.rs` tests: a temporary home (`cli_sandbox`), a temporary
 //! library and a project folder, and runs of `ctxm -C <project>` with the user's answers on stdin.
 
-use std::collections::BTreeMap;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -11,7 +10,10 @@ use crate::cli_sandbox::{binary, stdout_of, Sandbox};
 use crate::library_repo::{fragment_path, manifest_path, LibraryRepo};
 use crate::unreleased_at_head::pinned_at_head;
 
+mod snapshots;
 mod streams;
+
+pub use snapshots::snapshot_of;
 
 pub struct ApplySandbox {
     sandbox: Sandbox,
@@ -40,6 +42,12 @@ impl ApplySandbox {
     /// user (REQ-010 D7).
     pub fn exact(mut self) -> Self {
         self.exact = true;
+        self
+    }
+
+    /// The library signs its commits at a fixed second (`LibraryRepo::signing_at_a_fixed_second`).
+    pub fn signing_at_a_fixed_second(mut self) -> Self {
+        self.library = self.library.signing_at_a_fixed_second();
         self
     }
 
@@ -154,11 +162,6 @@ impl ApplySandbox {
         }
         pinned_at_head(&self.library, arguments)
     }
-
-    /// Every file of the project with its bytes, `.ctxm/` included.
-    pub fn snapshot(&self) -> BTreeMap<PathBuf, Vec<u8>> {
-        snapshot_of(&self.project)
-    }
 }
 
 /// Runs `command` with `answers` written to its stdin.
@@ -169,24 +172,6 @@ pub fn answered(mut command: Command, answers: &str) -> Output {
     let _ = stdin.write_all(answers.as_bytes());
     drop(stdin);
     child.wait_with_output().expect("ctxm runs")
-}
-
-/// Every file under `folder` with its bytes.
-pub fn snapshot_of(folder: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
-    let mut files = BTreeMap::new();
-    collect(folder, &mut files);
-    files
-}
-
-fn collect(folder: &Path, files: &mut BTreeMap<PathBuf, Vec<u8>>) {
-    for entry in fs::read_dir(folder).expect("readable folder") {
-        let path = entry.expect("entry").path();
-        if path.is_dir() {
-            collect(&path, files);
-        } else {
-            files.insert(path.clone(), fs::read(&path).expect("readable file"));
-        }
-    }
 }
 
 /// The identifier a review printed on its `plan <identifier>` line.

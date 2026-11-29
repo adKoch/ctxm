@@ -3,20 +3,30 @@
 //! a commit or with another commit (`lock_pins::pin_coding_to` writes one into a lock).
 //!
 //! Every abbreviation here has at least four digits and fits exactly the objects the helper
-//! made it for: a longer one is taken where the head's first four are also another object's, so
-//! no test fails for the clock's choice of an id. A search for n digits hashes about 16^n
-//! candidates and stops at a bound; a head that would need more than five digits is refused.
+//! made it for: a longer one is taken where the head's first four are also another object's.
+//! The helpers that abbreviate the head take only a library whose commits are signed at a fixed
+//! second (`LibraryRepo::signing_at_a_fixed_second`), so its ids, and the digits, are the same on
+//! every run and no test fails for the clock's choice of an id.
+//!
+//! A search for n digits expects about 16^n hashes and stops at 16^(n+1): 16^5 for four digits,
+//! 16^6 (about 16.8 million) for five, the most handed out. A search runs out about once in e^16.
 
 use git2::{ObjectType, Oid};
 
-use crate::library_repo::LibraryRepo;
+use crate::library_repo::{LibraryRepo, FIXED_SECOND};
 use crate::release_tags::{release, ReleaseTag};
 
 /// The fewest digits a commit id may be written with.
 const FEWEST_DIGITS: usize = 4;
 
-/// The most digits a helper hands out: about 16^5 hashes find an id sharing five.
+/// The most digits a helper hands out: a search for five expects about 16^5 hashes.
 const MOST_DIGITS: usize = 5;
+
+/// An object a helper stored and the digits a test looks it up by.
+pub struct Abbreviated {
+    pub id: String,
+    pub digits: String,
+}
 
 /// Releases `coding@1.0` at the library's head with an annotated tag and returns the id of the
 /// tag object: an id the library holds that is no commit, though it leads to one.
@@ -50,34 +60,50 @@ pub fn commit_sharing_digits_with_head(library: &LibraryRepo) -> String {
 }
 
 /// Stores a commit on no branch, which is not the head, and a blob whose id starts with the
-/// commit's first four digits; returns those digits, which fit the two only and hold a letter,
-/// and the commit's id. The ids are made from numbers alone, so they are the same on every run
-/// unless the clock's head takes their digits.
-pub fn commit_and_blob_sharing_digits(library: &LibraryRepo) -> (String, String) {
+/// commit's first four digits, which fit the two only and hold a letter; returns the commit.
+/// Both are numbered candidates, and the commit holds the head's tree: their ids are the same on
+/// every run while the fixture's files are, unless a head the clock signed takes their digits.
+pub fn commit_and_blob_sharing_digits(library: &LibraryRepo) -> Abbreviated {
     let commit = unreachable_commit(library);
-    let (id, digits) = store_first_unused(library, ObjectType::Commit, commit);
-    store_sharing_digits(library, &Wanted::blob(&digits), blob("blob"));
-    (digits, id)
+    let stored = store_first_lettered_unused(library, ObjectType::Commit, commit);
+    store_sharing_digits(library, &Wanted::blob(&stored.digits), blob("blob"));
+    stored
 }
 
 /// Stores two blobs whose ids start with the same digits, which no other object of the library
 /// starts with; returns those digits, which fit no commit.
 pub fn blobs_sharing_digits_no_commit_has(library: &LibraryRepo) -> String {
-    let (_, digits) = store_first_unused(library, ObjectType::Blob, blob("first"));
-    store_sharing_digits(library, &Wanted::blob(&digits), blob("second"));
-    digits
+    let first = store_first_lettered_unused(library, ObjectType::Blob, blob("first"));
+    store_sharing_digits(library, &Wanted::blob(&first.digits), blob("second"));
+    first.digits
 }
 
 /// The first digits of the head, as many as it takes for no other object to start with them.
-/// Panics when that is more than `MOST_DIGITS`: another object shares the head's first five,
-/// about once in 16^5 runs per object of the library.
+/// Panics unless the head is signed at `FIXED_SECOND`, and when another object shares the
+/// head's first `MOST_DIGITS`: with fixed ids that fails on every run, never by chance.
 pub fn digits_only_the_head_has(library: &LibraryRepo) -> String {
+    assert_head_signed_at_fixed_second(library);
     let head = library.head();
     let alone = |count: &usize| objects_starting(library, &head[..*count]) == 1;
     match (FEWEST_DIGITS..=MOST_DIGITS).find(alone) {
         Some(count) => head[..count].to_string(),
-        None => panic!("another object starts with the first {MOST_DIGITS} digits of {head}"),
+        None => panic!(
+            "the fixture's fixed ids collide: another object starts with the first \
+             {MOST_DIGITS} digits of the head {head}; change the fixture's files or messages"
+        ),
     }
+}
+
+fn assert_head_signed_at_fixed_second(library: &LibraryRepo) {
+    let head = library
+        .repository()
+        .head()
+        .and_then(|head| head.peel_to_commit());
+    let signed = head.expect("a head commit").committer().when().seconds();
+    assert_eq!(
+        signed, FIXED_SECOND,
+        "the head is signed by the clock: build the fixture with `signing_at_a_fixed_second`"
+    );
 }
 
 /// The digits an object of `kind` is looked for by, and the kind.
@@ -112,25 +138,25 @@ fn unreachable_commit(library: &LibraryRepo) -> impl Fn(u32) -> Vec<u8> + '_ {
     }
 }
 
-/// Stores the first candidate, as an object of `kind`, whose first four digits hold a letter (so
-/// their upper case differs) and start no object of the library; returns its id and the digits.
-fn store_first_unused(
+/// Stores the first candidate, as an object of `kind`, whose first four digits hold a letter and
+/// start no object of the library; returns it with those digits. The letter is for a test that
+/// gives the digits in upper case; a test that does not is served by them as well.
+fn store_first_lettered_unused(
     library: &LibraryRepo,
     kind: ObjectType,
     candidate: impl Fn(u32) -> Vec<u8>,
-) -> (String, String) {
+) -> Abbreviated {
     let unused = |content: Vec<u8>| {
         let id = id_of(kind, &content);
         let digits = id[..FEWEST_DIGITS].to_string();
         let holds_letter = digits.bytes().any(|digit| digit.is_ascii_alphabetic());
         let usable = holds_letter && objects_starting(library, &digits) == 0;
-        usable.then_some((content, id, digits))
+        usable.then_some((content, Abbreviated { id, digits }))
     };
     let mut candidates = (0..bound(FEWEST_DIGITS)).map(candidate);
-    let found = candidates.find_map(unused).expect("an id no object shares");
-    let (content, id, digits) = found;
+    let (content, stored) = candidates.find_map(unused).expect("an id no object shares");
     write_object(library, kind, &content);
-    (id, digits)
+    stored
 }
 
 /// Stores the first candidate whose id, as an object of the kind wanted, starts with its

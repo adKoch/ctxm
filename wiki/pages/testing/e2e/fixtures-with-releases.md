@@ -1,5 +1,5 @@
 ---
-covers: [tests/e2e/src/release_tags.rs, tests/e2e/src/released_templates.rs, tests/e2e/src/release_writing.rs, tests/e2e/src/legacy_sandbox.rs, tests/e2e/src/lock_pins.rs, tests/e2e/src/object_ids.rs, tests/e2e/src/two_versions.rs, tests/e2e/src/two_versions/clashing.rs, tests/e2e/src/unread_clashes.rs, tests/e2e/src/draft_sandbox.rs, tests/e2e/src/expected_runs.rs]
+covers: [tests/e2e/src/library_repo.rs, tests/e2e/src/release_tags.rs, tests/e2e/src/released_templates.rs, tests/e2e/src/release_writing.rs, tests/e2e/src/legacy_sandbox.rs, tests/e2e/src/lock_pins.rs, tests/e2e/src/object_ids.rs, tests/e2e/src/two_versions.rs, tests/e2e/src/two_versions/clashing.rs, tests/e2e/src/unread_clashes.rs, tests/e2e/src/draft_sandbox.rs, tests/e2e/src/expected_runs.rs]
 reviewed: 2026-11-29
 ---
 # Fixtures with releases, locks and drafts
@@ -20,9 +20,12 @@ Libraries with releases, projects with pins, drafts and own parts.
   (`blobs_sharing_digits_no_commit_has`) shares, and an unreachable commit with a blob sharing its digits
   (`commit_and_blob_sharing_digits`, digits with a letter). Each hashes candidates and writes only the one found. The
   head's digits (`digits_only_the_head_has`) are at least four and as many more as it takes for no other object to
-  start with them, so no test fails for the clock's choice of ids; at most five, so no search outgrows about 16^5
-  hashes (a head needing more is refused, about once in 16^5 runs per object). `object_ids_distinct.rs` checks it
-  on a head made with `LibraryRepo::commit_all_at`, the same on every run.
+  start with them, at most five. The head helpers take only a library whose commits are signed at one fixed second in 2023
+  (`LibraryRepo::signing_at_a_fixed_second`, used by `coding_released`, `locked_by_0_7` and the pin tests'
+  `unapplied`; commits the clock signs later in a test stay newer), whose ids are the same on every run, so no test fails for the clock's choice of ids: a head that
+  needed more than five digits would fail on every run, and its fixture would be changed. A search for n digits
+  expects about 16^n hashes and stops at 16^(n+1), so at five digits about 16.8 million at worst.
+  `object_ids_distinct.rs` checks the rule on such a library.
 - Two versions of a template (`two_versions`): `two_versions_library_of(&Clashing)` names the clashing template, its
   fragment and its target (`CODING` is the usual); `two_versions_under_tools_of` adds `python` released as 1.0 and
   1.1 and `tools` linking `python@1.0`. The server's `clash_support.rs` builds on them; `release_python` takes the

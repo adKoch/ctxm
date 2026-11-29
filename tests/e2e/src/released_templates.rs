@@ -65,9 +65,9 @@ pub fn release_template(library: &LibraryRepo, made: &TemplateRelease) -> String
 }
 
 /// A new library holding `coding`, released as 2.0 at time 100 at its only commit; returns that
-/// commit too.
+/// commit too. Its commits are signed at a fixed second, so their ids are the same on every run.
 pub fn coding_released() -> (LibraryRepo, String) {
-    let library = LibraryRepo::init();
+    let library = LibraryRepo::init().signing_at_a_fixed_second();
     let commit = release_template(&library, &coding("2.0", 100));
     (library, commit)
 }

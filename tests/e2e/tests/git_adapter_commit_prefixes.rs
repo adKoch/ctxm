@@ -48,16 +48,16 @@ fn an_abbreviation_that_fits_no_commit_opens_nothing_whatever_else_it_fits() {
 #[test]
 fn an_abbreviation_that_fits_one_commit_and_another_object_opens_the_commit() {
     let (library, _) = coding_released();
-    let (digits, commit) = commit_and_blob_sharing_digits(&library);
-    let upper_case = digits.to_ascii_uppercase();
-    assert_ne!(upper_case, digits, "the digits hold no letter");
+    let commit = commit_and_blob_sharing_digits(&library);
+    let upper_case = commit.digits.to_ascii_uppercase();
+    assert_ne!(upper_case, commit.digits, "the digits hold no letter");
 
     let adapter = library.open();
 
     let opened = adapter.open_commit(&upper_case);
 
     let at_commit = opened.expect("no error").expect("the commit opened");
-    assert_eq!(at_commit.commit, commit);
+    assert_eq!(at_commit.commit, commit.id);
 }
 
 // catches: an abbreviation of two commits refused as a failure of the library, which a caller
