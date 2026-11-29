@@ -39,3 +39,18 @@
   the record's Decide list: what 0.8.0 ships for questions 1-12 stands; the ones marked "fix after" or "Your call"
   (5, 7, 8, 9, 12) and the owner's own steps (collector review, ADR-023, the advisories update, the install) stay open
   after the release.
+
+## The owner, after the release
+> yes, let's do them and in the meantime let's install the new version
+
+- Main: the 97 class A cleanups of `ctxm/main/proposals-sort-0.8.md` go to `planner` (task `v0.8-cleanups-plan`); the
+  owner asked for the install, so main runs `scripts/install.sh` (default folder `~/.local/bin`).
+
+## The owner, on where the library lives
+> let's make a ~/projects/ctxm-templates and host it there. Let's also make it a private repo in github and push there
+
+- Main: the real library was ctxm's default folder `~/.local/share/ctxm/library` (head 907e900, 53 commits, no
+  remote); the config had been pointed at a probe's folder (`ctxm/tmp/AD-REQ-009-A8-collector-0-8-lock/probe2/lib`).
+  Cloned to `~/projects/ctxm-templates`, scanned for secrets (none), created `github.com/adKoch/ctxm-templates`
+  (private) and pushed `main`; `ctxm config library /home/adam/projects/ctxm-templates`. `ctxm status` exits 0, every
+  managed file unchanged. The old default folder is kept as it is.
