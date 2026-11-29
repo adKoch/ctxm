@@ -241,3 +241,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 10:20: 4Kc fix r1 done (3cdf29ba); inspector r2 running. v0.8-T5-defects running.
 - 10:27: 4Kc r2: inspector 1 blocking; fix r2 running (round 2 of 3). v0.8-T5-defects running.
 - 10:28: v0.8-T5-defects submitted (9edec051); inspector ∥ reviewer r1. 4Kc fix r2 running.
+- 10:33: T5-defects review r1 PASS (all 8 drivers ok; D2/D3 seeded break fails the new driver); inspector r1 running. 4Kc fix r2 running.
+- 10:35: T5-defects r1: inspector 1 blocking (known); fix r1 running (round 1 of 3). 4Kc fix r2 running.
