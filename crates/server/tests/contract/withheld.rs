@@ -108,3 +108,54 @@ fn a_denylisted_files_draft_preview_withholds_its_content_lines_and_diff() {
     );
     assert!(!reply.text().contains("KEY"), "{}", reply.text());
 }
+
+/// A mark no reply holds unless a file's content reached it.
+const MARK: &str = "WITHHELD-MARK-4f1c9e";
+
+/// Template `marked` (`.env` and `notes.md`, the same text holding the mark) applied to the
+/// project, which edits both, the mark kept in the new lines too.
+fn marked_and_edited() -> (ApplySandbox, Served) {
+    let sandbox = ApplySandbox::empty();
+    let entries = "[[entry]]\nfragment = \"marked/.env\"\ntarget = \".env\"\n\n[[entry]]\nfragment = \"marked/notes.md\"\ntarget = \"notes.md\"\n";
+    sandbox.template("marked", entries);
+    let before = format!("KEY={MARK}-before\n");
+    let after = format!("KEY={MARK}-after\n");
+    sandbox.fragment("marked/.env", before.as_bytes());
+    sandbox.fragment("marked/notes.md", before.as_bytes());
+    sandbox.commit();
+    let applied = sandbox.answering("y\n", &["apply", "marked"]);
+    assert_eq!(exit_code(&applied), 0, "{}", stderr_of(&applied));
+    sandbox.project_file(".env", after.as_bytes());
+    sandbox.project_file("notes.md", after.as_bytes());
+    let server = Served::start(&sandbox);
+    (sandbox, server)
+}
+
+fn local_diff_of(
+    sandbox: &ApplySandbox,
+    server: &Served,
+    file: &str,
+) -> (serde_json::Value, String) {
+    let query = format!("{}&file={}", project_query(sandbox), encoded(file));
+    let reply = server.get(&format!("/projects/diff{query}"));
+    (contract().check("getLocalDiff", &reply), reply.text())
+}
+
+// catches: the content of a denylisted file's local edit reaching the `getLocalDiff` reply.
+#[test]
+fn a_denylisted_files_local_diff_reply_never_holds_its_content() {
+    let (sandbox, server) = marked_and_edited();
+    let (body, text) = local_diff_of(&sandbox, &server, ".env");
+    assert_eq!(body["files"][0]["withheld"], json!(true), "{text}");
+    assert!(!text.contains(MARK), "{text}");
+}
+
+// catches: a fixture whose mark no reply shows, so the test above would pass on a leak.
+#[test]
+fn a_plain_files_local_diff_reply_holds_the_same_content() {
+    let (sandbox, server) = marked_and_edited();
+    let (body, text) = local_diff_of(&sandbox, &server, "notes.md");
+    assert_eq!(body["files"][0]["withheld"], json!(false), "{text}");
+    let shown = strings(&body["files"][0]["lines"]);
+    assert!(shown.iter().any(|line| line.contains(MARK)), "{shown:?}");
+}
