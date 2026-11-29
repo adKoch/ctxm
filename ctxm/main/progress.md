@@ -224,3 +224,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 23:40: 4Ka merged (e5046bb3). Started 4Kb (worktree ../context-manager-wt/REQ-010-4Kb-server-followups) ∥ 4N (../context-manager-wt/REQ-010-4N-library-read-nits), both from e5046bb3. Queue: 4Kc after 4Kb; 4Kd after 4Kb and 4N; then T-4 ∥ T-5, docs follow-ups, W3, AD-T-C, 6A, final test, RC.
 - 2026-11-29 08:52: session restarted; 4Kb and 4N had stopped with uncommitted work in their worktrees; both resumed (round 1, no submission yet).
 - 09:07: 4Kb submitted (c67be1ce); inspector ∥ reviewer r1. 4N running.
+- 09:12: 4Kb review r1 PASS (no defects); inspector r1 running; the known code-field compare waits for the fix round.
+- 09:14: 4Kb r1: inspector 3 blocking; fix r1 (problem-solver) running, round 1 of 3. 4N running.
