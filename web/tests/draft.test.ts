@@ -79,9 +79,7 @@ describe("the draft screen", () => {
     expect(row(app.root, "CLAUDE.md")?.querySelector(".unmanaged")).toBeNull();
 
     await click(app.root, "show docs.md");
-    expect(noteSaying(app.root, "note", "kept as it is; no longer managed")).toContain(
-      "kept as it is; no longer managed",
-    );
+    expect(noteSaying(app.root, "note", "kept as it is; no longer managed")).toBeDefined();
     expect(sources(app.root)).toEqual(["already in the file"]);
     expect(app.root.querySelector(".no-difference")).not.toBeNull();
   });

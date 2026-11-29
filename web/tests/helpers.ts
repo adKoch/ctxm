@@ -65,10 +65,8 @@ export function recordingClient(stub = new ContractStub()): { api: ApiClient; ca
   return { api, calls };
 }
 
-/**
- * A stub library with templates that hold only links, created in the order given (a linked one first) or, for a
- * template the stub already lists, saved with those links in place of its entries.
- */
+/** A stub library with templates that hold only links, created in the order given (a linked one first) or, for a
+ * template the stub already lists, saved with those links in place of its entries. */
 export async function linkedStub(links: [name: string, linked: string[]][]): Promise<ContractStub> {
   const stub = new ContractStub();
   const { api } = recordingClient(stub);

@@ -24,7 +24,8 @@ function casesOf(text: string): { codePoints: string; printed: string; raw: stri
 }
 
 describe("the stub's shownOf", () => {
-  // catches: the stub printing a hostile character (NUL, a combining mark, an unassigned code point, an RLO) otherwise than the core's escaped, so a label's shown text differs from the server's.
+  // catches: the stub printing a hostile character (NUL, a combining mark, an unassigned code point, an RLO)
+  // otherwise than the core's escaped, so a label's shown text differs from the server's.
   it("prints the shared vector as the core's escaped does", () => {
     for (const { codePoints, printed, raw } of casesOf(file)) {
       expect([codePoints, shownOf(raw)]).toEqual([codePoints, printed]);

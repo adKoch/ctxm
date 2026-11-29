@@ -5,9 +5,9 @@ use std::path::PathBuf;
 
 use crate::library::escaped;
 
-/// catches: the core's `escaped` printing a hostile character (NUL, a combining mark, an unassigned
-/// code point, an RLO) otherwise than the vector says, so the stub's `shownOf`, which follows the
-/// vector, answers other than the server.
+// catches: the core's `escaped` printing a hostile character (NUL, a combining mark, an unassigned
+// code point, an RLO) otherwise than the vector says, so the stub's `shownOf`, which follows the
+// vector, answers other than the server.
 #[test]
 fn escaped_prints_the_shared_vector_as_the_file_says() {
     for line in cases() {

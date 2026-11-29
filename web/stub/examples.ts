@@ -133,12 +133,22 @@ export class ContractExamples {
   }
 }
 
-/** A resolved parameter of the contract as the stub reads it; `values` only for a schema with an `enum`, inline or behind a `$ref`. */
+/** A resolved parameter as the stub reads it; `values` only for a schema with an `enum`, inline or behind a `$ref`. */
 function queryParameter(parameter: Node, schemas: Record<string, Node>): QueryParameter {
   const name = String(parameter.name);
   const required = parameter.required === true;
   const values = schemaOf(parameter.schema as Node | undefined, schemas)?.enum;
   return Array.isArray(values) ? { name, required, values: values.map(String) } : { name, required };
+}
+
+/** The schema, following a `$ref` to `components/schemas`; throws for a `$ref` to no schema. */
+function schemaOf(schema: Node | undefined, schemas: Record<string, Node>): Node | undefined {
+  const ref = schema?.$ref;
+  const resolved = typeof ref === "string" ? schemas[ref.replace("#/components/schemas/", "")] : schema;
+  if (typeof ref === "string" && resolved === undefined) {
+    throw new Error(`no schema ${ref} in the contract`);
+  }
+  return resolved;
 }
 
 // The stub's Markdown files, which the contract's examples lack (REQ-003 §4): one with every block a preview
@@ -186,9 +196,3 @@ export const HOSTILE_MARKDOWN = [
   `an RLO ${String.fromCodePoint(0x202e)} here, a ZWSP ${String.fromCodePoint(0x200b)} here`,
   "",
 ].join("\n");
-
-/** The schema, following a `$ref` to `components/schemas`. */
-function schemaOf(schema: Node | undefined, schemas: Record<string, Node>): Node | undefined {
-  const ref = schema?.$ref;
-  return typeof ref === "string" ? schemas[ref.replace("#/components/schemas/", "")] : schema;
-}

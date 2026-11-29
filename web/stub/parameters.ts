@@ -13,7 +13,7 @@ const API_BASE = "/api/v1";
 const SHOWN_NAME_LENGTH = 40;
 
 /** The request's path below `/api/v1`: the contract's key for its operation. */
-export function apiPath(url: URL): string {
+function apiPath(url: URL): string {
   return url.pathname.startsWith(API_BASE) ? url.pathname.slice(API_BASE.length) : url.pathname;
 }
 
