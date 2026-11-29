@@ -266,3 +266,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 14:43: 6A submitted (07c7cf7f); reviewer r1 running (inspector skipped: data values, per the plan). Pre-RC fixes running.
 - 14:50: 6A merged (32f1dcd5). Pre-RC fixes running. Next: final test after it, RC.
 - 14:54: pre-RC fixes submitted; inspector ∥ reviewer r1.
+- 14:58: pre-RC fixes review r1 PASS; inspector r1 running.
+- 14:59: pre-RC fixes r1: 0 blocking, 7 nits; fix r1 on the same branch before the merge.
