@@ -6,8 +6,9 @@
 use std::ffi::OsString;
 
 use clap::error::ErrorKind;
+use ctxm_core::library::escaped_within;
 
-use crate::error::{escaped_within, CliError};
+use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 

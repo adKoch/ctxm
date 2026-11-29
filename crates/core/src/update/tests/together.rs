@@ -2,11 +2,12 @@
 //! keeps both templates' parts and the owner's edits.
 
 use super::{builtins, edit, file, text};
-use crate::apply::{plan_apply, ApplyRequest};
+use crate::apply::ApplyRequest;
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{
     compose_update, load_history, AppliedTemplate, ProjectFiles, TemplatePin, UpdatedFiles,
 };
+use crate::library::tests::apply_at_commit::plan_first_in_any_commit;
 use crate::library::tests::memory_store::MemoryStore;
 use crate::library::Library;
 use crate::update::{plan_update, UpdateChange, UpdatePlan, UpdateRequest};
@@ -79,7 +80,7 @@ fn applied_together() -> MemoryProject {
         values: &values,
         project: &builtins(),
     };
-    let applied = plan_apply(Library::of(&library), &project, &request).unwrap();
+    let applied = plan_first_in_any_commit(&library, &project, &request).unwrap();
     project.write_all(applied.write_plan()).unwrap();
     list_b(&mut project);
     let together = update(&library, &project, "c1c1");

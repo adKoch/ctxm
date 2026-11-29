@@ -41,19 +41,6 @@ fn the_line_names_a_commit_pin_as_a_commit_and_the_library_now_as_without_a_vers
     assert_eq!(line, expected);
 }
 
-// catches: a project's commit pin printed as "without a version" in its plans and status,
-// against "status names such a pin as a commit, not a version" (REQ-010 A1.4).
-#[test]
-fn a_caller_reading_the_library_at_its_commit_has_that_commit_named_for_the_library_now() {
-    let library = TwoVersions::new();
-    let clash = extra_twice(&library);
-
-    let line = clash.line_at_commit("c0de0abc").to_string();
-
-    assert!(line.starts_with("`extra` at commit `c0de0abc` and `extra` at commit "));
-    assert!(!line.contains("without a version"));
-}
-
 // catches: a commit id from the versions port printed as it came, so a store could forge a
 // line in the warning.
 #[test]

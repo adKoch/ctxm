@@ -16,7 +16,7 @@ mod writer;
 use super::version::{ReleaseRank, ReleaseTime, Version};
 
 pub use all::AllReleases;
-pub(crate) use listed_once::ListedOnce;
+pub(crate) use listed_once::read_listed_once;
 pub(crate) use listing::{find_release, full_commit_id, open_commit_pinned};
 pub use listing::{open_release, open_version, Releases};
 pub use store::{LibraryAtCommit, OpenCommitError, ReleaseStore};

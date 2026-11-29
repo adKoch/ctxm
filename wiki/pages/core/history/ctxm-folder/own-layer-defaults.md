@@ -30,7 +30,7 @@ version 7"). A part reading a default is then refused as 0.7 refused it, with no
 `UnapplyError::OwnPartUnrendered` prints the render error naming `.ctxm/own/<target>` and the variables nothing fills,
 and the way out: `ctxm update` first, then unapply again; a template the library no longer holds is to be brought
 back, or ctxm pointed at the library that holds it. That
-update is not up to date once (`is_up_to_date` compares histories, for `update`, `update --all` and the API's incoming alike; untested for the last two): its files are `unchanged` and it writes the
+update is not up to date once (`is_up_to_date` compares histories, for `update`, `update --all` and the API's incoming alike; the core test plans every template, as the last two do: `unapply/tests/own_layer/defaults.rs`): its files are `unchanged` and it writes the
 lock with the table.
 
 ## Checks

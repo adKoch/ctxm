@@ -10,7 +10,7 @@ The test library for layers and the clash warning, and what each test file holds
 - `two_versions.rs`: layers, the winner, a commit pin, one commit, the lineage.
 - `clash_warning.rs`: the clash, the remedy, no remedy, an override, the line.
 - `clash_remedy.rs`: two linkers, another link, a linker linked from a release, every changeable place, one lookup per pair, a template the caller lists now never replaced by a release (`a_template_the_caller_lists_now_is_never_replaced_by_a_release`: callers of `clashes` behave as before).
-- `clash_lines.rs`: commit pins, `line_at_commit`, escaping.
+- `clash_lines.rs`: commit pins, escaping.
 - `clash_groups.rs`: clashes grouped per pair of pins.
 - `history/tests/plan_clash_support.rs`: the plans' clash scenarios (`TwoVersions` with `godot` released linking
   `coding@3.0`, projects pinned as a scenario needs, `read_groups`), used by the plan tests

@@ -11,12 +11,6 @@ use crate::rendering::RenderError;
 pub enum ApplyError {
     /// The template is applied already: bringing it up to date is `update`'s job.
     AlreadyApplied(String),
-    /// `plan_apply` plans a project's first template; one added to a project's templates is
-    /// planned with `plan_applying` (ADR-022 §2).
-    NotFirst {
-        applied: String,
-        requested: String,
-    },
     /// The template has no release to apply or draft at (REQ-010 D7): the owner releases it, or
     /// names a commit on purpose.
     NeverReleased(String),
@@ -45,12 +39,6 @@ impl fmt::Display for ApplyError {
                 formatter,
                 "template `{}` is already applied to this project; use `ctxm update` to bring it up to date",
                 escaped(template)
-            ),
-            Self::NotFirst { applied, requested } => write!(
-                formatter,
-                "cannot plan `{}` as this project's first template: it has template `{}` applied already",
-                escaped(requested),
-                escaped(applied)
             ),
             Self::NeverReleased(template) => write!(
                 formatter,

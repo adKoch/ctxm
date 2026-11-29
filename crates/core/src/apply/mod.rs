@@ -29,12 +29,10 @@ pub use pinned::{plan_applying_to, PinnedApply};
 pub(crate) use plan::{applied_file, managed_file, planned_file};
 pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 
-use crate::history::{
-    load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles, TemplatePin,
-};
+use crate::history::{load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles};
 use crate::library::{clashes_of_plan, flatten_listed, problem_with, Library, PlanClashes};
 use crate::rendering::{ProjectBuiltins, RenderContext};
-use crate::update::{listed_at, plan_added, Added, UpdatePlan, UpdateRequest};
+use crate::update::{listed_at, UpdatePlan, UpdateRequest};
 
 /// What to apply and with which values. `source` and `commit` pin the library the store reads
 /// (the adapter chose the commit when it was opened); they go into the history as they are.
@@ -59,29 +57,7 @@ pub enum Applying {
     Added(UpdatePlan),
 }
 
-/// The plan of applying `request.template` to the project, or the one reason it cannot be
-/// applied: a template the project lists already is refused. Nothing is written: the project is
-/// only read.
-#[cfg_attr(not(test), allow(dead_code))] // the pin-less path only the core tests still plan through
-pub(crate) fn plan_applying(
-    library: Library<'_>,
-    project: &dyn ProjectFiles,
-    request: &ApplyRequest,
-) -> Result<Applying, ApplyError> {
-    let Some(before) = load_history(project)?.filter(|history| !history.templates.is_empty())
-    else {
-        return Ok(Applying::First(plan_apply(library, project, request)?));
-    };
-    refuse_applied(&before.templates, request.template)?;
-    let added = Added {
-        before,
-        request: as_update(request),
-    };
-    let plan = plan_added(library, project, added)?;
-    Ok(Applying::Added(plan))
-}
-
-/// The added template's request: every template of the whole goes to its pin.
+/// The added template's request, as an update's.
 fn as_update<'a>(request: &ApplyRequest<'a>) -> UpdateRequest<'a> {
     UpdateRequest {
         template: request.template,
@@ -92,21 +68,8 @@ fn as_update<'a>(request: &ApplyRequest<'a>) -> UpdateRequest<'a> {
     }
 }
 
-/// The plan of the project's first template (`plan_applying` plans both cases). A project that
-/// has templates is refused: the same one again is an update, another one is added with
-/// `plan_applying`. Nothing is written: the project is only read.
-#[cfg_attr(not(test), allow(dead_code))] // as `plan_applying`
-pub(crate) fn plan_apply(
-    library: Library<'_>,
-    project: &dyn ProjectFiles,
-    request: &ApplyRequest,
-) -> Result<ApplyPlan, ApplyError> {
-    let pin = TemplatePin::Commit(request.commit.to_string());
-    plan_apply_at(library, project, ApplyingAt::new(*request, pin))
-}
-
-/// `plan_apply` for `at.template`, read at the pin it records (`choose_pin`), with the clashes
-/// found from the very templates it flattened.
+/// The plan of the project's first template, read at the pin `at` records (`choose_pin`), with
+/// the clashes found from the very templates it flattened.
 // One step per stage of the apply reads better than parts taking four arguments each: 23 lines.
 fn plan_apply_at(
     library: Library<'_>,
@@ -151,17 +114,12 @@ fn created_paths(targets: &[targets::Target]) -> impl Iterator<Item = &str> {
 }
 
 /// The values the history will hold: those a lock without templates kept, then the request's.
-/// A project with an applied template is refused: this is its first template.
 fn project_values(
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
 ) -> Result<BTreeMap<String, String>, ApplyError> {
     let mut values = match load_history(project)? {
-        Some(history) => {
-            refuse_applied(&history.templates, request.template)?;
-            refuse_added(&history.templates, request.template)?;
-            history.values
-        }
+        Some(history) => history.values,
         None => BTreeMap::new(),
     };
     values.extend(request.values.clone());
@@ -175,16 +133,6 @@ fn refuse_applied(applied: &[AppliedTemplate], requested: &str) -> Result<(), Ap
         return Err(ApplyError::AlreadyApplied(requested.to_string()));
     }
     Ok(())
-}
-
-fn refuse_added(applied: &[AppliedTemplate], requested: &str) -> Result<(), ApplyError> {
-    let Some(first) = applied.first() else {
-        return Ok(());
-    };
-    Err(ApplyError::NotFirst {
-        applied: first.name.clone(),
-        requested: requested.to_string(),
-    })
 }
 
 pub(crate) fn check_value_names(values: &BTreeMap<String, String>) -> Result<(), ApplyError> {

@@ -5,9 +5,10 @@ use crate::library::Library;
 use std::collections::BTreeMap;
 
 use super::{builtins, file, library, plan, write, CLAUDE_MD};
-use crate::apply::{plan_apply, ApplyRequest};
+use crate::apply::ApplyRequest;
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{FileChange, ProjectFiles, WritePlan, LOCK_PATH};
+use crate::library::tests::apply_at_commit::plan_first_in_any_commit;
 use crate::library::tests::memory_store::MemoryStore;
 use crate::unapply::{OriginalFlag, UnapplyChange};
 use crate::update::{plan_update, UpdateRequest};
@@ -34,7 +35,7 @@ fn apply(library: &MemoryStore, project: &mut MemoryProject) {
         values: &values,
         project: &builtins,
     };
-    let plan = plan_apply(Library::of(library), project, &request).unwrap();
+    let plan = plan_first_in_any_commit(library, project, &request).unwrap();
     project.write_all(plan.write_plan()).unwrap();
 }
 

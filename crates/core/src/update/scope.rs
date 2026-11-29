@@ -3,7 +3,7 @@
 //! version it names, or to a library commit.
 
 use crate::history::{read_own_layer, ProjectFiles};
-use crate::library::{Library, Version};
+use crate::library::{read_listed_once, Library, Version};
 
 use super::targets::choose;
 use super::whole::{plan_whole, Recording, Whole};
@@ -63,8 +63,22 @@ pub fn plan_update(
 }
 
 /// The plan of moving the templates `scoped.scope` names. The library is opened at
-/// `request.commit`; a template pinned elsewhere is read at its own pin. Nothing is written.
+/// `request.commit`; a template pinned elsewhere is read at its own pin. Moving every template
+/// reads the store's releases once (`ListedOnce`). Nothing is written.
 pub fn plan_scoped_update(
+    library: Library<'_>,
+    project: &dyn ProjectFiles,
+    scoped: &ScopedUpdate,
+) -> Result<UpdatePlan, UpdateError> {
+    match &scoped.scope {
+        UpdateScope::Every => {
+            read_listed_once(library, |library| plan_moves(library, project, scoped))
+        }
+        UpdateScope::Only(_) => plan_moves(library, project, scoped),
+    }
+}
+
+fn plan_moves(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     scoped: &ScopedUpdate,

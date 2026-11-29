@@ -2,7 +2,8 @@
 
 use super::memory_store::MemoryStore;
 use crate::library::{
-    check_relative, check_storable, escaped, flatten, Library, LibraryError, PathProblem,
+    check_relative, check_storable, escaped, escaped_within, flatten, Library, LibraryError,
+    PathProblem,
 };
 
 fn refused(path: &str) -> PathProblem {
@@ -140,4 +141,28 @@ fn escaping_writes_out_invisible_characters() {
         let expected = format!("a\\u{{{:x}}}b", u32::from(hidden));
         assert_eq!(escaped(&format!("a{hidden}b")), expected);
     }
+}
+
+// catches: a cut that counts characters before escaping, so a name of escapes prints several
+// times the length a one-line message promises.
+#[test]
+fn a_cut_counts_the_escapes_it_prints_and_keeps_each_whole() {
+    let hostile = "\u{202e}".repeat(10);
+
+    let shown = escaped_within(&hostile, 20);
+
+    assert_eq!(shown, format!("{}...", "\\u{202e}".repeat(2)));
+}
+
+// catches: a raw name cut by its characters while the escaped one is cut by what it prints, so
+// a porcelain field, escaped by its adapter, runs several times the length of the line.
+#[test]
+fn a_raw_name_is_cut_at_the_same_character_as_the_escaped_one() {
+    let error = LibraryError::InvalidName {
+        name: "\u{202e}".repeat(300),
+        version: None,
+        problem: PathProblem::ControlCharacter,
+    };
+
+    assert_eq!(escaped(&error.raw_message()), error.to_string());
 }

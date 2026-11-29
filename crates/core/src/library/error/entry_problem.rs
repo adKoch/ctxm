@@ -37,6 +37,7 @@ pub enum EntryProblem {
         merge_type: MergeType,
     },
 }
+
 impl EntryProblem {
     /// The reason, with the names it holds shown as `names` says (`LibraryError::raw_message`).
     // One match over every variant reads better than splitting it (clean-code, Exceptions).

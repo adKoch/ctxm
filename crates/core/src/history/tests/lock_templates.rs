@@ -112,7 +112,13 @@ fn each_template_key_is_read_only_in_its_own_format_versions() {
     let single = parse_lock(&single_in_5).unwrap_err();
     let list = parse_lock(&list_in_4).unwrap_err();
 
-    assert!(matches!(&single, HistoryError::Unreadable(m) if m.contains("`templates`")));
+    assert!(matches!(
+        &single,
+        HistoryError::KeyReplaced {
+            by: "templates",
+            ..
+        }
+    ));
     assert!(matches!(
         &list,
         HistoryError::NeedsVersion { version: 5, .. }

@@ -17,7 +17,7 @@ pub use error::ProjectVersionsError;
 pub use warning::ProjectWarning;
 
 use crate::history::{check_version_pins, AppliedTemplate};
-use crate::library::{clashes_listed, group_clashes, ClashGroup, Library};
+use crate::library::{clashes_listed, group_clashes, read_listed_once, ClashGroup, Library};
 use crate::update::listed_at_pins;
 
 /// The version facts of a project, warnings in the order of its templates and clashes in the
@@ -31,6 +31,14 @@ pub struct ProjectVersions {
 /// The version facts of `templates`, as the lock lists them. A version pin whose release moved
 /// or is gone is refused first: a released version never changes.
 pub fn project_versions(
+    library: Library<'_>,
+    templates: &[AppliedTemplate],
+) -> Result<ProjectVersions, ProjectVersionsError> {
+    read_listed_once(library, |library| versions_listed(library, templates))
+}
+
+/// The version facts, each question about releases asked of `library.releases`.
+fn versions_listed(
     library: Library<'_>,
     templates: &[AppliedTemplate],
 ) -> Result<ProjectVersions, ProjectVersionsError> {

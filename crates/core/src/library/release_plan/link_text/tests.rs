@@ -18,7 +18,7 @@ fn a_text_that_does_not_read_back_with_only_its_links_changed_is_refused() {
     let written = "[[entry]]\nlink = \"base\"\n";
     let twice = [pinned_at_base_1_1(0), pinned_at_base_1_1(0)];
 
-    let error = write_links(&template, written, &twice).unwrap_err();
+    let error = ReleasePlanError::from(write_links(&template, written, &twice).unwrap_err());
 
     let unwritable = ReleasePlanError::LinksUnwritable {
         template: "game".to_string(),

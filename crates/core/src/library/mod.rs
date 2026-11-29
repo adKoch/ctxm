@@ -19,6 +19,7 @@ mod landing;
 mod layer;
 mod lineage;
 mod manifest;
+mod opened_once;
 mod overlay;
 mod own;
 mod paths;
@@ -40,9 +41,7 @@ pub use author::{
     plan_new_template, plan_template_edit, AuthorError, AuthorKind, AuthorPlan, AuthorRequest,
     AuthoredEntry, AuthoredFile, FragmentSource, PlannedEntry, WrittenFragment,
 };
-pub use clash::{
-    clashes, clashes_listed, Clash, ClashEntry, ClashGroup, ClashLine, PlanClashes, Remedy,
-};
+pub use clash::{clashes, clashes_listed, Clash, ClashEntry, ClashGroup, PlanClashes, Remedy};
 pub(crate) use clash::{clashes_of_plan, group_clashes};
 pub use copy::{
     compose, compose_copy, compose_link, ComposeError, ComposeRequest, ComposeSource, CopyError,
@@ -55,14 +54,15 @@ pub use handle::Library;
 pub use layer::LayerPin;
 pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
 pub use manifest::{FragmentItem, Item, Manifest};
+pub(crate) use opened_once::OpenedOnce;
 pub use own::{flatten_listed_with_own, flatten_with_own, OwnLayer, OWN_LAYER};
-pub use paths::{check_relative, check_storable, escaped, PathProblem};
+pub use paths::{check_relative, check_storable, escaped, escaped_within, PathProblem};
 pub use reading::ReadFrom;
 pub use release_plan::{
     plan_release, CodeMark, FileState, ReleaseChange, ReleasePlan, ReleasePlanError,
     ReleaseRequest, ReviewedFile, TemplateFile,
 };
-pub(crate) use releases::full_commit_id;
+pub(crate) use releases::{full_commit_id, read_listed_once};
 pub use releases::{
     open_release, open_version, AllReleases, LeftBehind, LibraryAtCommit, NameRefusal, NewRelease,
     OpenCommitError, Release, ReleaseError, ReleaseStore, ReleaseWriter, Releases, TemplateName,

@@ -12,7 +12,6 @@ mod remedy;
 
 pub(crate) use groups::group_clashes;
 pub use groups::{ClashEntry, ClashGroup};
-pub use message::ClashLine;
 pub(crate) use plan::clashes_of_plan;
 pub use plan::PlanClashes;
 

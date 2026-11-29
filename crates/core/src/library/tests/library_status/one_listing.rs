@@ -1,12 +1,11 @@
 //! The status reads the store's releases once, whatever the number of templates and links: a
 //! store walks all its releases for each listing (the git adapter: every tag).
 
-use std::cell::Cell;
-
+use super::super::counted_listings::CountedListings;
 use super::{content, unreleased, version, MemoryLibrary, FRAGMENT_ENTRY};
 use crate::library::{
-    library_warnings, AllReleases, ChangeSinceLatest, Library, LibraryAtCommit, LibraryWarning,
-    OpenCommitError, Release, ReleaseStore, StoreError,
+    library_warnings, AllReleases, ChangeSinceLatest, Library, LibraryAtCommit, LibraryError,
+    LibraryWarning, OpenCommitError, Release, ReleaseStore, StoreError,
 };
 
 const LINKS_CODING: &str = "[[entry]]\nlink = \"coding\"\n";
@@ -44,40 +43,13 @@ fn expected() -> [LibraryWarning; 3] {
     ]
 }
 
-/// The versions port of a `MemoryLibrary`, counting how it is asked for releases.
-struct CountedListings<'l> {
-    past: &'l MemoryLibrary,
-    of_one_template: Cell<usize>,
-    of_every_template: Cell<usize>,
-}
-
-impl ReleaseStore for CountedListings<'_> {
-    fn list_releases(&self, template: &str) -> Result<Vec<Release>, StoreError> {
-        self.of_one_template.set(self.of_one_template.get() + 1);
-        self.past.list_releases(template)
-    }
-
-    fn list_all_releases(&self) -> Result<AllReleases, StoreError> {
-        self.of_every_template.set(self.of_every_template.get() + 1);
-        self.past.list_all_releases()
-    }
-
-    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {
-        self.past.open_commit(commit)
-    }
-}
-
 // catches: the status listing a store's releases once per template, per link without a version
 // or per linked template again, so its time grows with the templates times the tags (5 s at
 // 3000 tags), or the one listing answering another warning than the listings one by one did.
 #[test]
 fn the_status_lists_the_stores_releases_once_for_all_its_warnings() {
     let library = library();
-    let counted = CountedListings {
-        past: &library,
-        of_one_template: Cell::new(0),
-        of_every_template: Cell::new(0),
-    };
+    let counted = CountedListings::of(&library);
     let now = library.open_commit(&library.commit()).unwrap().unwrap();
     let handle = Library {
         store: now.library.as_ref(),
@@ -86,10 +58,68 @@ fn the_status_lists_the_stores_releases_once_for_all_its_warnings() {
 
     let warned = library_warnings(handle).unwrap();
 
-    let listings = (
-        counted.of_one_template.get(),
-        counted.of_every_template.get(),
-    );
-    assert_eq!(listings, (0, 1));
+    assert_eq!(counted.listings(), (0, 1));
     assert_eq!(warned, expected());
+}
+
+/// The versions port of a `MemoryLibrary` whose one listing of every template is as given.
+struct ListedAs<'l> {
+    past: &'l MemoryLibrary,
+    listed: Result<AllReleases, StoreError>,
+}
+
+impl ReleaseStore for ListedAs<'_> {
+    fn list_releases(&self, template: &str) -> Result<Vec<Release>, StoreError> {
+        self.past.list_releases(template)
+    }
+
+    fn list_all_releases(&self) -> Result<AllReleases, StoreError> {
+        self.listed.clone()
+    }
+
+    fn open_commit(&self, commit: &str) -> Result<Option<LibraryAtCommit<'_>>, OpenCommitError> {
+        self.past.open_commit(commit)
+    }
+}
+
+fn status_ended_by(listed: Result<AllReleases, StoreError>) -> LibraryError {
+    let library = library();
+    let store = ListedAs {
+        past: &library,
+        listed,
+    };
+    let now = library.open_commit(&library.commit()).unwrap().unwrap();
+    let handle = Library {
+        store: now.library.as_ref(),
+        releases: &store,
+    };
+    library_warnings(handle).expect_err("the status is ended")
+}
+
+// catches: a store that cannot list its releases at all swallowed by the status, or listed as an
+// unreadable template.
+#[test]
+fn a_store_that_cannot_list_its_releases_ends_the_status_with_its_words() {
+    let failure = StoreError("the tags cannot be listed".to_string());
+
+    let ended = status_ended_by(Err(failure.clone()));
+
+    assert_eq!(ended, LibraryError::Store(failure));
+}
+
+// catches: one template's unreadable release lost in the one listing, or ending the status with
+// another template's words.
+#[test]
+fn a_templates_own_unreadable_release_ends_the_status_with_its_words() {
+    let failure = StoreError("`python@1.0` cannot be read".to_string());
+    let library = library();
+    let mut listed = AllReleases::default();
+    for release in library.list_releases("coding").unwrap() {
+        listed.add("coding", Ok(release));
+    }
+    listed.add("python", Err(failure.clone()));
+
+    let ended = status_ended_by(Ok(listed));
+
+    assert_eq!(ended, LibraryError::Store(failure));
 }

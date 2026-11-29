@@ -14,7 +14,7 @@ pub use warning::{ChangeSinceLatest, LibraryWarning};
 
 use super::error::LibraryError;
 use super::handle::Library;
-use super::releases::ListedOnce;
+use super::releases::read_listed_once;
 use template_releases::TemplateReleases;
 
 /// The warnings of every template of the library, templates in name order; for each, its release
@@ -30,11 +30,7 @@ use template_releases::TemplateReleases;
 /// The store lists its releases once for the whole status (`ListedOnce`), whatever the number of
 /// templates and links.
 pub fn library_warnings(library: Library<'_>) -> Result<Vec<LibraryWarning>, LibraryError> {
-    let listed = ListedOnce::of(library.releases);
-    warnings_listed(Library {
-        releases: &listed,
-        ..library
-    })
+    read_listed_once(library, warnings_listed)
 }
 
 /// The warnings of every template, each question about releases asked of `library.releases`.

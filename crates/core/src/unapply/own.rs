@@ -71,7 +71,7 @@ impl OwnParts {
 
     /// What leaves `.ctxm/` with the layer: every part but those of the `held` files, which stay
     /// managed with theirs for a later unapply. No change for a project without a layer, so a
-    /// 0.6 plan stays as it was.
+    /// 0.6 plan's text stays as it was (its identifier does not: `identity.rs`).
     pub fn leaving(
         &self,
         project: &dyn ProjectFiles,

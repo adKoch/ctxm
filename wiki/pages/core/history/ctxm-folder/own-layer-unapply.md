@@ -18,7 +18,8 @@ file, as a held file is finished later) leaves the own parts in the files as pla
   (`CreatedAndEdited`). A file only the layer writes, unedited, is `Unchanged`.
 - `leaving`: `compose_own_layer` with only the fragments of files still held, so `own.toml` and `own/` go with the
   lock, and a held file keeps its part for a later unapply. A project without a layer gets no change, so a 0.6
-  plan and its identifier stay as they were (`plain` is hashed only when present).
+  plan's text stays as it was (`plain` is hashed only when present). Its identifier does not: for the same unapply
+  of a project without a layer, a v0.6.0 build and the 0.8 builds give two identifiers, for a cause not traced here.
 - `plan_unapply` reads the layer only when the request leaves no template (`UnapplyRequest::leaves_no_template`);
   `File` and `TakeOriginal` get `OwnParts::none()` unless that finishes the last held file. Empty `.ctxm/` folders are
   pruned by the filesystem adapter (`project-fs/src/folders.rs`), so a `MemoryProject` test with no `.ctxm/` path

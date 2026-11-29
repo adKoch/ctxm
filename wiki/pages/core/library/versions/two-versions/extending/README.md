@@ -28,8 +28,6 @@ agree.
 - A line: the `Clash`'s `Display` or a `ClashGroup`'s `headline`, escaped already (`show`).
 - A record: print the fields; escape names once (CLI rule 5). A fixed word for the pin's kind (a version, a commit, read
   now) goes into `words.rs` with `docs/cli.md` and `docs/api/openapi.yaml`, as their header says.
-- `line_at_commit` names `Now` as a commit for a caller that reads `Now` at a commit it holds; no plan or status does,
-  as both turn that layer into its commit first.
 
 ## What must not change
 - Only `LayerKey` decides what one layer is, for flattening and the lineage alike.

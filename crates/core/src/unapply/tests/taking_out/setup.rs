@@ -1,9 +1,10 @@
 //! A project with templates `a` and `b` from an in-memory library: both add a section to the
 //! owner's CLAUDE.md; only `b` replaces the owner's rule file and creates a hook in a new folder.
 
-use crate::apply::{plan_applying, ApplyRequest, Applying};
+use crate::apply::{ApplyRequest, Applying};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{FileChange, ProjectFiles, WritePlan};
+use crate::library::tests::apply_at_commit::plan_applying_in_any_commit;
 use crate::library::tests::memory_store::MemoryStore;
 use crate::library::{
     AllReleases, Library, LibraryAtCommit, LibraryStore, OpenCommitError, Release, ReleaseStore,
@@ -67,7 +68,7 @@ fn applying(mut project: MemoryProject, template: &str) -> MemoryProject {
         values: &no_values,
         project: &project_builtins,
     };
-    let write_plan = match plan_applying(Library::of(&library()), &project, &request).unwrap() {
+    let write_plan = match plan_applying_in_any_commit(&library(), &project, &request).unwrap() {
         Applying::First(plan) => plan.write_plan().clone(),
         Applying::Added(plan) => plan.write_plan().clone(),
     };

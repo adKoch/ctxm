@@ -77,8 +77,11 @@ fn added_keys(lock: &LockFile) -> [(&'static str, u32, bool); 7] {
 fn check_replaced_template(lock: &LockFile) -> Result<(), HistoryError> {
     let single = lock.files.iter().any(|entry| entry.template.is_some());
     if lock.version >= 5 && single {
-        let message = "`template` is replaced by `templates` from format version 5";
-        return Err(HistoryError::Unreadable(message.to_string()));
+        return Err(HistoryError::KeyReplaced {
+            key: "template",
+            by: "templates",
+            version: 5,
+        });
     }
     Ok(())
 }

@@ -40,4 +40,4 @@ library and project (checked in TSK-153). Only the tag moved (`ctxm update plan 
 ## Tests
 `crates/core/src/update/tests/together.rs` builds a two-template project the way it was done before TSK-154: apply
 `a`, list `b` in the lock, plan an update at C1 and write it. `crates/core/src/apply/tests/adding.rs` adds one with
-`plan_applying` (shared layer, owner's edits, code marks).
+`plan_applying_to` (shared layer, owner's edits, code marks).

@@ -14,14 +14,14 @@ mod refusals;
 mod shapes;
 mod variables;
 
-use crate::library::Library;
 use std::collections::BTreeMap;
 
 use crate::history::tests::memory_files::MemoryProject;
 use crate::library::tests::memory_store::MemoryStore;
 
-use crate::apply::{plan_apply, ApplyError, ApplyPlan, ApplyRequest, PlannedFile};
+use crate::apply::{ApplyError, ApplyPlan, ApplyRequest, PlannedFile};
 use crate::history::ProjectFiles;
+use crate::library::tests::apply_at_commit::plan_first_in_any_commit;
 use crate::rendering::ProjectBuiltins;
 
 /// Two Markdown fragments onto CLAUDE.md, the second rendered, and a new settings file.
@@ -86,7 +86,7 @@ fn plan_template(
         values,
         project: &project_builtins,
     };
-    plan_apply(Library::of(library), project, &request)
+    plan_first_in_any_commit(library, project, &request)
 }
 
 /// Plans `go` with `lang = go`.

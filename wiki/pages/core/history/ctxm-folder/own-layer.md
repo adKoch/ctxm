@@ -18,7 +18,7 @@ ADR-022 §4); the plan that writes them: `draft-apply.md`.
 - **Managed (REQ-009 §2a.8):** a file the layer writes lists `.` (`OWN_LAYER`) last in its lock `templates`
   (`lock.md`, format 7); a file only it writes lists `["."]`. Its copies are kept like any file's, so status reports
   it `unchanged` until edited.
-- Every plan reads the layer (`plan_update`, `plan_added`, `plan_taken_out`), so an update keeps the own parts on
+- Every plan reads the layer (`plan_update`, `plan_added_at`, `plan_taken_out`), so an update keeps the own parts on
   top; `start_draft` starts with it, so an own part changes through a draft.
 
 Unapplying every template keeps the own parts as plain text: `own-layer-unapply.md`.

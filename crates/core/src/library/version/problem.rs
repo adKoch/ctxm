@@ -4,7 +4,7 @@
 use std::fmt;
 
 use super::MAX_LENGTH;
-use crate::library::error::escaped_cut;
+use crate::library::paths::escaped_within;
 
 /// Why a version is refused. Each sentence says what a version must be.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -82,7 +82,7 @@ impl VersionError {
 impl fmt::Display for VersionError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         // Cut at the longest version, so a huge argument cannot flood the message.
-        let version = escaped_cut(&self.version, MAX_LENGTH);
+        let version = escaped_within(&self.version, MAX_LENGTH);
         write!(
             formatter,
             "version `{version}` is refused: {}",

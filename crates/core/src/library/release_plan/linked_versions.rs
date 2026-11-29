@@ -3,7 +3,7 @@
 //! a version stays as written.
 
 use super::link_text::{write_links, PinnedLink};
-use super::ReleasePlanError;
+use super::links_refused::LinksRefused;
 use crate::library::handle::Library;
 use crate::library::manifest::{Item, Manifest};
 use crate::library::releases::{Releases, TemplateName};
@@ -16,7 +16,7 @@ pub(super) fn released_manifest(
     library: Library<'_>,
     template: &TemplateName,
     written: &str,
-) -> Result<String, ReleasePlanError> {
+) -> Result<String, LinksRefused> {
     let manifest = Manifest::parse(template.as_str(), written)?;
     let mut pinned = Vec::new();
     for (entry, linked) in versionless_links(&manifest) {
@@ -51,7 +51,7 @@ fn latest_of(
     library: Library<'_>,
     template: &TemplateName,
     linked: &TemplateReference,
-) -> Result<Option<TemplateReference>, ReleasePlanError> {
+) -> Result<Option<TemplateReference>, LinksRefused> {
     let listed = Releases::read(library.releases, linked)?;
     let Some(latest) = listed.latest() else {
         return check_unreleased(library, template, linked).map(|()| None);
@@ -66,10 +66,10 @@ fn check_unreleased(
     library: Library<'_>,
     template: &TemplateName,
     linked: &TemplateReference,
-) -> Result<(), ReleasePlanError> {
+) -> Result<(), LinksRefused> {
     let another = linked.name() != template.as_str();
     if another && library.store.read_template(linked.name())?.is_some() {
-        return Err(ReleasePlanError::UnreleasedLink {
+        return Err(LinksRefused::Unreleased {
             template: template.to_string(),
             linked: linked.name().to_string(),
         });
