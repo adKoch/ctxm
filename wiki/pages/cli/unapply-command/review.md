@@ -8,10 +8,9 @@ What `ctxm unapply` prints for a 0.6 request (`unapply/review.rs`; after the wri
 template of several is `taking-out.md`.
 
 ## Review
-- Heading per request: `unapply template <name> (commit, source)` (`Everything`, or `--template` on the only
-  template), `unapply templates <a>, <b> (commit, source)` (`Everything` on several, TSK-168: the first template's
-commit, its pin, whatever the others are pinned to; `update::review::templates_named`),
-  `unapply <file> (template <name>, ...)`,
+- Heading per request: `unapply template <name> (commit, source)` (`Everything`, or `--template` on the only template),
+  `unapply templates <a>, <b> (commit, source)` (`Everything` on several, TSK-168: the first template's commit, its pin,
+  whatever the others are pinned to; `update::review::templates_named`), `unapply <file> (template <name>, ...)`,
   `take the original of <file>, discarding your edits to it (...)`.
 - Change words `restore`, `remove`, `unchanged`, `keep` (`UnapplyChange::name` in the core, `kept` reasons
   `KeptReason::name`); marks only on `restore`

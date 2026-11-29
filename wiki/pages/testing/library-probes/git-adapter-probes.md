@@ -5,10 +5,9 @@ reviewed: 2026-11-29
 # Git adapter probes
 
 Worth re-probing on any change to `crates/library-git` (behaviour: `../../core/library/git-library-adapter.md`). Probe
-crate
-layout: `../../development/git-work/worktrees.md`; depend on `ctxm-core`, `ctxm-library-git` and `git2`. Build odd trees
-with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: it writes entries a filesystem cannot
-(non-UTF-8 names, mode 160000 submodules, symlink blobs) without `git`.
+crate layout: `../../development/git-work/worktrees.md`; depend on `ctxm-core`, `ctxm-library-git` and `git2`. Build odd
+trees with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: it writes entries a filesystem
+cannot (non-UTF-8 names, mode 160000 submodules, symlink blobs) without `git`.
 
 ## Inputs
 - `revparse_single` takes any revspec (`HEAD~1`, `@{0}`, `:/text` all pin). A branch named like an abbreviated id
@@ -34,12 +33,9 @@ with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: 
   build into a separate `CARGO_TARGET_DIR`. An older commit builds from `git archive <ref> | tar -x -C
   ctxm/tmp/<task-name>/<dir>` without touching the worktree.
 - **Probing a write without adding tests** (a reviewer): a throwaway binary crate in `ctxm/tmp/<task-name>/probe/`
-  (git-ignored)
-  with its own `[workspace]`, path dependencies on `crates/core` and `crates/library-git`, `git2` with
+  (git-ignored) with its own `[workspace]`, path dependencies on `crates/core` and `crates/library-git`, `git2` with
   `vendored-libgit2`, `tempfile`, and a copy of the workspace `Cargo.lock`. Run it with
-  `nix develop <worktree> --command bash -c "cd <probe> &&
-CARGO_TARGET_DIR=<probe>/target cargo run -q --offline --
-  <worktree>"`; the first build takes minutes. Delete `target/` afterwards. Cases for any new write:
-  `git-writer-probes/README.md`.
+  `nix develop <worktree> --command bash -c "cd <probe> && CARGO_TARGET_DIR=<probe>/target cargo run -q --offline -- <worktree>"`;
+  the first build takes minutes. Delete `target/` afterwards. Cases for any new write: `git-writer-probes/README.md`.
 
 Version reads (`ReleaseStore`): `version-read-probes.md`. The write path: `git-writer-probes/README.md`.

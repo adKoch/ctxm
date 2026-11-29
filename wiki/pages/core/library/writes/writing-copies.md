@@ -6,8 +6,7 @@ reviewed: 2026-11-02
 
 How `LibraryWriter::store_copy` works on `GitLibrary` (join by copy: `../joining.md`; probes:
 `../../../testing/library-probes/git-writer-probes/README.md`). A template composed by link (`compose_link`) is the same
-plan without
-fragments, stored the same way: one commit adding only its `template.toml` (tests:
+plan without fragments, stored the same way: one commit adding only its `template.toml` (tests:
 `crates/library-git/src/tests/link_commit.rs`). Changing a template's description is a commit of the same shape:
 `editing-descriptions.md`.
 

@@ -15,9 +15,9 @@ authority.
 - The minimal tier is `scripts/check.sh`. `tests/e2e` is a workspace member, so its Rust tests (`tests/e2e/tests/`,
   through the built binary) run in `scripts/test.sh` and so in the minimal tier; what only the full tier adds is the
   scripted journeys (`tests/e2e/release/`), the browser check (`../web-ui/checks/browser-check.md`) and the testers' own
-  runs. Once `web/package.json` exists it includes the web checks (TSK-019): type
-  check (`svelte-check`), Biome lint and format check, Vitest, and `web/scripts/check-dist.mjs` on the built page
-  (`../development/scripts.md`, `../development/web/README.md`).
+  runs. Once `web/package.json` exists it includes the web checks (TSK-019): type check (`svelte-check`), Biome lint and
+  format check, Vitest, and `web/scripts/check-dist.mjs` on the built page (`../development/scripts.md`,
+  `../development/web/README.md`).
 - A task merges after review PASS and is tested at the next milestone.
 - A worker runs only the minimal tier; one e2e test to understand a failure is fine.
 - The dependency audit, `scripts/audit.sh`, is in no tier and not a step of `scripts/check.sh`: the minimal tier
@@ -34,8 +34,7 @@ Rules for tiers are owner rules in `CLAUDE.md` (Verification); they are not repe
 The core's port doubles serve every core test module: `crate::history::tests::memory_files::MemoryProject` and
 `crate::library::tests::memory_store::MemoryStore`; a test that needs releases or a library with a past takes
 `MemoryLibrary` (`../core/library/versions/port/double.md`). Their test modules are `pub(crate)` under `#[cfg(test)]`,
-so
-test support stays out of product code. Import them by that path; never load a file again with `#[path]`, which
+so test support stays out of product code. Import them by that path; never load a file again with `#[path]`, which
 compiles a second copy and needs `dead_code` and `clippy::duplicate_mod` allowances (TSK-033). E2e fixtures:
 `e2e/README.md`.
 

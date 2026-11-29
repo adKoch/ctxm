@@ -28,8 +28,8 @@ How a core function is given a library's releases, and how it reads a template a
 - Content at a version: `open_version`; refuse `None` where it is met, naming the template with its version. Content at
   a commit a template is pinned to: `CommitPin { template, commit, origin }` (its `open(store)` is crate-private,
   reached through `full_commit_id` and `apply::commit_pin`), which gives a `LibraryAtCommit` whose `commit` is the full
-  id to record; its refusal names the template in the one wording (`../commit-pins.md`), so write no refusal of a
-  commit pin of your own.
+  id to record; its refusal names the template in the one wording (`../commit-pins.md`), so write no refusal of a commit
+  pin of your own.
 - A function that holds a `Release` and needs its content calls `open_release` (`listing.rs`, crate-wide); it does not
   list again.
 - Many entries read from one state (a release, a commit): take the store from an `OpenedOnce`

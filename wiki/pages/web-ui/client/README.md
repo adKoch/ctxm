@@ -21,7 +21,7 @@ calls and what stays CLI-only: `../screens/views/operations.md`.
   selectors and the Hangul filler are valid in names, TSK-010 review), never rendered as HTML. `DiffLine`s and error
   `message`s are already escaped: show them as they are. Components: `../screens/structure/README.md`.
 - **Token:** read `#token=` from the address once, keep it in `sessionStorage`, send `Authorization: Bearer` on every
-API call (`../../server/local-security/README.md`). Screen addresses (`#/…`, `../screens/addresses/README.md`) never
+  API call (`../../server/local-security/README.md`). Screen addresses (`#/…`, `../screens/addresses/README.md`) never
   hold it.
 - **Resolve:** the merge view edits `current` (with the markers) against `rendered` (the template's side), then
   `planResolution`; show its review (change, `EXECUTABLE`, every mark prominently, the diff) and call

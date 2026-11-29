@@ -28,8 +28,8 @@ files (applying it to files is the apply command's job).
   `template.toml` is read (`../library/templates/template-toml.md`); project values follow the same rule.
 - The trailing newline is kept (MiniJinja drops one by default), and line endings pass through, so a rendered
   fragment differs from the source only where a variable stood.
-- Errors (`RenderError`) name the fragment and, for template problems, the line: `fragment `a.md`, line 2: ...`.
-A non-UTF-8 fragment marked for rendering gives `RenderProblem::NotUtf8` and nothing is produced. For an undefined
+- Errors (`RenderError`) name the fragment and, for template problems, the line: `fragment `a.md`, line 2: ...`. A
+  non-UTF-8 fragment marked for rendering gives `RenderProblem::NotUtf8` and nothing is produced. For an undefined
   value, `RenderProblem::Template.unfilled` (read with `RenderError::unfilled()`) lists the variables the text reads
   that nothing fills, sorted, because the engine does not name them; the message is unchanged, and only an unapply's
   advice prints the list.

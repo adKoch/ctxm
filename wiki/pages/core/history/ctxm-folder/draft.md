@@ -19,8 +19,7 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
 
 ## Where it lives
 - `.ctxm/draft/draft.toml` (`DRAFT_PATH`): `version` (2 when it holds a pin, else 1), `commit`, `templates`,
-  `[pins.<template>]`, `[values]`, `[[own]]` (`target`,
-  `merge_type` only when set, `render`). Contents are not in it.
+  `[pins.<template>]`, `[values]`, `[[own]]` (`target`, `merge_type` only when set, `render`). Contents are not in it.
 - Each own fragment's content, byte for byte, at `.ctxm/draft/own/<target>` (`own_fragment_path`), so a BOM, CRLF or
   non-UTF-8 bytes survive and a git diff of the project shows it as a file.
 - Paths come from `history/layout.rs`, exported by `history` with `is_in_history_folder`.
@@ -49,11 +48,9 @@ A project's one draft is stored in `.ctxm/draft/` and read, written and removed 
   `PathProblem`, `DuplicateTarget` with case ignored, `TargetIsFolder`), then none inside `.ctxm/` in any letter case
   (`TargetInsideHistoryFolder`). An unknown merge type is `UnknownMergeType { target, merge_type }`.
 - Each listed template's pin is checked as a lock's is (`InvalidPin`); a table of an unlisted one is
-  `PinWithoutTemplate` on
-  read, and `[pins]` in format 1 `NeedsVersion` (`../plans/apply/pins.md`).
+  `PinWithoutTemplate` on read, and `[pins]` in format 1 `NeedsVersion` (`../plans/apply/pins.md`).
 - Versions other than 1 and 2 are `UnsupportedVersion` (read first, leniently), unknown keys `Unreadable`; every message
-  names the
-  part, escaped (ADR-008).
+  names the part, escaped (ADR-008).
 
 ## Tests
 `crates/core/src/draft/tests/` on `MemoryProject`: round trips (`round_trip.rs`), refusals on store and read

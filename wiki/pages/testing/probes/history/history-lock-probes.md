@@ -31,8 +31,8 @@ Hostile cases to run against the history lock, the project write port and the ap
 ## Probing an apply plan
 
 From the TSK-014 review; the plan is in `../../../core/history/plans/apply/README.md`. The core plans through
-`plan_applying_to`; the core tests pin to a commit with
-`plan_first_at_any_commit` (`library/tests/apply_at_commit.rs`), so a probe of pins plans as callers do.
+`plan_applying_to`; the core tests pin to a commit with `plan_first_at_any_commit` (`library/tests/apply_at_commit.rs`),
+so a probe of pins plans as callers do.
 
 - **Quick probe:** `git archive <ref> crates Cargo.toml Cargo.lock tests` into a copy, add a `probe.rs` under
   `crates/core/src/apply/tests/` (register `mod probe;`) and run it as `../../../development/git-work/worktrees.md` says

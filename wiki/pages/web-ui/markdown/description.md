@@ -30,10 +30,10 @@ library list. What the user sees: `docs/web-ui.md`, Library and compose. What a 
 - Tests: `description-first-line.test.ts` (lines from `shown`) and `description-edit.test.ts` (screen, heading
   levels, Save, Cancel, a second save, a stale save, a key typed in the editor, a hostile description).
 - In Chrome against `ctxm serve` (TSK-074, `../checks/browser-check.md`, the tester's `m1-lib.mjs`, now
-  `scripts/browser/lib/`): a library with a
-  Markdown and a hostile description; 1280 and 400 px, light and dark, no sideways scroll; Edit by Tab and Enter, the
-  editor focused, `l p c` typed without a shortcut; Save made one commit; a save after an outside one showed
-  `library-changed` and kept the text; nothing ran, no CSP violation besides the control.
+  `scripts/browser/lib/`): a library with a Markdown and a hostile description; 1280 and 400 px, light and dark, no
+  sideways scroll; Edit by Tab and Enter, the editor focused, `l p c` typed without a shortcut; Save made one commit; a
+  save after an outside one showed `library-changed` and kept the text; nothing ran, no CSP violation besides the
+  control.
 
 ## Gotchas
 - **The stub's commit after a save is fixed** (`DESCRIBED_COMMIT`): a second save, from the test or the page, does

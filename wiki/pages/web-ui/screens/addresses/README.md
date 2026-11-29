@@ -33,9 +33,9 @@ Unsaved changes and the question before leaving a screen: `unsaved.md`.
 
 ## A new screen kind: every file that matches on it
 `web/src/lib/navigation.ts` (the `Screen` union), `routes.ts` (the address union, `addressOf`, `routeAt`),
-`routes-lookup.ts` (`screenOf`),
-`shell/trail.ts` (`sectionOf` and `trailOf`: the section and breadcrumb; `trailOf` is exhaustive, svelte-check fails
-without it), `App.svelte` (the case that renders it) and the address list in `docs/web-ui.md`. A task's `scope:` must
-name all of them; `grep -rn '"<kind>"' web/src` after the change shows any that was missed. A new refusal word of the
-API likewise: `crates/server/src/api/refusal.rs`, `docs/api/openapi.yaml` and its README table, `web/stub/*.ts`, and
-the screen that shows it (`../views/draft.md`: `no-draft` is a note, not an error box).
+`routes-lookup.ts` (`screenOf`), `shell/trail.ts` (`sectionOf` and `trailOf`: the section and breadcrumb; `trailOf` is
+exhaustive, svelte-check fails without it), `App.svelte` (the case that renders it) and the address list in
+`docs/web-ui.md`. A task's `scope:` must name all of them; `grep -rn '"<kind>"' web/src` after the change shows any that
+was missed. A new refusal word of the API likewise: `crates/server/src/api/refusal.rs`, `docs/api/openapi.yaml` and its
+README table, `web/stub/*.ts`, and the screen that shows it (`../views/draft.md`: `no-draft` is a note, not an error
+box).

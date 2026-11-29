@@ -16,9 +16,8 @@ the library and commit; `echo y | ctxm -C <project> update` leaves it `conflicte
 
 ## Driving Chromium without npm packages
 The browser is the flake's, never the host's: the `browser` shell gives its path as `CTXM_CHROMIUM`
-(`../../architecture/toolchain/shells.md`). Node 24 (the dev shell's) speaks the DevTools
-protocol over the pipe itself (`devtools.mjs`), so it needs no package. `scripts/browser/lib/` does every step below
-(`browser-drivers/README.md`):
+(`../../architecture/toolchain/shells.md`). Node 24 (the dev shell's) speaks the DevTools protocol over the pipe itself
+(`devtools.mjs`), so it needs no package. `scripts/browser/lib/` does every step below (`browser-drivers/README.md`):
 - Start the browser with `startBrowser` (`scripts/browser/lib/chromium.mjs`): `$CTXM_CHROMIUM --headless=new
   --remote-debugging-pipe --user-data-dir=<throwaway folder> about:blank`, by `setpriv` so the kernel ends it with the
   check. DevTools runs on two descriptors only the browser gets; no port is opened and nothing is read from its

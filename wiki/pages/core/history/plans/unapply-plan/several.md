@@ -49,6 +49,6 @@ gives its file exactly the original, own part not kept. Hence `plan_unapply(proj
 an own part is rendered without the library.
 
 Tests: `crates/core/src/unapply/tests/` (a `MemoryProject` applied with `plan_first_in_any_commit`
-(`library/tests/apply_at_commit.rs`), then edited);
-`tests/taking_out.rs` one template of two, `taking_out/leaves.rs` its held files released, `tests/everything.rs`
-both (with `taking_out/setup.rs`), `tests/own_layer.rs` an own layer (applied from a draft).
+(`library/tests/apply_at_commit.rs`), then edited); `tests/taking_out.rs` one template of two, `taking_out/leaves.rs`
+its held files released, `tests/everything.rs` both (with `taking_out/setup.rs`), `tests/own_layer.rs` an own layer
+(applied from a draft).

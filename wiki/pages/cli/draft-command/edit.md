@@ -19,11 +19,10 @@ The steps that change the draft; the command's other parts are in `README.md`. U
   `Named::refused` as `apply` refuses it. `remove` also takes the template's pin out. The printout names each pin on a
   `  pins:` line, and porcelain has `draft-pin` records after `draft-value` (`porcelain/draft.rs`).
 - `value.rs`: `set` and `remove` for `set-var` and `remove-var`: the stored draft (or one started as `edit.rs` does,
-  through its `current` and `store`), the one value inserted or taken out, then `compose_draft`, whose
-  `check_values` refuses a name no template could reach or a reserved one. Only `remove` adds a refusal (the draft
-  holds no value for the name). `--var`'s parser (`cli::variable_value`) splits `NAME=VALUE` at the first `=`. No
-  `--dry-run` or identifier, as for the other edits. The values print as `  values: a=1, b=2` (by name) after the
-setup lines (a value holding `, ` or `=`, empty, or with a space at either end is shown in double quotes,
-  `printed::values_shown`, so the line is never ambiguous) and as `draft-value <name> <value>` records after `draft-own`
-  (`porcelain::draft_setup`, so `draft
-  show` and the apply review print them too).
+  through its `current` and `store`), the one value inserted or taken out, then `compose_draft`, whose `check_values`
+  refuses a name no template could reach or a reserved one. Only `remove` adds a refusal (the draft holds no value for
+  the name). `--var`'s parser (`cli::variable_value`) splits `NAME=VALUE` at the first `=`. No `--dry-run` or
+  identifier, as for the other edits. The values print as `  values: a=1, b=2` (by name) after the setup lines (a value
+  holding `, ` or `=`, empty, or with a space at either end is shown in double quotes, `printed::values_shown`, so the
+  line is never ambiguous) and as `draft-value <name> <value>` records after `draft-own` (`porcelain::draft_setup`, so
+  `draft show` and the apply review print them too).

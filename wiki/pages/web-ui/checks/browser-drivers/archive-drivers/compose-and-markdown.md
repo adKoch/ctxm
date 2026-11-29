@@ -17,14 +17,11 @@ The tester's scripts for the 0.3 milestone tests; they are history, as all impor
 - The driver `hostile-names` (once `m4-browser.mjs` with `MORE=1`) drives Compose too: a link turns every source's
   Follow toggle on, a copy leaves them off.
 - Final test: `r03-final.mjs` (Compose in light and dark at 400 and 1280 px; keyboard only from the first Tab to the
-  stored
-template: name, Add, handle, Follow, Remove, Write / Preview, editor (Tab leaves it), Review, Store; a hostile
-  description
-  previewed in Compose; a file preview's headings `#` h3, `##` h4; a template description's `#` h4). `run-r03.sh`
-  prepared one root per driver and ran every 0.3 driver and the 0.2 ones in parallel (about 1 min); it is now
-  `scripts/browser-check.sh`.
+  stored template: name, Add, handle, Follow, Remove, Write / Preview, editor (Tab leaves it), Review, Store; a hostile
+  description previewed in Compose; a file preview's headings `#` h3, `##` h4; a template description's `#` h4).
+  `run-r03.sh` prepared one root per driver and ran every 0.3 driver and the 0.2 ones in parallel (about 1 min); it is
+  now `scripts/browser-check.sh`.
 - Pitfalls met: a driver's `ok()` must return its result when used as `ok(..) && await next()`; navigate with `goto`
-  between
-Compose runs (the same hash keeps the confirm step); Chrome's Tab skips disabled Add buttons and `tabTo` walks until the
-  focused control's label matches.
+  between Compose runs (the same hash keeps the confirm step); Chrome's Tab skips disabled Add buttons and `tabTo` walks
+  until the focused control's label matches.
 - The milestone's scenarios also run as Rust e2e tests: `tests/e2e/tests/m2_scenarios_03.rs`.

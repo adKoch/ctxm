@@ -29,9 +29,9 @@ the e2e tests send hostile requests and the writes' guards. Split from `local-se
 - Closed queries: `query_fields.rs` sends every operation of the contract an undeclared field (hostile and very long
   too), a declared one twice and each required one left out alone (read from the contract), with home and library
   snapshots (`local-security/guard.md`), and compares the whole `undeclaredParameter` example; `author_check.rs`
-compares `unreadableValue` for a bad `save`. The calls are in `query_calls.rs`, which holds only the operations tagged
-  `library` or `projects`; a new operation joins there
-  (`Contract::operation_ids`). The stub's side: `web/tests/query-fields.test.ts`, which reads the contract.
+  compares `unreadableValue` for a bad `save`. The calls are in `query_calls.rs`, which holds only the operations tagged
+  `library` or `projects`; a new operation joins there (`Contract::operation_ids`). The stub's side:
+  `web/tests/query-fields.test.ts`, which reads the contract.
 - Reviewing: the contract tests check replies only, so a request schema (`AuthorRequest` and its `discriminator`) is
   compared by hand with the serde structs (`api/author/request.rs`) and the stub's `author-request.ts`. A refusal
   table in a test is a long data file, not a long function: build it from small functions (30 lines).
@@ -50,9 +50,9 @@ compares `unreadableValue` for a bad `save`. The calls are in `query_calls.rs`, 
   form, by another method; each body is built when sent, as both writes need the current commit as `readAt`.
 
 ## Fixtures
-- `ctxm_e2e::server_sandbox::Served` starts `ctxm serve --port 0` and parses the printed address
-(`start_porcelain`: `../testing/e2e/servers.md`); its `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin`
-  or `Content-Length`.
+- `ctxm_e2e::server_sandbox::Served` starts `ctxm serve --port 0` and parses the printed address (`start_porcelain`:
+  `../testing/e2e/servers.md`); its `Request` writes raw HTTP/1.1, so a test sets any `Host`, `Origin` or
+  `Content-Length`.
 - `served_machine::ServedMachine` is two registered projects, `game` conflicted and `site` with an update incoming.
 - Page tests need `web/dist/` (`scripts/build.sh` before `cargo test`).
 

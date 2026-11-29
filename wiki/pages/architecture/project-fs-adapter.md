@@ -8,16 +8,15 @@ TSK-028, `crates/project-fs` (package `ctxm-project-fs`), `ProjectDir::new(root)
 `ProjectFiles` (contract: `../core/history/project-files/README.md`) with std only.
 
 - **Order:** `validate` first (walk every path with one `lstat` per component: a symlink anywhere or at the end gives
-  `ThroughSymlink`, a folder or file in the wrong place `NotAFile`; a read-only existing file gives `Failed`; two
-  names with one `(device, inode)` give `DuplicatePath`), then change by change: stage `.<name>.ctxm-tmp-<pid>-<n>`
-  beside the target (`create_new`, `sync_all`), keep the old content as a hard link `.<name>.ctxm-bak-...` (a rename
-  where hard links fail), `rename` the staged file over the target. A failure rolls back newest first and removes
-  the folders it made; success deletes the backups, then the folders a `Remove` emptied inside `.ctxm/`, `.ctxm`
-  itself included (TSK-044): a plan that removes the lock and every copy leaves nothing of ctxm. The climb stops at
-  the first folder with content and never reaches the project root. Then the plan's `empty_folders` go, each only
-when empty and reached through real folders (`remove_if_empty`, TSK-045,
-  `../core/history/project-files/created-folders.md`).
-  Both run only after success, so a rollback finds every folder as it was. `is_folder` walks like `read`.
+  `ThroughSymlink`, a folder or file in the wrong place `NotAFile`; a read-only existing file gives `Failed`; two names
+  with one `(device, inode)` give `DuplicatePath`), then change by change: stage `.<name>.ctxm-tmp-<pid>-<n>` beside the
+  target (`create_new`, `sync_all`), keep the old content as a hard link `.<name>.ctxm-bak-...` (a rename where hard
+  links fail), `rename` the staged file over the target. A failure rolls back newest first and removes the folders it
+  made; success deletes the backups, then the folders a `Remove` emptied inside `.ctxm/`, `.ctxm` itself included
+  (TSK-044): a plan that removes the lock and every copy leaves nothing of ctxm. The climb stops at the first folder
+  with content and never reaches the project root. Then the plan's `empty_folders` go, each only when empty and reached
+  through real folders (`remove_if_empty`, TSK-045, `../core/history/project-files/created-folders.md`). Both run only
+  after success, so a rollback finds every folder as it was. `is_folder` walks like `read`.
 - **Read-only files are refused**, not replaced: a rename would get past the user's protection silently.
 - **Errors of `read`** say read: a failed `fs::read` is `ReadFailed` (`error::unreadable`), a failed `lstat` of
   the shared walk too (`error::as_read`); refusals (a symlink, a folder) stay. `chmod 000` shows it.

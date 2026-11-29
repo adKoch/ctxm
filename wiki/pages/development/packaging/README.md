@@ -16,11 +16,11 @@ The outputs are built in `nix/product.nix` (`../../architecture/toolchain/README
   crates are fetched.
 - `webDist`: `vite build` in the sandbox, `node_modules` made a folder of links to the same `webNodeModules` the dev
   shell uses (Vite writes into it). Copied to `web/dist` in `postPatch`, where `crates/server/build.rs` embeds it.
-- `packages.release-source`: the LGPL 2.1 source archive (section 6(a) when in the binary's bundle, 6(d) when on
-its download page): the source tree (a file set that lists `crates`, `web`, `scripts`, `docs`, `nix`, `flake.nix`,
-  `flake.lock` and the root files), `web/dist`, the crates from `ctxm.cargoDeps` (copied with `-L`: the vendor
-  folder is links into the store) and a `.cargo/config.toml` that points cargo at `vendor/`. Its vendored crates
-  carry `"files": {}` checksums, so a changed file builds.
+- `packages.release-source`: the LGPL 2.1 source archive (section 6(a) when in the binary's bundle, 6(d) when on its
+  download page): the source tree (a file set that lists `crates`, `web`, `scripts`, `docs`, `nix`, `flake.nix`,
+  `flake.lock` and the root files), `web/dist`, the crates from `ctxm.cargoDeps` (copied with `-L`: the vendor folder is
+  links into the store) and a `.cargo/config.toml` that points cargo at `vendor/`. Its vendored crates carry
+  `"files": {}` checksums, so a changed file builds.
 - `THIRD-PARTY-NOTICES` is part of the binary's source: a notices change rebuilds the binary.
 - `apps.default` (TSK-110): `nix run .#` runs `ctxm` (`lib.getExe`, from `mainProgram`).
 

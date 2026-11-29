@@ -22,8 +22,7 @@ Adapters of the ports are separate crates under `crates/`; a remote HTTP library
 Allowed edges, as the manifests have them: `library-git`, `project-fs` and `server` depend on `core`; `server` also on
 both adapters; `cli` on `core`, both adapters and `server` (it starts `ctxm serve`); `tests/e2e` on `core` and
 `library-git`, and `server` uses it as a dev dependency. `core` depends on no crate of the workspace. No adapter depends
-on another.
-The web UI (`web/`, Svelte + CodeMirror) talks to the server only through its API.
+on another. The web UI (`web/`, Svelte + CodeMirror) talks to the server only through its API.
 
 - **Rule (ADR-002):** `core` knows no adapters.
 - **Rule (ADR-002):** apply, update and status always run where the project lives (the CLI, or a server running on

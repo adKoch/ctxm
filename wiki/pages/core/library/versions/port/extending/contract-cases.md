@@ -13,7 +13,7 @@ the next port gets its own set (`.claude/rules/multi-component.md`, rule 12).
   belongs to neither crate's module tree.
 - A **side** is a test module named `release_store_contract.rs`: the core's (`crates/core/src/library/tests/`, on
   `MemoryLibrary`) and the git adapter's (`crates/library-git/src/tests/`, on `GitLibrary`). It does three things:
-1. names the port's module `port`: `use crate::library as port;` in the core, `use ctxm_core::library as port;` in an
+  1. names the port's module `port`: `use crate::library as port;` in the core, `use ctxm_core::library as port;` in an
      adapter;
   2. defines `Side` and implements `cases::ContractSide` for it;
   3. includes the cases as its child: `#[path = "…/core/tests/contract/release_store/mod.rs"] mod cases;`.

@@ -7,11 +7,10 @@ reviewed: 2026-11-27
 `library::lineage` lists the templates one template links, directly or through another template, and the sources it
 was forked from, read from the `template.toml`s as stored and never failing on a broken link.
 
-Built in TSK-131 (REQ-006) for the API's `listTemplates` and `getTemplate` (`../../server/api-contract.md`); the web
-UI shows it (TSK-132). The format is unchanged (REQ-006 §3): `link` entries and `forked-from` as
-`templates/template-toml.md`
-writes them. A link with a version (`coding@2.0`) is listed by name and walked as at that release
-(`versions/links/README.md`).
+Built in TSK-131 (REQ-006) for the API's `listTemplates` and `getTemplate` (`../../server/api-contract.md`); the web UI
+shows it (TSK-132). The format is unchanged (REQ-006 §3): `link` entries and `forked-from` as
+`templates/template-toml.md` writes them. A link with a version (`coding@2.0`) is listed by name and walked as at that
+release (`versions/links/README.md`).
 
 ## The answer
 `lineage(library, name, &manifest) -> Result<Lineage, StoreError>` takes the template's parsed manifest (both callers
@@ -41,12 +40,11 @@ reports them.
 The order of discovery decides which problem is first: the direct links are checked before any is walked, so a
 refused direct link name comes before a broken template further down.
 
-**Listing and walking are kept apart.** `listed` decides that a template appears once; `walked` that each layer's
-links are read once (`versions/two-versions/README.md`). Every link is still followed from each template that has it,
-unless that layer was walked, so the
-check against the stack sees a cycle between two templates that were both listed first (`a` links `b` and `c`,
-`b` ↔ `c`: `b -> c -> b`, as `flatten` reports). Skipping a link because its template is already listed misses
-that cycle (review of TSK-131).
+**Listing and walking are kept apart.** `listed` decides that a template appears once; `walked` that each layer's links
+are read once (`versions/two-versions/README.md`). Every link is still followed from each template that has it, unless
+that layer was walked, so the check against the stack sees a cycle between two templates that were both listed first
+(`a` links `b` and `c`, `b` ↔ `c`: `b -> c -> b`, as `flatten` reports). Skipping a link because its template is already
+listed misses that cycle (review of TSK-131).
 
 ## Tests
 `crates/core/src/library/tests/lineage.rs` (the kinds) and `lineage_problems.rs` (problems and cycles) and

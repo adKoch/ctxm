@@ -16,10 +16,9 @@ The words, the porcelain and the registry of applying the draft (the flow: `draf
   after the plan does not name it, as `draft show` says from `PreviewFile::managed`. Porcelain adds a
   `no-longer-managed` record per such file after every file's records (`plan::update_files` is per plan, not per
   file).
-- **Porcelain:** no `plan` record (its template field has no value for a draft; ADR-014 keeps its fields). The review
-is `draft` (made at, planned at, identifier) and the setup's `draft-template`/`draft-own`/`draft-value`/`draft-pin`, as
-  `draft
-  show` (with `--var`, `draft-value` gives the joined values), then the `clash` records, then
+- **Porcelain:** no `plan` record (its template field has no value for a draft; ADR-014 keeps its fields). The review is
+  `draft` (made at, planned at, identifier) and the setup's `draft-template`/`draft-own`/`draft-value`/`draft-pin`, as
+  `draft show` (with `--var`, `draft-value` gives the joined values), then the `clash` records, then
   `porcelain::plan::update_files`. After the write, an `applied` record per template.
 - **Values line:** `values: <name>=<value>, ...` at the margin (an indented line is a file's note);
   `draft::values_shown` quotes a value holding `, ` or `=`, empty, or with a space at either end.

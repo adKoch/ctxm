@@ -8,8 +8,7 @@ What building the release binary and its notices ran into (TSK-021, TSK-051); th
 `README.md`.
 
 - Some agent shells refuse commands containing the words `eval` or `source` (`nix eval`, `.#source`; the 0.8 items'
-  shells did not); if refused, evaluate through
-  `nix build -f <file>.nix <attr>` and name outputs without them.
+  shells did not); if refused, evaluate through `nix build -f <file>.nix <attr>` and name outputs without them.
 - The notices go stale through a merge alone: a branch that regenerates the notices (TSK-021) passes
   `check-notices` against its own base; if a dependency (TSK-049, `@codemirror/commands`, its branch older than the
   check) merges into main in the meantime, the merged result fails. After merging a dependency change, run

@@ -12,14 +12,13 @@ review, as for an apply (`../apply/README.md`). No library is read: everything c
 
 ## Input and refusals
 `UnapplyRequest::Template(name)` (its files, then it), `Everything` (`several.md`), `File(path)` (one file; the rest
-stays
-managed) or `TakeOriginal(path)` (TSK-036, `unapply/original.rs`: the base byte for byte with the recorded flag,
-edits discarded, released; without base `NoOriginal`). No lock or an unlisted template is
-`UnapplyError::NotApplied` (`NothingApplied` for `Everything`); an own part nothing renders, `OwnPartUnrendered`
+stays managed) or `TakeOriginal(path)` (TSK-036, `unapply/original.rs`: the base byte for byte with the recorded flag,
+edits discarded, released; without base `NoOriginal`). No lock or an unlisted template is `UnapplyError::NotApplied`
+(`NothingApplied` for `Everything`); an own part nothing renders, `OwnPartUnrendered`
 (`../../ctxm-folder/own-layer-unapply.md`), or one whose variable only the leaving template filled, `DefaultLeaves`
-(`../../ctxm-folder/own-layer-defaults.md`); an unlisted path `NotManaged`; a selected
-`conflicted` file `Conflicted(path)` (pointing to `ctxm resolve`). A missing stored copy is `History(MissingCopy)`,
-so a lost base is never taken for "the apply created it".
+(`../../ctxm-folder/own-layer-defaults.md`); an unlisted path `NotManaged`; a selected `conflicted` file
+`Conflicted(path)` (pointing to `ctxm resolve`). A missing stored copy is `History(MissingCopy)`, so a lost base is
+never taken for "the apply created it".
 
 ## Per file (`unapply/file.rs`, `after.rs`)
 Each file's restore is a 3-way merge with a table of situations (restore, keep, remove; held originals): `restore.md`.
@@ -39,10 +38,9 @@ review's `EXECUTABLE BIT REMOVED` (porcelain `cleared`). `code_running_changes` 
 ## Identifier
 Hex SHA-256 with the apply's `Fingerprint` under its own tag (`ctxm unapply plan 2`): the request kind and name, the
 re-rendered lock before, its `[defaults]` included (`render_lock` of the model read, not the bytes on disk: a hand edit
-the model ignores, such as
-a comment, changes nothing; the lock format does), per file its path, the file on disk, the stored
-`rendered` and base and the base's flag, then the write plan (`empty_folders` only when any). Older requests hash as
-before.
+the model ignores, such as a comment, changes nothing; the lock format does), per file its path, the file on disk, the
+stored `rendered` and base and the base's flag, then the write plan (`empty_folders` only when any). Older requests hash
+as before.
 
 One template of several, and every template at once (REQ-009 §2.2): `several.md`.
 

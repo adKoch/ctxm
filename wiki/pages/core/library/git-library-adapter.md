@@ -7,14 +7,13 @@ reviewed: 2026-11-29
 How `GitLibrary` (`crates/library-git`, TSK-012) reads and writes the library as a git repository, and how it opens a
 pinned commit (ADR-005, ADR-009; pins: `storage-and-pins.md`).
 
-- `GitLibrary::open(path)` pins `HEAD`; `open_at(path, commit)` pins a commit id of 4 to 40 hex digits and nothing
-  else: a branch, tag or `HEAD~1` is refused (`NotACommitId`), so a pin cannot move or be shadowed by a branch named
-  like a short id. The id of anything but a commit (an annotated tag's too) is `UnknownCommit`. An abbreviation is
+- `GitLibrary::open(path)` pins `HEAD`; `open_at(path, commit)` pins a commit id of 4 to 40 hex digits and nothing else:
+  a branch, tag or `HEAD~1` is refused (`NotACommitId`), so a pin cannot move or be shadowed by a branch named like a
+  short id. The id of anything but a commit (an annotated tag's too) is `UnknownCommit`. An abbreviation is
   `AmbiguousCommit` only when it fits several commits (counted by commits, as `open_commit` counts); an absent one is
-`UnknownCommit`. The adapter's errors print the path and commit escaped, read nothing, and name them;
-  `unapply --template`
-words a refused lock pin in the core's words, naming the template and no path (`versions/port/commit-pins.md`).
-  `commit()` returns the pinned id for a lock file.
+  `UnknownCommit`. The adapter's errors print the path and commit escaped, read nothing, and name them;
+  `unapply --template` words a refused lock pin in the core's words, naming the template and no path
+  (`versions/port/commit-pins.md`). `commit()` returns the pinned id for a lock file.
 - It reads committed content only (the commit's tree): uncommitted and untracked files never show.
 - Layout: `local/templates/<name>/template.toml` and `local/fragments/<path>`. A template name may be nested
   (`group/inner`); `list_templates` returns every folder under `local/templates` holding a `template.toml`, sorted,

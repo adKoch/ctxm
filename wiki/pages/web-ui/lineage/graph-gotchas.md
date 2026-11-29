@@ -5,8 +5,7 @@ reviewed: 2026-11-17
 # The Library graph: gotchas
 
 What drawing the Library's graph (`graph/README.md`) ran into: the CSP, colours, the focus ring, keyboard tests, the
-stub and
-the lanes.
+stub and the lanes.
 
 - **No inline style:** the page's CSP refuses `style` attributes (`../client/README.md`), so boxes are `foreignObject`s
   positioned by SVG attributes, and the SVG's size is its `width` / `height` attributes. It scrolls inside

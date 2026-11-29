@@ -27,30 +27,27 @@ the core's `plan_unapplying` (`../../core/history/plans/unapply-plan/several.md`
 ## Review (`taking_out/review.rs`)
 - Heading `unapply template <name> (commit <c>, source <s>), keeping template <other>` (`templates <a>, <b>` with
   more), from the history before.
-- Files are an update's (`update/review.rs`) wrapped in `TakenOutFile`: a `Drop` reads `remove` (no content after)
-  or `restore`; other words are the update's. The core keeps no `KeptReason` here (TSK-155). A `Keep` the history after
-the plan no longer names says `kept as it is; no longer managed` (the draft's words, `porcelain::KEPT_UNMANAGED`); one a
-  template that stays still
-  holds (1L, REQ-009 §6.2) gets `update`'s note, `no longer in the template: kept as it is (edited or deleted here)`
-  (`UpdatedFile::note`, one source; owner: "Same as update").
-  The `EXECUTABLE BIT REMOVED` mark is not shown: an `UpdatedFile` does not carry the flag before.
+- Files are an update's (`update/review.rs`) wrapped in `TakenOutFile`: a `Drop` reads `remove` (no content after) or
+  `restore`; other words are the update's. The core keeps no `KeptReason` here (TSK-155). A `Keep` the history after the
+  plan no longer names says `kept as it is; no longer managed` (the draft's words, `porcelain::KEPT_UNMANAGED`); one a
+  template that stays still holds (1L, REQ-009 §6.2) gets `update`'s note,
+  `no longer in the template: kept as it is (edited or deleted here)` (`UpdatedFile::note`, one source; owner: "Same as
+  update"). The `EXECUTABLE BIT REMOVED` mark is not shown: an `UpdatedFile` does not carry the flag before.
 - The clash warning of the templates that stay, after the heading and before the files, as every review gives it
   (`../output-and-exit-codes/clash-warning.md`); the note when it could not be read.
 - The conflict line and the code-running count as in an update's review.
 - After the write: `Unapplied template <name>: the project no longer uses it; <n> managed files left.`, then the
-conflicts with the resolve hint. No held files of the template taken out, so no finishing hint (`held_line` and
-  `FINISH_HINT` are the 0.6
-  summary's only).
+  conflicts with the resolve hint. No held files of the template taken out, so no finishing hint (`held_line` and
+  `FINISH_HINT` are the 0.6 summary's only).
 - Porcelain: `porcelain::update_plan` with the taken-out template (its pin; the `clash` records after `plan`), then
-  `unapplied` counting its files
-  still managed. No `kept` records: the core has no reason to give.
+  `unapplied` counting its files still managed. No `kept` records: the core has no reason to give.
 
 ## Tests
-Unit: `taking_out/review/tests.rs`. E2e: `cli_several_templates_update.rs` builds a library with `game-code` and
-`nix` both writing `CLAUDE.md` with `ApplySandbox`, applies both through the binary, and covers update of both,
-`--template nix`, one file, the last template, plain `unapply` taking both out in one plan (dry run, then `--yes`
-with the owner's edit kept; TSK-168, from `.ctxm/` alone: `../../core/history/plans/unapply-plan/several.md`), and an
-unknown template. `cli_several_templates_update_leaves.rs` (TSK-169): `--template nix` where the owner edited the
-README.md only nix wrote: `keep`, `no longer managed`, the edit stays, the lock lists only `game-code`.
+Unit: `taking_out/review/tests.rs`. E2e: `cli_several_templates_update.rs` builds a library with `game-code` and `nix`
+both writing `CLAUDE.md` with `ApplySandbox`, applies both through the binary, and covers update of both,
+`--template nix`, one file, the last template, plain `unapply` taking both out in one plan (dry run, then `--yes` with
+the owner's edit kept; TSK-168, from `.ctxm/` alone: `../../core/history/plans/unapply-plan/several.md`), and an unknown
+template. `cli_several_templates_update_leaves.rs` (TSK-169): `--template nix` where the owner edited the README.md only
+nix wrote: `keep`, `no longer managed`, the edit stays, the lock lists only `game-code`.
 `cli_several_templates_unapply_held.rs` (REQ-009 §6.2): a file `game-code` still holds, dropped by `nix` and edited,
 gets `update`'s note, never "no longer managed".

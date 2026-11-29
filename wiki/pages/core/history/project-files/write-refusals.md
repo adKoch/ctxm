@@ -36,5 +36,4 @@ Detail of `write_all` (the port: `README.md`; the adapter as built: `../../../ar
   plan did not remove.
 
 Probe shapes: `../../../testing/probes/history/project-write-probes.md`,
-`../../../testing/library-probes/library-path-probes.md`,
-`../../../testing/method/probing-refusals.md`.
+`../../../testing/library-probes/library-path-probes.md`, `../../../testing/method/probing-refusals.md`.

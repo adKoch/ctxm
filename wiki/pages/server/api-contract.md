@@ -20,14 +20,12 @@ The contract is `docs/api/openapi.yaml`; the table of operations, needs, core fu
 - A template name is checked with `check_storable` on every template operation except compose, which checks in the
   core (one server function, TSK-079: `local-server.md`): `../x` or `a/.git` is `400 invalid-name`, never 404.
 - Classifying fields are the porcelain's fixed words (`../cli/output-and-exit-codes/porcelain.md`): file states, change
-  kinds, merge
-  types, marks, warnings. A new word in the core needs one in `openapi.yaml`'s enum too, as it needs one in
+  kinds, merge types, marks, warnings. A new word in the core needs one in `openapi.yaml`'s enum too, as it needs one in
   `docs/cli.md`. A new merge type or warning word also goes into the client's `MergeType` or `Warning`
   (`web/src/lib/api/`), the editor's `MERGE_TYPES` (`draft.ts`) and the stub's (`author-checks.ts`);
-  `web/tests/template-editor-json.test.ts` fails until all of them equal the contract's enum (TSK-108, contract
-0.4.0: `json-merge`, `json-override`, `existing-invalid-json`, `fragment-invalid-json`). `Mark`, `PlanClashes`' states
-  and `ClashPin`'s kinds are
-  compared across the core, the contract and the web types by the contract tests' `words.rs`.
+  `web/tests/template-editor-json.test.ts` fails until all of them equal the contract's enum (TSK-108, contract 0.4.0:
+  `json-merge`, `json-override`, `existing-invalid-json`, `fragment-invalid-json`). `Mark`, `PlanClashes`' states and
+  `ClashPin`'s kinds are compared across the core, the contract and the web types by the contract tests' `words.rs`.
 - A field added to an answer is listed in the schema's `required` too (the contract tests treat objects as closed)
   and moves the minor version in `info.version`, its `summary` and `docs/api/README.md`'s title (0.5.0, TSK-131:
   `lineage` on `listTemplates` and `getTemplate`).

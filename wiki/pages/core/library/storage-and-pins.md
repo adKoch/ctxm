@@ -10,8 +10,7 @@ Approved design (ADR-005). The local library and its git adapter are built; subs
   The adapter reads it with `git2` (vendored libgit2), so no `git` install is needed (ADR-009).
 - Sections: `local/` (editable) and, later, `sub/<name>/` (subscriptions).
 - A **pin** is what a project records per template in `.ctxm/ctxm.lock`: a version with the commit its release named, or
-  a
-  commit (`TemplatePin`, `../history/version-pins/README.md`).
+  a commit (`TemplatePin`, `../history/version-pins/README.md`).
 - Versions (REQ-010) sit beside the pin: releases are git tags `<template>@<version>`, listed and written through the
   versions port (`versions/port/README.md`, on git `versions/port/git-adapter.md`). A commit pin names a commit id and
   nothing else: a tag is refused as one, a release's own included. A version is read by finding its release and

@@ -25,8 +25,7 @@ next to them (`../../../formats/json/restore.md`).
 | Created by the apply, deleted | `Unchanged` | stays deleted | released |
 
 Released files leave the lock and both copies go (`Release` in `../../project-files/README.md`). A **held** file stays
-in the
-history unchanged, copies included: its base is the only copy of the user's original (REQ-001 P1), and a later
+in the history unchanged, copies included: its base is the only copy of the user's original (REQ-001 P1), and a later
 unapply restores it once the user settles the file.
 
 A restored file gets the original's recorded flag, even when only the flag differs, unless the user changed the flag

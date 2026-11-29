@@ -5,10 +5,9 @@ reviewed: 2026-10-11
 # Library path probes
 
 Inputs worth trying on any path check in `template.toml` (canonical form:
-`../../core/library/templates/template-toml.md`). A
-small probe crate with a printing `LibraryStore` (see `../../development/git-work/worktrees.md`) shows in one run what
-reaches the store and the preview. Also probe the root template name passed to `flatten`, not only the links inside
-templates.
+`../../core/library/templates/template-toml.md`). A small probe crate with a printing `LibraryStore` (see
+`../../development/git-work/worktrees.md`) shows in one run what reaches the store and the preview. Also probe the root
+template name passed to `flatten`, not only the links inside templates.
 
 ## Non-canonical spellings
 - `.`, `../`, `a//b`, `a/`, `a/./b`: they break identity (override, diamond) when paths are compared as strings.

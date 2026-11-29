@@ -7,8 +7,8 @@ reviewed: 2026-11-17
 The Compose screen stores ordered sources, each with its own follow flag, and a description as one template.
 Moving a source by keyboard or pointer: `moving.md`.
 
-Built in TSK-073 (REQ-003 §2.3–2.5, ADR-017). What the user sees: `docs/web-ui.md`, Library and compose. What the
-server stores and refuses: `../../core/library/following-and-copying.md`. The screen's look:
+Built in TSK-073 (REQ-003 §2.3–2.5, ADR-017). What the user sees: `docs/web-ui.md`, Library and compose. What the server
+stores and refuses: `../../core/library/following-and-copying.md`. The screen's look:
 `../screens/screens-0-2/README.md`.
 
 ## The parts

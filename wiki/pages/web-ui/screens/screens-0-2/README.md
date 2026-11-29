@@ -18,8 +18,8 @@ Restyled in TSK-058: library, template, preview, fragment, compose. Same API cal
   Button; `copy` and `problem` are `Badge`s, the problem's reason stays in `.problem`. A template's entries carry
   a `Badge` for their kind, merge type and `rendered`; the preview's table sits in a card and scrolls inside it.
 - Names in these screens wrap anywhere (`Shown` with `wrap="anywhere"`, titles by `PageHeader`; the one rule is in
-  `../look/README.md`, Where a name wraps): every space is kept, and a long hostile name no longer widens the
-  screen. The preview's table leaves `wrap` off, so its names stay on one line and its columns readable.
+  `../look/README.md`, Where a name wraps): every space is kept, and a long hostile name no longer widens the screen.
+  The preview's table leaves `wrap` off, so its names stay on one line and its columns readable.
 - Variables (template, preview) are a `dl.variables` grid, `fit-content(40%) minmax(0, 1fr)`: a long name wraps at
   40% and leaves its default the rest; `max-content` squeezed the default to 0 px (DEF-004),
   clipped inside the card: a page `scrollWidth` check misses it, so look at the columns or a screenshot.

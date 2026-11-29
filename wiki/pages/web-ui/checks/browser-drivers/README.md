@@ -28,13 +28,12 @@ basics (a conflicted project, the DevTools protocol, the CSP control): `../brows
   ctxm's screens (`screens.mjs`).
 
 ## The archive's drivers
-`m4-browser.mjs` became `merge-conflicts`, `hostile-names` and `merge-insertion`; `m1-nav`, `m1-look`, `m5-width`
-and `m1-ui`'s keyboard walk became the tour drivers; `m1-lib.mjs`, `m2-lib.mjs` and `probe-lib.mjs` became
-`scripts/browser/lib/`; `run-r02.sh`, `run-r03.sh` and `run-r04.sh` became the entry script. Every other driver stays
-in `agents/tester/` as history and no longer runs as it is: the `m2-flow*`, the `r03-*`
-(`archive-drivers/compose-and-markdown.md`),
-`r05-*` and the `r06*` (`archive-drivers/lineage.md`). What is left of them, and porting one:
-`archive-drivers/porting.md`.
+`m4-browser.mjs` became `merge-conflicts`, `hostile-names` and `merge-insertion`; `m1-nav`, `m1-look`, `m5-width` and
+`m1-ui`'s keyboard walk became the tour drivers; `m1-lib.mjs`, `m2-lib.mjs` and `probe-lib.mjs` became
+`scripts/browser/lib/`; `run-r02.sh`, `run-r03.sh` and `run-r04.sh` became the entry script. Every other driver stays in
+`agents/tester/` as history and no longer runs as it is: the `m2-flow*`, the `r03-*`
+(`archive-drivers/compose-and-markdown.md`), `r05-*` and the `r06*` (`archive-drivers/lineage.md`). What is left of
+them, and porting one: `archive-drivers/porting.md`.
 
 ## Pages here
 | Item | What it covers |

@@ -10,10 +10,9 @@ are refused; its keys and versions: `lock.md`.
 - `base = false` records that the apply created the file: no base copy is stored and unapply removes it. Copies
   live at `.ctxm/base/<path>` and `.ctxm/rendered/<path>` (`copy_path`).
 - A committed lock is outside input, so reading checks it as `template.toml` is checked: canonical paths
-(`../../library/templates/README.md`), none inside `.ctxm/` (any letter case), known merge types, no duplicates, one or
-  more
-  listed templates per file, source and commit printable ASCII, each template's pin a commit id and a version in the
-  grammar, named in the refusal (`../version-pins/README.md`, Checks).
+  (`../../library/templates/README.md`), none inside `.ctxm/` (any letter case), known merge types, no duplicates, one
+  or more listed templates per file, source and commit printable ASCII, each template's pin a commit id and a version in
+  the grammar, named in the refusal (`../version-pins/README.md`, Checks).
 - The executable flag is `ManagedFile.executable`, written to the file. The apply fills it from the library
   model's flag, `LibraryStore::is_executable(fragment)` (TSK-025; `../../library/README.md`); `FlatEntry` has none.
   `ManagedFile.base_executable` is the original's flag, recorded at the first apply and kept by updates; unapply

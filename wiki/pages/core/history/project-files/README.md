@@ -9,16 +9,15 @@ system adapter is TSK-028 (its own crate, `crates/project-fs`). `ProjectFiles` g
 its `.ctxm/` folder (`../../../architecture/ports-and-adapters.md` has the signatures).
 
 ## What it does
-- `read(path)` returns a `ProjectFile { bytes, executable }` or `None`. The history is not a special call: the lock
-  and the copies are files at `.ctxm/ctxm.lock`, `.ctxm/base/<path>` and `.ctxm/rendered/<path>`, read by
-  `load_history`, `read_base` and `read_rendered` (`../ctxm-folder/README.md`), so the adapter knows no TOML.
+- `read(path)` returns a `ProjectFile { bytes, executable }` or `None`. The history is not a special call: the lock and
+  the copies are files at `.ctxm/ctxm.lock`, `.ctxm/base/<path>` and `.ctxm/rendered/<path>`, read by `load_history`,
+  `read_base` and `read_rendered` (`../ctxm-folder/README.md`), so the adapter knows no TOML.
 - `is_folder(path)` (TSK-045): whether a folder is there (false for nothing; a file is `NotAFile`, a symlink
   `ThroughSymlink`), so an apply records the folders it creates (`created-folders.md`).
 - `write_all(&WritePlan)` applies a plan of `FileChange`s (`Write { bytes, executable }` or `Remove`, plus
   `clears_executable()`, set only by `restore_plain`; the field is private, so the adapter compiles unchanged)
-  **together**:
-  every file changes, or none does. The adapter writes temporary files next to their targets, moves them into place,
-  and if any step fails restores every file it touched, `.ctxm/` included (order and cleanup: model
+  **together**: every file changes, or none does. The adapter writes temporary files next to their targets, moves them
+  into place, and if any step fails restores every file it touched, `.ctxm/` included (order and cleanup: model
   `../../library/writes/writing-copies.md`). A removed file that is already gone is not an error. After success it
   removes the plan's `empty_folders` that are empty (an unapply, `created-folders.md`).
 - What `WritePlan::new` refuses before any file system access, what the adapter refuses (symlinks, folders,

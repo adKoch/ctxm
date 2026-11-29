@@ -6,8 +6,7 @@ reviewed: 2026-10-12
 
 Learned in the TSK-042 review (Markdown unapply restore). A merge that lines sections up by heading path
 (`update::chunks`; `../../../core/formats/markdown/update.md`, `restore.md` there) must be probed with heading edits,
-not only
-body-line edits.
+not only body-line edits.
 
 - Edits to try: rename a parent heading, change a heading's level, delete a heading line, edit the template's own
   heading. Each changes the path of that section and of every subsection, so a side "loses" those places and gains

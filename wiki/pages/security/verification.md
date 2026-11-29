@@ -27,8 +27,8 @@ environment variable read. Such a change comes with the test of its abuse case.
 | A refusal that still wrote something | the refusal tests of the core and e2e suites check the files after it (`../testing/method/probing-refusals.md` for the rendering refusals) |
 
 Abuse tests are ordinary tests in the folders above; nothing tags them as security tests
-(`../testing/tests-and-tags.md`).
-The only test of a refusal is never deleted: the tester's scope review (`../testing/tiers.md`) keeps it.
+(`../testing/tests-and-tags.md`). The only test of a refusal is never deleted: the tester's scope review
+(`../testing/tiers.md`) keeps it.
 
 ## What the release-tester tries
 The cases above by hand against `ctxm serve` (`../testing/probes/server-probes.md`), and in the browser the page

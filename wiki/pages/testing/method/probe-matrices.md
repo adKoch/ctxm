@@ -5,10 +5,8 @@ reviewed: 2026-10-12
 # Probe matrices for handlers
 
 Shapes that find what single cases miss. Each runs in a throwaway probe crate
-(`../../development/git-work/worktrees.md`)
-in under a minute. Path inputs: `../library-probes/library-path-probes.md`, `../library-probes/git-adapter-probes.md`;
-rendering features:
-`../../core/rendering/sandbox.md`.
+(`../../development/git-work/worktrees.md`) in under a minute. Path inputs: `../library-probes/library-path-probes.md`,
+`../library-probes/git-adapter-probes.md`; rendering features: `../../core/rendering/sandbox.md`.
 
 ## Line endings (text and Markdown)
 - Files: CRLF, LF, mixed (both orders), no final break, one line, empty, BOM with CRLF, a lone `\r` mid-file and at the

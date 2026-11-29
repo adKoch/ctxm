@@ -12,11 +12,10 @@ arguments.
   minimal tier): a Node module is tested directly, a bash script through a scratch copy of `scripts/`. Most checks of
   a script stay probes; a test is saved for a break that can be named.
 - `scripts/audit/tests/`: the audit's escaping, readers, agreement rule, accepted list, advisory dates and zip files;
-  `audit.sh` and
-`update-advisories.sh` end to end, refusals and isolation; the audit's tools are named by variables, and the refresh
-  gets no caller `PATH` (`refresh-tools.mjs` links only its own tools, so a host `cargo-audit` is not found by name; the
-  audit tests' `PATH` is `AUDIT_RUN_TOOLS` plus the stand-ins, so a tool the audit starts by name is added to that list)
-  (`../security/audit/README.md`).
+  `audit.sh` and `update-advisories.sh` end to end, refusals and isolation; the audit's tools are named by variables,
+  and the refresh gets no caller `PATH` (`refresh-tools.mjs` links only its own tools, so a host `cargo-audit` is not
+  found by name; the audit tests' `PATH` is `AUDIT_RUN_TOOLS` plus the stand-ins, so a tool the audit starts by name is
+  added to that list) (`../security/audit/README.md`).
 - `scripts/browser/tests/`: the browser check's guards, its start with doubles and its stops; no browser starts
   (`../web-ui/checks/browser-drivers/boundary.md`).
 - `scripts/lib/tests/`: the time budgets and the shell entry (`../development/script-budgets/tests.md`), the
@@ -40,9 +39,8 @@ arguments.
    `.cache/script-tests/`, removed after the file's tests. Its test files are stand-ins, so a run of the copy's
    `test.sh` never starts the real tests again.
 3. Run the copy's script with `scriptEnvironment(root, more)`: the caller's `PATH`, a home beside the copy, nothing
-else. The case adds the shell's mark (`CTXM_DEVSHELL=1`, `CTXM_SHELL` and the copy's `CTXM_FLAKE_HASH`, `scratch.mjs`),
-   and `CTXM_WITHIN_BUDGET=1` unless the
-   budget is what it tests.
+   else. The case adds the shell's mark (`CTXM_DEVSHELL=1`, `CTXM_SHELL` and the copy's `CTXM_FLAKE_HASH`,
+   `scratch.mjs`), and `CTXM_WITHIN_BUDGET=1` unless the budget is what it tests.
 4. Replace what the script would start, never the script: a stand-in tool first on `PATH` (a `standins/` folder),
    or a step of the copy written by the case. What ran is read from marks the stand-ins leave.
 5. Assert the exit code, the whole `error:` line and that nothing was started or written.

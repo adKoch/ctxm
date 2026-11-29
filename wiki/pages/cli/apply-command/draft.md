@@ -15,15 +15,14 @@ description: `docs/cli.md` ("Applying the draft"). The core plan: `../../core/hi
    for the plan, review, identifier and lock; `draft.toml` is only read. A refused name: `` `--var <name>` is
    refused `` (`drafted/refusals.rs`).
 3. `plan_draft` (pins: `pins.md`) at `library.commit()` with source `local` and `project_builtins`, the request
-   `draft show` builds
-   (one planning path, REQ-009 §3). Without `--var` the identifier is the one `draft show --porcelain` prints in
-   its `draft` record and the files are byte for byte the preview's; with `--var` both differ.
+   `draft show` builds (one planning path, REQ-009 §3). Without `--var` the identifier is the one
+   `draft show --porcelain` prints in its `draft` record and the files are byte for byte the preview's; with `--var`
+   both differ.
 4. `--yes` is checked by `Session::check_named_plan`, not `Confirmation::check_same_plan`, so the message
-(`refusals.rs`, `AnotherPlan`) can add that the library moved (`DraftPlan::library_changed`; all pinned: says the
-   identifier holds the commit) and, with `--var`,
-   name the values and keep them in its advice. Then `Confirmation` (with
-   the same `--yes`, which then always agrees), `session::write` and `session::print_dry_run`, shared with every apply.
-   `DraftPlan` implements `ReviewedPlan` through its `UpdatePlan`.
+   (`refusals.rs`, `AnotherPlan`) can add that the library moved (`DraftPlan::library_changed`; all pinned: says the
+   identifier holds the commit) and, with `--var`, name the values and keep them in its advice. Then `Confirmation`
+   (with the same `--yes`, which then always agrees), `session::write` and `session::print_dry_run`, shared with every
+   apply. `DraftPlan` implements `ReviewedPlan` through its `UpdatePlan`.
 5. Exit code: `AppliedPlan::written_status` of the `UpdatePlan` (2 when conflicts remain).
 
 ## Decisions

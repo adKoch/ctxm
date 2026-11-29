@@ -21,10 +21,9 @@ the fonts. Tokens, themes and building blocks: `README.md`.
 - **Unused components are not in the stylesheet:** Vite bundles a component's `<style>` only once it is imported.
   The building blocks' CSS reaches `dist/` (and the CSP check) when a screen uses them; Svelte puts it into the one
   `.css` file, no `<style>` element.
-- **Checking dark in Chrome:** `Emulation.setEmulatedMedia` with `features: [{ name: "prefers-color-scheme", value:
-"dark" }]` before `Page.navigate` (`../../checks/browser-check.md` for the driver). Navigating again to the same address
-  can
-  be a hash change only: wait or reload before a screenshot.
+- **Checking dark in Chrome:** `Emulation.setEmulatedMedia` with
+  `features: [{ name: "prefers-color-scheme", value: "dark" }]` before `Page.navigate` (`../../checks/browser-check.md`
+  for the driver). Navigating again to the same address can be a hash change only: wait or reload before a screenshot.
 
 ## Fonts (TSK-068, ADR-018)
 Our own `@font-face` (`font-display: swap`) on the Latin, upright woff2 of `@fontsource-variable/geist` and

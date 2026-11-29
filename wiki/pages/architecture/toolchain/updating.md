@@ -15,10 +15,9 @@ file before a step that needs it (`../../development/web/gotchas.md`).
 
 The advisory data alone: `scripts/update-advisories.sh`, then `scripts/audit.sh`, a change of its own unless the new
 data brings a finding (`../../security/audit/accepted-advisories/adding.md`; the audit:
-`../../security/audit/README.md`).
-When Nix cannot reach GitHub it answers a GitHub input from its saved copy and exits 0, so the refresh asks each
-upstream first and refuses a lock that does not pin the answer. Nix refuses an input whose content differs from its
-locked hash.
+`../../security/audit/README.md`). When Nix cannot reach GitHub it answers a GitHub input from its saved copy and exits
+0, so the refresh asks each upstream first and refuses a lock that does not pin the answer. Nix refuses an input whose
+content differs from its locked hash.
 
 ## Which script enters which shell
 | Script | Shell |
@@ -32,7 +31,6 @@ locked hash.
 ## Setup
 `docs/setup.md`: Nix with flakes, then any script; `.envrc` (`use flake`) is optional for direnv and loads only the
 default shell. `use flake` watches only `flake.nix` and `flake.lock`; `.envrc` adds `nix/` as a folder (`watch_dir`,
-direnv 2.26.0 or later), `web/package.json` and `web/package-lock.json`, before it for nix-direnv's cache (which
-counts every watched file from 2.5.0 on), since a script in a stale shell runs on without a sign (`ensure_devshell`
-returns at
+direnv 2.26.0 or later), `web/package.json` and `web/package-lock.json`, before it for nix-direnv's cache (which counts
+every watched file from 2.5.0 on), since a script in a stale shell runs on without a sign (`ensure_devshell` returns at
 `CTXM_DEVSHELL=1`).

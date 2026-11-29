@@ -38,11 +38,9 @@ The core refuses a control or invisible character in a path before any plan (`42
 An entry is two paths, never content: a clash on a denylisted target (`.env`) names the path alone.
 
 Words: the `ClashPin` kinds (`version`, `commit`, `now`) are `ctxm_core::pin_words()` and the state (`read`, `unread`)
-is
-`ctxm_core::clash_state_words()`; the server writes each through `LayerPin::name` and `PlanClashes::name`, never a
-word of its own, and `words.rs` of the
-contract tests compares the core, the contract and the web type. A plan never sends `now`
-(`clashes_of_plan` names the held library as its commit); it is listed because the core's pin has it.
+is `ctxm_core::clash_state_words()`; the server writes each through `LayerPin::name` and `PlanClashes::name`, never a
+word of its own, and `words.rs` of the contract tests compares the core, the contract and the web type. A plan never
+sends `now` (`clashes_of_plan` names the held library as its commit); it is listed because the core's pin has it.
 
 ## Reading order
 1. `docs/api/openapi.yaml`: `PlanClashes` down to `ClashEntry`, then the `twoVersions` and `clashesUnread` examples

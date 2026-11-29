@@ -12,16 +12,15 @@ must keep: `must-not-change.md`; how the budget works: `how-it-works.md`, its li
   budget and the override; add its row to `docs/scripts.md`.
 - A new step of `check.sh` is such a script, with its name added to `STEPS` and to the tests' `CHECK_STEPS`
   (`tests.md`).
-- A script that needs one of the flake's other shells (`audit`, `browser`) has `ensure_named_shell <name> "$@"` in
-  place of `ensure_devshell "$@"`, before `ensure_budget "$@"`: the shell is entered first, outside the budget, and
-never from inside another budget. Only `CTXM_SHELL` (the shell's name) with a `CTXM_FLAKE_HASH` equal to the flake's
-  files now says the script is in it, never a value the
-shell exports; a shell entered before the flake changed is entered again. A new shell sets `CTXM_SHELL` to its name
-  (`../../architecture/toolchain/shells.md`).
+- A script that needs one of the flake's other shells (`audit`, `browser`) has `ensure_named_shell <name> "$@"` in place
+  of `ensure_devshell "$@"`, before `ensure_budget "$@"`: the shell is entered first, outside the budget, and never from
+  inside another budget. Only `CTXM_SHELL` (the shell's name) with a `CTXM_FLAKE_HASH` equal to the flake's files now
+  says the script is in it, never a value the shell exports; a shell entered before the flake changed is entered again.
+  A new shell sets `CTXM_SHELL` to its name (`../../architecture/toolchain/shells.md`).
 - A script that budgets its own parts copies `check.sh`: no `ensure_budget`, `refuse_budget_inside_budget` after
-  `ensure_devshell`, one `run_within_budget` per part as a plain command, its answer read from `RUN_STATUS`, the
-part's variable read with `budget_seconds`, the stop printed with `stop_message`. Its own traps for INT, TERM, HUP, QUIT
-  and TSTP are back after each part.
+  `ensure_devshell`, one `run_within_budget` per part as a plain command, its answer read from `RUN_STATUS`, the part's
+  variable read with `budget_seconds`, the stop printed with `stop_message`. Its own traps for INT, TERM, HUP, QUIT and
+  TSTP are back after each part.
 - No script has a default of its own. One that cannot fit in 300 s is a question for the owner.
 - The refresh builds the audit shell inside its own budget, directly (`../../security/audit/refresh.md`).
 

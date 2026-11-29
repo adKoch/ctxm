@@ -21,14 +21,13 @@ The wiki folders follow the area of the product, not the code folder one to one 
 seventeen modules sit in four wiki folders. Tests mirror the domain by path (`../../testing/tests-and-tags.md`).
 
 ## Behaviours
-A behaviour is a thing a user does in one interaction. It enters this list with an approved request set, written by
-the librarian with its meaning, domains, where it was defined and retired names; it is merged, split or retired only as
-an approved set says. The 0.8 behaviours below are approved and built: `release-template`, `check-library-versions`
-and the three of REQ-011 at milestone 3; `use-two-versions` (the core, 4B), `update-one-template`,
-`pin-template-to-commit`
-and `check-project-versions` at milestone 4; `choose-template-version` at milestone 5. A plan's clash warning (`clash`,
-in `library-terms.md`) reaches the CLI, the API and the web UI from the same core function; the table keeps the
-domains the owner approved.
+A behaviour is a thing a user does in one interaction. It enters this list with an approved request set, written by the
+librarian with its meaning, domains, where it was defined and retired names; it is merged, split or retired only as an
+approved set says. The 0.8 behaviours below are approved and built: `release-template`, `check-library-versions` and the
+three of REQ-011 at milestone 3; `use-two-versions` (the core, 4B), `update-one-template`, `pin-template-to-commit` and
+`check-project-versions` at milestone 4; `choose-template-version` at milestone 5. A plan's clash warning (`clash`, in
+`library-terms.md`) reaches the CLI, the API and the web UI from the same core function; the table keeps the domains the
+owner approved.
 
 | Behaviour | Meaning | Domains | Defined in | Retired names |
 |---|---|---|---|---|

@@ -17,18 +17,16 @@ TSK-035 review):
 - `porcelain/plan.rs`: a review's records, `apply_plan`, `update_plan` and `unapply_plan` (`plan`, `change`,
   `conflict`, `mark`, `warning`, `kept`) through a private `FileFacts`, and `marks`/`update_marks`/`unapply_marks`,
   which the reviews share.
-- The fixed words of classifying fields are the core's (`crates/core/src/words.rs`, TSK-047): `name()` on
-`ChangeKind`, `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk`, `WarningKind`, `ReleaseChange`,
-  `LibraryWarning` and `ChangeSinceLatest`. The API's enums use the
-  same methods, so the UI and the CLI cannot disagree; a new word goes into `docs/api/openapi.yaml` too.
+- The fixed words of classifying fields are the core's (`crates/core/src/words.rs`, TSK-047): `name()` on `ChangeKind`,
+  `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk`, `WarningKind`, `ReleaseChange`, `LibraryWarning` and
+  `ChangeSinceLatest`. The API's enums use the same methods, so the UI and the CLI cannot disagree; a new word goes into
+  `docs/api/openapi.yaml` too.
 - `porcelain/draft.rs`: `draft`'s records (TSK-161), `no-longer-managed`, and the human wording and test of a file left
   behind (`KEPT_UNMANAGED`, `kept_unmanaged`, `kept_unmanaged_after`, re-exported); the source field of
-  `draft-file`/`draft-line` comes from
-  `commands/draft/lines.rs` (`Origin::source`).
+  `draft-file`/`draft-line` comes from `commands/draft/lines.rs` (`Origin::source`).
 - `porcelain/projects.rs`: `update --all`'s `project`, `working-tree` and `outcome`.
 - `porcelain/release.rs`: `template release`'s `release`, `release-file` and `released`; `file_path` and `released_mode`
-  are
-  the human review's too (`commands/template/release/review.rs`), so the two cannot disagree. `porcelain/mode.rs`:
+  are the human review's too (`commands/template/release/review.rs`), so the two cannot disagree. `porcelain/mode.rs`:
   `FileMode` (`plain`, `executable`, `cleared`), the one word for a file's executable mark in every review.
 - `porcelain/versions.rs`: `library-warning` (`library status`), the `version` records `show` ends with, and the
   project's `version-warning` and `clash` records (`ctxm status` and every review, `clash-warning.md`).

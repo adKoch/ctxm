@@ -5,10 +5,9 @@ reviewed: 2026-11-29
 # Project history and updates
 
 Approved design (ADR-004, ADR-008, ADR-014); model, lock and project files port built in `crates/core/src/history/`
-(TSK-013); the apply plan in `crates/core/src/apply/` (TSK-014); the update plan in `crates/core/src/update/`
-(TSK-015); the unapply plan in `crates/core/src/unapply/` (TSK-034); the draft in `crates/core/src/draft/` (TSK-157,
-TSK-160, TSK-167); several templates per project: ADR-022, REQ-009;
-the commands that use them follow.
+(TSK-013); the apply plan in `crates/core/src/apply/` (TSK-014); the update plan in `crates/core/src/update/` (TSK-015);
+the unapply plan in `crates/core/src/unapply/` (TSK-034); the draft in `crates/core/src/draft/` (TSK-157, TSK-160,
+TSK-167); several templates per project: ADR-022, REQ-009; the commands that use them follow.
 
 | Item | What it covers |
 |---|---|

@@ -26,15 +26,12 @@ was rendered when every template leaves (REQ-011 §3; 0.7 refused that unapply).
 
 ## A lock from before format 7
 It keeps no defaults (a non-empty `[defaults]` in a lock of version 6 or older is `NeedsVersion`: "`defaults` needs
-format
-version 7"). A part reading a default is then refused as 0.7 refused it, with nothing planned:
+format version 7"). A part reading a default is then refused as 0.7 refused it, with nothing planned:
 `UnapplyError::OwnPartUnrendered` prints the render error naming `.ctxm/own/<target>` and the variables nothing fills,
-and the way out: `ctxm update` first, then unapply again; a template the library no longer holds is to be brought
-back, or ctxm pointed at the library that holds it. That
-update is not up to date once (`is_up_to_date` compares histories, for `update`, `update --all` and the API's incoming
-alike; the core test plans every template, as the last two do: `unapply/tests/own_layer/defaults.rs`): its files are
-`unchanged` and it writes the
-lock with the table.
+and the way out: `ctxm update` first, then unapply again; a template the library no longer holds is to be brought back,
+or ctxm pointed at the library that holds it. That update is not up to date once (`is_up_to_date` compares histories,
+for `update`, `update --all` and the API's incoming alike; the core test plans every template, as the last two do:
+`unapply/tests/own_layer/defaults.rs`): its files are `unchanged` and it writes the lock with the table.
 
 ## Checks
 - A cloned lock is input from outside: a default's name follows the variables' rule (`History::validate`,

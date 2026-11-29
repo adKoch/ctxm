@@ -9,8 +9,7 @@ the rules the guards keep: `boundary.md`.
 
 ## What a fixture needs
 - The first fixture of a driver is `emptyLibrary`. `Root.git` (so `commit` and `release`) refuses, running nothing,
-  until
-  the root has a library repository of its own, so a driver that forgot it cannot commit into this checkout.
+  until the root has a library repository of its own, so a driver that forgot it cannot commit into this checkout.
 - `apply` and `update` refuse a template never released, so a fixture releases each template (`root.release`) after its
   commit and before a project applies it.
 - A project is registered by its first `apply`. `ctxm draft add` on a new folder gives a draft the web UI shows as

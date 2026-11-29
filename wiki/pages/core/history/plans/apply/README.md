@@ -21,9 +21,8 @@ library at (the port has no commit); they go into the history as given. `values`
    `ctxm update`); a project with other templates is planned as an addition (`../update/whole.md`). A
    value name a fragment could not reach is `History(InvalidValue)`.
 2. **Flatten** (`../../../library/templates/flattening.md`). A directory fragment becomes one fragment per file below
-   it, the target
-   being the entry's target plus the file's path inside the directory, checked with `check_relative`. Each file's
-   executable flag comes from `LibraryStore::is_executable`.
+   it, the target being the entry's target plus the file's path inside the directory, checked with `check_relative`.
+   Each file's executable flag comes from `LibraryStore::is_executable`.
 3. **Render** all fragments with `RenderContext::new(defaults, values, built-ins)`; any failure is
    `ApplyError::Render` with every failing fragment and no content (`../../../rendering/README.md`); a variable with no
    default and no value is the strict "undefined value" error.
@@ -32,9 +31,8 @@ library at (the port has no commit); they go into the history as given. `values`
    The handler comes from the extension, case ignored: `.md`/`.markdown` Markdown, `.toml` TOML, else plain text
    when both sides are UTF-8, whole-file otherwise. `HandlerError` (a merge type the handler lacks) refuses the plan.
 5. **History and write plan** via `compose_save` (`../../project-files/README.md`): its refusals (a target inside
-   `.ctxm/`, two
-   targets that are one file ignoring case) are `ApplyError::History`; a target the port cannot read (symlink,
-   folder) is `ApplyError::Project`. An existing target's flag is recorded (`../original-flag.md`).
+   `.ctxm/`, two targets that are one file ignoring case) are `ApplyError::History`; a target the port cannot read
+   (symlink, folder) is `ApplyError::Project`. An existing target's flag is recorded (`../original-flag.md`).
 
 ## What a planned file says
 The change, merge type, executable flag and code-running marks of each planned file: `planned-file.md`.
@@ -47,10 +45,9 @@ The change, merge type, executable flag and code-running marks of each planned f
 flattened; the identifier does not cover it (`../update/clashes.md`).
 
 ## Tests and update
-Tests: `crates/core/src/apply/tests/`, over the shared in-memory doubles
-(`../../../../testing/tiers.md`). The update (`../update/README.md`) reuses the fragments, targets, identity and
-code-mark
-modules; an apply's rendered copy equals what went on disk, so it is the update's merge base.
+Tests: `crates/core/src/apply/tests/`, over the shared in-memory doubles (`../../../../testing/tiers.md`). The update
+(`../update/README.md`) reuses the fragments, targets, identity and code-mark modules; an apply's rendered copy equals
+what went on disk, so it is the update's merge base.
 
 ## Pages here
 | Item | What it covers |

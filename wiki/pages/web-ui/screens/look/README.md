@@ -19,11 +19,10 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, nothing loaded from outside 
 | `Button`, `Card`, `Badge`, `StatusBadge`, `PageHeader`, `WarningNote` | The building blocks (below) |
 
 ## Building blocks
-- `Button`: `variant` `primary` (the screen's main action), `secondary` (default), `danger`, `link`; takes a
-  button's attributes except `class` and `style` (no inline style: the CSP); `type` defaults to `button`. `underline`
-(`always`, default, or `hover`) is for a `link`: `hover` underlines it only while hovered or focused, by a class of the
-button's own, as a parent's scoped CSS cannot reach it (the outline's names, TSK-149;
-  `../../lineage/outline/README.md`).
+- `Button`: `variant` `primary` (the screen's main action), `secondary` (default), `danger`, `link`; takes a button's
+  attributes except `class` and `style` (no inline style: the CSP); `type` defaults to `button`. `underline` (`always`,
+  default, or `hover`) is for a `link`: `hover` underlines it only while hovered or focused, by a class of the button's
+  own, as a parent's scoped CSS cannot reach it (the outline's names, TSK-149; `../../lineage/outline/README.md`).
 - `Card`: a `<section>` with optional `header` snippet and `label` (its `aria-label`; tests find a card by it), body
   as children.
 - `Badge` (`tone`, word as children) and `StatusBadge` (`state`): the state's word is always the text, so colour is

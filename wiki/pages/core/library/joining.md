@@ -6,8 +6,7 @@ reviewed: 2026-11-16
 
 Approved design (ADR-003). Join by link and the flattened preview are built (TSK-010; details and the position of
 overridden entries in `templates/flattening.md`); join by copy is built (TSK-022); composing a new template by link is
-built
-(TSK-046); composing that follows some sources and copies others is built (TSK-069, ADR-017:
+built (TSK-046); composing that follows some sources and copies others is built (TSK-069, ADR-017:
 `following-and-copying.md`). Joining makes a new template from others.
 
 ## By link
@@ -25,7 +24,7 @@ The new template references its sources and follows their updates.
 The new template owns copies of its sources' fragments and never follows the sources (ADR-003).
 - **Rule (ADR-003):** the copy records where it came from in `forked-from` and is never updated from it.
 - **`forked-from`:** an array of `"<template>@<commit>"` in `[template]`, one per source in copy order, at the pinned
-commit. Empty (`Manifest::forked_from`) when not made by copy. Flattening ignores it; the lineage lists it
+  commit. Empty (`Manifest::forked_from`) when not made by copy. Flattening ignores it; the lineage lists it
   (`lineage.md`).
 - **Content:** `compose_copy(store, &CopyRequest { name, sources, commit })` flattens a virtual template that
   links the sources in order, so the copy has exactly the entries (order, targets, merge types, `render`) and merged

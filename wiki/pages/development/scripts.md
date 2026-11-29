@@ -43,10 +43,9 @@ tester; see `../testing/tiers.md`.
 
 ## Helpers, exit codes, budgets
 - Shared helpers, `scripts/lib/`: `common.sh` (`ensure_devshell`, `ensure_named_shell`, `die`, `CACHE_DIR`), `budget.sh`
-(`ensure_budget`, `run_within_budget`) with `budget-group.sh`, `budget-signals.sh` and `budget-run.sh`, `web.sh`,
-  `notices.sh`,
-`advisories.sh`, `default-shell-evaluate.sh` and `default-shell-closures.sh` (the halves of `check-default-shell.sh`),
-  `script-tests.sh` (names the script test files).
+  (`ensure_budget`, `run_within_budget`) with `budget-group.sh`, `budget-signals.sh` and `budget-run.sh`, `web.sh`,
+  `notices.sh`, `advisories.sh`, `default-shell-evaluate.sh` and `default-shell-closures.sh` (the halves of
+  `check-default-shell.sh`), `script-tests.sh` (names the script test files).
 - A script ends 0 on success and 1 through `die` (`error: ...` on stderr); a failing tool's own code passes through,
   except 124, which becomes 1 (`docs/scripts.md`, Exit codes).
 - Every script except `install.sh` has a time budget, 300 s by default (`CTXM_BUDGET_SECONDS`); over it, the script is

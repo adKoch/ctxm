@@ -9,9 +9,9 @@ whole, so a file several templates write keeps every template's parts and the ow
 
 ## The whole
 - `UpdateRequest.template` picks the project (it must be listed, else `NotApplied`); `plan_update` moves **every**
-  template to its latest version, `plan_scoped_update` one alone (`pins.md`). `ctxm update`
-  passes the first template (TSK-156, `../../../../cli/update-command/README.md`), as do `update --all` (TSK-166)
-  and the server's `getIncoming` (TSK-162, `../../../../server/draft-api.md`).
+  template to its latest version, `plan_scoped_update` one alone (`pins.md`). `ctxm update` passes the first template
+  (TSK-156, `../../../../cli/update-command/README.md`), as do `update --all` (TSK-166) and the server's `getIncoming`
+  (TSK-162, `../../../../server/draft-api.md`).
 - The templates are flattened with `flatten_listed_with_own` (`../../../library/templates/flattening.md`) in the
   order the history keeps them, the order they were added (TSK-165), each read at the pin the plan records for it
   (`listed_at`, `pins.md`).

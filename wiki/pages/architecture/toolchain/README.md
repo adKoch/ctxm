@@ -53,8 +53,7 @@ and what must not change: `default-shell-check.md`, "Beside the check".
 Every shell also has `mkShell`'s bash, findutils, grep, sed.
 
 Variables: `CTXM_DEVSHELL=1` (scripts re-enter the shell unless it is set), `CTXM_WEB_NODE_MODULES` (the store's
-`node_modules`), `CTXM_WEB_LOCK_SHA256` (notices a lock changed after the shell was entered),
-`CTXM_MUSL_COPYRIGHT` (for the notices), `RUST_SRC_PATH`, `CTXM_SETPRIV` and `CTXM_SCRIPT` (util-linux
-programs by path, off `PATH`; `shells.md`): `CTXM_SETPRIV` for the browser check, which starts the browser and its
-servers by it,
-and `CTXM_SCRIPT`, read by the terminal tests (`scripts/lib/tests/terminal.mjs`), which refuse any other path.
+`node_modules`), `CTXM_WEB_LOCK_SHA256` (notices a lock changed after the shell was entered), `CTXM_MUSL_COPYRIGHT` (for
+the notices), `RUST_SRC_PATH`, `CTXM_SETPRIV` and `CTXM_SCRIPT` (util-linux programs by path, off `PATH`; `shells.md`):
+`CTXM_SETPRIV` for the browser check, which starts the browser and its servers by it, and `CTXM_SCRIPT`, read by the
+terminal tests (`scripts/lib/tests/terminal.mjs`), which refuse any other path.

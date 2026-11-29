@@ -21,17 +21,14 @@ Only what the records decided; further conventions come from tasks.
   `CLAUDE.md` (owner, 2026-11-22); see `../architecture/dependencies.md`.
 
 ## Code style
-Clean code rules apply to product and test code alike: `.claude/rules/clean-code.md`. Read it before writing; this
-page does not copy it.
-Only test functions may reach 30 lines (rule 11); a named test builder or helper, such as an e2e journey setup, is a
-normal function of 20 (TSK-124 review).
-Format with `scripts/format.sh` (`rustfmt.toml`: edition 2021, `max_width` 100); lint (clippy with warnings as errors)
-with
-`scripts/lint.sh`. Clippy counts `self` as an argument, so `clippy.toml` sets the limit to 4: methods with `self`
-and 3 arguments pass (rule 4). The lint therefore does not catch a free function with 4 arguments; review does
-(threshold 3 would reject compliant methods). Doc comments sit above the attributes they describe: a test's `./`
-goes before its `#[test]`, as in the rest of the codebase (TSK-052). Merging parallel tasks that both touch
-`Cargo.lock`: `git-work/worktrees.md`.
+Clean code rules apply to product and test code alike: `.claude/rules/clean-code.md`. Read it before writing; this page
+does not copy it. Only test functions may reach 30 lines (rule 11); a named test builder or helper, such as an e2e
+journey setup, is a normal function of 20 (TSK-124 review). Format with `scripts/format.sh` (`rustfmt.toml`: edition
+2021, `max_width` 100); lint (clippy with warnings as errors) with `scripts/lint.sh`. Clippy counts `self` as an
+argument, so `clippy.toml` sets the limit to 4: methods with `self` and 3 arguments pass (rule 4). The lint therefore
+does not catch a free function with 4 arguments; review does (threshold 3 would reject compliant methods). Doc comments
+sit above the attributes they describe: a test's `./` goes before its `#[test]`, as in the rest of the codebase
+(TSK-052). Merging parallel tasks that both touch `Cargo.lock`: `git-work/worktrees.md`.
 
 ## Branches and tasks
 - **Rule (`CLAUDE.md` "Branches and merging"):** each item works on a branch named after its task, cut from `main`, in

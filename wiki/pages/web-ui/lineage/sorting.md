@@ -14,12 +14,11 @@ from the lineage the API already answers.
 | `src/lib/sorting/inherited.ts` | `SortOrder` (`name`, `fewest`, `most`), `DEFAULT_SORT` (`fewest`), `SORT_ORDERS` (the offered words, in rc.4's order: name, fewest, most), `inheritedCount`, `compareNames`, `sortedTemplates` |
 | `src/lib/sorting/SortChoice.svelte` | A labelled native `select` ("Sort templates", `label.sort`) bound to a `SortOrder` |
 
-- **Library:** the `SortChoice` is a child of `FilterBox` (`../screens/shortcuts/README.md`), after the view
-switch and shown with List and Outline only (`../screens/views/library.md`), inside its `role="search"` row, and wraps
-  under the field at phone width. The list is sorted, then narrowed: the filter keeps the sort.
-  The field's `label` does not grow (`flex: 0 1 auto`, the field 24rem wide): a growing label took the whole row and
-  pushed the switch and the sort to the far right of a wide window (DEF-006). `agents/tester/r06rc4-wide.mjs`
-  measures the gaps.
+- **Library:** the `SortChoice` is a child of `FilterBox` (`../screens/shortcuts/README.md`), after the view switch and
+  shown with List and Outline only (`../screens/views/library.md`), inside its `role="search"` row, and wraps under the
+  field at phone width. The list is sorted, then narrowed: the filter keeps the sort. The field's `label` does not grow
+  (`flex: 0 1 auto`, the field 24rem wide): a growing label took the whole row and pushed the switch and the sort to the
+  far right of a wide window (DEF-006). `agents/tester/r06rc4-wide.mjs` measures the gaps.
 - **Compose:** the `SortChoice` heads the *Templates* card (Compose has no filter, REQ-007 §5); same words, same
   default. Its own choice: picking one on the Library does not carry over.
 - Not remembered (§2a.3): each screen starts at `DEFAULT_SORT`, so a reload or a new visit goes back to fewest

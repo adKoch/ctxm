@@ -53,9 +53,8 @@ Unknown keys are refused, so a typo is an error.
   is refused.
 - A `link` is `<name>` or `<name>@<version>` (REQ-010 A1.1): a name may hold `@`, and the last `@` separates a version
   when one follows it (`team@2.0@1.1` is `team@2.0` at 1.1). `TemplateReference::parse` reads it:
-  `../versions/README.md`.
-  `Manifest` keeps the link as written, and flattening still reads it whole as a name. `forked-from`'s `@` separates a
-  commit, never a version.
+  `../versions/README.md`. `Manifest` keeps the link as written, and flattening still reads it whole as a name.
+  `forked-from`'s `@` separates a commit, never a version.
 - `fragment`, `target` and `link` use the canonical form. The merge type must be one of ADR-011's names. Whether the
   target's handler supports it is checked by `FormatHandler::check_merge_type`, at a save (TSK-101) and at an apply,
   which runs it for every entry before the first write (ADR-011; `../../formats/merge-types.md`).

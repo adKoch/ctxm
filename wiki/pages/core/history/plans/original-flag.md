@@ -12,10 +12,9 @@ with the executable flag it had then.
   `../ctxm-folder/lock.md`). Written only with `base = true`; with `base = false` it is `Inconsistent` on save and read.
 - **Apply** (`apply/plan/records.rs`, `managed_file`): the flag of the file before the apply, for every target
   that existed.
-- **Update:** a managed file keeps the first apply's value (`..managed.clone()` in `update/kept.rs`, which sets only
-  its `templates`), as it keeps the base copy; a new target records it as an apply
-does. An update's `Drop` restore keeps the file's own flag (`exact_flag: false`): only an unapply gives the original's
-  back.
+- **Update:** a managed file keeps the first apply's value (`..managed.clone()` in `update/kept.rs`, which sets only its
+  `templates`), as it keeps the base copy; a new target records it as an apply does. An update's `Drop` restore keeps
+  the file's own flag (`exact_flag: false`): only an unapply gives the original's back.
 - **Older locks** (versions 1, 2) read with `None`: unknown.
 
 ## The unapply (`unapply/after.rs`)
@@ -34,8 +33,8 @@ does. An update's `Drop` restore keeps the file's own flag (`exact_flag: false`)
 
 ## How the port carries it
 - `Release::Restore { bytes, executable, exact_flag }` (named apart from the review's `original_flag`, TSK-042):
-  `exact_flag: true` with `executable: false` becomes `FileChange::restore_plain`, whose `clears_executable()` is
-true. It is the only change that clears an existing bit; `FileChange::write` never does
+  `exact_flag: true` with `executable: false` becomes `FileChange::restore_plain`, whose `clears_executable()` is true.
+  It is the only change that clears an existing bit; `FileChange::write` never does
   (`../project-files/write-refusals.md`).
 - The field is private to `FileChange`, so `FileAction` and the file-system adapter are unchanged. `MemoryProject`
   models the adapter (a write keeps an existing bit unless the change clears it). The file-system adapter reads
