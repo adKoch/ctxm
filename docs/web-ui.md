@@ -261,9 +261,10 @@ an NBSP and an RLO with four conflicted files: one with an RLO in its name and h
 `.env`, a deleted `check.sh` the template changed, and `crlf.md` (CRLF lines, LF marker lines as the core wrote
 them before TSK-048, a lone CR; an LF template). Resolutions are reviewed and written in memory, with the server's refusals
 (`markers-left`, `plan-changed`, `denied-path`, ...). Of the templates only `rust` is released, at 2.1-b, 2.1-a and
-2.0 (the contract's `several` example of `listTemplateVersions`); each of its versions opens as a template and as a
-preview, and a read at a version is refused as the server refuses it (an undeclared parameter, a `.git` name, a
-version outside the grammar, then a version the template has no release of). `/home/me/shooter`'s incoming changes
+2.0 (the contract's `several` example of `listTemplateVersions`); each of its versions opens on the template's page
+(the stub also answers `previewTemplate` at a version, which no screen asks for), and a read at a version is
+refused as the server refuses it (an undeclared parameter, a `.git` name, a version outside the grammar, then a
+version the template has no release of). `/home/me/shooter`'s incoming changes
 and draft show the clash warning of the contract's `twoVersions` examples, plus a group of hostile names of the
 stub's own. The tests use it; so does the Vite dev server:
 

@@ -96,8 +96,10 @@ fn a_loop_of_links_is_refused_and_kept() {
 }
 
 /// `count` relative links beside `real`, each to the one before and the first to `real`: the
-/// last one, which a write starts from, and the names in the folder, sorted.
+/// last one, which a write starts from, by the folder's real path (the kernel counts a linked
+/// folder above it too), and the names in the folder, sorted.
 fn chain_of_links(real: &Path, count: usize) -> (PathBuf, Vec<String>) {
+    let real = fs::canonicalize(real).unwrap();
     let mut names = vec![real.file_name().unwrap().to_string_lossy().into_owned()];
     for number in 1..=count {
         let name = format!("link-{number:02}.toml");
@@ -120,7 +122,8 @@ fn a_write_through_a_chain_of_forty_links_replaces_the_file_at_its_end() {
     assert_eq!(names_beside(&real), names);
 }
 
-// catches: a chain of 41 links written through, or replaced by a file, past the bound Linux keeps.
+// catches: the kernel's refusal of a 41-link chain (it refuses before `content_path`'s own bound)
+// printed on more than one line, or the file or a link changed after it.
 #[test]
 fn a_chain_of_forty_one_links_is_refused_and_kept() {
     let (_directory, real) = write_raw("library = \"/a\"\n");

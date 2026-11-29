@@ -44,12 +44,16 @@ counts as a change, not the executable bit. `diff` exits 1 after printing the ot
 cannot be read, and prints `Binary files ... differ` for content that is not UTF-8.
 
 A commit pin the library cannot open (a commit it does not hold, a tag object's id among them, or digits several
-commits start with) is refused with exit 1 and nothing written, on one line that starts `` template `<name>`: `` and
-shows the commit escaped and, past 64 printed characters, cut with `...`. A commit asked for with `--commit` gets
-the advice to name a commit by its id, or to use more digits; one the project recorded (in its lock or its draft)
-gets `the project pins the template to the commit ...` and the advice to restore that commit from a copy of the
-library, or to write the pin with more digits. `unapply --template` names the first template left, whose pin the
-library is opened at.
+commits start with) is refused where it is read: one asked for with `--commit` (`apply`, `update`, `draft add`), and
+one the project recorded wherever a plan reads the project at it: `apply` adding a template, `update <other>` while
+this template keeps its pin, `draft show`, `apply` of the draft, and `unapply --template` (the first template left).
+A pin that moves (`update` of that template, or of every template) is not opened at its old commit. The refusal is
+exit 1 with nothing written, on one line that starts `` template `<name>`: `` and shows the commit escaped and, past
+64 printed characters, cut with `...`. A commit asked for with `--commit` gets the advice to name a commit by its id,
+or to use more digits; one the project recorded (in its lock or its draft) gets `the project pins the template to
+the commit ...` and the advice to restore that commit from a copy of the library, or to write the pin with more
+digits. `status` is not refused: it lists the files and leaves the version warnings out with a note (`ctxm status`:
+version warnings, below).
 
 ### `ctxm apply`
 Applies a template from the library's `local/` section, to the project in the
@@ -477,13 +481,17 @@ after its entries, the latest first by number and then by release time, as `  2.
 ### `ctxm config library`
 `ctxm config library <path>` stores `<path>` as the value of `library` in `~/.config/ctxm/config.toml`
 (`XDG_CONFIG_HOME` replaces `~/.config`), keeping every other key and comment, also a comment after the value, and
-the CRLF line ends of a file that uses only CRLF. It prints nothing. Without a path it prints the stored one (nothing
+the CRLF line ends of a file that uses only CRLF. A relative `<path>` is stored absolute, made so against the
+current directory after `-C` applies (`ctxm -C sub config library ./lib` stores `<cwd>/sub/lib`; a `..` is kept as
+written: `<cwd>/../lib`), unlike `CTXM_LIBRARY`, which is read before `-C`. It prints nothing. Without a path it prints the stored one (nothing
 when none is stored; with `--porcelain`, the `library` record), the path every command then uses unless
 `CTXM_LIBRARY` is set (Where the library is, below).
 - The file is replaced all or nothing where its content lives: the new text is written to a new file beside it, then
   renamed over it, with the old file's permissions. Through a symbolic link, or a chain of up to 40 of them (as many
   as Linux follows), the file at the end is replaced and the links stay; a dangling link creates the file it points
-  to. A hard-linked file is replaced under this name only, so its other names keep the old content.
+  to. The file is read through the chain first, and the kernel counts every link on that path, a linked folder above
+  the file (a linked `~/.config` or home) included, so such a path may be refused with fewer than 40 links in the
+  chain (`cannot read ...: Too many levels of symbolic links`). A hard-linked file is replaced under this name only, so its other names keep the old content.
 - Refused with exit 1, one `error:` line and nothing written: a file that exists and that this user cannot open for
   writing (read-only, or another user's without write permission for this user; another user's file this user may
   write, such as a group-writable one, is replaced, and the new file belongs to this user); a file in a folder this
@@ -539,9 +547,10 @@ First match wins, and the command says which one it used (a note on stderr, or t
 A command line that could not be understood prints one `error:` line on stderr: what the parser found (its lines
 before its usage and tips, joined into one, so a missing argument is named), escaped and cut after 300 printed
 characters (an escape such as `\u{202e}` counts as the 8 characters it prints), then `` ; see `ctxm <command> --help` ``
-naming the help of the last command the line reached before the word refused (`ctxm drfat show` points to
-`ctxm --help`); nothing is written. A command given without its subcommand and with nothing after its name (`ctxm`,
-`ctxm draft`, `ctxm -C <dir> draft`) prints that command's help on stderr instead, with exit code 1; one followed by
+naming the help of the last command the line reached before the word refused, a mistyped command or an option that
+command does not take (`ctxm drfat show` and `ctxm --nope show x` point to `ctxm --help`, `ctxm draft --nope show`
+to `ctxm draft --help`); nothing is written. A command given without its subcommand and with nothing after its
+name (`ctxm`, `ctxm draft`, `ctxm -C <dir> draft`) prints that command's help on stderr instead, with exit code 1; one followed by
 a global option and no subcommand (`ctxm -C <dir>`, `ctxm --porcelain`, `ctxm draft --porcelain`, `ctxm template -C
 <dir>`) gets the one-line refusal, which lists that command's subcommands and points to its help.
 
