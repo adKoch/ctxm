@@ -43,6 +43,7 @@ readonly SCRIPT_TESTS=(
   scripts/lib/tests/default-shell-check.test.mjs
   scripts/lib/tests/default-shell-named.test.mjs
   scripts/lib/tests/flake-hash.test.mjs
+  scripts/lib/tests/focused-tests.test.mjs
   scripts/lib/tests/hidden-characters.test.mjs
   scripts/lib/tests/script-checks.test.mjs
   scripts/lib/tests/script-tests.test.mjs

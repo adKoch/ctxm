@@ -10,6 +10,7 @@ The table of scripts is `docs/scripts.md`; these pages say when to run which and
 |---|---|
 | `when-to-run.md` | Which script to run in which situation; what `scripts/check.sh` writes |
 | `helpers.md` | The shared helpers of `scripts/lib/`, exit codes and budgets in short |
+| `focused-tests.md` | One crate or one test binary alone through `scripts/test.sh`; how a form is added and what must not change |
 
 - Every script re-enters `nix develop` by itself, so it works from a plain shell (`docs/setup.md`), then takes its
   time budget (`../script-budgets/README.md`). Except `install.sh`: it only calls `nix build`, which brings its own

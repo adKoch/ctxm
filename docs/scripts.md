@@ -12,7 +12,7 @@ is stopped in the middle).
 | Script | Does |
 |---|---|
 | `scripts/build.sh` | the web UI into `web/dist/` (`vite build`, then a check of the page against the server's CSP), then `cargo build` of the workspace |
-| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of `scripts/` (`node --test` on the files `scripts/lib/script-tests.sh` names), then the web UI's tests (`vitest run`); before any test it refuses (exit 1) when a named test file is missing, a `*.test.mjs` under `scripts/` is not named there, or `web/dist/` or its `index.html` is missing (the server's tests need the built web UI: run `scripts/build.sh` first), and it fails, naming the files, when a test file holds no test |
+| `scripts/test.sh` | unit tests and golden vectors (`cargo test`; vectors: `tests/vectors/README.md`), the tests of `scripts/` (`node --test` on the files `scripts/lib/script-tests.sh` names), then the web UI's tests (`vitest run`); before any test it refuses (exit 1) when a named test file is missing, a `*.test.mjs` under `scripts/` is not named there, or `web/dist/` or its `index.html` is missing (the server's tests need the built web UI: run `scripts/build.sh` first), and it fails, naming the files, when a test file holds no test; a focused form runs one crate or one test binary alone (Focused test runs) |
 | `scripts/lint.sh` | refuses (exit 1), naming them, stand-ins (extension-less, `tests/standins/`) whose first line is neither `#!/usr/bin/env node` nor `#!/usr/bin/env bash`, and folders under `scripts/` it cannot read (as does `scripts/format.sh`); shellcheck on every `scripts/**/*.sh` and the bash stand-ins; `cargo fmt --check` and clippy with warnings as errors; for `web/`: `biome ci` (format and lint), `svelte-check` (type check, warnings fail) and no HTML rendering of text; for the scripts' `.mjs` and the Node stand-ins (each checked as a copy at its own path with `.mjs` added, which the findings name): `biome ci` with `scripts/biome.json` and `tsc` with `scripts/tsconfig.json` (`checkJs`, strict: a parameter without a type, a wrong type, a value that may be `undefined` or `null` where a type without them is declared, and an unknown name or property fail; no DOM types, but for `scripts/browser/lib/in-page/`, whose code runs in the page: `scripts/tsconfig.in-page.json`), both using the packages of `web/` |
 | `scripts/format.sh` | `cargo fmt`, `biome check --write` (in `web/`) and `biome check --write` of the scripts' `.mjs` and Node stand-ins (formatting and import order) in place |
 | `scripts/check-wiki.sh` | the wiki's limits, front matter and READMEs (`wiki/guidelines.md`) and that every page opens with a one-sentence summary under its title; any of these failing fails the check |
@@ -118,6 +118,24 @@ total                            60s of 300s
   `error: scripts/check.sh stopped: over its budget of 300s (the default; CTXM_BUDGET_SECONDS sets it)`.
 - A stopped step's time includes ending what it had started; its log holds what it printed until the stop.
 - With a failed or stopped step the run exits 1, ending with `error: <n> step(s) failed`.
+
+## Focused test runs
+`scripts/test.sh` runs every test. A form's word as its first argument runs only what the form names, within the same
+time budget; nothing else is started.
+
+| Run | Does |
+|---|---|
+| `scripts/test.sh` | every test: the Rust workspace, the tests of `scripts/`, the web UI's |
+| `scripts/test.sh <cargo test args>` | every test, with the arguments given to `cargo test` alone: `scripts/test.sh -- --nocapture` prints what the Rust tests print; a word runs only the Rust tests of that name, and still every other test |
+| `scripts/test.sh --crate <crate> [cargo test args]` | only the Rust tests of that crate (`cargo test --package <crate>`), by the name in its `Cargo.toml`: `scripts/test.sh --crate ctxm-core`; a word after it runs only the crate's tests of that name |
+| `scripts/test.sh --crate <crate> --test <binary>` | only that test binary of the crate, by cargo's own `--test` and the name of the file or folder in the crate's `tests/`: `scripts/test.sh --crate ctxm-e2e --test cli_status`; `--lib` in its place runs only the crate's unit tests |
+
+- A crate or test binary cargo does not know is refused by cargo, with its own `error:` line and code (101).
+- `--crate` without a name is refused (exit 1):
+  `error: --crate needs a crate's name; run scripts/test.sh --crate <crate> [cargo test args]; no test was run`.
+- The crate form asks for the built web UI as the full run does, whatever the crate: without `web/dist/` it refuses
+  and says to run `scripts/build.sh` first.
+- Adding a form: `wiki/pages/development/scripts/focused-tests.md`.
 
 ## The browser check
 `scripts/browser-check.sh` needs a built `ctxm` (`scripts/build.sh`) and nothing of the host's: it enters the
