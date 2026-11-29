@@ -272,3 +272,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 15:16: pre-RC fixes merged (b1df11e9). Final test running (release-tester). Next: RC v0.8.0-rc.1 and its record.
 - 15:28: final test PASSED. Writing the RC record; then tag v0.8.0-rc.1.
 - 15:43: RC v0.8.0-rc.1 tagged with its record `ctxm/releases/v0.8.0-rc.1.md`. Waiting on the owner: the RC decision and section 5 of the record (questions, own steps: collector review, ADR-023, update-advisories). After it: approve → tag v0.8.0; changes → fix items, rc.2; the 97 class A cleanups to the planner.
+- 15:54: owner asked for CLI examples with output (RC rc.1 changes). v0.8-doc-examples started; then rc.2.

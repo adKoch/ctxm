@@ -1,0 +1,17 @@
+# 2026-11-29: RC v0.8.0-rc.1, documentation examples
+
+## The owner's words
+> It would be good if some new features and descriptions had example cli invocations with example output as it is usual
+> with good documentation
+
+## Main's reading (on the owner's delegation for 0.8)
+- This is a change asked at RC acceptance: per CLAUDE.md ("The owner asks for changes: fix items, then the next RC") it
+  becomes one fix item, `v0.8-doc-examples`, then `v0.8.0-rc.2`. The other RC questions stay open.
+- Where: `docs/cli.md`, the user's reference (618 lines, 2 code blocks today). The wiki is the agents' and is not asked.
+- Which: the commands and descriptions 0.8 added or changed: `template release`, `show <template>` and `show
+  <template>@<version>`, `library status`, `apply <t>@<v>` and `--commit`, `update <t>` and `update <t>@<v>` (with the
+  downgrade mark), the two-versions clash warning in a plan and in `status`, `status`'s version warnings, `draft
+  set-var`/`remove-var` and `apply --var` with a draft, `config library`, and a refusal or two (a moved release, a
+  never-released template).
+- Output must be the real output of 0.8.0, not written by hand: captured from the built binary in a throwaway home and
+  library by a script, so the examples cannot drift; a check compares them on change.
