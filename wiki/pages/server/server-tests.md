@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/tests/**, web/tests/query-fields.test.ts, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # Testing the local server
 
@@ -24,8 +24,9 @@ the e2e tests send hostile requests and the writes' guards. Split from `local-se
   `draft_support.rs` (`draft-api.md`).
 - The plan replies' clash warning: `plan_clashes*.rs` on `clash_support.rs`, and `words.rs` (`plan-warnings/testing.md`).
 - Closed queries: `query_fields.rs` sends every operation of the contract an undeclared field (hostile and very long
-  too), a declared one twice and no query, with home and library snapshots (`local-security/guard.md`), and compares
-  the contract's `undeclaredParameter` example. The calls are in `query_calls.rs`; a new operation joins there
+  too), a declared one twice and each required one left out alone (read from the contract), with home and library
+  snapshots (`local-security/guard.md`), and compares the whole `undeclaredParameter` example; `author_check.rs`
+  compares `unreadableValue` for a bad `save`. The calls are in `query_calls.rs`; a new operation joins there
   (`Contract::operation_ids`). The stub's side: `web/tests/query-fields.test.ts`, which reads the contract.
 - Reviewing: the contract tests check replies only, so a request schema (`AuthorRequest` and its `discriminator`) is
   compared by hand with the serde structs (`api/author/request.rs`) and the stub's `author-request.ts`. A refusal
