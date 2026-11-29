@@ -227,3 +227,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 09:12: 4Kb review r1 PASS (no defects); inspector r1 running; the known code-field compare waits for the fix round.
 - 09:14: 4Kb r1: inspector 3 blocking; fix r1 (problem-solver) running, round 1 of 3. 4N running.
 - 09:15: 4N submitted (5124f477); inspector ∥ reviewer r1. 4Kb fix r1 running.
+- 09:19: 4N review r1 PASS (no defects; the 0.6 identifier claim is false since before 4N: proposal unapply-identifier-0-6-claim). Inspector r1 running. 4Kb fix r1 running.
+- 09:23: 4N r1: inspector 2 blocking; fix r1 (problem-solver) running, round 1 of 3. 4Kb fix r1 running.
