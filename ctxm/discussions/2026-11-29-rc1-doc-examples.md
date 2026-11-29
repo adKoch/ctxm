@@ -22,3 +22,12 @@
 - Main: examples may be shortened and tidied (made-up names, ids, paths, `...` for left-out lines) but keep the real
   shape and words of 0.8.0's output, taken from one run in a sandbox, so a reader is never misled. No comparing test
   or regenerating step is required.
+
+## The owner, on the RC record itself
+> this document is way too straining to read. It should be done as good documentation documents are with mostly visual
+> examples like I previously mentioned along with short lists and paragraphs or other known ways of making it easy and
+> not tiring to comprehend
+
+- Main: the record is rewritten in that form: a one-screen summary, each change shown as a terminal example with its
+  output, short lists and tables, the decisions as a short list with main's recommendation each; the long detail
+  (every decision, every number, every proposal) moves to a companion file the record links to, so nothing is lost.
