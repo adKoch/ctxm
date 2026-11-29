@@ -1,6 +1,8 @@
 //! Why a template cannot be flattened. Every variant names the template it is about. Names that
 //! come from a template are printed escaped, so they cannot forge lines in a message (ADR-008);
-//! `raw_message` gives the same message with them as they are, for an adapter that escapes it.
+//! `raw_message` gives the same message with them as they are, for an adapter that escapes it;
+//! and the library status's `unreadable` line shows what is wrong inside the template on one
+//! line (`problem_inside` with `Names::OneLine`).
 
 mod entry_problem;
 mod names;
@@ -62,11 +64,6 @@ pub enum LibraryError {
         name: String,
         problem: VariableProblem,
     },
-    /// The release plan refused what a status or a read asked of it, and this is the plan's own
-    /// sentence, as it prints: neither a store failure nor one of the errors above.
-    ReleasePlanRefused {
-        message: String,
-    },
 }
 
 impl LibraryError {
@@ -76,8 +73,9 @@ impl LibraryError {
         self.message(Names::Raw)
     }
 
+    /// The message with the names it holds shown in `names`' form.
     // One match over every variant reads better than splitting it (clean-code, Exceptions).
-    fn message(&self, names: Names) -> String {
+    pub(crate) fn message(&self, names: Names) -> String {
         match self {
             Self::Store(error) => error.to_string(),
             Self::InvalidName {
@@ -119,7 +117,6 @@ impl LibraryError {
                 names.quoted(template),
                 bad_variable(names, name, problem)
             ),
-            Self::ReleasePlanRefused { message } => message.clone(),
         }
     }
 

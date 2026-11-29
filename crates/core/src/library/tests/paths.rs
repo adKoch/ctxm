@@ -153,3 +153,16 @@ fn a_cut_counts_the_escapes_it_prints_and_keeps_each_whole() {
 
     assert_eq!(shown, format!("{}...", "\\u{202e}".repeat(2)));
 }
+
+// catches: a raw name cut by its characters while the escaped one is cut by what it prints, so
+// a porcelain field, escaped by its adapter, runs several times the length of the line.
+#[test]
+fn a_raw_name_is_cut_at_the_same_character_as_the_escaped_one() {
+    let error = LibraryError::InvalidName {
+        name: "\u{202e}".repeat(300),
+        version: None,
+        problem: PathProblem::ControlCharacter,
+    };
+
+    assert_eq!(escaped(&error.raw_message()), error.to_string());
+}

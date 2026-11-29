@@ -145,3 +145,15 @@ fn the_unreadable_line_names_the_template_once_and_keeps_a_written_backslash_apa
     assert_eq!(line.matches("draft").count(), 1, "{line}");
     assert!(!line.contains('\n') && line.contains("a\\\\nb"), "{line}");
 }
+
+// catches: the core's own words escaped with the outside text, so the backslash sentence prints
+// "`\\`" in the line while every other refusal prints "`\`".
+#[test]
+fn the_unreadable_line_escapes_the_name_and_keeps_the_cores_own_words() {
+    let library = released_with("[[entry]]\nlink = \"a\\\\b\"\n");
+
+    let line = of_draft(&library)[0].to_string();
+
+    assert!(line.contains("`a\\\\b`"), "{line}");
+    assert!(line.contains("uses `\\`; the separator"), "{line}");
+}

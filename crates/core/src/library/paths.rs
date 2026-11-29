@@ -119,17 +119,28 @@ fn push_escaped(result: &mut String, character: char) {
 /// The cut counts the escapes (a bidi mark prints as the 8 characters of `\u{202e}`), so a line
 /// promised to be at most `length` long is. An escape is kept whole or left out.
 pub fn escaped_within(text: &str, length: usize) -> String {
-    let mut shown = String::new();
-    let mut shown_length = 0;
-    for character in text.chars() {
-        let next = escaped(character.encode_utf8(&mut [0; 4]));
-        shown_length += next.chars().count();
-        if shown_length > length {
-            return format!("{shown}...");
-        }
-        shown.push_str(&next);
+    cut_within(text, length, escaped)
+}
+
+/// The start of the text whose escapes print at most `length` characters, shown by `show`, and
+/// `...` when the text goes on: every form of one text is cut at the same character.
+pub(crate) fn cut_within(text: &str, length: usize, show: fn(&str) -> String) -> String {
+    let kept = escaped_start_within(text, length);
+    match kept.len() < text.len() {
+        true => format!("{}...", show(kept)),
+        false => show(kept),
     }
-    shown
+}
+
+fn escaped_start_within(text: &str, length: usize) -> &str {
+    let mut shown_length = 0;
+    for (at, character) in text.char_indices() {
+        shown_length += escaped(character.encode_utf8(&mut [0; 4])).chars().count();
+        if shown_length > length {
+            return &text[..at];
+        }
+    }
+    text
 }
 
 /// Like `escaped`, but keeps line breaks: for a message that has lines of its own, such as a

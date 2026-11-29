@@ -4,9 +4,9 @@
 
 use super::link_text::{write_links, PinnedLink};
 use super::linked_versions::{released_manifest, versionless_links};
+use super::links_refused::LinksRefused;
 use super::review::{review_since, ReleasedTemplate};
 use super::template_files::read_manifest;
-use super::ReleasePlanError;
 use crate::library::handle::Library;
 use crate::library::manifest::{Item, Manifest};
 use crate::library::releases::{open_release, Release, TemplateName};
@@ -62,22 +62,8 @@ fn released_or_written(
 ) -> Result<String, LibraryError> {
     match released_manifest(library, template, &written) {
         Ok(released) => Ok(released),
-        Err(ReleasePlanError::UnreleasedLink { .. } | ReleasePlanError::LinksUnwritable { .. }) => {
-            Ok(written)
-        }
-        Err(error) => Err(passed_on(error)),
-    }
-}
-
-/// A failure other than links that cannot be written, as the status's error. Only `Library`
-/// comes from writing the links today; any other ends the status with the plan's own sentence,
-/// never read as "compare as written".
-fn passed_on(error: ReleasePlanError) -> LibraryError {
-    match error {
-        ReleasePlanError::Library(error) => error,
-        other => LibraryError::ReleasePlanRefused {
-            message: other.to_string(),
-        },
+        Err(LinksRefused::Unreleased { .. } | LinksRefused::Unwritable { .. }) => Ok(written),
+        Err(LinksRefused::Library(error)) => Err(error),
     }
 }
 

@@ -88,11 +88,11 @@ fn reason(change: ChangeSinceLatest) -> &'static str {
 }
 
 /// What is wrong, on one line, the template not named again: the line names it already. A TOML
-/// error spans lines, and a warning is one: the reason is escaped once, whole, so a backslash is
-/// written `\\` and a line break `\n`, and a written `\n` is not one.
+/// error spans lines, and a warning is one: its message is escaped whole, so a backslash is
+/// written `\\` and a line break `\n`, and a written `\n` is not one. Names are escaped as in any
+/// line, and the core's own words stay as written (`Names::OneLine`).
 fn reason_on_one_line(error: &LibraryError) -> String {
-    let reason = error
-        .problem_inside(Names::Raw)
-        .unwrap_or_else(|| error.raw_message());
-    escaped(&reason)
+    error
+        .problem_inside(Names::OneLine)
+        .unwrap_or_else(|| error.message(Names::OneLine))
 }

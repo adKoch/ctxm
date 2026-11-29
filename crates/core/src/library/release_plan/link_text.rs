@@ -6,7 +6,7 @@ use std::ops::Range;
 
 use toml_edit::{ImDocument, Item as TomlItem, Value};
 
-use super::ReleasePlanError;
+use super::links_refused::LinksRefused;
 use crate::library::manifest::{Item, Manifest};
 use crate::library::releases::TemplateName;
 use crate::library::toml_text::toml_string;
@@ -27,7 +27,7 @@ pub(super) fn write_links(
     template: &TemplateName,
     written: &str,
     pinned: &[PinnedLink],
-) -> Result<String, ReleasePlanError> {
+) -> Result<String, LinksRefused> {
     if pinned.is_empty() {
         return Ok(written.to_string());
     }
@@ -84,8 +84,8 @@ fn with_links(mut manifest: Manifest, pinned: &[PinnedLink]) -> Manifest {
     manifest
 }
 
-fn unwritable(template: &TemplateName) -> ReleasePlanError {
-    ReleasePlanError::LinksUnwritable {
+fn unwritable(template: &TemplateName) -> LinksRefused {
+    LinksRefused::Unwritable {
         template: template.to_string(),
     }
 }
