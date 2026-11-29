@@ -101,7 +101,8 @@ fn replace(file: &Path, text: &str) -> Result<(), CliError> {
 /// is written through, never replaced by a file of its own.
 fn content_path(file: &Path) -> Result<PathBuf, CliError> {
     let mut path = file.to_path_buf();
-    for _ in 0..MOST_LINKS_FOLLOWED {
+    // One read more than the links followed: the last read finds the end of the chain.
+    for _ in 0..=MOST_LINKS_FOLLOWED {
         match fs::read_link(&path) {
             Ok(target) => path = path.parent().unwrap_or(Path::new("")).join(target),
             Err(error) if not_a_link(&error) => return Ok(path),

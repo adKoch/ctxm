@@ -1,4 +1,5 @@
 use std::ffi::OsString;
+use std::os::unix::ffi::OsStringExt;
 
 use clap::Parser;
 
@@ -6,7 +7,10 @@ use super::*;
 use crate::cli::Cli;
 
 fn refusal_of(arguments: &[&str]) -> String {
-    let arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
+    refusal_of_words(arguments.iter().map(OsString::from).collect())
+}
+
+fn refusal_of_words(arguments: Vec<OsString>) -> String {
     let Err(error) = Cli::try_parse_from(&arguments) else {
         panic!("the line is refused");
     };
@@ -39,6 +43,16 @@ fn a_missing_argument_is_named_with_the_commands_own_help() {
 #[test]
 fn the_value_of_an_option_is_not_read_as_a_command() {
     let line = refusal_of(&["ctxm", "-C", "draft", "apply", "--nope"]);
+    assert!(line.ends_with("; see `ctxm apply --help`"), "{line}");
+}
+
+// catches: an option whose value is not UTF-8 (`-C<bytes>`) taken for the word clap refused, so
+// the hint names `ctxm --help` for a line refused inside `apply`.
+#[test]
+fn an_option_whose_value_is_not_utf8_does_not_stop_the_hint() {
+    let directory = OsString::from_vec(b"-C\xff".to_vec());
+    let words = vec!["ctxm".into(), directory, "apply".into(), "--nope".into()];
+    let line = refusal_of_words(words);
     assert!(line.ends_with("; see `ctxm apply --help`"), "{line}");
 }
 

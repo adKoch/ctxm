@@ -95,6 +95,45 @@ fn a_loop_of_links_is_refused_and_kept() {
     assert_eq!(names_beside(&link), ["config.toml", "other.toml"]);
 }
 
+/// `count` relative links beside `real`, each to the one before and the first to `real`: the
+/// last one, which a write starts from, and the names in the folder, sorted.
+fn chain_of_links(real: &Path, count: usize) -> (PathBuf, Vec<String>) {
+    let mut names = vec![real.file_name().unwrap().to_string_lossy().into_owned()];
+    for number in 1..=count {
+        let name = format!("link-{number:02}.toml");
+        symlink(names.last().unwrap(), real.with_file_name(&name)).unwrap();
+        names.push(name);
+    }
+    let last = real.with_file_name(names.last().unwrap());
+    names.sort();
+    (last, names)
+}
+
+// catches: a chain of exactly 40 links refused as too many, where Linux, and the docs, follow 40.
+#[test]
+fn a_write_through_a_chain_of_forty_links_replaces_the_file_at_its_end() {
+    let (_directory, real) = write_raw("library = \"/a\"\n");
+    let (last, names) = chain_of_links(&real, 40);
+    write_library(&last, Path::new("/b")).unwrap();
+    assert!(is_link(&last));
+    assert_eq!(fs::read_to_string(&real).unwrap(), "library = \"/b\"\n");
+    assert_eq!(names_beside(&real), names);
+}
+
+// catches: a chain of 41 links written through, or replaced by a file, past the bound Linux keeps.
+#[test]
+fn a_chain_of_forty_one_links_is_refused_and_kept() {
+    let (_directory, real) = write_raw("library = \"/a\"\n");
+    let (last, names) = chain_of_links(&real, 41);
+    let error = write_library(&last, Path::new("/b"))
+        .unwrap_err()
+        .to_string();
+    assert!(!error.contains('\n'), "{error}");
+    assert!(is_link(&last));
+    assert_eq!(fs::read_to_string(&real).unwrap(), "library = \"/a\"\n");
+    assert_eq!(names_beside(&real), names);
+}
+
 // catches: a write in place that changes every name of a hard-linked config, where `docs/cli.md`
 // says only the name written to changes.
 #[test]

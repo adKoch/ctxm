@@ -2,7 +2,7 @@
 //! (`ctxm template release --help`). The words come from ctxm's own command tree, never from the
 //! command line, so nothing typed reaches the hint.
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 
 use clap::{Command, CommandFactory};
 
@@ -16,15 +16,15 @@ pub fn of(arguments: &[OsString]) -> Vec<String> {
     let root = Cli::command();
     let mut command = root.clone();
     let mut path = vec![root.get_name().to_string()];
-    let mut words = arguments.iter().skip(1).map(|word| word.to_str());
+    let mut words = arguments.iter().skip(1);
     while let Some(word) = words.next() {
-        match word {
+        match word.to_str() {
             Some("--") => break,
-            Some(word) if takes_separate_value(&root, &command, word) => {
+            Some(text) if takes_separate_value(&root, &command, text) => {
                 words.next();
             }
-            Some(word) if word.starts_with('-') => {}
-            word => match subcommand_named(&command, word) {
+            _ if is_option(word) => {}
+            text => match subcommand_named(&command, text) {
                 Some(subcommand) => {
                     path.push(subcommand.get_name().to_string());
                     command = subcommand;
@@ -35,6 +35,12 @@ pub fn of(arguments: &[OsString]) -> Vec<String> {
         }
     }
     path
+}
+
+/// Whether `word` is an option, its value attached or not. Read from its bytes, so an option whose
+/// value is not UTF-8 (`-C<bytes>`) is still one, not a word clap refused.
+fn is_option(word: &OsStr) -> bool {
+    word.as_encoded_bytes().starts_with(b"-")
 }
 
 /// The subcommand of `command` that `word` names; a word that is not UTF-8 names none.
