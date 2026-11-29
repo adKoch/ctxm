@@ -16,6 +16,7 @@ The situation each script is for; what a script does is in `docs/scripts.md`.
 | Before any commit | `scripts/check-hidden-characters.sh`, also a step of `check.sh`: no raw bidirectional or zero-width character (where it reads: `docs/scripts.md`); write the escape's text instead |
 | Tests only | `scripts/test.sh` (unit tests, golden vectors, the scripts' Node tests, the web UI's tests) |
 | One crate or one test binary | `scripts/test.sh --crate <crate> [--test <binary>]` (`focused-tests.md`) |
+| One test file of `scripts/` | `scripts/test.sh --script <file>`, by its name in `scripts/lib/script-tests.sh` (`focused-tests.md`) |
 | A dependency changed (`Cargo.lock`, `web/package-lock.json`) | `scripts/notices.sh`, then commit `THIRD-PARTY-NOTICES` (`../packaging/README.md`); then `scripts/audit.sh` |
 | A review, a milestone test, the final test | `scripts/audit.sh`, the dependency audit; not a step of `check.sh` (`../../security/audit/README.md`) |
 | The advisory data is old (the start of a release, before a release candidate) | `scripts/update-advisories.sh`, then `scripts/audit.sh`, then commit `flake.lock` as `../../security/audit/accepted-advisories/adding.md` says |

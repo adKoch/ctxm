@@ -89,6 +89,21 @@ refuse_unreadable_folder() {
   die "the test files under $1 could not all be listed (above); make every folder there readable; $2"
 }
 
+# Ends the script with one `error:` line unless the file is one of the list, written as the list writes it, and is
+# there. The name comes from the caller's command line: it is printed quoted when it is not a plain word.
+# Usage: require_named_test <consequence> <file> <file of the list> ...
+require_named_test() {
+  local consequence=$1 file=$2
+  shift 2
+  is_among "$file" "$@" || refuse_unnamed_test "$file" "$consequence"
+  require_test_files "$consequence" "$file"
+}
+
+refuse_unnamed_test() {
+  die "test file not named in scripts/lib/script-tests.sh: $(printf '%q' "$1"); give it as that list writes it" \
+    "(from the repository's root), or name it there; $2"
+}
+
 # Usage: is_among <word> <word of the list> ...
 is_among() {
   local word=$1 listed

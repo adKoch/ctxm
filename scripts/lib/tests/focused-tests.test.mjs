@@ -1,16 +1,21 @@
 // The focused forms of scripts/test.sh (docs/scripts.md, Focused test runs): a form runs only what it names, and one
-// used another way than its usage line runs nothing. Each case runs a scratch copy of scripts/ inside the dev shell
-// and inside a budget already. The tools a case names are stand-ins that only write down how they were started, so
-// what a form ran is read from that list.
+// used another way than its usage line runs nothing. Each case runs a scratch copy of scripts/, whose test files are
+// stand-ins, inside the dev shell and inside a budget already. The tools a case names are stand-ins that only write
+// down how they were started, so what a form ran is read from that list.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { copyScripts, scriptEnvironment } from "./scratch.mjs";
 
 const RECORDING_TOOL = '#!/usr/bin/env bash\necho "$(basename "$0") $*" >>"$(dirname "$0")/started"\n';
 const EVERY_TOOL = ["cargo", "node"];
+const ESCAPE = String.fromCharCode(27);
+/** A test file scripts/lib/script-tests.sh names, from the repository's root. */
+const NAMED_TEST = "scripts/lib/tests/shell-entry.test.mjs";
+const NOT_NAMED = "test file not named in scripts/lib/script-tests.sh";
+const NAME_ADVICE = "give it as that list writes it (from the repository's root), or name it there";
 
 /**
  * Writes the tools as stand-ins that write down their name and arguments, and returns a PATH with them first.
@@ -94,4 +99,46 @@ test("the crate form without a crate's name is refused and starts nothing", () =
   const run = runTests(copyScripts("focused-tests"), ["--crate"]);
   const usage = "run scripts/test.sh --crate <crate> [cargo test args]";
   assert.deepEqual(run, refusedWith(`--crate needs a crate's name; ${usage}; no test was run`));
+});
+
+// catches: the script form runs every named test file, or goes on to cargo's tests.
+test("the script form runs the tests of that one file and starts no cargo", () => {
+  const root = copyScripts("focused-tests");
+  writeFileSync(join(root, NAMED_TEST), 'import { test } from "node:test";\ntest("the one asked for", () => {});\n');
+  const run = runTests(root, ["--script", NAMED_TEST], ["cargo"]);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /^✔ the one asked for /m);
+  assert.match(run.stdout, /^ℹ tests 1$/m);
+  assert.deepEqual(run.started, []);
+});
+
+// catches: a test file nobody named in scripts/lib/script-tests.sh passes its focused run, and no full run has it.
+test("the script form refuses a test file that is not named and starts nothing", () => {
+  const root = copyScripts("focused-tests");
+  writeFileSync(join(root, "scripts", "lib", "tests", "new.test.mjs"), "");
+  const run = runTests(root, ["--script", "scripts/lib/tests/new.test.mjs"]);
+  assert.deepEqual(run, refusedWith(`${NOT_NAMED}: scripts/lib/tests/new.test.mjs; ${NAME_ADVICE}; no test was run`));
+});
+
+// catches: a name typed or pasted on the command line reaches the terminal as a control sequence through the refusal.
+test("the script form refuses a name that holds an escape with the name quoted", () => {
+  const run = runTests(copyScripts("focused-tests"), ["--script", `scripts/clear${ESCAPE}[2J.test.mjs`]);
+  const quoted = "$'scripts/clear\\E[2J.test.mjs'";
+  assert.deepEqual(run, refusedWith(`${NOT_NAMED}: ${quoted}; ${NAME_ADVICE}; no test was run`));
+});
+
+// catches: a named test file that was deleted passes its focused run, for Node passes on a name that matches no file.
+test("the script form refuses a named test file that is missing and starts nothing", () => {
+  const root = copyScripts("focused-tests");
+  rmSync(join(root, NAMED_TEST));
+  const run = runTests(root, ["--script", NAMED_TEST]);
+  const advice = "restore them (scripts/lib/script-tests.sh names them)";
+  assert.deepEqual(run, refusedWith(`test files missing: ${NAMED_TEST}; ${advice}; no test was run`));
+});
+
+// catches: `--script` alone is taken for the full run, or a second file is dropped without a word.
+test("the script form with no file, or with two, is refused and starts nothing", () => {
+  const refusal = refusedWith("--script takes one test file; run scripts/test.sh --script <file>; no test was run");
+  assert.deepEqual(runTests(copyScripts("focused-tests"), ["--script"]), refusal);
+  assert.deepEqual(runTests(copyScripts("focused-tests"), ["--script", NAMED_TEST, NAMED_TEST]), refusal);
 });

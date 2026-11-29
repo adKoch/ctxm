@@ -5,6 +5,8 @@
 # Usage: scripts/test.sh [cargo test args]                  every test; the arguments narrow cargo's part alone
 #        scripts/test.sh --crate <crate> [cargo test args]  only that crate's Rust tests; with cargo's
 #                                                           `--test <binary>` or `--lib`, only that test binary
+#        scripts/test.sh --script <file>                    only that test file of scripts/, by its name in
+#                                                           scripts/lib/script-tests.sh
 # A form's word comes first (docs/scripts.md, Focused test runs). Adding a form:
 # wiki/pages/development/scripts/focused-tests.md.
 # shellcheck source=lib/common.sh
@@ -20,6 +22,7 @@ source "$REPO_ROOT/scripts/lib/script-tests.sh"
 main() {
   case "${1:-}" in
     --crate) test_crate "${@:2}" ;;
+    --script) test_script_file "${@:2}" ;;
     *) test_everything "$@" ;;
   esac
 }
@@ -47,6 +50,14 @@ test_crate() {
   (($# > 0)) || refuse_form_use "--crate needs a crate's name" "--crate <crate> [cargo test args]"
   require_built_web_ui_if_any "no test was run"
   (cd "$REPO_ROOT" && cargo test --package "$1" "${@:2}")
+}
+
+# Node would run any file it is given, and passes on a name that matches none: the name must be one the list of
+# scripts/lib/script-tests.sh holds, and the file must be there.
+test_script_file() {
+  (($# == 1)) || refuse_form_use "--script takes one test file" "--script <file>"
+  require_named_test "no test was run" "$1" "${SCRIPT_TESTS[@]}"
+  test_scripts "$1"
 }
 
 # A form used another way than its usage line runs nothing.

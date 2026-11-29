@@ -20,8 +20,9 @@ arguments.
   (`../web-ui/checks/browser-drivers/boundary.md`).
 - `scripts/lib/tests/`: the time budgets and the shell entry (`../development/script-budgets/tests.md`), the
   default-shell check's judging functions (`../architecture/toolchain/default-shell-check.md`),
-  `check-hidden-characters.sh` (`../development/scripts/when-to-run.md`), and the refusals of `scripts/test.sh` and
-  `scripts/browser-check.sh` over the test files themselves.
+  `check-hidden-characters.sh` (`../development/scripts/when-to-run.md`), the refusals of `scripts/test.sh` and
+  `scripts/browser-check.sh` over the test files, and `test.sh`'s focused forms
+  (`../development/scripts/focused-tests.md`).
 - Git-ignored scratch in a checked place exists only in the main checkout, so a run in a worktree cannot show it;
   `check-hidden-characters.sh` reads it, tracked or not, except `agents/<role>/tmp-task/`.
 
@@ -56,4 +57,4 @@ What must not change:
 ## `node --test` (Node 24)
 - Its arguments are globs, so a name that matches nothing passes with 0 tests, and a file with no tests counts as
   one passing test; the scripts read the TAP report for such a file.
-- A probe that runs one test names the file and reads the TAP lines, not the exit code alone.
+- One file: `scripts/test.sh --script <name>` refuses a name the list lacks and reads the report.
