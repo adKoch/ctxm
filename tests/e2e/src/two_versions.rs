@@ -1,7 +1,7 @@
 //! A project whose templates read two versions of `coding` that write one entry (REQ-010 d, g),
 //! for the tests of what `status` and every review warn of through the binary, and the server's
 //! tests of its plan replies, which give the clashing template names of their own
-//! (`two_versions_library_of`).
+//! (`two_versions_library_of`, `two_versions_under_tools_of`).
 
 mod clashing;
 
@@ -9,7 +9,8 @@ use crate::apply_sandbox::ApplySandbox;
 use crate::expected_runs::agreed;
 use crate::release_tags::{release, ReleaseTag};
 
-pub use clashing::{at, link, Clashing, CODING, CONTENT_MARK};
+use clashing::{manifest_linking, reference_at};
+pub use clashing::{Clashing, CODING, CONTENT_MARK};
 
 /// A library with `coding` released as 2.0 and 3.0, `python` (never released) linking `coding@2.0`
 /// and `godot` linking `coding@3.0`, and an empty project.
@@ -21,8 +22,22 @@ pub fn two_versions_library() -> ApplySandbox {
 pub fn two_versions_library_of(clashing: &Clashing) -> ApplySandbox {
     let sandbox = ApplySandbox::empty();
     clashing::release_clashing(&sandbox, clashing);
-    sandbox.template("python", &link(&at(clashing.template, "2.0")));
-    sandbox.template("godot", &link(&at(clashing.template, "3.0")));
+    let linking = |version| manifest_linking(&reference_at(clashing.template, version));
+    sandbox.template("python", &linking("2.0"));
+    sandbox.template("godot", &linking("3.0"));
+    sandbox.commit();
+    sandbox
+}
+
+/// `two_versions_library_of(clashing)` with `python` released as 1.0 (linking 2.0) and as 1.1
+/// (linking 3.0), and `tools`, never released, linking `python@1.0`; nothing is applied. A
+/// project holding `tools` and `godot` reads both versions, and cannot move the link to
+/// `python@1.1`: it is inside `tools`.
+pub fn two_versions_under_tools_of(clashing: &Clashing) -> ApplySandbox {
+    let sandbox = two_versions_library_of(clashing);
+    release_python_1_0(&sandbox, clashing.template);
+    release_python_1_1_on_3_0(&sandbox, clashing.template);
+    sandbox.template("tools", &manifest_linking("python@1.0"));
     sandbox.commit();
     sandbox
 }
@@ -102,25 +117,29 @@ const PYTHON_1_1_ON_2_0: PythonRelease = PythonRelease {
     released_at: 300,
 };
 
-/// Releases `python` 1.0, which links version 2.0 of `clashing`.
-pub fn release_python_1_0(sandbox: &ApplySandbox, clashing: &str) {
-    release_python(sandbox, clashing, &PYTHON_1_0);
+/// Releases `python` 1.0, which links version 2.0 of `linked`.
+fn release_python_1_0(sandbox: &ApplySandbox, linked: &str) {
+    release_python(sandbox, linked, &PYTHON_1_0);
 }
 
-/// Releases `python` 1.1, which links version 3.0 of `clashing` only: the remedy of the clash.
-pub fn release_python_1_1_on_3_0(sandbox: &ApplySandbox, clashing: &str) {
-    release_python(sandbox, clashing, &PYTHON_1_1_ON_3_0);
+/// Releases `python` 1.1, which links version 3.0 of `linked` only: the remedy of the clash.
+fn release_python_1_1_on_3_0(sandbox: &ApplySandbox, linked: &str) {
+    release_python(sandbox, linked, &PYTHON_1_1_ON_3_0);
 }
 
-/// Writes `python` linking the release's version of `clashing` under a comment of its own, so no
-/// other release shares its file; commits it and tags the commit as `python@<version>`.
-pub fn release_python(sandbox: &ApplySandbox, clashing: &str, made: &PythonRelease) {
+/// Writes `python` linking the release's version of `linked`, the clashing template, under a
+/// comment of its own, so no other release shares its file; commits it and tags the commit as
+/// `python@<version>`.
+pub fn release_python(sandbox: &ApplySandbox, linked: &str, made: &PythonRelease) {
     let PythonRelease {
         version,
         links,
         released_at,
     } = made;
-    let manifest = format!("# python@{version}\n{}", link(&at(clashing, links)));
+    let manifest = format!(
+        "# python@{version}\n{}",
+        manifest_linking(&reference_at(linked, links))
+    );
     sandbox.template("python", &manifest);
     let commit = sandbox.commit();
     let tag = ReleaseTag::on(&commit, "python", version).at(*released_at);

@@ -1,6 +1,7 @@
-//! A release's tag that git cannot follow to a commit: a tag file naming an object the library
-//! lacks, a tag file holding no reference at all, a tag object whose stored bytes are broken, a
-//! release whose tree is gone.
+//! A release the library cannot read whole. Its tag cannot be followed to a commit: a tag file
+//! naming an object the library lacks, a tag file holding no reference at all, a tag object whose
+//! stored bytes are broken. Or its tag and commit are whole and what the commit holds is not: a
+//! `template.toml` whose stored bytes are broken, a tree that is gone.
 //! Each is written as the files a crash, a bad copy or a hand edit leave, never through git,
 //! which refuses to make them.
 

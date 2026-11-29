@@ -80,8 +80,15 @@ impl LibraryRepo {
         fs::remove_file(self.path().join(relative)).expect("remove");
     }
 
-    /// Stages the whole working tree and commits it on the current branch; returns the commit id.
+    /// Stages the whole working tree and commits it on the current branch, signed at the clock's
+    /// second; returns the commit id.
     pub fn commit_all(&self, message: &str) -> String {
+        self.commit_all_at(message, seconds_now())
+    }
+
+    /// `commit_all` signed at that second: the same files and message give the same id on every
+    /// run.
+    pub fn commit_all_at(&self, message: &str, seconds: i64) -> String {
         let mut index = self.repository.index().expect("index");
         index
             .add_all(["*"], IndexAddOption::DEFAULT, None)
@@ -92,7 +99,7 @@ impl LibraryRepo {
             .repository
             .find_tree(index.write_tree().expect("tree"))
             .expect("find");
-        let signature = self.signature_at(seconds_now());
+        let signature = self.signature_at(seconds);
         let parents: Vec<_> = self.head_commit().into_iter().collect();
         let parent_refs: Vec<_> = parents.iter().collect();
         let id = self

@@ -2,7 +2,7 @@
 //! the exit code and the write as they were (REQ-010 d; behaviour `use-two-versions`): `update`
 //! with news and with nothing to do, `unapply --template` and `draft show`. The apply of an added
 //! template is in `cli_plan_clashes_remedy.rs`; the note of `update --all` names the project
-//! (`commands/clashes/tests.rs`).
+//! (`cli_update_all_unread.rs` through the binary, `commands/clashes/tests.rs` for its words).
 
 use std::process::Output;
 

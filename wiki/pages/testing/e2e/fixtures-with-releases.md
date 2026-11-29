@@ -17,13 +17,19 @@ Libraries with releases, projects with pins, drafts and own parts.
   `pinned_to_a_gone_release()` (the server's `incoming_pins.rs` uses them too); `pin_coding_to(&sandbox, pin)` writes
   any pin into the lock. The ids a hostile pin is made of are `object_ids`: `tag_object_on_head`, and the digits a
   blob (`blob_sharing_digits_with_head`), a commit (`commit_sharing_digits_with_head`) or a second blob
-  (`blobs_sharing_digits_no_commit_has`) shares. Each hashes candidates and writes only the one found. The digits are
-  at least four and as many more as it takes for no other object of the library to start with them, so no test fails
-  for the clock's choice of ids (`object_ids_distinct.rs`).
+  (`blobs_sharing_digits_no_commit_has`) shares, and an unreachable commit with a blob sharing its digits
+  (`commit_and_blob_sharing_digits`, digits with a letter). Each hashes candidates and writes only the one found. The
+  head's digits (`digits_only_the_head_has`) are at least four and as many more as it takes for no other object to
+  start with them, so no test fails for the clock's choice of ids; at most five, so no search outgrows about 16^5
+  hashes (a head needing more is refused, about once in 16^5 runs per object). `object_ids_distinct.rs` checks it
+  on a head made with `LibraryRepo::commit_all_at`, the same on every run.
 - Two versions of a template (`two_versions`): `two_versions_library_of(&Clashing)` names the clashing template, its
-  fragment and its target (`CODING` is the usual); `python`'s releases are `release_python_1_0` and
-  `release_python_1_1_on_3_0`, taking the clashing template's name. The server's `clash_support.rs` builds on them.
-- Clashes that stay unread (`unread_clashes`): `unreadable_remedy()` breaks the manifest of the release the remedy
-  reads, which stops every command that lists the templates; `clash_whose_remedy_release_is_lost()` loses only that
-  release's tree (`release_tags::lose_release_tree`), the clash stays unread after every template moves and
+  fragment and its target (`CODING` is the usual); `two_versions_under_tools_of` adds `python` released as 1.0 and
+  1.1 and `tools` linking `python@1.0`. The server's `clash_support.rs` builds on them; `release_python` takes the
+  clashing template's name.
+- Clashes that stay unread (`unread_clashes`): `unreadable_remedy()` breaks the manifest of `python@1.1`, a release
+  the remedy trial reads; `update <template>`, `unapply --template` and `draft show` go on with the note
+  (`cli_plan_clashes_unread.rs`), while `update --all`, which lists the templates, stops with exit 1.
+  `clash_whose_trial_release_is_lost()` loses only the tree of `python@1.1` (`release_tags::lose_release_tree`) under
+  a clash with no remedy, which the trial opens anyway: the clash stays unread after every template moves and
   `update --all` runs, for `cli_update_all_unread.rs`.

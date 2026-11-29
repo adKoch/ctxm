@@ -1,6 +1,6 @@
 //! Projects whose plans read two versions of one template (REQ-010 d; behaviour
 //! `use-two-versions`), for the plan replies' clash tests. The library is the e2e crate's
-//! `two_versions_library_of`: the clashing template (`coding`) released as 2.0 and 3.0, one
+//! `two_versions_under_tools_of`: the clashing template (`coding`) released as 2.0 and 3.0, one
 //! fragment to one target; `python` released as 1.0 linking `coding@2.0` and as 1.1 linking
 //! `coding@3.0`; `tools`, never released, linking `python@1.0`; `godot`, never released,
 //! linking `coding@3.0`. So `godot` beside `tools` or `python@1.0` reads both versions of
@@ -10,11 +10,8 @@ use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::expected_runs::{agreed, ok, snapshots};
 use ctxm_e2e::release_tags::lose_release_tree;
 use ctxm_e2e::server_sandbox::{Reply, Served};
-use ctxm_e2e::two_versions::{
-    link, release_python, release_python_1_0, release_python_1_1_on_3_0, two_versions_library_of,
-    PythonRelease,
-};
-pub use ctxm_e2e::two_versions::{Clashing, CODING, CONTENT_MARK};
+use ctxm_e2e::two_versions::{release_python, PythonRelease};
+pub use ctxm_e2e::two_versions::{two_versions_under_tools_of, Clashing, CODING, CONTENT_MARK};
 use serde_json::{json, Value};
 
 use super::cli::records;
@@ -31,21 +28,11 @@ pub const TOOLS: &str = "tools";
 pub const GODOT: &str = "godot";
 pub const PYTHON: &str = "python";
 
-/// The library of this file's header for `clashing`; nothing is applied yet.
-pub fn two_versions_library(clashing: &Clashing) -> ApplySandbox {
-    let sandbox = two_versions_library_of(clashing);
-    release_python_1_0(&sandbox, clashing.template);
-    release_python_1_1_on_3_0(&sandbox, clashing.template);
-    sandbox.template(TOOLS, &link("python@1.0"));
-    sandbox.commit();
-    sandbox
-}
-
 /// `tools` and `godot` applied, and a draft that adds `python`: the update's plan and the
 /// draft's both read the two versions, with no remedy (the link to the older one is inside
 /// `tools`).
 pub fn side_by_side(clashing: &Clashing) -> ApplySandbox {
-    let sandbox = two_versions_library(clashing);
+    let sandbox = two_versions_under_tools_of(clashing);
     agreed(&sandbox, &["apply", TOOLS]);
     agreed(&sandbox, &["apply", GODOT]);
     ok(&sandbox, &["draft", "add", PYTHON]);
@@ -55,7 +42,7 @@ pub fn side_by_side(clashing: &Clashing) -> ApplySandbox {
 /// `python` applied at 1.0 and `godot` added by the draft: the draft's plan reads both versions
 /// of `coding`, and `python@1.1` would remove the clash.
 pub fn python_held_godot_drafted() -> ApplySandbox {
-    let sandbox = two_versions_library(&CODING);
+    let sandbox = two_versions_under_tools_of(&CODING);
     agreed(&sandbox, &["apply", "python@1.0"]);
     ok(&sandbox, &["draft", "add", GODOT]);
     sandbox

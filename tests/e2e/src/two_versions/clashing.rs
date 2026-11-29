@@ -1,10 +1,10 @@
 //! The template two versions of which clash, built for any names: released as 2.0 and 3.0, one
-//! fragment to one target. A hostile test gives its own names; every fragment holds
-//! `CONTENT_MARK`, so a test that must not see a fragment's content in a reply looks for it.
+//! fragment to one target. A hostile test gives its own names. Each fragment is one line built
+//! from `CONTENT_MARK`, so a test that must not see any of a fragment's content in a reply looks
+//! for the mark, and a control reply that shows the content holds it.
 
 use crate::apply_sandbox::ApplySandbox;
 use crate::release_tags::{release, ReleaseTag};
-use crate::released_templates::text_of;
 
 /// The template two versions of which clash, with the one entry both versions write.
 #[derive(Clone, Copy)]
@@ -20,8 +20,8 @@ pub const CODING: Clashing<'static> = Clashing {
     target: "coding.md",
 };
 
-/// What every fragment written here holds, before the version.
-pub const CONTENT_MARK: &str = "As of ";
+/// What the one line of every fragment written here holds, before the version.
+pub const CONTENT_MARK: &str = "KEY=as-of-";
 
 /// Releases the clashing template as 2.0 (time 100) and as 3.0 (time 200), each on a commit of
 /// its own, the fragment's text naming the version.
@@ -35,12 +35,12 @@ pub fn release_clashing(sandbox: &ApplySandbox, clashing: &Clashing) {
 }
 
 /// A `template.toml` holding one link.
-pub fn link(reference: &str) -> String {
+pub(super) fn manifest_linking(reference: &str) -> String {
     format!("[[entry]]\nlink = {}\n", quoted(reference))
 }
 
 /// `template` at `version`, as a link names it.
-pub fn at(template: &str, version: &str) -> String {
+pub(super) fn reference_at(template: &str, version: &str) -> String {
     format!("{template}@{version}")
 }
 
@@ -48,7 +48,7 @@ fn write_clashing(sandbox: &ApplySandbox, clashing: &Clashing, version: &str) {
     let (fragment, target) = (quoted(clashing.fragment), quoted(clashing.target));
     let manifest = format!("[[entry]]\nfragment = {fragment}\ntarget = {target}\n");
     sandbox.template(clashing.template, &manifest);
-    let content = text_of(clashing.template, version);
+    let content = format!("{CONTENT_MARK}{version}\n");
     sandbox.fragment(clashing.fragment, content.as_bytes());
 }
 

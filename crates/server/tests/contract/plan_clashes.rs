@@ -10,8 +10,8 @@ use serde_json::{json, Value};
 
 use super::clash_support::{
     answered, asked, group_of, lose_newest_python, plain, porcelain_clash,
-    python_held_godot_drafted, side_by_side, status_clashes, two_versions_library, CODING, GODOT,
-    PLAN_REPLIES,
+    python_held_godot_drafted, side_by_side, status_clashes, two_versions_under_tools_of, CODING,
+    GODOT, PLAN_REPLIES,
 };
 use super::cli::records;
 use super::draft_support::drafted;
@@ -61,7 +61,7 @@ fn a_draft_preview_names_the_release_that_removes_its_clash() {
 /// beside `godot`, which links `coding@3.0`.
 #[test]
 fn a_draft_preview_names_a_commit_against_a_version_by_the_full_commit_id() {
-    let sandbox = two_versions_library(&CODING);
+    let sandbox = two_versions_under_tools_of(&CODING);
     agreed(&sandbox, &["apply", GODOT]);
     let commit = sandbox.library.head();
     ok(
