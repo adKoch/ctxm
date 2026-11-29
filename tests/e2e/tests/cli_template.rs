@@ -4,7 +4,8 @@
 use std::os::unix::fs::PermissionsExt;
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
-use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
+use ctxm_e2e::expected_runs::ok;
 
 /// A library with one commit and a project holding the files the tests add.
 fn sandbox() -> ApplySandbox {
@@ -16,14 +17,8 @@ fn sandbox() -> ApplySandbox {
     sandbox
 }
 
-fn succeeded(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let output = sandbox.run(arguments);
-    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
-    stdout_of(&output)
-}
-
 fn new_notes(sandbox: &ApplySandbox) -> String {
-    succeeded(
+    ok(
         sandbox,
         &["template", "new", "notes", "--description", "Notes"],
     )
@@ -49,13 +44,13 @@ fn new_and_add_are_one_commit_each_and_templates_show_and_apply_use_them() {
         created.contains("Created template notes at commit"),
         "{created}"
     );
-    let added = succeeded(&sandbox, &ADD_CLAUDE_MD);
+    let added = ok(&sandbox, &ADD_CLAUDE_MD);
     assert_eq!(sandbox.library.commit_count(), 3);
     assert!(added.contains("add        CLAUDE.md (markdown-merge) from notes/CLAUDE.md"));
     assert!(added.contains(&format!("at commit {}.", sandbox.library.head())));
     assert!(sandbox.library.status_lines().is_empty());
-    assert!(succeeded(&sandbox, &["templates"]).contains("notes"));
-    let shown = succeeded(&sandbox, &["show", "notes"]);
+    assert!(ok(&sandbox, &["templates"]).contains("notes"));
+    let shown = ok(&sandbox, &["show", "notes"]);
     assert!(shown.contains("notes/CLAUDE.md -> CLAUDE.md (markdown-merge) from notes"));
     let applied = sandbox.answering("y\n", &["apply", "notes"]);
     assert_eq!(exit_code(&applied), 0, "{}", stderr_of(&applied));
@@ -66,7 +61,7 @@ fn new_and_add_are_one_commit_each_and_templates_show_and_apply_use_them() {
 #[test]
 fn a_new_template_without_a_description_is_created() {
     let sandbox = sandbox();
-    let created = succeeded(&sandbox, &["template", "new", "empty"]);
+    let created = ok(&sandbox, &["template", "new", "empty"]);
     let head = sandbox.library.head();
     let expected = format!("Created template empty at commit {head}.");
     assert!(created.contains(&expected), "{created}");
@@ -77,7 +72,7 @@ fn a_new_template_without_a_description_is_created() {
         .join("local/templates/empty/template.toml");
     assert_eq!(std::fs::read(manifest).unwrap(), b"");
     assert!(sandbox.library.status_lines().is_empty());
-    assert!(succeeded(&sandbox, &["templates"]).contains("empty"));
+    assert!(ok(&sandbox, &["templates"]).contains("empty"));
 }
 
 #[test]
@@ -144,7 +139,7 @@ fn porcelain_prints_the_documented_records() {
         "--description",
         "N",
     ];
-    let created = succeeded(&sandbox, &new);
+    let created = ok(&sandbox, &new);
     let head = sandbox.library.head();
     assert!(
         created.ends_with(&format!("\nstored\tnotes\tcreated\t{head}\n")),
@@ -152,7 +147,7 @@ fn porcelain_prints_the_documented_records() {
     );
     let arguments = ["--porcelain", "template", "add", "notes", "check.sh"];
     let options = ["--target", ".envrc", "--merge-type", "replace", "--render"];
-    let added = succeeded(&sandbox, &[&arguments[..], &options[..]].concat());
+    let added = ok(&sandbox, &[&arguments[..], &options[..]].concat());
     let records: Vec<&str> = added.lines().skip(1).collect();
     let head = sandbox.library.head();
     let stored = format!("stored\tnotes\tchanged\t{head}");
@@ -169,5 +164,5 @@ fn porcelain_prints_the_documented_records() {
 fn add_as(sandbox: &ApplySandbox, file: &str, target: &str, path: &str) -> String {
     let arguments = ["template", "add", "notes", file, "--target", target];
     let options = ["--merge-type", "replace", "--as", path];
-    succeeded(sandbox, &[&arguments[..], &options[..]].concat())
+    ok(sandbox, &[&arguments[..], &options[..]].concat())
 }

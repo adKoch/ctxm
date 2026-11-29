@@ -4,6 +4,7 @@
 
 use ctxm_e2e::apply_sandbox::{identifier_of, snapshot_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::expected_runs::ok;
 
 const GAME: &str = r#"[[entry]]
 fragment = "game.md"
@@ -32,18 +33,6 @@ fn lib() -> ApplySandbox {
     s.project_file("project.md", b"# Project\n\nOur project.\n");
     s.project_file("own-rule.md", b"Own rule.\n");
     s
-}
-
-fn ok(s: &ApplySandbox, args: &[&str]) -> String {
-    let o = s.run(args);
-    assert_eq!(
-        exit_code(&o),
-        0,
-        "{args:?}: {}{}",
-        stderr_of(&o),
-        stdout_of(&o)
-    );
-    stdout_of(&o)
 }
 
 fn apply_draft(s: &ApplySandbox) {

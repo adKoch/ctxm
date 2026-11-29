@@ -7,32 +7,22 @@ use std::path::Path;
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::expected_runs::refused_despite_yes;
 use ctxm_e2e::unapply_sandbox::{applied_team, registry};
 use ctxm_e2e::update_sandbox::{applied_rust, next_claude_md, FIRST_RULES, FIRST_STYLE};
-
-/// Runs `ctxm <arguments>` answered `y`, expects exit 1 with `named` in the error and the
-/// project unchanged.
-fn refused(sandbox: &ApplySandbox, arguments: &[&str], named: &str) {
-    let before = sandbox.snapshot();
-    let output = sandbox.answering("y\n", arguments);
-    assert_eq!(exit_code(&output), 1, "{}", stderr_of(&output));
-    let stderr = stderr_of(&output);
-    assert!(stderr.contains(named), "{named} in:\n{stderr}");
-    assert_eq!(sandbox.snapshot(), before);
-}
 
 #[test]
 fn a_project_without_a_history_is_refused() {
     let sandbox = ApplySandbox::empty();
     sandbox.project_file("CLAUDE.md", b"# Mine\n");
-    refused(&sandbox, &["unapply"], "is not managed by ctxm");
+    refused_despite_yes(&sandbox, &["unapply"], "is not managed by ctxm");
 }
 
 #[test]
 fn a_file_the_history_does_not_list_is_refused() {
     let sandbox = applied_team();
     sandbox.project_file("README.md", b"# Readme\n");
-    refused(
+    refused_despite_yes(
         &sandbox,
         &["unapply", "README.md"],
         "`README.md` is not a file ctxm manages",
@@ -49,8 +39,8 @@ fn a_conflicted_file_points_to_resolve() {
     next_claude_md(&sandbox, "Be exact.", FIRST_STYLE);
     let update = sandbox.answering("y\n", &["update"]);
     assert_eq!(exit_code(&update), 2, "{}", stderr_of(&update));
-    refused(&sandbox, &["unapply"], "`ctxm resolve CLAUDE.md`");
-    refused(
+    refused_despite_yes(&sandbox, &["unapply"], "`ctxm resolve CLAUDE.md`");
+    refused_despite_yes(
         &sandbox,
         &["unapply", "--take-original", "CLAUDE.md"],
         "`ctxm resolve CLAUDE.md`",
@@ -60,7 +50,7 @@ fn a_conflicted_file_points_to_resolve() {
 #[test]
 fn take_original_of_a_file_ctxm_created_is_refused() {
     let sandbox = applied_team();
-    refused(
+    refused_despite_yes(
         &sandbox,
         &["unapply", "--take-original", "notes.md"],
         "`notes.md` has no original to take back: ctxm created it",
@@ -70,7 +60,7 @@ fn take_original_of_a_file_ctxm_created_is_refused() {
 #[test]
 fn take_original_without_a_file_is_refused() {
     let sandbox = applied_team();
-    refused(
+    refused_despite_yes(
         &sandbox,
         &["unapply", "--take-original"],
         "`--take-original` takes one file's original back",

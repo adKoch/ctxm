@@ -1,5 +1,5 @@
 ---
-covers: [tests/e2e/src/update_pins_sandbox.rs, tests/e2e/src/library_repo.rs, tests/e2e/src/cli_sandbox.rs, tests/e2e/src/apply_sandbox.rs, tests/e2e/src/apply_sandbox/**, tests/e2e/src/managed_project.rs, tests/e2e/src/update_sandbox.rs, tests/e2e/src/unapply_sandbox.rs, tests/e2e/src/update_all_sandbox.rs, tests/e2e/src/json_sandbox.rs, tests/e2e/src/unreleased_at_head.rs]
+covers: [tests/e2e/src/expected_runs.rs, tests/e2e/src/update_pins_sandbox.rs, tests/e2e/src/library_repo.rs, tests/e2e/src/cli_sandbox.rs, tests/e2e/src/apply_sandbox.rs, tests/e2e/src/apply_sandbox/**, tests/e2e/src/managed_project.rs, tests/e2e/src/update_sandbox.rs, tests/e2e/src/unapply_sandbox.rs, tests/e2e/src/update_all_sandbox.rs, tests/e2e/src/json_sandbox.rs, tests/e2e/src/unreleased_at_head.rs]
 reviewed: 2026-11-29
 ---
 # CLI sandboxes
@@ -34,9 +34,14 @@ The sandboxes the `cli*.rs` tests run the built `ctxm` in: a throwaway home, a l
   applies `rust` to `<home>/<name>` each (registering them); `ApplySandbox::answering_in(folder, ..)` runs `ctxm -C
   <folder>` and `apply_sandbox::snapshot_of(folder)` snapshots any folder.
 - A project with its own `.claude/settings.json` and `.mcp.json`, for the JSON journey (REQ-005):
-  `json_sandbox::applied()` applies template `tools`; `ok(sandbox, args)` (answers `y`, must exit 0) and
-  `squeezed(text)` are there too. `cli_json_journey.rs` is the apply/update/unapply demo, `cli_json_resolved_journey.rs`
+  `json_sandbox::applied()` applies template `tools`; `squeezed(text)` is there too (steps answer `y` through
+  `expected_runs::agreed`). `cli_json_journey.rs` is the apply/update/unapply demo, `cli_json_resolved_journey.rs`
   the owner's v0.5.0 smoke test, `cli_json_array_replace.rs` pins an array entry replaced on one or both sides.
 - Streams: `ApplySandbox::answering_with_stdout_not_open` and `_discarded` (descriptor 1 closed, or the null device
   read-write), `run_without_library`; for non-UTF-8 arguments or a stdout of its own, a test runs
-  `ApplySandbox::command_with_os_arguments(&[&OsStr])` with `apply_sandbox::answered(command, answers)`.
+  `ApplySandbox::command_with_os_arguments(&[&OsStr])` (or `command_ending_with_os_argument(&[&str], &OsStr)`, when
+  only the last argument is not UTF-8) with `apply_sandbox::answered(command, answers)`.
+- The shared runners are in `expected_runs`: `ok` (empty stdin, exit 0), `agreed` (answers `y`, exit 0), `refused`
+  and `refused_naming` (empty stdin, exit 1, nothing changed in the project and library), `refused_despite_yes`
+  (answers `y`, exit 1, nothing changed in the home and library). A test file defines none of its own; a new runner
+  goes there.

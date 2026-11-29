@@ -8,12 +8,15 @@
 use std::ffi::OsStr;
 use std::io::{Read, Write};
 use std::os::unix::ffi::OsStrExt;
-use std::process::{Child, ChildStderr, Command, Stdio};
+use std::process::{Child, ChildStderr, Stdio};
 
 use ctxm_e2e::apply_sandbox::{answered, snapshot_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
 use ctxm_e2e::release_tags::{release, ReleaseTag};
 use ctxm_e2e::released_templates::{commit_template, release_template, TemplateRelease};
+
+/// `ctxm template release coding <version>`, before the version.
+const RELEASE_CODING: &[&str] = &["template", "release", "coding"];
 
 /// `coding` released at 2.0, then changed and committed: a release would be stored.
 fn coding_changed_since_2_0() -> ApplySandbox {
@@ -28,23 +31,13 @@ fn coding_changed_since_2_0() -> ApplySandbox {
     sandbox
 }
 
-/// `ctxm template release coding <version>`, the version as the OS passes it (not UTF-8 too).
-fn release_command(sandbox: &ApplySandbox, version: &OsStr) -> Command {
-    let arguments = [
-        "template".as_ref(),
-        "release".as_ref(),
-        "coding".as_ref(),
-        version,
-    ];
-    sandbox.command_with_os_arguments(&arguments)
-}
-
 // catches: a version that is not UTF-8 taken lossily (`3.0\u{fffd}`) instead of refused.
 #[test]
 fn a_version_that_is_not_utf8_is_refused() {
     let sandbox = coding_changed_since_2_0();
     let before = snapshot_of(sandbox.library.path());
-    let mut command = release_command(&sandbox, OsStr::from_bytes(b"3.0\xff"));
+    let mut command =
+        sandbox.command_ending_with_os_argument(RELEASE_CODING, OsStr::from_bytes(b"3.0\xff"));
     command.stdout(Stdio::piped());
 
     let output = answered(command, "y\n");
@@ -76,7 +69,7 @@ fn a_closed_pipe_ends_quietly_with_nothing_released() {
     let before = snapshot_of(sandbox.library.path());
     let (reader, writer) = std::io::pipe().expect("a pipe");
     drop(reader);
-    let mut command = release_command(&sandbox, OsStr::new("3.0"));
+    let mut command = sandbox.command_ending_with_os_argument(RELEASE_CODING, OsStr::new("3.0"));
     command.stdout(writer);
 
     let output = answered(command, "y\n");
@@ -110,7 +103,7 @@ fn a_stdout_that_is_not_open_is_refused_with_nothing_released() {
 #[test]
 fn a_refusal_through_a_pipe_carries_no_colour_codes() {
     let sandbox = coding_changed_since_2_0();
-    let mut command = release_command(&sandbox, OsStr::new("2.0"));
+    let mut command = sandbox.command_ending_with_os_argument(RELEASE_CODING, OsStr::new("2.0"));
     command.stdout(Stdio::piped());
 
     let output = answered(command, "y\n");
@@ -126,7 +119,7 @@ fn a_refusal_through_a_pipe_carries_no_colour_codes() {
 #[test]
 fn a_version_tagged_while_the_question_waits_is_refused_after_the_yes() {
     let sandbox = coding_changed_since_2_0();
-    let mut command = release_command(&sandbox, OsStr::new("3.0"));
+    let mut command = sandbox.command_ending_with_os_argument(RELEASE_CODING, OsStr::new("3.0"));
     let mut child = command.stdout(Stdio::piped()).spawn().expect("ctxm starts");
     let mut stderr = child.stderr.take().expect("stderr");
     read_until(&mut stderr, "Release coding@3.0?");

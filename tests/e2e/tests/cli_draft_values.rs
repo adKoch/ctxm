@@ -5,13 +5,12 @@
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
 use ctxm_e2e::draft_sandbox::drafted_rules as drafted;
-use ctxm_e2e::expected_runs::ok;
+use ctxm_e2e::expected_runs::{ok, refused_naming};
 
 /// Runs `ctxm` in the project: it must exit 1, change nothing, and say `reason`.
-fn refused(sandbox: &ApplySandbox, arguments: &[&str], reason: &str) {
-    let stderr = ctxm_e2e::expected_runs::refused(sandbox, arguments);
+fn refused_and_unwritten(sandbox: &ApplySandbox, arguments: &[&str], reason: &str) {
+    let stderr = refused_naming(sandbox, arguments, reason);
 
-    assert!(stderr.contains(reason), "{stderr}");
     assert!(stderr.contains("nothing was written"), "{stderr}");
 }
 
@@ -60,7 +59,7 @@ fn the_porcelain_gives_a_draft_value_record_per_value_with_text_escaped() {
 fn a_name_no_template_could_reach_is_refused() {
     let sandbox = drafted();
 
-    refused(&sandbox, &["draft", "set-var", "bad-name=x"], "`bad-name`");
+    refused_and_unwritten(&sandbox, &["draft", "set-var", "bad-name=x"], "`bad-name`");
 }
 
 #[test]
@@ -79,7 +78,7 @@ fn a_value_without_an_equals_sign_is_refused_by_the_parser() {
 fn removing_a_value_the_draft_does_not_hold_is_refused() {
     let sandbox = drafted();
 
-    refused(
+    refused_and_unwritten(
         &sandbox,
         &["draft", "remove-var", "team"],
         "the draft holds no value for `team`",
@@ -91,7 +90,7 @@ fn removing_a_value_with_no_draft_is_refused_and_starts_none() {
     let sandbox = ApplySandbox::empty();
     sandbox.commit();
 
-    refused(&sandbox, &["draft", "remove-var", "team"], "no value");
+    refused_and_unwritten(&sandbox, &["draft", "remove-var", "team"], "no value");
 
     assert!(!sandbox.project().join(".ctxm").exists());
 }
