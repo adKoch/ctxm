@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/library/layer.rs, crates/core/src/library/clash/**]
+covers: [crates/core/src/library/layer.rs, crates/core/src/library/clash/**, crates/core/src/update/pinned.rs]
 reviewed: 2026-11-28
 ---
 # Adding to two versions side by side

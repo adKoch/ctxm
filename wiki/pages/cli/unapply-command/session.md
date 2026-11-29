@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/apply/session.rs, crates/cli/src/commands/confirmation.rs, crates/cli/src/commands/unapply/session.rs]
-reviewed: 2026-11-18
+reviewed: 2026-11-29
 ---
 # The shared session of apply, update and unapply
 

@@ -13,7 +13,8 @@ updated (`updating.md`); the rule is `.claude/rules/nix.md`.
 | `adding-to-the-flake.md` | Where a new tool, a named shell or a flake input goes |
 | `npm-advisories.md` | How the npm advisory database is built from the advisory data, and what its build refuses |
 | `updating.md` | Updating the tools and the advisory data, which script enters which shell, direnv and setup |
-| `default-shell-check.md` | How `scripts/check-default-shell.sh` keeps them out of the default shell, what it does not see, what each file is handed |
+| `default-shell-check.md` | How `scripts/check-default-shell.sh` keeps them out of the default shell, what it does not see |
+| `nix-hand-over.md` | What `flake.nix` hands each file of `nix/`, and what must not change there |
 
 ## What is pinned
 - `nixpkgs` on the release channel `nixos-26.05`: every tool, at the version that revision carries.

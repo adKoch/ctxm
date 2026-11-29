@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Project terms
 
@@ -28,7 +28,7 @@ The terms for a project's history and its `.ctxm/` folder, with where each is de
   the own layer's fragments, stored in `.ctxm/draft/`; writes nothing outside `.ctxm/` until `ctxm apply` (REQ-009
   §2.3-2.6, ADR-022 §4).
 - **own layer** — the project's own fragments, on top of every template; managed after apply, marked `.` in the lock
-  (REQ-009 §2.5, §2a.8, ADR-022 §1). Its rendered parts keep the templates' variable defaults in the lock's `[defaults]` (REQ-011 §3), so they survive an unapply of every template.
+  (REQ-009 §2.5, §2a.8, ADR-022 §1). Not a **layer** (`library-terms.md`), which is a template read at one pin; the code uses "layer" for both (`OWN_LAYER`, `flatten_with_own`). Its rendered parts keep the templates' variable defaults in the lock's `[defaults]` (REQ-011 §3), so they survive an unapply of every template.
 - **kept, no longer managed** — a file a dropped template wrote, which the owner edited or deleted: it stays as the owner
   left it and leaves the lock (REQ-009 §6.2, same rule as `ctxm unapply --template`; TSK-171). Not the same as
   **held**, which stays in the lock until settled.

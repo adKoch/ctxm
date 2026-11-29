@@ -1,6 +1,6 @@
 ---
 covers: [crates/**/tests.rs, crates/core/tests/**, crates/server/tests/**, tests/**, web/tests/**, scripts/**/tests/**, scripts/test.sh, scripts/lib/script-tests.sh]
-reviewed: 2026-11-22
+reviewed: 2026-11-29
 ---
 # Tests, tags and failure history
 
@@ -12,6 +12,7 @@ The layers of tests, where each lives and when it runs; the project has no test 
 | Unit | `mod tests;` in each Rust module, in `<module>/tests.rs` (`.claude/rules/ctxm-project.md` rule 3); shared doubles `MemoryProject`, `MemoryStore` (`tiers.md`) | `scripts/test.sh`, minimal tier |
 | Golden vectors | `tests/vectors/<format>/<case>/`, harness `crates/core/tests/vectors/` (`../development/golden-vectors/README.md`) | `scripts/test.sh` |
 | Contract | `crates/server/tests/contract/`: the server's replies against `docs/api/openapi.yaml` (`../server/server-tests.md`) | `scripts/test.sh` |
+| Shared contract cases | `crates/core/tests/contract/`, no test target of its own: the same text is included by the core's and an adapter's unit-test module, so the cases run inside two unit-test binaries (`../core/library/versions/port/extending/contract-cases.md`) | `scripts/test.sh` |
 | Web UI | `web/tests/*.test.ts` on Vitest with an emulated DOM (`../web-ui/checks/ui-testing.md`) | `scripts/test.sh` |
 | Scripts | `scripts/<part>/tests/*.test.mjs` on `node --test`, each named in `scripts/lib/script-tests.sh`; bash scripts run in a scratch copy (`script-tests.md`) | `scripts/test.sh` |
 | End to end | the `tests/e2e` member: `tests/e2e/tests/cli_*.rs`, `server_*.rs` and files per core area (`library_*`, `merge_*`, `copy_*`, `git_*`, `join_*`, `markdown*`, `toml.rs`); scripted journeys in `tests/e2e/release/` (`e2e/README.md`) | full tier, the tester |

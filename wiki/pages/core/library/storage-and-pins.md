@@ -9,7 +9,8 @@ Approved design (ADR-005). The local library and its git adapter are built; subs
 - The library on each machine is a git repository of plain files; history, diff and backup come from git.
   The adapter reads it with `git2` (vendored libgit2), so no `git` install is needed (ADR-009).
 - Sections: `local/` (editable) and, later, `sub/<name>/` (subscriptions).
-- A **pin** is `(source, commit)`; projects record pins in `.ctxm/ctxm.lock`.
+- A **pin** is what a project records per template in `.ctxm/ctxm.lock`: a version with the commit its release named, or a
+  commit (`TemplatePin`, `../history/version-pins/README.md`).
 - Versions (REQ-010) sit beside the pin: releases are git tags `<template>@<version>`, listed and written through the
   versions port (`versions/port/README.md`, on git `versions/port/git-adapter.md`). A commit pin names a commit id and
   nothing else: a tag is refused as one, a release's own included. A version is read by finding its release and
@@ -18,28 +19,7 @@ Approved design (ADR-005). The local library and its git adapter are built; subs
 - **Rule (ADR-005):** a project changes only through explicit operations such as `update`.
 - **Rule (REQ-001, P3):** edits stay local; nothing flows back to the library automatically.
 
-## The git adapter (TSK-012, `crates/library-git`)
-- `GitLibrary::open(path)` pins `HEAD`; `open_at(path, commit)` pins a commit id of 4 to 40 hex digits and nothing
-  else: a branch, tag or `HEAD~1` is refused (`NotACommitId`), so a pin cannot move or be shadowed by a branch named
-  like a short id. An ambiguous prefix is `AmbiguousCommit`, an absent one `UnknownCommit`. Errors print the path
-  and commit escaped, read nothing, and name them. `commit()` returns the pinned id for a lock file.
-- It reads committed content only (the commit's tree): uncommitted and untracked files never show.
-- Layout: `local/templates/<name>/template.toml` and `local/fragments/<path>`. A template name may be nested
-  (`group/inner`); `list_templates` returns every folder under `local/templates` holding a `template.toml`, sorted,
-  skipping names `check_relative` refuses (they could not be flattened and could forge terminal output).
-  `fragment_exists` answers from the tree entry without loading the object.
-- Symlinks are never followed. A symlink as a template file or fragment is a `StoreError`; one in the middle of a path
-  leads nowhere (the path is missing); a symlinked `template.toml` is not listed.
-- The executable bit is read from the tree entry (mode 100755; `LibraryStore::is_executable`, TSK-025); every
-  other blob mode counts as not executable. Symlinks and submodules inside a directory fragment still refuse the copy.
-- Tests build repositories with `git2` in temp dirs and pass with `git` absent from `PATH` (`docs/setup.md`).
-- `git2`'s features, the `idna_adapter` pin and the licenses of the vendored C: `git-dependencies.md`.
-- Probes for the adapter: `../../testing/library-probes/git-adapter-probes.md`.
-- Writing a copy (TSK-022) is `LibraryWriter` on `GitLibrary`: one commit on the checked-out branch, new files also in
-  the working tree and index, nothing else touched (`writes/writing-copies.md`). Changing a description (TSK-070) is
-  one commit too, refused when the library moved on since it was read (`writes/editing-descriptions.md`). Remotes and
-  `sub/<name>/` come later: the section joins template identity then, and subscribed templates become read-only.
-- `GitLibrary::create(path)` (TSK-027) makes a new library: details in `../../cli/library-commands/README.md`.
+The git adapter, its pinned opening, its layout and its refusals: `git-library-adapter.md`.
 
 ## Later
 - Hosted server: git remote plus UI and API; two conflicting offline machines get a rejected push, then pull and

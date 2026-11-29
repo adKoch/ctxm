@@ -1,5 +1,5 @@
 ---
-covers: [scripts/browser/fixtures/hostile.mjs, scripts/browser/fixtures/clashes.mjs, scripts/browser/drivers/hostile-names.mjs, scripts/browser/drivers/template-versions.mjs, scripts/browser/drivers/clash-warning.mjs, scripts/browser/lib/**]
+covers: [scripts/browser/fixtures/hostile.mjs, scripts/browser/fixtures/clashes.mjs, scripts/browser/drivers/hostile-names.mjs, scripts/browser/drivers/template-versions.mjs, scripts/browser/drivers/clash-warning.mjs, scripts/browser/drivers/steps/hostile.mjs, scripts/browser/lib/**]
 reviewed: 2026-11-29
 ---
 # Hostile names, versions and clashes, and driving tricks

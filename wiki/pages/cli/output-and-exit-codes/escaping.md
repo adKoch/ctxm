@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, crates/library-git/src/error.rs, crates/core/src/library/paths.rs, docs/**]
-reviewed: 2026-11-19
+reviewed: 2026-11-29
 ---
 # Escaping in output
 
@@ -22,10 +22,11 @@ Every text a template or a path supplies is printed through the core's escaping 
   TSK-033). An `OpenError` that becomes a `CreateError` reason is already escaped and goes in as it is.
   `WriteError::Failed` and the `ProjectError` variants escape what they hold when printed, so an
   adapter puts names into them raw, in backticks; a name escaped first comes out escaped twice (`\\\"`).
-- `LibraryError` (a flatten or lineage refusal, a library status) is written once and shown two ways (`Names`,
+- `LibraryError` (a flatten or lineage refusal, a library status) is written once and shown three ways (`Names`,
   `library/error/names.rs`): `Display` escapes each name it holds; `raw_message()` gives the same message with the
   names as they are, for a porcelain field, which `record` escapes once (the `unreadable` field of a
-  `library-warning`). A name is never escaped before it reaches the error: `Item::label` is raw and `InvalidEntry`'s
+  `library-warning`); `Names::OneLine` is the human `unreadable` line, the reason alone (`problem_inside`) escaped whole
+  on one line, so a line break shows as `\n`. A name is never escaped before it reaches the error: `Item::label` is raw and `InvalidEntry`'s
   message escapes it, so a core function that builds an error from a label passes it raw.
 - File content has its own grammar beside it, `ctxm_core::library::escaped_keeping_lines` (public since TSK-172;
   quotes and backslashes stay, control and invisible characters become `\u{X}`): `diff` (in the core) and

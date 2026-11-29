@@ -1,6 +1,6 @@
 ---
 covers: [scripts/lib/budget.sh, scripts/lib/budget-group.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, docs/scripts.md]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Script time budgets
 
@@ -14,6 +14,7 @@ Every script except `install.sh` runs within a time budget and is stopped, with 
 | `must-not-change.md` | The rules a change to the budget's code must keep |
 | `tests.md` | The saved tests of the budget, what each catches, and what stays a probe |
 | `limits.md` | What the budgets do not cover |
+| `stop-details.md` | The stop's two waits, the first process without a group, and what no saved test holds |
 
 - **Rule (REQ-012 §2, `.claude/rules/nix.md` rule 7):** a script runs within a time budget, 5 minutes by default; over
   it, it stops what it started and says which budget it hit. `scripts/check.sh` reports how long each step took.

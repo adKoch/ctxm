@@ -4,7 +4,7 @@ reviewed: 2026-10-31
 ---
 # The git adapter's dependencies
 
-How `crates/library-git` (`storage-and-pins.md`) links git and what that brings in.
+How `crates/library-git` (`git-library-adapter.md`) links git and what that brings in.
 
 - `git2` uses `vendored-libgit2` with default features off (no HTTPS/SSH); `libz-sys` has its `static` feature on,
   so zlib is always linked statically.

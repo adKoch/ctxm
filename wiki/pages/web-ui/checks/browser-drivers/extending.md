@@ -5,7 +5,7 @@ reviewed: 2026-11-29
 # Adding a browser driver
 
 How to read `scripts/browser/`, and add a driver or a fixture to it; what must stay as it is: `boundary.md`. A screen
-for the three tour drivers: `screens-tour/extending.md`. A driver of the archive: `porting.md`.
+for the three tour drivers: `screens-tour/extending.md`. A driver of the archive: `archive-drivers/porting.md`.
 
 ## Reading the code
 1. `scripts/browser-check.sh`: the `browser` shell, the budget, the guards' tests, then `check.mjs`.
@@ -34,7 +34,7 @@ for the three tour drivers: `screens-tour/extending.md`. A driver of the archive
   ctxm. What they run in the page is a file of `lib/in-page/`, sent by `page.callInPage`.
 - **Screen steps**: `lib/screens.mjs` knows ctxm's screens; `drivers/steps/` holds checks drivers share (the CSP
   control and counts, the look's controls, the hostile name, the tour).
-- **Fixtures**: functions that take a `Root` (`fixtures/root.mjs`) and build on it with the real `ctxm` and `git`.
+- **Fixtures**: functions that take a `Root` (`fixtures/root.mjs`) and build on it with the real `ctxm` and `git` (`fixtures.md`).
 - **Drivers**: `{ name, inDefaultRun, fixtures, drive }`, and `refuseSettings(environment)` for a driver that reads
   a setting of the host's: called before anything starts.
 

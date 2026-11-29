@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Library terms
 
@@ -30,7 +30,12 @@ The terms for fragments, templates and the library, with where each is defined a
 - **section (library)** — a part of the library: `local/` (own content) and later `sub/<name>/` (ADR-005).
 - **section (Markdown)** — a heading and its content; the unit of the Markdown handler (ADR-006).
 - **subscription** — a read-only remote source mounted under `sub/<name>/`; later release (ADR-005).
-- **pin** — `(source, commit)`: the exact library commit a project uses (ADR-005); a commit id only, never a tag or a version name (`version-terms.md`).
+- **pin** — what a project records for a template in its lock (ADR-005, REQ-010): a **version pin** (a version with the
+  commit its release named) or a **commit pin** (a library commit id, never a tag; `version-terms.md`).
+- **layer** — one template read at one pin: a version, a commit, or the library as opened (`LayerPin`, REQ-010 §2.4a).
+  Not the project's **own layer** (`project-terms.md`), the project's own fragments on top of every template.
+- **clash** — two layers of one template that write the same entry; the warning names the entry, both pins and a newer
+  release that would remove it (REQ-010 d; `../../core/library/versions/two-versions/clash.md`).
 - **library** — a git repository of plain files holding fragments and templates (ADR-005); read through `git2`
   (ADR-009).
 - **own fragment** — a fragment stored under `local/fragments/<template name>/` for one template, written when the

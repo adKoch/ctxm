@@ -42,7 +42,7 @@ The suffix follows the first `-`; its letters and digits are ASCII, and no part 
 | `team@2.0` | `team` | `2.0` |
 | `team@core`, `coding@2.0-` | the whole text | none |
 
-The last part is the version only when `Version::parse` accepts it; otherwise the whole text is the name, and a mistyped version reads as a template that does not exist. The name is checked by `check_relative` (`../templates/template-toml.md`); a refusal is `LibraryError::InvalidName`, naming the name without the version, cut at 255 characters, and the version read (`version`). A template named `team@2.0` can only be written with a version.
+The last part is the version only when `Version::parse` accepts it; otherwise the whole text is the name, and a mistyped version reads as a template that does not exist. The name is checked by `check_relative` (`../templates/template-toml.md`); a refusal is `LibraryError::InvalidName`, naming the name without the version, cut at 255 printed characters (escapes counted), and the version read (`version`). A template named `team@2.0` can only be written with a version.
 
 `forked-from` keeps its own `<name>@<commit>` (`../lineage.md`). A commit id has no dot and a version always has one, so neither reads as the other.
 

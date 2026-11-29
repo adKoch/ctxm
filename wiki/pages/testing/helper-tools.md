@@ -1,6 +1,6 @@
 ---
-covers: [tests/e2e/src/**, tests/e2e/release/**, web/stub/**, web/scripts/**, scripts/browser/**]
-reviewed: 2026-11-27
+covers: [tests/e2e/src/**, crates/core/src/history/tests/pin_support.rs, tests/e2e/release/**, web/stub/**, web/scripts/**, scripts/browser/**]
+reviewed: 2026-11-29
 ---
 # Helper tools and probes
 
@@ -11,7 +11,9 @@ The tools that build a scenario to check, how a probe is written and where it go
 |---|---|
 | `ctxm_e2e` sandboxes (`tests/e2e/src/`): `cli_sandbox`, `apply_sandbox`, `update_sandbox`, `unapply_sandbox`, `update_all_sandbox`, `json_sandbox`, `draft_sandbox`, `expected_runs` | a throwaway home, library and project; runs the real binary with piped answers; snapshots a folder; names the home's paths (`Sandbox::data_folder()`, `registry_file()`, `default_library()`) |
 | `managed_project`, `library_repo`, `claude_library`, `copy_support`, `merge_support`, `rendering_support` | a project with a recorded history (some files conflicted), a library repository and its layout (`library_repo::manifest_path`, `fragment_path`), a template to copy, a merge or render case |
-| `release_tags`, `released_templates`, `release_writing`, `legacy_sandbox` | a library with releases, hostile tags among them, a release stored through the adapter, and a project locked by 0.7 (`library-probes/release-fixtures.md`) |
+| `release_tags`, `released_templates`, `release_writing`, `legacy_sandbox` | a library with releases, hostile tags among them, a release stored through the adapter, and a project locked by 0.7 (`library-probes/release-fixtures.md`; `draft_sandbox` holds a second, `own_part_locked_by_0_7`) |
+| `lock_pins`, `object_ids`, `two_versions`, `unread_clashes` | a lock pinned to a version, a moved or gone release or a hostile id; the objects such an id is made of; a library with two versions of a template clashing; a clash that stays unread (`e2e/fixtures-with-releases.md`) |
+| `history/tests/pin_support.rs`, `plan_clash_support.rs` (core) | a `MemoryProject` whose lock records a pin; plans over a library with a clash (`../core/history/version-pins/extending.md`) |
 | `server_sandbox::Served`, `served_machine::ServedMachine` | `ctxm serve --port 0`, raw HTTP, two registered projects |
 | `tests/e2e/release/journey.sh`, `scenarios.sh` | scripted journeys against a release binary |
 | Golden vectors | a merge case as files (`../development/golden-vectors/README.md`) |

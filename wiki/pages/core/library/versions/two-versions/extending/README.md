@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/layer.rs, crates/core/src/library/clash/**]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # Extending two versions side by side
 
@@ -27,7 +27,7 @@ agree.
 - `clashes(library, &templates)` is for a caller that flattens names as the library is now.
 - A line: the `Clash`'s `Display` or a `ClashGroup`'s `headline`, escaped already (`show`).
 - A record: print the fields; escape names once (CLI rule 5). A fixed word for the pin's kind (a version, a commit, read
-  now) goes into `words.rs` with `docs/cli.md` and `docs/api/openapi.yaml`, as their header says.
+  now) goes into `words/clash.rs` with `docs/cli.md` and `docs/api/openapi.yaml`, as their header says.
 
 ## What must not change
 - Only `LayerKey` decides what one layer is, for flattening and the lineage alike.

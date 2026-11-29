@@ -5,7 +5,7 @@ reviewed: 2026-11-21
 # Browser drivers of release 0.3
 
 The tester's scripts for the 0.3 milestone tests; they are history, as all import `m1-lib.mjs`, now
-`scripts/browser/lib/` (`README.md`; porting one: `extending.md`).
+`scripts/browser/lib/` (`../README.md`; porting one: `../extending.md`).
 - Milestone 1 (fonts, Markdown preview): `r03-m1-setup.sh` builds the `mdt` template (rich and hostile Markdown, a
   `.markdown` file, a non-Markdown file); `r03-m1.mjs` drives it; `r03-m1-fallback.mjs` blocks the font files
   (`Network.setBlockedURLs`) and checks the text stays readable.

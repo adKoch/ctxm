@@ -15,7 +15,8 @@ and join by copy are built. The three writes (a copy, a description, an authored
 | `lineage.md` | What a template inherits from: direct, indirect and forked-from sources (REQ-006) |
 | `following-and-copying.md` | Composing that follows some sources and copies others; clashes; description |
 | `writes/` | The three writes: storing a copy, changing a description, planning and storing an authored template |
-| `storage-and-pins.md` | Git storage, sections, pins, subscriptions |
+| `storage-and-pins.md` | Sections, pins, subscriptions |
+| `git-library-adapter.md` | The git adapter: opening at a commit, layout, symlinks, writes |
 | `versions/` | Template versions: the grammar, the order and the latest, `<name>@<version>` (`README.md`, `refusals.md`); the versions port, `ReleaseStore` and `ReleaseWriter`, on git too (`port/`); following a link with a version (`links/`); planning a release (`releasing/`); the library's version warnings (`status.md`); two versions side by side and the clash warning (`two-versions/`); extending (`extending.md`) |
 | `git-dependencies.md` | The git adapter's `git2` features, the `idna_adapter` pin, vendored C licenses |
 

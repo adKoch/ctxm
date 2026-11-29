@@ -1,6 +1,6 @@
 ---
 covers: [web/stub/**]
-reviewed: 2026-11-16
+reviewed: 2026-11-29
 ---
 # The web UI's contract stub
 
@@ -24,6 +24,7 @@ fragments hold `HOSTILE_CONTENT`. `stubServing` (`markdown-preview.test.ts`) put
   source refuse as the core does (`variable-clash`, then `entry-clash` on one fragment and target of their previews).
   Every made-up template holds `hooks/check.sh` for `.claude/hooks/check.sh`, so two always clash.
   `rust` previews as the contract example, so a followed `rust` and copied made-up ones never clash.
+The stub of the template versions, the closed queries and the plan clashes: `stub-versions-and-clashes.md`.
 - Lineage (TSK-132): `lineage.ts` walks it as the core does for every template the stub holds (examples, composed,
   authored; `rust` lists only `claude-base`, unlike the contract's example), so a chain built through the API
   answers direct, indirect and forked; `stub.library.deleteOnDisk(name)` drops a template as `rm -r` would, so a

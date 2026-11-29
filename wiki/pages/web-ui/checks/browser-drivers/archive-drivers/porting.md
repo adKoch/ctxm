@@ -5,7 +5,7 @@ reviewed: 2026-11-27
 # Porting an archive driver
 
 How a driver of the archive's `agents/tester/` maps onto `scripts/browser/`, and which of them are ported; adding a
-driver is in `extending.md`. The archive is history: port from it, never edit it.
+driver is in `../extending.md`. The archive is history: port from it, never edit it.
 
 ## What became what
 | Archive (`m1-lib`, `m2-lib`, `probe-lib`) | Now |

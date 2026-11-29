@@ -18,7 +18,7 @@ How to carry another warning of a project's plan across the API, or the clash wa
 3. **Server.** One module beside `api/clashes.rs`, in `api/` because every reply shares it: a struct whose state word is the core's `name()` and whose `#[serde(flatten)]` part holds what the state carries (`of(&core type)`), one small struct per schema, each with its own `of`. The `Unread` arm drops the error. Unit tests in `<module>/tests.rs`.
 4. **Replies.** Add the field and the one call (`Clashes::of(self.plan.clashes())`) to each reply's struct.
 5. **Client and stub.** A types file in `web/src/lib/api/` (the union, so "unread" has no list to read; its tags
-   are the words test's web side, and a `switch` on them has no default, so a new tag fails the type check), the field
+   are the words test's web side; `pinWords` switches on `kind` without a default, so a new kind fails the type check, but `ClashWarning.svelte` reads the `state` with `{#if "unread"}` and an else branch, so a new state that carries `groups` would be shown as `read`: add its branch by hand), the field
    on the reply types, a cases file in `web/stub/` reading the contract's examples, and a switch on `StubProjects`
    for the unread state.
 6. **Tests.** `testing.md`.

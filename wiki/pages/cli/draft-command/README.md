@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/draft.rs, crates/cli/src/commands/draft/**, tests/e2e/tests/cli_draft*.rs]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # `ctxm draft`
 
@@ -11,7 +11,7 @@ The subcommands that make a project's draft and read its result before anything 
 ## Modules (`commands/draft/`)
 - `arguments.rs`: the clap `DraftCommand`, kept beside the command (re-exported by `commands.rs`), as every command's arguments are.
 - `edit.rs` and `value.rs`: the steps that change the draft (`add`, `remove`, `add-file`, `remove-file`, `set-var`,
-  `remove-var`): `edit.md`.
+  `remove-var`): `edit.md`; the pin `draft add` holds a template at is the core's `pin_for_draft` (`core/draft/pinned.rs`), not a CLI file.
 - `show.rs`: reads the draft (none: `no_draft`), `preview_draft` at the library's current commit with source
   `local` (`apply::SOURCE`, the CLI's one name for the library section) and the project builtins of
   `apply::project_builtins`. The whole preview (not `<file>` or `--out`) prints the plan's clash warning before the file list and the `clash` records after the setup records (`../output-and-exit-codes/clash-warning.md`).
@@ -19,7 +19,6 @@ The subcommands that make a project's draft and read its result before anything 
   is inside the project's real path; a `..` below the existing part (its folder cannot be resolved) is refused too.
   Then refuses a folder that is a file or not empty, creates it, and writes the present files through a
   `ProjectDir` rooted there (all or nothing, no symbolic links followed, executable flags kept).
-- `pinned.rs`: the pin `draft add` holds a template at: the core's `choose_pin` through `Named`, then the template read at it; a refusal goes through `Named::refused`, as `apply`'s.
 - `lines.rs`: `Origin` and `marked_lines`, the one place a `LineMark` becomes a line's source, shared by the plain
   text and the porcelain. `printed.rs`: the plain text and porcelain of edits, the list and the drop; the printout's `  pins: coding@2.0, nix (commit <c>)` line names each pin with `named::pin_named`.
 

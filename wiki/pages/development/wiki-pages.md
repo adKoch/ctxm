@@ -1,6 +1,6 @@
 ---
 covers: [wiki/**, scripts/check-wiki.sh]
-reviewed: 2026-11-22
+reviewed: 2026-11-29
 ---
 # Writing wiki pages
 
@@ -15,6 +15,7 @@ The rules are `../../guidelines.md`; the librarian keeps the wiki. Summary for a
   `-`, `*` or `+` and a space, so a paragraph opening with bold text (`**Term** is …`) counts as a summary.
   `scripts/check.sh` shows one status line, so run `scripts/check-wiki.sh` to see the pages named.
 - Every folder has a `README.md` listing its items. Names: lowercase, hyphens, `.md`.
+- Lines wrap at 120 characters (main's ruling on 4P, `ctxm/main/decisions-0.8.md`): a list item's continuation lines are indented under its text. Front matter, tables, headings and code blocks are left as they are; the check does not read line length.
 - Link to records, `docs/` and `.claude/rules/`; never copy them.
 
 ## Rules in pages

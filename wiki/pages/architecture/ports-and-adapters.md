@@ -52,7 +52,7 @@ that returns its commit id, or fails with `WriteError` and changes nothing:
 `GitLibrary` implements all of them: `LibraryStore`, `LibraryWriter`, `ReleaseStore` and `ReleaseWriter` (REQ-010). A core function that reads a library is given a `Library` (`library/handle.rs`): the `&dyn LibraryStore` and the `&dyn ReleaseStore` of one adapter together (`../core/library/versions/port/extending/core-code.md`).
 
 The git adapter is `GitLibrary` in `crates/library-git` (package `ctxm-library-git`, TSK-012): see
-`../core/library/storage-and-pins.md` for its layout, pinning and symlink rule.
+`../core/library/git-library-adapter.md` for its layout, pinning and symlink rule.
 `ProjectFiles` (`crates/core/src/history/port.rs`, TSK-013; `../core/history/project-files/README.md`) has two methods:
 `read(&self, path) -> Result<Option<ProjectFile>, ProjectError>` (`ProjectFile { bytes, executable }`) and
 `write_all(&mut self, &WritePlan) -> Result<(), ProjectError>`, all or nothing. A `WritePlan` is a list of

@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/clash.rs, crates/core/src/library/clash/**]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # The clash warning
 
@@ -20,4 +20,4 @@ as the opened commit as that commit before finding them, so the warning names a 
 `PlanClashes` (`../../../history/plans/update/clashes.md`).
 
 ## The remedy
-`removed_by` (`clash/remedy.rs`) is a `Remedy { release, links }`: the latest newer release of the older version's linker that removes the clash. Its `template.toml` links the template only at the newer version, and the whole request, flattened again with it in the linker's place wherever the project can change the link (a listed template or one read now), reads no layer of the older version. A linker linked inside a release cannot move: no remedy. Two versions only. A release that does not read or flatten is skipped; a store failure is an error.
+`removed_by` (`clash/remedy.rs`) is a `Remedy { release, links }`: the latest newer release of the older version's linker that removes the clash. Its `template.toml` links the template only at the newer version, and the whole request, flattened again with it in the linker's place wherever the project can change the link (a listed template or one read now), reads no layer of the older version. A linker linked inside a release cannot move: no remedy. An update of every template never names one: each listed template is already at its latest release. Two versions only. A release that does not read or flatten is skipped; a store failure is an error.

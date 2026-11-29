@@ -9,6 +9,7 @@ How the web UI is tested and checked: the contract stub, component tests and the
 | Item | What it covers |
 |---|---|
 | `stub-and-tests.md` | The contract stub: its files and refusals |
+| `stub-versions-and-clashes.md` | The stub's template versions, closed queries and plan clashes |
 | `ui-testing.md` | How the UI is tested: happy-dom, CodeMirror, the merge view |
 | `probing-with-vitest.md` | Trying a case with a throwaway Vitest file: how to run it, print, clean up |
 | `markdown-checks.md` | How the Markdown preview was tested, what to look at when reviewing it, its test traps |

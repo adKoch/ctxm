@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/pin.rs, crates/core/src/history/pin/**, crates/core/src/history/lock/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Version pins
 
@@ -35,7 +35,7 @@ The lock is outside input; a refusal names the template, escaped, and nothing is
 
 ## Against the releases (`pin/released.rs`)
 `check_version_pins(releases, templates)` finds each version pin's release (`Releases::of_template`, `find`): one that names another commit now is `PinError::Moved` (both commits; advice: put the tag back), none any more `PinError::Gone`. Commit ids compare in either case. Commit pins are not looked up. It reads only the port's listing and opens nothing. A moved release is refused against the project's record, as the port lists the commit a tag names now (`../../library/versions/port/reading.md`); a release that is gone is refused too, as nothing says the recorded commit is still that version.
-- Called by `plan_unapplying` and `choose` (an update) for the templates left before they are planned (`UnapplyError::Pin`, `../plans/unapply-plan/several.md`).
+- Called by every plan that keeps other templates at their pins, before it plans: `choose` (an update), `plan_applying_to` (an added template), the draft's apply, `plan_unapplying` (`UnapplyError::Pin`, `../plans/unapply-plan/several.md`), and `project_versions` (`ctxm status`: refused, exit 1, only for a moved or gone release; a library it cannot read only leaves the facts out).
 
 | Item | What it covers |
 |---|---|

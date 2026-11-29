@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/update/all.rs, crates/cli/src/commands/update/all/**, crates/cli/src/commands/update/working_tree.rs, crates/cli/src/commands/update/outcome.rs, crates/cli/src/registry.rs, crates/cli/src/registry/**, tests/e2e/tests/cli_update_all*.rs, tests/e2e/src/update_all_sandbox.rs]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # `ctxm update --all <template>`
 
@@ -9,7 +9,7 @@ Built in TSK-016 (ADR-004 decisions 7-8). User-facing description: `docs/cli.md`
 
 ## Flow (`commands/update/all.rs`)
 1. Refusals first, nothing written: `--yes` (a plan identifier names one plan); then the library is opened and the
-   template must be one of `list_templates()`; then the registry is loaded (an unreadable one is an error).
+   template must be one of `list_templates()`; then the registry is loaded (an unreadable one is an error). A template `list_templates` cannot read stops the whole run (exit 1), and each project's templates move to their latest, so a damaged latest release is an error, not a clash note (`cli_plan_clashes_unread.rs`).
 2. `update_each` visits `registry.projects(template)` in path order. A turn (`all/visit.rs`): heading (`project
    <path>`, porcelain `project`), then `is_dir` (else `missing`), `set_current_dir` into the project, `load_history`
    (`None`: `not-managed`), `applied_named` (another or no template: `not-using`), the git warning, then

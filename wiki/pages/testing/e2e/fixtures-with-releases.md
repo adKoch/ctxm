@@ -14,7 +14,7 @@ Libraries with releases, projects with pins, drafts and own parts.
   `agreed` (answers `y`, exit 0) and `refused_despite_yes` (a Yes ready, exit 1, the reason in stderr, the whole home
   unchanged). Both refusals also compare the sandbox's library, which sits outside the home (`expected_runs::snapshots`).
 - Pins in a lock (`lock_pins`): `pinned_to_version`, and the sandboxes `pinned_to_a_moved_release()` and
-  `pinned_to_a_gone_release()` (the server's `incoming_pins.rs` uses them too); `pin_coding_to(&sandbox, pin)` writes
+  `pinned_to_a_gone_release()` (the server's `incoming_pins.rs` uses them too); `pin_template_to(&sandbox, template, pin)` writes
   any pin into the lock. The ids a hostile pin is made of are `object_ids`: `tag_object_on_head`, and the digits a
   blob (`blob_sharing_digits_with_head`), a commit (`commit_sharing_digits_with_head`) or a second blob
   (`blobs_sharing_digits_no_commit_has`) shares, and an unreachable commit with a blob sharing its digits

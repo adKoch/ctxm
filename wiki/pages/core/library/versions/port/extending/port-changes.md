@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/releases/**, crates/core/src/library/tests/memory_library.rs, crates/core/src/library/tests/release_listing.rs, crates/core/src/library/tests/release_writing.rs, crates/core/tests/contract/release_store/**]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # Changing the versions port
 
@@ -17,6 +17,6 @@ Two worked examples: `store_release`, a new trait (`ReleaseWriter`), and `list_a
 A new trait can come before its adapter, in an item of its own. A method added to a trait an adapter implements changes the core, every double and every adapter in one item: it has no default body, so nothing compiles until each answers. `list_all_releases` did: the trait method, `AllReleases`, the double, `GitLibrary` (`releases/listing.rs`) and one contract case.
 
 ## Adding a refusal to a write
-A variant of `ReleaseError` with one sentence (what is refused, which release, what to do, that nothing was written); the double refusing it before any change, or `with_failing_write` where only a real store can know; a test sending it through `refused_leaving_history`; its row in `../write-refusals.md`.
+A variant of `ReleaseError` with one sentence (what is refused, which release, what to do, that nothing was written); the double refusing it before any change, or `with_failing_write` where only a real store can know; a test sending it through `refused_leaving_history` (the core's, on the double alone) or, as a contract case both sides run, `refused_leaving_all` (`contract-cases.md`); its row in `../write-refusals.md`.
 
 **Worked example:** `UnusableName`, which only a store can know: the variant, its `NameRefusal` reason and their sentences in `writer.rs`, the double's `with_unusable_name` refusing before any change (`memory_library/storing.rs`), the test `a_name_the_library_cannot_use_in_a_release_is_refused_naming_the_template_and_why` in `release_plan_writes.rs` through `refused_leaving_history`, and its row in `../write-refusals.md`.

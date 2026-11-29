@@ -1,6 +1,6 @@
 ---
-covers: [scripts/browser/lib/kill-check.mjs, scripts/browser/kill-check-holder.mjs, scripts/browser/lib/chromium.mjs, scripts/browser/lib/driver-run.mjs, scripts/browser/lib/guards.mjs, scripts/browser/tests/start.test.mjs, scripts/browser/tests/guards.test.mjs]
-reviewed: 2026-11-27
+covers: [scripts/browser/tests/call-sites.test.mjs, scripts/browser/lib/kill-check.mjs, scripts/browser/kill-check-holder.mjs, scripts/browser/lib/chromium.mjs, scripts/browser/lib/driver-run.mjs, scripts/browser/lib/guards.mjs, scripts/browser/tests/start.test.mjs, scripts/browser/tests/guards.test.mjs]
+reviewed: 2026-11-29
 ---
 # The kill check and the second reading of the listeners
 
@@ -33,7 +33,7 @@ its driver ends, and every run first shows that a real browser ends when the pro
   their listeners stayed.
 - What it removes: the profile and home in its folder, and the temporary folder the holder names, only in the
   browser's form `/tmp/ctxm-browser-` and six letters or digits (`refuseTemporaryNotTheBrowsers`; a folder of
-  another form is refused and nothing is removed). Tests: `guards.test.mjs`.
+  another form is refused and nothing is removed). Tests: `guards.test.mjs`, and `call-sites.test.mjs` for the two guards a caller reaches (the second reading in `runDriver`, the folder check in `checkBrowserEndsWithKill`), with doubles for the browser and the holder; `runDriver`'s `browse` and `checkBrowserEndsWithKill`'s `start` parameters are the seams for them.
 
 ## What must not change
 - The kill check runs before the drivers and alone, so the second it allows is the browser's, not the load of the

@@ -19,9 +19,10 @@ the commit came from:
   `ApplyError::CommitPin` or `UpdateError::CommitPin`.
 - `Recorded`: a pin the lock or the draft holds, resolved by `full_commit_id(store, template, commit)` for every
   template read at a commit other than the one the library is opened at (`update/pinned.rs`: the templates that
-  stay in an update, every template left after the first in `unapply --template`, the one taken out, a draft's
+  stay in an update, every template left after the first in `unapply --template`, a draft's
   pins), refused as `LibraryError::CommitPin`. The server keeps `library-unreadable` for it where a `StoreError` had
-  it, and a plan's refusal stays `plan-refused`.
+  it, and a plan's refusal stays `plan-refused`. The template taken out is read at its pin only to find the defaults
+  it gave (`unapply/template.rs`, `defaults_of`); a refusal there is left out, not shown.
 
 A commit already resolved to its full id (`ReadFrom::Commit`, `open_commit_pinned`) that the store lost since is still
 a `StoreError`: it names no template, as it is the store failing within one run.

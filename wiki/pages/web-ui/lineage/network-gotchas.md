@@ -19,7 +19,7 @@ What building the Library's network (`network.md`) ran into: pointer capture, di
   waits the 1.5 s out with `vi.waitFor`.
 - Chrome check (TSK-146): a throwaway page mounting the component on the Vite dev server with hand-made templates,
   driven through the DevTools protocol (`Emulation.setEmulatedMedia` for `prefers-reduced-motion`,
-  `Input.dispatchMouseEvent` for a drag); see `../checks/browser-drivers/lineage.md` for the short `TMPDIR`. It found
+  `Input.dispatchMouseEvent` for a drag); see `../checks/browser-drivers/archive-drivers/lineage.md` for the short `TMPDIR`. It found
   the same positions on reload and after the animation, no sideways page scroll at 400 px in either theme, a drag
   moving every box without opening, and Tab, Enter and a click opening.
 

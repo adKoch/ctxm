@@ -1,10 +1,10 @@
 ---
 covers: [crates/cli/**, docs/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Library location and configuration
 
-Approved design (ADR-014); built in TSK-027 (`crates/cli/src/location.rs`, `config.rs`, `library_init.rs`).
+Approved design (ADR-014); built in TSK-027 (`crates/cli/src/location.rs`, `config.rs`, `commands/library.rs`).
 
 ## Where the library is
 The library is a git repository (`../../core/library/storage-and-pins.md`). The CLI finds it in this order, first match
@@ -21,9 +21,8 @@ wins, and says which one it used (a note on stderr; with `--porcelain` a `librar
   the XDG variables are read once into `Environment`, so tests point them at temporary folders. Empty variables count
   as unset. With no HOME and no XDG directory the default is an error naming what to set.
 - `ctxm config library <path>` stores the path made absolute and keeps other keys and comments of the file (it edits
-  with `toml_edit`; CRLF kept only in an all-CRLF file); a `library` table is refused. The file is replaced whole
-  (`replacement.rs`, as the registry), at a symlink's target, permissions kept. Without a path it prints the stored
-  one. A broken config file is an error and is never overwritten.
+  with `toml_edit`); the file is replaced whole (`replacement.rs`, as the registry), at the end of a link chain, permissions
+  kept: `config-library.md`. Without a path it prints the stored one.
 - `library init` calls `GitLibrary::create` (`crates/library-git/src/create.rs`; the CLI uses `git2` itself only to
   read a project's git status for `update --all`): it
   makes the folder if needed, `git init`, a `.gitkeep` in `local/templates/` and `local/fragments/` (git keeps no
@@ -53,4 +52,5 @@ Tests: `../../testing/e2e/README.md` (`tests/e2e/tests/cli_library.rs`). User-fa
 |---|---|
 | `template-command.md` | `ctxm template new` and `template add`: the request, the refusals, the marks |
 | `template-release/` | `ctxm template release`: the flow, the review and its records, what it reads; how to extend it |
+| `config-library.md` | `ctxm config library`: the stored path, the replaced file, symbolic and hard links, what is refused |
 | `library-status.md` | `ctxm library status` and the version list `show` prints: the flow, the records, what they leave out |

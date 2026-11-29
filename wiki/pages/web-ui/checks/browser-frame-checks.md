@@ -20,7 +20,7 @@ in `browser-check.md`.
 ## Phone width and dark theme on the stub (TSK-163)
 No Playwright package is installed, but Node (`nix develop`) has a global `WebSocket` and `fetch`, so the flake's
 Chromium is driven over DevTools as in `browser-check.md`; `scripts/browser/lib/` has the steps ready (`browse` for
-an address somebody else serves, `setSize`, `setColorScheme`: `browser-drivers/extending.md`):
+an address somebody else serves, `setSize`, `setColorScheme`: `browser-drivers/archive-drivers/porting.md`):
 - Start the stub with `nix develop -c bash -c 'cd web && exec node_modules/.bin/vite --port 5199 --strictPort'` in
   the background (`exec` makes the saved PID the vite process; stop it by that PID).
 - `Emulation.setDeviceMetricsOverride` (375, `mobile: true`) and `Emulation.setEmulatedMedia` (`prefers-color-scheme`

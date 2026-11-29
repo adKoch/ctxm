@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/update.rs, crates/cli/src/commands/update/**, crates/cli/src/commands/apply/reviewed.rs]
-reviewed: 2026-11-18
+reviewed: 2026-11-29
 ---
 # What `update` shares with `apply`
 
@@ -18,7 +18,8 @@ The review, question and write that `ctxm update` takes from `apply`, and the re
   new are the words `drop`/`keep`, the `conflict` record and `up-to-date`. `update_marks` follows
   `UpdatePlan::code_running_changes` (create, modify, drop). Several templates: `plan` names the first; `applied`
   and `up-to-date` come once per template.
-- `review::Pins` holds lists; `templates_named` gives `template a` / `templates a, b`; the first one's commits are
-  shown (one pin). `update/review/conflicts.rs`: the conflict lines of every `UpdatePlan` review (update,
+- `review::Pins` holds lists; `templates_named` gives `template a` / `templates a, b`; the heading shows the first
+  template's commit pair, and `review/pin_lines.rs` names the pin each other template moves from and to (`coding.1-b`,
+  `nix (commit <c>)`), with `!! DOWNGRADE` on a move to an older version, unless the heading tells every move. `update/review/conflicts.rs`: the conflict lines of every `UpdatePlan` review (update,
   `apply/added.rs`, `unapply/taking_out/review.rs`).
 

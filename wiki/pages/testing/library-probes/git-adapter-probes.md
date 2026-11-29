@@ -4,7 +4,7 @@ reviewed: 2026-11-27
 ---
 # Git adapter probes
 
-Worth re-probing on any change to `crates/library-git` (behaviour: `../../core/library/storage-and-pins.md`). Probe crate
+Worth re-probing on any change to `crates/library-git` (behaviour: `../../core/library/git-library-adapter.md`). Probe crate
 layout: `../../development/git-work/worktrees.md`; depend on `ctxm-core`, `ctxm-library-git` and `git2`. Build odd trees
 with `repo.treebuilder(None)` and `insert(OsStr::from_bytes(name), oid, mode)`: it writes entries a filesystem cannot
 (non-UTF-8 names, mode 160000 submodules, symlink blobs) without `git`.

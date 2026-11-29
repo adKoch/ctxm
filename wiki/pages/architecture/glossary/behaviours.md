@@ -1,6 +1,6 @@
 ---
 covers: [crates/**, web/src/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Domains and behaviours
 
@@ -10,7 +10,7 @@ The domains of the code and the glossary of behaviours: ten, from REQ-010 and RE
 A domain is a code folder; the wiki and the tests use these names and invent none.
 | Domain | Code | Wiki folder |
 |---|---|---|
-| core | `crates/core/src/`: `apply`, `draft`, `history`, `json`, `library`, `markdown`, `merge`, `registry`, `rendering`, `resolve`, `status`, `text`, `toml`, `unapply`, `update`, `whole_file` | `../../core/` (`formats/` covers `json`, `markdown`, `merge`, `text`, `toml`, `whole_file`; `history/` covers `history`, `apply`, `update`, `unapply`, `resolve`, `status`, `registry`, `draft`; `library/`; `rendering/`) |
+| core | `crates/core/src/`: `apply`, `draft`, `history`, `json`, `library`, `markdown`, `merge`, `registry`, `rendering`, `resolve`, `status`, `text`, `toml`, `unapply`, `update`, `whole_file`, `words` | `../../core/` (`formats/` covers `json`, `markdown`, `merge`, `text`, `toml`, `whole_file`; `history/` covers `history`, `apply`, `update`, `unapply`, `resolve`, `status`, `registry`, `draft`; `library/`; `rendering/`) |
 | cli | `crates/cli/src/` | `../../cli/` |
 | server | `crates/server/src/` | `../../server/` |
 | library-git | `crates/library-git/src/` | `../ports-and-adapters.md` |
@@ -18,13 +18,16 @@ A domain is a code folder; the wiki and the tests use these names and invent non
 | web | `web/src/` | `../../web-ui/` |
 
 The wiki folders follow the area of the product, not the code folder one to one (`../../../guidelines.md`): the core's
-sixteen modules sit in four wiki folders. Tests mirror the domain by path (`../../testing/tests-and-tags.md`).
+seventeen modules sit in four wiki folders. Tests mirror the domain by path (`../../testing/tests-and-tags.md`).
 
 ## Behaviours
 A behaviour is a thing a user does in one interaction. It enters this list with an approved request set, written by
 the librarian with its meaning, domains, where it was defined and retired names; it is merged, split or retired only as
-an approved set says. The 0.8 behaviours below are approved. Built at milestone 3 (2026-11-27): the three of REQ-011, `release-template`, `check-library-versions` and, in the core, `use-two-versions`; the others come with milestones 4 and 5. Their commands and screens are the
-requests' plan.
+an approved set says. The 0.8 behaviours below are approved and built: `release-template`, `check-library-versions`
+and the three of REQ-011 at milestone 3; `use-two-versions` (the core, 4B), `update-one-template`, `pin-template-to-commit`
+and `check-project-versions` at milestone 4; `choose-template-version` at milestone 5. A plan's clash warning (`clash`,
+in `library-terms.md`) reaches the CLI, the API and the web UI from the same core function; the table keeps the
+domains the owner approved.
 
 | Behaviour | Meaning | Domains | Defined in | Retired names |
 |---|---|---|---|---|

@@ -12,7 +12,7 @@ the core's `plan_unapplying` (`../../core/history/plans/unapply-plan/several.md`
    location, announcement and existence check (`commands::ensure_exists`): the templates left are re-planned at
    their pin, never at the library's current commit, so the plan does not move them. A pin `open_at` refuses
    (`UnknownCommit`, `AmbiguousCommit`, `NotACommitId`) is printed by `pin_refused` in the core's words for a
-   recorded commit pin (`CommitPinRefusal`, `../../core/library/versions/port/reading.md`), naming that first
+   recorded commit pin (`CommitPinRefusal`, `../../core/library/versions/port/commit-pins.md`), naming that first
    template left; `NotARepository` passes through as it is. A later template's pin is refused by the core, naming
    its own template.
 2. `plan_unapplying` with `project_builtins()`; `Unapplying::Last` here means the lock lost the other templates

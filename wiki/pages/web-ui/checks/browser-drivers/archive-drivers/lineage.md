@@ -5,13 +5,13 @@ reviewed: 2026-11-21
 # Browser drivers: release 0.6 lessons
 
 What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the other drivers are in `README.md`. These
-drivers are history: they import `m1-lib.mjs`, now `scripts/browser/lib/` (`extending.md` says how to port one).
+drivers are history: they import `m1-lib.mjs`, now `scripts/browser/lib/` (`../extending.md` says how to port one; the helpers: `porting.md`).
 
 - The API is under `/api/v1` and needs `Authorization: Bearer <token>`, the token from the `#token=` fragment of the
   printed address; a raw fetch to `/templates` answers "not found".
 - Lineage names in the UI are buttons (`ul.lineage button`), not anchors.
 - A long `TMPDIR` (a worktree's `ctxm/tmp/<task-name>/`) hung `m1-lib.mjs` at startup: Chrome ends with "Socket path
-  too long" (`boundary.md`). `scripts/browser/lib/chromium.mjs` gives the browser a short one itself.
+  too long" (`../boundary.md`). `scripts/browser/lib/chromium.mjs` gives the browser a short one itself.
 - Release 0.6 rc.2 (TSK-135): the
   lineage sections are `section.lineage-section` with a `button.toggle` (`aria-expanded`) each; keyboard checks work
   with `b.key("Enter", "Enter", 13, { text: "\r" })` and `b.key(" ", "Space", 32, { text: " " })` after `focus()`.

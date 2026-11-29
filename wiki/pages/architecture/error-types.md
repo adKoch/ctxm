@@ -1,6 +1,6 @@
 ---
 covers: [crates/*/src/**/error.rs, crates/cli/src/error.rs, crates/server/src/api/error.rs, crates/server/src/api/refusal.rs]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Error types
 
@@ -29,4 +29,4 @@ Text from a template, the library or a path is escaped where the message is made
 Escape once: which enums hold text already escaped and which escape when printed is in
 `../cli/output-and-exit-codes/escaping.md`.
 
-`LibraryError` shows its names two ways (`Display` escaped, `raw_message()` as they are, for a porcelain field the CLI escapes once); an error that holds a template's name as text (`ReleaseError`) escapes it in its own `Display`.
+`LibraryError` shows its names three ways (`Display` escaped, `raw_message()` as they are, for a porcelain field the CLI escapes once, and `Names::OneLine` for the library status's `unreadable` line); an error that holds a template's name as text (`ReleaseError`) escapes it in its own `Display`.

@@ -14,12 +14,12 @@ ask of each, in the flake's Chromium; this page says what they check and how to 
   with a clash and with clashes not read, and a draft with a clash. `openScreen` (`lib/screens.mjs`) moves the
   tab by its address and waits for the title and for the text to settle.
 - **`addresses`**: each screen reloaded keeps its address and its text; then history back over the whole tour and
-  forward again comes to each screen showing what it showed; the token is in no address, history entry or text.
+  forward again comes to each screen showing what it showed; the token is in no address, history entry or text (each entry the walk comes to is read as it is shown). The history must hold the blank page the browser starts on and one entry per screen, so the tour's first screen must stay where the app lands.
 - **`look`**: both schemes, at 1280 px and as a 360 px phone: `lowContrastTexts` finds no text below 4.5:1 (3:1
-  large), and at 360 px `sidewaysScrolling` finds neither the page nor `main` wider inside than shown. `main` scrolls
+  large; an area nothing paints is measured against the system colour Canvas, as a planted control shows), and at 360 px `sidewaysScrolling` finds neither the page nor `main` wider inside than shown. `main` scrolls
   by itself so that the page never does (`web/src/lib/shell/Frame.svelte`), so the page alone would always pass.
   A screenshot of every screen goes to the shots folder.
-- **`keyboard`**: on each screen, Tab until the focus comes round (`tabStops`); each stop must draw an outline or a
+- **`keyboard`**: on each screen, Tab until the focus comes round to the first stop (`tabStops`); each stop must draw an outline or a
   shadow it did not draw before it had focus (`lib/in-page/focus.mjs`; a box around it counts, as CodeMirror's
   editor draws its focus there). On the Library, Tab reaches the sidebar's three sections; Enter on a link follows it.
 - **Hostile names**: each of the three expects the hostile project's name escaped and no raw RLO or ZWSP on its

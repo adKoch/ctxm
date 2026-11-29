@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/core/**, crates/cli/**, crates/library-git/**, crates/project-fs/**, crates/server/**]
-reviewed: 2026-11-20
+reviewed: 2026-11-29
 ---
 # The hexagonal workspace
 

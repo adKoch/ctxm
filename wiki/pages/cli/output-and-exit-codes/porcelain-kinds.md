@@ -1,17 +1,18 @@
 ---
 covers: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, docs/cli.md]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # Porcelain records: the kinds
 
 Which record kinds each command prints and the rules for their fields; the layout of the code is in `porcelain.md`.
 
-`library`, `template`, `entry`, `variable`; `status` adds `applied` and `file`; `apply` adds `plan`, `change`,
-`mark`, `warning`; `resolve` adds `resolved`; `update` adds `conflict`, `up-to-date`; `update --all` adds `project`,
+`library`, `template`, `entry`, `variable`; `status` adds `applied` (a version pin's version is its last field), `version-warning`
+(`unreleased`, `newer-version`, `links-older`), `clash` and `file`; `apply` adds `plan`, `change`, `mark`, `warning`, and
+ends with an `applied` per template; `resolve` adds `resolved`; `update` adds `conflict`, `up-to-date` per template, and `mark <template> downgrade` after `plan`; `update --all` adds `project`,
 `working-tree`, `outcome`; `unapply` adds `kept`, `unapplied`; `template new` and `template add` add `stored`,
 `template add` also an `added` per added entry, each followed by its `mark`s (target as path; TSK-083), and one
 `stored` last, also for a folder (TSK-109);
-`draft` adds `draft`, `draft-template`, `draft-own`, `draft-value` (name, value; per value of the draft, by name, after
+`draft` adds `draft`, `draft-template`, `draft-pin`, `draft-own`, `draft-value` (name, value; per value of the draft, by name, after
 `draft-own`; printed by `draft set-var`, `remove-var`, `draft show` and the apply review of the draft, which also names
 a `--var` value), `draft-file`, `draft-line` (source: template, `.` for the
 project's own, empty for a line on disk), `draft-out`, `draft-dropped`, `no-longer-managed` (path; a `keep` file the

@@ -1,6 +1,6 @@
 ---
 covers: [scripts/**/tests/**, scripts/test.sh, scripts/lib/script-tests.sh, scripts/browser-check.sh]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Tests of the scripts
 
@@ -11,7 +11,7 @@ Where the saved tests of `scripts/` live, how a new one is named and added, and 
   minimal tier): a Node module is tested directly, a bash script through a scratch copy of `scripts/`. Most checks of
   a script stay probes; a test is saved for a break that can be named.
 - `scripts/audit/tests/`: the audit's escaping, readers, agreement rule, accepted list, advisory dates and zip files; `audit.sh` and
-  `update-advisories.sh` end to end, refusals and isolation; the audit's tools are named by variables, and the refresh gets no caller `PATH` (`refresh-tools.mjs` links only its own tools, so a host `cargo-audit` is not found by name)
+  `update-advisories.sh` end to end, refusals and isolation; the audit's tools are named by variables, and the refresh gets no caller `PATH` (`refresh-tools.mjs` links only its own tools, so a host `cargo-audit` is not found by name; the audit tests' `PATH` is `AUDIT_RUN_TOOLS` plus the stand-ins, so a tool the audit starts by name is added to that list)
   (`../security/audit/README.md`).
 - `scripts/browser/tests/`: the browser check's guards, its start with doubles and its stops; no browser starts
   (`../web-ui/checks/browser-drivers/boundary.md`).
@@ -19,6 +19,7 @@ Where the saved tests of `scripts/` live, how a new one is named and added, and 
   default-shell check's judging functions (`../architecture/toolchain/default-shell-check.md`),
   `check-hidden-characters.sh` (`../development/scripts.md`), and the refusals of `scripts/test.sh` and
   `scripts/browser-check.sh` over the test files themselves.
+- Git-ignored scratch in a checked place exists only in the main checkout, so a run in a worktree cannot show it; `check-hidden-characters.sh` reads it, tracked or not, except `agents/<role>/tmp-task/`.
 
 ## Naming
 - `scripts/lib/script-tests.sh` names every test file. `scripts/test.sh` and `scripts/browser-check.sh` refuse to

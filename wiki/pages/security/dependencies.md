@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, Cargo.lock, web/package.json, web/package-lock.json, scripts/notices/**, scripts/check-notices.sh, scripts/audit.sh, scripts/audit/accepted-advisories.jsonl, THIRD-PARTY-NOTICES]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Dependencies and licences
 
@@ -34,4 +34,4 @@ How a dependency is approved, pinned and noticed; the crates themselves are in `
   `scripts/audit/accepted-advisories.jsonl`, added in a reviewed change; the finding is then printed as accepted and
   passes, and the entry fails the audit once the dependency no longer has it (`audit/accepted-advisories/`). It is
   not a step of `scripts/check.sh`. Run it after a lock change too. How it decides: `audit/README.md`; output and the
-  refresh of the data: `docs/scripts.md` (The dependency audit).
+  refresh of the data: `docs/audit.md`.

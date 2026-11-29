@@ -42,4 +42,4 @@ there and pass in the worktree. For a hole a change closes, the copy is `scripts
 ## Probed, not saved
 A holder killed in the middle of a stop or while suspended; a holder that fails by itself at the budget's end;
 `remove_stale_runs` with two runs removing the same folders (a race); a stop of `scripts/test.sh` while these tests
-run; the limits of `limits.md`.
+run; the wait after KILL (`stop-details.md`); the limits of `limits.md`.

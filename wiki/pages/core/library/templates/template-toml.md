@@ -12,7 +12,7 @@ The `LibraryStore` port (`store.rs`) answers: the text of a template's `template
 exists at a path, a fragment's bytes, a directory fragment's files, and the template names. `link` names and `fragment`
 paths resolve relative to
 the referring template's own library section (`local/` now, `sub/<name>/` later). The fixture library uses
-`templates/<name>/template.toml` and `fragments/<path>`; the git adapter's layout: `../storage-and-pins.md`.
+`templates/<name>/template.toml` and `fragments/<path>`; the git adapter's layout: `../git-library-adapter.md`.
 
 ## Canonical paths
 Targets, fragment paths, link names and the template name given to `flatten` share one form, checked by

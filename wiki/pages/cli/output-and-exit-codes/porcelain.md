@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, docs/cli.md]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Porcelain records
 
@@ -26,7 +26,7 @@ TSK-035 review):
 - `porcelain/release.rs`: `template release`'s `release`, `release-file` and `released`; `file_path` and `released_mode` are
   the human review's too (`commands/template/release/review.rs`), so the two cannot disagree. `porcelain/mode.rs`:
   `FileMode` (`plain`, `executable`, `cleared`), the one word for a file's executable mark in every review.
-- `porcelain/versions.rs`: `library-warning` (`library status`) and the `version` records `show` ends with.
+- `porcelain/versions.rs`: `library-warning` (`library status`), the `version` records `show` ends with, and the project's `version-warning` and `clash` records (`ctxm status` and every review, `clash-warning.md`).
 - `porcelain/authored.rs`: `template new`/`add`'s `stored`, and one entry's `added` with its `mark`s from `Added`
   (`commands/template/stored.rs` builds one per appended entry from the plan; TSK-092). `added` returns no
   `stored`: the caller prints it once, after every entry (TSK-114). The human `!! CAN RUN CODE` line under the

@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/unapply/review.rs, crates/cli/src/commands/unapply/review/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-29
 ---
 # The unapply's review and summary
 
@@ -10,7 +10,7 @@ template of several is `taking-out.md`.
 ## Review
 - Heading per request: `unapply template <name> (commit, source)` (`Everything`, or `--template` on the only
   template), `unapply templates <a>, <b> (commit, source)` (`Everything` on several, TSK-168: the first template's
-  pin, which every template shares; `update::review::templates_named`), `unapply <file> (template <name>, ...)`,
+  commit, its pin, whatever the others are pinned to; `update::review::templates_named`), `unapply <file> (template <name>, ...)`,
   `take the original of <file>, discarding your edits to it (...)`.
 - Change words `restore`, `remove`, `unchanged`, `keep` (`UnapplyChange::name` in the core, `kept` reasons
   `KeptReason::name`); marks only on `restore`

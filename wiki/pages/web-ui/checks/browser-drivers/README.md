@@ -31,18 +31,17 @@ basics (a conflicted project, the DevTools protocol, the CSP control): `../brows
 `m4-browser.mjs` became `merge-conflicts`, `hostile-names` and `merge-insertion`; `m1-nav`, `m1-look`, `m5-width`
 and `m1-ui`'s keyboard walk became the tour drivers; `m1-lib.mjs`, `m2-lib.mjs` and `probe-lib.mjs` became
 `scripts/browser/lib/`; `run-r02.sh`, `run-r03.sh` and `run-r04.sh` became the entry script. Every other driver stays
-in `agents/tester/` as history and no longer runs as it is: the `m2-flow*`, the `r03-*` (`compose-and-markdown.md`),
-`r05-*` and the `r06*` (`lineage.md`). What is left of them, and porting one: `porting.md`.
+in `agents/tester/` as history and no longer runs as it is: the `m2-flow*`, the `r03-*` (`archive-drivers/compose-and-markdown.md`),
+`r05-*` and the `r06*` (`archive-drivers/lineage.md`). What is left of them, and porting one: `archive-drivers/porting.md`.
 
 ## Pages here
 | Item | What it covers |
 |---|---|
 | `extending.md` | Reading order of `scripts/browser/`, its layers, adding a driver or a fixture |
-| `porting.md` | What the archive's helpers became, which archive drivers are ported and which are not |
+| `archive-drivers/` | The archive's drivers: what the helpers became, which are ported (`porting.md`), the release 0.3 and 0.6 drivers |
 | `screens-tour/` | The `addresses`, `look` and `keyboard` drivers: what they check, their controls, adding a screen |
 | `boundary.md` | What keeps the browser without a port and in throwaway folders, and the children by path; what must not change |
 | `pipe-and-children.md` | The debugging pipe, what ends the browsers and servers with a killed check, the limits, adding a child |
 | `kill-check.md` | The second reading of a browser's listeners and the kill check of every run |
-| `compose-and-markdown.md` | The release 0.3 drivers: fonts, Markdown preview, Compose, description |
+| `fixtures.md` | What a fixture needs first, and what it may write or delete |
 | `driving.md` | The hostile-names project and what the UI shows for it; the version and clash drivers; tricks for driving the page |
-| `lineage.md` | The release 0.6 drivers: API token, lineage buttons, the rc.3 to rc.7 drivers |
