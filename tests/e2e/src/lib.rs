@@ -14,6 +14,7 @@ pub mod lock_pins;
 pub mod managed_project;
 pub mod merge_support;
 pub mod object_ids;
+pub mod planted_run;
 pub mod release_tags;
 pub mod release_writing;
 pub mod released_templates;

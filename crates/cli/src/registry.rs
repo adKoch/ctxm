@@ -15,7 +15,7 @@ pub use registration::Registration;
 
 use crate::environment::Environment;
 use crate::error::{shown, CliError};
-use crate::replacement;
+use crate::replacement::{self, ReplaceError};
 
 pub struct RegistryFile {
     path: PathBuf,
@@ -49,7 +49,19 @@ impl RegistryFile {
         let folder = self.path.parent().unwrap_or(Path::new("."));
         fs::create_dir_all(folder).map_err(|error| CliError::io("create", folder, &error))?;
         let replaced = replacement::replace(&self.path, &render_registry(registry), None);
-        replaced.map_err(|error| self.not_saved(&error))
+        replaced.map_err(|error| match error {
+            ReplaceError::StagedPathTaken(staged) => self.staged_path_taken(&staged),
+            ReplaceError::Failed(error) => self.not_saved(&error),
+        })
+    }
+
+    fn staged_path_taken(&self, staged: &Path) -> CliError {
+        CliError::Failed(format!(
+            "cannot write the registry {}: something is already at its staged path {}, which was \
+             left as it was; the registry is unchanged",
+            shown(&self.path),
+            shown(staged)
+        ))
     }
 
     fn not_saved(&self, error: &std::io::Error) -> CliError {

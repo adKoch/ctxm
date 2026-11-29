@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 
 use toml_edit::{DocumentMut, Item, Value};
 
-use crate::error::CliError;
-use crate::replacement;
+use crate::error::{shown, CliError};
+use crate::replacement::{self, ReplaceError};
 
 const LIBRARY_KEY: &str = "library";
 
@@ -93,8 +93,20 @@ fn replace(file: &Path, text: &str) -> Result<(), CliError> {
     let target = content_path(file)?;
     refuse_unwritable(file, &target)?;
     let permissions = fs::metadata(&target).ok().map(|found| found.permissions());
-    replacement::replace(&target, text, permissions.as_ref())
-        .map_err(|error| CliError::io("write", file, &error))
+    replacement::replace(&target, text, permissions.as_ref()).map_err(|error| match error {
+        ReplaceError::StagedPathTaken(staged) => staged_path_taken(file, &staged),
+        ReplaceError::Failed(error) => CliError::io("write", file, &error),
+    })
+}
+
+/// The next run stages under another name, so running it again is all it takes.
+fn staged_path_taken(file: &Path, staged: &Path) -> CliError {
+    CliError::Failed(format!(
+        "cannot write {}: something is already at its staged path {}, which was left as it was; \
+         the config file is unchanged. Run the command again",
+        shown(file),
+        shown(staged)
+    ))
 }
 
 /// The end of `file`'s chain of symbolic links, also where it does not exist yet: a dangling link

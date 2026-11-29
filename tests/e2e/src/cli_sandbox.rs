@@ -68,14 +68,25 @@ impl Sandbox {
 
     /// Runs with only HOME and the given variables set.
     pub fn run_with(&self, arguments: &[&str], variables: &[(&str, &Path)]) -> Output {
-        Command::new(binary())
+        self.prepared(Command::new(binary()), arguments, variables)
+            .output()
+            .expect("ctxm runs")
+    }
+
+    /// `command` given `arguments`, run from the home with only HOME and `variables` set.
+    pub fn prepared(
+        &self,
+        mut command: Command,
+        arguments: &[&str],
+        variables: &[(&str, &Path)],
+    ) -> Command {
+        command
             .args(arguments)
             .env_clear()
             .env("HOME", self.home())
             .envs(variables.iter().copied())
-            .current_dir(self.home())
-            .output()
-            .expect("ctxm runs")
+            .current_dir(self.home());
+        command
     }
 }
 

@@ -496,7 +496,10 @@ when none is stored; with `--porcelain`, the `library` record), the path every c
   writing (read-only, or another user's without write permission for this user; another user's file this user may
   write, such as a group-writable one, is replaced, and the new file belongs to this user); a file in a folder this
   user cannot write, since the new text is written beside it first; a link into a missing folder, a loop of links,
-  or a chain of more than 40; a file that is not TOML; a `library` that is a table; a path that is not UTF-8.
+  or a chain of more than 40; a file that is not TOML; a `library` that is a table; a path that is not UTF-8; something
+  already at the path the new text is staged to (`<file>.<pid>.new`, a left-over of an interrupted run or put there),
+  which is left as it was: `cannot write "<file>": something is already at its staged path "<file>.<pid>.new", which
+  was left as it was; the config file is unchanged. Run the command again` (the next run stages under another name).
 
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with
