@@ -239,3 +239,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 10:02: 4Kc r1: inspector 1 blocking; fix r1 (problem-solver) running, round 1 of 3. T-5 running.
 - 10:03: T-5 FAILED (D1-D3); fix item v0.8-T5-defects started (problem-solver, ../context-manager-wt/v0.8-T5-defects). 4Kc fix r1 running.
 - 10:20: 4Kc fix r1 done (3cdf29ba); inspector r2 running. v0.8-T5-defects running.
+- 10:27: 4Kc r2: inspector 1 blocking; fix r2 running (round 2 of 3). v0.8-T5-defects running.
