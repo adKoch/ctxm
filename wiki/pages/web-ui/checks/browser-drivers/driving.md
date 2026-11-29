@@ -1,6 +1,6 @@
 ---
-covers: [scripts/browser/fixtures/hostile.mjs, scripts/browser/drivers/hostile-names.mjs, scripts/browser/lib/**]
-reviewed: 2026-11-22
+covers: [scripts/browser/fixtures/hostile.mjs, scripts/browser/fixtures/clashes.mjs, scripts/browser/drivers/hostile-names.mjs, scripts/browser/drivers/template-versions.mjs, scripts/browser/drivers/clash-warning.mjs, scripts/browser/lib/**]
+reviewed: 2026-11-29
 ---
 # Hostile names and driving tricks
 
@@ -13,6 +13,19 @@ What the hostile-names driver builds and shows, and the tricks that make a page 
 - The UI shows them escaped (`\u{202e}`); `hostile-names` fails on a raw one. Compose uses the per-source Follow
   toggles: a link turns every one on, a copy leaves them off.
 - The `Log` domain reports the control violation too: one `security` entry is the control.
+
+## Versions and clashes
+- `template-versions` (REQ-010 §2.7; `../../screens/template-versions.md`): on the hostile template, ArrowDown on
+  the Version selector opens 1.1, then 1.0, each at its own address, the focus kept on the selector; a reload, back,
+  back and forward come to the version with the selector's chosen words and the page's "Version <v>" agreeing; after
+  Stay on the leave question the selector shows Latest and the edit is kept. Each step expects the target escaped.
+- `clash-warning` (REQ-010 d, amendment 1; `../../screens/views/draft.md`): on `fixtures/clashes.mjs`, the incoming
+  changes ("No newer release removes this clash."), the draft ("Moving to lua@1.1 removes it; …"), and the incoming
+  changes of a library that lost the tree of a release the remedy check opens: the real server's `unread` state
+  ("clashes not read") with no test hook. Each project's folder holds the hostile name, shown escaped.
+- Seeded breaks they failed on (2026-11-29, built into the served page, then reverted): the selector's `value`
+  fixed to the latest (`template-versions`, 7 verdicts); the build before the T-5 fix (its focus and Stay
+  verdicts); the remedy words changed and the unread note hidden (`clash-warning`, both cases).
 
 ## Driving tricks
 - The merge view's revert arrows act on `mousedown`; a script's `.click()` does nothing. Dispatch a `MouseEvent`

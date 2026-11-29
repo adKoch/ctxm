@@ -1,6 +1,6 @@
 ---
 covers: [scripts/browser/drivers/addresses.mjs, scripts/browser/drivers/look.mjs, scripts/browser/drivers/keyboard.mjs, scripts/browser/drivers/steps/tour.mjs, scripts/browser/drivers/steps/controls.mjs, scripts/browser/drivers/steps/hostile.mjs, scripts/browser/lib/look.mjs, scripts/browser/lib/focus.mjs, scripts/browser/lib/in-page/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # The screens tour: addresses, look and keyboard
 
@@ -9,7 +9,9 @@ ask of each, in the flake's Chromium; this page says what they check and how to 
 
 ## What they check
 - **The tour** (`drivers/steps/tour.mjs`): one screen of each kind, as `{ name, address, heading }`, on the root
-  `TOUR_FIXTURES` make (the conflicted projects and the hostile project). `openScreen` (`lib/screens.mjs`) moves the
+  `TOUR_FIXTURES` make (the conflicted projects, the hostile project and the clash projects of
+  `fixtures/clashes.mjs`). Among them a template at a release (`#/template/rust/version/1.0`), the incoming changes
+  with a clash and with clashes not read, and a draft with a clash. `openScreen` (`lib/screens.mjs`) moves the
   tab by its address and waits for the title and for the text to settle.
 - **`addresses`**: each screen reloaded keeps its address and its text; then history back over the whole tour and
   forward again comes to each screen showing what it showed; the token is in no address, history entry or text.
