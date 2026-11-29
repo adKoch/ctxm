@@ -84,6 +84,15 @@ export class Root {
   }
 
   /**
+   * Releases a committed template of the library at a version: `apply` and `update` take released versions only.
+   * @param {string} template
+   * @param {string} version
+   */
+  release(template, version) {
+    this.ctxm(".", ["template", "release", template, version]);
+  }
+
+  /**
    * Runs `git` in the library's repository and returns what it printed.
    * @param {...string} args
    */

@@ -20,10 +20,12 @@ export function hostileProject(root) {
   );
   root.writeLibrary("fragments/hostile/f.txt", `line\nbase${RLO}base\n`);
   root.commit("hostile-first");
+  root.release("hostile", "1.0");
   root.makeProject(HOSTILE_PROJECT);
   root.ctxm(HOSTILE_PROJECT, ["apply", "hostile"]);
   root.write(join(HOSTILE_PROJECT, HOSTILE_FILE), `line\nlocal${ZWSP}${NBSP}local\n`);
   root.writeLibrary("fragments/hostile/f.txt", `line\nlib${NBSP}${RLO}lib\n`);
   root.commit("hostile-second");
+  root.release("hostile", "1.1");
   root.ctxm(HOSTILE_PROJECT, ["update"], CONFLICTS_LEFT);
 }
