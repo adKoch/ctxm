@@ -47,3 +47,4 @@ Proposed by: inspector, task v0.8-cli-followups (inspection r1). Nine nits, noth
 - The link, read-only and hard-link cases are tested on `config::write_library` only. Their exit code and single `error:` line through the binary rest on report 1's probes (cli rule 14).
 - `wiki/pages/cli/output-and-exit-codes/escaping.md:3`: the page was edited and `reviewed:` still says 2026-11-19. This is for the librarian's maintenance batch.
 
+Also proposed by: problem-solver, v0.8-docs-files-followups: Proposed: decide nit 3 (the hint walks past an unknown option), with a test, because the docs and the ruling promise the word refused.
