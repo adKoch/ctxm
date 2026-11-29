@@ -46,3 +46,17 @@ fn a_release_that_cannot_be_read_fails_its_own_template_alone_as_its_own_listing
     assert!(unreadable("rust").contains("names a blob"), "rust");
     assert!(unreadable("game").contains("git cannot read"), "game");
 }
+
+// catches: a damaged tag of one template read through that template's own listing answered
+// without the release's name or the damage, or failing the listing of a template beside it.
+#[test]
+fn a_damaged_tag_fails_its_template_listing_naming_it_and_no_other_template() {
+    let repository = two_releases_unreadable();
+    let library = repository.library();
+
+    let error = library.list_releases("game").expect_err("a damaged tag");
+
+    assert!(error.to_string().contains("\"game@1.0\""), "{error}");
+    assert!(error.to_string().contains("git cannot read"), "{error}");
+    assert_eq!(library.list_releases("claude-base").map(|r| r.len()), Ok(1));
+}

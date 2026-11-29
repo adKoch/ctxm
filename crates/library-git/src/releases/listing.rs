@@ -3,10 +3,10 @@
 //! (`tag.rs`). A caller that asks about many templates asks for every template, and the tags are
 //! walked once for all of them.
 
-use ctxm_core::library::{AllReleases, Release, ReleaseTime, StoreError, Version};
+use ctxm_core::library::{AllReleases, Release, ReleaseTime, StoreError};
 use git2::{Reference, Repository};
 
-use super::{loose, release_named, tag, TAGS};
+use super::{loose, release_named, tag, NamedRelease, TAGS};
 use crate::error::quoted;
 use crate::tree::failure;
 
@@ -59,12 +59,12 @@ impl Reading<'_> {
         let files = loose::tag_files(self.repository)
             .map_err(|error| StoreError(format!("{}: {error}", quoted(TAGS))))?;
         for name in files {
-            let Some((template, version)) = self.release_asked(&name) else {
+            let Some(named) = self.release_asked(&name) else {
                 continue;
             };
             if let Some(problem) = loose::damage(self.repository, &name) {
-                let refused = unreadable(&template, &version, problem);
-                self.found.add(&template, Err(refused));
+                let refused = unreadable(&named, problem);
+                self.found.add(&named.template, Err(refused));
             }
         }
         Ok(())
@@ -80,16 +80,16 @@ impl Reading<'_> {
                 continue;
             };
             let read = release_at(self.repository, &tag, &named);
-            self.found.add(&named.0, read);
+            self.found.add(&named.template, read);
         }
         Ok(())
     }
 
     /// The template and version the tag with this full reference name releases, when the
     /// template is asked for.
-    fn release_asked(&self, reference_name: &str) -> Option<(String, Version)> {
+    fn release_asked(&self, reference_name: &str) -> Option<NamedRelease> {
         let named = release_named(reference_name.strip_prefix(TAG_PREFIX)?)?;
-        self.asked.includes(&named.0).then_some(named)
+        self.asked.includes(&named.template).then_some(named)
     }
 }
 
@@ -97,17 +97,15 @@ fn tags_failure(error: git2::Error) -> StoreError {
     failure(TAGS, error)
 }
 
-/// The release `named` (a template and a version) with the commit its tag marks now.
+/// The release `named` with the commit its tag marks now.
 fn release_at(
     repository: &Repository,
     tag: &Reference<'_>,
-    named: &(String, Version),
+    named: &NamedRelease,
 ) -> Result<Release, StoreError> {
-    let (template, version) = named;
-    let marked =
-        tag::read(repository, tag).map_err(|problem| unreadable(template, version, problem))?;
+    let marked = tag::read(repository, tag).map_err(|problem| unreadable(named, problem))?;
     Ok(Release {
-        version: version.clone(),
+        version: named.version.clone(),
         commit: marked.commit.to_string(),
         released_at: ReleaseTime::from_unix_seconds(marked.released_at),
     })
@@ -116,8 +114,8 @@ fn release_at(
 /// The template and the version passed the core's checks; they are quoted all the same, like
 /// every name in a message. Git's own failure gets no advice about the tag: the fault may lie
 /// elsewhere in the repository.
-fn unreadable(template: &str, version: &Version, problem: tag::Unreadable) -> StoreError {
-    let release = quoted(&format!("{template}@{version}"));
+fn unreadable(named: &NamedRelease, problem: tag::Unreadable) -> StoreError {
+    let release = quoted(&format!("{}@{}", named.template, named.version));
     StoreError(match problem {
         tag::Unreadable::Failed(_) => format!("the release {release} {problem}"),
         problem => format!(

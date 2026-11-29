@@ -5,8 +5,11 @@ use git2::{ObjectType, Oid, Signature, Time};
 
 use super::builder::TestRepository;
 
-/// The digits a shared abbreviation has here: the fewest a commit id may be written with.
-const DIGITS: usize = 4;
+/// The fewest digits a commit id may be written with.
+const FEWEST_DIGITS: usize = 4;
+
+/// The most digits a helper hands out: a search for five expects about 16^5 hashes.
+pub const MOST_DIGITS: usize = 5;
 
 impl TestRepository {
     /// Tags the commit the repository is at with an annotated tag of this name, made at that
@@ -41,24 +44,46 @@ impl TestRepository {
         self.store_sharing_digits(id, ObjectType::Commit, commit)
     }
 
-    /// Stores the first candidate whose id, as an object of `kind`, starts with the first
-    /// digits of `id`. Ids are hashed without storing, so only the one found is written.
+    /// The first digits of the object `id`, as many as it takes for no other object to start
+    /// with them: head ids vary with the clock, so four may be shared by chance. Panics when
+    /// another object shares the first `MOST_DIGITS`.
+    pub fn digits_only_it_has(&self, id: &str) -> String {
+        let alone = |count: &usize| self.objects_starting(&id[..*count]) == 1;
+        match (FEWEST_DIGITS..=MOST_DIGITS).find(alone) {
+            Some(count) => id[..count].to_string(),
+            None => panic!("another object starts with the first {MOST_DIGITS} digits of {id}"),
+        }
+    }
+
+    pub fn objects_starting(&self, digits: &str) -> usize {
+        let objects = self.repository.odb().expect("the object store");
+        let mut count = 0;
+        let counted = objects.foreach(|id| {
+            count += usize::from(id.to_string().starts_with(digits));
+            true
+        });
+        counted.expect("every id read");
+        count
+    }
+
+    /// Stores the first candidate whose id, as an object of `kind`, starts with the digits only
+    /// `id` has. Ids are hashed without storing, so only the one found is written.
     fn store_sharing_digits(
         &self,
         id: &str,
         kind: ObjectType,
         candidate: impl Fn(u32) -> Vec<u8>,
     ) -> String {
-        let digits = &id[..DIGITS];
+        let digits = self.digits_only_it_has(id);
         let shares = |content: &Vec<u8>| {
             let hashed = Oid::hash_object(kind, content).expect("an id");
-            hashed.to_string().starts_with(digits)
+            hashed.to_string().starts_with(&digits)
         };
         let mut candidates = (0..u32::MAX).map(candidate);
         let found = candidates.find(shares).expect("an id sharing the digits");
         let objects = self.repository.odb().expect("the object store");
         objects.write(kind, &found).expect("the object stored");
-        digits.to_string()
+        digits
     }
 }
 
