@@ -3,6 +3,7 @@
 
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::expected_runs::agreed;
 
 const CODING: &str = r#"[[entry]]
 fragment = "coding.md"
@@ -44,17 +45,6 @@ fn lib() -> ApplySandbox {
     s
 }
 
-fn ok(s: &ApplySandbox, args: &[&str]) {
-    let o = s.answering("y\n", args);
-    assert_eq!(
-        exit_code(&o),
-        0,
-        "{args:?}: {}{}",
-        stderr_of(&o),
-        stdout_of(&o)
-    );
-}
-
 fn lock_names(s: &ApplySandbox) -> Vec<String> {
     s.read(".ctxm/ctxm.lock")
         .lines()
@@ -66,8 +56,8 @@ fn lock_names(s: &ApplySandbox) -> Vec<String> {
 #[test]
 fn order_added_is_kept_and_shared_base_written_once() {
     let s = lib();
-    ok(&s, &["apply", "zed"]);
-    ok(&s, &["apply", "alpha"]);
+    agreed(&s, &["apply", "zed"]);
+    agreed(&s, &["apply", "alpha"]);
     let claude = s.read("CLAUDE.md");
     assert_eq!(claude.matches("Shared base.").count(), 1, "{claude}");
     assert!(
@@ -94,7 +84,7 @@ fn order_added_is_kept_and_shared_base_written_once() {
 #[test]
 fn dry_run_writes_nothing_and_stale_identifier_is_refused() {
     let s = lib();
-    ok(&s, &["apply", "zed"]);
+    agreed(&s, &["apply", "zed"]);
     let before = s.snapshot();
     let r = s.run(&["apply", "alpha", "--dry-run"]);
     assert_eq!(exit_code(&r), 0, "{}", stderr_of(&r));
@@ -107,8 +97,8 @@ fn dry_run_writes_nothing_and_stale_identifier_is_refused() {
 #[test]
 fn unapply_template_keeps_owner_edit_in_other_section() {
     let s = lib();
-    ok(&s, &["apply", "zed"]);
-    ok(&s, &["apply", "alpha"]);
+    agreed(&s, &["apply", "zed"]);
+    agreed(&s, &["apply", "alpha"]);
     let edited = s
         .read("CLAUDE.md")
         .replace("From alpha.", "From alpha, edited by me.");
@@ -131,8 +121,8 @@ fn unapply_template_keeps_owner_edit_in_other_section() {
 #[test]
 fn clash_in_taken_out_section_is_conflicted_or_held_not_lost() {
     let s = lib();
-    ok(&s, &["apply", "zed"]);
-    ok(&s, &["apply", "alpha"]);
+    agreed(&s, &["apply", "zed"]);
+    agreed(&s, &["apply", "alpha"]);
     let edited = s
         .read("CLAUDE.md")
         .replace("From zed.", "From zed, mine now.");
@@ -162,8 +152,8 @@ fn clash_in_taken_out_section_is_conflicted_or_held_not_lost() {
 #[test]
 fn update_conflict_with_two_templates_is_reported() {
     let s = lib();
-    ok(&s, &["apply", "zed"]);
-    ok(&s, &["apply", "alpha"]);
+    agreed(&s, &["apply", "zed"]);
+    agreed(&s, &["apply", "alpha"]);
     let edited = s
         .read("CLAUDE.md")
         .replace("From alpha.", "From alpha, mine.");

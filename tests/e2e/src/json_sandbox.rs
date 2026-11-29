@@ -3,7 +3,7 @@
 //! both files. A test then edits the project, changes a fragment and runs the command.
 
 use crate::apply_sandbox::ApplySandbox;
-use crate::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use crate::expected_runs::agreed;
 
 pub const SETTINGS: &str = ".claude/settings.json";
 pub const MCP: &str = ".mcp.json";
@@ -27,19 +27,6 @@ pub const OWN_MCP: &str =
 pub const FRAGMENT_V1: &str = "{\n  \"permissions\": {\"allow\": [\"Bash(ls)\", \"Bash(git status)\"]},\n  \"hooks\": {\"PreToolUse\": [{\"matcher\": \"Bash\", \"hooks\": [{\"type\": \"command\", \"command\": \"echo pre\"}]}]}\n}\n";
 pub const MCP_FRAGMENT: &str = "{\n  \"mcpServers\": {\"b\": {\"command\": \"b\"}}\n}\n";
 
-/// Runs `arguments` answering `y`, fails the test unless it exits 0, and returns its stdout.
-pub fn ok(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let output = sandbox.answering("y\n", arguments);
-    assert_eq!(
-        exit_code(&output),
-        0,
-        "{arguments:?}: {}{}",
-        stdout_of(&output),
-        stderr_of(&output)
-    );
-    stdout_of(&output)
-}
-
 /// Template `tools` applied (answered `y`) onto a project that has its own settings and MCP file.
 pub fn applied() -> ApplySandbox {
     let sandbox = ApplySandbox::empty();
@@ -49,7 +36,7 @@ pub fn applied() -> ApplySandbox {
     sandbox.commit();
     sandbox.project_file(SETTINGS, OWN_SETTINGS.as_bytes());
     sandbox.project_file(MCP, OWN_MCP.as_bytes());
-    ok(&sandbox, &["apply", "tools"]);
+    agreed(&sandbox, &["apply", "tools"]);
     sandbox
 }
 

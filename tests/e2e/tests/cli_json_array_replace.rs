@@ -4,7 +4,8 @@
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
-use ctxm_e2e::json_sandbox::{ok, SETTINGS};
+use ctxm_e2e::expected_runs::agreed;
+use ctxm_e2e::json_sandbox::SETTINGS;
 
 const TEMPLATE: &str =
     "[[entry]]\nfragment = \"tools/settings.json\"\ntarget = \".claude/settings.json\"\n";
@@ -27,7 +28,7 @@ fn updated(mine: &[&str], theirs: &[&str]) -> (ApplySandbox, std::process::Outpu
     sandbox.template("tools", TEMPLATE);
     sandbox.fragment("tools/settings.json", stop(&["echo finished"]).as_bytes());
     sandbox.commit();
-    ok(&sandbox, &["apply", "tools"]);
+    agreed(&sandbox, &["apply", "tools"]);
     sandbox.project_file(SETTINGS, stop(mine).as_bytes());
     sandbox.fragment("tools/settings.json", stop(theirs).as_bytes());
     sandbox.commit();

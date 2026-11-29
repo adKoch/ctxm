@@ -4,6 +4,7 @@
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::expected_runs::ok;
 
 const SETTINGS: &str = ".claude/settings.json";
 
@@ -13,21 +14,15 @@ fn settings_template() -> ApplySandbox {
     sandbox.template("base", "");
     sandbox.commit();
     sandbox.project_file("settings.json", b"{\"model\": \"opus\", \"hooks\": {}}\n");
-    succeeded(&sandbox, &["template", "new", "settings"]);
+    ok(&sandbox, &["template", "new", "settings"]);
     let arguments = ["template", "add", "settings", "settings.json"];
     let options = ["--target", SETTINGS, "--merge-type", "json-override"];
-    let added = succeeded(&sandbox, &[&arguments[..], &options[..]].concat());
+    let added = ok(&sandbox, &[&arguments[..], &options[..]].concat());
     assert!(
         added.contains(&format!("{SETTINGS} (json-override) from")),
         "{added}"
     );
     sandbox
-}
-
-fn succeeded(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
-    let output = sandbox.run(arguments);
-    assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
-    stdout_of(&output)
 }
 
 #[test]
@@ -47,7 +42,7 @@ fn json_override_lets_the_fragments_values_win_and_keeps_the_projects_other_keys
 fn an_invalid_existing_json_file_is_a_warning_in_the_review_and_in_porcelain() {
     let sandbox = settings_template();
     sandbox.project_file(SETTINGS, b"{\"model\": \n");
-    let porcelain = succeeded(&sandbox, &["--porcelain", "apply", "settings", "--dry-run"]);
+    let porcelain = ok(&sandbox, &["--porcelain", "apply", "settings", "--dry-run"]);
     let warning = format!("warning\t{SETTINGS}\texisting-invalid-json");
     assert!(porcelain.lines().any(|line| line == warning), "{porcelain}");
 

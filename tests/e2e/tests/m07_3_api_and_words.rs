@@ -3,24 +3,12 @@
 //! the escaping are pinned by `cli_draft_kept.rs`.
 
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
-use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of};
+use ctxm_e2e::expected_runs::ok;
 use ctxm_e2e::server_sandbox::{encoded, Served};
 
 const GAME: &str =
     "[[entry]]\nfragment = \"game.md\"\ntarget = \"CLAUDE.md\"\nmerge-type = \"markdown-merge\"\n";
 const NIX: &str = "[[entry]]\nfragment = \"nix.md\"\ntarget = \"CLAUDE.md\"\nmerge-type = \"markdown-merge\"\n\n[[entry]]\nfragment = \"flake.nix\"\ntarget = \"flake.nix\"\nmerge-type = \"replace\"\n";
-
-fn ok(s: &ApplySandbox, args: &[&str]) -> String {
-    let o = s.run(args);
-    assert_eq!(
-        exit_code(&o),
-        0,
-        "{args:?}: {}{}",
-        stderr_of(&o),
-        stdout_of(&o)
-    );
-    stdout_of(&o)
-}
 
 fn applied(s: &ApplySandbox, cmd: &[&str]) {
     let id = identifier_of(&s.run(&[cmd, &["--dry-run"]].concat()));

@@ -3,8 +3,9 @@
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::exit_code;
+use ctxm_e2e::expected_runs::agreed;
 use ctxm_e2e::json_sandbox::{
-    applied, ok, squeezed, FRAGMENT_V1, MCP, OWN_MCP, OWN_SETTINGS, SETTINGS,
+    applied, squeezed, FRAGMENT_V1, MCP, OWN_MCP, OWN_SETTINGS, SETTINGS,
 };
 
 /// The owner's smoke test of v0.5.0 (TSK-124): the template adds `env.LEVEL`, both sides then
@@ -23,7 +24,7 @@ fn template_adds_env_and_project_adds_a_permission(sandbox: &ApplySandbox) {
         .read(SETTINGS)
         .replace("\"Bash(ls)\",", "\"Bash(ls)\", \"Bash(mine)\",");
     sandbox.project_file(SETTINGS, mine.as_bytes());
-    ok(sandbox, &["update"]);
+    agreed(sandbox, &["update"]);
 }
 
 fn template_changes_to(sandbox: &ApplySandbox, settings: &str) {
@@ -77,7 +78,7 @@ fn unapply_keeps_a_file_resolved_with_the_projects_value_and_take_original_ends_
     let sandbox = resolved_keeping("mine");
     let resolved = sandbox.read(SETTINGS);
 
-    let output = ok(&sandbox, &["unapply"]);
+    let output = agreed(&sandbox, &["unapply"]);
 
     let reason = "kept as it is: your edits conflict with removing the template's part";
     assert!(output.contains(reason), "{output}");
@@ -86,7 +87,7 @@ fn unapply_keeps_a_file_resolved_with_the_projects_value_and_take_original_ends_
         sandbox.read(&format!(".ctxm/base/{SETTINGS}")),
         OWN_SETTINGS
     );
-    ok(&sandbox, &["unapply", "--take-original", SETTINGS]);
+    agreed(&sandbox, &["unapply", "--take-original", SETTINGS]);
     assert_eq!(sandbox.read(SETTINGS), OWN_SETTINGS);
 }
 
@@ -94,7 +95,7 @@ fn unapply_keeps_a_file_resolved_with_the_projects_value_and_take_original_ends_
 fn unapply_takes_out_a_key_resolved_with_the_templates_value() {
     let sandbox = resolved_keeping("theirs");
 
-    ok(&sandbox, &["unapply"]);
+    agreed(&sandbox, &["unapply"]);
 
     let settings = sandbox.read(SETTINGS);
     for gone in ["git status", "echo v2", "env", "LEVEL"] {

@@ -44,4 +44,12 @@ impl ApplySandbox {
             .stderr(Stdio::piped());
         command
     }
+
+    /// `command_with_os_arguments` of `arguments` and then `last`, an argument the OS may pass
+    /// that is not UTF-8.
+    pub fn command_ending_with_os_argument(&self, arguments: &[&str], last: &OsStr) -> Command {
+        let mut all: Vec<&OsStr> = arguments.iter().map(OsStr::new).collect();
+        all.push(last);
+        self.command_with_os_arguments(&all)
+    }
 }

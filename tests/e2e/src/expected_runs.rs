@@ -43,6 +43,13 @@ pub fn refused(sandbox: &ApplySandbox, arguments: &[&str]) -> String {
     stderr_of(&output)
 }
 
+/// As `refused`, and stderr must say `reason`. Returns stderr.
+pub fn refused_naming(sandbox: &ApplySandbox, arguments: &[&str], reason: &str) -> String {
+    let message = refused(sandbox, arguments);
+    assert!(message.contains(reason), "{arguments:?}: {message}");
+    message
+}
+
 /// Runs `ctxm` in the project answering `y`, so a missed refusal would write: it must exit 1,
 /// say `reason` on stderr, and leave every file of the home (the project, the registry, ctxm's
 /// data) and of the library as it was.
