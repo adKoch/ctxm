@@ -1,5 +1,25 @@
 # main: resume point
 
+## Now (2026-11-29): after v0.8.0, planner sizing (AD-REQ-010)
+- v0.8.0 released (cba34a58). Discussion: `ctxm/discussions/2026-11-29-context-resets.md`; main's proposal
+  `ctxm/discussions/2026-11-29-planner-proposal.html` (owner: "that sounds good").
+- Library REQ-010 APPROVED by the owner 2026-11-29 ("Approve")
+  (`/home/adam/projects/ai-directives/main/requests/REQ-010-planner-sizing/request.md`); doc map questions 1-3 open.
+- Planned: `ctxm/plans/AD-REQ-010.md` (planner `AD-REQ-010-plan` done). 1 work item A1 (L), then main's steps A3-A8.
+  main answered Q-M2 (release example in scope), Q-M3 (paper plan in L's request folder). To the owner: Q-O1 (first
+  release versions: owner "All 0.1.0"; godot/game-code stay on commit pins) and Q-M1 (owner: "Only REQ-010's change").
+  Proposals saved: `claude-md-next-request-stale`, `library-scratch-apply-helper`.
+- A1 IN FLIGHT as a 4th worker (owner "Start now", over the 3-worker limit): worktree ../ai-directives-wt/AD-REQ-010-A1-planner-sizing-text, round 1 e7f54f7: reviewer PASS (0 findings); inspector 1 blocking + 6 nits, to problem-solver (round 1 fix); nit 2 (one item per domain vs across domains) asked of the owner. Proposal `claude-md-proposals-one-item`. v0.8.1 (another main session) holds 7A, 7C, 7G, 7H, 7L in P and AD-F1 in L.
+  The 3-worker limit counts both.
+- Done: librarian `AD-REQ-010-map`, doc map `.../REQ-010-planner-sizing/doc-map.md` (no wiki change). Its prompt
+  opened "Task name:", not ``Task: `<task name>` ``; the collector may miss it. Its 4 gaps/questions are with the
+  owner. Fact for question 4: the v0.8 plan's Milestone 4 items are `REQ-010-4*` (35 mentions); CLAUDE.md line 156
+  still says "the next request is REQ-011" (the project's own layer, stale since REQ-010..013 exist).
+- Next: on approval, `planner` with the set and its doc map (run `AD-REQ-010-plan`); plan saved to
+  `ctxm/plans/AD-REQ-010.md`.
+- Not in scope, may come as its own request: fix loop to the same worker, proposals into a sweep, main's bookkeeping.
+- Everything below is history up to v0.8.0.
+
 ## Now (2026-11-22): release 0.8, milestone 1 ending
 - ctxm runs on its templates (library commit 907e900); `records/` and `agents/` are the archive up to 0.7.0.
 - Prompts (main, 2026-11-27, Q-O13): every dispatch opens with ``Task: `<task name>` ``, the form the collector reads.
@@ -282,3 +302,19 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 17:10: owner asked to host the library in ~/projects/ctxm-templates and a private GitHub repo. Done: cloned from ~/.local/share/ctxm/library (907e900), pushed to github.com/adKoch/ctxm-templates (private), ctxm config library set to it; ctxm status exit 0. Proposal probe-wrote-real-config saved. Planner v0.8-cleanups-plan still running.
 - 17:40: planner v0.8-cleanups-plan done: plan saved as ctxm/plans/v0.8-cleanups.md (51 rows planned in 7A-7J, 7K-7P, AD-F1-F3; 37 done; 6 not class A; 3 not plannable). Proposals delete-done-proposal-files, delete-0-8-task-folders, library-req-009-commit saved. Waits on the owner: which release (planner recommends 0.9 milestones 1-2, not 0.8.1). Nothing started.
 - 17:50: owner chose "A 0.8.1 patch". Plan ctxm/plans/v0.8.1.md. Starting wave 1: REQ-010-7A-commit-pin-one-route, REQ-010-7C-git-store-test-nits, REQ-010-7G-web-stub-warning-bar (worktrees ../context-manager-wt/<task>, from main).
+- 17:55: wave 1 running (7A, 7C, 7G). Note: the plan has no version item (0.8.0 → 0.8.1, as 6A was in 0.8); add one before the final test (planner, as a replan line).
+- 18:20: 7C submitted (a86e794a, check ok). Inspector ∥ reviewer r1. 7A, 7G running.
+- 18:22: 7H started (worktree from main 8d25cba5).
+- 18:40: 7G submitted (0dbcda2f; check ok on 7a56e6de, check-wiki on the last). Inspector ∥ reviewer r1. Proposal stub-and-tests-page-split saved.
+- 18:42: AD-F1 started (library worktree ../ai-directives-wt/AD-REQ-009-F1-collector-tidy from library main 467bd66).
+- 18:50: 7C review r1 PASS (2 nits); waiting on its inspector.
+- 18:58: 7A submitted (c538ca05). Inspector ∥ reviewer r1 (reviewer runs the v0.8.0 byte probe against ~/.local/bin/ctxm). 7L started.
+- 19:00: 7G review r1 PASS (1 nit); waiting on its inspector. 7L worker started.
+- 19:10: 7C inspection r1: 2 blocking, 2 nits, 4 Docs lines (ctxm/tmp/REQ-010-7C-git-store-test-nits/inspection-r1.md). Main: finding 2 stays blocking (the nit's purpose, not only the plan's first clause). Fix round 1 → problem-solver when a writer slot frees (7H, 7L, AD-F1 running).
+- 19:15: 7G inspection r1: 1 blocking, 13 nits, 2 Docs, 4 proposals (saved: warning-note-hook-drop, stub-shared-415-accessor, t1-look-conflict-screen [main: goes into T-1's brief], withheld-note-one-wording [owner]). Fix round 1 queued for problem-solver (after 7C's).
+- 19:25: 7A review r1 PASS (probe: 110 commands, 440 files identical to v0.8.0; 1 nit). Waiting on its inspector.
+- 19:35: 7A inspection r1: 2 blocking (1: the v0.8.0 probe missing from the submission — the reviewer's probe in the task folder exists, the inspector did not see it; 2: a new store↔commit_pin mutual import), 6 nits, 3 Docs, 3 proposals saved. Fix round 1 queued (3 queued: 7C, 7G, 7A).
+- 19:45: 7H submitted (c9277ad3, 640 tests before/after). Inspector ∥ reviewer r1. 7C fix round 1 → problem-solver (round 2 of 3 next). Queued: 7G fix, 7A fix.
+- 19:55: AD-F1 submitted (library cd52060; collector code-running files changed: add to the owner's collector review). Inspector ∥ reviewer r1. 7G fix round 1 → problem-solver. Queued: 7A fix.
+- 20:05: 7H review r1 PASS (638 test names identical; 1 nit). Waiting on its inspector.
+- 20:15: 7H MERGED (6da01deb; main check 164 s ok, audit 0 vulns; pushed; worktree and branch removed). 7J unblocked (carries 7H's nits 1,3,6,7 and 2 Docs). AD-F1 r1: reviewer PASS, inspector 1 blocking + 8 nits; fix round queued; code-running, not published before the owner's review. Queue for slots: 7A fix, AD-F1 fix, 7J.
