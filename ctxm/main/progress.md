@@ -237,3 +237,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 09:54: 4Kc submitted (fbaf76d8); inspector ∥ reviewer r1. T-5 running.
 - 10:01: 4Kc review r1 PASS (no defects; proposal env-leak-test-diff-path); inspector r1 running. T-5 running.
 - 10:02: 4Kc r1: inspector 1 blocking; fix r1 (problem-solver) running, round 1 of 3. T-5 running.
+- 10:03: T-5 FAILED (D1-D3); fix item v0.8-T5-defects started (problem-solver, ../context-manager-wt/v0.8-T5-defects). 4Kc fix r1 running.
