@@ -27,8 +27,11 @@ export interface ScreenContext {
   api: ApiClient;
   /** The page's CSP style nonce for CodeMirror (none outside `ctxm serve`). */
   nonce: string | undefined;
-  /** Shows `screen` at its own address, a new history entry. */
-  open: (screen: Screen) => void;
+  /**
+   * Shows `screen` at its own address, a new history entry; `then` runs once it is shown, after the leave question if
+   * one is asked (never if the user stays).
+   */
+  open: (screen: Screen, then?: () => void) => void;
   /** Shows `screen` in place of the current one, at its address (the browser's Back then skips the current one). */
   replace: (screen: Screen) => void;
 }

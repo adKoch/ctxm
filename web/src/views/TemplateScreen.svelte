@@ -5,13 +5,14 @@ import EditableDescription from "../lib/description/EditableDescription.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import LineageSections from "../lib/lineage/LineageSections.svelte";
 import { setMarkdownHeading } from "../lib/markdown/headings";
-import type { ScreenContext } from "../lib/navigation";
+import type { Screen, ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
 import Badge from "../lib/ui/Badge.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
 import ReleasedVersion from "../lib/versions/ReleasedVersion.svelte";
+import { askSelectorFocus, forgetSelectorFocus, selectorFocusAsked } from "../lib/versions/selector-focus";
 import VersionSelector from "../lib/versions/VersionSelector.svelte";
 
 /** `version`: an earlier version, shown read-only; none for the latest (REQ-010 §2.7). */
@@ -30,8 +31,19 @@ const templateOrNothing = $derived(template.catch(() => null));
 // The library's commit after this screen's last save: the next save is read at it (a save moves the library on).
 let savedAt: { template: string; commit: string } | null = null;
 
+const selectorFocused = selectorFocusAsked();
+forgetSelectorFocus();
+
 function chooseVersion(chosen: Version | undefined) {
-  context.open(chosen === undefined ? { kind: "template", name } : { kind: "template", name, version: chosen });
+  context.open(atVersion(chosen));
+}
+
+function pickVersion(chosen: Version | undefined) {
+  context.open(atVersion(chosen), askSelectorFocus);
+}
+
+function atVersion(chosen: Version | undefined): Screen {
+  return chosen === undefined ? { kind: "template", name } : { kind: "template", name, version: chosen };
 }
 
 // Every template the library lists is local until subscriptions come (ADR-005), so each one offers Edit.
@@ -65,7 +77,7 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
   {#await releases}
     <p>Loading the versions…</p>
   {:then listed}
-    <VersionSelector releases={listed.versions} selected={version} choose={chooseVersion} />
+    <VersionSelector releases={listed.versions} selected={version} choose={pickVersion} focused={selectorFocused} />
   {:catch error}
     <ErrorBox {error} />
   {/await}

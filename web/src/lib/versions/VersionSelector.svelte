@@ -3,6 +3,7 @@
 // choice is the latest, the template as the library holds it now; then every release, the latest first as the server
 // lists them (REQ-010 A1.2). A version the releases do not hold (an address the server refuses) is a choice of its
 // own, worded "Version not found", so the field never shows a blank. Versions are plain ASCII.
+import { onMount } from "svelte";
 import type { Release, Version } from "../api/types";
 
 interface Props {
@@ -10,23 +11,36 @@ interface Props {
   /** The version shown; none for the latest. */
   selected: Version | undefined;
   choose: (version: Version | undefined) => void;
+  /** Takes the focus once shown: the page was opened by a change of this field on the page before. */
+  focused: boolean;
 }
 
-let { releases, selected, choose }: Props = $props();
+let { releases, selected, choose, focused }: Props = $props();
+
+let field: HTMLSelectElement | undefined = $state();
 
 const unknown = $derived(selected !== undefined && !releases.some((release) => release.version === selected));
 
+onMount(() => {
+  if (focused) {
+    field?.focus();
+  }
+});
+
 // Read from the field's `value`, as the sort choice does: happy-dom does not match `:checked`, so a bound field
-// could never be picked in a component test.
+// could never be picked in a component test. The field then shows the page's version again until a new page shows
+// the one chosen: the user may stay on this one (the leave question), and `value` alone would not put it back, since
+// `selected` did not change.
 function pick(event: Event & { currentTarget: HTMLSelectElement }) {
   const picked = event.currentTarget.value;
+  event.currentTarget.value = selected ?? "";
   choose(picked === "" ? undefined : picked);
 }
 </script>
 
 <label class="versions">
   <span>Version</span>
-  <select value={selected ?? ""} onchange={pick}>
+  <select bind:this={field} value={selected ?? ""} onchange={pick}>
     <option value="">Latest</option>
     {#each releases as release (release.commit + release.version)}
       <option value={release.version}>{release.version}</option>
