@@ -4,8 +4,6 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use ctxm_core::library::{LayerPin, Release, ReleaseTime, Version};
-
 use super::oracle::contract;
 
 /// The quoted words of `export type <name> = "a" | "b";` in a web types file, however the
@@ -52,38 +50,41 @@ fn the_mark_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
     );
 }
 
-/// Every pin the core has, by its word. The `match` names each variant, so a pin added to the
-/// core does not compile here until it joins the list.
-fn core_pin_words() -> BTreeSet<String> {
-    let release = Release {
-        version: Version::parse("1.0").expect("a version"),
-        commit: String::new(),
-        released_at: ReleaseTime::from_unix_seconds(0),
-    };
-    let pins = [
-        LayerPin::Version(release),
-        LayerPin::Commit(String::new()),
-        LayerPin::Now,
-    ];
-    let word = |pin: &LayerPin| match pin {
-        LayerPin::Version(_) | LayerPin::Commit(_) | LayerPin::Now => pin.name().to_string(),
-    };
-    pins.iter().map(word).collect()
-}
-
-/// catches: a pin word added to (or left out of) the core's `LayerPin`, the contract's `PinKind`
+/// catches: a pin word added to (or left out of) the core's `LayerPin`, the contract's `ClashPin` kinds
 /// or the web `PinKind` type alone, so a plan reply's clash names a pin the page does not know.
 #[test]
 fn the_pin_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
-    let contract: BTreeSet<String> = contract().words("PinKind").into_iter().collect();
+    let contract: BTreeSet<String> = contract()
+        .discriminated_words("ClashPin")
+        .into_iter()
+        .collect();
     let web = web_words("clash-types.ts", "PinKind");
     assert_eq!(
-        core_pin_words(),
+        core_words(ctxm_core::pin_words()),
         contract,
-        "the core's words and the contract's `PinKind`"
+        "the core's words and the contract's `ClashPin` kinds"
     );
     assert_eq!(
         web, contract,
-        "the web `PinKind` type and the contract's `PinKind`"
+        "the web `PinKind` type and the contract's `ClashPin` kinds"
+    );
+}
+
+fn core_words(words: Vec<&str>) -> BTreeSet<String> {
+    words.into_iter().map(String::from).collect()
+}
+
+/// catches: a clash state word added to (or left out of) the core's `PlanClashes` or the
+/// contract's `PlanClashes` alone, so the server sends a state the contract's check does not know.
+#[test]
+fn the_clash_state_words_are_the_same_in_the_core_and_the_contract() {
+    let states: BTreeSet<String> = contract()
+        .discriminated_words("PlanClashes")
+        .into_iter()
+        .collect();
+    assert_eq!(
+        core_words(ctxm_core::clash_state_words()),
+        states,
+        "the core's states and the contract's `PlanClashes`"
     );
 }

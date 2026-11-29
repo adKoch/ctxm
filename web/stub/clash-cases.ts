@@ -56,8 +56,8 @@ function hostileRemedy(): ClashRemedy {
 function hostileGroup(removedBy: ClashRemedy | null): ClashGroup {
   return {
     template: label(CLASH_HOSTILE_TEMPLATE),
-    replaced: { kind: "version", version: "2.0", commit: null },
-    used: { kind: "version", version: "3.0", commit: null },
+    replaced: { kind: "version", version: "2.0" },
+    used: { kind: "version", version: "3.0" },
     removedBy,
     entries: [{ fragment: label(CLASH_HOSTILE_ENTRY.fragment), target: label(CLASH_HOSTILE_ENTRY.target) }],
   };

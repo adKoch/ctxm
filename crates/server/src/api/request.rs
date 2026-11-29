@@ -16,6 +16,7 @@ use super::ApiError;
 use declared::declared_fields;
 
 mod declared;
+mod words;
 
 /// The query parameters, raw and percent-decoded (`docs/api/README.md`, Operations). Every
 /// operation reads its query through one, so a field its contract entry does not declare, or one
@@ -27,34 +28,41 @@ impl<S: Send + Sync, T: DeserializeOwned> FromRequestParts<S> for Params<T> {
     type Rejection = ApiError;
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, ApiError> {
+        let declared = declared_fields::<T>();
         let fields = Query::<Vec<(String, String)>>::from_request_parts(parts, state).await;
-        let Query(fields) = fields.map_err(malformed_query)?;
-        check_declared(&fields, declared_fields::<T>())?;
+        let Query(fields) = fields.map_err(|_| words::unreadable_value())?;
+        check_declared(&fields, declared)?;
         let query = Query::<T>::from_request_parts(parts, state).await;
         query
             .map(|Query(params)| Self(params))
-            .map_err(malformed_query)
+            .map_err(|rejection| rejected_query(rejection, declared))
     }
 }
 
-/// Refuses the first field not in `declared`, named escaped and its value left out, then a field
-/// given twice; the same words as the UI's stub (`web/stub/parameters.ts`).
+/// Refuses the first field not in `declared`, then a field given twice, in the words of `words.rs`.
 fn check_declared(fields: &[(String, String)], declared: &[&str]) -> Result<(), ApiError> {
     let names: Vec<&str> = fields.iter().map(|(name, _)| name.as_str()).collect();
     if let Some(unknown) = names.iter().find(|name| !declared.contains(name)) {
-        let message = format!("unknown query parameter `{}`", escaped(unknown));
-        return Err(ApiError::bad_request(message));
+        return Err(words::unknown_parameter(unknown));
     }
     let distinct: BTreeSet<&str> = names.iter().copied().collect();
     if distinct.len() != names.len() {
-        let message = "a query parameter is given twice".to_string();
-        return Err(ApiError::bad_request(message));
+        return Err(words::repeated_parameter());
     }
     Ok(())
 }
 
-fn malformed_query(rejection: QueryRejection) -> ApiError {
-    ApiError::bad_request(escaped(&rejection.body_text()))
+/// What the deserializer refused: a declared field left out is named, anything else is a value
+/// it could not read, which is never echoed (the deserializer's own text would quote it).
+fn rejected_query(rejection: QueryRejection, declared: &[&str]) -> ApiError {
+    let text = rejection.body_text();
+    let missing = declared
+        .iter()
+        .find(|field| text.ends_with(&format!("missing field `{field}`")));
+    match missing {
+        Some(field) => words::missing_parameter(field),
+        None => words::unreadable_value(),
+    }
 }
 
 /// The query of an operation whose contract entry declares no parameter: any field is refused.

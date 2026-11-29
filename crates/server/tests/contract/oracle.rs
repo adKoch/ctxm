@@ -62,18 +62,28 @@ impl Contract {
             .collect()
     }
 
-    /// The `operationId` of every operation tagged `tag`, in the document's order.
-    pub fn operations_tagged(&self, tag: &str) -> Vec<String> {
-        let tagged = |method: &&Value| {
-            method["tags"]
-                .as_array()
-                .is_some_and(|tags| tags.contains(&tag.into()))
-        };
+    /// The words a `oneOf` schema is told apart by: the keys of its discriminator's mapping.
+    pub fn discriminated_words(&self, schema: &str) -> Vec<String> {
+        let mapping = &self.document["components"]["schemas"][schema]["discriminator"]["mapping"];
+        let mapping = mapping.as_object();
+        let mapping = mapping.unwrap_or_else(|| panic!("no discriminator mapping on {schema}"));
+        mapping.keys().cloned().collect()
+    }
+
+    /// The `operationId` of every operation of the contract, in the document's order.
+    pub fn operation_ids(&self) -> Vec<String> {
         let ids = self
             .operations()
-            .filter(tagged)
             .filter_map(|method| method["operationId"].as_str());
         ids.map(str::to_string).collect()
+    }
+
+    /// The message of the `BadRequest` example `undeclaredParameter`: what every operation says to
+    /// a parameter it does not declare, here for the one named `evil`.
+    pub fn undeclared_parameter_message(&self) -> String {
+        let example = &self.document["components"]["responses"]["BadRequest"]["content"]
+            ["application/json"]["examples"]["undeclaredParameter"]["value"];
+        example["message"].as_str().expect("a message").to_string()
     }
 
     fn operation(&self, id: &str) -> &Value {

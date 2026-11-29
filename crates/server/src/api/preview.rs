@@ -4,14 +4,14 @@
 
 use axum::extract::State;
 use axum::response::Response;
-use ctxm_core::library::{flatten, flatten_at, FlatEntry, Flattened, Library};
+use ctxm_core::library::{flatten, flatten_at, FlatEntry, Flattened, Library, Version};
 use ctxm_library_git::GitLibrary;
 use serde::Serialize;
 
 use super::library::{open_library, variables, Variable};
 use super::request::Params;
 use super::text::Label;
-use super::versions::{ReadAt, Released, Requested, TemplateAt};
+use super::versions::{checked_name, ReadAt, Released, Requested, TemplateAt};
 use super::{blocking, ok, refusal, ApiError};
 use crate::state::AppState;
 
@@ -51,8 +51,7 @@ fn requested_preview(library: &GitLibrary, requested: &Requested) -> Result<Prev
     let Some(version) = &requested.version else {
         return preview_now(library, &requested.name);
     };
-    let released = Released::find(library, &requested.name, version)?;
-    preview_released(library, &released)
+    preview_released(library, &requested.name, version)
 }
 
 fn preview_now(library: &GitLibrary, name: &str) -> Result<Preview, ApiError> {
@@ -60,12 +59,21 @@ fn preview_now(library: &GitLibrary, name: &str) -> Result<Preview, ApiError> {
     Ok(preview(name, &flattened, ReadAt::now(library)))
 }
 
-/// Through `flatten_at`, the core function behind `ctxm show <template>@<version>`.
-fn preview_released(library: &GitLibrary, released: &Released) -> Result<Preview, ApiError> {
-    let flattened = flatten_at(Library::of(library), &released.reference);
-    let flattened = flattened.map_err(refusal::library)?;
-    let name = released.reference.name();
-    Ok(preview(name, &flattened, ReadAt::of(released)))
+/// Through `flatten_at`, the core function behind `ctxm show <template>@<version>`; the release it
+/// read at is the one the answer names, so no second listing can name another.
+fn preview_released(
+    library: &GitLibrary,
+    name: &str,
+    version: &Version,
+) -> Result<Preview, ApiError> {
+    let reference = checked_name(name)?.at(version.clone());
+    let read = flatten_at(Library::of(library), &reference).map_err(refusal::library)?;
+    let released = Released::of_read(reference, read.release.clone())?;
+    Ok(preview(
+        released.reference.name(),
+        &read,
+        ReadAt::of(&released),
+    ))
 }
 
 /// `name` is the template's alone: `flatten_at` names the whole `coding@2.0`.

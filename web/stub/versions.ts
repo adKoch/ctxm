@@ -7,7 +7,6 @@ import type { Flattened, Release, Template, TemplateVersions } from "../src/lib/
 import type { ContractExamples } from "./examples.ts";
 import type { StubLibrary } from "./library.ts";
 import { label, refusal, type StubResponse, shownOf, templateNotFound } from "./names.ts";
-import { AT_VERSION, NAME_ONLY, parameterRefusal } from "./parameters.ts";
 import { gitNameRefusal } from "./template-names.ts";
 
 /** The template the contract's examples release. */
@@ -39,7 +38,7 @@ export class StubVersions {
   /** `listTemplateVersions`: the latest first, empty for a template never released. */
   list(url: URL): StubResponse {
     const name = url.searchParams.get("name") ?? "";
-    const refused = parameterRefusal(url, NAME_ONLY) ?? gitNameRefusal(name);
+    const refused = gitNameRefusal(name);
     if (refused !== undefined || name === RELEASED) {
       return refused ?? { status: 200, body: structuredClone(this.#released) };
     }
@@ -73,7 +72,7 @@ export class StubVersions {
   #read(url: URL, reads: Reads): StubResponse {
     const name = url.searchParams.get("name") ?? "";
     const version = url.searchParams.get("version");
-    const refused = parameterRefusal(url, AT_VERSION) ?? gitNameRefusal(name) ?? this.#versionRefusal(version);
+    const refused = gitNameRefusal(name) ?? this.#versionRefusal(version);
     if (refused !== undefined) {
       return refused;
     }

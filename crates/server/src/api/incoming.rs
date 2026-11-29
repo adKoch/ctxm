@@ -3,7 +3,6 @@
 //! project, no values, the same project built-ins), so its identifier is the one
 //! `ctxm update --yes <planId>` applies. Nothing is written.
 
-pub mod clashes;
 pub mod reviewed;
 
 use std::collections::BTreeMap;
@@ -18,6 +17,7 @@ use ctxm_core::update::{plan_update, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
 use serde::Serialize;
 
+use super::clashes::Clashes;
 use super::diff::ProjectFiles;
 use super::library::open_library;
 use super::project::Project;
@@ -25,7 +25,6 @@ use super::request::Params;
 use super::text::Label;
 use super::{blocking, ok, refusal, ApiError};
 use crate::state::AppState;
-use clashes::Clashes;
 use reviewed::{diff_lines, ReviewedFile, Selection};
 
 #[derive(Serialize)]

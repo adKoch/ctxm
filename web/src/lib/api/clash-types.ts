@@ -10,14 +10,8 @@ import type { Version } from "./version-types";
  */
 export type PinKind = "version" | "commit" | "now";
 
-/** One of the two pins of a clash: its word, and the version or the commit the word stands for. */
-export interface ClashPin {
-  kind: PinKind;
-  /** The version read, for `version`; null for the other kinds. */
-  version: Version | null;
-  /** The commit read, its full id, for `commit`; null for the other kinds. */
-  commit: string | null;
-}
+/** One of the two pins of a clash: its word, and the one field the word stands for (the contract's `ClashPin`, by `kind`). */
+export type ClashPin = { kind: "version"; version: Version } | { kind: "commit"; commit: string } | { kind: "now" };
 
 /** A newer release that would remove a clash, each side as `<template>@<version>`. */
 export interface ClashRemedy {

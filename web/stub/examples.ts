@@ -10,6 +10,19 @@ export const CONTRACT_PATH = resolve(dirname(fileURLToPath(import.meta.url)), ".
 
 type Node = Record<string, unknown>;
 
+/** A query parameter an operation declares, and whether the contract requires it. */
+export interface QueryParameter {
+  name: string;
+  required: boolean;
+}
+
+/** An operation of the contract, by method and path, with the query it declares. */
+export interface ContractOperation {
+  method: string;
+  path: string;
+  parameters: QueryParameter[];
+}
+
 /** The contract's examples, by operation and status: `examples.of("getTemplate", "200", "linking")`. */
 export class ContractExamples {
   readonly #document: Node;
@@ -39,10 +52,9 @@ export class ContractExamples {
     return new RegExp(pattern);
   }
 
-  /** The query parameters the operation at `method` and `path` (`/templates/detail`) declares; undefined for none. */
-  queryParameters(method: string, path: string): string[] | undefined {
-    const paths = this.#document.paths as Record<string, Record<string, Node>>;
-    const operation = paths[path]?.[method.toLowerCase()];
+  /** The query parameters the operation at `method` and `path` (`/templates/detail`) declares; undefined for no such operation. */
+  queryParameters(method: string, path: string): QueryParameter[] | undefined {
+    const operation = this.#operationAt(method, path);
     if (operation === undefined) {
       return undefined;
     }
@@ -50,7 +62,37 @@ export class ContractExamples {
     return parameters
       .map((parameter) => this.#resolvedParameter(parameter))
       .filter((parameter) => parameter.in === "query")
-      .map((parameter) => String(parameter.name));
+      .map((parameter) => ({ name: String(parameter.name), required: parameter.required === true }));
+  }
+
+  /** Every operation of the contract: its method, its path (`/templates/compose`) and its declared query. */
+  operations(): ContractOperation[] {
+    const paths = this.#document.paths as Record<string, Record<string, Node>>;
+    return Object.entries(paths).flatMap(([path, methods]) =>
+      Object.keys(methods).map((method) => {
+        const verb = method.toUpperCase();
+        return { method: verb, path, parameters: this.queryParameters(verb, path) ?? [] };
+      }),
+    );
+  }
+
+  /** The BadRequest example `undeclaredParameter`'s message: what every operation answers an unknown parameter `evil`. */
+  undeclaredParameterMessage(): string {
+    const components = this.#document.components as Record<string, Record<string, Node>>;
+    const content = components.responses?.BadRequest?.content as Record<string, Node> | undefined;
+    const examples = content?.["application/json"]?.examples as Record<string, { value: { message: string } }>;
+    return examples.undeclaredParameter?.value.message ?? "";
+  }
+
+  /** The operation id at `method` and `path` (`/templates/compose`); undefined for no such operation. */
+  operationAt(method: string, path: string): string | undefined {
+    const id = this.#operationAt(method, path)?.operationId;
+    return typeof id === "string" ? id : undefined;
+  }
+
+  #operationAt(method: string, path: string): Node | undefined {
+    const paths = this.#document.paths as Record<string, Record<string, Node>>;
+    return paths[path]?.[method.toLowerCase()];
   }
 
   /** The parameter, following a `$ref` to `components/parameters`. */

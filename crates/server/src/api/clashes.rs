@@ -7,24 +7,38 @@
 use ctxm_core::library::{ClashEntry, ClashGroup, LayerPin, PlanClashes, Remedy};
 use serde::Serialize;
 
-use super::super::text::Label;
+use super::text::Label;
 
-/// The contract's `PlanClashes`. `Unread` is a fixed word with no field: the store's error can
-/// name paths of this machine and stays in the core (network-security rule 3).
+/// The contract's `PlanClashes`: the core's word for the state, and the groups when they were read.
+/// `unread` has no field: the store's error can name paths of this machine and stays in the core
+/// (network-security rule 3).
 #[derive(Debug, PartialEq, Eq, Serialize)]
-#[serde(tag = "state", rename_all = "kebab-case")]
-pub enum Clashes {
-    Read { groups: Vec<Group> },
-    Unread,
+pub struct Clashes {
+    state: &'static str,
+    #[serde(flatten)]
+    found: Found,
+}
+
+/// What a state carries beside its word: the groups of `read`, nothing for `unread`.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(untagged)]
+enum Found {
+    Groups { groups: Vec<Group> },
+    Nothing {},
 }
 
 impl Clashes {
+    /// The reply's warning for what the plan carries.
     pub fn of(clashes: &PlanClashes) -> Self {
-        match clashes {
-            PlanClashes::Read(groups) => Self::Read {
+        let found = match clashes {
+            PlanClashes::Read(groups) => Found::Groups {
                 groups: groups.iter().map(Group::of).collect(),
             },
-            PlanClashes::Unread(_) => Self::Unread,
+            PlanClashes::Unread(_) => Found::Nothing {},
+        };
+        Self {
+            state: clashes.name(),
+            found,
         }
     }
 }
@@ -36,7 +50,7 @@ pub struct Group {
     template: Label,
     replaced: Pin,
     used: Pin,
-    removed_by: Option<RemovedBy>,
+    removed_by: Option<ClashRemedy>,
     entries: Vec<Entry>,
 }
 
@@ -46,32 +60,43 @@ impl Group {
             template: Label::of(&group.template),
             replaced: Pin::of(&group.replaced),
             used: Pin::of(&group.used),
-            removed_by: group.removed_by.as_ref().map(RemovedBy::of),
+            removed_by: group.removed_by.as_ref().map(ClashRemedy::of),
             entries: group.entries.iter().map(Entry::of).collect(),
         }
     }
 }
 
 /// The contract's `ClashPin`: the core's word for the pin, and the version or the commit that
-/// word stands for. A version and a full commit id are plain ASCII, so neither is a `Label`.
+/// word stands for, if any. A version and a full commit id are plain ASCII, so neither is a `Label`.
 #[derive(Debug, PartialEq, Eq, Serialize)]
 struct Pin {
     kind: &'static str,
-    version: Option<String>,
-    commit: Option<String>,
+    #[serde(flatten)]
+    stands_for: StandsFor,
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(untagged)]
+enum StandsFor {
+    Version { version: String },
+    Commit { commit: String },
+    Nothing {},
 }
 
 impl Pin {
     fn of(pin: &LayerPin) -> Self {
-        let (version, commit) = match pin {
-            LayerPin::Version(release) => (Some(release.version.to_string()), None),
-            LayerPin::Commit(commit) => (None, Some(commit.clone())),
-            LayerPin::Now => (None, None),
+        let stands_for = match pin {
+            LayerPin::Version(release) => StandsFor::Version {
+                version: release.version.to_string(),
+            },
+            LayerPin::Commit(commit) => StandsFor::Commit {
+                commit: commit.clone(),
+            },
+            LayerPin::Now => StandsFor::Nothing {},
         };
         Self {
             kind: pin.name(),
-            version,
-            commit,
+            stands_for,
         }
     }
 }
@@ -79,12 +104,12 @@ impl Pin {
 /// The contract's `ClashRemedy`: each side as `<template>@<version>`, as the `clash` record
 /// prints it.
 #[derive(Debug, PartialEq, Eq, Serialize)]
-struct RemovedBy {
+struct ClashRemedy {
     release: Label,
     links: Label,
 }
 
-impl RemovedBy {
+impl ClashRemedy {
     fn of(remedy: &Remedy) -> Self {
         Self {
             release: Label::of(&remedy.release.to_string()),

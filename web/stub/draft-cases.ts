@@ -1,5 +1,5 @@
-// The stub's project with several templates and the project's own layer (REQ-009, contract 0.6.0): its status, update
-// and draft are the contract's `severalTemplates` and `addingNix` examples, under a path of the stub's own, plus the
+// The stub's project with several templates and the project's own layer (REQ-009, contract 0.6.0, and 0.7.0's
+// `clashes`): its status, update and draft are the contract's `severalTemplates` and `addingNix` examples, under a path of the stub's own, plus the
 // draft's cases the example lacks: a line of a linked template not in the draft's list, hostile content, a withheld
 // file. Both plans read two versions of a template (`clash-cases.ts`).
 

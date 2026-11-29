@@ -84,7 +84,7 @@ fn incoming_with(clashes: &str) -> Reply {
 /// pin and to its entry.
 fn clash_group([in_group, in_pin, in_entry]: [&str; 3]) -> String {
     let label = r#"{"raw":"a","shown":"a"}"#;
-    let pin = |version: &str| format!(r#"{{"kind":"version","version":"{version}","commit":null"#);
+    let pin = |version: &str| format!(r#"{{"kind":"version","version":"{version}""#);
     format!(
         r#"{{"state":"read","groups":[{{"template":{label},"replaced":{}{in_pin}}},"used":{}}},"removedBy":null,"entries":[{{"fragment":{label},"target":{label}{in_entry}}}]{in_group}}}]}}"#,
         pin("2.0"),
@@ -93,8 +93,8 @@ fn clash_group([in_group, in_pin, in_entry]: [&str; 3]) -> String {
 }
 
 /// catches: the contract check accepting a plan reply whose unread word carries the store's
-/// error text, or a clash with a field, a pin word or a state the contract does not name, so the
-/// server could send any of them unseen.
+/// error text, or a clash with a field, a pin word or a state the contract does not name, or a
+/// pin whose fields do not follow its kind, so the server could send any of them unseen.
 #[test]
 fn the_check_refuses_an_undeclared_field_word_or_state_in_a_plans_clashes() {
     let accepted = [
@@ -120,6 +120,22 @@ fn the_check_refuses_an_undeclared_field_word_or_state_in_a_plans_clashes() {
         clash_group(["", "", ""]).replace(
             r#""kind":"version","version":"2.0""#,
             r#""kind":"tag","version":"2.0""#,
+        ),
+        clash_group(["", "", ""]).replace(
+            r#""kind":"version","version":"2.0""#,
+            r#""kind":"version","version":"2.0","commit":null"#,
+        ),
+        clash_group(["", "", ""]).replace(
+            r#""kind":"version","version":"2.0""#,
+            r#""kind":"version""#,
+        ),
+        clash_group(["", "", ""]).replace(
+            r#""kind":"version","version":"2.0""#,
+            r#""kind":"now","version":"2.0""#,
+        ),
+        clash_group(["", "", ""]).replace(
+            r#""kind":"version","version":"2.0""#,
+            r#""kind":"commit","commit":"3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4","version":"2.0""#,
         ),
     ];
     for clashes in refused {

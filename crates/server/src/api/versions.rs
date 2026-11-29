@@ -8,8 +8,8 @@
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::library::{
-    escaped, LibraryError, LibraryStore, Release, ReleaseStore, Releases, StoreError,
-    TemplateName as CheckedName, TemplateReference, Version,
+    open_release, LibraryError, LibraryStore, Release, Releases, TemplateName as CheckedName,
+    TemplateReference, Version,
 };
 use ctxm_library_git::GitLibrary;
 use serde::{Deserialize, Serialize};
@@ -61,9 +61,19 @@ impl Released {
     /// The release of `version` of the template; one it has no release of is
     /// `404 version-not-found`, as a link to it from no template is refused.
     pub fn find(library: &GitLibrary, name: &str, version: &Version) -> Result<Self, ApiError> {
-        let reference = TemplateReference::at(name, version.clone()).map_err(refusal::library)?;
-        let releases = Releases::read(library, &reference).map_err(refusal::store)?;
-        match releases.find(version).cloned() {
+        let template = checked_name(name)?;
+        let releases = Releases::of_template(library, &template).map_err(refusal::store)?;
+        let reference = template.at(version.clone());
+        Self::of_read(reference, releases.find(version).cloned())
+    }
+
+    /// A release a read reported: none for a reference that names a version is a version the
+    /// template has no release of.
+    pub fn of_read(
+        reference: TemplateReference,
+        release: Option<Release>,
+    ) -> Result<Self, ApiError> {
+        match release {
             Some(release) => Ok(Self { reference, release }),
             None => Err(refusal::library(LibraryError::UnknownVersion {
                 reference,
@@ -78,21 +88,7 @@ impl Released {
         &self,
         library: &'a GitLibrary,
     ) -> Result<Box<dyn LibraryStore + 'a>, ApiError> {
-        let opened = library.open_commit(&self.release.commit);
-        match opened.map_err(|error| unreadable(error.to_string()))? {
-            Some(at_commit) => Ok(at_commit.library),
-            None => Err(unreadable(self.lost_commit())),
-        }
-    }
-
-    /// The release names its commit by the full id, so a commit not found is gone from the
-    /// library, never another one.
-    fn lost_commit(&self) -> String {
-        format!(
-            "`{}` was released at the commit `{}`, which the library no longer holds; restore that commit from a copy of the library",
-            escaped(&self.reference.to_string()),
-            self.release.commit
-        )
+        open_release(library, &self.reference, &self.release).map_err(refusal::store)
     }
 }
 
@@ -120,10 +116,6 @@ impl ReadAt {
     }
 }
 
-fn unreadable(message: String) -> ApiError {
-    refusal::store(StoreError(message))
-}
-
 #[derive(Serialize)]
 struct TemplateVersions {
     template: Label,
@@ -147,7 +139,7 @@ pub async fn list_template_versions(
         let library = open_library(&state)?;
         let releases = releases_of(&library, &query.name)?;
         if releases.latest().is_none() {
-            read_text(&library, &query.name)?;
+            refuse_unknown_template(&library, &query.name)?;
         }
         ok(TemplateVersions {
             template: Label::of(&query.name),
@@ -159,9 +151,21 @@ pub async fn list_template_versions(
 
 /// The name read as a whole (`team@2.0` is the template `team@2.0`), as `ctxm show` reads it.
 fn releases_of(library: &GitLibrary, name: &str) -> Result<Releases, ApiError> {
+    let template = checked_name(name)?;
+    Releases::of_template(library, &template).map_err(refusal::store)
+}
+
+/// The server's one way to a checked template name for a release: the API's name check, then
+/// the core's.
+pub fn checked_name(name: &str) -> Result<CheckedName, ApiError> {
     check_name(name)?;
-    let name = CheckedName::parse(name).map_err(refusal::library)?;
-    Releases::of_template(library, &name).map_err(refusal::store)
+    CheckedName::parse(name).map_err(refusal::library)
+}
+
+/// A template with no release is still a template: one the library does not hold is
+/// `404 template-not-found`.
+fn refuse_unknown_template(library: &GitLibrary, name: &str) -> Result<(), ApiError> {
+    read_text(library, name).map(drop)
 }
 
 fn answer(release: &Release) -> ReleaseAnswer {

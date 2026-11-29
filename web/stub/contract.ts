@@ -5,9 +5,10 @@ import type { ComposeRequest, DescriptionRequest } from "../src/lib/api/types.ts
 import { CREATING, EDITING } from "./author-checks.ts";
 import { StubAuthoring } from "./authoring.ts";
 import { ContractExamples } from "./examples.ts";
+import { unsupportedBody } from "./guard.ts";
 import { StubLibrary } from "./library.ts";
 import { refusal, type StubResponse, shownOf, templateNotFound } from "./names.ts";
-import { NAME_ONLY, PATH_ONLY, parameterRefusal, queryRefusal } from "./parameters.ts";
+import { queryRefusal } from "./parameters.ts";
 import { ProjectRoutes } from "./project-routes.ts";
 import type { StubProjects } from "./projects.ts";
 import { gitNameRefusal } from "./template-names.ts";
@@ -56,7 +57,7 @@ export class ContractStub {
     const url = new URL(request.url, "http://127.0.0.1");
     const projects = url.pathname.startsWith("/api/v1/projects");
     const routed = () => (projects ? this.#projectRoutes.answer(request, url) : this.#route(request, url));
-    return queryRefusal(this.examples, request.method, url) ?? routed();
+    return unsupportedBody(this.examples, request, url) ?? queryRefusal(this.examples, request.method, url) ?? routed();
   }
 
   #route(request: StubRequest, url: URL): StubResponse {
@@ -74,13 +75,13 @@ export class ContractStub {
       case "GET /api/v1/templates/versions":
         return this.#versions.list(url);
       case "GET /api/v1/fragments":
-        return parameterRefusal(url, PATH_ONLY) ?? fragmentAnswer(query, this.library.fragment(query));
+        return fragmentAnswer(query, this.library.fragment(query));
       case "POST /api/v1/templates/compose":
         return this.#compose(request);
       case "POST /api/v1/templates/description":
         return this.#describe(request);
       case "GET /api/v1/templates/edit":
-        return parameterRefusal(url, NAME_ONLY) ?? gitNameRefusal(query) ?? this.#authoring.read(query);
+        return gitNameRefusal(query) ?? this.#authoring.read(query);
       case "POST /api/v1/templates/new":
         return this.#jsonOnly(request, "createTemplate") ?? this.#authoring.save(request.body, CREATING);
       case "POST /api/v1/templates/edit":

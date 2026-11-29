@@ -12,6 +12,7 @@ use ctxm_e2e::release_tags::{release, ReleaseTag};
 use ctxm_e2e::server_sandbox::{Reply, Served};
 use serde_json::{json, Value};
 
+use super::cli::records;
 use super::draft_support::ask;
 use super::oracle::contract;
 
@@ -98,19 +99,18 @@ pub fn lose_newest_python(sandbox: &ApplySandbox) -> String {
     tree
 }
 
-/// A plan reply for the sandbox's project, with every file of the home and the library as it
-/// was before the request.
-pub fn asked(sandbox: &ApplySandbox, path: &str) -> Reply {
-    let server = Served::start(sandbox);
+/// A plan reply of `server` for the sandbox's project, with every file of the home and the
+/// library as it was before the request.
+pub fn asked(server: &Served, sandbox: &ApplySandbox, path: &str) -> Reply {
     let before = snapshots(sandbox, sandbox.home());
-    let reply = ask(&server, sandbox, path);
+    let reply = ask(server, sandbox, path);
     assert_eq!(snapshots(sandbox, sandbox.home()), before, "{path} wrote");
     reply
 }
 
 /// The body of a plan reply that answered, checked against the contract.
-pub fn answered(sandbox: &ApplySandbox, (path, operation): (&str, &str)) -> Value {
-    let reply = asked(sandbox, path);
+pub fn answered(server: &Served, sandbox: &ApplySandbox, (path, operation): (&str, &str)) -> Value {
+    let reply = asked(server, sandbox, path);
     assert_eq!(reply.status, 200, "{}", reply.text());
     contract().check(operation, &reply)
 }
@@ -120,11 +120,44 @@ pub fn answered(sandbox: &ApplySandbox, (path, operation): (&str, &str)) -> Valu
 pub fn group_of(clashing: &Clashing, removed_by: Value) -> Value {
     json!({
         "template": plain(clashing.template),
-        "replaced": { "kind": "version", "version": "2.0", "commit": null },
-        "used": { "kind": "version", "version": "3.0", "commit": null },
+        "replaced": { "kind": "version", "version": "2.0" },
+        "used": { "kind": "version", "version": "3.0" },
         "removedBy": removed_by,
         "entries": [{ "fragment": plain(clashing.fragment), "target": plain(clashing.target) }],
     })
+}
+
+/// The fields of the `clash` record `ctxm status --porcelain` prints for a reply's group
+/// (`docs/cli.md`): what the reply shows, in the record's order.
+pub fn porcelain_clash(group: &Value) -> Vec<String> {
+    let shown = |label: &Value| label["shown"].as_str().expect("a label").to_string();
+    let mut fields = vec![shown(&group["template"])];
+    fields.extend(pin_fields(&group["replaced"]));
+    fields.extend(pin_fields(&group["used"]));
+    let remedy = &group["removedBy"];
+    fields.extend(match remedy.is_null() {
+        true => [String::new(), String::new()],
+        false => [shown(&remedy["release"]), shown(&remedy["links"])],
+    });
+    for entry in group["entries"].as_array().expect("entries") {
+        fields.extend([shown(&entry["fragment"]), shown(&entry["target"])]);
+    }
+    fields
+}
+
+/// A pin's word, then its version or its commit, or nothing for a pin with neither.
+fn pin_fields(pin: &Value) -> [String; 2] {
+    let text = |field: &Value| field.as_str().unwrap_or_default().to_string();
+    let named = match pin["version"].is_null() {
+        true => text(&pin["commit"]),
+        false => text(&pin["version"]),
+    };
+    [text(&pin["kind"]), named]
+}
+
+/// The `clash` records `ctxm status` prints for the project.
+pub fn status_clashes(sandbox: &ApplySandbox) -> Vec<Vec<String>> {
+    records(&sandbox.run(&["--porcelain", "status"]), "clash")
 }
 
 /// A label of text the core shows as it is written.

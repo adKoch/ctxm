@@ -18,17 +18,19 @@ The rules are in `README.md` (ADR-008); this page is how TSK-018 built them.
   refused without the token or for a foreign Host or Origin, then written from the UI);
   `server_library_write_guards.rs` does the same for the library writes, plus a form body and other methods.
   The contract binary holds the guard tests of the template check: `crates/server/tests/contract/author_check_guards.rs`
-  (raw hostile requests, see `../server-tests.md`). The 415 for a non-JSON body comes before any extractor's 400, an order
-  the stub copies.
+  (raw hostile requests, see `../server-tests.md`). The 415 for a non-JSON body comes before any extractor's 400 (the query's included), an order the stub copies: `web/stub/guard.ts` answers it before `queryRefusal`.
   Checks run in that order, so a test of one rule sends only that construct: a foreign Origin hides the OPTIONS
   rule (TSK-018 review).
 - **Closed queries** (network-security rules 1 and 3): past the guard, every operation reads its query through
   `Params<T>` (`crates/server/src/api/request.rs`), before the body and before the operation runs. A field `T` does
-  not declare is `400 bad-request` with the message "unknown query parameter `x`", the name escaped and the value
-  never shown; a field given twice is "a query parameter is given twice". The declared names are read from `T`'s
+  not declare is `400 bad-request` with the one-line message `unknown query parameter "x"`, the name escaped, quoted
+  and cut after 40 printed characters, so a backtick or a long name cannot break out of the line, and the value never
+  shown; a field given twice is "a query parameter is given twice"; a required one left out is `missing query parameter
+  "name"` (its name is the contract's); a value the deserializer cannot read is "a query parameter has a value the
+  operation cannot read", with no axum text (`request/words.rs`). The declared names are read from `T`'s
   `Deserialize` (`request/declared.rs`), and `T` keeps `deny_unknown_fields` as well. An operation that declares none takes
   `_: Params<NoParameters>`; a new operation takes one of the two and lists `400` in the contract. The stub's
-  `queryRefusal` (`web/stub/parameters.ts`) reads each operation's parameters from the contract and says the same
-  words. Tests: `query_fields.rs` (`../server-tests.md`).
+  `queryRefusal` (`web/stub/parameters.ts`) reads each operation's parameters, required or not, from the contract and says the same
+  words; no operation's list is written by hand there. Tests: `query_fields.rs` (`../server-tests.md`).
 
 See `../local-server.md`.
