@@ -244,3 +244,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 10:33: T5-defects review r1 PASS (all 8 drivers ok; D2/D3 seeded break fails the new driver); inspector r1 running. 4Kc fix r2 running.
 - 10:35: T5-defects r1: inspector 1 blocking (known); fix r1 running (round 1 of 3). 4Kc fix r2 running.
 - 10:39: 4Kc fix r2 done (f33e1f49); inspector r3 running (round 3 of 3). T5-defects fix r1 running.
+- 10:45: 4Kc merged (8f975119). 4Kd started (standard-worker, ../context-manager-wt/REQ-010-4Kd-pin-refusals-name-template from 8f975119). T5-defects fix r1 running. Then docs-files-followups; T-4 after 4Kd.
