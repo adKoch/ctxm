@@ -12,6 +12,7 @@ import Badge from "../lib/ui/Badge.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
+import WarningNote from "../lib/ui/WarningNote.svelte";
 import { base64Length } from "../lib/visible";
 
 let { context, path }: { context: ScreenContext; path: Label } = $props();
@@ -29,16 +30,16 @@ const fragment = $derived(context.api.getFragment(path.raw));
     <p>Loading the fragment…</p>
   {:then found}
     {#if found.executable}
-      <p class="mark" role="note">
+      <WarningNote role="note" hook="mark">
         <Badge tone="danger">EXECUTABLE</Badge>
         This file is applied with its executable flag set.
-      </p>
+      </WarningNote>
     {/if}
     {#if found.withheld}
-      <p class="withheld" role="note">
+      <WarningNote role="note" hook="withheld">
         The content of this path is withheld: it is on ctxm's denylist of secret files (such as <code>.env</code>
         and <code>*.key</code>). Open it in your editor or with the ctxm command line (<code>ctxm diff</code>).
-      </p>
+      </WarningNote>
     {:else if found.kind === "directory"}
       <Card>
         {#snippet header()}
@@ -78,12 +79,5 @@ h3 {
 }
 .files li {
   padding: var(--space-1) 0;
-}
-.mark,
-.withheld {
-  border-left: 4px solid var(--color-warning-border);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface);
-  border-radius: var(--radius-sm);
 }
 </style>

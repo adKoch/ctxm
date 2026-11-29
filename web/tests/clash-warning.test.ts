@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { CLASH_HOSTILE_TEMPLATE } from "../stub/clash-cases.ts";
 import { ContractStub, GAME, SEVERAL } from "../stub/contract.ts";
-import { labelled, type Mounted, openAddress, reloadApp, settle, texts } from "./helpers.ts";
+import { labelled, type Mounted, noteSaying, openAddress, reloadApp, settle, texts } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -23,7 +23,7 @@ function groupTexts(root: HTMLElement): string[] {
 
 /** The text of the status note that says the clashes were not read, if the screen shows one. */
 function unreadNote(root: HTMLElement): string | undefined {
-  return texts(root, '[role="status"]').find((text) => text.includes("clashes not read"));
+  return noteSaying(root, "status", "clashes not read");
 }
 
 describe("the clash warning", () => {

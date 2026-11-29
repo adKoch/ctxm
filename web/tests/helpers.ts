@@ -159,6 +159,11 @@ export function texts(root: HTMLElement, selector: string): string[] {
   return [...root.querySelectorAll(selector)].map((element) => element.textContent ?? "");
 }
 
+/** The text of the first note with the role (`status` or `note`) that says the words; undefined when none does. */
+export function noteSaying(root: HTMLElement, role: "status" | "note", words: string): string | undefined {
+  return texts(root, `[role="${role}"]`).find((text) => text.includes(words));
+}
+
 /** The text of the screen's heading. */
 export function heading(mounted: Mounted): string {
   return mounted.root.querySelector("h2")?.textContent ?? "";

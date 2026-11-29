@@ -1,7 +1,7 @@
 // How the UI words a project's parts, a draft's lines and a clash's pins, as the CLI does where it names them
 // (`ctxm status`, `ctxm draft show`): the project's own layer is "the project's own", never the lock's `.`; a line on
 // disk already is "already in the file"; a file a dropped part leaves behind is "kept as it is; no longer managed"
-// (wiki: cli/draft-command/README.md). A pin is the screen's own: a version, a commit, or the library as opened.
+// (wiki: cli/draft-command/README.md). A clash's pin is worded here too: a version, a commit, or the library as opened.
 
 import type { ClashPin } from "../api/clash-types";
 import type { LineSource, PreviewedFile } from "../api/draft-types";

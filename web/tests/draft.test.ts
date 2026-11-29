@@ -4,7 +4,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { DRAFT_HOSTILE_FILE, GAME, LINKED_TEMPLATE, SEVERAL } from "../stub/contract.ts";
-import { click, type Mounted, openAddress, texts } from "./helpers.ts";
+import { click, type Mounted, noteSaying, openAddress, texts } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
@@ -24,9 +24,7 @@ function sources(root: HTMLElement): string[] {
 
 /** The text of the status note that says the library moved since the draft, or "" when there is none. */
 function libraryChangedNote(root: HTMLElement): string {
-  return (
-    texts(root, '[role="status"]').find((text) => text.includes("The library changed since the draft was made")) ?? ""
-  );
+  return noteSaying(root, "status", "The library changed since the draft was made") ?? "";
 }
 
 function row(root: HTMLElement, path: string): Element | undefined {
@@ -81,7 +79,9 @@ describe("the draft screen", () => {
     expect(row(app.root, "CLAUDE.md")?.querySelector(".unmanaged")).toBeNull();
 
     await click(app.root, "show docs.md");
-    expect(texts(app.root, '[role="note"]').join("\n")).toContain("kept as it is; no longer managed");
+    expect(noteSaying(app.root, "note", "kept as it is; no longer managed")).toContain(
+      "kept as it is; no longer managed",
+    );
     expect(sources(app.root)).toEqual(["already in the file"]);
     expect(app.root.querySelector(".no-difference")).not.toBeNull();
   });

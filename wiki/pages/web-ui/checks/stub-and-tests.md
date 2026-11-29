@@ -44,3 +44,8 @@ The stub of the template versions, the closed queries and the plan clashes: `stu
   and the name through `shownOf` (TSK-097). `client.test.ts` tests the client itself and the library writes;
   `client-authoring.test.ts` the template editor's read, saves and check (TSK-095). Both get their client from
   `helpers.ts` `recordingClient` (the stub behind a client that records each fetch), which `reloadApp` uses too.
+- The stub follows the server's guard and queries where tests pin it (`stub-follows-server.test.ts`): a body that is
+  not JSON is 415 on any method and path; a parameter's `enum` is read inline or behind a `$ref`; a `save` word the
+  stub has no checks for is refused. `shownOf` follows the core's `escaped` over `tests/shared/escaped-vector.tsv`
+  (`escaped-vector.test.ts`; the core's side is `crates/core/src/library/tests/escaped_vector.rs`): where they differ the
+  stub follows the core (a NUL prints `\0`, a combining mark and an unassigned code point as `\u{..}`).
