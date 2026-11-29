@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use axum::extract::rejection::{JsonRejection, QueryRejection};
+use axum::extract::rejection::JsonRejection;
 use axum::extract::{FromRequest, FromRequestParts, Query, Request};
 use axum::http::request::Parts;
 use axum::http::StatusCode;
@@ -14,8 +14,10 @@ use serde::Deserialize;
 
 use super::ApiError;
 use declared::declared_fields;
+use missing::first_missing_field;
 
 mod declared;
+mod missing;
 mod words;
 
 /// The query parameters, raw and percent-decoded (`docs/api/README.md`, Operations). Every
@@ -35,7 +37,7 @@ impl<S: Send + Sync, T: DeserializeOwned> FromRequestParts<S> for Params<T> {
         let query = Query::<T>::from_request_parts(parts, state).await;
         query
             .map(|Query(params)| Self(params))
-            .map_err(|rejection| rejected_query(rejection, declared))
+            .map_err(|_| rejected_query::<T>(&fields))
     }
 }
 
@@ -52,14 +54,10 @@ fn check_declared(fields: &[(String, String)], declared: &[&str]) -> Result<(), 
     Ok(())
 }
 
-/// What the deserializer refused: a declared field left out is named, anything else is a value
+/// What the deserializer refused: a required field left out is named, anything else is a value
 /// it could not read, which is never echoed (the deserializer's own text would quote it).
-fn rejected_query(rejection: QueryRejection, declared: &[&str]) -> ApiError {
-    let text = rejection.body_text();
-    let missing = declared
-        .iter()
-        .find(|field| text.ends_with(&format!("missing field `{field}`")));
-    match missing {
+fn rejected_query<T: DeserializeOwned>(fields: &[(String, String)]) -> ApiError {
+    match first_missing_field::<T>(fields) {
         Some(field) => words::missing_parameter(field),
         None => words::unreadable_value(),
     }

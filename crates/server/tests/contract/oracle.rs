@@ -87,15 +87,14 @@ impl Contract {
         example.clone()
     }
 
-    /// The names of the query parameters `operation` declares, each with whether it is required.
-    pub fn query_parameters(&self, operation: &str) -> Vec<(String, bool)> {
+    /// The names of the query parameters `operation` declares as required.
+    pub fn required_query_parameters(&self, operation: &str) -> Vec<String> {
         let parameters = self.operation(operation)["parameters"].as_array();
         let parameters = parameters.into_iter().flatten().map(|it| self.resolved(it));
         let query = parameters.filter(|parameter| parameter["in"] == "query");
-        let named =
-            query.map(|parameter| (parameter["name"].as_str(), parameter["required"].as_bool()));
-        named
-            .map(|(name, required)| (name.expect("a name").to_string(), required == Some(true)))
+        let required = query.filter(|parameter| parameter["required"].as_bool() == Some(true));
+        required
+            .map(|parameter| parameter["name"].as_str().expect("a name").to_string())
             .collect()
     }
 

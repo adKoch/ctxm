@@ -28,7 +28,8 @@ const NEVER_SHOWN: [&str; 2] = ["kept-out", "\u{1b}"];
 
 /// catches: an operation of the contract, whatever its tag, answering or writing as if a query
 /// it does not accept were fine: a compose, description, template or resolution stored with
-/// `&evil=1` on its address, or a reply that echoes a value, a backtick or a name of any length.
+/// `&evil=1` on its address, a field given twice or a required field left out; or a reply that
+/// echoes a value, a backtick or a name of any length, or names the wrong field as missing.
 #[test]
 fn every_operation_refuses_a_query_it_does_not_accept_and_writes_nothing() {
     let served = ServedMachine::start();
@@ -47,9 +48,8 @@ fn assert_every_operation_called(calls: &[Call]) {
 }
 
 /// Every call, with each of `FIELDS` and a very long name added, with its first declared field
-/// given twice and without each field it requires, is refused as `bad-request`; a read with its
-/// required fields alone is answered; the home (with its projects and registry) and the library
-/// are as they were.
+/// given twice and without each field it requires, is refused as `bad-request`; the home (with its
+/// projects and registry) and the library are as they were.
 fn assert_each_refused(served: &ServedMachine, calls: &[Call]) {
     let sandbox = &served.machine.sandbox;
     let before = snapshots(sandbox, sandbox.home());
@@ -57,7 +57,6 @@ fn assert_each_refused(served: &ServedMachine, calls: &[Call]) {
         assert_undeclared_refused(served, call);
         assert_repeated_refused(served, call);
         assert_missing_refused(served, call);
-        assert_read_answered(served, call);
     }
     let after = snapshots(sandbox, sandbox.home());
     assert_eq!(after, before, "a refusal wrote");
@@ -106,11 +105,16 @@ fn assert_missing_refused(served: &ServedMachine, call: &Call) {
     }
 }
 
-/// A read sent with its required fields alone gets past its query, so an optional field is never
-/// refused as missing: a reply the contract lists, and no `400` (a draft read may still answer
-/// that the project has no draft). A write is not sent: it would store.
-fn assert_read_answered(served: &ServedMachine, call: &Call) {
-    if call.method == "GET" {
+/// catches: a read refused as missing a field it does not require, so an optional field must be
+/// sent: each read with its required fields alone gets a reply the contract lists, and no `400` (a
+/// draft read may still answer that the project has no draft). A write is not sent: it would store.
+#[test]
+fn a_read_with_its_required_fields_alone_is_answered() {
+    let served = ServedMachine::start();
+    let mut calls = library_calls(&served);
+    calls.extend(project_calls(&served));
+
+    for call in calls.iter().filter(|call| call.method == "GET") {
         let reply = served.server.get(&call.target);
         assert_ne!(reply.status, 400, "{}: {}", call.target, reply.text());
         contract().check(call.operation, &reply);
@@ -134,9 +138,10 @@ fn an_undeclared_parameter_is_refused_as_the_contracts_example_is() {
 
 /// The names the contract marks required for the call's operation.
 fn required_fields(call: &Call) -> BTreeSet<String> {
-    let parameters = contract().query_parameters(call.operation).into_iter();
-    let required = parameters.filter(|(_, required)| *required);
-    required.map(|(name, _)| name).collect()
+    contract()
+        .required_query_parameters(call.operation)
+        .into_iter()
+        .collect()
 }
 
 /// The call's path and query with `extra` added to the query.
