@@ -1,10 +1,11 @@
 //! A template that links another without a version is unversioned only once releasing it would
 //! write a newer version of that link (main's decision 1 on 3F), and says so.
 
-use super::{content, version, warnings, MemoryLibrary};
+use super::{content, version, warnings, MemoryLibrary, MemoryStore};
 use crate::library::{ChangeSinceLatest, LibraryWarning};
 
 const LINKS_CODING: &str = "[[entry]]\nlink = \"coding\"\n";
+const LINKS_GHOST: &str = "[[entry]]\nlink = \"ghost\"\n";
 
 /// `coding` and `python` released while `coding@2.0` is the latest: the release holds the link
 /// as `template release` writes it, `coding@2.0`; the library links `coding` without a version.
@@ -83,4 +84,22 @@ fn a_link_the_release_left_without_a_version_is_no_edit() {
     let warned = warnings(&library);
 
     assert_eq!(warned, [python_unversioned(ChangeSinceLatest::NewerLinks)]);
+}
+
+// catches: a template whose every link without a version the release left without a version too
+// reported as edited once a linked template is released, when its owner changed nothing.
+#[test]
+fn links_all_left_without_a_version_by_the_release_are_no_edit() {
+    let linking_ghost = |library: MemoryStore| library.with_template("python", LINKS_GHOST);
+    let library = MemoryLibrary::new(linking_ghost(content(b"Rule.\n")))
+        .with_release("python", "1.0", 100)
+        .with_commit(linking_ghost(content(b"Rule.\n")).with_template("ghost", LINKS_CODING))
+        .with_release("ghost", "1.0", 200);
+
+    let warned = warnings(&library);
+
+    assert!(
+        warned.contains(&python_unversioned(ChangeSinceLatest::NewerLinks)),
+        "{warned:?}"
+    );
 }

@@ -1,7 +1,7 @@
 //! A template the status cannot read is listed, and the others still come (the owner's answer
 //! to Q-O18, "List and go on"); a store that cannot be read still ends the status.
 
-use super::{content, library_after_edit, warnings, MemoryLibrary};
+use super::{content, library_after_edit, warnings, MemoryLibrary, FRAGMENT_ENTRY};
 use crate::library::{library_warnings, Library, LibraryError, LibraryWarning, ReleaseStore};
 
 fn names_and_words(warned: &[LibraryWarning]) -> Vec<(&str, &'static str)> {
@@ -18,15 +18,16 @@ fn template_of(warning: &LibraryWarning) -> &str {
     }
 }
 
+const INVALID_TOML: &str = "[[entry]\nlink = \"coding\"\n";
+
 const THE_OTHERS: [(&str, &str); 2] = [("coding", "unversioned"), ("python", "links-older")];
 
 // catches: an unreleased draft whose `template.toml` is not TOML ending the whole status, or
 // left out of it.
 #[test]
 fn an_unreleased_draft_with_invalid_toml_is_listed_and_the_others_still_come() {
-    let library = library_after_edit().with_commit(
-        content(b"Rule edited.\n").with_template("draft", "[[entry]\nlink = \"coding\"\n"),
-    );
+    let library = library_after_edit()
+        .with_commit(content(b"Rule edited.\n").with_template("draft", INVALID_TOML));
 
     let warned = warnings(&library);
 
@@ -103,14 +104,34 @@ fn a_template_with_a_reserved_variable_name_is_listed_as_unreadable() {
     ));
 }
 
-// catches: a latest release whose `template.toml` is invalid ending the status, or left out of it.
+// catches: a released template whose `template.toml` is invalid now ending the status, or left
+// out of it.
 #[test]
-fn a_latest_release_with_invalid_toml_is_listed_as_unreadable() {
-    let library = released_with("[[entry]\nlink = \"coding\"\n");
+fn a_released_template_with_invalid_toml_now_is_listed_as_unreadable() {
+    let library = released_with(INVALID_TOML);
 
     let warned = of_draft(&library);
 
     assert_eq!(names_and_words(&warned), [("draft", "unreadable")]);
+}
+
+// catches: a latest release whose `template.toml` is invalid, under a valid one now, ending the
+// status, or left out of it.
+#[test]
+fn a_latest_release_with_invalid_toml_under_a_valid_one_now_is_listed_and_the_status_goes_on() {
+    let draft = |text: &str| content(b"Rule.\n").with_template("draft", text);
+    let library = MemoryLibrary::new(draft(INVALID_TOML))
+        .with_release("draft", "1.0", 100)
+        .with_commit(draft(FRAGMENT_ENTRY));
+
+    let warned = warnings(&library);
+
+    let expected = [
+        ("coding", "unreleased"),
+        ("draft", "unreadable"),
+        ("python", "unreleased"),
+    ];
+    assert_eq!(names_and_words(&warned), expected);
 }
 
 // catches: the line naming the template twice, a written `\n` read as a line break, or a line

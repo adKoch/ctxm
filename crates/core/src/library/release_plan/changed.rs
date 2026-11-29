@@ -36,8 +36,9 @@ pub(crate) fn changed_since(
 
 /// Whether the template, each link without a version written as the version `latest` links it
 /// at, is exactly its files at `latest`: then nothing the owner wrote changed, and only the
-/// linked templates' newer versions make it differ. `false` when it has no link without a
-/// version, or `latest` has no link with a version to the same template at that entry.
+/// linked templates' newer versions make it differ. A link `latest` left without a version too
+/// is compared as written. `false` when it has no link without a version, or `latest` has no
+/// link to the same template at that entry.
 pub(crate) fn only_links_moved(
     library: Library<'_>,
     template: &TemplateName,
@@ -81,7 +82,7 @@ fn passed_on(error: ReleasePlanError) -> LibraryError {
 }
 
 /// The written text with each link without a version written as `latest`'s text links it;
-/// `None` when there is no such link, or one is not linked with a version there.
+/// `None` when there is no such link, or one is not linked to the same template there.
 fn written_as_released(
     library: Library<'_>,
     template: &TemplateName,
@@ -93,7 +94,7 @@ fn written_as_released(
     let Some(released) = content.read_template(template.as_str())? else {
         return Ok(None);
     };
-    let pinned = pins_in(template, &written, &released).filter(|pinned| !pinned.is_empty());
+    let pinned = pins_in(template, &written, &released);
     Ok(pinned.and_then(|pinned| write_links(template, &written, &pinned).ok()))
 }
 
@@ -108,13 +109,18 @@ enum LinkSince {
 }
 
 /// For each link without a version in `written`, the link with a version to the same template
-/// at its entry in `released`; a link the release left without a version stays as written;
-/// `None` when one has no link to the same template there.
+/// at its entry in `released`; a link the release left without a version stays as written, so
+/// the list may be empty. `None` when `written` has no link without a version, or one has no
+/// link to the same template there.
 fn pins_in(template: &TemplateName, written: &str, released: &str) -> Option<Vec<PinnedLink>> {
     let now = Manifest::parse(template.as_str(), written).ok()?;
     let then = Manifest::parse(template.as_str(), released).ok()?;
+    let versionless = versionless_links(&now);
+    if versionless.is_empty() {
+        return None;
+    }
     let mut pinned = Vec::new();
-    for (entry, linked) in versionless_links(&now) {
+    for (entry, linked) in versionless {
         match link_since(&then, entry, &linked) {
             LinkSince::Pinned(link) => pinned.push(link),
             LinkSince::AsWritten => {}
