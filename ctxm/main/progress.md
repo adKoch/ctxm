@@ -269,3 +269,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 14:58: pre-RC fixes review r1 PASS; inspector r1 running.
 - 14:59: pre-RC fixes r1: 0 blocking, 7 nits; fix r1 on the same branch before the merge.
 - 15:09: pre-RC fixes fix r1 done (d8cfdfcc); inspector r2 running.
+- 15:16: pre-RC fixes merged (b1df11e9). Final test running (release-tester). Next: RC v0.8.0-rc.1 and its record.
