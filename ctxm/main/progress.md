@@ -254,3 +254,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 11:10: T5-defects merged (597f749d). In flight: 4Kd fix r1. Next: 4Kd, then docs-files-followups ∥ T-4 (after 4Kd).
 - 11:27: 4Kd fix r1 done (8aa1426f); inspector r2 running.
 - 11:37: 4Kd merged (62d3ccfa). T-4 started (release-tester, 62d3ccfa). docs-files-followups started (problem-solver, ../context-manager-wt/v0.8-docs-files-followups). Then W3 after T-4, AD-T-C, 6A, final test, RC.
+- 11:46: T-4 PASSED (62d3ccfa). AD-C6/AD-T-C wait for the owner's review at the RC (AD-B5 ruling). Running: docs-files-followups. Next: W3, 6A, final test, RC.
