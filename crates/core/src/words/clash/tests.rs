@@ -41,8 +41,8 @@ fn place_of_state(state: &PlanClashes) -> usize {
 }
 
 /// catches: a pin whose word is missing from `pin_words` (a new pin given another pin's place),
-/// or a word listed that no pin prints, so the list compared with the contract's `PinKind` and
-/// the web types differs from what a `clash` record can say.
+/// or a word listed that no pin prints, so the list compared with the contract's `ClashPin` kinds
+/// and the web types differs from what a `clash` record can say.
 #[test]
 fn the_pin_words_are_the_names_of_every_pin_each_once() {
     let pins = every_pin();

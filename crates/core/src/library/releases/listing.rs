@@ -1,8 +1,8 @@
 //! A template's releases in the order every list uses, and the library read at one of them:
 //! the logic on top of the port, so no adapter orders releases or resolves a version. Each
 //! takes the template as a checked type, a `TemplateReference` or a `TemplateName`, so its
-//! name was checked before the store sees it. `Releases::read` and `Releases::of_template`
-//! list the same releases; only the second reads a name holding `@` as a whole.
+//! name was checked before the store sees it. `Releases::of_template` reads a name holding `@`
+//! as a whole.
 
 use super::{LibraryAtCommit, OpenCommitError, Release, ReleaseStore, TemplateName};
 use crate::library::paths::escaped;
@@ -16,26 +16,13 @@ pub struct Releases {
 }
 
 impl Releases {
-    /// Reads the releases of the template the reference names, and orders them. A version the
-    /// reference names plays no part: `coding@2.0` reads every release of `coding`.
-    pub fn read(
-        store: &dyn ReleaseStore,
-        template: &TemplateReference,
-    ) -> Result<Self, StoreError> {
-        Self::ordered(store, template.name())
-    }
-
     /// Reads the releases of a template named on its own, as a whole: `team@2.0` is the
     /// template `team@2.0`, whose releases are `team@2.0@1.1` and the like.
     pub fn of_template(
         store: &dyn ReleaseStore,
         template: &TemplateName,
     ) -> Result<Self, StoreError> {
-        Self::ordered(store, template.as_str())
-    }
-
-    fn ordered(store: &dyn ReleaseStore, name: &str) -> Result<Self, StoreError> {
-        let mut latest_first = store.list_releases(name)?;
+        let mut latest_first = store.list_releases(template.as_str())?;
         // A rank holds the version's text, so each is built once, not once per comparison.
         latest_first.sort_by_cached_key(Release::rank);
         Ok(Self { latest_first })

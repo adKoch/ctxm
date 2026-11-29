@@ -143,8 +143,8 @@ pub fn resolve(error: ResolveError) -> ApiError {
 pub fn update(error: UpdateError) -> ApiError {
     match &error {
         UpdateError::Pin(_)
-        | UpdateError::UnknownCommit(_)
-        | UpdateError::Commit(_)
+        | UpdateError::UnknownCommit { .. }
+        | UpdateError::Commit { .. }
         | UpdateError::NotApplied(_)
         | UpdateError::Plan(_) => plan_refused(error.to_string()),
     }

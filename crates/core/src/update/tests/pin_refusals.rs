@@ -38,7 +38,11 @@ fn a_commit_that_is_no_commit_of_the_library_is_refused() {
 
         let error = library.plan(&project, "a", to).unwrap_err();
 
-        assert_eq!(error, UpdateError::UnknownCommit(hostile.to_string()));
+        let unknown = UpdateError::UnknownCommit {
+            template: "a".to_string(),
+            commit: hostile.to_string(),
+        };
+        assert_eq!(error, unknown);
     }
 }
 
@@ -54,7 +58,11 @@ fn an_abbreviation_that_fits_several_commits_is_refused_as_ambiguous() {
     let ambiguous = OpenCommitError::Ambiguous {
         commit: SHARED_PREFIX.to_string(),
     };
-    assert_eq!(error, UpdateError::Commit(ambiguous));
+    let refused = UpdateError::Commit {
+        template: "a".to_string(),
+        error: ambiguous,
+    };
+    assert_eq!(error, refused);
 }
 
 // catches: a template left where it is whose release now names another commit, read as the

@@ -14,10 +14,16 @@ pub enum ApplyError {
     /// The template has no release to apply or draft at (REQ-010 D7): the owner releases it, or
     /// names a commit on purpose.
     NeverReleased(String),
-    /// A pin names a commit the library does not hold.
-    UnknownCommit(String),
-    /// A commit id is an abbreviation that fits several commits.
-    Commit(Box<OpenCommitError>),
+    /// A pin of the template names a commit the library does not hold.
+    UnknownCommit {
+        template: String,
+        commit: String,
+    },
+    /// A commit id of the template's pin is an abbreviation that fits several commits.
+    Commit {
+        template: String,
+        error: Box<OpenCommitError>,
+    },
     /// A template is pinned to a version whose release moved or is gone: it is not read.
     Pin(Box<PinError>),
     Library(LibraryError),
@@ -45,12 +51,15 @@ impl fmt::Display for ApplyError {
                 "template `{}` was never released; release it with `ctxm template release` or name a library commit with `--commit <id>`",
                 escaped(template)
             ),
-            Self::UnknownCommit(commit) => write!(
+            Self::UnknownCommit { template, commit } => write!(
                 formatter,
-                "the library holds no commit `{}`; name a commit by its id, never a branch, a tag or a revision",
+                "template `{}`: the library holds no commit `{}`; name a commit by its id, never a branch, a tag or a revision",
+                escaped(template),
                 escaped(commit)
             ),
-            Self::Commit(error) => error.fmt(formatter),
+            Self::Commit { template, error } => {
+                write!(formatter, "template `{}`: {error}", escaped(template))
+            }
             Self::Pin(error) => error.fmt(formatter),
             Self::Library(error) => error.fmt(formatter),
             Self::Render(errors) => write_render_errors(formatter, errors),

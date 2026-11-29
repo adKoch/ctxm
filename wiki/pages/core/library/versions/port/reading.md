@@ -20,8 +20,7 @@ reviewed: 2026-11-28
 
 ## On top of the port
 The core orders the releases and resolves a version, so no adapter does and two adapters cannot disagree.
-- `Releases::read(store, &reference)` holds the releases of the template the reference names, the latest first (`../README.md`, Order and latest): `latest()` is `None` for a template never released, `find(&version)` gives one release, `latest_first()` all of them. The reference's version plays no part.
-- `Releases::of_template(store, &template_name)` is the same for a template named on its own, as a whole: a `TemplateName` ending in `@<version>` (`team@2.0`) is that template, whose releases are `team@2.0@1.1` and the like. A caller with a bare name uses it; the library status does, for the templates its links name (`../status.md`).
+- `Releases::of_template(store, &template_name)` holds the releases of a template named on its own, as a whole, the latest first (`../README.md`, Order and latest): `latest()` is `None` for a template never released, `find(&version)` gives one release, `latest_first()` all of them. A `TemplateName` ending in `@<version>` (`team@2.0`) is that template, whose releases are `team@2.0@1.1` and the like. A caller holding a reference passes `TemplateName::parse(reference.name())`, which drops its version, as the release plan does.
 - `find` takes the version as written: `2.1` does not find `2.1.0`, which is another version.
 - `open_version(store, &reference)` is the library as it was when the referenced version was released: it finds the release and opens its commit. `None` means the template has no such version, or the reference names none: unreleased work is read from the library as it is now.
 - A release whose commit the library does not hold is a `StoreError`. It is never read as a missing version, and never as the library as it is now.

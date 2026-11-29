@@ -7,10 +7,10 @@
 mod review;
 
 use ctxm_core::history::{AppliedTemplate, History};
-use ctxm_core::library::Library;
+use ctxm_core::library::{escaped, Library};
 use ctxm_core::unapply::{self, pin_after, plan_unapplying, TakeOut};
 use ctxm_core::update::UpdatePlan;
-use ctxm_library_git::GitLibrary;
+use ctxm_library_git::{GitLibrary, OpenError};
 
 use super::session::{self, Unapplying};
 use super::Asked;
@@ -29,8 +29,8 @@ pub(super) fn run(
     before: History,
     asked: &Asked,
 ) -> Result<ExitStatus, CliError> {
-    let pin = pin_after(&before, &template.name).expect("another template is left");
-    let library = open_library_at(asked, pin.pin.commit())?;
+    let left = pin_after(&before, &template.name).expect("another template is left");
+    let library = open_library_at(asked, left)?;
     let taking_out = TakingOut {
         library: &library,
         template,
@@ -41,12 +41,21 @@ pub(super) fn run(
 }
 
 /// Finds the library, says which one, and opens it at the commit the templates left are
-/// pinned to.
-fn open_library_at(asked: &Asked, commit: &str) -> Result<GitLibrary, CliError> {
+/// pinned to, the pin of `left`, the first of them.
+fn open_library_at(asked: &Asked, left: &AppliedTemplate) -> Result<GitLibrary, CliError> {
     let location = location::resolve(asked.environment)?;
     asked.output.announce_library(&location)?;
     ensure_exists(&location)?;
-    Ok(GitLibrary::open_at(&location.path, commit)?)
+    GitLibrary::open_at(&location.path, left.pin.commit())
+        .map_err(|error| pin_refused(&left.name, error))
+}
+
+/// A pin the library cannot be opened at is refused naming the template that holds it.
+fn pin_refused(template: &str, error: OpenError) -> CliError {
+    match error {
+        OpenError::NotARepository { .. } => error.into(),
+        pin => CliError::Failed(format!("template `{}`: {pin}", escaped(template))),
+    }
 }
 
 /// One template taken out: the library at the others' pin, the template with its pin, the

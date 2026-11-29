@@ -3,7 +3,7 @@
 //! to `<name>.md` whose text names the state, so whatever reads it shows which state it read.
 //! `versions_listed` reads the releases back as every list shows them.
 
-use ctxm_core::library::{Releases, TemplateReference};
+use ctxm_core::library::{Releases, TemplateName};
 
 use crate::library_repo::{fragment_path, manifest_path, LibraryRepo};
 use crate::release_tags::{release, ReleaseTag};
@@ -98,12 +98,10 @@ fn manifest_of(name: &str) -> String {
 }
 
 /// The template's versions as the core lists them through the git adapter, the latest first.
-/// `template` is a name alone: a name ending in a version reads as that version of a shorter
-/// name, so ask the adapter itself (`list_releases`) for such a template.
+/// `template` is read as a name as a whole, as `Releases::of_template` reads it.
 pub fn versions_listed(library: &LibraryRepo, template: &str) -> Vec<String> {
-    let named = TemplateReference::parse(template).expect("a template name");
-    assert_eq!(named.version(), None, "{template} names a version");
-    let releases = Releases::read(&library.open(), &named)
+    let named = TemplateName::parse(template).expect("a template name");
+    let releases = Releases::of_template(&library.open(), &named)
         .unwrap_or_else(|error| panic!("{template}: {error}"));
     releases
         .latest_first()

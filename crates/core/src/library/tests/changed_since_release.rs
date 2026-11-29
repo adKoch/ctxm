@@ -6,7 +6,7 @@
 
 use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
-use crate::library::{Library, ReadFrom, Releases, TemplateReference};
+use crate::library::{Library, ReadFrom, Releases, TemplateName, TemplateReference};
 
 /// A file as a reader gives it: a target in the project, or a fragment's path in a copy.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -96,7 +96,8 @@ impl ChangedSinceRelease {
     /// Where every entry `coding@2.0` brings is read.
     pub fn at_release(&self) -> ReadFrom {
         let reference = TemplateReference::parse("coding@2.0").unwrap();
-        let releases = Releases::read(&self.past, &reference).unwrap();
+        let name = TemplateName::parse(reference.name()).unwrap();
+        let releases = Releases::of_template(&self.past, &name).unwrap();
         let release = releases.latest().unwrap().clone();
         ReadFrom::Release { reference, release }
     }

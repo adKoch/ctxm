@@ -61,5 +61,31 @@ fn a_branch_or_revision_is_not_a_commit() {
     let library = PinnedTemplates::new();
     let to = UpdateTo::Commit("HEAD~1".to_string());
     let refused = choose_pin(library.library(), "coding", &to).unwrap_err();
-    assert_eq!(refused, ApplyError::UnknownCommit("HEAD~1".to_string()));
+    let unknown = ApplyError::UnknownCommit {
+        template: "coding".to_string(),
+        commit: "HEAD~1".to_string(),
+    };
+    assert_eq!(refused, unknown);
+}
+
+// catches: a commit refusal that names no template, or prints the template's name as it came
+// (a line break or an escape sequence a hostile name carries), for an unknown or an ambiguous
+// commit (REQ-010 4K: each refused with the template named).
+#[test]
+fn a_commit_refusal_names_the_template_escaped() {
+    let library = PinnedTemplates::new();
+    let hostile = "a\nb\u{1b}[31m";
+    let to = UpdateTo::Commit("ffffffff".to_string());
+
+    let refused = choose_pin(library.library(), hostile, &to).unwrap_err();
+
+    let words = refused.to_string();
+    assert!(
+        words.starts_with("template `a\\nb\\u{1b}[31m`: "),
+        "{words}"
+    );
+    assert!(
+        !words.contains('\n') && !words.contains('\u{1b}'),
+        "{words:?}"
+    );
 }

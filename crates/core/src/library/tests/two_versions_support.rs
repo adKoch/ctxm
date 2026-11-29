@@ -7,7 +7,9 @@
 use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
 use super::version_support::version;
-use crate::library::{LayerPin, Library, ReadFrom, Release, Releases, TemplateReference};
+use crate::library::{
+    LayerPin, Library, ReadFrom, Release, Releases, TemplateName, TemplateReference,
+};
 
 const CODING_2: &str = "[[entry]]\nfragment = \"coding/rule.md\"\ntarget = \"RULE.md\"\n\
      [[entry]]\nfragment = \"coding/old.md\"\ntarget = \"OLD.md\"\n";
@@ -74,8 +76,8 @@ impl TwoVersions {
 
     /// The release of `template` at `version_text`.
     pub fn release(&self, template: &str, version_text: &str) -> Release {
-        let reference = TemplateReference::parse(template).unwrap();
-        let releases = Releases::read(&self.past, &reference).unwrap();
+        let name = TemplateName::parse(template).unwrap();
+        let releases = Releases::of_template(&self.past, &name).unwrap();
         releases.find(&version(version_text)).unwrap().clone()
     }
 

@@ -14,8 +14,8 @@ How a core function is given a library's releases, and how it reads a template a
 - A function that only reads content and reaches none of these keeps `&dyn LibraryStore`.
 
 ## Reading at a version or a commit
-- Name the template by a `TemplateReference` (`parse` or `at`), which checked the name, or, for a bare name that may end in `@<version>` (`team@2.0`, a template of that name), by a `TemplateName`: `Releases::read` and `open_version` take a reference, `Releases::of_template` a template name.
-- A list, the latest or one version: `Releases::read` or `Releases::of_template`. Never use `list_releases` as it comes: a store's order means nothing.
+- Name the template by a `TemplateReference` (`parse` or `at`), which checked the name, or, for a bare name that may end in `@<version>` (`team@2.0`, a template of that name), by a `TemplateName`: `open_version` takes a reference, `Releases::of_template` a template name.
+- A list, the latest or one version: `Releases::of_template`. Never use `list_releases` as it comes: a store's order means nothing.
 - Content at a version: `open_version`. Content at a commit: `store.open_commit`, whose `commit` field is the full id to record. Refuse `None` where it is met, naming the template with its version or commit.
 - A function that holds a `Release` and needs its content calls `open_release` (`listing.rs`, crate-wide); it does not list again.
 - Many entries read from one state (a release, a commit): take the store from an `OpenedOnce` (`library/opened_once.rs`), which opens each `ReadFrom` once per call, as `apply/fragments.rs` `read` and `copy_all` do; never `ReadFrom::open` per entry.

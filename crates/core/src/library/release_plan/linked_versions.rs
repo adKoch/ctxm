@@ -52,7 +52,7 @@ fn latest_of(
     template: &TemplateName,
     linked: &TemplateReference,
 ) -> Result<Option<TemplateReference>, LinksRefused> {
-    let listed = Releases::read(library.releases, linked)?;
+    let listed = Releases::of_template(library.releases, &TemplateName::parse(linked.name())?)?;
     let Some(latest) = listed.latest() else {
         return check_unreleased(library, template, linked).map(|()| None);
     };
