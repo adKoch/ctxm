@@ -268,3 +268,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 14:54: pre-RC fixes submitted; inspector ∥ reviewer r1.
 - 14:58: pre-RC fixes review r1 PASS; inspector r1 running.
 - 14:59: pre-RC fixes r1: 0 blocking, 7 nits; fix r1 on the same branch before the merge.
+- 15:09: pre-RC fixes fix r1 done (d8cfdfcc); inspector r2 running.
