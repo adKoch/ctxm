@@ -1,7 +1,7 @@
 //! How a refusal's message shows the outside text it holds (names, paths, a TOML parser's
 //! message). One message is written once and shown either way, so the two forms cannot drift.
 
-use crate::library::paths::{escaped, escaped_keeping_lines};
+use crate::library::paths::{escaped, escaped_keeping_lines, escaped_within};
 
 /// `Escaped` for a line of text (`Display`, ADR-008); `Raw` for a field its adapter escapes
 /// itself, as a porcelain record does (`.claude/rules/cli.md` 5: escaped once).
@@ -25,13 +25,12 @@ impl Names {
         format!("`{}`", self.shown(text))
     }
 
-    /// The text cut after `length` characters with `...`, so a huge input cannot flood a
-    /// one-line message.
+    /// The text cut with `...` where it would print more than `length` characters, so a huge
+    /// input cannot flood a one-line message. Escaped, the escapes count (`escaped_within`).
     pub(crate) fn cut(self, text: &str, length: usize) -> String {
-        let start: String = text.chars().take(length).collect();
-        match start.len() < text.len() {
-            true => format!("{}...", self.shown(&start)),
-            false => self.shown(&start),
+        match self {
+            Self::Escaped => escaped_within(text, length),
+            Self::Raw => cut_raw(text, length),
         }
     }
 
@@ -42,5 +41,13 @@ impl Names {
             Self::Escaped => escaped_keeping_lines(text),
             Self::Raw => text.to_string(),
         }
+    }
+}
+
+fn cut_raw(text: &str, length: usize) -> String {
+    let start: String = text.chars().take(length).collect();
+    match start.len() < text.len() {
+        true => format!("{start}..."),
+        false => start,
     }
 }

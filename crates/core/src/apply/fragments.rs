@@ -2,7 +2,9 @@
 //! render first, then merge).
 
 use crate::history::ProjectError;
-use crate::library::{check_relative, escaped, FlatEntry, Library, LibraryStore, StoreError};
+use crate::library::{
+    check_relative, escaped, FlatEntry, Library, LibraryStore, OpenedOnce, StoreError,
+};
 use crate::rendering::{FragmentText, RenderContext, Renderer};
 
 use super::error::ApplyError;
@@ -31,10 +33,11 @@ pub(crate) fn read(
     library: Library<'_>,
     entries: &[FlatEntry],
 ) -> Result<Vec<Fragment>, ApplyError> {
+    let mut opened = OpenedOnce::of(library);
     let mut fragments = Vec::new();
     for entry in entries {
-        let content = entry.read_from.open(library)?;
-        fragments.extend(read_entry(content.store(), entry)?);
+        let store = opened.store(&entry.read_from)?;
+        fragments.extend(read_entry(store, entry)?);
     }
     Ok(fragments)
 }

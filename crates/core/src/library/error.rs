@@ -62,6 +62,11 @@ pub enum LibraryError {
         name: String,
         problem: VariableProblem,
     },
+    /// The release plan refused what a status or a read asked of it, and this is the plan's own
+    /// sentence, as it prints: neither a store failure nor one of the errors above.
+    ReleasePlanRefused {
+        message: String,
+    },
 }
 
 impl LibraryError {
@@ -88,27 +93,44 @@ impl LibraryError {
                 reference,
                 linked_from,
             } => unknown_version(names, reference, linked_from.as_deref()),
-            Self::Unreadable { template, message } => unreadable(names, template, message),
+            Self::Unreadable { template, message } => {
+                format!(
+                    "template {}: {}",
+                    names.quoted(template),
+                    invalid_toml(names, message)
+                )
+            }
             Self::Cycle { path } => cycle(names, path),
             Self::InvalidEntry {
                 template,
                 entry,
                 problem,
             } => format!(
-                "template {}, {}: {}",
+                "template {}, {}",
                 names.quoted(template),
-                names.shown(entry),
-                problem.message(names)
+                bad_entry(names, entry, problem)
             ),
             Self::InvalidVariable {
                 template,
                 name,
                 problem,
             } => format!(
-                "template {}: variable {} is refused: {problem}",
+                "template {}: {}",
                 names.quoted(template),
-                names.quoted(name)
+                bad_variable(names, name, problem)
             ),
+            Self::ReleasePlanRefused { message } => message.clone(),
+        }
+    }
+
+    /// What is wrong inside its template, without the template's name, for a line that names the
+    /// template already; `None` for an error that is not about one template's own files.
+    pub(crate) fn problem_inside(&self, names: Names) -> Option<String> {
+        match self {
+            Self::Unreadable { message, .. } => Some(invalid_toml(names, message)),
+            Self::InvalidEntry { entry, problem, .. } => Some(bad_entry(names, entry, problem)),
+            Self::InvalidVariable { name, problem, .. } => Some(bad_variable(names, name, problem)),
+            _ => None,
         }
     }
 }
@@ -123,12 +145,6 @@ impl fmt::Display for LibraryError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.message(Names::Escaped))
     }
-}
-
-/// The text escaped, cut after `length` characters with `...` so a huge input cannot flood a
-/// one-line message.
-pub(crate) fn escaped_cut(text: &str, length: usize) -> String {
-    Names::Escaped.cut(text, length)
 }
 
 fn refused_name(
@@ -176,12 +192,16 @@ fn unknown_version(
     }
 }
 
-fn unreadable(names: Names, template: &str, message: &str) -> String {
-    format!(
-        "template {}: template.toml is invalid: {}",
-        names.quoted(template),
-        names.with_lines(message)
-    )
+fn invalid_toml(names: Names, message: &str) -> String {
+    format!("template.toml is invalid: {}", names.with_lines(message))
+}
+
+fn bad_entry(names: Names, entry: &str, problem: &EntryProblem) -> String {
+    format!("{}: {}", names.shown(entry), problem.message(names))
+}
+
+fn bad_variable(names: Names, name: &str, problem: &VariableProblem) -> String {
+    format!("variable {} is refused: {problem}", names.quoted(name))
 }
 
 fn cycle(names: Names, path: &[String]) -> String {

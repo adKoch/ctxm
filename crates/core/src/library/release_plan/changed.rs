@@ -10,7 +10,6 @@ use super::ReleasePlanError;
 use crate::library::handle::Library;
 use crate::library::manifest::{Item, Manifest};
 use crate::library::releases::{open_release, Release, TemplateName};
-use crate::library::store::StoreError;
 use crate::library::version::TemplateReference;
 use crate::library::LibraryError;
 
@@ -75,7 +74,9 @@ fn released_or_written(
 fn passed_on(error: ReleasePlanError) -> LibraryError {
     match error {
         ReleasePlanError::Library(error) => error,
-        other => LibraryError::Store(StoreError(other.to_string())),
+        other => LibraryError::ReleasePlanRefused {
+            message: other.to_string(),
+        },
     }
 }
 
@@ -96,22 +97,47 @@ fn written_as_released(
     Ok(pinned.and_then(|pinned| write_links(template, &written, &pinned).ok()))
 }
 
+/// How a link without a version in the written text stands against the release.
+enum LinkSince {
+    /// The release links the same template with a version, which the text would be written with.
+    Pinned(PinnedLink),
+    /// The release left the same link without a version too: the owner changed nothing there.
+    AsWritten,
+    /// The release has no such link at that entry, or links another template.
+    Changed,
+}
+
 /// For each link without a version in `written`, the link with a version to the same template
-/// at its entry in `released`; `None` when one has none.
+/// at its entry in `released`; a link the release left without a version stays as written;
+/// `None` when one has no link to the same template there.
 fn pins_in(template: &TemplateName, written: &str, released: &str) -> Option<Vec<PinnedLink>> {
     let now = Manifest::parse(template.as_str(), written).ok()?;
     let then = Manifest::parse(template.as_str(), released).ok()?;
-    let pin = |(entry, linked): (usize, TemplateReference)| {
-        let Some(Item::Link(text)) = then.items.get(entry) else {
-            return None;
-        };
-        let held = TemplateReference::parse(text).ok()?;
-        let same = held.name() == linked.name() && held.version().is_some();
+    let mut pinned = Vec::new();
+    for (entry, linked) in versionless_links(&now) {
+        match link_since(&then, entry, &linked) {
+            LinkSince::Pinned(link) => pinned.push(link),
+            LinkSince::AsWritten => {}
+            LinkSince::Changed => return None,
+        }
+    }
+    Some(pinned)
+}
+
+fn link_since(then: &Manifest, entry: usize, linked: &TemplateReference) -> LinkSince {
+    let Some(Item::Link(text)) = then.items.get(entry) else {
+        return LinkSince::Changed;
+    };
+    let Ok(held) = TemplateReference::parse(text) else {
+        return LinkSince::Changed;
+    };
+    match (held.name() == linked.name(), held.version()) {
+        (false, _) => LinkSince::Changed,
+        (true, None) => LinkSince::AsWritten,
         // `PinnedLink::latest` is the version written in; here, the one `released` holds.
-        same.then_some(PinnedLink {
+        (true, Some(_)) => LinkSince::Pinned(PinnedLink {
             entry,
             latest: held,
-        })
-    };
-    versionless_links(&now).into_iter().map(pin).collect()
+        }),
+    }
 }

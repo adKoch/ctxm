@@ -47,7 +47,7 @@ pub fn plan_release(
     let version = Version::parse(request.version)?;
     let template = TemplateName::parse(request.template)?;
     let written = template_files::read_manifest(library.store, &template)?;
-    let releases = Releases::read(library.releases, &template.at(version.clone()))?;
+    let releases = Releases::of_template(library.releases, &template)?;
     version_check::check_new_version(&template, &version, &releases)?;
     let manifest = linked_versions::released_manifest(library, &template, &written)?;
     check_flattens(library, &template, &manifest)?;

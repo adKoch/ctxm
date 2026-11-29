@@ -72,3 +72,55 @@ fn a_release_whose_commit_is_lost_still_ends_the_status() {
 
     assert!(matches!(ended, Err(LibraryError::Store(_))), "{ended:?}");
 }
+
+fn of_draft(library: &MemoryLibrary) -> Vec<LibraryWarning> {
+    let all = warnings(library);
+    all.into_iter()
+        .filter(|warning| template_of(warning) == "draft")
+        .collect()
+}
+
+fn released_with(text: &str) -> MemoryLibrary {
+    let broken = content(b"Rule.\n").with_template("draft", text);
+    MemoryLibrary::new(broken).with_release("draft", "1.0", 100)
+}
+
+// catches: a template whose `[variables]` a fragment could not reach ending the status, or
+// left out of it.
+#[test]
+fn a_template_with_a_reserved_variable_name_is_listed_as_unreadable() {
+    let library = released_with("[variables]\nproject = \"x\"\n");
+
+    let warned = of_draft(&library);
+
+    assert_eq!(names_and_words(&warned), [("draft", "unreadable")]);
+    assert!(matches!(
+        &warned[0],
+        LibraryWarning::Unreadable {
+            error: LibraryError::InvalidVariable { .. },
+            ..
+        }
+    ));
+}
+
+// catches: a latest release whose `template.toml` is invalid ending the status, or left out of it.
+#[test]
+fn a_latest_release_with_invalid_toml_is_listed_as_unreadable() {
+    let library = released_with("[[entry]\nlink = \"coding\"\n");
+
+    let warned = of_draft(&library);
+
+    assert_eq!(names_and_words(&warned), [("draft", "unreadable")]);
+}
+
+// catches: the line naming the template twice, a written `\n` read as a line break, or a line
+// break left in the line.
+#[test]
+fn the_unreadable_line_names_the_template_once_and_keeps_a_written_backslash_apart() {
+    let library = released_with("[variables]\n\"a\\\\nb\" = \"x\"\n");
+
+    let line = of_draft(&library)[0].to_string();
+
+    assert_eq!(line.matches("draft").count(), 1, "{line}");
+    assert!(!line.contains('\n') && line.contains("a\\\\nb"), "{line}");
+}

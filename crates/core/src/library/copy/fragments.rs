@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use super::error::CopyError;
 use super::plan::NewFragment;
-use crate::library::{escaped, FlatEntry, Library, LibraryStore, ReadFrom, StoreError};
+use crate::library::{escaped, FlatEntry, Library, LibraryStore, OpenedOnce, ReadFrom, StoreError};
 
 /// Where the copy keeps a fragment of a source: below the new template's name, so two copies (or
 /// a copy and an original) never share a path unless the library already holds that path.
@@ -20,10 +20,11 @@ pub(super) fn copy_all(
     template: &str,
     entries: &[FlatEntry],
 ) -> Result<Vec<NewFragment>, CopyError> {
+    let mut opened = OpenedOnce::of(library);
     let mut copies: BTreeMap<String, NewFragment> = BTreeMap::new();
     for (fragment, read_from) in used(entries) {
-        let content = read_from.open(library)?;
-        for copy in copy_fragment(content.store(), template, fragment)? {
+        let store = opened.store(read_from)?;
+        for copy in copy_fragment(store, template, fragment)? {
             keep_once(&mut copies, copy)?;
         }
     }

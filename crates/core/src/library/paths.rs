@@ -114,6 +114,31 @@ fn push_escaped(result: &mut String, character: char) {
     }
 }
 
+/// The text escaped, cut with `...` where it would print more than `length` characters, so an
+/// input from outside cannot flood a one-line message (`.claude/rules/network-security.md` 3).
+/// The cut counts the escapes (a bidi mark prints as the 8 characters of `\u{202e}`), so a line
+/// promised to be at most `length` long is. An escape is kept whole or left out.
+pub fn escaped_within(text: &str, length: usize) -> String {
+    let mut shown = String::new();
+    let mut shown_length = 0;
+    for character in text.chars() {
+        let next = escaped(character.encode_utf8(&mut [0; 4]));
+        shown_length += next.chars().count();
+        if shown_length > length {
+            return format!("{shown}...");
+        }
+        shown.push_str(&next);
+    }
+    shown
+}
+
+/// A text that has lines of its own, on one line: each backslash is written `\\` and each line
+/// break `\n`, so a written `\n` and a line break read apart. Quotes stay as they are.
+pub(crate) fn escaped_on_one_line(text: &str) -> String {
+    let backslashes_written = text.replace('\\', "\\\\");
+    escaped_keeping_lines(&backslashes_written).replace('\n', "\\n")
+}
+
 /// Like `escaped`, but keeps line breaks: for a message that has lines of its own, such as a
 /// TOML parse error that quotes the offending source line.
 pub(crate) fn escaped_keeping_lines(text: &str) -> String {

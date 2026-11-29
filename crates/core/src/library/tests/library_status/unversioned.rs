@@ -66,3 +66,21 @@ fn the_line_of_a_template_whose_links_alone_moved_says_why() {
         "`python` has changes since `python@1.0`: its links would be released at newer versions"
     );
 }
+
+// catches: a link the release left without a version too (to a template the library never held)
+// reported as an edit, so a template whose owner changed nothing is "edited" for ever.
+#[test]
+fn a_link_the_release_left_without_a_version_is_no_edit() {
+    let links =
+        |coding: &str| format!("[[entry]]\nlink = \"{coding}\"\n\n[[entry]]\nlink = \"ghost\"\n");
+    let library = MemoryLibrary::new(content(b"Rule.\n"))
+        .with_release("coding", "2.0", 100)
+        .with_commit(content(b"Rule.\n").with_template("python", &links("coding@2.0")))
+        .with_release("python", "1.0", 100)
+        .with_commit(content(b"Rule.\n").with_template("python", &links("coding")))
+        .with_release("coding", "3.0", 200);
+
+    let warned = warnings(&library);
+
+    assert_eq!(warned, [python_unversioned(ChangeSinceLatest::NewerLinks)]);
+}

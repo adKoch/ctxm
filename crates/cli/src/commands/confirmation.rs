@@ -5,8 +5,10 @@
 
 use std::io::{IsTerminal, Write};
 
+use ctxm_core::library::escaped_within;
+
 use crate::environment::read_answer;
-use crate::error::{escaped_within, CliError};
+use crate::error::CliError;
 use crate::output::Output;
 
 /// Plan identifiers are short hex; a longer `--yes` is cut so a hostile one cannot flood a refusal.

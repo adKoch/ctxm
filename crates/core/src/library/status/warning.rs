@@ -2,8 +2,8 @@
 
 use std::fmt;
 
-use crate::library::error::LibraryError;
-use crate::library::paths::escaped;
+use crate::library::error::{LibraryError, Names};
+use crate::library::paths::{escaped, escaped_on_one_line};
 use crate::library::version::Version;
 
 /// A template that needs the owner's attention. Its fixed word is `name()` (`words.rs`).
@@ -74,7 +74,7 @@ impl fmt::Display for LibraryWarning {
                 formatter,
                 "`{}` cannot be read: {}",
                 escaped(template),
-                on_one_line(error)
+                reason_on_one_line(error)
             ),
         }
     }
@@ -87,8 +87,11 @@ fn reason(change: ChangeSinceLatest) -> &'static str {
     }
 }
 
-/// The error's text, escaped by the error itself, with each line break written as `\n`: a TOML
-/// error spans lines, and a warning is one.
-fn on_one_line(error: &LibraryError) -> String {
-    error.to_string().replace('\n', "\\n")
+/// What is wrong, on one line, the template not named again: the line names it already. A TOML
+/// error spans lines, and a warning is one; the text is escaped once, whole.
+fn reason_on_one_line(error: &LibraryError) -> String {
+    let reason = error
+        .problem_inside(Names::Raw)
+        .unwrap_or_else(|| error.raw_message());
+    escaped_on_one_line(&reason)
 }
