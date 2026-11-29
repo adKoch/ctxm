@@ -321,3 +321,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 20:30: 7G fix r1 done (8d67a123; nit 12 refused by the permission system, left as it is). Inspector r2 on the fix. 7A fix round 1 → problem-solver. Queue: AD-F1 fix, 7J.
 - 20:45: 7C fix r1 done (139f0af3). Inspector r2 on the fix. AD-F1 fix round 1 → problem-solver. Proposal packed-refs-reported-once (possible defect, owner). Queue: 7J.
 - 21:00: 7G MERGED (84134eed), 7C MERGED (84318a98); main check ok (166 s, 125 s), audit 0; pushed; worktrees removed. 7L submitted (7e8f07e6); inspector ∥ reviewer r1; 3 proposals. Note: plan read: lines 'wiki/pages/development/scripts.md' now mean development/scripts/README.md; rows go to when-to-run.md. 7J started from main.
+- 21:10: 7L review r1 PASS (no findings). Waiting on its inspector.
+- 21:20: 7A fix r1 done (81d092ad; probes 110 + 472 runs identical to 0.8.0). Inspector r2 on the fix. Proposals draft-pin-refusal-cut (possible defect, owner), server-probes-no-curl. 7N started from main.
+- 21:35: AD-F1 fix r1 done (library 6be8074). Inspector r2 on the fix. AD-F2 started (library worktree from 467bd66).
+- 21:55: 7L MERGED (cf71ae4d), 7A MERGED (aa5db216); main check ok (107 s, 163 s), audit 0; pushed; cleaned. AD-F1 MERGED in the library (8d0e04a; library check ok; pushed; NOT published to the store — code-running, waits on the owner's collector review). 7J review PASS, waiting on inspector. 7B started. Next free slots: 7F, 7K, AD-F3 (after AD-F2).
