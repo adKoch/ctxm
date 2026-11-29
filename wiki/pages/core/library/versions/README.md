@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/version.rs, crates/core/src/library/version/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Template versions
 

@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/tests/memory_library.rs, crates/core/src/library/tests/memory_library/**, crates/core/src/library/tests/memory_store.rs, crates/core/src/library/tests/release_support.rs, crates/core/src/library/tests/release_store_contract.rs]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # The in-memory library
 

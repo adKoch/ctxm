@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/named.rs, crates/cli/src/commands/apply/planner.rs, crates/cli/src/commands/apply/applied.rs, crates/cli/src/commands/apply/added.rs, crates/core/src/draft/pinned.rs, tests/e2e/tests/cli_pin_commit_refusals.rs, tests/e2e/tests/cli_show_versions.rs]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # Pins in `apply`, `draft add` and their reviews
 

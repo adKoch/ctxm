@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/draft/edit.rs, crates/core/src/draft/pinned.rs, crates/cli/src/commands/draft/value.rs, tests/e2e/tests/cli_draft_values.rs]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # `ctxm draft` edits
 

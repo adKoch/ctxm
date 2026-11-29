@@ -1,6 +1,6 @@
 ---
 covers: [web/src/lib/network/LibraryNetwork.svelte, web/src/lib/network/NetworkBox.svelte, web/src/lib/network/dragging.ts, web/tests/network-view.test.ts, web/src/lib/network/layout.ts, web/src/lib/network/forces.ts]
-reviewed: 2026-11-17
+reviewed: 2026-11-29
 ---
 # The Library network: gotchas
 

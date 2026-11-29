@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-29
 ---
 # Update, resolve, unapply
 
@@ -11,7 +11,8 @@ and
 
 ## Update
 Re-render from the new pin, then 3-way merge: `rendered` is base, `current` is ours, the new render is theirs. A
-project's templates are rendered as one whole and all move to the new pin together (ADR-022 §1–2, TSK-153). Text
+project's templates are rendered as one whole, each at its own pin: an update moves each
+template to its latest version, or the one named (ADR-022 §1–2, TSK-153; REQ-010; `plans/update/pins.md`). Text
 uses a line-based 3-way merge (`diffy`, in the core; ADR-009); Markdown, TOML and JSON merge per section and key first.
 `resolve` marks conflicts done.
 

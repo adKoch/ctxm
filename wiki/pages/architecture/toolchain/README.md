@@ -1,6 +1,6 @@
 ---
 covers: [flake.nix, flake.lock, nix/**, .envrc, scripts/lib/common.sh, scripts/lib/web.sh, scripts/lib/budget.sh]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # The flake and the dev shells
 

@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/library-git/Cargo.toml]
-reviewed: 2026-10-31
+reviewed: 2026-11-29
 ---
 # The git adapter's dependencies
 

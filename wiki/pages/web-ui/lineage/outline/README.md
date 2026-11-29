@@ -1,6 +1,6 @@
 ---
 covers: [web/src/lib/outline/**, web/tests/outline.test.ts, web/tests/outline-view.test.ts]
-reviewed: 2026-11-17
+reviewed: 2026-11-29
 ---
 # The Library's outline
 

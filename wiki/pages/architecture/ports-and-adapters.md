@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**, crates/library-git/**, crates/project-fs/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Ports and adapters
 

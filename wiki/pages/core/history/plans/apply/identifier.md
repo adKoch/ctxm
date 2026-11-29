@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/identity.rs, crates/core/src/apply/identity.rs, crates/core/src/apply/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-29
 ---
 # The apply plan identifier
 

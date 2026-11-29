@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**, crates/server/**]
-reviewed: 2026-10-11
+reviewed: 2026-11-29
 ---
 # Local and hosted modes
 

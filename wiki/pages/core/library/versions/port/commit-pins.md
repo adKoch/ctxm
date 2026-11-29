@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/library/releases/commit_pin.rs, crates/core/src/library/tests/commit_pin_words.rs, crates/core/src/update/pinned.rs, crates/cli/src/commands/unapply/taking_out.rs]
+covers: [crates/core/src/library/releases/commit_pin.rs, crates/core/src/library/tests/commit_pin_words.rs, crates/core/src/update/pinned.rs, crates/cli/src/commands/unapply/taking_out.rs, crates/core/src/unapply/template.rs]
 reviewed: 2026-11-29
 ---
 # Commit pins and their refusals

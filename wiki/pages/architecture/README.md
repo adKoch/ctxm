@@ -1,6 +1,6 @@
 ---
 covers: [crates/**, flake.nix]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Architecture
 

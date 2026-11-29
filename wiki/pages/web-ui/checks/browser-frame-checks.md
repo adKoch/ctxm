@@ -1,6 +1,6 @@
 ---
 covers: [web/**]
-reviewed: 2026-11-19
+reviewed: 2026-11-29
 ---
 # Checking a frame or style change in Chrome
 

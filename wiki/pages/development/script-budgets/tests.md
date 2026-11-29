@@ -1,6 +1,6 @@
 ---
 covers: [scripts/lib/tests/budget-*.test.mjs, scripts/lib/tests/shell-entry.test.mjs, scripts/lib/tests/budgeted-script.mjs, scripts/lib/tests/terminal.mjs, scripts/lib/tests/processes.mjs, scripts/lib/tests/standins/**]
-reviewed: 2026-11-22
+reviewed: 2026-11-29
 ---
 # Tests of the script budgets
 

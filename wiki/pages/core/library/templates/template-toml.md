@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/manifest.rs, crates/core/src/library/manifest/**, crates/core/src/library/paths.rs, crates/core/src/library/store.rs, tests/fixtures/library/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # The template.toml format
 

@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**]
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 ---
 # Library model
 

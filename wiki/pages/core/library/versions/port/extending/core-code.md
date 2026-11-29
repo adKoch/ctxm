@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/library/handle.rs, crates/core/src/library/opened_once.rs, crates/core/src/library/releases/listing.rs, crates/core/src/library/tests/memory_store.rs]
+covers: [crates/core/src/library/handle.rs, crates/core/src/library/opened_once.rs, crates/core/src/library/releases/listing.rs, crates/core/src/library/releases/commit_pin.rs, crates/core/src/library/tests/memory_store.rs]
 reviewed: 2026-11-29
 ---
 # Using releases in core code
