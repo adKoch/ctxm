@@ -234,3 +234,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 09:43: 4N fix r1 done (2462791e); inspector r2 running. 4Kc running.
 - 09:51: 4N merged (24b50e74). In flight: 4Kc only. Next: 4Kd after 4Kc; then docs-files-followups; T-4 ∥ T-5 after 4Kd.
 - 09:52: T-5 running (release-tester, c7b68b6a). 4Kc running.
+- 09:54: 4Kc submitted (fbaf76d8); inspector ∥ reviewer r1. T-5 running.
