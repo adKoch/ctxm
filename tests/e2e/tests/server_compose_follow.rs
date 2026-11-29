@@ -5,12 +5,12 @@
 use ctxm_core::library::Manifest;
 use ctxm_e2e::apply_sandbox::{snapshot_of, ApplySandbox};
 use ctxm_e2e::cli_sandbox::stdout_of;
+use ctxm_e2e::library_repo::manifest_path;
 use ctxm_e2e::server_sandbox::{Reply, Served};
 
 const BASE: &str = "[variables]\nlang = \"rust\"\n\n[[entry]]\nfragment = \"base/CLAUDE.md\"\ntarget = \"CLAUDE.md\"\n";
 const ART: &str = "[[entry]]\nfragment = \"art/NOTES.md\"\ntarget = \"NOTES.md\"\n";
 const SAME_VARIABLE: &str = "[variables]\nlang = \"go\"\n";
-const TOML: &str = "local/templates/game/template.toml";
 const SAME_ENTRY: &str = "[[entry]]\nfragment = \"base/CLAUDE.md\"\ntarget = \"CLAUDE.md\"\n";
 
 /// `base` (a variable and an entry), `art` (an entry of its own) and two templates that clash
@@ -44,7 +44,8 @@ fn a_followed_and_a_copied_source_are_stored_in_order_as_one_commit() {
     );
     assert_eq!(reply.status, 201, "{}", reply.text());
     assert_eq!(sandbox.library.commit_count(), commits + 1);
-    let stored = std::fs::read_to_string(sandbox.library.path().join(TOML)).expect("stored");
+    let stored = std::fs::read_to_string(sandbox.library.path().join(manifest_path("game")))
+        .expect("stored");
     let link = stored
         .find("link = \"base\"")
         .expect("base is followed by link");

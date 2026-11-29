@@ -2,6 +2,7 @@
 
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
+use ctxm_e2e::library_repo::{FRAGMENTS_FOLDER, TEMPLATES_FOLDER};
 use git2::Repository;
 
 fn commit_count(path: &std::path::Path) -> usize {
@@ -50,8 +51,8 @@ fn init_creates_a_repository_with_the_layout_and_one_commit() {
     let output = sandbox.run(&["library", "init"]);
     assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
     let library = sandbox.default_library();
-    assert!(library.join("local/templates").is_dir());
-    assert!(library.join("local/fragments").is_dir());
+    assert!(library.join(TEMPLATES_FOLDER).is_dir());
+    assert!(library.join(FRAGMENTS_FOLDER).is_dir());
     assert_eq!(commit_count(&library), 1);
     assert!(stdout_of(&sandbox.run(&["templates"])).is_empty());
 }

@@ -2,7 +2,7 @@
 
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
-use ctxm_e2e::library_repo::LibraryRepo;
+use ctxm_e2e::library_repo::{manifest_path, LibraryRepo};
 
 /// A sandbox whose environment points at the Claude-workflow library.
 fn with_library() -> (Sandbox, LibraryRepo) {
@@ -69,7 +69,7 @@ fn porcelain_show_has_the_documented_records() {
 fn text_from_a_template_cannot_put_escape_sequences_on_the_terminal() {
     let (sandbox, library) = with_library();
     let manifest = "[variables]\nlang = \"\\u001b[31mred\\u0007\"\n\n[[entry]]\nlink = \"rust\"\n";
-    library.write("local/templates/hostile/template.toml", manifest.as_bytes());
+    library.write(&manifest_path("hostile"), manifest.as_bytes());
     library.commit_all("add hostile");
     for arguments in [
         &["show", "hostile"][..],
@@ -86,7 +86,7 @@ fn text_from_a_template_cannot_put_escape_sequences_on_the_terminal() {
 fn the_preview_and_the_porcelain_output_escape_the_same_text_the_same_way() {
     let (sandbox, library) = with_library();
     let manifest = "[variables]\nlang = \"it's \\\"q\\\" \\\\ \\u001b \\u200b\"\n\n[[entry]]\nlink = \"rust\"\n";
-    library.write("local/templates/quoted/template.toml", manifest.as_bytes());
+    library.write(&manifest_path("quoted"), manifest.as_bytes());
     library.commit_all("add quoted");
     let escaped = "it's \\\"q\\\" \\\\ \\u{1b} \\u{200b}";
     for arguments in [

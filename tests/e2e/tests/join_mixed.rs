@@ -8,7 +8,7 @@ use ctxm_core::library::{
 };
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok};
 use ctxm_e2e::copy_support::{assert_unchanged, snapshot};
-use ctxm_e2e::library_repo::LibraryRepo;
+use ctxm_e2e::library_repo::{fragment_path, manifest_path, LibraryRepo};
 
 const NOTES: &str = "[variables]\nauthor = \"me\"\n\n[[entry]]\nfragment = \"notes/NOTES.md\"\ntarget = \"NOTES.md\"\n";
 const DESCRIPTION: &str = "# Notes and the workflow\n\nFollows `claude-base`,\ncopies *notes*.\n";
@@ -31,8 +31,8 @@ fn request(name: &str, sources: &[(&str, bool)], commit: &str) -> ComposeRequest
 /// The workflow library plus a `notes` template; returns it and the commit holding both.
 fn library_with_notes() -> (LibraryRepo, String) {
     let (library, _) = claude_workflow_library();
-    library.write("local/templates/notes/template.toml", NOTES.as_bytes());
-    library.write("local/fragments/notes/NOTES.md", b"first notes\n");
+    library.write(&manifest_path("notes"), NOTES.as_bytes());
+    library.write(&fragment_path("notes/NOTES.md"), b"first notes\n");
     let commit = library.commit_all("notes");
     (library, commit)
 }
@@ -80,10 +80,10 @@ fn a_change_of_the_followed_source_reaches_the_template_and_one_of_the_copied_so
     let (library, commit) = library_with_notes();
     compose_mine(&library, &commit);
     library.write(
-        "local/fragments/claude/CLAUDE.md",
+        &fragment_path("claude/CLAUDE.md"),
         b"## Testing\n\nCHANGED\n",
     );
-    library.write("local/fragments/notes/NOTES.md", b"CHANGED\n");
+    library.write(&fragment_path("notes/NOTES.md"), b"CHANGED\n");
     let later = library.open_at(&library.commit_all("sources edited"));
 
     let flattened = flatten_ok(&later, "mine");

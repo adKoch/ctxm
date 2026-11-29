@@ -56,17 +56,17 @@ impl ApplySandbox {
         &self.project
     }
 
-    /// Writes `local/templates/<name>/template.toml`.
+    /// Writes the template `name`'s manifest (`manifest_path`).
     pub fn template(&self, name: &str, toml: &str) {
         self.library.write(&manifest_path(name), toml.as_bytes());
     }
 
-    /// Writes `local/fragments/<path>`.
+    /// Writes the library's fragment `path` (`fragment_path`).
     pub fn fragment(&self, path: &str, bytes: &[u8]) {
         self.library.write(&fragment_path(path), bytes);
     }
 
-    /// Writes `local/fragments/<path>`, executable.
+    /// Writes the library's fragment `path` (`fragment_path`), executable.
     pub fn executable_fragment(&self, path: &str, bytes: &[u8]) {
         self.library.write_executable(&fragment_path(path), bytes);
     }

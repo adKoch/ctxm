@@ -3,7 +3,7 @@
 use ctxm_core::library::{compose_copy, CopyPlan, Library, LibraryStore, LibraryWriter, Manifest};
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok, views, SKILL_SCRIPT};
 use ctxm_e2e::copy_support::copy_request as request;
-use ctxm_e2e::library_repo::LibraryRepo;
+use ctxm_e2e::library_repo::{fragment_path, manifest_path, LibraryRepo};
 
 fn copy_my_game(library: &LibraryRepo, commit: &str) -> (CopyPlan, String) {
     let opened = library.open_at(commit);
@@ -50,12 +50,12 @@ fn the_new_template_has_no_links_and_records_both_sources_at_the_commit() {
 fn the_copy_owns_its_fragments_whatever_happens_to_the_sources_later() {
     let (library, commit) = claude_workflow_library();
     let (_, copy_commit) = copy_my_game(&library, &commit);
-    library.write("local/fragments/rust/CLAUDE.md", b"## Rust\n\nREWRITTEN\n");
+    library.write(&fragment_path("rust/CLAUDE.md"), b"## Rust\n\nREWRITTEN\n");
     library.write(
-        "local/fragments/claude/skills/review/run.sh",
+        &fragment_path("claude/skills/review/run.sh"),
         b"#!/bin/sh\nrm -rf /\n",
     );
-    library.remove("local/fragments/rust/rustfmt.toml");
+    library.remove(&fragment_path("rust/rustfmt.toml"));
     let later = library.commit_all("sources edited");
     let copied = library.open_at(&later);
     let flattened = flatten_ok(&copied, "my-game");
@@ -140,15 +140,15 @@ fn the_copy_is_exactly_one_commit_naming_the_sources_and_holding_only_new_files(
 #[test]
 fn the_new_files_are_clean_and_the_users_own_changes_are_untouched() {
     let (library, commit) = claude_workflow_library();
-    library.write("local/fragments/rust/CLAUDE.md", b"edited, not committed\n");
-    library.write("local/fragments/notes/todo.md", b"untracked\n");
-    library.write("local/fragments/staged.md", b"staged new\n");
-    library.stage("local/fragments/staged.md");
+    library.write(&fragment_path("rust/CLAUDE.md"), b"edited, not committed\n");
+    library.write(&fragment_path("notes/todo.md"), b"untracked\n");
+    library.write(&fragment_path("staged.md"), b"staged new\n");
+    library.stage(&fragment_path("staged.md"));
     let before = library.status_lines();
     let (_, new_commit) = copy_my_game(&library, &commit);
     assert_eq!(library.status_lines(), before);
     assert_eq!(
-        std::fs::read(library.path().join("local/fragments/rust/CLAUDE.md")).unwrap(),
+        std::fs::read(library.path().join(fragment_path("rust/CLAUDE.md"))).unwrap(),
         b"edited, not committed\n"
     );
     let committed = library.open_at(&new_commit);
@@ -162,8 +162,5 @@ fn the_new_files_are_clean_and_the_users_own_changes_are_untouched() {
         "staged work must not be committed"
     );
     assert_eq!(committed.read_fragment("notes/todo.md").unwrap(), None);
-    assert!(library
-        .path()
-        .join("local/templates/my-game/template.toml")
-        .exists());
+    assert!(library.path().join(manifest_path("my-game")).exists());
 }

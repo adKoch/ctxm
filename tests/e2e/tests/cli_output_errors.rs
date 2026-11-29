@@ -6,14 +6,13 @@ use std::process::{Command, Stdio};
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
 
-/// A library whose `templates` listing is far larger than a pipe buffer (64 KiB).
-fn large_library() -> ApplySandbox {
+/// A sandbox whose library holds so many templates that the `templates` listing is far larger than
+/// a pipe buffer (64 KiB).
+fn sandbox_with_a_large_listing() -> ApplySandbox {
     let sandbox = ApplySandbox::empty();
     for number in 0..4000 {
         let name = format!("template-with-a-long-name-for-the-listing-{number:05}");
-        sandbox
-            .library
-            .write(&format!("local/templates/{name}/template.toml"), b"");
+        sandbox.template(&name, "");
     }
     sandbox.library.commit_all("many templates");
     sandbox
@@ -25,10 +24,9 @@ fn templates_command(sandbox: &ApplySandbox) -> Command {
 
 #[test]
 fn a_reader_that_closes_the_pipe_ends_the_command_quietly_with_one() {
-    let sandbox = large_library();
+    let sandbox = sandbox_with_a_large_listing();
     let mut child = templates_command(&sandbox)
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
         .spawn()
         .expect("ctxm runs");
     drop(child.stdout.take());
@@ -53,7 +51,7 @@ fn help_that_cannot_be_written_is_not_a_success() {
 
 #[test]
 fn an_unwritable_stdout_is_an_error_with_exit_one() {
-    let sandbox = large_library();
+    let sandbox = sandbox_with_a_large_listing();
     let full = std::fs::OpenOptions::new()
         .write(true)
         .open("/dev/full")

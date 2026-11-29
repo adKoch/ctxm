@@ -4,6 +4,7 @@
 use ctxm_core::library::{LibraryStore, LibraryWriter, Manifest, WriteError};
 use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of, stdout_of, Sandbox};
+use ctxm_e2e::library_repo::fragment_path;
 
 const DESCRIPTION: &str = "# Rust\r\n\nThe base workflow plus:\n\n| tool | why |\n|---|---|\n\
 | `cargo` | \"build\" \\ test |\n\n\u{1b}[31mnot red\u{202E}\n\"\"\"";
@@ -52,7 +53,7 @@ fn a_saved_description_reads_back_exactly_and_the_cli_still_reads_the_library() 
 #[test]
 fn a_save_read_before_the_library_moved_on_is_refused() {
     let (library, read_at) = claude_workflow_library();
-    library.write("local/fragments/later.md", b"later");
+    library.write(&fragment_path("later.md"), b"later");
     let current = library.commit_all("someone else");
 
     let error = library

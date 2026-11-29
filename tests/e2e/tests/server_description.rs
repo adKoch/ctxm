@@ -3,6 +3,7 @@
 //! over uncommitted changes or with a text that is no description is refused with its reason, and
 //! nothing is written. (A name the library cannot store is invalid on every template operation: `m2_scenarios_03.rs`.)
 
+use ctxm_e2e::library_repo::manifest_path;
 use std::fs;
 
 use ctxm_core::library::Manifest;
@@ -10,7 +11,6 @@ use ctxm_e2e::apply_sandbox::{snapshot_of, ApplySandbox};
 use ctxm_e2e::server_sandbox::{Reply, Served};
 
 const RUST: &str = "# Shared rules\n[template]\ndescription = \"Rust projects\"\n\n[[entry]]\nfragment = \"rust/CLAUDE.md\"\ntarget = \"CLAUDE.md\"\n";
-const RUST_TOML: &str = "local/templates/rust/template.toml";
 
 fn library() -> (ApplySandbox, Served) {
     let sandbox = ApplySandbox::empty();
@@ -30,7 +30,7 @@ fn save(server: &Served, name: &str, read_at: &str) -> Reply {
 }
 
 fn read_template(sandbox: &ApplySandbox) -> String {
-    fs::read_to_string(sandbox.library.path().join(RUST_TOML)).expect("the template")
+    fs::read_to_string(sandbox.library.path().join(manifest_path("rust"))).expect("the template")
 }
 
 #[test]

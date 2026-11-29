@@ -3,7 +3,7 @@
 
 use ctxm_core::library::{open_version, ReleaseStore, TemplateReference};
 use ctxm_e2e::apply_sandbox::snapshot_of;
-use ctxm_e2e::library_repo::LibraryRepo;
+use ctxm_e2e::library_repo::{fragment_path, manifest_path, LibraryRepo};
 use ctxm_e2e::release_tags::{release, tag_outside_grammar, ReleaseTag};
 use ctxm_e2e::released_templates::commit_template;
 
@@ -87,17 +87,14 @@ fn nothing_but_a_commits_own_id_opens_a_commit() {
 fn a_symlink_in_a_released_tree_is_refused_as_in_any_commit() {
     let library = LibraryRepo::init();
     commit_template(&library, "coding", "2.0");
-    library.symlink("local/fragments/coding/leak.md", "/etc/hostname");
-    library.symlink(
-        "local/templates/linked/template.toml",
-        "../coding/template.toml",
-    );
+    library.symlink(&fragment_path("coding/leak.md"), "/etc/hostname");
+    library.symlink(&manifest_path("linked"), "../coding/template.toml");
     let released = library.commit_all("symlinks");
     release(
         &library,
         &ReleaseTag::on(&released, "coding", "2.0").at(100),
     );
-    library.remove("local/fragments/coding/leak.md");
+    library.remove(&fragment_path("coding/leak.md"));
     library.commit_all("the symlink is gone from the head");
 
     let before = snapshot_of(library.path());

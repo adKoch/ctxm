@@ -2,15 +2,12 @@
 
 use ctxm_core::library::{flatten, Library};
 use ctxm_e2e::claude_library::claude_workflow_library;
-use ctxm_e2e::library_repo::LibraryRepo;
+use ctxm_e2e::library_repo::{fragment_path, manifest_path, LibraryRepo};
 
 fn library_with_template(name: &str, toml: &str) -> LibraryRepo {
     let library = LibraryRepo::init();
-    library.write(
-        &format!("local/templates/{name}/template.toml"),
-        toml.as_bytes(),
-    );
-    library.write("local/fragments/f.md", b"x\n");
+    library.write(&manifest_path(name), toml.as_bytes());
+    library.write(&fragment_path("f.md"), b"x\n");
     library.commit_all("t");
     library
 }

@@ -5,6 +5,7 @@ use ctxm_e2e::claude_library::claude_workflow_library;
 use ctxm_e2e::copy_support::{
     assert_unchanged, copy_request as request, plan_for_my_game, snapshot,
 };
+use ctxm_e2e::library_repo::{fragment_path, manifest_path, template_folder};
 
 #[test]
 fn an_existing_name_a_bad_name_or_a_missing_source_composes_nothing() {
@@ -51,7 +52,7 @@ fn a_taken_fragment_path_in_the_working_tree_refuses_the_whole_copy() {
     let opened = library.open();
     let plan = plan_for_my_game(&opened);
     library.write(
-        "local/fragments/my-game/rust/CLAUDE.md",
+        &fragment_path("my-game/rust/CLAUDE.md"),
         b"someone else's untracked file\n",
     );
     let before = snapshot(&library);
@@ -61,12 +62,7 @@ fn a_taken_fragment_path_in_the_working_tree_refuses_the_whole_copy() {
     ));
     assert_unchanged(&library, &before);
     assert_eq!(
-        std::fs::read(
-            library
-                .path()
-                .join("local/fragments/my-game/rust/CLAUDE.md")
-        )
-        .unwrap(),
+        std::fs::read(library.path().join(fragment_path("my-game/rust/CLAUDE.md"))).unwrap(),
         b"someone else's untracked file\n"
     );
 }
@@ -76,8 +72,8 @@ fn a_staged_file_at_a_new_path_refuses_the_copy_and_stays_staged() {
     let (library, _) = claude_workflow_library();
     let opened = library.open();
     let plan = plan_for_my_game(&opened);
-    library.write("local/templates/my-game/template.toml", b"mine\n");
-    library.stage("local/templates/my-game/template.toml");
+    library.write(&manifest_path("my-game"), b"mine\n");
+    library.stage(&manifest_path("my-game"));
     let before = snapshot(&library);
     assert!(matches!(
         opened.store_copy(&plan),
@@ -91,10 +87,7 @@ fn a_template_committed_after_the_pin_is_not_overwritten() {
     let (library, commit) = claude_workflow_library();
     let pinned = library.open_at(&commit);
     let plan = plan_for_my_game(&pinned);
-    library.write(
-        "local/templates/my-game/template.toml",
-        b"[variables]\nmine = \"1\"\n",
-    );
+    library.write(&manifest_path("my-game"), b"[variables]\nmine = \"1\"\n");
     library.commit_all("someone made my-game meanwhile");
     let before = snapshot(&library);
     assert!(matches!(
@@ -110,7 +103,7 @@ fn a_symlink_on_the_way_is_never_written_through() {
     let opened = library.open();
     let plan = plan_for_my_game(&opened);
     let outside = tempfile::tempdir().unwrap();
-    library.symlink("local/fragments/my-game", &outside.path().to_string_lossy());
+    library.symlink(&fragment_path("my-game"), &outside.path().to_string_lossy());
     let before = snapshot(&library);
     assert!(opened.store_copy(&plan).is_err());
     assert_unchanged(&library, &before);
@@ -126,7 +119,7 @@ fn a_dangling_symlink_at_a_new_path_counts_as_taken() {
     let (library, _) = claude_workflow_library();
     let opened = library.open();
     let plan = plan_for_my_game(&opened);
-    library.symlink("local/templates/my-game", "/nonexistent/target");
+    library.symlink(&template_folder("my-game"), "/nonexistent/target");
     let before = snapshot(&library);
     assert!(opened.store_copy(&plan).is_err());
     assert_unchanged(&library, &before);

@@ -3,6 +3,7 @@
 //! written, one escaped form for a description at compose and at save, stale/unknown/symlinked
 //! saves, byte-kept template.toml, guards on the new endpoints, `.git` names on every operation.
 
+use ctxm_e2e::library_repo::{manifest_path, template_folder};
 use std::fs;
 
 use ctxm_core::library::Manifest;
@@ -89,12 +90,7 @@ fn compose(
 }
 
 fn toml_of(s: &ApplySandbox, name: &str) -> String {
-    fs::read_to_string(
-        s.library
-            .path()
-            .join(format!("local/templates/{name}/template.toml")),
-    )
-    .expect("toml")
+    fs::read_to_string(s.library.path().join(manifest_path(name))).expect("toml")
 }
 
 fn preview(server: &Served, name: &str) -> String {
@@ -211,8 +207,8 @@ fn clashes_are_refused_and_name_both_sources_and_write_nothing() {
     assert_eq!(s.library.commit_count(), n + 2);
     let _ = before;
     // refused ones left nothing
-    assert!(!s.library.path().join("local/templates/x").exists());
-    assert!(!s.library.path().join("local/templates/y").exists());
+    assert!(!s.library.path().join(template_folder("x")).exists());
+    assert!(!s.library.path().join(template_folder("y")).exists());
     assert!(s.library.status_lines().is_empty());
 }
 
@@ -284,7 +280,7 @@ fn stale_unknown_symlinked_and_kept_bytes() {
     let rich = "# comment\r\n[template]\r\n# c2\r\ndescription   =   'old'   # trailing\r\nforked-from = []\r\n\r\n[variables]\r\nk = 'v'  # kv\r\n\r\n[[entry]]\r\nlink = \"a\"\r\n";
     s.template("rich", rich);
     s.library
-        .symlink("local/templates/ln/template.toml", "../a/template.toml");
+        .symlink(&manifest_path("ln"), "../a/template.toml");
     s.commit();
     let at = s.library.head();
     let save = |name: &str, at: &str, d: &str| {
