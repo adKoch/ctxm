@@ -1,6 +1,6 @@
 ---
-covers: [crates/core/tests/contract/release_store/**, crates/core/src/library/tests/release_store_contract.rs, crates/library-git/src/tests/release_store_contract.rs, crates/library-git/src/tests/objects.rs]
-reviewed: 2026-11-28
+covers: [crates/core/tests/contract/release_store/**, crates/core/src/library/tests/release_store_contract.rs, crates/library-git/src/tests/release_store_contract.rs, crates/library-git/src/tests/objects.rs, crates/library-git/src/tests/shared_digits.rs]
+reviewed: 2026-11-29
 ---
 # Shared contract cases
 
@@ -22,8 +22,8 @@ the next port gets its own set (`.claude/rules/multi-component.md`, rule 12).
 - `ContractSide` builds every state a case needs, in the port's terms: `holding_coding`, `with_commit`, `with_release`,
   `with_commits_sharing_digits`; `store()` is the side's implementation, `commit()` the library's identifier now,
   `kept()` everything a write could change. How a side holds a state stays behind the trait: the double's ids all start
-  `SHARED_PREFIX`; the adapter hashes commits until one shares the head's first digits and stores that one
-  (`tests/objects.rs`).
+  `SHARED_PREFIX`; the adapter stores a commit sharing the head's first four digits, five where another object has
+  four (`tests/objects.rs`, `tests/shared_digits.rs`). Its ids are fixed: no failure by chance.
 - The same test names show under `library::tests::release_store_contract::cases::` (core) and
   `tests::release_store_contract::cases::` (`ctxm-library-git`).
 

@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/update/scope.rs, crates/core/src/status/versions.rs, crates/core/src/library/releases/all.rs, crates/core/src/library/releases/listed_once.rs, crates/core/src/library/status.rs, crates/library-git/src/releases/listing.rs, crates/core/src/library/tests/library_status/one_listing.rs, crates/library-git/src/tests/all_releases.rs]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # Listing every template at once
 
@@ -47,5 +47,10 @@ twice: the walk for tag files git cannot read, and git's own listing of referenc
 - Core: `update --all` (`UpdateScope::Every`) and the project status (`project_versions`) put `ListedOnce` in front of
   the store too, as `library_warnings` does; one-template updates keep their own listing
   (`update/tests/listed_once.rs`).
-- Adapter: `a_release_that_cannot_be_read_fails_its_own_template_alone_as_its_own_listing_does`
-  (`crates/library-git/src/tests/all_releases.rs`): a tag on a blob and a damaged tag file.
+- Adapter (`crates/library-git/src/tests/all_releases.rs`, its damaged tags written by hand):
+  - `a_release_that_cannot_be_read_fails_its_own_template_alone_as_its_own_listing_does`: a tag on a blob and a damaged
+    tag file;
+  - `a_damaged_tag_where_git_cannot_list_the_tags_fails_its_listing_as_the_tags_unlisted`: a damaged tag file and a
+    `packed-refs` git cannot read. One template's listing names git's failure to list the tags, as the listing of every
+    template does, not the damaged tag. libgit2 reports that `packed-refs` only to the first listing of an opened
+    repository, so each listing opens its own.
