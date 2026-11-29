@@ -89,7 +89,7 @@ pub(crate) fn commit_pin(
     };
     match pin.open(library.releases) {
         Ok(opened) => Ok(TemplatePin::Commit(opened.commit)),
-        Err(PinOpenError::Refused(refusal)) => Err(ApplyError::CommitPin(Box::new(refusal))),
+        Err(PinOpenError::Refused(refusal)) => Err(LibraryError::CommitPin(refusal).into()),
         Err(PinOpenError::Store(error)) => Err(error.into()),
     }
 }

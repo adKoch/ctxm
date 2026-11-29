@@ -25,7 +25,7 @@ How a dependency is approved, pinned and noticed; the crates themselves are in `
   under another licence fails the notices check and goes to the owner (`../development/packaging/README.md`).
 - **Notices:** `scripts/notices.sh` writes `THIRD-PARTY-NOTICES` from the locks; `scripts/check-notices.sh`, a step
   of `scripts/check.sh`, fails when the file differs. Run `notices.sh` and commit the file after any lock
-  change (`../development/scripts.md`).
+  change (`../development/scripts/when-to-run.md`).
 - **Audit:** `scripts/audit.sh` fails when `Cargo.lock` or `web/package-lock.json` pins a package with a known
   vulnerability, offline against the advisory data `flake.lock` pins. The reviewer runs it at every review beside
   `scripts/check.sh`, the release-tester at the milestone and final tests; a finding blocks the merge

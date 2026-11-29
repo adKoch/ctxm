@@ -22,8 +22,10 @@ const SERVER: StatusCode = StatusCode::INTERNAL_SERVER_ERROR;
 pub fn library(error: LibraryError) -> ApiError {
     let message = error.to_string();
     match error {
-        // A pin the library cannot open was the store's failure until it named its template; its
-        // word stays, so no operation of the contract answers differently.
+        // A recorded pin the library cannot open was the store's failure until it named its
+        // template; its word stays, so no operation of the contract answers differently. A pin
+        // asked for now is the same variant, but no route that maps here opens a pin: the update
+        // and the draft preview, which do, refuse every pin as a plan (`update`, `preview`).
         LibraryError::Store(_) | LibraryError::CommitPin(_) => {
             ApiError::new(SERVER, "library-unreadable", message)
         }
@@ -141,15 +143,14 @@ pub fn resolve(error: ResolveError) -> ApiError {
 }
 
 /// An update that cannot be planned, as `ctxm update --dry-run` refuses it: a recorded version
-/// whose release moved or is gone (`Pin`), a commit the library does not hold or cannot tell
-/// apart (`CommitPin`), a template not applied, a plan that fails. Each variant is
+/// whose release moved or is gone (`Pin`), a template not applied, a plan that fails (`Plan`),
+/// a commit pin the library cannot open among them (`LibraryError::CommitPin`). Each variant is
 /// named, so a new one fails to build here until it has its word.
 pub fn update(error: UpdateError) -> ApiError {
     match &error {
-        UpdateError::Pin(_)
-        | UpdateError::CommitPin(_)
-        | UpdateError::NotApplied(_)
-        | UpdateError::Plan(_) => plan_refused(error.to_string()),
+        UpdateError::Pin(_) | UpdateError::NotApplied(_) | UpdateError::Plan(_) => {
+            plan_refused(error.to_string())
+        }
     }
 }
 

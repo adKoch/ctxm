@@ -52,4 +52,4 @@ holds the npm side.
 ## Reproducibility
 - **Rule (REQ-001, P6):** every step works through `nix develop` plus a script or doc. Setup: `docs/setup.md`.
 
-See `scripts.md`, `../testing/README.md`.
+See `scripts/README.md`, `../testing/README.md`.

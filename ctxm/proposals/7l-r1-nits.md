@@ -1,0 +1,4 @@
+# 7L r1 nits
+Proposed by: inspector, task `REQ-012-7L-test-entry` r1. (0 blocking).
+
+Full list in `ctxm/tmp/REQ-012-7L-test-entry/inspection-r1.md` (deleted with the group). Main: nits 2, 6, 13 and the Docs lines (wiki/archive.md row; script-budgets/tests.md; git-work/recipes.md; the probe pages naming hand `cargo test -p`; an "adding a script" landing note) go to 7K, the next item on the scripts and the split pages. Left here: 1 (web/dist, see test-crate-web-dist), 3 (`--crate` guard counts args only), 4 (a filter matching no test passes with 0), 5 (`%q` twice, see script-error-quoting-one-function), 7 (no saved test for a non-form first word), 8 (assertion reads Node's reporter glyphs), 9 (see scripts-tests-path-standin-shared), 10 (`spawnSync` without timeout), 11 ("never by hand" absolute), 12 (TAP caution dropped from script-tests.md, see script-tests-page-split).

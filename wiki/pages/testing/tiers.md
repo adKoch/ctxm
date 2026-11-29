@@ -16,7 +16,7 @@ authority.
   through the built binary) run in `scripts/test.sh` and so in the minimal tier; what only the full tier adds is the
   scripted journeys (`tests/e2e/release/`), the browser check (`../web-ui/checks/browser-check.md`) and the testers' own
   runs. Once `web/package.json` exists it includes the web checks (TSK-019): type check (`svelte-check`), Biome lint and
-  format check, Vitest, and `web/scripts/check-dist.mjs` on the built page (`../development/scripts.md`,
+  format check, Vitest, and `web/scripts/check-dist.mjs` on the built page (`../development/scripts/README.md`,
   `../development/web/README.md`).
 - A task merges after review PASS and is tested at the next milestone.
 - A worker runs only the minimal tier; one e2e test to understand a failure is fine.
@@ -38,4 +38,4 @@ so test support stays out of product code. Import them by that path; never load 
 compiles a second copy and needs `dead_code` and `clippy::duplicate_mod` allowances (TSK-033). E2e fixtures:
 `e2e/README.md`.
 
-See `e2e/README.md`, `../development/scripts.md`.
+See `e2e/README.md`, `../development/scripts/README.md`.

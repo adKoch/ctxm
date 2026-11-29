@@ -2,7 +2,8 @@
 
 use std::fmt;
 
-use crate::library::error::{LibraryError, Names};
+use crate::library::error::LibraryError;
+use crate::library::names::Names;
 use crate::library::paths::escaped;
 use crate::library::version::Version;
 

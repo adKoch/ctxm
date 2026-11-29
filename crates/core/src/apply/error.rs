@@ -4,7 +4,7 @@ use std::fmt;
 
 use crate::handler::HandlerError;
 use crate::history::{HistoryError, PinError, ProjectError};
-use crate::library::{escaped, CommitPinRefusal, LibraryError, StoreError};
+use crate::library::{escaped, LibraryError, StoreError};
 use crate::rendering::RenderError;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -14,8 +14,6 @@ pub enum ApplyError {
     /// The template has no release to apply or draft at (REQ-010 D7): the owner releases it, or
     /// names a commit on purpose.
     NeverReleased(String),
-    /// The commit asked for names no single commit of the library (`CommitPinRefusal`).
-    CommitPin(Box<CommitPinRefusal>),
     /// A template is pinned to a version whose release moved or is gone: it is not read.
     Pin(Box<PinError>),
     Library(LibraryError),
@@ -43,7 +41,6 @@ impl fmt::Display for ApplyError {
                 "template `{}` was never released; release it with `ctxm template release` or name a library commit with `--commit <id>`",
                 escaped(template)
             ),
-            Self::CommitPin(refusal) => refusal.fmt(formatter),
             Self::Pin(error) => error.fmt(formatter),
             Self::Library(error) => error.fmt(formatter),
             Self::Render(errors) => write_render_errors(formatter, errors),
