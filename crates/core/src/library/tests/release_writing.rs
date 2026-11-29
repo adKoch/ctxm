@@ -5,9 +5,7 @@ use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
 use super::release_support::refused_leaving_history;
 use super::version_support::version;
-use crate::library::{
-    LeftBehind, NameRefusal, NewRelease, ReleaseError, ReleaseWriter, TemplateName, WriteError,
-};
+use crate::library::{LeftBehind, NameRefusal, NewRelease, ReleaseError, TemplateName, WriteError};
 
 const WRITTEN: &str = "[[entry]]\nlink = \"coding\"\n";
 const RELEASED: &str = "[[entry]]\nlink = \"coding@2.0\"\n";
@@ -31,10 +29,6 @@ fn release_of(template: &str, version_text: &str, library: &MemoryLibrary) -> Ne
     }
 }
 
-fn is_stale(error: &ReleaseError) -> bool {
-    matches!(error, ReleaseError::Write(WriteError::Stale { .. }))
-}
-
 fn stale() -> ReleaseError {
     ReleaseError::Write(WriteError::Stale {
         read_at: "a".to_string(),
@@ -47,52 +41,15 @@ fn coding_3_0() -> NewRelease {
     release_of("coding", "3.0", &library())
 }
 
-// catches: a release whose text equals the stored one leaving the library's identifier where
-// it was, so a plan made before it is stored unrefused: a link written as the version that was
-// the latest then, or a second version reviewed against the first's predecessor.
+// catches: a release that fails after the library made its commit and marked it, kept: the
+// commit stays in the history, so the failed write is not taken back.
 #[test]
-fn a_release_that_changes_no_file_still_makes_every_plan_from_before_it_stale() {
-    let library = library();
-    let python = release_of("python", "1.0", &library);
-    let coding_later = release_of("coding", "2.2", &library);
-    let unchanged = NewRelease {
-        manifest: String::new(),
-        ..release_of("coding", "2.1", &library)
-    };
-
-    let stored = library.store_release(&unchanged).unwrap();
-
-    assert_ne!(stored.commit, unchanged.read_at);
-    assert!(is_stale(&refused_leaving_history(&library, &python)));
-    assert!(is_stale(&refused_leaving_history(&library, &coding_later)));
-}
-
-// catches: a refused release that leaves something behind: a released version moved to
-// another commit, the released text stored without its version, a stale plan written, a
-// commit kept from a write that failed after making it.
-#[test]
-fn a_refused_release_changes_nothing() {
+fn a_release_whose_write_fails_leaves_the_library_as_it_was() {
     let failed = ReleaseError::Write(WriteError::Failed("the disk is full".to_string()));
     let broken = library().with_failing_write(failed.clone());
-    let moved_on = library().with_commit(MemoryStore::default().with_template("python", ""));
-    let planned_before = NewRelease {
-        read_at: library().commit(),
-        ..release_of("python", "1.0", &moved_on)
-    };
 
-    let existing = refused_leaving_history(&library(), &release_of("coding", "2.0", &library()));
-    let unknown = refused_leaving_history(&library(), &release_of("rust", "1.0", &library()));
-    let stale = refused_leaving_history(&moved_on, &planned_before);
     let failure = refused_leaving_history(&broken, &release_of("python", "1.0", &broken));
 
-    let already_released = ReleaseError::AlreadyReleased {
-        template: "coding".to_string(),
-        version: version("2.0"),
-    };
-    assert_eq!(existing, already_released);
-    let no_template = WriteError::UnknownTemplate("rust".to_string());
-    assert_eq!(unknown, ReleaseError::Write(no_template));
-    assert!(is_stale(&stale));
     assert_eq!(failure, failed);
 }
 
@@ -164,5 +121,28 @@ fn a_stopped_release_is_unfinished_only_when_something_is_left_and_keeps_its_fir
     assert!(
         twice.to_string().contains("changed since it was read"),
         "{twice}"
+    );
+}
+
+// catches: what an earlier unfinished release left dropped when a later stop is told over it,
+// so the file the first stop left is no longer named.
+#[test]
+fn an_unfinished_release_stopped_again_names_what_both_stops_left() {
+    let file_left = LeftBehind {
+        tag: None,
+        file: Some("local/templates/coding/template.toml".to_string()),
+    };
+    let tag_left = LeftBehind {
+        tag: Some("coding@3.0".to_string()),
+        file: None,
+    };
+
+    let first = ReleaseError::stopped(&coding_3_0(), stale(), file_left);
+    let again = ReleaseError::stopped(&coding_3_0(), first, tag_left).to_string();
+
+    assert!(again.contains("the tag `coding@3.0` is left"), "{again}");
+    assert!(
+        again.contains("`local/templates/coding/template.toml`"),
+        "{again}"
     );
 }

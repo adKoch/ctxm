@@ -93,7 +93,10 @@ fn reason(change: ChangeSinceLatest) -> &'static str {
 /// written `\\` and a line break `\n`, and a written `\n` is not one. Names are escaped as in any
 /// line, and the core's own words stay as written (`Names::OneLine`).
 fn reason_on_one_line(error: &LibraryError) -> String {
-    error
-        .problem_inside(Names::OneLine)
-        .unwrap_or_else(|| error.message(Names::OneLine))
+    match error {
+        LibraryError::Store(store) => escaped(&store.to_string()),
+        _ => error
+            .problem_inside(Names::OneLine)
+            .unwrap_or_else(|| error.message(Names::OneLine)),
+    }
 }

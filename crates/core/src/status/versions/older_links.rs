@@ -61,7 +61,7 @@ fn older_than_latest(
     template: &Listed,
     link: &TemplateReference,
 ) -> Result<Option<OlderLink>, LibraryError> {
-    let releases = Releases::of_template(library.releases, &TemplateName::parse(link.name())?)?;
+    let releases = Releases::of_template(library.releases, &TemplateName::of_reference(link))?;
     let (Some(version), Some(latest)) = (link.version(), releases.latest()) else {
         return Ok(None);
     };

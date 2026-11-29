@@ -64,7 +64,7 @@ pub fn plan_update(
 
 /// The plan of moving the templates `scoped.scope` names. The library is opened at
 /// `request.commit`; a template pinned elsewhere is read at its own pin. Moving every template
-/// reads the store's releases once (`ListedOnce`). Nothing is written.
+/// reads the store's releases once (`read_listed_once`). Nothing is written.
 pub fn plan_scoped_update(
     library: Library<'_>,
     project: &dyn ProjectFiles,

@@ -36,6 +36,11 @@ fn a_templates_releases_are_listed_with_their_commits_and_times_and_no_other_tem
 
     let expected = [release("2.0", &first, 100), release("2.1", &second, 200)];
     assert_eq!(coding, expected);
+    assert_eq!(
+        listed(&library, "coding-extra"),
+        [release("1.0", &second, 300)]
+    );
+    assert_eq!(listed(&library, "Coding"), [release("9.0", &second, 400)]);
     assert_eq!(listed(&library, "nix"), []);
 }
 

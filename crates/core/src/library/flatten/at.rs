@@ -2,8 +2,6 @@
 //! API's preview at a version), with the release it was read at: a caller that shows the commit
 //! takes it from here, never from a second listing that could name another.
 
-use std::ops::Deref;
-
 use super::walk::Walk;
 use crate::library::error::LibraryError;
 use crate::library::flattened::Flattened;
@@ -18,15 +16,6 @@ pub struct FlattenedAt {
     /// The release of the version the reference names; `None` for a reference without a
     /// version, read as the library is now.
     pub release: Option<Release>,
-}
-
-/// Reads as its `Flattened`, so a caller that only shows the entries needs no other name.
-impl Deref for FlattenedAt {
-    type Target = Flattened;
-
-    fn deref(&self) -> &Flattened {
-        &self.flattened
-    }
 }
 
 /// Resolves the template `reference` names as at the release of its version, and everything it

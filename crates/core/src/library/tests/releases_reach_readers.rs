@@ -86,7 +86,8 @@ fn a_library_over_another_view_of_the_content_keeps_its_releases() {
     assert_eq!(over.store.read_template("go").unwrap(), None);
 }
 
-// catches: flattening or a lineage that refuses, or answers otherwise, once its library has releases.
+// catches: flattening or a lineage that refuses, or answers otherwise, once its library has
+// releases.
 #[test]
 fn flattening_and_a_lineage_give_the_same_with_releases() {
     let manifest = Manifest::parse("go", TEMPLATE).unwrap();
@@ -130,7 +131,8 @@ fn applying_and_updating_plan_the_same_with_releases() {
     assert_eq!(pin.version(), Some(&version("1.0")), "{pin:?}");
 }
 
-// catches: a draft's plan or preview that refuses, or plans otherwise, once its library has releases.
+// catches: a draft's plan or preview that refuses, or plans otherwise, once its library has
+// releases.
 #[test]
 fn a_draft_plans_and_previews_the_same_with_releases() {
     let (draft, project) = (draft(), builtins());

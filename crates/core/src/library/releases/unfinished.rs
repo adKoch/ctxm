@@ -39,20 +39,28 @@ impl ReleaseError {
         if left.tag.is_none() && left.file.is_none() {
             return cause;
         }
+        let (cause, left) = first_cause_and_all_left(cause, left);
         Self::Unfinished(Box::new(Unfinished {
             template: release.template.to_string(),
             version: release.version.clone(),
-            cause: first_cause(cause),
+            cause,
             left,
         }))
     }
 }
 
-/// Why the release stopped first: a cause that is an unfinished release has a cause of its own.
-fn first_cause(cause: ReleaseError) -> ReleaseError {
+/// Why the release stopped first, and all that is left: a cause that is an unfinished release
+/// has a cause of its own and left what it left, which stays named.
+fn first_cause_and_all_left(cause: ReleaseError, left: LeftBehind) -> (ReleaseError, LeftBehind) {
     match cause {
-        ReleaseError::Unfinished(earlier) => first_cause(earlier.cause),
-        cause => cause,
+        ReleaseError::Unfinished(earlier) => {
+            let left = LeftBehind {
+                tag: left.tag.or(earlier.left.tag),
+                file: left.file.or(earlier.left.file),
+            };
+            first_cause_and_all_left(earlier.cause, left)
+        }
+        cause => (cause, left),
     }
 }
 

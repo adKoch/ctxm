@@ -115,6 +115,7 @@ fn the_preview_at_a_version_is_what_flatten_at_reads() {
         let reference = TemplateReference::parse(&format!("coding@{version}")).unwrap();
         let flattened = flatten_at(Library::of(&opened), &reference).expect("flattened");
         let fragments: Vec<&str> = flattened
+            .flattened
             .entries
             .iter()
             .map(|entry| entry.fragment.as_str())
