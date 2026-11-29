@@ -258,3 +258,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 11:51: docs-files-followups submitted (c2b2cd2c); inspector ∥ reviewer r1.
 - 11:54: docs follow-ups review r1 PASS; inspector r1 running.
 - 13:50: docs follow-ups r1: inspector 0 blocking, 9 nits; fix r1 on the same branch (round 1 of 3) before the merge.
+- 14:03: docs follow-ups fix r1 done (dd5fd573); inspector r2 running.
