@@ -15,7 +15,8 @@ TSK-106, TSK-113). Update and unapply: `json-triple-probes/`. Probe crate recipe
 - The closing bracket on the last entry's line; the first entry on the `{` line; tabs; trailing spaces after the last
   entry; a CRLF file with a multi-line override; mixed endings (new lines take the first break).
 - A BOM-only fragment, a BOM plus a whitespace-only file; duplicate keys through escapes (`"a"`, `"a"`).
-- Nesting 128 (valid) and 129 (invalid); a huge exponent (`1e99999999999999999999` and `...98` differ; TSK-113 fixed the saturation).
+- Nesting 128 (valid) and 129 (invalid); a huge exponent (`1e99999999999999999999` and `...98` differ; TSK-113 fixed the
+  saturation).
 - A bad existing file or fragment with None, `replace`, `skip-if-exists` and `append`.
 
 ## Update and unapply

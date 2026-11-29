@@ -4,7 +4,8 @@ reviewed: 2026-11-20
 ---
 # Unapply: restoring one template of several, or every template
 
-How the restore (`restore.md`) behaves when a project has several templates: taking one out re-plans the others as an update; taking all out runs the single-file table on every file.
+How the restore (`restore.md`) behaves when a project has several templates: taking one out re-plans the others as an
+update; taking all out runs the single-file table on every file.
 
 ## One template of several (TSK-155)
 Taking template B out of [A, B] (`several.md`) re-plans A as an update, so each file is one of two kinds:
@@ -23,4 +24,5 @@ Taking template B out of [A, B] (`several.md`) re-plans A as an update, so each 
 `UnapplyRequest::Everything` runs `restore.md`'s table on every file, shared or not: the stored `rendered` holds every
 template's part, so one restore takes them all out. Unlike taking one out, an edit touching a section is kept by
 the Markdown restore and an edit inside one is `Keep(Conflict)` (held, no markers), never a conflicted `Modify`.
-A file the own layer writes is restored onto its original with the own part on it (`../../ctxm-folder/own-layer-unapply.md`).
+A file the own layer writes is restored onto its original with the own part on it
+(`../../ctxm-folder/own-layer-unapply.md`).

@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # Trust boundaries and inputs
 
-Where outside data or authority enters `ctxm`, where each input is checked and how a refusal looks; the rules are `.claude/rules/network-security.md`.
+Where outside data or authority enters `ctxm`, where each input is checked and how a refusal looks; the rules are
+`.claude/rules/network-security.md`.
 
 ## The boundaries
 | Boundary | Input | Checked in |
@@ -29,7 +30,8 @@ and paths are checked in the core, never in an adapter, so the CLI and the serve
 canonical, the adapter refuses one that passes through a symlink.
 
 ## Refusal kinds
-- **CLI:** a refusal is one `error: ...` line on stderr, exit 1, nothing written (`../cli/output-and-exit-codes/README.md`).
+- **CLI:** a refusal is one `error: ...` line on stderr, exit 1, nothing written
+  (`../cli/output-and-exit-codes/README.md`).
 - **Server:** `{ error: <word>, message, cli }` with the status and words of the table in `docs/api/README.md`
   (Errors): 400 bad request or name, 401 `unauthorized`, 403 `forbidden` (Host or Origin) and `denied-path`, 409
   state refusals (`plan-changed`, `library-changed`, `unsaved-changes`, `markers-left`, ...), 413 `too-large`, 415

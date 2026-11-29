@@ -34,7 +34,8 @@ the shared `DiffLines`, `CodeMarks`, `ErrorBox`, `ResolutionReviewPanel` (now on
 `table.files` and the incoming table become one block per row under 40rem (the frame's breakpoint): no header,
 cells wrapping in a row, "template" and "merge type" written before their cells by CSS `::before`, so *Resolve* and
 the code-running marks stay in sight without scrolling sideways. Paths in titles wrap anywhere (`PageHeader`), in
-`table.files` and the cards with `wrap="anywhere"`, in the incoming table with `wrap="words"` (`../look/README.md`, Where a
+`table.files` and the cards with `wrap="anywhere"`, in the incoming table with `wrap="words"` (`../look/README.md`,
+Where a
 name wraps).
 
 ### Gotchas

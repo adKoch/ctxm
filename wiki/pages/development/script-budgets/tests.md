@@ -4,7 +4,8 @@ reviewed: 2026-11-22
 ---
 # Tests of the script budgets
 
-The saved tests of the time budgets and the shell entry, the break each one catches, and how a case is built; how any script's test is added is in `../../testing/script-tests.md`.
+The saved tests of the time budgets and the shell entry, the break each one catches, and how a case is built; how any
+script's test is added is in `../../testing/script-tests.md`.
 
 | File in `scripts/lib/tests/` | Catches |
 |---|---|

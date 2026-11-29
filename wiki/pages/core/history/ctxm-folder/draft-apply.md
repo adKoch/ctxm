@@ -16,7 +16,9 @@ Core plans applying a draft (TSK-167; REQ-009 §2.6, §2a.2–2a.3, §2a.8; ADR-
 - **One plan (REQ-009 §3):** `preview_draft` is `plan_draft`'s files and marks, and `DraftPreview.id` is the plan's
   identifier, so applying writes byte for byte what the preview showed. Both run `update::plan_drafted`, the steps
   of `plan_whole` (`../plans/update/whole.md`) with `Recording::Drafted` (`update/whole/recording.rs`).
-- **Values given with the apply (REQ-011 §2):** `Draft::with_given_values` (`draft/given.rs`) joins the `--var` values to the draft for one apply, each winning over the draft's value of its name and a later one over an earlier; a name no template could reach is `InvalidGivenValue`. `draft.toml` is not changed.
+- **Values given with the apply (REQ-011 §2):** `Draft::with_given_values` (`draft/given.rs`) joins the `--var` values
+  to the draft for one apply, each winning over the draft's value of its name and a later one over an earlier; a name no
+  template could reach is `InvalidGivenValue`. `draft.toml` is not changed.
 - **The draft is the whole setup (TSK-167 Log):** the history gets the draft's templates in its order and only the
   draft's values; a value the draft does not have is gone.
 - **Left out (TSK-171; REQ-009 §6.2, extended to drafts by the owner):** a managed file no part of the draft writes

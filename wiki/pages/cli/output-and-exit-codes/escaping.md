@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # Escaping in output
 
-Every text a template or a path supplies is printed through the core's escaping functions, once, in the grammar that fits (ADR-014; `README.md`).
+Every text a template or a path supplies is printed through the core's escaping functions, once, in the grammar that
+fits (ADR-014; `README.md`).
 
 - Escaping is the core's `ctxm_core::library::escaped` (`library/paths.rs`), the only escaping function in the
   workspace: control characters, tab, line breaks, double quote, backslash, invisible Unicode (Cf, line and paragraph
@@ -26,13 +27,16 @@ Every text a template or a path supplies is printed through the core's escaping 
   `library/error/names.rs`): `Display` escapes each name it holds; `raw_message()` gives the same message with the
   names as they are, for a porcelain field, which `record` escapes once (the `unreadable` field of a
   `library-warning`); `Names::OneLine` is the human `unreadable` line, the reason alone (`problem_inside`) escaped whole
-  on one line, so a line break shows as `\n`. A name is never escaped before it reaches the error: `Item::label` is raw and `InvalidEntry`'s
+on one line, so a line break shows as `\n`. A name is never escaped before it reaches the error: `Item::label` is raw
+  and `InvalidEntry`'s
   message escapes it, so a core function that builds an error from a label passes it raw.
 - File content has its own grammar beside it, `ctxm_core::library::escaped_keeping_lines` (public since TSK-172;
   quotes and backslashes stay, control and invisible characters become `\u{X}`): `diff` (in the core) and
   `draft show <file>`'s line text use it, never a copy.
 - A `--yes` identifier that names no plan is echoed in the refusal through `confirmation::shown_identifier`
-  (`commands/confirmation.rs`): `ctxm_core::library::escaped_within` escapes it and, past 64 printed characters, cuts it with
-  `...`, so a hostile `--yes` cannot flood the `error:` line. Every refusal of one uses it: the shared `Confirmation` (`apply`,
+(`commands/confirmation.rs`): `ctxm_core::library::escaped_within` escapes it and, past 64 printed characters, cuts it
+  with
+`...`, so a hostile `--yes` cannot flood the `error:` line. Every refusal of one uses it: the shared `Confirmation`
+  (`apply`,
   `update`, `unapply`, `template release`) and the draft apply's `AnotherPlan` (`apply/drafted/refusals.rs`). The
   cut counts the printed characters, an escape as what it prints, and never splits one.

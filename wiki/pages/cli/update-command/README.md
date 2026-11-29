@@ -23,10 +23,12 @@ What it shares with `apply`: `sharing.md`.
 3. `--yes <id>` is compared before anything is printed, then **up to date** is checked (`UpdatePlan::is_up_to_date`,
    which the API's `getIncoming` uses too): the plan's history equals the sorted history before (same pin, values,
    files) and every file is `Unchanged` or `Skip`. It prints one line and the files still conflicted ("Edit it" for
-   one, porcelain `conflict` records), does not ask, and exits 0, or 2 if old conflicts are still marked. It prints the plan's clash warning too (the project still reads both layers; `../output-and-exit-codes/clash-warning.md`). The
+one, porcelain `conflict` records), does not ask, and exits 0, or 2 if old conflicts are still marked. It prints the
+   plan's clash warning too (the project still reads both layers; `../output-and-exit-codes/clash-warning.md`). The
    porcelain `up-to-date` records, like the `applied` ones after a write, name the templates moved, as the human
    lines do: the one named, or all (`Session::moved`).
-4. Otherwise the apply's steps through a `Session` (planner, arguments, output, notices): review, with the clash warning before its files, notices (only
+4. Otherwise the apply's steps through a `Session` (planner, arguments, output, notices): review, with the clash warning
+   before its files, notices (only
    `--all` has any), dry-run hint, question, re-plan after `y`, `write_all`, summary.
 5. `Session::run` returns an `Outcome` (`update/outcome.rs`); `Outcome::exit_status` gives 3 when declined, 2 when
    written or up to date with `conflicted_files() > 0`, else 0. `Run` (library, arguments, moves, output) makes one
@@ -48,7 +50,8 @@ conflict, porcelain), `cli_update_review.rs` (dry run, `--yes`, drop, keep, `d`,
 `cli_several_templates_update.rs` (two templates, `../unapply-command/taking-out.md`), `cli_update_pins.rs` and
 `cli_update_pin_refusals.rs` (one template, a version, a downgrade, a commit, each refusal; `update_pins_sandbox`,
 `expected_runs::agreed` and `refused_despite_yes`), `cli_update_scoped_output.rs` (a scoped update's records name
-only its template; a plain update prints no pin line). `cli_plan_clashes.rs` (the clash warning, up to date or not). The first four share
+only its template; a plain update prints no pin line). `cli_plan_clashes.rs` (the clash warning, up to date or not). The
+first four share
 `ctxm_e2e::update_sandbox`: template `rust` (rendered `CLAUDE.md` with two sections, an executable `check.sh`,
 `old.md`) applied through the binary at a first commit; `next_claude_md` commits a change, `WITHOUT_OLD` drops
 `old.md`, `lock_without_templates` writes an empty lock.

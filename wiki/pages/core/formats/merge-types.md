@@ -42,6 +42,7 @@ A new word in `crates/core/src/words.rs` or `merge_type.rs` also appears in `doc
 and `Warning` enums), `docs/cli.md` (the porcelain table, `template add --merge-type`), `web/src/lib/api/types.ts`,
 `project-types.ts`, `web/src/lib/template-editor/draft.ts` (`MERGE_TYPES`) and `web/stub/author-checks.ts`
 (`MERGE_TYPES`). `web/tests/template-editor-json.test.ts` pins the contract enums equal to the client types, the editor
-list and the stub list; the help text in `crates/cli/src/commands/template/arguments.rs` ("such as ...") is not pinned. To find the places:
+list and the stub list; the help text in `crates/cli/src/commands/template/arguments.rs` ("such as ...") is not pinned.
+To find the places:
 `grep -rln toml-override` or `fragment-invalid-toml` outside `records/`. No web code maps a warning word to a sentence,
 so a new warning needs no UI text.

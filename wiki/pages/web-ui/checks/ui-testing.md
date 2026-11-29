@@ -4,7 +4,8 @@ reviewed: 2026-11-28
 ---
 # Testing the web UI with happy-dom and CodeMirror
 
-Component tests mount `App` in happy-dom and click through it, and CodeMirror and the merge view run there too. The stub they talk to: `stub-and-tests.md`.
+Component tests mount `App` in happy-dom and click through it, and CodeMirror and the merge view run there too. The stub
+they talk to: `stub-and-tests.md`.
 
 - Component tests mount `App` and click through it; a button or link is found by its text or `aria-label`
   (`click`). Two controls with one text (the sidebar's "Compose", a confirm button) make it click the wrong one:

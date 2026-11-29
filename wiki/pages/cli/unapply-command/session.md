@@ -4,10 +4,12 @@ reviewed: 2026-11-29
 ---
 # The shared session of apply, update and unapply
 
-The steps after planning that the three commands run once: `README.md` is the unapply flow, `../apply-command/README.md` the apply's.
+The steps after planning that the three commands run once: `README.md` is the unapply flow, `../apply-command/README.md`
+the apply's.
 
 ## The types and the steps
-`ReviewedPlan` (`files`, `write_plan`, and `id` from `Identified`, `commands/confirmation.rs`; implemented for `ApplyPlan` there, `UpdatePlan` in `update.rs`,
+`ReviewedPlan` (`files`, `write_plan`, and `id` from `Identified`, `commands/confirmation.rs`; implemented for
+`ApplyPlan` there, `UpdatePlan` in `update.rs`,
 `UnapplyPlan` in `unapply/review.rs`) and, in `commands/confirmation.rs`, `Confirmation { command, inputs,
 changed_while_asked, yes }` (any `Identified` plan, the release's too), its question loop `asked` and
 `say_aborted`: `check_same_plan` (the `--yes`

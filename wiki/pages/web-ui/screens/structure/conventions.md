@@ -4,7 +4,8 @@ reviewed: 2026-11-20
 ---
 # Conventions of `web/`
 
-How a screen of the web UI loads, shows text, asks before a write and takes its look; the layout of `web/`: `../README.md`.
+How a screen of the web UI loads, shows text, asks before a write and takes its look; the layout of `web/`:
+`../README.md`.
 
 - A screen loads with `{#await}` on a `$derived` call of the client; errors go to `ErrorBox` (`role="alert"`).
 - `Card`, `ErrorBox` and `DiffLines` render block elements: never place one inside a `<p>` (the DOM is built anyway,

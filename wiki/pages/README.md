@@ -4,7 +4,9 @@ reviewed: 2026-11-27
 ---
 # Wiki pages
 
-The index of the wiki: every folder below has a `README.md` that lists each of its pages with what it answers, so every page is reachable from here; how the wiki works is in `../guidelines.md`. A page says so where it describes unbuilt code (the hosted server).
+The index of the wiki: every folder below has a `README.md` that lists each of its pages with what it answers, so every
+page is reachable from here; how the wiki works is in `../guidelines.md`. A page says so where it describes unbuilt code
+(the hosted server).
 
 | Item | What it covers |
 |---|---|

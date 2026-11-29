@@ -4,7 +4,8 @@ reviewed: 2026-11-27
 ---
 # Git writer probes
 
-What to probe when `LibraryWriter` or `ReleaseWriter` on `GitLibrary` changes: `store_copy`, `store_description`, `store_template` and `store_release`.
+What to probe when `LibraryWriter` or `ReleaseWriter` on `GitLibrary` changes: `store_copy`, `store_description`,
+`store_template` and `store_release`.
 
 Re-probe on any change to a write (`store_copy`: `../../../core/library/writes/writing-copies.md`; `store_template`: its
 probes are in `../../../core/library/writes/storing-authored-templates.md`, Tests). Setup and probe crate:

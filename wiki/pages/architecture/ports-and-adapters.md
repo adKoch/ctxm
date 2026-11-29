@@ -49,7 +49,9 @@ that returns its commit id, or fails with `WriteError` and changes nothing:
   commit
   (TSK-082): `../core/library/writes/storing-authored-templates.md`.
 
-`GitLibrary` implements all of them: `LibraryStore`, `LibraryWriter`, `ReleaseStore` and `ReleaseWriter` (REQ-010). A core function that reads a library is given a `Library` (`library/handle.rs`): the `&dyn LibraryStore` and the `&dyn ReleaseStore` of one adapter together (`../core/library/versions/port/extending/core-code.md`).
+`GitLibrary` implements all of them: `LibraryStore`, `LibraryWriter`, `ReleaseStore` and `ReleaseWriter` (REQ-010). A
+core function that reads a library is given a `Library` (`library/handle.rs`): the `&dyn LibraryStore` and the
+`&dyn ReleaseStore` of one adapter together (`../core/library/versions/port/extending/core-code.md`).
 
 The git adapter is `GitLibrary` in `crates/library-git` (package `ctxm-library-git`, TSK-012): see
 `../core/library/git-library-adapter.md` for its layout, pinning and symlink rule.

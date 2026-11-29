@@ -24,11 +24,15 @@ the rule of `shells.md`, what it does not see, and what the flake's files are ha
   `require_stand_ins_dated`), or a read of an input's date alone would look the same with both sets (nothing in the
   flake reads one now); the browser shell must show its package; each stand-in must sit where the check computes
   it. A `grep` that errors fails the check.
-- It fails when a named shell's `CTXM_SHELL` is not its name, when its `CTXM_FLAKE_HASH` is not `print_flake_hash`'s, and when
-  `CTXM_SCRIPT`, `CTXM_SETPRIV` (`util-linuxMinimal`, by path), `CTXM_CHROMIUM`, `CTXM_CARGO_AUDIT` or `CTXM_OSV_SCANNER` is not a
+- It fails when a named shell's `CTXM_SHELL` is not its name, when its `CTXM_FLAKE_HASH` is not `print_flake_hash`'s,
+  and when
+`CTXM_SCRIPT`, `CTXM_SETPRIV` (`util-linuxMinimal`, by path), `CTXM_CHROMIUM`, `CTXM_CARGO_AUDIT` or `CTXM_OSV_SCANNER`
+  is not a
   store path of its program, or is a variable it has no pattern for. Values and output names from the flake are
   printed escaped.
-- Every named shell must also be judged for its `named` and `flakehash` (a role dropped from `SHELL_ROLES` fails the control, `default-shell-named.test.mjs`); a hash that differs is most likely a new `nix/` file not added to git (`git add` it).
+- Every named shell must also be judged for its `named` and `flakehash` (a role dropped from `SHELL_ROLES` fails the
+  control, `default-shell-named.test.mjs`); a hash that differs is most likely a new `nix/` file not added to git
+  (`git add` it).
 - On success it prints each checked derivation: equal output across a change means none changed.
 
 What the flake hands its files, and what must not change there: `nix-hand-over.md`.

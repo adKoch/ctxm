@@ -15,10 +15,14 @@ The workspace is a Rust workspace with the members below (ADR-002).
 | `project-fs` | The adapter of `ProjectFiles`: the project folder on disk (std only) |
 | `tests/e2e` | End-to-end tests and their fixtures (`../testing/e2e/README.md`) |
 
-Adapters of the ports are separate crates under `crates/`; a remote HTTP library would get its own (packages `ctxm-library-git`, `ctxm-project-fs`; `ProjectDir`, TSK-028).
+Adapters of the ports are separate crates under `crates/`; a remote HTTP library would get its own (packages
+`ctxm-library-git`, `ctxm-project-fs`; `ProjectDir`, TSK-028).
 
 ## Dependency direction
-Allowed edges, as the manifests have them: `library-git`, `project-fs` and `server` depend on `core`; `server` also on both adapters; `cli` on `core`, both adapters and `server` (it starts `ctxm serve`); `tests/e2e` on `core` and `library-git`, and `server` uses it as a dev dependency. `core` depends on no crate of the workspace. No adapter depends on another.
+Allowed edges, as the manifests have them: `library-git`, `project-fs` and `server` depend on `core`; `server` also on
+both adapters; `cli` on `core`, both adapters and `server` (it starts `ctxm serve`); `tests/e2e` on `core` and
+`library-git`, and `server` uses it as a dev dependency. `core` depends on no crate of the workspace. No adapter depends
+on another.
 The web UI (`web/`, Svelte + CodeMirror) talks to the server only through its API.
 
 - **Rule (ADR-002):** `core` knows no adapters.
@@ -26,7 +30,8 @@ The web UI (`web/`, Svelte + CodeMirror) talks to the server only through its AP
   that machine).
 
 ## Crates
-The accepted crates, their features and who decides: `dependencies.md`. `diffy` pulls in `nu-ansi-term`, which it cannot turn off; that is a transitive dependency accepted as a trade-off (ADR-012).
+The accepted crates, their features and who decides: `dependencies.md`. `diffy` pulls in `nu-ansi-term`, which it cannot
+turn off; that is a transitive dependency accepted as a trade-off (ADR-012).
 
 - **Rule (ADR-002):** the core's own code uses no IO, terminal or network crate.
 - **Rule (ADR-009):** `ctxm` is one binary that needs no `git` or libgit2 installed at run time; no code calls the

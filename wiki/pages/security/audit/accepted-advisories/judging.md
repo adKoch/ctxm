@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # Judging an accepted entry
 
-How the audit checks the accepted list before it audits and which finding an entry accepts; what a change must keep is in `must-not-change.md`.
+How the audit checks the accepted list before it audits and which finding an entry accepts; what a change must keep is
+in `must-not-change.md`.
 
 ## How an entry is judged
 1. Before anything is audited, `check-accepted.mjs` reads the whole list (`parseAcceptedList`,

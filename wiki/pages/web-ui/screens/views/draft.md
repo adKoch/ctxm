@@ -24,7 +24,8 @@ How the UI shows several templates, the project's own layer and a draft's previe
   `isLeftBehind`; the screen's own `pinWords`), `DraftSetup` (templates in order, own targets, the library-moved
   note), `DraftFileTable` (one row per file, *Show*), `DraftFile` (the opened file), `MarkedLines`, `ReviewNotes`
   (also used by the incoming review), `ClashWarning` (also the incoming screen's).
-- A file left behind is `change === "keep" && !managed`, the CLI's `kept_unmanaged` (`crates/cli/src/porcelain/draft.rs`)
+- A file left behind is `change === "keep" && !managed`, the CLI's `kept_unmanaged`
+  (`crates/cli/src/porcelain/draft.rs`)
   (`../../../cli/draft-command/README.md`): a warning badge in its row and a note when opened.
 - `markedLines` splits content as the contract counts `lineSources` (after each LF, a last line without one counted)
   and drops a CRLF's CR; other hidden characters show as `\u{X}` (`typedText`). Base64 content gets no lines.

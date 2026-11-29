@@ -16,7 +16,14 @@ The sandboxes the `cli*.rs` tests run the built `ctxm` in: a throwaway home, a l
   them as conflicted, as an update leaves them; the test writes the markers into the file (`cli_resolve.rs`).
 - A project applied through the binary, for `update` and `diff --incoming`: `update_sandbox::applied_rust()`
   (`../../cli/update-command/README.md`);
-- Fixture templates committed and never released (most tests): the sandbox runs `apply <template>` and `draft add <template>` of such a template with `--commit` at the library's head (`unreleased_at_head`), as REQ-010 D7 asks of a user; `ApplySandbox::exact()` runs as written, for the refusal tests. `ApplySandbox::signing_at_a_fixed_second` signs the library's commits at one fixed second, for ids that are the same on every run (`fixtures-with-releases.md`). `draft_sandbox::follow_the_library` takes a template's pin out of the draft, as a draft made before pins (it fails when the draft holds no such pin, and leaves a draft with no pin in format 1, as ctxm writes one). The library is a tempdir outside the home, so `expected_runs::refused` and `refused_despite_yes` snapshot it beside the project or the home.
+- Fixture templates committed and never released (most tests): the sandbox runs `apply <template>` and
+  `draft add <template>` of such a template with `--commit` at the library's head (`unreleased_at_head`), as REQ-010 D7
+  asks of a user; `ApplySandbox::exact()` runs as written, for the refusal tests.
+  `ApplySandbox::signing_at_a_fixed_second` signs the library's commits at one fixed second, for ids that are the same
+  on every run (`fixtures-with-releases.md`). `draft_sandbox::follow_the_library` takes a template's pin out of the
+  draft, as a draft made before pins (it fails when the draft holds no such pin, and leaves a draft with no pin in
+  format 1, as ctxm writes one). The library is a tempdir outside the home, so `expected_runs::refused` and
+  `refused_despite_yes` snapshot it beside the project or the home.
 - A project with a template pinned to a version and one to a commit, for `update <template>[@<version>] [--commit]`:
   `update_pins_sandbox::coding_at_2_1_b()` (`coding` released at 2.1-a, 2.1-b, 2.0 and updated to 2.1-b, `nix` never
   released); `planned` reads a command's dry-run identifier; `expected_runs::agreed` runs a step that asks.
@@ -26,7 +33,10 @@ The sandboxes the `cli*.rs` tests run the built `ctxm` in: a throwaway home, a l
 - Several projects of one home and library, for `update --all`: `update_all_sandbox::Machine::with_projects(names)`
   applies `rust` to `<home>/<name>` each (registering them); `ApplySandbox::answering_in(folder, ..)` runs `ctxm -C
   <folder>` and `apply_sandbox::snapshot_of(folder)` snapshots any folder.
-- A project with its own `.claude/settings.json` and `.mcp.json`, for the JSON journey (REQ-005): `json_sandbox::applied()` applies template `tools`; `ok(sandbox, args)` (answers `y`, must exit 0) and `squeezed(text)` are there too. `cli_json_journey.rs` is the apply/update/unapply demo, `cli_json_resolved_journey.rs` the owner's v0.5.0 smoke test, `cli_json_array_replace.rs` pins an array entry replaced on one or both sides.
+- A project with its own `.claude/settings.json` and `.mcp.json`, for the JSON journey (REQ-005):
+  `json_sandbox::applied()` applies template `tools`; `ok(sandbox, args)` (answers `y`, must exit 0) and
+  `squeezed(text)` are there too. `cli_json_journey.rs` is the apply/update/unapply demo, `cli_json_resolved_journey.rs`
+  the owner's v0.5.0 smoke test, `cli_json_array_replace.rs` pins an array entry replaced on one or both sides.
 - Streams: `ApplySandbox::answering_with_stdout_not_open` and `_discarded` (descriptor 1 closed, or the null device
   read-write), `run_without_library`; for non-UTF-8 arguments or a stdout of its own, a test runs
   `ApplySandbox::command_with_os_arguments(&[&OsStr])` with `apply_sandbox::answered(command, answers)`.

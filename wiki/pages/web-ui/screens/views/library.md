@@ -13,8 +13,10 @@ The Library's switch beside its filter shows the templates as *List* (the cards)
 | `src/lib/graph/ViewSwitch.svelte` | `LibraryView` (`list`, `outline`, `graph`, `network`); `viewSorts(view)`: true for `list` and `outline`; the switch: one `Button` per view, `aria-pressed` and the `primary` variant on the chosen one, in a `role="group"` "Show the templates as" that wraps (`flex-wrap`) at phone width |
 | `src/views/LibraryScreen.svelte` | Holds `filter`, `order` and `view`; the switch and, when `viewSorts`, the `SortChoice` are children of `FilterBox` (`../shortcuts/README.md`), so they sit beside the field and wrap under it |
 
-Each view is its own component with its own page: `../../lineage/outline/README.md` (`LibraryOutline`: `templates`, `order`,
-`filter`, `open`), `../../lineage/graph/README.md` (`LibraryGraph`) and `../../lineage/network.md` (`LibraryNetwork`), the last two
+Each view is its own component with its own page: `../../lineage/outline/README.md` (`LibraryOutline`: `templates`,
+`order`,
+`filter`, `open`), `../../lineage/graph/README.md` (`LibraryGraph`) and `../../lineage/network.md` (`LibraryNetwork`),
+the last two
 without `order`.
 
 ## Filter and sort across views

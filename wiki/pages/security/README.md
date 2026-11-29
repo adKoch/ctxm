@@ -4,7 +4,8 @@ reviewed: 2026-11-27
 ---
 # Security
 
-The security rules and design of `ctxm` (ADR-008, ADR-005); the local server and the review of code-running changes are built, the hosted server is later. Managed files can run code (Claude Code hooks, `.mcp.json`, scripts, `.envrc`),
+The security rules and design of `ctxm` (ADR-008, ADR-005); the local server and the review of code-running changes are
+built, the hosted server is later. Managed files can run code (Claude Code hooks, `.mcp.json`, scripts, `.envrc`),
 so a compromised server or subscribed source must not get code running unreviewed.
 
 ## Review
@@ -52,5 +53,6 @@ so a compromised server or subscribed source must not get code running unreviewe
 
 Secrets: no credential is stored by 0.7 (the hosted server and its tokens are later), so the keyring rule (ADR-005)
 has no code yet; the denylist and what the local server withholds are in `../server/local-security/writes.md`;
-secret detection is not built. Servers: `../server/local-security/README.md`, `../server/local-security/guard.md`. Paths and
+secret detection is not built. Servers: `../server/local-security/README.md`, `../server/local-security/guard.md`. Paths
+and
 writes: `../core/history/project-files/write-refusals.md`, `../architecture/project-fs-adapter.md`.

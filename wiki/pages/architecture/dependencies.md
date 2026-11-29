@@ -4,7 +4,8 @@ reviewed: 2026-11-22
 ---
 # Accepted crates
 
-The Rust crates the workspace depends on, why, with which features, and who decides on a new one (the owner, `CLAUDE.md`; ADR-013).
+The Rust crates the workspace depends on, why, with which features, and who decides on a new one (the owner,
+`CLAUDE.md`; ADR-013).
 
 | Crate | Purpose | Features, used by |
 |---|---|---|

@@ -4,7 +4,8 @@ reviewed: 2026-11-22
 ---
 # The watch in a budgeted run
 
-The watch is a small shell that `budget-run.sh` leaves in the run's process group; it stops the run when the holder is gone, and never while the holder lives.
+The watch is a small shell that `budget-run.sh` leaves in the run's process group; it stops the run when the holder is
+gone, and never while the holder lives.
 
 - **When the holder is gone.** The watch looks once a second whether the holder still runs. A holder that was killed
   (KILL, or a kill of its process group, which does not reach the run) or that ended by a failure of its own leaves

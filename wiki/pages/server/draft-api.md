@@ -5,7 +5,8 @@ reviewed: 2026-11-28
 # Several templates, the own layer and the draft's preview in the API
 
 What the contract answers (0.6.0 for TSK-162, REQ-009 §2.4, §2a.4, §2a.7; 0.7.0 adds `changedTemplates` and
-`clashes`) for projects with several templates, their own layer and their draft, read-only: the web UI never writes a draft (TSK-163 reads these answers).
+`clashes`) for projects with several templates, their own layer and their draft, read-only: the web UI never writes a
+draft (TSK-163 reads these answers).
 
 ## Status (`getProjectStatus`)
 - `templates` lists the history's templates in the order they were added (the flattening order).

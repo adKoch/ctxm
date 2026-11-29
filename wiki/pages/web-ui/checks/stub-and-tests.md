@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # The web UI's contract stub
 
-The stub answers as the server does, from the examples in `docs/api/openapi.yaml`; tests and the Vite dev server use it. How the UI is tested: `ui-testing.md`.
+The stub answers as the server does, from the examples in `docs/api/openapi.yaml`; tests and the Vite dev server use it.
+How the UI is tested: `ui-testing.md`.
 
 The layout is in `../screens/structure/README.md`.
 
@@ -28,7 +29,8 @@ The stub of the template versions, the closed queries and the plan clashes: `stu
 - Lineage (TSK-132): `lineage.ts` walks it as the core does for every template the stub holds (examples, composed,
   authored; `rust` lists only `claude-base`, unlike the contract's example), so a chain built through the API
   answers direct, indirect and forked; `stub.library.deleteOnDisk(name)` drops a template as `rm -r` would, so a
-  template linking it links a missing one (TSK-138; saves refuse a missing link); a made-up template keeps the lineage it was listed with, and its `forkedFrom` is read from it (`game\u{a0}art` forked from the missing `art`).
+template linking it links a missing one (TSK-138; saves refuse a missing link); a made-up template keeps the lineage it
+  was listed with, and its `forkedFrom` is read from it (`game\u{a0}art` forked from the missing `art`).
 - A description save refuses in the server's order (a malformed name, `readAt`, an unknown template) and moves
   the commit (then the old one is `library-changed`); compose does not.
 - A read or preview of a `.git` name is `invalid-name` (TSK-078); that rule only, so hostile names stay readable.

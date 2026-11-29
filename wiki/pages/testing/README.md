@@ -18,4 +18,5 @@ How the project is verified: the tiers, golden vectors, end-to-end tests and the
 | `library-probes/` | Path checks of the library and the git adapter: revspec, tree, symlinks, copy-in-place, description saves, release tags and release fixtures |
 | `probes/` | Probe topics from milestones 3 and 4: CLI binary, BOM, history lock and apply plan, mutations, section merges, unapply, the server |
 
-The rules this wiki works from: `.claude/rules/clean-code.md` (tests, workflow) and the project rules in `.claude/rules/`; the pages here summarize and point to them.
+The rules this wiki works from: `.claude/rules/clean-code.md` (tests, workflow) and the project rules in
+`.claude/rules/`; the pages here summarize and point to them.

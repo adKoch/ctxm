@@ -4,7 +4,8 @@ reviewed: 2026-11-27
 ---
 # What a change to the budget must keep
 
-The rules a change to the budget's code must not break; adding a script or a step: `extending.md`, how it works: `how-it-works.md`.
+The rules a change to the budget's code must not break; adding a script or a step: `extending.md`, how it works:
+`how-it-works.md`.
 
 - Nothing in a budgeted run leaves its process group: no `setsid`, no `set -m`, and `timeout` only with
   `--foreground`. What leaves the group is not stopped. Only the scripts' own tests do: each copy they start has
@@ -22,7 +23,8 @@ The rules a change to the budget's code must not break; adding a script or a ste
   defaults; TTOU and TTIN are ignored, so the terminal does not stop it.
 - `run_within_budget` is never called in an `if` or before `||`: a failure inside it must end the holder
   (`how-it-works.md`). Its helpers give their answers in variables (`RUN_STATUS`, `FIRST_STATUS`), not in a status.
-- Every signal to the run goes through `signal_run`, which waits until the run's first process leads a group, has ended or is stopped (a stopped one makes no group and the holder's continue continues it).
+- Every signal to the run goes through `signal_run`, which waits until the run's first process leads a group, has ended
+  or is stopped (a stopped one makes no group and the holder's continue continues it).
 - The watch: `watch.md`, What must not change.
 - A change to the budget's code comes with its saved test, shown to fail without the change (`tests.md`).
 - A script still stops by PID what it started and leaves in the background (`.claude/rules/ctxm-project.md` rule 4);

@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # Script time budgets
 
-Every script except `install.sh` runs within a time budget and is stopped, with everything it started, when it runs over; the variables, messages and the summary of `check.sh` are in `docs/scripts.md` (Time budgets).
+Every script except `install.sh` runs within a time budget and is stopped, with everything it started, when it runs
+over; the variables, messages and the summary of `check.sh` are in `docs/scripts.md` (Time budgets).
 
 | Item | What it covers |
 |---|---|

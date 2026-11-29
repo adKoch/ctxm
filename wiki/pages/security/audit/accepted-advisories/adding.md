@@ -4,7 +4,8 @@ reviewed: 2026-11-27
 ---
 # Adding an accepted advisory
 
-How an accepted entry is added and taken out, and which commit it lands in when the advisory comes with a refresh of the advisory data.
+How an accepted entry is added and taken out, and which commit it lands in when the advisory comes with a refresh of the
+advisory data.
 
 - **Rule (main, 2026-11-27, on the owner's delegation of 0.8's decisions; W2 point 4 in
   `ctxm/main/decisions-0.8.md`):** an accepted entry lands in the same commit as the `flake.lock` refresh that brings

@@ -4,7 +4,8 @@ reviewed: 2026-11-20
 ---
 # Plans, dry runs and questions
 
-Where the plan, its identifier, the question, a stale plan and the risky marks are described for `apply`, `update` and `unapply`; the rules are `.claude/rules/cli.md` (7 to 10).
+Where the plan, its identifier, the question, a stale plan and the risky marks are described for `apply`, `update` and
+`unapply`; the rules are `.claude/rules/cli.md` (7 to 10).
 
 | Topic | Answer | Page |
 |---|---|---|

@@ -18,8 +18,11 @@ the other errors as `ApplyError`. `plan_added_at` is the one way to add.
 ## The own layer and a draft's whole
 - Every whole has the project's own layer on top: `render` flattens with `flatten_with_own` and reads an own
   entry's bytes from the layer. Update, adding and taking out read it from `.ctxm/own.toml` (`read_own_layer`), so
-  it stays on top; a file it writes lists `.` last (`Before::templates_of`). An own entry of an update, adding or taking-out plan is named `.ctxm/own/<target>`, where its content was read (`Recording::own_folder`; a draft's is `.ctxm/draft/own/<target>`); the name is hashed into the identifier.
-- `Whole.recording` (`update/whole/recording.rs`) says what the plan records: `Update` (the pins chosen; also a template added at its pin), `TakenOut` (give back,
+it stays on top; a file it writes lists `.` last (`Before::templates_of`). An own entry of an update, adding or
+  taking-out plan is named `.ctxm/own/<target>`, where its content was read (`Recording::own_folder`; a draft's is
+  `.ctxm/draft/own/<target>`); the name is hashed into the identifier.
+- `Whole.recording` (`update/whole/recording.rs`) says what the plan records: `Update` (the pins chosen; also a template
+  added at its pin), `TakenOut` (give back,
   unapply's tag) or `Drafted` (TSK-167: the draft's values only, give back, own layer stored and draft removed in the
   write plan, tag `ctxm apply draft 1`).
 - `update::plan_drafted` returns a `MarkedPlan` (the plan and each file's line marks by path); its request's

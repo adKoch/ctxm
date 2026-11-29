@@ -4,7 +4,8 @@ reviewed: 2026-11-27
 ---
 # Accepted advisories
 
-How the dependency audit accepts a known advisory: the rules, the list's format and where its judging and adding are (output: `docs/audit.md`, Accepted advisories).
+How the dependency audit accepts a known advisory: the rules, the list's format and where its judging and adding are
+(output: `docs/audit.md`, Accepted advisories).
 
 | Item | What it covers |
 |---|---|

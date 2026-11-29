@@ -7,12 +7,13 @@ reviewed: 2026-11-22
 Practical limits that cost earlier tasks minutes. Merge, lock and archive recipes: `recipes.md`.
 
 - **Shell:** the shell in an agent worktree may refuse chained multi-command lines (`a && b`, `a; b`, pipes into
-  redirects, a heredoc plus another command); the 0.8 items' shells ran all of them, so try the plain form first and fall
+redirects, a heredoc plus another command); the 0.8 items' shells ran all of them, so try the plain form first and fall
   back if refused. Then run one command per call; build files with Write or Edit rather than
   shell lines. It also refuses `sed` and `xargs` given a glob or a computed argument; `find ... -exec sed -i ... {} +`
   works. A script run with a shell variable in its arguments or environment
-  (`PATH="$dir:$PATH" scripts/install.sh "$dir"`), or `git` chained with other steps, is refused too: write literal paths,
-  run `git` alone, or put the steps in a script file under `ctxm/tmp/<task-name>/` (TSK-110). A worktree-isolated tester cannot `git clone` or `git -C` into the
+(`PATH="$dir:$PATH" scripts/install.sh "$dir"`), or `git` chained with other steps, is refused too: write literal paths,
+run `git` alone, or put the steps in a script file under `ctxm/tmp/<task-name>/` (TSK-110). A worktree-isolated tester
+  cannot `git clone` or `git -C` into the
   scratchpad.
 - **No python:** `python3` is on neither the host nor the `nix develop` shells; probe scripts use `awk` or `perl`.
 - **Temporary files:** an agent puts them in its task folder `ctxm/tmp/<task-name>/` only (git ignores it); create the
@@ -35,7 +36,12 @@ Practical limits that cost earlier tasks minutes. Merge, lock and archive recipe
   both sides may have grown them (TSK-147).
 
 ## Files only one item changes at a time
-A merge keeps both sides of text; these need care when two items run together: `Cargo.lock` and `web/package-lock.json` (replay the merge, `recipes.md`), `THIRD-PARTY-NOTICES` (regenerate with `scripts/notices.sh` after the merge, never merge by hand), `docs/api/openapi.yaml` with `docs/cli.md` (a new word touches both, `../../architecture/shared-words.md`), and the `[workspace.dependencies]` table. Code scopes never overlap.
+A merge keeps both sides of text; these need care when two items run together: `Cargo.lock` and `web/package-lock.json`
+(replay the merge, `recipes.md`), `THIRD-PARTY-NOTICES` (regenerate with `scripts/notices.sh` after the merge, never
+merge by hand), `docs/api/openapi.yaml` with `docs/cli.md` (a new word touches both,
+`../../architecture/shared-words.md`), and the `[workspace.dependencies]` table. Code scopes never overlap.
 
 ## Colliding checks
-Each worktree has its own `.cache/`, so logs do not collide; the server tests start `ctxm serve --port 0` (a free port) and every test works in a temporary home. A hand-started Vite server binds a port: stop it by its PID. Several `cargo` runs in one worktree wait on each other for the build lock.
+Each worktree has its own `.cache/`, so logs do not collide; the server tests start `ctxm serve --port 0` (a free port)
+and every test works in a temporary home. A hand-started Vite server binds a port: stop it by its PID. Several `cargo`
+runs in one worktree wait on each other for the build lock.

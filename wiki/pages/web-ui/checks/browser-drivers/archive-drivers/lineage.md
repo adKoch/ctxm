@@ -5,7 +5,8 @@ reviewed: 2026-11-21
 # Browser drivers: release 0.6 lessons
 
 What the milestone 1 test of release 0.6 (lineage, REQ-006) taught; the other drivers are in `README.md`. These
-drivers are history: they import `m1-lib.mjs`, now `scripts/browser/lib/` (`../extending.md` says how to port one; the helpers: `porting.md`).
+drivers are history: they import `m1-lib.mjs`, now `scripts/browser/lib/` (`../extending.md` says how to port one; the
+helpers: `porting.md`).
 
 - The API is under `/api/v1` and needs `Authorization: Bearer <token>`, the token from the `#token=` fragment of the
   printed address; a raw fetch to `/templates` answers "not found".
@@ -35,6 +36,7 @@ drivers are history: they import `m1-lib.mjs`, now `scripts/browser/lib/` (`../e
   views, both legends, the CSP and d3-force in the bundle. The network has 20 boxes there (18 templates and the
   missing `no-such-template`, `src-gone`); wait about 2 s after choosing Network for its opening animation. The
   older drivers (`r06rc4-*`) do not create their `<shots>` folder. `favicon.ico` answers 404 (not a CSP matter).
-- rc.7 (TSK-149): `r06rc7-setup.sh <root>` (after the three setups) adds `kid` (links both, so it sits in two places) and
-  `loop-in-1`, `loop-in-2` (both link `loop-a`); `r06rc7-outline.mjs <root> <ctxm> <shots>` checks the outline's repeated
+- rc.7 (TSK-149): `r06rc7-setup.sh <root>` (after the three setups) adds `kid` (links both, so it sits in two places)
+  and
+`loop-in-1`, `loop-in-2` (both link `loop-a`); `r06rc7-outline.mjs <root> <ctxm> <shots>` checks the outline's repeated
   branches, folds per place, the filter, and that names are underlined only on hover or focus, in both themes.

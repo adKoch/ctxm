@@ -6,14 +6,16 @@ reviewed: 2026-11-28
 
 Built in TSK-015 (ADR-004, ADR-007, ADR-008, ADR-014), for every template of a project together since TSK-153
 (`whole.md`). `plan_update(library, project, &UpdateRequest)` works out what an update to newer pins
-does and writes nothing (`pins.md`); the caller runs `ProjectFiles::write_all(plan.write_plan())` after the review, as for an
+does and writes nothing (`pins.md`); the caller runs `ProjectFiles::write_all(plan.write_plan())` after the review, as
+for an
 apply (`../apply/README.md`). Command: `../../../../cli/update-command/README.md`.
 
 ## Input
 `UpdateRequest { template, source, commit, values, project }`, the fields of `ApplyRequest`. The library port is
 opened at `commit`; the old one is not needed (the stored `rendered` copy is the base). `values` override
 the history's values and are kept (ADR-007). A project without a lock, or whose lock does not
-list the template, is `UpdateError::NotApplied`; pin refusals: `pins.md`; any other is `UpdateError::Plan(ApplyError)`, the apply's.
+list the template, is `UpdateError::NotApplied`; pin refusals: `pins.md`; any other is `UpdateError::Plan(ApplyError)`,
+the apply's.
 Every template of the project moves (`whole.md`).
 
 ## Theirs: the new render
@@ -37,7 +39,8 @@ the old lock text, the values, every fragment, per file its path, the file on di
 combine base, then the write plan. Bump the tag when the hashed fields change.
 
 Tests: `crates/core/src/update/tests/` (two `MemoryStore` libraries as C1 and C2, a `MemoryProject` applied at C1
-with `plan_first_in_any_commit` (`library/tests/apply_at_commit.rs`), then edited through `write_all`; two templates: `whole.md`).
+with `plan_first_in_any_commit` (`library/tests/apply_at_commit.rs`), then edited through `write_all`; two templates:
+`whole.md`).
 
 ## Pages here
 | Item | What it covers |

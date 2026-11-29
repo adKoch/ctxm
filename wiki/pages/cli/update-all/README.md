@@ -9,13 +9,17 @@ Built in TSK-016 (ADR-004 decisions 7-8). User-facing description: `docs/cli.md`
 
 ## Flow (`commands/update/all.rs`)
 1. Refusals first, nothing written: `--yes` (a plan identifier names one plan); then the library is opened and the
-   template must be one of `list_templates()`; then the registry is loaded (an unreadable one is an error). A template `list_templates` cannot read stops the whole run (exit 1), and each project's templates move to their latest, so a damaged latest release is an error, not a clash note (`cli_plan_clashes_unread.rs`).
+template must be one of `list_templates()`; then the registry is loaded (an unreadable one is an error). A template
+   `list_templates` cannot read stops the whole run (exit 1), and each project's templates move to their latest, so a
+   damaged latest release is an error, not a clash note (`cli_plan_clashes_unread.rs`).
 2. `update_each` visits `registry.projects(template)` in path order. A turn (`all/visit.rs`): heading (`project
    <path>`, porcelain `project`), then `is_dir` (else `missing`), `set_current_dir` into the project, `load_history`
    (`None`: `not-managed`), `applied_named` (another or no template: `not-using`), the git warning, then
-   `Run::update`, the same call `ctxm update` makes. A project with several templates (TSK-166, REQ-009 §2a.4) is listed under each in the
+`Run::update`, the same call `ctxm update` makes. A project with several templates (TSK-166, REQ-009 §2a.4) is listed
+   under each in the
    registry; `--all` reads one template's list, so it is visited once, and `applied_named` gives every template of
-   its history, which `--all` updates as `ctxm update` does (every template to its latest, never one alone). Test: `cli_several_templates_status.rs`.
+its history, which `--all` updates as `ctxm update` does (every template to its latest, never one alone). Test:
+   `cli_several_templates_status.rs`.
 3. A turn's error is printed with `Output::report_error` and ends it `failed`. `Ending::stops` (`conflicts`,
    `failed`) ends the run; the rest are `not-done`. The summary (`all/summary.rs`) prints one line per project, or
    `outcome` records, and gives the exit code.

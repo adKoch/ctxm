@@ -13,7 +13,8 @@ last line without one counts), or `None` for a path the plan does not touch. `Pl
 CLI builds `PlannedFile` literals in its tests, so a new field would break them (`FileMarks` holds path and lines).
 - `LineMark::Existing`: the line was in the file before the apply.
 - `LineMark::Layer(source)`: a fragment put it there. `source` is the `FlatEntry::source`
-  (`../../../library/templates/flattening.md`): the template's real name, a linked template's own name, or `OWN_LAYER` (`.`) for the
+(`../../../library/templates/flattening.md`): the template's real name, a linked template's own name, or `OWN_LAYER`
+  (`.`) for the
   project's own layer; `LineMark::is_own` asks.
 
 Marks are not hashed into the plan identifier (`identifier.md`) and change no content, file or history.

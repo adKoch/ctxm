@@ -15,7 +15,8 @@ TSK-028, `crates/project-fs` (package `ctxm-project-fs`), `ProjectDir::new(root)
   the folders it made; success deletes the backups, then the folders a `Remove` emptied inside `.ctxm/`, `.ctxm`
   itself included (TSK-044): a plan that removes the lock and every copy leaves nothing of ctxm. The climb stops at
   the first folder with content and never reaches the project root. Then the plan's `empty_folders` go, each only
-  when empty and reached through real folders (`remove_if_empty`, TSK-045, `../core/history/project-files/created-folders.md`).
+when empty and reached through real folders (`remove_if_empty`, TSK-045,
+  `../core/history/project-files/created-folders.md`).
   Both run only after success, so a rollback finds every folder as it was. `is_folder` walks like `read`.
 - **Read-only files are refused**, not replaced: a rename would get past the user's protection silently.
 - **Errors of `read`** say read: a failed `fs::read` is `ReadFailed` (`error::unreadable`), a failed `lstat` of

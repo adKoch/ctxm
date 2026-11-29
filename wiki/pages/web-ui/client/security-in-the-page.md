@@ -4,7 +4,8 @@ reviewed: 2026-11-20
 ---
 # Security in the page
 
-Where the CSP, outside text, the Markdown allowlist and the address rules are described and checked; the rules are `.claude/rules/web-ui.md` and `.claude/rules/network-security.md`.
+Where the CSP, outside text, the Markdown allowlist and the address rules are described and checked; the rules are
+`.claude/rules/web-ui.md` and `.claude/rules/network-security.md`.
 
 - **CSP:** the server sets it (`default-src 'self'; style-src 'self' 'nonce-<n>'; frame-ancestors 'none'`,
   `../../server/local-security/README.md`). The built page holds the placeholder `__CTXM_CSP_NONCE__` in

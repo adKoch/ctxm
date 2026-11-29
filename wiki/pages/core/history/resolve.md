@@ -5,7 +5,8 @@ reviewed: 2026-10-13
 # Resolve
 
 Built in TSK-039 (ADR-004, ADR-014). An update records a file it could not merge as `conflicted` in the lock
-(`plans/update/README.md`); `status` shows it (`status-and-diff/README.md`); `ctxm resolve <file>` clears it once the user
+(`plans/update/README.md`); `status` shows it (`status-and-diff/README.md`); `ctxm resolve <file>` clears it once the
+user
 fixed it. The markers' shape: `../formats/line-merge/conflict-markers.md`.
 
 ## Core (`crates/core/src/resolve/`, pure)

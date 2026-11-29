@@ -18,7 +18,11 @@ Hostile cases to run against the history lock, the project write port and the ap
   0.19/1.0/2.1 s, `WritePlan::new` in 0.01/0.09/0.21 s (release).
 - `to_lowercase()` is not what a file system folds: `aσ`/`aς` (NTFS upper-cases both to Σ) and NFC against NFD `é`
   (one file on APFS) pass the core. The adapter, which sees the real file system, must catch the rest.
-- **Hostile pins** (REQ-010): in a lock's `commit`, a branch, a tag (a release's own too), `HEAD~1`, 3 or 41 digits, the id of a tag object or a blob, and digits that fit several commits; beside a `version`, an abbreviation; a version whose tag moved or is gone. Each is refused by every reader, naming the template, and nothing is written (`cli_lock_pin_refusals.rs`, `cli_pin_object_ids.rs`; the ids: `object_ids.rs`, `../../e2e/fixtures-with-releases.md`; the rules: `../../../core/history/version-pins/README.md`).
+- **Hostile pins** (REQ-010): in a lock's `commit`, a branch, a tag (a release's own too), `HEAD~1`, 3 or 41 digits, the
+  id of a tag object or a blob, and digits that fit several commits; beside a `version`, an abbreviation; a version
+  whose tag moved or is gone. Each is refused by every reader, naming the template, and nothing is written
+  (`cli_lock_pin_refusals.rs`, `cli_pin_object_ids.rs`; the ids: `object_ids.rs`, `../../e2e/fixtures-with-releases.md`;
+  the rules: `../../../core/history/version-pins/README.md`).
 - Questions for any write port: a managed path through an in-project symlink (`.ctxm/` or `.ctxm/rendered` itself a
   link) is no escape but still redirects writes; a managed file that is itself a link (`CLAUDE.md -> AGENTS.md`):
   refused, followed or replaced?; what the error says when the rollback itself fails; whether a missing stored copy
@@ -26,7 +30,8 @@ Hostile cases to run against the history lock, the project write port and the ap
 
 ## Probing an apply plan
 
-From the TSK-014 review; the plan is in `../../../core/history/plans/apply/README.md`. The core plans through `plan_applying_to`; the core tests pin to a commit with
+From the TSK-014 review; the plan is in `../../../core/history/plans/apply/README.md`. The core plans through
+`plan_applying_to`; the core tests pin to a commit with
 `plan_first_at_any_commit` (`library/tests/apply_at_commit.rs`), so a probe of pins plans as callers do.
 
 - **Quick probe:** `git archive <ref> crates Cargo.toml Cargo.lock tests` into a copy, add a `probe.rs` under

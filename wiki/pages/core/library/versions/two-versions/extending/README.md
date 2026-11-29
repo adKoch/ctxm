@@ -4,12 +4,18 @@ reviewed: 2026-11-29
 ---
 # Extending two versions side by side
 
-Where to start reading layers and the clash warning, how to show the warning, and what a change must keep (`../README.md`).
+Where to start reading layers and the clash warning, how to show the warning, and what a change must keep
+(`../README.md`).
 
 ## Reading order
-1. `crates/core/src/library/layer.rs`: `LayerPin` and `LayerPin::of`, `LayerKey`, then `Layer` and `Linker`, what the walk records.
-2. `flatten.rs`: `flatten_list`, `flatten_listed` and `flatten_at` over `walk_listed`, which keeps the layers (`Walked`).
-3. `flatten/walk.rs`: `include_listed` (into `include_reference` when it is the trial's replaced layer, `replacing_listed`), `include_reference` and `include_link`, each into `include_located` (`walk/located.rs`, `Replacement`), then `enters` (cycle by name, diamond by `LayerKey`), `record_reach` (diamonds) and `include`, which records the layer; `flatten/named.rs`, `flatten/level.rs` `settled`.
+1. `crates/core/src/library/layer.rs`: `LayerPin` and `LayerPin::of`, `LayerKey`, then `Layer` and `Linker`, what the
+   walk records.
+2. `flatten.rs`: `flatten_list`, `flatten_listed` and `flatten_at` over `walk_listed`, which keeps the layers
+   (`Walked`).
+3. `flatten/walk.rs`: `include_listed` (into `include_reference` when it is the trial's replaced layer,
+   `replacing_listed`), `include_reference` and `include_link`, each into `include_located` (`walk/located.rs`,
+   `Replacement`), then `enters` (cycle by name, diamond by `LayerKey`), `record_reach` (diamonds) and `include`, which
+   records the layer; `flatten/named.rs`, `flatten/level.rs` `settled`.
 4. `lineage/walk.rs` `expand`: the second walk keyed by layer.
 5. `clash.rs` `clashes` and `clashes_listed`, then `clash/find.rs` (pure), `clash/remedy.rs` (the versions port) and
    `remedy/trial.rs`, `clash/message.rs`, `clash/groups.rs` (per pair of pins) and `clash/plan.rs` (a plan's warning).
@@ -34,7 +40,8 @@ agree.
 - A cycle is found by name.
 - The warning is a result beside the flattening: no entry depends on it.
 - The later layer in link order wins (`settle`); the warning never picks another.
-- A remedy is named only when its `template.toml` links the template only at the newer version and the request, flattened again with it where the project can change the link, reads no older layer.
+- A remedy is named only when its `template.toml` links the template only at the newer version and the request,
+  flattened again with it where the project can change the link, reads no older layer.
 
 | Item | What it covers |
 |---|---|

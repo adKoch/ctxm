@@ -4,7 +4,8 @@ reviewed: 2026-11-28
 ---
 # The look: tokens, themes and building blocks
 
-Built in TSK-055 (REQ-002 §2.2): hand-written CSS, nothing loaded from outside the page. Fonts since TSK-068 (`gotchas.md`).
+Built in TSK-055 (REQ-002 §2.2): hand-written CSS, nothing loaded from outside the page. Fonts since TSK-068
+(`gotchas.md`).
 
 ## Where it lives
 | File | What it holds |
@@ -20,8 +21,9 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, nothing loaded from outside 
 ## Building blocks
 - `Button`: `variant` `primary` (the screen's main action), `secondary` (default), `danger`, `link`; takes a
   button's attributes except `class` and `style` (no inline style: the CSP); `type` defaults to `button`. `underline`
-  (`always`, default, or `hover`) is for a `link`: `hover` underlines it only while hovered or focused, by a class of the
-  button's own, as a parent's scoped CSS cannot reach it (the outline's names, TSK-149; `../../lineage/outline/README.md`).
+(`always`, default, or `hover`) is for a `link`: `hover` underlines it only while hovered or focused, by a class of the
+button's own, as a parent's scoped CSS cannot reach it (the outline's names, TSK-149;
+  `../../lineage/outline/README.md`).
 - `Card`: a `<section>` with optional `header` snippet and `label` (its `aria-label`; tests find a card by it), body
   as children.
 - `Badge` (`tone`, word as children) and `StatusBadge` (`state`): the state's word is always the text, so colour is
@@ -36,9 +38,11 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, nothing loaded from outside 
 
 A new colour goes into `tokens.css` in both themes as a 6-digit hex value, with its pair added to
 `tests/ui-contrast.test.ts`, which checks every text pair for 4.5:1 and the focus ring, warning bar (on the page and on
-a `WarningNote`), field borders and the graph's lines for 3:1 (WCAG AA) in both themes. Components use `var(--...)` only, no literal colours.
+a `WarningNote`), field borders and the graph's lines for 3:1 (WCAG AA) in both themes. Components use `var(--...)`
+only, no literal colours.
 
 ## Where a name wraps
 Once for every screen, not per screen: `wrapping.md`.
 
-Gotchas (CodeMirror colours, headings, buttons, the stylesheet, dark mode in Chrome) and the fonts (TSK-068, ADR-018): `gotchas.md`.
+Gotchas (CodeMirror colours, headings, buttons, the stylesheet, dark mode in Chrome) and the fonts (TSK-068, ADR-018):
+`gotchas.md`.

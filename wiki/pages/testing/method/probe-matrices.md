@@ -4,8 +4,10 @@ reviewed: 2026-10-12
 ---
 # Probe matrices for handlers
 
-Shapes that find what single cases miss. Each runs in a throwaway probe crate (`../../development/git-work/worktrees.md`)
-in under a minute. Path inputs: `../library-probes/library-path-probes.md`, `../library-probes/git-adapter-probes.md`; rendering features:
+Shapes that find what single cases miss. Each runs in a throwaway probe crate
+(`../../development/git-work/worktrees.md`)
+in under a minute. Path inputs: `../library-probes/library-path-probes.md`, `../library-probes/git-adapter-probes.md`;
+rendering features:
 `../../core/rendering/sandbox.md`.
 
 ## Line endings (text and Markdown)
@@ -31,4 +33,5 @@ in under a minute. Path inputs: `../library-probes/library-path-probes.md`, `../
   reaches a 3-way update, and invalid TOML there gives a line-based conflict.
 
 ## Markdown YAML front matter (pulldown-cmark 0.13)
-What the parser takes as front matter and what it does not, shape by shape: `../../core/formats/markdown/front-matter.md`.
+What the parser takes as front matter and what it does not, shape by shape:
+`../../core/formats/markdown/front-matter.md`.

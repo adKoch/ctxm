@@ -4,7 +4,8 @@ reviewed: 2026-11-28
 ---
 # Plan warnings in the API
 
-What `getIncoming` and `getDraftPreview` say about the two versions of a template their plan reads (`clashes`, contract 0.7.0; behaviour `use-two-versions`), and where to start reading. Adding a warning: `extending.md`.
+What `getIncoming` and `getDraftPreview` say about the two versions of a template their plan reads (`clashes`, contract
+0.7.0; behaviour `use-two-versions`), and where to start reading. Adding a warning: `extending.md`.
 
 ## Rules
 - **Rule (REQ-010 d):** a plan reply carries the clash warning of its plan: the entry, both pins and any newer
@@ -36,7 +37,8 @@ Text: names and paths are `Label`s (a library file chooses them); a version and 
 The core refuses a control or invisible character in a path before any plan (`422 plan-refused`, the path escaped).
 An entry is two paths, never content: a clash on a denylisted target (`.env`) names the path alone.
 
-Words: the `ClashPin` kinds (`version`, `commit`, `now`) are `ctxm_core::pin_words()` and the state (`read`, `unread`) is
+Words: the `ClashPin` kinds (`version`, `commit`, `now`) are `ctxm_core::pin_words()` and the state (`read`, `unread`)
+is
 `ctxm_core::clash_state_words()`; the server writes each through `LayerPin::name` and `PlanClashes::name`, never a
 word of its own, and `words.rs` of the
 contract tests compares the core, the contract and the web type. A plan never sends `now`
@@ -45,7 +47,8 @@ contract tests compares the core, the contract and the web type. A plan never se
 ## Reading order
 1. `docs/api/openapi.yaml`: `PlanClashes` down to `ClashEntry`, then the `twoVersions` and `clashesUnread` examples
    of both operations.
-2. `crates/server/src/api/clashes.rs` (shared by both replies): `Clashes::of`, then `Group`, `Pin`, `ClashRemedy`, `Entry`.
+2. `crates/server/src/api/clashes.rs` (shared by both replies): `Clashes::of`, then `Group`, `Pin`, `ClashRemedy`,
+   `Entry`.
 3. `api/incoming.rs` and `api/draft.rs`: the field and the one call each.
 4. The tests, in `testing.md`; each opens with the break it catches.
 5. `web/src/lib/api/clash-types.ts`, then `web/stub/clash-cases.ts` and `StubProjects.loseClashes`.

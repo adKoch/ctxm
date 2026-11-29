@@ -6,7 +6,8 @@ reviewed: 2026-11-27
 
 Built in TSK-036 (ADR-004, ADR-014, ADR-016; REQ-001 §6); one template of several since TSK-156, every template
 of several at once since TSK-168 (REQ-009 §2.2).
-User-facing description: `docs/cli.md`. What the plan holds: `../../core/history/plans/unapply-plan/README.md`. The steps
+User-facing description: `docs/cli.md`. What the plan holds: `../../core/history/plans/unapply-plan/README.md`. The
+steps
 after planning are the apply's (`../apply-command/README.md`).
 
 | Item | What it covers |

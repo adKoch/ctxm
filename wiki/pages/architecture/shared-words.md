@@ -25,7 +25,10 @@ A word in `words.rs`, or a new merge type, goes into every row that lists it:
 3. The web client's types in `web/src/lib/api/` (`MergeType`, `Warning`) and the editor's `MERGE_TYPES`
    (`web/src/lib/template-editor/draft.ts`).
 4. The stub in `web/stub/` (`author-checks.ts` repeats the merge types), `web/tests/template-editor-json.test.ts`
-   fails until the lists equal the contract's enum. `crates/server/tests/contract/words.rs` compares the core's lists (`mark_words()`, `pin_words()`, `clash_state_words()`) with the contract and the web types in `clash-types.ts`; a plan's pin words are the contract's `kind` consts of `ClashPin`, not an enum. `downgrade` (`Downgrade::name()`) is porcelain only: `docs/cli.md` lists it, no test compares it.
+fails until the lists equal the contract's enum. `crates/server/tests/contract/words.rs` compares the core's lists
+   (`mark_words()`, `pin_words()`, `clash_state_words()`) with the contract and the web types in `clash-types.ts`; a
+   plan's pin words are the contract's `kind` consts of `ClashPin`, not an enum. `downgrade` (`Downgrade::name()`) is
+   porcelain only: `docs/cli.md` lists it, no test compares it.
 5. A new API error word: `refusal.rs`, the Errors table of `docs/api/README.md`, the stub, and the screen that shows it.
 6. A new web screen kind: `../web-ui/screens/addresses/README.md`.
 

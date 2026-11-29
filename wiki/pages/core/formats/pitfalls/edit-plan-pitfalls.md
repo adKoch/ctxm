@@ -14,5 +14,6 @@ is written again. `markdown-replace` (ADR-011) needs the same guard. JSON's `edi
 - The Markdown plan composes each edit against the output before it (TSK-024): several edits at one offset leave one
   blank line between them, and a fragment preamble is always set apart by one blank line. Moving any decision from the
   untouched text to the output changes results for other multi-edit shapes: list joining stays decided on the
-  untouched text. Diff base and branch over a file-by-fragment matrix (`../../../testing/method/probe-matrices.md`) and group
+untouched text. Diff base and branch over a file-by-fragment matrix (`../../../testing/method/probe-matrices.md`) and
+  group
   the changed lines by file: a file that changes on one or two fragments is the unintended change.

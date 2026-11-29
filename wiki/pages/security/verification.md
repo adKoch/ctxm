@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # How security is verified
 
-What counts as a boundary change, the abuse cases and where their tests live; the rules are `.claude/rules/network-security.md`.
+What counts as a boundary change, the abuse cases and where their tests live; the rules are
+`.claude/rules/network-security.md`.
 
 ## What crosses a boundary
 A change counts when it touches a row of `trust-boundaries.md`: a new route, request field, response header,
@@ -25,7 +26,8 @@ environment variable read. Such a change comes with the test of its abuse case.
 | The browser check: a late listener, a fixture reaching outside its root, a browser that outlives a KILL | `scripts/browser/tests/` (`../web-ui/checks/browser-drivers/boundary.md`, `kill-check.md`, `fixtures.md`) |
 | A refusal that still wrote something | the refusal tests of the core and e2e suites check the files after it (`../testing/method/probing-refusals.md` for the rendering refusals) |
 
-Abuse tests are ordinary tests in the folders above; nothing tags them as security tests (`../testing/tests-and-tags.md`).
+Abuse tests are ordinary tests in the folders above; nothing tags them as security tests
+(`../testing/tests-and-tags.md`).
 The only test of a refusal is never deleted: the tester's scope review (`../testing/tiers.md`) keeps it.
 
 ## What the release-tester tries

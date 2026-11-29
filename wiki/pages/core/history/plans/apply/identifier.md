@@ -9,7 +9,8 @@ fragment, every target's bytes before, and the write plan, each field length pre
 id on any build; any change gives another. Cryptographic, so the `--yes` rule (`../../update-and-unapply.md`) holds
 against a library that changes between the dry run and the run.
 
-- `identity::Fingerprint` (`crates/core/src/identity.rs`) is the one hash every plan identifier is built with: each field goes in with its length first. `apply/identity.rs` adds the apply-only fields (request, fragment, target).
+- `identity::Fingerprint` (`crates/core/src/identity.rs`) is the one hash every plan identifier is built with: each
+  field goes in with its length first. `apply/identity.rs` adds the apply-only fields (request, fragment, target).
 - Update, unapply and resolve plans build their ids the same way (`identity::Fingerprint`) with their own
   version tags: `../update/README.md`, `../unapply-plan/README.md`, `../../resolve.md`.
 - A tag bumped only to refuse old identifiers (0.7, ADR-022: `ctxm update plan 2`, `ctxm apply plan 2`) can show

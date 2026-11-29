@@ -9,21 +9,26 @@ merge or library logic lives in it. Commands without a page in the table: `templ
 `config library` (TSK-027); `status` and `diff` (`../core/history/status-and-diff/README.md`); `resolve`
 (`../core/history/resolve.md`); `serve` (`../server/local-server.md`: it resolves the library and the registry as
 the other commands do); `version` (prints clap's `render_version()`, so it cannot differ from `--version`).
-Crate layout: `cli.rs` (clap: the commands; arguments in `commands/<command>/arguments.rs`), `assignment.rs` (`NAME=VALUE`), `reviewed_run.rs` (stdout not open), `commands/` (one file per command), `environment.rs`, `location.rs`,
+Crate layout: `cli.rs` (clap: the commands; arguments in `commands/<command>/arguments.rs`), `assignment.rs`
+(`NAME=VALUE`), `reviewed_run.rs` (stdout not open), `commands/` (one file per command), `environment.rs`,
+`location.rs`,
 `config.rs`, `output.rs`, `porcelain.rs` (and `porcelain/`), `registry.rs` (the registry file), `replacement.rs`,
 `usage.rs`, `exit.rs`. User-facing page: `docs/cli.md`. E2e
 tests: `tests/e2e/tests/cli.rs`,
 `cli_library*.rs`, `cli_templates.rs`, `cli_status.rs`, `cli_diff.rs`, `cli_resolve.rs`,
-`cli_apply*.rs`, `cli_update*.rs`, `cli_unapply*.rs`, `cli_draft*.rs`, `cli_several_templates_update.rs` and `cli_journey.rs`;
+`cli_apply*.rs`, `cli_update*.rs`, `cli_unapply*.rs`, `cli_draft*.rs`, `cli_several_templates_update.rs` and
+`cli_journey.rs`;
 all use `ctxm_e2e::cli_sandbox` (`tests/e2e/src/cli_sandbox.rs`), which builds the binary once and runs it with an
 empty environment holding only a temporary HOME (and the variables a test sets), so the owner's real directories are
 never touched.
 
-Module visibility: `commands.rs` declares `mod status;` privately and `porcelain.rs` re-exports `draft` through an explicit
+Module visibility: `commands.rs` declares `mod status;` privately and `porcelain.rs` re-exports `draft` through an
+explicit
 `pub use` list, so a helper in `commands/status.rs` is unreachable from `porcelain/**`, a new `pub fn` in
 `porcelain/draft.rs` is unreachable from `commands/**`, and `commands/draft/printed` is private to `draft/`. A rule
 both plain text and porcelain need puts `porcelain.rs` (or `commands/draft.rs`) in the task's scope; without it a
-one-line predicate would be copied; `kept_unmanaged` lives in `porcelain/draft.rs`, exported through `porcelain`, for that reason. `PreviewFile::managed` comes from the core
+one-line predicate would be copied; `kept_unmanaged` lives in `porcelain/draft.rs`, exported through `porcelain`, for
+that reason. `PreviewFile::managed` comes from the core
 (`draft/preview.rs`); the apply review of a draft recomputes `history.file(path).is_some()`.
 
 | Item | What it covers |

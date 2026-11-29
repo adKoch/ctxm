@@ -6,13 +6,17 @@ reviewed: 2026-11-29
 
 Which record kinds each command prints and the rules for their fields; the layout of the code is in `porcelain.md`.
 
-`library`, `template`, `entry`, `variable`; `status` adds `applied` (a version pin's version is its last field), `version-warning`
-(`unreleased`, `newer-version`, `links-older`), `clash` and `file`; `apply` adds `plan`, `change`, `mark`, `warning`, and
-ends with an `applied` per template; `resolve` adds `resolved`; `update` adds `conflict`, `up-to-date` per template, and `mark <template> downgrade` after `plan`; `update --all` adds `project`,
+`library`, `template`, `entry`, `variable`; `status` adds `applied` (a version pin's version is its last field),
+`version-warning`
+(`unreleased`, `newer-version`, `links-older`), `clash` and `file`; `apply` adds `plan`, `change`, `mark`, `warning`,
+and
+ends with an `applied` per template; `resolve` adds `resolved`; `update` adds `conflict`, `up-to-date` per template, and
+`mark <template> downgrade` after `plan`; `update --all` adds `project`,
 `working-tree`, `outcome`; `unapply` adds `kept`, `unapplied`; `template new` and `template add` add `stored`,
 `template add` also an `added` per added entry, each followed by its `mark`s (target as path; TSK-083), and one
 `stored` last, also for a folder (TSK-109);
-`draft` adds `draft`, `draft-template`, `draft-pin`, `draft-own`, `draft-value` (name, value; per value of the draft, by name, after
+`draft` adds `draft`, `draft-template`, `draft-pin`, `draft-own`, `draft-value` (name, value; per value of the draft, by
+name, after
 `draft-own`; printed by `draft set-var`, `remove-var`, `draft show` and the apply review of the draft, which also names
 a `--var` value), `draft-file`, `draft-line` (source: template, `.` for the
 project's own, empty for a line on disk), `draft-out`, `draft-dropped`, `no-longer-managed` (path; a `keep` file the
@@ -22,7 +26,8 @@ then an update's (`draft_apply_plan`, `plan::update_files`; no `plan` record, TS
 templates (`apply`, the draft's apply, `draft show` and `--out`, `update`, `unapply --template`) adds `clash`, as
 `status` prints it, in the place `clash-warning.md` names;
 `template release` adds `release` (template, version, the latest version before it, plan identifier, number of changes
-that can run code), a `release-file` per file it changes (`manifest` or `fragment`, path, `create`, `modify` or `remove`,
+that can run code), a `release-file` per file it changes (`manifest` or `fragment`, path, `create`, `modify` or
+`remove`,
 `executable`, `plain` or `cleared`; `template.toml` first, each followed by its `mark`s) and `released` last (template,
 version, commit); the file words come from `ReleaseChange::name` and `porcelain/mode.rs`, which every review's mode
 field shares (`porcelain/release.rs`);
@@ -34,7 +39,8 @@ time in seconds), the latest first (`porcelain/versions.rs`);
 `library`. Later commands add kinds; existing kinds keep their fields.
 
 - A field that classifies holds a fixed word from a `match`, never a `Display` sentence (which may be reworded):
-  change kinds, `mark` reasons and `warning` kinds (TSK-037), the `working-tree` states, the `library-warning` words (`words.rs`). The `outcome` words come
+change kinds, `mark` reasons and `warning` kinds (TSK-037), the `working-tree` states, the `library-warning` words
+  (`words.rs`). The `outcome` words come
   from `Ending::word` in `commands/update/all/summary.rs`, a `match` too.
 - A trailing field is how a record grows (TSK-166): `file` gives a file's templates after the third field, which
   stays the first one, so a project with one template prints 0.6's records. The own layer is `.` there, last

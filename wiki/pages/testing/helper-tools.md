@@ -38,5 +38,7 @@ gate and no tag; the reviewer decides which probe stays. A probe that passes is 
 
 ## A missing tool
 Add it to `tests/e2e/src/` (shared by every test, never copied or loaded with `#[path]`) or `web/stub/`, in the
-same task as the first test that needs it, and list it in `e2e/README.md`. A fixture built ahead of its tests (the release fixtures, REQ-010 3T) is the planned exception: its own item says which later item uses it. A browser helper goes into `scripts/browser/lib/`
+same task as the first test that needs it, and list it in `e2e/README.md`. A fixture built ahead of its tests (the
+release fixtures, REQ-010 3T) is the planned exception: its own item says which later item uses it. A browser helper
+goes into `scripts/browser/lib/`
 (`../web-ui/checks/browser-drivers/extending.md`).

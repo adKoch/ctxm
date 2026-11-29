@@ -17,12 +17,14 @@ list do; the files are in `README.md`.
   left alone, as Firefox's quick find uses it.
 - **Never while typing:** a key whose target is in an `input`, `textarea`, `select`, an editable element or any
   `.cm-editor` (read-only views too) is typed. The merge view's result is `.cm-content` with `contenteditable`.
-- **Never while dragging:** a key pressed while a Compose source moves (`../../compose/README.md`) is `preventDefault`ed by
+- **Never while dragging:** a key pressed while a Compose source moves (`../../compose/README.md`) is `preventDefault`ed
+  by
   the move, so `defaultPrevented` keeps it from being a shortcut. Svelte 5 delegates an element's `onkeydown`
   to the app root, below the window's bubble listener, so its `preventDefault` is enough; a capturing window listener
   runs before both (what a drag uses to swallow keys).
 - `f` on a screen without a filter opens its section's list (Projects on the project side, the Library elsewhere)
-  and focuses that filter after a `tick()`, in `open`'s `then`: when leaving asks first (`../addresses/README.md`), only once
+and focuses that filter after a `tick()`, in `open`'s `then`: when leaving asks first (`../addresses/README.md`), only
+  once
   the user leaves. While that question is shown no shortcut acts, Esc included (TSK-098). A shortcut's `keydown` is
   `preventDefault`ed, or the `f` would be typed into the field it just focused.
 - The list takes the focus (its *Close* button) and gives it back on Esc, `?` or *Close*; any other shortcut hides it.

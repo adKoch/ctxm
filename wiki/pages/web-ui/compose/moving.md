@@ -4,12 +4,14 @@ reviewed: 2026-11-04
 ---
 # Compose: moving a source by keyboard and pointer
 
-A Compose source moves by a handle with the keyboard or the pointer, and the gotchas below are what broke while it was built (TSK-073). The rest of the screen: `README.md`.
+A Compose source moves by a handle with the keyboard or the pointer, and the gotchas below are what broke while it was
+built (TSK-073). The rest of the screen: `README.md`.
 
 ## How it moves
 - **Keyboard:** Space or Enter on a handle lifts the source; arrows move it one place (focus stays on its handle);
   Space or Enter drops it; Escape puts the whole order back. Tab leaves and drops it. An arrow at the edge says
-  "already the first/last". Only `keydown` lifts: a screen reader in browse mode sends a `click`, which does not. While lifted every other key is
+"already the first/last". Only `keydown` lifts: a screen reader in browse mode sends a `click`, which does not. While
+  lifted every other key is
   `preventDefault`ed and stopped, so no shortcut fires (`../screens/shortcuts/keys.md`).
 - **Pointer:** `pointerdown` on a handle (`preventDefault`: no text selection, the handle takes the focus) starts a
   drag; the list reorders live as the pointer passes another row's middle; release drops, `pointercancel` or Escape

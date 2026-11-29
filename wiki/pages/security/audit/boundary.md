@@ -7,7 +7,8 @@ reviewed: 2026-11-27
 What the dependency audit and its refresh take from outside, and how each abuse case is answered.
 
 Advisory records (two remote repositories), the two locks and the accepted-advisory list come from outside. The
-script, the controls, the hashes in `flake.lock` and the reviewed list decide (`../../architecture/toolchain/shells.md`).
+script, the controls, the hashes in `flake.lock` and the reviewed list decide
+(`../../architecture/toolchain/shells.md`).
 
 | Abuse case | Answer | Where |
 |---|---|---|

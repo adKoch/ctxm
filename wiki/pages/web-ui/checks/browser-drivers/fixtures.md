@@ -4,10 +4,12 @@ reviewed: 2026-11-29
 ---
 # Fixtures of the browser drivers
 
-What a driver's fixtures may do to the root they build on, and what each must do first; adding a driver: `extending.md`, the rules the guards keep: `boundary.md`.
+What a driver's fixtures may do to the root they build on, and what each must do first; adding a driver: `extending.md`,
+the rules the guards keep: `boundary.md`.
 
 ## What a fixture needs
-- The first fixture of a driver is `emptyLibrary`. `Root.git` (so `commit` and `release`) refuses, running nothing, until
+- The first fixture of a driver is `emptyLibrary`. `Root.git` (so `commit` and `release`) refuses, running nothing,
+  until
   the root has a library repository of its own, so a driver that forgot it cannot commit into this checkout.
 - `apply` and `update` refuse a template never released, so a fixture releases each template (`root.release`) after its
   commit and before a project applies it.

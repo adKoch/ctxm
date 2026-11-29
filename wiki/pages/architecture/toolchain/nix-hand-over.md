@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # What the flake hands its files
 
-What `flake.nix` hands each file of `nix/`, and what must not change in the hand-over, so a use of an advisory input shows there before the default-shell check has to catch it (`default-shell-check.md`).
+What `flake.nix` hands each file of `nix/`, and what must not change in the hand-over, so a use of an advisory input
+shows there before the default-shell check has to catch it (`default-shell-check.md`).
 
 A file of `nix/` (`README.md`) reaches an input only through what `flake.nix` hands it (or a fetch of its own),
 so a use the check would catch shows in the hand-over first.

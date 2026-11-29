@@ -21,11 +21,12 @@ before it takes its budget.
 
 ## The shells
 - `audit`: `cargo-audit` for `Cargo.lock`, `osv-scanner` for `web/package-lock.json`, both offline; the npm data
-  is built by `npmAdvisories` (`npm-advisories.md`). Four variables, each by path or tree, off `PATH`: `CTXM_CARGO_AUDIT`
+is built by `npmAdvisories` (`npm-advisories.md`). Four variables, each by path or tree, off `PATH`: `CTXM_CARGO_AUDIT`
   and `CTXM_OSV_SCANNER` name the tools, `CTXM_RUSTSEC_ADVISORIES` is the RustSec tree (`--db`), `CTXM_NPM_ADVISORIES`
   osv-scanner's database (`--local-db-path`); the audit and the refresh start each tool by its variable, never by name,
   and the audit refuses a shell whose four are not this flake's. No day is kept: the audit reads the data's dates from
-  the data (`../../security/audit/README.md`). Entering needs the network again once a garbage collection removed the source.
+the data (`../../security/audit/README.md`). Entering needs the network again once a garbage collection removed the
+  source.
 - `browser`: `chromium` (a 1.9 GB closure) for the real-browser check, `scripts/browser-check.sh`
   (`../../web-ui/checks/browser-drivers/README.md`). `CTXM_CHROMIUM` is Chromium's path, off `PATH`; the check starts
   it by that path and refuses any other. `CTXM_SETPRIV` (from the default shell, off `PATH`) names `setpriv`, which

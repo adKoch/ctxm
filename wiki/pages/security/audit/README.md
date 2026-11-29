@@ -4,7 +4,8 @@ reviewed: 2026-11-27
 ---
 # The dependency audit
 
-How `scripts/audit.sh` decides that a locked dependency has a known vulnerability and why it cannot pass without an answer; its output and the refresh are in `docs/audit.md`.
+How `scripts/audit.sh` decides that a locked dependency has a known vulnerability and why it cannot pass without an
+answer; its output and the refresh are in `docs/audit.md`.
 
 | Item | What it covers |
 |---|---|

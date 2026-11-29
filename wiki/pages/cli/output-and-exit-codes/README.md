@@ -36,7 +36,8 @@ lines to stderr.
 
 `exit.rs` holds one table that feeds `--help` ("Exit codes:") and `docs/cli.md` repeats the same four lines; an e2e
 test (`cli_templates.rs`) compares them. A command line clap cannot parse exits 1 (clap's own 2 would clash with
-conflicts) with one escaped and cut `error:` line (`usage.rs`, `usage-line.md`); `--help` and `--version` exit 0. `apply`, `update`, `unapply` and `template release` exit 3 unless the
+conflicts) with one escaped and cut `error:` line (`usage.rs`, `usage-line.md`); `--help` and `--version` exit 0.
+`apply`, `update`, `unapply` and `template release` exit 3 unless the
 answer is yes. 2: `status` while the lock records a conflicted file, `resolve` while others are left (TSK-039,
 `commands/status.rs::conflicts_status`), and `update` when files are left conflicted (`../update-command/README.md`).
 `status` exits 1 when a version's release moved or is gone, as `docs/cli.md` says.

@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # The archive's browser drivers
 
-What became of the release 0.3 and 0.6 browser drivers kept as history in `agents/tester/`, and how to port one to `scripts/browser/` (`../README.md`).
+What became of the release 0.3 and 0.6 browser drivers kept as history in `agents/tester/`, and how to port one to
+`scripts/browser/` (`../README.md`).
 
 | Item | What it covers |
 |---|---|

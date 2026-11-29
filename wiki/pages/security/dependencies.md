@@ -6,7 +6,8 @@ reviewed: 2026-11-29
 
 How a dependency is approved, pinned and noticed; the crates themselves are in `../architecture/dependencies.md`.
 
-- **Approval:** a new crate, npm package or flake tool is the owner's decision (`.claude/rules/network-security.md` rule 12,
+- **Approval:** a new crate, npm package or flake tool is the owner's decision (`.claude/rules/network-security.md` rule
+  12,
   `.claude/rules/nix.md` rule 3, `CLAUDE.md` Security). The task that needs one proposes it with purpose,
   alternatives, transitive size, licence and build impact (ADR-012, `../architecture/dependencies.md`). A tool that
   only builds an output, such as `jq` and `zip` for the npm advisory database, is a tool too

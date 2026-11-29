@@ -23,7 +23,8 @@ which variables the page refuses before anything is sent. The parts: `README.md`
 
 ## Variables
 - **Names are checked here** before a save: the core's rule (`[A-Za-z_][A-Za-z0-9_]*`, not `project` or a Jinja
-  literal; `../../core/library/templates/template-toml.md`) and a name given once. A refused one stops the save with a local
+literal; `../../core/library/templates/template-toml.md`) and a name given once. A refused one stops the save with a
+  local
   `ApiError` `invalid-variable` (shown by `ErrorBox`), so nothing is sent. Why here: the field can say why while it
   is typed. The rule (`variables.ts`, `nameProblem`) is a copy of `crates/core/src/library/variables.rs`
   (`RESERVED_NAMES`, its words): change both together. The stub refuses with the same `nameProblem` (TSK-096), so a

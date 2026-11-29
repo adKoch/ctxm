@@ -15,10 +15,14 @@ What the time budgets of `scripts/` do not cover, and where they behave in a way
   more time (bash has no monotonic clock; each step's clock is monotonic).
 - The watch in the run times its grace with `SECONDS` too: a clock set forward during a stop cuts the watch's grace
   short (it only acts when the holder is gone), one set back lengthens it.
-- A script in one of the flake's other shells stays in it while `CTXM_SHELL` names it and `CTXM_FLAKE_HASH` is the flake's now; both exported by hand are taken at their word (the audit refuses data and tools that are not the lock's, `../../security/audit/boundary.md`).
+- A script in one of the flake's other shells stays in it while `CTXM_SHELL` names it and `CTXM_FLAKE_HASH` is the
+  flake's now; both exported by hand are taken at their word (the audit refuses data and tools that are not the lock's,
+  `../../security/audit/boundary.md`).
 - A stop that arrives while `budget-run.sh` forks the watch (TERM is ignored there for one fork) is not heard by
   the command: it runs until the holder's KILL at the end of the grace.
-- The budget is wall-clock time: it goes on while a script is suspended (Ctrl-Z). A holder continued alone (`kill -CONT <holder>`) after a Ctrl-Z in the start window still ends within its budget: the stop signals the run's first process, which has no group while stopped, by its number.
+- The budget is wall-clock time: it goes on while a script is suspended (Ctrl-Z). A holder continued alone
+  (`kill -CONT <holder>`) after a Ctrl-Z in the start window still ends within its budget: the stop signals the run's
+  first process, which has no group while stopped, by its number.
 - Under `stty tostop`, Node tools (the web steps of `build.sh`, `lint.sh`, `test.sh`) are stopped by the terminal:
   Node sets every signal back to its default when it starts, TTOU included. With the terminal's default settings
   nothing is stopped.

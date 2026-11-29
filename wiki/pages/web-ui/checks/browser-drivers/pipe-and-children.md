@@ -42,6 +42,7 @@ neither covers, and how to add a child. The rules a change must keep: `boundary.
 1. Start it with `startEndingWithCheck(setpriv, [<program's whole path>, ...arguments], { env, stdio })`, the
    `setpriv` handed down from `check.mjs` (`flakeSetpriv`); a bare name or another setpriv is refused.
 2. Hand its stop to `stoppedAtExit` before waiting for it to come up (as `server.mjs` does).
-3. Give it only the descriptors it needs; a pipe of its own is two more `stdio` entries, as in `browser-surroundings.mjs`.
+3. Give it only the descriptors it needs; a pipe of its own is two more `stdio` entries, as in
+   `browser-surroundings.mjs`.
 4. Save its test in `tests/children.test.mjs`, like "a server the check started ends when the check's process is
    killed", and show that it fails with `spawn` in place of the port.

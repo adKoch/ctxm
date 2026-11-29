@@ -7,9 +7,12 @@ reviewed: 2026-11-27
 The three ways the core and the git library change the library: a stored copy, a changed description and an authored
 template.
 
-The core plans each write and a `LibraryWriter` stores it as one commit on the checked-out branch (ADR-005, ADR-019). A release is the fourth, through its own port (`../versions/port/writes.md`); a new `WriteError` variant changes the API's error words (`crates/server/src/api/refusal.rs`, `../../../server/api-contract.md`).
+The core plans each write and a `LibraryWriter` stores it as one commit on the checked-out branch (ADR-005, ADR-019). A
+release is the fourth, through its own port (`../versions/port/writes.md`); a new `WriteError` variant changes the API's
+error words (`crates/server/src/api/refusal.rs`, `../../../server/api-contract.md`).
 The helpers the git side shares (refusing uncommitted work, the execute bit, occupied paths) live in
-`crates/library-git/src/write/`; a change to one re-probes all three (`../../../testing/library-probes/git-writer-probes/README.md`).
+`crates/library-git/src/write/`; a change to one re-probes all three
+(`../../../testing/library-probes/git-writer-probes/README.md`).
 
 | Item | What it covers |
 |---|---|

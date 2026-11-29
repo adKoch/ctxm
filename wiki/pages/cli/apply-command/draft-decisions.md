@@ -17,7 +17,8 @@ The words, the porcelain and the registry of applying the draft (the flow: `draf
   `no-longer-managed` record per such file after every file's records (`plan::update_files` is per plan, not per
   file).
 - **Porcelain:** no `plan` record (its template field has no value for a draft; ADR-014 keeps its fields). The review
-  is `draft` (made at, planned at, identifier) and the setup's `draft-template`/`draft-own`/`draft-value`/`draft-pin`, as `draft
+is `draft` (made at, planned at, identifier) and the setup's `draft-template`/`draft-own`/`draft-value`/`draft-pin`, as
+  `draft
   show` (with `--var`, `draft-value` gives the joined values), then the `clash` records, then
   `porcelain::plan::update_files`. After the write, an `applied` record per template.
 - **Values line:** `values: <name>=<value>, ...` at the margin (an indented line is a file's note);
@@ -27,4 +28,6 @@ The words, the porcelain and the registry of applying the draft (the flow: `draf
   template the draft took out. Each step is its own `Registration::prepare` (a fresh read), so one save never
   overwrites another; a `Registration` prepared early and recorded late would.
 
-- **Clash warning:** the review prints the plan's clash groups after the setup and the library's move and before the file list, and porcelain the `clash` records after the setup records (`../output-and-exit-codes/clash-warning.md`); the note for clashes not read is written once after the review.
+- **Clash warning:** the review prints the plan's clash groups after the setup and the library's move and before the
+  file list, and porcelain the `clash` records after the setup records (`../output-and-exit-codes/clash-warning.md`);
+  the note for clashes not read is written once after the review.

@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # `ctxm config library`: what it writes and what it refuses
 
-How `config::write_library` stores the library path in `~/.config/ctxm/config.toml` and replaces the file; the user's description is `docs/cli.md` (`ctxm config library`), the lookup order `README.md`.
+How `config::write_library` stores the library path in `~/.config/ctxm/config.toml` and replaces the file; the user's
+description is `docs/cli.md` (`ctxm config library`), the lookup order `README.md`.
 
 - A relative `<path>` is made absolute against the directory after `-C` (`ctxm -C sub config library ./lib` stores
   `<cwd>/sub/lib`), unlike `CTXM_LIBRARY`, which is read before `-C`; a `..` is kept as written. The file holds

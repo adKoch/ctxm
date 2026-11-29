@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # The stop in detail, and what no saved test holds
 
-How `stop_run` ends a run and signals a first process that has no group yet, and the two cases of the scripts that no saved test covers (`how-it-works.md`, `tests.md`).
+How `stop_run` ends a run and signals a first process that has no group yet, and the two cases of the scripts that no
+saved test covers (`how-it-works.md`, `tests.md`).
 
 ## The stop
 - `stop_run` (`budget-group.sh`) sends TERM, waits up to `STOP_GRACE_SECONDS` while the run has members

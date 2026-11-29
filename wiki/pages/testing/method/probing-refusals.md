@@ -4,7 +4,8 @@ reviewed: 2026-11-19
 ---
 # Probing a refusal
 
-For cases that must be refused (rendering features: `../../core/rendering/sandbox.md`; other shapes: `probe-matrices.md`).
+For cases that must be refused (rendering features: `../../core/rendering/sandbox.md`; other shapes:
+`probe-matrices.md`).
 
 - One construct per case: a case with two constructs hides which one failed (`{{ debug() }}{{ env }}` failed on
   `env`, "`debug()` is unknown" was recorded wrongly, and the milestone tester found it as DEF-001).

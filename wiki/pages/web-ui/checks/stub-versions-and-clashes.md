@@ -4,7 +4,8 @@ reviewed: 2026-11-29
 ---
 # The stub's versions, closed queries and clashes
 
-How the contract stub answers a template at a version, a query the contract does not declare and a plan's clash warning, as the server does (REQ-010; `stub-and-tests.md`).
+How the contract stub answers a template at a version, a query the contract does not declare and a plan's clash warning,
+as the server does (REQ-010; `stub-and-tests.md`).
 
 - Versions: `versions.ts` releases `rust` as the contract's `several` example lists them and refuses a
   read in the server's order (`../../server/template-versions/README.md`). `parameters.ts` closes every operation's
