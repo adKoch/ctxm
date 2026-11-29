@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use super::Names;
+use crate::library::names::Names;
 use crate::library::paths::PathProblem;
 use crate::library::version::Version;
 use crate::merge_type::MergeType;

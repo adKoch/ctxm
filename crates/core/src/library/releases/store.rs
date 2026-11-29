@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use super::commit_pin::ambiguous_asked;
 use super::{AllReleases, Release};
 use crate::library::paths::escaped;
 use crate::library::store::{LibraryStore, StoreError};
@@ -61,11 +62,7 @@ impl From<StoreError> for OpenCommitError {
 impl fmt::Display for OpenCommitError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Ambiguous { commit } => write!(
-                formatter,
-                "the commit id \"{}\" is ambiguous in the library; use more digits",
-                escaped(commit)
-            ),
+            Self::Ambiguous { commit } => formatter.write_str(&ambiguous_asked(&escaped(commit))),
             Self::Store(error) => error.fmt(formatter),
         }
     }

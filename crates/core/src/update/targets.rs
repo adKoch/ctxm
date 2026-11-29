@@ -10,7 +10,7 @@ use std::fmt;
 use crate::history::{check_version_pins, AppliedTemplate, History, TemplatePin};
 use crate::library::{escaped, Library, Releases, TemplateName, Version};
 
-use crate::apply::{self, pinned_to, ApplyError};
+use crate::apply::{self, pinned_to};
 
 use super::{ScopedUpdate, UpdateError, UpdateTo};
 
@@ -116,10 +116,7 @@ fn commit_pin(
     template: &str,
     text: &str,
 ) -> Result<TemplatePin, UpdateError> {
-    apply::commit_pin(library, template, text).map_err(|error| match error {
-        ApplyError::CommitPin(refusal) => UpdateError::CommitPin(*refusal),
-        other => UpdateError::Plan(other),
-    })
+    apply::commit_pin(library, template, text).map_err(UpdateError::Plan)
 }
 
 /// The move from `template`'s version to the older version `pin` names, if it is one; a move

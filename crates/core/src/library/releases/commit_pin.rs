@@ -9,7 +9,7 @@
 use std::fmt;
 
 use super::{LibraryAtCommit, OpenCommitError, ReleaseStore};
-use crate::library::error::Names;
+use crate::library::names::Names;
 use crate::library::store::StoreError;
 
 /// The most characters of a refused commit a refusal prints, escapes counted, as `--yes`
@@ -32,7 +32,8 @@ pub enum CommitProblem {
     NotHeld,
     /// The abbreviation fits several commits.
     Ambiguous,
-    /// The text is not 4 to 40 hexadecimal digits.
+    /// The text is not 4 to 40 hexadecimal digits. Only an adapter that reads the commit itself
+    /// gives this (`CommitPin::refused`): `CommitPin::open` never does.
     NotACommitId,
 }
 
@@ -114,13 +115,17 @@ fn asked(problem: CommitProblem, commit: &str) -> String {
         CommitProblem::NotHeld => {
             format!("the library holds no commit `{commit}`; {NAME_A_COMMIT}")
         }
-        CommitProblem::Ambiguous => {
-            format!("the commit id \"{commit}\" is ambiguous in the library; use more digits")
-        }
+        CommitProblem::Ambiguous => ambiguous_asked(commit),
         CommitProblem::NotACommitId => {
             format!("`{commit}` is not a commit id (4 to 40 hexadecimal digits); {NAME_A_COMMIT}")
         }
     }
+}
+
+/// The sentence for an abbreviation that fits several commits, given `commit` as it is to be
+/// shown; also the words of the store's own `OpenCommitError::Ambiguous`.
+pub(super) fn ambiguous_asked(commit: &str) -> String {
+    format!("the commit id \"{commit}\" is ambiguous in the library; use more digits")
 }
 
 /// A commit the project recorded: the refusal says it is this template's pin, since the user

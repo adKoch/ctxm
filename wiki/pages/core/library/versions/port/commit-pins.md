@@ -16,11 +16,11 @@ How the core opens the commit a template is pinned to, and the one place a refus
 full id, or `PinOpenError`: `Refused(CommitPinRefusal)`, or `Store` when the store cannot answer. `origin` says where
 the commit came from:
 - `Asked`: `--commit` or a request (`apply::commit_pin`, used by apply, draft add and update), refused as
-  `ApplyError::CommitPin` or `UpdateError::CommitPin`.
+  `LibraryError::CommitPin`, as `ApplyError::Library` (an update carries it as `UpdateError::Plan`).
 - `Recorded`: a pin the lock or the draft holds, resolved by `full_commit_id(store, template, commit)` for every
   template read at a commit other than the one the library is opened at (`update/pinned.rs`: the templates that
   stay in an update, every template left after the first in `unapply --template`, a draft's
-  pins), refused as `LibraryError::CommitPin`. The server keeps `library-unreadable` for it where a `StoreError` had
+  pins), refused as the same `LibraryError::CommitPin`: a caller matches one variant for a refused pin, and `origin` says which. The server keeps `library-unreadable` for it where a `StoreError` had
   it, and a plan's refusal stays `plan-refused`. The template taken out is read at its pin only to find the defaults
   it gave (`unapply/template.rs`, `defaults_of`); a refusal there is left out, not shown.
 
@@ -35,6 +35,8 @@ a `StoreError`: it names no template, as it is the store failing within one run.
   from a copy of the library`, `... the commit id "<c>", which is ambiguous in the library; write the pin with more
   digits`, `... <c>, which is not a commit id ...; write the pin as a commit id`. The opening says why the template
   is named when the user named another.
+
+`NotACommitId` is made only by an adapter that reads the commit itself (the CLI, below); `CommitPin::open` never gives it. The ambiguous sentence of `Asked` is one function (`ambiguous_asked`), also the Display of `OpenCommitError::Ambiguous`. `Names` (the escaped, raw and one-line forms) lives in `library/names.rs`, so `library::error` and `commit_pin` do not import each other.
 
 The template is escaped; the commit is cut at 64 printed characters, escapes counted (`escaped_within`, as `--yes`
 echoes a plan identifier). `message(Names)` gives the raw form for a porcelain field (`LibraryError::raw_message`).

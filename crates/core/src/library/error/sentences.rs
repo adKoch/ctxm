@@ -1,7 +1,7 @@
 //! The sentence of each `LibraryError`, its outside text shown in the form asked for (`Names`).
 
 use super::entry_problem::EntryProblem;
-use super::names::Names;
+use crate::library::names::Names;
 use crate::library::paths::PathProblem;
 use crate::library::variables::VariableProblem;
 use crate::library::version::{TemplateReference, Version};

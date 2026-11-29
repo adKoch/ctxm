@@ -5,11 +5,11 @@
 //! line (`problem_inside` with `Names::OneLine`).
 
 mod entry_problem;
-mod names;
 mod sentences;
 
 use std::fmt;
 
+use super::names::Names;
 use super::paths::PathProblem;
 use super::releases::CommitPinRefusal;
 use super::store::StoreError;
@@ -17,7 +17,6 @@ use super::variables::VariableProblem;
 use super::version::{TemplateReference, Version};
 
 pub use entry_problem::EntryProblem;
-pub(crate) use names::Names;
 use sentences::{
     bad_entry, bad_variable, cycle, invalid_toml, refused_name, unknown_template, unknown_version,
 };

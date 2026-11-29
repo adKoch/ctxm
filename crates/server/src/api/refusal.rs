@@ -141,15 +141,13 @@ pub fn resolve(error: ResolveError) -> ApiError {
 }
 
 /// An update that cannot be planned, as `ctxm update --dry-run` refuses it: a recorded version
-/// whose release moved or is gone (`Pin`), a commit the library does not hold or cannot tell
-/// apart (`CommitPin`), a template not applied, a plan that fails. Each variant is
+/// whose release moved or is gone (`Pin`), a template not applied, a plan that fails. Each variant is
 /// named, so a new one fails to build here until it has its word.
 pub fn update(error: UpdateError) -> ApiError {
     match &error {
-        UpdateError::Pin(_)
-        | UpdateError::CommitPin(_)
-        | UpdateError::NotApplied(_)
-        | UpdateError::Plan(_) => plan_refused(error.to_string()),
+        UpdateError::Pin(_) | UpdateError::NotApplied(_) | UpdateError::Plan(_) => {
+            plan_refused(error.to_string())
+        }
     }
 }
 
