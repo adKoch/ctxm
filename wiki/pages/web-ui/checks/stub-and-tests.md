@@ -44,3 +44,8 @@ The stub of the template versions, the closed queries and the plan clashes: `stu
   and the name through `shownOf` (TSK-097). `client.test.ts` tests the client itself and the library writes;
   `client-authoring.test.ts` the template editor's read, saves and check (TSK-095). Both get their client from
   `helpers.ts` `recordingClient` (the stub behind a client that records each fetch), which `reloadApp` uses too.
+- Where the server's guard and queries are pinned (`stub-follows-server.test.ts`): 415 for a non-JSON body on any
+  request, an `enum` inline or behind a `$ref`.
+- `tests/shared/` holds the cases both sides read: `escaped-vector.tsv` (`shownOf` in `escaped-vector.test.ts`, the
+  core's `escaped` in `library/tests/escaped_vector.rs`) and `version-grammar.json` (the contract's pattern in
+  `version-grammar.test.ts`, `Version::parse` in the server's `contract/version_grammar.rs`).

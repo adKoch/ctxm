@@ -30,6 +30,12 @@ export interface StubRequest {
 
 const BEARER = /^Bearer [0-9a-f]{64}$/;
 
+/** The saves `checkTemplate` names (its `save` words in the contract), each with its checks. */
+const SAVES = new Map([
+  ["new", CREATING],
+  ["edit", EDITING],
+]);
+
 export class ContractStub {
   readonly examples: ContractExamples;
   /** The registered projects; tests change them through it (`editOnDisk`, `failNextWrite`). */
@@ -57,7 +63,7 @@ export class ContractStub {
     const url = new URL(request.url, "http://127.0.0.1");
     const projects = url.pathname.startsWith("/api/v1/projects");
     const routed = () => (projects ? this.#projectRoutes.answer(request, url) : this.#route(request, url));
-    return unsupportedBody(this.examples, request, url) ?? queryRefusal(this.examples, request.method, url) ?? routed();
+    return unsupportedBody(this.examples, request) ?? queryRefusal(this.examples, request.method, url) ?? routed();
   }
 
   #route(request: StubRequest, url: URL): StubResponse {
@@ -106,19 +112,19 @@ export class ContractStub {
     return refused ?? { status: 201, body: this.library.compose(parsed) };
   }
 
-  /** `checkTemplate` for the save its `save` parameter names: `queryRefusal` refused any value but `new` or `edit`. */
+  /** `checkTemplate` for the save its `save` parameter names; `queryRefusal` refused any word the contract lacks. */
   #check(request: StubRequest): StubResponse {
     const save = new URL(request.url, "http://127.0.0.1").searchParams.get("save");
-    const kind = save === "edit" ? EDITING : CREATING;
+    const kind = SAVES.get(save ?? "");
+    if (kind === undefined) {
+      return refusal(400, "bad-request", "the contract names a save the stub has no checks for");
+    }
     return this.#jsonOnly(request, "checkTemplate") ?? this.#authoring.check(request.body, kind);
   }
 
-  /** The server's 415 for a body that is not JSON. */
+  /** The server's 415 for a request its guard let through as bodiless (no body, or an empty one) and not JSON. */
   #jsonOnly(request: StubRequest, operationId: string): StubResponse | undefined {
-    if (isJson(request)) {
-      return undefined;
-    }
-    return { status: 415, body: this.examples.of(operationId, "415", "form") };
+    return isJson(request) ? undefined : { status: 415, body: this.examples.of(operationId, "415", "form") };
   }
 
   #describe(request: StubRequest): StubResponse {
@@ -184,12 +190,9 @@ function parseDescription(body: string | null): DescriptionRequest | undefined {
 function parseObject(body: string | null, known: string[]): Record<string, unknown> | undefined {
   try {
     const parsed: unknown = JSON.parse(body ?? "");
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      return undefined;
-    }
-    return Object.keys(parsed).every((field) => known.includes(field))
-      ? (parsed as Record<string, unknown>)
-      : undefined;
+    const isObject = typeof parsed === "object" && parsed !== null && !Array.isArray(parsed);
+    const closed = isObject && Object.keys(parsed).every((field) => known.includes(field));
+    return closed ? (parsed as Record<string, unknown>) : undefined;
   } catch {
     return undefined;
   }

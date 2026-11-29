@@ -65,10 +65,8 @@ export function recordingClient(stub = new ContractStub()): { api: ApiClient; ca
   return { api, calls };
 }
 
-/**
- * A stub library with templates that hold only links, created in the order given (a linked one first) or, for a
- * template the stub already lists, saved with those links in place of its entries.
- */
+/** A stub library with templates that hold only links, created in the order given (a linked one first) or, for a
+ * template the stub already lists, saved with those links in place of its entries. */
 export async function linkedStub(links: [name: string, linked: string[]][]): Promise<ContractStub> {
   const stub = new ContractStub();
   const { api } = recordingClient(stub);
@@ -157,6 +155,11 @@ export async function goBack(): Promise<void> {
 /** The text of every element matching the selector. */
 export function texts(root: HTMLElement, selector: string): string[] {
   return [...root.querySelectorAll(selector)].map((element) => element.textContent ?? "");
+}
+
+/** The text of the first note with the role (`status` or `note`) that says the words; undefined when none does. */
+export function noteSaying(root: HTMLElement, role: "status" | "note", words: string): string | undefined {
+  return texts(root, `[role="${role}"]`).find((text) => text.includes(words));
 }
 
 /** The text of the screen's heading. */

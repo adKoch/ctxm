@@ -31,7 +31,7 @@ describe("the file's style", () => {
 
 describe("the editor's view of a file", () => {
   it("shows every CRLF or LF line on its own and a lone CR inside its line", () => {
-    const state = stateOf(MARKED + "a lone\rcarriage return\r\n");
+    const state = stateOf(`${MARKED}a lone\rcarriage return\r\n`);
 
     expect(state.doc.lines).toBe(9);
     expect(state.doc.line(2).text).toBe("<<<<<<< ours");

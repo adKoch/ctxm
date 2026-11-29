@@ -1,0 +1,20 @@
+# Text and how the core's `escaped` prints it (crates/core/src/library/tests/escaped_vector.rs, web/tests/escaped-vector.test.ts).
+# One case a line: the code points in hex, a tab, the printed text. Both sides read this file; where they differ the stub follows the core.
+61	a
+27	'
+22	\"
+5c	\\
+0a	\n
+09	\t
+0d	\r
+0	\0
+1b	\u{1b}
+61 301	a\u{301}
+378	\u{378}
+e000	\u{e000}
+202e	\u{202e}
+200b	\u{200b}
+a0	\u{a0}
+2028	\u{2028}
+fc fc	üü
+41f 43f	Пп

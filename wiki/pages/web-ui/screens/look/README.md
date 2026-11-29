@@ -30,8 +30,11 @@ Built in TSK-055 (REQ-002 §2.2): hand-written CSS, nothing loaded from outside 
   A forked source in a template's lineage uses the accent tone too; direct and indirect ones have no pill
   (`../../lineage/README.md`). The graph's fork lines and "forked" labels take the same `--badge-accent-text`
   (`../../lineage/graph-gotchas.md`).
-- `WarningNote` (`role` `status` or `note`, words as children): a warning paragraph apart from the cards, a
-  warning bar on the warning tone's colours (the draft's library-moved note, a file left behind, clashes not read).
+- `WarningNote` (`role` `status` or `note`, words as children, an optional `hook` class to find it by): a warning
+  paragraph apart from the cards, a warning bar on the warning tone's colours. It is the one source of the bar: the
+  draft's library-moved note, a file left behind, clashes not read, `WithheldNote` (hook `withheld`) and the
+  fragment screen's executable mark (hook `mark`). A hook is for tests, but a global rule of its name still matches:
+  `.mark` in `app.css` sets a colour, which the note's more specific scoped rule overrides.
 - `PageHeader`: `title` snippet (rendered in the screen's `h2`, with `id` for `aria-labelledby`), optional
   `subtitle` and `actions`; actions wrap under the title in a narrow window.
 

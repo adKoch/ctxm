@@ -64,7 +64,7 @@ export class ContractExamples {
     return parameters
       .map((parameter) => this.#resolvedParameter(parameter))
       .filter((parameter) => parameter.in === "query")
-      .map(queryParameter);
+      .map((parameter) => queryParameter(parameter, this.#schemas()));
   }
 
   /** Every operation of the contract: its id, its method, its path (`/templates/compose`) and its declared query. */
@@ -88,6 +88,11 @@ export class ContractExamples {
   #operationAt(method: string, path: string): Node | undefined {
     const paths = this.#document.paths as Record<string, Record<string, Node>>;
     return paths[path]?.[method.toLowerCase()];
+  }
+
+  #schemas(): Record<string, Node> {
+    const components = this.#document.components as Record<string, Record<string, Node>>;
+    return components.schemas ?? {};
   }
 
   /** The parameter, following a `$ref` to `components/parameters`. */
@@ -128,12 +133,22 @@ export class ContractExamples {
   }
 }
 
-/** A resolved parameter of the contract as the stub reads it; `values` only for a schema with an inline `enum`. */
-function queryParameter(parameter: Node): QueryParameter {
+/** A resolved parameter as the stub reads it; `values` only for a schema with an `enum`, inline or behind a `$ref`. */
+function queryParameter(parameter: Node, schemas: Record<string, Node>): QueryParameter {
   const name = String(parameter.name);
   const required = parameter.required === true;
-  const values = (parameter.schema as Node | undefined)?.enum;
+  const values = schemaOf(parameter.schema as Node | undefined, schemas)?.enum;
   return Array.isArray(values) ? { name, required, values: values.map(String) } : { name, required };
+}
+
+/** The schema, following a `$ref` to `components/schemas`; throws for a `$ref` to no schema. */
+function schemaOf(schema: Node | undefined, schemas: Record<string, Node>): Node | undefined {
+  const ref = schema?.$ref;
+  const resolved = typeof ref === "string" ? schemas[ref.replace("#/components/schemas/", "")] : schema;
+  if (typeof ref === "string" && resolved === undefined) {
+    throw new Error(`no schema ${ref} in the contract`);
+  }
+  return resolved;
 }
 
 // The stub's Markdown files, which the contract's examples lack (REQ-003 §4): one with every block a preview
