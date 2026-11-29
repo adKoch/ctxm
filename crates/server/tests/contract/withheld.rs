@@ -53,6 +53,8 @@ fn a_denylisted_files_local_diff_is_withheld() {
     );
 }
 
+// catches: a denylisted file's content reaching a field of the `getIncoming` reply other than
+// its lines.
 #[test]
 fn a_denylisted_files_incoming_diff_is_withheld() {
     let (sandbox, server) = secrets_applied();
@@ -75,6 +77,8 @@ fn a_denylisted_files_incoming_diff_is_withheld() {
             .any(|line| line.contains(".env") || line.contains("KEY")),
         "{shown:?}"
     );
+    let text = reply.text();
+    assert!(!text.contains("KEY") && !text.contains("OTHER"), "{text}");
 }
 
 #[test]
@@ -148,6 +152,27 @@ fn a_denylisted_files_local_diff_reply_never_holds_its_content() {
     let (body, text) = local_diff_of(&sandbox, &server, ".env");
     assert_eq!(body["files"][0]["withheld"], json!(true), "{text}");
     assert!(!text.contains(MARK), "{text}");
+}
+
+// catches: a denylisted file's content reaching the all-files `getLocalDiff` reply, where the
+// plain file beside it holds the same text.
+#[test]
+fn the_all_files_local_diff_reply_holds_the_mark_only_in_the_plain_files_lines() {
+    let (sandbox, server) = marked_and_edited();
+    let reply = server.get(&format!("/projects/diff{}", project_query(&sandbox)));
+    let body = contract().check("getLocalDiff", &reply);
+    let files = body["files"].as_array().unwrap();
+    let file = |path: &str| files.iter().find(|file| file["path"]["raw"] == path);
+    let env = file(".env").expect("listed");
+    assert_eq!(
+        (&env["withheld"], &env["lines"]),
+        (&json!(true), &json!([]))
+    );
+    let plain = strings(&file("notes.md").expect("listed")["lines"]);
+    let in_plain: usize = plain.iter().map(|line| line.matches(MARK).count()).sum();
+    let text = reply.text();
+    assert!(in_plain > 0, "{plain:?}");
+    assert_eq!(text.matches(MARK).count(), in_plain, "{text}");
 }
 
 // catches: a fixture whose mark no reply shows, so the test above would pass on a leak.
