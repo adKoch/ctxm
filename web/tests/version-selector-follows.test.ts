@@ -1,16 +1,21 @@
 // The version selector follows the page it is on (REQ-010 §2.7, web-ui rule 11): after Stay on the leave question it
-// shows the version still shown, and after a version change it keeps the focus. Against the contract stub, where
+// shows the version still shown, and after a version change (the selector, "Show the latest") the new selector has
+// the focus, unless the user moved it meanwhile. Against the contract stub, where
 // `rust` has three releases.
 
 import { EditorView } from "@codemirror/view";
+import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
-import { click, leaveQuestion, type Mounted, openAddress, settle } from "./helpers.ts";
+import { forgetSelectorFocus } from "../src/lib/versions/selector-focus.ts";
+import { button, click, control, leaveQuestion, type Mounted, openAddress, settle } from "./helpers.ts";
 
 let app: Mounted | undefined;
 
 afterEach(() => {
   app?.close();
   app = undefined;
+  // The request is the module's own; a test that left it set must not decide the next one.
+  forgetSelectorFocus();
 });
 
 /** The field labelled Version, found by its label's words as a user finds it. */
@@ -102,5 +107,33 @@ describe("the version selector's focus", () => {
     await click(app.root, "Library");
     await click(app.root, "rust");
     expect(document.activeElement).not.toBe(versionField(app));
+  });
+
+  // catches: "Show the latest" dropping the focus to the page as its screen goes, so the next key acts on nothing.
+  it("puts the focus on the selector after Show the latest is pressed from the keyboard", async () => {
+    app = await openAddress("#/template/rust/version/2.0");
+    const showLatest = button(app.root, "Show the latest");
+    showLatest.focus();
+    // A button's Enter is its click: the browser sends one, the emulated DOM does not.
+    showLatest.click();
+    await settle();
+    expect(window.location.hash).toBe("#/template/rust");
+    expect(document.activeElement).toBe(versionField(app));
+    expect(shownChoice(versionField(app))).toBe("Latest");
+  });
+
+  // catches: the selector pulling the focus back from a control the user reached while the versions list loaded.
+  it("leaves the focus on a control the user moved to before the new selector was shown", async () => {
+    app = await openAddress("#/template/rust");
+    const field = versionField(app);
+    field.focus();
+    field.value = "2.1-b";
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    flushSync();
+    const reached = control(app.root, "Library");
+    reached.focus();
+    await settle();
+    expect(window.location.hash).toBe("#/template/rust/version/2.1-b");
+    expect(document.activeElement).toBe(reached);
   });
 });

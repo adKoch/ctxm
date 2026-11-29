@@ -11,7 +11,10 @@ interface Props {
   /** The version shown; none for the latest. */
   selected: Version | undefined;
   choose: (version: Version | undefined) => void;
-  /** Takes the focus once shown: the page was opened by a change of this field on the page before. */
+  /**
+   * Takes the focus once shown, unless the user has moved it meanwhile: the page was opened by a version control
+   * (this field, "Show the latest") on the page before.
+   */
   focused: boolean;
 }
 
@@ -21,11 +24,17 @@ let field: HTMLSelectElement | undefined = $state();
 
 const unknown = $derived(selected !== undefined && !releases.some((release) => release.version === selected));
 
+// The list may come after the template: a control the user reached meanwhile keeps the focus.
 onMount(() => {
-  if (focused) {
+  if (focused && !hasFocusedControl()) {
     field?.focus();
   }
 });
+
+function hasFocusedControl(): boolean {
+  const active = document.activeElement;
+  return active !== null && active !== document.body && active.isConnected;
+}
 
 // Read from the field's `value`, as the sort choice does: happy-dom does not match `:checked`, so a bound field
 // could never be picked in a component test. The field then shows the page's version again until a new page shows

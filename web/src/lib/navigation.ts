@@ -28,8 +28,11 @@ export interface ScreenContext {
   /** The page's CSP style nonce for CodeMirror (none outside `ctxm serve`). */
   nonce: string | undefined;
   /**
-   * Shows `screen` at its own address, a new history entry; `then` runs once it is shown, after the leave question if
-   * one is asked (never if the user stays).
+   * Shows `screen` at its own address, a new history entry. `then` runs once the address and the app's screen have
+   * moved, after the leave question if one is asked (never if the user stays), and in the same task: before the next
+   * screen is built, which happens when the app's state is next flushed. So `then` can leave word for the next screen
+   * to read at mount (`versions/selector-focus.ts`); to act on the built screen it awaits `tick()` first
+   * (`shell/Shortcuts.svelte`). The version tests fail if this order changes.
    */
   open: (screen: Screen, then?: () => void) => void;
   /** Shows `screen` in place of the current one, at its address (the browser's Back then skips the current one). */

@@ -60,7 +60,10 @@ function show(next: View) {
   shown += 1;
 }
 
-/** Opens `next`; `then` runs once it is shown, after the leave question if one is asked (never if the user stays). */
+/**
+ * Opens `next`; `then` runs right after, before the next screen is built, after the leave question if one is asked
+ * (never if the user stays): the order `ScreenContext.open` states.
+ */
 function open(next: Screen, then?: () => void) {
   guard.leave(() => {
     openNow(next);
