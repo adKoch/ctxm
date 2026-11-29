@@ -793,3 +793,4 @@ file at the RC.
   - A (97): to the planner after the RC, as cleanup items grouped by area (the sort's seven groups); the library repository's rows as their own plan. They change no behaviour, so the RC does not wait for them.
   - B (77): into the RC report as the owner's questions, with the sort's one-line question each; those already ruled "owner at the RC" are among them.
 - 2026-11-29 14:50 6A merged (32f1dcd5, 1 round, reviewer PASS; release build prints `ctxm 0.8.0`; the owner's installed ctxm is untouched).
+- 2026-11-29 14:54 v0.8-pre-rc-fixes submitted (d349e14b, 432b893d): the staged write removes only what it created, a planted file, link or folder is refused and kept (new refusal words: names the staged path, what to do); the `getLocalDiff` `.env` test now checks the mark nowhere in the reply, with a plain-file control. Inspector ∥ reviewer r1.
