@@ -1,4 +1,4 @@
-// The screens the addresses, look and keyboard drivers visit: one of each kind, on the root the three fixtures below
+// The screens the addresses, look and keyboard drivers visit: one of each kind, on the root the fixtures below
 // make, the hostile project's among them. A new kind of screen, or a new address of one (a template's version), is
 // one entry here, with a fixture that makes what it shows
 // (wiki/pages/web-ui/checks/browser-drivers/screens-tour/extending.md).
@@ -7,9 +7,10 @@ import { join } from "node:path";
 import { CLASH_PROJECTS, clashedProjects } from "../../fixtures/clashes.mjs";
 import { conflictedProjects } from "../../fixtures/conflicts.mjs";
 import { HOSTILE_PROJECT, hostileProject } from "../../fixtures/hostile.mjs";
+import { emptyLibrary } from "../../fixtures/root.mjs";
 
 /** What the tour needs on its root, in order. */
-export const TOUR_FIXTURES = [conflictedProjects, hostileProject, clashedProjects];
+export const TOUR_FIXTURES = [emptyLibrary, conflictedProjects, hostileProject, clashedProjects];
 export const HOSTILE_SCREEN = "hostile project";
 
 /**

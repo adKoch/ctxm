@@ -3,7 +3,7 @@
 // (.claude/rules/web-ui.md rules 3 and 7; wiki/pages/web-ui/screens/addresses/README.md). The hostile project's name
 // shows escaped before and after its reload.
 
-import { openApp, openScreen, shownScreen } from "../lib/screens.mjs";
+import { addressInVerdict, openApp, openScreen, shownScreen } from "../lib/screens.mjs";
 import { expectShownEscaped } from "./steps/hostile.mjs";
 import { HOSTILE_SCREEN, TOUR_FIXTURES, tourOf } from "./steps/tour.mjs";
 
@@ -104,8 +104,7 @@ async function expectShownAt(visit, way, { screen, text }) {
  * @param {string} what
  */
 function expectSame({ report }, { before, after }, what) {
-  const shown = after.address.includes("token") ? "an address holding the token" : after.address;
-  const elsewhere = after.address === before.address ? "" : `; came to ${shown}`;
+  const elsewhere = after.address === before.address ? "" : `; came to ${addressInVerdict(after.address)}`;
   report.expect(after.address === before.address && after.text === before.text, `${what}${elsewhere}`);
 }
 

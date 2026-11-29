@@ -4,6 +4,7 @@
 
 import { conflictedProjects } from "../fixtures/conflicts.mjs";
 import { HOSTILE_PROJECT, hostileProject } from "../fixtures/hostile.mjs";
+import { emptyLibrary } from "../fixtures/root.mjs";
 import { setField } from "../lib/input.mjs";
 import {
   backLeaving,
@@ -20,7 +21,7 @@ import { expectShownEscaped, RAW_RLO_OR_ZWSP } from "./steps/hostile.mjs";
 export const hostileNames = {
   name: "hostile-names",
   inDefaultRun: true,
-  fixtures: [conflictedProjects, hostileProject],
+  fixtures: [emptyLibrary, conflictedProjects, hostileProject],
   drive,
 };
 

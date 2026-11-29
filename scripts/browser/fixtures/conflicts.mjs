@@ -5,7 +5,7 @@
 
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { CONFLICTS_LEFT, emptyLibrary } from "./root.mjs";
+import { CONFLICTS_LEFT } from "./root.mjs";
 
 const TEMPLATE = ["CLAUDE.md", "win.txt", "tabs.txt"]
   .map((file) => `[[entry]]\nfragment = "rust/${file}"\ntarget = "${file}"\nmerge-type = "replace"\n`)
@@ -26,9 +26,8 @@ const SECOND = {
   "tabs.txt": "a\n\tb LIB\n\t\tc\n",
 };
 
-/** @param {import("./root.mjs").Root} root a new root */
+/** @param {import("./root.mjs").Root} root a root that has a library (`emptyLibrary`) */
 export function conflictedProjects(root) {
-  emptyLibrary(root);
   root.writeLibrary("templates/rust/template.toml", TEMPLATE);
   writeFragments(root, FIRST);
   root.commit("first");

@@ -8,8 +8,8 @@
 //   the check for a release that removes the clash opens it and cannot, so the clashes stay unread. No move of the
 //   project's own reaches `ruby@1.1` (the link is inside `tools`), so the library still lists its templates.
 
-import { rmSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { realpathSync, rmSync } from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { HOSTILE_PROJECT } from "./hostile.mjs";
 
 /** The three projects' folders under the root. */
@@ -22,23 +22,42 @@ export const CLASH_PROJECTS = {
 const CODING = `[[entry]]\nfragment = "coding/c.md"\ntarget = "C.md"\nmerge-type = "replace"\n`;
 const GODOT_FILE = `[[entry]]\nfragment = "godot/g.md"\ntarget = "G.md"\nmerge-type = "replace"\n`;
 
-/** @param {import("./root.mjs").Root} root a root that has a library */
+/**
+ * The order of the steps is part of the fixture; `clash-warning` fails when a reordering changes what it makes.
+ * - `ruby@1.0` is released before `tools`, which links it.
+ * - `incoming` and `unread` take the 1.0 releases before any 1.1 exists, so `godot@1.1` is incoming to both.
+ * - `draft` is applied after the 1.1 releases, pinned to `lua@1.0`, so its plan has a release that removes the clash.
+ * - The tree is lost last, so no step after it opens `ruby@1.1`.
+ * @param {import("./root.mjs").Root} root a root that has a library
+ */
 export function clashedProjects(root) {
   releaseCoding(root);
-  const toCoding2 = link("coding@2.0");
-  releaseEach(root, "1.0", { python: toCoding2, godot: link("coding@3.0"), lua: toCoding2, ruby: toCoding2 });
-  releaseEach(root, "1.0", { tools: link("ruby@1.0") });
+  releaseFirstVersions(root);
   applyEach(root, CLASH_PROJECTS.incoming, ["python", "godot"]);
   applyEach(root, CLASH_PROJECTS.unread, ["tools", "godot"]);
-  const toCoding3 = link("coding@3.0");
-  // A release of what is committed already commits no new tree, so `ruby@1.1` comes alone, before a commit that
-  // changes the library: the tree lost must not be the head's.
-  releaseEach(root, "1.1", { ruby: toCoding3 });
-  root.writeLibrary("fragments/godot/g.md", "godot\n");
-  releaseEach(root, "1.1", { lua: toCoding3, godot: `${toCoding3}\n${GODOT_FILE}` });
+  releaseSecondVersions(root);
   applyEach(root, CLASH_PROJECTS.draft, ["lua@1.0"]);
   root.ctxm(CLASH_PROJECTS.draft, ["draft", "add", "godot"]);
   loseReleaseTree(root, "ruby@1.1");
+}
+
+/** @param {import("./root.mjs").Root} root */
+function releaseFirstVersions(root) {
+  const toCoding2 = link("coding@2.0");
+  releaseEach(root, "1.0", { python: toCoding2, godot: link("coding@3.0"), lua: toCoding2, ruby: toCoding2 });
+  releaseEach(root, "1.0", { tools: link("ruby@1.0") });
+}
+
+/**
+ * `ruby@1.1` alone, then a commit that changes the library: a release of what is committed already commits no new
+ * tree, and the tree lost must not be the head's.
+ * @param {import("./root.mjs").Root} root
+ */
+function releaseSecondVersions(root) {
+  const toCoding3 = link("coding@3.0");
+  releaseEach(root, "1.1", { ruby: toCoding3 });
+  root.writeLibrary("fragments/godot/g.md", "godot\n");
+  releaseEach(root, "1.1", { lua: toCoding3, godot: `${toCoding3}\n${GODOT_FILE}` });
 }
 
 /** @param {import("./root.mjs").Root} root */
@@ -89,5 +108,20 @@ function loseReleaseTree(root, release) {
     throw new Error(`fixture: ${release} has the library head's tree; release another template after it`);
   }
   const object = root.git("rev-parse", "--git-path", `objects/${tree.slice(0, 2)}/${tree.slice(2)}`).trim();
-  rmSync(resolve(join(root.folder, "lib"), object));
+  rmSync(libraryFile(root, object));
+}
+
+/**
+ * The file a path git answered names, resolved through any link, refused unless it lies under the root's library: a
+ * fixture deletes nothing outside its own root, whatever repository git found. A missing file is refused too.
+ * @param {import("./root.mjs").Root} root @param {string} path as git printed it, from the library's folder
+ */
+function libraryFile(root, path) {
+  const library = realpathSync(join(root.folder, "lib"));
+  const file = realpathSync(resolve(library, path));
+  const inside = relative(library, file);
+  if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) {
+    throw new Error("fixture: git named a file outside the root's library; nothing was deleted");
+  }
+  return file;
 }

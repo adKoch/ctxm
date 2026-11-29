@@ -5,6 +5,7 @@
 // event) or `native` (the real clipboard and the browser's paste command). REPEAT is the count per file (default 4).
 
 import { conflictedProjects } from "../fixtures/conflicts.mjs";
+import { emptyLibrary } from "../fixtures/root.mjs";
 import { Refusal } from "../lib/guards.mjs";
 import {
   clickLeaving,
@@ -20,7 +21,7 @@ import {
 export const mergeInsertion = {
   name: "merge-insertion",
   inDefaultRun: false,
-  fixtures: [conflictedProjects],
+  fixtures: [emptyLibrary, conflictedProjects],
   refuseSettings: chosenInsertion,
   drive,
 };

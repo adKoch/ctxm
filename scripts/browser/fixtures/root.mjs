@@ -16,7 +16,7 @@ const OK = 0;
 export const CONFLICTS_LEFT = 2;
 
 /**
- * Makes a new folder into a root: only its home; the first fixture makes the library.
+ * Makes a new folder into a root: only its home; the first fixture (`emptyLibrary`) makes the library.
  * @param {string} folder
  * @param {string} ctxm
  */
@@ -26,7 +26,7 @@ export function makeRoot(folder, ctxm) {
 }
 
 /**
- * A fixture: the root's library, with nothing in it; first of a driver whose other fixtures add to a library.
+ * A fixture: the root's library, with nothing in it. Every driver lists it first; the other fixtures add to it.
  * @param {Root} root a new root
  */
 export function emptyLibrary(root) {
