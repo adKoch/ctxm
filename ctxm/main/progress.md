@@ -275,3 +275,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 15:54: owner asked for CLI examples with output (RC rc.1 changes). v0.8-doc-examples started; then rc.2.
 - 16:06: doc examples review r1 PASS; inspector r1 running; readable rc.2 record being written.
 - 16:28: doc examples merged (cfff39b0). RC v0.8.0-rc.2 tagged with the readable record. Waiting on the owner: the RC decision and the record's Decide section.
+- 16:40: owner approved rc.2 ("Approve, tag v0.8.0"). v0.8.0 tagged on 25dd8653 and pushed. 0.8 RELEASED. Next: the 97 class A cleanups to the planner; open with the owner: Decide questions 5, 7, 8, 9, 12, the collector review, ADR-023, update-advisories, the install.

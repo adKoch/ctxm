@@ -31,3 +31,11 @@
 - Main: the record is rewritten in that form: a one-screen summary, each change shown as a terminal example with its
   output, short lists and tables, the decisions as a short list with main's recommendation each; the long detail
   (every decision, every number, every proposal) stays in the rc.1 record, which the new one links to, so nothing is lost.
+
+## The owner, on rc.2
+> Approve, tag v0.8.0
+
+- Main: v0.8.0-rc.2 is accepted as it is; `v0.8.0` is tagged on the rc.2 commit (25dd8653). The owner gave no answer to
+  the record's Decide list: what 0.8.0 ships for questions 1-12 stands; the ones marked "fix after" or "Your call"
+  (5, 7, 8, 9, 12) and the owner's own steps (collector review, ADR-023, the advisories update, the install) stay open
+  after the release.
