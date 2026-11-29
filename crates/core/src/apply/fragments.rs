@@ -36,7 +36,7 @@ pub(crate) fn read(
     let mut opened = OpenedOnce::of(library);
     let mut fragments = Vec::new();
     for entry in entries {
-        let store = opened.store(&entry.read_from)?;
+        let store = opened.open(&entry.read_from)?;
         fragments.extend(read_entry(store, entry)?);
     }
     Ok(fragments)

@@ -3,7 +3,7 @@
 //! version it names, or to a library commit.
 
 use crate::history::{read_own_layer, ProjectFiles};
-use crate::library::{Library, ListedOnce, Version};
+use crate::library::{read_listed_once, Library, Version};
 
 use super::targets::choose;
 use super::whole::{plan_whole, Recording, Whole};
@@ -72,12 +72,7 @@ pub fn plan_scoped_update(
 ) -> Result<UpdatePlan, UpdateError> {
     match &scoped.scope {
         UpdateScope::Every => {
-            let listed = ListedOnce::of(library.releases);
-            let library = Library {
-                releases: &listed,
-                ..library
-            };
-            plan_moves(library, project, scoped)
+            read_listed_once(library, |library| plan_moves(library, project, scoped))
         }
         UpdateScope::Only(_) => plan_moves(library, project, scoped),
     }

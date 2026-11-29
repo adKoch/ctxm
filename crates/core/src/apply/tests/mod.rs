@@ -21,7 +21,7 @@ use crate::library::tests::memory_store::MemoryStore;
 
 use crate::apply::{ApplyError, ApplyPlan, ApplyRequest, PlannedFile};
 use crate::history::ProjectFiles;
-use crate::library::tests::apply_at_commit::plan_first_in;
+use crate::library::tests::apply_at_commit::plan_first_in_any_commit;
 use crate::rendering::ProjectBuiltins;
 
 /// Two Markdown fragments onto CLAUDE.md, the second rendered, and a new settings file.
@@ -86,7 +86,7 @@ fn plan_template(
         values,
         project: &project_builtins,
     };
-    plan_first_in(library, project, &request)
+    plan_first_in_any_commit(library, project, &request)
 }
 
 /// Plans `go` with `lang = go`.

@@ -19,7 +19,7 @@ How a core function is given a library's releases, and how it reads a template a
 - Content at a version: `open_version`. Content at a commit: `store.open_commit`, whose `commit` field is the full id to record. Refuse `None` where it is met, naming the template with its version or commit.
 - A function that holds a `Release` and needs its content calls `open_release` (`listing.rs`, crate-wide); it does not list again.
 - Many entries read from one state (a release, a commit): take the store from an `OpenedOnce` (`library/opened_once.rs`), which opens each `ReadFrom` once per call, as `apply/fragments.rs` `read` and `copy_all` do; never `ReadFrom::open` per entry.
-- A function that asks about every template or link of a library (the status, `update --all`, the project status) puts `ListedOnce::of(library.releases)` in front of the store at its entry point (`listing-all.md`); the functions below it ask `library.releases` as ever.
+- A function that asks about every template or link of a library (the status, `update --all`, the project status) reads through `read_listed_once(library, |library| ...)` at its entry point, which puts `ListedOnce` in front of the store (`listing-all.md`); the functions below it ask `library.releases` as ever.
 
 ## In a test
 - No releases: `Library::of(&store)` with a `MemoryStore`, whose `ReleaseStore` has no release and no commit.

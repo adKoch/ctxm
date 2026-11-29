@@ -6,6 +6,7 @@
 
 mod entry_problem;
 mod names;
+mod sentences;
 
 use std::fmt;
 
@@ -16,10 +17,9 @@ use super::version::{TemplateReference, Version};
 
 pub use entry_problem::EntryProblem;
 pub(crate) use names::Names;
-
-/// The most of a refused template name a message shows. No template name an owner writes is this
-/// long; a longer one, from a command line or a request, is cut so the line stays readable.
-const SHOWN_NAME_LENGTH: usize = 255;
+use sentences::{
+    bad_entry, bad_variable, cycle, invalid_toml, refused_name, unknown_template, unknown_version,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LibraryError {
@@ -142,68 +142,6 @@ impl fmt::Display for LibraryError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.message(Names::Escaped))
     }
-}
-
-fn refused_name(
-    names: Names,
-    name: &str,
-    version: Option<&Version>,
-    problem: PathProblem,
-) -> String {
-    let shown = names.cut(name, SHOWN_NAME_LENGTH);
-    let refused = format!("template name `{shown}` is refused: {problem}");
-    match version {
-        Some(version) => {
-            format!("{refused} (`{version}`, after the last `@`, is read as the version)")
-        }
-        None => refused,
-    }
-}
-
-fn unknown_template(names: Names, template: &str, linked_from: Option<&str>) -> String {
-    match linked_from {
-        Some(from) => format!(
-            "template {} links {}, which does not exist",
-            names.quoted(from),
-            names.quoted(template)
-        ),
-        None => format!("template {} does not exist", names.quoted(template)),
-    }
-}
-
-fn unknown_version(
-    names: Names,
-    reference: &TemplateReference,
-    linked_from: Option<&str>,
-) -> String {
-    let (written, name) = (
-        names.quoted(&reference.to_string()),
-        names.quoted(reference.name()),
-    );
-    match linked_from {
-        Some(from) => format!(
-            "template {} links {written}, which is no release of {name}; link a version it has",
-            names.quoted(from)
-        ),
-        None => format!("{written} is no release of {name}; name a version it has"),
-    }
-}
-
-fn invalid_toml(names: Names, message: &str) -> String {
-    format!("template.toml is invalid: {}", names.with_lines(message))
-}
-
-fn bad_entry(names: Names, entry: &str, problem: &EntryProblem) -> String {
-    format!("{}: {}", names.shown(entry), problem.message(names))
-}
-
-fn bad_variable(names: Names, name: &str, problem: &VariableProblem) -> String {
-    format!("variable {} is refused: {problem}", names.quoted(name))
-}
-
-fn cycle(names: Names, path: &[String]) -> String {
-    let shown: Vec<_> = path.iter().map(|name| names.shown(name)).collect();
-    format!("templates link in a cycle: {}", shown.join(" -> "))
 }
 
 impl std::error::Error for LibraryError {}

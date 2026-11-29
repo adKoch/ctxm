@@ -7,8 +7,8 @@ use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
 use crate::apply::fragments;
 use crate::library::{
-    flatten, AllReleases, Library, LibraryAtCommit, OpenCommitError, Release, ReleaseStore,
-    StoreError,
+    compose_copy, flatten, AllReleases, CopyRequest, Library, LibraryAtCommit, OpenCommitError,
+    Release, ReleaseStore, StoreError,
 };
 
 const CODING: &str = "[[entry]]\nfragment = \"a.md\"\ntarget = \"A.md\"\n\n\
@@ -35,20 +35,32 @@ impl ReleaseStore for CountedOpens<'_> {
     }
 }
 
-// catches: a release's commit opened again for every entry it brings, so reading a template of
-// many entries from a release costs a tree walk each.
-#[test]
-fn the_entries_of_one_release_are_read_from_one_opening_of_it() {
+/// `coding@2.0`, two fragments, released; `game` now links it.
+fn coding_released() -> MemoryLibrary {
     let released = MemoryStore::default()
         .with_template("coding", CODING)
         .with_fragment_bytes("a.md", b"A.\n")
         .with_fragment_bytes("b.md", b"B.\n");
-    let past = MemoryLibrary::new(released).with_release("coding", "2.0", 100);
-    let now = MemoryStore::default().with_template("game", "[[entry]]\nlink = \"coding@2.0\"\n");
-    let counted = CountedOpens {
-        past: &past,
+    MemoryLibrary::new(released).with_release("coding", "2.0", 100)
+}
+
+fn game_now() -> MemoryStore {
+    MemoryStore::default().with_template("game", "[[entry]]\nlink = \"coding@2.0\"\n")
+}
+
+fn counted(past: &MemoryLibrary) -> CountedOpens<'_> {
+    CountedOpens {
+        past,
         opened: Cell::new(0),
-    };
+    }
+}
+
+// catches: a release's commit opened again for every entry it brings, so reading a template of
+// many entries from a release costs a tree walk each.
+#[test]
+fn the_entries_of_one_release_are_read_from_one_opening_of_it() {
+    let (past, now) = (coding_released(), game_now());
+    let counted = counted(&past);
     let library = Library {
         store: &now,
         releases: &counted,
@@ -59,4 +71,27 @@ fn the_entries_of_one_release_are_read_from_one_opening_of_it() {
     let read = fragments::read(library, &flattened.entries).unwrap();
 
     assert_eq!((read.len(), counted.opened.get()), (2, 1));
+}
+
+// catches: a copy opening a release's commit again for every fragment it copies from it.
+#[test]
+fn a_copy_reads_the_fragments_of_one_release_from_one_opening_of_it() {
+    let (past, now) = (coding_released(), game_now());
+    let counted = counted(&past);
+    let library = Library {
+        store: &now,
+        releases: &counted,
+    };
+    flatten(library, "game").unwrap();
+    let by_flattening = counted.opened.replace(0);
+    let request = CopyRequest {
+        name: "copied".to_string(),
+        sources: vec!["game".to_string()],
+        commit: past.commit(),
+    };
+
+    let plan = compose_copy(library, &request).unwrap();
+
+    assert_eq!(plan.fragments.len(), 2, "{plan:?}");
+    assert_eq!(counted.opened.get(), by_flattening + 1);
 }

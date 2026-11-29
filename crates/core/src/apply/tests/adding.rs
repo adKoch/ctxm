@@ -5,7 +5,7 @@ use super::{builtins, values};
 use crate::apply::{ApplyError, ApplyRequest, Applying, CodeRisk};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, FileChange, ProjectFiles, WritePlan};
-use crate::library::tests::apply_at_commit::plan_applying_in;
+use crate::library::tests::apply_at_commit::plan_applying_in_any_commit;
 use crate::library::tests::memory_store::MemoryStore;
 use crate::update::{UpdateChange, UpdatePlan, UpdatedFile};
 
@@ -52,7 +52,7 @@ fn plan(project: &MemoryProject, template: &str) -> Result<Applying, ApplyError>
         values: &no_values,
         project: &project_builtins,
     };
-    plan_applying_in(&library(), project, &request)
+    plan_applying_in_any_commit(&library(), project, &request)
 }
 
 fn added(project: &MemoryProject, template: &str) -> UpdatePlan {

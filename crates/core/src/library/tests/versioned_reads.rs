@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use super::apply_at_commit::plan_first_at_commit;
+use super::apply_at_commit::plan_first_at_any_commit;
 use super::changed_since_release::{
     released_copies, released_targets, ChangedSinceRelease, ReadFile,
 };
@@ -35,7 +35,7 @@ fn applied(library: &ChangedSinceRelease, project: &ProjectBuiltins) -> MemoryPr
         project,
     };
     let mut files = MemoryProject::default();
-    let plan = plan_first_at_commit(library.library(), &files, &request).unwrap();
+    let plan = plan_first_at_any_commit(library.library(), &files, &request).unwrap();
     files.write_all(plan.write_plan()).unwrap();
     files
 }

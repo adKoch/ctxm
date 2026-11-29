@@ -68,8 +68,8 @@ fn as_update<'a>(request: &ApplyRequest<'a>) -> UpdateRequest<'a> {
     }
 }
 
-/// The plan of the project's first template, read at the pin `at` records (`choose_pin`), with the clashes
-/// found from the very templates it flattened.
+/// The plan of the project's first template, read at the pin `at` records (`choose_pin`), with
+/// the clashes found from the very templates it flattened.
 // One step per stage of the apply reads better than parts taking four arguments each: 23 lines.
 fn plan_apply_at(
     library: Library<'_>,

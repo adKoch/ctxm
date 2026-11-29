@@ -12,7 +12,7 @@ use crate::draft::{
 };
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{FileChange, ProjectFiles, WritePlan};
-use crate::library::tests::apply_at_commit::plan_applying_in;
+use crate::library::tests::apply_at_commit::plan_applying_in_any_commit;
 use crate::library::tests::memory_store::MemoryStore;
 use crate::rendering::ProjectBuiltins;
 
@@ -77,7 +77,7 @@ pub(super) fn plan_template(project: &MemoryProject, template: &str) -> Applying
         values: &no_values,
         project: &project_builtins,
     };
-    plan_applying_in(&library(), project, &request).unwrap()
+    plan_applying_in_any_commit(&library(), project, &request).unwrap()
 }
 
 /// The owner's CLAUDE.md with game-code applied onto it, then a line added by the owner.

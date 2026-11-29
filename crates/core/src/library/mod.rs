@@ -62,7 +62,7 @@ pub use release_plan::{
     plan_release, CodeMark, FileState, ReleaseChange, ReleasePlan, ReleasePlanError,
     ReleaseRequest, ReviewedFile, TemplateFile,
 };
-pub(crate) use releases::{full_commit_id, ListedOnce};
+pub(crate) use releases::{full_commit_id, read_listed_once};
 pub use releases::{
     open_release, open_version, AllReleases, LeftBehind, LibraryAtCommit, NameRefusal, NewRelease,
     OpenCommitError, Release, ReleaseError, ReleaseStore, ReleaseWriter, Releases, TemplateName,

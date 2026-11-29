@@ -19,16 +19,21 @@ impl<'a> OpenedOnce<'a> {
         }
     }
 
-    /// The content `from` names, opened by the first ask and kept for the next.
-    pub(crate) fn store(&mut self, from: &ReadFrom) -> Result<&dyn LibraryStore, StoreError> {
+    /// Opens the content `from` names on the first ask, keeps it, and gives the kept one to every
+    /// later ask.
+    pub(crate) fn open(&mut self, from: &ReadFrom) -> Result<&dyn LibraryStore, StoreError> {
         let position = match self.opened.iter().position(|(held, _)| held == from) {
             Some(position) => position,
-            None => self.open(from)?,
+            None => self.open_first(from)?,
         };
-        Ok(self.opened[position].1.store())
+        let (_, content) = self
+            .opened
+            .get(position)
+            .expect("the position was found in `opened` or pushed to it");
+        Ok(content.store())
     }
 
-    fn open(&mut self, from: &ReadFrom) -> Result<usize, StoreError> {
+    fn open_first(&mut self, from: &ReadFrom) -> Result<usize, StoreError> {
         let content = from.open(self.library)?;
         self.opened.push((from.clone(), content));
         Ok(self.opened.len() - 1)

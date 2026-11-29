@@ -17,7 +17,7 @@ pub use error::ProjectVersionsError;
 pub use warning::ProjectWarning;
 
 use crate::history::{check_version_pins, AppliedTemplate};
-use crate::library::{clashes_listed, group_clashes, ClashGroup, Library, ListedOnce};
+use crate::library::{clashes_listed, group_clashes, read_listed_once, ClashGroup, Library};
 use crate::update::listed_at_pins;
 
 /// The version facts of a project, warnings in the order of its templates and clashes in the
@@ -34,14 +34,7 @@ pub fn project_versions(
     library: Library<'_>,
     templates: &[AppliedTemplate],
 ) -> Result<ProjectVersions, ProjectVersionsError> {
-    let listed = ListedOnce::of(library.releases);
-    versions_listed(
-        Library {
-            releases: &listed,
-            ..library
-        },
-        templates,
-    )
+    read_listed_once(library, |library| versions_listed(library, templates))
 }
 
 /// The version facts, each question about releases asked of `library.releases`.

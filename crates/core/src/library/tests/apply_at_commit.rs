@@ -1,6 +1,9 @@
 //! Planning an apply in a test: the template is pinned to the commit the request names, as an
-//! apply with `--commit` pins it, and a commit the library does not hold opens as the content the test holds, whatever
-//! its id: the tests keep the commit ids they were written with.
+//! apply with `--commit` pins it, and any commit opens: one the library does not hold opens as
+//! the content the test holds, under the id asked for, so the tests keep the commit ids they
+//! were written with. The helpers' names say so (`_any_commit`): a test of a commit the library
+//! does not hold (a lost or unknown commit) never plans through them, as it would pass for the
+//! wrong reason.
 
 use super::memory_store::MemoryStore;
 use crate::apply::{plan_applying_to, ApplyError, ApplyPlan, ApplyRequest, Applying, PinnedApply};
@@ -11,7 +14,8 @@ use crate::library::{
 };
 use crate::update::UpdateTo;
 
-/// The versions port of a library, but a commit the library does not hold opens as the content it holds now.
+/// The versions port of a library, but a commit the library does not hold opens as the content
+/// it holds now, its id as asked (the port promises the full id).
 struct EveryCommitIsNow<'a> {
     releases: &'a dyn ReleaseStore,
     now: &'a dyn LibraryStore,
@@ -68,7 +72,7 @@ impl LibraryStore for Held<'_> {
 
 /// The plan of applying `request.template` at `request.commit` of `library`, as the first
 /// template or added.
-pub(crate) fn plan_applying_at_commit(
+pub(crate) fn plan_applying_at_any_commit(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
@@ -90,31 +94,31 @@ pub(crate) fn plan_applying_at_commit(
 }
 
 /// The plan of the project's first template, applied at `request.commit` of `library`.
-pub(crate) fn plan_first_at_commit(
+pub(crate) fn plan_first_at_any_commit(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
 ) -> Result<ApplyPlan, ApplyError> {
-    match plan_applying_at_commit(library, project, request)? {
+    match plan_applying_at_any_commit(library, project, request)? {
         Applying::First(plan) => Ok(plan),
         Applying::Added(_) => panic!("the project has a template already"),
     }
 }
 
-/// `plan_applying_at_commit` in a library of the content alone, with no release.
-pub(crate) fn plan_applying_in(
+/// `plan_applying_at_any_commit` in a library of the content alone, with no release.
+pub(crate) fn plan_applying_in_any_commit(
     store: &MemoryStore,
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
 ) -> Result<Applying, ApplyError> {
-    plan_applying_at_commit(Library::of(store), project, request)
+    plan_applying_at_any_commit(Library::of(store), project, request)
 }
 
-/// `plan_first_at_commit` in a library of the content alone, with no release.
-pub(crate) fn plan_first_in(
+/// `plan_first_at_any_commit` in a library of the content alone, with no release.
+pub(crate) fn plan_first_in_any_commit(
     store: &MemoryStore,
     project: &dyn ProjectFiles,
     request: &ApplyRequest,
 ) -> Result<ApplyPlan, ApplyError> {
-    plan_first_at_commit(Library::of(store), project, request)
+    plan_first_at_any_commit(Library::of(store), project, request)
 }

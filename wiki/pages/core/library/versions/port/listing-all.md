@@ -15,7 +15,7 @@ A store answers `list_releases(template)` by walking all its releases; the git a
 - A store fills it with `add(template, read)`, once per release it reads, an error included; after its first error a template keeps that error alone.
 
 ## `ListedOnce`
-- `ListedOnce::of(store)` (crate-wide, `releases/listed_once.rs`) is a `ReleaseStore` in front of a store: every `list_releases` is answered from one `list_all_releases`, read when the first question comes, so a caller that asks nothing reads nothing. `open_commit` goes to the store.
+- `ListedOnce` (crate-wide, `releases/listed_once.rs`; a caller uses `read_listed_once`) is a `ReleaseStore` in front of a store: every `list_releases` is answered from one `list_all_releases`, read when the first question comes, so a caller that asks nothing reads nothing. `open_commit` goes to the store.
 - It lives for one read of the library: a release stored after the first listing is not seen. A function that plans a write and then stores does not keep one across the write.
 - `library_warnings` puts one in front of `library.releases` and passes that `Library` on (`../status.md`). Everything below it, `Releases::of_template`, `changed_since`, `open_release`, asks as before and is answered from the one listing: the same warnings, the same errors at the same template.
 - A new caller that asks about many templates does the same: `Library { releases: &listed, ..library }`. One that asks about one template keeps `list_releases`.

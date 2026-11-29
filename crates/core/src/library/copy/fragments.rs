@@ -23,7 +23,7 @@ pub(super) fn copy_all(
     let mut opened = OpenedOnce::of(library);
     let mut copies: BTreeMap<String, NewFragment> = BTreeMap::new();
     for (fragment, read_from) in used(entries) {
-        let store = opened.store(read_from)?;
+        let store = opened.open(read_from)?;
         for copy in copy_fragment(store, template, fragment)? {
             keep_once(&mut copies, copy)?;
         }

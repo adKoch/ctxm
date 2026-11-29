@@ -37,7 +37,7 @@ the old lock text, the values, every fragment, per file its path, the file on di
 combine base, then the write plan. Bump the tag when the hashed fields change.
 
 Tests: `crates/core/src/update/tests/` (two `MemoryStore` libraries as C1 and C2, a `MemoryProject` applied at C1
-with `plan_first_in` (`library/tests/apply_at_commit.rs`), then edited through `write_all`; two templates: `whole.md`).
+with `plan_first_in_any_commit` (`library/tests/apply_at_commit.rs`), then edited through `write_all`; two templates: `whole.md`).
 
 ## Pages here
 | Item | What it covers |

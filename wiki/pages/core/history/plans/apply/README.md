@@ -8,8 +8,8 @@ Built in TSK-014 (ADR-008, ADR-014 §3). `plan_applying_to(library, project, &Pi
 template does to a project and writes nothing: the project port is only read (`&dyn ProjectFiles`). The caller
 shows the plan, then runs `ProjectFiles::write_all(plan.write_plan())`. It reads the template at the pin it
 chooses (`pins.md`): `First` holds the plan of a project's first template, as this page describes it, `Added` a
-template joining others (`../update/whole.md`). The core tests plan through `plan_applying_at_commit` and
-`plan_first_at_commit` (`library/tests/apply_at_commit.rs`): they pin to the request's commit, which opens as the
+template joining others (`../update/whole.md`). The core tests plan through `plan_applying_at_any_commit` and
+`plan_first_at_any_commit` (`library/tests/apply_at_commit.rs`): they pin to the request's commit, which opens as the
 content the test holds.
 
 ## Input

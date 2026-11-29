@@ -6,7 +6,18 @@
 use std::cell::OnceCell;
 
 use super::{AllReleases, LibraryAtCommit, OpenCommitError, Release, ReleaseStore};
+use crate::library::handle::Library;
 use crate::library::store::StoreError;
+
+/// What `read` answers of `library` with its releases listed once: for one read that asks about
+/// many templates, so the store walks its releases once, not once per template.
+pub(crate) fn read_listed_once<T>(library: Library<'_>, read: impl FnOnce(Library<'_>) -> T) -> T {
+    let listed = ListedOnce::of(library.releases);
+    read(Library {
+        releases: &listed,
+        ..library
+    })
+}
 
 /// The versions port of `store`, answering every listing from one `list_all_releases`. Each
 /// template gets what the store's own `list_releases` would answer, its error included; a

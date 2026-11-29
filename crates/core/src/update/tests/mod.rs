@@ -24,7 +24,7 @@ use std::collections::BTreeMap;
 use crate::apply::ApplyRequest;
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{FileChange, ProjectFiles, WritePlan};
-use crate::library::tests::apply_at_commit::plan_first_in;
+use crate::library::tests::apply_at_commit::plan_first_in_any_commit;
 use crate::library::tests::memory_store::MemoryStore;
 use crate::rendering::ProjectBuiltins;
 use crate::update::{plan_update, UpdateError, UpdatePlan, UpdateRequest, UpdatedFile};
@@ -87,7 +87,7 @@ fn applied(library: &MemoryStore, mut project: MemoryProject) -> MemoryProject {
         values: &values,
         project: &project_builtins,
     };
-    let plan = plan_first_in(library, &project, &request).unwrap();
+    let plan = plan_first_in_any_commit(library, &project, &request).unwrap();
     project.write_all(plan.write_plan()).unwrap();
     project
 }

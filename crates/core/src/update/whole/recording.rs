@@ -58,8 +58,8 @@ impl Recording {
     }
 
     /// The whole's templates, in its order, with the pins the plan records: an update, the ones
-    /// it chose; a template added is
-    /// pinned in the update's choice; a draft records the pins it holds; a template taken out leaves the others at the pins they had.
+    /// it chose (a template added is pinned in the update's choice); a draft, the pins it holds;
+    /// a template taken out leaves the others at the pins they had.
     pub fn pins_after(&self, before: &History, templates: &[String]) -> Vec<AppliedTemplate> {
         match self {
             Self::TakenOut(_) => kept_pins(before, templates),
