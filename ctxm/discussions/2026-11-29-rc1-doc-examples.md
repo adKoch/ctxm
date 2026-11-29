@@ -30,4 +30,4 @@
 
 - Main: the record is rewritten in that form: a one-screen summary, each change shown as a terminal example with its
   output, short lists and tables, the decisions as a short list with main's recommendation each; the long detail
-  (every decision, every number, every proposal) moves to a companion file the record links to, so nothing is lost.
+  (every decision, every number, every proposal) stays in the rc.1 record, which the new one links to, so nothing is lost.
