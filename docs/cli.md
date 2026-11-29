@@ -56,8 +56,8 @@ digits. `status` is not refused: it lists the files and leaves the version warni
 version warnings, below).
 
 The examples below come from one session with ctxm 0.8.0: a library at `/home/me/library` with the templates `coding`
-and `python`, and a project in `/home/me/game`. They follow the session in the order of this page, except the
-library's own steps (`ctxm template`), which came first. To keep them short, commit ids and plan identifiers are cut
+and `python`, and a project in `/home/me/game`. They follow the session in the order of this page; where a step on
+the library came before or in between, the example says so. To keep them short, commit ids and plan identifiers are cut
 (`4f7cf1d…`), the `library: ...` note that every command opening the library prints first on stderr is left out (the
 `ctxm config library` example shows it), an answer typed at a question is shown after it, and `...` marks lines, or
 the end of a line, left out.
@@ -170,8 +170,10 @@ registered under each of its templates and leaves the registry of a template the
 (name a template, or make a draft with `ctxm draft add <template>`), a draft without templates, a `--var` name
 that is not an identifier or is reserved (`` `--var <name>` is refused: ...``).
 
-Later, with `coding@2.0` and `python@1.0` applied, a draft that sets `test_command=cargo nextest run`, applied with a
-`--var` for this apply only (the clash warning is explained under `ctxm status`, below):
+In between, `coding` was updated to 2.0, and `python` was released as 1.0 (linking `coding@1.0`) and updated to it,
+then released as 1.1 (linking `coding@2.0`). With `coding@2.0` and `python@1.0` applied, a draft that sets
+`test_command=cargo nextest run`, applied with a `--var` for this apply only (the clash warning is explained under
+`ctxm status`, below):
 ```
 $ ctxm draft set-var test_command="cargo nextest run"
 ...
@@ -392,10 +394,22 @@ branch, made from the library as it was when the command started.
   refused, as they place one file. The output has an `add` line (and its marks) per file, then one
   `Changed template ...` line.
 
-No command writes a template's variables or its links: you write them in its `template.toml` and commit it in the
-library. The session began with the library: `coding` made with `template new` and `template add`, then a variable
-added by hand. `[variables]` holds each variable with its default, and a fragment added with `--render` reads it as
-`{{ <name> }}`:
+The session began with the library: `coding` was made with `template new`, then `template add` for each of its
+two files (the second left out):
+```
+$ ctxm template new coding --description "Coding conventions"
+Created template coding at commit c6bdc15….
+
+$ ctxm template add coding kit/CLAUDE.md --target CLAUDE.md --merge-type markdown-merge --render
+add        CLAUDE.md (markdown-merge, rendered) from coding/CLAUDE.md
+Changed template coding at commit c1e4964….
+...
+```
+
+The command line has no command for a template's variables or its links. You write them in its `template.toml` and
+commit it in the library, or use the web UI (`ctxm serve`): its template editor sets variables, and Compose writes a
+link for each source it follows (`web-ui.md`). Here a variable was then added by hand. `[variables]` holds each
+variable with its default, and a fragment added with `--render` reads it as `{{ <name> }}`:
 ```
 $ cat ~/library/local/templates/coding/template.toml
 [template]
@@ -420,8 +434,9 @@ $ cat ~/library/local/fragments/coding/CLAUDE.md
 Run `{{ test_command }}` before every commit.
 ```
 
-A link is an entry with `link` in place of `fragment`, naming a template, with or without a version; its entries
-are joined in at that place. `python` links `coding@1.0`, then adds a file of its own:
+A link is an entry that holds `link` alone, naming a template, with or without a version; its entries are joined in
+at that place. Any other key beside `link` (`fragment`, `target`, `merge-type`, `render`) is refused: the template
+cannot be read (`` a `link` entry takes no other key ``). `python` links `coding@1.0`, then adds a file of its own:
 ```
 $ cat ~/library/local/templates/python/template.toml
 [[entry]]
@@ -477,7 +492,7 @@ counts as the characters it prints), cut with `...`.
 The release reads the library's committed content only: an edit that is not committed is neither reviewed nor
 released.
 
-A first release lists every file:
+Before the applies above, `coding` was released twice. A first release lists every file:
 ```
 $ ctxm template release coding 1.0
 release template coding at 1.0 (first release: every file)
@@ -564,7 +579,8 @@ when it has own files, and `  values: ...` when it has values, in that order.
   missing folders above it) that `--out` created stays behind, empty.
 - `draft drop` removes `.ctxm/draft/` (and `.ctxm/` when nothing else is in it).
 
-Setting a value on a new draft, seeing it rendered, and taking it out again (`coding`'s default is `make test`):
+The draft of the `apply --var` example above was dropped (`ctxm draft drop`), so `set-var` starts a new one from the
+project's setup. Setting a value, seeing it rendered, and taking it out again (`coding`'s default is `make test`):
 ```
 $ ctxm draft set-var test_command="cargo test"
 Draft at library commit 5e5a1e9…:
@@ -651,9 +667,12 @@ applied	coding	local	e9f6599…	2.0
 applied	python	local	5df6bf1…	1.0
 version-warning	newer-version	python	1.0	1.1
 version-warning	links-older	python	coding	1.0	2.0
-clash	coding	version	2.0	version	1.0	python@1.1	coding@2.0	coding/CLAUDE.md	CLAUDE.md	coding/rustfmt.toml	rustfmt.toml
+clash	coding	version	2.0	version	1.0	python@1.1	coding@2.0	...
 ...
 ```
+
+The `clash` record is cut after its releases; it goes on with a fragment and a target per shared entry
+(`coding/CLAUDE.md`, `CLAUDE.md`, `coding/rustfmt.toml`, `rustfmt.toml`), as the `--porcelain` table says.
 
 Earlier, while `python` was applied at a commit and not yet released, `status` warned
 ``warning: `python` was never released; the project uses it at commit `62eddc6…` ``.
@@ -684,14 +703,14 @@ while a file is conflicted; the warnings are left out:
   releases cannot be listed, it no longer holds a pinned commit, a template is missing or invalid at its pin); the
   reason is on one line and cut after 300 characters.
 
-With the tag `coding@2.0` moved to another commit, `status` is refused (exit 1), and so is `update coding@2.0`, with
-the same line. It goes on:
-`` now: a released version never changes. Put the tag `coding@2.0` back on commit `e9f6599…` ``. Once the tag was
-back, `status` printed as before.
+With the tag `coding@2.0` moved to another commit, `status` is refused (exit 1):
 ```
 $ ctxm status
 error: template `coding` is pinned to version 2.0 at commit `e9f6599…`, but its release names commit `4f7cf1d…` ...
 ```
+
+The line goes on: `` now: a released version never changes. Put the tag `coding@2.0` back on commit `e9f6599…` ``.
+`update coding@2.0` was refused with the same line. Once the tag was back, `status` printed as before.
 
 ### `ctxm library status`
 Prints one line per finding, templates in name order; for each template its release state first, then its links to
