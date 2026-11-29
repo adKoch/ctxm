@@ -29,7 +29,7 @@ exit codes).
 | `ctxm draft drop` | throws the draft away; the project and its applied setup stay as they are |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
 | `ctxm library status` | lists what the library says about its versions, one line per finding, templates in name order (below); exits 0 whenever the library was read, whatever it lists; reads only |
-| `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`, keeping every other key and comment (also one after the value, and CRLF line ends in a file that uses only CRLF); replaces the file all or nothing where its content lives, keeping its permissions: through a symbolic link (or a chain of them) the file at the end is replaced and the links stay, a dangling link creates the file it points to (a link into a missing folder or a loop of links is refused); a hard-linked file is replaced under this name only, so its other names keep the old content; refuses a file it may not write (read-only, or another user's) and a `library` table, writing nothing; without a path prints the stored one |
+| `ctxm config library [<path>]` | stores the library path in `~/.config/ctxm/config.toml`, keeping every other key and comment, and replaces the file all or nothing where its content lives; without a path prints the stored one (below) |
 | `ctxm serve [--port <n>]` | starts the local web UI and its API on `127.0.0.1` only (port 7400 by default, `0` picks a free one) and prints its address with this start's token, `http://127.0.0.1:<port>/#token=<64 hex digits>`; runs until stopped (Ctrl-C). Opens no browser (below) |
 | `ctxm version` | prints the version, exactly as `ctxm --version` (and `-V`) does; needs no library, config or project, takes no arguments and writes nothing |
 
@@ -42,6 +42,18 @@ that reads the lock refuses one whose template pin is no commit id (a branch, a 
 than 40 hex digits) or holds a version outside the grammar, naming the template, and writes nothing. Only the content
 counts as a change, not the executable bit. `diff` exits 1 after printing the other files' diffs when a managed file
 cannot be read, and prints `Binary files ... differ` for content that is not UTF-8.
+
+A commit pin the library cannot open (a commit it does not hold, a tag object's id among them, or digits several
+commits start with) is refused where it is read: one asked for with `--commit` (`apply`, `update`, `draft add`), and
+one the project recorded wherever a plan reads the project at it: `apply` adding a template, `update <other>` while
+this template keeps its pin, `draft show`, `apply` of the draft, and `unapply --template` (the first template left).
+A pin that moves (`update` of that template, or of every template) is not opened at its old commit. The refusal is
+exit 1 with nothing written, on one line that starts `` template `<name>`: `` and shows the commit escaped and, past
+64 printed characters, cut with `...`. A commit asked for with `--commit` gets the advice to name a commit by its id,
+or to use more digits; one the project recorded (in its lock or its draft) gets `the project pins the template to
+the commit ...` and the advice to restore that commit from a copy of the library, or to write the pin with more
+digits. `status` is not refused: it lists the files and leaves the version warnings out with a note (`ctxm status`:
+version warnings, below).
 
 ### `ctxm apply`
 Applies a template from the library's `local/` section, to the project in the
@@ -360,21 +372,23 @@ A draft is the setup the project is to have, made and read before anything is wr
 are added (the order they are combined in, the last on top) and the project's own files on top of them. It lives in
 `.ctxm/draft/` (`draft.toml`, and each own file's content under `own/`), so it can be committed; there is one per
 project. The first step that changes it starts it from the project's applied templates, values and own files, or
-empty in a new folder. Each step prints the draft: `Draft at library commit <c>:`, then `  templates: <names>` and
-`  the project's own: <path> (<merge type or default>[, rendered])...`.
+empty in a new folder. Each step prints the draft: `Draft at library commit <c>:`, then `  templates: <names>`, then
+`  pins: ...` when the draft pins a template, `  the project's own: <path> (<merge type or default>[, rendered])...`
+when it has own files, and `  values: ...` when it has values, in that order.
 - `draft add <template>[@<version>] [--commit <id>]` puts a template the library has at the end, held at a pin as
   `apply` pins it (its latest version, `<version>`, or the library commit `<id>`; a template never released needs
-  `--commit`); `draft show` and `apply` plan each template at its pin. The printout adds `  pins: <name>@<version>,
-  <name> (commit <c>)` for the templates it pins. `draft remove <template>` takes it out with its pin.
+  `--commit`); `draft show` and `apply` plan each template at its pin. The printout's `  pins: <name>@<version>,
+  <name> (commit <c>)` names the templates it pins, in the draft's order. `draft remove <template>` takes it out
+  with its pin.
 - `draft add-file <file> --target <path> [--merge-type <type>] [--render]` stores `<file>`'s content (relative to the
   current directory, or `-C <dir>`; the only file ctxm reads) as the project's own part of `<path>`; without
   `--merge-type` the format's default applies, as for a template entry. A target the draft already has gets the
   new content and settings. `draft remove-file <path>` takes it out.
 - `draft set-var <name>=<value>` gives a variable of the templates a value on the draft, split at the first `=`;
   a value already set is replaced, and the value wins over the template's default. `draft remove-var <name>` takes
-  it out, so the default applies again. `draft show` renders with the draft's values, the printout adds
-  `  values: <name>=<value>, ...` (by name; a value holding `, ` or `=`, an empty one, and one starting or ending
-  with a space are quoted), and applying the draft keeps them in the lock. `--porcelain` adds a `draft-value` record
+  it out, so the default applies again. `draft show` renders with the draft's values, the printout's
+  `  values: <name>=<value>, ...` names them (by name; a value holding `, ` or `=`, an empty one, and one starting
+  or ending with a space are quoted), and applying the draft keeps them in the lock. `--porcelain` adds a `draft-value` record
   per value.
 - `draft show` previews the draft with the planning an apply uses, each template at its pin (one without a pin at
   the library's current commit): the draft, a `The library changed since the draft was made: planned at commit <c>.`
@@ -454,12 +468,35 @@ older versions. The words (also the second field of the `library-warning` record
   (`newer-links`);
 - `links-older`: `` `team` links `coding@2.0`, but the latest is `coding@2.1-b` ``;
 - `unreadable`: `` `broken` cannot be read: <why> `` for a template whose `template.toml` is invalid (or links a
-  refused name); the status lists it and goes on with the others.
+  refused name); the status lists it and goes on with the others. `<why>` is the reason alone, the template not named
+  again (`` `bad` cannot be read: entry 1 (link `../x`): link `../x` is refused: ... ``), escaped whole as one line: a
+  backslash as `\\`, a line break as `\n`, a double quote as `\"`. The record's last field is the whole message, the
+  template named in it (`` template `bad`, entry 1 ... ``).
 
 A library with no finding prints `no warnings`. Exit 1 has one `error:` line, for a library that cannot be read
 (none at the location, a store failure). It writes nothing. `ctxm show <template>` lists the template's versions
 after its entries, the latest first by number and then by release time, as `  2.1-b (commit <c>)`, or the word
 `unreleased`.
+
+### `ctxm config library`
+`ctxm config library <path>` stores `<path>` as the value of `library` in `~/.config/ctxm/config.toml`
+(`XDG_CONFIG_HOME` replaces `~/.config`), keeping every other key and comment, also a comment after the value, and
+the CRLF line ends of a file that uses only CRLF. A relative `<path>` is stored absolute, made so against the
+current directory after `-C` applies (`ctxm -C sub config library ./lib` stores `<cwd>/sub/lib`; a `..` is kept as
+written: `<cwd>/../lib`), unlike `CTXM_LIBRARY`, which is read before `-C`. It prints nothing. Without a path it prints the stored one (nothing
+when none is stored; with `--porcelain`, the `library` record), the path every command then uses unless
+`CTXM_LIBRARY` is set (Where the library is, below).
+- The file is replaced all or nothing where its content lives: the new text is written to a new file beside it, then
+  renamed over it, with the old file's permissions. Through a symbolic link, or a chain of up to 40 of them (as many
+  as Linux follows), the file at the end is replaced and the links stay; a dangling link creates the file it points
+  to. The file is read through the chain first, and the kernel counts every link on that path, a linked folder above
+  the file (a linked `~/.config` or home) included, so such a path may be refused with fewer than 40 links in the
+  chain (`cannot read ...: Too many levels of symbolic links`). A hard-linked file is replaced under this name only, so its other names keep the old content.
+- Refused with exit 1, one `error:` line and nothing written: a file that exists and that this user cannot open for
+  writing (read-only, or another user's without write permission for this user; another user's file this user may
+  write, such as a group-writable one, is replaced, and the new file belongs to this user); a file in a folder this
+  user cannot write, since the new text is written beside it first; a link into a missing folder, a loop of links,
+  or a chain of more than 40; a file that is not TOML; a `library` that is a table; a path that is not UTF-8.
 
 ## Where the library is
 First match wins, and the command says which one it used (a note on stderr, or the `library` record with
@@ -510,10 +547,12 @@ First match wins, and the command says which one it used (a note on stderr, or t
 A command line that could not be understood prints one `error:` line on stderr: what the parser found (its lines
 before its usage and tips, joined into one, so a missing argument is named), escaped and cut after 300 printed
 characters (an escape such as `\u{202e}` counts as the 8 characters it prints), then `` ; see `ctxm <command> --help` ``
-naming the help of the last command the line reached before the word refused (`ctxm drfat show` points to
-`ctxm --help`); nothing is written. A command given without its subcommand (`ctxm`, `ctxm draft`,
-`ctxm -C <dir> draft`) prints that command's help on stderr instead, with exit code 1; only `ctxm` given nothing but
-global options (`ctxm -C <dir>`, `ctxm --porcelain`) gets the one-line refusal, which lists the subcommands.
+naming the help of the last command the line reached before the word refused, a mistyped command or an option that
+command does not take (`ctxm drfat show` and `ctxm --nope show x` point to `ctxm --help`, `ctxm draft --nope show`
+to `ctxm draft --help`); nothing is written. A command given without its subcommand and with nothing after its
+name (`ctxm`, `ctxm draft`, `ctxm -C <dir> draft`) prints that command's help on stderr instead, with exit code 1; one followed by
+a global option and no subcommand (`ctxm -C <dir>`, `ctxm --porcelain`, `ctxm draft --porcelain`, `ctxm template -C
+<dir>`) gets the one-line refusal, which lists that command's subcommands and points to its help.
 
 ## `--porcelain` format
 Stable, line-based, for scripts and the web UI. One record per line; fields are separated by a single tab; the first

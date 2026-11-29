@@ -74,7 +74,11 @@ no known vulnerability in the locked dependencies but the accepted ones (1, list
 ```
 
 - A list that cannot be used stops the audit before it audits (exit 1), naming the list and the line:
-  `error: scripts/audit/accepted-advisories.jsonl:7: the entry has no reason; nothing was audited; …`. When the
+  `error: scripts/audit/accepted-advisories.jsonl:7: the entry has no reason; nothing was audited; …`. A list that
+  is missing or cannot be read (no read permission) is refused the same way, with no line:
+  `error: scripts/audit/accepted-advisories.jsonl: cannot be read; nothing was audited; …`. A list with CRLF line
+  ends is read as one with LF ends: each line is split at the line feed, and the carriage return left at its end
+  is white space to the JSON reader and to the test for an empty line. When the
   check of the list fails by itself, the line says so and blames no line:
   `error: scripts/audit/accepted-advisories.jsonl could not be checked: scripts/audit/check-accepted.mjs ended with 1 (…/accepted.log); nothing was audited; report the log`.
 - An entry that matches no finding fails the audit (exit 1): `Cargo.lock: unmatched libz-sys 1.1.29

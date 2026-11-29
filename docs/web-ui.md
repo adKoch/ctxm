@@ -5,6 +5,8 @@ The web UI in `web/` is a Svelte 5 + CodeMirror 6 single page, a client of the l
 fragments, preview the flattened template, compose a new template (since 0.3: following or copying each source); list the registered projects,
 open a project's status, its local diff and its incoming changes, and resolve a conflicted file in a merge view.
 Since 0.7: a project's templates and own layer, and its draft with each line marked by where it comes from.
+Since 0.8: a template's released versions, each read-only at its own address, and the clash warning of a project's
+incoming changes and draft.
 
 ## Look
 The page follows the system's light or dark setting (`prefers-color-scheme`); there is no switch in the page. Text,
@@ -212,8 +214,10 @@ What the server (`ctxm serve`, `crates/server`) does with them (its CSP is in `a
   `sessionStorage`, removes the fragment from the address bar, and sends it as `Authorization: Bearer` on every
   `/api/v1` request; it makes no other request (`web/scripts/check-dist.mjs` checks the build for this).
 - Every screen has its own address in the fragment, so the server still serves only `/`: `#/library`, `#/compose`,
-  `#/new-template`, `#/projects`, `#/template/<name>` (`/preview`, `/edit`), `#/fragment/<path>`, `#/project/<path>`
-  (`/local-diff`, `/incoming`, `/draft`, `/conflict/<file>`). Each name is one percent-encoded segment (`/` is `%2F`). Back,
+  `#/new-template`, `#/projects`, `#/template/<name>` (`/preview`, `/edit`, `/version/<version>`), `#/fragment/<path>`,
+  `#/project/<path>` (`/local-diff`, `/incoming`, `/draft`, `/conflict/<file>`). `#/template/<name>` is the template
+  as the library holds it now; `/version/<version>` is one of its releases, read-only, as the page's *Version*
+  selector opens it. Each name is one percent-encoded segment (`/` is `%2F`). Back,
   forward, reload and bookmarks keep the screen while the server and the tab are the same; the token is never part
   of an address.
   The UI has no Back button of its own: the ways back are the browser's back button, the sidebar and the breadcrumb.
@@ -256,7 +260,13 @@ line of a linked template, hostile content and a withheld `.env`), and a project
 an NBSP and an RLO with four conflicted files: one with an RLO in its name and hostile content, a denylisted
 `.env`, a deleted `check.sh` the template changed, and `crlf.md` (CRLF lines, LF marker lines as the core wrote
 them before TSK-048, a lone CR; an LF template). Resolutions are reviewed and written in memory, with the server's refusals
-(`markers-left`, `plan-changed`, `denied-path`, ...). The tests use it; so does the Vite dev server:
+(`markers-left`, `plan-changed`, `denied-path`, ...). Of the templates only `rust` is released, at 2.1-b, 2.1-a and
+2.0 (the contract's `several` example of `listTemplateVersions`); each of its versions opens on the template's page
+(the stub also answers `previewTemplate` at a version, which no screen asks for), and a read at a version is
+refused as the server refuses it (an undeclared parameter, a `.git` name, a version outside the grammar, then a
+version the template has no release of). `/home/me/shooter`'s incoming changes
+and draft show the clash warning of the contract's `twoVersions` examples, plus a group of hostile names of the
+stub's own. The tests use it; so does the Vite dev server:
 
 1. `nix develop`, then `scripts/test.sh` once (it links `web/node_modules/`).
 2. `cd web && node_modules/.bin/vite`

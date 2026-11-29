@@ -1,4 +1,5 @@
 use std::ffi::OsString;
+use std::os::unix::ffi::OsStringExt;
 
 use clap::Parser;
 
@@ -6,7 +7,10 @@ use super::*;
 use crate::cli::Cli;
 
 fn refusal_of(arguments: &[&str]) -> String {
-    let arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
+    refusal_of_words(arguments.iter().map(OsString::from).collect())
+}
+
+fn refusal_of_words(arguments: Vec<OsString>) -> String {
     let Err(error) = Cli::try_parse_from(&arguments) else {
         panic!("the line is refused");
     };
@@ -40,6 +44,58 @@ fn a_missing_argument_is_named_with_the_commands_own_help() {
 fn the_value_of_an_option_is_not_read_as_a_command() {
     let line = refusal_of(&["ctxm", "-C", "draft", "apply", "--nope"]);
     assert!(line.ends_with("; see `ctxm apply --help`"), "{line}");
+}
+
+// catches: an option whose value is not UTF-8 (`-C<bytes>`) taken for the word clap refused, so
+// the hint names `ctxm --help` for a line refused inside `apply`.
+#[test]
+fn an_option_whose_value_is_not_utf8_does_not_stop_the_hint() {
+    let directory = OsString::from_vec(b"-C\xff".to_vec());
+    let words = vec!["ctxm".into(), directory, "apply".into(), "--nope".into()];
+    let line = refusal_of_words(words);
+    assert!(line.ends_with("; see `ctxm apply --help`"), "{line}");
+}
+
+// catches: an unknown option walked past, so `ctxm --nope show x` points to `show`'s help though
+// clap refused the line at the root, and `ctxm draft --nope show` to `draft show`'s.
+#[test]
+fn the_hint_stops_at_an_unknown_option() {
+    let root = refusal_of(&["ctxm", "--nope", "show", "x"]);
+    assert!(root.ends_with("; see `ctxm --help`"), "{root}");
+    let draft = refusal_of(&["ctxm", "draft", "--nope", "show"]);
+    assert!(draft.ends_with("; see `ctxm draft --help`"), "{draft}");
+}
+
+// catches: an unknown option whose name is not UTF-8 walked past as an option, so the hint names
+// a command the line never reached.
+#[test]
+fn the_hint_stops_at_an_unknown_option_that_is_not_utf8() {
+    let unknown = OsString::from_vec(b"--x\xff".to_vec());
+    let line = refusal_of_words(vec!["ctxm".into(), unknown, "show".into(), "x".into()]);
+    assert!(line.ends_with("; see `ctxm --help`"), "{line}");
+}
+
+// catches: a known option read as unknown (a global one after the command, a value attached, or
+// a long one with its value apart), so the hint stops before the command clap refused in.
+#[test]
+fn known_options_do_not_stop_the_hint() {
+    let words = [
+        "ctxm",
+        "-Cdir",
+        "template",
+        "--porcelain",
+        "-C",
+        "x",
+        "release",
+        "coding",
+    ];
+    let line = refusal_of(&words);
+    assert!(
+        line.ends_with("; see `ctxm template release --help`"),
+        "{line}"
+    );
+    let update = refusal_of(&["ctxm", "update", "--var", "show", "--nope"]);
+    assert!(update.ends_with("; see `ctxm update --help`"), "{update}");
 }
 
 // catches: a mistyped command followed by a root command's name (`ctxm drfat show`) giving a hint
