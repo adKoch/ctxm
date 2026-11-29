@@ -262,3 +262,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 14:11: docs follow-ups merged (7be6ae7b). W3 running (librarian). Next: delete the group's task folders, sort proposals, 6A, final test, RC.
 - 14:36: W3 done (f69bceac). Group task folders deleted. Next: sort the proposals, 6A, final test, RC.
 - 14:37: 6A running; proposals being sorted (read-only). Next: final test after 6A, RC.
+- 14:42: proposals sorted; 32 deleted. v0.8-pre-rc-fixes started (problem-solver). 6A running. Next: final test after both, RC.
