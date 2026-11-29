@@ -251,3 +251,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 11:00: 4Kd review r1 PASS (no defects); inspector r1 running. T5-defects fix r2 running.
 - 11:01: 4Kd r1: inspector 1 blocking; fix r1 running (round 1 of 3). T5-defects fix r2 running.
 - 11:02: T5-defects fix r2 done (8fbdbead); inspector r3 running (round 3 of 3). 4Kd fix r1 running.
+- 11:10: T5-defects merged (597f749d). In flight: 4Kd fix r1. Next: 4Kd, then docs-files-followups ∥ T-4 (after 4Kd).
