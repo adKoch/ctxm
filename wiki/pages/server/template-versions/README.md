@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/src/api/versions.rs, crates/server/src/api/template.rs, crates/server/src/api/preview.rs, crates/server/src/api/lineage.rs, web/src/lib/api/version-types.ts, web/stub/versions.ts, web/stub/parameters.ts]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # Template versions in the API
 
@@ -20,7 +20,7 @@ The server lists a template's versions the latest first and reads a template at 
 
 ## How it is built
 - **Order of checks** on a read at a version: the query (`bad-request` for a parameter the operation does not name, one given twice or a required one missing, in the stub's words: `../local-security/guard.md`), the name (`check_name`, `invalid-name`), the version (`Version::parse`, `invalid-version`), the release (`Releases::find`, `version-not-found`), then the read. The repository is opened first (`open_library` runs before `checked()`); nothing is read from the store before the grammar passed.
-- **Where a version is read.** `getTemplate` opens the library at the release's own commit (`ReleaseStore::open_commit`), so the answer's `commit` is what was read; its lineage reads through the same releases, its plain links at that commit. `previewTemplate` calls `flatten_at`, which returns the release it read at, so the answer's `commit` and `version` come from that read and no second listing can name another (`Released::of_read`). `Released::open` opens through the core's `open_release`; the server holds no copy of its words. One path lists releases: `checked_name`, then `Releases::of_template`.
+- **Where a version is read.** `getTemplate` opens the library at the release's own commit through the core's `open_release` (`Released::open`; the server holds no copy of its words), so the answer's `commit` is what was read; its lineage reads through the same releases, its plain links at that commit. `previewTemplate` calls `flatten_at`, which returns the release it read at, so `commit` and `version` come from that read (`Released::of_read`). One path lists releases: `checked_name`, then `Releases::of_template`. A release whose commit is gone is `500 library-unreadable` in the listing's words, which name the release, before any library is opened (`versions_refusals.rs`).
 - **Read-only.** The editor's read (`getTemplateForEditing`) takes `TemplateName`, closed to `name`, so `version=` is refused rather than ignored; write bodies are closed already; a write's `readAt` from a read at a version is stale unless the library is still at that commit (`setTemplateDescription`, `saveTemplate`, `checkTemplate`: `library-changed`).
 - **Names stay whole.** `name` is the template's raw name and the version travels in its own parameter, so `team@2.0` is always the template `team@2.0`.
 - **Incoming.** `getIncoming` maps `plan_update`'s error through `refusal::update`: a recorded version whose release moved or is gone, an unknown or ambiguous commit, all `422 plan-refused`.

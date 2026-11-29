@@ -8,9 +8,14 @@ import { apiPath } from "./parameters.ts";
 /** The contract's 415 for a POST whose body is not JSON; undefined for any other request. */
 export function unsupportedBody(examples: ContractExamples, request: StubRequest, url: URL): StubResponse | undefined {
   const operation = examples.operationAt(request.method, apiPath(url));
-  const json = (request.contentType ?? "").startsWith("application/json");
-  if (request.method !== "POST" || request.body === null || json || operation === undefined) {
+  if (request.method !== "POST" || request.body === null || isJson(request) || operation === undefined) {
     return undefined;
   }
   return { status: 415, body: examples.of(operation, "415", "form") };
+}
+
+/** The type's essence, its parameters left out, is `application/json`, case ignored, as the guard compares it. */
+export function isJson(request: StubRequest): boolean {
+  const essence = (request.contentType ?? "").split(";")[0] ?? "";
+  return essence.trim().toLowerCase() === "application/json";
 }

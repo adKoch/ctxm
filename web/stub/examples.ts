@@ -10,14 +10,16 @@ export const CONTRACT_PATH = resolve(dirname(fileURLToPath(import.meta.url)), ".
 
 type Node = Record<string, unknown>;
 
-/** A query parameter an operation declares, and whether the contract requires it. */
+/** A query parameter an operation declares, whether the contract requires it, and its `enum` when it has one. */
 export interface QueryParameter {
   name: string;
   required: boolean;
+  values?: string[];
 }
 
-/** An operation of the contract, by method and path, with the query it declares. */
+/** An operation of the contract, by its id, method and path, with the query it declares. */
 export interface ContractOperation {
+  id: string;
   method: string;
   path: string;
   parameters: QueryParameter[];
@@ -62,26 +64,19 @@ export class ContractExamples {
     return parameters
       .map((parameter) => this.#resolvedParameter(parameter))
       .filter((parameter) => parameter.in === "query")
-      .map((parameter) => ({ name: String(parameter.name), required: parameter.required === true }));
+      .map(queryParameter);
   }
 
-  /** Every operation of the contract: its method, its path (`/templates/compose`) and its declared query. */
+  /** Every operation of the contract: its id, its method, its path (`/templates/compose`) and its declared query. */
   operations(): ContractOperation[] {
     const paths = this.#document.paths as Record<string, Record<string, Node>>;
     return Object.entries(paths).flatMap(([path, methods]) =>
-      Object.keys(methods).map((method) => {
+      Object.entries(methods).map(([method, operation]) => {
         const verb = method.toUpperCase();
-        return { method: verb, path, parameters: this.queryParameters(verb, path) ?? [] };
+        const id = String(operation.operationId);
+        return { id, method: verb, path, parameters: this.queryParameters(verb, path) ?? [] };
       }),
     );
-  }
-
-  /** The BadRequest example `undeclaredParameter`'s message: what every operation answers an unknown parameter `evil`. */
-  undeclaredParameterMessage(): string {
-    const components = this.#document.components as Record<string, Record<string, Node>>;
-    const content = components.responses?.BadRequest?.content as Record<string, Node> | undefined;
-    const examples = content?.["application/json"]?.examples as Record<string, { value: { message: string } }>;
-    return examples.undeclaredParameter?.value.message ?? "";
   }
 
   /** The operation id at `method` and `path` (`/templates/compose`); undefined for no such operation. */
@@ -131,6 +126,14 @@ export class ContractExamples {
     }
     return resolved;
   }
+}
+
+/** A resolved parameter of the contract as the stub reads it; `values` only for a schema with an inline `enum`. */
+function queryParameter(parameter: Node): QueryParameter {
+  const name = String(parameter.name);
+  const required = parameter.required === true;
+  const values = (parameter.schema as Node | undefined)?.enum;
+  return Array.isArray(values) ? { name, required, values: values.map(String) } : { name, required };
 }
 
 // The stub's Markdown files, which the contract's examples lack (REQ-003 §4): one with every block a preview

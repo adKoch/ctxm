@@ -9,19 +9,47 @@ use super::oracle::contract;
 /// The quoted words of `export type <name> = "a" | "b";` in a web types file, however the
 /// formatter wraps it.
 fn web_words(file: &str, name: &str) -> BTreeSet<String> {
+    declared_words(&web_types(file), name).unwrap_or_else(|| panic!("{file} declares no {name}"))
+}
+
+/// The words of `field` in a web union of object types, `export type <name> = { kind: "a"; … } | …;`:
+/// the words the types the page reads tell apart, so the page knows no other.
+fn web_tags(file: &str, name: &str, field: &str) -> BTreeSet<String> {
+    let text = web_types(file);
+    declared_tags(&text, name, field).unwrap_or_else(|| panic!("{file} declares no {name}"))
+}
+
+fn web_types(file: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/src/lib/api");
-    let text = std::fs::read_to_string(path.join(file)).expect("the web types are readable");
-    declared_words(&text, name).unwrap_or_else(|| panic!("{file} declares no {name}"))
+    std::fs::read_to_string(path.join(file)).expect("the web types are readable")
 }
 
 /// The quoted words from a line starting `export type <name> =` to the `;` that ends it, so a
 /// comment after the declaration is not read; none without the declaration.
 fn declared_words(text: &str, name: &str) -> Option<BTreeSet<String>> {
-    let declaration = format!("\nexport type {name} =");
-    let start = text.find(&declaration)? + declaration.len();
-    let body = text[start..].split(';').next()?;
-    let quoted = body.split('"').skip(1).step_by(2);
+    let quoted = declaration(text, name)?.split('"').skip(1).step_by(2);
     Some(quoted.map(str::to_string).collect())
+}
+
+/// The quoted word after each `<field>: ` in the declaration of `name`.
+fn declared_tags(text: &str, name: &str, field: &str) -> Option<BTreeSet<String>> {
+    let opening = format!("{field}: \"");
+    let tags = declaration(text, name)?.split(&opening).skip(1);
+    let words = tags.filter_map(|rest| rest.split('"').next());
+    Some(words.map(str::to_string).collect())
+}
+
+/// What follows `export type <name> =` at the start of a line, up to the `;` that ends it, a `;`
+/// inside an object type's braces not counted.
+fn declaration<'a>(text: &'a str, name: &str) -> Option<&'a str> {
+    let declaration = format!("\nexport type {name} =");
+    let body = &text[text.find(&declaration)? + declaration.len()..];
+    let mut depth = 0_i32;
+    let end = body.char_indices().find(|&(_, character)| {
+        depth += i32::from(character == '{') - i32::from(character == '}');
+        character == ';' && depth == 0
+    });
+    Some(&body[..end.map_or(body.len(), |(at, _)| at)])
 }
 
 /// catches: the web words read from the declaration's first line only, so a `Mark` the formatter
@@ -33,32 +61,42 @@ fn the_web_words_are_read_from_the_whole_declaration_however_it_wraps() {
     assert_eq!(words, BTreeSet::from(["a".to_string(), "b".to_string()]));
 }
 
+/// catches: a union's tags read only up to the `;` inside its first object type, so a later
+/// kind is never compared, or a quoted field other than the tag read as one.
+#[test]
+fn the_tags_of_a_web_union_are_read_past_the_semicolons_of_its_object_types() {
+    let text = "\nexport type Pin =\n  | { kind: \"a\"; text: \"x\" }\n  | { kind: \"b\" }; // kind: \"c\"\n";
+    let tags = declared_tags(text, "Pin", "kind").expect("Pin is declared");
+    assert_eq!(tags, BTreeSet::from(["a".to_string(), "b".to_string()]));
+}
+
 /// catches: a mark word added to (or left out of) the core, the contract's `Mark` or the web `Mark`
 /// type alone, so a client or the server meets a word the other side does not know.
 #[test]
 fn the_mark_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
-    let core: BTreeSet<String> = ctxm_core::mark_words()
-        .into_iter()
-        .map(String::from)
-        .collect();
     let contract: BTreeSet<String> = contract().words("Mark").into_iter().collect();
     let web = web_words("project-types.ts", "Mark");
-    assert_eq!(core, contract, "the core's words and the contract's `Mark`");
+    assert_eq!(
+        core_words(ctxm_core::mark_words()),
+        contract,
+        "the core's words and the contract's `Mark`"
+    );
     assert_eq!(
         web, contract,
         "the web `Mark` type and the contract's `Mark`"
     );
 }
 
-/// catches: a pin word added to (or left out of) the core's `LayerPin`, the contract's `ClashPin` kinds
-/// or the web `PinKind` type alone, so a plan reply's clash names a pin the page does not know.
+/// catches: a pin word added to (or left out of) the core's `LayerPin`, the contract's `ClashPin`
+/// kinds or the web `ClashPin` union alone, so a plan reply's clash names a pin the page does not
+/// know. The union is what `pinWords` reads, and its `switch` must name every kind to type-check.
 #[test]
 fn the_pin_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
     let contract: BTreeSet<String> = contract()
         .discriminated_words("ClashPin")
         .into_iter()
         .collect();
-    let web = web_words("clash-types.ts", "PinKind");
+    let web = web_tags("clash-types.ts", "ClashPin", "kind");
     assert_eq!(
         core_words(ctxm_core::pin_words()),
         contract,
@@ -66,25 +104,31 @@ fn the_pin_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
     );
     assert_eq!(
         web, contract,
-        "the web `PinKind` type and the contract's `ClashPin` kinds"
+        "the web `ClashPin` kinds and the contract's `ClashPin` kinds"
     );
 }
 
-fn core_words(words: Vec<&str>) -> BTreeSet<String> {
-    words.into_iter().map(String::from).collect()
-}
-
-/// catches: a clash state word added to (or left out of) the core's `PlanClashes` or the
-/// contract's `PlanClashes` alone, so the server sends a state the contract's check does not know.
+/// catches: a clash state word added to (or left out of) the core's `PlanClashes`, the contract's
+/// `PlanClashes` or the web `PlanClashes` union alone, so the server sends a state the contract's
+/// check or the page does not know.
 #[test]
-fn the_clash_state_words_are_the_same_in_the_core_and_the_contract() {
+fn the_clash_state_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
     let states: BTreeSet<String> = contract()
         .discriminated_words("PlanClashes")
         .into_iter()
         .collect();
+    let web = web_tags("clash-types.ts", "PlanClashes", "state");
     assert_eq!(
         core_words(ctxm_core::clash_state_words()),
         states,
         "the core's states and the contract's `PlanClashes`"
     );
+    assert_eq!(
+        web, states,
+        "the web `PlanClashes` states and the contract's"
+    );
+}
+
+fn core_words(words: Vec<&str>) -> BTreeSet<String> {
+    words.into_iter().map(String::from).collect()
 }

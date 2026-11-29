@@ -26,10 +26,6 @@ const FIELDS: [(&str, &str); 2] = [
 /// What no refusal may hold: a field's value, and the escape character unescaped.
 const NEVER_SHOWN: [&str; 2] = ["kept-out", "\u{1b}"];
 
-/// The longest line the refusal of a made-up name may be: the words, a name cut after 40 printed
-/// characters, its `...` and the quotes.
-const LONGEST_REFUSAL: usize = 80;
-
 /// catches: an operation of the contract, whatever its tag, answering or writing as if a query
 /// it does not accept were fine: a compose, description, template or resolution stored with
 /// `&evil=1` on its address, or a reply that echoes a value, a backtick or a name of any length.
@@ -51,8 +47,9 @@ fn assert_every_operation_called(calls: &[Call]) {
 }
 
 /// Every call, with each of `FIELDS` and a very long name added, with its first declared field
-/// given twice and without its query, is refused as `bad-request`; the home (with its projects
-/// and registry) and the library are as they were.
+/// given twice and without each field it requires, is refused as `bad-request`; a read with its
+/// required fields alone is answered; the home (with its projects and registry) and the library
+/// are as they were.
 fn assert_each_refused(served: &ServedMachine, calls: &[Call]) {
     let sandbox = &served.machine.sandbox;
     let before = snapshots(sandbox, sandbox.home());
@@ -60,6 +57,7 @@ fn assert_each_refused(served: &ServedMachine, calls: &[Call]) {
         assert_undeclared_refused(served, call);
         assert_repeated_refused(served, call);
         assert_missing_refused(served, call);
+        assert_read_answered(served, call);
     }
     let after = snapshots(sandbox, sandbox.home());
     assert_eq!(after, before, "a refusal wrote");
@@ -78,38 +76,67 @@ fn assert_undeclared_refused(served: &ServedMachine, call: &Call) {
     let message = refusal_of(served, call, &query_with(call, &long));
     let expected = format!("unknown query parameter \"{}...\"", "n".repeat(40));
     assert_eq!(message, expected, "{}", call.operation);
-    assert!(message.len() <= LONGEST_REFUSAL, "{}", call.operation);
 }
 
 fn assert_repeated_refused(served: &ServedMachine, call: &Call) {
-    if let Some(field) = first_declared(call) {
+    if let Some(field) = sent_fields(call).first() {
         let message = refusal_of(served, call, &query_with(call, field));
         let expected = "a query parameter is given twice";
         assert_eq!(message, expected, "{}", call.operation);
     }
 }
 
-/// A call without its query is refused naming the field it needs, quoted; an operation that
-/// declares none has no field to leave out.
+/// Each field the contract requires, left out alone, is refused naming it, quoted. The call sends
+/// exactly its required fields, so no optional field is ever sent where one is required.
 fn assert_missing_refused(served: &ServedMachine, call: &Call) {
-    if let Some(field) = first_declared(call) {
-        let name = field.split('=').next().expect("a name");
-        let message = refusal_of(served, call, call.target.split('?').next().expect("a path"));
+    let required = required_fields(call);
+    let sent: BTreeSet<String> = sent_fields(call)
+        .iter()
+        .map(|field| name_of(field))
+        .collect();
+    assert_eq!(
+        sent, required,
+        "{}: the fields the call sends",
+        call.operation
+    );
+    for name in &required {
+        let message = refusal_of(served, call, &without(call, name));
         let expected = format!("missing query parameter \"{name}\"");
         assert_eq!(message, expected, "{}", call.operation);
     }
 }
 
-/// catches: the server and the contract wording an undeclared parameter differently, so the
-/// example a client reads is not what the server says.
+/// A read sent with its required fields alone gets past its query, so an optional field is never
+/// refused as missing: a reply the contract lists, and no `400` (a draft read may still answer
+/// that the project has no draft). A write is not sent: it would store.
+fn assert_read_answered(served: &ServedMachine, call: &Call) {
+    if call.method == "GET" {
+        let reply = served.server.get(&call.target);
+        assert_ne!(reply.status, 400, "{}: {}", call.target, reply.text());
+        contract().check(call.operation, &reply);
+    }
+}
+
+/// catches: the server and the contract wording an undeclared parameter differently, in its
+/// message, its word or its `cli`, so the example a client reads is not what the server says.
 #[test]
-fn an_undeclared_parameter_is_refused_in_the_words_of_the_contracts_example() {
+fn an_undeclared_parameter_is_refused_as_the_contracts_example_is() {
     let served = ServedMachine::start();
     let call = &library_calls(&served)[0];
 
-    let message = refusal_of(&served, call, &query_with(call, "evil=1"));
+    let refused = refused_body(&served, call, &query_with(call, "evil=1"));
 
-    assert_eq!(message, contract().undeclared_parameter_message());
+    assert_eq!(
+        refused,
+        contract().bad_request_example("undeclaredParameter")
+    );
+}
+
+/// The names the contract marks required for the call's operation.
+fn required_fields(call: &Call) -> BTreeSet<String> {
+    let parameters = contract().query_parameters(call.operation).into_iter();
+    let required = parameters.filter(|(_, required)| *required);
+    required.map(|(name, _)| name).collect()
 }
 
 /// The call's path and query with `extra` added to the query.
@@ -118,9 +145,29 @@ fn query_with(call: &Call, extra: &str) -> String {
     format!("{}{joint}{extra}", call.target)
 }
 
-/// The message of the refusal of `call` sent to `target`, its path and query. The reply must be
-/// a `400` the contract lists, in one line.
+/// The call's path and query with the field `name` left out.
+fn without(call: &Call, name: &str) -> String {
+    let path = call.target.split('?').next().expect("a path");
+    let kept: Vec<&str> = sent_fields(call)
+        .into_iter()
+        .filter(|field| name_of(field) != name)
+        .collect();
+    if kept.is_empty() {
+        path.to_string()
+    } else {
+        format!("{path}?{}", kept.join("&"))
+    }
+}
+
+/// The message of the refusal of `call` sent to `target`, its path and query.
 fn refusal_of(served: &ServedMachine, call: &Call, target: &str) -> String {
+    let refused = refused_body(served, call, target);
+    refused["message"].as_str().expect("a message").to_string()
+}
+
+/// The body of the refusal of `call` sent to `target`, which must be a `400 bad-request` the
+/// contract lists, its message one line.
+fn refused_body(served: &ServedMachine, call: &Call, target: &str) -> Value {
     let request = served
         .server
         .request(call.method, &format!("/api/v1{target}"));
@@ -132,14 +179,19 @@ fn refusal_of(served: &ServedMachine, call: &Call, target: &str) -> String {
     assert_eq!(reply.status, 400, "{target}: {}", reply.text());
     let refused: Value = contract().check(call.operation, &reply);
     assert_eq!(refused["error"], "bad-request", "{}", call.operation);
-    let message = refused["message"].as_str().expect("a message").to_string();
+    let message = refused["message"].as_str().expect("a message");
     assert!(!message.contains('\n'), "{}: {message}", call.operation);
-    message
+    refused
 }
 
-/// The call's first declared field as its query sends it (`name=rust`); none for an operation
-/// that declares none.
-fn first_declared(call: &Call) -> Option<&str> {
-    let (_, query) = call.target.split_once('?')?;
-    query.split('&').next()
+/// The call's query fields as it sends them (`name=rust`); none for a call without a query.
+fn sent_fields(call: &Call) -> Vec<&str> {
+    match call.target.split_once('?') {
+        Some((_, query)) => query.split('&').collect(),
+        None => Vec::new(),
+    }
+}
+
+fn name_of(field: &str) -> String {
+    field.split('=').next().expect("a name").to_string()
 }

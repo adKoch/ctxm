@@ -78,12 +78,25 @@ impl Contract {
         ids.map(str::to_string).collect()
     }
 
-    /// The message of the `BadRequest` example `undeclaredParameter`: what every operation says to
-    /// a parameter it does not declare, here for the one named `evil`.
-    pub fn undeclared_parameter_message(&self) -> String {
+    /// The whole body of the `BadRequest` example `name` (`undeclaredParameter`): its word, its
+    /// message and its `cli`, as every operation that lists `400` answers it.
+    pub fn bad_request_example(&self, name: &str) -> Value {
         let example = &self.document["components"]["responses"]["BadRequest"]["content"]
-            ["application/json"]["examples"]["undeclaredParameter"]["value"];
-        example["message"].as_str().expect("a message").to_string()
+            ["application/json"]["examples"][name]["value"];
+        assert!(!example.is_null(), "no BadRequest example {name}");
+        example.clone()
+    }
+
+    /// The names of the query parameters `operation` declares, each with whether it is required.
+    pub fn query_parameters(&self, operation: &str) -> Vec<(String, bool)> {
+        let parameters = self.operation(operation)["parameters"].as_array();
+        let parameters = parameters.into_iter().flatten().map(|it| self.resolved(it));
+        let query = parameters.filter(|parameter| parameter["in"] == "query");
+        let named =
+            query.map(|parameter| (parameter["name"].as_str(), parameter["required"].as_bool()));
+        named
+            .map(|(name, required)| (name.expect("a name").to_string(), required == Some(true)))
+            .collect()
     }
 
     fn operation(&self, id: &str) -> &Value {

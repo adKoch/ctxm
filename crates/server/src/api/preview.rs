@@ -4,7 +4,9 @@
 
 use axum::extract::State;
 use axum::response::Response;
-use ctxm_core::library::{flatten, flatten_at, FlatEntry, Flattened, Library, Version};
+use ctxm_core::library::{
+    flatten, flatten_at, FlatEntry, Flattened, FlattenedAt, Library, Version,
+};
 use ctxm_library_git::GitLibrary;
 use serde::Serialize;
 
@@ -67,11 +69,12 @@ fn preview_released(
     version: &Version,
 ) -> Result<Preview, ApiError> {
     let reference = checked_name(name)?.at(version.clone());
-    let read = flatten_at(Library::of(library), &reference).map_err(refusal::library)?;
-    let released = Released::of_read(reference, read.release.clone())?;
+    let FlattenedAt { flattened, release } =
+        flatten_at(Library::of(library), &reference).map_err(refusal::library)?;
+    let released = Released::of_read(reference, release)?;
     Ok(preview(
         released.reference.name(),
-        &read,
+        &flattened,
         ReadAt::of(&released),
     ))
 }

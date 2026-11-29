@@ -100,14 +100,35 @@ fn every_draft_a_save_refuses_is_refused_with_the_same_word_and_nothing_written(
     assert_unchanged(&sandbox, &head);
 }
 
+/// `save` values the operation cannot read, as a query sends them, and the text each must not
+/// show: another word, none, capitals, and the deserializer's own words for a missing field.
+const UNREADABLE_SAVES: [(&str, &str); 4] = [
+    ("copy", "copy"),
+    ("", "save="),
+    ("NEW", "NEW"),
+    ("missing%20field%20%60save%60", "missing field"),
+];
+
+/// catches: a `save` other than `new` or `edit` answered in other words than the contract's
+/// `unreadableValue` (the stub's, axum's, the deserializer's with the value quoted, or a missing
+/// `save`), in more than one line, or with anything written.
 #[test]
-fn a_check_for_no_known_save_is_a_bad_request() {
+fn a_check_for_no_known_save_is_refused_in_the_contracts_words_and_writes_nothing() {
     let (sandbox, server) = authoring();
-    let draft = hook_script_and_plain(&sandbox.library.head()).to_string();
-    for target in ["/templates/check", "/templates/check?save=copy"] {
-        let reply = server.post(target, &draft);
-        assert_eq!(reply.status, 400, "{target}: {}", reply.text());
+    let head = sandbox.library.head();
+    let draft = hook_script_and_plain(&head).to_string();
+    for (save, kept_out) in UNREADABLE_SAVES {
+        let reply = server.post(&format!("/templates/check?save={save}"), &draft);
+        assert_eq!(reply.status, 400, "{save}: {}", reply.text());
+        assert!(!reply.text().contains(kept_out), "{save}: {}", reply.text());
         let answer = contract().check("checkTemplate", &reply);
-        assert_eq!(answer["error"], "bad-request");
+        let message = answer["message"].as_str().expect("a message");
+        assert!(!message.contains('\n'), "{save}: {message}");
+        assert_eq!(
+            answer,
+            contract().bad_request_example("unreadableValue"),
+            "{save}"
+        );
     }
+    assert_unchanged(&sandbox, &head);
 }

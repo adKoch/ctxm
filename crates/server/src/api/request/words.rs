@@ -1,7 +1,8 @@
 //! The words of a refused query: one line, never a value. Only a parameter name is ever shown:
 //! one the contract declares as it is, one the request made up escaped, quoted and cut, so a
 //! backtick, a quote or a long name cannot break or flood the line (network-security rule 3).
-//! The same words as the UI's stub (`web/stub/parameters.ts`).
+//! The UI's stub says the same (`web/stub/parameters.ts`); the words of an unknown `evil` and of
+//! an unreadable value are the contract's `BadRequest` examples, which both sides' tests compare.
 
 use ctxm_core::library::escaped;
 
