@@ -15,3 +15,10 @@
   never-released template).
 - Output must be the real output of 0.8.0, not written by hand: captured from the built binary in a throwaway home and
   library by a script, so the examples cannot drift; a check compares them on change.
+
+## The owner, later the same day
+> it's ok if output is a bit made up for readability and point sake
+
+- Main: examples may be shortened and tidied (made-up names, ids, paths, `...` for left-out lines) but keep the real
+  shape and words of 0.8.0's output, taken from one run in a sandbox, so a reader is never misled. No comparing test
+  or regenerating step is required.
