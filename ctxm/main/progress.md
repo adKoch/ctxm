@@ -247,3 +247,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 10:45: 4Kc merged (8f975119). 4Kd started (standard-worker, ../context-manager-wt/REQ-010-4Kd-pin-refusals-name-template from 8f975119). T5-defects fix r1 running. Then docs-files-followups; T-4 after 4Kd.
 - 10:47: T5-defects fix r1 done (3a1a4021); inspector r2 running. 4Kd running.
 - 10:54: T5-defects r2: inspector 1 blocking; fix r2 running (round 2 of 3). 4Kd running.
+- 10:55: 4Kd submitted (96ae13b8); inspector ∥ reviewer r1. T5-defects fix r2 running.
