@@ -9,7 +9,7 @@
   main answered Q-M2 (release example in scope), Q-M3 (paper plan in L's request folder). To the owner: Q-O1 (first
   release versions: owner "All 0.1.0"; godot/game-code stay on commit pins) and Q-M1 (owner: "Only REQ-010's change").
   Proposals saved: `claude-md-next-request-stale`, `library-scratch-apply-helper`.
-- A1 IN FLIGHT as a 4th worker (owner "Start now", over the 3-worker limit): worktree ../ai-directives-wt/AD-REQ-010-A1-planner-sizing-text, round 1 e7f54f7: reviewer PASS (0 findings); inspector 1 blocking + 6 nits, to problem-solver (round 1 fix); nit 2 (one item per domain vs across domains) asked of the owner. Proposal `claude-md-proposals-one-item`. v0.8.1 (another main session) holds 7A, 7C, 7G, 7H, 7L in P and AD-F1 in L.
+- A1 IN FLIGHT as a 4th worker (owner "Start now", over the 3-worker limit): worktree ../ai-directives-wt/AD-REQ-010-A1-planner-sizing-text, round 1 e7f54f7: reviewer PASS (0 findings); inspector 1 blocking + 6 nits, problem-solver fixed 1, 3-7 in 73d1883 (check passed; Docs: no definition of "domain" in agents-base); inspector r2: 0 blocking, 1 nit (count of fix/main/planner lines) + noted the release example's joined 1C line; main holds the merge for one fix round 2 with these and the owner's answer on nit 2; nit 2 (one item per domain vs across domains) asked of the owner. Proposal `claude-md-proposals-one-item`. v0.8.1 (another main session) holds 7A, 7C, 7G, 7H, 7L in P and AD-F1 in L.
   The 3-worker limit counts both.
 - Done: librarian `AD-REQ-010-map`, doc map `.../REQ-010-planner-sizing/doc-map.md` (no wiki change). Its prompt
   opened "Task name:", not ``Task: `<task name>` ``; the collector may miss it. Its 4 gaps/questions are with the
@@ -318,3 +318,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 19:55: AD-F1 submitted (library cd52060; collector code-running files changed: add to the owner's collector review). Inspector ∥ reviewer r1. 7G fix round 1 → problem-solver. Queued: 7A fix.
 - 20:05: 7H review r1 PASS (638 test names identical; 1 nit). Waiting on its inspector.
 - 20:15: 7H MERGED (6da01deb; main check 164 s ok, audit 0 vulns; pushed; worktree and branch removed). 7J unblocked (carries 7H's nits 1,3,6,7 and 2 Docs). AD-F1 r1: reviewer PASS, inspector 1 blocking + 8 nits; fix round queued; code-running, not published before the owner's review. Queue for slots: 7A fix, AD-F1 fix, 7J.
+- 20:30: 7G fix r1 done (8d67a123; nit 12 refused by the permission system, left as it is). Inspector r2 on the fix. 7A fix round 1 → problem-solver. Queue: AD-F1 fix, 7J.
+- 20:45: 7C fix r1 done (139f0af3). Inspector r2 on the fix. AD-F1 fix round 1 → problem-solver. Proposal packed-refs-reported-once (possible defect, owner). Queue: 7J.
+- 21:00: 7G MERGED (84134eed), 7C MERGED (84318a98); main check ok (166 s, 125 s), audit 0; pushed; worktrees removed. 7L submitted (7e8f07e6); inspector ∥ reviewer r1; 3 proposals. Note: plan read: lines 'wiki/pages/development/scripts.md' now mean development/scripts/README.md; rows go to when-to-run.md. 7J started from main.
