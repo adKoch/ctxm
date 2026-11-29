@@ -170,3 +170,4 @@ fn a_broken_file_is_an_error_and_is_not_overwritten() {
 
 #[cfg(unix)]
 mod files;
+mod staged;

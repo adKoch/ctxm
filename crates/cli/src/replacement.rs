@@ -6,19 +6,31 @@ use std::fs::{self, File, OpenOptions, Permissions};
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 
-use crate::error::shown;
+/// Why a replacement failed; in either case the file is as it was.
+#[derive(Debug)]
+pub enum ReplaceError {
+    /// Something was already at the staged path (a left-over, or a planted file, link or
+    /// folder); it was left as it was. A later run stages under another name.
+    StagedPathTaken(PathBuf),
+    /// Creating, writing or renaming the staged file failed; a staged file this run created is
+    /// removed.
+    Failed(std::io::Error),
+}
 
 /// Replaces `path` with `text`; the new file gets `permissions` when given. On a failure `path`
-/// is as it was, and the staged file is removed only when this run created it: anything already
-/// at the staged path (a left-over, or a planted file, link or folder) is refused and kept.
-pub fn replace(path: &Path, text: &str, permissions: Option<&Permissions>) -> std::io::Result<()> {
+/// is as it was, and the staged file is removed only when this run created it.
+pub fn replace(
+    path: &Path,
+    text: &str,
+    permissions: Option<&Permissions>,
+) -> Result<(), ReplaceError> {
     let staged = staged_path(path);
     let file = create_staged(&staged)?;
     let replaced = fill(file, text, permissions).and_then(|()| fs::rename(&staged, path));
     if replaced.is_err() {
         let _ = fs::remove_file(&staged);
     }
-    replaced
+    replaced.map_err(ReplaceError::Failed)
 }
 
 /// Unique per process, so two `ctxm` runs never write the same staged file.
@@ -29,24 +41,15 @@ fn staged_path(path: &Path) -> PathBuf {
 }
 
 /// Creates `staged`, never one that exists, nor through a symbolic link.
-fn create_staged(staged: &Path) -> std::io::Result<File> {
+fn create_staged(staged: &Path) -> Result<File, ReplaceError> {
     OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(staged)
-        .map_err(|error| in_the_way(staged, error))
-}
-
-/// The error of a failed create: what is in the way is named, as the user must remove it.
-fn in_the_way(staged: &Path, error: std::io::Error) -> std::io::Error {
-    if error.kind() != ErrorKind::AlreadyExists {
-        return error;
-    }
-    let reason = format!(
-        "the staged file {} is already there; remove it and try again",
-        shown(staged)
-    );
-    std::io::Error::new(ErrorKind::AlreadyExists, reason)
+        .map_err(|error| match error.kind() {
+            ErrorKind::AlreadyExists => ReplaceError::StagedPathTaken(staged.to_path_buf()),
+            _ => ReplaceError::Failed(error),
+        })
 }
 
 /// Writes `text` with `permissions` into the created file, on the disk before it is renamed.

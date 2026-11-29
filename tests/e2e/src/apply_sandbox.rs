@@ -10,6 +10,7 @@ use crate::cli_sandbox::{binary, stdout_of, Sandbox};
 use crate::library_repo::{fragment_path, manifest_path, LibraryRepo};
 use crate::unreleased_at_head::pinned_at_head;
 
+mod planted;
 mod snapshots;
 mod streams;
 

@@ -18,7 +18,11 @@ description is `docs/cli.md` (`ctxm config library`), the lookup order `README.m
 - **Refused**, exit 1, one `error:` line and nothing written: a file that exists and cannot be opened for writing
   (read-only, or another user's without write permission), a folder this user cannot write (the new text goes beside
   the file first), a link into a missing folder, a loop or a chain of more than 40, a file that is not TOML, a
-  `library` that is a table, a path that is not UTF-8. A broken config file is never overwritten.
+  `library` that is a table, a path that is not UTF-8. A broken config file is never overwritten. Something already at
+  the staged path `<file>.<pid>.new` (a left-over, or a planted file, link or folder) is refused and kept
+  (`ReplaceError::StagedPathTaken`, `staged_path_taken`): "something is already at its staged path …, which was left
+  as it was; the config file is unchanged. Run the command again"; `replace` removes only a staged file it created.
 - Other keys and comments stay, also a comment after the value; CRLF is kept only in a file that uses CRLF throughout.
 
-Tests: `crates/cli/src/config/tests.rs`, `tests/e2e/tests/cli_library.rs`.
+Tests: `crates/cli/src/config/tests.rs` (`tests/staged.rs`: the escaped refusal), `crates/cli/src/replacement/tests.rs`,
+`tests/e2e/tests/cli_library.rs`, `tests/e2e/tests/cli_config_staged_refusals.rs` (planted through `planted_run.rs`).
