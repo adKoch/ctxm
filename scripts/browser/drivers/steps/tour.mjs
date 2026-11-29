@@ -1,14 +1,15 @@
-// The screens the addresses, look and keyboard drivers visit: one of each kind, on the root the two fixtures below
+// The screens the addresses, look and keyboard drivers visit: one of each kind, on the root the three fixtures below
 // make, the hostile project's among them. A new kind of screen, or a new address of one (a template's version), is
 // one entry here, with a fixture that makes what it shows
 // (wiki/pages/web-ui/checks/browser-drivers/screens-tour/extending.md).
 
 import { join } from "node:path";
+import { CLASH_PROJECTS, clashedProjects } from "../../fixtures/clashes.mjs";
 import { conflictedProjects } from "../../fixtures/conflicts.mjs";
 import { HOSTILE_PROJECT, hostileProject } from "../../fixtures/hostile.mjs";
 
 /** What the tour needs on its root, in order. */
-export const TOUR_FIXTURES = [conflictedProjects, hostileProject];
+export const TOUR_FIXTURES = [conflictedProjects, hostileProject, clashedProjects];
 export const HOSTILE_SCREEN = "hostile project";
 
 /**
@@ -21,6 +22,7 @@ export function tourOf(root) {
   return [
     { name: "library", address: "#/library", heading: "Library" },
     { name: "template page", address: "#/template/rust", heading: "Template rust" },
+    { name: "template version", address: "#/template/rust/version/1.0", heading: "Template rust" },
     { name: "preview", address: "#/template/rust/preview", heading: "Preview of rust" },
     { name: "template editor", address: "#/template/rust/edit", heading: "Edit template rust" },
     { name: "new-template editor", address: "#/new-template", heading: "New template" },
@@ -30,6 +32,17 @@ export function tourOf(root) {
     { name: "project", address: project("game"), heading: "Project " },
     { name: "local diff", address: `${project("site")}/local-diff`, heading: "Local diff of " },
     { name: "incoming changes", address: `${project("game")}/incoming`, heading: "Incoming changes for " },
+    {
+      name: "incoming changes with a clash",
+      address: `${project(CLASH_PROJECTS.incoming)}/incoming`,
+      heading: "Incoming changes for ",
+    },
+    {
+      name: "incoming changes with clashes not read",
+      address: `${project(CLASH_PROJECTS.unread)}/incoming`,
+      heading: "Incoming changes for ",
+    },
+    { name: "draft with a clash", address: `${project(CLASH_PROJECTS.draft)}/draft`, heading: "Draft for " },
     { name: "merge view", address: `${project("game")}/conflict/CLAUDE.md`, heading: "Resolve CLAUDE.md in " },
     { name: HOSTILE_SCREEN, address: project(HOSTILE_PROJECT), heading: "Project " },
     { name: "not-found screen", address: "#/no-such-screen", heading: "Not found" },

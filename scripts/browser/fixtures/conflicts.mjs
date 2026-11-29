@@ -1,10 +1,11 @@
 // The projects the merge drivers resolve: a template `rust` of three files (LF, CRLF, tab-indented) released at 1.0
-// and applied to `game`, `site` and `gone`; `game` edited and left conflicted in all three by an update to 1.1, `site`
-// with a local edit and an incoming update, `gone` deleted from disk. A driver resolves the conflicts, so every run needs a fresh root.
+// and applied to `game`, `site` and `gone`; `game` edited and left conflicted in all three by an update to 1.1,
+// `site` with a local edit and an incoming update, `gone` deleted from disk. A driver resolves the conflicts, so every
+// run needs a fresh root.
 
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { CONFLICTS_LEFT } from "./root.mjs";
+import { CONFLICTS_LEFT, emptyLibrary } from "./root.mjs";
 
 const TEMPLATE = ["CLAUDE.md", "win.txt", "tabs.txt"]
   .map((file) => `[[entry]]\nfragment = "rust/${file}"\ntarget = "${file}"\nmerge-type = "replace"\n`)
@@ -27,7 +28,7 @@ const SECOND = {
 
 /** @param {import("./root.mjs").Root} root a new root */
 export function conflictedProjects(root) {
-  root.ctxm(".", ["library", "init"]);
+  emptyLibrary(root);
   root.writeLibrary("templates/rust/template.toml", TEMPLATE);
   writeFragments(root, FIRST);
   root.commit("first");

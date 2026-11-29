@@ -25,6 +25,14 @@ export function makeRoot(folder, ctxm) {
   return new Root(folder, ctxm);
 }
 
+/**
+ * A fixture: the root's library, with nothing in it; first of a driver whose other fixtures add to a library.
+ * @param {Root} root a new root
+ */
+export function emptyLibrary(root) {
+  root.ctxm(".", ["library", "init"]);
+}
+
 export class Root {
   /** @param {string} folder @param {string} ctxm the binary under test */
   constructor(folder, ctxm) {
