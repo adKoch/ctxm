@@ -260,3 +260,4 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 13:50: docs follow-ups r1: inspector 0 blocking, 9 nits; fix r1 on the same branch (round 1 of 3) before the merge.
 - 14:03: docs follow-ups fix r1 done (dd5fd573); inspector r2 running.
 - 14:11: docs follow-ups merged (7be6ae7b). W3 running (librarian). Next: delete the group's task folders, sort proposals, 6A, final test, RC.
+- 14:36: W3 done (f69bceac). Group task folders deleted. Next: sort the proposals, 6A, final test, RC.
