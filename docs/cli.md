@@ -56,9 +56,11 @@ digits. `status` is not refused: it lists the files and leaves the version warni
 version warnings, below).
 
 The examples below come from one session with ctxm 0.8.0: a library at `/home/me/library` with the templates `coding`
-and `python`, and a project in `/home/me/game`. To keep them short, commit ids and plan identifiers are cut
-(`2e3fc08…`), the `library: ...` note every command prints first on stderr is left out (`ctxm config library` shows
-it), an answer typed at a question is shown after it, and `...` marks lines left out.
+and `python`, and a project in `/home/me/game`. They follow the session in the order of this page, except the
+library's own steps (`ctxm template`), which came first. To keep them short, commit ids and plan identifiers are cut
+(`4f7cf1d…`), the `library: ...` note that every command opening the library prints first on stderr is left out (the
+`ctxm config library` example shows it), an answer typed at a question is shown after it, and `...` marks lines, or
+the end of a line, left out.
 
 ### `ctxm apply`
 Applies a template from the library's `local/` section, to the project in the
@@ -99,13 +101,13 @@ reserved) is named. All refusals exit 1 and write nothing.
 Applying version 1.0 of `coding` to an empty project:
 ```
 $ ctxm apply coding@1.0
-apply template coding@1.0 (commit 2e3fc08…, source local)
+apply template coding@1.0 (commit 4f7cf1d…, source local)
 create     CLAUDE.md (markdown-merge)
 create     rustfmt.toml (toml-merge)
 No change can run code.
-plan 04b74b97…
+plan 1015de34…
 Apply? [y/N/d=show diff] y
-Applied template coding@1.0 at commit 2e3fc08…: 2 managed files.
+Applied template coding@1.0 at commit 4f7cf1d…: 2 managed files.
 ```
 
 **Adding a template.** On a project that has templates, `ctxm apply <template>` adds the template at the end of
@@ -120,19 +122,20 @@ project's own, ...` when the project has its own layer, which stays on top); the
 conflicted files with a pointer to `ctxm resolve`; **exit code 2** when any is left. The project is
 registered under the added template.
 
-Adding `python`, never released, to that project: without `--commit` it is refused (exit 1); with a commit it is
-pinned there, and `coding` keeps its version:
+Adding `python`, never released, to that project. Without `--commit` it is refused (exit 1); the error goes on to say
+to name a library commit with `--commit <id>`. With a commit it is pinned there, and `coding` keeps its version:
 ```
 $ ctxm apply python
-error: template `python` was never released; release it with `ctxm template release` or name a library commit with `--commit <id>`; nothing was written
-$ ctxm apply python --commit b6301f1c --dry-run
-apply template python (commit b6301f1…, source local)
-templates coding, python, each at its pin (coding@1.0, python (commit b6301f1…)): each file is merged with the project's version
+error: template `python` was never released; release it with `ctxm template release` or name a library commit ...
+
+$ ctxm apply python --commit 62eddc65 --dry-run
+apply template python (commit 62eddc6…, source local)
+templates coding, python, each at its pin (coding@1.0, python (commit 62eddc6…)): each file is merged with ...
 modify     CLAUDE.md (markdown-merge)
 unchanged  rustfmt.toml (toml-merge)
 No change can run code.
-plan 9849c20d…
-Dry run: nothing was written. To write exactly this plan, run the same command with `--yes 9849c20d…` instead of `--dry-run`.
+plan a987ee46…
+Dry run: nothing was written. To write exactly this plan, run the same command with `--yes a987ee46…` instead ...
 ```
 
 **Applying the draft.** `ctxm apply` with no template name applies the project's draft (`ctxm draft`, below): its
@@ -167,19 +170,23 @@ registered under each of its templates and leaves the registry of a template the
 (name a template, or make a draft with `ctxm draft add <template>`), a draft without templates, a `--var` name
 that is not an identifier or is reserved (`` `--var <name>` is refused: ...``).
 
-A draft that sets `test_command=cargo nextest run`, applied with a `--var` for this apply only (the clash warning is
-explained under `ctxm status`, below):
+Later, with `coding@2.0` and `python@1.0` applied, a draft that sets `test_command=cargo nextest run`, applied with a
+`--var` for this apply only (the clash warning is explained under `ctxm status`, below):
 ```
+$ ctxm draft set-var test_command="cargo nextest run"
+...
+
 $ ctxm apply --var test_command="cargo test" --dry-run
 apply the draft (coding@2.0, python@1.0, source local)
 templates coding, python, each at its pin (coding@2.0, python@1.0): each file is merged with the project's version
 values: test_command=cargo test
-warning: `coding@2.0` and `coding@1.0` both write 2 entries; `coding@1.0`, linked later, is used; `python@1.1` links `coding@2.0` only and would remove the clash
+warning: `coding@2.0` and `coding@1.0` both write 2 entries; `coding@1.0`, linked later, is used; ...
 ...
 modify     CLAUDE.md (markdown-merge)
 unchanged  rustfmt.toml (toml-merge)
+unchanged  docs/review.md (replace)
 No change can run code.
-plan 9bff1215…
+plan b6c4cecd…
 ...
 ```
 
@@ -210,29 +217,31 @@ updates.
    <b> ...`), then the conflicted files with a pointer to `ctxm resolve`. **Exit code 2** when any file is left
    conflicted (new or not resolved yet).
 
-Moving `python` alone to its latest version, while `coding` stays at 2.0:
+In the same project, moving `python` alone to its latest version, while `coding` stays at 2.0:
 ```
 $ ctxm update python --dry-run
-update template python (commit 2f5c7e6… -> 7a47947…, source local)
+update template python (commit 5df6bf1… -> 5e5a1e9…, source local)
   template python: python@1.0 -> python@1.1
 modify     CLAUDE.md (markdown-merge)
 unchanged  rustfmt.toml (toml-merge)
+unchanged  docs/review.md (replace)
 No change can run code.
-plan b593331a…
-Dry run: nothing was written. To write exactly this plan, run the same command with `--yes b593331a…` instead of `--dry-run`.
+plan b1ffd2f5…
+Dry run: nothing was written. To write exactly this plan, run the same command with `--yes b1ffd2f5…` instead ...
 ```
 
-Moving `coding` back to an older version is marked:
+Moving `coding` back to an older version is marked, and the file only 2.0 has is dropped:
 ```
-$ ctxm update coding@1.0
-update template coding (commit ed1bca3… -> 2e3fc08…, source local)
+$ ctxm update coding@1.0 --dry-run
+update template coding (commit e9f6599… -> 4f7cf1d…, source local)
   template coding: coding@2.0 -> coding@1.0  !! DOWNGRADE
-modify     CLAUDE.md (markdown-merge)
+unchanged  CLAUDE.md (markdown-merge)
 unchanged  rustfmt.toml (toml-merge)
+drop       docs/review.md (replace)
+           no longer in the template: removed (ctxm created it)
 No change can run code.
-plan d759a25e…
-Apply? [y/N/d=show diff] y
-Updated template coding to commit 2e3fc08…: 2 managed files.
+plan b86a50f0…
+...
 ```
 
 With nothing new (the same commit and values, no file to change) it prints `Template <name> is up to date at commit
@@ -383,6 +392,47 @@ branch, made from the library as it was when the command started.
   refused, as they place one file. The output has an `add` line (and its marks) per file, then one
   `Changed template ...` line.
 
+No command writes a template's variables or its links: you write them in its `template.toml` and commit it in the
+library. The session began with the library: `coding` made with `template new` and `template add`, then a variable
+added by hand. `[variables]` holds each variable with its default, and a fragment added with `--render` reads it as
+`{{ <name> }}`:
+```
+$ cat ~/library/local/templates/coding/template.toml
+[template]
+description = "Coding conventions"
+
+[variables]
+test_command = "make test"
+
+[[entry]]
+fragment = "coding/CLAUDE.md"
+target = "CLAUDE.md"
+merge-type = "markdown-merge"
+render = true
+
+[[entry]]
+fragment = "coding/rustfmt.toml"
+target = "rustfmt.toml"
+merge-type = "toml-merge"
+
+$ cat ~/library/local/fragments/coding/CLAUDE.md
+## Coding
+Run `{{ test_command }}` before every commit.
+```
+
+A link is an entry with `link` in place of `fragment`, naming a template, with or without a version; its entries
+are joined in at that place. `python` links `coding@1.0`, then adds a file of its own:
+```
+$ cat ~/library/local/templates/python/template.toml
+[[entry]]
+link = "coding@1.0"
+
+[[entry]]
+fragment = "python/CLAUDE.md"
+target = "CLAUDE.md"
+merge-type = "markdown-merge"
+```
+
 Refused with exit 1 and the library unchanged: a name that is taken (`new`) or malformed, a template that is not in
 `local/` (`add`), a file that is missing or cannot be read, a file without `--target` or `--merge-type`, a target or
 fragment path the path rules refuse (inside `.git`, outside the project), an unknown merge type or one the target's
@@ -435,19 +485,23 @@ create     template.toml
 create     fragment coding/CLAUDE.md
 create     fragment coding/rustfmt.toml
 No change can run code.
-plan a2b0e0ed…
+plan 1957768b…
 Release coding@1.0? [y/N/d=show diff] y
-Released coding@1.0 at commit 2e3fc08….
+Released coding@1.0 at commit 4f7cf1d….
 ```
 
-A later one lists only what changed since the latest version:
+A later one lists only what changed since the latest version; here `CLAUDE.md` was edited and `docs/review.md`
+added:
 ```
-$ ctxm template release coding 2.0 --dry-run
+$ ctxm template release coding 2.0
 release template coding at 2.0 (since coding@1.0)
+modify     template.toml
 modify     fragment coding/CLAUDE.md
+create     fragment coding/review.md
 No change can run code.
-plan 158ccadb…
-Dry run: nothing was written. To write exactly this plan, run the same command with `--yes 158ccadb…` instead of `--dry-run`.
+plan 76bd2f1b…
+Release coding@2.0? [y/N/d=show diff] y
+Released coding@2.0 at commit e9f6599….
 ```
 
 Refused with exit 1, one `error:` line and nothing written (no commit, no tag): a malformed version (`..`, `2.0/x`,
@@ -463,10 +517,10 @@ a `template.toml` that may hold the released text) and how to remove it, and the
 could not do (a full disk, an unreadable repository) names git's reason, says nothing was released and to run the
 command again once that is fixed, and exits 1.
 
-Releasing a template that has not changed since its latest version:
+Releasing `coding` again right after 2.0, with nothing changed:
 ```
-$ ctxm template release coding 1.1
-error: `coding` has not changed since `coding@1.0`, so there is nothing to release; nothing was written
+$ ctxm template release coding 2.1
+error: `coding` has not changed since `coding@2.0`, so there is nothing to release; nothing was written
 ```
 
 ### `ctxm draft`
@@ -510,19 +564,22 @@ when it has own files, and `  values: ...` when it has values, in that order.
   missing folders above it) that `--out` created stays behind, empty.
 - `draft drop` removes `.ctxm/draft/` (and `.ctxm/` when nothing else is in it).
 
-Setting a value on the draft, seeing it rendered, and taking it out again (`coding`'s default is `make test`):
+Setting a value on a new draft, seeing it rendered, and taking it out again (`coding`'s default is `make test`):
 ```
 $ ctxm draft set-var test_command="cargo test"
-Draft at library commit 7a47947…:
+Draft at library commit 5e5a1e9…:
   templates: coding, python
   pins: coding@2.0, python@1.0
   values: test_command=cargo test
+
 $ ctxm draft show
-Draft at library commit 7a47947…:
+Draft at library commit 5e5a1e9…:
 ...
 Applying it would write:
   modify    CLAUDE.md  (coding, python)
   unchanged rustfmt.toml  (coding)
+  unchanged docs/review.md  (coding)
+
 $ ctxm draft show CLAUDE.md
 CLAUDE.md: modify
   coding | ## Coding
@@ -530,8 +587,9 @@ CLAUDE.md: modify
   python |
   python | ## Python
   python | Format with black.
+
 $ ctxm draft remove-var test_command
-Draft at library commit 7a47947…:
+Draft at library commit 5e5a1e9…:
   templates: coding, python
   pins: coding@2.0, python@1.0
 ```
@@ -571,31 +629,34 @@ is now. The library is announced as by every command that opens it.
   entries indented under it: `` `coding@2.0` and `coding@3.0` both write 1 entry; `coding@3.0`, linked later, is
   used `` and, when a newer release removes it, that release.
 
-A project with `coding@2.0` and `python@1.0`, where `python@1.0` links `coding@1.0` and `python@1.1` links
-`coding@2.0`; the last warning is the clash, and its remedy is the release it names:
+The project now holds `coding@2.0` and `python@1.0`; `python@1.0` links `coding@1.0`, and `python@1.1` links
+`coding@2.0`. The third warning is the clash; its line ends with the remedy, ``; `python@1.1` links `coding@2.0` only
+and would remove the clash``:
 ```
 $ ctxm status
-template coding@2.0 (commit ed1bca3…, source local)
-template python@1.0 (commit 2f5c7e6…, source local)
+template coding@2.0 (commit e9f6599…, source local)
+template python@1.0 (commit 5df6bf1…, source local)
 warning: `python@1.0` is used, but the latest is `python@1.1`
 warning: `python` links `coding@1.0`, but the latest is `coding@2.0`
-warning: `coding@2.0` and `coding@1.0` both write 2 entries; `coding@1.0`, linked later, is used; `python@1.1` links `coding@2.0` only and would remove the clash
+warning: `coding@2.0` and `coding@1.0` both write 2 entries; `coding@1.0`, linked later, is used; ...
     `coding/CLAUDE.md` to `CLAUDE.md`
     `coding/rustfmt.toml` to `rustfmt.toml`
 unchanged  CLAUDE.md (coding, python)
+unchanged  docs/review.md (coding)
 unchanged  rustfmt.toml (coding, python)
+
 $ ctxm --porcelain status
 library	config	/home/me/library
-applied	coding	local	ed1bca3…	2.0
-applied	python	local	2f5c7e6…	1.0
+applied	coding	local	e9f6599…	2.0
+applied	python	local	5df6bf1…	1.0
 version-warning	newer-version	python	1.0	1.1
 version-warning	links-older	python	coding	1.0	2.0
 clash	coding	version	2.0	version	1.0	python@1.1	coding@2.0	coding/CLAUDE.md	CLAUDE.md	coding/rustfmt.toml	rustfmt.toml
 ...
 ```
 
-With `python` applied at a commit, never released, `status` says so: ``warning: `python` was never released; the
-project uses it at commit `b6301f1…` ``.
+Earlier, while `python` was applied at a commit and not yet released, `status` warned
+``warning: `python` was never released; the project uses it at commit `62eddc6…` ``.
 
 Every review of a project's templates warns the same way, after its heading and before the file list, in
 `--porcelain` as `clash` records (where they come among the records: the `clash` row below): `apply` of a first or an
@@ -605,17 +666,13 @@ of one of several. A plan whose clashes could not be read prints no warning and 
 `note: version clashes left out: <why>` on stderr (with `--all`, `` left out in project "<path>": ``), the reason on
 one line and cut after 300 characters; the review, the question and the exit code are as they were.
 
-The clash in an update's review, before `python@1.1` was released (so no release removes it):
+The same clash in a review, here an update with nothing new:
 ```
-$ ctxm update coding
-update template coding (commit 2e3fc08… -> ed1bca3…, source local)
-  template coding: coding@1.0 -> coding@2.0
-warning: `coding@2.0` and `coding@1.0` both write 2 entries; `coding@1.0`, linked later, is used
+$ ctxm update coding --dry-run
+Template coding is up to date at commit e9f6599…: nothing was written.
+warning: `coding@2.0` and `coding@1.0` both write 2 entries; `coding@1.0`, linked later, is used; ...
     `coding/CLAUDE.md` to `CLAUDE.md`
     `coding/rustfmt.toml` to `rustfmt.toml`
-unchanged  CLAUDE.md (markdown-merge)
-unchanged  rustfmt.toml (toml-merge)
-...
 ```
 
 A version pin whose release moved or is gone is refused (exit 1, one `error:` line naming the template and its tag,
@@ -627,10 +684,13 @@ while a file is conflicted; the warnings are left out:
   releases cannot be listed, it no longer holds a pinned commit, a template is missing or invalid at its pin); the
   reason is on one line and cut after 300 characters.
 
-After the tag `coding@2.0` was moved to another commit (exit 1; `update coding@2.0` is refused with the same line):
+With the tag `coding@2.0` moved to another commit, `status` is refused (exit 1), and so is `update coding@2.0`, with
+the same line. It goes on:
+`` now: a released version never changes. Put the tag `coding@2.0` back on commit `e9f6599…` ``. Once the tag was
+back, `status` printed as before.
 ```
 $ ctxm status
-error: template `coding` is pinned to version 2.0 at commit `ed1bca3…`, but its release names commit `2e3fc08…` now: a released version never changes. Put the tag `coding@2.0` back on commit `ed1bca3…`
+error: template `coding` is pinned to version 2.0 at commit `e9f6599…`, but its release names commit `4f7cf1d…` ...
 ```
 
 ### `ctxm library status`
@@ -648,16 +708,15 @@ older versions. The words (also the second field of the `library-warning` record
   template named in it (`` template `bad`, entry 1 ... ``).
 
 A library with no finding prints `no warnings`. Exit 1 has one `error:` line, for a library that cannot be read
-(none at the location, a store failure). It writes nothing. `ctxm show <template>` lists the template's versions
-after its entries, the latest first by number and then by release time, as `  2.1-b (commit <c>)`, or the word
-`unreleased`.
+(none at the location, a store failure). It writes nothing.
 
-A library where `coding` was edited since 2.0, and `tools`, never released, links `coding@1.0`:
+After `coding` was edited again and `tools`, never released, was added linking `coding@1.0`:
 ```
 $ ctxm library status
 `coding` has changes since `coding@2.0`
 `tools` was never released
 `tools` links `coding@1.0`, but the latest is `coding@2.0`
+
 $ ctxm --porcelain library status
 library	config	/home/me/library
 library-warning	unversioned	coding	2.0	edited
@@ -665,20 +724,29 @@ library-warning	unreleased	tools
 library-warning	links-older	tools	coding	1.0	2.0
 ```
 
-A template's versions, and the template as of one of them:
+### `ctxm show`
+`ctxm show <template>` lists the template's versions after its entries, the latest first by number and then by
+release time, as `  2.1-b (commit <c>)`, or the word `unreleased`. `ctxm show <template>@<version>` shows the
+template as it was released at that version; here 1.0, which has no `docs/review.md` yet:
 ```
 $ ctxm show coding
 template coding
 coding/CLAUDE.md -> CLAUDE.md (markdown-merge, rendered) from coding
 coding/rustfmt.toml -> rustfmt.toml (toml-merge) from coding
+coding/review.md -> docs/review.md (replace) from coding
 variable test_command = "make test"
 versions, latest first:
-  2.0 (commit ed1bca3…)
-  1.0 (commit 2e3fc08…)
+  2.0 (commit e9f6599…)
+  1.0 (commit 4f7cf1d…)
+
 $ ctxm show coding@1.0
 template coding@1.0
 coding/CLAUDE.md -> CLAUDE.md (markdown-merge, rendered) from coding
-...
+coding/rustfmt.toml -> rustfmt.toml (toml-merge) from coding
+variable test_command = "make test"
+versions, latest first:
+  2.0 (commit e9f6599…)
+  1.0 (commit 4f7cf1d…)
 ```
 
 ### `ctxm config library`
@@ -704,14 +772,19 @@ when none is stored; with `--porcelain`, the `library` record), the path every c
   which is left as it was: `cannot write "<file>": something is already at its staged path "<file>.<pid>.new", which
   was left as it was; the config file is unchanged. Run the command again` (the next run stages under another name).
 
-Storing the library's path, printing it, and the note a command that opens the library then prints on stderr:
+Storing the library's path (as at the session's start), printing it, and the note a command that opens the library
+prints first on stderr:
 ```
 $ ctxm config library ~/library
+
 $ ctxm config library
 "/home/me/library"
-$ ctxm library status
+
+$ ctxm templates
 library: "/home/me/library" (config)
-no warnings
+coding
+python
+tools
 ```
 
 ## Where the library is
