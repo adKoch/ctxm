@@ -132,13 +132,6 @@ pub fn escaped_within(text: &str, length: usize) -> String {
     shown
 }
 
-/// A text that has lines of its own, on one line: each backslash is written `\\` and each line
-/// break `\n`, so a written `\n` and a line break read apart. Quotes stay as they are.
-pub(crate) fn escaped_on_one_line(text: &str) -> String {
-    let backslashes_written = text.replace('\\', "\\\\");
-    escaped_keeping_lines(&backslashes_written).replace('\n', "\\n")
-}
-
 /// Like `escaped`, but keeps line breaks: for a message that has lines of its own, such as a
 /// TOML parse error that quotes the offending source line.
 pub(crate) fn escaped_keeping_lines(text: &str) -> String {

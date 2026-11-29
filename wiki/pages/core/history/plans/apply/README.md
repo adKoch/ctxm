@@ -4,12 +4,13 @@ reviewed: 2026-11-28
 ---
 # Planning an apply
 
-Built in TSK-014 (ADR-008, ADR-014 §3). `plan_apply(library, project, &ApplyRequest)` works out everything a
-project's first template does and writes nothing: the project port is only read (`&dyn ProjectFiles`). The caller
-shows the plan, then runs `ProjectFiles::write_all(plan.write_plan())`. Callers use `plan_applying_to`, which reads
-the template at the pin it chooses (`pins.md`): `First` holds this plan, `Added` a template joining others
-(`../update/whole.md`). `plan_apply` and `plan_applying` read every template at the request's commit and are
-crate-private, left for the core tests that still plan through them.
+Built in TSK-014 (ADR-008, ADR-014 §3). `plan_applying_to(library, project, &PinnedApply)` works out everything a
+template does to a project and writes nothing: the project port is only read (`&dyn ProjectFiles`). The caller
+shows the plan, then runs `ProjectFiles::write_all(plan.write_plan())`. It reads the template at the pin it
+chooses (`pins.md`): `First` holds the plan of a project's first template, as this page describes it, `Added` a
+template joining others (`../update/whole.md`). The core tests plan through `plan_applying_at_commit` and
+`plan_first_at_commit` (`library/tests/apply_at_commit.rs`): they pin to the request's commit, which opens as the
+content the test holds.
 
 ## Input
 `ApplyRequest { template, source, commit, values, project }`. `source` and `commit` are the pin the caller opened the
@@ -17,7 +18,7 @@ library at (the port has no commit); they go into the history as given. `values`
 
 ## Steps, in order
 1. **Refusals first.** A lock listing this template gives `ApplyError::AlreadyApplied` (its text points to
-   `ctxm update`); a project with other templates is `NotFirst`: it is `plan_applying_to`'s (`../update/whole.md`). A
+   `ctxm update`); a project with other templates is planned as an addition (`../update/whole.md`). A
    value name a fragment could not reach is `History(InvalidValue)`.
 2. **Flatten** (`../../../library/templates/flattening.md`). A directory fragment becomes one fragment per file below it, the target
    being the entry's target plus the file's path inside the directory, checked with `check_relative`. Each file's

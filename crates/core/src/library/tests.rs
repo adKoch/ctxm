@@ -1,5 +1,6 @@
 //! The library's tests, one module per concern, and the doubles every core test module shares.
 
+pub(crate) mod apply_at_commit;
 mod author;
 mod author_edit;
 mod author_edit_refusals;
@@ -15,6 +16,7 @@ mod clash_warning;
 mod copy_modes;
 mod copy_refusals;
 mod copying;
+pub(crate) mod counted_listings;
 mod flatten_at;
 mod flatten_list;
 mod flattening;
@@ -25,6 +27,7 @@ mod lineage_problems;
 mod linking;
 pub(crate) mod memory_library;
 pub(crate) mod memory_store;
+mod opened_once;
 mod own_layer;
 mod paths;
 pub(crate) mod pinned_templates_support;

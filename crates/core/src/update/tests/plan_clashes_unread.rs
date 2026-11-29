@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 
 use crate::history::tests::plan_clash_support::{builtins, library, opened, project_of, released};
 use crate::library::tests::two_versions_support::TwoVersions;
+use crate::library::PlanClashes;
 use crate::update::{
     plan_scoped_update, ScopedUpdate, UpdatePlan, UpdateRequest, UpdateScope, UpdateTo,
 };
@@ -38,7 +39,11 @@ fn a_store_that_fails_in_the_remedy_trial_leaves_the_plan_and_says_the_clashes_w
 
     let plan = plan_on(&library);
 
-    assert!(plan.clashes().unread().is_some(), "{:?}", plan.clashes());
+    assert!(
+        matches!(plan.clashes(), PlanClashes::Unread(_)),
+        "{:?}",
+        plan.clashes()
+    );
 }
 
 // catches: a failing remedy trial that changes the plan it informs: its identifier, its files,

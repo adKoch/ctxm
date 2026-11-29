@@ -7,10 +7,11 @@
 
 use std::collections::BTreeMap;
 
-use crate::apply::{plan_applying, ApplyRequest, Applying};
+use crate::apply::{ApplyRequest, Applying};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::tests::pin_support::version_pin;
 use crate::history::{History, ProjectFiles, TemplatePin};
+use crate::library::tests::apply_at_commit::plan_applying_in;
 use crate::library::tests::memory_library::MemoryLibrary;
 use crate::library::tests::memory_store::MemoryStore;
 use crate::library::Library;
@@ -90,7 +91,7 @@ impl Pinned {
                 values: &values,
                 project: &project_builtins,
             };
-            let plan = match plan_applying(Library::of(&self.first), &project, &request).unwrap() {
+            let plan = match plan_applying_in(&self.first, &project, &request).unwrap() {
                 Applying::First(plan) => plan.write_plan().clone(),
                 Applying::Added(plan) => plan.write_plan().clone(),
             };

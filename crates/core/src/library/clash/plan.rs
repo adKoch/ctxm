@@ -18,16 +18,6 @@ pub enum PlanClashes {
     Unread(LibraryError),
 }
 
-impl PlanClashes {
-    /// Why the clashes could not be read; `None` when they were.
-    pub fn unread(&self) -> Option<&LibraryError> {
-        match self {
-            Self::Read(_) => None,
-            Self::Unread(error) => Some(error),
-        }
-    }
-}
-
 /// The clashes of `listed`, the templates a plan flattened at the library opened at `opened`.
 /// A template read as the library is held is read as that commit: it is the commit the project
 /// pins it to, so the warning names it as one and a version released there is the same layer.

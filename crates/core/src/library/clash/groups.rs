@@ -27,8 +27,8 @@ impl ClashGroup {
     /// The group's one line, its names escaped: the two pins, how many entries they share, and
     /// the remedy if a release gives one. A project's pin is a version or a commit, never "now".
     pub fn headline(&self) -> String {
-        let replaced = named(&self.template, &self.replaced, None);
-        let used = named(&self.template, &self.used, None);
+        let replaced = named(&self.template, &self.replaced);
+        let used = named(&self.template, &self.used);
         let line = format!(
             "{replaced} and {used} both write {}; {used}, linked later, is used",
             self.shared()

@@ -8,7 +8,7 @@ use super::setup::unapplied;
 use crate::apply::ApplyError;
 use crate::draft::{compose_draft, plan_draft, Draft, OwnFragment, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
-use crate::history::{ProjectFiles, LOCK_PATH};
+use crate::history::{load_history, ProjectFiles, LOCK_PATH};
 use crate::library::tests::memory_store::MemoryStore;
 use crate::library::Library;
 use crate::unapply::{UnapplyError, UnapplyRequest};
@@ -136,4 +136,34 @@ fn a_lock_from_0_7_without_the_default_is_refused_as_before_and_says_what_to_do(
         "{error:?}"
     );
     assert!(error.to_string().contains("run `ctxm update` first"));
+}
+
+/// The plan of updating every template of `project` to the commit it is at (`update --all`, and
+/// what the API's `getIncoming` plans), and whether it is up to date.
+fn up_to_date_at_c1(project: &MemoryProject) -> (bool, crate::update::UpdatePlan) {
+    let (project_builtins, no_values) = (builtins(), Default::default());
+    let request = UpdateRequest {
+        template: "a",
+        source: "local",
+        commit: "c1c1",
+        values: &no_values,
+        project: &project_builtins,
+    };
+    let plan = plan_update(Library::of(&library("godot")), project, &request).unwrap();
+    let before = load_history(project).unwrap().unwrap();
+    (plan.is_up_to_date(&before), plan)
+}
+
+/// catches: the update a lock from 0.7 is advised to run called up to date, so the table of
+/// defaults is never written and the unapply stays refused; or still called not up to date
+/// after the table is written, so it asks again for ever.
+#[test]
+fn the_update_a_lock_from_0_7_is_advised_is_not_up_to_date_once() {
+    let mut project = applied_by_0_7();
+
+    let (first, plan) = up_to_date_at_c1(&project);
+    project.write_all(plan.write_plan()).unwrap();
+    let (second, _) = up_to_date_at_c1(&project);
+
+    assert_eq!((first, second), (false, true));
 }

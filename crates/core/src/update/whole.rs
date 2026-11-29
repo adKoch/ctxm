@@ -138,9 +138,7 @@ fn reading_before<'a>(
 fn history_after(whole: &Whole) -> History {
     let (before, request) = (&whole.before, whole.request);
     History {
-        templates: whole
-            .recording
-            .pins_after(before, &whole.templates, request),
+        templates: whole.recording.pins_after(before, &whole.templates),
         values: whole.recording.values_after(before, request),
         defaults: BTreeMap::new(),
         files: Vec::new(),

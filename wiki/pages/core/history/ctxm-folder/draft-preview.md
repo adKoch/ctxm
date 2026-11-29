@@ -36,7 +36,7 @@ marks (`draft-apply.md`): it checks the draft (`Draft::validate`, `PreviewError:
   `conflicted`, risks, warnings), `marks`, one `LineMark` per content line, and `managed`: whether the lock names
   the file after the apply (a left-out file is released, never held; `draft-apply.md`). `diff()` is `ChangeSides`'s
   diff (`../status-and-diff/local-diff.md`).
-- So the preview of a draft that adds a template equals `plan_applying`'s `Added` plan file for file.
+- So the preview of a draft that adds a template equals `plan_applying_to`'s `Added` plan file for file.
 
 ## Marks of a merged file
 - **Rule (REQ-009 §2.4, TSK-160 task item):** a file merged three ways with the disk is marked along the merged

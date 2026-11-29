@@ -12,11 +12,10 @@ is unchanged: for each entry used that another layer of its template writes too,
 `used` (the later pin), `replaced`, `removed_by`. An entry a linking template overrides is no clash. `Display` gives
 one escaped line: ``` `coding@2.0` and `coding@3.0` both write `coding/rule.md` to `RULE.md`; `coding@3.0`, linked
 later, is used; `python@1.1` links `coding@3.0` only and would remove the clash ```. A commit pin reads
-``` `extra` at commit `<id>` ```, `Now` ``` `coding` without a version ```; `line_at_commit(commit)` names `Now` as a
-commit (A1.4). `clashes_listed(library, &listed)` returns the same for templates each read from its `Listed.from`, as
+``` `extra` at commit `<id>` ```, `Now` ``` `coding` without a version ```. A plan and the status read a `Now` layer as its commit first (A1.4), so their clashes never name `Now`. `clashes_listed(library, &listed)` returns the same for templates each read from its `Listed.from`, as
 a project pinned them. `ClashGroup`s (`clash/groups.rs`) group them per pair of pins.
 
-A plan finds its clashes with `clashes_of_plan` (`clash/plan.rs`), never with `line_at_commit`: it reads a layer held
+A plan finds its clashes with `clashes_of_plan` (`clash/plan.rs`): it reads a layer held
 as the opened commit as that commit before finding them, so the warning names a commit, and gives the plan its
 `PlanClashes` (`../../../history/plans/update/clashes.md`).
 

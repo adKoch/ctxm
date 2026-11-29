@@ -41,9 +41,7 @@ pub use author::{
     plan_new_template, plan_template_edit, AuthorError, AuthorKind, AuthorPlan, AuthorRequest,
     AuthoredEntry, AuthoredFile, FragmentSource, PlannedEntry, WrittenFragment,
 };
-pub use clash::{
-    clashes, clashes_listed, Clash, ClashEntry, ClashGroup, ClashLine, PlanClashes, Remedy,
-};
+pub use clash::{clashes, clashes_listed, Clash, ClashEntry, ClashGroup, PlanClashes, Remedy};
 pub(crate) use clash::{clashes_of_plan, group_clashes};
 pub use copy::{
     compose, compose_copy, compose_link, ComposeError, ComposeRequest, ComposeSource, CopyError,

@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::history::{AppliedTemplate, FileChange, History, OwnFolder, TemplatePin};
+use crate::history::{AppliedTemplate, FileChange, History, OwnFolder};
 use crate::identity::Fingerprint;
 use crate::unapply::{finish_taken_out, taken_out_id};
 
@@ -15,10 +15,6 @@ use super::super::UpdateRequest;
 const DRAFTED_VERSION: &[u8] = b"ctxm apply draft 1";
 
 pub(crate) enum Recording {
-    /// A template added: every template is pinned to the request's commit.
-    // Built by `plan_added`, which only the core tests call (retired once they plan with pins).
-    #[cfg_attr(not(test), allow(dead_code))]
-    Added,
     /// An update, or a template added at its pin (`plan_added_at`): each template at the pin the
     /// plan chose (`choose`, or the project's pins and the added one's).
     Update(Chosen),
@@ -44,7 +40,7 @@ impl Recording {
     /// How a managed file of a template left out is given back; `None` drops it as an update.
     pub fn give_back(&self) -> Option<GiveBack> {
         match self {
-            Self::Added | Self::Update(_) => None,
+            Self::Update(_) => None,
             Self::TakenOut(give_back) => Some(*give_back),
             Self::Drafted(drafting) => Some(drafting.give_back),
         }
@@ -55,26 +51,20 @@ impl Recording {
     /// §6.2, TSK-171). Returns the recorded folders to remove when empty.
     pub fn finish(&self, before: &History, history: &mut History) -> Vec<String> {
         match self {
-            Self::Added | Self::Update(_) => Vec::new(),
+            Self::Update(_) => Vec::new(),
             Self::TakenOut(_) => finish_taken_out(before, history),
             Self::Drafted(_) => finish_taken_out(&listed_first(before, history), history),
         }
     }
 
     /// The whole's templates, in its order, with the pins the plan records: an update, the ones
-    /// it chose; a template added by `plan_added` moves every one to the request's commit; a
-    /// draft records the pins it holds; a template taken out leaves the others at the pins they had.
-    pub fn pins_after(
-        &self,
-        before: &History,
-        templates: &[String],
-        request: &UpdateRequest,
-    ) -> Vec<AppliedTemplate> {
+    /// it chose; a template added is
+    /// pinned in the update's choice; a draft records the pins it holds; a template taken out leaves the others at the pins they had.
+    pub fn pins_after(&self, before: &History, templates: &[String]) -> Vec<AppliedTemplate> {
         match self {
             Self::TakenOut(_) => kept_pins(before, templates),
             Self::Update(chosen) => chosen.pins.clone(),
             Self::Drafted(drafting) => drafting.pins.clone(),
-            Self::Added => pinned_to_request(templates, request),
         }
     }
 
@@ -82,7 +72,7 @@ impl Recording {
     pub fn downgrades(&self) -> Vec<Downgrade> {
         match self {
             Self::Update(chosen) => chosen.downgrades.clone(),
-            Self::Added | Self::TakenOut(_) | Self::Drafted(_) => Vec::new(),
+            Self::TakenOut(_) | Self::Drafted(_) => Vec::new(),
         }
     }
 
@@ -95,7 +85,7 @@ impl Recording {
     ) -> BTreeMap<String, String> {
         let mut values = match self {
             Self::Drafted(_) => BTreeMap::new(),
-            Self::Added | Self::Update(_) | Self::TakenOut(_) => before.values.clone(),
+            Self::Update(_) | Self::TakenOut(_) => before.values.clone(),
         };
         values.extend(request.values.clone());
         values
@@ -105,7 +95,7 @@ impl Recording {
     pub fn changes(&self) -> Vec<FileChange> {
         match self {
             Self::Drafted(drafting) => drafting.changes.clone(),
-            Self::Added | Self::Update(_) | Self::TakenOut(_) => Vec::new(),
+            Self::Update(_) | Self::TakenOut(_) => Vec::new(),
         }
     }
 
@@ -114,14 +104,14 @@ impl Recording {
     pub fn own_folder(&self) -> OwnFolder {
         match self {
             Self::Drafted(_) => OwnFolder::Draft,
-            Self::Added | Self::Update(_) | Self::TakenOut(_) => OwnFolder::Applied,
+            Self::Update(_) | Self::TakenOut(_) => OwnFolder::Applied,
         }
     }
 
     /// The plan's identifier from the update's, under the tag of what it does (ADR-014).
     pub fn identifier(&self, update_id: String) -> String {
         match self {
-            Self::Added | Self::Update(_) => update_id,
+            Self::Update(_) => update_id,
             Self::TakenOut(_) => taken_out_id(&update_id),
             Self::Drafted(_) => drafted_id(&update_id),
         }
@@ -136,16 +126,6 @@ fn kept_pins(before: &History, templates: &[String]) -> Vec<AppliedTemplate> {
         .iter()
         .filter(|t| templates.contains(&t.name));
     kept.cloned().collect()
-}
-
-/// Each of `templates` pinned to the request's commit.
-fn pinned_to_request(templates: &[String], request: &UpdateRequest) -> Vec<AppliedTemplate> {
-    let pinned = templates.iter().map(|name| AppliedTemplate {
-        name: name.clone(),
-        source: request.source.to_string(),
-        pin: TemplatePin::Commit(request.commit.to_string()),
-    });
-    pinned.collect()
 }
 
 /// The templates of `history` in its order, then those of `before` it left out: a draft adds

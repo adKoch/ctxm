@@ -3,7 +3,7 @@
 use std::fmt;
 
 use crate::library::error::{LibraryError, Names};
-use crate::library::paths::{escaped, escaped_on_one_line};
+use crate::library::paths::escaped;
 use crate::library::version::Version;
 
 /// A template that needs the owner's attention. Its fixed word is `name()` (`words.rs`).
@@ -88,10 +88,11 @@ fn reason(change: ChangeSinceLatest) -> &'static str {
 }
 
 /// What is wrong, on one line, the template not named again: the line names it already. A TOML
-/// error spans lines, and a warning is one; the text is escaped once, whole.
+/// error spans lines, and a warning is one: the reason is escaped once, whole, so a backslash is
+/// written `\\` and a line break `\n`, and a written `\n` is not one.
 fn reason_on_one_line(error: &LibraryError) -> String {
     let reason = error
         .problem_inside(Names::Raw)
         .unwrap_or_else(|| error.raw_message());
-    escaped_on_one_line(&reason)
+    escaped(&reason)
 }

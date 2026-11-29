@@ -17,6 +17,13 @@ pub enum HistoryError {
         key: &'static str,
         version: u32,
     },
+    /// A key the lock held before format version `version` is replaced by `by`, and is not read
+    /// beside it, so a file never has two answers.
+    KeyReplaced {
+        key: &'static str,
+        by: &'static str,
+        version: u32,
+    },
     /// `.ctxm/own.toml`, the applied own layer, is not valid TOML, of another version, or does
     /// not follow the format.
     OwnLayerUnreadable(String),
@@ -91,6 +98,10 @@ impl fmt::Display for HistoryError {
             Self::NeedsVersion { key, version } => write!(
                 formatter,
                 "ctxm.lock is invalid: `{key}` needs format version {version}"
+            ),
+            Self::KeyReplaced { key, by, version } => write!(
+                formatter,
+                "ctxm.lock is invalid: `{key}` is replaced by `{by}` from format version {version}"
             ),
             Self::OwnLayerUnreadable(message) => {
                 write!(formatter, "own.toml is invalid: {message}")

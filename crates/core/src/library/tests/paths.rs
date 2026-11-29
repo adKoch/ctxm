@@ -2,7 +2,8 @@
 
 use super::memory_store::MemoryStore;
 use crate::library::{
-    check_relative, check_storable, escaped, flatten, Library, LibraryError, PathProblem,
+    check_relative, check_storable, escaped, escaped_within, flatten, Library, LibraryError,
+    PathProblem,
 };
 
 fn refused(path: &str) -> PathProblem {
@@ -140,4 +141,15 @@ fn escaping_writes_out_invisible_characters() {
         let expected = format!("a\\u{{{:x}}}b", u32::from(hidden));
         assert_eq!(escaped(&format!("a{hidden}b")), expected);
     }
+}
+
+// catches: a cut that counts characters before escaping, so a name of escapes prints several
+// times the length a one-line message promises.
+#[test]
+fn a_cut_counts_the_escapes_it_prints_and_keeps_each_whole() {
+    let hostile = "\u{202e}".repeat(10);
+
+    let shown = escaped_within(&hostile, 20);
+
+    assert_eq!(shown, format!("{}...", "\\u{202e}".repeat(2)));
 }

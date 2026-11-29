@@ -5,10 +5,11 @@
 
 use std::collections::BTreeMap;
 
+use super::apply_at_commit::{plan_first_at_commit, plan_first_in};
 use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
 use super::version_support::version;
-use crate::apply::{plan_apply, ApplyRequest};
+use crate::apply::ApplyRequest;
 use crate::draft::{plan_draft, preview_draft, Draft, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::ProjectFiles;
@@ -104,11 +105,7 @@ fn flattening_and_a_lineage_give_the_same_with_releases() {
 fn applying_and_updating_plan_the_same_with_releases() {
     let (values, project) = (BTreeMap::new(), builtins());
     let mut applied = MemoryProject::default();
-    let first = plan_apply(
-        Library::of(&content()),
-        &applied,
-        &apply_request(&values, &project),
-    );
+    let first = plan_first_in(&content(), &applied, &apply_request(&values, &project));
     applied.write_all(first.unwrap().write_plan()).unwrap();
     let update = UpdateRequest {
         template: "go",
@@ -120,7 +117,7 @@ fn applying_and_updating_plan_the_same_with_releases() {
 
     let (with, without) = with_and_without(|library| {
         let request = apply_request(&values, &project);
-        let apply = plan_apply(library, &MemoryProject::default(), &request).unwrap();
+        let apply = plan_first_at_commit(library, &MemoryProject::default(), &request).unwrap();
         (
             apply.id().to_string(),
             plan_update(library, &applied, &update).unwrap(),

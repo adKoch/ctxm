@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/library/releases/all.rs, crates/core/src/library/releases/listed_once.rs, crates/core/src/library/status.rs, crates/library-git/src/releases/listing.rs, crates/core/src/library/tests/library_status/one_listing.rs, crates/library-git/src/tests/all_releases.rs]
+covers: [crates/core/src/update/scope.rs, crates/core/src/status/versions.rs, crates/core/src/library/releases/all.rs, crates/core/src/library/releases/listed_once.rs, crates/core/src/library/status.rs, crates/library-git/src/releases/listing.rs, crates/core/src/library/tests/library_status/one_listing.rs, crates/library-git/src/tests/all_releases.rs]
 reviewed: 2026-11-28
 ---
 # Listing every template at once
@@ -26,4 +26,6 @@ A store answers `list_releases(template)` by walking all its releases; the git a
 ## Tests
 - Both sides: `every_template_is_listed_at_once_as_it_is_listed_alone` (`extending/contract-cases.md`).
 - Core: `the_status_lists_the_stores_releases_once_for_all_its_warnings` (`tests/library_status/one_listing.rs`), with a store that counts its listings.
+- Core: the status ends with the store's words, and with one template's own words, when the one listing fails (`a_store_that_cannot_list_its_releases_ends_the_status_with_its_words`, `a_templates_own_unreadable_release_ends_the_status_with_its_words`).
+- Core: `update --all` (`UpdateScope::Every`) and the project status (`project_versions`) put `ListedOnce` in front of the store too, as `library_warnings` does; one-template updates keep their own listing (`update/tests/listed_once.rs`).
 - Adapter: `a_release_that_cannot_be_read_fails_its_own_template_alone_as_its_own_listing_does` (`crates/library-git/src/tests/all_releases.rs`): a tag on a blob and a damaged tag file.

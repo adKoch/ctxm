@@ -22,20 +22,9 @@ pub(crate) struct AddedAt<'a> {
 }
 
 /// The plan of adding `added.request.template` after the project's templates, `added.before`
-/// (one or more), every template moved to the request's commit. The caller checked that the
-/// template is not listed yet.
-#[cfg_attr(not(test), allow(dead_code))] // as `plan_applying`, its only caller
-pub(crate) fn plan_added(
-    library: Library<'_>,
-    project: &dyn ProjectFiles,
-    added: Added,
-) -> Result<UpdatePlan, ApplyError> {
-    let recording = Recording::Added;
-    plan_recorded(library, project, Recorded { added, recording })
-}
-
-/// `plan_added` with the new template at its pin and the others at the pins they have; the
-/// caller checked every version pin the project records against its release.
+/// (one or more): the new template at its pin and the others at the pins they have. The caller
+/// checked that the template is not listed yet and every version pin the project records
+/// against its release.
 pub(crate) fn plan_added_at(
     library: Library<'_>,
     project: &dyn ProjectFiles,
@@ -48,22 +37,6 @@ pub(crate) fn plan_added_at(
         pins,
         downgrades: Vec::new(),
     };
-    let recording = Recording::Update(chosen);
-    plan_recorded(library, project, Recorded { added, recording })
-}
-
-/// An added template and how the plan records the whole's pins.
-struct Recorded<'a> {
-    added: Added<'a>,
-    recording: Recording,
-}
-
-fn plan_recorded(
-    library: Library<'_>,
-    project: &dyn ProjectFiles,
-    recorded: Recorded,
-) -> Result<UpdatePlan, ApplyError> {
-    let Recorded { added, recording } = recorded;
     let mut templates = template_names(&added.before);
     templates.push(added.request.template.to_string());
     let own = read_own_layer(project, &added.before)?;
@@ -72,7 +45,7 @@ fn plan_recorded(
         templates,
         own: &own,
         request: &added.request,
-        recording,
+        recording: Recording::Update(chosen),
     };
     plan_whole(library, project, whole)
 }

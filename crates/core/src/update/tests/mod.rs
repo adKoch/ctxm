@@ -5,6 +5,7 @@ mod conflicts;
 mod directories;
 mod dropped_and_added;
 mod identity;
+mod listed_once;
 mod merging;
 mod pin_layers;
 mod pin_refusals;
@@ -20,9 +21,10 @@ mod up_to_date;
 use crate::library::Library;
 use std::collections::BTreeMap;
 
-use crate::apply::{plan_apply, ApplyRequest};
+use crate::apply::ApplyRequest;
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{FileChange, ProjectFiles, WritePlan};
+use crate::library::tests::apply_at_commit::plan_first_in;
 use crate::library::tests::memory_store::MemoryStore;
 use crate::rendering::ProjectBuiltins;
 use crate::update::{plan_update, UpdateError, UpdatePlan, UpdateRequest, UpdatedFile};
@@ -85,7 +87,7 @@ fn applied(library: &MemoryStore, mut project: MemoryProject) -> MemoryProject {
         values: &values,
         project: &project_builtins,
     };
-    let plan = plan_apply(Library::of(library), &project, &request).unwrap();
+    let plan = plan_first_in(library, &project, &request).unwrap();
     project.write_all(plan.write_plan()).unwrap();
     project
 }
