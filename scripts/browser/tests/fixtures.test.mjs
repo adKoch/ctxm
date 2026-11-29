@@ -4,13 +4,23 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { deleteLibraryFile } from "../fixtures/library-file.mjs";
 import { Root } from "../fixtures/root.mjs";
-import { Refusal } from "../lib/guards.mjs";
+import { refuseDeletionOutsideLibrary } from "../lib/guards.mjs";
+import { refusedFor } from "./refusals.mjs";
 
 const OBJECT = join(".git", "objects", "ab", "cdef");
 /** @type {string} a folder holding a library, a file beside it and a folder of files outside it */
@@ -29,6 +39,7 @@ beforeEach(() => {
   mkdirSync(outside);
   writeFileSync(join(outside, "f"), "outside");
   symlinkSync(outside, join(library, ".git", "objects", "zz"));
+  symlinkSync(join(library, OBJECT), join(library, "inside-link"));
 });
 
 afterEach(() => {
@@ -37,10 +48,7 @@ afterEach(() => {
 
 /** @param {string} path @param {string} words what the refusal says */
 function expectRefusedKeepingAll(path, words) {
-  assert.throws(
-    () => deleteLibraryFile(library, path),
-    (error) => error instanceof Refusal && error.message.includes(words),
-  );
+  assert.throws(() => deleteLibraryFile(library, path), refusedFor(words));
   assert.ok(existsSync(join(outside, "f")), "the file outside the library is still there");
   assert.ok(existsSync(join(library, OBJECT)), "the library's own file is still there");
 }
@@ -61,10 +69,29 @@ test("a link out of the library is refused and deletes nothing", () => {
   expectRefusedKeepingAll(join(".git", "objects", "zz", "f"), "no file under the root's library");
 });
 
-// catches: the library folder itself, or its parent, taken for a file to delete.
-test("the library itself and its parent are refused and delete nothing", () => {
+// catches: a folder git names, the library or its parent or one under it, removed as if it were a file.
+test("a folder is refused and deletes nothing", () => {
   expectRefusedKeepingAll(".", "no file under the root's library");
   expectRefusedKeepingAll("..", "no file under the root's library");
+  expectRefusedKeepingAll(join(".git", "objects", "ab"), "no file under the root's library");
+});
+
+// catches: the containment test taking the library folder itself, or its parent, for a place inside the library.
+test("the library folder and its parent are outside it whatever they are", () => {
+  for (const file of [library, base]) {
+    assert.throws(
+      () => refuseDeletionOutsideLibrary({ folder: library, file, isFile: true }),
+      refusedFor("no file under the root's library"),
+    );
+  }
+});
+
+// catches: a link inside the library followed to its target file, or the link's own file deleted in its place.
+test("a link to a file inside the library deletes the file it points to, not the link", () => {
+  deleteLibraryFile(library, "inside-link");
+  assert.ok(!existsSync(join(library, OBJECT)), "the target is deleted");
+  assert.ok(lstatSync(join(library, "inside-link"), { throwIfNoEntry: false }), "the link itself is left");
+  assert.ok(existsSync(join(outside, "f")), "the file outside the library is still there");
 });
 
 // catches: a missing object deleted without a word, or failing with something other than the guard's refusal.
@@ -92,22 +119,32 @@ function rootInsideARepository() {
   return new Root(folder, "/nonexistent/ctxm");
 }
 
+function expectRepositoryAboveUntouched() {
+  assert.equal(gitIn(base, "ls-files", "--cached").stdout, "", "nothing was staged above the root");
+  assert.notEqual(gitIn(base, "rev-parse", "--verify", "HEAD").status, 0, "nothing was committed above the root");
+}
+
 // catches: a driver that forgot `emptyLibrary` committing its fixture into the repository above the root.
 test("git is refused without the root's library repository, and the repository above stays as it was", () => {
   const root = rootInsideARepository();
-  assert.throws(
-    () => root.commit("fixture"),
-    (error) => error instanceof Refusal && error.message.includes("no library repository"),
-  );
-  assert.equal(gitIn(base, "ls-files", "--cached").stdout, "", "nothing was staged above the root");
-  assert.notEqual(gitIn(base, "rev-parse", "--verify", "HEAD").status, 0, "nothing was committed above the root");
+  assert.throws(() => root.commit("fixture"), refusedFor("no library repository"));
+  expectRepositoryAboveUntouched();
 });
 
 // catches: a link in place of the library's repository, which git would follow to another repository.
-test("git is refused when the library's repository is a link", () => {
+test("git is refused when the library's repository is a link, and the repository above stays as it was", () => {
   const root = rootInsideARepository();
   symlinkSync(join(base, ".git"), join(root.folder, "lib", ".git"));
-  assert.throws(() => root.git("status"), Refusal);
+  assert.throws(() => root.commit("fixture"), refusedFor("no library repository"));
+  expectRepositoryAboveUntouched();
+});
+
+// catches: a gitfile in place of the library's repository (a file, "gitdir: …"), which git would follow elsewhere.
+test("git is refused when the library's repository is a file, and the repository above stays as it was", () => {
+  const root = rootInsideARepository();
+  writeFileSync(join(root.folder, "lib", ".git"), `gitdir: ${join(base, ".git")}\n`);
+  assert.throws(() => root.commit("fixture"), refusedFor("no library repository"));
+  expectRepositoryAboveUntouched();
 });
 
 // catches: the environment of the root's commands letting git find the repository above the root.

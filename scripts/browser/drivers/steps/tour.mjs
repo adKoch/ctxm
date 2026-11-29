@@ -14,6 +14,16 @@ export const TOUR_FIXTURES = [emptyLibrary, conflictedProjects, hostileProject, 
 export const HOSTILE_SCREEN = "hostile project";
 
 /**
+ * A walk that read fewer entries than the tour holds cannot pass silently.
+ * @param {import("../../lib/report.mjs").Report} report
+ * @param {number} read how many entries the driver's walk read
+ * @param {import("../../lib/screens.mjs").Screen[]} tour
+ */
+export function expectWholeTourRead(report, read, tour) {
+  report.expect(read === tour.length, `${read} of ${tour.length} entries of the tour read`);
+}
+
+/**
  * @param {import("../../fixtures/root.mjs").Root} root made by TOUR_FIXTURES
  * @returns {import("../../lib/screens.mjs").Screen[]} in the order of a visit
  */

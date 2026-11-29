@@ -5,7 +5,7 @@
 
 import { addressInVerdict, openApp, openScreen, shownScreen } from "../lib/screens.mjs";
 import { expectShownEscaped } from "./steps/hostile.mjs";
-import { HOSTILE_SCREEN, TOUR_FIXTURES, tourOf } from "./steps/tour.mjs";
+import { expectWholeTourRead, HOSTILE_SCREEN, TOUR_FIXTURES, tourOf } from "./steps/tour.mjs";
 
 export const addresses = { name: "addresses", inDefaultRun: true, fixtures: TOUR_FIXTURES, drive };
 
@@ -17,6 +17,7 @@ async function drive(visit) {
   for (const screen of tour) {
     shown.push(await expectKeptByReload(visit, screen));
   }
+  expectWholeTourRead(visit.report, shown.length, tour);
   await expectOneEntryPerScreen(visit, tour);
   const holdingToken = await expectKeptByBackAndForward(visit, tour, shown);
   expectNoToken(visit, holdingToken);

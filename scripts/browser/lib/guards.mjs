@@ -84,6 +84,18 @@ export function refuseProfileOutsideCache(cacheFolder, profile) {
 }
 
 /**
+ * A fixture deletes only a file strictly under its root's library: not the library itself, not a folder, not a path
+ * outside it.
+ * @param {{ folder: string, file: string, isFile: boolean }} named the library folder and the path, both absolute with
+ *   links resolved by the caller, and whether the path is a file
+ */
+export function refuseDeletionOutsideLibrary({ folder, file, isFile }) {
+  if (!isInside(folder, file) || !isFile) {
+    throw new Refusal("fixture: git named a path that is no file under the root's library; nothing was deleted");
+  }
+}
+
+/**
  * A temporary folder the check removes on another process's word (the kill check's holder) has the form of the
  * browser's, `/tmp/ctxm-browser-` and six letters or digits, or is not removed.
  * @param {string | undefined} path

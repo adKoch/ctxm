@@ -46,8 +46,8 @@ limits: `pipe-and-children.md`; the second reading and the kill check: `kill-che
   or empty starts no browser.
 - Two runs share nothing: port 0 for the server, a pipe per browser, a run folder from `mkdtemp`.
 - **A fixture stays in its root:** it deletes a file git names only under the library, and runs git only in the
-  library's own repository (`fixtures/library-file.mjs`, `root.mjs`).
+  library's own repository (`fixtures.md`). A refusal there ends the whole check.
 
 ## Limits
 - Text outside the UI's own fonts renders with the host's fonts.
-- Not checked: Firefox, Safari, a host without `/proc` (the flake's platforms are Linux).
+- Not checked: Firefox, Safari, a host without `/proc`.

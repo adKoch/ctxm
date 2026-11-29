@@ -116,8 +116,8 @@ async function leaveUnsaved(page) {
 }
 
 /**
- * @returns {Promise<string[]>} the projects screen's links, each a project's path as shown
  * @param {import("./page.mjs").Page} page
+ * @returns {Promise<string[]>} the projects screen's links, each a project's path as shown
  */
 export function projectLinks(page) {
   return page.evaluate(PROJECT_LINKS);
@@ -164,8 +164,8 @@ export async function selectMergeResult(page) {
 }
 
 /**
- * @returns {Promise<string[]>} the lines of the merge view's result as the editor shows them
  * @param {import("./page.mjs").Page} page
+ * @returns {Promise<string[]>} the lines of the merge view's result as the editor shows them
  */
 export function mergeResultLines(page) {
   return page.evaluate(MERGE_RESULT_LINES);

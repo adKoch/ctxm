@@ -107,9 +107,9 @@ function fixtureRoot(driver, folder, ctxm) {
 }
 
 /**
- * @returns {import("./chromium.mjs").BrowserPlace} the run's two programs and cache folder, the driver's own folder
  * @param {DriverRun} run
  * @param {string} folder
+ * @returns {import("./chromium.mjs").BrowserPlace} the run's two programs and cache folder, the driver's own folder
  */
 function browserPlaceIn(run, folder) {
   return { binary: run.binary, setpriv: run.setpriv, cacheFolder: run.cacheFolder, folder };

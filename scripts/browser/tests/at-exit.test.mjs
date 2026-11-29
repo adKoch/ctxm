@@ -20,8 +20,9 @@ afterEach(() => rmSync(marks, { recursive: true, force: true }));
 
 /**
  * Runs the script after the import of at-exit.mjs with `mark(name)`, and `failing(times)`: a function that throws
- * the first `times` calls. @returns {{ status: number | null, errors: string[], marked: string[] }}
+ * the first `times` calls.
  * @param {string} script
+ * @returns {{ status: number | null, errors: string[], marked: string[] }}
  */
 function runWithStops(script) {
   const program = `import { stoppedAtExit, finishStops } from ${JSON.stringify(AT_EXIT)};

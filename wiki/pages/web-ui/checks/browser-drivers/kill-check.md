@@ -27,6 +27,7 @@ its driver ends, and every run first shows that a real browser ends when the pro
 - Holding that pipe end is the point: without it the browser also ends by itself when its pipe closes, so a browser
   started without setpriv would pass too. Measured 2026-11-27: through setpriv every process ended within 38 to
   152 ms; started by a plain `spawn`, all 13 still ran 5 s later with the pipe held, and ended in 80 to 96 ms without.
+- A holder's folder that is not the browser's is refused, its pipe end destroyed first: no handle is left open.
 - The control first: the browser's processes must run before the KILL.
 - Measured 2026-11-22 for a whole default run (2 servers, 2 browsers, 31 processes, 2 loopback listeners): 46 to
   58 ms after a KILL of the check's Node process nothing of the run ran or listened. Without setpriv both servers and

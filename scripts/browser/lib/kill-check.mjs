@@ -86,7 +86,7 @@ function stopHeldBrowser({ pipeEnd, folders }) {
 
 /**
  * Waits for the holder's message. Of its folders only the temporary one is taken, in the browser's form; the others
- * are the holder's folder's own.
+ * are the holder's folder's own. A folder refused leaves no handle open: the pipe end is destroyed first.
  * @param {import("node:child_process").ChildProcess} holder
  * @param {string} folder
  * @returns {Promise<{ product: string, folders: import("./browser-surroundings.mjs").ThrowawayFolders,
@@ -95,13 +95,26 @@ function stopHeldBrowser({ pipeEnd, folders }) {
 async function heldBrowser(holder, folder) {
   const [message, pipeEnd] = await holderMessage(holder);
   const temporary = message?.folders?.temporary;
-  refuseTemporaryNotTheBrowsers(temporary);
+  refuseKeepingNoHandle(temporary, pipeEnd);
   return { product: String(message.product), folders: { ...throwawayFoldersIn(folder), temporary }, pipeEnd };
 }
 
 /**
- * @returns {Promise<any[]>} the message and its handle; rejects with the holder's words when it ends first
+ * @param {string | undefined} temporary the holder's word for the folder to remove
+ * @param {import("node:net").Socket | undefined} pipeEnd closed when the folder is refused; a holder may send none
+ */
+function refuseKeepingNoHandle(temporary, pipeEnd) {
+  try {
+    refuseTemporaryNotTheBrowsers(temporary);
+  } catch (refusal) {
+    pipeEnd?.destroy();
+    throw refusal;
+  }
+}
+
+/**
  * @param {import("node:child_process").ChildProcess} holder
+ * @returns {Promise<any[]>} the message and its handle; rejects with the holder's words when it ends first
  */
 async function holderMessage(holder) {
   const words = { said: "" };
