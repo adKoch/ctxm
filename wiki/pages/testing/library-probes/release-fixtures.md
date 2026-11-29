@@ -25,6 +25,10 @@ hand-made tag without a time, `.at(100)` adds one.
   (`../e2e/fixtures-with-releases.md`). The other 0.7 project, `draft_sandbox::own_part_locked_by_0_7()`, takes only its
   lock from 0.7.
 
+These builders are the e2e library's only. The git adapter's own tests write their damaged tag files and `packed-refs`
+by hand, with `git2` and `fs` (`crates/library-git/src/tests/all_releases.rs`,
+`../../core/library/versions/port/listing-all.md`).
+
 Adding a case: read `release_tags.rs`, then `released_templates.rs`, then `legacy_sandbox.rs`.
 - Another hostile target is a function in `release_tags/targets.rs` that picks the object and calls `add_tag`; another
   scenario is a `const` list of `TemplateRelease` beside `CODING_AS_ACCEPTED`.

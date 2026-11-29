@@ -64,16 +64,25 @@ impl ReleaseStore for GitLibrary {
     }
 }
 
+/// A release as its tag names it: the template and the version.
+pub(crate) struct NamedRelease {
+    pub template: String,
+    pub version: Version,
+}
+
 /// The release a tag of this name (without `refs/tags/`) is, or `None` for a tag that is no
 /// release: the one rule for the listing and for a release's write (`write/release/naming.rs`).
 /// The name must be `<template>@<version>` as the core reads that text, so the last `@` alone
 /// separates the version, and a name that only starts like a template is another template's.
 /// A name git refuses as a tag releases nothing, whatever it reads as.
-pub(crate) fn release_named(tag_name: &str) -> Option<(String, Version)> {
+pub(crate) fn release_named(tag_name: &str) -> Option<NamedRelease> {
     if !Tag::is_valid_name(tag_name) {
         return None;
     }
     let release = TemplateReference::parse(tag_name).ok()?;
     let version = release.version()?.clone();
-    Some((release.name().to_string(), version))
+    Some(NamedRelease {
+        template: release.name().to_string(),
+        version,
+    })
 }

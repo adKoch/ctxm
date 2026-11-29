@@ -96,7 +96,10 @@ fn tags_below(repository: &Repository, name: &str) -> Result<Vec<String>, WriteE
 /// that is no release (a name outside the grammar, or one git refuses).
 fn beside(release: &NewRelease, other: &str) -> ReleaseError {
     let reason = match release_named(other) {
-        Some((template, version)) => NameRefusal::BesideRelease { template, version },
+        Some(named) => NameRefusal::BesideRelease {
+            template: named.template,
+            version: named.version,
+        },
         None => NameRefusal::BesideTag {
             tag: other.to_string(),
         },

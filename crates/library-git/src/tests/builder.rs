@@ -4,10 +4,14 @@
 use std::fs;
 use std::path::Path;
 
-use git2::{IndexAddOption, Repository, Signature};
+use git2::{IndexAddOption, Repository, Signature, Time};
 use tempfile::TempDir;
 
 use crate::GitLibrary;
+
+/// The second every commit of `commit_all` is signed at, so the same files, message and parents
+/// give the same commit id on every run, and no test fails for the clock's choice of an id.
+pub(super) const FIXED_SECOND: i64 = 1_700_000_000;
 
 pub struct TestRepository {
     pub(super) directory: TempDir,
@@ -58,7 +62,8 @@ impl TestRepository {
         std::os::unix::fs::symlink(points_to, target).expect("symlink");
     }
 
-    /// Commits everything in the working tree and returns the new commit id.
+    /// Commits everything in the working tree, signed at `FIXED_SECOND`, and returns the new
+    /// commit id.
     pub fn commit_all(&self, message: &str) -> String {
         let mut index = self.repository.index().expect("index");
         index
@@ -72,7 +77,7 @@ impl TestRepository {
             .expect("tree");
         let parents: Vec<_> = self.head_commit().into_iter().collect();
         let parents: Vec<_> = parents.iter().collect();
-        let author = Signature::now("test", "test@example.com").expect("signature");
+        let author = signed_at(FIXED_SECOND);
         let id = self
             .repository
             .commit(Some("HEAD"), &author, &author, message, &tree, &parents)
@@ -100,6 +105,11 @@ impl TestRepository {
     pub fn library(&self) -> GitLibrary {
         GitLibrary::open(self.path()).expect("open library")
     }
+}
+
+/// The tests' signature, at this second.
+pub(super) fn signed_at(second: i64) -> Signature<'static> {
+    Signature::new("test", "test@example.com", &Time::new(second, 0)).expect("signature")
 }
 
 fn copy_folder(from: &Path, to: &Path) {

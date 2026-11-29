@@ -19,4 +19,5 @@ mod opening;
 mod pins;
 mod reading;
 mod release_store_contract;
+mod shared_digits;
 mod symlinks;

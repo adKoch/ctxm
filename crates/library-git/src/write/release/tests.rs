@@ -69,7 +69,8 @@ fn a_stop_taken_back_whole_is_answered_with_its_cause() {
     assert_eq!(answer, stale());
 }
 
-// catches: a tag left behind answered as the cause alone, whose words say nothing was written.
+// catches: a tag left behind answered as the cause alone, whose words say nothing was written,
+// or a release named with another template or version than the one that stopped.
 #[test]
 fn a_tag_left_behind_is_answered_as_unfinished_naming_it() {
     let stopped = Stopped {
@@ -80,6 +81,9 @@ fn a_tag_left_behind_is_answered_as_unfinished_naming_it() {
     let answer = taken_back_after(stopped, |_| {});
 
     assert_eq!(answer, unfinished(Some("rust@1.0"), None));
+    assert!(answer
+        .to_string()
+        .contains("the release `rust@1.0` stopped"));
 }
 
 // catches: released text the undo could not take out of the index answered as the cause alone,

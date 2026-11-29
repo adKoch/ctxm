@@ -46,3 +46,31 @@ fn a_release_that_cannot_be_read_fails_its_own_template_alone_as_its_own_listing
     assert!(unreadable("rust").contains("names a blob"), "rust");
     assert!(unreadable("game").contains("git cannot read"), "game");
 }
+
+/// `game@1.0` a tag file git cannot read, in a repository whose list of packed references git
+/// cannot read, so git fails to list the tags at all. libgit2 reports that list as unreadable
+/// only to the first listing of an opened repository, so each listing opens its own.
+fn damaged_tag_and_tags_unlisted() -> TestRepository {
+    let repository = TestRepository::from_fixtures();
+    let damaged = repository.path().join(".git/refs/tags/game@1.0");
+    fs::write(damaged, "not an id\n").unwrap();
+    let packed = repository.path().join(".git/packed-refs");
+    fs::write(packed, "not a packed reference\n").unwrap();
+    repository
+}
+
+// catches: a single template's listing answering its damaged tag where git cannot list the
+// tags, while the listing of every template answers that failure, so the two disagree on what
+// is wrong with the library.
+#[test]
+fn a_damaged_tag_where_git_cannot_list_the_tags_fails_its_listing_as_the_tags_unlisted() {
+    let repository = damaged_tag_and_tags_unlisted();
+
+    let listed = repository.library().list_releases("game");
+
+    let error = listed.expect_err("the tags unlisted").to_string();
+    assert!(error.contains("the library's tags"), "{error}");
+    assert!(!error.contains("game@1.0"), "{error}");
+    let all = repository.library().list_all_releases().err();
+    assert_eq!(all.map(|failed| failed.to_string()), Some(error));
+}
