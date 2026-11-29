@@ -33,8 +33,8 @@ impl PlanClashes {
     }
 }
 
-/// Every word a clash names a pin by (the API's `PinKind`). The test comparing them with the
-/// contract and the web types reads this list.
+/// Every word a clash names a pin by (the `kind` consts of the API's `ClashPin` variants). The
+/// test comparing them with the contract and the web types reads this list.
 pub fn pin_words() -> Vec<&'static str> {
     LayerPin::WORDS.to_vec()
 }

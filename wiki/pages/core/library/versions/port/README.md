@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/releases.rs, crates/core/src/library/releases/**, crates/core/src/library/tests/release_listing.rs]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # The versions port
 
@@ -11,6 +11,7 @@ The version model (`../README.md`) is pure: a release's commit and release time 
 | Item | What it covers |
 |---|---|
 | `reading.md` | `ReleaseStore`, `Releases`, `open_version`: listing, order, reading at a version or a commit |
+| `commit-pins.md` | `CommitPin`, `CommitPinRefusal`: opening a template's commit pin, and the one wording of its refusal |
 | `listing-all.md` | `list_all_releases`, `AllReleases`, `ListedOnce`: every template's releases from one reading of the store |
 | `writes.md` | Storing a release: what `store_release` is given and does |
 | `write-refusals.md` | Each `ReleaseError` and how it prints |

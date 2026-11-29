@@ -4,7 +4,7 @@
 //! The UI's stub says the same (`web/stub/parameters.ts`); the words of an unknown `evil` and of
 //! an unreadable value are the contract's `BadRequest` examples, which both sides' tests compare.
 
-use ctxm_core::library::escaped;
+use ctxm_core::library::escaped_within;
 
 use super::super::ApiError;
 
@@ -28,22 +28,6 @@ pub fn missing_parameter(name: &str) -> ApiError {
 pub fn unreadable_value() -> ApiError {
     let message = "a query parameter has a value the operation cannot read";
     ApiError::bad_request(message.to_string())
-}
-
-/// The text escaped, cut with `...` where it would print more than `length` characters; an
-/// escape is kept whole or left out.
-fn escaped_within(text: &str, length: usize) -> String {
-    let mut shown = String::new();
-    let mut printed = 0;
-    for character in text.chars() {
-        let next = escaped(character.encode_utf8(&mut [0; 4]));
-        printed += next.chars().count();
-        if printed > length {
-            return format!("{shown}...");
-        }
-        shown.push_str(&next);
-    }
-    shown
 }
 
 #[cfg(test)]

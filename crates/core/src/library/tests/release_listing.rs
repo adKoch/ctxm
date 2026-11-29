@@ -10,7 +10,7 @@ use super::memory_store::MemoryStore;
 use super::version_support::version;
 use crate::library::{
     open_version, AllReleases, LibraryAtCommit, OpenCommitError, Release, ReleaseStore, Releases,
-    StoreError, TemplateReference,
+    StoreError, TemplateName, TemplateReference,
 };
 
 fn listed(releases: &Releases) -> Vec<String> {
@@ -26,6 +26,10 @@ fn holding_coding(text: &str) -> MemoryStore {
 
 fn reference(text: &str) -> TemplateReference {
     TemplateReference::parse(text).unwrap_or_else(|error| panic!("{error}"))
+}
+
+fn name(text: &str) -> TemplateName {
+    TemplateName::parse(text).unwrap_or_else(|error| panic!("{error}"))
 }
 
 /// The text of `coding` in the library as it was at that version.
@@ -51,7 +55,7 @@ fn the_releases_a_store_lists_are_read_in_the_owners_order() {
         .with_release("coding", "2.0", 300)
         .with_release("nix", "9.0", 400);
 
-    let releases = Releases::read(&library, &reference("coding")).unwrap();
+    let releases = Releases::of_template(&library, &name("coding")).unwrap();
 
     assert_eq!(listed(&releases), ["2.1-b", "2.1-a", "2.0"]);
     let latest = releases.latest().map(|release| &release.version);
@@ -118,13 +122,24 @@ impl ReleaseStore for AskedNames {
 // catches: a template name reaching the versions port unchecked (a line break or an escape
 // sequence the adapter builds a tag name from), or with the version still on it.
 #[test]
-fn the_store_is_asked_only_for_the_checked_name_of_a_reference() {
+fn the_store_is_asked_only_for_the_checked_name_of_a_name_or_a_reference() {
     let store = AskedNames::default();
 
     assert!(TemplateReference::parse("a\nb\u{1b}[31m@2.0").is_err());
-    Releases::read(&store, &reference("group/inner@2.0")).unwrap();
+    Releases::of_template(&store, &name("group/inner")).unwrap();
     open_version(&store, &reference("team@2.0@1.1")).unwrap();
     open_version(&store, &reference("coding")).unwrap();
 
     assert_eq!(*store.0.borrow(), ["group/inner", "team@2.0"]);
+}
+
+// catches: `of_template` reading a name that holds `@` as a reference and asking the store for
+// the part before it, so `team@2.0` lists the releases of `team` (4Kd inspection r1, nit 7).
+#[test]
+fn a_name_holding_an_at_is_asked_for_as_a_whole() {
+    let store = AskedNames::default();
+
+    Releases::of_template(&store, &name("team@2.0")).unwrap();
+
+    assert_eq!(*store.0.borrow(), ["team@2.0"]);
 }

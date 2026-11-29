@@ -77,7 +77,7 @@ fn a_commit_that_is_no_commit_id_is_refused() {
         refused_despite_yes(
             &sandbox,
             &["apply", "nix", "--commit", hostile],
-            "the library holds no commit",
+            &format!("template `nix`: the library holds no commit `{hostile}`"),
         );
     }
 }
@@ -89,7 +89,7 @@ fn a_commit_the_library_lacks_is_refused() {
     refused_despite_yes(
         &library(),
         &["apply", "nix", "--commit", id],
-        "the library holds no commit",
+        &format!("template `nix`: the library holds no commit `{id}`"),
     );
 }
 

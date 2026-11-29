@@ -13,6 +13,7 @@ mod clash_groups;
 mod clash_lines;
 mod clash_remedy;
 mod clash_warning;
+mod commit_pin_words;
 mod copy_modes;
 mod copy_refusals;
 mod copying;

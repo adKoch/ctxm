@@ -5,8 +5,8 @@
 
 use crate::history::TemplatePin;
 use crate::library::{
-    Library, LibraryError, OpenCommitError, Release, Releases, TemplateName, TemplateReference,
-    Version,
+    CommitPin, Library, LibraryError, PinOpenError, PinOrigin, Release, Releases, TemplateName,
+    TemplateReference, Version,
 };
 use crate::update::UpdateTo;
 
@@ -24,7 +24,7 @@ pub fn choose_pin(
         UpdateTo::Version(version) => {
             version_pin(&releases_of(library, template)?, template, version)
         }
-        UpdateTo::Commit(text) => commit_pin(library, text),
+        UpdateTo::Commit(text) => commit_pin(library, template, text),
     }
 }
 
@@ -75,12 +75,21 @@ pub(crate) fn pinned_to(release: &Release) -> TemplatePin {
     }
 }
 
-/// The commit `text` names, by its full id: a branch, a tag or a revision names none.
-pub(crate) fn commit_pin(library: Library<'_>, text: &str) -> Result<TemplatePin, ApplyError> {
-    match library.releases.open_commit(text) {
-        Ok(Some(opened)) => Ok(TemplatePin::Commit(opened.commit)),
-        Ok(None) => Err(ApplyError::UnknownCommit(text.to_string())),
-        Err(OpenCommitError::Store(error)) => Err(error.into()),
-        Err(ambiguous) => Err(ApplyError::Commit(Box::new(ambiguous))),
+/// The commit `text` names for `template`, by its full id: a branch, a tag or a revision names
+/// none. A refusal names the template (`CommitPinRefusal`).
+pub(crate) fn commit_pin(
+    library: Library<'_>,
+    template: &str,
+    text: &str,
+) -> Result<TemplatePin, ApplyError> {
+    let pin = CommitPin {
+        template,
+        commit: text,
+        origin: PinOrigin::Asked,
+    };
+    match pin.open(library.releases) {
+        Ok(opened) => Ok(TemplatePin::Commit(opened.commit)),
+        Err(PinOpenError::Refused(refusal)) => Err(ApplyError::CommitPin(Box::new(refusal))),
+        Err(PinOpenError::Store(error)) => Err(error.into()),
     }
 }

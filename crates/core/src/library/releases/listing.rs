@@ -1,10 +1,12 @@
 //! A template's releases in the order every list uses, and the library read at one of them:
 //! the logic on top of the port, so no adapter orders releases or resolves a version. Each
 //! takes the template as a checked type, a `TemplateReference` or a `TemplateName`, so its
-//! name was checked before the store sees it. `Releases::read` and `Releases::of_template`
-//! list the same releases; only the second reads a name holding `@` as a whole.
+//! name was checked before the store sees it. `Releases::of_template` reads a name holding `@`
+//! as a whole.
 
-use super::{LibraryAtCommit, OpenCommitError, Release, ReleaseStore, TemplateName};
+use super::commit_pin::{CommitPin, PinOpenError, PinOrigin};
+use super::{OpenCommitError, Release, ReleaseStore, TemplateName};
+use crate::library::error::LibraryError;
 use crate::library::paths::escaped;
 use crate::library::store::{LibraryStore, StoreError};
 use crate::library::version::{TemplateReference, Version};
@@ -16,26 +18,13 @@ pub struct Releases {
 }
 
 impl Releases {
-    /// Reads the releases of the template the reference names, and orders them. A version the
-    /// reference names plays no part: `coding@2.0` reads every release of `coding`.
-    pub fn read(
-        store: &dyn ReleaseStore,
-        template: &TemplateReference,
-    ) -> Result<Self, StoreError> {
-        Self::ordered(store, template.name())
-    }
-
     /// Reads the releases of a template named on its own, as a whole: `team@2.0` is the
     /// template `team@2.0`, whose releases are `team@2.0@1.1` and the like.
     pub fn of_template(
         store: &dyn ReleaseStore,
         template: &TemplateName,
     ) -> Result<Self, StoreError> {
-        Self::ordered(store, template.as_str())
-    }
-
-    fn ordered(store: &dyn ReleaseStore, name: &str) -> Result<Self, StoreError> {
-        let mut latest_first = store.list_releases(name)?;
+        let mut latest_first = store.list_releases(template.as_str())?;
         // A rank holds the version's text, so each is built once, not once per comparison.
         latest_first.sort_by_cached_key(Release::rank);
         Ok(Self { latest_first })
@@ -101,30 +90,40 @@ pub fn open_release<'a>(
     Ok(at_commit.library)
 }
 
-/// The library as it was at the commit a project pinned a template to. A commit the library
-/// does not hold is the store's failure, never the library as it is now.
+/// The library as it was at a commit already resolved to its full id from a template's pin
+/// (`full_commit_id`, `commit_pin`). A commit the library does not hold is the store's failure,
+/// never the library as it is now.
 pub(crate) fn open_commit_pinned<'a>(
     store: &'a dyn ReleaseStore,
     commit: &str,
 ) -> Result<Box<dyn LibraryStore + 'a>, StoreError> {
-    Ok(opened_pinned(store, commit)?.library)
-}
-
-/// The full id, in lower case, of the commit a project pinned a template to, as the store holds it,
-/// however the pin was written: an abbreviation or capitals read as the commit they name, so one
-/// commit is one layer. A commit the library does not hold is the store's failure.
-pub(crate) fn full_commit_id(store: &dyn ReleaseStore, commit: &str) -> Result<String, StoreError> {
-    Ok(opened_pinned(store, commit)?.commit)
-}
-
-fn opened_pinned<'a>(
-    store: &'a dyn ReleaseStore,
-    commit: &str,
-) -> Result<LibraryAtCommit<'a>, StoreError> {
     let opened = store.open_commit(commit).map_err(unopened)?;
-    opened.ok_or_else(|| missing_commit(commit))
+    let at_commit = opened.ok_or_else(|| missing_commit(commit))?;
+    Ok(at_commit.library)
 }
 
+/// The full id, in lower case, of the commit a project pinned `template` to, as the store holds
+/// it, however the pin was written: an abbreviation or capitals read as the commit they name, so
+/// one commit is one layer. A commit the library does not hold, or an abbreviation that fits
+/// several, is refused naming the template (`LibraryError::CommitPin`).
+pub(crate) fn full_commit_id(
+    store: &dyn ReleaseStore,
+    template: &str,
+    commit: &str,
+) -> Result<String, LibraryError> {
+    let pin = CommitPin {
+        template,
+        commit,
+        origin: PinOrigin::Recorded,
+    };
+    match pin.open(store) {
+        Ok(opened) => Ok(opened.commit),
+        Err(PinOpenError::Refused(refusal)) => Err(LibraryError::CommitPin(refusal)),
+        Err(PinOpenError::Store(error)) => Err(error.into()),
+    }
+}
+
+/// A resolved commit the library no longer holds: it held it when the pin was resolved.
 fn missing_commit(commit: &str) -> StoreError {
     StoreError(format!(
         "the library holds no commit `{}`, which a template of the project is pinned to; \
@@ -133,10 +132,10 @@ fn missing_commit(commit: &str) -> StoreError {
     ))
 }
 
-/// A commit the store could not open, as the store's failure in its words. A release names its
-/// commit by the full id, which fits one commit at most, so an ambiguous one there means the store
-/// failed; a project's pin can be a hand-written abbreviation that fits several commits, and the
-/// refusal names it.
+/// A commit the store could not open, as the store's failure in its words. A release and a
+/// resolved pin name their commit by the full id, which fits one commit at most, so an ambiguous
+/// one there means the store failed; a pin as the project wrote it is refused by
+/// `full_commit_id`, naming its template.
 fn unopened(error: OpenCommitError) -> StoreError {
     match error {
         OpenCommitError::Store(error) => error,

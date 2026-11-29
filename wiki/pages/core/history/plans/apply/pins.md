@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/apply/pin.rs, crates/core/src/apply/pinned.rs, crates/core/src/update/added.rs, crates/core/src/draft/pins.rs, crates/core/src/draft/apply.rs, crates/core/src/draft/start.rs, crates/core/src/library/tests/pinned_templates_support.rs, crates/core/src/apply/tests/pinned*.rs, crates/core/src/draft/tests/pinned*.rs]
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 ---
 # Applying and drafting at a pin
 
@@ -12,7 +12,7 @@ Which pin a template is applied or drafted at, and how a draft holds it (behavio
 - **Rule (REQ-010 D8):** a draft holds a pin per template, and previewing and applying plan each template at its own.
 
 ## Choosing the pin (`apply/pin.rs`)
-`choose_pin(library, template, &UpdateTo)` gives the `TemplatePin`: `Latest` is the first release (none: `NeverReleased`), `Version(v)` its release (none: `Library(UnknownVersion)`), `Commit(text)` the full id `open_commit` resolves (`UnknownCommit`, `Commit` for an ambiguous one). A name without releases that the library as it is now lacks too is `Library(UnknownTemplate)`, checked first, so a typo is never advised to be released. The update chooses with the same `version_pin` and `commit_pin`; only a latest of none differs (`../update/pins.md`: a commit pin there).
+`choose_pin(library, template, &UpdateTo)` gives the `TemplatePin`: `Latest` is the first release (none: `NeverReleased`), `Version(v)` its release (none: `Library(UnknownVersion)`), `Commit(text)` the full id an asked `CommitPin` resolves (`commit_pin(library, template, text)`; a commit it cannot open is `ApplyError::CommitPin`, naming the template, `../../../library/versions/port/commit-pins.md`). A name without releases that the library as it is now lacks too is `Library(UnknownTemplate)`, checked first, so a typo is never advised to be released. The update chooses with the same `version_pin` and `commit_pin`; only a latest of none differs (`../update/pins.md`: a commit pin there).
 
 ## Applying (`apply/pinned.rs`)
 `plan_applying_to(library, project, &PinnedApply { request, to })` chooses the pin, then plans: a first template through `plan_apply_at`, reading it at the pin (`update::listed_at`); an added one through `update::plan_added_at` (`update/added.rs`), which keeps the other templates at the pins they have (`Recording::Update` with those pins) and first checks each version pin against its release (`PinError`, `ApplyError::Pin`). `request.commit` is only the commit the store is opened at.

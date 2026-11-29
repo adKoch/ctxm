@@ -7,8 +7,8 @@ use crate::library::paths::check_relative;
 use crate::library::version::{TemplateReference, Version};
 
 /// The name of a template, checked by `check_relative` and read as a whole: `team@2.0` is the
-/// template `team@2.0`, never `team` at 2.0 (`TemplateReference` reads it so). Only `parse`
-/// makes one, so a store given a `TemplateName` is never given an unchecked name.
+/// template `team@2.0`, never `team` at 2.0 (`TemplateReference` reads it so). Only `parse` and
+/// `of_reference` make one, so a store given a `TemplateName` is never given an unchecked name.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct TemplateName(String);
 
@@ -23,6 +23,11 @@ impl TemplateName {
                 problem,
             }),
         }
+    }
+
+    /// The name a reference holds, which the reference checked as `parse` checks.
+    pub fn of_reference(reference: &TemplateReference) -> Self {
+        Self(reference.name().to_string())
     }
 
     pub fn as_str(&self) -> &str {

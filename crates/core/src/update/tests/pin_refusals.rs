@@ -7,7 +7,7 @@ use crate::history::tests::pin_support::repinned;
 use crate::history::{PinError, TemplatePin};
 use crate::library::tests::memory_library::SHARED_PREFIX;
 use crate::library::tests::version_support::version;
-use crate::library::OpenCommitError;
+use crate::library::{CommitPin, CommitProblem, PinOrigin};
 use crate::unapply::{plan_unapplying, TakeOut, Unapplying};
 use crate::update::{UpdateChange, UpdateError, UpdateTo};
 
@@ -38,7 +38,16 @@ fn a_commit_that_is_no_commit_of_the_library_is_refused() {
 
         let error = library.plan(&project, "a", to).unwrap_err();
 
-        assert_eq!(error, UpdateError::UnknownCommit(hostile.to_string()));
+        let unknown = asked("a", hostile).refused(CommitProblem::NotHeld);
+        assert_eq!(error, UpdateError::CommitPin(unknown));
+    }
+}
+
+fn asked<'a>(template: &'a str, commit: &'a str) -> CommitPin<'a> {
+    CommitPin {
+        template,
+        commit,
+        origin: PinOrigin::Asked,
     }
 }
 
@@ -51,10 +60,33 @@ fn an_abbreviation_that_fits_several_commits_is_refused_as_ambiguous() {
 
     let error = library.plan(&library.applied(), "a", to).unwrap_err();
 
-    let ambiguous = OpenCommitError::Ambiguous {
-        commit: SHARED_PREFIX.to_string(),
-    };
-    assert_eq!(error, UpdateError::Commit(ambiguous));
+    let ambiguous = asked("a", SHARED_PREFIX).refused(CommitProblem::Ambiguous);
+    assert_eq!(error, UpdateError::CommitPin(ambiguous));
+}
+
+// catches: the recorded pin of a template that stays, a commit the library does not hold or
+// digits several commits share, refused without the template, so the user cannot tell which
+// pin of the project to mend (4Kd inspection r1, finding 1).
+#[test]
+fn a_recorded_pin_of_a_template_that_stays_is_refused_naming_that_template() {
+    let library = Pinned::new();
+    for (pin, problem) in [
+        ("ffffffff", CommitProblem::NotHeld),
+        (SHARED_PREFIX, CommitProblem::Ambiguous),
+    ] {
+        let project = repinned(library.applied(), "b", TemplatePin::Commit(pin.to_string()));
+
+        let error = library
+            .plan(&project, "a", only(UpdateTo::Latest))
+            .unwrap_err();
+
+        let recorded = CommitPin {
+            template: "b",
+            commit: pin,
+            origin: PinOrigin::Recorded,
+        };
+        assert_eq!(error.to_string(), recorded.refused(problem).to_string());
+    }
 }
 
 // catches: a template left where it is whose release now names another commit, read as the

@@ -22,7 +22,11 @@ const SERVER: StatusCode = StatusCode::INTERNAL_SERVER_ERROR;
 pub fn library(error: LibraryError) -> ApiError {
     let message = error.to_string();
     match error {
-        LibraryError::Store(_) => ApiError::new(SERVER, "library-unreadable", message),
+        // A pin the library cannot open was the store's failure until it named its template; its
+        // word stays, so no operation of the contract answers differently.
+        LibraryError::Store(_) | LibraryError::CommitPin(_) => {
+            ApiError::new(SERVER, "library-unreadable", message)
+        }
         LibraryError::InvalidName { .. } => {
             ApiError::new(StatusCode::BAD_REQUEST, "invalid-name", message)
         }
@@ -138,13 +142,12 @@ pub fn resolve(error: ResolveError) -> ApiError {
 
 /// An update that cannot be planned, as `ctxm update --dry-run` refuses it: a recorded version
 /// whose release moved or is gone (`Pin`), a commit the library does not hold or cannot tell
-/// apart (`UnknownCommit`, `Commit`), a template not applied, a plan that fails. Each variant is
+/// apart (`CommitPin`), a template not applied, a plan that fails. Each variant is
 /// named, so a new one fails to build here until it has its word.
 pub fn update(error: UpdateError) -> ApiError {
     match &error {
         UpdateError::Pin(_)
-        | UpdateError::UnknownCommit(_)
-        | UpdateError::Commit(_)
+        | UpdateError::CommitPin(_)
         | UpdateError::NotApplied(_)
         | UpdateError::Plan(_) => plan_refused(error.to_string()),
     }

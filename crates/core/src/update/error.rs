@@ -5,7 +5,7 @@ use std::fmt;
 use crate::apply::ApplyError;
 use crate::handler::HandlerError;
 use crate::history::{HistoryError, PinError, ProjectError};
-use crate::library::{escaped, LibraryError, OpenCommitError, StoreError};
+use crate::library::{escaped, CommitPinRefusal, LibraryError, StoreError};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum UpdateError {
@@ -14,11 +14,9 @@ pub enum UpdateError {
     /// A template of the project is pinned to a version whose release moved or is gone: checked
     /// for every template before any moves, so a moved or deleted tag is never followed.
     Pin(PinError),
-    /// The library holds no commit with the id an update was asked to pin a template to.
-    UnknownCommit(String),
-    /// The commit id is an abbreviation that fits several commits (`OpenCommitError::Ambiguous`);
-    /// a store that cannot answer is `Plan`, as everywhere else.
-    Commit(OpenCommitError),
+    /// The commit an update was asked to pin the template to names no single commit of the
+    /// library (`CommitPinRefusal`); a store that cannot answer is `Plan`, as everywhere else.
+    CommitPin(CommitPinRefusal),
     /// Reading the library, rendering, combining or saving failed as it can in an apply.
     Plan(ApplyError),
 }
@@ -32,12 +30,7 @@ impl fmt::Display for UpdateError {
                 escaped(template)
             ),
             Self::Pin(error) => error.fmt(formatter),
-            Self::UnknownCommit(commit) => write!(
-                formatter,
-                "the library holds no commit `{}`; name a commit by its id, never a branch, a tag or a revision",
-                escaped(commit)
-            ),
-            Self::Commit(error) => error.fmt(formatter),
+            Self::CommitPin(refusal) => refusal.fmt(formatter),
             Self::Plan(error) => error.fmt(formatter),
         }
     }

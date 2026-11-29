@@ -48,7 +48,7 @@ fn a_commit_that_is_no_commit_id_is_refused() {
         refused_despite_yes(
             &sandbox,
             &["update", "coding", "--commit", hostile],
-            "the library holds no commit",
+            &format!("template `coding`: the library holds no commit `{hostile}`"),
         );
     }
 }
@@ -60,7 +60,7 @@ fn a_commit_the_library_lacks_is_refused() {
     refused_despite_yes(
         &coding_at_2_1_b(),
         &["update", "coding", "--commit", id],
-        "the library holds no commit",
+        &format!("template `coding`: the library holds no commit `{id}`"),
     );
 }
 

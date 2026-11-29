@@ -2,13 +2,13 @@
 //! a lock (REQ-010 A1.4; network-security rules 2, 3 and 13): the id of an annotated tag
 //! object, which leads to a commit and is none, and digits a commit shares with another
 //! object. A pin names a commit, counted by commits alone, wherever it is read: each refusal
-//! exits 1, names the id, and leaves the home and the library as they were though a Yes was
-//! ready.
+//! exits 1, names the template and the id, and leaves the home and the library as they were
+//! though a Yes was ready.
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::expected_runs::{agreed, refused_despite_yes};
 use ctxm_e2e::legacy_sandbox::locked_by_0_7;
-use ctxm_e2e::lock_pins::pin_coding_to;
+use ctxm_e2e::lock_pins::pin_template_to;
 use ctxm_e2e::object_ids::{
     blob_sharing_digits_with_head, commit_sharing_digits_with_head, tag_object_on_head,
 };
@@ -43,7 +43,7 @@ fn refused_as_a_commit_to_pin_to(
 }
 
 fn no_commit(id: &str) -> String {
-    format!("the library holds no commit `{id}`")
+    format!("template `coding`: the library holds no commit `{id}`")
 }
 
 /// catches: the id of an annotated tag taken as the commit it marks, so a pin records an id
@@ -64,9 +64,12 @@ fn the_id_of_a_tag_object_is_refused_as_a_commit_to_pin_to() {
 fn a_lock_pin_that_is_a_tag_objects_id_is_refused_where_the_library_is_opened_at_it() {
     let sandbox = locked_by_0_7();
     let tag_object = tag_object_on_head(&sandbox.library);
-    pin_coding_to(&sandbox, &tag_object);
+    pin_template_to(&sandbox, "coding", &tag_object);
 
-    let reason = format!("has no commit \"{tag_object}\"");
+    let reason = format!(
+        "template `coding`: the project pins the template to the commit `{tag_object}`, which \
+         the library does not hold"
+    );
     refused_despite_yes(&sandbox, &["unapply", "--template", "nix"], &reason);
 }
 
@@ -82,7 +85,7 @@ fn digits_a_commit_shares_with_a_blob_are_read_as_that_commit() {
 
     let locked = locked_by_0_7();
     let digits = blob_sharing_digits_with_head(&locked.library);
-    pin_coding_to(&locked, &digits);
+    pin_template_to(&locked, "coding", &digits);
     let taken_out = agreed(&locked, &["unapply", "--template", "nix"]);
     assert!(taken_out.contains("keeping template coding"), "{taken_out}");
 }
@@ -92,14 +95,18 @@ fn digits_a_commit_shares_with_a_blob_are_read_as_that_commit() {
 #[test]
 fn digits_two_commits_share_are_refused_as_ambiguous() {
     let shared = |sandbox: &ApplySandbox| commit_sharing_digits_with_head(&sandbox.library);
-    let ambiguous =
-        |digits: &str| format!("the commit id \"{digits}\" is ambiguous in the library");
+    let ambiguous = |digits: &str| {
+        format!("template `coding`: the commit id \"{digits}\" is ambiguous in the library")
+    };
 
     refused_as_a_commit_to_pin_to(shared, ambiguous);
 
     let sandbox = locked_by_0_7();
     let digits = shared(&sandbox);
-    pin_coding_to(&sandbox, &digits);
-    let reason = ambiguous(&digits);
+    pin_template_to(&sandbox, "coding", &digits);
+    let reason = format!(
+        "template `coding`: the project pins the template to the commit id \"{digits}\", which \
+         is ambiguous in the library"
+    );
     refused_despite_yes(&sandbox, &["unapply", "--template", "nix"], &reason);
 }

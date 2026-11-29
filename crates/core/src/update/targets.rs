@@ -83,7 +83,7 @@ impl Chosen {
         let pin = match to {
             UpdateTo::Latest => latest_pin(&releases, mover.opened),
             UpdateTo::Version(version) => version_pin(&releases, &template.name, version)?,
-            UpdateTo::Commit(text) => commit_pin(mover.library, text)?,
+            UpdateTo::Commit(text) => commit_pin(mover.library, &template.name, text)?,
         };
         self.downgrades.extend(downgrade(&releases, template, &pin));
         self.pins.push(AppliedTemplate {
@@ -109,11 +109,15 @@ fn version_pin(
     apply::version_pin(releases, template, version).map_err(UpdateError::Plan)
 }
 
-/// The commit `text` names, by its full id: a branch, a tag or a revision names none.
-fn commit_pin(library: Library<'_>, text: &str) -> Result<TemplatePin, UpdateError> {
-    apply::commit_pin(library, text).map_err(|error| match error {
-        ApplyError::UnknownCommit(commit) => UpdateError::UnknownCommit(commit),
-        ApplyError::Commit(ambiguous) => UpdateError::Commit(*ambiguous),
+/// The commit `text` names for `template`, by its full id: a branch, a tag or a revision names
+/// none.
+fn commit_pin(
+    library: Library<'_>,
+    template: &str,
+    text: &str,
+) -> Result<TemplatePin, UpdateError> {
+    apply::commit_pin(library, template, text).map_err(|error| match error {
+        ApplyError::CommitPin(refusal) => UpdateError::CommitPin(*refusal),
         other => UpdateError::Plan(other),
     })
 }

@@ -9,7 +9,7 @@ use super::release_support::{
 };
 use super::version_support::version;
 use crate::library::{
-    ReleasePlan, ReleasePlanError, ReleaseWriter, Releases, TemplateFile, TemplateReference,
+    ReleasePlan, ReleasePlanError, ReleaseWriter, Releases, TemplateFile, TemplateName,
 };
 
 /// Each reviewed file with the word of its change.
@@ -25,8 +25,8 @@ fn fragment(path: &str) -> TemplateFile {
 }
 
 fn latest_version(library: &MemoryLibrary, template: &str) -> String {
-    let name = TemplateReference::parse(template).unwrap();
-    let releases = Releases::read(library, &name).unwrap();
+    let name = TemplateName::parse(template).unwrap();
+    let releases = Releases::of_template(library, &name).unwrap();
     releases.latest().unwrap().version.to_string()
 }
 

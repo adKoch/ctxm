@@ -2,7 +2,7 @@
 //! text a project's lock holds, as a later ctxm or a hand edit leaves it, and sandboxes of a
 //! project locked so against a library whose release of that version is there, moved or gone.
 //! Nothing here checks the pin: the version may be one the grammar refuses, for the tests of
-//! refusals; `pin_coding_to` writes a pin made by `object_ids` into a lock.
+//! refusals; `pin_template_to` writes a pin made by `object_ids` into a lock.
 
 use crate::apply_sandbox::ApplySandbox;
 use crate::legacy_sandbox::locked_by_0_7;
@@ -60,13 +60,16 @@ pub fn pinned_to_a_gone_release() -> (ApplySandbox, String) {
     pinned_to_released("1.0", "0.9")
 }
 
-/// The sandbox's lock with the commit pin of `coding`, the library's head, written as `pin`;
-/// the other templates keep theirs. Panics unless `coding` is pinned to the head.
-pub fn pin_coding_to(sandbox: &ApplySandbox, pin: &str) {
-    let table = "name = \"coding\"\nsource = \"local\"\ncommit = \"";
+/// The sandbox's lock with the commit pin of `template`, the library's head, written as `pin`;
+/// the other templates keep theirs. Panics unless `template` is pinned to the head.
+pub fn pin_template_to(sandbox: &ApplySandbox, template: &str, pin: &str) {
+    let table = format!("name = \"{template}\"\nsource = \"local\"\ncommit = \"");
     let pinned = format!("{table}{}\"", sandbox.library.head());
     let lock = sandbox.read(LOCK);
-    assert!(lock.contains(&pinned), "coding is not pinned to the head");
+    assert!(
+        lock.contains(&pinned),
+        "{template} is not pinned to the head"
+    );
     let hostile = lock.replacen(&pinned, &format!("{table}{pin}\""), 1);
     sandbox.project_file(LOCK, hostile.as_bytes());
 }
