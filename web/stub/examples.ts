@@ -10,6 +10,21 @@ export const CONTRACT_PATH = resolve(dirname(fileURLToPath(import.meta.url)), ".
 
 type Node = Record<string, unknown>;
 
+/** A query parameter an operation declares, whether the contract requires it, and its `enum` when it has one. */
+export interface QueryParameter {
+  name: string;
+  required: boolean;
+  values?: string[];
+}
+
+/** An operation of the contract, by its id, method and path, with the query it declares. */
+export interface ContractOperation {
+  id: string;
+  method: string;
+  path: string;
+  parameters: QueryParameter[];
+}
+
 /** The contract's examples, by operation and status: `examples.of("getTemplate", "200", "linking")`. */
 export class ContractExamples {
   readonly #document: Node;
@@ -39,10 +54,9 @@ export class ContractExamples {
     return new RegExp(pattern);
   }
 
-  /** The query parameters the operation at `method` and `path` (`/templates/detail`) declares; undefined for none. */
-  queryParameters(method: string, path: string): string[] | undefined {
-    const paths = this.#document.paths as Record<string, Record<string, Node>>;
-    const operation = paths[path]?.[method.toLowerCase()];
+  /** The query parameters the operation at `method` and `path` (`/templates/detail`) declares; undefined for no such operation. */
+  queryParameters(method: string, path: string): QueryParameter[] | undefined {
+    const operation = this.#operationAt(method, path);
     if (operation === undefined) {
       return undefined;
     }
@@ -50,7 +64,30 @@ export class ContractExamples {
     return parameters
       .map((parameter) => this.#resolvedParameter(parameter))
       .filter((parameter) => parameter.in === "query")
-      .map((parameter) => String(parameter.name));
+      .map(queryParameter);
+  }
+
+  /** Every operation of the contract: its id, its method, its path (`/templates/compose`) and its declared query. */
+  operations(): ContractOperation[] {
+    const paths = this.#document.paths as Record<string, Record<string, Node>>;
+    return Object.entries(paths).flatMap(([path, methods]) =>
+      Object.entries(methods).map(([method, operation]) => {
+        const verb = method.toUpperCase();
+        const id = String(operation.operationId);
+        return { id, method: verb, path, parameters: this.queryParameters(verb, path) ?? [] };
+      }),
+    );
+  }
+
+  /** The operation id at `method` and `path` (`/templates/compose`); undefined for no such operation. */
+  operationAt(method: string, path: string): string | undefined {
+    const id = this.#operationAt(method, path)?.operationId;
+    return typeof id === "string" ? id : undefined;
+  }
+
+  #operationAt(method: string, path: string): Node | undefined {
+    const paths = this.#document.paths as Record<string, Record<string, Node>>;
+    return paths[path]?.[method.toLowerCase()];
   }
 
   /** The parameter, following a `$ref` to `components/parameters`. */
@@ -89,6 +126,14 @@ export class ContractExamples {
     }
     return resolved;
   }
+}
+
+/** A resolved parameter of the contract as the stub reads it; `values` only for a schema with an inline `enum`. */
+function queryParameter(parameter: Node): QueryParameter {
+  const name = String(parameter.name);
+  const required = parameter.required === true;
+  const values = (parameter.schema as Node | undefined)?.enum;
+  return Array.isArray(values) ? { name, required, values: values.map(String) } : { name, required };
 }
 
 // The stub's Markdown files, which the contract's examples lack (REQ-003 §4): one with every block a preview

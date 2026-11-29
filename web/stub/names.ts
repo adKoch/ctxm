@@ -57,3 +57,18 @@ export function refusal(status: number, word: string, message: string): StubResp
 export function templateNotFound(raw: string): StubResponse {
   return refusal(404, "template-not-found", `template \`${shownOf(raw)}\` does not exist`);
 }
+
+/** `shownOf`, cut with `...` where it would print more than `length` characters; an escape is kept whole or left out. */
+export function shownWithin(raw: string, length: number): string {
+  let shown = "";
+  let printed = 0;
+  for (const character of raw) {
+    const next = shownOf(character);
+    printed += Array.from(next).length;
+    if (printed > length) {
+      return `${shown}...`;
+    }
+    shown += next;
+  }
+  return shown;
+}

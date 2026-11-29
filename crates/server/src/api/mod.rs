@@ -3,6 +3,7 @@
 //! synchronous, so each request runs it on the blocking pool.
 
 mod author;
+mod clashes;
 mod compose;
 mod conflict;
 mod description;

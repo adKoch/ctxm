@@ -69,9 +69,9 @@ describe("a clash's pin", () => {
     const commit = "3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4";
 
     expect([
-      pinWords({ kind: "version", version: "2.0", commit: null }),
-      pinWords({ kind: "commit", version: null, commit }),
-      pinWords({ kind: "now", version: null, commit: null }),
+      pinWords({ kind: "version", version: "2.0" }),
+      pinWords({ kind: "commit", commit }),
+      pinWords({ kind: "now" }),
     ]).toEqual(["version 2.0", "commit 3f2c1a9e0b7d", "the library as opened"]);
   });
 });

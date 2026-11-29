@@ -5,47 +5,16 @@
 
 use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::expected_runs::{agreed, ok};
+use ctxm_e2e::server_sandbox::Served;
 use serde_json::{json, Value};
 
 use super::clash_support::{
-    answered, asked, group_of, lose_newest_python, plain, python_held_godot_drafted, side_by_side,
-    two_versions_library, CODING, GODOT, PLAN_REPLIES,
+    answered, asked, group_of, lose_newest_python, plain, porcelain_clash,
+    python_held_godot_drafted, side_by_side, status_clashes, two_versions_library, CODING, GODOT,
+    PLAN_REPLIES,
 };
 use super::cli::records;
 use super::draft_support::drafted;
-
-/// The fields of the `clash` record `ctxm status --porcelain` prints for a reply's group
-/// (`docs/cli.md`): what the reply shows, in the record's order.
-pub fn porcelain_clash(group: &Value) -> Vec<String> {
-    let shown = |label: &Value| label["shown"].as_str().expect("a label").to_string();
-    let mut fields = vec![shown(&group["template"])];
-    fields.extend(pin_fields(&group["replaced"]));
-    fields.extend(pin_fields(&group["used"]));
-    let remedy = &group["removedBy"];
-    fields.extend(match remedy.is_null() {
-        true => [String::new(), String::new()],
-        false => [shown(&remedy["release"]), shown(&remedy["links"])],
-    });
-    for entry in group["entries"].as_array().expect("entries") {
-        fields.extend([shown(&entry["fragment"]), shown(&entry["target"])]);
-    }
-    fields
-}
-
-/// A pin's word, then its version or its commit, or nothing for a pin with neither.
-fn pin_fields(pin: &Value) -> [String; 2] {
-    let text = |field: &Value| field.as_str().unwrap_or_default().to_string();
-    let named = match pin["version"].is_null() {
-        true => text(&pin["commit"]),
-        false => text(&pin["version"]),
-    };
-    [text(&pin["kind"]), named]
-}
-
-/// The `clash` records `ctxm status` prints for the project.
-pub fn status_clashes(sandbox: &ApplySandbox) -> Vec<Vec<String>> {
-    records(&sandbox.run(&["--porcelain", "status"]), "clash")
-}
 
 /// Applies the project's draft, as the owner would after reviewing it.
 fn apply_the_draft(sandbox: &ApplySandbox) {
@@ -60,9 +29,10 @@ fn both_replies_name_the_two_versions_their_templates_read_as_ctxm_status_does()
     let sandbox = side_by_side(&CODING);
     let printed = status_clashes(&sandbox);
     assert_eq!(printed.len(), 1, "the fixture clashes: {printed:?}");
+    let server = Served::start(&sandbox);
 
     for reply in PLAN_REPLIES {
-        let clashes = answered(&sandbox, reply)["clashes"].clone();
+        let clashes = answered(&server, &sandbox, reply)["clashes"].clone();
 
         assert_eq!(clashes["state"], "read", "{reply:?}");
         let groups = clashes["groups"].as_array().expect("groups");
@@ -77,8 +47,9 @@ fn both_replies_name_the_two_versions_their_templates_read_as_ctxm_status_does()
 #[test]
 fn a_draft_preview_names_the_release_that_removes_its_clash() {
     let sandbox = python_held_godot_drafted();
+    let server = Served::start(&sandbox);
 
-    let preview = answered(&sandbox, PLAN_REPLIES[1]);
+    let preview = answered(&server, &sandbox, PLAN_REPLIES[1]);
 
     let remedy = json!({ "release": plain("python@1.1"), "links": plain("coding@3.0") });
     let expected = json!({ "state": "read", "groups": [group_of(&CODING, remedy)] });
@@ -97,14 +68,15 @@ fn a_draft_preview_names_a_commit_against_a_version_by_the_full_commit_id() {
         &sandbox,
         &["draft", "add", CODING.template, "--commit", &commit],
     );
+    let server = Served::start(&sandbox);
 
-    let preview = answered(&sandbox, PLAN_REPLIES[1]);
+    let preview = answered(&server, &sandbox, PLAN_REPLIES[1]);
 
     let group = &preview["clashes"]["groups"][0];
     let pins = json!([group["replaced"], group["used"]]);
     let expected = json!([
-        { "kind": "version", "version": "3.0", "commit": null },
-        { "kind": "commit", "version": null, "commit": commit },
+        { "kind": "version", "version": "3.0" },
+        { "kind": "commit", "commit": commit },
     ]);
     assert_eq!(pins, expected, "{}", preview["clashes"]);
     assert_eq!(group["removedBy"], Value::Null);
@@ -118,8 +90,9 @@ fn an_update_that_leaves_one_version_answers_that_nothing_clashes() {
     let sandbox = python_held_godot_drafted();
     apply_the_draft(&sandbox);
     assert_eq!(status_clashes(&sandbox).len(), 1, "the lock's pins clash");
+    let server = Served::start(&sandbox);
 
-    let incoming = answered(&sandbox, PLAN_REPLIES[0]);
+    let incoming = answered(&server, &sandbox, PLAN_REPLIES[0]);
 
     assert_eq!(
         incoming["clashes"],
@@ -131,7 +104,10 @@ fn an_update_that_leaves_one_version_answers_that_nothing_clashes() {
 /// with the unread word, so a screen shows a warning where there is none.
 #[test]
 fn a_draft_that_reads_one_version_of_every_template_answers_that_nothing_clashes() {
-    let preview = answered(&drafted(), PLAN_REPLIES[1]);
+    let sandbox = drafted();
+    let server = Served::start(&sandbox);
+
+    let preview = answered(&server, &sandbox, PLAN_REPLIES[1]);
 
     assert_eq!(preview["clashes"], json!({ "state": "read", "groups": [] }));
 }
@@ -143,6 +119,7 @@ fn a_draft_that_reads_one_version_of_every_template_answers_that_nothing_clashes
 fn clashes_a_plan_could_not_read_are_one_word_beside_the_plan_the_cli_makes() {
     let sandbox = side_by_side(&CODING);
     let lost_tree = lose_newest_python(&sandbox);
+    let server = Served::start(&sandbox);
     let update = sandbox.run(&["--porcelain", "update", "--dry-run"]);
     let draft = sandbox.run(&["--porcelain", "draft", "show"]);
     let identifiers = [
@@ -151,8 +128,8 @@ fn clashes_a_plan_could_not_read_are_one_word_beside_the_plan_the_cli_makes() {
     ];
 
     for (reply, identifier) in PLAN_REPLIES.into_iter().zip(identifiers) {
-        let text = asked(&sandbox, reply.0).text();
-        let body = answered(&sandbox, reply);
+        let text = asked(&server, &sandbox, reply.0).text();
+        let body = answered(&server, &sandbox, reply);
 
         assert_eq!(body["clashes"], json!({ "state": "unread" }), "{reply:?}");
         assert_eq!(body["planId"], identifier.as_str(), "{reply:?}");

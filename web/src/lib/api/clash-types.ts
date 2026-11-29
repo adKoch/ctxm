@@ -5,19 +5,11 @@ import type { Label } from "./types";
 import type { Version } from "./version-types";
 
 /**
- * How a clash names the state of the library a template is read at; the core's words. A project's plan reads every
- * template at a `version` or a `commit`; `now` (the library as opened, neither) is listed as the core's pin has it.
+ * One of the two pins of a clash: its word, the core's, and the one field the word stands for (the contract's
+ * `ClashPin`, by `kind`). A project's plan reads every template at a `version` or a `commit`; `now` (the library as
+ * opened, neither) is listed as the core's pin has it. The server's `words.rs` compares these kinds with the core's.
  */
-export type PinKind = "version" | "commit" | "now";
-
-/** One of the two pins of a clash: its word, and the version or the commit the word stands for. */
-export interface ClashPin {
-  kind: PinKind;
-  /** The version read, for `version`; null for the other kinds. */
-  version: Version | null;
-  /** The commit read, its full id, for `commit`; null for the other kinds. */
-  commit: string | null;
-}
+export type ClashPin = { kind: "version"; version: Version } | { kind: "commit"; commit: string } | { kind: "now" };
 
 /** A newer release that would remove a clash, each side as `<template>@<version>`. */
 export interface ClashRemedy {

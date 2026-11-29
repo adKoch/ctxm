@@ -19,8 +19,15 @@ function groupsOf(clashes: PlanClashes): ClashGroup[] {
 
 /** A pin in one string to compare: `coding@2.0`, or `commit` and its full id. */
 function named(group: ClashGroup, pin: "replaced" | "used"): string {
-  const { kind, version, commit } = group[pin];
-  return kind === "version" ? `${group.template.raw}@${version}` : `${kind} ${commit}`;
+  const read = group[pin];
+  switch (read.kind) {
+    case "version":
+      return `${group.template.raw}@${read.version}`;
+    case "commit":
+      return `commit ${read.commit}`;
+    case "now":
+      return "now";
+  }
 }
 
 describe("a plan's clash warning", () => {

@@ -6,7 +6,7 @@ use ctxm_e2e::server_sandbox::Served;
 use serde_json::{json, Value};
 
 use super::cli::{records, shown};
-use super::draft_support::{applied_together, ask, GAME_CODE, NIX};
+use super::draft_support::{applied_together, ask, ok, GAME_CODE, NIX};
 use super::oracle::contract;
 
 fn label(name: &str) -> Value {
@@ -78,4 +78,24 @@ fn the_incoming_update_plans_both_templates_with_the_identifier_of_ctxm_update()
     for newer in ["+Game rules, newer.", "+Use nix, newer."] {
         assert!(lines.iter().any(|line| line == newer), "{lines:?}");
     }
+}
+
+/// catches: `getIncoming` calling a project up to date because the first template has nothing new,
+/// or still not up to date once the whole update was applied: the verdict is made once, over
+/// every template of the plan, as `ctxm update` makes it.
+#[test]
+fn the_incoming_update_is_not_up_to_date_while_one_template_moved_and_is_after_the_update() {
+    let sandbox = applied_together();
+    sandbox.fragment("nix.md", b"# Nix\n\nUse nix, newer.\n");
+    sandbox.commit();
+    let server = Served::start(&sandbox);
+
+    let before = contract().check("getIncoming", &ask(&server, &sandbox, "/projects/incoming"));
+
+    assert_eq!(before["upToDate"], false, "only `nix` moved: {before}");
+    let identifier = before["planId"].as_str().expect("a plan identifier");
+    ok(&sandbox, &["update", "--yes", identifier]);
+    let after = contract().check("getIncoming", &ask(&server, &sandbox, "/projects/incoming"));
+    assert_eq!(after["upToDate"], true, "{after}");
+    assert_eq!(after["files"], json!([]));
 }

@@ -70,14 +70,15 @@ export function linesOf(text: string): string[] {
 
 /**
  * `version 2.0`, `commit 3f2c1a9e0b7d` (a full id is long) or `the library as opened`; version and commit are plain
- * ASCII. The `?.` stays until the contract ties a pin's kind to its field.
+ * ASCII. Every kind is a case and there is no default, so a kind added to `ClashPin` fails the type check here.
  */
 export function pinWords(pin: ClashPin): string {
-  if (pin.kind === "version") {
-    return `version ${pin.version}`;
+  switch (pin.kind) {
+    case "version":
+      return `version ${pin.version}`;
+    case "commit":
+      return `commit ${pin.commit.slice(0, 12)}`;
+    case "now":
+      return "the library as opened";
   }
-  if (pin.kind === "commit") {
-    return `commit ${pin.commit?.slice(0, 12)}`;
-  }
-  return "the library as opened";
 }

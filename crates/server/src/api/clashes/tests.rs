@@ -82,7 +82,8 @@ fn hostile_names_and_paths_travel_as_labels_escaped_once_and_whole() {
 }
 
 /// catches: a pin named by another word than the core's, a version pin answered with its
-/// release's commit beside the version, or a pin without version or commit given one.
+/// release's commit beside the version, a pin without version or commit given one, or a field
+/// of another kind beside the one its kind stands for.
 #[test]
 fn a_pin_is_the_cores_word_with_only_the_version_or_the_commit_it_stands_for() {
     let pins = [
@@ -91,9 +92,9 @@ fn a_pin_is_the_cores_word_with_only_the_version_or_the_commit_it_stands_for() {
         LayerPin::Now,
     ];
     let expected = [
-        json!({ "kind": "version", "version": "2.0", "commit": null }),
-        json!({ "kind": "commit", "version": null, "commit": COMMIT }),
-        json!({ "kind": "now", "version": null, "commit": null }),
+        json!({ "kind": "version", "version": "2.0" }),
+        json!({ "kind": "commit", "commit": COMMIT }),
+        json!({ "kind": "now" }),
     ];
     for (pin, expected) in pins.into_iter().zip(expected) {
         let word = pin.name();

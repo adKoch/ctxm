@@ -8,7 +8,7 @@ How to let another read take `version=` as `getTemplate` and `previewTemplate` d
 
 ## Steps
 1. **Contract.** Add `$ref: '#/components/parameters/OptionalVersion'` to the operation, `400`, `404` (and `500`) responses if missing, and `version` (`oneOf` `Version` or `null`) to its answer, in `required` too; the operation's description names the core function at a version. A field added moves the minor version (`../api-contract.md`).
-2. **Query.** Take `Params<TemplateAt>` and call `checked()` first: it checks the name, then the version (the extractor refuses an unnamed parameter). A read that must never be read at a version keeps `Params<TemplateName>`, which refuses `version`.
+2. **Query.** Take `Params<TemplateAt>` and call `checked()` first: it checks the name, then the version (the extractor refuses a parameter the operation does not name, before `checked()` runs). A read that must never be read at a version keeps `Params<TemplateName>`, which refuses `version`.
 3. **Decide, then read.** One function matches `requested.version`: `None` reads the library as it is now, `Some` finds the release (`Released::find`, `version-not-found`) and reads there: in the store `Released::open` gives, or through the core function the CLI uses for `<template>@<version>`. Two functions, `<read>_now` and `<read>_released`, each one level of detail.
 4. **Answer.** Build `commit` and `version` from `ReadAt::now(library)` or `ReadAt::of(&released)`; nothing else says where a read was.
 5. **Client and stub.** The client method takes `version?: Version` and adds it with `withVersion`; the type gets `version: Version | null`; `StubVersions` gets a method passing the operation's `now` and `at` reads to `#read`, and the contract stub routes to it.

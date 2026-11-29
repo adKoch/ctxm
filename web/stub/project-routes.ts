@@ -3,6 +3,7 @@
 
 import type { StubRequest } from "./contract.ts";
 import type { ContractExamples } from "./examples.ts";
+import { isJson } from "./guard.ts";
 import { refusal, type StubResponse, shownOf } from "./names.ts";
 import { StubProjects } from "./projects.ts";
 import type { ResolutionBody } from "./resolution.ts";
@@ -46,7 +47,7 @@ export class ProjectRoutes {
   }
 
   #withBody(request: StubRequest, parse: Parse, then: (body: ResolutionBody) => StubResponse): StubResponse {
-    if (!(request.contentType ?? "").startsWith("application/json")) {
+    if (!isJson(request)) {
       return { status: 415, body: this.#examples.of("resolveConflict", "415", "form") };
     }
     const parsed = parse(request.body);

@@ -3,10 +3,11 @@
 //! version refuses one, and the guard stands before every read at a version. The writes:
 //! `versions_writes.rs`.
 
+use ctxm_e2e::expected_runs::snapshots;
 use ctxm_e2e::server_sandbox::Request;
 
 use super::oracle::contract;
-use super::versions_support::versioned;
+use super::versions_support::{versioned, Versioned};
 
 /// The reads that take a version, by operation and path.
 const READS_AT_VERSION: [(&str, &str); 2] = [
@@ -144,4 +145,42 @@ fn a_version_read_without_the_token_or_from_another_site_is_refused() {
         }
         assert_eq!(server.send(from_page()).status, 200, "{path}");
     }
+}
+
+/// catches: a read at a release whose commit the library lost answered as the library is now,
+/// as `version-not-found`, in more than one line, with a path of the machine or a commit id the
+/// request did not name, or with a write. The release listing finds the tag's commit gone before
+/// the library is opened at it, so its words name the release.
+#[test]
+fn a_read_at_a_release_whose_commit_is_gone_is_a_library_unreadable_in_one_line() {
+    let versioned = versioned();
+    lose_commit(&versioned, &versioned.released[0]);
+    let sandbox = &versioned.sandbox;
+    let before = snapshots(sandbox, sandbox.home());
+    for (operation, path) in READS_AT_VERSION {
+        let target = format!("{path}?name=coding&version=2.0");
+        let refused = versioned.refused(operation, &target, 500);
+        let message = refused["message"].as_str().expect("a message");
+        assert_eq!(refused["error"], "library-unreadable", "{target}");
+        assert!(!message.contains('\n'), "{target}: {message}");
+        assert!(message.contains("coding@2.0"), "{target}: {message}");
+        assert!(!versioned.leaks_into(message), "{target}: {message}");
+    }
+    assert_eq!(
+        snapshots(sandbox, sandbox.home()),
+        before,
+        "a refusal wrote"
+    );
+}
+
+/// Takes the commit's object out of the library, as a history rewritten under a release leaves
+/// it; the release's tag still names it.
+fn lose_commit(versioned: &Versioned, commit: &str) {
+    let objects = versioned
+        .sandbox
+        .library
+        .repository()
+        .path()
+        .join("objects");
+    std::fs::remove_file(objects.join(&commit[..2]).join(&commit[2..])).expect("a loose commit");
 }

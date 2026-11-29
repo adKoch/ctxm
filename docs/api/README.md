@@ -13,15 +13,18 @@ ADR-022. The CLI's behaviour
 ## Operations
 All paths are under `/api/v1`. Names and paths go in query parameters (a template name or file path may hold `/`),
 raw and percent-encoded. An operation takes only the parameters its row shows, none where it shows none; any other,
-or one given twice, is `400 bad-request` before anything is read or written (network-security rules 1 and 3,
-contract 0.7.0): the message, "unknown query parameter `x`" or "a query parameter is given twice", names the
-parameter escaped, as every message is, and never its value.
+one given twice, a required one missing, or a value it cannot read, is `400 bad-request` before anything is read or
+written (network-security rules 1 and 3, contract 0.7.0). The message is one line and never shows a value:
+`unknown query parameter "x"` (the name escaped, quoted and cut after 40 printed characters), `a query parameter is
+given twice` (none named), `missing query parameter "name"` or `a query parameter has a value the operation cannot
+read` (a value outside the parameter's `enum`, such as `checkTemplate`'s `save=copy`). The `BadRequest` examples
+`undeclaredParameter` and `unreadableValue` hold the first and the last, and the UI's stub says each in the same words.
 
 | Need (REQ-001 §4.8, §6) | Operation | Method and path | Core (`ctxm_core`) | CLI |
 |---|---|---|---|---|
 | browse | `getLibrary` | `GET /library` | the CLI's library resolution, `GitLibrary::commit` | the `library` record |
 | browse | `listTemplates` | `GET /templates` | `LibraryStore::list_templates`, `Manifest::parse`, `library::lineage` | `templates` |
-| browse | `getTemplate` | `GET /templates/detail?name=[&version=]` | `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`; at a version in the library `ReleaseStore::open_commit` opens at its release (`Releases::find`) | (the `template.toml`) |
+| browse | `getTemplate` | `GET /templates/detail?name=[&version=]` | `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`; at a version in the library `library::open_release` opens at its release (`Releases::find`) | (the `template.toml`) |
 | browse (REQ-010 §2.7) | `listTemplateVersions` | `GET /templates/versions?name=` | `Releases::of_template`, `Releases::latest_first` | `show` (records `version`) |
 | browse | `getFragment` | `GET /fragments?path=` | `LibraryStore::{fragment_exists, read_fragment, is_executable, list_fragment_files}` | none |
 | preview | `previewTemplate` | `GET /templates/preview?name=[&version=]` | `library::flatten` (`Flattened`); at a version `library::flatten_at` | `show`, `show <template>@<version>` |

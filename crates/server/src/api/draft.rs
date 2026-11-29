@@ -16,7 +16,7 @@ use ctxm_core::library::{escaped, Library};
 use ctxm_core::rendering::ProjectBuiltins;
 use serde::Serialize;
 
-use super::incoming::clashes::Clashes;
+use super::clashes::Clashes;
 use super::library::open_library;
 use super::project::Project;
 use super::request::Params;

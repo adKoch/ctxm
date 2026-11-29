@@ -16,9 +16,10 @@ info:
     <token>` with the token made at this start; `Host` and `Origin` must name the server itself; no CORS header is
     ever sent.
 
-    Query (network-security rules 1, 3): an operation takes only the query parameters it lists. Any other, or one
-    given twice, is `400 bad-request` before anything is read or written; the message names the field escaped and
-    never its value.
+    Query (network-security rules 1, 3): an operation takes only the query parameters it lists. Any other, one given
+    twice, a required one missing, or a value the operation cannot read is `400 bad-request` before anything is read
+    or written. The message is one line: an unknown parameter is named, quoted, escaped and cut after 40 printed
+    characters (a repeated one is not named); a missing one is named; a value is never shown.
   license:
     name: Apache-2.0
     identifier: Apache-2.0
@@ -116,9 +117,9 @@ paths:
       description: |
         Core: `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`. With `version` (REQ-010 §2.7):
         the release `Releases::find` names, then the same reads in the library as it was at that release
-        (`ReleaseStore::open_commit`), read-only. A version outside the grammar is `400 invalid-version`, one the
-        template has no release of `404 version-not-found`; a query parameter the operation does not name is
-        `400 bad-request`.
+        (`library::open_release`), read-only. A version outside the grammar is `400 invalid-version`, one the
+        template has no release of `404 version-not-found`; a query the operation does not accept (a
+        parameter it does not name, one given twice, a required one missing) is `400 bad-request`.
       parameters:
         - $ref: '#/components/parameters/TemplateName'
         - $ref: '#/components/parameters/OptionalVersion'
@@ -196,8 +197,9 @@ paths:
         Core: `library::flatten` (`Flattened`); with `version`, `library::flatten_at`, which reads the template as
         a link to that version does (REQ-010 §3), read-only. CLI: `ctxm show <template>` and
         `ctxm show <template>@<version>` (records `entry`, `variable`). A version outside the grammar is
-        `400 invalid-version`, one the template has no release of `404 version-not-found`; a query parameter the
-        operation does not name is `400 bad-request`.
+        `400 invalid-version`, one the template has no release of `404 version-not-found`; a query the
+        operation does not accept (a parameter it does not name, one given twice, a required one missing) is
+        `400 bad-request`.
       parameters:
         - $ref: '#/components/parameters/TemplateName'
         - $ref: '#/components/parameters/OptionalVersion'
@@ -262,7 +264,8 @@ paths:
         equal numbers by release time, newest first; the first is the latest. CLI: `ctxm show <template>` (records
         `version`). Empty for a template never released; `404 template-not-found` when the library holds neither
         the template nor a release of it. The name is read as a whole: `team@2.0` is the template `team@2.0`.
-        Read-only. A query parameter the operation does not name is `400 bad-request`.
+        Read-only. A query the operation does not accept (a parameter it does not name, one given twice, a required one missing)
+        is `400 bad-request`.
       parameters:
         - $ref: '#/components/parameters/TemplateName'
       responses:
@@ -431,8 +434,8 @@ paths:
         of a denylisted fragment path or target is withheld. `commit` is the `readAt` of `saveTemplate`. A name
         that is no local template is `404 template-not-found`; a template the core cannot plan (a missing link or
         fragment, a cycle) is refused as `previewTemplate` refuses it. Only the template as the library holds it
-        now is edited (REQ-010 §2.7): a query parameter the operation does not name, `version` among them, is
-        `400 bad-request`.
+        now is edited (REQ-010 §2.7): a query the operation does not accept (a parameter it does not name,
+        `version` among them, one given twice, a required one missing) is `400 bad-request`.
       parameters:
         - $ref: '#/components/parameters/TemplateName'
       responses:
@@ -672,9 +675,10 @@ paths:
         `saveTemplate` makes, not stored (ADR-019 section 4): the entries carry the marks the save gives them, and a
         draft the save would refuse is refused with the same status and word, in the same order (a malformed body
         `400 bad-request`, `invalid-name`, `denied-path`, `library-changed`, then the core's refusals). A `save`
-        other than `new` or `edit` is `400 bad-request`. The store's own refusal, uncommitted user work on a path
-        the save would write (`409 unsaved-changes`), is found only by the save. The answer is what the save would
-        store, with the commit checked (the `readAt`). Nothing is written, in the library or a project.
+        other than `new` or `edit` is `400 bad-request` in the words of the `unreadableValue` example, the value not
+        shown. The store's own refusal, uncommitted user work on a path the save would write
+        (`409 unsaved-changes`), is found only by the save. The answer is what the save would store, with the commit
+        checked (the `readAt`). Nothing is written, in the library or a project.
       parameters:
         - name: save
           in: query
@@ -1079,8 +1083,8 @@ paths:
                       state: read
                       groups:
                         - template: { raw: coding, shown: coding }
-                          replaced: { kind: version, version: '2.0', commit: null }
-                          used: { kind: version, version: '3.0', commit: null }
+                          replaced: { kind: version, version: '2.0' }
+                          used: { kind: version, version: '3.0' }
                           removedBy: null
                           entries:
                             - fragment: { raw: coding/notes.md, shown: coding/notes.md }
@@ -1228,8 +1232,8 @@ paths:
                       state: read
                       groups:
                         - template: { raw: coding, shown: coding }
-                          replaced: { kind: version, version: '2.0', commit: null }
-                          used: { kind: version, version: '3.0', commit: null }
+                          replaced: { kind: version, version: '2.0' }
+                          used: { kind: version, version: '3.0' }
                           removedBy:
                             release: { raw: python@1.1, shown: python@1.1 }
                             links: { raw: coding@3.0, shown: coding@3.0 }
@@ -1237,8 +1241,8 @@ paths:
                             - fragment: { raw: coding/notes.md, shown: coding/notes.md }
                               target: { raw: coding.md, shown: coding.md }
                         - template: { raw: coding, shown: coding }
-                          replaced: { kind: commit, version: null, commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4 }
-                          used: { kind: version, version: '3.0', commit: null }
+                          replaced: { kind: commit, commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4 }
+                          used: { kind: version, version: '3.0' }
                           removedBy: null
                           entries:
                             - fragment: { raw: coding/notes.md, shown: coding/notes.md }
@@ -1525,7 +1529,7 @@ components:
         type: string
   responses:
     BadRequest:
-      description: A malformed request (a query parameter the operation does not list, or one given twice, included), or a name or version the core refuses.
+      description: A malformed request (a query the operation does not accept, a missing parameter included), or a name or version the core refuses.
       content:
         application/json:
           schema:
@@ -1539,7 +1543,12 @@ components:
             undeclaredParameter:
               value:
                 error: bad-request
-                message: 'unknown query parameter `evil`'
+                message: 'unknown query parameter "evil"'
+                cli: { code: 1, meaning: error }
+            unreadableValue:
+              value:
+                error: bad-request
+                message: a query parameter has a value the operation cannot read
                 cli: { code: 1, meaning: error }
     Unauthorized:
       description: The start token is missing or wrong.
@@ -2772,26 +2781,48 @@ components:
           items:
             $ref: '#/components/schemas/ClashEntry'
     ClashPin:
+      description: |
+        The state of the library one layer of a clash is read at (porcelain `clash`, a pin's word and its version or
+        commit), by `kind`: each kind carries the one field it stands for and no other. Since 0.7.0. The kinds are
+        the core's `LayerPin::name`; `NowPin` says why `now` is listed.
+      oneOf:
+        - $ref: '#/components/schemas/VersionPin'
+        - $ref: '#/components/schemas/CommitPin'
+        - $ref: '#/components/schemas/NowPin'
+      discriminator:
+        propertyName: kind
+        mapping:
+          version: '#/components/schemas/VersionPin'
+          commit: '#/components/schemas/CommitPin'
+          now: '#/components/schemas/NowPin'
+    VersionPin:
       type: object
-      description: The state of the library one layer of a clash is read at (porcelain `clash`, a pin's word and its version or commit).
-      required: [kind, version, commit]
+      description: A released version. Its release commit is not given here.
+      required: [kind, version]
       properties:
         kind:
-          $ref: '#/components/schemas/PinKind'
+          type: string
+          const: version
         version:
-          description: The version read, for `version`; null for the other kinds.
-          oneOf:
-            - $ref: '#/components/schemas/Version'
-            - type: 'null'
+          $ref: '#/components/schemas/Version'
+    CommitPin:
+      type: object
+      description: A commit, by its full id.
+      required: [kind, commit]
+      properties:
+        kind:
+          type: string
+          const: commit
         commit:
-          description: The commit read, its full id, for `commit`; null for the other kinds (a version's release commit is not given here).
-          oneOf:
-            - $ref: '#/components/schemas/CommitId'
-            - type: 'null'
-    PinKind:
-      type: string
-      description: Since 0.7.0. How a clash names a pin (porcelain `clash`; the core's `LayerPin::name`). `version` is a released version and `commit` a commit. `now` is the library as it was opened, with neither; a project's plan reads every template at a version or a commit, so these replies do not send it, and it is listed because the core's pin has it.
-      enum: [version, commit, now]
+          $ref: '#/components/schemas/CommitId'
+    NowPin:
+      type: object
+      description: The library as it was opened. A project's plan reads every template at a version or a commit, so these replies do not send it; it is listed because the core's pin has it.
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          const: now
     ClashRemedy:
       type: object
       description: A newer release of a template that links the older of two versions; read in its place, only the newer version is left (porcelain `clash`'s two remedy fields).
