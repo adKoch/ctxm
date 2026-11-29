@@ -54,3 +54,9 @@
   Cloned to `~/projects/ctxm-templates`, scanned for secrets (none), created `github.com/adKoch/ctxm-templates`
   (private) and pushed `main`; `ctxm config library /home/adam/projects/ctxm-templates`. `ctxm status` exits 0, every
   managed file unchanged. The old default folder is kept as it is.
+
+## The owner, on the cleanups' release
+> A 0.8.1 patch
+
+- Main: the plan `ctxm/plans/v0.8.1.md` (was `v0.8-cleanups.md`, planner run `v0.8-cleanups-plan`) is release 0.8.1,
+  its two milestones as written; the library group AD-F1..F3 runs beside it, in no ctxm release.
