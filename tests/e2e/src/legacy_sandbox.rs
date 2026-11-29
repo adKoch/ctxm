@@ -55,9 +55,10 @@ base = false
 "#;
 
 /// The project of an `ApplySandbox` as 0.7 left it after `apply coding` and `apply nix`, pinned
-/// to the library's head, with neither template released.
+/// to the library's head, with neither template released. Its commits are signed at a fixed
+/// second, so their ids are the same on every run.
 pub fn locked_by_0_7() -> ApplySandbox {
-    let sandbox = ApplySandbox::empty();
+    let sandbox = ApplySandbox::empty().signing_at_a_fixed_second();
     commit_template(&sandbox.library, "coding", STATE_AT_0_7);
     let pinned = commit_template(&sandbox.library, "nix", STATE_AT_0_7);
     write_managed_files(&sandbox);

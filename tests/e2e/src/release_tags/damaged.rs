@@ -1,5 +1,7 @@
-//! A release's tag that git cannot follow to a commit: a tag file naming an object the library
-//! lacks, a tag file holding no reference at all, a tag object whose stored bytes are broken.
+//! A release the library cannot read whole. Its tag cannot be followed to a commit: a tag file
+//! naming an object the library lacks, a tag file holding no reference at all, a tag object whose
+//! stored bytes are broken. Or its tag and commit are whole and what the commit holds is not: a
+//! `template.toml` whose stored bytes are broken, a tree that is gone.
 //! Each is written as the files a crash, a bad copy or a hand edit leave, never through git,
 //! which refuses to make them.
 
@@ -57,6 +59,19 @@ pub fn damage_manifest(library: &LibraryRepo, template: &str, commit: &str) {
     let file = loose_object_file(library, manifest.id());
     fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).expect("writable object");
     fs::write(file, b"not a git object").expect("object broken");
+}
+
+/// Takes the tree of the commit the release marks out of the library's objects, so the release
+/// is listed (its tag and commit are whole) and cannot be opened, as after a bad copy of the
+/// library; returns the lost tree's id. Panics unless the tree is a loose object.
+pub fn lose_release_tree(library: &LibraryRepo, template: &str, version: &str) -> String {
+    let release = tag_reference(&release_name(template, version));
+    let tree = library
+        .repository()
+        .revparse_single(&format!("{release}^{{tree}}"));
+    let tree = tree.expect("the release's tree").id();
+    fs::remove_file(loose_object_file(library, tree)).expect("a loose tree");
+    tree.to_string()
 }
 
 fn write_tag_file(library: &LibraryRepo, name: &str, text: &str) {
