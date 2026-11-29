@@ -24,7 +24,7 @@ fits (ADR-014; `README.md`).
   `WriteError::Failed` and the `ProjectError` variants escape what they hold when printed, so an
   adapter puts names into them raw, in backticks; a name escaped first comes out escaped twice (`\\\"`).
 - `LibraryError` (a flatten or lineage refusal, a library status) is written once and shown three ways (`Names`,
-  `library/error/names.rs`): `Display` escapes each name it holds; `raw_message()` gives the same message with the names
+  `library/names.rs`): `Display` escapes each name it holds; `raw_message()` gives the same message with the names
   as they are, for a porcelain field, which `record` escapes once (the `unreadable` field of a `library-warning`);
   `Names::OneLine` is the human `unreadable` line, the reason alone (`problem_inside`) escaped whole on one line, so a
   line break shows as `\n`. A name is never escaped before it reaches the error: `Item::label` is raw and

@@ -4,10 +4,12 @@
 //! templates says which pin to look at, and says what to do by where the commit came from. The
 //! commit is echoed escaped and cut, as it may be a request's value of any length
 //! (`.claude/rules/network-security.md` 3). The words are written here once, for every command
-//! and adapter.
+//! and adapter; an asked abbreviation that fits several commits is refused in the words of the
+//! port's own error (`store::ambiguous_commit`).
 
 use std::fmt;
 
+use super::store::ambiguous_commit;
 use super::{LibraryAtCommit, OpenCommitError, ReleaseStore};
 use crate::library::names::Names;
 use crate::library::store::StoreError;
@@ -115,17 +117,11 @@ fn asked(problem: CommitProblem, commit: &str) -> String {
         CommitProblem::NotHeld => {
             format!("the library holds no commit `{commit}`; {NAME_A_COMMIT}")
         }
-        CommitProblem::Ambiguous => ambiguous_asked(commit),
+        CommitProblem::Ambiguous => ambiguous_commit(commit),
         CommitProblem::NotACommitId => {
             format!("`{commit}` is not a commit id (4 to 40 hexadecimal digits); {NAME_A_COMMIT}")
         }
     }
-}
-
-/// The sentence for an abbreviation that fits several commits, given `commit` as it is to be
-/// shown; also the words of the store's own `OpenCommitError::Ambiguous`.
-pub(super) fn ambiguous_asked(commit: &str) -> String {
-    format!("the commit id \"{commit}\" is ambiguous in the library; use more digits")
 }
 
 /// A commit the project recorded: the refusal says it is this template's pin, since the user

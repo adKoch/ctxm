@@ -2,7 +2,6 @@
 
 use std::fmt;
 
-use super::commit_pin::ambiguous_asked;
 use super::{AllReleases, Release};
 use crate::library::paths::escaped;
 use crate::library::store::{LibraryStore, StoreError};
@@ -62,13 +61,20 @@ impl From<StoreError> for OpenCommitError {
 impl fmt::Display for OpenCommitError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Ambiguous { commit } => formatter.write_str(&ambiguous_asked(&escaped(commit))),
+            Self::Ambiguous { commit } => formatter.write_str(&ambiguous_commit(&escaped(commit))),
             Self::Store(error) => error.fmt(formatter),
         }
     }
 }
 
 impl std::error::Error for OpenCommitError {}
+
+/// The sentence for an abbreviation that fits several commits, given `commit` as it is to be
+/// shown: the words of `OpenCommitError::Ambiguous`, which a pin asked for now repeats when it
+/// is refused (`CommitPinRefusal`).
+pub(super) fn ambiguous_commit(commit: &str) -> String {
+    format!("the commit id \"{commit}\" is ambiguous in the library; use more digits")
+}
 
 /// The library as it was at one commit, with that commit's full id: what a pin records, also
 /// when the commit was named by an abbreviation.

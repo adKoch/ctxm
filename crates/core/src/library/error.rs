@@ -24,7 +24,8 @@ use sentences::{
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LibraryError {
     Store(StoreError),
-    /// A commit the project pins a template to that the library cannot open (`CommitPinRefusal`).
+    /// A template's commit pin the library cannot open, whether the project records it or it is
+    /// asked for now (`--commit`, a request): `CommitPinRefusal`.
     CommitPin(CommitPinRefusal),
     /// The name asked for is not a canonical template name. For a name followed by a version
     /// (`<name>@<version>`) it is the name alone, and `version` is what was read after its last
