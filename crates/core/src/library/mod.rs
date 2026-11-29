@@ -19,6 +19,7 @@ mod landing;
 mod layer;
 mod lineage;
 mod manifest;
+mod names;
 mod opened_once;
 mod overlay;
 mod own;

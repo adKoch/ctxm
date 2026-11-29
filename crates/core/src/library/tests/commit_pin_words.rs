@@ -1,7 +1,7 @@
 //! The words of a refused commit pin (REQ-010 A1.4, 4K; network-security rule 3): one line that
 //! names the template, escaped, and echoes the commit escaped and cut.
 
-use crate::library::{CommitPin, CommitProblem, PinOrigin};
+use crate::library::{CommitPin, CommitProblem, LibraryError, PinOrigin};
 
 const PROBLEMS: [CommitProblem; 3] = [
     CommitProblem::NotHeld,
@@ -69,4 +69,27 @@ fn a_recorded_pins_refusal_says_the_project_pins_the_template_there() {
             "{words}"
         );
     }
+}
+
+// catches: the raw form of a refused pin (a porcelain field) showing the template or the commit
+// escaped, so the adapter escapes them twice, or cutting the commit at another character than
+// the line does.
+#[test]
+fn the_raw_message_keeps_the_names_as_they_came_and_cuts_the_commit_alike() {
+    // The line break counts as its two escaped characters, so both forms cut at one place.
+    let hostile = format!("c0\nde{}", "f".repeat(100));
+    let pin = CommitPin {
+        template: "a\nb",
+        commit: &hostile,
+        origin: PinOrigin::Recorded,
+    };
+    let refusal = LibraryError::CommitPin(pin.refused(CommitProblem::NotHeld));
+
+    let raw = refusal.raw_message();
+
+    assert!(raw.starts_with("template `a\nb`: "), "{raw:?}");
+    assert!(
+        raw.contains(&format!("`c0\nde{}...`", "f".repeat(64 - 6))),
+        "{raw:?}"
+    );
 }

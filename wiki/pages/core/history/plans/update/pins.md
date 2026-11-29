@@ -30,8 +30,9 @@ Which templates an update moves, to which pin, how each is read and how a move t
   none, `Commit(request.commit)`.
 - `Version(v)`: that release; none is `UnknownVersion`.
 - `Commit(text)`: `apply::commit_pin` resolves it and the pin records its full id; a branch, a tag or a revision, a
-  commit the library lacks, or an abbreviation that fits several commits is `UpdateError::CommitPin`
-  (`../../../library/versions/port/commit-pins.md`); a store that cannot answer is `Plan`.
+  commit the library lacks, or an abbreviation that fits several commits is
+  `UpdateError::Plan(ApplyError::Library(LibraryError::CommitPin))` (`../../../library/versions/port/commit-pins.md`);
+  a store that cannot answer is `Plan` too, with a `StoreError`.
 - A template not moved keeps its pin.
 - A `Downgrade { template, from, to }` is a move between two versions to one later in the order (`latest_first`); a move
   from or to a commit pin names none. `UpdatePlan::downgrades()` lists them; `Downgrade::name()` is the mark word

@@ -3,11 +3,12 @@
 
 use super::pin_support::{only, Pinned};
 use super::{file, text};
+use crate::apply::ApplyError;
 use crate::history::tests::pin_support::repinned;
 use crate::history::{PinError, TemplatePin};
 use crate::library::tests::memory_library::SHARED_PREFIX;
 use crate::library::tests::version_support::version;
-use crate::library::{CommitPin, CommitProblem, PinOrigin};
+use crate::library::{CommitPin, CommitPinRefusal, CommitProblem, LibraryError, PinOrigin};
 use crate::unapply::{plan_unapplying, TakeOut, Unapplying};
 use crate::update::{UpdateChange, UpdateError, UpdateTo};
 
@@ -39,8 +40,12 @@ fn a_commit_that_is_no_commit_of_the_library_is_refused() {
         let error = library.plan(&project, "a", to).unwrap_err();
 
         let unknown = asked("a", hostile).refused(CommitProblem::NotHeld);
-        assert_eq!(error, UpdateError::CommitPin(unknown));
+        assert_eq!(error, refused_by_plan(unknown));
     }
+}
+
+fn refused_by_plan(refusal: CommitPinRefusal) -> UpdateError {
+    UpdateError::Plan(ApplyError::Library(LibraryError::CommitPin(refusal)))
 }
 
 fn asked<'a>(template: &'a str, commit: &'a str) -> CommitPin<'a> {
@@ -61,7 +66,7 @@ fn an_abbreviation_that_fits_several_commits_is_refused_as_ambiguous() {
     let error = library.plan(&library.applied(), "a", to).unwrap_err();
 
     let ambiguous = asked("a", SHARED_PREFIX).refused(CommitProblem::Ambiguous);
-    assert_eq!(error, UpdateError::CommitPin(ambiguous));
+    assert_eq!(error, refused_by_plan(ambiguous));
 }
 
 // catches: the recorded pin of a template that stays, a commit the library does not hold or

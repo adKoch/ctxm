@@ -28,7 +28,7 @@ fn pin_in_draft(sandbox: &ApplySandbox, commit: &str) {
 
 /// Asks for the draft's preview and expects the refusal to be the line `ctxm draft show`
 /// prints, naming `game-code`, with the home and the library as they were.
-fn refused_as_draft_show_refuses(sandbox: &ApplySandbox) {
+fn refused_as_draft_show_refuses(sandbox: &ApplySandbox, problem: &str) {
     let server = Served::start(sandbox);
     let (home, library) = (
         snapshot_of(sandbox.home()),
@@ -43,6 +43,7 @@ fn refused_as_draft_show_refuses(sandbox: &ApplySandbox) {
     let message = refused["message"].as_str().unwrap();
     let named = "template `game-code`: the project pins the template to the commit";
     assert!(message.starts_with(named), "{message}");
+    assert!(message.contains(problem), "{message}");
     let shown = stderr_of(&sandbox.run(&["draft", "show"]));
     assert!(shown.contains(&format!("error: {message}\n")), "{shown}");
     assert_eq!(snapshot_of(sandbox.home()), home);
@@ -57,7 +58,7 @@ fn a_draft_pin_that_is_a_tag_objects_id_is_refused_naming_the_template() {
     let tag_object = tag_object_on_head(&sandbox.library);
     pin_in_draft(&sandbox, &tag_object);
 
-    refused_as_draft_show_refuses(&sandbox);
+    refused_as_draft_show_refuses(&sandbox, "which the library does not hold");
 }
 
 /// catches: the API's refusal of a draft pin that two commits share naming no template, or
@@ -68,5 +69,5 @@ fn a_draft_pin_of_digits_two_commits_share_is_refused_naming_the_template() {
     let digits = commit_sharing_digits_with_head(&sandbox.library);
     pin_in_draft(&sandbox, &digits);
 
-    refused_as_draft_show_refuses(&sandbox);
+    refused_as_draft_show_refuses(&sandbox, "which is ambiguous in the library");
 }

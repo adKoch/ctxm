@@ -10,7 +10,7 @@ use std::fmt;
 use crate::history::{check_version_pins, AppliedTemplate, History, TemplatePin};
 use crate::library::{escaped, Library, Releases, TemplateName, Version};
 
-use crate::apply::{self, pinned_to, ApplyError};
+use crate::apply::{self, pinned_to};
 
 use super::{ScopedUpdate, UpdateError, UpdateTo};
 
@@ -82,8 +82,8 @@ impl Chosen {
         let releases = Releases::of_template(mover.library.releases, &name)?;
         let pin = match to {
             UpdateTo::Latest => latest_pin(&releases, mover.opened),
-            UpdateTo::Version(version) => version_pin(&releases, &template.name, version)?,
-            UpdateTo::Commit(text) => commit_pin(mover.library, &template.name, text)?,
+            UpdateTo::Version(version) => apply::version_pin(&releases, &template.name, version)?,
+            UpdateTo::Commit(text) => apply::commit_pin(mover.library, &template.name, text)?,
         };
         self.downgrades.extend(downgrade(&releases, template, &pin));
         self.pins.push(AppliedTemplate {
@@ -99,27 +99,6 @@ fn latest_pin(releases: &Releases, library_commit: &str) -> TemplatePin {
         Some(release) => pinned_to(release),
         None => TemplatePin::Commit(library_commit.to_string()),
     }
-}
-
-fn version_pin(
-    releases: &Releases,
-    template: &str,
-    version: &Version,
-) -> Result<TemplatePin, UpdateError> {
-    apply::version_pin(releases, template, version).map_err(UpdateError::Plan)
-}
-
-/// The commit `text` names for `template`, by its full id: a branch, a tag or a revision names
-/// none.
-fn commit_pin(
-    library: Library<'_>,
-    template: &str,
-    text: &str,
-) -> Result<TemplatePin, UpdateError> {
-    apply::commit_pin(library, template, text).map_err(|error| match error {
-        ApplyError::CommitPin(refusal) => UpdateError::CommitPin(*refusal),
-        other => UpdateError::Plan(other),
-    })
 }
 
 /// The move from `template`'s version to the older version `pin` names, if it is one; a move

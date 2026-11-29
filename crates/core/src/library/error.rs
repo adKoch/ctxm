@@ -5,11 +5,11 @@
 //! line (`problem_inside` with `Names::OneLine`).
 
 mod entry_problem;
-mod names;
 mod sentences;
 
 use std::fmt;
 
+use super::names::Names;
 use super::paths::PathProblem;
 use super::releases::CommitPinRefusal;
 use super::store::StoreError;
@@ -17,7 +17,6 @@ use super::variables::VariableProblem;
 use super::version::{TemplateReference, Version};
 
 pub use entry_problem::EntryProblem;
-pub(crate) use names::Names;
 use sentences::{
     bad_entry, bad_variable, cycle, invalid_toml, refused_name, unknown_template, unknown_version,
 };
@@ -25,7 +24,8 @@ use sentences::{
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LibraryError {
     Store(StoreError),
-    /// A commit the project pins a template to that the library cannot open (`CommitPinRefusal`).
+    /// A template's commit pin the library cannot open, whether the project records it or it is
+    /// asked for now (`--commit`, a request): `CommitPinRefusal`.
     CommitPin(CommitPinRefusal),
     /// The name asked for is not a canonical template name. For a name followed by a version
     /// (`<name>@<version>`) it is the name alone, and `version` is what was read after its last

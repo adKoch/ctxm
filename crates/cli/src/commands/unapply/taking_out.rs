@@ -7,7 +7,7 @@
 mod review;
 
 use ctxm_core::history::{AppliedTemplate, History};
-use ctxm_core::library::{CommitPin, CommitProblem, Library, PinOrigin};
+use ctxm_core::library::{CommitPin, CommitProblem, Library, LibraryError, PinOrigin};
 use ctxm_core::unapply::{self, pin_after, plan_unapplying, TakeOut};
 use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::{GitLibrary, OpenError};
@@ -64,7 +64,7 @@ fn pin_refused(template: &str, error: OpenError) -> CliError {
         commit,
         origin: PinOrigin::Recorded,
     };
-    CliError::Failed(pin.refused(problem).to_string())
+    CliError::Failed(LibraryError::CommitPin(pin.refused(problem)).to_string())
 }
 
 /// One template taken out: the library at the others' pin, the template with its pin, the

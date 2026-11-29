@@ -67,7 +67,7 @@ fn a_branch_or_revision_is_not_a_commit() {
         commit: "HEAD~1",
         origin: PinOrigin::Asked,
     };
-    let unknown = ApplyError::CommitPin(Box::new(pin.refused(CommitProblem::NotHeld)));
+    let unknown = ApplyError::Library(LibraryError::CommitPin(pin.refused(CommitProblem::NotHeld)));
     assert_eq!(refused, unknown);
 }
 

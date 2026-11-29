@@ -16,10 +16,11 @@ Which pin a template is applied or drafted at, and how a draft holds it (behavio
 ## Choosing the pin (`apply/pin.rs`)
 `choose_pin(library, template, &UpdateTo)` gives the `TemplatePin`: `Latest` is the first release (none:
 `NeverReleased`), `Version(v)` its release (none: `Library(UnknownVersion)`), `Commit(text)` the full id an asked
-`CommitPin` resolves (`commit_pin(library, template, text)`; a commit it cannot open is `ApplyError::CommitPin`, naming
-the template, `../../../library/versions/port/commit-pins.md`). A name without releases that the library as it is now
-lacks too is `Library(UnknownTemplate)`, checked first, so a typo is never advised to be released. The update chooses
-with the same `version_pin` and `commit_pin`; only a latest of none differs (`../update/pins.md`: a commit pin there).
+`CommitPin` resolves (`commit_pin(library, template, text)`; a commit it cannot open is
+`ApplyError::Library(LibraryError::CommitPin)`, naming the template, `../../../library/versions/port/commit-pins.md`).
+A name without releases that the library as it is now lacks too is `Library(UnknownTemplate)`, checked first, so a
+typo is never advised to be released. The update chooses with the same `version_pin` and `commit_pin`; only a latest
+of none differs (`../update/pins.md`: a commit pin there).
 
 ## Applying (`apply/pinned.rs`)
 `plan_applying_to(library, project, &PinnedApply { request, to })` chooses the pin, then plans: a first template through
