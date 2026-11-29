@@ -792,3 +792,4 @@ file at the RC.
   - `rollback-failures-visible` (a failed rollback in a library write is silent): it changes what errors say across several writes and is no regression of 0.8; it goes to the owner at the RC as a known defect with the other B rows.
   - A (97): to the planner after the RC, as cleanup items grouped by area (the sort's seven groups); the library repository's rows as their own plan. They change no behaviour, so the RC does not wait for them.
   - B (77): into the RC report as the owner's questions, with the sort's one-line question each; those already ruled "owner at the RC" are among them.
+- 2026-11-29 14:50 6A merged (32f1dcd5, 1 round, reviewer PASS; release build prints `ctxm 0.8.0`; the owner's installed ctxm is untouched).
