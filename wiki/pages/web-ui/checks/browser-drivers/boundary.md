@@ -1,18 +1,17 @@
 ---
-covers: [scripts/browser/lib/chromium.mjs, scripts/browser/lib/browser-surroundings.mjs, scripts/browser/lib/kill-check.mjs, scripts/browser/lib/children.mjs, scripts/browser/lib/guards.mjs, scripts/browser/lib/listeners.mjs, scripts/browser/lib/at-exit.mjs, scripts/browser/lib/processes.mjs, scripts/browser/lib/server.mjs, scripts/browser/tests/**, scripts/browser-check.sh, scripts/lib/script-tests.sh]
-reviewed: 2026-11-27
+covers: [scripts/browser/lib/chromium.mjs, scripts/browser/lib/browser-surroundings.mjs, scripts/browser/lib/kill-check.mjs, scripts/browser/lib/children.mjs, scripts/browser/lib/guards.mjs, scripts/browser/lib/listeners.mjs, scripts/browser/lib/at-exit.mjs, scripts/browser/lib/processes.mjs, scripts/browser/lib/server.mjs, scripts/browser/tests/**, scripts/browser/fixtures/**, scripts/browser-check.sh, scripts/lib/script-tests.sh]
+reviewed: 2026-11-29
 ---
 # The browser check's boundary
 
-The check starts browsers and servers and answers for their processes, so it crosses a trust boundary (`CLAUDE.md`,
-Security); this page says what keeps it in and what a change must keep. The pipe, the children's end and their
+The check starts browsers and servers, so it crosses a trust boundary (`CLAUDE.md`,
+Security); this page says what keeps it in and must stay. The pipe, the children's end and their
 limits: `pipe-and-children.md`; the second reading and the kill check: `kill-check.md`.
 
 ## What the start gives the browser
 - The binary is `CTXM_CHROMIUM`, refused unless it is `/nix/store/<hash>-chromium-<version>/bin/chromium`, the form
   the `browser` shell exports. It is started by `CTXM_SETPRIV`, refused unless it is
-  `/nix/store/<hash>-util-linux-minimal-<version>-bin/bin/setpriv`. `startBrowser` refuses any other of
-  either. Nothing is looked up on `PATH`.
+  `/nix/store/<hash>-util-linux-minimal-<version>-bin/bin/setpriv`. Nothing is looked up on `PATH`.
 - `--remote-debugging-pipe`: DevTools on two descriptors only the browser gets. The check opens no port.
 - A fresh profile and home inside the driver's folder under `.cache/browser-check/`, refused elsewhere, and a
   temporary folder in `/tmp`: the browser makes a socket there and a socket's path holds 108 bytes, so a long
@@ -46,6 +45,7 @@ limits: `pipe-and-children.md`; the second reading and the kill check: `kill-che
   `scripts/lib/script-tests.sh` (the files: `extending.md`). The entry script runs them first; one missing, failing
   or empty starts no browser.
 - Two runs share nothing: port 0 for the server, a pipe per browser, a run folder from `mkdtemp`.
+- **A fixture deletes only inside its root's library** (`clashes.mjs`, `libraryFile`).
 
 ## Limits
 - A KILL's leftovers, a KILL that comes too early, the socket a browser keeps: `pipe-and-children.md`.

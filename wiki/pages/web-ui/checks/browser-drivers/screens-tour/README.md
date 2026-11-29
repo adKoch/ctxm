@@ -29,7 +29,7 @@ ask of each, in the flake's Chromium; this page says what they check and how to 
   check must see it, or a check gone blind would pass every run. `look` also expects the two schemes to paint the
   page differently, and the phone's window to be 360 px wide.
 
-## Seeded breaks they failed on (2026-11-27)
+## Seeded breaks they failed on (2026-11-27, the tour of 14 screens; it has 18 since 2026-11-29)
 Each break was a script injected into every document of the tab (`Page.addScriptToEvaluateOnNewDocument`):
 - a reload that replaced the address with `#/library`: `addresses` failed 13 reloads and every step back and
   forward (39 verdicts, in 39 s);

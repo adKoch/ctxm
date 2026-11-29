@@ -2,9 +2,10 @@
 covers: [scripts/browser/fixtures/hostile.mjs, scripts/browser/fixtures/clashes.mjs, scripts/browser/drivers/hostile-names.mjs, scripts/browser/drivers/template-versions.mjs, scripts/browser/drivers/clash-warning.mjs, scripts/browser/lib/**]
 reviewed: 2026-11-29
 ---
-# Hostile names and driving tricks
+# Hostile names, versions and clashes, and driving tricks
 
-What the hostile-names driver builds and shows, and the tricks that make a page driver work.
+What the hostile-names, template-versions and clash-warning drivers build and show, and the tricks that make a page
+driver work.
 
 ## Hostile names
 - The library refuses a template target holding RLO or ZWSP ("a control or invisible character") but accepts NBSP, so
