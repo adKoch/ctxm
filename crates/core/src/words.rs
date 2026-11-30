@@ -4,10 +4,10 @@
 //! goes into `docs/cli.md` and `docs/api/openapi.yaml` too. The words of a plan's clash warning
 //! are in `words/clash.rs`.
 //!
-//! An enum whose words the API sends has its `name` written inside `fixed_words!`
-//! (`words/fixed_words.rs`), which lists them as `WORDS`; the server's contract test `words.rs`
-//! compares that list with the contract's enum and the web type. The marks are older: they keep
-//! `CodeRisk::ALL` and the test of it in `words/tests.rs`.
+//! An enum whose words a test compares with the contract has its `name` written inside
+//! `fixed_words!` (`words/fixed_words.rs`), which lists them as `WORDS`; the server's contract
+//! test `words.rs` compares that list with the contract's enum and the web type. The marks are
+//! older: they keep `CodeRisk::ALL` and the test of it in `words/tests.rs`.
 
 mod clash;
 mod fixed_words;
