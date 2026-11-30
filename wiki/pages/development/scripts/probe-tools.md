@@ -9,7 +9,7 @@ and refuses is in `docs/scripts.md` (Probe tools).
 
 - A probe tool is a probe kept as a script, because its question comes back and no saved test can hold it: no test
   builds ctxm 0.7.0, and every test reads `ctxm` through a pipe. It reports on the tree as it is, and has no saved
-  test of its own (`../../testing/helper-tools.md`).
+  test of its own (`../../testing/helper-tools/probes.md`).
 - When to run each: `when-to-run.md`.
 
 ## Reading the code
@@ -48,7 +48,7 @@ The colour probe came second and is the example to copy.
 - It needs no new flake input or tool and fetches nothing itself: `cargo` runs `--offline`. Only Nix downloads, what
   a tag's locks pin, before the budget.
 - It is no step of `check.sh` and is named in no list of tests. A question a test can hold becomes a test
-  (`../../testing/helper-tools.md`, From probe to test).
+  (`../../testing/helper-tools/probes.md`, From probe to test).
 - `probe-0.7-project.sh` rewrites no path before it compares: 0.7.0 runs where the fixture's home stood.
 - The fixture crate is never built inside `scripts/`: the tree gets no second `Cargo.lock` and no `target/`.
 - The colour probe judges only the runs where no colour may show; what a terminal shows depends on the command.

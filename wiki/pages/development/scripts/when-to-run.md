@@ -23,6 +23,7 @@ The situation each script is for; what a script does is in `docs/scripts.md`.
 | The web UI in a real browser (a milestone) | `scripts/browser-check.sh [driver ...]`, outside `check.sh` (`../../web-ui/checks/browser-drivers/README.md`) |
 | A text of the 0.7 project fixture (`tests/e2e/src/legacy_sandbox.rs`) is about to change, and after | `scripts/probe-0.7-project.sh`: the fixture against what ctxm 0.7.0 leaves; a probe, outside `check.sh` (`probe-tools.md`) |
 | What `ctxm` paints on a terminal, with `NO_COLOR`, through a pipe | `scripts/probe-terminal-colour.sh [ctxm arguments]`; a probe, outside `check.sh` (`probe-tools.md`) |
+| A text must hold a character it may not show raw (a bidirectional control, a zero-width space) | `scripts/write-code-point.sh <file> <line> <code point>`: the character from its hex code point, since a tool input turns `\uXXXX` into the character (`docs/scripts.md`, Writing a code point) |
 | A command's `--help` or the exit codes in `docs/cli.md` changed | `scripts/test.sh --crate ctxm-e2e --test cli_templates`: the exit-code lines come from one table in `crates/cli/src/exit.rs`, and the test fails when `docs/cli.md` lacks one of them; change both together (`../../cli/output-and-exit-codes/README.md`) |
 | A release binary | `nix build` (`../packaging/README.md`) |
 | `ctxm` on your `PATH` | `scripts/install.sh [folder]` (`../packaging/README.md`) |

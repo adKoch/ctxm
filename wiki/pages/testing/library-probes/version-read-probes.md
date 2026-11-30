@@ -8,7 +8,7 @@ What to probe when `ReleaseStore` on `GitLibrary` changes (REQ-010): how release
 commit is opened.
 
 Contract: `../../core/library/versions/port/reading.md`; behaviour: `../../core/library/versions/port/git-adapter.md`.
-Fixtures: `../helper-tools.md`; tests: `tests/e2e/tests/git_adapter_{release,commit}*.rs`.
+Fixtures: `../helper-tools/tools.md`; tests: `tests/e2e/tests/git_adapter_{release,commit}*.rs`.
 - libgit2: beside one tag name git refuses (`coding@2.0^{}`, `..`, a space) `tag_names` is empty and `tag_foreach`
   stops, silently. A tag whose name git refuses is no release, so the listing leaves it out before reading it.
   `references_glob("refs/tags/*")` lists all, nested too; its `names()` panics on a non-UTF-8 name. It skips a tag file

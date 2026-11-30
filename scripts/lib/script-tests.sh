@@ -48,6 +48,7 @@ readonly SCRIPT_TESTS=(
   scripts/lib/tests/script-checks.test.mjs
   scripts/lib/tests/script-tests.test.mjs
   scripts/lib/tests/shell-entry.test.mjs
+  scripts/lib/tests/write-code-point.test.mjs
 )
 
 # Ends the script with one `error:` line unless the folder (from the repository's root) holds every test file of the

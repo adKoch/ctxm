@@ -5,7 +5,7 @@ reviewed: 2026-11-30
 # Release fixtures
 
 The e2e library's builders for a library with releases, honest or hostile, a release stored through the git adapter and
-a project locked by 0.7 (REQ-010); the tools table is `../helper-tools.md`.
+a project locked by 0.7 (REQ-010); the tools table is `../helper-tools/tools.md`.
 
 One call per case. A release call takes the library and a `ReleaseTag`: `ReleaseTag::on(&commit, "coding", "2.0")` is a
 hand-made tag without a time, `.at(100)` adds one.
