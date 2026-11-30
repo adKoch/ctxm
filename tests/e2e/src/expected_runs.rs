@@ -1,8 +1,8 @@
 //! The runs most tests of a command make in a project of an `ApplySandbox`: a step that must
 //! succeed (`ok`, or `agreed` when it asks), and a refusal that must leave the project and the
 //! library as they were (`refused`, or `refused_naming` when stderr must also say why), or the
-//! whole home and the library when the refusal had a Yes ready (`refused_despite_yes`). The library sits outside the
-//! home, so it is compared on its own.
+//! whole home and the library when the refusal had a Yes ready (`refused_despite_yes`). The
+//! library sits outside the home, so it is compared on its own.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

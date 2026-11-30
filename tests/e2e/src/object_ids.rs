@@ -5,16 +5,21 @@
 //! Every abbreviation here has at least four digits and fits exactly the objects the helper
 //! made it for: a longer one is taken where the head's first four are also another object's.
 //! The helpers that abbreviate the head take only a library whose commits are signed at a fixed
-//! second (`LibraryRepo::signing_at_a_fixed_second`) and that holds no object the clock signed, so
-//! its ids, and the digits, are the same on every run and no test fails for the clock's choice of an id.
+//! second (`LibraryRepo::signing_at_a_fixed_second`) and that holds no commit or tag object signed
+//! later (`clock_guard`), so no test fails for the clock's choice of an id. The guard reads
+//! signatures only: a fixture keeps its other bytes the same on every run as well (no blob holding
+//! a temporary path, say), and what a test stores after a helper returns is its own.
 //!
 //! A search for n digits expects about 16^n hashes and stops at 16^(n+1): 16^5 for four digits,
 //! 16^6 (about 16.8 million) for five, the most handed out. A search runs out about once in e^16.
 
+mod clock_guard;
+
 use git2::{ObjectType, Oid};
 
-use crate::library_repo::{LibraryRepo, FIXED_SECOND};
+use crate::library_repo::LibraryRepo;
 use crate::release_tags::{release, ReleaseTag};
+use clock_guard::assert_no_object_signed_by_the_clock;
 
 /// The fewest digits a commit id may be written with.
 const FEWEST_DIGITS: usize = 4;
@@ -79,8 +84,9 @@ pub fn blobs_sharing_digits_no_commit_has(library: &LibraryRepo) -> String {
 }
 
 /// The first digits of the head, as many as it takes for no other object to start with them.
-/// Panics when an object of the library is signed after `FIXED_SECOND` (the clock signed it), and when another object shares the
-/// head's first `MOST_DIGITS`: with fixed ids that fails on every run, never by chance.
+/// Panics when a commit or tag object of the library is signed after `FIXED_SECOND`
+/// (`clock_guard`), and when another object shares the head's first `MOST_DIGITS`: with fixed ids
+/// that fails on every run, never by chance.
 pub fn digits_only_the_head_has(library: &LibraryRepo) -> String {
     assert_no_object_signed_by_the_clock(library);
     let head = library.head();
@@ -91,35 +97,6 @@ pub fn digits_only_the_head_has(library: &LibraryRepo) -> String {
             "the fixture's fixed ids collide: another object starts with the first \
              {MOST_DIGITS} digits of the head {head}; change the fixture's files or messages"
         ),
-    }
-}
-
-/// Every commit and tag object is signed at or before `FIXED_SECOND`: the fixture's commits at it,
-/// the helpers' objects and tags earlier. One the clock signed is later, and its id would change
-/// from run to run, with the digits made from it.
-fn assert_no_object_signed_by_the_clock(library: &LibraryRepo) {
-    let repository = library.repository();
-    let objects = repository.odb().expect("the object store");
-    objects
-        .foreach(|id| {
-            let object = repository.find_object(*id, None).expect("a stored object");
-            let signed = signing_second(&object);
-            assert!(
-                signed.is_none_or(|second| second <= FIXED_SECOND),
-                "object {id} is signed by the clock: build the fixture with \
-                 `signing_at_a_fixed_second` and add nothing the clock signs"
-            );
-            true
-        })
-        .expect("every object read");
-}
-
-/// The second a commit or a tag object is signed at; none for any other object.
-fn signing_second(object: &git2::Object<'_>) -> Option<i64> {
-    match object.kind() {
-        Some(ObjectType::Commit) => object.as_commit().map(|c| c.committer().when().seconds()),
-        Some(ObjectType::Tag) => object.as_tag()?.tagger().map(|t| t.when().seconds()),
-        _ => None,
     }
 }
 

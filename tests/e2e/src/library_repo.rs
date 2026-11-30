@@ -1,4 +1,5 @@
-//! A throwaway git repository that plays the user's library, built with `git2` only (never the `git` binary).
+//! A throwaway git repository that plays the user's library, built with `git2` only (never the
+//! `git` binary), and the library's layout (`layout`).
 
 use std::fs;
 use std::os::unix::fs::{symlink, PermissionsExt};
@@ -9,30 +10,15 @@ use ctxm_library_git::GitLibrary;
 use git2::{IndexAddOption, Repository, Signature, StatusOptions, Time};
 use tempfile::TempDir;
 
-/// The library's folder of templates, as a repository path.
-pub const TEMPLATES_FOLDER: &str = "local/templates";
+mod layout;
 
-/// The library's folder of fragments, as a repository path.
-pub const FRAGMENTS_FOLDER: &str = "local/fragments";
-
-/// Where the library keeps a template's files, as a repository path.
-pub fn template_folder(template: &str) -> String {
-    format!("{TEMPLATES_FOLDER}/{template}")
-}
-
-/// Where the library keeps a template's `template.toml`, as a repository path.
-pub fn manifest_path(template: &str) -> String {
-    format!("{}/template.toml", template_folder(template))
-}
-
-/// Where the library keeps a fragment, `path` taken from the fragments folder, as a repository
-/// path.
-pub fn fragment_path(path: &str) -> String {
-    format!("{FRAGMENTS_FOLDER}/{path}")
-}
+pub use layout::{
+    fragment_path, manifest_path, template_folder, FRAGMENTS_FOLDER, TEMPLATES_FOLDER,
+};
 
 /// The second `signing_at_a_fixed_second` signs every commit at: in 2023, before any run, so a
-/// commit the clock signs later in a test is newer, as it would be.
+/// commit the clock signs later in a test is newer, as it would be. A fixture's own fixed
+/// seconds stay at or below it, as the head helpers take a later second for the clock's.
 pub const FIXED_SECOND: i64 = 1_700_000_000;
 
 pub struct LibraryRepo {
@@ -72,7 +58,8 @@ impl LibraryRepo {
         &self.repository
     }
 
-    /// The library's own user, as `init` names it, signing at that second.
+    /// The library's own user, as `init` names it, signing at that second: at most
+    /// `FIXED_SECOND` in a library a head helper of `object_ids` is given.
     pub fn signature_at(&self, seconds: i64) -> Signature<'static> {
         let owner = self.repository.signature().expect("the library's user");
         let (name, email) = (

@@ -3,7 +3,9 @@
 use ctxm_core::library::{compose_copy, CopyPlan, Library, LibraryStore, LibraryWriter, Manifest};
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok, views, SKILL_SCRIPT};
 use ctxm_e2e::copy_support::copy_request as request;
-use ctxm_e2e::library_repo::{fragment_path, manifest_path, LibraryRepo};
+use ctxm_e2e::library_repo::{
+    fragment_path, manifest_path, LibraryRepo, FRAGMENTS_FOLDER, TEMPLATES_FOLDER,
+};
 
 fn copy_my_game(library: &LibraryRepo, commit: &str) -> (CopyPlan, String) {
     let opened = library.open_at(commit);
@@ -134,7 +136,12 @@ fn the_copy_is_exactly_one_commit_naming_the_sources_and_holding_only_new_files(
         "{changed:?}"
     );
     assert_eq!(changed.len(), plan.fragments.len() + 1);
-    assert!(changed.iter().all(|(_, path)| path.starts_with("local/")));
+    let in_the_layout = |path: &str| {
+        [TEMPLATES_FOLDER, FRAGMENTS_FOLDER]
+            .iter()
+            .any(|folder| path.starts_with(&format!("{folder}/")))
+    };
+    assert!(changed.iter().all(|(_, path)| in_the_layout(path)));
 }
 
 #[test]

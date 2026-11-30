@@ -44,8 +44,8 @@ For a command that writes the library from a plan the owner reviews:
 2. A binary test in `cli_template_release_refusals.rs`: `assert_refused(&sandbox, arguments, reason)` answers `y`,
    checks exit 1, one `error:` line holding `reason`, and the library folder byte for byte. A case about what the
    process is given (stdin and its timing, stdout, an argument's bytes, the environment) goes in
-   `cli_template_release_streams.rs`, with `command_with_os_arguments`, `answered` (`apply_sandbox`), and `read_until` for a
-   change made while the question waits.
+   `cli_template_release_streams.rs`, with `command_ending_with_os_argument`, `answered` (`apply_sandbox`), and
+   `read_until` for a change made while the question waits.
 3. Its words in the refusal paragraph of `docs/cli.md`.
 
 **Worked example:** the name the library cannot use beside a tag that is no release (`NameRefusal::BesideTag`, from 3G).
