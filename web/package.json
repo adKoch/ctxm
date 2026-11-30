@@ -1,6 +1,6 @@
 {
   "name": "ctxm-web",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "The ctxm web UI: a client of the local server's API (docs/api/openapi.yaml)",
   "license": "Apache-2.0",
