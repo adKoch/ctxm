@@ -23,13 +23,13 @@ pub(crate) fn read_listed_once<T>(library: Library<'_>, read: impl FnOnce(Librar
 /// template gets what the store's own `list_releases` would answer, its error included; a
 /// commit is opened by the store as ever. It lives for one read of the library: a release
 /// stored after the first listing is not seen.
-pub(crate) struct ListedOnce<'a> {
+struct ListedOnce<'a> {
     store: &'a dyn ReleaseStore,
     listed: OnceCell<Result<AllReleases, StoreError>>,
 }
 
 impl<'a> ListedOnce<'a> {
-    pub(crate) fn of(store: &'a dyn ReleaseStore) -> Self {
+    fn of(store: &'a dyn ReleaseStore) -> Self {
         Self {
             store,
             listed: OnceCell::new(),

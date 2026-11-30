@@ -1,5 +1,5 @@
-//! The clashes of a project or a plan, one group per pair of pins (main's decision, from 4B's inspection):
-//! the pair is named once, its entries under it.
+//! The clashes of a project or a plan, one group per pair of pins (main's decision, from 4B's
+//! inspection): the pair is named once, its entries under it.
 
 use super::message::{named, remedied};
 use super::{Clash, Remedy};

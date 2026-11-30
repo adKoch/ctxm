@@ -74,7 +74,7 @@ fn releases_of<'a>(
     if let Some(linked) = find(templates, link.name()) {
         return Ok(Cow::Borrowed(&linked.releases));
     }
-    let name = TemplateName::parse(link.name())?;
+    let name = TemplateName::of_reference(link);
     Ok(Cow::Owned(Releases::of_template(library.releases, &name)?))
 }
 

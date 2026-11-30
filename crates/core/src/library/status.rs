@@ -27,8 +27,8 @@ use template_releases::TemplateReleases;
 /// written as a version, is no failure. A store that cannot be read (a release whose commit is
 /// lost included) and a template name the store gives that is refused end the status.
 ///
-/// The store lists its releases once for the whole status (`ListedOnce`), whatever the number of
-/// templates and links.
+/// The store lists its releases once for the whole status (`read_listed_once`), whatever the
+/// number of templates and links.
 pub fn library_warnings(library: Library<'_>) -> Result<Vec<LibraryWarning>, LibraryError> {
     read_listed_once(library, warnings_listed)
 }

@@ -27,7 +27,7 @@ pub fn show(
 ) -> Result<ExitStatus, CliError> {
     let reference = TemplateReference::parse(template)?;
     let library = open_library(environment, output)?;
-    let flattened = flatten_at(Library::of(&library), &reference)?;
+    let flattened = flatten_at(Library::of(&library), &reference)?.flattened;
     let releases = Releases::of_template(&library, &TemplateName::parse(reference.name())?)?;
     if output.is_porcelain() {
         porcelain::flattened(&flattened)

@@ -1,7 +1,7 @@
 //! A template that links another without a version is unversioned only once releasing it would
 //! write a newer version of that link (main's decision 1 on 3F), and says so.
 
-use super::{content, version, warnings, MemoryLibrary, MemoryStore};
+use super::{content, unreleased, version, warnings, MemoryLibrary, MemoryStore};
 use crate::library::{ChangeSinceLatest, LibraryWarning};
 
 const LINKS_CODING: &str = "[[entry]]\nlink = \"coding\"\n";
@@ -98,8 +98,9 @@ fn links_all_left_without_a_version_by_the_release_are_no_edit() {
 
     let warned = warnings(&library);
 
-    assert!(
-        warned.contains(&python_unversioned(ChangeSinceLatest::NewerLinks)),
-        "{warned:?}"
-    );
+    let expected = [
+        unreleased("coding"),
+        python_unversioned(ChangeSinceLatest::NewerLinks),
+    ];
+    assert_eq!(warned, expected);
 }

@@ -15,8 +15,9 @@ fn a_template_at_a_version_is_flattened_as_at_that_release() {
 
     let flattened = flatten_at(library.library(), &reference("coding@2.0")).unwrap();
 
-    assert_eq!(flattened.template, "coding@2.0");
+    assert_eq!(flattened.flattened.template, "coding@2.0");
     let targets: Vec<_> = flattened
+        .flattened
         .entries
         .iter()
         .map(|entry| &entry.target)
@@ -27,6 +28,7 @@ fn a_template_at_a_version_is_flattened_as_at_that_release() {
     );
     let at_release = library.at_release();
     assert!(flattened
+        .flattened
         .entries
         .iter()
         .all(|entry| entry.read_from == at_release));
@@ -40,7 +42,10 @@ fn a_template_without_a_version_is_flattened_as_flatten_does() {
 
     let flattened = flatten_at(library.library(), &reference("coding")).unwrap();
 
-    assert_eq!(*flattened, flatten(library.library(), "coding").unwrap());
+    assert_eq!(
+        flattened.flattened,
+        flatten(library.library(), "coding").unwrap()
+    );
     assert_eq!(flattened.release, None);
 }
 

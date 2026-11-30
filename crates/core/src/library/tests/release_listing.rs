@@ -9,8 +9,8 @@ use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
 use super::version_support::version;
 use crate::library::{
-    open_version, AllReleases, LibraryAtCommit, OpenCommitError, Release, ReleaseStore, Releases,
-    StoreError, TemplateName, TemplateReference,
+    open_release, open_version, AllReleases, LibraryAtCommit, OpenCommitError, Release,
+    ReleaseStore, Releases, StoreError, TemplateName, TemplateReference,
 };
 
 fn listed(releases: &Releases) -> Vec<String> {
@@ -98,6 +98,24 @@ fn a_release_whose_commit_the_library_lost_is_an_error_of_the_store() {
     let message = error.expect("an error, not a library").to_string();
     assert!(message.contains("`coding@2.0` was released at the commit"));
     assert_eq!(message.lines().count(), 1);
+}
+
+// catches: a release whose commit is gone, opened directly from the release a listing gave,
+// answered without the version and the commit its words name, or as the library as it is now.
+#[test]
+fn opening_a_listed_release_whose_commit_is_lost_names_the_version_and_the_commit() {
+    let library = MemoryLibrary::new(holding_coding("")).with_lost_release("coding", "2.0");
+    let at = reference("coding@2.0");
+    let release = library.list_releases("coding").unwrap().remove(0);
+
+    let error = open_release(&library, &at, &release).err();
+
+    let expected = format!(
+        "`coding@2.0` was released at the commit `{}`, which the library no longer holds; restore \
+         that commit from a copy of the library, since a released version is read only there",
+        "f".repeat(40)
+    );
+    assert_eq!(error, Some(StoreError(expected)));
 }
 
 /// A store that records each name it is asked for.

@@ -12,8 +12,8 @@ use crate::library::store::{LibraryStore, StoreError};
 /// nothing else.
 pub trait ReleaseStore {
     /// Every release of the template, one per version, in any order: the core orders them
-    /// (`Releases::of_template`). Empty when the template has no release, whether or not the library
-    /// holds the template.
+    /// (`Releases::of_template`). Empty when the template has no release, whether or not the
+    /// library holds the template.
     ///
     /// A release is what the store keeps under exactly `<template>@<version>`, as
     /// `TemplateReference::parse` reads it. Anything else is left out, never repaired: a text
@@ -26,7 +26,7 @@ pub trait ReleaseStore {
     /// Every release the library holds, of every template, from one reading of the store: for
     /// each template what `list_releases` answers for it, its error included, so a release that
     /// cannot be read fails its own template and no other. A caller that asks about many
-    /// templates reads the store once this way (`ListedOnce`). The error returned here is the
+    /// templates reads the store once this way (`read_listed_once`). The error returned here is the
     /// one every `list_releases` would give: the store cannot list its releases at all.
     fn list_all_releases(&self) -> Result<AllReleases, StoreError>;
 
