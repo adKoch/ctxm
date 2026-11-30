@@ -345,3 +345,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 08:32: AD-F2 inspection r2: 1 blocking (doc step 1's cp -r copies a symlinked store path as a link, so later steps write the real store), 10 nits. Fix round 2 queued = round 3 of 3 (the last before the owner). Queue: AD-F2 fix r2, 7D, 7E.
 - 08:36: 7N fix r1 done (0cdde057; boundary.md split with a sibling page, fact restored). Inspector r2. Ruling on nit 5 logged. AD-F2 fix round 2 (round 3 of 3) → problem-solver. Queue: 7D, 7E.
 - 08:37: 7K submitted (e95a2698, 1ffe3993); two rulings logged (first-run Nix download of 0.7.0's pinned inputs accepted, told to the owner). Inspector ∥ reviewer r1. 7D started.
+- 08:38: 7F fix r1 done (7b540e55; probe 521 lines identical to 0.8.0). Inspector r2 ∥ reviewer r2. 7E started. Writers: 7D, AD-F2 fix r2, 7E.
+- 08:40: 7K review r1 PASS (no findings; writes only under .cache, controls fail as they should). Waiting on its inspector.
+- 08:45: 7N MERGED (5ffb5d9f, check 140 s), 7F MERGED (9bcda506, check 112 s); audit 0; pushed; cleaned. Milestone 1 left: 7D, 7E (running). Then T-1. Milestone 2: 7K (waiting on inspector), 7M, 7P. Library: AD-F2 fix r2 (last round) running, AD-F3 after.
