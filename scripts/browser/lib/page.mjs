@@ -24,8 +24,10 @@ export function inPageScript(file) {
 export class Page {
   /** How a JavaScript dialog (alert, confirm, beforeunload) is answered: true accepts, false dismisses, null waits. */
   dialogAnswer = true;
-  /** Every dialog the page opened, oldest first (the parameters of `Page.javascriptDialogOpening`). */
-  /** @type {object[]} */
+  /**
+   * Every dialog the page opened, oldest first (the parameters of `Page.javascriptDialogOpening`).
+   * @type {object[]}
+   */
   dialogs = [];
 
   /** @param {import("./devtools.mjs").Tab} tab from openTab */

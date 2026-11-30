@@ -14,6 +14,17 @@ export const TOUR_FIXTURES = [emptyLibrary, conflictedProjects, hostileProject, 
 export const HOSTILE_SCREEN = "hostile project";
 
 /**
+ * Names in the driver's log how many entries of the tour its walk read, and fails a walk that skipped one. The count
+ * is compared with the length of the same list, so a tour that lost an entry still passes ("17 of 17").
+ * @param {import("../../lib/report.mjs").Report} report
+ * @param {number} read how many entries the driver's walk read
+ * @param {import("../../lib/screens.mjs").Screen[]} tour
+ */
+export function expectWholeTourRead(report, read, tour) {
+  report.expect(read === tour.length, `${read} of ${tour.length} entries of the tour read`);
+}
+
+/**
  * @param {import("../../fixtures/root.mjs").Root} root made by TOUR_FIXTURES
  * @returns {import("../../lib/screens.mjs").Screen[]} in the order of a visit
  */

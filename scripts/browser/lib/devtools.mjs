@@ -56,6 +56,7 @@ const CSP_COLLECTOR = `${CSP_VIOLATIONS}=[];document.addEventListener('securityp
  * @returns {DevTools}
  */
 export function connectDevTools({ toBrowser, fromBrowser }) {
+  /** @type {Pending} */
   const pending = { waiting: new Map(), closed: false };
   /** @type {DevToolsEvent[]} */
   const events = [];

@@ -21,7 +21,8 @@ The browser is the flake's, never the host's: the `browser` shell gives its path
 - Start the browser with `startBrowser` (`scripts/browser/lib/chromium.mjs`): `$CTXM_CHROMIUM --headless=new
   --remote-debugging-pipe --user-data-dir=<throwaway folder> about:blank`, by `setpriv` so the kernel ends it with the
   check. DevTools runs on two descriptors only the browser gets; no port is opened and nothing is read from its
-  stderr (`browser-drivers/pipe-and-children.md`; what else the start gives and checks: `browser-drivers/boundary.md`).
+  stderr (`browser-drivers/pipe-and-children.md`; what else the start gives and checks:
+  `browser-drivers/browser-start.md`).
 - `Target.createTarget`, then `Target.attachToTarget` with `flatten: true`; send page commands with that
   `sessionId`. Enable `Log`, `Runtime` and `Page`.
 - `Page.addScriptToEvaluateOnNewDocument` with a `securitypolicyviolation` listener that collects
