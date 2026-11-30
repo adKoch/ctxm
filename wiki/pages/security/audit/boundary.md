@@ -30,7 +30,7 @@ the controls, the hashes in `flake.lock` and the reviewed list decide (`../../ar
 | Git configuration (checkout, home, system, caller), a URL rewrite, SSH, a credential prompt, a proxy, a certificate store of the caller's or redirects reaching the refresh's question | not read: empty environment, empty home, a folder in no repository, HTTPS only, no redirects | `ask_upstream_head` |
 | A checkout path holding `:` (the ceiling would not hold) | refused before anything is asked | `require_ceiling_nameable` |
 
-Saved tests in `scripts/audit/tests/` (`../../testing/script-tests.md`) cover each row but the two audits, on
+Saved tests in `scripts/audit/tests/` (`../../testing/script-tests/README.md`) cover each row but the two audits, on
 stand-ins reading configuration as the real tools do; both scripts' tests also check that nothing outside `.cache/`
 was written (and, after a successful refresh, only `flake.lock`).
 

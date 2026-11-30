@@ -53,11 +53,13 @@ that matter per requirement, what is missing, and the pages the work will create
 maps are history and are not edited when a page is archived or moved.
 
 ## Splitting
-A full folder is split only when a page needs the room. References to the old `agents/` scripts stay as they are.
+A full folder is split only when a page needs the room. A split or moved page gets a row in `archive.md`. References
+to the old `agents/` scripts stay as they are.
 
 ## Checks
 `scripts/check-wiki.sh` checks the limits, the front matter and that every folder has a README. A page that does not
-open with a one-sentence summary fails the check (`pages/development/wiki-pages.md`). So do a prose line over the
+open with a one-sentence summary fails the check (`pages/development/wiki-pages/README.md`). So do a prose line over the
 width, a `covers:` entry that matches no file, and a path under `wiki/pages/` named in the code (`scripts/`,
-`crates/`, `web/`, `tests/`, `nix/`, `flake.nix`) that is not there. How it finds them, and how a check is added:
-`pages/development/wiki-checks.md`.
+`crates/`, `web/src`, `web/stub`, `web/tests`, `web/scripts`, `tests/`, `nix/`, `flake.nix`) that is not there. How it
+finds them, and how a check is added:
+`pages/development/wiki-pages/checks.md`.

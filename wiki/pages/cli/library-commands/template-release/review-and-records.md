@@ -24,7 +24,8 @@ How the release names a file, marks its executable bit and what can run code, an
   (apply's diff is bound to a project file's `ReviewedFile`).
 
 ## What it reads
-- The library's committed content only: an edit that is not committed is neither reviewed nor released, and an
+- The library's committed content only: an edit that is not committed, a fragment or an untracked fragment file too, is
+  neither reviewed nor released and no word says it is left out; an
   uncommitted `template.toml` of the template is refused by the store, after the question.
 - A name the library cannot use is known only to the store: a dry run shows the review, and the refusal comes after the
   `y`.

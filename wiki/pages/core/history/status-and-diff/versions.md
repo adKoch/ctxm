@@ -13,7 +13,8 @@ release moved or is gone is refused first (`check_version_pins`, `ProjectVersion
 
 ## Warnings
 In the lock's order, per template its release state first, then its links to older versions (the linked template's name,
-then the version nearest the latest first, each once). Each has a fixed word from `ProjectWarning::name()` (`words.rs`)
+then the version nearest the latest first, each once). Each has a fixed word from `ProjectWarning::name()`
+(`words/warning.rs`)
 and a one-line `Display`.
 - `Unreleased { commit }` (`unreleased`): the template has no release; the project uses it at a commit (f).
 - `NewerVersion { pinned, latest }` (`newer-version`): a version pin the latest release outranks. A commit pin names no

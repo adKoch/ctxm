@@ -28,7 +28,8 @@ How `GitLibrary` implements `ReleaseStore` and `ReleaseWriter` (`reading.md`, `w
   from `open_commit`, `UnknownCommit` from `open_at`.
 - `list_releases` and `list_all_releases` are one reading of the tags (`releases/listing.rs`), for one template or for
   every template: the tag files git cannot read, then each tag git lists, read once. A release that cannot be read is
-  its own template's error.
+  its own template's error. When `packed-refs` cannot be read, a listing answers git's failure to list the tags, not a
+  tag's; libgit2 reports it once per opened repository, so each listing opens its own (`listing-all.md`).
 - No read writes anything, not even in the repository.
 
 ## Writing

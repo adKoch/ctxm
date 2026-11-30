@@ -17,7 +17,8 @@ TSK-035 review):
 - `porcelain/plan.rs`: a review's records, `apply_plan`, `update_plan` and `unapply_plan` (`plan`, `change`,
   `conflict`, `mark`, `warning`, `kept`) through a private `FileFacts`, and `marks`/`update_marks`/`unapply_marks`,
   which the reviews share.
-- The fixed words of classifying fields are the core's (`crates/core/src/words.rs`, TSK-047): `name()` on `ChangeKind`,
+- The fixed words of classifying fields are the core's (`crates/core/src/words.rs` and `words/`, TSK-047): `name()` on
+  `ChangeKind`,
   `UpdateChange`, `UnapplyChange`, `KeptReason`, `CodeRisk`, `WarningKind`, `ReleaseChange`, `LibraryWarning` and
   `ChangeSinceLatest`. The API's enums use the same methods, so the UI and the CLI cannot disagree; a new word goes into
   `docs/api/openapi.yaml` too.

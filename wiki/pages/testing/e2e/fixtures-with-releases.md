@@ -32,9 +32,9 @@ Libraries with releases, projects with pins, drafts and own parts.
   ("signed by the clock"), or an object it cannot read. A fixture's own fixed seconds (`signature_at`,
   `ReleaseTag::at`) stay at or below `FIXED_SECOND`. It reads signatures only: a blob with run-dependent bytes, or an
   object stored after the helper returns, is the fixture's or test's own care.
-- A panic inside a `git2` callback (`Odb::foreach` and the like) is caught, and when the callback returns a positive
-  stop value it is never raised: the call returns `Ok` and later callbacks are refused. Collect inside the closure
-  and assert after the call, as the clock guard does.
+- A panic inside a `git2` callback (`Odb::foreach`) is caught; with a positive stop value the call returns `Ok` and
+  later callbacks are refused, and the next failing `git2` call on that thread raises the stored panic. Collect
+  inside the closure and assert after the call, as the clock guard does.
 - Two versions of a template (`two_versions`): `two_versions_library_of(&Clashing)` names the clashing template, its
   fragment and its target (`CODING` is the usual); `two_versions_under_tools_of` adds `python` released as 1.0 and
   1.1 and `tools` linking `python@1.0`. The server's `clash_support.rs` builds on them; `release_python` takes the

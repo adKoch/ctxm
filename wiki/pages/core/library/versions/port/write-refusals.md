@@ -15,7 +15,7 @@ Every `ReleaseError` that `ReleaseWriter::store_release` answers, when it does, 
 | `Write(WriteError::Unsaved)` | the template's `template.toml` has changes of the user that are not committed |
 | `Write(WriteError::DetachedHead)` | the library has no branch checked out, so the release's change would belong to no branch |
 | `Write(WriteError::Failed)` | as for any write to the library |
-| `Unfinished(Box<Unfinished>)` | the store stopped after it began to write and could not take it all back: it names the tag or the file left and why it stopped. Only `ReleaseError::stopped(release, cause, LeftBehind { tag, file })` makes one: with nothing left it answers the cause alone, and a cause that is itself unfinished gives its own cause |
+| `Unfinished(Box<Unfinished>)` | the store stopped after it began to write and could not take it all back: it names the tag or the file left and why it stopped. Only `ReleaseError::stopped(release, cause, LeftBehind { tag, file })` makes one: with nothing left it answers the cause alone, and a cause that is itself unfinished gives its own cause, while what that one left stays named |
 
 - `ReleaseError` wraps `WriteError` and adds no variant to it: the server maps every `WriteError` variant to an API
   error word (`crates/server/src/api/refusal.rs`), so a new one there changes the API contract.
@@ -27,5 +27,5 @@ Every `ReleaseError` that `ReleaseWriter::store_release` answers, when it does, 
 - `UnusableName` carries the template, the version and a typed reason with its facts, never the store's text; only the
   store knows its naming rules, so the double refuses it only when told to (`double.md`).
 
-Tests: `crates/core/src/library/tests/release_writing.rs` (`a_refused_release_changes_nothing`),
+Tests: `crates/core/src/library/tests/release_writing.rs` (`a_release_whose_write_fails_leaves_the_library_as_it_was`),
 `release_plan_writes.rs` (a planned release stored stale, over a hand-made tag, or under a name the store refuses).

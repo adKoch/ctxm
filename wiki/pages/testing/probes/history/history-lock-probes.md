@@ -36,7 +36,8 @@ so a probe of pins plans as callers do.
 
 - **Quick probe:** `git archive <ref> crates Cargo.toml Cargo.lock tests` into a copy, add a `probe.rs` under
   `crates/core/src/apply/tests/` (register `mod probe;`) and run it as `../../../development/git-work/worktrees.md` says
-  (`cargo test -q -p ctxm-core probe_ -- --nocapture`). `MemoryStore` and `MemoryProject` are reachable from any core
+  (`scripts/test.sh --crate ctxm-core probe_ -- --nocapture`). `MemoryStore` and `MemoryProject` are reachable from
+  any core
   test module
   (`../../tiers.md`, Shared unit-test doubles).
 - **Target absent and present:** run each template twice. A merge type the handler lacks (`toml-merge` on `.json` or

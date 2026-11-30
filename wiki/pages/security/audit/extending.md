@@ -49,4 +49,4 @@ A second lock of a known ecosystem is one `AUDITED_LOCKS` entry; the list may th
 - The question to the upstream keeps its isolation (`refresh.md`): the ceiling folder and the refusal of a path
   holding `:`, `GIT_CONFIG_NOSYSTEM`, HTTPS only, no redirects, no prompt, no proxy, no certificate store of the
   caller's.
-- A new audit test file is named in `scripts/lib/script-tests.sh` (`../../testing/script-tests.md`).
+- A new audit test file is named in `scripts/lib/script-tests.sh` (`../../testing/script-tests/README.md`).

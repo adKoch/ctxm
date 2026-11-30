@@ -28,7 +28,7 @@ answer; its output and the refresh are in `docs/audit.md`.
 The table of abuse cases and their answers is `boundary.md`; the shell check `require_shell_of_this_lock` compares the
 data and the tools' paths with what the flake gives (`../../architecture/toolchain/shells.md`). A refusal is exit 1
 with one `error:` line; tool output stays in the run's folder. Saved tests are in `scripts/audit/tests/`
-(`../../testing/script-tests.md`).
+(`../../testing/script-tests/README.md`).
 
 ## Parts, in reading order
 - `scripts/audit.sh`: its header, then `main`: the order (shell check, the list's check, the dates, the controls,

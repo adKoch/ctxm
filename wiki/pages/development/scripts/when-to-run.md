@@ -10,7 +10,7 @@ The situation each script is for; what a script does is in `docs/scripts.md`.
 |---|---|
 | After any change (worker) | `scripts/check.sh`, the minimal tier |
 | Only formatting wrong | `scripts/format.sh` |
-| A wiki page changed | `scripts/check-wiki.sh` (it fails on a page without a one-sentence summary; `../wiki-pages.md`) |
+| A wiki page changed | `scripts/check-wiki.sh`: it fails on a page without a one-sentence summary, a long line, a `covers:` entry that matches no file (a file a page covers moved or deleted) and a page the code names that is gone (`../wiki-pages/README.md`) |
 | The API contract changed | `scripts/check-api.sh` (`../../server/api-contract.md`) |
 | `flake.nix`, `nix/` or `flake.lock` changed | `scripts/check-default-shell.sh`, also a step of `check.sh` (`../../architecture/toolchain/default-shell-check.md`) |
 | Before any commit | `scripts/check-hidden-characters.sh`, also a step of `check.sh`: no raw bidirectional or zero-width character (where it reads: `docs/scripts.md`); write the escape's text instead |
