@@ -1,6 +1,6 @@
 ---
 covers: [scripts/*.sh, docs/scripts.md]
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 ---
 # When to run which script
 
@@ -21,6 +21,9 @@ The situation each script is for; what a script does is in `docs/scripts.md`.
 | A review, a milestone test, the final test | `scripts/audit.sh`, the dependency audit; not a step of `check.sh` (`../../security/audit/README.md`) |
 | The advisory data is old (the start of a release, before a release candidate) | `scripts/update-advisories.sh`, then `scripts/audit.sh`, then commit `flake.lock` as `../../security/audit/accepted-advisories/adding.md` says |
 | The web UI in a real browser (a milestone) | `scripts/browser-check.sh [driver ...]`, outside `check.sh` (`../../web-ui/checks/browser-drivers/README.md`) |
+| A text of the 0.7 project fixture (`tests/e2e/src/legacy_sandbox.rs`) is about to change, and after | `scripts/probe-0.7-project.sh`: the fixture against what ctxm 0.7.0 leaves; a probe, outside `check.sh` (`probe-tools.md`) |
+| What `ctxm` paints on a terminal, with `NO_COLOR`, through a pipe | `scripts/probe-terminal-colour.sh [ctxm arguments]`; a probe, outside `check.sh` (`probe-tools.md`) |
+| A command's `--help` or the exit codes in `docs/cli.md` changed | `scripts/test.sh --crate ctxm-e2e --test cli_templates`: the exit-code lines come from one table in `crates/cli/src/exit.rs`, and the test fails when `docs/cli.md` lacks one of them; change both together (`../../cli/output-and-exit-codes/README.md`) |
 | A release binary | `nix build` (`../packaging/README.md`) |
 | `ctxm` on your `PATH` | `scripts/install.sh [folder]` (`../packaging/README.md`) |
 
@@ -28,6 +31,3 @@ The situation each script is for; what a script does is in `docs/scripts.md`.
 allowed; its step `check-notices` fails until
 `THIRD-PARTY-NOTICES` matches the locks. The full tier (end-to-end tests) is run by the
 tester; see `../../testing/tiers.md`.
-
-- `--help` and `docs/cli.md` must agree: the exit-code lines come from one table in `crates/cli/src/exit.rs`, and
-  `tests/e2e/tests/cli_templates.rs` fails when `docs/cli.md` lacks one of them. Change both together.

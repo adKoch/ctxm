@@ -1,6 +1,6 @@
 ---
-covers: [tests/e2e/src/**, crates/core/src/history/tests/pin_support.rs, tests/e2e/release/**, web/stub/**, web/scripts/**, scripts/browser/**]
-reviewed: 2026-11-29
+covers: [tests/e2e/src/**, crates/core/src/history/tests/pin_support.rs, tests/e2e/release/**, web/stub/**, web/scripts/**, scripts/browser/**, scripts/probe-*.sh]
+reviewed: 2026-11-30
 ---
 # Helper tools and probes
 
@@ -19,6 +19,7 @@ The tools that build a scenario to check, how a probe is written and where it go
 | Golden vectors | a merge case as files (`../development/golden-vectors/README.md`) |
 | The contract stub, `web/stub/` | the API from the contract's examples, for the UI (`../web-ui/checks/stub-and-tests.md`) |
 | Browser drivers, `scripts/browser/` (`scripts/browser-check.sh`) | the web UI of `ctxm serve` in the flake's Chromium: fixtures (a conflicted project, hostile names), page helpers (click by text, keys, sizes, themes, contrast), CSP counts (`../web-ui/checks/browser-drivers/README.md`) |
+| Probe scripts, `scripts/probe-*.sh` | what no saved test can hold: the 0.7 fixture against ctxm 0.7.0, colour on a terminal (`docs/scripts.md`, Probe tools) |
 | Probe crate | a throwaway binary crate on `ctxm-core` for one function (`../development/git-work/worktrees.md`) |
 
 What each does in detail: `e2e/README.md`. There are no state dump or diff tools beyond the sandboxes' snapshots and
@@ -41,3 +42,6 @@ Add it to `tests/e2e/src/` (shared by every test, never copied or loaded with `#
 task as the first test that needs it, and list it in `e2e/README.md`. A fixture built ahead of its tests (the release
 fixtures, REQ-010 3T) is the planned exception: its own item says which later item uses it. A browser helper goes into
 `scripts/browser/lib/` (`../web-ui/checks/browser-drivers/extending.md`).
+
+A probe asked again that no test can hold becomes a probe script: copy `scripts/probe-terminal-colour.sh`, write only
+into the run's folder, follow `../development/scripts/probe-tools.md`.
