@@ -1,6 +1,6 @@
 ---
 covers: [scripts/browser/fixtures/**, scripts/browser/tests/fixtures.test.mjs]
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 ---
 # Fixtures of the browser drivers
 
@@ -20,8 +20,9 @@ the rules the guards keep: `boundary.md`.
   removes `<root>/gone`).
 - The one deletion of a path it did not write itself is a file git names in the root's library (a release's tree, in
   `clashes.mjs`), through `fixtures/library-file.mjs`: refused unless the path, resolved through any link, is a file
-  strictly under the library (`refuseDeletionOutsideLibrary`, a pure guard of `lib/guards.mjs`; the fixture
-  resolves the links). It takes the root's `lib` to be a real folder, not a link.
+  strictly under the library (`refuseDeletionUnlessLibraryFile`, a pure guard of `lib/guards.mjs`; the fixture
+  resolves the links). It takes the root's `lib` to be a real folder, not a link. A link inside the library to a file
+  inside it is not refused: the file it points to is deleted and the link stays (a saved case pins it).
 - `Root.environment()` sets `GIT_CEILING_DIRECTORIES` to the root, so git, `ctxm serve` included, never looks for a
   repository above it, whatever folder it runs in.
 - A guard's `Refusal` in a fixture ends the whole check with the driver named (`driver-run.mjs`), not only that driver:

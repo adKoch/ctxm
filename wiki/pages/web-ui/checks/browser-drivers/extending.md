@@ -1,6 +1,6 @@
 ---
 covers: [scripts/browser/**, scripts/browser-check.sh]
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 ---
 # Adding a browser driver
 
@@ -44,7 +44,8 @@ for the three tour drivers: `screens-tour/extending.md`. A driver of the archive
 2. List its fixtures in order, the first making the library (`emptyLibrary`). A new one is a function in
    `fixtures/` using `root.writeLibrary`, `root.commit`, `root.release(template, version)`, `root.makeProject` and
    `root.ctxm(project, args, expected status)`. `apply` and `update` refuse a never-released template, so a fixture
-   releases each one after its commit. A driver changes its root, so it never shares one. A fixture's refusal ends the whole check.
+   releases each one after its commit. A driver changes its root, so it never shares one. A fixture's refusal ends
+   the whole check.
 3. `drive(visit)` gets `visit.page`, `visit.address` (load it with `openApp`), `visit.root`, `visit.show(title)` (the
    screen's text into the log), `visit.shot(name)` and `visit.report`. State what must hold with
    `visit.report.expect(held, what)`, reading what can come late with `page.shows(words)` or `page.becomes(expression)`,

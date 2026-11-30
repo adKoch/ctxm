@@ -1,10 +1,12 @@
 // The decisions that keep the browser check inside its boundary: which programs it starts, where the browser
-// writes, that the browser listens nowhere, which processes a stop may signal, which folder a stop may remove. Each
-// one takes what an adapter read and answers, or throws a Refusal; none reads a file, starts a process or looks at
-// the clock. Where their abuse cases are sent, all in scripts/browser/tests/: guards.test.mjs to each guard itself;
-// start.test.mjs through the browser's start and its second reading of the listeners, with doubles (chromium.mjs);
-// children.test.mjs through the children's port and the server's start; listeners.test.mjs to the kernel's tables.
-// The kill check (kill-check.mjs) sends the KILL to the real browser in every run of scripts/browser-check.sh.
+// writes, that the browser listens nowhere, which processes a stop may signal, which folder a stop may remove, which
+// file a fixture may delete. Each one takes what an adapter read and answers, or throws a Refusal; none reads a file,
+// starts a process or looks at the clock. Where their abuse cases are sent, all in scripts/browser/tests/:
+// guards.test.mjs to each guard itself but the fixture's deletion; fixtures.test.mjs to that one, itself and through
+// fixtures/library-file.mjs; start.test.mjs through the browser's start and its second reading of the listeners, with
+// doubles (chromium.mjs); children.test.mjs through the children's port and the server's start; call-sites.test.mjs
+// through the callers of the second reading and of the holder's folder check; listeners.test.mjs to the kernel's
+// tables. The kill check (kill-check.mjs) sends the KILL to the real browser in every run of scripts/browser-check.sh.
 
 import { isAbsolute, relative, sep } from "node:path";
 
@@ -84,12 +86,12 @@ export function refuseProfileOutsideCache(cacheFolder, profile) {
 }
 
 /**
- * A fixture deletes only a file strictly under its root's library: not the library itself, not a folder, not a path
- * outside it.
+ * A fixture deletes only a file strictly under its root's library: not the library itself, not a folder inside or
+ * outside it, not a path outside it.
  * @param {{ folder: string, file: string, isFile: boolean }} named the library folder and the path, both absolute with
  *   links resolved by the caller, and whether the path is a file
  */
-export function refuseDeletionOutsideLibrary({ folder, file, isFile }) {
+export function refuseDeletionUnlessLibraryFile({ folder, file, isFile }) {
   if (!isInside(folder, file) || !isFile) {
     throw new Refusal("fixture: git named a path that is no file under the root's library; nothing was deleted");
   }
@@ -131,10 +133,15 @@ export function refuseListeningBrowser(listeners, temporary) {
   }
 }
 
-/** @param {string} folder @param {string} path @returns {boolean} whether the path is below the absolute folder */
+/**
+ * @param {string} folder @param {string} path
+ * @returns {boolean} whether the path is below the absolute folder; relative() answers a path on another drive with
+ *   an absolute path, which is not below it
+ */
 function isInside(folder, path) {
   const inside = relative(folder, path);
-  return isAbsolute(folder) && isAbsolute(path) && inside !== "" && !inside.split(sep).includes("..");
+  const below = inside !== "" && !isAbsolute(inside) && !inside.split(sep).includes("..");
+  return isAbsolute(folder) && isAbsolute(path) && below;
 }
 
 /**

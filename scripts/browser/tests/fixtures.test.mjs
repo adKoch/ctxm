@@ -19,7 +19,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { deleteLibraryFile } from "../fixtures/library-file.mjs";
 import { Root } from "../fixtures/root.mjs";
-import { refuseDeletionOutsideLibrary } from "../lib/guards.mjs";
+import { refuseDeletionUnlessLibraryFile } from "../lib/guards.mjs";
 import { refusedFor } from "./refusals.mjs";
 
 const OBJECT = join(".git", "objects", "ab", "cdef");
@@ -80,13 +80,13 @@ test("a folder is refused and deletes nothing", () => {
 test("the library folder and its parent are outside it whatever they are", () => {
   for (const file of [library, base]) {
     assert.throws(
-      () => refuseDeletionOutsideLibrary({ folder: library, file, isFile: true }),
+      () => refuseDeletionUnlessLibraryFile({ folder: library, file, isFile: true }),
       refusedFor("no file under the root's library"),
     );
   }
 });
 
-// catches: a link inside the library followed to its target file, or the link's own file deleted in its place.
+// catches: a link inside the library deleted itself in place of the file inside the library it points to.
 test("a link to a file inside the library deletes the file it points to, not the link", () => {
   deleteLibraryFile(library, "inside-link");
   assert.ok(!existsSync(join(library, OBJECT)), "the target is deleted");
