@@ -348,3 +348,9 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 08:38: 7F fix r1 done (7b540e55; probe 521 lines identical to 0.8.0). Inspector r2 ∥ reviewer r2. 7E started. Writers: 7D, AD-F2 fix r2, 7E.
 - 08:40: 7K review r1 PASS (no findings; writes only under .cache, controls fail as they should). Waiting on its inspector.
 - 08:45: 7N MERGED (5ffb5d9f, check 140 s), 7F MERGED (9bcda506, check 112 s); audit 0; pushed; cleaned. Milestone 1 left: 7D, 7E (running). Then T-1. Milestone 2: 7K (waiting on inspector), 7M, 7P. Library: AD-F2 fix r2 (last round) running, AD-F3 after.
+- 08:46: 7E submitted (ce18fbfa; probe identical; removed one assertion and the --help/--version walk entries, per the item's 'or it goes'). Inspector ∥ reviewer r1. Writers: 7D, AD-F2 fix r2. 7M waits for 7K merge; AD-F3 for AD-F2.
+- 08:48: AD-F2 fix r2 done (library 9a304d2; guard identical; symlinked-store probe on scratch only). Inspector r3 (last round; blocking → owner).
+- 08:48: 7K inspection r1: 2 blocking (colour probe: arguments re-read as shell text by script(1) under the caller's SHELL and HOME; a copied CTXM_PROBE_HOME still names the real library and projects by absolute path), 15 nits, 7 Docs, 3 proposals. Fix round 1 → problem-solver now.
+- 08:50: 7E review r1 PASS (no findings; 11 extra --help/--version lines identical to 0.8.0). Waiting on its inspector.
+- 08:51: 7E inspection r1: 2 blocking (removing --help/--version from the walk changes hints after a passed-but-refused word, e.g. 'ctxm - --help show x'; the new doc sentences are untrue), 8 nits, 3 Docs. Reviewer PASS (its probe lines did not reach that case). Fix round 1 → problem-solver now.
+- 08:56: AD-F2 MERGED in the library (f384393; library check 144 s ok; pushed; NOT published — the guard annotation is a code-running file; cleaned). AD-F3 started from library main f384393.
