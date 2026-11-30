@@ -7,7 +7,9 @@ reviewed: 2026-11-27
 How to probe the built `ctxm` binary from outside: isolated runs, colours, closed pipes and exit codes.
 
 - Isolate every run: `env -i HOME=<temp> PATH=... <vars> target/debug/ctxm ...`; never the owner's HOME or XDG dirs.
-- A real terminal without a test harness: `script -qec "<command>" /dev/null | cat -v` shows the ANSI codes
+- A real terminal without a test harness: `scripts/probe-terminal-colour.sh`
+  (`../../development/scripts/probe-tools.md`), or
+  `script -qec "<command>" /dev/null | cat -v`, shows the ANSI codes
   (`^[[31m`); compare with `NO_COLOR=1`, `NO_COLOR=` (empty means colour stays on) and `--porcelain`.
 - **Output errors:** every command must end quietly or with a plain `error:` line when stdout cannot be written. Run
   `ctxm templates | head -1` against a library with a few thousand templates (closed pipe) and `ctxm ... >/dev/full`

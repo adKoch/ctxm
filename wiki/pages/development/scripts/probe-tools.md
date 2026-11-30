@@ -10,7 +10,7 @@ and refuses is in `docs/scripts.md` (Probe tools).
 - A probe tool is a probe kept as a script, because its question comes back and no saved test can hold it: no test
   builds ctxm 0.7.0, and every test reads `ctxm` through a pipe. It reports on the tree as it is, and has no saved
   test of its own (`../../testing/helper-tools/probes.md`).
-- When to run each: `when-to-run.md`.
+- When to run each: `when-to-run.md`. What each starts and reads: `probe-runs.md`.
 
 ## Reading the code
 1. `scripts/lib/probe-runs.sh`: the run's folder (`make_run_folder`) and when it stays (`KEEP_RUN_DIR`).
@@ -26,7 +26,8 @@ The colour probe came second and is the example to copy.
    source `lib/probe-runs.sh`.
 2. Write `main` first: the refusals (`require_...`), `remove_run_folder_at_exit`, `make_run_folder`, the steps, the
    report. Everything the probe writes goes into `RUN_DIR`.
-3. Start every program with `env --ignore-environment`; a `ctxm` inside an empty home of the run, with only `HOME`
+3. Start the program under probe with `env --ignore-environment` (`probe-runs.md`); a `ctxm` inside an empty home of
+   the run, with only `HOME`
    and the variables the question needs. A command another program starts (`script`) is written word by word to a
    file of the run, never handed over as text.
 4. Report the facts on stdout, then a verdict. Exit 1, through `die`, for what holds whatever the input (a painted
@@ -43,12 +44,11 @@ The colour probe came second and is the example to copy.
    shell and one inside `nix develop`, and `git status` unchanged after.
 
 ## What must not change
-- A probe tool writes only under `.cache/`, and Nix its store and caches. It never reads or writes the caller's home,
-  config, registry or library, and calls no `ctxm` or `git` of the host's.
+- A probe tool writes only under `.cache/`, and Nix its store and caches. The `ctxm` it probes never reads or writes the
+  caller's home, config, registry or library; no `ctxm` or `git` of the host's is called.
 - It needs no new flake input or tool and fetches nothing itself: `cargo` runs `--offline`. Only Nix downloads, what
   a tag's locks pin, before the budget.
 - It is no step of `check.sh` and is named in no list of tests. A question a test can hold becomes a test
   (`../../testing/helper-tools/probes.md`, From probe to test).
 - `probe-0.7-project.sh` rewrites no path before it compares: 0.7.0 runs where the fixture's home stood.
 - The fixture crate is never built inside `scripts/`: the tree gets no second `Cargo.lock` and no `target/`.
-- The colour probe judges only the runs where no colour may show; what a terminal shows depends on the command.

@@ -5,7 +5,7 @@ reviewed: 2026-11-30
 # The wiki check's finders
 
 How `scripts/check-wiki.sh` finds what a page's form does not show (a long line, a stale `covers:`, a page the code
-names that is gone), and how the next check is added. The rules it checks are in `../../guidelines.md`.
+names that is gone), and how the next check is added. The rules it checks are in `../../../guidelines.md`.
 
 ## Reading order
 1. `scripts/check-wiki.sh`: the limits, `report`, the page and folder checks, then one `report_findings <finder>`
@@ -37,7 +37,7 @@ A finder is a function `list_<findings>`. It reads the checkout and prints one l
    `covers:` and body given), `runWikiCheck`, and `failedWith` for the whole output. One test names what it finds,
    one what must pass; show that the first fails without the finder.
 4. Run `scripts/check-wiki.sh` and fix what it finds before the check lands: it is a step of `scripts/check.sh`.
-5. Name the check in `../../guidelines.md` (Checks) and in the script's row of `docs/scripts.md`.
+5. Name the check in `../../../guidelines.md` (Checks) and in the script's row of `docs/scripts.md`.
 
 ## What must not change
 - A finder only prints. `report` alone counts problems, and only `check-wiki.sh` ends the check.
@@ -46,4 +46,4 @@ A finder is a function `list_<findings>`. It reads the checkout and prints one l
 - Text is matched and sorted as bytes (`LC_ALL=C`), so a host's locale changes no result.
 - A line or path passes by its form, never by a list of exempt pages.
 - A place added to `CODE_PLACES` is added to `CODE_FOLDERS` of `wiki-copy.mjs`, which the each-place test reads.
-- The test rules of `../testing/script-tests.md` hold: a test changes only its scratch copy.
+- The test rules of `../../testing/script-tests/README.md` hold: a test changes only its scratch copy.

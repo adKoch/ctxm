@@ -10,7 +10,7 @@ How the project is verified: the tiers, golden vectors, end-to-end tests and the
 |---|---|
 | `tiers.md` | Minimal and full verification, who runs which |
 | `tests-and-tags.md` | The test layers and their places; tags and failure history (none yet) |
-| `script-tests.md` | Tests of the scripts: where they live, naming in `scripts/lib/script-tests.sh`, how a test of a bash script is added, `node --test` arguments |
+| `script-tests/` | Tests of the scripts: where they live and how a test is named (`README.md`); how a test of a bash script is added, `node --test` arguments (`adding.md`) |
 | `helper-tools/` | The helper tools (sandboxes, stub, drivers, probe scripts, the code point writer); writing a probe; from probe to test |
 | `golden-vectors.md` | What golden vectors are and when they are required |
 | `e2e/` | End-to-end tests of the CLI, server and web UI |

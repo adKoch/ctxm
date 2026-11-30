@@ -16,7 +16,8 @@ f; behaviour `check-library-versions`). Nothing is written.
 `library_warnings(library)` gives a `Vec<LibraryWarning>`: the templates in name order, each with its release state
 first (`Unreleased` or `Unversioned { latest, change }`), then its `LinksOlder { linked, links, latest }`, by linked
 template and then the older version nearest the latest first, each once; or `Unreadable { error }` alone. Each has a
-fixed word from `LibraryWarning::name()` in `words.rs` (`unreleased`, `unversioned`, `links-older`, `unreadable`) and a
+fixed word from `LibraryWarning::name()` in `words/warning.rs` (`unreleased`, `unversioned`, `links-older`,
+`unreadable`) and a
 one-line sentence from `Display`, names escaped.
 
 ## How each is found
@@ -45,7 +46,8 @@ one-line sentence from `Display`, names escaped.
 
 ## Adding a warning
 1. A variant of `LibraryWarning` (`status/warning.rs`) with its sentence in `Display`.
-2. Its word in `LibraryWarning::name` (`words.rs`), then every place `../../../architecture/shared-words.md` lists.
+2. Its word in `LibraryWarning::name` (`words/warning.rs`), then every place
+   `../../../architecture/shared-words/README.md` lists.
 3. Its check as a module of its own under `status/`, called from `library_warnings` in the order of the list above.
 4. A test in `library_status.rs` or a module of it, with the look-alike that is not warned about beside it.
 

@@ -18,7 +18,8 @@ The command that prints what the library says about its versions, and the versio
    `--porcelain`: one `library-warning` record each (`porcelain/versions.rs`), nothing for none.
 3. Exit 0. The command writes nothing.
 
-The four words are the core's (`LibraryWarning::name`, `words.rs`); `docs/cli.md` lists them with their sentences and
+The four words are the core's (`LibraryWarning::name`, `words/warning.rs`); `docs/cli.md` lists them with their
+sentences and
 the record's fields.
 
 ## The version list (`commands/templates.rs`, `show`)
@@ -29,7 +30,8 @@ After the preview, `Releases::of_template` (the template's name read whole) give
 
 ## The records' last fields
 An `unversioned` record ends with how the template differs from its latest version, `ChangeSinceLatest`'s word
-(`words.rs`): `edited`, or `newer-links` when only its links without a version would be released at newer versions; the
+(`words/warning.rs`): `edited`, or `newer-links` when only its links without a version would be released at newer
+versions; the
 human sentence says the same. An `unreadable` record's last field is the core's error message with its names as they are
 (`LibraryError::raw_message`; it can span lines), escaped once by the record as every field, so a script that unescapes
 the field once gets the plain reason. The human line names the template once, then what is wrong inside it

@@ -21,7 +21,7 @@ without one listing it walks the tags once per question.
   template keeps that error alone.
 
 ## `ListedOnce`
-- `ListedOnce` (crate-wide, `releases/listed_once.rs`; a caller uses `read_listed_once`) is a `ReleaseStore` in front of
+- `ListedOnce` (private to `releases/listed_once.rs`; a caller uses `read_listed_once`) is a `ReleaseStore` in front of
   a store: every `list_releases` is answered from one `list_all_releases`, read when the first question comes, so a
   caller that asks nothing reads nothing. `open_commit` goes to the store.
 - It lives for one read of the library: a release stored after the first listing is not seen. A function that plans a
@@ -29,7 +29,7 @@ without one listing it walks the tags once per question.
 - `library_warnings` puts one in front of `library.releases` and passes that `Library` on (`../status.md`). Everything
   below it, `Releases::of_template`, `changed_since`, `open_release`, asks as before and is answered from the one
   listing: the same warnings, the same errors at the same template.
-- A new caller that asks about many templates does the same: `Library { releases: &listed, ..library }`. One that asks
+- A new caller that asks about many templates reads through `read_listed_once(library, |library| ...)`. One that asks
   about one template keeps `list_releases`.
 
 ## On git

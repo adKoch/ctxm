@@ -17,7 +17,7 @@ Where to start reading the versions port, where its pages on using and changing 
 2. `releases/store.rs`: `ReleaseStore`; each operation's doc comment is its contract. `releases/all.rs`: `AllReleases`,
    every template's releases from one reading.
 3. `releases/listing.rs`: `Releases` and `open_version`, the logic on top of the port; `releases/listed_once.rs`:
-   `ListedOnce`, one listing for a caller that asks about many templates.
+   `read_listed_once` (and the private `ListedOnce` behind it), one listing for a caller that asks about many templates.
 4. `releases/writer.rs`: `ReleaseWriter`, `NewRelease`, `ReleaseError`; `releases/template_name.rs`: `TemplateName`, the
    checked name a `NewRelease` holds.
 5. `library/handle.rs`: `Library`, the two read ports a core function is given (`core-code.md`).

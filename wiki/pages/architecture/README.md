@@ -15,6 +15,6 @@ errors and shared words cross them. Product areas have their own folders.
 | `modes.md` | Local and hosted operation, where apply runs |
 | `dependencies.md` | The accepted crates, their features, what is heavy and who decides |
 | `error-types.md` | The error types of each crate, how errors are printed, escaping |
-| `shared-words.md` | The fixed words that cross crates and the places a new one changes |
+| `shared-words/` | The fixed words that cross crates and the places a new one changes (`README.md`); adding a word list of an enum (`adding.md`) |
 | `glossary/` | Every term of the project (library, project, version, process terms): meaning, where defined, retired names; the domains and behaviours |
 | `toolchain/` | What the flake pins, the default shell and the shells for large downloads, the npm advisory database, the default-shell check, updating, setup |

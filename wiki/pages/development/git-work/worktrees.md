@@ -38,7 +38,7 @@ Practical limits that cost earlier tasks minutes. Merge, lock and archive recipe
 A merge keeps both sides of text; these need care when two items run together: `Cargo.lock` and `web/package-lock.json`
 (replay the merge, `recipes.md`), `THIRD-PARTY-NOTICES` (regenerate with `scripts/notices.sh` after the merge, never
 merge by hand), `docs/api/openapi.yaml` with `docs/cli.md` (a new word touches both,
-`../../architecture/shared-words.md`), and the `[workspace.dependencies]` table. Code scopes never overlap.
+`../../architecture/shared-words/README.md`), and the `[workspace.dependencies]` table. Code scopes never overlap.
 
 ## Colliding checks
 Each worktree has its own `.cache/`, so logs do not collide; the server tests start `ctxm serve --port 0` (a free port)

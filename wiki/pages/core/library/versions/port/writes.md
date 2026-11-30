@@ -42,7 +42,8 @@ The core writes the released text; a store never edits a link.
 ## Refusals
 Each refusal, when it is answered and how it prints: `write-refusals.md`.
 
-Tests: `crates/core/src/library/tests/release_writing.rs`, on the double (`double.md`): a release that changes no file
-still makes every plan from before it stale, and each refusal leaves the library as it was, a failure after the change
-included; `release_plan_writes.rs`: a planned release stored stale, over a hand-made tag, or under a name the store
-refuses.
+Tests: `crates/core/src/library/tests/release_writing.rs`, on the double (`double.md`): a write that fails after the
+change, a name beside a tag that is no release and a stopped release that keeps its first cause;
+`crates/core/tests/contract/release_store/writes.rs`, for every store: a release that changes no file still makes every
+plan from before it stale, and each refusal leaves the library as it was; `release_plan_writes.rs`: a planned release
+stored stale, over a hand-made tag, or under a name the store refuses.

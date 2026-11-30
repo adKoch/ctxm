@@ -24,8 +24,8 @@ page is reachable from here; how the wiki works is in `../guidelines.md`. A page
 |---|---|
 | Which script, how long, where do logs go, what a budget stop does | `development/scripts/README.md`, `development/script-budgets/README.md`, `development/git-work/worktrees.md` |
 | What does the flake pin, how is it updated | `architecture/toolchain/README.md`, `architecture/toolchain/updating.md` |
-| Crates, features, error types, shared words | `architecture/dependencies.md`, `architecture/error-types.md`, `architecture/shared-words.md` |
-| Which tests run where, tags, probes, tests of the scripts | `testing/tests-and-tags.md`, `testing/script-tests.md`, `testing/helper-tools/README.md`, `testing/tiers.md` |
+| Crates, features, error types, shared words | `architecture/dependencies.md`, `architecture/error-types.md`, `architecture/shared-words/README.md` |
+| Which tests run where, tags, probes, tests of the scripts | `testing/tests-and-tags.md`, `testing/script-tests/README.md`, `testing/helper-tools/README.md`, `testing/tiers.md` |
 | Domains and behaviours, every term | `architecture/glossary/behaviours.md`, `architecture/glossary/README.md` |
 | A command, its output and exit codes | `cli/README.md`, `cli/output-and-exit-codes/README.md`, `cli/output-and-exit-codes/porcelain.md` |
 | Plans, the question, a stale plan | `cli/apply-command/plans-and-questions.md` |
