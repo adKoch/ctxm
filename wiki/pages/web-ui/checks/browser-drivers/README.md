@@ -41,7 +41,8 @@ them, and porting one: `archive-drivers/porting.md`.
 | `extending.md` | Reading order of `scripts/browser/`, its layers, adding a driver or a fixture |
 | `archive-drivers/` | The archive's drivers: what the helpers became, which are ported (`porting.md`), the release 0.3 and 0.6 drivers |
 | `screens-tour/` | The `addresses`, `look` and `keyboard` drivers: what they check, their controls, adding a screen |
-| `boundary.md` | What keeps the browser without a port and in throwaway folders, and the children by path; what must not change |
+| `boundary.md` | What keeps the browser without a port and the children by path, the fixtures in their root; what must not change |
+| `browser-start.md` | What the start gives the browser: its program, the pipe, its throwaway folders, its environment |
 | `pipe-and-children.md` | The debugging pipe, what ends the browsers and servers with a killed check, the limits, adding a child |
 | `kill-check.md` | The second reading of a browser's listeners and the kill check of every run |
 | `fixtures.md` | What a fixture needs first, and what it may write or delete |

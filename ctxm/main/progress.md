@@ -342,3 +342,15 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 08:26: 7B MERGED (42e97cbd; main check 141 s ok, audit 0; pushed; cleaned; its 5 Docs lines to the librarian after milestone 1). 7J fix r1 done (1a9fbf03, merged main in 15fa427f); inspector r2. 7N fix round 1 → problem-solver. Queue: 7F fix, 7D, 7E.
 - 08:27: AD-F2 fix r1 done (library 007e520; guard byte-identical). Inspector r2. 7F fix round 1 → problem-solver. Queue: 7D, 7E. Writers: 7K, 7N fix, 7F fix.
 - 08:31: 7J MERGED (33f19385; main check 122 s ok, audit 0; pushed; cleaned). Merged on main: 7A 7B 7C 7G 7H 7J 7L. Left in milestone 1: 7D, 7E (not started), 7F (fix round running). Writers: 7K, 7N fix, 7F fix.
+- 08:32: AD-F2 inspection r2: 1 blocking (doc step 1's cp -r copies a symlinked store path as a link, so later steps write the real store), 10 nits. Fix round 2 queued = round 3 of 3 (the last before the owner). Queue: AD-F2 fix r2, 7D, 7E.
+- 08:36: 7N fix r1 done (0cdde057; boundary.md split with a sibling page, fact restored). Inspector r2. Ruling on nit 5 logged. AD-F2 fix round 2 (round 3 of 3) → problem-solver. Queue: 7D, 7E.
+- 08:37: 7K submitted (e95a2698, 1ffe3993); two rulings logged (first-run Nix download of 0.7.0's pinned inputs accepted, told to the owner). Inspector ∥ reviewer r1. 7D started.
+- 08:38: 7F fix r1 done (7b540e55; probe 521 lines identical to 0.8.0). Inspector r2 ∥ reviewer r2. 7E started. Writers: 7D, AD-F2 fix r2, 7E.
+- 08:40: 7K review r1 PASS (no findings; writes only under .cache, controls fail as they should). Waiting on its inspector.
+- 08:45: 7N MERGED (5ffb5d9f, check 140 s), 7F MERGED (9bcda506, check 112 s); audit 0; pushed; cleaned. Milestone 1 left: 7D, 7E (running). Then T-1. Milestone 2: 7K (waiting on inspector), 7M, 7P. Library: AD-F2 fix r2 (last round) running, AD-F3 after.
+- 08:46: 7E submitted (ce18fbfa; probe identical; removed one assertion and the --help/--version walk entries, per the item's 'or it goes'). Inspector ∥ reviewer r1. Writers: 7D, AD-F2 fix r2. 7M waits for 7K merge; AD-F3 for AD-F2.
+- 08:48: AD-F2 fix r2 done (library 9a304d2; guard identical; symlinked-store probe on scratch only). Inspector r3 (last round; blocking → owner).
+- 08:48: 7K inspection r1: 2 blocking (colour probe: arguments re-read as shell text by script(1) under the caller's SHELL and HOME; a copied CTXM_PROBE_HOME still names the real library and projects by absolute path), 15 nits, 7 Docs, 3 proposals. Fix round 1 → problem-solver now.
+- 08:50: 7E review r1 PASS (no findings; 11 extra --help/--version lines identical to 0.8.0). Waiting on its inspector.
+- 08:51: 7E inspection r1: 2 blocking (removing --help/--version from the walk changes hints after a passed-but-refused word, e.g. 'ctxm - --help show x'; the new doc sentences are untrue), 8 nits, 3 Docs. Reviewer PASS (its probe lines did not reach that case). Fix round 1 → problem-solver now.
+- 08:56: AD-F2 MERGED in the library (f384393; library check 144 s ok; pushed; NOT published — the guard annotation is a code-running file; cleaned). AD-F3 started from library main f384393.

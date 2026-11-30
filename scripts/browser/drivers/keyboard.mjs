@@ -8,7 +8,7 @@ import { openApp, openScreen } from "../lib/screens.mjs";
 import { expectTheFocusControl } from "./steps/controls.mjs";
 import { expectNoCspViolation } from "./steps/csp.mjs";
 import { expectShownEscaped } from "./steps/hostile.mjs";
-import { HOSTILE_SCREEN, TOUR_FIXTURES, tourOf } from "./steps/tour.mjs";
+import { expectWholeTourRead, HOSTILE_SCREEN, TOUR_FIXTURES, tourOf } from "./steps/tour.mjs";
 
 export const keyboard = { name: "keyboard", inDefaultRun: true, fixtures: TOUR_FIXTURES, drive };
 
@@ -23,9 +23,12 @@ async function drive(visit) {
   await openApp(visit.page, visit.address);
   await expectTheFocusControl(visit);
   const tour = tourOf(visit.root);
+  let read = 0;
   for (const screen of tour) {
     await expectEachStopShowsFocus(visit, screen);
+    read += 1;
   }
+  expectWholeTourRead(visit.report, read, tour);
   await expectEnterFollows(visit, /** @type {import("../lib/screens.mjs").Screen} */ (find(tour, FOLLOWED.screen)));
   await expectNoCspViolation(visit);
 }

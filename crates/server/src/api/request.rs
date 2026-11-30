@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use axum::extract::rejection::{JsonRejection, QueryRejection};
+use axum::extract::rejection::JsonRejection;
 use axum::extract::{FromRequest, FromRequestParts, Query, Request};
 use axum::http::request::Parts;
 use axum::http::StatusCode;
@@ -13,8 +13,10 @@ use serde::de::DeserializeOwned;
 use serde::Deserialize;
 
 use super::ApiError;
+use classified::{Classified, QueryFailure};
 use declared::declared_fields;
 
+mod classified;
 mod declared;
 mod words;
 
@@ -32,10 +34,11 @@ impl<S: Send + Sync, T: DeserializeOwned> FromRequestParts<S> for Params<T> {
         let fields = Query::<Vec<(String, String)>>::from_request_parts(parts, state).await;
         let Query(fields) = fields.map_err(|_| words::unreadable_value())?;
         check_declared(&fields, declared)?;
-        let query = Query::<T>::from_request_parts(parts, state).await;
-        query
-            .map(|Query(params)| Self(params))
-            .map_err(|rejection| rejected_query(rejection, declared))
+        let query = Query::<Classified<T>>::from_request_parts(parts, state).await;
+        let read = query.map_or(Err(QueryFailure::Unreadable), |Query(classified)| {
+            classified.0
+        });
+        read.map(Self).map_err(rejected_query)
     }
 }
 
@@ -52,16 +55,12 @@ fn check_declared(fields: &[(String, String)], declared: &[&str]) -> Result<(), 
     Ok(())
 }
 
-/// What the deserializer refused: a declared field left out is named, anything else is a value
-/// it could not read, which is never echoed (the deserializer's own text would quote it).
-fn rejected_query(rejection: QueryRejection, declared: &[&str]) -> ApiError {
-    let text = rejection.body_text();
-    let missing = declared
-        .iter()
-        .find(|field| text.ends_with(&format!("missing field `{field}`")));
-    match missing {
-        Some(field) => words::missing_parameter(field),
-        None => words::unreadable_value(),
+/// What the query's reader refused: a required field left out is named, anything else is a value
+/// it could not read, which is never echoed (the reader's own text would quote it).
+fn rejected_query(failure: QueryFailure) -> ApiError {
+    match failure {
+        QueryFailure::Missing(field) => words::missing_parameter(field),
+        QueryFailure::Unreadable => words::unreadable_value(),
     }
 }
 

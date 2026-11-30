@@ -46,7 +46,8 @@ function contrastLimit(element) {
 /** @param {Element} element @param {Node} node @param {number[]} canvas */
 function described(element, node, canvas) {
   const classes = element.className.toString().replace(/svelte-\w+/g, "");
-  return `${contrastOf(element, canvas).toFixed(2)} ${element.tagName}.${classes} "${/** @type {string} */ (node.textContent).trim().slice(0, 30)}"`;
+  const text = /** @type {string} */ (node.textContent).trim().slice(0, 30);
+  return `${contrastOf(element, canvas).toFixed(2)} ${element.tagName}.${classes} "${text}"`;
 }
 
 /**
@@ -94,8 +95,8 @@ function luminance(colour) {
 
 /**
  * Any CSS colour as [red, green, blue, alpha], read back from one painted pixel.
- * @returns {[number, number, number, number]}
  * @param {string} colour
+ * @returns {[number, number, number, number]}
  */
 function rgba(colour) {
   pixel.clearRect(0, 0, 1, 1);
