@@ -354,3 +354,7 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 08:50: 7E review r1 PASS (no findings; 11 extra --help/--version lines identical to 0.8.0). Waiting on its inspector.
 - 08:51: 7E inspection r1: 2 blocking (removing --help/--version from the walk changes hints after a passed-but-refused word, e.g. 'ctxm - --help show x'; the new doc sentences are untrue), 8 nits, 3 Docs. Reviewer PASS (its probe lines did not reach that case). Fix round 1 → problem-solver now.
 - 08:56: AD-F2 MERGED in the library (f384393; library check 144 s ok; pushed; NOT published — the guard annotation is a code-running file; cleaned). AD-F3 started from library main f384393.
+- 08:59: 7D came back partly done (3 cases); main decided within the plan (decisions log); sent back to finish.
+- 09:00: 7E fix r1 done (44b89d0b; hint probe identical to 0.8.0). Inspector r2.
+- 09:03: AD-F3 submitted (library 12823a0; 194 tests before and after). Inspector ∥ reviewer r1.
+- 09:06: 7E MERGED (6d20ab1b; check 105 s ok, audit 0; pushed; cleaned). Milestone 1: only 7D left (finishing). Then T-1 (with 7Q caselists, 7A r2 cases 19-20, 7G look incl. ConflictScreen, 7E nit 4 on musl error wording, the release-uncommitted-edits case).
