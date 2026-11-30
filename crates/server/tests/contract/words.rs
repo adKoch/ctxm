@@ -3,80 +3,22 @@
 //!
 //! A new list: the core's enum gets its `name` inside `fixed_words!`, so it has `WORDS`
 //! (`crates/core/src/words/fixed_words.rs`), and a test here compares `WORDS` with the contract's
-//! enum (`Contract::words`, or `discriminated_words` for a `oneOf`) and the web type (`web_words`,
-//! or `web_tags` for a union of objects).
+//! enum (`Contract::words`; `property_words` for one written in place, `discriminated_words` for
+//! a `oneOf`) and the web type (`words/web_types.rs`: `web_words`, `web_property_words` for a
+//! property of an interface, `web_tags` for a union of objects). A list narrower than its enum
+//! (a resolution's changes) is kept beside the code that makes it, with a test of that code.
+
+mod web_types;
 
 use std::collections::BTreeSet;
-use std::path::PathBuf;
 
+use ctxm_core::resolve::RESOLUTION_CHANGES;
+use ctxm_core::status::FileState;
 use ctxm_core::update::UpdateChange;
 use ctxm_core::WarningKind;
 
+use self::web_types::{web_property_words, web_tags, web_words};
 use super::oracle::contract;
-
-/// The quoted words of `export type <name> = "a" | "b";` in a web types file, however the
-/// formatter wraps it.
-fn web_words(file: &str, name: &str) -> BTreeSet<String> {
-    declared_words(&web_types(file), name).unwrap_or_else(|| panic!("{file} declares no {name}"))
-}
-
-/// The words of `field` in a web union of object types, `export type <name> = { kind: "a"; … } | …;`:
-/// the words the types the page reads tell apart, so the page knows no other.
-fn web_tags(file: &str, name: &str, field: &str) -> BTreeSet<String> {
-    let text = web_types(file);
-    declared_tags(&text, name, field).unwrap_or_else(|| panic!("{file} declares no {name}"))
-}
-
-fn web_types(file: &str) -> String {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/src/lib/api");
-    std::fs::read_to_string(path.join(file)).expect("the web types are readable")
-}
-
-/// The quoted words from a line starting `export type <name> =` to the `;` that ends it, so a
-/// comment after the declaration is not read; none without the declaration.
-fn declared_words(text: &str, name: &str) -> Option<BTreeSet<String>> {
-    let quoted = declaration(text, name)?.split('"').skip(1).step_by(2);
-    Some(quoted.map(str::to_string).collect())
-}
-
-/// The quoted word after each `<field>: ` in the declaration of `name`.
-fn declared_tags(text: &str, name: &str, field: &str) -> Option<BTreeSet<String>> {
-    let opening = format!("{field}: \"");
-    let tags = declaration(text, name)?.split(&opening).skip(1);
-    let words = tags.filter_map(|rest| rest.split('"').next());
-    Some(words.map(str::to_string).collect())
-}
-
-/// What follows `export type <name> =` at the start of a line, up to the `;` that ends it, a `;`
-/// inside an object type's braces not counted.
-fn declaration<'a>(text: &'a str, name: &str) -> Option<&'a str> {
-    let declaration = format!("\nexport type {name} =");
-    let body = &text[text.find(&declaration)? + declaration.len()..];
-    let mut depth = 0_i32;
-    let end = body.char_indices().find(|&(_, character)| {
-        depth += i32::from(character == '{') - i32::from(character == '}');
-        character == ';' && depth == 0
-    });
-    Some(&body[..end.map_or(body.len(), |(at, _)| at)])
-}
-
-/// catches: the web words read from the declaration's first line only, so a `Mark` the formatter
-/// wraps loses its later words, or a quoted comment after it is read as a word.
-#[test]
-fn the_web_words_are_read_from_the_whole_declaration_however_it_wraps() {
-    let text = "// types\nexport type Mark =\n  | \"a\"\n  | \"b\"; // \"c\"\nexport type Other = \"d\";\n";
-    let words = declared_words(text, "Mark").expect("Mark is declared");
-    assert_eq!(words, BTreeSet::from(["a".to_string(), "b".to_string()]));
-}
-
-/// catches: a union's tags read only up to the `;` inside its first object type, so a later
-/// kind is never compared, or a quoted field other than the tag read as one.
-#[test]
-fn the_tags_of_a_web_union_are_read_past_the_semicolons_of_its_object_types() {
-    let text = "\nexport type Pin =\n  | { kind: \"a\"; text: \"x\" }\n  | { kind: \"b\" }; // kind: \"c\"\n";
-    let tags = declared_tags(text, "Pin", "kind").expect("Pin is declared");
-    assert_eq!(tags, BTreeSet::from(["a".to_string(), "b".to_string()]));
-}
 
 /// catches: a mark word added to (or left out of) the core, the contract's `Mark` or the web `Mark`
 /// type alone, so a client or the server meets a word the other side does not know.
@@ -155,18 +97,73 @@ fn the_warning_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
     );
 }
 
-// catches: a change word added to (or left out of) the core's `UpdateChange` or the web
-// `ReviewedChange` type alone, so a reviewed file carries a change the page has no word for.
-// The contract lists these words in place on `ReviewedFile.change` and `PreviewedFile.change`,
-// which `Contract::words` (named enum schemas) cannot read: its side is not compared here.
+// catches: a change word added to (or left out of) the core's `UpdateChange`, the contract's
+// `ReviewedFile.change` or `PreviewedFile.change`, or the web `ReviewedChange` type alone (the
+// web `PreviewedFile` extends `ReviewedFile`), so a reviewed or previewed file carries a change
+// the contract's check or the page does not know.
 #[test]
-fn the_reviewed_change_words_are_the_same_in_the_core_and_the_web_types() {
+fn the_reviewed_change_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
+    let reviewed = contract_property_words("ReviewedFile", "change");
     let web = web_words("project-types.ts", "ReviewedChange");
     assert_eq!(
         core_words(UpdateChange::WORDS.to_vec()),
-        web,
-        "the core's words and the web `ReviewedChange` type"
+        reviewed,
+        "the core's words and the contract's `ReviewedFile.change`"
     );
+    assert_eq!(
+        contract_property_words("PreviewedFile", "change"),
+        reviewed,
+        "the contract's `PreviewedFile.change` and its `ReviewedFile.change`"
+    );
+    assert_eq!(
+        web, reviewed,
+        "the web `ReviewedChange` type and the contract's `ReviewedFile.change`"
+    );
+}
+
+// catches: a file state added to (or left out of) the core's `FileState`, the contract's
+// `FileState` or the web `FileState` type alone, so a status or diff reply carries a state the
+// contract's check or the page has no word for.
+#[test]
+fn the_file_state_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
+    let contract: BTreeSet<String> = contract().words("FileState").into_iter().collect();
+    let web = web_words("project-types.ts", "FileState");
+    assert_eq!(
+        core_words(FileState::WORDS.to_vec()),
+        contract,
+        "the core's words and the contract's `FileState`"
+    );
+    assert_eq!(
+        web, contract,
+        "the web `FileState` type and the contract's `FileState`"
+    );
+}
+
+// catches: a word added to (or left out of) the changes a resolution makes in the core
+// (`RESOLUTION_CHANGES`), the contract's `ResolutionReview.change` or the web `ResolutionReview`
+// alone. `skip` is left out on purpose: `ChangeKind` has it for an apply, but a resolution
+// writes the file or leaves it and never skips one, so the contract lists three words. The
+// core's side is therefore the changes a resolution makes, each a `ChangeKind` named by its
+// `name`, and not every `ChangeKind` word.
+#[test]
+fn the_resolution_change_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
+    let contract = contract_property_words("ResolutionReview", "change");
+    let web = web_property_words("project-types.ts", "ResolutionReview", "change");
+    let core = RESOLUTION_CHANGES.map(|change| change.name());
+    assert_eq!(
+        core_words(core.to_vec()),
+        contract,
+        "the changes a resolution makes and the contract's `ResolutionReview.change`"
+    );
+    assert_eq!(
+        web, contract,
+        "the web `ResolutionReview.change` and the contract's"
+    );
+}
+
+fn contract_property_words(schema: &str, property: &str) -> BTreeSet<String> {
+    let words = contract().property_words(schema, property);
+    words.into_iter().collect()
 }
 
 fn core_words(words: Vec<&str>) -> BTreeSet<String> {

@@ -2,7 +2,7 @@
 //! (`docs/cli.md`) and the API's enums (`docs/api/openapi.yaml`). Each comes from a `match`, never
 //! from a `Display` sentence, so rewording a message never changes a word (TSK-037). A new word
 //! goes into `docs/cli.md` and `docs/api/openapi.yaml` too. The words of a plan's clash warning
-//! are in `words/clash.rs`.
+//! are in `words/clash.rs`, those of the other warnings in `words/warning.rs`.
 //!
 //! An enum whose words a test compares with the contract has its `name` written inside
 //! `fixed_words!` (`words/fixed_words.rs`), which lists them as `WORDS`; the server's contract
@@ -11,11 +11,11 @@
 
 mod clash;
 mod fixed_words;
+mod warning;
 
 use crate::apply::{ChangeKind, CodeRisk};
-use crate::handler::{ContentProblem, ContentSource, WarningKind};
-use crate::library::{ChangeSinceLatest, LibraryWarning, ReleaseChange};
-use crate::status::ProjectWarning;
+use crate::library::ReleaseChange;
+use crate::status::FileState;
 use crate::unapply::{KeptReason, UnapplyChange};
 use crate::update::{Downgrade, UpdateChange};
 
@@ -99,37 +99,15 @@ impl CodeRisk {
 }
 
 fixed_words! {
-    impl WarningKind {
-        /// The fixed word of a warning; the CLI's review prints the human sentence instead.
-        // Over 20 lines: one arm per word, so `WORDS` can be read from the arms.
+    impl FileState {
+        /// The state's word in output and porcelain records.
         pub fn name(&self) -> &'static str {
             match self {
-                Self::SkippedExisting => "exists",
-                Self::SkippedWithoutMergeType => "no-merge-type",
-                Self::Unreadable {
-                    source: ContentSource::Existing,
-                    problem: ContentProblem::InvalidToml,
-                } => "existing-invalid-toml",
-                Self::Unreadable {
-                    source: ContentSource::Existing,
-                    problem: ContentProblem::InvalidJson,
-                } => "existing-invalid-json",
-                Self::Unreadable {
-                    source: ContentSource::Existing,
-                    problem: ContentProblem::NotUtf8Text,
-                } => "existing-not-utf8",
-                Self::Unreadable {
-                    source: ContentSource::Fragment,
-                    problem: ContentProblem::InvalidToml,
-                } => "fragment-invalid-toml",
-                Self::Unreadable {
-                    source: ContentSource::Fragment,
-                    problem: ContentProblem::InvalidJson,
-                } => "fragment-invalid-json",
-                Self::Unreadable {
-                    source: ContentSource::Fragment,
-                    problem: ContentProblem::NotUtf8Text,
-                } => "fragment-not-utf8",
+                Self::Conflicted => "conflicted",
+                Self::Unchanged => "unchanged",
+                Self::Modified => "modified",
+                Self::Missing => "missing",
+                Self::Unreadable(_) => "unreadable",
             }
         }
     }
@@ -143,40 +121,6 @@ impl ReleaseChange {
             Self::Create => "create",
             Self::Modify => "modify",
             Self::Remove => "remove",
-        }
-    }
-}
-
-impl LibraryWarning {
-    /// What the library's status found: a `library-warning` record's classifying field.
-    pub fn name(&self) -> &'static str {
-        match self {
-            Self::Unreleased { .. } => "unreleased",
-            Self::Unversioned { .. } => "unversioned",
-            Self::LinksOlder { .. } => "links-older",
-            Self::Unreadable { .. } => "unreadable",
-        }
-    }
-}
-
-impl ProjectWarning {
-    /// What a project's version facts found: a `version-warning` record's classifying field.
-    pub fn name(&self) -> &'static str {
-        match self {
-            Self::Unreleased { .. } => "unreleased",
-            Self::NewerVersion { .. } => "newer-version",
-            Self::LinksOlder { .. } => "links-older",
-        }
-    }
-}
-
-impl ChangeSinceLatest {
-    /// How an `unversioned` template differs from its latest version: the last field of its
-    /// `library-warning` record.
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Edited => "edited",
-            Self::NewerLinks => "newer-links",
         }
     }
 }

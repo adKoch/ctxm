@@ -55,12 +55,14 @@ impl Contract {
 
     /// The words of a string schema's `enum` (the fixed words that cross the boundary).
     pub fn words(&self, schema: &str) -> Vec<String> {
-        let words = self.document["components"]["schemas"][schema]["enum"].as_array();
-        let words = words.unwrap_or_else(|| panic!("no enum schema {schema}"));
-        words
-            .iter()
-            .map(|word| word.as_str().unwrap().to_string())
-            .collect()
+        enum_words(&self.document["components"]["schemas"][schema], schema)
+    }
+
+    /// The words of an `enum` written in place on `property` of the object schema `schema`
+    /// (`ReviewedFile.change`), which has no schema of its own to name.
+    pub fn property_words(&self, schema: &str, property: &str) -> Vec<String> {
+        let held = &self.document["components"]["schemas"][schema]["properties"][property];
+        enum_words(held, &format!("{schema}.{property}"))
     }
 
     /// The words a `oneOf` schema is told apart by: the keys of its discriminator's mapping.
@@ -130,6 +132,16 @@ impl Contract {
             None => value,
         }
     }
+}
+
+/// The words of `schema`'s `enum`; `named` says which schema lacks one.
+fn enum_words(schema: &Value, named: &str) -> Vec<String> {
+    let words = schema["enum"].as_array();
+    let words = words.unwrap_or_else(|| panic!("no enum schema {named}"));
+    words
+        .iter()
+        .map(|word| word.as_str().unwrap().to_string())
+        .collect()
 }
 
 fn is_required(parameter: &Value) -> bool {
