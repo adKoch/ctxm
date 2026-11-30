@@ -60,3 +60,11 @@
 
 - Main: the plan `ctxm/plans/v0.8.1.md` (was `v0.8-cleanups.md`, planner run `v0.8-cleanups-plan`) is release 0.8.1,
   its two milestones as written; the library group AD-F1..F3 runs beside it, in no ctxm release.
+
+## The owner, on the guard's `..` gap (2026-11-30)
+Main asked: "Should the guard hook resolve `..` in paths before checking?" (proposal `guard-dot-dot-paths`: the ctxm
+guard lets `sub/../<managed file>` and `a/../.ctxm/x` through, in 0.8.0 too).
+> Not now
+
+- Main: the guard stays as it is in 0.8.1; `guard-dot-dot-paths` and `guard-refusals-saved-test` stay open for a later
+  request set.
