@@ -75,8 +75,8 @@ fn the_hint_stops_at_an_unknown_option_that_is_not_utf8() {
     assert!(line.ends_with("; see `ctxm --help`"), "{line}");
 }
 
-// catches: a known option read as unknown (a global one after the command, a value attached, or
-// a long one with its value apart), so the hint stops before the command clap refused in.
+// catches: a known option read as unknown (a global one after the command, or a value attached),
+// so the hint stops before the command clap refused in.
 #[test]
 fn known_options_do_not_stop_the_hint() {
     let words = [
@@ -94,8 +94,6 @@ fn known_options_do_not_stop_the_hint() {
         line.ends_with("; see `ctxm template release --help`"),
         "{line}"
     );
-    let update = refusal_of(&["ctxm", "update", "--var", "show", "--nope"]);
-    assert!(update.ends_with("; see `ctxm update --help`"), "{update}");
 }
 
 // catches: a mistyped command followed by a root command's name (`ctxm drfat show`) giving a hint

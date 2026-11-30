@@ -857,7 +857,10 @@ before its usage and tips, joined into one, so a missing argument is named), esc
 characters (an escape such as `\u{202e}` counts as the 8 characters it prints), then `` ; see `ctxm <command> --help` ``
 naming the help of the last command the line reached before the word refused, a mistyped command or an option that
 command does not take (`ctxm drfat show` and `ctxm --nope show x` point to `ctxm --help`, `ctxm draft --nope show`
-to `ctxm draft --help`); nothing is written. A command given without its subcommand and with nothing after its
+to `ctxm draft --help`); nothing is written. The walk takes the word after an option that takes a value as its
+value, an option-like one too (`ctxm -C --nope show x` points to `ctxm show --help`), and passes a bare `-` as an
+option (`ctxm - show x` points to `ctxm show --help`), so in those two cases the command named is the one the line
+reached, not the one clap refused in. A command given without its subcommand and with nothing after its
 name (`ctxm`, `ctxm draft`, `ctxm -C <dir> draft`) prints that command's help on stderr instead, with exit code 1; one followed by
 a global option and no subcommand (`ctxm -C <dir>`, `ctxm --porcelain`, `ctxm draft --porcelain`, `ctxm template -C
 <dir>`) gets the one-line refusal, which lists that command's subcommands and points to its help.

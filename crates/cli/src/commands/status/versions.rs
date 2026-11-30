@@ -12,7 +12,7 @@ use ctxm_library_git::GitLibrary;
 
 use crate::commands::clashes;
 use crate::environment::Environment;
-use crate::error::{note_reason, CliError};
+use crate::error::CliError;
 use crate::location;
 use crate::output::Output;
 use crate::porcelain;
@@ -37,10 +37,7 @@ pub(super) fn read(
     match announced_facts(templates, environment, output) {
         Ok(facts) => Ok(facts),
         Err(Unread::LeftOut(reason)) => {
-            output.note(&format!(
-                "note: version facts left out: {}",
-                note_reason(&reason)
-            ));
+            output.note(&clashes::left_out_note("version facts", None, &reason));
             Ok(None)
         }
         Err(Unread::Refused(error)) => Err(error),
