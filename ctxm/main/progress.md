@@ -12,7 +12,7 @@
 - A1 MERGED in L (ed39a08, 3 rounds; L check passed on main 123s; pushed; worktree and branch removed). Round-3 nit saved as proposal `planner-guide-work-item-sentence`. History: round 1 e7f54f7: reviewer PASS (0 findings); inspector 1 blocking + 6 nits, problem-solver fixed 1, 3-7 in 73d1883 (check passed; Docs: no definition of "domain" in agents-base); inspector r2: 0 blocking, 1 nit (count of fix/main/planner lines) + noted the release example's joined 1C line; main holds the merge for one fix round 2 with these and the owner's answer on nit 2; nit 2: owner "One item across domains" (recorded in the request). Fix round 2 5fabb09; inspector r3: 0 blocking, 1 nit. Proposal `claude-md-proposals-one-item`. v0.8.1 (another main session) holds 7A, 7C, 7G, 7H, 7L in P and AD-F1 in L.
   The 3-worker limit counts both.
 - A3 DONE: store ~/projects/ctxm-templates commit 1bcca7b `AD-REQ-010: planner sizing` (problem-solver carried the agents-base guide hunk by hand, no AD-REQ-009 text), `git diff 907e900` = the 6 A1 files; pushed.
-- A4 IN FLIGHT: dry runs in `ctxm/tmp/AD-REQ-010-A4-releases/`. ctxm (plan 93b6be90..., 3 code-running files) and nix (plan 77c0fa5f...) shown to the owner; the other 9 refuse until their links are released (one at a time, link order).
+- A4 IN FLIGHT: ctxm@0.1.0 released (store c3c72f3, owner "Release both"). nix refused its --yes (plan id bound to the store HEAD, which the ctxm release moved; nothing written): new dry run shown again. Each release moves HEAD, so each needs its own dry run right before it. Dry runs in `ctxm/tmp/AD-REQ-010-A4-releases/`.
 - Done: librarian `AD-REQ-010-map`, doc map `.../REQ-010-planner-sizing/doc-map.md` (no wiki change). Its prompt
   opened "Task name:", not ``Task: `<task name>` ``; the collector may miss it. Its 4 gaps/questions are with the
   owner. Fact for question 4: the v0.8 plan's Milestone 4 items are `REQ-010-4*` (35 mentions); CLAUDE.md line 156
@@ -358,3 +358,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 09:00: 7E fix r1 done (44b89d0b; hint probe identical to 0.8.0). Inspector r2.
 - 09:03: AD-F3 submitted (library 12823a0; 194 tests before and after). Inspector ∥ reviewer r1.
 - 09:06: 7E MERGED (6d20ab1b; check 105 s ok, audit 0; pushed; cleaned). Milestone 1: only 7D left (finishing). Then T-1 (with 7Q caselists, 7A r2 cases 19-20, 7G look incl. ConflictScreen, 7E nit 4 on musl error wording, the release-uncommitted-edits case).
+- 09:06: AD-F3 inspection r1: 0 blocking, 4 nits. Waiting on its reviewer.
+- 09:11: AD-F3 MERGED in the library (cdb5da8; library check 123 s ok; pushed; cleaned). Library group done; AD-T-F release-tester started (synthetic only). 7D finished (round 2: 40078a73, d9f4138a; merged main 6ef87aba); inspector ∥ reviewer r1.
+- 09:11: 7K fix r1 done (45e2005e, 4cb2eab4; CTXM_PROBE_HOME removed; hostile-argument probe plants nothing). Inspector r2.
