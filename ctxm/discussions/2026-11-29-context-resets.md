@@ -75,3 +75,49 @@ ctxm@0.1.0 released; nix refused (plan bound to the store HEAD). Asked how to go
 
 main's rule from it: dry run right before each release; release only if its file list matches the template's files in
 the store (and the earlier dry run where one exists) and nothing is flagged as code-running; else stop and ask.
+
+## The owner (2026-11-30, after A7)
+> Apply it
+
+> explain to me how this relatively small update I thought takes so long and requires so much
+
+main's answer in chat: the cost by step (11 agent runs, about 430k agent tokens for a 40-line text change), what was
+one-time (store catch-up, first releases, lock format), what the process forced, and main's own choices (fixing nits
+through two more rounds).
+
+## The owner (2026-11-30)
+> did that even require multi agent work
+
+main's answer in chat: no; one agent doing the edit and one independent read would have been enough. The value the
+extra agents added was the inspector's catches (the false `split: parallel`, the domain ambiguity).
+
+## The owner (2026-11-30)
+> ok then our setup actually needs sometimes full plan work on requirements and sometimes just simple execution. How
+> to handle it in current setup
+
+main's answer in chat: today's nearest path is "out-of-plan work the owner brings goes to problem-solver as a small
+request"; main proposes two lanes (full and direct) chosen at approval, as a library request with the fix-loop
+changes left out of REQ-010.
+
+## The owner (2026-11-30, the two-lane request)
+> Draft it
+
+(interrupted while main read the files)
+> do it as if directly, without running everything again
+
+main does it the direct way: the change to `agents-base/CLAUDE.md` in one library branch (`AD-REQ-011-direct-lanes`),
+the library check, merge, push; no request set, doc map, planner or review agents. The record is this discussion.
+Publishing to the store and releasing are shown to the owner first.
+
+## The owner (2026-11-30)
+> Publish and update
+
+AD-REQ-011 goes to the store, agents-base and the templates that link it are released again, and this project's
+update is shown before it is applied.
+
+## The owner (2026-11-30)
+> Apply it
+
+The shown plan (1b522931) was refused: the store moved meanwhile (05eb0bd, an unreleased agents-base change by someone
+else). A new dry run gave the same plan lines and the same incoming diff byte for byte, so main applied it
+(2cba1fbc). Only CLAUDE.md changed.
