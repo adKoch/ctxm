@@ -1,5 +1,5 @@
 ---
-covers: [.gitignore, ctxm/tmp/**, Cargo.lock, scripts/**]
+covers: [.gitignore, Cargo.lock, scripts/**]
 reviewed: 2026-11-22
 ---
 # Working in task worktrees

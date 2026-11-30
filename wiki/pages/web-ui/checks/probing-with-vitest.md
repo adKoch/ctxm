@@ -1,5 +1,5 @@
 ---
-covers: [web/tests/**, web/vitest.config.ts]
+covers: [web/tests/**, web/vite.config.ts]
 reviewed: 2026-11-17
 ---
 # Probing a web model with a throwaway Vitest file

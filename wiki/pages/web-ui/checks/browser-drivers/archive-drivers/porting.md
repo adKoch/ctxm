@@ -1,5 +1,5 @@
 ---
-covers: [agents/tester/m1-*, agents/tester/m2-*, agents/tester/m4-*, agents/tester/m5-*, agents/tester/probe-lib.mjs, scripts/browser/lib/**]
+covers: [agents/tester/m1-*, agents/tester/m2-*, agents/tester/m4-*, agents/tester/m5-*, scripts/browser/lib/**]
 reviewed: 2026-11-27
 ---
 # Porting an archive driver

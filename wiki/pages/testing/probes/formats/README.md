@@ -1,5 +1,5 @@
 ---
-covers: [crates/core/src/formats/**]
+covers: [crates/core/src/text/**, crates/core/src/markdown/**, crates/core/src/json/**, crates/core/src/toml/**, crates/core/src/whole_file/**]
 reviewed: 2026-11-20
 ---
 # Format probes
