@@ -2,18 +2,15 @@
 
 use ctxm_core::library::{flatten, Library, LibraryStore};
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok, views};
-use ctxm_e2e::library_repo::LibraryRepo;
+use ctxm_e2e::library_repo::{fragment_path, manifest_path, template_folder, LibraryRepo};
 use ctxm_library_git::GitLibrary;
 
 const CHANGED_RUST: &str = "[[entry]]\nfragment = \"rust/new.md\"\ntarget = \"NEW.md\"\n";
 
 fn change_rust_after(library: &LibraryRepo) -> String {
-    library.write(
-        "local/templates/rust/template.toml",
-        CHANGED_RUST.as_bytes(),
-    );
-    library.write("local/fragments/rust/CLAUDE.md", b"## Rust\n\nchanged\n");
-    library.write("local/fragments/rust/new.md", b"new\n");
+    library.write(&manifest_path("rust"), CHANGED_RUST.as_bytes());
+    library.write(&fragment_path("rust/CLAUDE.md"), b"## Rust\n\nchanged\n");
+    library.write(&fragment_path("rust/new.md"), b"new\n");
     library.commit_all("rust changed")
 }
 
@@ -60,16 +57,13 @@ fn an_abbreviated_commit_id_pins_the_same_commit_but_a_branch_name_does_not() {
 fn the_working_tree_and_index_do_not_leak_in() {
     let (library, head) = claude_workflow_library();
     library.write(
-        "local/fragments/rust/CLAUDE.md",
+        &fragment_path("rust/CLAUDE.md"),
         b"## Rust\n\nUNCOMMITTED EDIT\n",
     );
-    library.write(
-        "local/templates/draft/template.toml",
-        b"[[entry]]\nlink = \"rust\"\n",
-    );
-    library.write("local/fragments/untracked.md", b"secret\n");
-    library.write("local/templates/rust/template.toml", b"# staged only\n");
-    library.stage("local/templates/rust/template.toml");
+    library.write(&manifest_path("draft"), b"[[entry]]\nlink = \"rust\"\n");
+    library.write(&fragment_path("untracked.md"), b"secret\n");
+    library.write(&manifest_path("rust"), b"# staged only\n");
+    library.stage(&manifest_path("rust"));
     let opened = library.open();
     assert_eq!(opened.commit(), head);
     assert_eq!(
@@ -89,10 +83,10 @@ fn the_working_tree_and_index_do_not_leak_in() {
 #[test]
 fn templates_are_listed_sorted_including_nested_names() {
     let (library, _) = claude_workflow_library();
-    library.write("local/templates/group/inner/template.toml", b"");
-    library.write("local/templates/Zeta/template.toml", b"");
+    library.write(&manifest_path("group/inner"), b"");
+    library.write(&manifest_path("Zeta"), b"");
     library.write(
-        "local/templates/not-a-template/readme.txt",
+        &format!("{}/readme.txt", template_folder("not-a-template")),
         b"no template.toml here",
     );
     library.commit_all("more");
@@ -113,11 +107,11 @@ fn templates_are_listed_sorted_including_nested_names() {
 #[test]
 fn only_names_that_could_be_flattened_and_printed_are_listed() {
     let library = LibraryRepo::init();
-    library.write("local/templates/ok/template.toml", b"");
-    library.write("local/templates/bad\u{1b}[31m/template.toml", b"");
-    library.write("local/templates/line\nbreak/template.toml", b"");
-    library.write("local/templates/rtl\u{202e}/template.toml", b"");
-    library.write("local/templates/dots../template.toml", b"");
+    library.write(&manifest_path("ok"), b"");
+    library.write(&manifest_path("bad\u{1b}[31m"), b"");
+    library.write(&manifest_path("line\nbreak"), b"");
+    library.write(&manifest_path("rtl\u{202e}"), b"");
+    library.write(&manifest_path("dots.."), b"");
     library.commit_all("hostile names");
     assert_eq!(library.open().list_templates().unwrap(), ["ok"]);
 }
@@ -133,12 +127,9 @@ fn a_library_without_templates_lists_nothing() {
 #[test]
 fn symlinks_are_never_followed_out_of_the_library() {
     let (library, _) = claude_workflow_library();
-    library.symlink("local/fragments/leak.md", "/etc/hostname");
-    library.symlink("local/fragments/outside", "/etc");
-    library.symlink(
-        "local/templates/linked/template.toml",
-        "../rust/template.toml",
-    );
+    library.symlink(&fragment_path("leak.md"), "/etc/hostname");
+    library.symlink(&fragment_path("outside"), "/etc");
+    library.symlink(&manifest_path("linked"), "../rust/template.toml");
     library.commit_all("symlinks");
     let opened = library.open();
     assert!(
@@ -158,7 +149,7 @@ fn symlinks_are_never_followed_out_of_the_library() {
 fn fragment_bytes_are_exact_for_binary_and_crlf_and_directories_list_sorted() {
     let (library, _) = claude_workflow_library();
     let png: Vec<u8> = (0..=255u8).collect();
-    library.write("local/fragments/logo.png", &png);
+    library.write(&fragment_path("logo.png"), &png);
     library.commit_all("png");
     let opened = library.open();
     assert_eq!(opened.read_fragment("logo.png").unwrap().unwrap(), png);

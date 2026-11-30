@@ -5,16 +5,21 @@
 //! Every abbreviation here has at least four digits and fits exactly the objects the helper
 //! made it for: a longer one is taken where the head's first four are also another object's.
 //! The helpers that abbreviate the head take only a library whose commits are signed at a fixed
-//! second (`LibraryRepo::signing_at_a_fixed_second`), so its ids, and the digits, are the same on
-//! every run and no test fails for the clock's choice of an id.
+//! second (`LibraryRepo::signing_at_a_fixed_second`) and that holds no commit or tag object signed
+//! later (`clock_guard`), so no test fails for the clock's choice of an id. The guard reads
+//! signatures only: a fixture keeps its other bytes the same on every run as well (no blob holding
+//! a temporary path, say), and what a test stores after a helper returns is its own.
 //!
 //! A search for n digits expects about 16^n hashes and stops at 16^(n+1): 16^5 for four digits,
 //! 16^6 (about 16.8 million) for five, the most handed out. A search runs out about once in e^16.
 
+mod clock_guard;
+
 use git2::{ObjectType, Oid};
 
-use crate::library_repo::{LibraryRepo, FIXED_SECOND};
+use crate::library_repo::LibraryRepo;
 use crate::release_tags::{release, ReleaseTag};
+use clock_guard::assert_no_object_signed_by_the_clock;
 
 /// The fewest digits a commit id may be written with.
 const FEWEST_DIGITS: usize = 4;
@@ -79,10 +84,11 @@ pub fn blobs_sharing_digits_no_commit_has(library: &LibraryRepo) -> String {
 }
 
 /// The first digits of the head, as many as it takes for no other object to start with them.
-/// Panics unless the head is signed at `FIXED_SECOND`, and when another object shares the
-/// head's first `MOST_DIGITS`: with fixed ids that fails on every run, never by chance.
+/// Panics when a commit or tag object of the library is signed after `FIXED_SECOND`
+/// (`clock_guard`), and when another object shares the head's first `MOST_DIGITS`: with fixed ids
+/// that fails on every run, never by chance.
 pub fn digits_only_the_head_has(library: &LibraryRepo) -> String {
-    assert_head_signed_at_fixed_second(library);
+    assert_no_object_signed_by_the_clock(library);
     let head = library.head();
     let alone = |count: &usize| objects_starting(library, &head[..*count]) == 1;
     match (FEWEST_DIGITS..=MOST_DIGITS).find(alone) {
@@ -92,18 +98,6 @@ pub fn digits_only_the_head_has(library: &LibraryRepo) -> String {
              {MOST_DIGITS} digits of the head {head}; change the fixture's files or messages"
         ),
     }
-}
-
-fn assert_head_signed_at_fixed_second(library: &LibraryRepo) {
-    let head = library
-        .repository()
-        .head()
-        .and_then(|head| head.peel_to_commit());
-    let signed = head.expect("a head commit").committer().when().seconds();
-    assert_eq!(
-        signed, FIXED_SECOND,
-        "the head is signed by the clock: build the fixture with `signing_at_a_fixed_second`"
-    );
 }
 
 /// The digits an object of `kind` is looked for by, and the kind.

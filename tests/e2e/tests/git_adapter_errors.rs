@@ -2,7 +2,7 @@
 
 use ctxm_core::library::{flatten, Library};
 use ctxm_e2e::claude_library::claude_workflow_library;
-use ctxm_e2e::library_repo::LibraryRepo;
+use ctxm_e2e::library_repo::{manifest_path, LibraryRepo};
 use ctxm_library_git::{GitLibrary, OpenError};
 
 #[test]
@@ -56,7 +56,7 @@ fn a_repository_without_any_commit_cannot_be_opened_at_head() {
 fn a_non_utf8_template_toml_is_an_error_not_a_lossy_read() {
     let library = LibraryRepo::init();
     library.write(
-        "local/templates/t/template.toml",
+        &manifest_path("t"),
         b"[template]\ndescription = \"caf\xe9\"\n",
     );
     library.commit_all("latin1");

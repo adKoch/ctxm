@@ -3,6 +3,7 @@
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
+use ctxm_e2e::library_repo::manifest_path;
 
 /// A library holding the template `notes` with one file, and a project with `CLAUDE.md`.
 fn sandbox() -> ApplySandbox {
@@ -130,7 +131,7 @@ fn a_file_inside_a_folder_the_template_uses_is_refused() {
 #[test]
 fn uncommitted_work_in_the_library_is_kept() {
     let sandbox = sandbox();
-    let manifest = "local/templates/notes/template.toml";
+    let manifest = &manifest_path("notes");
     sandbox.library.write(manifest, b"# my edit\n");
     let arguments = add(["notes", "CLAUDE.md", "a.md", "replace"]);
     assert_refused(&sandbox, &arguments, "not committed");

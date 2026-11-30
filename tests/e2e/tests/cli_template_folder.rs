@@ -2,6 +2,7 @@
 //! library commit, each at its path in the folder with its format's merge type; a refusal of any
 //! file leaves the library as it was.
 
+use ctxm_e2e::library_repo::fragment_path;
 use std::os::unix::fs::{symlink, PermissionsExt};
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
@@ -89,7 +90,7 @@ fn an_executable_file_of_the_folder_is_stored_executable() {
     let stored = sandbox
         .library
         .path()
-        .join("local/fragments/base/scripts/check.sh");
+        .join(fragment_path("base/scripts/check.sh"));
     let mode = std::fs::metadata(stored).unwrap().permissions().mode();
     assert_ne!(mode & 0o111, 0);
 }

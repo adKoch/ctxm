@@ -3,7 +3,7 @@
 use ctxm_core::library::{flatten, Library, LibraryError};
 use ctxm_core::MergeType;
 use ctxm_e2e::claude_library::{claude_workflow_library, flatten_ok, CLAUDE_FRAGMENT};
-use ctxm_e2e::library_repo::LibraryRepo;
+use ctxm_e2e::library_repo::{manifest_path, LibraryRepo};
 
 fn targets(entries: &[ctxm_core::library::FlatEntry]) -> Vec<&str> {
     entries.iter().map(|entry| entry.target.as_str()).collect()
@@ -86,14 +86,8 @@ fn the_preview_lists_every_entry_and_variable_without_forgeable_lines() {
 #[test]
 fn a_link_cycle_is_refused_and_named() {
     let library = LibraryRepo::init();
-    library.write(
-        "local/templates/a/template.toml",
-        b"[[entry]]\nlink = \"b\"\n",
-    );
-    library.write(
-        "local/templates/b/template.toml",
-        b"[[entry]]\nlink = \"a\"\n",
-    );
+    library.write(&manifest_path("a"), b"[[entry]]\nlink = \"b\"\n");
+    library.write(&manifest_path("b"), b"[[entry]]\nlink = \"a\"\n");
     library.commit_all("cycle");
     let error = flatten(Library::of(&library.open()), "a").expect_err("cycle");
     assert!(matches!(error, LibraryError::Cycle { .. }));
@@ -103,10 +97,7 @@ fn a_link_cycle_is_refused_and_named() {
 #[test]
 fn a_self_link_is_a_cycle_too() {
     let library = LibraryRepo::init();
-    library.write(
-        "local/templates/a/template.toml",
-        b"[[entry]]\nlink = \"a\"\n",
-    );
+    library.write(&manifest_path("a"), b"[[entry]]\nlink = \"a\"\n");
     library.commit_all("cycle");
     assert!(matches!(
         flatten(Library::of(&library.open()), "a"),

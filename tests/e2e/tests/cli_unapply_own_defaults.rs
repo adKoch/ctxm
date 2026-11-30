@@ -10,6 +10,7 @@ use ctxm_e2e::draft_sandbox::{
     OWN_PART_RENDERED,
 };
 use ctxm_e2e::expected_runs::{ok, refused};
+use ctxm_e2e::library_repo::manifest_path;
 
 /// The owner's file with the own part on it and the template's section taken out.
 fn own_part_kept() -> String {
@@ -94,9 +95,7 @@ fn assert_names_the_own_part_and_variable(message: &str) {
 fn a_project_locked_by_0_7_whose_template_is_gone_is_told_how_to_get_it_back() {
     let sandbox = own_part_locked_by_0_7();
     ok(&sandbox, &["update", "--dry-run"]);
-    sandbox
-        .library
-        .remove("local/templates/engine/template.toml");
+    sandbox.library.remove(&manifest_path("engine"));
     sandbox.commit();
 
     let message = refused(&sandbox, &["unapply"]);

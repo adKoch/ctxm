@@ -2,17 +2,17 @@
 
 use ctxm_core::library::{compose_copy, flatten, Library, LibraryStore, LibraryWriter, Manifest};
 use ctxm_e2e::copy_support::copy_request as request;
-use ctxm_e2e::library_repo::LibraryRepo;
+use ctxm_e2e::library_repo::{fragment_path, manifest_path, LibraryRepo};
 
 #[test]
 fn a_copy_of_two_sources_with_a_clashing_default_takes_the_later_one() {
     let library = LibraryRepo::init();
     library.write(
-        "local/templates/a/template.toml",
+        &manifest_path("a"),
         b"[variables]\nlang = \"a\"\nonly_a = \"1\"\n",
     );
     library.write(
-        "local/templates/b/template.toml",
+        &manifest_path("b"),
         b"[variables]\nlang = \"b\"\nonly_b = \"2\"\n",
     );
     let commit = library.commit_all("vars");
@@ -36,8 +36,8 @@ fn a_copy_of_two_sources_with_a_clashing_default_takes_the_later_one() {
 #[test]
 fn a_source_name_full_of_toml_punctuation_stays_one_forked_from_entry() {
     let library = LibraryRepo::init();
-    library.write("local/templates/we\"ird]name/template.toml", b"");
-    library.write("local/templates/other/template.toml", b"");
+    library.write(&manifest_path("we\"ird]name"), b"");
+    library.write(&manifest_path("other"), b"");
     let commit = library.commit_all("weird");
     let opened = library.open_at(&commit);
     let plan = compose_copy(
@@ -59,9 +59,9 @@ fn skill_template() -> &'static [u8] {
 #[test]
 fn a_symlink_inside_a_skill_directory_is_never_followed_into_the_copy() {
     let library = LibraryRepo::init();
-    library.write("local/templates/s/template.toml", skill_template());
-    library.write("local/fragments/skill/SKILL.md", b"# skill\n");
-    library.symlink("local/fragments/skill/secrets", "/etc/hostname");
+    library.write(&manifest_path("s"), skill_template());
+    library.write(&fragment_path("skill/SKILL.md"), b"# skill\n");
+    library.symlink(&fragment_path("skill/secrets"), "/etc/hostname");
     let commit = library.commit_all("skill with a symlink");
     let opened = library.open_at(&commit);
     let outcome = compose_copy(Library::of(&opened), &request("c", &["s"], &commit));
@@ -77,9 +77,9 @@ fn a_symlink_inside_a_skill_directory_is_never_followed_into_the_copy() {
 #[test]
 fn a_skill_file_with_a_hostile_name_does_not_reach_the_library_unchecked() {
     let library = LibraryRepo::init();
-    library.write("local/templates/s/template.toml", skill_template());
-    library.write("local/fragments/skill/SKILL.md", b"# skill\n");
-    library.write("local/fragments/skill/evil\n\u{1b}[31m.md", b"x");
+    library.write(&manifest_path("s"), skill_template());
+    library.write(&fragment_path("skill/SKILL.md"), b"# skill\n");
+    library.write(&fragment_path("skill/evil\n\u{1b}[31m.md"), b"x");
     let commit = library.commit_all("skill with a hostile file name");
     let opened = library.open_at(&commit);
     if let Ok(plan) = compose_copy(Library::of(&opened), &request("c", &["s"], &commit)) {

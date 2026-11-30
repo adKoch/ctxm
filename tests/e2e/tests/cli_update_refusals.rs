@@ -3,6 +3,7 @@
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
 use ctxm_e2e::cli_sandbox::{exit_code, stderr_of};
+use ctxm_e2e::library_repo::manifest_path;
 use ctxm_e2e::update_sandbox::{applied_rust, lock_without_templates};
 
 const COMMANDS: [&[&str]; 2] = [&["update"], &["diff", "--incoming"]];
@@ -36,7 +37,7 @@ fn a_history_that_names_no_template_has_nothing_to_update() {
 #[test]
 fn a_template_the_library_no_longer_has_is_named() {
     let sandbox = applied_rust();
-    sandbox.library.remove("local/templates/rust/template.toml");
+    sandbox.library.remove(&manifest_path("rust"));
     sandbox.commit();
     refused_with(&sandbox, "template `rust` does not exist");
 }

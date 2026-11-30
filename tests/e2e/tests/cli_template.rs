@@ -1,6 +1,7 @@
 //! `ctxm template new` and `ctxm template add` (TSK-083, REQ-004 §3.1): each step is one library
 //! commit, the other commands use the result, and a file that can run code is marked.
 
+use ctxm_e2e::library_repo::{fragment_path, manifest_path};
 use std::os::unix::fs::PermissionsExt;
 
 use ctxm_e2e::apply_sandbox::ApplySandbox;
@@ -66,10 +67,7 @@ fn a_new_template_without_a_description_is_created() {
     let expected = format!("Created template empty at commit {head}.");
     assert!(created.contains(&expected), "{created}");
     assert_eq!(sandbox.library.commit_count(), 2);
-    let manifest = sandbox
-        .library
-        .path()
-        .join("local/templates/empty/template.toml");
+    let manifest = sandbox.library.path().join(manifest_path("empty"));
     assert_eq!(std::fs::read(manifest).unwrap(), b"");
     assert!(sandbox.library.status_lines().is_empty());
     assert!(ok(&sandbox, &["templates"]).contains("empty"));
@@ -118,10 +116,7 @@ fn an_executable_script_is_stored_executable_and_marked() {
         added.contains("!! CAN RUN CODE: executable file; script"),
         "{added}"
     );
-    let stored = sandbox
-        .library
-        .path()
-        .join("local/fragments/notes/check.sh");
+    let stored = sandbox.library.path().join(fragment_path("notes/check.sh"));
     assert_ne!(
         std::fs::metadata(stored).unwrap().permissions().mode() & 0o111,
         0

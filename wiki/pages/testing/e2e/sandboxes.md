@@ -43,5 +43,7 @@ The sandboxes the `cli*.rs` tests run the built `ctxm` in: a throwaway home, a l
   only the last argument is not UTF-8) with `apply_sandbox::answered(command, answers)`.
 - The shared runners are in `expected_runs`: `ok` (empty stdin, exit 0), `agreed` (answers `y`, exit 0), `refused`
   and `refused_naming` (empty stdin, exit 1, nothing changed in the project and library), `refused_despite_yes`
-  (answers `y`, exit 1, nothing changed in the home and library). A test file defines none of its own; a new runner
-  goes there.
+  (answers `y`, exit 1, nothing changed in the home and library). A test file uses them where they fit; a runner
+  several files need goes there. Six keep one for a case of their own: `assert_refused` in `cli_template_folder.rs`,
+  `cli_template_refusals.rs` and `cli_template_release_refusals.rs`, `refused_with` in `cli_update_refusals.rs`,
+  `refused_at` in `cli_pin_commit_refusals.rs`, and `refused_and_unwritten` in `cli_draft_values.rs`.
