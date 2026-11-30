@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/src/guard.rs, crates/server/src/secret.rs, crates/server/src/api/request.rs, crates/server/src/api/request/**, crates/server/tests/contract/query_fields.rs, crates/server/tests/contract/query_calls.rs, tests/e2e/tests/server_security.rs, tests/e2e/tests/server_ui.rs, tests/e2e/tests/server_refused_writes.rs, tests/e2e/tests/server_library_write_guards.rs, crates/server/tests/contract/author_check_guards.rs]
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 ---
 # The request guard (as built)
 
@@ -29,13 +29,17 @@ The rules are in `README.md` (ADR-008); this page is how TSK-018 built them.
   field given twice is "a query parameter is given twice"; a required one left out is `missing query parameter "name"`
   (its name is the contract's); a value the deserializer cannot read is "a query parameter has a value the operation
   cannot read", with no axum text (`request/words.rs`). The declared names are read from `T`'s `Deserialize`
-  (`request/declared.rs`), and `T` keeps `deny_unknown_fields` as well. An operation that declares none takes
+  (`request/declared.rs`), and `T` keeps `deny_unknown_fields` as well. Then axum's own reader reads `T` through a
+  wrapper that keeps serde's `missing_field` call (`request/classified.rs`): a missing field is told by structure,
+  never by serde's or axum's words, every value keeps that reader's rules (an `Option` beside a missing field is
+  read), and an unreadable value, met while the fields are read, wins over a missing one, met at their end, as in
+  v0.8.0. An operation that declares none takes
   `_: Params<NoParameters>`; a new operation takes one of the two and lists `400` in the contract. The stub's
   `queryRefusal` (`web/stub/parameters.ts`) reads each operation's parameters, required or not, and their `enum`, from
   the contract and says the same words in the same order (an unreadable value before a missing one); no operation's list
   is written by hand there. The words of an unknown `evil` and of an unreadable value (`checkTemplate`'s `save=copy`)
   are the contract's `BadRequest` examples `undeclaredParameter` and `unreadableValue`, which the server and the stub
-  tests compare whole. Tests: `query_fields.rs`, `author_check.rs` (`../server-tests.md`) and
+  tests compare whole. Tests: `query_fields.rs`, `query_required.rs`, `author_check.rs` (`../server-tests.md`) and
   `web/tests/query-fields.test.ts`.
 
 See `../local-server.md`.

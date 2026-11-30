@@ -3,6 +3,7 @@
 //! closed: a field the schema does not name is a mismatch, so the server cannot drift from the
 //! contract unseen.
 
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
@@ -88,14 +89,24 @@ impl Contract {
     }
 
     /// The names of the query parameters `operation` declares as required.
-    pub fn required_query_parameters(&self, operation: &str) -> Vec<String> {
+    pub fn required_query_parameters(&self, operation: &str) -> BTreeSet<String> {
+        let query = self.query_parameters(operation).into_iter();
+        let required = query.filter(|parameter| is_required(parameter));
+        required.map(parameter_name).collect()
+    }
+
+    /// The names of the query parameters `operation` declares but does not require.
+    pub fn optional_query_parameters(&self, operation: &str) -> BTreeSet<String> {
+        let query = self.query_parameters(operation).into_iter();
+        let optional = query.filter(|parameter| !is_required(parameter));
+        optional.map(parameter_name).collect()
+    }
+
+    fn query_parameters(&self, operation: &str) -> Vec<&Value> {
         let parameters = self.operation(operation)["parameters"].as_array();
         let parameters = parameters.into_iter().flatten().map(|it| self.resolved(it));
         let query = parameters.filter(|parameter| parameter["in"] == "query");
-        let required = query.filter(|parameter| parameter["required"].as_bool() == Some(true));
-        required
-            .map(|parameter| parameter["name"].as_str().expect("a name").to_string())
-            .collect()
+        query.collect()
     }
 
     fn operation(&self, id: &str) -> &Value {
@@ -119,4 +130,12 @@ impl Contract {
             None => value,
         }
     }
+}
+
+fn is_required(parameter: &Value) -> bool {
+    parameter["required"].as_bool() == Some(true)
+}
+
+fn parameter_name(parameter: &Value) -> String {
+    parameter["name"].as_str().expect("a name").to_string()
 }

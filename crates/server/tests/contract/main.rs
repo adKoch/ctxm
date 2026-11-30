@@ -29,6 +29,7 @@ mod plan_clashes_guards;
 mod projects;
 mod query_calls;
 mod query_fields;
+mod query_required;
 mod resolution;
 mod schema;
 mod self_check;

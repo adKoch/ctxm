@@ -13,11 +13,11 @@ use serde::de::DeserializeOwned;
 use serde::Deserialize;
 
 use super::ApiError;
+use classified::{Classified, QueryFailure};
 use declared::declared_fields;
-use missing::first_missing_field;
 
+mod classified;
 mod declared;
-mod missing;
 mod words;
 
 /// The query parameters, raw and percent-decoded (`docs/api/README.md`, Operations). Every
@@ -34,10 +34,11 @@ impl<S: Send + Sync, T: DeserializeOwned> FromRequestParts<S> for Params<T> {
         let fields = Query::<Vec<(String, String)>>::from_request_parts(parts, state).await;
         let Query(fields) = fields.map_err(|_| words::unreadable_value())?;
         check_declared(&fields, declared)?;
-        let query = Query::<T>::from_request_parts(parts, state).await;
-        query
-            .map(|Query(params)| Self(params))
-            .map_err(|_| rejected_query::<T>(&fields))
+        let query = Query::<Classified<T>>::from_request_parts(parts, state).await;
+        let read = query.map_or(Err(QueryFailure::Unreadable), |Query(classified)| {
+            classified.0
+        });
+        read.map(Self).map_err(rejected_query)
     }
 }
 
@@ -54,12 +55,12 @@ fn check_declared(fields: &[(String, String)], declared: &[&str]) -> Result<(), 
     Ok(())
 }
 
-/// What the deserializer refused: a required field left out is named, anything else is a value
-/// it could not read, which is never echoed (the deserializer's own text would quote it).
-fn rejected_query<T: DeserializeOwned>(fields: &[(String, String)]) -> ApiError {
-    match first_missing_field::<T>(fields) {
-        Some(field) => words::missing_parameter(field),
-        None => words::unreadable_value(),
+/// What the query's reader refused: a required field left out is named, anything else is a value
+/// it could not read, which is never echoed (the reader's own text would quote it).
+fn rejected_query(failure: QueryFailure) -> ApiError {
+    match failure {
+        QueryFailure::Missing(field) => words::missing_parameter(field),
+        QueryFailure::Unreadable => words::unreadable_value(),
     }
 }
 
