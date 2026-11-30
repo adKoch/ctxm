@@ -361,3 +361,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 09:06: AD-F3 inspection r1: 0 blocking, 4 nits. Waiting on its reviewer.
 - 09:11: AD-F3 MERGED in the library (cdb5da8; library check 123 s ok; pushed; cleaned). Library group done; AD-T-F release-tester started (synthetic only). 7D finished (round 2: 40078a73, d9f4138a; merged main 6ef87aba); inspector ∥ reviewer r1.
 - 09:11: 7K fix r1 done (45e2005e, 4cb2eab4; CTXM_PROBE_HOME removed; hostile-argument probe plants nothing). Inspector r2.
+- 09:14: 7D review r1 PASS (no findings; seeds fail as they should; output identical to 0.8.0). Waiting on its inspector.
+- 09:22: 7D MERGED (9f230ce8, check 130 s), 7K MERGED (daa5b076, check 95 s); audit 0; pushed; cleaned. MILESTONE 1 merged (7A-7J). v0.8.1-T-1 release-tester started on daa5b076 (caselist ctxm/tmp/v0.8.1-T-1/caselist.md). 7M started (milestone 2). Library: AD-T-F running.
