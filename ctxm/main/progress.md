@@ -340,3 +340,5 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 08:20: 7F inspection r1: 2 blocking (same defect as the reviewer: a value given beside a missing required field is read by a second reader with other rules; and no saved test or probe sends that case), 5 nits, 2 Docs. Fix round queued (after 7N's). Its fix includes the saved case.
 - 08:22: 7B review r1 PASS (no findings; status/update can't reach first_cause_and_all_left). Waiting on its inspector.
 - 08:26: 7B MERGED (42e97cbd; main check 141 s ok, audit 0; pushed; cleaned; its 5 Docs lines to the librarian after milestone 1). 7J fix r1 done (1a9fbf03, merged main in 15fa427f); inspector r2. 7N fix round 1 → problem-solver. Queue: 7F fix, 7D, 7E.
+- 08:27: AD-F2 fix r1 done (library 007e520; guard byte-identical). Inspector r2. 7F fix round 1 → problem-solver. Queue: 7D, 7E. Writers: 7K, 7N fix, 7F fix.
+- 08:31: 7J MERGED (33f19385; main check 122 s ok, audit 0; pushed; cleaned). Merged on main: 7A 7B 7C 7G 7H 7J 7L. Left in milestone 1: 7D, 7E (not started), 7F (fix round running). Writers: 7K, 7N fix, 7F fix.
